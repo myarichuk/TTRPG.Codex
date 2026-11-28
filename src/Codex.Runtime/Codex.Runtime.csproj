@@ -26,4 +26,19 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
+  <!-- NuGet metadata. Packing is possible (dotnet pack); nothing publishes these. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Codex.Runtime</PackageId>
+    <Description>The TTRPG.Codex live table: CampaignRuntime, its commands and table rules, and the campaign documents and repository interfaces it works on. Storage-agnostic: bring your own repositories.</Description>
+    <Authors>Michael Yarichuk</Authors>
+    <RepositoryUrl>https://github.com/myarichuk/TTRPG.Codex</RepositoryUrl>
+    <!-- PolyForm Noncommercial 1.0.0 has no SPDX expression NuGet accepts, so the license ships as a file (see LEGAL.md). -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
 </Project>

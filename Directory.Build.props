@@ -7,5 +7,8 @@
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
+    <!-- Only the libraries another host can reuse are packages (Codex.Plugin.Abstractions, Codex.Rules, Codex.Runtime set it
+         back to true); nothing is published from this repository yet. -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 </Project>
