@@ -66,7 +66,7 @@ public class RavenJournalRepository(RavenDbService dbService) : IJournalReposito
 
     public async Task<bool> TrySaveAsync(JournalEntryDocument entry, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         using var session = dbService.Store.OpenAsyncSession();
@@ -99,7 +99,7 @@ public class RavenJournalRepository(RavenDbService dbService) : IJournalReposito
 
     public async Task<bool> TryDeleteAsync(string id, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         using var session = dbService.Store.OpenAsyncSession();

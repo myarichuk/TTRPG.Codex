@@ -190,7 +190,7 @@ Players already bring their own key; this widens what it is for, always built fr
   it saves through the vault repository with the same "changed meanwhile" check, and it leaves out what belongs to a campaign: lore,
   table quotes and mentions, the wiki page, and the portrait and its drawing. Its AI buttons came with step 5 (14).
 - **Isolation**: every campaign-side actor read and write refuses a vault character, including an access with no campaign;
-  `DeleteAllForCampaignAsync("")` does nothing; `CampaignAccessResolver.NowAsync` refuses an empty campaign id.
+  `DeleteAllForCampaignAsync("")` does nothing; `RavenCampaignAccess.NowAsync` refuses an empty campaign id.
 - **Bringing one in**: Cast has "Bring a character". It lists the caller's characters for the campaign's system and what each uses
   that the campaign does not have (`SheetReferences`, read through the system's rules: entry fields, pick lists, the inventory, other
   classes and subclasses). The player ticks what to leave out; the rest is asked of the GM. The request (`CharacterRequestDocument`)

@@ -1052,7 +1052,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 if (sheetEdit.Source != null)
                 {
                     // The table's copy already holds the player's history merged with the stored one (ReplaceActor).
-                    ActorRepository.CopyEditableFields(doc, sheetEdit.Source, sheetEdit.IsDm, merged: true);
+                    ActorFieldCopy.CopyEditableFields(doc, sheetEdit.Source, sheetEdit.IsDm, merged: true);
                 }
 
                 foreach (var key in sheetKeys)
@@ -1132,7 +1132,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             SheetCounters.MergeByDelta(merged, edited.Sheet, baselineSheet, live.Sheet, system);
         }
 
-        ActorRepository.CopyEditableFields(cached, edited, access.IsDm);
+        ActorFieldCopy.CopyEditableFields(cached, edited, access.IsDm);
         cached.Sheet = merged;
         IndexLinks(edited.Id, merged);
         cached.State = liveState;

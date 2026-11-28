@@ -298,7 +298,7 @@ public class RavenWorldChatRepository(RavenDbService dbService) : IWorldChatRepo
 
     public async Task<ChatSave> TrySaveAsync(WorldChatDocument chat, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } stored) return ChatSave.Refused;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } stored) return ChatSave.Refused;
         access = stored;
 
         using var session = dbService.Store.OpenAsyncSession();
@@ -354,7 +354,7 @@ public class RavenWorldChatRepository(RavenDbService dbService) : IWorldChatRepo
 
     public async Task<bool> TryDeleteAsync(string id, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } stored) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } stored) return false;
         access = stored;
 
         using var session = dbService.Store.OpenAsyncSession();

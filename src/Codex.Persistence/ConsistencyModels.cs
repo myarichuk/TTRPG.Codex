@@ -101,7 +101,7 @@ public sealed class RavenConsistencyDismissalRepository(RavenDbService dbService
     {
         issueId = (issueId ?? string.Empty).Trim();
         if (issueId.Length == 0 || issueId.Length > MaxIdLength) return false;
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return false;
         var trimmed = string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, MaxNoteLength)];
 
         return await ChangeAsync(current.CampaignId, dismissed =>
@@ -116,7 +116,7 @@ public sealed class RavenConsistencyDismissalRepository(RavenDbService dbService
 
     public async Task<bool> RestoreAsync(CampaignAccess access, string issueId)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true, SystemMissing: false } current) return false;
         return await ChangeAsync(current.CampaignId, dismissed => dismissed.RemoveAll(d => d.IssueId == issueId) > 0);
     }
 

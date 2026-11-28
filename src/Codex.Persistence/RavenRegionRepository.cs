@@ -65,7 +65,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> SaveAsync(RegionDocument region, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -82,7 +82,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> RenameAsync(string regionId, string name, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm || string.IsNullOrWhiteSpace(name))
@@ -106,7 +106,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> SetKindAsync(string regionId, RegionKind kind, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -129,7 +129,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> UpsertLocationAsync(string regionId, LocationDocument location, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -180,7 +180,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> SetLocationVisibilityAsync(string regionId, string locationId, ActorVisibility visibility, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -204,7 +204,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<RemovedLocation?> RemoveLocationAsync(string regionId, string locationId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return null;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return null;
         access = current;
 
         if (!access.IsDm)
@@ -237,7 +237,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> MoveLocationAsync(string fromRegionId, string toRegionId, string locationId, string? newParentId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm || fromRegionId == toRegionId)
@@ -318,7 +318,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> RestoreLocationAsync(string regionId, RemovedLocation removed, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -353,7 +353,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<bool> DeleteAsync(string regionId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)

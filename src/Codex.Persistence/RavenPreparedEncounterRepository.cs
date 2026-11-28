@@ -179,11 +179,11 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
     /// <summary>The access as the campaign stores it now, when it is a GM's: the role is read again, so a co-GM demoted after their page resolved reads nothing more.
     /// A game system that is missing still reads.</summary>
     private async Task<CampaignAccess?> ReaderAsync(CampaignAccess access) =>
-        access.IsDm && await CampaignAccessResolver.NowAsync(dbService.Store, access, write: false) is { IsDm: true } current ? current : null;
+        access.IsDm && await RavenCampaignAccess.NowAsync(dbService.Store, access, write: false) is { IsDm: true } current ? current : null;
 
     /// <summary>As <see cref="ReaderAsync"/>, and not a party preview (a player's access, so never a GM's) and not for a missing game system.</summary>
     private async Task<CampaignAccess?> WriterAsync(CampaignAccess access) =>
-        access.IsDm && await CampaignAccessResolver.NowAsync(dbService.Store, access) is { IsDm: true, SystemMissing: false } current ? current : null;
+        access.IsDm && await RavenCampaignAccess.NowAsync(dbService.Store, access) is { IsDm: true, SystemMissing: false } current ? current : null;
 
     /// <summary>Loads the plan with that id, or null when nothing is stored there, what is stored is not a plan (another kind of document: it is never
     /// deserialized as one, since kinds share property names of different types), or, when <paramref name="campaignId"/> is given, it is not that
