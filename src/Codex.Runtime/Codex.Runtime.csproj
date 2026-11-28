@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The live table (Runtime/: CampaignRuntime, its commands, TableRules, TableEvents) and the documents and repository
+       interfaces it works on, with no database dependency: Codex.Persistence holds the RavenDB implementations. Namespaces stay
+       Codex.Persistence.* (the files moved here from Codex.Persistence unchanged). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Codex.Persistence</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Codex.Rules\Codex.Rules.csproj" />
+    <ProjectReference Include="..\Codex.Localization\Codex.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Codex.Tests" />
+    <InternalsVisibleTo Include="Codex.Persistence" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- RavenDB brought this in transitively before the split. The documents' [JsonIgnore] attributes are Newtonsoft's because
+         RavenDB stores them with Newtonsoft.Json, and HazardLedger reads the JToken values its deserializer produces. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>
