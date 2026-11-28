@@ -323,7 +323,7 @@ public sealed partial class WorldBuilderService
                 draft.BeforeStamp = EncounterStamp(plan);
                 draft.SharedWithPlayers = false;
                 draft.BeforePlace = string.IsNullOrEmpty(plan.PlaceId) ? null : placeNames.GetValueOrDefault(plan.PlaceId);
-                draft.BeforeLineup = PreparedEncounterService.Summary(plan);
+                draft.BeforeLineup = PreparedEncounterService.ShownSummary(plan);
                 draft.BeforeStatus = plan.Status.ToString().ToLowerInvariant();
                 draft.BeforeTags = new List<string>(plan.Tags);
                 if (draft.Remove) continue;

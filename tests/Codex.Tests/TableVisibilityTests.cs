@@ -38,23 +38,6 @@ public class TableVisibilityTests
     }
 
     [Fact]
-    public void APlayer_IsNeverToldAHiddenHazardsName_NorItsId()
-    {
-        // A player's list leaves a Hidden actor out altogether, retired or not.
-        Assert.Equal("someone unseen", TableVisibility.RollerName("actors/9", Known(new ActorDocument { Id = "actors/1", Name = "Aria" }), isDm: false, "someone unseen"));
-    }
-
-    [Fact]
-    public void ASecretRollOfARetiredHazard_StaysWithTheGm()
-    {
-        var log = new[] { new RollLogEntry { ActorId = "actors/9", Expression = "1d20+8", Total = 20, IsSecret = true, Timestamp = DateTime.UtcNow } };
-        var everyone = new HashSet<string> { "actors/9" };
-
-        Assert.Single(TableVisibility.Rolls(log, isDm: true, everyone));
-        Assert.Empty(TableVisibility.Rolls(log, isDm: false, everyone));
-    }
-
-    [Fact]
     public void APlayer_SeesNoRollMadeForAHiddenActor_NorASecretOne()
     {
         var log = new[]

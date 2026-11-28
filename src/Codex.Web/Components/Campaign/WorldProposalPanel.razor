@@ -403,9 +403,9 @@
         _ => string.IsNullOrWhiteSpace(d.Pitch) ? null : Resolved(proposal, d.Pitch)
     };
 
-    // "Bandit ×3, Wendel Tarr": every line by its name, a count after a creature that comes more than once.
+    // "Bandit ×3, Wendel Tarr": every line by its name, a count after a creature that comes more than once. Each name is isolated, so the count stays after a Hebrew name.
     private static string LineupInShort(WorldDraft d) =>
-        string.Join(", ", d.Lineup.Select(l => (string.IsNullOrWhiteSpace(l.Name) ? l.Entry : l.Name) + (l.Count > 1 ? $" ×{l.Count}" : string.Empty)));
+        PreparedEncounterService.Shown(d.Lineup.Select(l => (string.IsNullOrWhiteSpace(l.Name) ? l.Entry : l.Name, l.Count)));
 
     /// <summary>"Settlement, in Greyharbour": what kind of entry it is and, for a place, where it goes.</summary>
     private string Detail(WorldBundle proposal, WorldDraft d)

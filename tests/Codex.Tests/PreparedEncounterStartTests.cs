@@ -1013,6 +1013,94 @@ public class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>, IDispo
     }
 
     [Fact]
+    public async Task Start_ACreatureWhoseRefillHalfRan_IsSkipped_ButItsChangedStateIsNamedAsAffected_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var ogre = await SeedAsync(campaignId, "Ogre", 14);
+        var imp = await SeedAsync(campaignId, "Imp", 8);
+        // Two counters refill on entering the order: the first all the way, then the second by a die the roller cannot roll.
+        imp.Sheet["uses_first"] = 0L;
+        imp.Sheet["uses_first_Max"] = 3L;
+        imp.Sheet["uses_first_Rest"] = "Initiative";
+        imp.Sheet["uses_second"] = 0L;
+        imp.Sheet["uses_second_Max"] = 3L;
+        imp.Sheet["uses_second_Rest"] = "Initiative=1d4";
+        ActorSheetSync.ApplySheetToState(imp, Srd, _registry);
+        await _actors.SaveAsync(imp);
+        var session = await SeedSessionAsync(campaignId);
+        var dice = ScriptedDice();
+        dice.Roll("1d4").Returns(_ => throw new InvalidOperationException("The die cannot be rolled."));
+        await using var runtime = Runtime(campaignId, session, dice);
+        runtime.Hydrate(new[] { ogre, imp });
+
+        var command = Start("plan-1", "cellar", ogre, imp);
+        await runtime.EnqueueAsync(command);
+
+        Assert.Equal(new[] { imp.Id }, command.Skipped);
+        // The first counter really did refill before the second threw, so the actor's state changed although it is not in the order.
+        Assert.Equal(3, runtime.GetEntity(imp.Id)!.Value.Get<ResourcePoolComponent>().Get("uses_first"));
+        Assert.Contains(imp.Id, command.AffectedActorIds);
+        Assert.DoesNotContain(ogre.Id, command.AffectedActorIds);
+    }
+
+    [Fact]
+    public async Task TheCommand_AHazardWhoseRefillHalfRan_IsSkippedApart_ButItsChangedStateIsNamedAsAffected_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var ogre = await SeedAsync(campaignId, "Ogre", 14);
+        var stone = await SeedAsync(campaignId, "Rolling stone", 10);
+        stone.Sheet["uses_first"] = 0L;
+        stone.Sheet["uses_first_Max"] = 3L;
+        stone.Sheet["uses_first_Rest"] = "Initiative";
+        stone.Sheet["uses_second"] = 0L;
+        stone.Sheet["uses_second_Max"] = 3L;
+        stone.Sheet["uses_second_Rest"] = "Initiative=1d4";
+        ActorSheetSync.ApplySheetToState(stone, Srd, _registry);
+        await _actors.SaveAsync(stone);
+        var session = await SeedSessionAsync(campaignId);
+        var dice = ScriptedDice();
+        dice.Roll("1d4").Returns(_ => throw new InvalidOperationException("The die cannot be rolled."));
+        await using var runtime = Runtime(campaignId, session, dice);
+        runtime.Hydrate(new[] { ogre, stone });
+
+        var command = new StartPreparedEncounterCommand("plan-1", "Cellar ambush", "cellar", "Cellar", new[] { ogre.Id }, "gm", new[] { new PreparedHazardJoin(stone.Id, 4) });
+        await runtime.EnqueueAsync(command);
+
+        Assert.Equal(new[] { stone.Id }, command.SkippedHazards);
+        Assert.Equal(3, runtime.GetEntity(stone.Id)!.Value.Get<ResourcePoolComponent>().Get("uses_first"));
+        Assert.Contains(stone.Id, command.AffectedActorIds);
+    }
+
+    [Fact]
+    public async Task AnInitiativeRollsLogEntry_IsNotEarlierThanTheRollsItsRefillLoggedBeforeIt_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var imp = await SeedAsync(campaignId, "Imp", 8);
+        imp.Sheet["uses_charge"] = 0L;
+        imp.Sheet["uses_charge_Max"] = 3L;
+        imp.Sheet["uses_charge_Rest"] = "Initiative=1d4";
+        ActorSheetSync.ApplySheetToState(imp, Srd, _registry);
+        await _actors.SaveAsync(imp);
+        var session = await SeedSessionAsync(campaignId);
+        var dice = ScriptedDice();
+        // The refill's die takes a moment, so a log entry made before it would be visibly earlier.
+        dice.Roll("1d4").Returns(_ =>
+        {
+            Thread.Sleep(30);
+            return new DiceRollResult("1d4", new[] { 2 }, Array.Empty<int>(), 0, 2);
+        });
+        await using var runtime = Runtime(campaignId, session, dice);
+        runtime.Hydrate(new[] { imp });
+
+        await runtime.EnqueueAsync(new RollInitiativeCommand(imp.Id, "1d20", "gm"));
+
+        var refill = session.RollLog.Single(r => r.Expression == "1d4");
+        var initiative = session.RollLog.Single(r => r.Expression == "1d20");
+        Assert.True(initiative.Timestamp >= refill.Timestamp, "The initiative roll was stamped before the refill's roll that comes first in the log.");
+        Assert.True(session.RollLog.IndexOf(initiative) > session.RollLog.IndexOf(refill));
+    }
+
+    [Fact]
     public async Task TheCommand_AHazardWhoseJoinFails_IsSkipped_AndLeavesNoRollNorLineNorPlaceInTheOrder_Async()
     {
         var campaignId = Guid.NewGuid().ToString();

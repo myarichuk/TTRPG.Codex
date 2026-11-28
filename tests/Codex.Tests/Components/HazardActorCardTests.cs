@@ -12,7 +12,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Codex.Tests.Components;
 
 /// <summary>A complex hazard is an actor at the table (Hidden, linked to its placement), and its card is the GM's only. It has no creature numbers: a creature's sheet rules
-/// would print an "Initiative +0" and an armor class from an empty sheet next to the hazard's real roll, so the card shows what is true of a hazard (its name and its hit points).</summary>
+/// would print an "Initiative +0" and an armor class from an empty sheet next to the hazard's real roll, so the card shows what is true of a hazard: its name and hit points, and
+/// the armor class, damage threshold, immunities and initiative bonus the hazard type names, worded in the reader's language.</summary>
 public class HazardActorCardTests : ComponentTestBase
 {
     public HazardActorCardTests()
@@ -26,9 +27,9 @@ public class HazardActorCardTests : ComponentTestBase
 
     private static Dictionary<string, object> Sheet() => new() { ["initiative"] = 8L, ["armorClass"] = 15L };
 
-    private IRenderedComponent<TableCard> Card(ActorDocument actor)
+    private IRenderedComponent<TableCard> Card(ActorDocument actor, string culture = "en")
     {
-        var system = Srd();
+        var system = Srd().Localize(culture);
         var engine = new SheetRuleEngine(system, NullEntryResolver.Instance);
         return Render<TableCard>(p => p
             .Add(x => x.Campaign, new CampaignDocument { Id = "camp-1", SystemId = "srd5e" })
@@ -66,7 +67,27 @@ public class HazardActorCardTests : ComponentTestBase
         Assert.Contains("poison", stats);
         Assert.Contains("+8", stats);
         Assert.DoesNotContain("+0", cut.Markup);
-        Assert.DoesNotContain("AC", stats);
+        // The armor class is named by the hazard type's own field, whatever the creature type calls its own.
+        var hazardType = Srd().EntityTypes.Single(t => t.Hazard != null);
+        var armorField = hazardType.Fields.Single(f => f.Key == "armorClass");
+        Assert.Contains((armorField.Abbreviation ?? armorField.Label).Replace(" ", string.Empty) + "17", stats.Replace(" ", string.Empty));
+    }
+
+    [Theory]
+    [InlineData("ru", new[] { "Класс Брони", "Порог урона", "Иммунитеты", "Бонус к инициативе" }, "яд", new[] { "Armor Class", "Damage Threshold", "Immunities", "Initiative", "poison" })]
+    [InlineData("he", new[] { "דרגת שריון", "סף נזק", "חסינויות", "בונוס ליוזמה" }, "רעל", new[] { "Armor Class", "Damage Threshold", "Immunities", "Initiative", "poison" })]
+    public void AHazardsCard_NamesItsNumbersAndImmunities_InTheReadersLanguage(string culture, string[] labels, string immunity, string[] english)
+    {
+        Services.AddSingleton(Codex.Localization.Localizer.For(culture));
+        var link = new HazardActorLink { RegionId = "r", LocationId = "p", Entry = "hazard/rolling-stone" };
+        var sheet = new Dictionary<string, object> { ["armorClass"] = 17L, ["damageThreshold"] = 10L, ["immunities"] = new List<object> { "poison" }, ["initiative"] = 8L };
+
+        var cut = Card(new ActorDocument { Id = "stone", Name = "Rolling Stone", Kind = ActorKind.Monster, Visibility = ActorVisibility.Hidden, Hazard = link, Sheet = sheet }, culture);
+
+        var stats = cut.Find(Id("table-card-stats")).TextContent;
+        foreach (var label in labels) Assert.Contains(label, stats);
+        Assert.Contains(immunity, stats);
+        foreach (var word in english) Assert.DoesNotContain(word, stats);
     }
 
     [Fact]

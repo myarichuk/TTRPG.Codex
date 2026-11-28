@@ -137,6 +137,35 @@ public class EncountersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task TheSummary_IsolatesEachName_SoACountStaysAfterAHebrewName()
+    {
+        await StoredAsync("Ambush", "vault", PreparedStatus.Ready, new PreparedLine { Kind = PreparedLineKind.Creature, EntryType = "monster", EntryId = "bandit", Name = "שודד", Count = 3 }, EncounterWorld.Cast("npc-1", "Wendel Tarr"));
+
+        var he = Draw(culture: "he");
+
+        he.WaitForState(() => he.FindAll(Id("encounter-summary")).Count == 1, Patience);
+        var summary = he.Find(Id("encounter-summary"));
+        // Each name is its own bdi and the count is outside them, in the line's own text. No bdi wraps the whole line: that would read as left to right and reverse a Hebrew list.
+        Assert.Equal(new[] { "שודד", "Wendel Tarr" }, summary.QuerySelectorAll("bdi").Select(b => b.TextContent).ToArray());
+        Assert.All(summary.QuerySelectorAll("bdi"), b => Assert.Equal("encounter-summary", b.ParentElement!.GetAttribute("data-testid")));
+        Assert.Equal("שודד ×3, Wendel Tarr", summary.TextContent);
+        Assert.Contains("</bdi> ×3, <bdi>", summary.InnerHtml);
+    }
+
+    [Fact]
+    public async Task TheSummary_InEnglish_ReadsAsBefore_WithEachNameInItsOwnBdi()
+    {
+        await StoredAsync("Ambush", "vault", PreparedStatus.Ready, EncounterWorld.Bandits(3), EncounterWorld.Cast("npc-1", "Wendel Tarr"));
+
+        var en = Draw();
+
+        en.WaitForState(() => en.FindAll(Id("encounter-summary")).Count == 1, Patience);
+        Assert.Equal("Bandit ×3, Wendel Tarr", en.Find(Id("encounter-summary")).TextContent);
+        Assert.Equal(2, en.Find(Id("encounter-summary")).QuerySelectorAll("bdi").Length);
+        Assert.Empty(en.Find(Id("encounter-summary")).QuerySelectorAll("bdi bdi"));
+    }
+
+    [Fact]
     public async Task TheList_FiltersByPlaceAndStatus_AndSearchesByName_AndSaysHowManyItShows()
     {
         await StoredAsync("Ambush in the cellar", "cellar", PreparedStatus.Ready);

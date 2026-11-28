@@ -57,7 +57,8 @@ public class WorldProposalEncounterTests : ComponentTestBase
         Assert.Contains("Encounters", cut.Markup);
         var encounter = entries.Single(e => e.QuerySelector(".wb-entry-name")!.TextContent == "Ambush in the cellar");
         Assert.Contains("Set in Wine cellar", encounter.QuerySelector(".wb-entry-detail")!.TextContent);
-        Assert.Equal("Bandit ×3, Cask mimic", encounter.QuerySelector(".wb-entry-pitch")!.TextContent);
+        // Each name sits in the Unicode isolates, so the count stays after it in any script; the text is otherwise as before.
+        Assert.Equal("⁨Bandit⁩ ×3, ⁨Cask mimic⁩", encounter.QuerySelector(".wb-entry-pitch")!.TextContent);
         var ticks = entries.ToDictionary(e => e.QuerySelector(".wb-entry-name")!.TextContent, e => e.QuerySelector(Id("world-proposal-tick"))!.HasAttribute("checked"));
         Assert.True(ticks["Ambush in the cellar"]);
         Assert.True(ticks["Wolves"]);
@@ -104,6 +105,24 @@ public class WorldProposalEncounterTests : ComponentTestBase
         Open(cut, "Rats");
 
         Assert.Contains("nothing (every hazard there joins)", cut.Find(Id("world-encounter-leftout")).TextContent);
+    }
+
+    [Fact]
+    public void InHebrew_TheListLineWrapsEachNameInTheIsolates_AndTheService_DoesTheSameForTheLineupBeforeAnEdit()
+    {
+        var bundle = new WorldBundle();
+        bundle.Drafts.Add(new WorldDraft
+        {
+            Ref = "f", Kind = DraftKinds.Encounter, Name = "Ambush", OutlineName = "Ambush", Status = "ready",
+            Lineup = { new DraftLine { Entry = "monster/bandit", Type = "monster", Id = "bandit", Count = 3, Name = "שודד" }, new DraftLine { Entry = "monster/wolf", Type = "monster", Id = "wolf", Count = 1, Name = "זאב" } }
+        });
+
+        var cut = Draw(bundle, "he");
+
+        Assert.Equal("⁨שודד⁩ ×3, ⁨זאב⁩", cut.Find(".wb-entry-pitch").TextContent);
+        var plan = new Codex.Persistence.PreparedEncounterDocument { Lines = { new Codex.Persistence.PreparedLine { Kind = Codex.Persistence.PreparedLineKind.Creature, EntryType = "monster", EntryId = "bandit", Name = "שודד", Count = 3 } } };
+        Assert.Equal("⁨שודד⁩ ×3", Codex.Web.Services.PreparedEncounterService.ShownSummary(plan));
+        Assert.Equal("שודד ×3", Codex.Web.Services.PreparedEncounterService.Summary(plan));
     }
 
     [Fact]

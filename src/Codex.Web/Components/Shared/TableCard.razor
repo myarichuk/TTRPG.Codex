@@ -410,7 +410,9 @@
     /// read from the numbers the actor was seeded with and named by the hazard type's own field labels. A hazard without one of them prints nothing for it.</summary>
     private IEnumerable<(string Label, string Value, string? Title)> HazardStats()
     {
-        if (Definition?.EntityTypes.FirstOrDefault(t => t.Hazard != null) is not { Hazard: { } hazard } type) yield break;
+        // The type of the hazard's own entry, so a system with two hazard types reads the right fields; the first hazard type when the entry names none.
+        var own = Actor.Hazard?.Entry.Split('/')[0] is { Length: > 0 } entryType ? Definition?.EntityTypes.FirstOrDefault(t => t.Hazard != null && string.Equals(t.Type, entryType, StringComparison.OrdinalIgnoreCase)) : null;
+        if ((own ?? Definition?.EntityTypes.FirstOrDefault(t => t.Hazard != null)) is not { Hazard: { } hazard } type) yield break;
         string LabelOf(string key) => type.Fields.FirstOrDefault(f => f.Key == key) is { } field ? field.Abbreviation ?? field.Label : key;
 
         if (hazard.Durability?.ArmorClass is { Length: > 0 } armor && YamlValues.GetInt(Actor.Sheet, armor) is { } armorClass)
@@ -425,7 +427,8 @@
 
         if (hazard.Durability?.Immunities is { Length: > 0 } immunities && Actor.Sheet.TryGetValue(immunities, out var raw) && raw is System.Collections.IEnumerable list and not string)
         {
-            var named = list.Cast<object?>().Select(i => i?.ToString()).Where(i => !string.IsNullOrWhiteSpace(i)).ToList();
+            // The labels come from the localized definition; the stored immunity names ("poison") go through its own word list the same way.
+            var named = list.Cast<object?>().Select(i => i?.ToString()).Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => Definition!.DisplayValue(i!)).ToList();
             if (named.Count > 0) yield return (LabelOf(immunities), string.Join(", ", named), null);
         }
 

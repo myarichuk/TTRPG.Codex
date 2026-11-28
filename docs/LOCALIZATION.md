@@ -77,6 +77,8 @@ What is translated today (all machine-drafted; the English text stays authoritat
 | Rules text and names: creatures, magic items, equipment | yes | yes (own draft) |
 | Hazards: names of the eight SRD ones (`srd-5.2.1-<lang>`); names and text of the two homebrew ones (`codex-hazards-<lang>`) | yes | yes |
 
+A translation pack cannot change what a restated row says outside its words: for a collection property the loader keeps the original's value for every key of a row but the words (`name`, `text`, `description`, `action`, `needs`, `lasts`, `area`, `depth`, `severity`; nested rows, such as a feature's `options`, are held to the same), drops a property whose number of rows differs, and logs a warning naming the pack, entry and property. A key a translation leaves out is copied from the original without a warning, so a row can be restated with its words only. A hazard's `conditions` rows name a condition in `name`; that stays a word to the guard, so keep it as written.
+
 The srd5e species `lineages` rows (elf, gnome, goliath, tiefling, dragonborn) and the Circle of the Land's land `options` are translated in both packs: the overlay replaces the whole property and `EntryDisplay.Row` matches rows by index, so a translation must list every row, in the English order, with `name` and `description` only (never `choose`). The Forged in the Dark SRD (`fitd-srd`) has `system.ru.yaml` / `system.he.yaml` and the packs `srd-fitd-2017-ru` / `-he` (machine drafts, terms in [i18n-glossary.md](i18n-glossary.md)); sheet-kind labels (tracks, action rows, layout sections) have no translation section yet, so their words sit under `values`.
 
 Hebrew terminology follows the community Hebrew SRD (5esrd.co.il) as a vocabulary reference only: see

@@ -557,7 +557,12 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
     public void Apply(CampaignRuntime runtime)
     {
         _result = runtime.DiceRoller.Roll(Expression);
-        var entry = new RollLogEntry
+
+        // Logged once the actor is in the order, so a set that fails leaves no roll for an actor that did not join. The entry is made after the set, so its time is
+        // not earlier than the rolls the set's refill logged before it.
+        _set = new SetInitiativeCommand(ActorId, _result.Total, TieBreak, RollerUserId);
+        _set.Apply(runtime);
+        runtime.RecordRoll(new RollLogEntry
         {
             ActorId = ActorId,
             RollerUserId = RollerUserId,
@@ -568,12 +573,7 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
             Dropped = _result.Dropped.ToList(),
             Modifier = _result.Modifier,
             CheckDieIndex = _result.CheckDieIndex
-        };
-
-        // Logged once the actor is in the order, so a set that fails leaves no roll for an actor that did not join.
-        _set = new SetInitiativeCommand(ActorId, _result.Total, TieBreak, RollerUserId);
-        _set.Apply(runtime);
-        runtime.RecordRoll(entry);
+        });
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) =>

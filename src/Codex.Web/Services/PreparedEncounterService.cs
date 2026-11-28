@@ -860,5 +860,16 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
 
     /// <summary>"Bandit ×3, Wendel Tarr": every line by its stored name, a count after a creature that comes more than once.</summary>
     public static string Summary(PreparedEncounterDocument plan) =>
-        string.Join(", ", plan.Lines.Select(l => l.Kind == PreparedLineKind.Creature && l.Count > 1 ? $"{l.Name} ×{l.Count}" : l.Name).Where(n => n.Length > 0));
+        string.Join(", ", SummaryParts(plan).Select(p => p.Count > 1 ? $"{p.Name} ×{p.Count}" : p.Name));
+
+    /// <summary><see cref="Summary"/> for a screen: each name in the Unicode isolates (U+2068 and U+2069), so a count stays after a Hebrew name instead of showing as "3×". Not for search or the AI tools.</summary>
+    public static string ShownSummary(PreparedEncounterDocument plan) => Shown(SummaryParts(plan));
+
+    /// <summary>Names and counts as "Bandit ×3, Wendel Tarr", each name isolated.</summary>
+    public static string Shown(IEnumerable<(string Name, int Count)> parts) =>
+        string.Join(", ", parts.Select(p => "⁨" + p.Name + "⁩" + (p.Count > 1 ? $" ×{p.Count}" : string.Empty)));
+
+    /// <summary>The lines <see cref="Summary"/> prints, each as a name and the count that follows it (1 when none is printed). The list draws them itself, so it can isolate each name.</summary>
+    public static IReadOnlyList<(string Name, int Count)> SummaryParts(PreparedEncounterDocument plan) =>
+        plan.Lines.Select(l => (l.Name, Count: l.Kind == PreparedLineKind.Creature && l.Count > 1 ? l.Count : 1)).Where(p => p.Name.Length > 0).ToList();
 }

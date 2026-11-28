@@ -40,6 +40,7 @@ public sealed record StartPreparedEncounterCommand(
     private readonly List<string> _joinedHazards = new();
     private readonly List<string> _skippedHazards = new();
     private readonly List<string> _skipped = new();
+    private readonly List<string> _halfApplied = new();
 
     /// <summary>Once applied: why nothing changed, or null when the encounter started.</summary>
     public PreparedStartRefusal? Refusal { get; private set; }
@@ -61,8 +62,9 @@ public sealed record StartPreparedEncounterCommand(
     public IReadOnlyList<string> SkippedHazards => _skippedHazards;
 
     // Counters that refill on entering the order change the actor's state: each inner roll reports them (SetInitiativeCommand), and they are persisted.
+    // An actor whose join threw after its apply began is skipped, but a refill may already have changed its counters, so it is named too (see the catch blocks).
     public IReadOnlyCollection<string> AffectedActorIds =>
-        _rolls.SelectMany(r => r.AffectedActorIds).Concat(_hazardJoins.SelectMany(j => j.AffectedActorIds)).Distinct().ToArray();
+        _rolls.SelectMany(r => r.AffectedActorIds).Concat(_hazardJoins.SelectMany(j => j.AffectedActorIds)).Concat(_halfApplied).Distinct().ToArray();
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -105,25 +107,29 @@ public sealed record StartPreparedEncounterCommand(
         {
             // Everything that can fail for one actor (its sheet, a die the system wrote badly) skips that actor and no one else: the numbers are worked out before the roll,
             // and the roll is logged only after the actor has joined the order, so a skipped actor leaves no roll and no place in the order.
+            RollInitiativeCommand? roll = null;
             try
             {
                 var bonus = TableInitiative.Bonus(system, engine, () => runtime.LiveSheetOf(doc), () => runtime.LinkedFor(doc.Sheet));
-                var roll = new RollInitiativeCommand(id, TableInitiative.Expression(die, bonus), RollerUserId, TableInitiative.TieBreak(system, doc.Sheet));
+                roll = new RollInitiativeCommand(id, TableInitiative.Expression(die, bonus), RollerUserId, TableInitiative.TieBreak(system, doc.Sheet));
                 roll.Apply(runtime);
                 _rolls.Add(roll);
             }
             catch (Exception)
             {
                 _skipped.Add(id);
+                // Once the roll's apply was entered, the failure may have come after a refill changed some counters (the first refilled, the next threw), or before any did. The actor
+                // is not in the order either way; it is named as affected so a changed state is saved, and an unchanged one is saved again harmlessly.
+                if (roll != null) _halfApplied.Add(id);
             }
         }
 
         // The complex hazards take their turn in the order after the creatures, each as the console's quick-add does it: the die with the hazard's own bonus, rolled in secret.
         foreach (var hazard in hazardsHeld)
         {
+            var join = new JoinInitiativeCommand(hazard.ActorId, TableInitiative.Expression(die, hazard.Bonus), RollerUserId);
             try
             {
-                var join = new JoinInitiativeCommand(hazard.ActorId, TableInitiative.Expression(die, hazard.Bonus), RollerUserId);
                 join.Apply(runtime);
                 _hazardJoins.Add(join);
                 _joinedHazards.Add(hazard.ActorId);
@@ -131,6 +137,7 @@ public sealed record StartPreparedEncounterCommand(
             catch (Exception)
             {
                 _skippedHazards.Add(hazard.ActorId);
+                _halfApplied.Add(hazard.ActorId);
             }
         }
 
