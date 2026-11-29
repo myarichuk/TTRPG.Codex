@@ -269,4 +269,6 @@
   <data name="Event.Encounter.NotJoined" xml:space="preserve"><value>{1, plural, one{יצור אחד מתוך {0} לא הצטרף.} two{שני יצורים מתוך {0} לא הצטרפו.} other{# יצורים מתוך {0} לא הצטרפו.}}</value></data>
   <data name="Event.Encounter.StartRefused" xml:space="preserve"><value>מפגש הקרב {0} לא התחיל: מפגש קרב כבר מתנהל.</value></data>
   <data name="Event.Encounter.StartEmpty" xml:space="preserve"><value>מפגש הקרב {0} לא התחיל: אף אחד ממנו אינו ליד השולחן.</value></data>
+  <data name="Event.Encounter.Added" xml:space="preserve"><value>מפגש הקרב {0} נוסף לקרב.</value></data>
+  <data name="Event.Encounter.AddRefused" xml:space="preserve"><value>מפגש הקרב {0} לא נוסף: אין מפגש קרב מתנהל.</value></data>
 </root>

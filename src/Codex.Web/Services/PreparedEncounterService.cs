@@ -69,7 +69,8 @@ public enum EncounterStartProblem
     NotFound,         // no such plan in this campaign
     Invalid,          // the plan's check has errors (Check says which)
     EncounterRunning, // an encounter with participants is running ("End the current encounter first")
-    Busy,             // another start of a plan in this campaign is under way
+    NoEncounterRunning, // adding to a fight, and none with participants is running (it may have ended since the click)
+    Busy,            // another start of a plan in this campaign is under way
     NobodyJoined,     // no line made or named anyone who could join
     TableClosed,      // the table ended while the creatures were being made
     Failed            // the start command threw; logged
@@ -81,6 +82,10 @@ public enum EncounterStartProblem
 public sealed record EncounterStart(bool Started, EncounterStartProblem? Problem, string? EncounterId, int Joined, IReadOnlyList<string> NotJoined,
     bool RunNotRecorded = false, EncounterCheck? Check = null, int JoinedHazards = 0)
 {
+    /// <summary>Adding to a fight only: the plan names of the lines whose actor was already fighting (a cast member the fight holds). They were not rolled again and are not in
+    /// <see cref="NotJoined"/>. Empty for a start.</summary>
+    public IReadOnlyList<string> AlreadyIn { get; init; } = Array.Empty<string>();
+
     public string? ProblemKey => Problem is { } p ? "Combat.Prepared.Refused." + p : null;
 
     public static EncounterStart Refused(EncounterStartProblem problem, EncounterCheck? check = null) => new(false, problem, null, 0, Array.Empty<string>(), false, check);
@@ -414,7 +419,15 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     /// <summary>Starts a plan at the table (ENCOUNTER_BUILDER_DESIGN.md 4.2): its creatures are made on the cast (Unknown, or Hidden for a line that starts hidden),
     /// its cast members are named as they are, and on the loop the encounter takes the plan's place and everyone rolls initiative. Then the plan is marked as run.
     /// Any status may be started (the table's menu leaves Drafts out). <paramref name="id"/> is a plan id or its route.</summary>
-    public async Task<EncounterStart> StartAsync(CampaignDocument campaign, CampaignAccess access, string id)
+    public Task<EncounterStart> StartAsync(CampaignDocument campaign, CampaignAccess access, string id) => RunAsync(campaign, access, id, addToRunning: false);
+
+    /// <summary>Adds a plan to the fight under way (ENCOUNTER_BUILDER_DESIGN.md 21): the same work as <see cref="StartAsync"/> (one shared core), but it needs an encounter with
+    /// participants (<see cref="EncounterStartProblem.NoEncounterRunning"/> when none runs) and leaves the fight's place and plan as they are. A copy is never numbered like
+    /// one already fighting, a cast member already in the order is named in <see cref="EncounterStart.AlreadyIn"/> and not rolled again, and the plan is marked as run with the
+    /// running encounter's id. <paramref name="id"/> is a plan id or its route.</summary>
+    public Task<EncounterStart> AddToFightAsync(CampaignDocument campaign, CampaignAccess access, string id) => RunAsync(campaign, access, id, addToRunning: true);
+
+    private async Task<EncounterStart> RunAsync(CampaignDocument campaign, CampaignAccess access, string id, bool addToRunning)
     {
         if (!access.IsDm || access.SystemMissing) return EncounterStart.Refused(EncounterStartProblem.NotAllowed);
         if (cast == null || runtimes?.TryGet(access.CampaignId) == null) return EncounterStart.Refused(EncounterStartProblem.NoTable);
@@ -425,8 +438,8 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         // The table can end during any await, so the runtime is never taken as there.
         EncounterStartProblem? Early() =>
             runtimes.TryGet(access.CampaignId) is not { } live ? EncounterStartProblem.NoTable
-            : live.Snapshot.Encounter is { Participants.Count: > 0 } ? EncounterStartProblem.EncounterRunning
-            : null;
+            : (live.Snapshot.Encounter is { Participants.Count: > 0 }) == addToRunning ? null
+            : addToRunning ? EncounterStartProblem.NoEncounterRunning : EncounterStartProblem.EncounterRunning;
 
         if (Early() is { } early) return EncounterStart.Refused(early);
 
@@ -450,8 +463,46 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             // first, and only when there is more than one of them. Hidden copies take the numbers after (their names are the GM's alone), whatever order the lines are in.
             var visible = creatures.Where(l => !l.StartsHidden).GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Sum(l => l.Count));
             var totals = creatures.GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Sum(l => l.Count));
-            var nextVisible = totals.Keys.ToDictionary(k => k, _ => 1);
-            var nextHidden = totals.Keys.ToDictionary(k => k, k => visible.GetValueOrDefault(k) + 1);
+
+            // Adding to a fight: a copy must not repeat a name already fighting. For each kind, the highest number among the order's actors that players can see (a bare name counts as
+            // one) and among all of them. A visible new copy goes after the first only, so a hidden actor's number never moves a visible name (which would tell players it is there); a
+            // hidden new copy goes after everything. The one thing left over: a visible copy may share a number with a Hidden one already fighting, which only the GM sees.
+            var alreadyIn = new List<string>();
+            var alreadyInActors = new HashSet<string>(StringComparer.Ordinal);
+            var seenVisible = totals.Keys.ToDictionary(k => k, _ => 0);
+            var seenAll = totals.Keys.ToDictionary(k => k, _ => 0);
+            var fighting = addToRunning && runtimes.TryGet(access.CampaignId)?.Snapshot.Encounter is { } order
+                ? order.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            if (fighting.Count > 0)
+            {
+                var inOrder = fighting.Select(f => reads.Cast.GetValueOrDefault(f)).OfType<ActorDocument>().Where(a => !a.Retired).ToList();
+                foreach (var kind in creatures.GroupBy(KeyOf))
+                {
+                    var first = kind.First();
+                    if (reads.Lookup(first.EntryType, first.EntryId, first.IsHomebrew) is not { } entry) continue;
+                    // The name AddToCastAsync gives its copies, which is the blueprint's, not the Library entry's.
+                    var baseName = cast.Blueprint(entry, campaign, system)?.Name ?? first.Name;
+                    foreach (var actor in inOrder)
+                    {
+                        // Every copy counts by its real name for the hidden ones. For a visible number only the name players see counts: an Unknown actor shows its public
+                        // name (or none), and its real name must not move a visible number or it would tell players what that stranger is.
+                        var number = NumberOf(actor.Name, baseName);
+                        if (number > 0) seenAll[kind.Key] = Math.Max(seenAll[kind.Key], number);
+                        var shown = actor.Visibility switch
+                        {
+                            ActorVisibility.Hidden => null,
+                            ActorVisibility.Unknown => actor.PublicName,
+                            _ => actor.Name
+                        };
+                        var seen = string.IsNullOrWhiteSpace(shown) ? 0 : NumberOf(shown, baseName);
+                        if (seen > 0) seenVisible[kind.Key] = Math.Max(seenVisible[kind.Key], seen);
+                    }
+                }
+            }
+
+            var nextVisible = totals.Keys.ToDictionary(k => k, k => seenVisible[k] + 1);
+            var nextHidden = totals.Keys.ToDictionary(k => k, k => Math.Max(seenAll[k], seenVisible[k] + visible.GetValueOrDefault(k)) + 1);
             foreach (var line in plan.Lines)
             {
                 if (line.Kind == PreparedLineKind.Creature)
@@ -464,9 +515,10 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                         continue;
                     }
 
+                    // A copy is numbered when there is more than one of its kind, or (adding to a fight) one of its kind already fights.
                     int? from = line.StartsHidden
-                        ? totals[key] > 1 ? nextHidden[key] : null
-                        : visible[key] > 1 ? nextVisible[key] : null;
+                        ? totals[key] > 1 || seenAll[key] > 0 ? nextHidden[key] : null
+                        : visible[key] > 1 || seenVisible[key] > 0 ? nextVisible[key] : null;
                     IReadOnlyList<ActorDocument> made;
                     try
                     {
@@ -494,8 +546,10 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                 {
                     if (!string.IsNullOrEmpty(line.ActorId) && reads.Cast.TryGetValue(line.ActorId, out var member) && !member.Retired)
                     {
+                        // Still handed to the command, which leaves an actor that is in the order alone (the order may have changed since); named here so the GM is told.
                         ids.Add(member.Id);
                         names[member.Id] = member.Name;
+                        if (fighting.Contains(member.Id) && alreadyInActors.Add(member.Id)) alreadyIn.Add(line.Name);
                     }
                     else
                     {
@@ -577,7 +631,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             EncounterStart Stopped(EncounterStartProblem problem, IEnumerable<string>? skipped = null) =>
-                new(false, problem, null, 0, notJoined.Concat((skipped ?? []).Select(s => names.GetValueOrDefault(s, s))).ToList());
+                new(false, problem, null, 0, notJoined.Concat((skipped ?? []).Select(s => names.GetValueOrDefault(s, s))).ToList()) { AlreadyIn = alreadyIn.ToList() };
+
+            // What the loop found already in the order that this call did not (the order changed since it was read). A reused cast member is named by its plan name above, and by
+            // its own name here.
+            void NoteAlreadyIn(IEnumerable<string> actorIds)
+            {
+                foreach (var actorId in actorIds)
+                {
+                    if (alreadyInActors.Add(actorId)) alreadyIn.Add(names.GetValueOrDefault(actorId, actorId));
+                }
+            }
 
             if (ids.Count == 0 && hazardJoins.Count == 0)
             {
@@ -593,7 +657,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             var (_, place, placeName, _, _) = FindPlace(reads.Regions, plan);
-            var command = new StartPreparedEncounterCommand(plan.Id, plan.Name, place?.Id, placeName ?? string.Empty, ids, access.UserId, hazardJoins);
+            var command = new StartPreparedEncounterCommand(plan.Id, plan.Name, place?.Id, placeName ?? string.Empty, ids, access.UserId, hazardJoins, addToRunning);
             try
             {
                 await runtime.EnqueueAsync(command);
@@ -615,8 +679,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             if (command.Refusal is { } refusal)
             {
                 await CleanUpAsync();
-                return Stopped(refusal == PreparedStartRefusal.EncounterRunning ? EncounterStartProblem.EncounterRunning : EncounterStartProblem.NobodyJoined, command.Skipped.Concat(command.SkippedHazards));
+                NoteAlreadyIn(command.AlreadyIn);
+                var problem = refusal switch
+                {
+                    PreparedStartRefusal.EncounterRunning => EncounterStartProblem.EncounterRunning,
+                    PreparedStartRefusal.NoEncounterRunning => EncounterStartProblem.NoEncounterRunning,
+                    _ => EncounterStartProblem.NobodyJoined
+                };
+                return Stopped(problem, command.Skipped.Concat(command.SkippedHazards));
             }
+
+            NoteAlreadyIn(command.AlreadyIn);
 
             // A hazard that did not join is no creature the GM would keep on the cast: its actor goes, so its place offers it again. It is named to the GM like a creature.
             foreach (var skipped in command.SkippedHazards)
@@ -644,7 +717,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             if (!marked) logger?.LogWarning("Prepared encounter {Plan} started but could not be marked as run", plan.Id);
-            return new EncounterStart(true, null, command.EncounterId, command.Joined.Count + command.JoinedHazards.Count, notJoined, !marked, null, command.JoinedHazards.Count);
+            return new EncounterStart(true, null, command.EncounterId, command.Joined.Count + command.JoinedHazards.Count, notJoined, !marked, null, command.JoinedHazards.Count) { AlreadyIn = alreadyIn.ToList() };
         }
         finally
         {
@@ -818,6 +891,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         Kind = PreparedLineKind.Creature, EntryType = entry.EntryType, EntryId = entry.EntryId, IsHomebrew = entry.IsHomebrew, Name = entry.Name,
         Count = Math.Clamp(entry.Count, 1, MaxCount), Note = entry.Note
     };
+
+    /// <summary>The number a copy named <paramref name="actorName"/> has among the copies of <paramref name="baseName"/>: 1 for the bare name, N for "name N", 0 when it is not one of
+    /// them ("Bandit Captain" is no Bandit).</summary>
+    public static int NumberOf(string actorName, string baseName)
+    {
+        if (string.Equals(actorName, baseName, StringComparison.Ordinal)) return 1;
+        return actorName.StartsWith(baseName + " ", StringComparison.Ordinal)
+               && int.TryParse(actorName.AsSpan(baseName.Length + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n > 0
+            ? n
+            : 0;
+    }
 
     /// <summary>The key a creature line shares with <see cref="BestiaryEntry.Key"/>.</summary>
     public static string KeyOf(PreparedLine line) => $"{(line.IsHomebrew ? "homebrew" : "pack")}:{line.EntryType}:{line.EntryId}";

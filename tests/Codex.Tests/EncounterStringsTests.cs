@@ -51,7 +51,8 @@ public class EncounterStringsTests
         Assert.Equal("התחלת מפגש קרב", he.Get("Combat.StartEncounter"));
         Assert.Contains("מפגש קרב", he.Get("Combat.NoEncounterHint"));
         // A bare "the encounter" in the table's messages is the session in Hebrew: they name the encounter in full.
-        foreach (var key in new[] { "Combat.Prepared.Started", "Combat.Prepared.StartedSome", "Combat.Prepared.RunNotRecorded", "Combat.Prepared.Refused.TableClosed", "Event.Encounter.Ended", "Event.Encounter.StartRefused", "Event.Encounter.StartEmpty" })
+        foreach (var key in new[] { "Combat.Prepared.Started", "Combat.Prepared.StartedSome", "Combat.Prepared.RunNotRecorded", "Combat.Prepared.Refused.TableClosed", "Event.Encounter.Ended", "Event.Encounter.StartRefused", "Event.Encounter.StartEmpty",
+                     "Combat.Prepared.Added", "Combat.Prepared.AddedSome", "Event.Encounter.Added", "Event.Encounter.AddRefused" })
             Assert.Contains("מפגש הקרב", he.Get(key, 1, "x"));
         Assert.Contains("מפגש קרב", he.Get("Event.Encounter.None"));
         Assert.Contains("מפגש קרב", he.Get("Event.Type.EncounterEnded"));

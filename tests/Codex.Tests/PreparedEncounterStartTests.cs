@@ -17,7 +17,7 @@ namespace Codex.Tests;
 /// loop, and the service that makes the creatures, hands them over and marks the plan as run. Real runtime, real actor store (embedded Raven), the real SRD definition.
 /// </summary>
 [Collection("RavenDb")]
-public class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>, IDisposable
+public partial class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
 

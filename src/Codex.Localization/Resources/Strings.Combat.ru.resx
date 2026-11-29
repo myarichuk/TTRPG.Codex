@@ -357,4 +357,15 @@
   <data name="Combat.Prepared.Refused.Failed" xml:space="preserve"><value>Не удалось начать столкновение.</value></data>
   <data name="Combat.Prepared.ConfirmBoth" xml:space="preserve"><value>Начать «{0}»? В бой вступают {1, plural, one{# существо} few{# существа} many{# существ} other{# существа}} и {2, plural, one{# опасность} few{# опасности} many{# опасностей} other{# опасности}}. Все бросают инициативу.</value></data>
   <data name="Combat.Prepared.ConfirmHazards" xml:space="preserve"><value>Начать «{0}»? {1, plural, one{В бой вступает # опасность и бросает инициативу.} few{В бой вступают # опасности и бросают инициативу.} many{В бой вступают # опасностей и бросают инициативу.} other{В бой вступают # опасности и бросают инициативу.}}</value></data>
+  <data name="Combat.Prepared.OpenAdd" xml:space="preserve"><value>Добавить столкновение</value></data>
+  <data name="Combat.Prepared.AddConfirmTitle" xml:space="preserve"><value>Добавить столкновение к бою</value></data>
+  <data name="Combat.Prepared.AddConfirm" xml:space="preserve"><value>Добавить «{0}» к бою? {1, plural, one{В бой вступает # существо и бросает инициативу.} few{В бой вступают # существа и бросают инициативу.} many{В бой вступают # существ и бросают инициативу.} other{В бой вступают # существа и бросают инициативу.}} Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.AddConfirmHazards" xml:space="preserve"><value>Добавить «{0}» к бою? {1, plural, one{В бой вступает # опасность и бросает инициативу.} few{В бой вступают # опасности и бросают инициативу.} many{В бой вступают # опасностей и бросают инициативу.} other{В бой вступают # опасности и бросают инициативу.}} Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.AddConfirmBoth" xml:space="preserve"><value>Добавить «{0}» к бою? В бой вступают {1, plural, one{# существо} few{# существа} many{# существ} other{# существа}} и {2, plural, one{# опасность} few{# опасности} many{# опасностей} other{# опасности}}. Все бросают инициативу. Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Combat.Prepared.AddLabel" xml:space="preserve"><value>Добавить к бою: {0}</value></data>
+  <data name="Combat.Prepared.Added" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою.</value></data>
+  <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою. Не вступили в бой: {1}.</value></data>
+  <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>Уже в бою: {0}.</value></data>
+  <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>Добавить некуда: столкновение не идёт.</value></data>
 </root>

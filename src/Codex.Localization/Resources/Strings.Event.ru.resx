@@ -269,4 +269,6 @@
   <data name="Event.Encounter.NotJoined" xml:space="preserve"><value>{1, plural, one{# существо из «{0}» не вступило в бой.} few{# существа из «{0}» не вступили в бой.} many{# существ из «{0}» не вступили в бой.} other{# существа из «{0}» не вступили в бой.}}</value></data>
   <data name="Event.Encounter.StartRefused" xml:space="preserve"><value>«{0}» не начато: столкновение уже идёт.</value></data>
   <data name="Event.Encounter.StartEmpty" xml:space="preserve"><value>«{0}» не начато: никого из него нет за столом.</value></data>
+  <data name="Event.Encounter.Added" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою.</value></data>
+  <data name="Event.Encounter.AddRefused" xml:space="preserve"><value>«{0}» не добавлено: столкновение не идёт.</value></data>
 </root>

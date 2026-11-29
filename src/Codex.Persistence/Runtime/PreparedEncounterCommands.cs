@@ -8,8 +8,11 @@ public enum PreparedStartRefusal
     /// <summary>An encounter with participants was already running when the start reached the loop.</summary>
     EncounterRunning,
 
-    /// <summary>None of the actors the start named is at the table (each failed to join).</summary>
-    NobodyAtTable
+    /// <summary>None of the actors the start named is new to the table: each failed to join, or (adding to a fight) was already in the order.</summary>
+    NobodyAtTable,
+
+    /// <summary>Adding to the fight under way, and no encounter with participants was running when the command reached the loop (it ended since the click). Never turned into a fresh start.</summary>
+    NoEncounterRunning
 }
 
 /// <summary>A complex hazard that joins the order when a prepared encounter starts: its actor (Hidden, with the link to its placement, already at the table) and the
@@ -25,6 +28,9 @@ public sealed record PreparedHazardJoin(string ActorId, int Bonus);
 /// A complex hazard (<paramref name="Hazards"/>) joins after the creatures through <see cref="JoinInitiativeCommand"/>, the console's own path: a secret roll with the
 /// hazard's own bonus and a GM-only line. It is never rolled by <see cref="RollInitiativeCommand"/>, whose roll and line a player could see, and the start's own line
 /// never counts it, so a player cannot learn from it that a hidden hazard exists.
+/// With <paramref name="AddToRunning"/> the same command adds the plan to the fight under way instead (ENCOUNTER_BUILDER_DESIGN.md 21): it needs an encounter with participants
+/// (<see cref="PreparedStartRefusal.NoEncounterRunning"/> when none runs, never a quiet fresh start), leaves the fight's place and plan as they are, and never rolls an actor that is
+/// already in the order again (<see cref="SetInitiativeCommand"/> would update its roll); those are named in <see cref="AlreadyIn"/>, not <see cref="Skipped"/>. Whoever had the turn keeps it.
 /// </summary>
 public sealed record StartPreparedEncounterCommand(
     string PreparedId,
@@ -33,16 +39,18 @@ public sealed record StartPreparedEncounterCommand(
     string PlaceLabel,
     IReadOnlyList<string> ActorIds,
     string RollerUserId,
-    IReadOnlyList<PreparedHazardJoin>? Hazards = null) : IRuntimeCommand, IFollowedByEvents
+    IReadOnlyList<PreparedHazardJoin>? Hazards = null,
+    bool AddToRunning = false) : IRuntimeCommand, IFollowedByEvents
 {
     private readonly List<RollInitiativeCommand> _rolls = new();
     private readonly List<JoinInitiativeCommand> _hazardJoins = new();
     private readonly List<string> _joinedHazards = new();
     private readonly List<string> _skippedHazards = new();
     private readonly List<string> _skipped = new();
+    private readonly List<string> _alreadyIn = new();
     private readonly List<string> _halfApplied = new();
 
-    /// <summary>Once applied: why nothing changed, or null when the encounter started.</summary>
+    /// <summary>Once applied: why nothing changed, or null when the encounter started (or the plan joined the fight).</summary>
     public PreparedStartRefusal? Refusal { get; private set; }
 
     /// <summary>Once applied and started: the live encounter's id.</summary>
@@ -50,6 +58,9 @@ public sealed record StartPreparedEncounterCommand(
 
     /// <summary>Once applied: the named actors that are not in the order. Either the table does not hold them, or their roll could not be read.</summary>
     public IReadOnlyList<string> Skipped => _skipped;
+
+    /// <summary>Once applied, adding to a fight: the named actors (a creature or a hazard) that were already in the order. They were not rolled again and are not in <see cref="Skipped"/>.</summary>
+    public IReadOnlyList<string> AlreadyIn => _alreadyIn;
 
     /// <summary>Once applied: the actors that rolled and joined the order.</summary>
     public IReadOnlyList<string> Joined => _rolls.Select(r => r.ActorId).ToList();
@@ -68,15 +79,24 @@ public sealed record StartPreparedEncounterCommand(
 
     public void Apply(CampaignRuntime runtime)
     {
-        if (runtime.ActiveEncounter is { Participants.Count: > 0 })
+        var running = runtime.ActiveEncounter is { Participants.Count: > 0 };
+        if (running != AddToRunning)
         {
-            Refusal = PreparedStartRefusal.EncounterRunning;
+            Refusal = AddToRunning ? PreparedStartRefusal.NoEncounterRunning : PreparedStartRefusal.EncounterRunning;
             return;
         }
 
+        // Read once, before any roll: an actor already in the order is left alone, and the ones this command adds are not "already in" for the next.
+        var inOrder = AddToRunning ? runtime.ActiveEncounter!.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
         var held = new List<(string Id, ActorDocument Doc)>();
         foreach (var id in ActorIds.Distinct(StringComparer.Ordinal))
         {
+            if (inOrder.Contains(id))
+            {
+                _alreadyIn.Add(id);
+                continue;
+            }
+
             if (runtime.GetActorDocument(id) is not { } doc || doc.Retired || runtime.GetEntity(id) == null)
             {
                 _skipped.Add(id);
@@ -89,6 +109,12 @@ public sealed record StartPreparedEncounterCommand(
         var hazardsHeld = new List<PreparedHazardJoin>();
         foreach (var hazard in (Hazards ?? Array.Empty<PreparedHazardJoin>()).DistinctBy(h => h.ActorId, StringComparer.Ordinal))
         {
+            if (inOrder.Contains(hazard.ActorId))
+            {
+                _alreadyIn.Add(hazard.ActorId);
+                continue;
+            }
+
             if (runtime.GetActorDocument(hazard.ActorId) is not { } doc || doc.Retired || runtime.GetEntity(hazard.ActorId) == null) _skippedHazards.Add(hazard.ActorId);
             else hazardsHeld.Add(hazard);
         }
@@ -148,8 +174,13 @@ public sealed record StartPreparedEncounterCommand(
             return;
         }
 
-        encounter.PreparedEncounterId = PreparedId;
-        if (!string.IsNullOrWhiteSpace(PlaceId)) encounter.LocationId = PlaceId;
+        // A fight that is added to keeps its place and its plan.
+        if (!AddToRunning)
+        {
+            encounter.PreparedEncounterId = PreparedId;
+            if (!string.IsNullOrWhiteSpace(PlaceId)) encounter.LocationId = PlaceId;
+        }
+
         runtime.MarkEncounterDirty();
         EncounterId = encounter.Id;
     }
@@ -161,13 +192,21 @@ public sealed record StartPreparedEncounterCommand(
         {
             return SessionEvent.From("EncounterStarted", new[]
             {
-                EventMessage.Of(refused == PreparedStartRefusal.EncounterRunning ? "Encounter.StartRefused" : "Encounter.StartEmpty", name)
+                EventMessage.Of(refused switch
+                {
+                    PreparedStartRefusal.EncounterRunning => "Encounter.StartRefused",
+                    PreparedStartRefusal.NoEncounterRunning => "Encounter.AddRefused",
+                    _ => "Encounter.StartEmpty"
+                }, name)
             });
         }
 
+        // An add names the plan only (the place stays the fight's), as a GM-only term like the start's line, so the whole line is the GM's.
         var parts = new List<EventMessage>
         {
-            string.IsNullOrWhiteSpace(PlaceId) ? EventMessage.Of("Encounter.StartedNoPlace", name) : EventMessage.Of("Encounter.Started", name, EventTerm.GmOnly(PlaceLabel))
+            AddToRunning ? EventMessage.Of("Encounter.Added", name)
+            : string.IsNullOrWhiteSpace(PlaceId) ? EventMessage.Of("Encounter.StartedNoPlace", name)
+            : EventMessage.Of("Encounter.Started", name, EventTerm.GmOnly(PlaceLabel))
         };
         if (_skipped.Count > 0) parts.Add(EventMessage.Of("Encounter.NotJoined", name, _skipped.Count));
         return SessionEvent.From("EncounterStarted", parts);

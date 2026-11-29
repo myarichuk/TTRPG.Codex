@@ -5,7 +5,8 @@
 @inject IJSRuntime JS
 
 @* The GM's list of encounters ready to start (ENCOUNTER_BUILDER_DESIGN.md 5.2): Ready and Ran plans, those at the place last used first. It is a disclosure with a list of
-   buttons, not a menu, so Tab and Enter are enough. Starting one asks first; the console shows the order once the table has it. Game master only. *@
+   buttons, not a menu, so Tab and Enter are enough. Starting one asks first; the console shows the order once the table has it. Game master only. With AddToRunning the
+   same list adds the chosen encounter to the fight under way (ENCOUNTER_BUILDER_DESIGN.md 21): the words and the call change, nothing else. *@
 <ConfirmDialog @ref="confirm" />
 
 <div id="prepared-encounters" class="mt-2" data-testid="prepared-encounters">
@@ -25,7 +26,7 @@
                 var row = rows[at];
                 var index = at;
                 <li class="d-flex flex-wrap gap-2 align-items-baseline">
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" id="@($"start-prepared-{index}")" data-testid="start-prepared-plan" aria-label="@L["Combat.Prepared.StartLabel", row.Plan.Name]"
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" id="@($"start-prepared-{index}")" data-testid="start-prepared-plan" aria-label="@L[AddToRunning ? "Combat.Prepared.AddLabel" : "Combat.Prepared.StartLabel", row.Plan.Name]"
                                  Busy="@(startingId == row.Plan.Id)" Disabled="@(startingId != null)" OnClick="() => StartAsync(row, index)">@row.Plan.Name</CodexButton>
                     <span class="small-muted"><bdi>@PlaceText(row)</bdi> · <bdi>@row.Summary</bdi></span>
                     @if (DifficultyText.Word(row.Rating, L) is { } band)
@@ -47,6 +48,9 @@
 
     [Parameter] public EventCallback<Flash> OnMessage { get; set; }
     [Parameter] public EventCallback OnStarted { get; set; }
+
+    /// <summary>True when the list adds the chosen encounter to the fight under way instead of starting one. <see cref="OnStarted"/> is then called once it has joined.</summary>
+    [Parameter] public bool AddToRunning { get; set; }
 
     private IReadOnlyList<EncounterRow>? rows;
     private string? startingId;
@@ -102,25 +106,32 @@
             Logger.LogWarning(ex, "Counting the hazards of prepared encounter {Plan} failed", row.Plan.Id);
         }
 
-        if (!await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Start"])) return;
+        var asked = AddToRunning
+            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Add"])
+            : await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Start"]);
+        if (!asked) return;
 
         startingId = row.Plan.Id;
         // The dialog's answer arrives outside the click that began this, so the buttons are drawn off here and not only when the start ends.
         await InvokeAsync(StateHasChanged);
         try
         {
-            var result = await Encounters.StartAsync(Campaign, Access, row.Plan.Id);
+            var result = AddToRunning ? await Encounters.AddToFightAsync(Campaign, Access, row.Plan.Id) : await Encounters.StartAsync(Campaign, Access, row.Plan.Id);
             if (result.Started)
             {
+                var done = AddToRunning ? "Combat.Prepared.Added" : "Combat.Prepared.Started";
+                var some = AddToRunning ? "Combat.Prepared.AddedSome" : "Combat.Prepared.StartedSome";
                 await OnMessage.InvokeAsync(result.NotJoined.Count > 0
-                    ? Flash.Info(L["Combat.Prepared.StartedSome", row.Plan.Name, string.Join(", ", result.NotJoined)])
-                    : Flash.Success(L["Combat.Prepared.Started", row.Plan.Name]));
+                    ? Flash.Info(L[some, row.Plan.Name, string.Join(", ", result.NotJoined)])
+                    : Flash.Success(L[done, row.Plan.Name]));
+                if (result.AlreadyIn.Count > 0) await OnMessage.InvokeAsync(Flash.Info(L["Combat.Prepared.AlreadyIn", string.Join(", ", result.AlreadyIn)]));
                 if (result.RunNotRecorded) await OnMessage.InvokeAsync(Flash.Info(L["Combat.Prepared.RunNotRecorded"]));
                 await OnStarted.InvokeAsync();
             }
             else
             {
                 await OnMessage.InvokeAsync(Flash.Error(L[result.ProblemKey!]));
+                if (result.AlreadyIn.Count > 0) await OnMessage.InvokeAsync(Flash.Info(L["Combat.Prepared.AlreadyIn", string.Join(", ", result.AlreadyIn)]));
             }
         }
         catch (Exception ex)

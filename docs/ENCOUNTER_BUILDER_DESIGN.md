@@ -392,7 +392,6 @@ B1 to B3 give a working feature on any system. B4 can come before or after B5.
 - Random or wandering encounter tables (roll on a table to pick a plan). The campaign's tables could hold plan names later.
 - Encounter rewards and treasure: the place feature's `contents` and the Items section already carry them.
 - A map or token positions.
-- Adding a plan's creatures to a fight already running (Open question 2 recommends it as a follow-up).
 - The AI starting, revealing or running anything at the table.
 - Automatic re-arming of hazards between runs (HAZARDS_DESIGN 10.3).
 - Sharing a world builder chat between co-GMs (WORLD_BUILDER 8); prepared encounters themselves are shared.
@@ -408,7 +407,7 @@ The user agreed with every recommendation below. Two are settled by what H5 buil
 1. **Status values.** Draft, Ready, Ran, or only Ready and Ran? **Recommended:** all three. The AI saves Draft; the table's menu lists
    Ready only, so a half-made plan never shows up mid-session. A plan that ran can be run again ("Ran 2 times").
 2. **Starting while an encounter runs.** Refuse, or add the plan's creatures to it? **Recommended:** refuse in the first version with a
-   plain message; add "Add to the current fight" as a follow-up that adds and rolls but keeps the running place.
+   plain message; add "Add to the current fight" as a follow-up that adds and rolls but keeps the running place. *The follow-up is built: see section 21.*
 3. **Player characters on start.** Roll for them too, or leave them to the existing panel? **Recommended:** leave them, so players keep
    rolling their own; a "Roll for the party too" check box later if GMs ask.
 4. **Visibility on start.** **Recommended:** `Unknown` by default (as Quick Add), `Hidden` per line for ambushers; the GM reveals from
@@ -892,3 +891,48 @@ B6 is the strings pass (en, ru, he), the hazard names in ru and he, and the acce
   reads like the English while 21 and 31 keep their count. The Hazards panel reads a translated name only for Library hazards (homebrew has none). The loader
   guard for a translation that changes a `dc` or a `damage` in a restated row is done (see the leftovers above). The panel's status lines still name the hazard in English (the command's own
   name). `Encounters.Check.HazardLine` is also what the check says for any non-creature line, which for a crafted import may not be a hazard.
+
+## 21. Add to the current fight as built (2026-11-29)
+
+Open question 2's follow-up: while a fight runs, the GM can add a prepared encounter to it. The creatures are made, roll initiative and join the order; the fight keeps its place and its plan, and whoever had the turn keeps it.
+
+**What was built**
+- *One command, two modes.* `StartPreparedEncounterCommand` has an `AddToRunning` flag (default false, so every start is as before). In add mode it refuses `NoEncounterRunning` when no encounter with participants runs when it reaches the loop (the
+  fight may have ended since the click; it never falls back to a fresh start), leaves `LocationId` and `PreparedEncounterId` alone, and never rolls an actor that is already in the order again (`SetInitiativeCommand` would update its roll):
+  those go in a new `AlreadyIn` list, not in `Skipped`. If nobody new joins it refuses `NobodyAtTable`, as the start does. The turn is kept by `SetInitiativeCommand`, as for any actor that joins a fight under way.
+- *The log.* A new line `Encounter.Added` ("{0} joined the fight.") names the plan as a GM-only term and never the place; the "did not join" line is as for a start. A refusal reads `Encounter.AddRefused` (no encounter running) or `Encounter.StartEmpty`. Hazards are never counted in a line a
+  player can see, as for the start. The line keeps the event type `EncounterStarted`; all its parts are GM-only, so a player sees none of it.
+- *One service core.* `PreparedEncounterService.AddToFightAsync` and `StartAsync` both call one private method with a mode flag, behind the same one-start-per-campaign gate. In add mode its early check says `NoEncounterRunning` where the start says `EncounterRunning`;
+  the cleanup on a refusal is the same (only what this call made). `EncounterStart` gains `AlreadyIn`: the plan names of lines whose actor was already fighting (a reused cast member), found up front from the table's order and merged with what the loop found. The command still gets
+  those lines and skips them again, because the order may have changed since the read.
+- *The table.* The order's controls have an "Add an encounter" button (`add-prepared`) while a fight runs, for the GM only. It opens the same picker with `AddToRunning`: the row, the confirm ("Add {0} to the fight? ... The fight keeps its place.") and the button say adding, the flash says "{0} joined the fight."
+  (with the names that did not join, and a second note naming who was already in). The add picker has its own flag, apart from the start picker's, so a fight that ends closes it and it does not turn into the start picker on the empty bar; after an add the picker closes and focus goes to the order's heading, as after a start.
+- *The plan is marked run* with the running encounter's id, so an add counts as a run ("Ran 2 times"). Adding a plan to the fight it started from adds the same id again, which `MarkRunAsync` ignores.
+
+**Numbering**
+A copy must not repeat a name that is already fighting. For each kind, the service reads the order's actors that are not retired and whose name is the blueprint's name (the one `CastService` gives its copies, not the Library entry's) or "that name N" (a bare name counts as 1; "Bandit Captain" is not a Bandit).
+- Visible new copies continue after the highest number among the order's actors that are **not** Hidden. When one visible copy joins and a visible one of its kind already fights, it is numbered too (the highest plus one).
+- Hidden new copies take numbers after every existing copy, visible or hidden, and after the new visible ones.
+- A Hidden actor's number never moves a visible copy's number: that would tell the players one is there.
+- *Leftover.* A new visible copy may share a number with a Hidden one already fighting (a visible "Bandit 2" and a hidden "Bandit 2"). The GM sees both names; a player sees one. The alternative, skipping the hidden number, is the leak the rule exists to prevent.
+- With nothing of the kind in the order the rule is exactly the start's, so a fresh start is unchanged.
+
+**Hazards**
+The plan's complex hazards join as in a start (`JoiningAsync`), even though the fight's place stays. Each hazard's actor links to its own placement (`Actor.Hazard`), so its card and its turn work wherever the fight is: the card reads only the actor's link and sheet, never the encounter's place.
+`HazardOffers.ForPlaceAsync` already leaves out a placement whose actor is at the table (a non-retired actor with a placed link), so a hazard that is already in the fight is not joined twice and needs no extra skip.
+
+**Tests**
+- Command (`PreparedEncounterAddTests`, the rest of `PreparedEncounterStartTests`): new creatures join and roll while the place and plan stay; an actor already in the order is not rolled again (its roll, the roll log and the dice are untouched) and is in `AlreadyIn`, not `Skipped`; everyone already in is refused `NobodyAtTable`;
+  the turn stays when a higher roll joins mid-round; `NoEncounterRunning` when no fight runs or the order is empty, with nothing rolled; the log line is GM-only, names the plan and not the place, and says nothing of a hazard to a player; `NumberOf` reads names.
+- Service: numbering continues after the fight's visible copies and hidden new copies go last; a hidden existing copy does not move a visible new number (and the leftover above is asserted); a lone new copy is numbered next to one already fighting; a fight that ends between the click and the loop makes no creature
+  stay; a cast member already fighting lands in `AlreadyIn`; a plan whose only line is that member is refused and names them; the plan is marked run with the running id and the fight keeps no plan or place it did not have; the hazard of another place joins with its own link and numbers while the fight stays put, and a hazard already at the table is not joined again.
+- Console and picker (`PreparedAddUiTests`): the add button shows only for the GM while a fight runs, with its `aria-expanded` and `aria-controls`; the picker in add mode words its label, title, text and button for adding and calls the add; it says why when no fight runs and names who was already in; it closes when the fight ends and does not come back with the next fight; focus goes to the order's heading after an add.
+- Strings: the new keys are in en, ru and he (`LocalizationTests` and `EncounterStringsTests` pass) and in [i18n-encounters-review.md](i18n-encounters-review.md).
+
+**Left**
+- *The bare name.* A visible number counts only the name players see (a Known actor's name, an Unknown one's public name, a Hidden one's none). So a new copy that is not numbered (the only one of its kind, with nothing visible of the kind fighting) and a Hidden copy already fighting may both read "Bandit" to the GM, and a visible new copy may share a number with a Hidden one.
+- The turn test (`Add_KeepsTheTurnWithWhoeverHadIt...`) guards existing behaviour of `SetInitiativeCommand`; it fails only if that behaviour is broken, not if the add itself is.
+- The confirm text counts every creature line of the plan, including a cast member who may already be fighting; the flash after the add names who was.
+- The Hazards panel is narrowed to a place, which follows the fight's place: a hazard added from another place is an actor in the order with a working card and turn, but its row in the panel shows only when the panel is narrowed to its place (and choosing that place there moves the fight's place, as it does today).
+- Players who were never told about a creature added mid-fight see it as they would any Unknown actor joining; there is no announcement.
+- No browser run; the console's behaviour is checked in component tests against a real table.

@@ -357,4 +357,15 @@
   <data name="Combat.Prepared.Refused.Failed" xml:space="preserve"><value>לא ניתן היה להתחיל את מפגש הקרב.</value></data>
   <data name="Combat.Prepared.ConfirmBoth" xml:space="preserve"><value>להתחיל את {0}? {1, plural, one{יצור אחד} two{שני יצורים} other{# יצורים}} {2, plural, one{וסכנה אחת} two{ושתי סכנות} other{ו־# סכנות}} מצטרפים לקרב ומטילים יוזמה.</value></data>
   <data name="Combat.Prepared.ConfirmHazards" xml:space="preserve"><value>להתחיל את {0}? {1, plural, one{סכנה אחת מצטרפת לקרב ומטילה יוזמה.} two{שתי סכנות מצטרפות לקרב ומטילות יוזמה.} other{# סכנות מצטרפות לקרב ומטילות יוזמה.}}</value></data>
+  <data name="Combat.Prepared.OpenAdd" xml:space="preserve"><value>הוספת מפגש קרב</value></data>
+  <data name="Combat.Prepared.AddConfirmTitle" xml:space="preserve"><value>הוספת מפגש קרב לקרב הנוכחי</value></data>
+  <data name="Combat.Prepared.AddConfirm" xml:space="preserve"><value>להוסיף את {0} לקרב? {1, plural, one{יצור אחד מצטרף ומטיל יוזמה.} two{שני יצורים מצטרפים ומטילים יוזמה.} other{# יצורים מצטרפים ומטילים יוזמה.}} הקרב נשאר במקומו.</value></data>
+  <data name="Combat.Prepared.AddConfirmHazards" xml:space="preserve"><value>להוסיף את {0} לקרב? {1, plural, one{סכנה אחת מצטרפת ומטילה יוזמה.} two{שתי סכנות מצטרפות ומטילות יוזמה.} other{# סכנות מצטרפות ומטילות יוזמה.}} הקרב נשאר במקומו.</value></data>
+  <data name="Combat.Prepared.AddConfirmBoth" xml:space="preserve"><value>להוסיף את {0} לקרב? {1, plural, one{יצור אחד} two{שני יצורים} other{# יצורים}} {2, plural, one{וסכנה אחת} two{ושתי סכנות} other{ו־# סכנות}} מצטרפים ומטילים יוזמה. הקרב נשאר במקומו.</value></data>
+  <data name="Combat.Prepared.Add" xml:space="preserve"><value>הוספה</value></data>
+  <data name="Combat.Prepared.AddLabel" xml:space="preserve"><value>הוספת {0} לקרב</value></data>
+  <data name="Combat.Prepared.Added" xml:space="preserve"><value>מפגש הקרב {0} נוסף לקרב.</value></data>
+  <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>מפגש הקרב {0} נוסף לקרב. אלה לא הצטרפו: {1}.</value></data>
+  <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>כבר בקרב: {0}.</value></data>
+  <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>אין מפגש קרב מתנהל שאפשר להוסיף אליו.</value></data>
 </root>
