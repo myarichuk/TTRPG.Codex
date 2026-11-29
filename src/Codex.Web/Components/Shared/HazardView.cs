@@ -13,8 +13,13 @@ public sealed record HazardView(string Id, HazardSite? Site, string Name, string
     HazardTurn? Turn = null);
 
 /// <summary>A complex hazard that is an actor at the table (HAZARDS_DESIGN.md 3.3): its routine, whether it is in the initiative order now and whether it is its turn, and whether
-/// a routine step can be set off on creatures (the hazard has an effect).</summary>
-public sealed record HazardTurn(string ActorId, IReadOnlyList<HazardStep> Routine, bool InOrder, bool ItsTurn, bool HasEffect);
+/// a routine step can be set off on creatures (the hazard has an effect). <see cref="Routine"/> is the entry's own steps, whose names are what a request sends; <see cref="Shown"/>
+/// is the same steps in the reader's language (the same length), which the panel prints. Null: print <see cref="Routine"/>.</summary>
+public sealed record HazardTurn(string ActorId, IReadOnlyList<HazardStep> Routine, bool InOrder, bool ItsTurn, bool HasEffect, IReadOnlyList<HazardStep>? Shown = null)
+{
+    /// <summary>Step <paramref name="index"/> as the panel prints it.</summary>
+    public HazardStep ShownStep(int index) => Shown is { } shown && index < shown.Count ? shown[index] : Routine[index];
+}
 
 /// <summary>A complex hazard the quick-add panel offers (HAZARDS_DESIGN.md 3.3): the actor it would become, the link that ties it to its placement (or to the Library alone), its
 /// initiative bonus and, when it stands on a place, that place's name.</summary>
