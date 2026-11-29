@@ -228,6 +228,7 @@ In Russian the party text («4 персонажей уровня 3») is in the 
 
 | Key | English | Russian | Hebrew |
 |---|---|---|---|
+| `Combat.CreatureAdded` (changed: now two names, the one the game master reads and the public name players see) | {0} added. Players see them as a stranger named {1}. Add them to initiative when ready. | Добавлено существо: {0}. Игроки видят его как незнакомца по имени «{1}». Добавьте в инициативу, когда будете готовы. | נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו ליוזמה כשתהיו מוכנים. |
 | `Combat.Hazard.None` | No hazard is placed here. Place one on a place's page. | Здесь нет опасностей. Поставьте опасность на странице места. | אין כאן סכנה. אפשר להציב אחת בדף המקום. |
 | `Combat.NoEncounterHint` | No encounter is running. Start one to roll initiative; the cards below work either way. | Столкновение не идёт. Начните его, чтобы бросить инициативу; карточки ниже работают в любом случае. | אין מפגש קרב פעיל. התחילו אחד כדי להטיל יוזמה; הכרטיסים למטה פועלים בכל מקרה. |
 | `Combat.Prepared.Add` | Add | Добавить | הוספה |

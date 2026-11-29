@@ -124,9 +124,7 @@
         var hazard = IsHazard(a);
         if (shownNames.TryGetValue((a.SystemId, a.Id, hazard), out var known)) return known;
         var type = hazard ? HazardType?.Type : CreatureType;
-        var entry = type == null ? null : ContentRegistry.GetEntry(a.SystemId, type, a.Id);
-        var shown = entry == null ? null : ContentRegistry.Localize(entry, L.Culture.Name)?.Name;
-        return shownNames[(a.SystemId, a.Id, hazard)] = string.IsNullOrWhiteSpace(shown) ? a.Name : shown;
+        return shownNames[(a.SystemId, a.Id, hazard)] = QuickAddNames.Shown(ContentRegistry, L, a, type);
     }
 
     private string Shown(HazardOffer offer) => Shown(offer.Definition, offer.Link.IsHomebrew);

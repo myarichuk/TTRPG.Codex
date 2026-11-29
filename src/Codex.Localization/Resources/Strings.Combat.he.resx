@@ -224,7 +224,7 @@
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>לסיים את מפגש הקרב?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>סדר היוזמה מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>רק שליט המבוך יכול להוסיף יצורים.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} נוסף; השחקנים רואים אותו כזר בשם הזה. הוסיפו ליוזמה כשתהיו מוכנים.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו ליוזמה כשתהיו מוכנים.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>הערות</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>הערות מפגש (מקש גישה N)</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>{0} עד כה</value></data>

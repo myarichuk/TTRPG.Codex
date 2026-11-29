@@ -5,6 +5,7 @@
 @inject IRegionRepository RegionRepo
 @inject CampaignLibrary Library
 @inject ILogger<HazardsTable> Logger
+@inject IServiceProvider Provider
 
 @* The Hazards panel at the table (HAZARDS_DESIGN.md 4.1, 11), for the game master only. It reads the placed hazards of the campaign's places and their entries, shows the
    state the running encounter holds over what is stored, and sends each action as a HazardCommand on the runtime's loop. The panel itself (HazardsPanel) draws and asks. *@
@@ -239,11 +240,29 @@
         var placement = placements.FirstOrDefault(p => HazardLedger.KeyOf(p.Region.Id, p.Place.Id) == hazard.Id);
         if (hazard.Site is not { } site || placement?.Item is not { } item || Type is null)
         {
-            return parts.Select(p => p.Render(L)).ToList();
+            return parts.Select(p => p.Render(L, Terms())).ToList();
         }
 
         var shown = ShownOf(placement, HazardNumbers.For(item.Entry, Type, placement.Stored.Levels));
-        return shown?.Lines(parts, L, site.Name, placement.Shown, action) ?? parts.Select(p => p.Render(L)).ToList();
+        return shown?.Lines(parts, L, site.Name, placement.Shown, action, Terms()) ?? parts.Select(p => p.Render(L, Terms())).ToList();
+    }
+
+    // The game terms the session log says in the reader's language (damage types, conditions, degrees, the system's words), the same hook the log is read through. Built once
+    // for the language and the system the page has; the registry is optional so a page without packs reads the system's own words.
+    private EventTermText? terms;
+    private string? termsCulture;
+    private SystemDefinition? termsDefinition;
+
+    private EventTermText Terms()
+    {
+        if (terms == null || termsCulture != L.Culture.Name || !ReferenceEquals(termsDefinition, Definition))
+        {
+            termsCulture = L.Culture.Name;
+            termsDefinition = Definition;
+            terms = EventTerms.For(Definition, L, new Dictionary<string, string>(), Provider.GetService(typeof(IContentRegistry)) as IContentRegistry);
+        }
+
+        return terms;
     }
 
     private async Task PlaceChangedAsync(string id)

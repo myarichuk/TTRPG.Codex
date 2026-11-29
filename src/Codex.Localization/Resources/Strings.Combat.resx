@@ -224,7 +224,7 @@
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>End the encounter?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>The initiative order is cleared and conditions with a round count expire. Conditions that last until removed stay.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>Only the GM can add creatures.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} added; players see them as a stranger by that name. Add them to initiative when ready.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} added. Players see them as a stranger named {1}. Add them to initiative when ready.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Notes</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Session notes (access key N)</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>{0} so far</value></data>

@@ -1,8 +1,11 @@
 using Bunit;
 using Codex.Core;
 using Codex.Core.Components;
+using Codex.Core.Models;
+using Codex.Localization;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
+using Microsoft.AspNetCore.Components;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
@@ -178,6 +181,69 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         var entry = cut.Find(Id("roll-log-entry")).TextContent;
         Assert.Contains("Tam", entry);
         Assert.DoesNotContain(t.Scout!.Id, entry);
+    }
+
+    private IRenderedComponent<CombatConsole> DrawQuickAdd(Table t, List<Flash> said) => Render<CombatConsole>(p => p
+        .Add(x => x.CampaignId, t.Campaign.Id)
+        .Add(x => x.Campaign, t.Campaign)
+        .Add(x => x.Access, t.Dm)
+        .Add(x => x.CurrentUserId, "owner")
+        .Add(x => x.Actors, new[] { t.Pc })
+        .Add(x => x.AllActors, new[] { t.Pc })
+        .Add(x => x.Definition, t.System)
+        .Add(x => x.OnMessage, EventCallback.Factory.Create<Flash>(this, f => said.Add(f))));
+
+    [Fact]
+    public async Task QuickAddOfACreatureInRussian_SaysItsRussianName_WhileTheActorKeepsTheEnglishOne()
+    {
+        Services.AddSingleton(Localizer.For("ru"));
+        var t = await OpenAsync();
+        var registry = (ContentRegistry)Services.GetRequiredService<IContentRegistry>();
+        var type = t.System.EntityTypes.First(x => x.ActorBlueprint).Type;
+        registry.RegisterEntry(new ContentEntry { Id = "quick-goblin", Type = type, Name = "Quick Goblin", SystemId = "srd5e", PackId = "p" }, 0);
+        registry.RegisterActor(new ActorDefinition { Id = "quick-goblin", SystemId = "srd5e", PackId = "p", Name = "Quick Goblin", Tags = new List<string> { "monster" } }, 0);
+        registry.RegisterTranslation("srd5e", type, "quick-goblin", "ru", "p-ru", new Dictionary<string, object> { ["name"] = "Быстрый гоблин" });
+        var said = new List<Flash>();
+        var cut = DrawQuickAdd(t, said);
+        cut.WaitForElement("#monster-search", Patience);
+
+        cut.Find("#monster-search").Input("Quick");
+        cut.WaitForElement("button[aria-label*='Быстрый гоблин']", Patience).Click();
+
+        cut.WaitForAssertion(() => Assert.Single(said), Patience);
+        // The name the GM reads is Russian; the public name players see is the actor's stored one.
+        Assert.Contains("Добавлено существо: Быстрый гоблин.", said[0].Text);
+        Assert.Contains("по имени «Quick Goblin»", said[0].Text);
+        var made = (await _actors.GetVisibleForCampaignAsync(t.Dm)).Single(a => a.BlueprintId == "srd5e:quick-goblin");
+        Assert.Equal("Quick Goblin", made.Name);
+    }
+
+    [Fact]
+    public async Task QuickAddOfAHazardInRussian_SaysItsRussianName_WhileTheActorKeepsTheEnglishOne()
+    {
+        Services.AddSingleton(Localizer.For("ru"));
+        var t = await OpenAsync();
+        var registry = (ContentRegistry)Services.GetRequiredService<IContentRegistry>();
+        var type = t.System.EntityTypes.First(x => x.Hazard != null).Type;
+        registry.RegisterEntry(new ContentEntry { Id = "quick-stone", Type = type, Name = "Quick Stone", SystemId = "srd5e", PackId = "p" }, 0);
+        registry.RegisterActor(new ActorDefinition
+        {
+            Id = "quick-stone", SystemId = "srd5e", PackId = "p", Name = "Quick Stone", Tags = new List<string> { "hazard" },
+            Properties = new Dictionary<string, object> { ["complex"] = true, ["initiative"] = 8L }
+        }, 0);
+        registry.RegisterTranslation("srd5e", type, "quick-stone", "ru", "p-ru", new Dictionary<string, object> { ["name"] = "Быстрый камень" });
+        var said = new List<Flash>();
+        var cut = DrawQuickAdd(t, said);
+        cut.WaitForElement("#monster-search", Patience);
+
+        cut.Find("#monster-search").Input("Quick");
+        cut.WaitForElement("button[aria-label*='Быстрый камень']", Patience).Click();
+
+        cut.WaitForAssertion(() => Assert.Single(said), Patience);
+        Assert.Contains("Быстрый камень", said[0].Text);
+        Assert.DoesNotContain("Quick Stone", said[0].Text);
+        var made = (await _actors.GetVisibleForCampaignAsync(t.Dm)).Single(a => a.Hazard?.Entry == $"{type}/quick-stone");
+        Assert.Equal("Quick Stone", made.Name);
     }
 
     [Fact]

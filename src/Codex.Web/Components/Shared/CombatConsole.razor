@@ -825,7 +825,8 @@ else
             return false;
         }
 
-        await OnMessage.InvokeAsync(Flash.Success(L["Combat.CreatureAdded", actor.Name]));
+        var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
+        await OnMessage.InvokeAsync(Flash.Success(L["Combat.CreatureAdded", QuickAddNames.Shown(ContentRegistry, L, definition, creatureType), actor.PublicName]));
 
         if (OnActorAdded.HasDelegate)
         {
@@ -884,7 +885,8 @@ else
         }
 
         await SendAsync(new JoinInitiativeCommand(actor.Id, TableInitiative.Expression(InitiativeDice, offer.Initiative), CurrentUserId));
-        await OnMessage.InvokeAsync(Flash.Success(L["Combat.HazardAdded", actor.Name]));
+        // The message names the hazard as the quick-add list does, in the reader's language; the actor keeps the entry's own name.
+        await OnMessage.InvokeAsync(Flash.Success(L["Combat.HazardAdded", QuickAddNames.Shown(ContentRegistry, L, offer.Definition, HazardType?.Type, offer.Link.IsHomebrew)]));
         if (OnActorAdded.HasDelegate) await OnActorAdded.InvokeAsync();
         return true;
     }

@@ -25,21 +25,32 @@ public class HazardTableLocalizedTests : ComponentTestBase
     private readonly IRegionRepository _regions = Substitute.For<IRegionRepository>();
     private readonly ContentRegistry _registry = new();
 
-    private static SystemDefinition System() => new()
+    private static SystemDefinition System()
     {
-        EntityTypes =
+        var system = new SystemDefinition
         {
-            new ContentTypeDefinition
+            EntityTypes =
             {
-                Type = "hazard",
-                Hazard = new HazardDefinition
+                new ContentTypeDefinition
                 {
-                    Routine = "routine", Complex = "complex", Initiative = "initiative", Methods = "methods",
-                    Notice = new HazardNotice { Routes = "detect" }, Disable = new HazardDisable { Routes = "disarm" }
+                    Type = "hazard",
+                    Hazard = new HazardDefinition
+                    {
+                        Routine = "routine", Complex = "complex", Initiative = "initiative", Methods = "methods",
+                        Notice = new HazardNotice { Routes = "detect" }, Disable = new HazardDisable { Routes = "disarm" },
+                        Effect = new HazardEffect { Damage = "damage", Conditions = "conditions" }
+                    }
                 }
             }
-        }
-    };
+        };
+        // The system's own Russian words for a damage type and a condition, as a system.ru.yaml gives them.
+        system.Translations["ru"] = new SystemTranslation
+        {
+            Values = { ["bludgeoning"] = "дробящий" },
+            Conditions = { ["Poisoned"] = "Отравлен" }
+        };
+        return system;
+    }
 
     private static Dictionary<string, object> Row(params (string Key, object Value)[] pairs) => pairs.ToDictionary(p => p.Key, p => p.Value);
 
@@ -50,6 +61,8 @@ public class HazardTableLocalizedTests : ComponentTestBase
         {
             ["complex"] = true,
             ["initiative"] = 8L,
+            ["damage"] = new List<object> { Row(("dice", "1d4"),("type", "bludgeoning")) },
+            ["conditions"] = new List<object> { Row(("name", "Poisoned")) },
             ["routine"] = new List<object>
             {
                 Row(("name", "Roll"), ("description", "Moves.")),
@@ -124,9 +137,15 @@ public class HazardTableLocalizedTests : ComponentTestBase
         Services.AddSingleton(_regions);
 
         var session = new SessionDocument { Id = "s1", CampaignId = "c", Status = SessionStatus.Live };
-        var runtime = new CampaignRuntime("c", Substitute.For<IActorRepository>(), new ComponentRegistry(), NullLogger.Instance, Substitute.For<ISessionRepository>(), session,
+        var components = new ComponentRegistry();
+        components.Register<ResourcePoolComponent>();
+        components.Register<AttributesComponent>();
+        components.Register<ActiveEffectsComponent>();
+        var hero = new ActorDocument { Id = "hero", Name = "Aria", Kind = ActorKind.PlayerCharacter, Sheet = new Dictionary<string, object> { ["HP"] = 30L, ["HP_Max"] = 30L } };
+        ActorSheetSync.ApplySheetToState(hero, System(), components);
+        var runtime = new CampaignRuntime("c", Substitute.For<IActorRepository>(), components, NullLogger.Instance, Substitute.For<ISessionRepository>(), session,
             system: System());
-        runtime.Hydrate(new[] { Hero });
+        runtime.Hydrate(new[] { hero });
         var cut = Render<HazardsTable>(p => p
             .Add(x => x.Campaign, new CampaignDocument { Id = "c", SystemId = "t" })
             .Add(x => x.Access, new CampaignAccess("c", "user-1", CampaignRole.DM))
@@ -192,6 +211,135 @@ public class HazardTableLocalizedTests : ComponentTestBase
 
         table.Panel.WaitForAssertion(() => Assert.Contains("Rolling Stone", Said(table.Panel)), Patience);
         Assert.DoesNotContain(RussianName, table.Panel.Markup);
+    }
+
+    [Fact]
+    public async Task AStrikeInRussian_NamesTheDamageTypeAndTheConditionInRussian_ButTheSharedLogKeepsTheEnglishKeys()
+    {
+        Translate();
+        var table = await DrawAsync("ru");
+        table.Panel.Find(Id("hazard-who-hero")).Change(true);
+
+        table.Panel.Find(Id("hazard-0-step-1-on")).Click();
+
+        table.Panel.WaitForAssertion(() => Assert.Contains("дробящий", Said(table.Panel)), Patience);
+        var lines = Said(table.Panel);
+        Assert.Contains("Отравлен", lines);
+        Assert.DoesNotContain("bludgeoning", lines);
+        Assert.DoesNotContain("Poisoned", lines);
+        // What the command stored: the damage type as a term keyed by the English type, the conditions as the entry's own joined text.
+        var parts = table.Session.Events.Single(e => e.Type == "Hazard").Parts;
+        var typed = parts.Single(p => p.Key == "Hazard.DamageTyped");
+        Assert.Equal("bludgeoning", typed.Args[^1]);
+        Assert.Equal($"{EventTerm.DamageTypeKind}:bludgeoning", typed.Kinds[^1]);
+        Assert.Equal("Poisoned", parts.Single(p => p.Key == "Hazard.Conditions").Args[2]);
+    }
+
+    private static SystemDefinition Ranked()
+    {
+        var system = System();
+        system.SheetRules = new SheetRules { Skills = new SkillRules { Ranks = { new RankDefinition { Key = "trained", Label = "Trained" }, new RankDefinition { Key = "expert", Label = "Expert" } } } };
+        system.Translations["ru"].SheetRules.Ranks["trained"] = "Обучен";
+        return system;
+    }
+
+    private static Dictionary<string, object> Poisoning(params string[] names) => new()
+    {
+        ["conditions"] = names.Select(n => (object)Row(("name", n))).ToList()
+    };
+
+    [Fact]
+    public void ARankRefusal_NamesTheRankInRussian_AndTheStoredMessageKeepsTheEnglishLabel()
+    {
+        var system = Ranked();
+        var ru = Localizer.For("ru");
+        var shown = HazardShown.Of(new Dictionary<string, object>(), null, Def());
+        var stored = EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Rolling Stone"), "Listen", "Trained", EventTerm.Actor("hero", "Aria"));
+
+        var line = shown.Lines(new[] { stored }, ru, "Rolling Stone", RussianName, HazardAction.Find, EventTerms.For(system, ru, new Dictionary<string, string>())).Single();
+
+        Assert.Contains("«Обучен»", line);
+        Assert.DoesNotContain("Trained", line);
+        Assert.Equal("Trained", stored.Args[2]);
+        Assert.Empty(stored.Kinds[2]);
+    }
+
+    [Fact]
+    public void ARankWithNoTranslation_OrANameTheSystemDoesNotHave_StaysAsStored()
+    {
+        var system = Ranked();
+        var ru = Localizer.For("ru");
+        var shown = HazardShown.Of(new Dictionary<string, object>(), null, Def());
+        var terms = EventTerms.For(system, ru, new Dictionary<string, string>());
+        IReadOnlyList<string> Say(string rank) => shown.Lines(new[] { EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Rolling Stone"), "Listen", rank, "Aria") }, ru, "Rolling Stone", RussianName, null, terms);
+
+        Assert.Contains("«Expert»", Say("Expert").Single());
+        Assert.Contains("«Master»", Say("Master").Single());
+        // Without the terms (or in English) the rank is as stored.
+        Assert.Contains("«Trained»", shown.Lines(new[] { EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Rolling Stone"), "Listen", "Trained", "Aria") }, ru, "Rolling Stone", RussianName).Single());
+    }
+
+    [Fact]
+    public void AConditionsLine_SaysEachConditionInRussian_OnlyWhenTheTextIsTheEntrysOwnList()
+    {
+        var system = System();
+        var ru = Localizer.For("ru");
+        var terms = EventTerms.For(system, ru, new Dictionary<string, string>());
+        var shown = HazardShown.Of(Poisoning("Poisoned", "Prone"), null, Def());
+        IReadOnlyList<string> Say(string joined) => shown.Lines(new[] { EventMessage.Of("Hazard.Conditions", EventTerm.GmOnly("Rolling Stone"), "Aria", joined) }, ru, "Rolling Stone", RussianName, null, terms);
+
+        // "Prone" has no Russian word in the fixture, so it stays as it is; the list is read name by name.
+        Assert.Contains("Отравлен, Prone", Say("Poisoned, Prone").Single());
+        // Text that is not exactly the entry's list is left as stored (never guessed at).
+        Assert.Contains("Poisoned and Prone", Say("Poisoned and Prone").Single());
+    }
+
+    [Fact]
+    public void ALockedRefusal_NamesTheRouteItComesAfterByItsShownName_NotItsId()
+    {
+        var english = Numbers("detect", R(("id", "look"), ("name", "Look closely")));
+        var translated = Numbers("detect", R(("id", "look"), ("name", "Осмотреть")));
+        var shown = HazardShown.Of(english, translated, Def());
+        var ru = Localizer.For("ru");
+
+        var line = shown.Lines(new[] { EventMessage.Of("Hazard.Refused.Locked", EventTerm.GmOnly("Rolling Stone"), "Wedge it", "look") }, ru, "Rolling Stone", RussianName, HazardAction.Disable).Single();
+
+        Assert.Contains("«Осмотреть»", line);
+        Assert.DoesNotContain("«look»", line);
+    }
+
+    [Fact]
+    public void ALockedRefusalOnARouteWithNoId_NamesTheRouteItComesAfterByItsShownName()
+    {
+        // The command stores the English route's key: with no id, its name.
+        var english = Numbers("detect", R(("name", "Look closely"), ("check", "Perception"), ("dc", 12L)), R(("name", "Listen"), ("check", "Perception"), ("dc", 14L)));
+        var translated = Numbers("detect", R(("name", "Осмотреть"), ("check", "Perception"), ("dc", 12L)), R(("name", "Прислушаться"), ("check", "Perception"), ("dc", 14L)));
+        var shown = HazardShown.Of(english, translated, Def());
+        var ru = Localizer.For("ru");
+
+        var line = shown.Lines(new[] { EventMessage.Of("Hazard.Refused.Locked", EventTerm.GmOnly("Rolling Stone"), "Wedge it", "Listen") }, ru, "Rolling Stone", RussianName, HazardAction.Disable).Single();
+
+        Assert.Contains("«Прислушаться»", line);
+        Assert.DoesNotContain("«Listen»", line);
+    }
+
+    [Fact]
+    public void ADegreeAndASystemWordInAStatusLine_AreSaidInRussian_ThroughTheLogsOwnTerms()
+    {
+        var system = System();
+        system.Translations["ru"].Values["Perception"] = "Восприятие";
+        var ru = Localizer.For("ru");
+        var shown = HazardShown.Of(new Dictionary<string, object>(), null, Def());
+        var terms = EventTerms.For(system, ru, new Dictionary<string, string>());
+
+        // A roll's line as a hazard command adds it: the check's name is a word of the system and the outcome a degree.
+        var roll = EventMessage.Of("Roll.Degree", "Aria", new EventTerm(EventTerm.SystemKind, "Perception", "Perception"), "1d20+3", 17, EventTerm.Degree("success"), "DC 15");
+
+        var line = shown.Lines(new[] { roll }, ru, "Rolling Stone", RussianName, null, terms).Single();
+
+        Assert.Contains("Восприятие", line);
+        Assert.DoesNotContain("success", line);
+        Assert.Equal("Perception", roll.Args[1]);
     }
 
     // ---- Ways, methods and steps ----

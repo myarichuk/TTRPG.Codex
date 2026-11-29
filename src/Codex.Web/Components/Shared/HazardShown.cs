@@ -18,8 +18,10 @@ public sealed class HazardShown
     private static readonly IReadOnlyDictionary<string, string> NoWords = new Dictionary<string, string>();
 
     private HazardShown(IReadOnlyList<HazardRoute> detect, IReadOnlyList<HazardRoute> disarm, IReadOnlyList<HazardRoute> methods, IReadOnlyList<HazardStep> routine,
-        IReadOnlyDictionary<string, string> detectWords, IReadOnlyDictionary<string, string> disarmWords, IReadOnlyDictionary<string, string> stepWords)
+        IReadOnlyDictionary<string, string> detectWords, IReadOnlyDictionary<string, string> disarmWords, IReadOnlyDictionary<string, string> stepWords,
+        IReadOnlyList<string> conditions, IReadOnlyList<string> detectKeys)
     {
+        _detectKeys = detectKeys;
         Detect = detect;
         Disarm = disarm;
         Methods = methods;
@@ -27,7 +29,14 @@ public sealed class HazardShown
         _detectWords = detectWords;
         _disarmWords = disarmWords;
         _stepWords = stepWords;
+        _conditions = conditions;
     }
+
+    // The entry's own condition names, in the order the command joins them into one text (Hazard.Conditions), so that text can be read back name by name.
+    private readonly IReadOnlyList<string> _conditions;
+
+    // The keys the commands use for the English detect routes (id, else name, else check), index for index with <see cref="Detect"/>: what a "comes after" refusal stored.
+    private readonly IReadOnlyList<string> _detectKeys;
 
     // One map for each kind of thing a status line names, so a disarm line never takes a detect route's wording (two routes may share an English name).
     private readonly IReadOnlyDictionary<string, string> _detectWords, _disarmWords, _stepWords;
@@ -51,7 +60,9 @@ public sealed class HazardShown
         var disarm = HazardNumbers.DisableRoutes(numbers, hazard);
         var methods = HazardNumbers.Methods(numbers, hazard);
         var routine = HazardNumbers.Routine(numbers, hazard);
-        if (translated == null) return new HazardShown(detect, disarm, methods, routine, NoWords, NoWords, NoWords);
+        var conditions = HazardNumbers.Conditions(numbers, hazard).Select(c => c.Name).ToList();
+        var detectKeys = detect.Select(HazardRoutes.KeyOf).ToList();
+        if (translated == null) return new HazardShown(detect, disarm, methods, routine, NoWords, NoWords, NoWords, conditions, detectKeys);
 
         var shownDetect = Lay(detect, HazardNumbers.NoticeRoutes(translated, hazard));
         var shownDisarm = Lay(disarm, HazardNumbers.DisableRoutes(translated, hazard));
@@ -59,7 +70,7 @@ public sealed class HazardShown
         var shownRoutine = Lay(routine, HazardNumbers.Routine(translated, hazard));
         return new HazardShown(shownDetect, shownDisarm, shownMethods, shownRoutine,
             WordsOf(detect.Zip(shownDetect, (e, s) => (e.Shown, s.Shown))), WordsOf(disarm.Zip(shownDisarm, (e, s) => (e.Shown, s.Shown))),
-            WordsOf(routine.Zip(shownRoutine, (e, s) => (e.Name, s.Name))));
+            WordsOf(routine.Zip(shownRoutine, (e, s) => (e.Name, s.Name))), conditions, detectKeys);
     }
 
     // English word to shown word, where they differ. Two rows with one English word and different translations are ambiguous: that word stays English.
@@ -83,7 +94,9 @@ public sealed class HazardShown
     /// shared log is untouched (the messages are copied, never changed). The name is the message's own first argument, a game-master term keyed by the entry's name.</summary>
     /// <param name="action">What the command was: a route's words are the detect list's for a Find and the disarm list's for a Disable (a step's, for a routine step); any other
     /// action, or none (an undo), names no route.</param>
-    public IReadOnlyList<string> Lines(IEnumerable<EventMessage>? parts, Localizer l, string englishName, string? shownName, HazardAction? action = null)
+    /// <param name="terms">The game terms the session log already says in the reader's language (<see cref="Codex.Web.Services.EventTerms"/>): damage types, conditions, degrees, the
+    /// system's words and the rest, tried after the hazard's own name.</param>
+    public IReadOnlyList<string> Lines(IEnumerable<EventMessage>? parts, Localizer l, string englishName, string? shownName, HazardAction? action = null, EventTermText? terms = null)
     {
         if (parts == null) return Array.Empty<string>();
         var lines = new List<string>();
@@ -102,10 +115,37 @@ public sealed class HazardShown
                 copy.Args[at] = word;
             }
 
-            lines.Add(copy.Render(l, (kind, key) => kind == EventTerm.GmOnlyKind && key == englishName && !string.IsNullOrWhiteSpace(shownName) ? shownName : null));
+            Plain(copy, terms);
+            lines.Add(copy.Render(l, (kind, key) =>
+                kind == EventTerm.GmOnlyKind && key == englishName && !string.IsNullOrWhiteSpace(shownName) ? shownName : terms?.Invoke(kind, key)));
         }
 
         return lines;
+    }
+
+    // The arguments the command stores as plain text although they are game words, said in the reader's language on this copy only. Each is changed only when it can be read
+    // back reliably from what the entry and the system say; otherwise it stays as stored.
+    private void Plain(EventMessage copy, EventTermText? terms)
+    {
+        switch (copy.Key)
+        {
+            // The rank a route asks for (the system's label, or its key): the system's translation of that rank says it.
+            case "Hazard.Refused.RankTooLow" when copy.Args.Count > 2 && copy.Kinds.ElementAtOrDefault(2) is null or { Length: 0 }:
+                if (terms == null) break;
+                if (copy.Kinds.Count == 0) copy.Kinds.AddRange(copy.Args.Select(_ => string.Empty));
+                copy.Kinds[2] = Codex.Web.Services.EventTerms.RankKind + ":" + copy.Args[2];
+                break;
+            // The route it comes after is stored by its id; the page names it as the route is named on the panel.
+            case "Hazard.Refused.Locked" when copy.Args.Count > 2 && copy.Kinds.ElementAtOrDefault(2) is null or { Length: 0 }:
+                // The stored key is the English route's (its id, else its name or check), so it is found in the English keys and the shown route is the one at the same place.
+                if (_detectKeys.ToList().IndexOf(copy.Args[2]) is var at and >= 0 && at < Detect.Count && Detect[at].Shown.Length > 0) copy.Args[2] = Detect[at].Shown;
+                break;
+            // The conditions are the entry's own names joined by commas: read back only when the text is exactly that list, then each name is the system's word for it.
+            case "Hazard.Conditions" when copy.Args.Count > 2 && copy.Kinds.ElementAtOrDefault(2) is null or { Length: 0 }:
+                if (terms == null || _conditions.Count == 0 || copy.Args[2] != string.Join(", ", _conditions)) break;
+                copy.Args[2] = string.Join(", ", _conditions.Select(c => terms(EventTerm.ConditionKind, c) ?? c));
+                break;
+        }
     }
 
     // Which argument of a hazard message is a route's or a step's name (the first is the hazard).

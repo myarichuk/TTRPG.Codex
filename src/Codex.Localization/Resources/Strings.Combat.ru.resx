@@ -224,7 +224,7 @@
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>Завершить столкновение?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>Порядок инициативы очищается, а состояния с ограничением по раундам истекают. Состояния «пока не снято» остаются.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>Добавлять существ может только мастер.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} добавлен; игроки видят его как незнакомца под этим именем. Добавьте в инициативу, когда будете готовы.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>Добавлено существо: {0}. Игроки видят его как незнакомца по имени «{1}». Добавьте в инициативу, когда будете готовы.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Заметки</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Заметки сессии (клавиша доступа N)</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>Пока {0}</value></data>
