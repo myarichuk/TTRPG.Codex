@@ -48,6 +48,11 @@ for an example. Beyond field labels it carries the words the sheet prints from t
 `increasesLabel` and `messages` (a rule condition's `message`, keyed by its English text). A test fails when a language lacks one of them.
 Messages the rules engine itself raises carry a key and arguments (`RuleViolation.Key`/`Args`, resources `Actor.Rule.*`) and the sheet words them
 in the reader's language, naming entries by their translated names (`EntryDisplay.Show`); the same goes for the lines of the armor class breakdown.
+A resource may carry an `abbreviation` (srd5e hit points: `HP`, `ОЗ`, `נ״ח` with the gershayim U+05F4), which the table's hit point badge prints
+after the numbers ("20/20 ОЗ"); without one it prints the label, then the key. As for a field, a translated resource label with no
+`abbreviation` of its own is shown whole, never with the English short form. The numbers sit in a `<bdi>` so they read as one pair in a right-to-left page.
+At the table a feature's counter (the Use / Regain row on a creature's card) is named, and its rules text read, from the localized entry
+(`EntryDisplay`, as the sheet's features list is named); the commands it sends keep the entry's own words, so the shared log stays one language.
 `SystemDefinition.Localize(culture)` returns a display copy; the UI uses
 `ISystemCatalog.GetLocalizedDefinition`. Rules code uses the original: the copy keeps each attribute's original
 words (`CanonicalLabel`) so rules that match "Intelligence" or "INT" in pack data still work, and dropdown

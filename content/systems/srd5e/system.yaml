@@ -33,7 +33,7 @@ attributes:
   - { key: cha, label: Charisma,     abbreviation: CHA, default: 10, min: 1, max: 30, modifier: half-minus-five }
 
 resources:
-  - { key: HP,     label: Hit Points,           maxKey: HP_Max, default: 10, isPrimary: true }
+  - { key: HP,     label: Hit Points,           abbreviation: HP, maxKey: HP_Max, default: 10, isPrimary: true }
   - { key: TempHP, label: Temporary Hit Points, default: 0 }
 
 actorFields:

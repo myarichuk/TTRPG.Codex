@@ -14,7 +14,7 @@ attributes:
   cha: { label: Харизма, abbreviation: ХАР }
 
 resources:
-  HP: { label: Очки здоровья }
+  HP: { label: Очки здоровья, abbreviation: ОЗ }
   TempHP: { label: Временные очки здоровья }
 
 actorFields:

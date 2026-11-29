@@ -522,7 +522,7 @@
 
     private string SummaryOf(CharacterRequestDocument request) =>
         string.Join(", ", (Ctx.System?.FieldRoles.Summary ?? new List<string>())
-            .Select(key => (Key: key, Value: YamlValues.GetString(request.Sheet, key)))
+            .Select(key => (Key: key, Value: SheetView.Text(request.Sheet, key, L.Culture)))
             .Where(p => !string.IsNullOrEmpty(p.Value))
             .Select(p => Ctx.System!.ActorFields.FirstOrDefault(f => f.Key == p.Key) is { } field
                 ? field.TargetEntityType != null

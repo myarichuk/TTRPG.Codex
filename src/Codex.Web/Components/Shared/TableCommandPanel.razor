@@ -67,7 +67,7 @@
     else if (Down && Vitals?.DeathSaves != null)
     {
         <div class="console-row">
-            <span class="small-muted pb-1">@L["Combat.IsAtZero", Name, PrimaryKey]</span>
+            <span class="small-muted pb-1">@L["Combat.IsAtZero", Name, SystemDefinition.PrimaryShortNameOf(Definition)]</span>
             @if (!Stable)
             {
                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="death-save-success" OnClick="() => Send(new RecordDeathSaveCommand(ActorId, true))">@L["Combat.Success"]</CodexButton>

@@ -14,7 +14,7 @@ attributes:
   cha: { label: כריזמה, abbreviation: כרז }
 
 resources:
-  HP: { label: נקודות חיים }
+  HP: { label: נקודות חיים, abbreviation: נ״ח }
   TempHP: { label: נקודות חיים זמניות }
 
 actorFields:
