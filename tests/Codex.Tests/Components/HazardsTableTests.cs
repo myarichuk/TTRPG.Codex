@@ -92,7 +92,7 @@ public class HazardsTableTests : ComponentTestBase
         }, place)
     };
 
-    private IRenderedComponent<HazardsTable> DrawComplex(ContentEntry entry, IEnumerable<ActorDocument> actors, RuntimeSnapshot snapshot, string placeAt = "p1", string? russianName = null)
+    private IRenderedComponent<HazardsTable> DrawComplex(ContentEntry entry, IEnumerable<ActorDocument> actors, RuntimeSnapshot snapshot, string placeAt = "p1", string? russianName = null, bool gallery = false)
     {
         var registry = Substitute.For<IContentRegistry>();
         registry.GetEntry("srd5e", "hazard", "stone").Returns(entry);
@@ -121,6 +121,23 @@ public class HazardsTableTests : ComponentTestBase
                 }
             }
         });
+        // A second place with a hazard of its own, where the fight can be (so the panel is narrowed to it).
+        if (gallery)
+        {
+            _regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(new[]
+            {
+                new RegionDocument
+                {
+                    Id = "r", CampaignId = "c", Name = "Dungeon",
+                    Locations =
+                    {
+                        new LocationDocument { Id = placeAt, Name = "Passage", Feature = new PlaceFeature { Hazard = new PlacedHazard { Entry = "hazard/stone" } } },
+                        new LocationDocument { Id = "gallery", Name = "Gallery", Feature = new PlaceFeature { Hazard = new PlacedHazard { Entry = "hazard/stone" } } }
+                    }
+                }
+            });
+        }
+
         Services.AddSingleton(_regions);
         Services.AddSingleton(new CampaignLibrary(registry, Substitute.For<IHomebrewRepository>(), Substitute.For<ISystemCatalog>()));
         Services.AddSingleton<ILogger<HazardsTable>>(NullLogger<HazardsTable>.Instance);
@@ -185,6 +202,34 @@ public class HazardsTableTests : ComponentTestBase
         running.WaitForAssertion(() => Assert.Contains("Taken from the Library", running.Markup));
         Assert.Equal("p1", running.Find("#hazard-place").GetAttribute("value"));
         Assert.Single(running.FindAll("[data-testid$='-routine']"));
+    }
+
+    [Fact]
+    public void AHazardActorFromAnotherPlace_IsListedWithItsPlace_WhilePanelIsNarrowedToTheFightsPlace()
+    {
+        // The fight is at the Gallery (the panel is narrowed to it); a plan from the Passage brought the Passage's stone in, so it is an actor in the order.
+        var cut = DrawComplex(StoneEntry(), new[] { Hero, StoneActor(Placed()) }, Running(place: "gallery"), gallery: true);
+
+        cut.WaitForAssertion(() => Assert.Equal("gallery", cut.Find("#hazard-place").GetAttribute("value")), Patience);
+        // Both rows show: the Gallery's own hazard, and the Passage's, with its routine and its turn, naming the place it stands in.
+        List<AngleSharp.Dom.IElement> Rows() => cut.FindAll("li[data-testid]").Where(r => System.Text.RegularExpressions.Regex.IsMatch(r.GetAttribute("data-testid")!, @"^hazard-\d+$")).ToList();
+        cut.WaitForAssertion(() => Assert.Equal(2, Rows().Count), Patience);
+        Assert.Single(cut.FindAll("[data-testid$='-routine']"));
+        Assert.NotEmpty(cut.FindAll("[data-testid$='-its-turn']"));
+        var rows = Rows();
+        Assert.Contains(rows, r => r.TextContent.Contains("Passage") && r.QuerySelector("[data-testid$='-routine']") != null);
+        Assert.Contains(rows, r => r.TextContent.Contains("Gallery") && r.QuerySelector("[data-testid$='-routine']") == null);
+    }
+
+    [Fact]
+    public void AHazardActorTakenOutOfTheOrder_IsNotListedFromAnotherPlace()
+    {
+        // The stone's actor exists but is not a participant (the order is the hero alone), and the panel is narrowed to the Gallery.
+        var cut = DrawComplex(StoneEntry(), new[] { Hero, StoneActor(Placed()) }, Running(current: "hero", place: "gallery"), gallery: true);
+
+        cut.WaitForAssertion(() => Assert.Equal("gallery", cut.Find("#hazard-place").GetAttribute("value")), Patience);
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("li[data-testid]").Where(r => System.Text.RegularExpressions.Regex.IsMatch(r.GetAttribute("data-testid")!, @"^hazard-\d+$"))), Patience);
+        Assert.Empty(cut.FindAll("[data-testid$='-routine']"));
     }
 
     [Fact]
