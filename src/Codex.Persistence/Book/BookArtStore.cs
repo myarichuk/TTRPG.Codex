@@ -202,7 +202,7 @@ public class RavenBookArtRepository(RavenDbService dbService, StorageQuota? quot
 
     public async Task<BookArtDocument?> GetAsync(CampaignAccess dm)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return null;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return null;
         using var session = dbService.Store.OpenAsyncSession();
         var art = await session.LoadAsync<BookArtDocument>(BookArtDocument.IdFor(now.CampaignId));
         return art != null && art.CampaignId == now.CampaignId ? art : null;
@@ -216,7 +216,7 @@ public class RavenBookArtRepository(RavenDbService dbService, StorageQuota? quot
             return false;
         }
 
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
         var id = BookArtDocument.IdFor(now.CampaignId);
         var name = BookArtDocument.NewAttachment(slot, builtFrom);
         if (quota != null)
@@ -278,7 +278,7 @@ public class RavenBookArtRepository(RavenDbService dbService, StorageQuota? quot
     {
         if (!BookSlots.IsKey(slot) || !BookArtDocument.IsEdition(builtFrom)) return false;
         if (attachment != null && !BookArtDocument.IsAttachment(attachment, slot, builtFrom)) return false;
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
         var id = BookArtDocument.IdFor(now.CampaignId);
         for (var attempt = 1; ; attempt++)
         {
@@ -397,7 +397,7 @@ public class RavenBookArtRepository(RavenDbService dbService, StorageQuota? quot
     /// on a conflict. <paramref name="mutate"/> returns false to save nothing.</summary>
     private async Task<bool> MutateAsync(CampaignAccess dm, Func<BookArtDocument, bool> mutate)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
         var id = BookArtDocument.IdFor(now.CampaignId);
         for (var attempt = 1; ; attempt++)
         {

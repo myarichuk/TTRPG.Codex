@@ -77,7 +77,7 @@ public class RavenSessionRepository(RavenDbService dbService) : ISessionReposito
 
     public async Task<bool> DeleteAsync(string sessionId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)

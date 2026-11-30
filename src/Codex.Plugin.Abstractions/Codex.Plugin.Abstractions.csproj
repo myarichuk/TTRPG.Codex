@@ -10,4 +10,19 @@
     <NoWarn>$(NoWarn);CS1591;CS1573;CS1572;CS1574;CS1584;CS1658;CS1734</NoWarn>
   </PropertyGroup>
 
+  <!-- NuGet metadata. Packing is possible (dotnet pack); nothing publishes these. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Codex.Plugin.Abstractions</PackageId>
+    <Description>The contract a TTRPG.Codex game system supplier builds against: functions, event handlers, widgets and the system definition types. No dependencies.</Description>
+    <Authors>Michael Yarichuk</Authors>
+    <RepositoryUrl>https://github.com/myarichuk/TTRPG.Codex</RepositoryUrl>
+    <!-- PolyForm Noncommercial 1.0.0 has no SPDX expression NuGet accepts, so the license ships as a file (see LEGAL.md). -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
 </Project>

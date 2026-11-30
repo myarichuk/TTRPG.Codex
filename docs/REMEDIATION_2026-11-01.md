@@ -955,7 +955,7 @@ shows its blocks marked.
     player kept, or after the whole revealed block that line was in. It is kept as stored, nested blocks and all. A block
     whose neighbours were all rewritten goes at the end, as before.
   - Still idempotent, so the live table's double apply is unchanged.
-- **F13.** `CampaignAccessResolver.NowAsync(store, access)` reads the caller's role from the stored campaign. All 33
+- **F13.** `RavenCampaignAccess.NowAsync(store, access)` reads the caller's role from the stored campaign. All 33
   repository writes that take a `CampaignAccess` (actors, wiki, regions, facts, homebrew, notes, sessions, journals,
   world chat) start with it. A co-DM demoted while their page is open writes as the player they now are; someone
   removed from the campaign, or a preview's access, writes nothing, not even their own character or journal. Reads still

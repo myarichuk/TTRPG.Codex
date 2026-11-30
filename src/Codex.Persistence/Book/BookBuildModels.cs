@@ -89,7 +89,7 @@ public class RavenBookBuildRepository(RavenDbService dbService) : IBookBuildRepo
 
     public async Task<BookBuildDocument?> GetAsync(CampaignAccess dm, string audience)
     {
-        if (!IsEdition(audience) || await CampaignAccessResolver.NowAsync(dbService.Store, dm, write: false) is not { IsDm: true } now) return null;
+        if (!IsEdition(audience) || await RavenCampaignAccess.NowAsync(dbService.Store, dm, write: false) is not { IsDm: true } now) return null;
         using var session = dbService.Store.OpenAsyncSession();
         var build = await session.LoadAsync<BookBuildDocument>(BookBuildDocument.IdFor(now.CampaignId, now.UserId, audience));
         // The id already names the owner; the fields are checked too, so a document written by hand under another's name is not served.
@@ -98,7 +98,7 @@ public class RavenBookBuildRepository(RavenDbService dbService) : IBookBuildRepo
 
     public async Task<bool> SaveAsync(CampaignAccess dm, BookBuildDocument build)
     {
-        if (!IsEdition(build.Audience) || await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
+        if (!IsEdition(build.Audience) || await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
         build.CampaignId = now.CampaignId;
         build.OwnerUserId = now.UserId;
         build.Id = BookBuildDocument.IdFor(now.CampaignId, now.UserId, build.Audience);
@@ -111,7 +111,7 @@ public class RavenBookBuildRepository(RavenDbService dbService) : IBookBuildRepo
 
     public async Task<bool> DeleteAsync(CampaignAccess dm, string audience)
     {
-        if (!IsEdition(audience) || await CampaignAccessResolver.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
+        if (!IsEdition(audience) || await RavenCampaignAccess.NowAsync(dbService.Store, dm) is not { IsDm: true } now) return false;
         using var session = dbService.Store.OpenAsyncSession();
         session.Delete(BookBuildDocument.IdFor(now.CampaignId, now.UserId, audience));
         await session.SaveChangesAsync();
