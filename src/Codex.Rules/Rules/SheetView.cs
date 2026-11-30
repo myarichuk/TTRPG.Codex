@@ -161,6 +161,10 @@ public sealed class SheetView
         }
     }
 
+    /// <summary>A sheet value as one line of text for a reader (a summary's "Level 3"): <see cref="Format"/>, or null when the sheet has none.</summary>
+    public static string? Text(IReadOnlyDictionary<string, object> sheet, string key, IFormatProvider? culture) =>
+        sheet.TryGetValue(key, out var value) && value != null ? Format(value, culture) : null;
+
     /// <summary>A number as a sheet shows it: whole numbers without a decimal point.</summary>
     public static string Format(object? value, IFormatProvider? culture = null) => value switch
     {
@@ -169,6 +173,11 @@ public sealed class SheetView
         double d when d == Math.Floor(d) && Math.Abs(d) < 1e15 => ((long)d).ToString(culture ?? CultureInfo.CurrentCulture),
         double d => d.ToString("0.##", culture ?? CultureInfo.CurrentCulture),
         long l => l.ToString(culture ?? CultureInfo.CurrentCulture),
+        int i => i.ToString(culture ?? CultureInfo.CurrentCulture),
+        // A decimal keeps the scale it was stored with (3.0m reads "3.0"); a number the store hands back as its own type reads through its value.
+        decimal or float => Format(Convert.ToDouble(value, CultureInfo.InvariantCulture), culture),
+        string text => text,
+        _ when YamlValues.ToNumber(value) is { } number => Format(number, culture),
         _ => value.ToString() ?? ""
     };
 }

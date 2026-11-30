@@ -25,6 +25,18 @@ public class TableVisibilityTests
         Assert.Null(TableVisibility.TurnPosition(Order(0), isDm: false, Seen));
     }
 
+    private static IReadOnlyDictionary<string, ActorDocument> Known(params ActorDocument[] actors) => actors.ToDictionary(a => a.Id);
+
+    [Fact]
+    public void ARollByAnActorRetiredSince_IsStillNamed_NotShownByItsId()
+    {
+        var stone = new ActorDocument { Id = "actors/9", Name = "Rolling Stone", Hazard = new HazardActorLink(), Retired = true };
+
+        // The retired actor is in the viewer's full list, though not in the list of those in play.
+        Assert.Equal("Rolling Stone", TableVisibility.RollerName(stone.Id, Known(stone), isDm: true, "someone unseen"));
+        Assert.Equal("actors/9", TableVisibility.RollerName(stone.Id, Known(), isDm: true, "someone unseen"));
+    }
+
     [Fact]
     public void APlayer_SeesNoRollMadeForAHiddenActor_NorASecretOne()
     {

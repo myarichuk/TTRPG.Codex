@@ -14,7 +14,7 @@ attributes:
   cha: { label: Харизма, abbreviation: ХАР }
 
 resources:
-  HP: { label: Очки здоровья }
+  HP: { label: Очки здоровья, abbreviation: ОЗ }
   TempHP: { label: Временные очки здоровья }
 
 actorFields:
@@ -602,3 +602,11 @@ sheetRules:
   skillsLabel: Навыки
   inventoryLabel: Снаряжение
   multiclassLabel: Дополнительные классы
+
+encounters:
+  difficulty:
+    unit: ОО
+    bands:
+      low: Низкая
+      moderate: Умеренная
+      high: Высокая

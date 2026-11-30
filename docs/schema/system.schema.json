@@ -366,6 +366,14 @@
           ],
           "description": "The pool's name as the sheet shows it (\"Hit Points\")."
         },
+        "abbreviation": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A short name for where space is tight, the number badge on a table card (\"20/20 HP\"). The label when unset, then the key."
+        },
         "maxKey": {
           "type": [
             "string",

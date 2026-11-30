@@ -88,6 +88,8 @@ public class ResourceDefinition
     public string Key { get; set; } = string.Empty;
     /// <summary>The pool's name as the sheet shows it ("Hit Points").</summary>
     public string Label { get; set; } = string.Empty;
+    /// <summary>A short name for where space is tight, the number badge on a table card ("20/20 HP"). The label when unset, then the key.</summary>
+    public string? Abbreviation { get; set; }
 
     /// <summary>Pool key that holds the maximum, e.g. "HP_Max". Null for pools without a cap.</summary>
     public string? MaxKey { get; set; }
@@ -945,7 +947,9 @@ public class SystemDefinition
         copy.Resources = Resources.Select(r => new ResourceDefinition
         {
             Key = r.Key, MaxKey = r.MaxKey, Default = r.Default, IsPrimary = r.IsPrimary,
-            Label = Find(t.Resources, r.Key)?.Label ?? r.Label
+            Label = Find(t.Resources, r.Key)?.Label ?? r.Label,
+            // As for a field: a translated label with no short form of its own is shown whole, not with the English "HP".
+            Abbreviation = Find(t.Resources, r.Key) is { } shown ? shown.Abbreviation ?? (shown.Label == null ? r.Abbreviation : null) : r.Abbreviation
         }).ToList();
         copy.ActorFields = ActorFields.Select(f => Field(f, Find(t.ActorFields, f.Key))).ToList();
         copy.EntityTypes = EntityTypes.Select(e =>
@@ -1170,6 +1174,12 @@ public class SystemDefinition
 
     /// <summary>The primary pool's key, "HP" when the system has no resources.</summary>
     public static string PrimaryKeyOf(SystemDefinition? system) => system?.PrimaryResource?.Key ?? "HP";
+
+    /// <summary>What a table badge calls the primary pool: its abbreviation, else its label, else its key ("HP" when the system has no resources).</summary>
+    public static string PrimaryShortNameOf(SystemDefinition? system) =>
+        system?.PrimaryResource is { } primary
+            ? !string.IsNullOrWhiteSpace(primary.Abbreviation) ? primary.Abbreviation : !string.IsNullOrWhiteSpace(primary.Label) ? primary.Label : primary.Key
+            : "HP";
 
     /// <summary>Whether the system has a life track at all: a primary resource, or no sheet kinds to say otherwise (a system
     /// with no resources keeps the default "HP"). A kind-based system that declares no resource, like Blades in the Dark, has

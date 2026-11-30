@@ -12,6 +12,7 @@
         <p class="page-subtitle">@L["Encounters.Subtitle"]</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+        <a href="@Ctx.BasePath/build/encounter" class="cx-btn cx-etched cx-arcane" data-testid="encounter-build-ai"><LucideIcon IconName="sparkles" Size="18" /> @L["Encounters.BuildWithAi"]</a>
         <a href="@Ctx.BasePath/encounters/new" class="cx-btn cx-plaque" data-testid="encounter-new"><LucideIcon IconName="plus" Size="18" /> @L["Encounters.New"]</a>
     </div>
 </div>
@@ -72,7 +73,7 @@ else
     }
     else
     {
-        <ul class="list-unstyled mb-0" data-testid="encounter-list">
+        <ul class="list-unstyled mb-0" role="list" aria-label="@L["Encounters.Title"]" data-testid="encounter-list">
             @foreach (var row in shown)
             {
                 <li class="list-row align-items-start" data-testid="encounter-row">
@@ -80,7 +81,8 @@ else
                     <div class="row-main">
                         <div class="row-title"><a href="@Ctx.BasePath/encounters/@Uri.EscapeDataString(row.Route)" data-testid="encounter-open">@row.Plan.Name</a></div>
                         <div class="row-sub" data-testid="encounter-place">@PlaceText(row)</div>
-                        <div class="row-sub" data-testid="encounter-summary">@(row.Summary.Length > 0 ? row.Summary : L["Encounters.NoCreatures"])</div>
+                        @* Each name is isolated in its own bdi, and nothing wraps the whole line: the line keeps the page's direction (so the list reads in the reader's order), and the isolated name leaves " ×3" to that direction, which puts the count after its name. An outer bdi would read as left to right and reverse a Hebrew list. *@
+                        <div class="row-sub" data-testid="encounter-summary">@if (row.Summary.Length == 0) {<text>@L["Encounters.NoCreatures"]</text>} else {foreach (var part in PreparedEncounterService.SummaryParts(row.Plan).Select((p, i) => (p, i))) {if (part.i > 0) {<text>, </text>}<bdi>@part.p.Name</bdi>if (part.p.Count > 1) {<text> ×@part.p.Count</text>}}}</div>
                     </div>
                     <div class="row-actions">
                         @if (DifficultyText.Word(row.Rating, L) is { } band)

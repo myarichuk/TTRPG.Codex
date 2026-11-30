@@ -56,6 +56,7 @@ public class PreparedEncounterDocument
     public List<PreparedLine> Lines { get; set; } = new();
     public string? Notes { get; set; }                          // markdown, GM only: tactics, terrain, what sets it off, the way out
     public List<string> Tags { get; set; } = new();
+    public List<string> HazardsLeftOut { get; set; } = new();   // B7: placed complex hazards that do not join the order, as {regionId}/{locationId}; empty: all join
     public PreparedStatus Status { get; set; }                  // Draft, Ready, Ran
     public List<string> RunEncounterIds { get; set; } = new();  // the live encounters started from it, newest last
     public string CreatedBy { get; set; } = string.Empty;
@@ -85,6 +86,8 @@ public class PreparedLine
   and no write-back. **Recommended:** choosing a complex hazard in the editor places it on the encounter's place (a feature of that
   place, made when the plan is saved), and the line is then only the "joins initiative" tick of that placement; with no place chosen,
   the Hazards group is disabled with "Choose a place first". Open question 10. Before H5 the Hazards group is not offered.
+  **As built (B7, section 18): there is no hazard line at all.** `PreparedLineKind.Hazard` stays in the enum so old data reads, and the check
+  refuses a plan that holds one. What the plan stores is `HazardsLeftOut`, the placements that do not join.
 - **What the encounter shows of its place**: the place's hazards and those of its child places, read live through the same walk the
   Hazards panel uses (`HazardsTable.Chain`, moved to a shared helper), with their state and, after H5, whether each joins initiative.
   A disabled or triggered hazard is shown but does not join.
@@ -204,7 +207,9 @@ new place. That is the one change to the panel. The picker still overrides it, t
 **After H5.** A complex hazard placed at the place or under it, and not disabled or triggered, joins initiative: the service makes its
 actor through H5's `ToActorBlueprint` overload, and its roll uses the hazard's own initiative field (the system's hazard block names it).
 (A complex hazard added in the editor was placed on the place when the plan was saved, so it is one of these.) Each placed complex hazard has a tick on the prepared encounter, "Joins the
-initiative order", on by default; the GM can untick one (a rolling stone that has not been set off yet).
+initiative order", on by default; the GM can untick one (a rolling stone that has not been set off yet). **As built, section 18:** the start makes the actor through the console's own helper
+(`HazardOffers.ToActor`) and the command joins it with `JoinInitiativeCommand` after the creatures, with the hazard's own bonus, a secret roll and a GM-only line; the tick is stored as
+`HazardsLeftOut` on the plan.
 
 ## 5. UI
 
@@ -225,7 +230,8 @@ an encounter is for in one sentence and offers both buttons.
   the cast, and *Add from the Bestiary shortlist*.
 - *Hazards at this place* (read only): each hazard at the place and under it, with its state in words and a link to the place. After
   H5, complex ones carry the "Joins the initiative order" tick. When the place has none: "No hazards are placed here. Place one on the
-  place's page." with a link.
+  place's page." with a link. (Built in B7, section 18: a complex hazard that can join has the tick as a labelled check box; a disarmed or set-off one shows its state and a disabled tick with the
+  reason. The add search has a third group, *Hazards*, that places one on the plan's place when the plan is saved.)
 - *Difficulty* (only when the system declares it): the readout as a sentence in a polite live region, updated as lines change.
 - *Start at the table*: enabled only while the table is running; otherwise its text says "Start the table to run this encounter" and
   links to the table. Starting goes to the table.
@@ -282,15 +288,20 @@ its feature creatures), say in the notes what the creatures want and how the fig
                 {"entry": "existing:actor:<id>", "hidden": true} ],
  "text": "notes, markdown", "tags": ["grey-coast"]}
 
-{"ref": "g", "kind": "edit", "target": "existing:encounter:<id>", "rename": "...", "place": "...", "creatures": [...], "text": "..."}
+{"ref": "g", "kind": "edit", "target": "existing:encounter:<id>", "rename": "...", "place": "...", "creatures": [...], "text": "...", "tags": [...], "status": "ready"}
+
+{"ref": "d", "kind": "edit", "target": "existing:encounter:<id>", "delete": true}
 ```
+
+(B5 as built, section 17: `status` is `draft` or `ready`, and an encounter can be deleted by the world builder's existing delete shape.)
 
 - `WorldBundleParser` gains `DraftKinds.Encounter`: `place` resolves like a place's parent (a place ref in this proposal, or an existing
   place); a creature `entry` is a Library `type/id` (as Bestiary picks are found), a homebrew ref in this proposal whose type is a creature
   type, or an existing cast member. A hazard in `creatures` is refused with a pointer: "place it on the place's feature (`feature.hazard`)",
   (after H5, a complex one is placed through the place too and then ticked to join). Counts 1 to 20.
 - An edit of `existing:encounter:<id>` replaces what it names (lines in full when `creatures` is given), with the review's stamp check
-  as other edits have: refused at saving if the plan changed since the review.
+  as other edits have: refused at saving if the plan changed since the review. A delete (`"delete": true`, added to the design at the GM's request) is an edit that
+  stands alone, arrives unticked and is shown with the warning callout, like every other delete; it has the same stamp check and touches nothing but the plan.
 - `CheckAsync` adds the readout to "ready for review" when the system has one, as information, never an error.
 - The review panel shows an encounter entry as its place, its lineup (count and name, each linked), its notes and the readout. Leaving out
   a place leaves out an encounter set in it (as leaving out a place leaves out what is inside it).
@@ -381,7 +392,6 @@ B1 to B3 give a working feature on any system. B4 can come before or after B5.
 - Random or wandering encounter tables (roll on a table to pick a plan). The campaign's tables could hold plan names later.
 - Encounter rewards and treasure: the place feature's `contents` and the Items section already carry them.
 - A map or token positions.
-- Adding a plan's creatures to a fight already running (Open question 2 recommends it as a follow-up).
 - The AI starting, revealing or running anything at the table.
 - Automatic re-arming of hazards between runs (HAZARDS_DESIGN 10.3).
 - Sharing a world builder chat between co-GMs (WORLD_BUILDER 8); prepared encounters themselves are shared.
@@ -397,7 +407,7 @@ The user agreed with every recommendation below. Two are settled by what H5 buil
 1. **Status values.** Draft, Ready, Ran, or only Ready and Ran? **Recommended:** all three. The AI saves Draft; the table's menu lists
    Ready only, so a half-made plan never shows up mid-session. A plan that ran can be run again ("Ran 2 times").
 2. **Starting while an encounter runs.** Refuse, or add the plan's creatures to it? **Recommended:** refuse in the first version with a
-   plain message; add "Add to the current fight" as a follow-up that adds and rolls but keeps the running place.
+   plain message; add "Add to the current fight" as a follow-up that adds and rolls but keeps the running place. *The follow-up is built: see section 21.*
 3. **Player characters on start.** Roll for them too, or leave them to the existing panel? **Recommended:** leave them, so players keep
    rolling their own; a "Roll for the party too" check box later if GMs ask.
 4. **Visibility on start.** **Recommended:** `Unknown` by default (as Quick Add), `Hidden` per line for ambushers; the GM reveals from
@@ -658,12 +668,271 @@ Everything is tested on two fixture systems with invented numbers.
 - *Strings.* Russian «столкновение» and «мастер» only for the GM, Hebrew «מפגש קרב»; the ru and he texts are drafts for native review.
 
 **Known limits**
-- Shape `sum` is checked against the SRD rule text in B4b and may gain a field there (for example a multiplier for the number of creatures, if the text has one). `byLevel` is provisional
-  until a system declares it. The first real numbers are B4b's.
+- Shape `sum` was checked against the SRD rule text in B4b (section 19): it needed no new field, since the SRD has no multiplier for the number of creatures. `byLevel` is provisional
+  until a system declares it.
 - A player character's level is read from the sheet's field only; a level a sheet formula works out is whatever the stored sheet holds.
 - The editor reads the cast and the Library again on every change (a few small reads); the list reads them once. Caching them for the page's lifetime is left for later: it needs a reload when
   the cast changes, and the reads are small.
 
 **Left for later**
-- B4b: srd5e's `sum` budget from the SRD 5.2.1 text, with a test that compares the data to it. The degrees system's `byLevel` block when its pack has the numbers. Hazard values (`hazardValue`)
+- ~~B4b: srd5e's `sum` budget from the SRD 5.2.1 text~~ (done, section 19). The degrees system's `byLevel` block when its pack has the numbers. Hazard values (`hazardValue`)
   with B7.
+
+## 17. B5 as built (2026-11-24)
+
+B5 lets the world builder chat create, edit and delete prepared encounters, and read them. The user asked for **create, edit and delete** (2026-11-24); the design had create and
+edit, so delete follows the world builder's existing delete shape exactly (an edit with `"delete": true`, which stands alone, arrives unticked and shows a warning callout). The chat
+never starts an encounter and never sets `Ran`.
+
+**Files**
+- `Codex.Core/WorldBuilder/WorldBundle.cs`: `DraftKinds.Encounter`, `EditTarget.Encounter` and `existing:encounter:<id>` (`WorldBundle.EncounterPrefix`), `DraftLine` (one line of a
+  lineup), the encounter fields of `WorldDraft` (`Place`, `PlaceGiven`, `PlaceName`, `Lineup`, `LineupGiven`, `Status`, `BeforePlace`, `BeforeLineup`, `BeforeStatus`, `Readout`,
+  `PlaceHazards`), the parser (`ReadEncounter`, `ReadEncounterEdit`, `ReadLines`, `ResolveEncounters`) and two trailing optionals on `ProposalRules` (`ExistingEncounters`, `CreatureTypes`).
+  `WorldBundle.WouldSkip`, `Skip` and `Select` follow an encounter's references.
+- `Codex.Web/Services/WorldBuilderService.Encounters.cs` (new): the four read tools, the check, the save, the edit and the delete. `WorldBuilderService` takes the
+  `PreparedEncounterService` as a trailing optional constructor parameter. `WorldBuilderService.Checking.cs`, `.Saving.cs` and `.Reading.cs` call it.
+- `Codex.Web/Services/ProposalInput.cs` (`ProposalEntry.Place`, `Creatures`, `Status`; `ProposalCreature`), `WorldChat.Tools.cs` (the tools; the readout is told to the model after a proposal as
+  information), `WorldChat.Proposal.cs` (the apply note, the links, the chat's id), `PreparedEncounterService.cs` (`PlansAsync`, `EncounterHazard` carries the entry, whether it is homebrew and
+  whether it is complex, `Summary` is public).
+- `Codex.Core/AI/AiPrompts.cs`: the encounter lines of the prompt (fixed part) and the party (end of the prompt, `WorldChatParty`).
+- `WorldProposalPanel.razor` (`EncounterCard`), `WorldChatView.cs`, `WorldChatSection.razor` (the `encounter` starter, `?place=<id>`), `EncounterList.razor` and `EncounterEditor.razor` (*Build with AI*).
+- Strings: `WorldChat.*` (Kind, Edit, Proposal.Encounter.*, Proposal.DeletesEncounter, Tool.*, Starter.encounter.*, Can.Encounters), `WorldBuilder.Error.Encounter*`, `Encounters.BuildWithAi`, in en, ru, he. No new resx file.
+- Tests: `EncounterProposalParserTests` (the parser: no `WorldBundleParserTests` class exists, the parser's tests are in `WorldBuilderTests` and its neighbours), `WorldBuilderEncounterTests` (check, save,
+  stamp, delete, the read tools, the tool loop with a scripted model), `Components/WorldProposalEncounterTests`, and additions to `EncountersSectionTests` and `EncounterNotesPanelTests`.
+
+**Decisions, and where the code differed from the brief or the design**
+- *Typed tool input.* `propose_changes` serializes `ProposalInput`, so a field it lacks never reaches the parser. `ProposalEntry` gained `place`, `creatures` and `status`; the tool-loop test asserts the saved lines.
+- *Ids.* `existing:encounter:<id>` takes the GUID part of the plan's id (the part after `preparedencounters/`, as the Encounters page's URLs do). The parser accepts only a GUID the campaign's own plans
+  have; `preparedencounters/<guid>` and anything else is refused. The service looks the plan up with `PreparedEncounterService.GetAsync`, which tries the prefixed id then the bare one (a copied
+  campaign's plans have bare ids).
+- *Stamp.* The stamp is the plan's `UpdatedAt` ticks. Starting the plan at the table also moves it (`MarkRunAsync`), so a plan started after the review refuses the edit or the delete as changed. That
+  is the safe side: the GM asks again. Delete compares the stamp as well (the other deletes do not), because a plan someone has just rewritten is not what the GM reviewed.
+- *Empty values.* `text`, `status`, `place` and an empty `creatures` list are "not given" (a model that fills every optional field must not wipe a plan); `"place": "none"` clears the place, as a place's `parent` does; an empty `tags` list clears the tags on an edit, as for a homebrew edit, but a delete that carries an empty `tags` or `place` is still a delete. Notes cannot be cleared by an edit (an empty `text` is "not given").
+- *Deleted things.* An encounter entry or edit whose line names a homebrew creature or cast member that the same proposal deletes (or retires), or whose place the proposal deletes, is an error. A fact's `links` never point at an encounter. `hidden` on a cast line only gets a warning (it has no effect). `get_encounter`, `place_hazards` and `rate_encounter` are capped or checked like the rest (`rate_encounter` refuses hazard lines with the same pointer). The review card hides a status change on a plan that has run.
+- *Stamp edge.* The stamp is `UpdatedAt` ticks; a plan restored by an import with the same ticks would not be noticed as changed.
+- *Lines.* A line of a new homebrew creature is named by its ref and is saved after the homebrew step. A ref of a cast member (`npc`) draft is refused: a person the proposal makes is not a creature; add the creature with `stats` and
+  put the cast member on the plan in a later proposal. Counts out of 1 to 20 are errors, not clamped. A cast member's count must be 1 or left out.
+- *Check.* The parser validates refs and types (a hazard type or a hazard-typed homebrew draft is refused with "place it on the place's feature (feature.hazard)"); the service resolves Library and homebrew lines, runs
+  `PreparedEncounterService.CheckAsync` on the plan as it would be saved (so hazards, counts, player characters and a missing place are the plan's own rules, not copies; its messages go to the model in English, with
+  the pointer added to a hazard line), and rates the lineup. A creature this proposal makes is not in the Library yet, so the readout says one line is not counted. The readout is information on the draft
+  (in the GM's language, for the review card) and is told to the model after a proposal; it is never an error or a warning.
+- *Review.* Leaving out a place leaves out an encounter set in it (and one that is an edit giving that place), as it leaves out what is inside it. Leaving out a homebrew creature leaves out the encounter that uses it, and
+  keeping an encounter brings back its place and creatures. An encounter set in a place the same proposal deletes is an error.
+- *Save.* New encounters are saved after the places (and so after the homebrew, the Bestiary and the cast), before the edit loop; each is a `Draft` (or `Ready` when the entry says so) with `FromChatId` set to the chat's id
+  (`SaveAsync(..., chatId)`) and `CreatedBy` the GM. A ref that was not saved (an unticked place or creature) is an error naming the encounter, not a dangling line. Deletes and edits run in the edit loop, where the other deletes run.
+  `SaveAsync` retries skip what was stored, and report the plan again.
+- *Status.* A status given for a plan that has been run is accepted but the repository keeps it `Ran` (B1); the check says so as a warning.
+- *`CarryOver`.* A revised encounter edit counts as the same edit only when its place, lineup, status, tags and text are the same too, so a revision after a half-done apply is saved, not skipped. (This also compares tags for edits of homebrew entries.)
+- *The notes panel.* `EncounterNotesPanel` copes with a plan that was deleted after the fight started from it: the table keeps the plan's id, the read answers nothing, and the panel draws nothing (a test pins it). No change was needed.
+- *Prompt.* The two lines are in the fixed part, in the neutral words ("creature", no system's terms; `SystemNeutralityTests` still passes). The party (count, and levels where the sheets give whole ones) comes only when the campaign has
+  party members, at the end, so the start of the prompt is the same for every campaign. The four tools come after `list_issues` and before `add_entries`; the order inside the list is otherwise unchanged.
+- *Strings.* Russian «столкновение», «мастер» only for the GM; Hebrew «מפגש קרב». The ru and he texts are drafts for native review.
+
+**Known limits**
+- `WorldChatSection`'s own handling of the `encounter` starter (reading `?place=<id>` and writing the draft) has no bUnit test: there is no harness for that component (it needs the chat sessions, the AI features and a router). Its strings and the *Build with AI* links are tested.
+- The review panel shows an encounter's lineup as plain text, not as links to the Library entries.
+- Hidden on a cast member's line is stored but means nothing at the table (a cast member keeps its own visibility, B3).
+- Two plans with the same name are allowed, as in the editor.
+
+## 18. B7 as built (2026-11-27)
+
+B7 makes the complex hazards placed at a plan's place join the fight when it starts, with a per-hazard tick, and lets the editor add one. It is stacked on B5.
+
+**Files**
+- `Codex.Persistence/PreparedEncounterModels.cs`: `PreparedEncounterDocument.HazardsLeftOut` and `HazardKey`. `RavenPreparedEncounterRepository.SaveAsync` copies the field onto the stored plan (it copies field by field).
+- `Codex.Persistence/Runtime/PreparedEncounterCommands.cs`: `PreparedHazardJoin`, and `StartPreparedEncounterCommand` takes a trailing optional `Hazards`.
+- `Codex.Web/Components/Shared/HazardOffers.cs`: `ToActor`, the one place that makes a hazard's actor; `CombatConsole.QuickAddHazardAsync` calls it too.
+- `Codex.Web/Services/PreparedEncounterService.cs`: the start, `JoiningHazardsAsync`, `SearchHazardsAsync`, `SaveAsync(..., HazardToPlace?)`, `PlacedKeys`, the readout's hazard list. `PreparedConfirm.cs` (new): the confirm sentence.
+- `EncounterEditor.razor`, `PreparedEncounterPicker.razor`; `Codex.Core/WorldBuilder/WorldBundle.cs`, `ProposalInput.cs`, `WorldBuilderService.Encounters.cs`, `WorldChat.Tools.cs` (the world builder's `hazardsLeftOut`).
+- Strings: `Encounters.Hazards.*`, `Encounters.Add.Hazard*`, `Encounters.Error.Hazard*`, `Encounters.Difficulty.HazardsJoin`, `Combat.Prepared.ConfirmBoth` and `.ConfirmHazards`, in en, ru and he.
+- Tests: `PreparedEncounterStartTests` (hazards at the table and the command), `EncounterHazardJoinTests` (which hazards join, the Hazards search, placing on save, pruning, the readout), `PreparedEncounterRepositoryTests` (the field is stored, copied with the region id mapped), `EncountersSectionTests` (the tick, the group),
+  `PreparedEncounterPickerTests` (the confirm), `WorldBuilderEncounterTests` (`hazardsLeftOut`).
+
+**What starts**
+- A hazard joins when it is a **complex** hazard placed at the plan's place or under it (the walk the Hazards panel uses), **not Disabled and not Triggered**, **not in `HazardsLeftOut`**, and **with no live actor at the table** (a retired actor does not count). A plan with no place joins none.
+  `PreparedEncounterService.JoiningAsync` is the one reading of this; the start, the confirm count, the readout and `get_encounter` all use it. `HazardOffers.ForPlaceAsync` still does not filter Triggered (the console offers a set-off hazard); the service does.
+- *Through the console's path.* The service makes each hazard's actor with `HazardOffers.ToActor` (Hidden, with the link to its placement, seeded from the blueprint) and `CampaignRuntimeManager.TryCreateActorAsync`, then hands the command `PreparedHazardJoin(actorId, bonus)` with the bonus
+  from `HazardOffers.ForPlaceAsync` (`HazardNumbers.InitiativeOf`). On the loop the command applies a `JoinInitiativeCommand` for each, **after the creatures' rolls**: the system's die plus the hazard's own bonus, a secret roll-log entry and the GM-only line `Hazard.Joined`
+  (written after the creatures' own lines, as `IFollowedByEvents`). Hazard actors are never in `ActorIds`, so `RollInitiativeCommand`, whose roll and line a player could see, never touches one.
+- *Secrecy.* The start's own line counts only creatures that did not join (`Encounter.NotJoined`); a hazard that did not join is reported only to the GM in `EncounterStart.NotJoined`, so a count cannot tell a player a hidden hazard exists. A player's view of the log has none of it (a test pins it).
+- *Failure.* A hazard whose actor cannot be made, or that the table does not hold, or whose roll fails, is named as not joined like a creature. Its actor (if one was made) is removed, so its place offers it again. The clean-up of a start that is refused removes this start's hazard actors with its creatures.
+  Hazards count toward "somebody joined": a plan of only hazards starts, and a start where nothing could join is `NobodyJoined` (and creates no encounter).
+- `EncounterStart.Joined` counts hazards too; `JoinedHazards` says how many of them.
+- The confirm says "Start {name}? 3 creatures and 1 hazard join the fight and roll initiative." (`PreparedConfirm`), with the hazard-only and creature-only forms; the picker and the editor both ask `JoiningHazardsAsync` first. A fault in that read leaves the hazards out of the sentence, not the start refused.
+
+**The tick (data)**
+- `HazardsLeftOut` holds `{regionId}/{locationId}` keys (the placement's address as `HazardActorLink` names it, without the ledger's `hazard:` prefix). Empty means every hazard joins, and one placed later joins too. A copy of the campaign (`WithNewIds`) renames the region id wherever it stands whole, so the key follows with no
+  export code (a test pins it); a place keeps its id in the copy.
+- *Left-out keys are pruned quietly on save* (`SaveAsync`): a key that names no hazard placed at the plan's place or under it is dropped (a place change, a hazard taken off the place, a plan with no place), once each. A warning would only nag about a thing the GM did not touch.
+- B5's edit path edits the stored plan, so an edit that leaves `hazardsLeftOut` out keeps it. The repository's field-by-field save would have dropped it silently; a test saves and re-reads it.
+
+**The editor**
+- *Hazards at this place* shows each hazard with its state. A **complex** one has a check box "Joins the initiative order" (`.line-check`, labelled with the hazard's name, on by default, stored as left-out when unticked). A **Disabled or Triggered** one has a disabled box, unticked, and the reason in text ("Disabled: it won't join"), tied to the box with `aria-describedby`.
+  A simple hazard has no tick.
+- *The Hazards group* is a third tab of the add panel (Library, Cast, Hazards): the Library's and the campaign's homebrew entries of the system's hazard type whose `complex` field is true (`SearchHazardsAsync`, through `CampaignLibrary.SearchAsync`, so homebrew comes too; the registry-actor path the quick-add panel uses finds pack hazards only). The creature search never lists a hazard (unchanged, pinned by
+  `EncounterCreatureSearchTests` and a new editor test). With no place the tab is disabled and a line says "Choose a place first".
+- *No hazard line is ever stored. The pending hazard is editor state only.* Adding a hazard sets `pendingHazard` and shows "{hazard} will be placed at {place} when you save" with a button to take it back; the page counts as having unsaved changes. Save passes it to `SaveAsync`, which **places it on the plan's place** (a `PlacedHazard`, state Hidden, through `PlaceHazardIfNoneAsync`; see "After review"), and only then stores the plan. If the placing is refused (the place has a hazard now, is gone, or the entry is gone or not complex) nothing is saved and the check says why. **One hazard per place**: the editor refuses a second at add time ("{place} already has a hazard ({name}). A place holds one."), and the service refuses again at save.
+  A pending hazard is dropped when the plan moves to a place that has one (said) or to no place.
+- The readout lists the joining hazards apart ("1 hazard is not counted · Joining the order: Crushing press"): they come from the same reading as the start and are fed to the rating as `RatedLine(..., Hazard: true)`. The list's rating does not carry them.
+
+**The world builder**
+- The `encounter` kind and its edit take `hazardsLeftOut`: place keys `existing:place:<id>`. The check refuses a key that is not one, a place that is not the plan's place or under it, and any key when the plan's place is one the same proposal makes (no hazard there exists yet); a key at a place with no hazard placed is a warning and the save drops it.
+  The kind still never carries a hazard of its own (it places one through a place's `feature.hazard`, H6). On an edit the list replaces the stored one when given; an empty list says nothing (a model that fills every optional field changes nothing); `["none"]` empties it. A delete that carries one is refused as not standing alone.
+- `get_encounter` says, for each complex hazard, whether it joins the order, is left out by this plan, or will not join (made safe, went off); `list_encounters` adds the names of those that join. The review card does not show `hazardsLeftOut` (see the limits). `CarryOver` compares it.
+
+**Decisions, and where the code differed from the brief**
+- *The check still refuses a `Hazard`-kind line.* The brief said B2's check no longer refuses "on account of hazards (there are no hazard lines to refuse)". It is kept as the guard that makes "a plan never holds a hazard line" true for a crafted import or a proposal: nothing in the app now makes one, and a test pins that.
+- *Keys.* `{regionId}/{locationId}`, the first option the brief gave, not `HazardLedger.KeyOf`'s `hazard:` form: the ledger's prefix would give the export's id mapping and the pruning nothing and cost a parse.
+- *A hazard placed by the editor starts Hidden*, as the Places form's default, whatever the Library entry says.
+- *The editor never rates the pending hazard* (it is not placed until the save); the readout and the confirm see it after.
+
+**After review (2026-11-27)**
+- *The start cleans up when reading the hazards fails.* `JoiningAsync` is in a try: a fault removes the creatures this start made and answers `Failed`. `HazardOffers.ToActor` and the save are inside the per-hazard try, so one hazard that throws is named as not joined and the rest join.
+- *Placing is a patch and idempotent.* `IRegionRepository.PlaceHazardIfNoneAsync` (`HazardPlacing`: Placed, AlreadyThere, Taken, Refused) sets only `PlaceFeature.Hazard`, only when the place has none, under `RavenUpdate.RunAsync` like `PatchPlacedHazardAsync`; the rest of the place is never rewritten. The same entry already there counts as placed. `PlaceHazardAsync` uses it (the earlier "reads the region and upserts the place" limit is gone).
+  The order is still place first, then plan. If the plan's own save fails after that, `EncounterSave.HazardPlaced` is true, the message says "The hazard was placed on the place, but the encounter was not saved. Save again to store it.", and the editor stops waiting for it and reloads the place's hazards; a retry with the same hazard goes through.
+- *The review card* shows "Left out of the order: {places}" for a new encounter and for an edit that gives the list, and for an empty given list "nothing (every hazard there joins)", so an edit that only changes it shows a visible change (`WorldDraft.HazardsLeftOutNames`, filled by the check).
+- `list_encounters` reads the places, cast and Library once for all rows (`JoiningHazardsAsync(plans)`). `RestoreAsync` defaults `HazardsLeftOut`. Hebrew "and N hazards" is `ו־` before a digit. With no place the Hazards tab is `aria-disabled` (not `disabled`) so a keyboard user reaches its reason; pressing it does nothing.
+- *Left as it is:* `HazardOffers` stays in `Components/Shared` and is called from the service (layering); and the secret roll of a joining hazard is written to the roll log as a GM-only (secret) entry whose Hazard.Joined line is GM-only, exactly as the console's quick-add writes it, so a stray GM-only roll entry also appears for a start that is then refused (the roll is not undone).
+- *Not tested:* a hazard whose actor build throws, and a start whose `EnqueueAsync` throws before the encounter started (no seam without a fake runtime), and the deletion of a hazard actor the command skipped. The code paths are the creatures' own (clean-up list, `TryDeleteActorAsync`).
+
+**Known limits**
+- The hazard is named by its place in `hazardsLeftOut`, and a place's hazard is one per place.
+- "Already at the table" is read from the stored actors (a live, non-retired actor with a link to the placement). A hazard actor the GM took out by hand and a second console are as H5 left them.
+- The editor's tick is for the hazards the plan's place and its inside hold at the moment; a hazard moved to another place later is simply not a key of this plan any more (dropped at the next save).
+- A refused hazard (the place has one, one is waiting) is said in a visible line in the Hazards panel and in the live region.
+- The command-level tests cover a hazard the table does not hold and a hazard whose join fails (a counter refill by a die that cannot be rolled); the service names the skipped one.
+
+**Checked in the app (2026-11-27)**
+- A plan at a place with a goblin, the Rolling Stone added from the Hazards tab (placed on save, ticked by default), started from the table's picker: "1 creature and 1 hazard join
+  the fight", the stone Hidden with a secret roll of its own bonus, the goblin a Stranger.
+- *A fix on the way, in H5's code.* The stone's row showed a condition made of raw data: seeding copies every entry field onto the sheet, and a hazard's `conditions` (what its
+  effect puts on a creature: the stone's Prone) landed on the actor's own condition list. `HazardOffers.ToActor` now drops that key (hazard rules read the entry, never this
+  sheet), so the console's quick-add is fixed too; `ComplexHazardTests.AHazardsActor_DoesNotWearItsEffectsConditions` pins it.
+- *Seen, left as H5 has them:* after an encounter ends, its hazard actor is retired and the GM's roll log names its old secret roll by the actor's id; and the console's
+  "Characters and creatures" cards list a hazard actor with creature numbers (an initiative of +0 beside its own +8 roll).
+  - *Fixed (hazard table quirks):* the log names a retired actor's roll by its name (`CombatConsole` gets `AllActors`; `TableVisibility.RollerName`; a Hidden actor is still never named to a player).
+  - *Fixed (hazard table quirks):* a hazard actor's card prints no creature numbers (`TableCard.Stats` sends an actor with a `Hazard` link to `HazardStats`): it shows the hazard type's own durability (armor class, damage threshold, immunities) and initiative bonus, under the type's own field labels. Checked in the app: the Rolling Stone's card reads AC 17, threshold 10, its immunities and +8.
+  - *Fixed (hazard table quirks):* `JoinInitiativeCommand` and `RollInitiativeCommand` record their roll only after the set succeeded, and `SetInitiativeCommand` refills its counters before it touches the order, so a failed join (a hazard's or a creature's) leaves no roll and no place in the order. The refill itself is not atomic: a counter refilled before one that threw keeps its value and its log line.
+
+## 19. B4b as built (2026-11-27)
+
+B4b gives srd5e its difficulty readout: the first real numbers in a bundled system. It is data and a test; no code changed.
+
+**Files**
+- `content/systems/srd5e/system.yaml`: `encounters.difficulty`, shape `sum`, `creatureValue: xp`, unit `XP`, `pick: atMost`, bands Low, Moderate and High, and a budget row for each level 1 to 20, read from
+  the SRD 5.2.1 "XP Budget per Character" table (Combat Encounter Difficulty). `partyLevel` is left out: the default is the `fieldRoles.level` field, `level`.
+- `system.ru.yaml` and `system.he.yaml`: the unit and the three band labels. Russian «ОО», the abbreviation the ru pack's stat blocks use for XP, bands «Низкая», «Умеренная», «Высокая» (agreeing with
+  «Сложность»); Hebrew «נקודות ניסיון» as the he pack words it, bands «נמוכה», «בינונית», «גבוהה» (agreeing with «רמת קושי»). The Hebrew "above" string is now «מעל לרמה: {0}», like
+  "below". Drafts for native review.
+- `tests/Codex.Tests/Srd5eDifficultyTests.cs`: the block loads and SystemCheck reports no problem; the 20 rows equal the table (written out in the test); the SRD's three worked examples rate as their band,
+  with each monster's XP read from the pack; a mixed party sums each character's own row.
+
+**The shape needed no change.** The SRD has one rule for the budget (the row's number times the characters, spent without going over) and no multiplier for many creatures, which is what `sum` with
+`atMost` does. No new field, so the schema and the reference are unchanged.
+
+**Decisions**
+- *Mixed levels.* The SRD gives one party level. `sum` adds each character's own row, which equals the SRD's figure for a party of one level; for a mixed party it is our reading.
+- *The Archmage* is worth 8,000 XP, as its own stat block says, not the 8,400 the Challenge Rating table gives for CR 12. The readout follows the entry's `xp`.
+
+**Known limits**
+- Every SRD monster has an `xp`; a homebrew creature without one is named and left out of the total, as for any `sum` system.
+
+## 20. B6 as built (2026-11-27)
+
+B6 is the strings pass (en, ru, he), the hazard names in ru and he, and the accessibility pass of 5.3. Stacked on B5, B7, B4b and the site guide. The full list of words for a native reader is
+[i18n-encounters-review.md](i18n-encounters-review.md).
+
+**Strings**
+- *One word for an encounter.* Russian «столкновение» everywhere (the session log said «схватка», which is also the Forged in the Dark *Skirmish*; now «Конец столкновения»), Hebrew «מפגש קרב» (the table's «התחלת עימות»
+  and «אין עימות פעיל» now say «מפגש קרב», and the bare «המפגש», which means the session, names the encounter in full in the table's messages and the log). English says "encounter" where it said "plan" at the table.
+- *Plurals that keep their count.* `Event.Encounter.Ended` had no plural in ru and he («через раундов: 3»); it has now. Russian `Encounters.RanOn` dropped the count for «one», which is also 21, 31 and so on; it keeps it.
+- *Case.* Russian «Библиотека» capital throughout (it was lower case in four places); the party text is in the genitive because it always follows «для», so `Source.Override` now reads «Оценка для {0} (другой отряд).» rather than putting that
+  genitive after a colon; «ни одна» for hazards («никто» is for people).
+- *Right to left.* Hebrew no longer glues «ב» to a placeholder that holds a name or a date: «במקום {0}» and «מתוך {0}» for places, «ב-{1}» for the date, «מקום: {1}» in the log. Hebrew «דרגה» for a level (the glossary's word and the sheet's), «רמת קושי» for the readout.
+  The count in the review card is isolated (`<bdi>`), so «×3» stays «×3» after a Hebrew name.
+- *Stale English.* `Encounters.Hazards.None` and `Encounters.Check.HazardLine` said hazards are only placed on the place's page, which B7's Hazards group made untrue; they now name both ways.
+- *Label in name.* The hazard result button shows "Add", so its name is "Add {0} to the place" (it was "Place {0}"); Hebrew «הוספה: {0}», in the creature button too, so the name holds the word on the button (WCAG 2.5.3).
+- Tests: `EncounterStringsTests` (no English left in a ru or he value of the feature, one word for an encounter, the plural forms, no bare prefix before a placeholder, the case of the party text).
+
+**Hazard names**
+- `codex-hazards-ru` and `codex-hazards-he`, translation packs of `codex-hazards` (MIT, ours): name, description, trigger, duration, effect, reset and the text of the routine, detect, disarm and methods rows. A translation replaces a whole
+  property, so those rows are restated with every key they had (`id`, `check`, `dc`, `after`) unchanged; the other fields the loader would accept (`kind`, `severity`, `level`, `saveAttribute`, `damage`, `conditions`,
+  `higherLevels`) are not translated, because rules and filters read them.
+- The eight SRD hazards: `hazard/hazards.yaml` in `srd-5.2.1-ru` and `-he`, **names only**. Their text stays English until someone translates it from our data.
+- `HazardsTable` shows the translated name (one more read with the reader's culture); the rules, the commands, the log and a hazard actor's stored name keep the entry's own name. The Library page and the editor's lists
+  already took the name through `Localize`.
+- Tests: `HazardTranslationPackTests` (the packs load without warnings, every hazard has a name in the language, a restated row keeps every key and number, the SRD hazards are named only, the English entry is untouched), `HazardsTableTests` (two: Russian and English names).
+  A translated `duration` is display text only (the book's stat block prints it; nothing compares it).
+
+**Accessibility, what was checked**
+- *Found fine:* every count box, note box, check box and remove button names its creature or hazard; the lineup and the hazards are lists; the add search's count and the add and refuse outcomes are in polite regions; the Hazards group
+  stays reachable with no place (`aria-disabled`, with its reason tied by `aria-describedby`); the headings run h2, h3, h4; the dialogs are the native `<dialog>` (focus held inside, Escape cancels); the pills say their state in words; the encounter CSS
+  uses logical properties only (`.line-check`, `.count-input`, `.row-actions`; the Bootstrap `ms-*` and `me-*` are overridden to logical ones), so the count box and the remove button swap sides in Hebrew.
+- *Fixed:*
+  - The editor read the difficulty sentence twice (the visible line and the live region, which is visually hidden). The visible copy is `aria-hidden`; the live region (polite, debounced) is the one a screen reader gets.
+  - Removing a line, taking back the waiting hazard and "Use the campaign's party" took away the button that held focus. Focus now goes to the next line's remove button (the one before for the last; the "Creatures" heading when none is left), to the Hazards
+    heading, and to the first box of the party form (`codex.focusById`, the pattern the Hazards panel uses). Save, Start and the picker's start buttons are turned off while they work; they get focus back, only if nothing else has it
+    (`codex.focusIfLost`, new).
+  - The disabled Start button said why only in a tooltip; the hint is text now, tied with `aria-describedby`.
+  - The lists are `role="list"` (Safari drops the list of a list whose bullets are styled away); the "different party" boxes are a group named by the button that opened them.
+- *Contrast, measured from the theme tokens:* the pills' text on their (opaque, tinted) background is 9.8:1 (`.pill`), 7.1 (`.pill-success`) and 6.8 (`.pill-warning`) in the dark theme, and 8.0, 4.8 and 4.5 in the light one (the warning pill is the closest to the 4.5:1 line);
+  `.pill-accent` is 10.6 and 10.1. No pair fails; a theme token was not changed.
+- Tests: `EncounterAccessibilityTests` (seven), and two in `EncounterDifficultyUiTests` (the live region read once, the party group and its focus).
+
+**Left**
+- Russian and Hebrew need a native reader (the review list). The long texts of the SRD hazards are not translated; a hazard added from the table's quick-add keeps the English name in its actor.
+- *Done (leftovers).* The summary line of a plan in the list is now drawn from parts (`PreparedEncounterService.SummaryParts`): each name in its own `<bdi>` inside the outer one, so the outer one reads left to right and «×3» stays after a Hebrew name. No bdi wraps the whole line (an outer one would read left to right and reverse a Hebrew list); the line keeps the page's direction. The string `Summary` is unchanged (search and the AI tools read it). The world builder's one-line lineup and its "Now: ..." line wrap each name in U+2068/U+2069 instead (`PreparedEncounterService.Shown` / `ShownSummary`).
+- *Done (leftovers).* A hazard actor's card names its numbers by the hazard type of its own entry and prints its immunities through the system's word list (`DisplayValue`), so «poison» reads «яд» / «רעל». The labels were already the localized definition's.
+- *Done (leftovers).* The loader keeps the original's ids, numbers and checks when a translation restates rows (`YamlContentPackLoader.KeepRules`), takes only the words, and logs a warning with the pack, entry and property. The row words are `name`, `text`, `description`, `action`, `needs`, `lasts`, `area`, `depth`, `severity`: a collection field has no row schema, so the field definitions cannot say more. A key the translation omits is copied from the original. Known gap: a hazard's `conditions[].name` is a reference but counts as a word.
+- *Done (leftovers).* `TableSectionTests` fails if the table page stops passing `AllActors` to the console; the roll log's player cases and a half-run refill's affected actor have tests; initiative roll entries are made after the set, so their time follows the refill's rolls.
+- No screen reader or browser run; the focus moves are tested as the asks the page makes of the browser (`node --check` passes on the one new JS function, which no test runs).
+- After saving a new encounter the address changes and the page is drawn again, so focus starts at the top; the "Saved" notice is announced.
+- *Review (2026-11-27).* The message formatter now honours an exact plural branch (`=1{...}`, ICU's rule: it wins over the category), so the Russian "ran once"
+  reads like the English while 21 and 31 keep their count. The Hazards panel reads a translated name only for Library hazards (homebrew has none). The loader
+  guard for a translation that changes a `dc` or a `damage` in a restated row is done (see the leftovers above). The panel's status lines still name the hazard in English (the command's own
+  name). `Encounters.Check.HazardLine` is also what the check says for any non-creature line, which for a crafted import may not be a hazard.
+
+## 21. Add to the current fight as built (2026-11-29)
+
+Open question 2's follow-up: while a fight runs, the GM can add a prepared encounter to it. The creatures are made, roll initiative and join the order; the fight keeps its place and its plan, and whoever had the turn keeps it.
+
+**What was built**
+- *One command, two modes.* `StartPreparedEncounterCommand` has an `AddToRunning` flag (default false, so every start is as before). In add mode it refuses `NoEncounterRunning` when no encounter with participants runs when it reaches the loop (the
+  fight may have ended since the click; it never falls back to a fresh start), leaves `LocationId` and `PreparedEncounterId` alone, and never rolls an actor that is already in the order again (`SetInitiativeCommand` would update its roll):
+  those go in a new `AlreadyIn` list, not in `Skipped`. If nobody new joins it refuses `NobodyAtTable`, as the start does. The turn is kept by `SetInitiativeCommand`, as for any actor that joins a fight under way.
+- *The log.* A new line `Encounter.Added` ("{0} joined the fight.") names the plan as a GM-only term and never the place; the "did not join" line is as for a start. A refusal reads `Encounter.AddRefused` (no encounter running) or `Encounter.StartEmpty`. Hazards are never counted in a line a
+  player can see, as for the start. The line keeps the event type `EncounterStarted`; all its parts are GM-only, so a player sees none of it.
+- *One service core.* `PreparedEncounterService.AddToFightAsync` and `StartAsync` both call one private method with a mode flag, behind the same one-start-per-campaign gate. In add mode its early check says `NoEncounterRunning` where the start says `EncounterRunning`;
+  the cleanup on a refusal is the same (only what this call made). `EncounterStart` gains `AlreadyIn`: the plan names of lines whose actor was already fighting (a reused cast member), found up front from the table's order and merged with what the loop found. The command still gets
+  those lines and skips them again, because the order may have changed since the read.
+- *The table.* The order's controls have an "Add an encounter" button (`add-prepared`) while a fight runs, for the GM only. It opens the same picker with `AddToRunning`: the row, the confirm ("Add {0} to the fight? ... The fight keeps its place.") and the button say adding, the flash says "{0} joined the fight."
+  (with the names that did not join, and a second note naming who was already in). The add picker has its own flag, apart from the start picker's, so a fight that ends closes it and it does not turn into the start picker on the empty bar; after an add the picker closes and focus goes to the order's heading, as after a start.
+- *The plan is marked run* with the running encounter's id, so an add counts as a run ("Ran 2 times"). Adding a plan to the fight it started from adds the same id again, which `MarkRunAsync` ignores.
+
+**Numbering**
+A copy must not repeat a name that is already fighting. For each kind, the service reads the order's actors that are not retired and whose name is the blueprint's name (the one `CastService` gives its copies, not the Library entry's) or "that name N" (a bare name counts as 1; "Bandit Captain" is not a Bandit).
+- Visible new copies continue after the highest number among the order's actors that are **not** Hidden. When one visible copy joins and a visible one of its kind already fights, it is numbered too (the highest plus one).
+- Hidden new copies take numbers after every existing copy, visible or hidden, and after the new visible ones.
+- A Hidden actor's number never moves a visible copy's number: that would tell the players one is there.
+- *Leftover.* A new visible copy may share a number with a Hidden one already fighting (a visible "Bandit 2" and a hidden "Bandit 2"). The GM sees both names; a player sees one. The alternative, skipping the hidden number, is the leak the rule exists to prevent.
+- With nothing of the kind in the order the rule is exactly the start's, so a fresh start is unchanged.
+
+**Hazards**
+The plan's complex hazards join as in a start (`JoiningAsync`), even though the fight's place stays. Each hazard's actor links to its own placement (`Actor.Hazard`), so its card and its turn work wherever the fight is: the card reads only the actor's link and sheet, never the encounter's place.
+`HazardOffers.ForPlaceAsync` already leaves out a placement whose actor is at the table (a non-retired actor with a placed link), so a hazard that is already in the fight is not joined twice and needs no extra skip.
+
+**Tests**
+- Command (`PreparedEncounterAddTests`, the rest of `PreparedEncounterStartTests`): new creatures join and roll while the place and plan stay; an actor already in the order is not rolled again (its roll, the roll log and the dice are untouched) and is in `AlreadyIn`, not `Skipped`; everyone already in is refused `NobodyAtTable`;
+  the turn stays when a higher roll joins mid-round; `NoEncounterRunning` when no fight runs or the order is empty, with nothing rolled; the log line is GM-only, names the plan and not the place, and says nothing of a hazard to a player; `NumberOf` reads names.
+- Service: numbering continues after the fight's visible copies and hidden new copies go last; a hidden existing copy does not move a visible new number (and the leftover above is asserted); a lone new copy is numbered next to one already fighting; a fight that ends between the click and the loop makes no creature
+  stay; a cast member already fighting lands in `AlreadyIn`; a plan whose only line is that member is refused and names them; the plan is marked run with the running id and the fight keeps no plan or place it did not have; the hazard of another place joins with its own link and numbers while the fight stays put, and a hazard already at the table is not joined again.
+- Console and picker (`PreparedAddUiTests`): the add button shows only for the GM while a fight runs, with its `aria-expanded` and `aria-controls`; the picker in add mode words its label, title, text and button for adding and calls the add; it says why when no fight runs and names who was already in; it closes when the fight ends and does not come back with the next fight; focus goes to the order's heading after an add.
+- Strings: the new keys are in en, ru and he (`LocalizationTests` and `EncounterStringsTests` pass) and in [i18n-encounters-review.md](i18n-encounters-review.md).
+
+**Left**
+- *The bare name.* A visible number counts only the name players see (a Known actor's name, an Unknown one's public name, a Hidden one's none). So a new copy that is not numbered (the only one of its kind, with nothing visible of the kind fighting) and a Hidden copy already fighting may both read "Bandit" to the GM, and a visible new copy may share a number with a Hidden one.
+- The turn test (`Add_KeepsTheTurnWithWhoeverHadIt...`) guards existing behaviour of `SetInitiativeCommand`; it fails only if that behaviour is broken, not if the add itself is.
+- The confirm text counts every creature line of the plan, including a cast member who may already be fighting; the flash after the add names who was.
+- The Hazards panel is narrowed to a place, which follows the fight's place: a hazard added from another place is an actor in the order with a working card and turn, but its row in the panel shows only when the panel is narrowed to its place (and choosing that place there moves the fight's place, as it does today).
+- Players who were never told about a creature added mid-fight see it as they would any Unknown actor joining; there is no announcement.
+- No browser run; the console's behaviour is checked in component tests against a real table.

@@ -89,6 +89,7 @@ A depletable pool (hit points, mana, strain, luck) on an actor.
 |---|---|---|
 | `key` | text (a number is text too) | Required, unique: the key the current value is kept under on the sheet and in the table's pools ("HP"). |
 | `label` | text (a number is text too) | The pool's name as the sheet shows it ("Hit Points"). |
+| `abbreviation` | text (a number is text too) | A short name for where space is tight, the number badge on a table card ("20/20 HP"). The label when unset, then the key. |
 | `maxKey` | text (a number is text too) | Pool key that holds the maximum, e.g. "HP_Max". Null for pools without a cap. |
 | `default` | whole number | The value a new sheet starts with, for the pool and for its maximum. Default 0. |
 | `isPrimary` | true or false | True for the pool damage/healing target by default (usually hit points). |

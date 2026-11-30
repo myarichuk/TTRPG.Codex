@@ -48,6 +48,11 @@ for an example. Beyond field labels it carries the words the sheet prints from t
 `increasesLabel` and `messages` (a rule condition's `message`, keyed by its English text). A test fails when a language lacks one of them.
 Messages the rules engine itself raises carry a key and arguments (`RuleViolation.Key`/`Args`, resources `Actor.Rule.*`) and the sheet words them
 in the reader's language, naming entries by their translated names (`EntryDisplay.Show`); the same goes for the lines of the armor class breakdown.
+A resource may carry an `abbreviation` (srd5e hit points: `HP`, `ОЗ`, `נ״ח` with the gershayim U+05F4), which the table's hit point badge prints
+after the numbers ("20/20 ОЗ"); without one it prints the label, then the key. As for a field, a translated resource label with no
+`abbreviation` of its own is shown whole, never with the English short form. The numbers sit in a `<bdi>` so they read as one pair in a right-to-left page.
+At the table a feature's counter (the Use / Regain row on a creature's card) is named, and its rules text read, from the localized entry
+(`EntryDisplay`, as the sheet's features list is named); the commands it sends keep the entry's own words, so the shared log stays one language.
 `SystemDefinition.Localize(culture)` returns a display copy; the UI uses
 `ISystemCatalog.GetLocalizedDefinition`. Rules code uses the original: the copy keeps each attribute's original
 words (`CanonicalLabel`) so rules that match "Intelligence" or "INT" in pack data still work, and dropdown
@@ -75,6 +80,9 @@ What is translated today (all machine-drafted; the English text stays authoritat
 | Rules text and names: classes, subclasses, species, backgrounds, feats, conditions, rule entries (`srd-5.2.1-<lang>`) | yes (OmnisGM, CC BY 4.0) | yes (own draft) |
 | Rules text and names: spells | yes | yes |
 | Rules text and names: creatures, magic items, equipment | yes | yes (own draft) |
+| Hazards: names of the eight SRD ones (`srd-5.2.1-<lang>`); names and text of the two homebrew ones (`codex-hazards-<lang>`) | yes | yes |
+
+A translation pack cannot change what a restated row says outside its words: for a collection property the loader keeps the original's value for every key of a row but the words (`name`, `text`, `description`, `action`, `needs`, `lasts`, `area`, `depth`, `severity`; nested rows, such as a feature's `options`, are held to the same), drops a property whose number of rows differs, and logs a warning naming the pack, entry and property. A key a translation leaves out is copied from the original without a warning, so a row can be restated with its words only. A hazard's `conditions` rows name a condition in `name`; that stays a word to the guard, so keep it as written.
 
 The srd5e species `lineages` rows (elf, gnome, goliath, tiefling, dragonborn) and the Circle of the Land's land `options` are translated in both packs: the overlay replaces the whole property and `EntryDisplay.Row` matches rows by index, so a translation must list every row, in the English order, with `name` and `description` only (never `choose`). The Forged in the Dark SRD (`fitd-srd`) has `system.ru.yaml` / `system.he.yaml` and the packs `srd-fitd-2017-ru` / `-he` (machine drafts, terms in [i18n-glossary.md](i18n-glossary.md)); sheet-kind labels (tracks, action rows, layout sections) have no translation section yet, so their words sit under `values`.
 

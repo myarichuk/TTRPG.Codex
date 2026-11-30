@@ -1,0 +1,19 @@
+using Codex.Localization;
+using Codex.Plugin.Abstractions;
+
+namespace Codex.Web.Components.Shared;
+
+/// <summary>The name a creature or complex hazard goes by on the quick-add list and in the "added" message: the pack's translation of its entry in the reader's language, else
+/// its own name. The actor it makes keeps the definition's own name; only what the page says changes.</summary>
+public static class QuickAddNames
+{
+    /// <param name="type">The entry type the definition is stored under (the creature type, or the hazard type), or null when the system has none.</param>
+    /// <param name="homebrew">A homebrew entry has no translation, so its own name stands.</param>
+    public static string Shown(IContentRegistry registry, Localizer l, IActorDefinition definition, string? type, bool homebrew = false)
+    {
+        if (l.IsEnglish || homebrew || type == null) return definition.Name;
+        var entry = registry.GetEntry(definition.SystemId, type, definition.Id);
+        var shown = entry == null ? null : registry.Localize(entry, l.Culture.Name)?.Name;
+        return string.IsNullOrWhiteSpace(shown) ? definition.Name : shown;
+    }
+}

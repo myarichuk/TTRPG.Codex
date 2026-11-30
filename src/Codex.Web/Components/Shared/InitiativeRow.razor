@@ -54,7 +54,7 @@
         }
         @if (Pool is { } pool)
         {
-            <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="hp-badge">@(CanSeeExact ? $"{pool.Current}/{pool.Max} {PrimaryKey}" : HpBand(pool.Current, pool.Max))</span>
+            <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="hp-badge">@if (CanSeeExact) { <bdi>@pool.Current/@pool.Max</bdi><text> @PrimaryName</text> } else { @HpBand(pool.Current, pool.Max) }</span>
         }
         @if (CanSeeExact && State?.Pool(SystemDefinition.TemporaryKeyOf(Definition)) is int temp && temp > 0)
         {
@@ -190,6 +190,9 @@
     private string ActorHref => MentionLinks.Href(Campaign.Id, MentionKind.Actor, ActorId);
     private VitalsRules? Vitals => Definition?.Vitals;
     private string PrimaryKey => SystemDefinition.PrimaryKeyOf(Definition);
+
+    /// <summary>What the badge calls hit points: the resource's abbreviation, else its label, else its key.</summary>
+    private string PrimaryName => SystemDefinition.PrimaryShortNameOf(Definition);
     private static readonly DownRules NoDownRules = new();
     private DownRules DownRules => Vitals?.Down ?? NoDownRules;
 

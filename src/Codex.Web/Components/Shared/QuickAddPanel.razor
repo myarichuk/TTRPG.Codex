@@ -28,8 +28,8 @@
             @foreach (var offer in onPlace)
             {
                 <li class="list-row">
-                    <span>@offer.Definition.Name <span class="small-muted">@L["Combat.QuickAddInitiative", Bonus(offer.Initiative)]</span></span>
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddHazardAsync(offer)" aria-label="@(L["Combat.AddHazardToOrderFor", offer.Definition.Name])">@L["Combat.AddHazardToOrder"]</CodexButton>
+                    <span>@Shown(offer) <span class="small-muted">@L["Combat.QuickAddInitiative", Bonus(offer.Initiative)]</span></span>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddHazardAsync(offer)" aria-label="@(L["Combat.AddHazardToOrderFor", Shown(offer)])">@L["Combat.AddHazardToOrder"]</CodexButton>
                 </li>
             }
         </ul>
@@ -48,8 +48,8 @@
                 @foreach (var definition in creatures)
                 {
                     <li class="list-row">
-                        <span>@definition.Name</span>
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", definition.Name])">@L["Combat.AddToEncounter"]</CodexButton>
+                        <span>@Shown(definition)</span>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddAsync(definition)" aria-label="@(L["Combat.AddToEncounterFor", Shown(definition)])">@L["Combat.AddToEncounter"]</CodexButton>
                     </li>
                 }
             </ul>
@@ -62,8 +62,8 @@
                 @foreach (var offer in hazards.Take(12))
                 {
                     <li class="list-row">
-                        <span>@offer.Definition.Name <span class="small-muted">@L["Combat.QuickAddInitiative", Bonus(offer.Initiative)]</span></span>
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddHazardAsync(offer)" aria-label="@(L["Combat.AddHazardToOrderFor", offer.Definition.Name])">@L["Combat.AddHazardToOrder"]</CodexButton>
+                        <span>@Shown(offer) <span class="small-muted">@L["Combat.QuickAddInitiative", Bonus(offer.Initiative)]</span></span>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddHazardAsync(offer)" aria-label="@(L["Combat.AddHazardToOrderFor", Shown(offer)])">@L["Combat.AddHazardToOrder"]</CodexButton>
                     </li>
                 }
             </ul>
@@ -102,8 +102,36 @@
 
     private string search = string.Empty;
 
-    private bool Matches(IActorDefinition a) => a.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                                               a.Tags.Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase));
+    // What the list prints is the pack's translation of the creature or hazard in the reader's language, where there is one. The actor a click makes keeps the definition's
+    // own name, as a prepared encounter's start does (HazardOffers.ToActor, QuickAddMonsterAsync): actors are table data, read by everyone in their own language through
+    // the blueprint, and the rules and the log refer to them by that name. A search finds a creature by either name.
+    // The names are read once for the language and types the panel has (cleared in OnParametersSet when they change), not on every keystroke. A homebrew hazard has no
+    // translation, so its own name stands.
+    private readonly Dictionary<(string System, string Id, bool Hazard), string> shownNames = new();
+    private string shownFor = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        var key = $"{L.Culture.Name}|{SystemId}|{CreatureType}|{HazardType?.Type}";
+        if (key == shownFor) return;
+        shownFor = key;
+        shownNames.Clear();
+    }
+
+    private string Shown(IActorDefinition a, bool homebrew = false)
+    {
+        if (L.IsEnglish || homebrew) return a.Name;
+        var hazard = IsHazard(a);
+        if (shownNames.TryGetValue((a.SystemId, a.Id, hazard), out var known)) return known;
+        var type = hazard ? HazardType?.Type : CreatureType;
+        return shownNames[(a.SystemId, a.Id, hazard)] = QuickAddNames.Shown(ContentRegistry, L, a, type);
+    }
+
+    private string Shown(HazardOffer offer) => Shown(offer.Definition, offer.Link.IsHomebrew);
+
+    private bool Matches(IActorDefinition a, bool homebrew = false) =>
+        a.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Shown(a, homebrew).Contains(search, StringComparison.OrdinalIgnoreCase) ||
+        a.Tags.Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase));
 
     private static bool IsHazard(IActorDefinition a) => a.Tags.Contains("hazard", StringComparer.OrdinalIgnoreCase);
 
@@ -133,7 +161,7 @@
 
     // The place's hazards: all of them with no search, those that match with one.
     private IReadOnlyList<HazardOffer> OnPlace() =>
-        OnAddHazard == null ? Array.Empty<HazardOffer>() : PlaceHazards.Where(o => search.Length == 0 || Matches(o.Definition)).ToList();
+        OnAddHazard == null ? Array.Empty<HazardOffer>() : PlaceHazards.Where(o => search.Length == 0 || Matches(o.Definition, o.Link.IsHomebrew)).ToList();
 
     private static string Bonus(int value) => value >= 0 ? $"+{value}" : value.ToString();
 

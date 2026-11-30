@@ -46,7 +46,7 @@
   <data name="Combat.Hazard.Panel" xml:space="preserve"><value>Опасности</value></data>
   <data name="Combat.Hazard.Place" xml:space="preserve"><value>Место</value></data>
   <data name="Combat.Hazard.AllPlaces" xml:space="preserve"><value>Все места</value></data>
-  <data name="Combat.Hazard.None" xml:space="preserve"><value>Здесь нет опасностей. Добавьте её на странице места.</value></data>
+  <data name="Combat.Hazard.None" xml:space="preserve"><value>Здесь нет опасностей. Поставьте опасность на странице места.</value></data>
   <data name="Combat.Hazard.Who" xml:space="preserve"><value>Персонажи</value></data>
   <data name="Combat.Hazard.Reach" xml:space="preserve"><value>Кого ещё заденет, если попытка её запустит</value></data>
   <data name="Combat.Hazard.ReachHint" xml:space="preserve"><value>Только для «Обезвредить». Тот, кто пытался, затронут всегда, отмечать его не нужно. Отметьте других для опасности с площадью или для критического провала. Отметки сбрасываются после каждой попытки.</value></data>
@@ -224,7 +224,7 @@
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>Завершить столкновение?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>Порядок инициативы очищается, а состояния с ограничением по раундам истекают. Состояния «пока не снято» остаются.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>Добавлять существ может только мастер.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} добавлен; игроки видят его как незнакомца под этим именем. Добавьте в инициативу, когда будете готовы.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>Добавлено существо: {0}. Игроки видят его как незнакомца по имени «{1}». Добавьте в инициативу, когда будете готовы.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Заметки</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Заметки сессии (клавиша доступа N)</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>Пока {0}</value></data>
@@ -341,11 +341,11 @@
   <data name="Combat.Prepared.Start" xml:space="preserve"><value>Начать</value></data>
   <data name="Combat.Prepared.Started" xml:space="preserve"><value>Столкновение «{0}» началось.</value></data>
   <data name="Combat.Prepared.StartedSome" xml:space="preserve"><value>Столкновение «{0}» началось. Не вступили в бой: {1}.</value></data>
-  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>Столкновение началось, но отметить план как проведённый не удалось.</value></data>
+  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>Столкновение началось, но отметить его как проведённое не удалось.</value></data>
   <data name="Combat.Prepared.Notes" xml:space="preserve"><value>Заметки о столкновении</value></data>
-  <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>В этом плане нет заметок.</value></data>
+  <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>В этом столкновении нет заметок.</value></data>
   <data name="Combat.Prepared.LineNote" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Combat.Prepared.OpenPlan" xml:space="preserve"><value>Открыть план</value></data>
+  <data name="Combat.Prepared.OpenPlan" xml:space="preserve"><value>Открыть столкновение</value></data>
   <data name="Combat.Prepared.Refused.NotAllowed" xml:space="preserve"><value>Начать столкновение может только мастер.</value></data>
   <data name="Combat.Prepared.Refused.NoTable" xml:space="preserve"><value>Сначала запустите стол.</value></data>
   <data name="Combat.Prepared.Refused.NotFound" xml:space="preserve"><value>Этого столкновения больше нет.</value></data>
@@ -355,4 +355,17 @@
   <data name="Combat.Prepared.Refused.NobodyJoined" xml:space="preserve"><value>Никто из этого столкновения не смог вступить в бой.</value></data>
   <data name="Combat.Prepared.Refused.TableClosed" xml:space="preserve"><value>Стол закрылся раньше, чем началось столкновение.</value></data>
   <data name="Combat.Prepared.Refused.Failed" xml:space="preserve"><value>Не удалось начать столкновение.</value></data>
+  <data name="Combat.Prepared.ConfirmBoth" xml:space="preserve"><value>Начать «{0}»? В бой вступают {1, plural, one{# существо} few{# существа} many{# существ} other{# существа}} и {2, plural, one{# опасность} few{# опасности} many{# опасностей} other{# опасности}}. Все бросают инициативу.</value></data>
+  <data name="Combat.Prepared.ConfirmHazards" xml:space="preserve"><value>Начать «{0}»? {1, plural, one{В бой вступает # опасность и бросает инициативу.} few{В бой вступают # опасности и бросают инициативу.} many{В бой вступают # опасностей и бросают инициативу.} other{В бой вступают # опасности и бросают инициативу.}}</value></data>
+  <data name="Combat.Prepared.OpenAdd" xml:space="preserve"><value>Добавить столкновение</value></data>
+  <data name="Combat.Prepared.AddConfirmTitle" xml:space="preserve"><value>Добавить столкновение к бою</value></data>
+  <data name="Combat.Prepared.AddConfirm" xml:space="preserve"><value>Добавить «{0}» к бою? {1, plural, one{В бой вступает # существо и бросает инициативу.} few{В бой вступают # существа и бросают инициативу.} many{В бой вступают # существ и бросают инициативу.} other{В бой вступают # существа и бросают инициативу.}} Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.AddConfirmHazards" xml:space="preserve"><value>Добавить «{0}» к бою? {1, plural, one{В бой вступает # опасность и бросает инициативу.} few{В бой вступают # опасности и бросают инициативу.} many{В бой вступают # опасностей и бросают инициативу.} other{В бой вступают # опасности и бросают инициативу.}} Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.AddConfirmBoth" xml:space="preserve"><value>Добавить «{0}» к бою? В бой вступают {1, plural, one{# существо} few{# существа} many{# существ} other{# существа}} и {2, plural, one{# опасность} few{# опасности} many{# опасностей} other{# опасности}}. Все бросают инициативу. Бой остаётся на своём месте.</value></data>
+  <data name="Combat.Prepared.Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Combat.Prepared.AddLabel" xml:space="preserve"><value>Добавить к бою: {0}</value></data>
+  <data name="Combat.Prepared.Added" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою.</value></data>
+  <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою. Не вступили в бой: {1}.</value></data>
+  <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>Уже в бою: {0}.</value></data>
+  <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>Добавить некуда: столкновение не идёт.</value></data>
 </root>
