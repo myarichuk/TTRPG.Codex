@@ -111,8 +111,10 @@ same computer can reach it, which is fine for a desktop app, but anything runnin
 | Project | What |
 |---|---|
 | `src/Codex.Plugin.Abstractions` | The contracts: `SystemDefinition`, `ContentEntry`, `PackManifest`, `ICodexSystemPlugin`, dice. |
-| `src/Codex.Core` | Loading systems and packs, the content registry and search, the ECS world, scripting, text formatting. |
-| `src/Codex.Persistence` | RavenDB documents and repositories; the per-campaign live runtime (single-writer command loop). |
+| `src/Codex.Rules` | The rules engine: loading systems and packs, the content registry and search, the ECS world, scripting, sheet rules. No database, AI or UI dependency; a NuGet-packable library. |
+| `src/Codex.Runtime` | The per-campaign live table (single-writer command loop), the document models and the repository interfaces. No database dependency; a NuGet-packable library. |
+| `src/Codex.Core` | What needs the AI clients: the AI features, the book, consistency checks, the world builder. References Codex.Rules. |
+| `src/Codex.Persistence` | The RavenDB documents, repositories and indexes. References Codex.Runtime. |
 | `src/Codex.Web` | The Blazor Server UI. |
 | `src/Codex.Launcher` | The Avalonia tray app that starts and stops the server on a GM's computer. |
 | `tools/Codex.ContentImport` | Converts open rules data (5e-bits SRD JSON) into packs. |

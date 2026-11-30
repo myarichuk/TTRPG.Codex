@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Codex.Core\Codex.Core.csproj" />
+    <ProjectReference Include="..\..\src\Codex.Rules\Codex.Rules.csproj" />
     <ProjectReference Include="..\..\src\Codex.Plugin.Abstractions\Codex.Plugin.Abstractions.csproj" />
   </ItemGroup>
 

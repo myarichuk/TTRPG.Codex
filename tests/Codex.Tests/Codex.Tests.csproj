@@ -28,6 +28,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Codex.Core\Codex.Core.csproj" />
+    <ProjectReference Include="..\..\src\Codex.Rules\Codex.Rules.csproj" />
+    <ProjectReference Include="..\..\src\Codex.Runtime\Codex.Runtime.csproj" />
     <ProjectReference Include="..\..\src\Codex.Persistence\Codex.Persistence.csproj" />
     <ProjectReference Include="..\..\src\Codex.Plugin.Abstractions\Codex.Plugin.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\Codex.Localization\Codex.Localization.csproj" />

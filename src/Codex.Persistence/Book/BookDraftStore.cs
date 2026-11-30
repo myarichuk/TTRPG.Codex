@@ -243,7 +243,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
     private static bool Valid(string edition, string language) => BookDraftDocument.IsEdition(edition) && BookDraftDocument.IsLanguage(language);
 
     private async Task<CampaignAccess?> GmAsync(CampaignAccess dm, string edition, string language) =>
-        Valid(edition, language) && await CampaignAccessResolver.NowAsync(dbService.Store, dm) is { IsDm: true } now ? now : null;
+        Valid(edition, language) && await RavenCampaignAccess.NowAsync(dbService.Store, dm) is { IsDm: true } now ? now : null;
 
     public async Task<BookDraft?> GetAsync(CampaignAccess dm, string edition, string language)
     {

@@ -67,7 +67,7 @@ public partial interface IBookDraftRepository
 
 public partial class RavenBookDraftRepository
 {
-    private async Task<CampaignAccess?> GmNowAsync(CampaignAccess dm) => await CampaignAccessResolver.NowAsync(dbService.Store, dm) is { IsDm: true } now ? now : null;
+    private async Task<CampaignAccess?> GmNowAsync(CampaignAccess dm) => await RavenCampaignAccess.NowAsync(dbService.Store, dm) is { IsDm: true } now ? now : null;
 
     public async Task<IReadOnlyList<BookThemeDocument>> ThemesAsync(CampaignAccess dm)
     {

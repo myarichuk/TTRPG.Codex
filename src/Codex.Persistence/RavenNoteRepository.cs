@@ -14,7 +14,7 @@ public class RavenNoteRepository(RavenDbService dbService) : INoteRepository
 
     public async Task<bool> DeleteNoteAsync(string id, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         using var session = dbService.Store.OpenAsyncSession();
