@@ -150,6 +150,9 @@ public sealed class SheetEvaluation
     /// <summary>The modifiers of the conditions that hold, which the sheet-rules side owns (<see cref="SheetRuleEngine.ConditionModifiers"/>).</summary>
     internal List<ConditionModifier> Conditions { get; } = new();
 
+    /// <summary>The check penalties of the worn items (<see cref="ArmorClassRules.Penalties"/>), as one feature per item that the roll sites read beside the others.</summary>
+    internal List<ActiveFeature> WornPenalties { get; } = new();
+
     /// <summary>Maximum hit points as the rules work them out (null without hit point rules or a class).</summary>
     public HitPointSummary? HitPoints { get; set; }
 
@@ -437,6 +440,8 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         }
 
         EvaluateAttributes(sheet, result);
+        // What the worn items take from checks: read by every skill's roll site (SiteBonus), so it is worked out before the skills are.
+        result.WornPenalties.AddRange(WornPenaltyFeatures(sheet, attribute => ModifierOf(sheet, result, attribute)));
         EvaluateDerived(sheet, result);
         var views = ClassViews(sheet, result.Classes);
         EvaluateMulticlass(sheet, result);

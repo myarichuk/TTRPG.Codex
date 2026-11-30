@@ -23,6 +23,11 @@
             {
                 <li>@Describe(line)</li>
             }
+            @if (Summary.ShieldWhenRaised is { } pending)
+            {
+                @* What raising the shield would give: said, so nobody wonders where the shield's number is, but not in the total. *@
+                <li class="small-muted" data-testid="armor-class-shield-when-raised">@L["Actor.Ac.ShieldWhenRaised", pending.Entry == null ? pending.Label : Registry.Name(pending.Entry, L.Culture.Name), Bidi.Ltr((pending.Value >= 0 ? "+" : "") + pending.Value)]</li>
+            }
         </ul>
     }
 

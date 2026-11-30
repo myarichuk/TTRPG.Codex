@@ -458,6 +458,7 @@
   <data name="Actor.Ac.Unarmored" xml:space="preserve"><value>Unarmored</value></data>
   <data name="Actor.Ac.Defense" xml:space="preserve"><value>{0} defense</value></data>
   <data name="Actor.Ac.Other" xml:space="preserve"><value>Other bonuses</value></data>
+  <data name="Actor.Ac.ShieldWhenRaised" xml:space="preserve"><value>{0}, when raised: {1} (not counted now)</value></data>
   <data name="Actor.Stranger" xml:space="preserve"><value>A stranger</value></data>
   <data name="Actor.Stranger.NotIdentified" xml:space="preserve"><value>Not identified yet</value></data>
   <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>The party knows nothing more about them yet.</value></data>

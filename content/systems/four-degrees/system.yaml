@@ -255,13 +255,13 @@ entityTypes:
     label: Armor
     pluralLabel: Armor
     folder: armor
-    # Body armor and shields are one type: the sheet's inventory lists `armor`, and it tells a shield by `armorType: shield` (a flat `armorClassBonus` on any equipped item) and body armor by a numeric `armorBase`.
+    # Body armor and shields are one type: the sheet's inventory lists `armor`, and it tells a shield by `armorType: shield` (its `armorClassBonus` counts only while the shield is raised, sheetRules.armorClass.shieldRaisedEffect) and body armor by a numeric `armorBase`.
     fields:
       - { key: armorBase,     label: Base armor class, type: Number, description: "The armor class the suit gives before Dexterity: 10 plus the armor bonus the book prints. Empty on a shield." }
       - { key: armorDexCap,   label: Dexterity cap, type: Number, description: "The most Dexterity modifier that counts toward armor class in this armor. Empty: no cap. 0: none counts." }
       - { key: armorCategory, label: Category, type: Dropdown, options: [unarmored, light, medium, heavy], description: "The proficiency the armor uses. Unarmored is clothing that gives no armor bonus. Empty on a shield." }
-      - { key: armorType,     label: Armor type, type: Dropdown, options: [shield], description: "Shield for a shield (the sheet adds its armor class bonus while it is equipped); empty for body armor." }
-      - { key: armorClassBonus, label: Shield bonus, type: Number, description: "A shield's circumstance bonus to armor class while it is raised. The sheet adds it whenever the shield is equipped, since it does not model raising one." }
+      - { key: armorType,     label: Armor type, type: Dropdown, options: [shield], description: "Shield for a shield (the sheet adds its armor class bonus while it is equipped and raised); empty for body armor." }
+      - { key: armorClassBonus, label: Shield bonus, type: Number, description: "A shield's circumstance bonus to armor class, which counts only while the shield is raised. The sheet adds it while the creature has the Shield raised effect; the table's Raise a Shield button puts that effect on the creature until the start of its next turn." }
       - { key: hardness,      label: Hardness, type: Number, description: "Damage a shield takes less from each hit." }
       - { key: hp,            label: Hit points, type: Number, description: "A shield's hit points." }
       - { key: brokenThreshold, label: Broken threshold, type: Number, description: "A shield is broken (and unusable) at this many hit points or fewer." }
@@ -520,7 +520,10 @@ conditions:
 
 # Effects beside the conditions. Heartened's bonus is a status bonus, so two copies of it never add. The three covers (rules entry `cover`) are
 # circumstance bonuses, so two of them never add either: the best holds. The GM puts one on for the attack it applies to, since cover is relative.
-effects: [Heartened, Lesser cover, Standard cover, Greater cover]
+#
+# Shield raised (rules entries `shield-statistics` and `raise-a-shield`): the effect of the Raise a Shield action. It has no modifiers of its own: while it is held, the
+# engine counts the equipped shield's own bonus (sheetRules.armorClass.shieldRaisedEffect), as a circumstance bonus, so it and a cover keep the higher.
+effects: [Heartened, Lesser cover, Standard cover, Greater cover, Shield raised]
 
 # What the engine can compute of each condition, read from its pack entry. Each target belongs to one side (docs/SHEET_CONDITIONS_DESIGN.md):
 # attack, save, check, armorClass, classDc and perception are the rules' own; senseDc and speed are the sheet kind's. `check.<attribute>`
@@ -762,6 +765,31 @@ sheetRules:
     dexAttribute: dex
     dexCapLimitsOnlyBonus: true  # the book's Dexterity cap is a maximum of the bonus: a cap of 0 still lets a negative modifier through
     rank: { list: armor, property: armorCategory, unarmored: unarmored }
+    # A shield's bonus (rules entry `shield-statistics`) is a circumstance bonus and counts only while the shield is raised. Raising it is the action `raise-a-shield`:
+    # one action, and the shield stays raised until the start of the creature's next turn. The effect `Shield raised` stands for that; the table's button puts it on
+    # the creature for one round, ending when its next turn starts. With no table (the character sheet) there is no button: the breakdown says what raising would give.
+    shieldRaisedEffect: Shield raised
+    shieldBonusType: circumstance
+    raise: { label: Raise a Shield, rounds: 1, expiry: startOfTurn }
+    # What worn armor and shields take away (rules entries `armor-statistics` and `shield-statistics`). Only equipped items count. The check penalty (each item's
+    # checkPenalty) is untyped and reaches the Strength- and Dexterity-based skills one by one; meeting the item's strength value removes it, and eases the speed
+    # penalty by 5 feet (-10 becomes -5, -5 becomes none). The flexible trait leaves Acrobatics and Athletics out of the check penalty; the noisy trait keeps it on
+    # Stealth even when the strength value is met. A shield has a speed penalty at most (the tower shield) and no strength value, so it is never eased.
+    # Not modelled: the exception for a skill check with the attack trait (the sheet cannot tell one apart), the 5-foot floor of a Speed with a penalty, the same penalty on the other movement types (climb, swim: the sheet has one Speed), shoddy items
+    # (their own penalty), the tower shield's Take Cover bonus, Shield Block, a shield's hit points and a broken shield.
+    penalties:
+      checkProperty: checkPenalty
+      speedProperty: speedPenalty
+      strengthProperty: strength
+      strengthAttribute: str
+      checkTargets: [check.str, check.dex]
+      speedTarget: speed
+      speedEase: 5
+      traitsProperty: traits
+      skipTraits:
+        flexible: [check.skill.acrobatics, check.skill.athletics]
+      keepTraits:
+        noisy: [check.skill.stealth]
 
   # Ranked lists beside the skills, on the skills' ranks (trained to legendary, worth level plus 2 to 8). Perception and the class DC
   # publish their scores as values under their own keys; armor and weapons hold one rank per category and publish nothing.

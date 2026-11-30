@@ -719,6 +719,10 @@ Armor class. With body armor worn: its base plus the Dexterity modifier (limited
 | `requiresArmorProperty` | text (a number is text too) | The pick property that, when true, gives its bonus only while body armor is worn. Default `armorClassRequiresArmor`. |
 | `miscField` | text (a number is text too) | Numeric sheet field for everything else (a spell, a magic effect). |
 | `rank` | [RankLookup](#ranklookup) | Adds the rank value of the worn body armor's category (its Property), or of Unarmored when none is worn, from a `sheetRules.ranked` list. An untrained or unlisted key adds nothing. |
+| `shieldRaisedEffect` | text (a number is text too) | The effect (a name in the system's `effects` or `conditions`) that must be held for an equipped shield's bonus to count. A shield raised at the table is that effect on the creature. The effect has no modifiers of its own: the engine adds the shield's own number while the effect is held. When the effect is not held the breakdown still lists what raising the shield would give, as a line that does not count toward the total. Unset (the default): an equipped shield always counts. |
+| `shieldBonusType` | text (a number is text too) | The modifier type of an equipped shield's bonus (`modifierTypes`), so that it stacks with other bonuses of that type by the system's rule for it (a type that keeps the highest never adds to another of its type). Unset (the default): untyped, which adds up. |
+| `raise` | [RaiseShieldRules](#raiseshieldrules) | A table button that puts ShieldRaisedEffect on the creature that wears the shield. Needs ShieldRaisedEffect. Unset (the default): no button. |
+| `penalties` | [ArmorPenaltyRules](#armorpenaltyrules) | Penalties the worn armor and shield put on checks and on Speed, and how a high enough attribute removes or eases them. Unset (the default): worn items add no such penalties. |
 
 ## RankLookup
 
@@ -729,6 +733,33 @@ Reads a rank value from a ranked list by a property of an entry: the worn body a
 | `list` | text (a number is text too) | Required: the key of a `sheetRules.ranked` list. |
 | `property` | text (a number is text too) | Required: the entry property naming the key (`armorCategory`). |
 | `unarmored` | text (a number is text too) | Armor class only: the key that counts when no body armor is worn. |
+
+## RaiseShieldRules
+
+The table's way of raising a shield (Raise): one button that gives the creature ShieldRaisedEffect for a number of turns.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: the button's words, translated like the system's other words ("Raise a Shield"). |
+| `rounds` | whole number | How many of the creature's own turn boundaries the effect lasts before it ends. Default 1. |
+| `expiry` | text (a number is text too) | Which of the creature's turn boundaries counts down: `startOfTurn` (the effect ends when the creature's next turn starts) or `endOfTurn`. Default `startOfTurn`. |
+
+## ArmorPenaltyRules
+
+Penalties of worn items (Penalties): an item's check penalty reaches the checks of the skills that read CheckTargets, its speed penalty reaches SpeedTarget. Only equipped items count, body armor and shields alike. The penalties are untyped modifiers named for the item, so they show in the breakdown of what they reach. An item whose StrengthProperty the wearer's StrengthAttribute modifier meets loses its check penalty and has its speed penalty eased by SpeedEase (never past none); an item with no such property is never eased.
+
+| Key | Type | What it is |
+|---|---|---|
+| `checkProperty` | text (a number is text too) | The item property with the penalty to checks, as a negative number. Default `checkPenalty`. |
+| `speedProperty` | text (a number is text too) | The item property with the penalty to speed, as a negative number. Default `speedPenalty`. |
+| `strengthProperty` | text (a number is text too) | The item property with the attribute modifier that removes the check penalty and eases the speed penalty. Default `strength`. |
+| `strengthAttribute` | text (a number is text too) | Required: the attribute whose modifier is compared with StrengthProperty. |
+| `checkTargets` | list of text (a number is text too) | The roll targets the check penalty reaches (`check.str`, `check.dex`). The penalty is put on each skill that reads one of them, as a modifier of that skill alone (`check.skill.{key}`), so a trait can leave a skill out and an attribute check is untouched. |
+| `speedTarget` | text (a number is text too) | The modifier target the speed penalty reaches (a sheet kind's value, such as `speed`). Empty: no speed penalty. |
+| `speedEase` | whole number | How much meeting the strength requirement lowers the speed penalty, in the same unit as the penalty. Default 0: it never does. |
+| `traitsProperty` | text (a number is text too) | The item property with the list of trait keys. Default `traits`. |
+| `skipTraits` | map of list of text (a number is text too) | Traits whose holders do not take the check penalty on the named targets (`check.skill.{key}`), whatever the attribute: trait key to targets. |
+| `keepTraits` | map of list of text (a number is text too) | Traits whose holders keep the check penalty on the named targets (`check.skill.{key}`) even when the strength requirement is met: trait key to targets. |
 
 ## InventoryRules
 

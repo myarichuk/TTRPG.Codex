@@ -1,13 +1,15 @@
 @using Codex.Core
+@using Codex.Core.Components
 @using Codex.Core.Rules
 @using Codex.Plugin.Abstractions
 
 @* What the sheet can cast and attack with (sheetRules.actions): a row per spell or weapon with its attack bonus, saving
    throw and dice, and buttons that pay its cost (a slot, another pool's points, or nothing) and roll. The owner says where
    a spend and a roll go, so the same panel serves the sheet (edits the sheet, rolls here or into the session's log) and the
-   live table (runtime commands). *@
+   live table (runtime commands). At a table, a creature with a shield also gets the system's raise-a-shield button
+   (sheetRules.armorClass.raise), or the word that it is raised: the table gives the callback that puts the effect on the creature. *@
 
-@if (Actions.Count > 0)
+@if (Actions.Count > 0 || RaiseOffered)
 {
     <section class="@(Bare ? null : "panel")" aria-labelledby="@(id)-heading" data-testid="actions-panel">
         <div class="@(Bare ? "field-label" : "panel-title")">
@@ -52,6 +54,22 @@
             }
         }
 
+        @if (RaiseOffered)
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2" data-testid="raise-shield">
+                @if (RaiseHeld)
+                {
+                    <span class="small-muted" data-testid="raise-shield-held"><LucideIcon IconName="shield" Size="14" Class="title-icon" /> @Definition!.DisplayCondition(Raise!.Value.EffectName)</span>
+                }
+                else
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="raise-shield-button" OnClick="RaiseAsync">@Definition!.DisplayValue(Raise!.Value.Rules.Label)</CodexButton>
+                }
+            </div>
+        }
+
+        @if (Actions.Count > 0)
+        {
         <ul class="list-unstyled mb-0 action-list">
             @foreach (var action in Actions)
             {
@@ -133,6 +151,7 @@
                 </li>
             }
         </ul>
+        }
 
         @if (!Bare)
         {
@@ -166,6 +185,40 @@
 
     [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
 
+    /// <summary>Puts an effect on the creature that took the action, anchored to itself (the table's). Without it there is no raise-a-shield button: a sheet with
+    /// no turns shows what raising would give in its armor class breakdown instead.</summary>
+    [Parameter] public EventCallback<EffectRequest> OnApplyEffect { get; set; }
+
+    /// <summary>The system's raise-a-shield setting with the effect it applies; null when it has none.</summary>
+    private (RaiseShieldRules Rules, string EffectName)? Raise =>
+        Definition?.SheetRules?.ArmorClass is { Raise: { } rules, ShieldRaisedEffect: { } effect } ? (rules, effect) : null;
+
+    /// <summary>The button, or the word that the shield is raised, is offered: the system has the action, a shield is equipped, the table can apply the effect, and the sheet is not read-only.</summary>
+    /// <remarks>Only on the creature's own turn in the running order (<see cref="TurnKey"/>): the effect ends when that creature's next turn starts, which a creature outside the order never
+    /// reaches. And only while armor class follows the rules: on a manual one the shield's number is not added, so raising would do nothing.</remarks>
+    private bool RaiseOffered => !ReadOnly && TurnKey != null && OnApplyEffect.HasDelegate && Raise != null && Evaluation?.ArmorClass is { Active: true, ShieldRaisable: true };
+
+    private bool RaiseHeld => Evaluation?.ArmorClass is { ShieldRaised: true };
+
+    // The effect is asked for and the sheet has not caught up yet: a second press in that gap would put on a second copy.
+    private bool raising;
+
+    private async Task RaiseAsync()
+    {
+        if (Raise is not { } raise || RaiseHeld || raising) return;
+        raising = true;
+        var expiry = raise.Rules.Expiry.Equals("endOfTurn", StringComparison.OrdinalIgnoreCase) ? EffectExpiry.EndOfTurn : EffectExpiry.StartOfTurn;
+        try
+        {
+            await OnApplyEffect.InvokeAsync(new EffectRequest(raise.EffectName, raise.Rules.Rounds, expiry));
+        }
+        catch
+        {
+            raising = false;
+            throw;
+        }
+    }
+
     private readonly string id = $"actions-{Guid.NewGuid():N}";
     private readonly Dictionary<string, string> chosen = new(StringComparer.Ordinal);
 
@@ -180,6 +233,7 @@
 
     protected override void OnParametersSet()
     {
+        if (RaiseHeld || TurnKey != seenTurn) raising = false;
         if (TurnKey == null || TurnKey == seenTurn) return;
         seenTurn = TurnKey;
         attackNumber = 1;

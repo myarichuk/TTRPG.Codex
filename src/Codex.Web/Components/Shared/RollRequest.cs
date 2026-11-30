@@ -1,6 +1,11 @@
+using Codex.Core.Components;
 using Codex.Core.Rules;
 
 namespace Codex.Web.Components.Shared;
+
+/// <summary>An effect an action puts on the creature that took it (ActionsPanel): the effect's name, how many of the creature's own turn boundaries it lasts, and
+/// which boundary counts. The table anchors it to the creature itself.</summary>
+public sealed record EffectRequest(string Effect, int Rounds, EffectExpiry Expiry);
 
 /// <summary>A d20 roll asked for from the sheet: what it is for and the bonus to add. <paramref name="Kind"/> and <paramref name="Key"/> say which
 /// roll it is (a save or a check of an attribute, a skill's key, the sheet's own spell attack) so the host can add what features give that roll

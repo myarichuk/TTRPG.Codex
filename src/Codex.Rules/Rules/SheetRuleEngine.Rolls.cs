@@ -106,13 +106,14 @@ public sealed partial class SheetRuleEngine
     private RollSiteBonus SiteBonus(SheetEvaluation result, RollSite site)
     {
         result.SiteNumbers ??= DerivedNumbers(result);
-        return SiteBonus(result.Features.Concat(result.Conditions.Select(c => c.Feature)), site, result.SiteNumbers, name => WarnFeature(result, result.SiteWarned, name));
+        return SiteBonus(result.Features.Concat(result.Conditions.Select(c => c.Feature)).Concat(result.WornPenalties), site, result.SiteNumbers, name => WarnFeature(result, result.SiteWarned, name));
     }
 
     /// <summary>What the sheet's features and the conditions that hold add to <paramref name="site"/> that always counts: the number, who gave it, and
     /// the dice that wait for the roll. Opt-ins are never in it (<see cref="OptIns"/>).</summary>
     public RollSiteBonus Bonuses(IReadOnlyDictionary<string, object> sheet, RollSite site, ILinkedSheets? linked = null) =>
-        Apart(sheet) is { } apart ? apart.Bonuses(sheet, site, linked) : SiteBonus(ActiveFeatures(sheet, linked).Concat(ConditionModifiers(sheet).Select(c => c.Feature)), site, DerivedNumbers(WorkedOutDerived(sheet)), null);
+        Apart(sheet) is { } apart ? apart.Bonuses(sheet, site, linked)
+            : SiteBonus(ActiveFeatures(sheet, linked).Concat(ConditionModifiers(sheet).Select(c => c.Feature)).Concat(WornPenaltyFeatures(sheet, TotalModifierOf(sheet))), site, DerivedNumbers(WorkedOutDerived(sheet)), null);
 
     /// <summary>The tick boxes <paramref name="site"/> offers on <paramref name="sheet"/>: each opt-in modifier of the sheet's features whose target the
     /// site reads and whose <c>when</c> holds, with the id <see cref="OptInIds"/> gives it (the index counts every modifier of the source entry, across

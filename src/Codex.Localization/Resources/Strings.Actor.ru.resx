@@ -458,6 +458,7 @@
   <data name="Actor.Ac.Unarmored" xml:space="preserve"><value>Без доспехов</value></data>
   <data name="Actor.Ac.Defense" xml:space="preserve"><value>Защита: {0}</value></data>
   <data name="Actor.Ac.Other" xml:space="preserve"><value>Прочие бонусы</value></data>
+  <data name="Actor.Ac.ShieldWhenRaised" xml:space="preserve"><value>{0}, когда поднят: {1} (сейчас не учитывается)</value></data>
   <data name="Actor.Stranger" xml:space="preserve"><value>Незнакомец</value></data>
   <data name="Actor.Stranger.NotIdentified" xml:space="preserve"><value>Личность не установлена</value></data>
   <data name="Actor.Stranger.NothingYet" xml:space="preserve"><value>Больше отряду пока ничего не известно.</value></data>

@@ -57,6 +57,13 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
         return sheet;
     }
 
+    /// <summary>The sheet with the Shield raised effect held, as the table holds it while the shield is up.</summary>
+    private static Dictionary<string, object> Raised(Dictionary<string, object> sheet)
+    {
+        sheet[SheetModel.ConditionsKey] = new List<object> { "Shield raised" };
+        return sheet;
+    }
+
     private ContentEntry Item(string type, string id) => _registry.GetEntries(SystemId, type, Packs).Single(e => e.Id == id);
 
     private static int Number(ContentEntry entry, string key) => Convert.ToInt32(entry.Properties[key], System.Globalization.CultureInfo.InvariantCulture);
@@ -112,7 +119,7 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
     }
 
     [Fact]
-    public void AnImportedShield_AddsItsBonus_WhenItIsEquipped_OnTopOfTheArmor()
+    public void AnImportedShield_AddsItsBonus_OnlyWhileItIsRaised_OnTopOfTheArmor()
     {
         var shield = Item("armor", "wooden-shield");
         // A wooden shield: armorType shield and a bonus of 2 (the book's printed AC bonus), with hardness 3 and 12 hit points and a broken threshold of 6.
@@ -122,12 +129,17 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
 
         var engine = Engine();
         var armored = engine.Recompute(Warden(2, "breastplate|equipped:1")).ArmorClass!.Total;
-        var both = engine.Recompute(Warden(2, "breastplate|equipped:1", "wooden-shield|equipped:1"));
+        // The shield's bonus counts only while it is raised (rules entry shield-statistics): carried, it adds nothing to the total.
+        var carried = engine.Recompute(Warden(2, "breastplate|equipped:1", "wooden-shield|equipped:1"));
+        Assert.Empty(Problems(carried));
+        Assert.Equal(armored, carried.ArmorClass!.Total); // 20
+        var both = engine.Recompute(Raised(Warden(2, "breastplate|equipped:1", "wooden-shield|equipped:1")));
 
         Assert.Empty(Problems(both));
         Assert.Equal(armored + Number(shield, "armorClassBonus"), both.ArmorClass!.Total); // 20 + 2
-        // With no armor worn the shield's bonus is added to the unarmored class: 10 + Dexterity +2 + the rank 5, and 2.
-        Assert.Equal(10 + 2 + 5 + 2, engine.Recompute(Warden(2, "wooden-shield|equipped:1")).ArmorClass!.Total);
+        // With no armor worn the raised shield's bonus is added to the unarmored class: 10 + Dexterity +2 + the rank 5, and 2.
+        Assert.Equal(10 + 2 + 5 + 2, engine.Recompute(Raised(Warden(2, "wooden-shield|equipped:1"))).ArmorClass!.Total);
+        Assert.Equal(10 + 2 + 5, engine.Recompute(Warden(2, "wooden-shield|equipped:1")).ArmorClass!.Total);
         // A tower shield prints two bonuses; the first is the one the pack's field holds.
         Assert.Equal(2, Number(Item("armor", "tower-shield"), "armorClassBonus"));
     }
@@ -208,12 +220,19 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
             ["breastplate"] = 14 + 1 + 5, ["chain-mail"] = 14 + 1 + 5, ["chain-shirt"] = 12 + 2 + 5, ["explorer-s-clothing"] = 10 + 2 + 5, ["full-plate"] = 16 + 0 + 0, ["half-plate"] = 15 + 1 + 0,
             ["hide-armor"] = 13 + 2 + 5, ["leather"] = 11 + 2 + 5, ["padded-armor"] = 11 + 2 + 5, ["scale-mail"] = 13 + 2 + 5, ["splint-mail"] = 15 + 1 + 0, ["studded-leather"] = 12 + 2 + 5,
         };
-        // A shield alone: the unarmored 10 + Dexterity +2 + rank 5, and the shield's bonus.
+        // A shield alone: the unarmored 10 + Dexterity +2 + rank 5, and the shield's bonus once it is raised (carried, it adds nothing).
         var shields = new Dictionary<string, int> { ["buckler"] = 17 + 1, ["wooden-shield"] = 17 + 2, ["steel-shield"] = 17 + 2, ["tower-shield"] = 17 + 2 };
         Assert.Equal(suits.Keys.Concat(shields.Keys).Order(), Entries("armor").Select(a => a.Id).Order());
         foreach (var (id, expected) in suits.Concat(shields))
         {
             var evaluation = Engine().Recompute(Warden(2, $"{id}|equipped:1"));
+            Assert.Empty(Problems(evaluation));
+            Assert.Equal(shields.ContainsKey(id) ? 17 : expected, evaluation.ArmorClass!.Total);
+        }
+
+        foreach (var (id, expected) in shields)
+        {
+            var evaluation = Engine().Recompute(Raised(Warden(2, $"{id}|equipped:1")));
             Assert.Empty(Problems(evaluation));
             Assert.Equal(expected, evaluation.ArmorClass!.Total);
         }

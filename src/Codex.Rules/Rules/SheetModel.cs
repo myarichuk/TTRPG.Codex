@@ -746,6 +746,17 @@ public sealed class SheetModel
             }
         }
 
+        // What the worn items take from a value of the kind (sheetRules.armorClass.penalties: the speed). Its check penalties are the rules' own and reach
+        // the skills there; this reads the raw sheet only, so it cannot recurse into a value either.
+        if (_system.SheetRules?.ArmorClass?.Penalties != null && SheetRuleEngine.AppliesTo(_system, Kind))
+        {
+            var worn = 0;
+            foreach (var penalty in new SheetRuleEngine(_system, _resolver).WornKindPenalties(_sheet))
+            {
+                modifiers.Add(new Modifier(penalty.Target, penalty.Amount.ToString(CultureInfo.InvariantCulture), "untyped", penalty.Item.Name, null, null, OptInIds.Feature(penalty.Item.Id, worn++)));
+            }
+        }
+
         return _baseModifiers = modifiers;
     }
 
@@ -1305,7 +1316,7 @@ public sealed class SheetModel
         private IReadOnlyDictionary<string, double>? _plain;
         private bool _triedPlain;
 
-        /// <summary>The numbers of <see cref="WorkedOut"/> with no condition holding and no shield counted, under the same names, plus the armor class under its key
+        /// <summary>The numbers of <see cref="WorkedOut"/> with no condition holding and no shield counted (a raised shield is a condition), under the same names, plus the armor class under its key
         /// (<c>link('x', 'plain.saves.con')</c>); null as <see cref="WorkedOut"/> is.</summary>
         public IReadOnlyDictionary<string, double>? WorkedOutPlain()
         {
@@ -1315,8 +1326,10 @@ public sealed class SheetModel
             var outer = _current;
             try
             {
-                // The sheet with no condition holding, worked out as it stands. The armor class is the rules' total less the shields worn (the sheet adds a
-                // shield's bonus whenever it is equipped); a sheet that keeps its own armor class keeps that.
+                // The sheet with no condition holding, worked out as it stands. The armor class is the rules' total less the shields that count in it. On a
+                // system that raises shields (ArmorClassRules.ShieldRaisedEffect) no shield counts with no condition held, so nothing is taken off (and the
+                // "when raised" line is outside Parts, so it is never taken off); on one that does not, the sheet adds a shield's bonus whenever it is equipped,
+                // and that is taken off. A sheet that keeps its own armor class keeps that.
                 var bare = new Dictionary<string, object>(sheet) { [ConditionsKey] = new List<object>() };
                 foreach (var (_, key, _) in SheetConditions.Valued(owner._system)) bare[key] = 0L;
                 var evaluation = new SheetRuleEngine(owner._system, owner._resolver) { Options = false }.Evaluate(bare);

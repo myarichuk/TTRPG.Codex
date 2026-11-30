@@ -171,7 +171,8 @@
 
                 <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" TestPrefix="table-card" />
 
-                @if (Evaluation is { Actions.Count: > 0 })
+                @* A creature with a shield and no weapons or spells still gets the panel, for its raise-a-shield button. *@
+                @if (Evaluation is { } && (Evaluation.Actions.Count > 0 || (CanAct && TurnKey != null && Evaluation.ArmorClass is { Active: true, ShieldRaisable: true })))
                 {
                     @if (CanAct && bonusOffers.Count > 0)
                     {
@@ -182,7 +183,8 @@
                     <ActionsPanel Evaluation="Evaluation" Definition="Definition" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Bare="true" TurnKey="TurnKey"
                                   EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
                                   Spend="SpendAsync"
-                                  OnRoll="RollAsync" />
+                                  OnRoll="RollAsync"
+                                  OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
                 }
 
                 @if (Blueprint != null && MonsterCard.CanShow(Blueprint))
@@ -241,6 +243,16 @@
         await Send(command);
         return command.Succeeded;
     }
+
+    /// <summary>An action's effect on the creature that took it (raising a shield): put on it, and counted down on its own turns.</summary>
+    /// <remarks>Only on the creature's own turn in the order (<see cref="TurnKey"/>), where its start-of-turn effects are counted down: a creature outside the order would keep the effect for good.
+    /// An effect the creature already has is not put on again (a status effect is always added, never merged).</remarks>
+    private Task ApplyEffectAsync(EffectRequest request) =>
+        State?.Effects.Any(e => string.Equals(e.EffectId, request.Effect, StringComparison.OrdinalIgnoreCase)) == true
+            ? Task.CompletedTask
+            : Send(new AddStatusEffectCommand(Actor.Id, request.Effect, string.Empty, request.Rounds, request.Expiry, Actor.Id));
+
+    private EventCallback<EffectRequest> ApplyEffectCallback => EventCallback.Factory.Create<EffectRequest>(this, ApplyEffectAsync);
 
     private string Href => MentionLinks.Href(Campaign.Id, MentionKind.Actor, Actor.Id);
 

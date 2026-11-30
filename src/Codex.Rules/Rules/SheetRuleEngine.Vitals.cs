@@ -30,9 +30,16 @@ public sealed record ArmorClassLine(string Kind, string Label, int Value, Conten
 }
 
 /// <summary>Armor class as the rules work it out, with a line per contribution for display.</summary>
-public sealed record ArmorClassSummary(string Mode, bool Active, int Total, IReadOnlyList<ArmorClassLine> Parts)
+/// <param name="ShieldRaised">The system raises shields (<see cref="ArmorClassRules.ShieldRaisedEffect"/>), a shield is equipped and the effect is held. Whether the
+/// shield's own line counts is another matter: a bigger bonus of the same type can win.</param>
+/// <param name="ShieldWhenRaised">With the same setting and a shield equipped but not raised: what raising it would give. It is not in <paramref name="Parts"/>
+/// and not in the total.</param>
+public sealed record ArmorClassSummary(string Mode, bool Active, int Total, IReadOnlyList<ArmorClassLine> Parts, bool ShieldRaised = false, ArmorClassLine? ShieldWhenRaised = null)
 {
     public IReadOnlyList<string> Lines => Parts.Select(p => p.ToString()).ToList();
+
+    /// <summary>A shield is equipped on a system that raises shields: the table may offer the action, and the sheet says which state it is in.</summary>
+    public bool ShieldRaisable => ShieldRaised || ShieldWhenRaised != null;
 }
 
 public sealed partial class SheetRuleEngine
@@ -307,11 +314,24 @@ public sealed partial class SheetRuleEngine
             if (bases == 0) candidates.Add((BaseType, 10 + dex, new ArmorClassLine("unarmored", "Unarmored", 10 + dex)));
         }
 
+        // A shield's bonus counts while the system's raised effect is held (when it names one), and is of the type the system gives it. The gate is the item being
+        // a shield, not the bonus property, which any item may carry. A shield that is not raised leaves a line saying what raising it would give, outside the total.
+        var raised = rules.ShieldRaisedEffect != null && SheetConditions.Holding(system, sheet).Any(h => string.Equals(h.Name, rules.ShieldRaisedEffect, StringComparison.OrdinalIgnoreCase));
+        var shieldType = string.IsNullOrWhiteSpace(rules.ShieldBonusType) ? Untyped : rules.ShieldBonusType;
+        ArmorClassLine? whenRaised = null;
         foreach (var entry in worn)
         {
             var bonus = ToDouble(Property(entry, rules.BonusProperty));
             if (!bonus.HasValue || bonus.Value == 0) continue;
-            candidates.Add((Untyped, (long)bonus.Value, new ArmorClassLine("bonus", entry.Name, (int)bonus.Value, entry)));
+            var line = new ArmorClassLine("bonus", entry.Name, (int)bonus.Value, entry);
+            if (!IsShield(entry, rules))
+            {
+                candidates.Add((Untyped, (long)bonus.Value, line));
+                continue;
+            }
+
+            if (rules.ShieldRaisedEffect == null || raised) candidates.Add((shieldType, (long)bonus.Value, line));
+            else whenRaised ??= line with { Kind = ShieldWhenRaisedKind };
         }
 
         foreach (var listKey in rules.BonusLists)
@@ -357,7 +377,7 @@ public sealed partial class SheetRuleEngine
         var total = (long)stacked.Where(s => s.Counted).Sum(s => s.Amount);
         var lines = stacked.Where(s => s.Counted).Select(s => s.Item).ToList();
 
-        result.ArmorClass = new ArmorClassSummary(mode, mode == "auto", (int)total, lines);
+        result.ArmorClass = new ArmorClassSummary(mode, mode == "auto", (int)total, lines, rules.ShieldRaisedEffect != null && shielded && raised, whenRaised);
     }
 
     /// <summary>Writes the computed armor class to the sheet while the sheet follows the rules.</summary>
@@ -371,6 +391,9 @@ public sealed partial class SheetRuleEngine
     public const string BaseType = "base";
 
     private const string Untyped = "untyped";
+
+    /// <summary>The <see cref="ArmorClassLine.Kind"/> of the line that says what a shield not yet raised would give (<see cref="ArmorClassSummary.ShieldWhenRaised"/>).</summary>
+    public const string ShieldWhenRaisedKind = "shield-when-raised";
 
     private static readonly IReadOnlyDictionary<string, string> ArmorClassTypes = new Dictionary<string, string> { [BaseType] = ModifierStacking.Best };
 
