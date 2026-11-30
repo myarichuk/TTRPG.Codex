@@ -180,7 +180,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 
     public async Task<HazardPlacing> PlaceHazardIfNoneAsync(string regionId, string locationId, PlacedHazard hazard, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { IsDm: true } current || PlacedHazard.Tidy(hazard) is not { } tidy) return HazardPlacing.Refused;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current || PlacedHazard.Tidy(hazard) is not { } tidy) return HazardPlacing.Refused;
         var result = HazardPlacing.Refused;
         await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, doc =>
         {
