@@ -16,7 +16,8 @@ public static class ActionUseGuide
     public static IReadOnlyList<ActionSource> SourcesFor(SystemDefinition system, string entityType)
     {
         if (system.SheetRules is not { Actions.Count: > 0 } rules) return Array.Empty<ActionSource>();
-        return rules.Actions.Where(source =>
+        // A source with a defense reads what it rolls from the entry's own text (a spell's defense), so entries carry no roll map for it and there is nothing to guide.
+        return rules.Actions.Where(source => source.Defense == null).Where(source =>
                 source.Lists.Any(key => string.Equals(rules.Lists.FirstOrDefault(l => l.Key == key)?.TargetEntityType, entityType, StringComparison.OrdinalIgnoreCase))
                 || (source.Inventory != null && rules.Inventory?.Types.Contains(entityType, StringComparer.OrdinalIgnoreCase) == true))
             .ToList();

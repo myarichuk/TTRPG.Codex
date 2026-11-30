@@ -3709,6 +3709,212 @@
             "boolean"
           ],
           "description": "A derived value or formula for the lowest die face of the system's check die (`dice.check`) that is a critical hit (`critFrom`). The panel shows \"crit 19–20\" only when it is below the die's top face. Null: not shown. A critical's extra dice are not rolled."
+        },
+        "where": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleCondition"
+          },
+          "description": "Only entries that meet every one of these conditions (read on the entry's own properties) are actions of this source: a system with one spell list and several ways to cast (a cantrip spends nothing, a ranked spell a slot, a focus spell a focus point) gives each way its own source and says which entries it takes here."
+        },
+        "defense": {
+          "$ref": "#/$defs/ActionDefense",
+          "description": "Reads what an entry is cast against from a text property of the entry, when its `use` map names no attack and no save."
+        },
+        "levelLabel": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The word the system uses for the entry's level (`Rank`), shown in place of \"Level\" on the action's line; translated like any system text. Null: \"Level\"."
+        },
+        "higherSlots": {
+          "$ref": "#/$defs/HigherSlotRule",
+          "description": "Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other character spends a slot of the entry's own level only. Null: a higher slot always works."
+        },
+        "spendsPool": {
+          "$ref": "#/$defs/PoolSpend",
+          "description": "One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it."
+        },
+        "damageVariants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageVariant"
+          },
+          "description": "The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits)."
+        },
+        "damageAdditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageAddition"
+          },
+          "description": "Each of these that fits the sheet adds to the damage on top of the bonus above."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ActionDefense": {
+      "description": "Where an action source reads the defense an entry is cast against: Property is a text property (`Reflex`, `AC`, `basic Will`); a word listed in Attack makes the action an attack roll, the first word that is a key of Saves asks for that saving throw (the attribute it names).",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property holding the defense text."
+        },
+        "attack": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Words (ignoring case) that mean an attack roll against armor class."
+        },
+        "saves": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Words (ignoring case) that name a saving throw, each with the attribute the sheet saves with."
+        }
+      },
+      "additionalProperties": false
+    },
+    "HigherSlotRule": {
+      "description": "A class property that decides whether a slot above the entry's level may be spent: the entry the sheet field Field names must have Equals as its Property.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the sheet field naming the class."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the class entry's property."
+        },
+        "equals": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the value (ignoring case) that allows a higher slot."
+        }
+      },
+      "additionalProperties": false
+    },
+    "PoolSpend": {
+      "description": "A pool an action spends from besides slots: the sheet's number under Key, up to the number under MaxKey (default `{key}_Max`).",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the sheet key of the pool."
+        },
+        "maxKey": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Default `{key}_Max`."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "How much one use spends. Default 1."
+        },
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The pool's name as the system says it (translated like any system text)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "DamageVariant": {
+      "description": "A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`melee`), and Property with Has a trait of the entry's property. Both given: both must hold. Bonus is a formula, read like DamageBonus.",
+      "type": "object",
+      "properties": {
+        "attack": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The kind of attack the entry's `use.attack` must be (`melee` or `ranged`). Left out: any."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The entry property that lists traits (`traits`), read with Has."
+        },
+        "has": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A trait that the entry's Property must list (ignoring case). Left out: no trait is needed."
+        },
+        "bonus": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required."
+        }
+      },
+      "additionalProperties": false
+    },
+    "DamageAddition": {
+      "description": "A number added to the damage while the sheet has a feature of that name (Feature, matched exactly: feature rows have no key to match by). The formula also reads `rankIndex`, the number of the rank the entry's category holds (0 none, 1 the first rank of the list), for an action with a `rank` lookup.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of a feature the sheet has now (a class feature at its level)."
+        },
+        "bonus": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required."
         }
       },
       "additionalProperties": false

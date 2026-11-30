@@ -37,6 +37,16 @@ public class ActionUseGuideTests : IAsyncLifetime
     }
 
     [Fact]
+    public void ASystemWhoseSpellActionsReadTheirDefenseFromTheEntry_HasNoSpellGuide_ButKeepsItsWeaponGuide()
+    {
+        var degrees = _loader.GetDefinition("four-degrees")!;
+
+        // Its Cast sources take the attack and save from the spell's own defense text, so a spell carries no roll map to guide; its weapons still do.
+        Assert.Null(ActionUseGuide.For(degrees, "spell"));
+        Assert.NotNull(ActionUseGuide.For(degrees, "weapon"));
+    }
+
+    [Fact]
     public void ASpellsGuide_UsesTheSystemsOwnNames()
     {
         var system = Srd();

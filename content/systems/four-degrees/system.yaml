@@ -790,6 +790,14 @@ sheetRules:
         - { key: advanced, label: Advanced weapons }
 
   # What a character can do with a roll: a Strike with each equipped weapon (its attack bonus is the attribute plus the rank in its category).
+  # Damage (rules damage-rolls and weapon-traits, entries propulsive and thrown; character creation melee-strikes-and-ranged-strikes): a melee Strike adds the Strength modifier, a weapon with the thrown trait
+  # adds it too (a thrown weapon is a ranged one while thrown), a propulsive weapon adds half a positive Strength modifier (rounded down, rules game-conventions) or the whole
+  # modifier when it is negative, and any other ranged weapon adds no attribute. The first variant that fits replaces damageBonus (the plain 0 of a ranged weapon). Finesse and agile only change the
+  # attack roll, which already takes the better of the weapon's attributes (abilityMod).
+  # Weapon specialization (class feature rows "Weapon Specialization" and "Greater Weapon Specialization"): 2 damage with a weapon in which the character is an expert, 3 for a master, 4 for a legendary one;
+  # the greater one makes that 4, 6 and 8. The rank index is 2, 3 and 4 for those ranks (trained is 1 and adds nothing), so the first feature adds it and the greater one adds it again. A feature
+  # counts when the sheet has it at its level (the class tables' rows), whichever class gave it. The feature is matched by its exact name (feature rows have no key), so a rename in the pack breaks it.
+  # Not here: sneak attack's dice (a rogue feature row that says them in prose only), and a weapon's critical specialization.
   actions:
     - key: strike
       label: Strike
@@ -797,6 +805,48 @@ sheetRules:
       tag: weapons
       rank: { list: weapons, property: weaponCategory }
       attackBonus: "abilityMod + rankValue"
+      damageBonus: "0"
+      damageVariants:
+        - { attack: melee, bonus: "mod(str)" }
+        - { property: traits, has: thrown, bonus: "mod(str)" }
+        - { property: traits, has: propulsive, bonus: "mod(str) > 0 ? floor(mod(str) / 2) : mod(str)" }
+      damageAdditions:
+        - { feature: Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
+        - { feature: Greater Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
+
+    # Casting (rules casting-spells, spell-attacks, spell-attack-rolls, spell-dc, spell-slots, focus-spells). The spell attack roll and the spell DC are the published values spellAttack and spellDc.
+    # A spell names what it is cast against in its `defense` text: "AC" is a spell attack roll, a saving throw's name asks for that save against the spell DC (the save's attribute is the one
+    # the sheet saves with: Fortitude Constitution, Reflex Dexterity, Will Wisdom). Spells carry no damage dice in their data, so none is rolled here: the damage stays in the spell's text.
+    # A spell's `rank` plays the level: a ranked spell spends a slot (spell-slots) of its own rank, or a higher one only for a spontaneous caster (heightened-spells: a prepared caster heightens by preparing
+    # the spell in a higher slot, which the sheet does not track, so a prepared caster casts at the spell's own rank; the class's `casting` property tells them apart), a cantrip spends nothing and a focus spell spends 1 focus point (focus-spells), so each of the
+    # three is its own source and takes the entries of its kind (the pack's `kind`). Rituals take no slot (casting-rituals) and are not cast from the sheet.
+    # Left: a focus spell and an innate spell use the attribute its own source names for the spell attack and DC (spell-attack-rolls); the sheet has one spellAttack and one spellDc, the class's.
+    - key: cast
+      label: Cast
+      lists: [spells, grantedSpells]
+      where: [{ property: kind, equals: spell }]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [slots]
+      higherSlots: { field: class, property: casting, equals: spontaneous }
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castCantrip
+      label: Cast
+      lists: [cantrips, grantedSpells]
+      where: [{ property: kind, equals: cantrip }]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castFocus
+      label: Cast
+      lists: [focusSpells]
+      where: [{ property: kind, equals: focus }]
+      spendsPool: { key: focusPoints, label: Focus Points }
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
 
   # The multiple attack penalty: what the 1st, 2nd and 3rd or later attack of a turn adds. A weapon with the agile trait lowers it.
   multipleAttack:

@@ -882,6 +882,64 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `count` | text (a number is text too) | A derived value or formula for how many of this action a turn allows (`attacks`). The Actions panel shows "×N" when it works out to more than one. Null: not shown. The formulas read the same names as AttackBonus. |
 | `rank` | [RankLookup](#ranklookup) | Reads a rank for each entry: the rank value of the entry's Property key in a `sheetRules.ranked` list (a weapon's category), as the name `rankValue` in this source's formulas (0 when the key has no rank). |
 | `critical` | text (a number is text too) | A derived value or formula for the lowest die face of the system's check die (`dice.check`) that is a critical hit (`critFrom`). The panel shows "crit 19–20" only when it is below the die's top face. Null: not shown. A critical's extra dice are not rolled. |
+| `where` | list of [RuleCondition](#rulecondition) | Only entries that meet every one of these conditions (read on the entry's own properties) are actions of this source: a system with one spell list and several ways to cast (a cantrip spends nothing, a ranked spell a slot, a focus spell a focus point) gives each way its own source and says which entries it takes here. |
+| `defense` | [ActionDefense](#actiondefense) | Reads what an entry is cast against from a text property of the entry, when its `use` map names no attack and no save. |
+| `levelLabel` | text (a number is text too) | The word the system uses for the entry's level (`Rank`), shown in place of "Level" on the action's line; translated like any system text. Null: "Level". |
+| `higherSlots` | [HigherSlotRule](#higherslotrule) | Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other character spends a slot of the entry's own level only. Null: a higher slot always works. |
+| `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
+| `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
+| `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
+
+## ActionDefense
+
+Where an action source reads the defense an entry is cast against: Property is a text property (`Reflex`, `AC`, `basic Will`); a word listed in Attack makes the action an attack roll, the first word that is a key of Saves asks for that saving throw (the attribute it names).
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the entry property holding the defense text. |
+| `attack` | list of text (a number is text too) | Words (ignoring case) that mean an attack roll against armor class. |
+| `saves` | map of text (a number is text too) | Words (ignoring case) that name a saving throw, each with the attribute the sheet saves with. |
+
+## HigherSlotRule
+
+A class property that decides whether a slot above the entry's level may be spent: the entry the sheet field Field names must have Equals as its Property.
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | Required: the sheet field naming the class. |
+| `property` | text (a number is text too) | Required: the class entry's property. |
+| `equals` | text (a number is text too) | Required: the value (ignoring case) that allows a higher slot. |
+
+## PoolSpend
+
+A pool an action spends from besides slots: the sheet's number under Key, up to the number under MaxKey (default `{key}_Max`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) | Required: the sheet key of the pool. |
+| `maxKey` | text (a number is text too) | Default `{key}_Max`. |
+| `amount` | whole number | How much one use spends. Default 1. |
+| `label` | text (a number is text too) | The pool's name as the system says it (translated like any system text). |
+
+## DamageVariant
+
+A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`melee`), and Property with Has a trait of the entry's property. Both given: both must hold. Bonus is a formula, read like DamageBonus.
+
+| Key | Type | What it is |
+|---|---|---|
+| `attack` | text (a number is text too) | The kind of attack the entry's `use.attack` must be (`melee` or `ranged`). Left out: any. |
+| `property` | text (a number is text too) | The entry property that lists traits (`traits`), read with Has. |
+| `has` | text (a number is text too) | A trait that the entry's Property must list (ignoring case). Left out: no trait is needed. |
+| `bonus` | text (a number is text too) | Required. |
+
+## DamageAddition
+
+A number added to the damage while the sheet has a feature of that name (Feature, matched exactly: feature rows have no key to match by). The formula also reads `rankIndex`, the number of the rank the entry's category holds (0 none, 1 the first rank of the list), for an action with a `rank` lookup.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class feature at its level). |
+| `bonus` | text (a number is text too) | Required. |
 
 ## MultipleAttackRules
 
