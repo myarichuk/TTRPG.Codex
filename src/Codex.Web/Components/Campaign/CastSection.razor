@@ -1,5 +1,6 @@
 @using Codex.Core
 @using Codex.Core.AI
+@using Codex.Core.Rules
 @using Codex.Core.Systems
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
@@ -288,7 +289,7 @@
         var roles = Ctx.System?.FieldRoles;
         foreach (var key in roles?.Summary ?? new List<string>())
         {
-            var value = YamlValues.GetString(actor.Sheet, key);
+            var value = SheetView.Text(actor.Sheet, key, L.Culture);
             if (string.IsNullOrWhiteSpace(value)) continue;
             var type = Ctx.System!.ActorFields.FirstOrDefault(f => f.Key == key)?.TargetEntityType;
             parts.Add(key == roles!.Level ? L["Campaign.Cast.Level", value]
@@ -298,7 +299,7 @@
 
         if (hp.Max > 0 && (Ctx.IsDm || actor.OwnerUserId == Ctx.UserId))
         {
-            parts.Add($"{hp.Current}/{hp.Max} {hp.Label}");
+            parts.Add($"{hp.Current}/{hp.Max} {SystemDefinition.PrimaryShortNameOf(Ctx.System)}");
         }
 
         if (!string.IsNullOrEmpty(actor.BlueprintId))

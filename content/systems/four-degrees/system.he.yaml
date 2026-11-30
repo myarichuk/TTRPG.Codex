@@ -14,7 +14,7 @@ attributes:
   cha: { label: כריזמה, abbreviation: כרי }
 
 resources:
-  HP: { label: נקודות חיים }
+  HP: { label: נקודות חיים, abbreviation: נ״ח }
 
 actorFields:
   level: { label: דרגה, category: כללי }

@@ -5,6 +5,7 @@
 @inject IRegionRepository RegionRepo
 @inject CampaignLibrary Library
 @inject ILogger<HazardsTable> Logger
+@inject IServiceProvider Provider
 
 @* The Hazards panel at the table (HAZARDS_DESIGN.md 4.1, 11), for the game master only. It reads the placed hazards of the campaign's places and their entries, shows the
    state the running encounter holds over what is stored, and sends each action as a HazardCommand on the runtime's loop. The panel itself (HazardsPanel) draws and asks. *@
@@ -23,7 +24,35 @@
     [Parameter] public IEnumerable<ActorDocument> Actors { get; set; } = Enumerable.Empty<ActorDocument>();
     [Parameter] public SystemDefinition? Definition { get; set; }
 
-    private sealed record Placement(RegionDocument Region, LocationDocument Place, PlacedHazard Stored, LibraryItem? Item);
+    /// <param name="Translated">The entry in the reader's language, for display only: the rules, the commands and the log keep the entry's own words and keys.</param>
+    private sealed record Placement(RegionDocument Region, LocationDocument Place, PlacedHazard Stored, LibraryItem? Item, ContentEntry? Translated = null)
+    {
+        /// <summary>The hazard's name in the reader's language, or null when the page is in English or there is none.</summary>
+        public string? Shown => string.IsNullOrWhiteSpace(Translated?.Name) ? null : Translated.Name;
+    }
+
+    /// <summary>The entry a pack's translation gives the hazard, or null when the page is in English or there is none.</summary>
+    private async Task<ContentEntry?> TranslatedAsync(PlacedHazard stored, LibraryItem? item)
+    {
+        // Homebrew has no translations, so it is not read a second time.
+        if (item == null || stored.IsHomebrew || L.IsEnglish) return null;
+        try
+        {
+            return (await Library.GetAsync(Campaign, Access, stored.EntryType, stored.EntryId, stored.IsHomebrew, L.Culture.Name))?.Entry;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "A placed hazard's translated entry {Entry} could not be read for the table", stored.Entry);
+            return null;
+        }
+    }
+
+    /// <summary>The hazard's ways, other methods and routine in the reader's language beside the English ones the rules read, over the placement's own levels.</summary>
+    private HazardShown? ShownOf(Placement placement, IReadOnlyDictionary<string, object> numbers)
+    {
+        if (Type is not { Hazard: { } hazard } type) return null;
+        return HazardShown.Of(numbers, placement.Translated == null ? null : HazardNumbers.For(placement.Translated, type, placement.Stored.Levels), hazard);
+    }
 
     private List<Placement> placements = new();
     private IReadOnlyList<HazardPlace> places = Array.Empty<HazardPlace>();
@@ -109,7 +138,7 @@
                     Logger.LogWarning(ex, "A placed hazard's entry {Entry} could not be read for the table", stored.Entry);
                 }
 
-                found.Add(new Placement(region, place, stored, item));
+                found.Add(new Placement(region, place, stored, item, await TranslatedAsync(stored, item)));
             }
         }
 
@@ -129,7 +158,7 @@
                 Logger.LogWarning(ex, "A hazard actor's entry {Entry} could not be read for the table", stored.Entry);
             }
 
-            loose.Add(new Placement(new RegionDocument { Id = string.Empty }, new LocationDocument { Id = actor.Id, Name = L["Combat.Hazard.FromLibrary"] }, stored, item));
+            loose.Add(new Placement(new RegionDocument { Id = string.Empty }, new LocationDocument { Id = actor.Id, Name = L["Combat.Hazard.FromLibrary"] }, stored, item, await TranslatedAsync(stored, item)));
         }
 
         placements = found.Concat(loose).ToList();
@@ -168,14 +197,16 @@
             var noticed = state.NoticedBy.Select(id => names.GetValueOrDefault(id, id)).ToList();
             if (placement.Item is not { } item || Type is not { Hazard: { } hazard } type)
             {
-                views.Add(new HazardView(key, null, name, placement.Place.Name, state.State, state.Successes, noticed, Array.Empty<HazardWay>(), Array.Empty<HazardWay>(), Array.Empty<string>(), 0));
+                views.Add(new HazardView(key, null, placement.Shown ?? name, placement.Place.Name, state.State, state.Successes, noticed, Array.Empty<HazardWay>(), Array.Empty<HazardWay>(), Array.Empty<string>(), 0));
                 continue;
             }
 
             var numbers = HazardNumbers.For(item.Entry, type, placement.Stored.Levels);
-            var detect = HazardNumbers.NoticeRoutes(numbers, hazard);
-            var disarm = HazardNumbers.DisableRoutes(numbers, hazard);
-            bool Open(HazardRoute r) => r.After == null || state.Found.Contains(r.After);
+            // The English routes carry the keys and what the rules read; the shown ones (same order) only the words.
+            var shown = ShownOf(placement, numbers)!;
+            var detect = HazardNumbers.NoticeRoutes(numbers, hazard).Select((r, i) => (Route: r, Shown: shown.Detect[i])).ToList();
+            var disarm = HazardNumbers.DisableRoutes(numbers, hazard).Select((r, i) => (Route: r, Shown: shown.Disarm[i])).ToList();
+            bool Open((HazardRoute Route, HazardRoute Shown) r) => r.Route.After == null || state.Found.Contains(r.Route.After);
             var site = new HazardSite(placement.Region.Id, placement.Place.Id, name, placement.Stored, item.Entry, type);
             // A complex hazard that is an actor: its routine (read through the same numbers), and where it stands in the order.
             HazardTurn? turn = null;
@@ -183,13 +214,13 @@
             {
                 var order = Snapshot.Encounter;
                 turn = new HazardTurn(actor.Id, HazardNumbers.Routine(numbers, hazard), order?.Participants.Any(p => p.ActorId == actor.Id) == true,
-                    order?.Current?.ActorId == actor.Id, HazardNumbers.HasEffect(numbers, hazard));
+                    order?.Current?.ActorId == actor.Id, HazardNumbers.HasEffect(numbers, hazard), shown.Routine);
             }
 
-            views.Add(new HazardView(key, site, name, placement.Place.Name, state.State, state.Successes, noticed,
-                detect.Where(Open).Select(r => new HazardWay(HazardRoutes.KeyOf(r), WayLabel(r))).ToList(),
-                disarm.Where(Open).Select(r => new HazardWay(HazardRoutes.KeyOf(r), WayLabel(r), r.TriggersOn.Count > 0)).ToList(),
-                HazardNumbers.Methods(numbers, hazard).Select(m => m.Shown).ToList(),
+            views.Add(new HazardView(key, site, placement.Shown ?? name, placement.Place.Name, state.State, state.Successes, noticed,
+                detect.Where(Open).Select(r => new HazardWay(HazardRoutes.KeyOf(r.Route), WayLabel(r.Shown))).ToList(),
+                disarm.Where(Open).Select(r => new HazardWay(HazardRoutes.KeyOf(r.Route), WayLabel(r.Shown), r.Route.TriggersOn.Count > 0)).ToList(),
+                shown.Methods.Select(m => m.Shown).ToList(),
                 detect.Concat(disarm).Count(r => !Open(r)), Snapshot.HazardUndo.Contains(key), turn));
         }
 
@@ -200,6 +231,39 @@
         route.HasCheck ? L["Combat.Hazard.WayCheck", route.Shown, Definition?.DisplayValue(route.Check!) ?? route.Check!, route.Dc?.ToString() ?? "-"]
         : !string.IsNullOrWhiteSpace(route.Needs) ? L["Combat.Hazard.WayNeeds", route.Shown, route.Needs!]
         : route.Shown;
+
+    /// <summary>The status lines the panel shows under the hazards: what the command said, with the hazard's name and its route and step words in the reader's language. The
+    /// command's own messages (and so the shared log) keep the entry's words; only these copies change.</summary>
+    private IReadOnlyList<string> StatusOf(HazardView hazard, IEnumerable<EventMessage>? parts, HazardAction? action = null)
+    {
+        if (parts == null) return new List<string>();
+        var placement = placements.FirstOrDefault(p => HazardLedger.KeyOf(p.Region.Id, p.Place.Id) == hazard.Id);
+        if (hazard.Site is not { } site || placement?.Item is not { } item || Type is null)
+        {
+            return parts.Select(p => p.Render(L, Terms())).ToList();
+        }
+
+        var shown = ShownOf(placement, HazardNumbers.For(item.Entry, Type, placement.Stored.Levels));
+        return shown?.Lines(parts, L, site.Name, placement.Shown, action, Terms()) ?? parts.Select(p => p.Render(L, Terms())).ToList();
+    }
+
+    // The game terms the session log says in the reader's language (damage types, conditions, degrees, the system's words), the same hook the log is read through. Built once
+    // for the language and the system the page has; the registry is optional so a page without packs reads the system's own words.
+    private EventTermText? terms;
+    private string? termsCulture;
+    private SystemDefinition? termsDefinition;
+
+    private EventTermText Terms()
+    {
+        if (terms == null || termsCulture != L.Culture.Name || !ReferenceEquals(termsDefinition, Definition))
+        {
+            termsCulture = L.Culture.Name;
+            termsDefinition = Definition;
+            terms = EventTerms.For(Definition, L, new Dictionary<string, string>(), Provider.GetService(typeof(IContentRegistry)) as IContentRegistry);
+        }
+
+        return terms;
+    }
 
     private async Task PlaceChangedAsync(string id)
     {
@@ -231,7 +295,7 @@
             return;
         }
 
-        status = command.Said?.Parts.Select(p => p.Render(L)).ToList() ?? new List<string>();
+        status = StatusOf(hazard, command.Said?.Parts);
         needNumber = Array.Empty<HazardNeed>();
         waiting = null;
         await LoadAsync();
@@ -259,7 +323,7 @@
         }
 
         var names = Actors.ToDictionary(a => a.Id, a => a.Name);
-        status = command.Said?.Parts.Select(p => p.Render(L)).ToList() ?? new List<string>();
+        status = StatusOf(request.Hazard, command.Said?.Parts, request.Action);
         needNumber = command.Asks.Select(a => new HazardNeed(a.Key, a.ActorId, names.GetValueOrDefault(a.ActorId, a.ActorId), a.Kind, a.Label)).ToList();
         askedFor = $"{request.Hazard.Id}|{request.Action}|{request.Route}";
         var suggestions = new Dictionary<string, int>();

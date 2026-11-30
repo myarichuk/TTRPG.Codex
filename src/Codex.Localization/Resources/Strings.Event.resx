@@ -269,4 +269,6 @@
   <data name="Event.Encounter.NotJoined" xml:space="preserve"><value>{1, plural, one{One creature of {0} did not join.} other{# creatures of {0} did not join.}}</value></data>
   <data name="Event.Encounter.StartRefused" xml:space="preserve"><value>{0} was not started: an encounter is already running.</value></data>
   <data name="Event.Encounter.StartEmpty" xml:space="preserve"><value>{0} was not started: nobody in it is at the table.</value></data>
+  <data name="Event.Encounter.Added" xml:space="preserve"><value>{0} joined the fight.</value></data>
+  <data name="Event.Encounter.AddRefused" xml:space="preserve"><value>{0} was not added: no encounter is running.</value></data>
 </root>

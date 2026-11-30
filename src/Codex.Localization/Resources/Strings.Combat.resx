@@ -224,7 +224,7 @@
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>End the encounter?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>The initiative order is cleared and conditions with a round count expire. Conditions that last until removed stay.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>Only the GM can add creatures.</value></data>
-  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} added; players see them as a stranger by that name. Add them to initiative when ready.</value></data>
+  <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} added. Players see them as a stranger named {1}. Add them to initiative when ready.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Notes</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Session notes (access key N)</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>{0} so far</value></data>
@@ -341,11 +341,11 @@
   <data name="Combat.Prepared.Start" xml:space="preserve"><value>Start</value></data>
   <data name="Combat.Prepared.Started" xml:space="preserve"><value>{0} started.</value></data>
   <data name="Combat.Prepared.StartedSome" xml:space="preserve"><value>{0} started. These did not join: {1}.</value></data>
-  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>The encounter started, but the plan could not be marked as run.</value></data>
+  <data name="Combat.Prepared.RunNotRecorded" xml:space="preserve"><value>The encounter started, but it could not be marked as run.</value></data>
   <data name="Combat.Prepared.Notes" xml:space="preserve"><value>Encounter notes</value></data>
-  <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>This plan has no notes.</value></data>
+  <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>This encounter has no notes.</value></data>
   <data name="Combat.Prepared.LineNote" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Combat.Prepared.OpenPlan" xml:space="preserve"><value>Open the plan</value></data>
+  <data name="Combat.Prepared.OpenPlan" xml:space="preserve"><value>Open the encounter</value></data>
   <data name="Combat.Prepared.Refused.NotAllowed" xml:space="preserve"><value>Only the GM can start an encounter.</value></data>
   <data name="Combat.Prepared.Refused.NoTable" xml:space="preserve"><value>Start the table first.</value></data>
   <data name="Combat.Prepared.Refused.NotFound" xml:space="preserve"><value>That encounter is gone.</value></data>
@@ -355,4 +355,17 @@
   <data name="Combat.Prepared.Refused.NobodyJoined" xml:space="preserve"><value>Nobody in this encounter could join the fight.</value></data>
   <data name="Combat.Prepared.Refused.TableClosed" xml:space="preserve"><value>The table ended before the encounter could start.</value></data>
   <data name="Combat.Prepared.Refused.Failed" xml:space="preserve"><value>The encounter could not be started.</value></data>
+  <data name="Combat.Prepared.ConfirmBoth" xml:space="preserve"><value>Start {0}? {1, plural, one{# creature} other{# creatures}} and {2, plural, one{# hazard} other{# hazards}} join the fight and roll initiative.</value></data>
+  <data name="Combat.Prepared.ConfirmHazards" xml:space="preserve"><value>Start {0}? {1, plural, one{One hazard joins the fight and rolls initiative.} other{# hazards join the fight and roll initiative.}}</value></data>
+  <data name="Combat.Prepared.OpenAdd" xml:space="preserve"><value>Add an encounter</value></data>
+  <data name="Combat.Prepared.AddConfirmTitle" xml:space="preserve"><value>Add an encounter to the fight</value></data>
+  <data name="Combat.Prepared.AddConfirm" xml:space="preserve"><value>Add {0} to the fight? {1, plural, one{One creature joins and rolls initiative.} other{# creatures join and roll initiative.}} The fight keeps its place.</value></data>
+  <data name="Combat.Prepared.AddConfirmHazards" xml:space="preserve"><value>Add {0} to the fight? {1, plural, one{One hazard joins and rolls initiative.} other{# hazards join and roll initiative.}} The fight keeps its place.</value></data>
+  <data name="Combat.Prepared.AddConfirmBoth" xml:space="preserve"><value>Add {0} to the fight? {1, plural, one{# creature} other{# creatures}} and {2, plural, one{# hazard} other{# hazards}} join and roll initiative. The fight keeps its place.</value></data>
+  <data name="Combat.Prepared.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Combat.Prepared.AddLabel" xml:space="preserve"><value>Add {0} to the fight</value></data>
+  <data name="Combat.Prepared.Added" xml:space="preserve"><value>{0} joined the fight.</value></data>
+  <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>{0} joined the fight. These did not join: {1}.</value></data>
+  <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>Already in the fight: {0}.</value></data>
+  <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>There is no fight to add to.</value></data>
 </root>

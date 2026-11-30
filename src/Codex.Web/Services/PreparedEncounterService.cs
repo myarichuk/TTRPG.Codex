@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
 using Codex.Core;
 using Codex.Core.Rules;
+using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Web.Components.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Codex.Web.Services;
@@ -31,7 +33,19 @@ public sealed record EncounterRow(PreparedEncounterDocument Plan, string? PlaceN
 public sealed record EncounterLineView(PreparedLine Line, string Name, bool Found, string? Href);
 
 /// <summary>A hazard placed at the plan's place or under it, read live, with the place it stands on.</summary>
-public sealed record EncounterHazard(string Name, HazardState State, string PlaceName, string PlaceId, string RegionId);
+/// <param name="Entry">The Library entry as <c>type/id</c> (a homebrew one too: see <paramref name="IsHomebrew"/>).</param>
+/// <param name="Complex">True for a hazard that is also an actor with a turn in initiative.</param>
+public sealed record EncounterHazard(string Name, HazardState State, string PlaceName, string PlaceId, string RegionId, string Entry = "", bool IsHomebrew = false, bool Complex = false)
+{
+    /// <summary>The key of this placement in <see cref="PreparedEncounterDocument.HazardsLeftOut"/>.</summary>
+    public string Key => PreparedEncounterDocument.HazardKey(RegionId, PlaceId);
+
+    /// <summary>Why a complex hazard would not join the order whatever the plan says (the table has it already is not known here): disarmed, or already set off. Null when it can.</summary>
+    public HazardState? CannotJoin => State is HazardState.Disabled or HazardState.Triggered ? State : null;
+}
+
+/// <summary>A complex hazard to place on the plan's place when the plan is saved (ENCOUNTER_BUILDER_DESIGN.md 18): the Library entry as <c>type/id</c>, and whether it is the campaign's own.</summary>
+public sealed record HazardToPlace(string Entry, bool IsHomebrew);
 
 /// <summary>A place the picker offers: with its region, and how deep in the region's tree it sits.</summary>
 public sealed record EncounterPlaceChoice(string RegionId, string RegionName, string PlaceId, string PlaceName, int Depth)
@@ -45,7 +59,7 @@ public sealed record EncounterView(PreparedEncounterDocument Plan, IReadOnlyList
     IReadOnlyList<EncounterHazard> Hazards, EncounterCheck Check);
 
 /// <summary>The outcome of a save: whether it was stored, the check that decided it, and the plan's id (set for a new plan once stored).</summary>
-public sealed record EncounterSave(bool Saved, EncounterCheck Check, string? Id);
+public sealed record EncounterSave(bool Saved, EncounterCheck Check, string? Id, bool HazardPlaced = false);
 
 /// <summary>Why a prepared encounter was not started. The page words each one as <c>Combat.Prepared.Refused.{value}</c>.</summary>
 public enum EncounterStartProblem
@@ -55,7 +69,8 @@ public enum EncounterStartProblem
     NotFound,         // no such plan in this campaign
     Invalid,          // the plan's check has errors (Check says which)
     EncounterRunning, // an encounter with participants is running ("End the current encounter first")
-    Busy,             // another start of a plan in this campaign is under way
+    NoEncounterRunning, // adding to a fight, and none with participants is running (it may have ended since the click)
+    Busy,            // another start of a plan in this campaign is under way
     NobodyJoined,     // no line made or named anyone who could join
     TableClosed,      // the table ended while the creatures were being made
     Failed            // the start command threw; logged
@@ -65,8 +80,12 @@ public enum EncounterStartProblem
 /// Library, a cast member gone or retired, a creature the cast could not make, an actor the table did not hold. <see cref="RunNotRecorded"/> is true when the
 /// encounter started but the plan could not be marked as run.</summary>
 public sealed record EncounterStart(bool Started, EncounterStartProblem? Problem, string? EncounterId, int Joined, IReadOnlyList<string> NotJoined,
-    bool RunNotRecorded = false, EncounterCheck? Check = null)
+    bool RunNotRecorded = false, EncounterCheck? Check = null, int JoinedHazards = 0)
 {
+    /// <summary>Adding to a fight only: the plan names of the lines whose actor was already fighting (a cast member the fight holds). They were not rolled again and are not in
+    /// <see cref="NotJoined"/>. Empty for a start.</summary>
+    public IReadOnlyList<string> AlreadyIn { get; init; } = Array.Empty<string>();
+
     public string? ProblemKey => Problem is { } p ? "Combat.Prepared.Refused." + p : null;
 
     public static EncounterStart Refused(EncounterStartProblem problem, EncounterCheck? check = null) => new(false, problem, null, 0, Array.Empty<string>(), false, check);
@@ -87,7 +106,7 @@ public sealed record EncounterRating(DifficultyRating Rating, PartySource Source
 /// refuses them besides. It also rates a lineup for the party (the difficulty readout, <see cref="RateAsync"/>).
 /// </summary>
 public sealed class PreparedEncounterService(IPreparedEncounterRepository plans, IRegionRepository regions, IActorRepository actors, CampaignLibrary library,
-    IContentRegistry registry, CastService? cast = null, CampaignRuntimeManager? runtimes = null, ILogger<PreparedEncounterService>? logger = null)
+    IContentRegistry registry, CastService? cast = null, CampaignRuntimeManager? runtimes = null, ILogger<PreparedEncounterService>? logger = null, ComponentRegistry? components = null)
 {
     public const int MaxCount = 20;
 
@@ -155,6 +174,10 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         return rows;
     }
 
+    /// <summary>Every plan as stored, the most recently changed first, with nothing resolved or rated: for a caller that only needs ids, names and stamps. Empty for anyone but a GM.</summary>
+    public async Task<IReadOnlyList<PreparedEncounterDocument>> PlansAsync(CampaignAccess access) =>
+        access.IsDm ? await plans.ListAsync(access) : Array.Empty<PreparedEncounterDocument>();
+
     public async Task<EncounterView?> ViewAsync(CampaignDocument campaign, CampaignAccess access, string? route, string? culture = null)
     {
         if (await FindAsync(access, route) is not { } plan) return null;
@@ -163,7 +186,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         var (region, place, placeName, placePath, gone) = FindPlace(reads.Regions, plan);
 
         var lines = plan.Lines.Select(l => Resolve(campaign, l, reads)).ToList();
-        return new EncounterView(plan, lines, placeName, placePath, gone, ReadHazards(region, place, reads.Lookup), check);
+        return new EncounterView(plan, lines, placeName, placePath, gone, ReadHazards(region, place, reads.Lookup, library.Definition(campaign)), check);
     }
 
     /// <summary>The hazards at a place and under it, read live: the same walk the Hazards panel uses. Empty for a place that is not there, and for anyone but a GM.</summary>
@@ -172,17 +195,19 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         if (!access.IsDm || string.IsNullOrEmpty(placeId)) return Array.Empty<EncounterHazard>();
         var all = (await regions.GetVisibleForCampaignAsync(access)).ToList();
         var (region, place, _, _, _) = FindPlace(all, new PreparedEncounterDocument { RegionId = regionId, PlaceId = placeId });
-        return ReadHazards(region, place, await library.LookupAsync(campaign, access, culture));
+        return ReadHazards(region, place, await library.LookupAsync(campaign, access, culture), library.Definition(campaign));
     }
 
-    private static IReadOnlyList<EncounterHazard> ReadHazards(RegionDocument? region, LocationDocument? place, Func<string, string, bool, LibraryItem?> lookup)
+    private static IReadOnlyList<EncounterHazard> ReadHazards(RegionDocument? region, LocationDocument? place, Func<string, string, bool, LibraryItem?> lookup, SystemDefinition? system = null)
     {
         var hazards = new List<EncounterHazard>();
         if (region == null || place == null) return hazards;
         foreach (var at in region.Locations.Where(l => l.Feature?.Hazard != null && PlaceTree.Chain(region, l).Any(c => c.Id == place.Id)))
         {
             var stored = at.Feature!.Hazard!;
-            hazards.Add(new EncounterHazard(lookup(stored.EntryType, stored.EntryId, stored.IsHomebrew)?.Entry.Name ?? stored.EntryId, stored.State, at.Name, at.Id, region.Id));
+            var item = lookup(stored.EntryType, stored.EntryId, stored.IsHomebrew);
+            var complex = item != null && system?.FindType(item.Entry.Type) is { } type && Codex.Core.Systems.HazardNumbers.IsComplex(item.Entry, type);
+            hazards.Add(new EncounterHazard(item?.Entry.Name ?? stored.EntryId, stored.State, at.Name, at.Id, region.Id, stored.Entry, stored.IsHomebrew, complex));
         }
 
         return hazards;
@@ -251,7 +276,9 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
 
     /// <summary>Checks the plan and, when it has no errors, stores it. A new plan has an empty id; the repository gives it one and writes it back on <paramref name="plan"/>,
     /// and <see cref="EncounterSave.Id"/> says it. Only Draft and Ready are set here: Ran is set by starting the plan, never by a save (the repository keeps it so).</summary>
-    public async Task<EncounterSave> SaveAsync(CampaignDocument campaign, CampaignAccess access, PreparedEncounterDocument plan)
+    /// <param name="place">A complex hazard the editor added: it is placed on the plan's place first (one hazard per place), and the plan is saved only if that worked. A plan never
+    /// holds an unplaced hazard line, so this is the whole of "adding a hazard" to a plan.</param>
+    public async Task<EncounterSave> SaveAsync(CampaignDocument campaign, CampaignAccess access, PreparedEncounterDocument plan, HazardToPlace? place = null)
     {
         if (!access.IsDm) return new EncounterSave(false, EncounterCheck.Refused, null);
         plan.CampaignId = access.CampaignId;
@@ -262,13 +289,107 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
 
         var check = await CheckAsync(campaign, access, plan);
         if (!check.Ok) return new EncounterSave(false, check, null);
+        if (place != null && await PlaceHazardAsync(campaign, access, plan, place) is { } refused)
+        {
+            return new EncounterSave(false, new EncounterCheck(new[] { new EncounterIssue(refused) }, check.Warnings), null);
+        }
+
+        // A left-out key that names no hazard at the place or under it (the plan moved, or the hazard was taken off the place) says nothing now: it is dropped quietly, so it
+        // cannot switch off a different hazard placed there later by the same address. Hazards placed later join as every other does.
+        plan.HazardsLeftOut = await TidyLeftOutAsync(access, plan);
         if (!await plans.SaveAsync(plan, access))
         {
-            return new EncounterSave(false, new EncounterCheck(new[] { new EncounterIssue("Encounters.Error.NotSaved") }, check.Warnings), null);
+            // The hazard may already stand on the place: the page must know, so it does not offer it again and the message does not say nothing happened.
+            return new EncounterSave(false, new EncounterCheck(new[] { new EncounterIssue(place != null ? "Encounters.Error.NotSavedHazardPlaced" : "Encounters.Error.NotSaved") }, check.Warnings), null, place != null);
         }
 
         return new EncounterSave(true, check, plan.Id);
     }
+
+    // ---- Complex hazards in a plan (ENCOUNTER_BUILDER_DESIGN.md 18) ----
+
+    private static ContentTypeDefinition? HazardTypeOf(SystemDefinition? system) => system?.EntityTypes.FirstOrDefault(t => t.Hazard != null);
+
+    /// <summary>The complex hazards that join the order when the plan starts: those placed at the plan's place or under it (the walk the Hazards panel and the quick-add panel
+    /// use), not disarmed, not already set off, not left out by the plan, and without an actor at the table already. The one reading of this, so the start, the confirm text
+    /// and the readout cannot differ.</summary>
+    private async Task<IReadOnlyList<HazardOffer>> JoiningAsync(CampaignDocument campaign, PreparedEncounterDocument plan, Reads reads)
+    {
+        if (string.IsNullOrEmpty(plan.PlaceId) || library.Definition(campaign) is not { } system || HazardTypeOf(system) is not { Hazard: not null } type) return Array.Empty<HazardOffer>();
+        var (region, place, _, _, _) = FindPlace(reads.Regions, plan);
+        if (region == null || place == null) return Array.Empty<HazardOffer>();
+        var offers = await HazardOffers.ForPlaceAsync(new[] { region }, place.Id, system, type, reads.Cast.Values,
+            stored => Task.FromResult(reads.Lookup(stored.EntryType, stored.EntryId, stored.IsHomebrew)?.Entry));
+        var left = (plan.HazardsLeftOut ?? new List<string>()).ToHashSet(StringComparer.Ordinal);
+        return offers
+            .Where(o => !left.Contains(PreparedEncounterDocument.HazardKey(o.Link.RegionId, o.Link.LocationId))
+                        && region.Locations.FirstOrDefault(l => l.Id == o.Link.LocationId)?.Feature?.Hazard?.State != HazardState.Triggered)
+            .ToList();
+    }
+
+    /// <summary>The names of the complex hazards that would join the order if the stored or edited <paramref name="plan"/> started now. Empty for anyone but a GM.</summary>
+    public async Task<IReadOnlyList<string>> JoiningHazardsAsync(CampaignDocument campaign, CampaignAccess access, PreparedEncounterDocument plan)
+    {
+        if (!access.IsDm) return Array.Empty<string>();
+        return (await JoiningAsync(campaign, plan, await ReadAsync(campaign, access, null))).Select(o => o.Definition.Name).ToList();
+    }
+
+    /// <summary>The same for several plans, reading the regions, the cast and the Library once: the names that would join, by plan id. Empty for anyone but a GM.</summary>
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> JoiningHazardsAsync(CampaignDocument campaign, CampaignAccess access, IEnumerable<PreparedEncounterDocument> forPlans)
+    {
+        var found = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        var list = forPlans.Where(p => !string.IsNullOrEmpty(p.PlaceId)).ToList();
+        if (!access.IsDm || list.Count == 0) return found;
+        var reads = await ReadAsync(campaign, access, null);
+        foreach (var plan in list) found[plan.Id] = (await JoiningAsync(campaign, plan, reads)).Select(o => o.Definition.Name).ToList();
+        return found;
+    }
+
+    /// <summary>The Library's and the campaign's own complex hazards for the editor's Hazards group, split from the creatures by the same test the quick-add panel uses
+    /// (a hazard is never a creature): the entries of the system's hazard type whose <c>complex</c> field is true. Empty for anyone but a GM.</summary>
+    public async Task<IReadOnlyList<LibraryItem>> SearchHazardsAsync(CampaignDocument campaign, CampaignAccess access, string query, string? culture = null, int limit = 30)
+    {
+        if (!access.IsDm || HazardTypeOf(library.Definition(campaign)) is not { } type) return Array.Empty<LibraryItem>();
+        var found = await library.SearchAsync(campaign, access, query, type.Type, limit: 200, culture);
+        return found.Where(i => HazardNumbers.IsComplex(i.Entry, type)).Take(limit).ToList();
+    }
+
+    /// <summary>Places a complex hazard on the plan's place, the way the Places form does (the place's own hazard, state Hidden). Null when it was placed, else the key of why not.</summary>
+    private async Task<string?> PlaceHazardAsync(CampaignDocument campaign, CampaignAccess access, PreparedEncounterDocument plan, HazardToPlace hazard)
+    {
+        if (string.IsNullOrEmpty(plan.PlaceId) || string.IsNullOrEmpty(plan.RegionId)) return "Encounters.Error.HazardNoPlace";
+        var system = library.Definition(campaign);
+        if (HazardTypeOf(system) is not { } type) return "Encounters.Error.HazardNotComplex";
+        var entry = new PlacedHazard { Entry = hazard.Entry, IsHomebrew = hazard.IsHomebrew, State = HazardState.Hidden };
+        if (entry.EntryType != type.Type || string.IsNullOrEmpty(entry.EntryId)) return "Encounters.Error.HazardGone";
+        if (await library.GetAsync(campaign, access, entry.EntryType, entry.EntryId, entry.IsHomebrew) is not { } item) return "Encounters.Error.HazardGone";
+        if (!HazardNumbers.IsComplex(item.Entry, type)) return "Encounters.Error.HazardNotComplex";
+
+        // A patch of the place's hazard alone, made only when it has none, so one hazard per place holds even when the table or another tab placed one meanwhile, and the rest of the
+        // place is never rewritten. Idempotent: the same hazard already there counts as placed, so a retry after the plan's own save failed goes through.
+        return await regions.PlaceHazardIfNoneAsync(plan.RegionId, plan.PlaceId, entry, access) switch
+        {
+            HazardPlacing.Placed or HazardPlacing.AlreadyThere => null,
+            HazardPlacing.Taken => "Encounters.Error.HazardTaken",
+            _ => "Encounters.Error.HazardPlaceGone"
+        };
+    }
+
+    /// <summary>The plan's left-out keys that still name a hazard placed at its place or under it, once each, in the order they were kept.</summary>
+    private async Task<List<string>> TidyLeftOutAsync(CampaignAccess access, PreparedEncounterDocument plan)
+    {
+        if (plan.HazardsLeftOut == null || plan.HazardsLeftOut.Count == 0) return new List<string>();
+        var (region, place, _, _, _) = FindPlace((await regions.GetVisibleForCampaignAsync(access)).ToList(), plan);
+        var placed = PlacedKeys(region, place);
+        return plan.HazardsLeftOut.Where(placed.Contains).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>The keys of every hazard placed at <paramref name="place"/> or under it, as <see cref="PreparedEncounterDocument.HazardsLeftOut"/> names them.</summary>
+    public static HashSet<string> PlacedKeys(RegionDocument? region, LocationDocument? place) =>
+        region == null || place == null
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : region.Locations.Where(l => l.Feature?.Hazard != null && PlaceTree.Chain(region, l).Any(c => c.Id == place.Id))
+                .Select(l => PreparedEncounterDocument.HazardKey(region.Id, l.Id)).ToHashSet(StringComparer.Ordinal);
 
     public async Task<bool> DeleteAsync(CampaignDocument campaign, CampaignAccess access, string? route) =>
         await FindAsync(access, route) is { } plan && await plans.DeleteAsync(plan.Id, access);
@@ -298,7 +419,15 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     /// <summary>Starts a plan at the table (ENCOUNTER_BUILDER_DESIGN.md 4.2): its creatures are made on the cast (Unknown, or Hidden for a line that starts hidden),
     /// its cast members are named as they are, and on the loop the encounter takes the plan's place and everyone rolls initiative. Then the plan is marked as run.
     /// Any status may be started (the table's menu leaves Drafts out). <paramref name="id"/> is a plan id or its route.</summary>
-    public async Task<EncounterStart> StartAsync(CampaignDocument campaign, CampaignAccess access, string id)
+    public Task<EncounterStart> StartAsync(CampaignDocument campaign, CampaignAccess access, string id) => RunAsync(campaign, access, id, addToRunning: false);
+
+    /// <summary>Adds a plan to the fight under way (ENCOUNTER_BUILDER_DESIGN.md 21): the same work as <see cref="StartAsync"/> (one shared core), but it needs an encounter with
+    /// participants (<see cref="EncounterStartProblem.NoEncounterRunning"/> when none runs) and leaves the fight's place and plan as they are. A copy is never numbered like
+    /// one already fighting, a cast member already in the order is named in <see cref="EncounterStart.AlreadyIn"/> and not rolled again, and the plan is marked as run with the
+    /// running encounter's id. <paramref name="id"/> is a plan id or its route.</summary>
+    public Task<EncounterStart> AddToFightAsync(CampaignDocument campaign, CampaignAccess access, string id) => RunAsync(campaign, access, id, addToRunning: true);
+
+    private async Task<EncounterStart> RunAsync(CampaignDocument campaign, CampaignAccess access, string id, bool addToRunning)
     {
         if (!access.IsDm || access.SystemMissing) return EncounterStart.Refused(EncounterStartProblem.NotAllowed);
         if (cast == null || runtimes?.TryGet(access.CampaignId) == null) return EncounterStart.Refused(EncounterStartProblem.NoTable);
@@ -309,8 +438,8 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         // The table can end during any await, so the runtime is never taken as there.
         EncounterStartProblem? Early() =>
             runtimes.TryGet(access.CampaignId) is not { } live ? EncounterStartProblem.NoTable
-            : live.Snapshot.Encounter is { Participants.Count: > 0 } ? EncounterStartProblem.EncounterRunning
-            : null;
+            : (live.Snapshot.Encounter is { Participants.Count: > 0 }) == addToRunning ? null
+            : addToRunning ? EncounterStartProblem.NoEncounterRunning : EncounterStartProblem.EncounterRunning;
 
         if (Early() is { } early) return EncounterStart.Refused(early);
 
@@ -334,8 +463,46 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             // first, and only when there is more than one of them. Hidden copies take the numbers after (their names are the GM's alone), whatever order the lines are in.
             var visible = creatures.Where(l => !l.StartsHidden).GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Sum(l => l.Count));
             var totals = creatures.GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Sum(l => l.Count));
-            var nextVisible = totals.Keys.ToDictionary(k => k, _ => 1);
-            var nextHidden = totals.Keys.ToDictionary(k => k, k => visible.GetValueOrDefault(k) + 1);
+
+            // Adding to a fight: a copy must not repeat a name already fighting. For each kind, the highest number among the order's actors that players can see (a bare name counts as
+            // one) and among all of them. A visible new copy goes after the first only, so a hidden actor's number never moves a visible name (which would tell players it is there); a
+            // hidden new copy goes after everything. The one thing left over: a visible copy may share a number with a Hidden one already fighting, which only the GM sees.
+            var alreadyIn = new List<string>();
+            var alreadyInActors = new HashSet<string>(StringComparer.Ordinal);
+            var seenVisible = totals.Keys.ToDictionary(k => k, _ => 0);
+            var seenAll = totals.Keys.ToDictionary(k => k, _ => 0);
+            var fighting = addToRunning && runtimes.TryGet(access.CampaignId)?.Snapshot.Encounter is { } order
+                ? order.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            if (fighting.Count > 0)
+            {
+                var inOrder = fighting.Select(f => reads.Cast.GetValueOrDefault(f)).OfType<ActorDocument>().Where(a => !a.Retired).ToList();
+                foreach (var kind in creatures.GroupBy(KeyOf))
+                {
+                    var first = kind.First();
+                    if (reads.Lookup(first.EntryType, first.EntryId, first.IsHomebrew) is not { } entry) continue;
+                    // The name AddToCastAsync gives its copies, which is the blueprint's, not the Library entry's.
+                    var baseName = cast.Blueprint(entry, campaign, system)?.Name ?? first.Name;
+                    foreach (var actor in inOrder)
+                    {
+                        // Every copy counts by its real name for the hidden ones. For a visible number only the name players see counts: an Unknown actor shows its public
+                        // name (or none), and its real name must not move a visible number or it would tell players what that stranger is.
+                        var number = NumberOf(actor.Name, baseName);
+                        if (number > 0) seenAll[kind.Key] = Math.Max(seenAll[kind.Key], number);
+                        var shown = actor.Visibility switch
+                        {
+                            ActorVisibility.Hidden => null,
+                            ActorVisibility.Unknown => actor.PublicName,
+                            _ => actor.Name
+                        };
+                        var seen = string.IsNullOrWhiteSpace(shown) ? 0 : NumberOf(shown, baseName);
+                        if (seen > 0) seenVisible[kind.Key] = Math.Max(seenVisible[kind.Key], seen);
+                    }
+                }
+            }
+
+            var nextVisible = totals.Keys.ToDictionary(k => k, k => seenVisible[k] + 1);
+            var nextHidden = totals.Keys.ToDictionary(k => k, k => Math.Max(seenAll[k], seenVisible[k] + visible.GetValueOrDefault(k)) + 1);
             foreach (var line in plan.Lines)
             {
                 if (line.Kind == PreparedLineKind.Creature)
@@ -348,9 +515,10 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                         continue;
                     }
 
+                    // A copy is numbered when there is more than one of its kind, or (adding to a fight) one of its kind already fights.
                     int? from = line.StartsHidden
-                        ? totals[key] > 1 ? nextHidden[key] : null
-                        : visible[key] > 1 ? nextVisible[key] : null;
+                        ? totals[key] > 1 || seenAll[key] > 0 ? nextHidden[key] : null
+                        : visible[key] > 1 || seenVisible[key] > 0 ? nextVisible[key] : null;
                     IReadOnlyList<ActorDocument> made;
                     try
                     {
@@ -378,14 +546,72 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                 {
                     if (!string.IsNullOrEmpty(line.ActorId) && reads.Cast.TryGetValue(line.ActorId, out var member) && !member.Retired)
                     {
+                        // Still handed to the command, which leaves an actor that is in the order alone (the order may have changed since); named here so the GM is told.
                         ids.Add(member.Id);
                         names[member.Id] = member.Name;
+                        if (fighting.Contains(member.Id) && alreadyInActors.Add(member.Id)) alreadyIn.Add(line.Name);
                     }
                     else
                     {
                         notJoined.Add(line.Name);
                     }
                 }
+            }
+
+            // The complex hazards placed at the place or under it that join the order (JoiningAsync says which). Each gets its actor through the one helper the console's quick-add
+            // uses; the command joins it on the loop through JoinInitiativeCommand. An actor this start made is cleaned up with the creatures when the start does not happen.
+            var hazardJoins = new List<PreparedHazardJoin>();
+            IReadOnlyList<HazardOffer> offers;
+            try
+            {
+                offers = await JoiningAsync(campaign, plan, reads);
+            }
+            catch (Exception ex)
+            {
+                // A hazard entry that cannot be read must not leave this start's creatures on the cast with no start behind them.
+                logger?.LogError(ex, "Reading the hazards of prepared encounter {Plan} failed", plan.Id);
+                await CleanUpAsync();
+                return EncounterStart.Refused(EncounterStartProblem.Failed);
+            }
+
+            foreach (var offer in offers)
+            {
+                ActorDocument? actor = null;
+                try
+                {
+                    if (components == null)
+                    {
+                        notJoined.Add(offer.Definition.Name);
+                        continue;
+                    }
+
+                    actor = HazardOffers.ToActor(campaign.Id, offer, system, components);
+                    if (!await runtimes.TryCreateActorAsync(actor, access))
+                    {
+                        notJoined.Add(offer.Definition.Name);
+                        continue;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogWarning(ex, "Creating the actor of {Hazard} for prepared encounter {Plan} failed", offer.Definition.Name, plan.Id);
+                    // It may have been saved before the table failed to take it: if it is stored it is one this start made, so it is cleaned up with the rest.
+                    try
+                    {
+                        if (actor != null && await actors.GetVisibleAsync(actor.Id, access) != null) created.Add(actor.Id);
+                    }
+                    catch (Exception)
+                    {
+                        // The store cannot be read either; the actor is taken as not made.
+                    }
+
+                    notJoined.Add(offer.Definition.Name);
+                    continue;
+                }
+
+                created.Add(actor!.Id);
+                names[actor.Id] = actor.Name;
+                hazardJoins.Add(new PreparedHazardJoin(actor.Id, offer.Initiative));
             }
 
             async Task CleanUpAsync()
@@ -405,9 +631,23 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             EncounterStart Stopped(EncounterStartProblem problem, IEnumerable<string>? skipped = null) =>
-                new(false, problem, null, 0, notJoined.Concat((skipped ?? []).Select(s => names.GetValueOrDefault(s, s))).ToList());
+                new(false, problem, null, 0, notJoined.Concat((skipped ?? []).Select(s => names.GetValueOrDefault(s, s))).ToList()) { AlreadyIn = alreadyIn.ToList() };
 
-            if (ids.Count == 0) return Stopped(EncounterStartProblem.NobodyJoined);
+            // What the loop found already in the order that this call did not (the order changed since it was read). A reused cast member is named by its plan name above, and by
+            // its own name here.
+            void NoteAlreadyIn(IEnumerable<string> actorIds)
+            {
+                foreach (var actorId in actorIds)
+                {
+                    if (alreadyInActors.Add(actorId)) alreadyIn.Add(names.GetValueOrDefault(actorId, actorId));
+                }
+            }
+
+            if (ids.Count == 0 && hazardJoins.Count == 0)
+            {
+                await CleanUpAsync();
+                return Stopped(EncounterStartProblem.NobodyJoined);
+            }
 
             var runtime = runtimes.TryGet(access.CampaignId);
             if (runtime == null)
@@ -417,7 +657,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             var (_, place, placeName, _, _) = FindPlace(reads.Regions, plan);
-            var command = new StartPreparedEncounterCommand(plan.Id, plan.Name, place?.Id, placeName ?? string.Empty, ids, access.UserId);
+            var command = new StartPreparedEncounterCommand(plan.Id, plan.Name, place?.Id, placeName ?? string.Empty, ids, access.UserId, hazardJoins, addToRunning);
             try
             {
                 await runtime.EnqueueAsync(command);
@@ -439,10 +679,32 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             if (command.Refusal is { } refusal)
             {
                 await CleanUpAsync();
-                return Stopped(refusal == PreparedStartRefusal.EncounterRunning ? EncounterStartProblem.EncounterRunning : EncounterStartProblem.NobodyJoined, command.Skipped);
+                NoteAlreadyIn(command.AlreadyIn);
+                var problem = refusal switch
+                {
+                    PreparedStartRefusal.EncounterRunning => EncounterStartProblem.EncounterRunning,
+                    PreparedStartRefusal.NoEncounterRunning => EncounterStartProblem.NoEncounterRunning,
+                    _ => EncounterStartProblem.NobodyJoined
+                };
+                return Stopped(problem, command.Skipped.Concat(command.SkippedHazards));
             }
 
-            notJoined.AddRange(command.Skipped.Select(s => names.GetValueOrDefault(s, s)));
+            NoteAlreadyIn(command.AlreadyIn);
+
+            // A hazard that did not join is no creature the GM would keep on the cast: its actor goes, so its place offers it again. It is named to the GM like a creature.
+            foreach (var skipped in command.SkippedHazards)
+            {
+                try
+                {
+                    await runtimes.TryDeleteActorAsync(skipped, access);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogWarning(ex, "Removing {Actor}, a hazard that did not join, failed", skipped);
+                }
+            }
+
+            notJoined.AddRange(command.Skipped.Concat(command.SkippedHazards).Select(s => names.GetValueOrDefault(s, s)));
             var marked = false;
             try
             {
@@ -455,7 +717,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
 
             if (!marked) logger?.LogWarning("Prepared encounter {Plan} started but could not be marked as run", plan.Id);
-            return new EncounterStart(true, null, command.EncounterId, command.Joined.Count, notJoined, !marked);
+            return new EncounterStart(true, null, command.EncounterId, command.Joined.Count + command.JoinedHazards.Count, notJoined, !marked, null, command.JoinedHazards.Count) { AlreadyIn = alreadyIn.ToList() };
         }
         finally
         {
@@ -474,7 +736,16 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     public async Task<EncounterRating?> RateAsync(CampaignDocument campaign, CampaignAccess access, PreparedEncounterDocument plan, PartyOverride? party = null, string? culture = null)
     {
         var kit = await KitAsync(campaign, access, culture);
-        return kit == null ? null : RateWith(kit, plan, party);
+        if (kit == null) return null;
+        // The complex hazards that would join are listed apart in the readout ("not counted": no system declares a hazard's value), by name.
+        IReadOnlyList<string> hazards = Array.Empty<string>();
+        if (!string.IsNullOrEmpty(plan.PlaceId) && HazardTypeOf(kit.System) != null)
+        {
+            var reads = new Reads((await regions.GetVisibleForCampaignAsync(access)).ToList(), kit.Cast, kit.Lookup);
+            hazards = (await JoiningAsync(campaign, plan, reads)).Select(o => o.Definition.Name).ToList();
+        }
+
+        return RateWith(kit, plan, party, hazards);
     }
 
     private async Task<RateKit?> KitAsync(CampaignDocument campaign, CampaignAccess access, string? culture)
@@ -491,7 +762,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             (string.IsNullOrWhiteSpace(rules.PartyLevel) ? system.FieldRoles.Level : rules.PartyLevel) ?? string.Empty, string.IsNullOrWhiteSpace(label) ? valueKey : label);
     }
 
-    private EncounterRating RateWith(RateKit kit, PreparedEncounterDocument plan, PartyOverride? party)
+    private EncounterRating RateWith(RateKit kit, PreparedEncounterDocument plan, PartyOverride? party, IReadOnlyList<string>? hazards = null)
     {
         var rules = kit.Rules;
         var (from, to) = LevelRange(kit);
@@ -526,7 +797,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             }
         }
 
-        var lines = plan.Lines.Select(l => RatedLineOf(kit, l)).ToList();
+        var lines = plan.Lines.Select(l => RatedLineOf(kit, l)).Concat((hazards ?? Array.Empty<string>()).Select(h => new RatedLine(h, 1, null, null, Hazard: true))).ToList();
         return new EncounterRating(EncounterDifficulty.Rate(rules, levels, lines), source, unknown, from, to, defaultSize, from);
     }
 
@@ -621,6 +892,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         Count = Math.Clamp(entry.Count, 1, MaxCount), Note = entry.Note
     };
 
+    /// <summary>The number a copy named <paramref name="actorName"/> has among the copies of <paramref name="baseName"/>: 1 for the bare name, N for "name N", 0 when it is not one of
+    /// them ("Bandit Captain" is no Bandit).</summary>
+    public static int NumberOf(string actorName, string baseName)
+    {
+        if (string.Equals(actorName, baseName, StringComparison.Ordinal)) return 1;
+        return actorName.StartsWith(baseName + " ", StringComparison.Ordinal)
+               && int.TryParse(actorName.AsSpan(baseName.Length + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n > 0
+            ? n
+            : 0;
+    }
+
     /// <summary>The key a creature line shares with <see cref="BestiaryEntry.Key"/>.</summary>
     public static string KeyOf(PreparedLine line) => $"{(line.IsHomebrew ? "homebrew" : "pack")}:{line.EntryType}:{line.EntryId}";
 
@@ -661,6 +943,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     }
 
     /// <summary>"Bandit ×3, Wendel Tarr": every line by its stored name, a count after a creature that comes more than once.</summary>
-    private static string Summary(PreparedEncounterDocument plan) =>
-        string.Join(", ", plan.Lines.Select(l => l.Kind == PreparedLineKind.Creature && l.Count > 1 ? $"{l.Name} ×{l.Count}" : l.Name).Where(n => n.Length > 0));
+    public static string Summary(PreparedEncounterDocument plan) =>
+        string.Join(", ", SummaryParts(plan).Select(p => p.Count > 1 ? $"{p.Name} ×{p.Count}" : p.Name));
+
+    /// <summary><see cref="Summary"/> for a screen: each name in the Unicode isolates (U+2068 and U+2069), so a count stays after a Hebrew name instead of showing as "3×". Not for search or the AI tools.</summary>
+    public static string ShownSummary(PreparedEncounterDocument plan) => Shown(SummaryParts(plan));
+
+    /// <summary>Names and counts as "Bandit ×3, Wendel Tarr", each name isolated.</summary>
+    public static string Shown(IEnumerable<(string Name, int Count)> parts) =>
+        string.Join(", ", parts.Select(p => "⁨" + p.Name + "⁩" + (p.Count > 1 ? $" ×{p.Count}" : string.Empty)));
+
+    /// <summary>The lines <see cref="Summary"/> prints, each as a name and the count that follows it (1 when none is printed). The list draws them itself, so it can isolate each name.</summary>
+    public static IReadOnlyList<(string Name, int Count)> SummaryParts(PreparedEncounterDocument plan) =>
+        plan.Lines.Select(l => (l.Name, Count: l.Kind == PreparedLineKind.Creature && l.Count > 1 ? l.Count : 1)).Where(p => p.Name.Length > 0).ToList();
 }

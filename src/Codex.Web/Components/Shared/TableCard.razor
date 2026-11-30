@@ -33,7 +33,7 @@
             }
             @if (Pool is { } pool)
             {
-                <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="table-card-hp">@(Full ? $"{pool.Current}/{pool.Max} {PrimaryKey}" : HpBand(pool.Current, pool.Max))</span>
+                <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="table-card-hp">@if (Full) { <bdi>@pool.Current/@pool.Max</bdi><text> @PrimaryName</text> } else { @HpBand(pool.Current, pool.Max) }</span>
             }
             @if (Full && State?.Pool(SystemDefinition.TemporaryKeyOf(Definition)) is int temp && temp > 0)
             {
@@ -139,27 +139,29 @@
                         {
                             var max = State?.Pool(counter.MaxKey) ?? counter.Max;
                             var current = Math.Clamp(State?.Pool(counter.Key) ?? max, 0, max);
+                            var counterName = BonusNames.Source(counter.Label);
+                            var rules = CounterRules(counter.Feature);
                             <li class="slot-row table-counter" data-testid="table-counter-@counter.Key">
-                                <span class="slot-level">@counter.Label</span>
+                                <span class="slot-level">@counterName</span>
                                 <span class="small">@L["Actor.Slots.Count", current, max]</span>
                                 @if (CanAct)
                                 {
                                     <span class="ms-auto d-flex gap-1">
                                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0)" data-testid="@($"table-counter-use-{counter.Key}")"
-                                                     aria-label="@L["Actor.Features.UseOther", counter.Label]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, -1, counter.Label))">@L["Actor.Slots.Use"]</CodexButton>
+                                                     aria-label="@L["Actor.Features.UseOther", counterName]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, -1, counter.Label))">@L["Actor.Slots.Use"]</CodexButton>
                                         @if (counter.CanRegain(IsDm))
                                         {
                                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current >= max)" data-testid="@($"table-counter-regain-{counter.Key}")"
-                                                         aria-label="@L["Actor.Features.RegainOther", counter.Label]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, 1, counter.Label))">@L["Actor.Slots.Regain"]</CodexButton>
+                                                         aria-label="@L["Actor.Features.RegainOther", counterName]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, 1, counter.Label))">@L["Actor.Slots.Regain"]</CodexButton>
                                         }
                                     </span>
                                 }
-                                @if (!string.IsNullOrWhiteSpace(counter.Feature.Description))
+                                @if (!string.IsNullOrWhiteSpace(rules))
                                 {
                                     @* Reactive rules stay text: the feature's own words beside its counter, so nobody has to look them up mid-fight. *@
                                     <details class="counter-rules" data-testid="table-counter-rules-@counter.Key">
-                                        <summary class="small">@L["Combat.Card.Rules"]<span class="visually-hidden">: @counter.Label</span></summary>
-                                        <div class="rules-text small">@((MarkupString)SecretRender.Html(counter.Feature.Description, TextFormatting.ToHtml, IsDm ? DmView.From(L) : null))</div>
+                                        <summary class="small">@L["Combat.Card.Rules"]<span class="visually-hidden">: @counterName</span></summary>
+                                        <div class="rules-text small">@((MarkupString)SecretRender.Html(rules, TextFormatting.ToHtml, IsDm ? DmView.From(L) : null))</div>
                                     </details>
                                 }
                             </li>
@@ -256,6 +258,22 @@
     // The character rules only on a sheet of a kind they apply to (sheetRules.kinds): a companion's card shows its own numbers, not a character's armor class.
     private SheetRules? Rules => Definition != null && SheetRuleEngine.AppliesTo(Definition, Actor.Sheet) ? Definition.SheetRules : null;
     private string PrimaryKey => SystemDefinition.PrimaryKeyOf(Definition);
+
+    /// <summary>What the badge calls hit points: the resource's abbreviation, else its label, else its key.</summary>
+    private string PrimaryName => SystemDefinition.PrimaryShortNameOf(Definition);
+
+    /// <summary>A feature's rules text as the reader reads it: the translated entry's (or its row's) text where the pack has one, else the text as written.</summary>
+    private string? CounterRules(ActiveFeature feature)
+    {
+        if (string.IsNullOrWhiteSpace(feature.Description)) return null;
+        var shown = ContentRegistry.Show(feature.Source, L.Culture.Name);
+        if (ReferenceEquals(shown, feature.Source)) return feature.Description;
+        // A feature that is the whole entry carries the entry's own text; one that is a row of it (or an option of a row, "Row: Option") carries the row's.
+        if (string.Equals(feature.Description, feature.Source.Description, StringComparison.Ordinal)) return string.IsNullOrWhiteSpace(shown.Description) ? feature.Description : shown.Description;
+        var row = ContentRegistry.Row(feature.Source, feature.Name, L.Culture.Name).Description;
+        if (row == null && feature.Name.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0) row = ContentRegistry.Row(feature.Source, feature.Name[(colon + 2)..], L.Culture.Name).Description;
+        return row ?? feature.Description;
+    }
     private static readonly DownRules NoDownRules = new();
     private DownRules DownRules => Vitals?.Down ?? NoDownRules;
     private bool Dead => State?.IsDead == true;
@@ -309,7 +327,7 @@
     /// <summary>The line under the name: the fields the system calls a summary (level, species, class).</summary>
     private string Summary =>
         Definition == null ? string.Empty : string.Join(", ", Definition.FieldRoles.Summary
-            .Select(key => (Key: key, Value: YamlValues.GetString(Actor.Sheet, key)))
+            .Select(key => (Key: key, Value: SheetView.Text(Actor.Sheet, key, L.Culture)))
             .Where(p => !string.IsNullOrEmpty(p.Value))
             .Select(p => Definition.ActorFields.FirstOrDefault(f => f.Key == p.Key) is { } summaryField
                 ? summaryField.TargetEntityType != null
@@ -320,10 +338,18 @@
     private static string Signed(object value) => YamlValues.ToNumber(value) is { } number ? (number >= 0 ? "+" : "") + number.ToString(System.Globalization.CultureInfo.InvariantCulture) : value.ToString() ?? string.Empty;
 
     /// <summary>Armor class, speed, the system's derived values, and spell save DC and attack. A printed creature's numbers come from what it prints with its
-    /// conditions applied (<see cref="Printed"/>), in place of the worked-out ones, never on top of them.</summary>
+    /// conditions applied (<see cref="Printed"/>), in place of the worked-out ones, never on top of them. A complex hazard that is an actor (it carries the link to its
+    /// placement) has none of these: the creature rules would work them out from a sheet that is no creature's and print an "Initiative +0" next to its real roll. It
+    /// shows its own numbers instead (<see cref="HazardStats"/>).</summary>
     private IEnumerable<(string Label, string Value, string? Title)> Stats()
     {
         if (Definition == null) yield break;
+        if (Actor.Hazard != null)
+        {
+            foreach (var stat in HazardStats()) yield return stat;
+            yield break;
+        }
+
         var shown = new HashSet<PrintedNumber>();
         if (Rules?.ArmorClass is { } armor)
         {
@@ -395,6 +421,38 @@
         {
             var isRoll = other.Target.StartsWith("save.", StringComparison.Ordinal) || other.Target.StartsWith("check.skill.", StringComparison.Ordinal) || other.Target == "attack";
             yield return (other.Label, isRoll ? Signed(other.Total) : other.Total.ToString(), PrintedTitle(other));
+        }
+    }
+
+    /// <summary>What a hazard actor has of its own: the armor class, damage threshold and immunities the system's hazard type calls its durability, and its initiative bonus,
+    /// read from the numbers the actor was seeded with and named by the hazard type's own field labels. A hazard without one of them prints nothing for it.</summary>
+    private IEnumerable<(string Label, string Value, string? Title)> HazardStats()
+    {
+        // The type of the hazard's own entry, so a system with two hazard types reads the right fields; the first hazard type when the entry names none.
+        var own = Actor.Hazard?.Entry.Split('/')[0] is { Length: > 0 } entryType ? Definition?.EntityTypes.FirstOrDefault(t => t.Hazard != null && string.Equals(t.Type, entryType, StringComparison.OrdinalIgnoreCase)) : null;
+        if ((own ?? Definition?.EntityTypes.FirstOrDefault(t => t.Hazard != null)) is not { Hazard: { } hazard } type) yield break;
+        string LabelOf(string key) => type.Fields.FirstOrDefault(f => f.Key == key) is { } field ? field.Abbreviation ?? field.Label : key;
+
+        if (hazard.Durability?.ArmorClass is { Length: > 0 } armor && YamlValues.GetInt(Actor.Sheet, armor) is { } armorClass)
+        {
+            yield return (LabelOf(armor), armorClass.ToString(), null);
+        }
+
+        if (hazard.Durability?.DamageThreshold is { Length: > 0 } threshold && YamlValues.GetInt(Actor.Sheet, threshold) is { } damageThreshold)
+        {
+            yield return (LabelOf(threshold), damageThreshold.ToString(), null);
+        }
+
+        if (hazard.Durability?.Immunities is { Length: > 0 } immunities && Actor.Sheet.TryGetValue(immunities, out var raw) && raw is System.Collections.IEnumerable list and not string)
+        {
+            // The labels come from the localized definition; the stored immunity names ("poison") go through its own word list the same way.
+            var named = list.Cast<object?>().Select(i => i?.ToString()).Where(i => !string.IsNullOrWhiteSpace(i)).Select(i => Definition!.DisplayValue(i!)).ToList();
+            if (named.Count > 0) yield return (LabelOf(immunities), string.Join(", ", named), null);
+        }
+
+        if (hazard.Initiative is { Length: > 0 } initiative && YamlValues.GetInt(Actor.Sheet, initiative) is { } bonus)
+        {
+            yield return (LabelOf(initiative), Signed(bonus), null);
         }
     }
 

@@ -173,15 +173,17 @@
                                         {
                                             var step = turn.Routine[s];
                                             var stepAt = s;
+                                            // What is printed is the reader's wording; the request below sends the entry's own step.
+                                            var said = turn.ShownStep(s);
                                             <li class="mb-1" data-testid="@($"hazard-{at}-step-{stepAt}")">
-                                                <strong>@step.Name</strong> <span class="small-muted">@step.Description</span>
+                                                <strong>@said.Name</strong> <span class="small-muted">@said.Description</span>
                                                 <div class="d-flex flex-wrap gap-2 mt-1">
                                                     <CodexButton Small="true" Disabled="@(!turn.InOrder)" data-testid="@($"hazard-{at}-step-{stepAt}-note")"
-                                                                 OnClick="() => StepAsync(hazard, step, false)">@L["Combat.Hazard.StepNote", step.Name, hazard.Name]</CodexButton>
+                                                                 OnClick="() => StepAsync(hazard, step, false)">@L["Combat.Hazard.StepNote", said.Name, hazard.Name]</CodexButton>
                                                     @if (step.Strikes && turn.HasEffect)
                                                     {
                                                         <CodexButton Small="true" Disabled="@(ticked.Count == 0 || !turn.InOrder)" data-testid="@($"hazard-{at}-step-{stepAt}-on")"
-                                                                     OnClick="() => StepAsync(hazard, step, true)">@L["Combat.Hazard.StepOn", step.Name, hazard.Name]</CodexButton>
+                                                                     OnClick="() => StepAsync(hazard, step, true)">@L["Combat.Hazard.StepOn", said.Name, hazard.Name]</CodexButton>
                                                     }
                                                 </div>
                                             </li>

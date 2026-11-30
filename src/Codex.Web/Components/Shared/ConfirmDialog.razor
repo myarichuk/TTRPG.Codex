@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject IJSRuntime JS
 
 @* An accessible confirmation built on the native <dialog>: focus is trapped by the browser, Escape
@@ -61,6 +62,14 @@
         pending = null;
         _ = JS.InvokeVoidAsync("codex.closeModal", id);
         completion?.TrySetResult(result);
+    }
+
+    // A page that goes away while the question is open (the fight it was about ended) must not leave its caller waiting: the answer is no.
+    public void Dispose()
+    {
+        var completion = pending;
+        pending = null;
+        completion?.TrySetResult(false);
     }
 
     private void OnClosed()

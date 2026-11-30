@@ -75,6 +75,11 @@ public sealed record JoinInitiativeCommand(string ActorId, string Expression, st
     {
         var result = runtime.DiceRoller.Roll(Expression);
         _total = result.Total;
+
+        // The roll is logged only once the actor is in the order: a set that fails (the start lists the hazard as skipped and the console says nothing joined) must not leave a
+        // secret roll in the GM's log for an actor that is not there. The entry is made after the set, so its time is not earlier than the rolls the set's refill logged before it.
+        _set = new SetInitiativeCommand(ActorId, result.Total, TieBreak, RollerUserId);
+        _set.Apply(runtime);
         runtime.RecordRoll(new RollLogEntry
         {
             ActorId = ActorId,
@@ -88,8 +93,6 @@ public sealed record JoinInitiativeCommand(string ActorId, string Expression, st
             CheckDieIndex = result.CheckDieIndex,
             IsSecret = true
         });
-        _set = new SetInitiativeCommand(ActorId, result.Total, TieBreak, RollerUserId);
-        _set.Apply(runtime);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Hazard",

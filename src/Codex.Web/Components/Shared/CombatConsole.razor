@@ -81,6 +81,9 @@ else
                     @if (Access.IsDm && encounter is { Participants.Count: > 0 })
                     {
                         <div class="d-flex flex-wrap gap-1">
+                            <CodexButton Variant="@(choosingAdd ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="add-prepared"
+                                         aria-expanded="@(choosingAdd ? "true" : "false")" aria-controls="prepared-encounters"
+                                         OnClick="ToggleAdd">@(choosingAdd ? L["Common.Cancel"] : L["Combat.Prepared.OpenAdd"])</CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="prev-turn-btn" OnClick="PreviousTurnAsync"><LucideIcon IconName="chevron-left" Size="14" /> @L["Combat.Previous"]</CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="next-turn-btn" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="end-encounter-btn" OnClick="EndEncounterAsync">@L["Combat.EndEncounter"]</CodexButton>
@@ -91,6 +94,12 @@ else
                 @if (Access.IsDm && !inEncounter && choosingPrepared)
                 {
                     <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" OnMessage="OnMessage" OnStarted="PreparedStarted" />
+                }
+
+                @* The same list, adding to the fight under way. Never drawn without one, so a fight that ends leaves no add picker on the empty bar. *@
+                @if (Access.IsDm && inEncounter && choosingAdd)
+                {
+                    <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" AddToRunning="true" OnMessage="OnMessage" OnStarted="PreparedStarted" />
                 }
 
                 @if (encounter is { Participants.Count: > 0 } && CurrentTurnName(encounter) is { } turnName)
@@ -234,6 +243,10 @@ else
     [Parameter] public CampaignAccess Access { get; set; } = null!;
     [Parameter] public string CurrentUserId { get; set; } = string.Empty;
     [Parameter] public IEnumerable<ActorDocument> Actors { get; set; } = Enumerable.Empty<ActorDocument>();
+
+    /// <summary>Every actor this viewer may see, retired ones too (a hazard's actor is retired when its encounter ends, but its rolls stay in the log). Names the roll log;
+    /// when not given, the actors in play are all there is.</summary>
+    [Parameter] public IEnumerable<ActorDocument>? AllActors { get; set; }
     [Parameter] public SystemDefinition? Definition { get; set; }
     [Parameter] public EventCallback OnActorAdded { get; set; }
     [Parameter] public EventCallback<Flash> OnMessage { get; set; }
@@ -261,6 +274,9 @@ else
     private Dictionary<string, ActorDocument> ActorsById { get; set; } = new();
     // The actors this viewer can see, built with ActorsById for the visibility rules each render reads (F4).
     private HashSet<string> VisibleActorIds { get; set; } = new();
+    // The same with the retired ones, for who a roll of the log was made by.
+    private Dictionary<string, ActorDocument> KnownById { get; set; } = new();
+    private HashSet<string> KnownIds { get; set; } = new();
     private VitalsRules? Vitals => Definition?.Vitals;
     /// <summary>A rest as the table reads it ("Long Rest"); the rules still get the system's own name.</summary>
     private string RestLabel(string rest) => Definition?.DisplayValue(rest) ?? rest;
@@ -287,6 +303,8 @@ else
         printedNumbers.Clear();
         campaignLinked = null;
         VisibleActorIds = ActorsById.Keys.ToHashSet();
+        KnownById = (AllActors ?? Actors).GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First());
+        KnownIds = KnownById.Keys.ToHashSet();
         if (!subscribedToManager)
         {
             RuntimeManager.RuntimeChanged += OnRuntimeChanged;
@@ -438,11 +456,14 @@ else
 
         snapshot = RuntimeSnapshot.Empty;
         selectedParticipantId = null;
+        choosingAdd = false;
     }
 
     private void OnStateChanged(IReadOnlyCollection<string> changed) => InvokeAsync(async () =>
     {
         if (runtime != null) snapshot = runtime.Snapshot;
+        // The fight ended (or was emptied): an add picker left open goes with it, and does not come back with the next fight.
+        if (snapshot.Encounter is not { Participants.Count: > 0 }) choosingAdd = false;
         // The runtime names the actors whose sheets link to a changed actor too: their cards are worked out again.
         foreach (var id in changed)
         {
@@ -465,15 +486,21 @@ else
 
     private bool startingEncounter;
     private bool choosingPrepared;
+
+    // Its own flag, apart from choosingPrepared: the add picker is for a fight under way, so when the fight ends it must close, not turn into the start picker on the empty bar.
+    private bool choosingAdd;
     private ElementReference orderHeading;
     private bool focusOrder;
 
-    // The picker goes when the order opens, and the focus it held would drop to the page: it moves to the order's heading once the order is drawn.
+    // The picker goes when the order opens (or when an encounter has joined the fight), and the focus it held would drop to the page: it moves to the order's heading once the order is drawn.
     private void PreparedStarted()
     {
         choosingPrepared = false;
+        choosingAdd = false;
         focusOrder = true;
     }
+
+    private void ToggleAdd() => choosingAdd = !choosingAdd;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -798,7 +825,8 @@ else
             return false;
         }
 
-        await OnMessage.InvokeAsync(Flash.Success(L["Combat.CreatureAdded", actor.Name]));
+        var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
+        await OnMessage.InvokeAsync(Flash.Success(L["Combat.CreatureAdded", QuickAddNames.Shown(ContentRegistry, L, definition, creatureType), actor.PublicName]));
 
         if (OnActorAdded.HasDelegate)
         {
@@ -848,18 +876,7 @@ else
     /// <summary>A complex hazard takes a turn: its actor is made (Hidden, so no player sees it, with the link to its placement) and rolls its initiative in secret with its own bonus.</summary>
     private async Task<bool> QuickAddHazardAsync(HazardOffer offer)
     {
-        var definition = offer.Definition;
-        var actor = new ActorDocument
-        {
-            Id = Guid.NewGuid().ToString(),
-            CampaignId = CampaignId,
-            Kind = ActorKind.Monster,
-            BlueprintId = $"{definition.SystemId}:{definition.Id}",
-            Name = definition.Name,
-            Visibility = ActorVisibility.Hidden,
-            Hazard = offer.Link
-        };
-        ActorSheetSync.SeedFromBlueprint(actor, definition, Definition, Components);
+        var actor = HazardOffers.ToActor(CampaignId, offer, Definition, Components);
 
         if (!await RuntimeManager.TryCreateActorAsync(actor, Access))
         {
@@ -868,7 +885,8 @@ else
         }
 
         await SendAsync(new JoinInitiativeCommand(actor.Id, TableInitiative.Expression(InitiativeDice, offer.Initiative), CurrentUserId));
-        await OnMessage.InvokeAsync(Flash.Success(L["Combat.HazardAdded", actor.Name]));
+        // The message names the hazard as the quick-add list does, in the reader's language; the actor keeps the entry's own name.
+        await OnMessage.InvokeAsync(Flash.Success(L["Combat.HazardAdded", QuickAddNames.Shown(ContentRegistry, L, offer.Definition, HazardType?.Type, offer.Link.IsHomebrew)]));
         if (OnActorAdded.HasDelegate) await OnActorAdded.InvokeAsync();
         return true;
     }
@@ -941,12 +959,12 @@ else
     private string RollWord(string word) => DegreeWords.Of(L, Definition, word) ?? Definition?.DisplayOption(L.Culture.Name, string.Empty, word) ?? word;
 
     private IEnumerable<RollLogEntry> VisibleRollLog() =>
-        TableVisibility.Rolls(snapshot.RollLog, Access.IsDm, VisibleActorIds);
+        TableVisibility.Rolls(snapshot.RollLog, Access.IsDm, KnownIds);
 
-    /// <summary>Who rolled. Like the turn banner, a creature the viewer can't see is never named (nor its id shown).</summary>
+    /// <summary>Who rolled. Like the turn banner, a creature the viewer can't see is never named (nor its id shown); one that was retired since still has its name.</summary>
     private string ResolveRollerName(RollLogEntry entry) =>
         entry.ActorId != null
-            ? ActorsById.GetValueOrDefault(entry.ActorId)?.Name ?? (Access.IsDm ? entry.ActorId : L["Combat.SomeoneUnseen"])
+            ? TableVisibility.RollerName(entry.ActorId, KnownById, Access.IsDm, L["Combat.SomeoneUnseen"])
             : (entry.RollerUserId == CurrentUserId ? L["Combat.You"] : CampaignAccessResolver.RoleOf(Campaign, entry.RollerUserId) == CampaignRole.DM ? L["Combat.Dm"] : L["Combat.Player"]);
 
     public async ValueTask DisposeAsync()

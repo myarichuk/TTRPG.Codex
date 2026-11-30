@@ -274,6 +274,18 @@ public class YamlContentPackLoader : IContentPackLoader
                 }
             }
 
+            if (_registry.GetEntry(manifest.SystemId, typeKey, id) is { } original)
+            {
+                foreach (var key in fields.Keys.ToList())
+                {
+                    if (original.Properties.TryGetValue(key, out var was) && AsRows(was) is { } originalRows)
+                    {
+                        if (KeepRules(manifest, source, typeKey, id, key, originalRows, fields[key]) is { } kept) fields[key] = kept;
+                        else fields.Remove(key);
+                    }
+                }
+            }
+
             if (fields.Count == 0) continue;
             _registry.RegisterTranslation(manifest.SystemId, typeKey, id, manifest.Locale!, manifest.Id, fields);
             if (_registry.GetEntry(manifest.SystemId, typeKey, id) == null) missing.Add(id);
@@ -285,6 +297,97 @@ public class YamlContentPackLoader : IContentPackLoader
                 source, manifest.Id, manifest.Locale, missing.Count, typeKey, string.Join(", ", missing.Take(5)), manifest.TranslationOf);
         }
     }
+
+    /// <summary>The keys of a restated row that are words for a reader. A collection field is a list of rows with no schema of its own, so the field definitions cannot say which
+    /// keys of a row are text; these are the ones the shipped systems use for words (a row's name, its description or text, the action it names, what it needs or lasts, an area, a
+    /// depth, a severity). Every other key of a row (ids, checks, DCs, numbers, counts, flags, dice) is data the rules read. Known gap: a hazard's <c>conditions</c> rows name a
+    /// condition in <c>name</c>, which is a reference and not a word; a per-property exception is not clean here, so a translation can still change it.</summary>
+    private static readonly string[] RowTextKeys = { "name", "text", "description", "action", "needs", "lasts", "area", "depth", "severity" };
+
+    /// <summary>The rows of a collection value (a list whose items are maps), or null when the value is anything else.</summary>
+    private static List<IDictionary<string, object>>? AsRows(object value) =>
+        value is System.Collections.IEnumerable and not string and not System.Collections.IDictionary && ((System.Collections.IEnumerable)value).Cast<object?>().ToList() is { Count: > 0 } items && items.All(i => i is IDictionary<string, object>)
+            ? items.Cast<IDictionary<string, object>>().ToList()
+            : null;
+
+    /// <summary>
+    /// A translation replaces a whole property, so one that restates rows could change what the rules read. This keeps the original's rows and takes only the words from the
+    /// translation: a row whose ids, numbers or checks differ from the original is read from the original with the translated text laid over it, and a property with a different
+    /// number of rows, or one that is no list of rows, is not applied at all. Each change is logged with the pack, entry and property. Null: nothing of the property is applied.
+    /// </summary>
+    private object? KeepRules(PackManifest manifest, string source, string type, string id, string key, List<IDictionary<string, object>> original, object translated)
+    {
+        var rows = translated is System.Collections.IEnumerable and not string and not System.Collections.IDictionary ? ((System.Collections.IEnumerable)translated).Cast<object?>().ToList() : null;
+        if (rows == null || rows.Count != original.Count || rows.Any(r => r is not IDictionary<string, object>))
+        {
+            _logger.LogWarning("Translation {Source} (pack {PackId}, {Locale}) restates {Type} {Id} property {Property} with a different list of rows than the original, so the original is kept.",
+                source, manifest.Id, manifest.Locale, type, id, key);
+            return null;
+        }
+
+        var result = new List<object>();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var changed = new List<string>();
+            result.Add(MergeRow(original[i], (IDictionary<string, object>)rows[i]!, changed, string.Empty));
+            if (changed.Count > 0)
+            {
+                _logger.LogWarning("Translation {Source} (pack {PackId}, {Locale}) changes {Keys} in row {Row} of {Type} {Id} property {Property}; the original values are kept and only its text is translated.",
+                    source, manifest.Id, manifest.Locale, string.Join(", ", changed), i + 1, type, id, key);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>One restated row: its words are the translation's; every other key it states must say what the original says, or the original's value is used and the key is added
+    /// to <paramref name="changed"/>. A key the translation leaves out is not a change and is not logged: it is copied from the original, because the localized entry replaces the
+    /// whole property and is read by the level-up plan, the Library and the entry display, which need the row's numbers. Rows nested in a row (a feature's options) are held to the same.</summary>
+    private static Dictionary<string, object> MergeRow(IDictionary<string, object> original, IDictionary<string, object> theirs, List<string> changed, string path)
+    {
+        var merged = new Dictionary<string, object>();
+        foreach (var (k, value) in theirs)
+        {
+            original.TryGetValue(k, out var was);
+            if (RowTextKeys.Contains(k))
+            {
+                merged[k] = value;
+            }
+            else if (was != null && SameValue(was, value))
+            {
+                // The original's own object, so a "3" typed as text does not replace the number 3.
+                merged[k] = was;
+            }
+            else if (was != null && AsRows(was) is { } nestedOriginal && AsRows(value) is { } nestedTheirs && nestedOriginal.Count == nestedTheirs.Count)
+            {
+                merged[k] = nestedOriginal.Select((row, n) => (object)MergeRow(row, nestedTheirs[n], changed, path + k + ".")).ToList();
+            }
+            else
+            {
+                changed.Add(path + k);
+                if (was != null) merged[k] = was;
+            }
+        }
+
+        foreach (var (k, was) in original)
+        {
+            if (!merged.ContainsKey(k) && !theirs.ContainsKey(k)) merged[k] = was;
+        }
+
+        return merged;
+    }
+
+    /// <summary>Whether two values hold the same thing, comparing maps and lists by content.</summary>
+    private static bool SameValue(object? a, object? b) => Describe(a) == Describe(b);
+
+    private static string Describe(object? value) => value switch
+    {
+        null => "null",
+        string s => s,
+        IDictionary<string, object> map => "{" + string.Join(",", map.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + Describe(p.Value))) + "}",
+        System.Collections.IEnumerable list => "[" + string.Join(",", list.Cast<object?>().Select(Describe)) + "]",
+        _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty
+    };
 
     private static Dictionary<string, object> ToStringKeyed(System.Collections.IDictionary map)
     {

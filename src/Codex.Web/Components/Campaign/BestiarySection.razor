@@ -112,7 +112,7 @@ else
                                         <span class="pill pill-warning ms-2">@(actor.Visibility == ActorVisibility.Hidden ? L["Campaign.Bestiary.Hidden"] : L["Campaign.Bestiary.Unidentified"])</span>
                                     }
                                 </div>
-                                <div class="row-sub">@(hp.Max > 0 ? $"{hp.Current}/{hp.Max} {hp.Label}" : "")</div>
+                                <div class="row-sub">@(hp.Max > 0 ? $"{hp.Current}/{hp.Max} {SystemDefinition.PrimaryShortNameOf(Ctx.System)}" : "")</div>
                             </div>
                         </li>
                     }
