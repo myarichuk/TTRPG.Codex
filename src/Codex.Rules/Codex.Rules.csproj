@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The rules engine: system definitions, content packs, sheet rules and table rules, with no AI client, database or UI
+       dependency, so that another host (a headless game, a tool) can reuse it. Namespaces stay Codex.Core.* (the files moved
+       here from Codex.Core unchanged). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Codex.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Codex.Plugin.Abstractions\Codex.Plugin.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Codex.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DefaultEcs" Version="0.17.2" />
+    <PackageReference Include="DynamicExpresso.Core" Version="2.17.2" />
+    <PackageReference Include="Jint" Version="4.17.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.7" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
+
+  <!-- NuGet metadata. Packing is possible (dotnet pack); nothing publishes these. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Codex.Rules</PackageId>
+    <Description>The TTRPG.Codex rules engine: loads game systems and content packs (YAML, formulas, scripts, compiled suppliers) and evaluates sheets, checks and table rules. No database, AI or UI dependency.</Description>
+    <Authors>Michael Yarichuk</Authors>
+    <RepositoryUrl>https://github.com/myarichuk/TTRPG.Codex</RepositoryUrl>
+    <!-- PolyForm Noncommercial 1.0.0 has no SPDX expression NuGet accepts, so the license ships as a file (see LEGAL.md). -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+</Project>

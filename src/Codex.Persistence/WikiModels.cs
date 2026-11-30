@@ -211,7 +211,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<SaveOutcome> TrySaveAsync(WikiPageDocument page, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return SaveOutcome.Refused;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return SaveOutcome.Refused;
         access = current;
 
         if (!access.IsDm || string.IsNullOrWhiteSpace(page.Title) || Redacted.TryGetValue(page, out _))
@@ -270,7 +270,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<SecretChange> TrySetSecretAsync(string pageId, int block, string expectedInner, SecretAudience to, IReadOnlyList<string>? knowers, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return SecretChange.Refused;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return SecretChange.Refused;
         access = current;
 
         if (!access.IsDm || to is not (SecretAudience.Party or SecretAudience.Some or SecretAudience.Dm))
@@ -311,7 +311,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<string?> TryLinkActorAsync(string pageId, string actorId, WikiPageKind kind, string? replacing, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return null;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return null;
         access = current;
 
         if (!access.IsDm || string.IsNullOrEmpty(actorId))
@@ -344,7 +344,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<SecretChange> TrySetPlayersVersionAsync(string pageId, int block, string expectedInner, string version, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return SecretChange.Refused;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return SecretChange.Refused;
         access = current;
 
         if (!access.IsDm || string.IsNullOrWhiteSpace(version))
@@ -407,7 +407,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<bool> SetArtAsync(string id, bool hasArt, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -430,7 +430,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
     public async Task<bool> TryDeleteAsync(string id, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)

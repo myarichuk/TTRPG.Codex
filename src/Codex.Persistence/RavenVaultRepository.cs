@@ -96,7 +96,7 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
 
     public async Task<CharacterRequestDocument?> AskAsync(CampaignAccess access, CharacterRequestDocument request)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return null;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return null;
         using var session = dbService.Store.OpenAsyncSession();
         var campaign = await session.LoadAsync<CampaignDocument>(current.CampaignId);
         var vault = await session.LoadAsync<ActorDocument>(request.VaultActorId);
@@ -146,7 +146,7 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
 
     public async Task<IReadOnlyList<CharacterRequestDocument>> GetRequestsAsync(CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return Array.Empty<CharacterRequestDocument>();
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return Array.Empty<CharacterRequestDocument>();
         using var session = dbService.Store.OpenAsyncSession();
         var query = session.Query<CharacterRequestDocument, CharacterRequestsByCampaignIndex>()
             .Customize(x => x.WaitForNonStaleResults())
@@ -157,7 +157,7 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
 
     public async Task<bool> WithdrawAsync(string requestId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         using var session = dbService.Store.OpenAsyncSession();
         var request = await session.LoadAsync<CharacterRequestDocument>(requestId);
         if (request == null || request.CampaignId != current.CampaignId
@@ -174,7 +174,7 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
     public async Task<(CharacterRequestDocument Request, ActorDocument? Added)?> AcceptAsync(string requestId, CampaignAccess access,
         Dictionary<string, object>? sheet = null, IReadOnlyList<CarriedEntry>? add = null, IReadOnlyList<JoinNote>? notes = null)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { IsDm: true } current) return null;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current) return null;
         using var session = dbService.Store.OpenAsyncSession();
         session.Advanced.UseOptimisticConcurrency = true;
         var request = await session.LoadAsync<CharacterRequestDocument>(requestId);

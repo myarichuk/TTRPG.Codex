@@ -429,7 +429,7 @@ public class RavenMapRepository(RavenDbService dbService, StorageQuota? quota = 
     }
 
     private async Task<CampaignAccess?> GmAsync(CampaignAccess access) =>
-        await CampaignAccessResolver.NowAsync(dbService.Store, access) is { IsDm: true } current ? current : null;
+        await RavenCampaignAccess.NowAsync(dbService.Store, access) is { IsDm: true } current ? current : null;
 
     private async Task<bool> WriteAsync(string mapId, CampaignAccess access, Func<IAsyncDocumentSession, MapDocument, RegionDocument, Task<bool>> change) =>
         await WriteAsync<object>(mapId, access, async (session, map, region) => await change(session, map, region) ? new object() : null) != null;
