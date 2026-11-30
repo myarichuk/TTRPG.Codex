@@ -88,6 +88,10 @@
         ? a.Hazard.RegionId == placement.Region.Id && a.Hazard.LocationId == placement.Place.Id
         : placement.Region.Id.Length == 0 && placement.Place.Id == a.Id);
 
+    /// <summary>True when the placement's hazard is an actor that is in the running order itself (not only a hazard actor that is not retired).</summary>
+    private bool InOrder(Placement placement) =>
+        ActorOf(placement) is { } actor && Snapshot.Encounter?.Participants.Any(p => p.ActorId == actor.Id) == true;
+
     protected override async Task OnParametersSetAsync()
     {
         if (Type == null || !Access.IsDm) return;
@@ -188,7 +192,9 @@
     {
         var names = Actors.ToDictionary(a => a.Id, a => a.Name);
         var views = new List<HazardView>();
-        foreach (var placement in placements.Where(p => p.Region.Id.Length == 0 || placeId.Length == 0 || PlaceTree.Chain(p.Region, p.Place).Any(c => c.Id == placeId)))
+        // A hazard that is an actor in the running encounter is listed whatever place the panel is narrowed to (as a loose Library one is): a plan from another place can bring
+        // one in, and its card and turn work from here. Its own place is shown on its row.
+        foreach (var placement in placements.Where(p => p.Region.Id.Length == 0 || placeId.Length == 0 || PlaceTree.Chain(p.Region, p.Place).Any(c => c.Id == placeId) || InOrder(p)))
         {
             // The encounter's live copy, when it holds one, over what is stored.
             var key = HazardLedger.KeyOf(placement.Region.Id, placement.Place.Id);

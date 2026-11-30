@@ -106,8 +106,18 @@
             Logger.LogWarning(ex, "Counting the hazards of prepared encounter {Plan} failed", row.Plan.Id);
         }
 
+        // Adding: a cast member already in the order is not counted, and is named. Read from the order now; the command checks again when it runs.
+        var already = AddToRunning ? Encounters.AlreadyFighting(Access, row.Plan) : Array.Empty<string>();
+        // Everyone the plan names already fights and no hazard would join: there is nothing to confirm, so say so (as the add itself would) and ask nothing.
+        if (AddToRunning && already.Count > 0 && n - already.Count <= 0 && hazards <= 0)
+        {
+            await OnMessage.InvokeAsync(Flash.Error(L["Combat.Prepared.Refused.NobodyJoined"]));
+            await OnMessage.InvokeAsync(Flash.Info(L["Combat.Prepared.AlreadyIn", string.Join(", ", already.Distinct(StringComparer.Ordinal))]));
+            return;
+        }
+
         var asked = AddToRunning
-            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Add"])
+            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, row.Plan.Name, n, hazards, already), L["Combat.Prepared.Add"])
             : await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Start"]);
         if (!asked) return;
 

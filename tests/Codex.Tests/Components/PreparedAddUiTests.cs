@@ -200,6 +200,46 @@ public class PreparedAddUiTests : ComponentTestBase, IClassFixture<RavenDbFixtur
     }
 
     [Fact]
+    public async Task TheConfirm_LeavesOutACastMemberAlreadyFighting_AndNamesThem()
+    {
+        var t = await OpenAsync();
+        await PlanAsync(t, "Ambush", Bandits(1), EncounterWorld.Cast(t.Npc.Id, t.Npc.Name));
+        await RunFightAsync(t);
+        var cut = DrawPicker(t);
+
+        // Wendel is not in the order yet: both join, and nobody is named.
+        Confirm(cut);
+        Assert.Equal("Add Ambush to the fight? 2 creatures join and roll initiative. The fight keeps its place.", cut.Find(".dialog-body p").TextContent);
+        cut.Find(".dialog-actions button").Click();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("confirm-accept"))), Patience);
+
+        // Once Wendel is fighting, the count is the one who will join, and the sentence says who is already in.
+        await t.Manager.TryGet(t.Campaign.Id)!.EnqueueAsync(new RollInitiativeCommand(t.Npc.Id, "1d20", "owner"));
+        Confirm(cut);
+        Assert.Equal("Add Ambush to the fight? One creature joins and rolls initiative. The fight keeps its place. Already in the fight: Wendel Tarr.", cut.Find(".dialog-body p").TextContent);
+    }
+
+    [Fact]
+    public async Task WhenEveryoneInThePlanIsAlreadyFighting_NoConfirmIsAsked_AndTheGmIsToldWhy()
+    {
+        var t = await OpenAsync();
+        await PlanAsync(t, "Just Wendel", EncounterWorld.Cast(t.Npc.Id, t.Npc.Name));
+        await RunFightAsync(t);
+        await t.Manager.TryGet(t.Campaign.Id)!.EnqueueAsync(new RollInitiativeCommand(t.Npc.Id, "1d20", "owner"));
+        var cut = DrawPicker(t);
+
+        cut.Find(Id("start-prepared-plan")).Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, _messages.Count), Patience);
+        Assert.Empty(cut.FindAll(Id("confirm-accept")));
+        Assert.Equal(FlashTone.Error, _messages[0].Tone);
+        Assert.Equal("Nobody in this encounter could join the fight.", _messages[0].Text);
+        Assert.Equal("Already in the fight: Wendel Tarr.", _messages[1].Text);
+        Assert.Equal(0, _started);
+        Assert.Equal(2, t.Manager.TryGet(t.Campaign.Id)!.ActiveEncounter!.Participants.Count);
+    }
+
+    [Fact]
     public async Task ADialogThatGoesAwayWhileAsking_AnswersNo_SoItsCallerIsNotLeftWaiting()
     {
         var cut = Render<ConfirmDialog>();

@@ -427,6 +427,17 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     /// running encounter's id. <paramref name="id"/> is a plan id or its route.</summary>
     public Task<EncounterStart> AddToFightAsync(CampaignDocument campaign, CampaignAccess access, string id) => RunAsync(campaign, access, id, addToRunning: true);
 
+    /// <summary>Adding to a fight: the plan names of the cast-member lines whose actor is in the order the table holds now. The confirm leaves them out of its count and names them.
+    /// It is a read: the command still checks the order again when it runs. Empty when no table runs, and for anyone but a GM.</summary>
+    public IReadOnlyList<string> AlreadyFighting(CampaignAccess access, PreparedEncounterDocument plan)
+    {
+        if (!access.IsDm || runtimes?.TryGet(access.CampaignId)?.Snapshot.Encounter is not { } order) return Array.Empty<string>();
+        var fighting = order.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal);
+        return plan.Lines
+            .Where(l => l.Kind == PreparedLineKind.CastMember && !string.IsNullOrEmpty(l.ActorId) && fighting.Contains(l.ActorId))
+            .Select(l => l.Name).ToList();
+    }
+
     private async Task<EncounterStart> RunAsync(CampaignDocument campaign, CampaignAccess access, string id, bool addToRunning)
     {
         if (!access.IsDm || access.SystemMissing) return EncounterStart.Refused(EncounterStartProblem.NotAllowed);
@@ -532,8 +543,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
                     }
 
                     if (line.StartsHidden) nextHidden[key] += line.Count;
-                    else nextVisible[key] += line.Count;
-                    foreach (var actor in made)
+                    else nextVisible[key] += line.Count;                    foreach (var actor in made)
                     {
                         created.Add(actor.Id);
                         ids.Add(actor.Id);

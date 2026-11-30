@@ -16,4 +16,9 @@ public static class PreparedConfirm
         hazards <= 0 ? text["Combat.Prepared.AddConfirm", name, creatures]
         : creatures <= 0 ? text["Combat.Prepared.AddConfirmHazards", name, hazards]
         : text["Combat.Prepared.AddConfirmBoth", name, creatures, hazards];
+
+    /// <summary>The add's question when some of the plan's cast members already fight: they are not in the count, and the sentence names them (the same words the flash after the add uses).</summary>
+    public static string AddText(Localizer text, string name, int creatures, int hazards, IReadOnlyList<string> alreadyIn) =>
+        alreadyIn.Count == 0 ? AddText(text, name, creatures, hazards)
+        : AddText(text, name, Math.Max(0, creatures - alreadyIn.Count), hazards) + " " + text["Combat.Prepared.AlreadyIn", string.Join(", ", alreadyIn.Distinct(StringComparer.Ordinal))];
 }

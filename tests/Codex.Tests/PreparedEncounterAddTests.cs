@@ -308,6 +308,35 @@ public partial class PreparedEncounterStartTests
         Assert.Equal("Bandit 2", Assert.Single(added, a => a.Visibility == ActorVisibility.Hidden).Name);
     }
 
+    [Theory]
+    [InlineData(ActorVisibility.Hidden)]
+    [InlineData(ActorVisibility.Unknown)]
+    public async Task AddToFightAsync_ANewCopyBesideAHiddenOrUnknownBandit_ReadsTheSameToPlayersOnceRevealed_Async(ActorVisibility existing)
+    {
+        var t = await OpenAsync(live: true);
+        var first = await PlanAsync(t, "First", lines: new[] { Creature("bandit", "Bandit", 1, hidden: existing == ActorVisibility.Hidden) });
+        Assert.True((await t.Service.StartAsync(t.Campaign, t.Dm, first.Id)).Started);
+        // The existing actor's real name is "Bandit"; an Unknown one reads as something else to players.
+        var stranger = Assert.Single(await CastOf(t), a => a.Name == "Bandit");
+        if (existing == ActorVisibility.Unknown)
+        {
+            stranger.PublicName = "Hooded figure";
+            await _actors.SaveAsync(stranger);
+        }
+
+        var before = (await CastOf(t)).Select(a => a.Id).ToHashSet();
+        var second = await PlanAsync(t, "Second", lines: new[] { Creature("bandit", "Bandit", 1) });
+        Assert.True((await t.Service.AddToFightAsync(t.Campaign, t.Dm, second.Id)).Started);
+
+        var added = Assert.Single((await CastOf(t)).Where(a => !before.Contains(a.Id)));
+        var read = added.NameFor(isDm: false);
+        // The GM's "Who it is" or Cast's "Reveal" makes it Known, and players then read its real name: it must be what they read before (a bare "Bandit", no number that
+        // would hint at a hidden bandit or at what the stranger really is).
+        Assert.Equal("Bandit", read);
+        added.Visibility = ActorVisibility.Known;
+        Assert.Equal(read, added.NameFor(isDm: false));
+    }
+
     [Fact]
     public async Task AddToFightAsync_WithNoFightRunning_IsRefused_AndMakesNothing_Async()
     {
