@@ -179,6 +179,50 @@ public class FeatureCounterLogTests
         Assert.Contains("Aria: Strength (Athletics) 1 → 0.", line);
     }
 
+    // The real path: a long rest refilling a counter through the table's own code.
+    private static IReadOnlyList<EventMessage> Refilled(SystemDefinition system, string label)
+    {
+        var components = new ComponentRegistry();
+        components.Register<ResourcePoolComponent>();
+        components.Register<AttributesComponent>();
+        components.Register<ActiveEffectsComponent>();
+        var sheet = new Dictionary<string, object>
+        {
+            ["HP"] = 10L, ["HP_Max"] = 10L, ["uses_wind"] = 0L, ["uses_wind_Max"] = 2L, ["uses_wind_Rest"] = "Long Rest", ["uses_wind_Label"] = label
+        };
+        var hero = new ActorDocument { Id = "hero", Name = "Aria", Kind = ActorKind.PlayerCharacter, Sheet = sheet };
+        ActorSheetSync.ApplySheetToState(hero, system, components);
+        var session = new SessionDocument { Id = "s1", CampaignId = "c", Status = SessionStatus.Live };
+        var runtime = new CampaignRuntime("c", Substitute.For<IActorRepository>(), components, NullLogger.Instance, Substitute.For<ISessionRepository>(), session, system: system);
+        runtime.Hydrate(new[] { hero });
+        return TableRules.RefillCounters(runtime, "hero", runtime.GetEntity("hero")!.Value, "Long Rest");
+    }
+
+    [Fact]
+    public void ARestRefillingACounter_NamesItsFeatureInTheReadersLanguage_AndAnEnglishReaderSeesTheEnglishName()
+    {
+        var system = System();
+        var said = Assert.Single(Refilled(system, "Second Wind"));
+
+        Assert.Equal("Rest.Refilled", said.Key);
+        // What is stored: the feature's name as a word of the system (not a slot term keyed by the counter's id).
+        Assert.Equal("Second Wind", said.Args[0]);
+        Assert.Equal($"{EventTerm.SystemKind}:Second Wind", said.Kinds[0]);
+        Assert.Equal("Второе дыхание +2", Render(said, system, _registry));
+        var en = Localizer.For("en");
+        Assert.Equal("Second Wind +2", said.Render(en, EventTerms.For(system, en, new Dictionary<string, string>(), _registry)));
+    }
+
+    [Fact]
+    public void ARefillLineStoredBeforeItsNameWasATerm_StillRendersAsStored()
+    {
+        var system = System();
+        // The older shape: a slot term keyed by the counter's id, with the name as its text.
+        var old = EventMessage.Of("Rest.Refilled", EventTerm.Slot("uses_wind", "Second Wind"), 2);
+
+        Assert.Equal("Second Wind +2", Render(old, system, _registry));
+    }
+
     [Fact]
     public void ALineStoredBeforeItsNameWasATerm_StillRendersAsStored()
     {

@@ -309,6 +309,22 @@ public class HazardTableLocalizedTests : ComponentTestBase
     }
 
     [Fact]
+    public void ARouteTerm_IsReadByThePanelOnlyForItsOwnEntryAndLevels_AndOnlyWithAKnownList()
+    {
+        var english = Numbers("detect", R(("id", "look"), ("name", "Look closely")));
+        var translated = Numbers("detect", R(("id", "look"), ("name", "Осмотреть")));
+        var shown = HazardShown.Of(english, translated, Def()).For("hazard", "stone", null);
+        var ru = Localizer.For("ru");
+        string Say(EventTerm route) => shown.Lines(new[] { EventMessage.Of("Hazard.Refused.Locked", EventTerm.GmOnly("Rolling Stone"), route, "x") }, ru, "Rolling Stone", RussianName, HazardAction.Find).Single();
+
+        Assert.Contains("«Осмотреть»", Say(EventTerm.Route("hazard", "stone", null, "look", "Look closely")));
+        // Another entry, other levels, or a list the panel does not know: not read here, so the stored English stays.
+        Assert.Contains("«Look closely»", Say(EventTerm.Route("hazard", "other", null, "look", "Look closely")));
+        Assert.Contains("«Look closely»", Say(EventTerm.Route("hazard", "stone", "5-10", "look", "Look closely")));
+        Assert.Contains("«Look closely»", Say(EventTerm.Route("hazard", "stone", null, "look", "Look closely", "methods")));
+    }
+
+    [Fact]
     public void ALockedRefusalOnARouteWithNoId_NamesTheRouteItComesAfterByItsShownName()
     {
         // The command stores the English route's key: with no id, its name.

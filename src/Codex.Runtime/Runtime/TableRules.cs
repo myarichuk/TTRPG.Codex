@@ -265,7 +265,9 @@ internal static class TableRules
             });
             if (outcome.Regained <= 0) continue;
             pool.Set(key, outcome.Value);
-            messages.Add(EventMessage.Of("Rest.Refilled", EventTerm.Slot(key, label), outcome.Regained));
+            // The counter is named by its feature's label as a word of the system, like the line for adjusting a counter (TableEvents), so each reader sees the feature's name in their
+            // language. Lines stored before this one kept a slot term keyed uses_{id}, from which no name can be read back; those still render as they were stored.
+            messages.Add(EventMessage.Of("Rest.Refilled", new EventTerm(EventTerm.SystemKind, label, runtime.System?.DisplayValue(label) ?? label), outcome.Regained));
         }
 
         return messages;

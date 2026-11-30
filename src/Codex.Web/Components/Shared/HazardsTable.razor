@@ -51,7 +51,9 @@
     private HazardShown? ShownOf(Placement placement, IReadOnlyDictionary<string, object> numbers)
     {
         if (Type is not { Hazard: { } hazard } type) return null;
-        return HazardShown.Of(numbers, placement.Translated == null ? null : HazardNumbers.For(placement.Translated, type, placement.Stored.Levels), hazard);
+        var shown = HazardShown.Of(numbers, placement.Translated == null ? null : HazardNumbers.For(placement.Translated, type, placement.Stored.Levels), hazard);
+        // A homebrew entry's lines carry no route or step terms (plain text), so only a pack's entry is named.
+        return placement.Stored.IsHomebrew ? shown : shown.For(placement.Stored.EntryType, placement.Stored.EntryId, placement.Stored.Levels);
     }
 
     private List<Placement> placements = new();
