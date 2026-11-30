@@ -15,6 +15,7 @@
 @inject ICampaignAccessResolver AccessResolver
 @inject IUserRepository UserRepo
 @inject ISystemCatalog Catalog
+@inject IContentRegistry ContentRegistry
 @inject AiFeatures Ai
 @inject MentionSources MentionSources
 @inject ITemplateRepository TemplateRepo
@@ -365,7 +366,9 @@ else
                     memberUsernames[member.UserId] = user?.Username ?? member.UserId;
                 }
 
-                terms = EventTerms.For(Catalog.GetDefinition(campaign.SystemId), L, memberUsernames);
+                // The packs too, so a feature's name and a hazard's route are said in the reader's language as well as the system's own words. Passing the registry also
+                // translates roll-bonus and feature names in older stored lines on this page.
+                terms = EventTerms.For(Catalog.GetDefinition(campaign.SystemId), L, memberUsernames, ContentRegistry);
 
                 journal = (await JournalRepo.GetMineAsync(access)).FirstOrDefault(j => j.SessionId == SessionId);
                 journalBody = mentions.ForEditing(journal?.Body ?? "");

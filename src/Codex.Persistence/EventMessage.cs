@@ -92,6 +92,38 @@ public sealed record EventTerm(string Kind, string Key, string Text)
 
     public static EventTerm Bonus(string label, string source) => new(BonusKind, label + BonusSeparator + source, label);
 
+    /// <summary>A skill rank of the system, by its key or its label (what a hazard route asks for): the key is the text as the command had it.</summary>
+    public const string RankKind = "rank";
+
+    public static EventTerm Rank(string rank) => new(RankKind, rank, rank);
+
+    /// <summary>Several conditions of the entry, each said as the system's word for it: the key is their names joined by <see cref="ListSeparator"/>, the text the names joined by ", ".</summary>
+    public const string ConditionListKind = "conditions";
+
+    /// <summary>Between the names in the key of a <see cref="ConditionListKind"/> term (a control character, so no name holds it).</summary>
+    public const char ListSeparator = '\u001e';
+
+    public static EventTerm ConditionList(IReadOnlyList<string> names) => new(ConditionListKind, string.Join(ListSeparator, names), string.Join(", ", names));
+
+    /// <summary>A detect route of a pack's hazard entry, which the reader's language names as the entry's translation does: the key is the entry's type, its id, the placement's levels
+    /// (empty for none) and the route's key (<c>HazardRoutes.KeyOf</c>), joined by <see cref="BonusSeparator"/>; the text is the route's English name. Only for an entry of a pack,
+    /// never a homebrew one, which has no translation (and whose id could be a pack entry's).</summary>
+    public const string RouteKind = "route";
+
+    /// <summary>The list a route is of, as a fifth part of the key: <see cref="DisarmList"/> for a disarm route. A key of four parts is a detect route.</summary>
+    public const string DisarmList = "disarm";
+
+    public static EventTerm Route(string entryType, string entryId, string? levels, string routeKey, string englishName, string? list = null) =>
+        new(RouteKind, string.Join(BonusSeparator, list == null ? new[] { entryType, entryId, levels ?? string.Empty, routeKey } : new[] { entryType, entryId, levels ?? string.Empty, routeKey, list }), englishName);
+
+    /// <summary>A step of a complex hazard's routine: the key is the entry's type, its id, the placement's levels, the step's place in the English routine and its English name,
+    /// joined by <see cref="BonusSeparator"/>; the text is the step's English name. The name is kept so a reader whose entry has changed since (a step added before it) does not
+    /// get another step's words from the place. A pack's entry only, as <see cref="RouteKind"/>.</summary>
+    public const string StepKind = "step";
+
+    public static EventTerm Step(string entryType, string entryId, string? levels, int index, string englishName) =>
+        new(StepKind, string.Join(BonusSeparator, entryType, entryId, levels ?? string.Empty, index.ToString(CultureInfo.InvariantCulture), englishName), englishName);
+
     /// <summary>An amount of dice a pool roll's bonus adds (the key is the signed number, <c>+1</c>), said as the reader says it (<c>+1d</c>).</summary>
     public const string DiceKind = "dice";
 

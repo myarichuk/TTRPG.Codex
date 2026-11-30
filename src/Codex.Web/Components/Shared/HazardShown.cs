@@ -19,9 +19,11 @@ public sealed class HazardShown
 
     private HazardShown(IReadOnlyList<HazardRoute> detect, IReadOnlyList<HazardRoute> disarm, IReadOnlyList<HazardRoute> methods, IReadOnlyList<HazardStep> routine,
         IReadOnlyDictionary<string, string> detectWords, IReadOnlyDictionary<string, string> disarmWords, IReadOnlyDictionary<string, string> stepWords,
-        IReadOnlyList<string> conditions, IReadOnlyList<string> detectKeys)
+        IReadOnlyList<string> conditions, IReadOnlyList<string> detectKeys, IReadOnlyList<string> disarmKeys, IReadOnlyList<string> stepNames)
     {
+        _stepNames = stepNames;
         _detectKeys = detectKeys;
+        _disarmKeys = disarmKeys;
         Detect = detect;
         Disarm = disarm;
         Methods = methods;
@@ -36,7 +38,19 @@ public sealed class HazardShown
     private readonly IReadOnlyList<string> _conditions;
 
     // The keys the commands use for the English detect routes (id, else name, else check), index for index with <see cref="Detect"/>: what a "comes after" refusal stored.
-    private readonly IReadOnlyList<string> _detectKeys;
+    private readonly IReadOnlyList<string> _detectKeys, _disarmKeys, _stepNames;
+
+    // The placement this was read for (<see cref="For"/>): a route or step term is read only for the same entry and levels.
+    private string? _entryType, _entryId, _levels;
+    private bool _placed;
+
+    /// <summary>Says which placement this is for (a pack's entry, by its type, id and the placement's levels), so a route or step term stored for another entry or other levels is
+    /// never read through these lists. Without it no such term is read here (the log's own lookup reads it).</summary>
+    public HazardShown For(string entryType, string entryId, string? levels)
+    {
+        (_entryType, _entryId, _levels, _placed) = (entryType, entryId, string.IsNullOrWhiteSpace(levels) ? string.Empty : levels.Trim(), true);
+        return this;
+    }
 
     // One map for each kind of thing a status line names, so a disarm line never takes a detect route's wording (two routes may share an English name).
     private readonly IReadOnlyDictionary<string, string> _detectWords, _disarmWords, _stepWords;
@@ -62,7 +76,8 @@ public sealed class HazardShown
         var routine = HazardNumbers.Routine(numbers, hazard);
         var conditions = HazardNumbers.Conditions(numbers, hazard).Select(c => c.Name).ToList();
         var detectKeys = detect.Select(HazardRoutes.KeyOf).ToList();
-        if (translated == null) return new HazardShown(detect, disarm, methods, routine, NoWords, NoWords, NoWords, conditions, detectKeys);
+        var disarmKeys = disarm.Select(HazardRoutes.KeyOf).ToList();
+        if (translated == null) return new HazardShown(detect, disarm, methods, routine, NoWords, NoWords, NoWords, conditions, detectKeys, disarmKeys, routine.Select(s => s.Name).ToList());
 
         var shownDetect = Lay(detect, HazardNumbers.NoticeRoutes(translated, hazard));
         var shownDisarm = Lay(disarm, HazardNumbers.DisableRoutes(translated, hazard));
@@ -70,7 +85,7 @@ public sealed class HazardShown
         var shownRoutine = Lay(routine, HazardNumbers.Routine(translated, hazard));
         return new HazardShown(shownDetect, shownDisarm, shownMethods, shownRoutine,
             WordsOf(detect.Zip(shownDetect, (e, s) => (e.Shown, s.Shown))), WordsOf(disarm.Zip(shownDisarm, (e, s) => (e.Shown, s.Shown))),
-            WordsOf(routine.Zip(shownRoutine, (e, s) => (e.Name, s.Name))), conditions, detectKeys);
+            WordsOf(routine.Zip(shownRoutine, (e, s) => (e.Name, s.Name))), conditions, detectKeys, disarmKeys, routine.Select(s => s.Name).ToList());
     }
 
     // English word to shown word, where they differ. Two rows with one English word and different translations are ambiguous: that word stays English.
@@ -117,10 +132,29 @@ public sealed class HazardShown
 
             Plain(copy, terms);
             lines.Add(copy.Render(l, (kind, key) =>
-                kind == EventTerm.GmOnlyKind && key == englishName && !string.IsNullOrWhiteSpace(shownName) ? shownName : terms?.Invoke(kind, key)));
+                kind == EventTerm.GmOnlyKind && key == englishName && !string.IsNullOrWhiteSpace(shownName) ? shownName
+                : kind is EventTerm.RouteKind or EventTerm.StepKind ? Own(kind, key) ?? terms?.Invoke(kind, key) : terms?.Invoke(kind, key)));
         }
 
         return lines;
+    }
+
+    // A route or step term of a line this hazard just said (EventTerm.Route, EventTerm.Step): its words are the ones this panel already holds for the entry, paired as above, so no
+    // second lookup of the entry is made. The key's last parts are the route's key (and its list) or the step's place in the English routine.
+    private string? Own(string kind, string key)
+    {
+        var parts = key.Split(EventTerm.BonusSeparator);
+        // As strict as the log's own lookup (EventTerms): the same entry and levels, a step whose English name is still at its place, a fifth part of a route only "disarm".
+        if (!_placed || parts.Length is < 4 or > 5 || parts[0] != _entryType || parts[1] != _entryId || parts[2] != _levels) return null;
+        if (kind == EventTerm.StepKind)
+            return parts.Length == 5 && int.TryParse(parts[3], out var place) && place >= 0 && place < _stepNames.Count && _stepNames[place] == parts[4]
+                && place < Routine.Count && Routine[place].Name.Length > 0 ? Routine[place].Name : null;
+        if (parts.Length == 5 && parts[4] != EventTerm.DisarmList) return null;
+        var disarm = parts.Length == 5;
+        var keys = disarm ? _disarmKeys : _detectKeys;
+        var words = disarm ? Disarm : Detect;
+        var at = keys.ToList().IndexOf(parts[3]);
+        return at >= 0 && at < words.Count && words[at].Shown.Length > 0 ? words[at].Shown : null;
     }
 
     // The arguments the command stores as plain text although they are game words, said in the reader's language on this copy only. Each is changed only when it can be read
@@ -133,7 +167,7 @@ public sealed class HazardShown
             case "Hazard.Refused.RankTooLow" when copy.Args.Count > 2 && copy.Kinds.ElementAtOrDefault(2) is null or { Length: 0 }:
                 if (terms == null) break;
                 if (copy.Kinds.Count == 0) copy.Kinds.AddRange(copy.Args.Select(_ => string.Empty));
-                copy.Kinds[2] = Codex.Web.Services.EventTerms.RankKind + ":" + copy.Args[2];
+                copy.Kinds[2] = EventTerm.RankKind + ":" + copy.Args[2];
                 break;
             // The route it comes after is stored by its id; the page names it as the route is named on the panel.
             case "Hazard.Refused.Locked" when copy.Args.Count > 2 && copy.Kinds.ElementAtOrDefault(2) is null or { Length: 0 }:

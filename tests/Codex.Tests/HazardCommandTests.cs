@@ -972,6 +972,269 @@ public class HazardCommandTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         Assert.Equal(30, Hp(table, table.Aria));
     }
 
+    // ---- The session log page reads these lines in the reader's language ----
+
+    private static Dictionary<string, object> RouteRow(string id, string name, string? check = null, long? dc = null, string? after = null)
+    {
+        var row = new Dictionary<string, object> { ["id"] = id, ["name"] = name };
+        if (check != null) row["check"] = check;
+        if (dc != null) row["dc"] = dc.Value;
+        if (after != null) row["after"] = after;
+        return row;
+    }
+
+    // The pack's Russian words for the statue's detect routes, each row carrying the data the rules read (that is how a row is paired with its translation).
+    private void TranslateStatue() => _content.RegisterTranslation("srd5e", "hazard", "fire-casting-statue", "ru", "p-ru-test", new Dictionary<string, object>
+    {
+        ["name"] = "Статуя",
+        ["detect"] = new List<object>
+        {
+            RouteRow("aura", "Обнаружить магию"),
+            RouteRow("glyph", "Глиф", "Perception", 10),
+            RouteRow("meaning", "Прочесть глиф", "Arcana", 15, "glyph"),
+            RouteRow("plate", "Нажимная плита", "Perception", 15)
+        },
+        ["disarm"] = new List<object>
+        {
+            new Dictionary<string, object> { ["id"] = "deface", ["name"] = "Испортить глиф", ["after"] = "glyph", ["needs"] = "Острый инструмент" },
+            new Dictionary<string, object> { ["id"] = "wedge", ["name"] = "Заклинить плиту", ["after"] = "plate", ["needs"] = "Железный клин" }
+        }
+    });
+
+    private string Said(IEnumerable<EventMessage> parts, string culture)
+    {
+        var l = Codex.Localization.Localizer.For(culture);
+        var terms = Codex.Web.Services.EventTerms.For(System, l, new Dictionary<string, string>(), _content);
+        return string.Join(" ", parts.Select(p => p.Render(l, terms)));
+    }
+
+    [Fact]
+    public async Task ALockedRefusal_StoresTheRoutesNameNotItsId_AndTheRussianReaderOfTheLogSeesTheRussianName_AnOldLineReadsAsStored_Async()
+    {
+        TranslateStatue();
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var statue = Trap("fire-casting-statue");
+        var placed = await PlaceAsync(table, Hidden(statue));
+
+        var early = await RunAsync(table, Cmd(SiteOf(placed, statue, Hidden(statue)), HazardAction.Find, new[] { table.Aria.Id }, "meaning"));
+
+        var stored = Assert.Single(early.Said!.Parts, p => p.Key == "Hazard.Refused.Locked");
+        // The English name of the route it comes after (what an English reader sees), carried as a route term; never the raw id.
+        Assert.Equal("The glyph", stored.Args[2]);
+        Assert.StartsWith(EventTerm.RouteKind + ":", stored.Kinds[2], StringComparison.Ordinal);
+        Assert.Contains("The glyph", Said(new[] { stored }, "en"));
+        var ru = Said(new[] { stored }, "ru");
+        Assert.Contains("«Глиф»", ru);
+        Assert.DoesNotContain("The glyph", ru);
+
+        // Stored before: the route's id as plain text, which reads as it was stored.
+        var old = EventMessage.Of("Hazard.Refused.Locked", EventTerm.GmOnly("Fire-Casting Statue"), "Read the glyph", "glyph");
+        Assert.Contains("«glyph»", Said(new[] { old }, "ru"));
+    }
+
+    [Fact]
+    public async Task ALockedRefusal_OnAHomebrewEntry_NamesTheRouteInEnglishOnly_Async()
+    {
+        TranslateStatue();
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var statue = Trap("fire-casting-statue");
+        var placed = await PlaceAsync(table, Hidden(statue));
+        var homebrew = Hidden(statue);
+        homebrew.IsHomebrew = true;
+
+        var early = await RunAsync(table, Cmd(SiteOf(placed, statue, homebrew), HazardAction.Find, new[] { table.Aria.Id }, "meaning"));
+
+        // A homebrew entry has no translation, and its id may be a pack entry's: the name is plain text, never a term that could be looked up.
+        var stored = Assert.Single(early.Said!.Parts, p => p.Key == "Hazard.Refused.Locked");
+        Assert.Equal("The glyph", stored.Args[2]);
+        Assert.Empty(stored.Kinds.Where(k => k.StartsWith(EventTerm.RouteKind + ":", StringComparison.Ordinal)));
+        Assert.Contains("«The glyph»", Said(new[] { stored }, "ru"));
+    }
+
+    [Fact]
+    public async Task ARoutesOwnName_InTheLogLines_IsATermTheRussianReaderSeesTranslated_TheEnglishReaderTheEnglishName_AndAnOldLineReadsAsStored_Async()
+    {
+        TranslateStatue();
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var statue = Trap("fire-casting-statue");
+        var placed = await PlaceAsync(table, Hidden(statue));
+        var site = SiteOf(placed, statue, Hidden(statue));
+        // Brin misses the glyph (a 1), Aria finds the aura by what it needs (no roll) and the glyph (a 15).
+        table.Dice.Faces.Enqueue(1);
+        var missed = await RunAsync(table, Cmd(site, HazardAction.Find, new[] { table.Brin.Id }, "glyph"));
+        var noRoll = await RunAsync(table, Cmd(site, HazardAction.Find, new[] { table.Aria.Id }, "aura"));
+        table.Dice.Faces.Enqueue(15);
+        var noticed = await RunAsync(table, Cmd(site, HazardAction.Find, new[] { table.Aria.Id }, "glyph"));
+        // The locked cases run on a fresh table and placement, where nothing has been found yet: the glyph found above would open both routes.
+        var fresh = await TableAsync();
+        await using var _fresh = fresh.Runtime;
+        var freshPlaced = await PlaceAsync(fresh, Hidden(statue));
+        var freshSite = SiteOf(freshPlaced, statue, Hidden(statue));
+        var lockedDetect = await RunAsync(fresh, Cmd(freshSite, HazardAction.Find, new[] { fresh.Aria.Id }, "meaning"));
+        var lockedDisarm = await RunAsync(fresh, Cmd(freshSite, HazardAction.Disable, new[] { fresh.Aria.Id }, "deface"));
+
+        // (line, English name stored, Russian name, what the line says in Russian around it)
+        foreach (var (command, key, english, russian) in new[]
+        {
+            (missed, "Hazard.Missed", "The glyph", "Глиф"),
+            (noRoll, "Hazard.NoRoll", "Detect Magic", "Обнаружить магию"),
+            (noticed, "Hazard.Noticed", "The glyph", "Глиф"),
+            (lockedDetect, "Hazard.Refused.Locked", "Read the glyph", "Прочесть глиф"),
+            (lockedDisarm, "Hazard.Refused.Locked", "Deface the glyph", "Испортить глиф")
+        })
+        {
+            var stored = Assert.Single(command.Said!.Parts, p => p.Key == key);
+            var at = key == "Hazard.Refused.Locked" ? 1 : 2;
+            Assert.Equal(english, stored.Args[at]);
+            Assert.StartsWith(EventTerm.RouteKind + ":", stored.Kinds[at], StringComparison.Ordinal);
+            Assert.Contains(english, Said(new[] { stored }, "en"));
+            var ru = Said(new[] { stored }, "ru");
+            Assert.Contains(russian, ru);
+            Assert.DoesNotContain(english, ru);
+            // Stored before: the same line with the name as plain text reads as stored.
+            var old = new EventMessage { Key = stored.Key, Args = stored.Args.ToList(), Kinds = new List<string>(), Inner = stored.Inner };
+            Assert.Contains(english, Said(new[] { old }, "ru"));
+        }
+
+        // A rank refusal names its route the same way.
+        var rank = EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Statue"), EventTerm.Route("hazard", "fire-casting-statue", null, "glyph", "The glyph"), EventTerm.Rank("Trained"), "Aria");
+        Assert.Contains("«Глиф»", Said(new[] { rank }, "ru"));
+        Assert.Contains("«The glyph»", Said(new[] { EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Statue"), "The glyph", "Trained", "Aria") }, "ru"));
+    }
+
+    [Fact]
+    public async Task ARoutineStep_IsATermReadInRussianOnlyWhenTheWholeRoutinePairs_AnOldLineReadsAsStored_Async()
+    {
+        var stone = Trap("rolling-stone");
+        // Same steps in the same order of strikes: the translation lays over the routine.
+        _content.RegisterTranslation("srd5e", "hazard", "rolling-stone", "ru", "p-ru-test", new Dictionary<string, object>
+        {
+            ["name"] = "Камень",
+            ["routine"] = new List<object>
+            {
+                new Dictionary<string, object> { ["name"] = "Катиться", ["description"] = "Движется." },
+                new Dictionary<string, object> { ["name"] = "Сквозь клетки", ["description"] = "Проходит." },
+                new Dictionary<string, object> { ["name"] = "Давить", ["description"] = "Бьёт.", ["strikes"] = true }
+            }
+        });
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var placed = await PlaceAsync(table, Hidden(stone));
+
+        var step = await RunAsync(table, Cmd(SiteOf(placed, stone, Hidden(stone)), HazardAction.Routine, Array.Empty<string>(), "Roll"));
+
+        var stored = Assert.Single(step.Said!.Parts, p => p.Key == "Hazard.Step");
+        Assert.Equal("Roll", stored.Args[1]);
+        Assert.StartsWith(EventTerm.StepKind + ":", stored.Kinds[1], StringComparison.Ordinal);
+        Assert.Contains("Roll", Said(new[] { stored }, "en"));
+        var ru = Said(new[] { stored }, "ru");
+        Assert.EndsWith(": Катиться.", ru);
+        Assert.EndsWith(": Roll.", Said(new[] { new EventMessage { Key = stored.Key, Args = stored.Args.ToList(), Inner = stored.Inner } }, "ru"));
+
+        // A step stored at a place where the English routine now holds another step (one was inserted before it since): it stays English, never the other step's words.
+        var moved = EventMessage.Of("Hazard.Step", EventTerm.GmOnly("Rolling Stone"), EventTerm.Step("hazard", "rolling-stone", null, 0, "Wobble"));
+        Assert.EndsWith(": Wobble.", Said(new[] { moved }, "ru"));
+
+        // A translation with the same number of steps but the strikes on another one is not paired: the step stays English.
+        _content.RegisterTranslation("srd5e", "hazard", "rolling-stone", "ru", "p-ru-test", new Dictionary<string, object>
+        {
+            ["name"] = "Камень",
+            ["routine"] = new List<object>
+            {
+                new Dictionary<string, object> { ["name"] = "Катиться", ["strikes"] = true },
+                new Dictionary<string, object> { ["name"] = "Сквозь клетки" },
+                new Dictionary<string, object> { ["name"] = "Давить" }
+            }
+        });
+        Assert.EndsWith(": Roll.", Said(new[] { stored }, "ru"));
+    }
+
+    [Fact]
+    public async Task ARouteTheTranslationDoesNotHave_StaysEnglishInTheLog_Async()
+    {
+        // The translation lacks the glyph route: its row cannot be paired, so no other row's words move onto it.
+        _content.RegisterTranslation("srd5e", "hazard", "fire-casting-statue", "ru", "p-ru-test", new Dictionary<string, object>
+        {
+            ["name"] = "Статуя",
+            ["detect"] = new List<object> { RouteRow("aura", "Обнаружить магию"), RouteRow("meaning", "Прочесть глиф", "Arcana", 15, "glyph") }
+        });
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var statue = Trap("fire-casting-statue");
+        var placed = await PlaceAsync(table, Hidden(statue));
+
+        var early = await RunAsync(table, Cmd(SiteOf(placed, statue, Hidden(statue)), HazardAction.Find, new[] { table.Aria.Id }, "meaning"));
+
+        var locked = Assert.Single(early.Said!.Parts, p => p.Key == "Hazard.Refused.Locked");
+        Assert.StartsWith(EventTerm.RouteKind + ":", locked.Kinds[2], StringComparison.Ordinal);
+        Assert.Contains("«The glyph»", Said(early.Said!.Parts, "ru"));
+    }
+
+    [Fact]
+    public async Task ARouteOnAPlacementWithLevels_IsReadFromThoseLevels_Async()
+    {
+        TranslateStatue();
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var statue = Trap("fire-casting-statue");
+        var placed = await PlaceAsync(table, Hidden(statue, "5-10"));
+
+        var early = await RunAsync(table, Cmd(SiteOf(placed, statue, Hidden(statue, "5-10")), HazardAction.Find, new[] { table.Aria.Id }, "meaning"));
+
+        var stored = Assert.Single(early.Said!.Parts, p => p.Key == "Hazard.Refused.Locked");
+        Assert.Contains("5-10", stored.Kinds[2]);
+        Assert.Contains("«Глиф»", Said(new[] { stored }, "ru"));
+    }
+
+    [Fact]
+    public async Task AConditionsLine_StoresEachConditionAsATerm_AndTheRussianReaderOfTheLogSeesTheSystemsWords_AnOldLineReadsAsStored_Async()
+    {
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        var needle = Trap("poisoned-needle");
+        var placed = await PlaceAsync(table, Hidden(needle));
+        // Damage 1d10 = 8; Brin's Constitution save 3 + 2 = 5 fails DC 11, so the condition is left for the game master to add.
+        foreach (var face in new[] { 8, 3 }) table.Dice.Faces.Enqueue(face);
+
+        var command = await RunAsync(table, Cmd(SiteOf(placed, needle, Hidden(needle)), HazardAction.Trigger, new[] { table.Brin.Id }));
+
+        var stored = Assert.Single(command.Said!.Parts, p => p.Key == "Hazard.Conditions");
+        Assert.Equal("Poisoned", stored.Args[2]);
+        Assert.Equal($"{EventTerm.ConditionListKind}:Poisoned", stored.Kinds[2]);
+        var russian = System.Localize("ru").DisplayCondition("Poisoned");
+        Assert.NotEqual("Poisoned", russian);
+        Assert.Contains(russian, Said(new[] { stored }, "ru"));
+        Assert.Contains("Poisoned", Said(new[] { stored }, "en"));
+
+        // Several conditions: each by the system's word where it has one, the entry's own name where it has none.
+        var many = EventMessage.Of("Hazard.Conditions", EventTerm.GmOnly("Needle"), "Brin", EventTerm.ConditionList(new[] { "Poisoned", "Nonesuch" }));
+        Assert.Contains(russian + ", Nonesuch", Said(new[] { many }, "ru"));
+
+        var old = EventMessage.Of("Hazard.Conditions", EventTerm.GmOnly("Needle"), "Brin", "Poisoned");
+        Assert.Contains("Poisoned", Said(new[] { old }, "ru"));
+        Assert.DoesNotContain(russian, Said(new[] { old }, "ru"));
+    }
+
+    [Fact]
+    public void ARankRefusal_StoredAsATerm_ReadsTheSystemsRankWordInRussian_AnOldLineReadsAsStored()
+    {
+        var fourDegrees = _loader.GetDefinition("four-degrees")!;
+        var ru = Codex.Localization.Localizer.For("ru");
+        var terms = Codex.Web.Services.EventTerms.For(fourDegrees, ru, new Dictionary<string, string>());
+        var rank = fourDegrees.SheetRules!.Skills!.Ranks.First(r => string.Equals(r.Key, "trained", StringComparison.OrdinalIgnoreCase));
+        var russian = fourDegrees.Localize("ru").SheetRules!.Skills!.Ranks.First(r => r.Key == rank.Key).Label;
+        Assert.NotEqual(rank.Label, russian);
+
+        var stored = EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Snare"), "Cut", EventTerm.Rank(rank.Label), EventTerm.Actor("a", "Aria"));
+        var old = EventMessage.Of("Hazard.Refused.RankTooLow", EventTerm.GmOnly("Snare"), "Cut", rank.Label, "Aria");
+
+        Assert.Contains($"«{russian}»", stored.Render(ru, terms));
+        Assert.Contains($"«{rank.Label}»", old.Render(ru, terms));
+    }
+
     /// <summary>An entry of the srd5e hazard type built in the test, for a shape the SRD's traps do not have (an attack, a route with two successes).</summary>
     private static ContentEntry Synthetic(string id, Dictionary<string, object> properties) =>
         new() { Id = id, Type = "hazard", Name = id, Description = string.Empty, PackId = "test", Properties = properties };

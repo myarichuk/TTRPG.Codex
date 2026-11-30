@@ -186,6 +186,10 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         var refused = await DisableAsync(table, placed, snare, "cut", table.Aria);
 
         Assert.Equal("RankTooLow", refused.Refused);
+        // The stored line names the route and the rank as terms, so each reader sees them in their own language.
+        var said = Assert.Single(refused.Said!.Parts, p => p.Key == "Hazard.Refused.RankTooLow");
+        Assert.StartsWith(EventTerm.RouteKind + ":", said.Kinds[1], StringComparison.Ordinal);
+        Assert.Equal(EventTerm.RankKind + ":" + said.Args[2], said.Kinds[2]);
         Assert.Empty(table.Dice.Expressions);
         Assert.Equal(0, (await StoredAsync(placed)).Successes);
     }

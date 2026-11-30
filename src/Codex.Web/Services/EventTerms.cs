@@ -1,5 +1,7 @@
+using Codex.Core.Systems;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Components.Shared;
 
@@ -9,10 +11,6 @@ namespace Codex.Web.Services;
 /// language, from the campaign's system translation and its member names.</summary>
 public static class EventTerms
 {
-    /// <summary>A skill rank of the system, by its key or its label (a hazard route's required rank). Display only, never stored: the page puts it on a copy of a message
-    /// before rendering it, so no stored message carries this kind.</summary>
-    public const string RankKind = "rank";
-
     /// <param name="system">The campaign's system as the rules know it (not a localized copy).</param>
     /// <param name="registry">The packs, whose entries' translations name the features a roll's bonuses come from; without it a bonus is only
     /// translated as far as the system's own words go.</param>
@@ -31,12 +29,49 @@ public static class EventTerms
             EventTerm.ResourceKind => shown?.Resources.FirstOrDefault(r => r.Key == key)?.Label,
             EventTerm.SlotKind => Slot(system, shown, l, key),
             EventTerm.SystemKind => SystemWord(shown, features, key),
-            RankKind => Rank(system, shown, key),
+            EventTerm.RankKind => Rank(system, shown, key),
+            EventTerm.ConditionListKind => Conditions(system, culture, key),
+            EventTerm.RouteKind => Route(registry, system, culture, key, step: false),
+            EventTerm.StepKind => Route(registry, system, culture, key, step: true),
             EventTerm.BonusKind => Bonus(bonuses, key),
             EventTerm.DegreeKind => l.Has("Actor.Degree." + key) ? l["Actor.Degree." + key] : shown?.DisplayValue(key),
             EventTerm.DiceKind => l["Actor.Bonus.PoolAmount", key],
             _ => null
         };
+    }
+
+    // The names of a hazard's conditions, each as the system's translation says it (its own name where it has no word), joined as they were stored.
+    private static string? Conditions(SystemDefinition? system, string culture, string key) =>
+        system == null ? null : string.Join(", ", key.Split(EventTerm.ListSeparator).Select(c => system.DisplayCondition(culture, c) ?? c));
+
+    // A route (detect, or disarm when the key says so) or a step of a pack's hazard entry, named as the entry's translation names it, by the same safe pairing the hazard panel
+    // uses (HazardShown: a route is paired with its translation by the data the rules read, a routine only as a whole, never by a name or a loose place). The entry and the levels
+    // are read as the placement used them. Null (the stored English name) for anything not found or not paired.
+    private static string? Route(IContentRegistry? registry, SystemDefinition? system, string culture, string key, bool step)
+    {
+        var parts = key.Split(EventTerm.BonusSeparator);
+        if (registry == null || system == null || parts.Length is < 4 or > 5 || (step && parts.Length != 5) ||!registry.IsLocalized(culture)) return null;
+        var (type, id, levels, route) = (parts[0], parts[1], parts[2], parts[3]);
+        if (system.EntityTypes.FirstOrDefault(t => t.Type == type) is not { Hazard: { } hazard } definition) return null;
+        if (registry.GetEntry(system.Id, type, id) is not { } entry) return null;
+        var numbers = HazardNumbers.For(entry, definition, levels);
+        var translated = HazardNumbers.For(registry.Localize(entry, culture), definition, levels);
+        var shown = HazardShown.Of(numbers, translated, hazard);
+        if (step)
+        {
+            // The step's place in the English routine, which must still hold the stored English name (the entry may have changed since the line was stored); HazardShown lays the
+            // translated words only when the whole routine matches, else the list is the English one.
+            var englishSteps = HazardNumbers.Routine(numbers, hazard);
+            return int.TryParse(route, out var place) && place >= 0 && place < englishSteps.Count && englishSteps[place].Name == parts[4]
+                && place < shown.Routine.Count && shown.Routine[place].Name.Length > 0 ? shown.Routine[place].Name : null;
+        }
+
+        var disarm = parts.Length == 5 && parts[4] == EventTerm.DisarmList;
+        if (parts.Length == 5 && !disarm) return null;
+        var english = disarm ? HazardNumbers.DisableRoutes(numbers, hazard) : HazardNumbers.NoticeRoutes(numbers, hazard);
+        var words = disarm ? shown.Disarm : shown.Detect;
+        var at = english.ToList().FindIndex(r => HazardRoutes.KeyOf(r) == route);
+        return at >= 0 && at < words.Count && words[at].Shown.Length > 0 ? words[at].Shown : null;
     }
 
     // A skill rank by its key or label: the translation's label for the rank at the same place in the list.

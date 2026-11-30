@@ -225,6 +225,28 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
 
     private void Say(string key, params object?[] args) => _parts.Add(EventMessage.Of("Hazard." + key, new object?[] { _name }.Concat(args).ToArray()));
 
+    // The detect route a route comes after, named for the log: a term the reader's language can name as the entry's translation does (a pack's entry), else the route's English
+    // name; the route's key (its id) when no detect route has it.
+    private object? After(HazardRoute route)
+    {
+        if (route.After == null) return null;
+        var found = HazardNumbers.NoticeRoutes(_numbers, _hazard).FirstOrDefault(r => HazardRoutes.KeyOf(r) == route.After);
+        if (found == null || found.Shown.Length == 0) return route.After;
+        return Site.Stored.IsHomebrew ? found.Shown : EventTerm.Route(Site.Entry.Type, Site.Entry.Id, Site.Stored.Levels, route.After, found.Shown);
+    }
+
+    // A route (of the list this action tries: disarm for a Disable, else detect) or a step, named for the log as a term the reader's language can name as the entry's translation
+    // does; plain English text for a homebrew entry, which has no translation.
+    private object Named(HazardRoute route) =>
+        Site.Stored.IsHomebrew ? route.Shown
+            : EventTerm.Route(Site.Entry.Type, Site.Entry.Id, Site.Stored.Levels, HazardRoutes.KeyOf(route), route.Shown, Action == HazardAction.Disable ? EventTerm.DisarmList : null);
+
+    private object NamedStep(HazardStep step)
+    {
+        var at = HazardNumbers.Routine(_numbers, _hazard).ToList().IndexOf(step);
+        return Site.Stored.IsHomebrew || at < 0 ? step.Name : EventTerm.Step(Site.Entry.Type, Site.Entry.Id, Site.Stored.Levels, at, step.Name);
+    }
+
     private void Refuse(string reason, params object?[] args)
     {
         Refused = reason;
@@ -331,7 +353,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
 
         if (!Open(route, state))
         {
-            Refuse("Locked", route.Shown, route.After);
+            Refuse("Locked", Named(route), After(route));
             return false;
         }
 
@@ -345,13 +367,13 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         var who = Actor(runtime, actorId);
         if (RankShort(runtime, route, actorId) is { } needed)
         {
-            Refuse("RankTooLow", route.Shown, needed, who);
+            Refuse("RankTooLow", Named(route), EventTerm.Rank(needed), who);
             return false;
         }
 
         if (!Succeeds(runtime, route, actorId, who, passive: false))
         {
-            if (!_needsNumber.Contains(actorId)) Say("Missed", who, route.Shown);
+            if (!_needsNumber.Contains(actorId)) Say("Missed", who, Named(route));
             return false;
         }
 
@@ -359,7 +381,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         AddOnce(state.Found, HazardRoutes.KeyOf(route));
         AddOnce(state.NoticedBy, actorId);
         if (state.State == HazardState.Hidden) state.State = HazardState.Noticed;
-        Say("Noticed", who, route.Shown);
+        Say("Noticed", who, Named(route));
         return true;
     }
 
@@ -401,7 +423,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
 
         if (!Open(route, state))
         {
-            Refuse("Locked", route.Shown, route.After);
+            Refuse("Locked", Named(route), After(route));
             return false;
         }
 
@@ -421,7 +443,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         var who = Actor(runtime, actorId);
         if (RankShort(runtime, route, actorId) is { } needed)
         {
-            Refuse("RankTooLow", route.Shown, needed, who);
+            Refuse("RankTooLow", Named(route), EventTerm.Rank(needed), who);
             return false;
         }
 
@@ -479,7 +501,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         _lastCheck = null;
         if (!route.HasCheck)
         {
-            Say("NoRoll", who, route.Shown);
+            Say("NoRoll", who, Named(route));
             return true;
         }
 
@@ -527,11 +549,11 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         // Only the row the data marks `strikes: true` applies the hazard's effect; every other row, with or without creatures named, is said in the log and does nothing more.
         if (!step.Strikes || ActorIds.Count == 0)
         {
-            Say("Step", step.Name);
+            Say("Step", NamedStep(step));
             return false;
         }
 
-        Say("StepOn", step.Name);
+        Say("StepOn", NamedStep(step));
         Strike(runtime, ActorIds);
         state.State = HazardState.Triggered;
         return true;
@@ -661,7 +683,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
             // What the system's own rules did after the whole blow (its `damaged` handler), said in its own words.
             if (followed != null) _parts.AddRange(followed.Messages);
 
-            if (!saved && conditions.Count > 0) Say("Conditions", who, string.Join(", ", conditions));
+            if (!saved && conditions.Count > 0) Say("Conditions", who, EventTerm.ConditionList(conditions));
         }
     }
 
