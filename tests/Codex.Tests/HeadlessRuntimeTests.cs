@@ -36,7 +36,7 @@ public class HeadlessRuntimeTests
                 {
                     queue.Enqueue(Assembly.Load(reference));
                 }
-                catch (FileNotFoundException)
+                catch (Exception e) when (e is FileNotFoundException or FileLoadException)
                 {
                     // Not loadable here (a facade the runtime resolves differently): its name is still checked below.
                 }
@@ -47,6 +47,20 @@ public class HeadlessRuntimeTests
             .Where(n => n != name)
             .OrderBy(n => n)
             .ToList();
+        Assert.Empty(leaked);
+    }
+
+    // The compiler drops a reference the code never uses, so a package added to the project but not yet used passes the test
+    // above and would still arrive in a consumer's restore. The restore graph is what a package consumer gets.
+    [Theory]
+    [InlineData("Codex.Rules")]
+    [InlineData("Codex.Runtime")]
+    public void TheReusableProjects_RestoreNoDatabaseAiOrWebPackage(string name)
+    {
+        var assets = Path.Combine(TestPaths.RepoRoot, "src", name, "obj", "project.assets.json");
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(assets));
+        var libraries = doc.RootElement.GetProperty("libraries").EnumerateObject().Select(p => p.Name.Split('/')[0]).ToList();
+        var leaked = libraries.Where(n => n != name && Forbidden.Any(f => n.StartsWith(f, StringComparison.OrdinalIgnoreCase))).OrderBy(n => n).ToList();
         Assert.Empty(leaked);
     }
 

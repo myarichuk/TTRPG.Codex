@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <!-- NuGet metadata. Codex.Runtime depends on this (LocalizedException, Localizer); packing is possible (dotnet pack),
-       nothing publishes it. English is the neutral resource; ru/he/de ship as satellite assemblies. -->
+       nothing publishes it. English is the neutral resource; ru and he ship as satellite assemblies. -->
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>Codex.Localization</PackageId>

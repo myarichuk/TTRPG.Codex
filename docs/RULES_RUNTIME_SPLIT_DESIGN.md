@@ -39,27 +39,35 @@ in-memory repositories and scripted dice.
   `GivenHistory` table) move to an internal static `ActorFieldCopy`. Codex.Persistence sees it through `InternalsVisibleTo`, because the
   RavenDB read path uses `GivenHistory` too.
 - `CampaignAccessResolver.NowAsync` takes an `IDocumentStore`, so it moves to a new `RavenCampaignAccess` in Codex.Persistence; its
-  callers (about 55) are renamed. `RoleOf` and the resolver stay.
+  callers (56) are renamed. `RoleOf` and the resolver stay.
 - `RavenCampaignObjectsRepository` (was in `CampaignObjectsModels.cs`) and `CharacterRequestsByCampaignIndex` (was in `VaultModels.cs`)
   get files of their own in Codex.Persistence.
 - Newtonsoft.Json used to arrive through RavenDB. Codex.Runtime now references it at the same version (13.0.3): the documents'
-  `[JsonIgnore]` is Newtonsoft's, and `HazardLedger` reads the `JToken` values RavenDB's deserializer produces.
+  `[JsonIgnore]` is Newtonsoft's. Note that RavenDB stores our own types held in `object` members (`LiveHazard`, `HazardLedger.Seat` in
+  `EncounterDocument.ActiveEffects`) as `"$type": "FullName, Assembly"`, which is why the type forwarders below exist.
 - The four repository interfaces the table uses say in their remarks that they hand out copies. An implementation that hands out live
   instances has the table apply a session's events twice.
 - `tools/Codex.SystemCheck` and `tools/Codex.TranslationCheck` reference Codex.Rules instead of Codex.Core.
-- Only Abstractions, Rules and Runtime are packable (`IsPackable` is false by default in `Directory.Build.props`). They carry a
+- **Type forwarders.** Every public type that moved is forwarded from its old assembly (`src/Codex.Persistence/TypeForwards.cs` for
+  Codex.Runtime, `src/Codex.Core/TypeForwards.cs` for Codex.Rules). Documents written before the split name `Codex.Persistence` in
+  `$type` and would otherwise fail to load (the table could not start, exports and backups would throw). `LegacyTypeNameTests`
+  covers it. A new public type in the moved assemblies does not need a forwarder: only types that existed before the split can be named by
+  old documents.
+- Only Abstractions, Localization, Rules and Runtime are packable (`IsPackable` is false by default in `Directory.Build.props`). They carry a
   PackageId, a description and the repository `LICENSE` as their license file. Nothing publishes them.
 
 ## Follow-ups
 
 - **Names**: the assemblies are Codex.Rules and Codex.Runtime but their namespaces are still `Codex.Core.*` and
   `Codex.Persistence.*`. A rename is its own PR.
-- **Codex.Localization**: Codex.Runtime's package depends on it, and it is not packable. It must be made packable, or embedded, before
-  any package is published.
+- **Publishing**: nothing publishes the packages yet, and the version is always 1.0.0 (GitVersion only reaches `dotnet publish`).
 - **License**: PolyForm Noncommercial 1.0.0 has no SPDX expression NuGet accepts, so the packages ship the `LICENSE` file. The owner
   should confirm that before publishing.
-- **Repository surface**: `CampaignRuntime` needs three repository methods, but `CampaignRuntimeManager` needs more. A host that wants
+- **Repository surface**: `CampaignRuntime` needs five repository methods (actor, session and encounter saves, campaign-object keys, region hazard patch), and
+  `CampaignRuntimeManager` needs more. A host that wants
   the manager implements the wider interfaces.
 - **Session persistence**: each save goes through a mutate callback over the session's events, so its cost grows with the event count.
 - **Binary compatibility**: moving types between assemblies breaks external compiled consumers of Codex.Core or Codex.Persistence (a
   recompile fixes it). Compiled system suppliers reference only Abstractions and are unaffected.
+- **Player-save semantics for third-party stores**: `ActorFieldCopy` is internal, so a host's own `IActorRepository` cannot redact on
+  read or apply the player-history rules on save.
