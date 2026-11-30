@@ -202,6 +202,102 @@ public class ActionSource
     /// critical hit (<c>critFrom</c>). The panel shows "crit 19–20" only when it is below the die's top face. Null: not shown.
     /// A critical's extra dice are not rolled.</summary>
     public string? Critical { get; set; }
+
+    /// <summary>Only entries that meet every one of these conditions (read on the entry's own properties) are actions of this source: a
+    /// system with one spell list and several ways to cast (a cantrip spends nothing, a ranked spell a slot, a focus spell a focus point) gives each way its own source and
+    /// says which entries it takes here.</summary>
+    public List<RuleCondition> Where { get; set; } = new();
+
+    /// <summary>Reads what an entry is cast against from a text property of the entry, when its <c>use</c> map names no attack and no save.</summary>
+    public ActionDefense? Defense { get; set; }
+
+    /// <summary>The word the system uses for the entry's level (<c>Rank</c>), shown in place of "Level" on the action's line; translated like any system text. Null: "Level".</summary>
+    public string? LevelLabel { get; set; }
+
+    /// <summary>Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other
+    /// character spends a slot of the entry's own level only. Null: a higher slot always works.</summary>
+    public HigherSlotRule? HigherSlots { get; set; }
+
+    /// <summary>One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in <see cref="Spends"/>, whatever the entry's level:
+    /// the action then costs <see cref="PoolSpend.Amount"/> of it.</summary>
+    public PoolSpend? SpendsPool { get; set; }
+
+    /// <summary>The first of these that fits the entry replaces <see cref="DamageBonus"/> for it (a weapon's attribute to damage depends on its range and traits).</summary>
+    public List<DamageVariant> DamageVariants { get; set; } = new();
+
+    /// <summary>Each of these that fits the sheet adds to the damage on top of the bonus above.</summary>
+    public List<DamageAddition> DamageAdditions { get; set; } = new();
+}
+
+/// <summary>Where an action source reads the defense an entry is cast against: <see cref="Property"/> is a text property (<c>Reflex</c>, <c>AC</c>, <c>basic Will</c>); a word listed in
+/// <see cref="Attack"/> makes the action an attack roll, the first word that is a key of <see cref="Saves"/> asks for that saving throw (the attribute it names).</summary>
+public class ActionDefense
+{
+    /// <summary>Required: the entry property holding the defense text.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Words (ignoring case) that mean an attack roll against armor class.</summary>
+    public List<string> Attack { get; set; } = new();
+
+    /// <summary>Words (ignoring case) that name a saving throw, each with the attribute the sheet saves with.</summary>
+    public Dictionary<string, string> Saves { get; set; } = new();
+}
+
+/// <summary>A pool an action spends from besides slots: the sheet's number under <see cref="Key"/>, up to the number under <see cref="MaxKey"/> (default <c>{key}_Max</c>).</summary>
+public class PoolSpend
+{
+    /// <summary>Required: the sheet key of the pool.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>Default <c>{key}_Max</c>.</summary>
+    public string? MaxKey { get; set; }
+
+    /// <summary>How much one use spends. Default 1.</summary>
+    public int Amount { get; set; } = 1;
+
+    /// <summary>The pool's name as the system says it (translated like any system text).</summary>
+    public string Label { get; set; } = string.Empty;
+}
+
+/// <summary>A class property that decides whether a slot above the entry's level may be spent: the entry the sheet field <see cref="Field"/> names must have <see cref="Equals"/> as its <see cref="Property"/>.</summary>
+public class HigherSlotRule
+{
+    /// <summary>Required: the sheet field naming the class.</summary>
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>Required: the class entry's property.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: the value (ignoring case) that allows a higher slot.</summary>
+    public new string Equals { get; set; } = string.Empty;
+}
+
+/// <summary>A damage bonus for the entries it fits: <see cref="Attack"/> is the entry's <c>use.attack</c> (<c>melee</c>), and <see cref="Property"/> with <see cref="Has"/> a trait of the entry's property.
+/// Both given: both must hold. <see cref="Bonus"/> is a formula, read like <see cref="ActionSource.DamageBonus"/>.</summary>
+public class DamageVariant
+{
+    /// <summary>The kind of attack the entry's <c>use.attack</c> must be (<c>melee</c> or <c>ranged</c>). Left out: any.</summary>
+    public string? Attack { get; set; }
+
+    /// <summary>The entry property that lists traits (<c>traits</c>), read with <see cref="Has"/>.</summary>
+    public string? Property { get; set; }
+
+    /// <summary>A trait that the entry's <see cref="Property"/> must list (ignoring case). Left out: no trait is needed.</summary>
+    public string? Has { get; set; }
+
+    /// <summary>Required.</summary>
+    public string Bonus { get; set; } = string.Empty;
+}
+
+/// <summary>A number added to the damage while the sheet has a feature of that name (<see cref="Feature"/>, matched exactly: feature rows have no key to match by). The formula also reads <c>rankIndex</c>, the number of the rank the
+/// entry's category holds (0 none, 1 the first rank of the list), for an action with a <c>rank</c> lookup.</summary>
+public class DamageAddition
+{
+    /// <summary>Required: the name of a feature the sheet has now (a class feature at its level).</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>Required.</summary>
+    public string Bonus { get; set; } = string.Empty;
 }
 
 /// <summary>

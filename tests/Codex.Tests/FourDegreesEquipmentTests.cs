@@ -148,9 +148,9 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
 
         Assert.Empty(Problems(evaluation));
         Assert.Equal(4 + 5, Strike(evaluation, "rapier").AttackBonus);
-        Assert.Equal("1d6", Strike(evaluation, "rapier").Damage);
+        Assert.Equal("1d6+2", Strike(evaluation, "rapier").Damage); // damage takes Strength, not the better attribute
         Assert.Equal(2 + 5, Strike(evaluation, "longsword").AttackBonus);
-        Assert.Equal("1d8", Strike(evaluation, "longsword").Damage);
+        Assert.Equal("1d8+2", Strike(evaluation, "longsword").Damage);
     }
 
     [Fact]
@@ -167,9 +167,9 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
 
         Assert.Empty(Problems(evaluation));
         Assert.Equal(4 + 5, Strike(evaluation, "shortbow").AttackBonus);
-        Assert.Equal("1d6", Strike(evaluation, "shortbow").Damage);
+        Assert.Equal("1d6", Strike(evaluation, "shortbow").Damage); // a plain ranged weapon adds no attribute to damage
         Assert.Equal(4 + 5, Strike(evaluation, "fist").AttackBonus); // finesse: Dexterity +4 and the unarmed rank
-        Assert.Equal("1d4", Strike(evaluation, "fist").Damage);
+        Assert.Equal("1d4+2", Strike(evaluation, "fist").Damage);
     }
 
     [Fact]
@@ -190,7 +190,9 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
             var ability = w.Properties.ContainsKey("range") || traits.Contains("finesse") ? 4 : 2;
             var rank = (string)w.Properties["weaponCategory"] == "advanced" ? 0 : 5;
             Assert.Equal(ability + rank, Strike(evaluation, w.Id).AttackBonus);
-            Assert.Equal(w.Properties["damage"]!.ToString(), Strike(evaluation, w.Id).Damage);
+            // Damage (rules damage-rolls, weapon-traits): the die, plus the Strength modifier (+2) for a melee weapon or a thrown one, half of it (+1, rounded down) for a propulsive ranged one, nothing for other ranged weapons.
+            var strength = !w.Properties.ContainsKey("range") || traits.Contains("thrown") ? 2 : traits.Contains("propulsive") ? 1 : 0;
+            Assert.Equal(w.Properties["damage"]! + (strength == 0 ? "" : $"+{strength}"), Strike(evaluation, w.Id).Damage);
         });
         Assert.Equal(new[] { "advanced", "martial", "simple", "unarmed" }, weapons.Select(w => (string)w.Properties["weaponCategory"]).Distinct().Order());
         // Pinned from the pack file: the bonus of a few of them (a thrown melee weapon is a Strength attack; a finesse knife a Dexterity one; an advanced one adds no rank).

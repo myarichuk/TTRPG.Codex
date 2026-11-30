@@ -89,9 +89,9 @@ public class FourDegreesRunesTests : IAsyncLifetime
         var evaluation = Engine().Recompute(Warden("ledge-axe|equipped:1"));
 
         Assert.Empty(Problems(evaluation));
-        // Strength +2 and trained in martial weapons at level 3 (3 + 2).
+        // Strength +2 and trained in martial weapons at level 3 (3 + 2); a melee weapon adds the Strength modifier to its damage.
         Assert.Equal(7, Strike(evaluation, "ledge-axe").AttackBonus);
-        Assert.Equal("1d10", Strike(evaluation, "ledge-axe").Damage);
+        Assert.Equal("1d10+2", Strike(evaluation, "ledge-axe").Damage);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
         Assert.Empty(Problems(evaluation));
         var strike = Strike(evaluation, "ledge-axe");
         Assert.Equal(8, strike.AttackBonus); // 7 plus the +1 item bonus
-        Assert.Equal("2d10", strike.Damage); // one extra copy of the weapon's dice
+        Assert.Equal("2d10+2", strike.Damage); // one extra copy of the weapon's dice, and the Strength modifier
         var damage = engine.Bonuses(sheet, engine.DamageSite(strike));
         Assert.Equal(new RollDice("Flaming", "+1d4"), Assert.Single(damage.Dice));
         Assert.Equal(new[] { "Honed edge I" }, engine.Bonuses(sheet, engine.AttackSite(strike)).Bonuses.Select(b => b.Source).ToArray());
@@ -117,7 +117,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
 
         Assert.Equal(8, Strike(evaluation, "ledge-axe").AttackBonus);
         Assert.Equal(7, Strike(evaluation, "reed-spear").AttackBonus); // Strength +2 and trained in simple weapons, nothing more
-        Assert.Equal("1d6", Strike(evaluation, "reed-spear").Damage);
+        Assert.Equal("1d6+2", Strike(evaluation, "reed-spear").Damage);
     }
 
     [Fact]
@@ -216,11 +216,11 @@ public class FourDegreesRunesTests : IAsyncLifetime
         var one = engine.Recompute(Warden("test-maul|equipped:1,rune.weighted-blow-1:1"));
         var two = engine.Recompute(Warden("test-maul|equipped:1,rune.honed-edge-2:1,rune.weighted-blow-2:1"));
 
-        // At level 3 the maul rolls 2d6+1: the leading 2d6 gains one copy (4d6) or two (6d6); the trailing +1 stays.
-        Assert.Equal("4d6+1", Strike(one, "test-maul").Damage);
-        Assert.Equal("6d6+1", Strike(two, "test-maul").Damage);
-        Assert.Equal("2d10", Strike(one, "test-maul").Alternatives["twoHand"]);
-        Assert.Equal("3d10", Strike(two, "test-maul").Alternatives["twoHand"]);
+        // At level 3 the maul rolls 2d6+1: the leading 2d6 gains one copy (4d6) or two (6d6); the trailing +1 stays, and the Strength modifier (+2, a melee weapon) adds to it.
+        Assert.Equal("4d6+1+2", Strike(one, "test-maul").Damage);
+        Assert.Equal("6d6+1+2", Strike(two, "test-maul").Damage);
+        Assert.Equal("2d10+2", Strike(one, "test-maul").Alternatives["twoHand"]);
+        Assert.Equal("3d10+2", Strike(two, "test-maul").Alternatives["twoHand"]);
     }
 
     [Fact]

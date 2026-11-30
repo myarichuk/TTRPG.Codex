@@ -154,7 +154,7 @@ public sealed partial class SheetRuleEngine
                 }
             }
 
-            foreach (var entry in ActionEntries(source, result))
+            foreach (var entry in ActionEntries(source, result, sheet))
             {
                 var use = YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object> ?? new Dictionary<string, object>();
                 var names = new Dictionary<string, double>(values, StringComparer.Ordinal);
@@ -162,18 +162,32 @@ public sealed partial class SheetRuleEngine
                 names["abilityMod"] = abilities.Count == 0 ? 0 : abilities.Max(a => ModifierOf(sheet, result, a));
                 names["trained"] = Rules.Proficiencies == null || (trainedClass != null && WeaponTrained(entry, trainedClass, Rules.Proficiencies)) ? 1 : 0;
                 // Bound for every action once any has a rank, so a formula naming it never fails on an action without one (it is 0 there).
-                if (Rules.Actions.Any(a => a.Rank != null)) names["rankValue"] = 0;
+                if (Rules.Actions.Any(a => a.Rank != null))
+                {
+                    names["rankValue"] = 0;
+                    names["rankIndex"] = 0;
+                }
+
                 if (source.Rank is { } rankLookup)
                 {
                     var rankKey = Property(entry, rankLookup.Property)?.ToString();
-                    names["rankValue"] = rankKey != null && result.Ranked.TryGetValue(rankLookup.List, out var rankScores)
-                        ? rankScores.FirstOrDefault(s => s.Key.Equals(rankKey, StringComparison.OrdinalIgnoreCase))?.RankBonus ?? 0
-                        : 0;
+                    var held = rankKey != null && result.Ranked.TryGetValue(rankLookup.List, out var rankScores)
+                        ? rankScores.FirstOrDefault(s => s.Key.Equals(rankKey, StringComparison.OrdinalIgnoreCase))
+                        : null;
+                    names["rankValue"] = held?.RankBonus ?? 0;
+                    names["rankIndex"] = held?.Rank ?? 0;
                 }
 
                 var level = source.LevelProperty == null ? 0 : (int)(ToDouble(Property(entry, source.LevelProperty)) ?? 0);
                 var attack = use.GetValueOrDefault("attack")?.ToString();
                 var saveAttribute = AttributesNamedIn(use.GetValueOrDefault("save")).FirstOrDefault();
+                // An entry whose use map names neither is cast against the defense its own text names (a spell's "Will", or "AC" for an attack roll).
+                if (attack == null && saveAttribute == null && source.Defense is { } defense && Property(entry, defense.Property)?.ToString() is { } defenseText)
+                {
+                    var words = DefenseWords.Matches(defenseText).Select(m => m.Value).ToList();
+                    if (words.Any(w => defense.Attack.Contains(w, StringComparer.OrdinalIgnoreCase))) attack = SpellAttackKind;
+                    saveAttribute = words.Select(w => defense.Saves.FirstOrDefault(s => s.Key.Equals(w, StringComparison.OrdinalIgnoreCase)).Value).FirstOrDefault(a => a != null);
+                }
 
                 var dice = use.GetValueOrDefault("damage")?.ToString()?.Replace(" ", "");
                 if (dice != null && use.GetValueOrDefault("atLevels") is Dictionary<string, object> steps && (source.ScaleBy ?? system.FieldRoles.Level) is { } scaleBy && names.TryGetValue(scaleBy, out var scale))
@@ -189,20 +203,31 @@ public sealed partial class SheetRuleEngine
                 // the dice wait for the roll. Healing is not damage: the dice of a cure are not a damage roll, so the damage targets leave them alone.
                 var attackSite = attack == null ? RollSiteBonus.None : SiteBonus(result, AttackSiteOf(source, attack, entry.Id));
                 var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? SiteBonus(result, DamageSiteOf(source, attack, entry.Id)) : RollSiteBonus.None;
-                var bonus = (Number(source.DamageBonus, names) ?? 0) + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number;
+                // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
+                var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
+                var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
+                var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
 
                 var costs = new List<ActionCost>();
+                var higherSlotsAllowed = source.HigherSlots is not { } rule
+                    || (FirstClass(sheet, result, rule.Field) is { } casterClass && casterClass.Properties.GetValueOrDefault(rule.Property)?.ToString() is { } kind && kind.Equals(rule.Equals, StringComparison.OrdinalIgnoreCase));
                 if (level > 0)
                 {
                     foreach (var pool in source.Spends.Select(k => result.SlotPools.FirstOrDefault(p => p.Rule.Key == k)).OfType<SlotPool>())
                     {
                         foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
                         {
-                            if (slotLevel < level || max <= 0) continue;
+                            if (slotLevel < level || max <= 0 || (slotLevel > level && !higherSlotsAllowed)) continue;
                             costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, dice == null ? null : WithBonus(MoreDice(dice, perSlot, slotLevel - level), bonus)));
                         }
                     }
+                }
+
+                // A source with a pool of its own (focus points) spends from it, whatever the entry's level.
+                if (source.SpendsPool is { Key.Length: > 0 } extra)
+                {
+                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, dice == null ? null : WithBonus(dice, bonus)));
                 }
 
                 // A free casting (a feature's adds[].free) is one more way to pay, after the slots: the spell at its own level, no upcasting.
@@ -235,13 +260,14 @@ public sealed partial class SheetRuleEngine
     }
 
     /// <summary>The entries a source's actions come from, each once: a spell both prepared and granted is one action.</summary>
-    private IEnumerable<ContentEntry> ActionEntries(ActionSource source, SheetEvaluation result)
+    private IEnumerable<ContentEntry> ActionEntries(ActionSource source, SheetEvaluation result, IReadOnlyDictionary<string, object> sheet)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var list in source.Lists)
         {
             foreach (var pick in result.ListPicks.GetValueOrDefault(list) ?? Array.Empty<SheetPick>())
             {
+                if (source.Where.Any(c => !Holds(c, pick.Entry, sheet))) continue;
                 if (seen.Add(pick.Entry.Type + "/" + pick.Entry.Id)) yield return pick.Entry;
             }
         }
@@ -255,6 +281,18 @@ public sealed partial class SheetRuleEngine
             if (Property(item.Entry, source.Property) == null) continue;
             if (seen.Add(item.Entry.Type + "/" + item.Entry.Id)) yield return item.Entry;
         }
+    }
+
+    private static readonly Regex DefenseWords = new(@"\p{L}+", RegexOptions.Compiled);
+
+    /// <summary>The attack kind of an action whose attack comes from a defense word, not from a <c>use</c> map: it is neither melee nor ranged.</summary>
+    private const string SpellAttackKind = "spell";
+
+    /// <summary>Whether a damage variant fits an entry: its attack kind is the entry's, and the entry's property lists its trait; a condition left out always holds.</summary>
+    private static bool VariantFits(DamageVariant variant, ContentEntry entry, string? attack)
+    {
+        if (variant.Attack != null && !variant.Attack.Equals(attack, StringComparison.OrdinalIgnoreCase)) return false;
+        return variant.Has == null || Names(Property(entry, variant.Property ?? string.Empty)).Contains(variant.Has);
     }
 
     /// <summary>Whether a class's weapon training covers an item, by one of its tags or by its name.</summary>
