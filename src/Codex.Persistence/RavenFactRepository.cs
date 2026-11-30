@@ -48,7 +48,7 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
 
     public async Task<bool> SaveAsync(FactDocument fact, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm || Redacted.TryGetValue(fact, out _))
@@ -100,7 +100,7 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
 
     public async Task<bool> DeleteAsync(string factId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -122,7 +122,7 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
 
     public async Task<bool> RemoveKnowerAsync(string factId, string entityId, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -143,7 +143,7 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
 
     public async Task<bool> SetVisibilityAsync(string factId, FactVisibility visibility, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -165,7 +165,7 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
 
     public async Task<bool> AddKnowerAsync(string factId, KnowerEntry knower, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)

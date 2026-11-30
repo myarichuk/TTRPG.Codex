@@ -80,7 +80,7 @@ public class SessionEventTextTests
         var keys = new Regex(@"""((?:Damage|Healing|TempHp|DeathSave|Stabilized|Exhaustion|HitDice|Status|Turn|Initiative|Encounter|Actor|Sheet|Roll|Resource|Rest|Note)\.[A-Za-z.]+)""");
         var missing = new List<string>();
         foreach (var file in new[] { "Runtime/RuntimeCommands.cs", "Runtime/TableRules.cs" })
-            foreach (Match m in keys.Matches(File.ReadAllText(Path.Combine(root!, "src/Codex.Persistence", file))))
+            foreach (Match m in keys.Matches(File.ReadAllText(Path.Combine(root!, "src/Codex.Runtime", file))))
                 if (!defined.Contains("Event." + m.Groups[1].Value))
                     missing.Add(m.Groups[1].Value);
 
@@ -135,7 +135,7 @@ public class SessionEventTextTests
         var root = AppContext.BaseDirectory;
         while (root is not null && !File.Exists(Path.Combine(root, "TTRPG.Codex.sln")))
             root = Path.GetDirectoryName(root);
-        var source = File.ReadAllText(Path.Combine(root!, "src/Codex.Persistence/Runtime/RuntimeCommands.cs"));
+        var source = File.ReadAllText(Path.Combine(root!, "src/Codex.Runtime/Runtime/RuntimeCommands.cs"));
         var types = new Regex(@"SessionEvent\.From\(\s*""([A-Za-z]+)""").Matches(source).Select(m => m.Groups[1].Value)
             .Concat(new[] { "ResourceSpent", "ResourceRegained", "Note" }).Distinct().ToList();
 

@@ -37,7 +37,7 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
 
     public async Task<bool> TrySaveAsync(HomebrewEntryDocument entry, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm || string.IsNullOrWhiteSpace(entry.Name) || string.IsNullOrWhiteSpace(entry.Type))
@@ -89,7 +89,7 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
 
     public async Task<bool> SetArtAsync(string id, bool hasArt, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)
@@ -112,7 +112,7 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
 
     public async Task<bool> TryDeleteAsync(string id, CampaignAccess access)
     {
-        if (await CampaignAccessResolver.NowAsync(dbService.Store, access) is not { } current) return false;
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
 
         if (!access.IsDm)

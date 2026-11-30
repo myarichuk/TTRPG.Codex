@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Codex.Core\Codex.Core.csproj" />
+    <!-- The live table and the documents and repository interfaces it works on, without RavenDB. -->
+    <ProjectReference Include="..\Codex.Runtime\Codex.Runtime.csproj" />
     <ProjectReference Include="..\Codex.Localization\Codex.Localization.csproj" />
   </ItemGroup>
 

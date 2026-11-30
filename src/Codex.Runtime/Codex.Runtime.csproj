@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The live table (Runtime/: CampaignRuntime, its commands, TableRules, TableEvents) and the documents and repository
+       interfaces it works on, with no database dependency: Codex.Persistence holds the RavenDB implementations. Namespaces stay
+       Codex.Persistence.* (the files moved here from Codex.Persistence unchanged). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Codex.Persistence</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Codex.Rules\Codex.Rules.csproj" />
+    <ProjectReference Include="..\Codex.Localization\Codex.Localization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Codex.Tests" />
+    <InternalsVisibleTo Include="Codex.Persistence" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- RavenDB brought this in transitively before the split. The documents' [JsonIgnore] attributes are Newtonsoft's because
+         RavenDB stores them with Newtonsoft.Json, and HazardLedger reads the JToken values its deserializer produces. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <!-- NuGet metadata. Packing is possible (dotnet pack); nothing publishes these. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Codex.Runtime</PackageId>
+    <Description>The TTRPG.Codex live table: CampaignRuntime, its commands and table rules, and the campaign documents and repository interfaces it works on. Storage-agnostic: bring your own repositories.</Description>
+    <Authors>Michael Yarichuk</Authors>
+    <RepositoryUrl>https://github.com/myarichuk/TTRPG.Codex</RepositoryUrl>
+    <!-- PolyForm Noncommercial 1.0.0 has no SPDX expression NuGet accepts, so the license ships as a file (see LEGAL.md). -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+</Project>
