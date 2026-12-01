@@ -10,7 +10,8 @@ namespace Codex.Persistence.Runtime;
 /// type is checked against the creature's immunities, resistances and vulnerabilities, temporary
 /// hit points absorb first, and reaching zero knocks a character down (death saves begin) or kills
 /// a creature outright (<see cref="TableRules.ApplyDamage"/>).</summary>
-public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amount, string SourceId, string? DamageType = null, bool IsCritical = false, bool RaiseAfter = true) : IUndoableCommand
+public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amount, string SourceId, string? DamageType = null, bool IsCritical = false, bool RaiseAfter = true,
+    bool Nonlethal = false) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -36,9 +37,12 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
 
     public void Apply(CampaignRuntime runtime)
     {
+        // A nonlethal blow only counts where the system declares nonlethal damage (vitals.nonlethal); elsewhere the flag is ignored.
+        var nonlethal = Nonlethal && runtime.System?.Vitals?.Nonlethal != null;
         if (TableEvents.Handles(runtime, "damage"))
         {
             var fields = new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = (double)Amount, ["critical"] = IsCritical, ["source"] = SourceId };
+            if (nonlethal) fields["nonlethal"] = true;
             if (!string.IsNullOrWhiteSpace(DamageType)) fields["damageType"] = DamageType;
             _raised = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent("damage", fields));
             return;
@@ -47,11 +51,11 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
         if (runtime.GetEntity(ActorId) is { } e)
         {
             var before = AfterDamageEvents.Pool(runtime, ActorId, PoolName);
-            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical);
+            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal);
             if (RaiseAfter)
             {
                 _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, null, SourceId, DamageType,
-                    _outcome.WentDown, _outcome.Died);
+                    _outcome.WentDown, _outcome.Died, nonlethal);
             }
         }
     }
@@ -853,14 +857,21 @@ public sealed record UndoLastChangeCommand(string ActorId) : IRuntimeCommand
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
     private string? _undone;
+    private bool _orderKept;
 
-    public void Apply(CampaignRuntime runtime) => _undone = runtime.Undo(ActorId);
+    public void Apply(CampaignRuntime runtime)
+    {
+        _undone = runtime.Undo(ActorId);
+        _orderKept = _undone != null && runtime.OrderNotRestored;
+    }
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         var name = runtime.ActorTerm(ActorId);
-        return SessionEvent.From("Undo",
-            new[] { _undone != null ? EventMessage.Of("Undo.Done", name) : EventMessage.Of("Undo.Nothing", name) },
+        var parts = new List<EventMessage> { _undone != null ? EventMessage.Of("Undo.Done", name) : EventMessage.Of("Undo.Nothing", name) };
+        // The change had moved the creature in the initiative order, and someone has been moved since: the order is left as it is now.
+        if (_orderKept) parts.Add(EventMessage.Of("Undo.OrderKept", name));
+        return SessionEvent.From("Undo", parts,
             new[] { ActorId });
     }
 }
@@ -903,7 +914,7 @@ public sealed record RemoveActorCommand(string ActorId) : IRuntimeCommand
 /// touch ECS state - the roll log lives on the live session, exactly like everything else 3.2
 /// already logs - so <see cref="AffectedActorIds"/> is empty.
 /// </summary>
-public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null) : IRuntimeCommand
+public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null, bool Nonlethal = false) : IRuntimeCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
@@ -926,7 +937,8 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
             Kept = _result.Kept.ToList(),
             Dropped = _result.Dropped.ToList(),
             Modifier = _result.Modifier,
-            CheckDieIndex = _result.CheckDieIndex
+            CheckDieIndex = _result.CheckDieIndex,
+            Nonlethal = Nonlethal
         };
         // Against a DC, the roll says its degree (the system's checkRoll); a system without one leaves the entry as it was.
         // On the sheet as the table has it, so a condition the table holds counts in the grade as it does in the bonus.
@@ -958,7 +970,7 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
 /// event's intents are (<see cref="TableEvents.Roll"/>). Undoable like damage, for what it changed.
 /// </summary>
 public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.Core.Rules.SheetRollRequest Request, bool IsSecret = false,
-    IDiceSource? Dice = null) : IUndoableCommand
+    IDiceSource? Dice = null, bool Nonlethal = false) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -977,6 +989,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
         _outcome = TableEvents.Roll(runtime, ActorId, Request, Dice ?? new RandomDiceSource(), out _rolled);
         if (_rolled is not { } roll) return;
         var entry = EntryOf(runtime, ActorId, RollerUserId, roll, IsSecret);
+        entry.Nonlethal = Nonlethal;
         // What it takes to make the same roll again: left out when the roll did more than roll (a follow-up roll, or intents of its own), since a second
         // roll would stand beside what the first had already done.
         if (Rerolls.CanReplay(runtime.System, roll.Definition))
@@ -1354,9 +1367,19 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
 
     private List<EventMessage> _happened = new();
 
+    /// <summary>Once applied: the moment is a choice a script offers (scope offer), which only <see cref="TakeOfferCommand"/> takes; nothing was done.</summary>
+    public bool Refused { get; private set; }
+
     public void Apply(CampaignRuntime runtime)
     {
         if (runtime.GetEntity(ActorId) is not { } e) return;
+        // An offered moment run by hand would do its handler (spend the points) without taking back what it is the choice in place of.
+        if (Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment) is { OfferOnly: true })
+        {
+            Refused = true;
+            return;
+        }
+
         // The feature counters that name this moment refill by their own rules: all, a part, or a roll.
         _happened = TableRules.RefillCounters(runtime, ActorId, e, Moment);
         // Valued conditions that fall at this moment (value.decrease).
@@ -1379,6 +1402,7 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         var actor = runtime.ActorTerm(ActorId);
+        if (Refused) return SessionEvent.From("Rest", new[] { EventMessage.Of("Offer.NotAButton", actor, MomentLabel(runtime)) }, new[] { ActorId });
         var message = string.Equals(Moment, Codex.Core.Rules.FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase)
             ? (_happened.Count > 0 ? EventMessage.Of("Rest.DawnWith", actor).With(_happened) : EventMessage.Of("Rest.Dawn", actor))
             : (_happened.Count > 0 ? EventMessage.Of("Rest.MomentWith", actor, MomentLabel(runtime)).With(_happened) : EventMessage.Of("Rest.Moment", actor, MomentLabel(runtime)));
@@ -1386,6 +1410,57 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     }
 
     private string MomentLabel(CampaignRuntime runtime) => Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
+}
+
+/// <summary>
+/// The creature's owner or the GM takes an offer a script made after an event (<c>offer { moment }</c>, a declared moment of scope <c>offer</c>): what that event's handler
+/// did to the creature is undone (its own changes only: the damage before it and anything after it stay), and the system's event handler of the moment's name runs in its
+/// place. One undoable step, so Undo brings back what the handler had done. Refused, and said so in the log, when the offer is no longer the creature's last change (another
+/// change came, or someone took it first).
+/// </summary>
+public sealed record TakeOfferCommand(string ActorId, string Moment) : IUndoableCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "SheetEvent";
+
+    private TableEvents.Outcome _outcome = TableEvents.Outcome.None;
+
+    /// <summary>Once applied: whether the offer was still there, and was taken.</summary>
+    public bool Taken { get; private set; }
+
+    private bool _deathUndone;
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        // The creature as it stands, to put back whole if the moment's handler does nothing (the points were spent or taken away since the offer was made, say, which
+        // the offer's own check of "still the last change" cannot see): a choice that gives nothing must not take the rise back for free.
+        var standing = runtime.StateOf(ActorId);
+        if (!runtime.TakeOffer(ActorId, Moment, out _deathUndone)) return;
+        var reverted = runtime.StateOf(ActorId);
+        if (TableEvents.Handles(runtime, Moment)) _outcome = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal)));
+        var done = runtime.StateOf(ActorId);
+        if (standing != null && reverted != null && done != null && done.SameAs(reverted) && done.SheetKeysChangedFrom(reverted).Count == 0)
+        {
+            runtime.RestoreState(ActorId, standing);
+            _outcome = TableEvents.Outcome.None;
+            _deathUndone = false;
+            return;
+        }
+
+        Taken = true;
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime)
+    {
+        var name = runtime.ActorTerm(ActorId);
+        if (!Taken) return SessionEvent.From("SheetEvent", new[] { EventMessage.Of("Offer.Gone", name) }, new[] { ActorId });
+        var label = Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
+        var parts = new List<EventMessage> { EventMessage.Of("Offer.Taken", name, new EventTerm(EventTerm.SystemKind, label, runtime.System?.DisplayValue(label) ?? label)) };
+        parts.AddRange(_outcome.Messages);
+        if (_deathUndone) parts.Add(EventMessage.Of("Offer.DeathUndone", name));
+        return SessionEvent.From("SheetEvent", parts, _outcome.Touched.Count > 0 ? _outcome.Touched.Append(ActorId).Distinct().ToArray() : new[] { ActorId });
+    }
 }
 
 /// <summary>

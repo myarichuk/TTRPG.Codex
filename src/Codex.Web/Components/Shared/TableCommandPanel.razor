@@ -48,6 +48,16 @@
                    @onchange="e => critical = e.Value is true" />
             <label class="small" for="crit-@ActorId">@L["Combat.CriticalHit"]</label>
         </div>
+        @* Where the system has nonlethal damage: ticked for the next blow after a Strike with a nonlethal weapon, and the GM may untick it. *@
+        @if (Vitals?.Nonlethal != null)
+        {
+            <div class="field-check pb-1">
+                <input type="checkbox" class="field-box" id="nonlethal-@ActorId" data-testid="nonlethal-input"
+                       checked="@nonlethal"
+                       @onchange="e => nonlethal = e.Value is true" />
+                <label class="small" for="nonlethal-@ActorId">@L["Combat.Nonlethal"]</label>
+            </div>
+        }
         <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="damage-btn" OnClick="ApplyDamageAsync" aria-label="@(L["Combat.DamageTo", Name])">@L["Combat.Damage"]</CodexButton>
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="heal-btn" OnClick="ApplyHealingAsync" aria-label="@(L["Combat.HealTo", Name])">@L["Combat.Heal"]</CodexButton>
         @if (Vitals?.TemporaryResource != null)
@@ -228,6 +238,8 @@
     private int damage;
     private string damageType = string.Empty;
     private bool critical;
+    private bool nonlethal;
+    private string? nonlethalSeen;
     private string condition = string.Empty;
     private int rounds = 1;
     private EffectExpiry expiry = EffectExpiry.EndOfTurn;
@@ -269,12 +281,29 @@
         return null;
     }
 
+    /// <summary>Takes the Nonlethal tick from the very last roll of the whole roll log: ticked only when it is the acting creature's (any creature's when no encounter runs), was made
+    /// since that creature's turn began, and was the attack or damage of a weapon with the system's nonlethal trait. A roll of an earlier turn, or one that something else's roll has
+    /// followed, ticks nothing. A new roll sets it again; until then the GM's own tick or untick stands.</summary>
+    protected override void OnParametersSet()
+    {
+        if (Vitals?.Nonlethal == null) return;
+        var acting = Snapshot.Encounter?.Current;
+        var latest = Snapshot.RollLog.LastOrDefault();
+        if (latest == null || latest.Id == nonlethalSeen) return;
+        nonlethalSeen = latest.Id;
+        var theirs = latest.ActorId != null && (acting == null || latest.ActorId == acting.ActorId);
+        var thisTurn = acting?.TurnStartedAt is not { } began || latest.Timestamp >= began;
+        nonlethal = theirs && thisTurn && latest.Nonlethal;
+    }
+
     private async Task ApplyDamageAsync()
     {
         if (await AmountAsync() is not { } amount) return;
         var wasCritical = critical;
+        var wasNonlethal = nonlethal && Vitals?.Nonlethal != null;
         critical = false;
-        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical);
+        nonlethal = false;
+        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal);
         await Send(hit);
         if (hit.ConcentrationDc is { } dc)
         {

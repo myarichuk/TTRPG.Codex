@@ -80,6 +80,13 @@
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0}: יוזמה {1}.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0}: יציאה מסדר היוזמה.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0}: לא בסדר היוזמה.</value></data>
+  <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: מקום חדש בסדר היוזמה, ממש לפני התור הנוכחי.</value></data>
+  <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: מה שהמוות סיים אצל יצורים אחרים (ריכוז, השפעות שנספרות לפי התורות שלו) לא חוזר. יש להחזיר אותו ידנית.</value></data>
+  <data name="Event.Offer.NotAButton" xml:space="preserve"><value>{0}: "{1}" הוא בחירה שהשולחן מציע אחרי שינוי, ולכן אי אפשר להשתמש בו ככפתור נפרד.</value></data>
+  <data name="Event.Offer.NotAnOffer" xml:space="preserve"><value>{0}: הכלל הציע "{1}", אבל המערכת לא מכריזה על בחירה כזאת, ולכן לא הוצע דבר.</value></data>
+  <data name="Event.Undo.OrderKept" xml:space="preserve"><value>{0}: סדר היוזמה לא הוחזר, כי מאז הוזז מישהו.</value></data>
+  <data name="Event.Offer.Taken" xml:space="preserve"><value>הבחירה של {0}: {1}.</value></data>
+  <data name="Event.Offer.Gone" xml:space="preserve"><value>{0}: הבחירה הזאת כבר לא זמינה, כי משהו השתנה מאז.</value></data>
   <data name="Event.Encounter.Ended" xml:space="preserve"><value>מפגש הקרב הסתיים אחרי {0, plural, one{סבב אחד} two{שני סבבים} other{# סבבים}}.</value></data>
   <data name="Event.Encounter.None" xml:space="preserve"><value>אין מפגש קרב לסיים.</value></data>
   <data name="Event.Actor.Left" xml:space="preserve"><value>{0}: עזיבת השולחן.</value></data>
@@ -227,6 +234,7 @@
   <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0}: חזרה לסדר היוזמה במקום {1}.</value></data>
   <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0}: כניסה לסדר היוזמה במקום {1}.</value></data>
   <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, פגיעה ב-{3}.</value></data>
+  <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, פגיעה קריטית. המטרה: {3}.</value></data>
   <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: התקפה {1} מול דרגת שריון {2}, ללא פגיעה ב-{3}.</value></data>
   <data name="Event.Hazard.NeedsNumber" xml:space="preserve"><value>{0}: עבור {1} צריך להקליד מספר, ולכן לא נעשה דבר.</value></data>
   <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} — הצלה מוצלחת, חצי נזק.</value></data>

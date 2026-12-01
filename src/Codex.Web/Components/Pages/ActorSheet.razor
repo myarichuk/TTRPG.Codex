@@ -702,13 +702,15 @@ else
 
     /// <summary>An action's roll: an attack is a check like any other (the sheet's roll mode counts); damage is its own dice.</summary>
     private Task RollActionAsync(ActionRoll roll) =>
-        RollWithBonusesAsync(roll.Expression ?? rollMode + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc);
+        RollWithBonusesAsync(roll.Expression ?? rollMode + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
+            // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
+            roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true);
 
     private static string Plus(int bonus) => bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString();
 
     // The sheet's bonuses for the next roll (the tray's ticks) and the always-on dice join the roll; what a ticked one spends is paid first,
     // and a roll that cannot pay is not made. The ticks it took are cleared; one that did not fit stays.
-    private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null)
+    private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false)
     {
         var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames);
         if (!await RollBonusTray.PayAsync(built.Applied, SpendOnSheet, BonusNames))
@@ -721,7 +723,7 @@ else
         // What a ticked bonus spent may have emptied its pool: the boxes say so now, not at the next edit.
         bonusOffers = OptInsOfSheet();
         rollBonuses.Keep(bonusOffers);
-        await RollExpressionAsync(built.Expression, built.Label, dc);
+        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal);
         await EndBonusConditionsAsync(built.Applied);
     }
 
@@ -739,7 +741,7 @@ else
         }
     }
 
-    private async Task RollExpressionAsync(string expression, string label, int? dc = null)
+    private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false)
     {
         if (actor == null || currentUserId == null) return;
         var request = new RollRequest(label, 0);
@@ -747,7 +749,7 @@ else
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null)
         {
-            await live.EnqueueAsync(new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc));
+            await live.EnqueueAsync(new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal));
             lastRoll = TableVisibility.OwnLast(live.Snapshot.RollLog, actor.Id, request.Label, currentUserId);
             lastRollShared = lastRoll != null;
         }
@@ -1509,7 +1511,10 @@ else
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null && live.HasActor(actor.Id))
         {
-            var command = new MakeRollCommand(actor.Id, currentUserId, request);
+            // A Strike made from the roll widget names its weapon as an input: noted as nonlethal when that weapon has the system's trait.
+            var weaponId = request.Inputs.GetValueOrDefault("weapon")?.ToString();
+            var nonlethal = !string.IsNullOrEmpty(weaponId) && resolver.Resolve("weapon", weaponId) is { } weapon && system.Vitals?.Nonlethal?.Marks(weapon.Properties) == true;
+            var command = new MakeRollCommand(actor.Id, currentUserId, request, Nonlethal: nonlethal);
             await live.EnqueueAsync(command);
             sheetRoll = command.Rolled;
             sheetRollEntry = command.Entry;

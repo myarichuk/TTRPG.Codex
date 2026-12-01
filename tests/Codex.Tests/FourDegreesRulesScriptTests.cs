@@ -317,6 +317,120 @@ public sealed class FourDegreesRulesScriptTests : IDisposable
         Assert.Equal(en, Said(Damaged(System.Localize("he"), Sheet(hp: 0), 4, 0)));
     }
 
+    // ---- Avoiding death, the knock-out's initiative move, and nonlethal blows (the scripts' intents; the table's side is in FourDegreesDyingTableTests) ----
+
+    private static Dictionary<string, object> WithHeroPoints(Dictionary<string, object> sheet, int points)
+    {
+        sheet["heroPoints"] = (long)points;
+        return sheet;
+    }
+
+    private static IReadOnlyList<SheetIntent> Blow(Dictionary<string, object> sheet, double before, double after, double dealt = 4, bool critical = false, bool nonlethal = false, double max = 20, bool player = true)
+    {
+        var fields = new List<(string, object?)> { ("dealt", dealt), ("before", before), ("after", after), ("max", max), ("critical", critical), ("died", false), ("pool", "HP"), ("player", player) };
+        if (nonlethal) fields.Add(("nonlethal", true));
+        return SheetEvents.Handle(System, NullEntryResolver.Instance, sheet, SheetEvent.Of("damaged", fields.ToArray()));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 5, 0, "initiative before=current|offer moment=avoidDeath|condition add=Dying value=1")] // knocked out: it moves, and may spend its points
+    [InlineData(2, 0, 5, 0, "initiative before=current|offer moment=avoidDeath|condition add=Dying value=3")] // wounded 2 makes dying 3
+    [InlineData(0, 2, 0, 0, "offer moment=avoidDeath|condition add=Dying value=3")] // a hit while dying: a rise
+    [InlineData(0, 3, 0, 0, "offer moment=avoidDeath|condition remove=Dying|condition remove=Doomed|kill")] // a rise that kills is offered too
+    [InlineData(0, 0, 0, 0, "offer moment=avoidDeath|condition add=Dying value=1")] // already at 0 and not dying: dying starts, but nobody was reduced to 0 now
+    public void Damaged_OffersAvoidingDeath_ForEveryRiseOfTheDyingValue_WhenThePlayerHasAHeroPoint(int wounded, int dying, int before, int after, string expected)
+    {
+        var intents = Blow(WithHeroPoints(Sheet(dying: dying, wounded: wounded, hp: after), 2), before, after);
+
+        Assert.Equal(expected, string.Join("|", Said(intents)));
+    }
+
+    [Fact]
+    public void Damaged_OffersNothing_WithNoHeroPoint_ForMassiveDamage_OrWhenTheValueDoesNotRise()
+    {
+        Assert.DoesNotContain("offer", Blow(Sheet(dying: 2, hp: 0), 0, 0).Select(i => i.Kind));
+        Assert.DoesNotContain("offer", Blow(WithHeroPoints(Sheet(hp: 5), 1), 5, 0, dealt: 40).Select(i => i.Kind));
+        Assert.Contains("kill", Blow(WithHeroPoints(Sheet(hp: 5), 1), 5, 0, dealt: 40).Select(i => i.Kind));
+        Assert.Empty(Blow(WithHeroPoints(Sheet(hp: 8), 1), 12, 8));
+    }
+
+    [Theory]
+    [InlineData(10, "log key=Recovery check args=[DC 11,Failure]|offer moment=avoidDeath|condition add=Dying value=2")] // a failure raises it
+    [InlineData(1, "log key=Recovery check args=[DC 11,Critical failure]|offer moment=avoidDeath|condition add=Dying value=3")]
+    [InlineData(11, "log key=Recovery check args=[DC 11,Success]|condition remove=Dying|condition add=Wounded by=1")] // a success is no rise
+    public void TurnStart_FailedRecoveryChecks_OfferAvoidingDeath_ASuccessDoesNot(int face, string expected)
+    {
+        var sheet = WithHeroPoints(Sheet(dying: 1), 1);
+
+        Assert.Equal(expected, string.Join("|", Said(TurnStart(System, sheet, new SequenceDiceSource(new[] { face })))));
+        Assert.DoesNotContain("offer", Said(TurnStart(System, Sheet(dying: 1), new SequenceDiceSource(new[] { 1 }))).Select(s => s.Split(' ')[0]));
+    }
+
+    [Fact]
+    public void TurnStart_AFailureThatKills_StillOffersIt()
+    {
+        var intents = TurnStart(System, WithHeroPoints(Sheet(dying: 3), 1), new SequenceDiceSource(new[] { 2 }));
+
+        Assert.Equal(new[] { "log", "offer", "condition", "condition", "kill" }, intents.Select(i => i.Kind));
+    }
+
+    [Fact]
+    public void AvoidDeath_SpendsAllTheHeroPoints_AndLosesDyingWithNoWounded_OrSaysThereAreNone()
+    {
+        var spent = SheetEvents.Handle(System, NullEntryResolver.Instance, WithHeroPoints(Sheet(dying: 2, wounded: 1), 3), SheetEvent.Of("avoidDeath"));
+        var alreadyClear = SheetEvents.Handle(System, NullEntryResolver.Instance, WithHeroPoints(Sheet(wounded: 1), 2), SheetEvent.Of("avoidDeath"));
+        var none = SheetEvents.Handle(System, NullEntryResolver.Instance, Sheet(dying: 2), SheetEvent.Of("avoidDeath"));
+
+        Assert.Equal(new[] { "set track=heroPoints to=0", "condition remove=Dying" }, Said(spent));
+        Assert.Equal(new[] { "set track=heroPoints to=0" }, Said(alreadyClear)); // nothing to lose: the rise was taken back, and wounded is not touched
+        Assert.Equal(new[] { "log key=No hero points" }, Said(none));
+    }
+
+    [Theory]
+    [InlineData(5, 0, "initiative before=current|condition add=Unconscious")] // brought to 0 by a nonlethal blow: unconscious, no dying, and it moves
+    [InlineData(0, 0, "condition add=Unconscious")] // already at 0 (set by hand) and not dying: still no dying, and nobody was reduced now
+    public void Damaged_ANonlethalBlow_LeavesTheCreatureUnconscious_WithNoDying(int before, int after, string expected)
+    {
+        Assert.Equal(expected, string.Join("|", Said(Blow(Sheet(hp: 0), before, after, nonlethal: true))));
+    }
+
+    [Fact]
+    public void Damaged_ANonlethalBlow_OnAnAlreadyUnconsciousCreature_AddsNothing_ADyingOneRises_AndMassiveDamageKills()
+    {
+        Assert.Empty(Blow(Sheet(hp: 0, conditions: "Unconscious"), 0, 0, nonlethal: true));
+        Assert.Equal("condition add=Dying value=3", string.Join("|", Said(Blow(Sheet(dying: 2, hp: 0), 0, 0, nonlethal: true))));
+        Assert.Equal(new[] { "log", "condition", "condition", "kill" }, Blow(Sheet(hp: 5), 5, 0, dealt: 40, nonlethal: true).Select(i => i.Kind));
+        Assert.Empty(Blow(Sheet(hp: 6), 12, 6, nonlethal: true)); // still on its feet
+    }
+
+    [Fact]
+    public void AKnockOutThatKillsAtOnce_StillMoves_SoTakingTheOfferLeavesItMoved_ButMassiveDamageMovesNothing()
+    {
+        // Wounded 3 makes the knock-out dying 4: dead. The move is made all the same, and the offer comes with it.
+        var intents = Blow(WithHeroPoints(Sheet(hp: 0, wounded: 3), 1), 5, 0);
+
+        Assert.Equal(new[] { "initiative", "offer", "condition", "condition", "kill" }, intents.Select(i => i.Kind));
+        Assert.DoesNotContain("initiative", Blow(Sheet(hp: 5), 5, 0, dealt: 40).Select(i => i.Kind));
+    }
+
+    [Fact]
+    public void OnlyAPlayerCharacterMovesInTheInitiative_ACreatureThatIsNoneIsKnockedOutInPlace()
+    {
+        Assert.Equal("condition add=Unconscious", string.Join("|", Said(Blow(Sheet(hp: 0), 5, 0, nonlethal: true, player: false))));
+        Assert.DoesNotContain("initiative", Blow(Sheet(hp: 0), 5, 0, player: false).Select(i => i.Kind));
+    }
+
+    [Fact]
+    public void TheSystemsNewWords_AreInTheContract_AndTheOfferIsAMomentNoSheetOrPartyBarShows()
+    {
+        Assert.Contains("initiative", SheetEvents.IntentKinds);
+        Assert.Contains("offer", SheetEvents.TableKinds);
+        Assert.Equal("Unconscious", System.Vitals!.Down!.Condition);
+        Assert.Equal("nonlethal", System.Vitals.Nonlethal!.Trait);
+        Assert.Empty(SheetEvents.Problems(System));
+        Assert.Empty(SystemScripts.Problems(System));
+    }
+
     // ---- Knocked out and dead ----
 
     private static VitalsView Creature(int hp, bool player) =>

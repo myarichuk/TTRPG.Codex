@@ -331,6 +331,11 @@ public class DiceConventions
     /// has no degree, and a roll against a DC is only a pass or a miss.</summary>
     public string? CheckRoll { get; set; }
 
+    /// <summary>What a critical hit multiplies the damage by when the table rolls the damage itself (a hazard's attack), as a whole number of 2 or more (<c>2</c>: double
+    /// damage). A hit is critical when the outcome of <see cref="CheckRoll"/> it reached is marked <c>critical</c>. Null: the table leaves the damage as rolled and only tells
+    /// the system's damaged handler that the hit was critical. Has no effect without <see cref="CheckRoll"/>.</summary>
+    public int? CriticalDamage { get; set; }
+
     /// <summary>The top face of <see cref="Check"/> (20 for <c>1d20</c>), or null when it is not written as dice (<c>NdS</c>).</summary>
     public int? CheckTopFace() =>
         System.Text.RegularExpressions.Regex.Match(Check ?? string.Empty, @"^\s*\d*[dD](?<faces>\d+)").Groups["faces"] is { Success: true } faces
@@ -373,11 +378,39 @@ public class VitalsRules
     /// held effects ending with it. Null: the table has no concentration.</summary>
     public ConcentrationRules? Concentration { get; set; }
 
+    /// <summary>Nonlethal damage: the table's damage input offers a Nonlethal tick, the damaged event carries it (<c>ev.nonlethal</c>), and a creature brought to zero by a
+    /// nonlethal blow is knocked out instead of dying (it gets <see cref="DownRules.Condition"/> even when it would die at zero). Null: no such option.</summary>
+    public NonlethalRules? Nonlethal { get; set; }
+
     /// <summary>Rests the table offers, by name; a slot pool's <c>recoversOn</c> names one of these.</summary>
     public List<RestRule> Rests { get; set; } = new();
 
     public RestRule? FindRest(string name) =>
         Rests.Find(r => string.Equals(r.Name, name, System.StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>Nonlethal damage (<c>vitals.nonlethal</c>).</summary>
+public class NonlethalRules
+{
+    /// <summary>The trait (a weapon's <c>traits</c> entry, any case) that makes a Strike nonlethal. The Nonlethal tick of the damage input starts ticked after a Strike
+    /// with such a weapon. Empty: no weapon does, and the tick is only the game master's.</summary>
+    public string? Trait { get; set; }
+
+    /// <summary>The weapon property that lists its traits (a list, or text split at commas). Default <c>traits</c>.</summary>
+    public string Property { get; set; } = "traits";
+
+    /// <summary>Whether a weapon with these properties has the nonlethal <see cref="Trait"/>.</summary>
+    public bool Marks(IReadOnlyDictionary<string, object>? properties)
+    {
+        if (string.IsNullOrWhiteSpace(Trait) || properties == null || !properties.TryGetValue(Property, out var held)) return false;
+        var words = held switch
+        {
+            string text => text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
+            System.Collections.IEnumerable items => items.Cast<object?>().Select(i => i?.ToString()?.Trim() ?? string.Empty).Where(w => w.Length > 0).ToArray(),
+            _ => Array.Empty<string>()
+        };
+        return words.Contains(Trait.Trim(), StringComparer.OrdinalIgnoreCase);
+    }
 }
 
 /// <summary>What reaching zero on the primary resource does.</summary>
@@ -609,7 +642,10 @@ public sealed class MomentDefinition
     public string? OnSet { get; set; }
 
     /// <summary><c>party</c> (the default): a time of the table, offered to the whole party on the console and on each sheet. <c>actor</c>: one
-    /// creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at.</summary>
+    /// creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at. <c>offer</c>: a choice a script
+    /// puts to the creature's owner and the GM, in place of what an event just did to it (the handler returns <c>offer: { moment }</c>): its button is on the creature's
+    /// table card, and only while that change is still the creature's last. Pressing it undoes the handler's own changes (not the damage that came before), then runs
+    /// the <c>events:</c> handler of the same name. It has no button on the sheet, and is no time of the table.</summary>
     public string Scope { get; set; } = "party";
 
     /// <summary>A condition of the system: the button shows only while it holds on the sheet. Empty: always.</summary>
@@ -621,6 +657,9 @@ public sealed class MomentDefinition
 
     /// <summary>Whether this moment is one creature's own act (<see cref="Scope"/> is <c>actor</c>).</summary>
     public bool IsActorScoped => string.Equals(Scope, "actor", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether this moment is a choice a script offers after an event (<see cref="Scope"/> is <c>offer</c>).</summary>
+    public bool IsOffer => string.Equals(Scope, "offer", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>One way to roll again (<c>rerolls:</c>): what it is called, what it costs, and which of the two rolls counts. Names no game: a system says

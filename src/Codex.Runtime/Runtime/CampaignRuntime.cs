@@ -398,11 +398,28 @@ public sealed class CampaignRuntime : IAsyncDisposable
     // The last change each creature took from an undoable command: its pools and conditions just before and just after.
     private readonly Dictionary<string, UndoPoint> _undo = new();
 
-    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After);
+    // Order: the initiative order as it was before and after the change, when the change moved someone in it (a knock-out takes its place before the turn it fell in), so
+    // undoing the blow takes the move back too.
+    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null);
+
+    /// <summary>One place in the initiative order as an undo point keeps it: who holds it, and the roll and tiebreak that put them there. Whether they have acted is not kept:
+    /// the turns move on after a change, and taking it back must not take a turn back with it.</summary>
+    private sealed record Seat(string ActorId, int Roll, int TieBreak);
+
+    // Flags: the turn state and whether they had acted of the participants that change altered those for (a knock-out is moved ahead as having acted, its delay ended), as they were before.
+    private sealed record OrderChange(IReadOnlyList<Seat> Before, IReadOnlyList<Seat> After, IReadOnlyDictionary<string, (TurnState State, bool HasActed)> Flags);
+
+    private Dictionary<string, (TurnState State, bool HasActed)>? FlagsNow() =>
+        _activeEncounter?.Participants.ToDictionary(p => p.ActorId, p => (p.State, p.HasActed), StringComparer.Ordinal);
+
+    /// <summary>Set by <see cref="Undo"/>: the creature's change had moved the order, and the order was not put back because someone was moved since.</summary>
+    internal bool OrderNotRestored { get; private set; }
+
+    private List<Seat>? OrderNow() => _activeEncounter?.Participants.Select(p => new Seat(p.ActorId, p.InitiativeRoll, p.TieBreak)).ToList();
 
     // An event's intents can change the sheet as well (a slot track, the sheet's conditions), so the state a change is undone to
     // includes the sheet, compared and put back key by key for the keys the change touched.
-    private sealed record ActorState(Dictionary<string, int> Pools, List<ActiveEffect> Effects, Dictionary<string, object>? Sheet = null)
+    internal sealed record ActorState(Dictionary<string, int> Pools, List<ActiveEffect> Effects, Dictionary<string, object>? Sheet = null)
     {
         public static ActorState Of(Entity entity, ActorDocument? doc = null) => new(
             entity.Has<ResourcePoolComponent>() ? new Dictionary<string, int>(entity.Get<ResourcePoolComponent>().Pools) : new Dictionary<string, int>(),
@@ -469,6 +486,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
             }
         }
 
+        OrderNotRestored = point.Order is { } moved && !RestoreOrder(moved);
+
         // Taking a reroll back gives the roll its chance again: the first roll is no longer marked as rerolled. Both rolls stay in the log.
         if (_rerollPoints.Remove(actorId, out var rerolled) && ReferenceEquals(rerolled.Point, point))
         {
@@ -477,8 +496,159 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         _undo.Remove(actorId);
+        _offers.Remove(actorId);
         _dirtyActorIds.Add(actorId);
         return kind;
+    }
+
+    /// <summary>Puts the order back as a change found it, when nobody has been moved since (the order is still as the change left it). The turn stays with whoever is acting
+    /// now, and who has acted is left alone: only the places, and the rolls that hold them, come back.</summary>
+    private bool RestoreOrder(OrderChange change)
+    {
+        if (_activeEncounter is not { } encounter || OrderNow() is not { } now || !now.SequenceEqual(change.After)) return false;
+        var acting = encounter.TurnIndex >= 0 && encounter.TurnIndex < encounter.Participants.Count ? encounter.Participants[encounter.TurnIndex] : null;
+        var byId = encounter.Participants.ToDictionary(p => p.ActorId, StringComparer.Ordinal);
+        var restored = new List<EncounterParticipant>();
+        foreach (var seat in change.Before)
+        {
+            if (!byId.TryGetValue(seat.ActorId, out var participant)) continue;
+            participant.InitiativeRoll = seat.Roll;
+            participant.TieBreak = seat.TieBreak;
+            if (change.Flags.TryGetValue(seat.ActorId, out var was)) (participant.State, participant.HasActed) = was;
+            restored.Add(participant);
+        }
+
+        encounter.Participants.Clear();
+        encounter.Participants.AddRange(restored);
+        encounter.TurnIndex = acting == null ? 0 : Math.Max(0, encounter.Participants.IndexOf(acting));
+        MarkEncounterDirty();
+        return true;
+    }
+
+    // ---- Offers: a change the player may take in place of (a script's `offer` intent) ----
+
+    // What the event handler changed to the creature, kept while the change is still its last: the state just before the handler ran (after the table's own damage) and just after.
+    private sealed record OfferRecord(string Moment, ActorState Before, ActorState After);
+
+    private readonly Dictionary<string, string> _notedOffers = new();
+    private readonly Dictionary<string, OfferRecord> _pendingOffers = new();
+    private readonly Dictionary<string, (UndoPoint Point, OfferRecord Offer)> _offers = new();
+
+    /// <summary>The creature's pools, conditions and sheet as they are now, or null when it is not at the table.</summary>
+    internal ActorState? StateOf(string actorId) => _actorEntities.TryGetValue(actorId, out var entity) ? ActorState.Of(entity, GetActorDocument(actorId)) : null;
+
+    /// <summary>A handler's <c>offer</c> intent for the creature came back (<see cref="TableEvents"/>): the offer is made when the event ends (<see cref="CompleteOffer"/>).</summary>
+    internal void NoteOffer(string actorId, string moment) => _notedOffers[actorId] = moment;
+
+    /// <summary>Forgets an offer noted for a creature by an event that did not finish.</summary>
+    internal void ForgetOfferNote(string actorId) => _notedOffers.Remove(actorId);
+
+    /// <summary>The event on the creature is over: when its handler offered something, what the handler changed is kept from <paramref name="before"/> (the state when the event
+    /// began) to now, and joins the creature's next undo point (<see cref="ApplyUndoably(string, string, Action)"/>).</summary>
+    internal void CompleteOffer(string actorId, ActorState? before)
+    {
+        if (!_notedOffers.Remove(actorId, out var moment) || before == null || StateOf(actorId) is not { } after) return;
+        _pendingOffers[actorId] = new OfferRecord(moment, before, after);
+    }
+
+    // The offer still stands: it is on the creature's last change, and nothing has changed the creature since.
+    private bool OfferStands(string actorId, Entity entity) =>
+        _offers.TryGetValue(actorId, out var held) && _undo.TryGetValue(actorId, out var point) && ReferenceEquals(held.Point, point) && UndoableKind(actorId, entity) != null;
+
+    /// <summary>The moments the creature may take in place of its last change now (their buttons on its card): at most one, from the event that made that change.</summary>
+    internal IReadOnlyList<string> OffersOf(string actorId, Entity entity) =>
+        OfferStands(actorId, entity) ? new[] { _offers[actorId].Offer.Moment } : Array.Empty<string>();
+
+    /// <summary>Takes the offer back for the creature: the handler's own changes are undone (the pools, conditions and sheet keys it changed, and nothing of what came before
+    /// or after it: the damage, the turn's drops), so the caller can raise the moment's event in their place. False, and nothing changed, when the offer is gone or is
+    /// another moment's: two people may press it, and the second finds it taken.</summary>
+    internal bool TakeOffer(string actorId, string moment, out bool deathUndone)
+    {
+        deathUndone = false;
+        if (!_actorEntities.TryGetValue(actorId, out var entity) || !OfferStands(actorId, entity)) return false;
+        var offer = _offers[actorId].Offer;
+        if (!string.Equals(offer.Moment, moment, StringComparison.OrdinalIgnoreCase)) return false;
+        // The handler killed the creature (its dead condition came with it): what that ended on other creatures does not come back with it.
+        var dead = System?.Vitals?.Down?.DeadCondition;
+        deathUndone = dead != null && offer.After.Effects.Any(e => string.Equals(e.EffectId, dead, StringComparison.OrdinalIgnoreCase))
+                      && !offer.Before.Effects.Any(e => string.Equals(e.EffectId, dead, StringComparison.OrdinalIgnoreCase));
+
+        if (!entity.Has<ResourcePoolComponent>()) entity.Set(new ResourcePoolComponent());
+        var pools = entity.Get<ResourcePoolComponent>().Pools;
+        foreach (var key in offer.Before.Pools.Keys.Union(offer.After.Pools.Keys).ToList())
+        {
+            var had = offer.Before.Pools.TryGetValue(key, out var was);
+            var has = offer.After.Pools.TryGetValue(key, out var now);
+            if (had == has && was == now) continue;
+            if (had) pools[key] = was;
+            else pools.Remove(key);
+        }
+
+        if (!entity.Has<ActiveEffectsComponent>()) entity.Set(new ActiveEffectsComponent());
+        var effects = entity.Get<ActiveEffectsComponent>().Effects;
+        foreach (var effect in offer.After.Effects.Where(e => !offer.Before.Effects.Contains(e))) effects.Remove(effect);
+        foreach (var effect in offer.Before.Effects.Where(e => !offer.After.Effects.Contains(e))) effects.Add(effect);
+
+        if (_actorDocs.TryGetValue(actorId, out var doc))
+        {
+            foreach (var key in offer.After.SheetKeysChangedFrom(offer.Before))
+            {
+                if (offer.Before.Sheet!.TryGetValue(key, out var held)) doc.Sheet[key] = held;
+                else doc.Sheet.Remove(key);
+                SheetKeyWritten(actorId, key);
+            }
+        }
+
+        _offers.Remove(actorId);
+        _dirtyActorIds.Add(actorId);
+        return true;
+    }
+
+    /// <summary>Puts the creature's pools, conditions and sheet keys back as <paramref name="state"/> had them (a choice that turned out to do nothing is taken back whole).</summary>
+    internal void RestoreState(string actorId, ActorState state)
+    {
+        if (!_actorEntities.TryGetValue(actorId, out var entity)) return;
+        var now = ActorState.Of(entity, GetActorDocument(actorId));
+        state.Restore(entity);
+        if (_actorDocs.TryGetValue(actorId, out var doc) && state.Sheet != null)
+        {
+            foreach (var key in now.SheetKeysChangedFrom(state))
+            {
+                if (state.Sheet.TryGetValue(key, out var held)) doc.Sheet[key] = held;
+                else doc.Sheet.Remove(key);
+                SheetKeyWritten(actorId, key);
+            }
+        }
+
+        _dirtyActorIds.Add(actorId);
+    }
+
+    /// <summary>Moves a creature in the initiative order to directly before whoever is acting now (a knock-out: <c>getting-knocked-out</c>), and keeps the turn on the one acting.
+    /// Nothing moves when no encounter runs, the creature is not in the order, it is the one acting, or it already stands directly before (the one before the first
+    /// acts last in the round, so it is directly before it as well). The roll and tiebreak of the creature are those of the acting one, and the tiebreaks of that roll made
+    /// to follow the order (<see cref="FixTieOrder"/>), as when a delayed creature acts. Returns the creature moved, or false.</summary>
+    internal bool MoveBeforeCurrent(string actorId)
+    {
+        if (_activeEncounter is not { } encounter) return false;
+        var index = encounter.Participants.FindIndex(p => p.ActorId == actorId);
+        if (index < 0 || encounter.TurnIndex < 0 || encounter.TurnIndex >= encounter.Participants.Count) return false;
+
+        var current = encounter.Participants[encounter.TurnIndex];
+        var count = encounter.Participants.Count;
+        if (current.ActorId == actorId || index == (encounter.TurnIndex + count - 1) % count) return false;
+
+        var participant = encounter.Participants[index];
+        // A knocked-out creature no longer delays or readies, and its place is now before the turn that is on: it has had its turn, as when a delayed creature acts.
+        participant.State = TurnState.Normal;
+        participant.HasActed = true;
+        encounter.Participants.RemoveAt(index);
+        encounter.Participants.Insert(encounter.Participants.IndexOf(current), participant);
+        participant.InitiativeRoll = current.InitiativeRoll;
+        participant.TieBreak = current.TieBreak;
+        FixTieOrder(encounter, current.InitiativeRoll);
+        encounter.TurnIndex = encounter.Participants.IndexOf(current);
+        MarkEncounterDirty();
+        return true;
     }
 
     /// <summary>The creature's last change as an identity, while it can still be taken back; null otherwise. A hazard keeps it to know, later, that this damage is still the
@@ -497,19 +667,33 @@ public sealed class CampaignRuntime : IAsyncDisposable
     {
         var target = GetEntity(actorId);
         var before = target is { } t ? ActorState.Of(t, GetActorDocument(actorId)) : null;
+        var orderBefore = OrderNow();
+        var flagsBefore = FlagsNow();
         _rerollInFlight = null;
+        _pendingOffers.Remove(actorId);
         changes();
         var rerolled = _rerollInFlight;
         _rerollInFlight = null;
         if (target is { IsAlive: true } changed && before != null)
         {
             var after = ActorState.Of(changed, GetActorDocument(actorId));
-            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0)
+            var orderAfter = OrderNow();
+            OrderChange? moved = null;
+            if (orderBefore != null && orderAfter != null && flagsBefore != null && FlagsNow() is { } flagsAfter && !orderBefore.SequenceEqual(orderAfter))
             {
-                var point = new UndoPoint(kind, before, after);
+                moved = new OrderChange(orderBefore, orderAfter,
+                    flagsBefore.Where(f => flagsAfter.TryGetValue(f.Key, out var now) && now != f.Value).ToDictionary(f => f.Key, f => f.Value, StringComparer.Ordinal));
+            }
+
+            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null)
+            {
+                var point = new UndoPoint(kind, before, after, moved);
                 _undo[actorId] = point;
                 if (rerolled is { } r && r.ActorId == actorId) _rerollPoints[actorId] = (point, r.Old);
                 else _rerollPoints.Remove(actorId);
+                // An offer the change's event made rides on the point that is the creature's last change: the outer one, not a turn drop's that came first.
+                if (_pendingOffers.Remove(actorId, out var offer)) _offers[actorId] = (point, offer);
+                else _offers.Remove(actorId);
             }
         }
 
@@ -551,6 +735,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _pendingSheetWrites.Remove(actorId);
         _pendingSheetKeys.Remove(actorId);
         _undo.Remove(actorId);
+        _offers.Remove(actorId);
+        _pendingOffers.Remove(actorId);
+        _notedOffers.Remove(actorId);
         // What it held up by concentrating, and what was counted on its turns, end with it leaving the table (R4).
         if (World.EndHeldBy(actorId).Count > 0)
         {
@@ -775,6 +962,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         participant.TurnStarted = true;
+        participant.TurnStartedAt = DateTime.UtcNow;
         if (_actorEntities.ContainsKey(participant.ActorId))
         {
             TableRules.StaysAfterExpiry(this, World.AdvanceTurn(participant.ActorId, EffectExpiry.StartOfTurn));
@@ -1233,7 +1421,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 live.Id,
                 live.Round,
                 live.TurnIndex,
-                live.Participants.Select(p => new ParticipantSnapshot(p.ActorId, p.InitiativeRoll, p.TieBreak, p.State, p.HasActed)).ToArray(),
+                live.Participants.Select(p => new ParticipantSnapshot(p.ActorId, p.InitiativeRoll, p.TieBreak, p.State, p.HasActed, p.TurnStartedAt)).ToArray(),
                 live.LocationId,
                 live.PreparedEncounterId);
         }
@@ -1250,7 +1438,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
             IReadOnlyList<string>? sheetConditions = _actorDocs.TryGetValue(actorId, out var doc)
                 ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey).ToArray()
                 : null;
-            actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions);
+            actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions,
+                OffersOf(actorId, entity));
         }
 
         _snapshot = new RuntimeSnapshot(

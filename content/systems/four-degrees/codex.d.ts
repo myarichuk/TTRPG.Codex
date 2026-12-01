@@ -8,7 +8,7 @@ export type ValueKey = "senseDc" | "speed" | "level" | "stage" | "specialization
 export type ConditionName = "Blinded" | "Broken" | "Clumsy" | "Concealed" | "Confused" | "Controlled" | "Dazzled" | "Deafened" | "Doomed" | "Drained" | "Dying" | "Encumbered" | "Enfeebled" | "Fascinated" | "Fatigued" | "Fleeing" | "Friendly" | "Frightened" | "Grabbed" | "Helpful" | "Hidden" | "Hostile" | "Immobilized" | "Indifferent" | "Invisible" | "Observed" | "Off-guard" | "Paralyzed" | "Persistent Damage" | "Petrified" | "Prone" | "Quickened" | "Restrained" | "Sickened" | "Slowed" | "Stunned" | "Stupefied" | "Unconscious" | "Undetected" | "Unfriendly" | "Unnoticed" | "Wounded";
 export type FunctionName = "degree" | "rankBonus" | "typeRank" | "raised";
 export type RollKey = "degreeCheck" | "companionStrike" | "strike";
-export type EventType = "turnStart" | "turnEnd" | "damaged" | "healed" | "heroicRecovery" | "sessionStart" | "dailyPrep";
+export type EventType = "turnStart" | "turnEnd" | "damaged" | "healed" | "heroicRecovery" | "avoidDeath" | "sessionStart" | "dailyPrep";
 export type Plain = number | string | boolean | null;
 
 /** One pick of the list "trinkets" (Trinkets): the entry's id and its per-pick fields. */
@@ -83,6 +83,10 @@ export type Intent =
   | { endConcentration: { actor?: string } }
   /** A tally the table keeps beside the sheet (death saves). */
   | { counter: { key: string; to: number; actor?: string } | { key: string; by: number; actor?: string } | { key: string; clear: true; actor?: string } }
+  /** The creature takes its place in the initiative order directly before whoever is acting now (a knock-out). Nothing happens when it is the one acting or is not in the order. */
+  | { initiative: { before: "current"; actor?: string } }
+  /** What this handler did to the creature may be taken in place of: the named moment (a declared moment of scope offer) is a button on its table card while this is its last change. */
+  | { offer: { moment: "avoidDeath" } }
   ;
 
 /** A function's result: a number, or one with its working. */
@@ -97,3 +101,4 @@ export type Handler = (ev: Event, sheet: Sheet, ctx: Context) => Intent[];
 //   rules.js#onDamaged: the damaged handler (Handler)
 //   rules.js#onHealed: the healed handler (Handler)
 //   rules.js#onHeroicRecovery: the heroicRecovery handler (Handler)
+//   rules.js#onAvoidDeath: the avoidDeath handler (Handler)

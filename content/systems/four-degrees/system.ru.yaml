@@ -98,6 +98,7 @@ moments:
   catchBreath: Короткая передышка
   sessionStart: Начало сессии
   heroicRecovery: Героическое спасение
+  avoidDeath: "Избежать смерти: потратить все очки героизма"
 
 entityTypes:
   ancestry:
@@ -291,6 +292,7 @@ entityTypes:
       disarm: { label: Обезвреживание }
       trigger: { label: Что её запускает }
       duration: { label: Длительность }
+      attackBonus: { label: Бонус атаки }
       saveAttribute: { label: Спасбросок }
       saveDc: { label: Сложность спасброска }
       onSave: { label: При успешном спасброске }
@@ -365,6 +367,7 @@ values:
   damaged: Получен урон
   healed: Лечение
   Heroic recovery: Героическое спасение
+  "Avoid death: spend all hero points": "Избежать смерти: потратить все очки героизма"
   Spends all hero points: Тратит все очки героизма
   Massive damage: Массивный урон
   No hero points: Нет очков героизма

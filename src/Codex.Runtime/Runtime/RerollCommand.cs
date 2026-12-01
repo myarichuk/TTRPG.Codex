@@ -184,7 +184,8 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                     Kept = result.Kept.ToList(),
                     Dropped = result.Dropped.ToList(),
                     Modifier = result.Modifier,
-                    CheckDieIndex = result.CheckDieIndex
+                    CheckDieIndex = result.CheckDieIndex,
+                    Nonlethal = old.Nonlethal
                 };
                 // Against the same number as the first roll, so its degree is worked out again.
                 CheckGrading.Apply(entry, system, runtime.Resolver, runtime.LiveSheetOf(doc), replay.Dc);

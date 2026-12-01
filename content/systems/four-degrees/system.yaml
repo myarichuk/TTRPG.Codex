@@ -350,6 +350,7 @@ entityTypes:
       - { key: disarm,        label: Disarm,       type: Collection, category: Disable, description: "Ways to make it safe, the same shape, plus successes (how many it takes) and triggersOn (the outcomes that set it off)." }
       - { key: trigger,       label: Trigger,      type: LongText,   category: Trigger }
       - { key: duration,      label: Duration,     type: Text,       category: Trigger }
+      - { key: attackBonus,   label: Attack bonus, type: Number,     category: Effect, description: "A hazard that makes an attack against armor class: its attack bonus. A critical hit deals double damage. Empty: no attack." }
       - { key: saveAttribute, label: Save,         type: Text,       category: Effect, description: "The attribute of the saving throw. Empty: no save." }
       - { key: saveDc,        label: Save DC,      type: Number,     category: Effect }
       - { key: onSave,        label: On a save,    type: Dropdown,   category: Effect, options: [half, none] }
@@ -362,7 +363,7 @@ entityTypes:
       disable: { routes: disarm }
       trigger: trigger
       duration: duration
-      effect:  { save: saveAttribute, saveDc: saveDc, onSave: onSave, damage: damage, area: area, text: effect }
+      effect:  { attack: attackBonus, save: saveAttribute, saveDc: saveDc, onSave: onSave, damage: damage, area: area, text: effect }
       reset:   reset
       level:   level
 
@@ -438,6 +439,10 @@ moments:
   - { key: sessionStart, label: Session start }
   # One creature's own act, not a time of the table: a button on its sheet while it is dying (instant-death, hero-points).
   - { key: heroicRecovery, label: Heroic recovery, scope: actor, while: Dying, note: Spends all hero points }
+  # The choice to spend all hero points when the dying value would rise (hero-points: "you can do this when your dying condition would increase"). The script offers
+  # it (offer { moment: avoidDeath }) after every rise, for a creature with a hero point; it is a button on the creature's table card while that rise is still its last
+  # change, and pressing it takes the rise back (the damage stays) and runs the handler below in its place. No button on the sheet.
+  - { key: avoidDeath, label: "Avoid death: spend all hero points", scope: offer }
 
 # What the table does at zero hit points (rules getting-knocked-out and death-rule). A player character at 0 is knocked out: unconscious, not
 # dead; most other creatures die there, and the GM can revive a significant one. Healing above 0 wakes a creature (the Revive button brings
@@ -451,12 +456,18 @@ vitals:
     deadCondition: Dead
     instantDeathAtMax: false
     nonPlayersDieAtZero: true
+  # Nonlethal damage (getting-knocked-out; step-4-reduce-hit-points; the weapon trait Nonlethal): the damage input offers a Nonlethal tick, which a Strike with a
+  # weapon that has the trait starts ticked. A creature brought to 0 by such a blow is knocked out (Unconscious), not killed, even one that would die at 0;
+  # rules.js does the rest (no Dying, and the initiative move). Damage of twice the maximum still kills (instant-death names no exception).
+  nonlethal:
+    trait: nonlethal
 
 # Events the table raises. The recovery check at the start of a turn of a dying creature is a script (dying-rule): it rolls a flat check,
 # moves the dying value by the degree, and kills at the value the creature dies at. Damage and healing raise damaged and healed after the
 # table's own rules, which the scripts read (getting-knocked-out, dying-rule, wounded, instant-death). Heroic recovery is a button for the
 # player, not an automatic spend: the rule lets a player spend the points when the dying value would rise, and the table cannot ask in
-# time, so the GM undoes the hit and the player presses the button. A session begins with 1 hero point (starting-hero-points);
+# time, so the script offers the choice (the avoidDeath moment) after the rise, as a button on the creature's card that takes the rise back; the
+# Heroic recovery button of the sheet stays for a creature that is already dying. A session begins with 1 hero point (starting-hero-points);
 # the points left at the end of a session are lost, and setting the track to 1 does the same.
 events:
   turnStart: { script: rules.js#onTurnStart }
@@ -466,6 +477,7 @@ events:
   damaged: { script: rules.js#onDamaged }
   healed: { script: rules.js#onHealed }
   heroicRecovery: { script: rules.js#onHeroicRecovery }
+  avoidDeath: { script: rules.js#onAvoidDeath }
   sessionStart:
     - { intents: [{ set: { track: heroPoints, to: 1 } }] }
   # The daily preparations replenish all the focus points (focus-spells).
@@ -690,6 +702,8 @@ dice:
   initiative: 1d20
   check: 1d20
   checkRoll: degreeCheck
+  # A critical hit deals double damage (critical-hits; step-4-degree-of-success). The table applies it to the damage it rolls itself (a hazard's attack).
+  criticalDamage: 2
 
 functions:
   degree: { formula: "(total, dc, natural) => min(3, max(0, (total >= dc + 10 ? 3 : total >= dc ? 2 : total > dc - 10 ? 1 : 0) + (natural == 20 ? 1 : natural == 1 ? -1 : 0)))" }

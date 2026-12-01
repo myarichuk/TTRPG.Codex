@@ -234,6 +234,7 @@ Dice conventions the runtime uses when it needs to roll something for a system.
 | `initiative` | text (a number is text too) | The dice the combat console rolls for initiative. Default `1d20`. |
 | `check` | text (a number is text too) | The dice for an ordinary check. The sheet's check buttons roll a d20; the Actions panel reads this die's top face to decide whether an action's `critical` face is worth showing. |
 | `checkRoll` | text (a number is text too) | The key of a `rolls:` entry that grades a check against a DC (its inputs `bonus` and `target`): the outcome its `outcomes` reach for the total and the natural die is the check's degree (`criticalSuccess`, `success`...). Null: a check has no degree, and a roll against a DC is only a pass or a miss. |
+| `criticalDamage` | whole number | What a critical hit multiplies the damage by when the table rolls the damage itself (a hazard's attack), as a whole number of 2 or more (`2`: double damage). A hit is critical when the outcome of CheckRoll it reached is marked `critical`. Null: the table leaves the damage as rolled and only tells the system's damaged handler that the hit was critical. Has no effect without CheckRoll. |
 | `initiativeBonus` | text (a number is text too) | The derived field (see `sheetRules.derived`) added to an initiative roll, e.g. an `initiative` field with the formula `mod(dex)`. Null: the bare die. |
 | `initiativeTieBreak` | text (a number is text too) | Attribute whose score breaks initiative ties (higher first). Null: ties fall to actor id. |
 
@@ -282,6 +283,7 @@ What happens to a creature's vitals at the table (`vitals:` in system.yaml): dro
 | `exhaustion` | [ExhaustionRules](#exhaustionrules) | Exhaustion as a level counter. Null: none (an exhaustion condition, if listed, is an ordinary condition). |
 | `hitDice` | [HitDiceRules](#hitdicerules) | A pool of hit dice spent to heal during a rest. Null: none. |
 | `concentration` | [ConcentrationRules](#concentrationrules) | Concentration: a condition a creature keeps while it holds an effect up, a save when it is hurt, and the held effects ending with it. Null: the table has no concentration. |
+| `nonlethal` | [NonlethalRules](#nonlethalrules) | Nonlethal damage: the table's damage input offers a Nonlethal tick, the damaged event carries it (`ev.nonlethal`), and a creature brought to zero by a nonlethal blow is knocked out instead of dying (it gets Condition even when it would die at zero). Null: no such option. |
 | `rests` | list of [RestRule](#restrule) | Rests the table offers, by name; a slot pool's `recoversOn` names one of these. |
 
 ## DownRules
@@ -355,6 +357,15 @@ Holding an effect up by concentrating (most 5e spells with a duration).
 | `saveAttribute` | text (a number is text too) | Required: the attribute whose save keeps concentration when the creature takes damage (5e: "con"). |
 | `minimumDc` | whole number | The save's difficulty: half the damage taken, never below MinimumDc or above MaximumDc. |
 | `maximumDc` | whole number | The highest the save's difficulty goes, however much damage was taken. Default 30. |
+
+## NonlethalRules
+
+Nonlethal damage (`vitals.nonlethal`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `trait` | text (a number is text too) | The trait (a weapon's `traits` entry, any case) that makes a Strike nonlethal. The Nonlethal tick of the damage input starts ticked after a Strike with such a weapon. Empty: no weapon does, and the tick is only the game master's. |
+| `property` | text (a number is text too) | The weapon property that lists its traits (a list, or text split at commas). Default `traits`. |
 
 ## RestRule
 
@@ -1530,7 +1541,7 @@ A moment the system declares: a named time at which feature counters refill (`re
 | `key` | text (a number is text too) | Required: the moment's name. It may not repeat a rest's name, `initiative`, `dawn` or `manual`, nor another moment's. |
 | `label` | text (a number is text too) | The moment's name as the app shows it; `key` when empty. |
 | `onSet` | text (a number is text too) | The key of an `input` value of a sheet kind. Setting that value on the sheet fires the moment. |
-| `scope` | text (a number is text too) | `party` (the default): a time of the table, offered to the whole party on the console and on each sheet. `actor`: one creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at. |
+| `scope` | text (a number is text too) | `party` (the default): a time of the table, offered to the whole party on the console and on each sheet. `actor`: one creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at. `offer`: a choice a script puts to the creature's owner and the GM, in place of what an event just did to it (the handler returns `offer: { moment }`): its button is on the creature's table card, and only while that change is still the creature's last. Pressing it undoes the handler's own changes (not the damage that came before), then runs the `events:` handler of the same name. It has no button on the sheet, and is no time of the table. |
 | `while` | text (a number is text too) | A condition of the system: the button shows only while it holds on the sheet. Empty: always. |
 | `note` | text (a number is text too) | A short line shown beside the moment's button on the sheet, for what it does that the engine cannot read from its handler (a script). Shown through the system's own translations (`values`). |
 

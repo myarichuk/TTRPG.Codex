@@ -73,11 +73,11 @@ public static class VitalsHandlers
     /// damage while already at zero is a failed save (two for a critical hit). A concentrating creature that is hurt owes a save
     /// (half the damage, within the rule's bounds), unless it went down or died, which ends its concentration.
     /// </summary>
-    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical)
+    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false)
     {
         var s = new Scratch(system, view);
         var concentrating = s.IsConcentrating;
-        var report = DamageCore(s, poolName, amount, damageType, isCritical);
+        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal);
         if (!concentrating || report.Dealt <= 0 || poolName != s.Primary) return s.Done(report);
 
         if (report.Died || report.WentDown || s.IsDown)
@@ -94,7 +94,9 @@ public static class VitalsHandlers
         return s.Done(report with { ConcentrationDc = dc });
     }
 
-    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical)
+    /// <param name="nonlethal">A nonlethal blow (<c>vitals.nonlethal</c>) knocks out a creature that would die at zero (<see cref="DownRules.NonPlayersDieAtZero"/>): it is
+    /// left down, with the down condition, as a player character is. Damage past the maximum still kills when <see cref="DownRules.InstantDeathAtMax"/> says so.</param>
+    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal)
     {
         if (amount <= 0) return DamageReport.Nothing;
 
@@ -125,7 +127,7 @@ public static class VitalsHandlers
         if (s.IsDead) return new DamageReport(amount, dealt, absorbed, modifier, false, false, 0);
 
         var overflow = -next;
-        if ((down.InstantDeathAtMax && max is > 0 && overflow >= max.Value) || (!s.IsPlayer && down.NonPlayersDieAtZero))
+        if ((down.InstantDeathAtMax && max is > 0 && overflow >= max.Value) || (!s.IsPlayer && down.NonPlayersDieAtZero && !nonlethal))
         {
             s.Kill();
             return new DamageReport(amount, dealt, absorbed, modifier, true, true, 0);
