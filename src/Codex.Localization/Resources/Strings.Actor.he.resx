@@ -259,6 +259,8 @@
   <data name="Actor.Sheet.Inventory" xml:space="preserve"><value>ציוד</value></data>
   <data name="Actor.Sheet.Carried" xml:space="preserve"><value>משא: {0}</value></data>
   <data name="Actor.Sheet.CarriedOf" xml:space="preserve"><value>משא: {0} מתוך {1}</value></data>
+  <data name="Actor.Sheet.CarriedEncumbered" xml:space="preserve"><value>משא: {0}. עומס יתר מעל {1}.</value></data>
+  <data name="Actor.Sheet.CarriedLimits" xml:space="preserve"><value>משא: {0}. עומס יתר מעל {1}. המשא המרבי הוא {2}.</value></data>
   <data name="Actor.Sheet.History" xml:space="preserve"><value>היסטוריה</value></data>
   <data name="Actor.Sheet.Said" xml:space="preserve"><value>דברים שנאמרו</value></data>
   <data name="Actor.Sheet.InNotes" xml:space="preserve"><value>בהערות</value></data>
@@ -426,6 +428,7 @@
   <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>{0} מציין תכונת הטלת לחשים אבל אין לו טבלת הטלת לחשים, ולכן אין לו תאי לחשים או לחשים מוכנים.</value></data>
   <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: נבחרו {1} מעבר לרקע, אבל {2} נותן {3}. זן או הישג עשויים לתת עוד.</value></data>
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: נשאים {1:0.##} מתוך {2} שאפשר לשאת.</value></data>
+  <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: המשקל של {1} הוא "{2}", אי אפשר לחבר אותו, ולכן הוא נחשב כאפס.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: נבחרו {1}, אבל בדרגה הזו מותרים רק {2}.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: בקניית נקודות הציונים נעים בין {1} ל-{2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>קניית נקודות: נוצלו {0} מתוך {1} נקודות.</value></data>

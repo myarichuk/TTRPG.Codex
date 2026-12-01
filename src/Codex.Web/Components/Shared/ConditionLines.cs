@@ -9,8 +9,16 @@ public sealed record ValuedCondition(string Name, string Key, int? Max);
 
 /// <summary>A condition or spell effect that holds, for a list: the rules' name, its value when it has one (null for an unvalued one), the conditions that bring
 /// it (<see cref="From"/>: empty for one that only the sheet or the table holds), and whether it is held on its own (<see cref="Listed"/>): one that is not
-/// has no remove button, since it ends when its source does.</summary>
-public sealed record ConditionLine(string Name, int? Value, IReadOnlyList<string>? From = null, bool Listed = true);
+/// has no remove button, since it ends when its source does. <see cref="Derived"/> is one the sheet's own numbers bring (carried Bulk over the limit): it
+/// is not listed and has no source condition, so it says where it comes from in words and has no remove button.</summary>
+public sealed record ConditionLine(string Name, int? Value, IReadOnlyList<string>? From = null, bool Listed = true, bool Derived = false)
+{
+    /// <summary>Whether another condition brings it (the line says "from" those); a derived line is told apart by <see cref="Derived"/>, not by this.</summary>
+    public bool Implied => !Listed && !Derived && From is { Count: > 0 };
+
+    /// <summary>Whether a table's read-only list shows this line beside the stored statuses: one another condition brings, or one the sheet's numbers bring.</summary>
+    public bool ShownBeside => Implied || Derived;
+}
 
 /// <summary>One entry of the condition picker: what is typed (the name in the reader's language), what the list says beside it, and whether it is a spell effect.</summary>
 public sealed record PickOption(string Name, string Shown, string Value, bool SpellEffect);
@@ -47,7 +55,7 @@ public static class ConditionLines
         foreach (var held in SheetConditions.Holding(system, sheet))
         {
             int? value = valued.ContainsKey(held.Name) ? (int)held.Value : null;
-            lines.Add(new ConditionLine(held.Name, value, held.From, held.Listed));
+            lines.Add(new ConditionLine(held.Name, value, held.From, held.Listed, held.Derived));
         }
 
         // Exhaustion held only by vitals.exhaustion (no conditionEffects entry) is not in Of; its level in the sheet is its record.

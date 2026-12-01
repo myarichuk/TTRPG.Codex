@@ -932,17 +932,65 @@ public class InventoryRules
     /// <summary>The item property holding one item's weight; the sheet adds them up, times their quantities.</summary>
     public string WeightProperty { get; set; } = "weight";
 
+    /// <summary>How the weight of an item is read when the item property is text (a printed Bulk: <c>2</c>, <c>L</c>, <c>-</c>) rather than a number. None (the default):
+    /// <see cref="WeightProperty"/> is a number and the sheet adds it up, as before. When set, it replaces <see cref="WeightProperty"/>.</summary>
+    public InventoryWeightRules? Weight { get; set; }
+
     /// <summary>The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone.</summary>
     public string? WeightUnit { get; set; }
 
     /// <summary>A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit.</summary>
     public string? Capacity { get; set; }
 
+    /// <summary>A limit under <see cref="Capacity"/>: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is
+    /// at or below it. None: nothing is derived from what is carried.</summary>
+    public InventoryEncumbrance? Encumbered { get; set; }
+
     /// <summary>The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the
     /// choice <c>rune.{id}</c> (<c>"ledge-axe|equipped:1,rune.edge-1:1"</c>). While the item is equipped, the rune's <c>modifiers</c> reach the sheet
     /// as typed modifiers (on a weapon, <c>attack</c> and <c>damage</c> reach that weapon alone), its <c>extraDice</c> add copies of the weapon's
     /// damage dice, and its <c>slots</c>, <c>group</c> and <c>appliesTo</c> are checked. None: the item carries no runes.</summary>
     public string? RuneType { get; set; }
+}
+
+/// <summary>
+/// How a weight that an item prints as text counts toward what is carried (<see cref="InventoryRules.Weight"/>). A number is that much. The light word counts
+/// as a light item, and <see cref="InventoryLight.Per"/> light items make 1 (the light items of the whole load are counted, then divided, and the remainder is
+/// dropped). A negligible word counts nothing, and so does an empty or missing value. A value that is none of these is reported once, by item, and counts nothing.
+/// Each item's weight is for one of it; its quantity multiplies it.
+/// </summary>
+public class InventoryWeightRules
+{
+    /// <summary>The item property holding the weight as text. Default <c>weight</c>.</summary>
+    public string Property { get; set; } = "weight";
+
+    /// <summary>The word for a light item, and how many make 1. None: no word means light.</summary>
+    public InventoryLight? Light { get; set; }
+
+    /// <summary>Words that count for nothing (a dash for an item that weighs next to nothing). Compared without regard to case.</summary>
+    public List<string> Negligible { get; set; } = new();
+}
+
+/// <summary>The light item of <see cref="InventoryWeightRules"/>: its word, and how many of them make 1.</summary>
+public class InventoryLight
+{
+    /// <summary>The word an item prints for light (<c>L</c>). Compared without regard to case.</summary>
+    public string Value { get; set; } = "L";
+
+    /// <summary>How many light items make 1; 1 or more. Default 10.</summary>
+    public int Per { get; set; } = 10;
+}
+
+/// <summary>A limit on what is carried that brings a condition (<see cref="InventoryRules.Encumbered"/>).</summary>
+public class InventoryEncumbrance
+{
+    /// <summary>A formula for the greatest weight carried without the condition ("5 + mod(str)"); carrying more brings it. A load of exactly this is not over it.
+    /// Attribute scores in the formula are the character's totals.</summary>
+    public string Above { get; set; } = string.Empty;
+
+    /// <summary>The condition that holds while the load is over the limit, as the system's <c>conditions</c> name it. Its modifiers and what it implies apply
+    /// wherever conditions do; it is never stored, so it cannot be removed by hand, and a GM who also lists it by hand has it once.</summary>
+    public string Condition { get; set; } = string.Empty;
 }
 
 /// <summary>How ability scores are generated and adjusted.</summary>

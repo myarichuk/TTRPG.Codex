@@ -292,7 +292,7 @@ entityTypes:
       - { key: level,          label: Level, type: Number, description: "The item level, where the book prints one. Empty: level 0." }
       - { key: ammunition,     label: Ammunition, type: Text, description: "For a ranged weapon: the ammunition it uses, with the quantity, price and Bulk as the book prints them." }
   # Gear is the carried equipment that is neither armor nor a weapon: the adventuring gear, the alchemical items (bombs, elixirs and tools), the assistive items and barding. A character carries it through the inventory, which lists this type.
-  # The sheet reads no Bulk, so `bulk` is the text the book prints, as the weapon's is.
+  # `bulk` is the text the book prints, as the weapon's is; the sheet adds it up (the inventory's `weight` setting).
   - type: gear
     label: Gear
     pluralLabel: Gear
@@ -569,6 +569,7 @@ conditionEffects:
   Dying:
     value: { max: 4 }
     implies: [Unconscious]
+  # Rules entry `bulk-limits`: clumsy 1 and -10 feet to every Speed. The sheet holds it by itself while the carried Bulk is over 5 plus the Strength modifier (inventory.encumbered).
   Encumbered:
     implies: [{ condition: Clumsy, value: 1 }]
     modifiers:
@@ -771,6 +772,17 @@ sheetRules:
     label: Gear
     types: [armor, weapon, gear, magic-item]
     runeType: rune
+    # Bulk (rules entries `bulk-values`, `bulk-limit`, `bulk-limits`). An item prints its Bulk as text on its `bulk` property: a number, `L` for light, a dash for negligible, or nothing.
+    # The sheet adds them up: a number counts as that much, ten light items count as 1 and fractions round down (9 light items are 0, 11 are 1: the light items of the whole load are
+    # counted, then divided), a negligible or missing Bulk counts nothing. A quantity multiplies the Bulk of one.
+    # Carrying more than 5 plus the Strength modifier makes the character encumbered (clumsy 1 and -10 feet to Speed, conditionEffects below); the sheet holds the condition by itself
+    # while the load is over that, and not at exactly that. More than 10 plus the Strength modifier cannot be carried, and the sheet says so. Both read the Strength modifier with boosts.
+    # Not done: the Bulk of coins (`bulk-of-coins`: the sheet keeps no coin count), the Bulk conversions of other sizes (`bulk-conversions-for-different-sizes`), negligible items
+    # carried "in vast numbers" (the GM's call) and the 5-foot floor of a Speed with a penalty.
+    weight: { property: bulk, light: { value: L, per: 10 }, negligible: ["—", "-"] }
+    weightUnit: Bulk
+    capacity: "10 + mod(str)"
+    encumbered: { above: "5 + mod(str)", condition: Encumbered }
 
   # Armor: its base and Dexterity up to its cap, then the rank in what is worn (the armor list below).
   armorClass:

@@ -31,6 +31,39 @@ public static class YamlValues
         return result;
     }
 
+    /// <summary>
+    /// <see cref="NormalizeMap(IDictionary{string, object}?)"/> for an entry whose type declares Text and LongText fields: a property named in
+    /// <paramref name="textKeys"/> holds the text the pack printed, so a scalar stays a string even when it reads like a number (<c>"2"</c>, <c>2</c>,
+    /// <c>"0"</c>, <c>"true"</c>). A Number field, and a property no field names, is read as before.
+    /// </summary>
+    public static Dictionary<string, object> NormalizeMap(IDictionary<string, object>? map, IReadOnlySet<string>? textKeys)
+    {
+        if (textKeys == null || textKeys.Count == 0) return NormalizeMap(map);
+        var result = new Dictionary<string, object>();
+        if (map == null) return result;
+
+        foreach (var (key, value) in map)
+        {
+            var normalized = textKeys.Contains(key) ? NormalizeText(value) : Normalize(value);
+            if (normalized != null)
+            {
+                result[key] = normalized;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>The value of a Text field: a scalar as the text it was written as (a number in invariant form), anything else (a list, a map) as <see cref="Normalize"/>.</summary>
+    public static object? NormalizeText(object? value) => value switch
+    {
+        null => null,
+        string s => s,
+        bool b => b ? "true" : "false",
+        int or long or double or float or decimal => Convert.ToString(value, CultureInfo.InvariantCulture),
+        _ => Normalize(value)
+    };
+
     public static object? Normalize(object? value)
     {
         switch (value)

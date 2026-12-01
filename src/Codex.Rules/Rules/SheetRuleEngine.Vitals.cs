@@ -69,13 +69,28 @@ public sealed partial class SheetRuleEngine
             CheckRunes(rules, entry, choices, result);
         }
 
-        // What it all weighs, and how much the character can carry (F24).
-        result.CarriedWeight = result.Inventory.Sum(i => (ToDouble(i.Entry.Properties.GetValueOrDefault(rules.WeightProperty)) ?? 0) * i.Quantity);
+        // What it all weighs, and how much the character can carry (F24). The limits' formulas read the attribute totals (boosts and increases included), as the
+        // armor strength check does, so they are right on a sheet no recompute has written the totals onto.
+        result.CarriedWeight = CarriedWeightOf(rules, result.Inventory, result.Warnings);
+        // A system that names neither a text weight nor an encumbrance limit (srd5e) reads the sheet as stored, exactly as before.
+        var limits = rules.Weight != null || rules.Encumbered != null ? WithAttributeTotals(sheet) : sheet;
+        if (rules.Encumbered is { Above.Length: > 0 } encumbrance)
+        {
+            try
+            {
+                result.EncumberedAbove = EvaluateFormula(limits, FormulaContext(limits), encumbrance.Above);
+            }
+            catch (Exception)
+            {
+                result.Warnings.Add(FormulaError(rules.Key, $"{rules.Label} encumbrance"));
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(rules.Capacity))
         {
             try
             {
-                result.CarryingCapacity = EvaluateFormula(sheet, FormulaContext(sheet), rules.Capacity);
+                result.CarryingCapacity = EvaluateFormula(limits, FormulaContext(limits), rules.Capacity);
             }
             catch (Exception)
             {

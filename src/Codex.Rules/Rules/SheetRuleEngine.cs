@@ -168,6 +168,13 @@ public sealed class SheetEvaluation
     /// <summary>How much the character can carry, when the system says (<see cref="InventoryRules.Capacity"/>).</summary>
     public long? CarryingCapacity { get; set; }
 
+    /// <summary>The greatest weight carried without the condition <see cref="InventoryRules.Encumbered"/> names, when the system says; null when it names none or the
+    /// formula cannot be worked out.</summary>
+    public long? EncumberedAbove { get; set; }
+
+    /// <summary>Whether <see cref="CarriedWeight"/> is over <see cref="EncumberedAbove"/> (strictly: a load at the limit is not).</summary>
+    public bool IsEncumbered => EncumberedAbove is { } above && CarriedWeight > above;
+
     /// <summary>Things worth a look that never stop a save (armor the class isn't trained in). A choice the player has not made is one:
     /// <see cref="SheetRuleEngine.ChoicePendingKey"/>.</summary>
     public List<RuleViolation> Warnings { get; } = new();
@@ -405,7 +412,11 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         StripGranted(sheet);
         ApplyInherited(sheet);
         ApplyAttributeTotals(sheet);
+        // What is carried may bring a condition (inventory.encumbered): worked out before what conditions grant, so the one recompute shows it everywhere. An attribute is
+        // never a granted field (an actor field may not share its key), so the Strength it reads here is the one the grants leave alone.
+        ApplyCarriedConditions(sheet);
         ApplyGranted(sheet);
+
         // The evaluation and the track maxima read the same links: what a linked sheet's rules work out is worked out once for both.
         var links = new SheetModel.LinkCache();
         var evaluation = Evaluate(sheet, linked, links);

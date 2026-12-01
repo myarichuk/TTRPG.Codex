@@ -190,6 +190,9 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
         var weapons = Entries("weapon").ToList();
         Assert.Equal(83, weapons.Count);
 
+        // All 83 are carried at once (far more than anyone can lift), which would make the character encumbered (clumsy 1 lowers the ranged attacks). This test pins what each weapon does by
+        // itself, so the encumbrance limit is switched off for this one system object (the test's own copy); FourDegreesBulkTests pins the limit.
+        _system.SheetRules!.Inventory!.Encumbered = null;
         var evaluation = Engine().Recompute(Warden(4, weapons.Select(w => $"{w.Id}|equipped:1").ToArray()));
 
         Assert.Equal(83, evaluation.Actions.Count);
@@ -269,15 +272,15 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
 
     /// <summary>
     /// The gear of chapter 6b is carried through the sheet's inventory like armor and weapons: a pick of a `gear` entry resolves, raises no violation or warning (a bomb has no weapon `use` map, so it makes no Strike), and
-    /// changes no number the armor and weapons set. The sheet sums only a numeric weight property (`weightProperty`), and four-degrees names none: the Bulk of the gear is the text the book prints (`L` is light, ten of
-    /// which are 1 Bulk), so the sheet shows the item and its printed Bulk and adds nothing up (no number of the sheet depends on it, so none is asserted: the checks are what the sheet does compute, the inventory, its quantities, the Strikes and the armor class).
+    /// changes no number the armor and weapons set (a load this light is under the encumbered limit). The Bulk of the gear is the text the book prints (`L` is light, ten of which are 1 Bulk); the sheet adds it up
+    /// (<c>FourDegreesBulkTests</c> pins the sum and the limits), and the checks here are what the sheet computes besides: the inventory, its quantities, the Strikes and the armor class.
     /// </summary>
     [Fact]
-    public void AGearItemIsCarriedOnTheSheet_WithItsPrintedBulk_AndTheSheetSumsNoBulk()
+    public void AGearItemIsCarriedOnTheSheet_WithItsPrintedBulk_AndChangesNoOtherNumber()
     {
         var gear = Entries("gear").ToDictionary(e => e.Id);
         Assert.Contains("gear", _system.SheetRules!.Inventory!.Types);
-        Assert.Null(_system.SheetRules.Inventory.Capacity);
+        Assert.Equal("bulk", _system.SheetRules.Inventory.Weight!.Property);
         var picks = new[] { "backpack|equipped:1", "wheelchair", "rope-50-feet", "lesser-acid-flask|qty:3", "clothing-explorer-s" };
 
         var carrying = Engine().Recompute(Warden(2, picks.Append("breastplate|equipped:1").ToArray()));
@@ -287,10 +290,13 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
         Assert.Equal(new[] { "backpack", "wheelchair", "rope-50-feet", "lesser-acid-flask", "clothing-explorer-s", "breastplate" }, carrying.Inventory.Select(i => i.Entry.Id));
         Assert.All(carrying.Inventory.Take(5), i => Assert.Equal("gear", i.Entry.Type));
         Assert.Equal(3, carrying.Inventory.Single(i => i.Entry.Id == "lesser-acid-flask").Quantity);
-        // The printed Bulk is on the entry as the book writes it (a wheelchair 2, a bomb L, a backpack none), and the sheet adds none of it.
-        Assert.Equal("2", gear["wheelchair"].Properties["bulk"].ToString());
+        // The printed Bulk is on the entry as the book writes it, always as text (a wheelchair "2", a bomb "L", a backpack none). The load is the wheelchair 2 and the breastplate 2, and 5 light items
+        // (the rope, 3 flasks, the clothing) that are 0 Bulk: 4, under the limit of 7 (Strength +2).
+        Assert.Equal("2", Assert.IsType<string>(gear["wheelchair"].Properties["bulk"]));
         Assert.Equal("L", gear["lesser-acid-flask"].Properties["bulk"]);
         Assert.False(gear["backpack"].Properties.ContainsKey("bulk"));
+        Assert.Equal(4, carrying.CarriedWeight);
+        Assert.False(carrying.IsEncumbered);
         // No Strike for a bomb (it has no weapon `use` map), and the armor class is the armor's alone.
         Assert.DoesNotContain(carrying.Actions, a => a.Entry.Id == "lesser-acid-flask");
         Assert.Equal(bare.ArmorClass!.Total, carrying.ArmorClass!.Total);
