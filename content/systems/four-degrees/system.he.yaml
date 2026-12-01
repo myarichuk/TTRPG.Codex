@@ -98,6 +98,7 @@ moments:
   catchBreath: הפוגה קצרה
   sessionStart: תחילת מפגש
   heroicRecovery: התאוששות הרואית
+  avoidDeath: "הימנעות ממוות: הוצאת כל נקודות הגבורה"
 
 entityTypes:
   ancestry:
@@ -291,6 +292,7 @@ entityTypes:
       disarm: { label: נטרול }
       trigger: { label: מה מפעיל אותה }
       duration: { label: משך }
+      attackBonus: { label: בונוס תקיפה }
       saveAttribute: { label: הצלה }
       saveDc: { label: דרגת קושי להצלה }
       onSave: { label: בהצלה מוצלחת }
@@ -365,6 +367,7 @@ values:
   damaged: נפגע
   healed: ריפוי
   Heroic recovery: התאוששות הרואית
+  "Avoid death: spend all hero points": "הימנעות ממוות: הוצאת כל נקודות הגבורה"
   Spends all hero points: מוציא את כל נקודות הגבורה
   Massive damage: נזק מסיבי
   No hero points: אין נקודות גבורה

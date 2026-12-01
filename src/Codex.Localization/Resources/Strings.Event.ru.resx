@@ -80,6 +80,13 @@
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0} бросает инициативу: {1}.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0} выходит из порядка инициативы.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0} не было в порядке инициативы.</value></data>
+  <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: новое место в порядке инициативы, прямо перед текущим ходом.</value></data>
+  <data name="Event.Offer.Taken" xml:space="preserve"><value>{0}: выбор — «{1}».</value></data>
+  <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: то, что смерть прекратила у других существ (концентрацию, эффекты, считаемые по его ходам), не возвращается. Восстановите это вручную.</value></data>
+  <data name="Event.Offer.NotAButton" xml:space="preserve"><value>{0}: «{1}» — выбор, который стол предлагает после изменения, поэтому отдельной кнопкой он быть не может.</value></data>
+  <data name="Event.Offer.NotAnOffer" xml:space="preserve"><value>{0}: правило предложило «{1}», но такого выбора в этой системе нет, поэтому ничего не предложено.</value></data>
+  <data name="Event.Undo.OrderKept" xml:space="preserve"><value>{0}: порядок инициативы не возвращён, потому что с тех пор кого-то переместили.</value></data>
+  <data name="Event.Offer.Gone" xml:space="preserve"><value>{0}: этот выбор больше недоступен, потому что с тех пор что-то изменилось.</value></data>
   <data name="Event.Encounter.Ended" xml:space="preserve"><value>Столкновение закончилось через {0, plural, one{# раунд} few{# раунда} many{# раундов} other{# раунда}}.</value></data>
   <data name="Event.Encounter.None" xml:space="preserve"><value>Не было столкновения, которое можно завершить.</value></data>
   <data name="Event.Actor.Left" xml:space="preserve"><value>{0} покидает стол.</value></data>
@@ -227,6 +234,7 @@
   <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0} возвращается в порядок инициативы на {1}.</value></data>
   <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0} вступает в порядок инициативы на {1}.</value></data>
   <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: атака {1} против КД {2}, {3} задет(а).</value></data>
+  <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: атака {1} против КД {2}, критическое попадание. Цель: {3}.</value></data>
   <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: атака {1} против КД {2}, {3} не задет(а).</value></data>
   <data name="Event.Hazard.NeedsNumber" xml:space="preserve"><value>{0}: для {1} нужно ввести число, поэтому ничего не сделано.</value></data>
   <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} проходит спасбросок и получает половину.</value></data>

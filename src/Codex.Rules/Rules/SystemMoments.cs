@@ -21,7 +21,7 @@ public enum MomentKind
 /// <summary>A named time at which counters refill and the system's event handler of the same name runs. <see cref="OnSet"/>:
 /// for a declared moment, the input value whose being set fires it. <see cref="ActorOnly"/>: one creature's own act (a sheet button), no time
 /// of the table; <see cref="While"/>: the condition the button waits for.</summary>
-public sealed record SystemMoment(string Key, string Label, MomentKind Kind, string? OnSet = null, bool ActorOnly = false, string? While = null, string? Note = null)
+public sealed record SystemMoment(string Key, string Label, MomentKind Kind, string? OnSet = null, bool ActorOnly = false, string? While = null, string? Note = null, bool OfferOnly = false)
 {
     public bool IsRest => Kind == MomentKind.Rest;
 }
@@ -50,8 +50,8 @@ public static class SystemMoments
             if (!string.IsNullOrWhiteSpace(declared.Key) && !moments.Any(m => Same(m.Key, declared.Key)))
             {
                 moments.Add(new SystemMoment(declared.Key, string.IsNullOrWhiteSpace(declared.Label) ? declared.Key : declared.Label, MomentKind.Declared, string.IsNullOrWhiteSpace(declared.OnSet) ? null : declared.OnSet,
-                    declared.IsActorScoped, string.IsNullOrWhiteSpace(declared.While) ? null : declared.While,
-                    string.IsNullOrWhiteSpace(declared.Note) ? null : declared.Note));
+                    declared.IsActorScoped || declared.IsOffer, string.IsNullOrWhiteSpace(declared.While) ? null : declared.While,
+                    string.IsNullOrWhiteSpace(declared.Note) ? null : declared.Note, declared.IsOffer));
             }
         }
 
@@ -93,6 +93,8 @@ public static class SystemMoments
     /// <c>while</c>, that condition holds on the sheet.</summary>
     public static bool Offered(SystemDefinition? system, IReadOnlyDictionary<string, object> sheet, string moment)
     {
+        // A moment a script offers (scope: offer) is a button of the table card while its change stands, never of the sheet.
+        if (Find(system, moment) is { OfferOnly: true }) return false;
         if (!Matters(system, sheet, moment)) return false;
         if (system == null || Find(system, moment)?.While is not { } condition) return true;
         return SheetConditions.Holding(system, sheet).Any(h => Same(h.Name, condition));

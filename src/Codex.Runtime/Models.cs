@@ -562,6 +562,10 @@ public class RollLogEntry
     /// <summary>The system's reroll (<see cref="SystemRerollDefinition.Key"/>) this roll is the result of; null for a roll that is not a reroll.</summary>
     public string? RerollKey { get; set; }
 
+    /// <summary>Whether the roll is the attack or damage of a weapon with the system's nonlethal trait (<c>vitals.nonlethal.trait</c>). The table's damage input starts with
+    /// its Nonlethal tick set after the acting creature's latest roll was one. False for every other roll, and for entries from before this existed.</summary>
+    public bool Nonlethal { get; set; }
+
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 }
 
@@ -626,6 +630,9 @@ public class EncounterParticipant
     /// <summary>Their start-of-turn effects have already ticked this round, so handing the turn back to
     /// them (after someone acted ahead of them, or after a step back) doesn't tick them twice.</summary>
     public bool TurnStarted { get; set; }
+
+    /// <summary>When their turn last began (<see cref="TurnStarted"/> was last set); null before any turn of theirs has begun. The damage input reads only the rolls made since.</summary>
+    public DateTime? TurnStartedAt { get; set; }
 
     public TurnState State { get; set; } = TurnState.Normal;
 }

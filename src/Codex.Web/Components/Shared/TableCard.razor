@@ -97,6 +97,19 @@
         </ul>
     }
 
+    @* A choice a script offered about the creature's last change (avoiding death by spending hero points): for its owner and the GM, while that change is still its last. *@
+    @if (CanAct && State?.Offers is { Count: > 0 } offers)
+    {
+        <div class="d-flex flex-wrap gap-1" data-testid="table-card-offers">
+            @foreach (var moment in offers)
+            {
+                var offered = moment;
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="@($"table-offer-{offered}")"
+                             OnClick="() => Send(new TakeOfferCommand(Actor.Id, offered))">@(SystemMoments.Find(Definition, offered)?.Label ?? offered)</CodexButton>
+            }
+        </div>
+    }
+
     @if (Full)
     {
         var stats = Stats().ToList();
@@ -544,7 +557,9 @@
         // What a ticked bonus spends is the table's to take; a refused spend rolls nothing.
         if (!await RollBonusTray.PayAsync(built.Applied, SpendAsync, BonusNames)) return;
         tray.Used(built.Applied);
-        await Send(new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc));
+        // The attack and the damage of a weapon with the system's nonlethal trait are noted in the log, so the damage input that follows starts with its Nonlethal tick set.
+        var nonlethal = roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && Definition?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true;
+        await Send(new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal));
         // A bonus that ends a condition takes it off the creature, when it has it.
         foreach (var condition in RollBonusLive.ToEnd(built.Applied, State)) await Send(new RemoveStatusEffectCommand(Actor.Id, condition));
     }

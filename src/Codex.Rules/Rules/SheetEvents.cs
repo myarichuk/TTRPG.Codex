@@ -60,15 +60,23 @@ public static partial class SheetEvents
     public const string AskKind = "ask";
     public const string LogKind = "log";
 
+    /// <summary><c>initiative { before: "current" }</c>: the creature takes its place in the initiative order directly before whoever is acting now (a knock-out). Nothing
+    /// happens when it is the one acting, is not in the order, or no encounter runs. Undone with the change that made it.</summary>
+    public const string InitiativeKind = "initiative";
+
+    /// <summary><c>offer { moment }</c>: what this handler did to the creature may be taken in place of, by a declared moment of scope <c>offer</c> that the creature's owner
+    /// or the GM presses while the change is still the creature's last. Taking it undoes the handler's own changes only, then raises the moment's event.</summary>
+    public const string OfferKind = "offer";
+
     public static readonly IReadOnlyList<string> IntentKinds = new[]
     {
         "adjust", "set", "mark", "clear", "condition", "roll", "ask", "log",
-        VitalsHandlers.KillKind, VitalsHandlers.EndConcentrationKind, VitalsHandlers.CounterKind
+        VitalsHandlers.KillKind, VitalsHandlers.EndConcentrationKind, VitalsHandlers.CounterKind, InitiativeKind, OfferKind
     };
 
     /// <summary>The intents the table does to a creature rather than to its sheet (<see cref="VitalsHandlers"/>): <c>kill</c>,
-    /// <c>endConcentration</c> and <c>counter</c>.</summary>
-    public static readonly IReadOnlyList<string> TableKinds = new[] { VitalsHandlers.KillKind, VitalsHandlers.EndConcentrationKind, VitalsHandlers.CounterKind };
+    /// <c>endConcentration</c>, <c>counter</c>, <c>initiative</c> and <c>offer</c>.</summary>
+    public static readonly IReadOnlyList<string> TableKinds = new[] { VitalsHandlers.KillKind, VitalsHandlers.EndConcentrationKind, VitalsHandlers.CounterKind, InitiativeKind, OfferKind };
 
     /// <summary>The intents an event can be on its own: changes to the sheet.</summary>
     public static readonly IReadOnlyList<string> DirectKinds = new[] { "adjust", "set", "mark", "clear", "condition" };

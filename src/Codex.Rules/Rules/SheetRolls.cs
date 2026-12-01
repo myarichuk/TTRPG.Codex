@@ -252,6 +252,11 @@ public static partial class SheetRolls
             }
         }
 
+        if (system.Dice.CriticalDamage is { } factor && (factor < 2 || system.Dice.CheckRoll is not { Length: > 0 }))
+        {
+            problems.Add(factor < 2 ? $"dice.criticalDamage is {factor}; a critical hit multiplies the damage by 2 or more." : "dice.criticalDamage needs dice.checkRoll, which says which outcome is a critical hit.");
+        }
+
         if (system.SheetRules?.MultipleAttack is { } multiple) problems.AddRange(MultipleAttack.Problems(multiple));
         return problems;
     }

@@ -638,6 +638,8 @@ Each step lands with srd5e unchanged (section 5) and moves at least one referenc
      **New intents**, which scripts and handler lines can both use:
      - `set`/`adjust { list, key, field }`, on a keyed-list entry or a pick, within the field's bounds.
      - `kill`, `endConcentration` and `counter`, which the table applies to the creature.
+     - `initiative { before: "current" }`: the creature takes its place directly before whoever is acting now (a knock-out); undone with the change that made it.
+     - `offer { moment }`: what this handler did to the creature may be taken in place of, by the declared moment of that name (scope `offer`; a button on the creature's table card while that change is its last); taking it undoes the handler's own changes only, then raises the moment's event (see DEGREES_IMPORT_DESIGN.md section 27).
 
      **`Codex.SystemCheck`** (tools/) is what an author runs:
      - It loads a folder as the server does and lists its problems.

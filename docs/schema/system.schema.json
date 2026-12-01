@@ -999,6 +999,10 @@
           ],
           "description": "The key of a `rolls:` entry that grades a check against a DC (its inputs `bonus` and `target`): the outcome its `outcomes` reach for the total and the natural die is the check's degree (`criticalSuccess`, `success`...). Null: a check has no degree, and a roll against a DC is only a pass or a miss."
         },
+        "criticalDamage": {
+          "type": "integer",
+          "description": "What a critical hit multiplies the damage by when the table rolls the damage itself (a hazard's attack), as a whole number of 2 or more (`2`: double damage). A hit is critical when the outcome of CheckRoll it reached is marked `critical`. Null: the table leaves the damage as rolled and only tells the system's damaged handler that the hit was critical. Has no effect without CheckRoll."
+        },
         "initiativeBonus": {
           "type": [
             "string",
@@ -1241,6 +1245,10 @@
         "concentration": {
           "$ref": "#/$defs/ConcentrationRules",
           "description": "Concentration: a condition a creature keeps while it holds an effect up, a save when it is hurt, and the held effects ending with it. Null: the table has no concentration."
+        },
+        "nonlethal": {
+          "$ref": "#/$defs/NonlethalRules",
+          "description": "Nonlethal damage: the table's damage input offers a Nonlethal tick, the damaged event carries it (`ev.nonlethal`), and a creature brought to zero by a nonlethal blow is knocked out instead of dying (it gets Condition even when it would die at zero). Null: no such option."
         },
         "rests": {
           "type": "array",
@@ -1493,6 +1501,29 @@
         "maximumDc": {
           "type": "integer",
           "description": "The highest the save's difficulty goes, however much damage was taken. Default 30."
+        }
+      },
+      "additionalProperties": false
+    },
+    "NonlethalRules": {
+      "description": "Nonlethal damage (`vitals.nonlethal`).",
+      "type": "object",
+      "properties": {
+        "trait": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The trait (a weapon's `traits` entry, any case) that makes a Strike nonlethal. The Nonlethal tick of the damage input starts ticked after a Strike with such a weapon. Empty: no weapon does, and the tick is only the game master's."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The weapon property that lists its traits (a list, or text split at commas). Default `traits`."
         }
       },
       "additionalProperties": false
@@ -6030,7 +6061,7 @@
             "number",
             "boolean"
           ],
-          "description": "`party` (the default): a time of the table, offered to the whole party on the console and on each sheet. `actor`: one creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at."
+          "description": "`party` (the default): a time of the table, offered to the whole party on the console and on each sheet. `actor`: one creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at. `offer`: a choice a script puts to the creature's owner and the GM, in place of what an event just did to it (the handler returns `offer: { moment }`): its button is on the creature's table card, and only while that change is still the creature's last. Pressing it undoes the handler's own changes (not the damage that came before), then runs the `events:` handler of the same name. It has no button on the sheet, and is no time of the table."
         },
         "while": {
           "type": [

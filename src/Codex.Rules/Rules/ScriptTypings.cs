@@ -117,6 +117,10 @@ public static class ScriptTypings
         w.AppendLine("  | { endConcentration: { actor?: string } }");
         w.AppendLine("  /** A tally the table keeps beside the sheet (death saves). */");
         w.AppendLine("  | { counter: { key: string; to: number; actor?: string } | { key: string; by: number; actor?: string } | { key: string; clear: true; actor?: string } }");
+        w.AppendLine("  /** The creature takes its place in the initiative order directly before whoever is acting now (a knock-out). Nothing happens when it is the one acting or is not in the order. */");
+        w.AppendLine("  | { initiative: { before: \"current\"; actor?: string } }");
+        w.AppendLine($"  /** What this handler did to the creature may be taken in place of: the named moment (a declared moment of scope offer) is a button on its table card while this is its last change. */");
+        w.AppendLine($"  | {{ offer: {{ moment: {Union(system.Moments.Where(m => m.IsOffer).Select(m => m.Key), "string")} }} }}");
         if (system.Campaign?.Clocks != null)
         {
             w.AppendLine("  | { adjust: { clock: string; by: number } }");

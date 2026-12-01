@@ -164,10 +164,17 @@ public static class HazardRoutes
 /// </summary>
 public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOnlyList<string> ActorIds, string RollerUserId, string? RouteId = null,
     IReadOnlyList<string>? RouteIds = null, HazardState? State = null, IReadOnlyDictionary<string, int>? Bonuses = null, IReadOnlyList<int>? Rolled = null,
-    IReadOnlyList<string>? Reach = null, IReadOnlyDictionary<string, int>? Attacked = null) : IRuntimeCommand
+    IReadOnlyList<string>? Reach = null, IReadOnlyDictionary<string, int>? Attacked = null, IReadOnlyCollection<string>? CriticalHits = null) : IRuntimeCommand
 {
     // The attack each target rolled (by actor id), kept so the repeat for a creature that waited for a number does not roll it again.
     private readonly Dictionary<string, int> _attacks = new();
+
+    // The targets whose attack was a critical hit, kept beside the totals: the repeat reads no die, so the degree would otherwise be lost.
+    private readonly List<string> _criticalHits = new();
+
+    /// <summary>Once applied: the targets whose attack was a critical hit (<see cref="SheetRolls.Grade"/>). Send it back as <c>CriticalHits</c> together with <c>Attacked</c>,
+    /// so a creature that waited for a number is still hit as the critical hit it was.</summary>
+    public IReadOnlyCollection<string> AttackCritical => _criticalHits;
 
     // The creatures a set-off reached beside the one who tried, named in the event's actor ids.
     private readonly List<string> _reached = new();
@@ -598,10 +605,14 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
             var who = Actor(runtime, targetId);
             var saved = false;
             string? saveOutcome = null;
+            var critical = false;
             if (attack is { } bonus && Attacked != null && Attacked.TryGetValue(targetId, out var already))
             {
                 // The repeat for a creature that hit and waited for a number: only a hit waits for its save, so the armor class and the attack are not read or rolled again.
+                // Whether it was a critical hit comes back with the total, since no die is read now.
                 _attacks[targetId] = already;
+                critical = CriticalHits?.Contains(targetId) == true;
+                if (critical) _criticalHits.Add(targetId);
             }
             else if (attack is { } bonus2)
             {
@@ -613,15 +624,21 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
                     continue;
                 }
 
-                var total = RollAttack(runtime, targetId, bonus2);
+                var (total, natural) = RollAttack(runtime, targetId, bonus2);
                 _attacks[targetId] = total;
-                if (total < armor.Total)
+                // A system that names a check roll (dice.checkRoll) grades the attack with its own degrees, the natural 20 and 1 included, so an attack can be a critical hit
+                // (critical-hits, step-4-degree-of-success): the hit is the degree's, not the bare total's. One that names none (srd5e) has no degree, and the plain
+                // comparison of the total with the armor class is as it always was.
+                var grade = GradeAttack(runtime, targetId, total, natural, armor.Total);
+                if (!(grade?.Passed ?? total >= armor.Total))
                 {
                     Say("Miss", total, armor.Total, who);
                     continue;
                 }
 
-                Say("Hit", total, armor.Total, who);
+                critical = grade is { Mark: "critical" };
+                if (critical) _criticalHits.Add(targetId);
+                Say(critical ? "CriticalHit" : "Hit", total, armor.Total, who);
             }
 
             if (save.Length > 0)
@@ -647,10 +664,13 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
                 var sum = 0;
                 foreach (var (part, amount) in parts)
                 {
-                    var dealt = saved ? (half ? amount / 2 : 0) : amount;
+                    // A critical hit deals more damage when the system says how much (dice.criticalDamage: critical-hits, "double damage"); the roll was made once
+                    // for every target, so each target's own degree decides. With no factor declared the damage is the GM's to judge, and only the flag is passed on.
+                    var rolled = critical && _system.Dice.CriticalDamage is { } factor and > 1 ? amount * factor : amount;
+                    var dealt = saved ? (half ? rolled / 2 : 0) : rolled;
                     if (dealt <= 0) continue;
                     // The parts are one blow: each is applied without its own `damaged`, and one is raised below with their sum.
-                    var damage = new ApplyDamageCommand(targetId, key, dealt, string.Empty, part.Type?.ToLowerInvariant(), RaiseAfter: false);
+                    var damage = new ApplyDamageCommand(targetId, key, dealt, string.Empty, part.Type?.ToLowerInvariant(), critical, RaiseAfter: false);
                     damage.Apply(runtime);
                     sum += dealt;
                     lines.Add((part.Type, damage.Dealt > 0 || !TableEvents.Handles(runtime, "damage") ? damage.Dealt : dealt, damage.Report));
@@ -658,7 +678,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
 
                 if (lines.Count == 0) return;
                 var types = lines.Select(l => l.Type?.ToLowerInvariant()).Distinct().ToList();
-                followed = AfterDamageEvents.Damaged(runtime, targetId, key, before, sum, lines.Sum(l => l.Report.Dealt), lines.Sum(l => l.Report.Absorbed), false, saveOutcome,
+                followed = AfterDamageEvents.Damaged(runtime, targetId, key, before, sum, lines.Sum(l => l.Report.Dealt), lines.Sum(l => l.Report.Absorbed), critical, saveOutcome,
                     string.Empty, types.Count == 1 ? types[0] : null, lines.Any(l => l.Report.WentDown), lines.Any(l => l.Report.Died));
             });
             if (lines.Count > 0 && !_touched.Contains(targetId)) _touched.Add(targetId);
@@ -728,7 +748,25 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         if (!_asks.Any(a => a.Key == ask.Key)) _asks.Add(ask);
     }
 
-    private int RollAttack(CampaignRuntime runtime, string targetId, int bonus)
+    /// <summary>How the attack came out by the system's own degrees (<see cref="SheetRolls.Grade"/>, over <c>dice.checkRoll</c>); null when the system names none or the roll
+    /// cannot be worked out, so the caller compares the total with the armor class as before.</summary>
+    private CheckGrade? GradeAttack(CampaignRuntime runtime, string targetId, int total, int? natural, int armor)
+    {
+        if (_system.Dice.CheckRoll == null) return null;
+        try
+        {
+            // The grade reads only the roll's own numbers (the total, the natural die, the armor class) and the system's functions: no sheet is read, so none is handed
+            // over (the target's sheet is not the attacker's, and a hazard has none).
+            return SheetRolls.Grade(_system, runtime.Resolver, new Dictionary<string, object>(), total, natural, armor);
+        }
+        catch (Exception ex) when (ex is RollException or FormulaException or InvalidOperationException)
+        {
+            // A check roll that cannot be worked out is the system's to fix (the loader says so); the attack is then read by its total.
+            return null;
+        }
+    }
+
+    private (int Total, int? Natural) RollAttack(CampaignRuntime runtime, string targetId, int bonus)
     {
         var expression = _system.Dice.Check + bonus.ToString("+#;-#;+0", CultureInfo.InvariantCulture);
         var rolled = runtime.DiceRoller.Roll(expression);
@@ -746,7 +784,8 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
             Modifier = bonus,
             CheckDieIndex = rolled.CheckDieIndex
         });
-        return rolled.Total;
+        var natural = rolled.CheckDieIndex is { } at && at >= 0 && at < rolled.Kept.Count ? rolled.Kept[at] : (int?)null;
+        return (rolled.Total, natural);
     }
 
     /// <summary>One damage part's total: its dice, as many times as its count says (a whole number or dice; once when absent). Every die roll is a secret roll entry.</summary>

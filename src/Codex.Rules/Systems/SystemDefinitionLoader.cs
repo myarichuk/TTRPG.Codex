@@ -924,7 +924,11 @@ public static class SystemDefinitionLoader
 
             if (!MomentKeyPattern.IsMatch(moment.Key)) yield return $"moment '{moment.Key}' must be letters, digits, '-' or '_', and start with a letter.";
             if (!taken.Add(moment.Key)) yield return $"moment '{moment.Key}' repeats a rest, initiative, dawn, manual or another moment.";
-            if (!moment.Scope.Equals("party", StringComparison.OrdinalIgnoreCase) && !moment.IsActorScoped) yield return $"moment '{moment.Key}': scope '{moment.Scope}' must be party or actor.";
+            if (!moment.Scope.Equals("party", StringComparison.OrdinalIgnoreCase) && !moment.IsActorScoped && !moment.IsOffer) yield return $"moment '{moment.Key}': scope '{moment.Scope}' must be party, actor or offer.";
+            if (moment.IsOffer && (!string.IsNullOrWhiteSpace(moment.OnSet) || !string.IsNullOrWhiteSpace(moment.While)))
+            {
+                yield return $"moment '{moment.Key}': an offer is a choice a script puts, so it cannot also fire on setting a value (onSet) or wait for a condition (while).";
+            }
             if (!string.IsNullOrWhiteSpace(moment.While) && !definition.Conditions.Contains(moment.While, StringComparer.OrdinalIgnoreCase))
             {
                 yield return $"moment '{moment.Key}': while '{moment.While}' is not a condition of the system.";

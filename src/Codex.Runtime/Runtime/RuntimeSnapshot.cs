@@ -45,7 +45,7 @@ public sealed record EncounterSnapshot(string Id, int Round, int TurnIndex, IRea
     public ParticipantSnapshot? Current => Participants.Count > 0 && TurnIndex >= 0 && TurnIndex < Participants.Count ? Participants[TurnIndex] : null;
 }
 
-public sealed record ParticipantSnapshot(string ActorId, int InitiativeRoll, int TieBreak, TurnState State, bool HasActed);
+public sealed record ParticipantSnapshot(string ActorId, int InitiativeRoll, int TieBreak, TurnState State, bool HasActed, DateTime? TurnStartedAt = null);
 
 /// <summary>One actor's live pools and conditions; <see cref="Pools"/> is null for an actor with no resource pool.
 /// <see cref="UndoKind"/> names the last change the DM can still take back (an event type, "Damage"), or is null (R5).
@@ -54,8 +54,12 @@ public sealed record ParticipantSnapshot(string ActorId, int InitiativeRoll, int
 /// sheet's <c>conditions</c>), which a page's copy of the sheet does not follow until it reloads: one the GM removed at the table is gone here at once.
 /// Null when the runtime has no copy of the sheet.</summary>
 public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools, IReadOnlyList<EffectSnapshot> Effects, string? UndoKind = null,
-    bool IsDead = false, bool IsDown = false, IReadOnlyList<string>? SheetConditions = null)
+    bool IsDead = false, bool IsDown = false, IReadOnlyList<string>? SheetConditions = null, IReadOnlyList<string>? OfferedMoments = null)
 {
+    /// <summary>The moments the creature's owner or the GM may take in place of its last change (a script's <c>offer</c>: avoiding death by spending hero points), while
+    /// that change is still its last. Each is a declared moment of scope <c>offer</c>; its button is on the creature's table card.</summary>
+    public IReadOnlyList<string> Offers => OfferedMoments ?? Array.Empty<string>();
+
     public int? Pool(string key) => Pools != null && Pools.TryGetValue(key, out var value) ? value : null;
 
     /// <summary>The sheet's own conditions that the table does not also hold as a status, each once: a condition set on the sheet page before the table ran.</summary>

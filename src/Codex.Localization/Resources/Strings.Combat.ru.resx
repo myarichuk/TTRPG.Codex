@@ -136,6 +136,7 @@
   <data name="Combat.Type" xml:space="preserve"><value>Тип</value></data>
   <data name="Combat.Untyped" xml:space="preserve"><value>Без типа</value></data>
   <data name="Combat.CriticalHit" xml:space="preserve"><value>Критическое попадание</value></data>
+  <data name="Combat.Nonlethal" xml:space="preserve"><value>Нелетальный удар</value></data>
   <data name="Combat.Damage" xml:space="preserve"><value>Урон</value></data>
   <data name="Combat.DamageTo" xml:space="preserve"><value>Нанести урон: {0}</value></data>
   <data name="Combat.Heal" xml:space="preserve"><value>Лечение</value></data>

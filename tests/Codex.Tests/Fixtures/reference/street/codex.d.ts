@@ -88,6 +88,10 @@ export type Intent =
   | { endConcentration: { actor?: string } }
   /** A tally the table keeps beside the sheet (death saves). */
   | { counter: { key: string; to: number; actor?: string } | { key: string; by: number; actor?: string } | { key: string; clear: true; actor?: string } }
+  /** The creature takes its place in the initiative order directly before whoever is acting now (a knock-out). Nothing happens when it is the one acting or is not in the order. */
+  | { initiative: { before: "current"; actor?: string } }
+  /** What this handler did to the creature may be taken in place of: the named moment (a declared moment of scope offer) is a button on its table card while this is its last change. */
+  | { offer: { moment: string } }
   ;
 
 /** A function's result: a number, or one with its working. */

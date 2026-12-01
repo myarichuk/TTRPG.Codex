@@ -42,13 +42,19 @@ internal static class TableEvents
     {
         linked ??= runtime.LinkedFor(runtime.GetActorDocument(actorId)?.Sheet);
         var rolled = new RecordingDice(dice ?? RandomDiceSource.Shared);
-        return Change(runtime, actorId, ev.Type, (system, live, messages) =>
+        // What the creature was before this event's handler ran, so an `offer` intent can later take back the handler's changes and nothing else. The state is taken after
+        // the whole event (its kill included, which runs below, in Follow).
+        var before = runtime.StateOf(actorId);
+        runtime.ForgetOfferNote(actorId);
+        var outcome = Change(runtime, actorId, ev.Type, (system, live, messages) =>
         {
             var raised = SheetEvents.Raise(system, runtime.Resolver, live, ev, actorId, runtime.CampaignObjectState, rolled, linked);
             if (rolled.Said is { } faces) messages.Add(EventMessage.Of("Sheet.ScriptRolled", runtime.ActorTerm(actorId), EventWord(system, ev.Type), faces));
             Campaign(runtime, system, raised.Campaign, messages);
             return raised.Applied;
         }, linked);
+        runtime.CompleteOffer(actorId, before);
+        return outcome;
     }
 
     /// <summary>The faces a script handler rolled, in order, so the log replays the dice actually rolled (overhaul section 4,
@@ -256,6 +262,17 @@ internal static class TableEvents
                 break;
             case VitalsHandlers.EndConcentrationKind:
                 messages.Add(EventMessage.Of("Sheet.ConcentrationEnded", name, TableRules.EndConcentration(runtime, actorId, entity)));
+                break;
+            case SheetEvents.InitiativeKind when intent.Fields.GetValueOrDefault("before")?.ToString() == "current":
+                // The line names no other creature: the one acting now may be one the reader cannot see.
+                if (runtime.MoveBeforeCurrent(actorId)) messages.Add(EventMessage.Of("Initiative.MovedUp", name));
+                break;
+            case SheetEvents.OfferKind when intent.Fields.GetValueOrDefault("moment")?.ToString() is { Length: > 0 } moment && SystemMoments.Find(runtime.System, moment) is { OfferOnly: true }:
+                runtime.NoteOffer(actorId, moment);
+                break;
+            case SheetEvents.OfferKind:
+                // A script cannot be read before it runs, so a moment it offers that is no offer of the system is said here, to the GM's log, and nothing is offered.
+                messages.Add(EventMessage.Of("Offer.NotAnOffer", name, intent.Fields.GetValueOrDefault("moment")?.ToString() ?? "?"));
                 break;
             case VitalsHandlers.CounterKind when intent.Fields.GetValueOrDefault("key")?.ToString() is { Length: > 0 } key:
                 var was = entity.Has<ResourcePoolComponent>() ? entity.Get<ResourcePoolComponent>().Get(key) : 0;

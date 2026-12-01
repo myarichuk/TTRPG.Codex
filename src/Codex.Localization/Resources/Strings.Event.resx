@@ -80,6 +80,13 @@
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0} rolled {1} for initiative.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0} left the initiative order.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0} was not in the initiative order.</value></data>
+  <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0} takes a new place in the initiative order, directly before the current turn.</value></data>
+  <data name="Event.Offer.Taken" xml:space="preserve"><value>{0} chooses: {1}.</value></data>
+  <data name="Event.Offer.DeathUndone" xml:space="preserve"><value>{0}: what the death ended on other creatures (concentration, effects counted on its turns) does not come back. Restore those by hand.</value></data>
+  <data name="Event.Offer.NotAButton" xml:space="preserve"><value>{0}: "{1}" is a choice the table offers after a change, so it cannot be used as a button of its own.</value></data>
+  <data name="Event.Offer.NotAnOffer" xml:space="preserve"><value>{0}: the rule offered "{1}", which is not a choice this system declares, so nothing was offered.</value></data>
+  <data name="Event.Undo.OrderKept" xml:space="preserve"><value>{0}: the initiative order was not put back, because someone has been moved since.</value></data>
+  <data name="Event.Offer.Gone" xml:space="preserve"><value>{0}: that choice is no longer there, because something has changed since.</value></data>
   <data name="Event.Encounter.Ended" xml:space="preserve"><value>The encounter ended after {0, plural, one{# round} other{# rounds}}.</value></data>
   <data name="Event.Encounter.None" xml:space="preserve"><value>There was no encounter to end.</value></data>
   <data name="Event.Actor.Left" xml:space="preserve"><value>{0} left the table.</value></data>
@@ -227,6 +234,7 @@
   <data name="Event.Hazard.Returned" xml:space="preserve"><value>{0} returns to the initiative order at {1}.</value></data>
   <data name="Event.Hazard.Joined" xml:space="preserve"><value>{0} joins the initiative order at {1}.</value></data>
   <data name="Event.Hazard.Hit" xml:space="preserve"><value>{0}: attack {1} vs armor class {2}, {3} is hit.</value></data>
+  <data name="Event.Hazard.CriticalHit" xml:space="preserve"><value>{0}: attack {1} vs armor class {2}, {3} takes a critical hit.</value></data>
   <data name="Event.Hazard.Miss" xml:space="preserve"><value>{0}: attack {1} vs armor class {2}, {3} is missed.</value></data>
   <data name="Event.Hazard.NeedsNumber" xml:space="preserve"><value>{0}: {1} needs a number typed in, so nothing was done for them.</value></data>
   <data name="Event.Hazard.SavedHalf" xml:space="preserve"><value>{0}: {1} passes the save and takes half.</value></data>

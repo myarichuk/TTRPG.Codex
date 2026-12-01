@@ -236,6 +236,46 @@ public class SystemMomentsTests
     }
 
     [Fact]
+    public void AnOfferMoment_IsAChoiceAScriptPuts_NoSheetButton_NoPartyButton_NoRefillWord_AndTheLoaderRefusesWhileAndOnSetOnIt()
+    {
+        var system = Actors("[{ key: downtime }, { key: rally, scope: actor, while: Hurt }, { key: avoid, scope: offer }]");
+
+        var avoid = SystemMoments.Find(system, "avoid")!;
+        Assert.True(avoid.OfferOnly);
+        Assert.True(avoid.ActorOnly);
+        Assert.False(SystemMoments.Find(system, "rally")!.OfferOnly);
+        Assert.False(SystemMoments.Offered(system, Sheet("crew", ("conditions", new List<object> { "Hurt" })), "avoid"));
+        Assert.Equal(new[] { "downtime", "dawn" }, SystemMoments.PartyMoments(system).Select(m => m.Key));
+        Assert.DoesNotContain("avoid", SystemMoments.RefillWords(system));
+        Assert.DoesNotContain("avoid", SystemMoments.ChangeMoments(system));
+        Assert.Empty(SystemDefinitionLoader.Validate(system));
+
+        var errors = SystemDefinitionLoader.ErrorsOf(Assert.Throws<InvalidDataException>(() => Actors("[{ key: avoid, scope: offer, while: Hurt }]")));
+        Assert.Contains(errors, e => e.Contains("an offer is a choice a script puts"));
+        Assert.Contains(SystemDefinitionLoader.ErrorsOf(Assert.Throws<InvalidDataException>(() => Actors("[{ key: a, scope: table }]"))), e => e.Contains("party, actor or offer"));
+    }
+
+    [Fact]
+    public void ACriticalDamageFactor_NeedsACheckRollToSayWhichHitIsCritical_AndIsTwoOrMore()
+    {
+        var withRoll = SystemDefinitionLoader.Parse("""
+            id: crit-test
+            name: Crit test
+            dice: { check: 1d20, checkRoll: degreeCheck, criticalDamage: 2 }
+            rolls:
+              - { key: degreeCheck, dice: 1d20, add: [bonus], inputs: [{ key: bonus, from: roller }, { key: target, from: gm }], outcomes: [{ name: success, when: "total >= target" }, { name: failure }] }
+            """);
+        Assert.Empty(SheetRolls.Problems(withRoll));
+        Assert.Equal(2, withRoll.Dice.CriticalDamage);
+
+        withRoll.Dice.CriticalDamage = 1;
+        Assert.Contains(SheetRolls.Problems(withRoll), p => p.Contains("2 or more"));
+        withRoll.Dice.CriticalDamage = 2;
+        withRoll.Dice.CheckRoll = null;
+        Assert.Contains(SheetRolls.Problems(withRoll), p => p.Contains("needs dice.checkRoll"));
+    }
+
+    [Fact]
     public void ThePartyBar_LeavesOutActorMoments_AndTheLoaderRefusesWhileOnAPartyMoment()
     {
         Assert.Equal(new[] { "downtime", "dawn" }, SystemMoments.PartyMoments(Actors()).Select(m => m.Key));
