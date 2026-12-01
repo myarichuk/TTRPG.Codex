@@ -836,6 +836,80 @@ public class ArmorClassRules
     /// <summary>Adds the rank value of the worn body armor's category (its <see cref="RankLookup.Property"/>), or of
     /// <see cref="RankLookup.Unarmored"/> when none is worn, from a <c>sheetRules.ranked</c> list. An untrained or unlisted key adds nothing.</summary>
     public RankLookup? Rank { get; set; }
+
+    /// <summary>The effect (a name in the system's <c>effects</c> or <c>conditions</c>) that must be held for an equipped shield's bonus to count. A
+    /// shield raised at the table is that effect on the creature. The effect has no modifiers of its own: the engine adds the shield's own number
+    /// while the effect is held. When the effect is not held the breakdown still lists what raising the shield would give, as a line that does not
+    /// count toward the total. Unset (the default): an equipped shield always counts.</summary>
+    public string? ShieldRaisedEffect { get; set; }
+
+    /// <summary>The modifier type of an equipped shield's bonus (<c>modifierTypes</c>), so that it stacks with other bonuses of that type by the
+    /// system's rule for it (a type that keeps the highest never adds to another of its type). Unset (the default): untyped, which adds up.</summary>
+    public string? ShieldBonusType { get; set; }
+
+    /// <summary>A table button that puts <see cref="ShieldRaisedEffect"/> on the creature that wears the shield. Needs <see cref="ShieldRaisedEffect"/>.
+    /// Unset (the default): no button.</summary>
+    public RaiseShieldRules? Raise { get; set; }
+
+    /// <summary>Penalties the worn armor and shield put on checks and on Speed, and how a high enough attribute removes or eases them. Unset (the
+    /// default): worn items add no such penalties.</summary>
+    public ArmorPenaltyRules? Penalties { get; set; }
+}
+
+/// <summary>The table's way of raising a shield (<see cref="ArmorClassRules.Raise"/>): one button that gives the creature
+/// <see cref="ArmorClassRules.ShieldRaisedEffect"/> for a number of turns.</summary>
+public class RaiseShieldRules
+{
+    /// <summary>Required: the button's words, translated like the system's other words ("Raise a Shield").</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>How many of the creature's own turn boundaries the effect lasts before it ends. Default 1.</summary>
+    public int Rounds { get; set; } = 1;
+
+    /// <summary>Which of the creature's turn boundaries counts down: <c>startOfTurn</c> (the effect ends when the creature's next turn starts) or
+    /// <c>endOfTurn</c>. Default <c>startOfTurn</c>.</summary>
+    public string Expiry { get; set; } = "startOfTurn";
+}
+
+/// <summary>
+/// Penalties of worn items (<see cref="ArmorClassRules.Penalties"/>): an item's check penalty reaches the checks of the skills that read
+/// <see cref="CheckTargets"/>, its speed penalty reaches <see cref="SpeedTarget"/>. Only equipped items count, body armor and shields alike. The
+/// penalties are untyped modifiers named for the item, so they show in the breakdown of what they reach. An item whose <see cref="StrengthProperty"/>
+/// the wearer's <see cref="StrengthAttribute"/> modifier meets loses its check penalty and has its speed penalty eased by <see cref="SpeedEase"/>
+/// (never past none); an item with no such property is never eased.
+/// </summary>
+public class ArmorPenaltyRules
+{
+    /// <summary>The item property with the penalty to checks, as a negative number. Default <c>checkPenalty</c>.</summary>
+    public string CheckProperty { get; set; } = "checkPenalty";
+
+    /// <summary>The item property with the penalty to speed, as a negative number. Default <c>speedPenalty</c>.</summary>
+    public string SpeedProperty { get; set; } = "speedPenalty";
+
+    /// <summary>The item property with the attribute modifier that removes the check penalty and eases the speed penalty. Default <c>strength</c>.</summary>
+    public string StrengthProperty { get; set; } = "strength";
+
+    /// <summary>Required: the attribute whose modifier is compared with <see cref="StrengthProperty"/>.</summary>
+    public string StrengthAttribute { get; set; } = string.Empty;
+
+    /// <summary>The roll targets the check penalty reaches (<c>check.str</c>, <c>check.dex</c>). The penalty is put on each skill that reads one
+    /// of them, as a modifier of that skill alone (<c>check.skill.{key}</c>), so a trait can leave a skill out and an attribute check is untouched.</summary>
+    public List<string> CheckTargets { get; set; } = new();
+
+    /// <summary>The modifier target the speed penalty reaches (a sheet kind's value, such as <c>speed</c>). Empty: no speed penalty.</summary>
+    public string? SpeedTarget { get; set; }
+
+    /// <summary>How much meeting the strength requirement lowers the speed penalty, in the same unit as the penalty. Default 0: it never does.</summary>
+    public int SpeedEase { get; set; }
+
+    /// <summary>The item property with the list of trait keys. Default <c>traits</c>.</summary>
+    public string TraitsProperty { get; set; } = "traits";
+
+    /// <summary>Traits whose holders do not take the check penalty on the named targets (<c>check.skill.{key}</c>), whatever the attribute: trait key to targets.</summary>
+    public Dictionary<string, List<string>> SkipTraits { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Traits whose holders keep the check penalty on the named targets (<c>check.skill.{key}</c>) even when the strength requirement is met: trait key to targets.</summary>
+    public Dictionary<string, List<string>> KeepTraits { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 /// <summary>

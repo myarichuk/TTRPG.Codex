@@ -650,6 +650,70 @@ public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Contains(effects, e => e.EffectId == "Blinded" && e.IsIndefinite && e.AnchorId == hero.Id);
     }
 
+    [Fact]
+    public async Task ARaisedShield_AppliedAsTheTableDoes_SurvivesItsOwnersEndOfTurnAndEveryoneElsesTurns_AndEndsWhenTheirNextTurnStarts_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var hero = await SeedAsync(campaignId, "Aria", 12, ActorKind.PlayerCharacter);
+        var goblin = await SeedAsync(campaignId, "Goblin", 7);
+        var ogre = await SeedAsync(campaignId, "Ogre", 30);
+        var session = await SeedSessionAsync(campaignId);
+        await using var runtime = Runtime(campaignId, session);
+        runtime.Hydrate(new[] { hero, goblin, ogre });
+        await runtime.EnqueueAsync(new SetInitiativeCommand(hero.Id, 20));
+        await runtime.EnqueueAsync(new SetInitiativeCommand(goblin.Id, 10));
+        await runtime.EnqueueAsync(new SetInitiativeCommand(ogre.Id, 5));
+
+        // The table's Raise a Shield button: the creature's own effect, one round, counted down at the start of its own turn (the command TableCard sends).
+        await runtime.EnqueueAsync(new AddStatusEffectCommand(hero.Id, "Shield raised", string.Empty, 1, EffectExpiry.StartOfTurn, hero.Id));
+        Assert.True(Has(runtime, hero.Id, "Shield raised"));
+
+        // The hero's turn ends and the goblin's begins: the shield stays up.
+        await runtime.EnqueueAsync(new NextTurnCommand());
+        Assert.True(Has(runtime, hero.Id, "Shield raised"));
+        // The goblin's turn ends and the ogre's begins: still up.
+        await runtime.EnqueueAsync(new NextTurnCommand());
+        Assert.True(Has(runtime, hero.Id, "Shield raised"));
+        // The ogre's turn ends, a new round begins and it is the hero's turn: the shield comes down.
+        await runtime.EnqueueAsync(new NextTurnCommand());
+        var encounter = runtime.ActiveEncounter!;
+        Assert.Equal(hero.Id, encounter.Participants[encounter.TurnIndex].ActorId);
+        Assert.False(Has(runtime, hero.Id, "Shield raised"));
+    }
+
+    [Fact]
+    public async Task ARaisedShield_AddedByTheCommand_ReachesTheArmorClassThroughTheLiveView_AndDropsAtTheOwnersNextTurn_Async()
+    {
+        var content = new FourDegreesShieldContent();
+        await content.InitializeAsync();
+        var campaignId = Guid.NewGuid().ToString();
+        var hero = await SeedAsync(campaignId, "Aria", 12, ActorKind.PlayerCharacter);
+        var goblin = await SeedAsync(campaignId, "Goblin", 7);
+        var session = await SeedSessionAsync(campaignId);
+        await using var runtime = Runtime(campaignId, session);
+        runtime.Hydrate(new[] { hero, goblin });
+        await runtime.EnqueueAsync(new SetInitiativeCommand(hero.Id, 20));
+        await runtime.EnqueueAsync(new SetInitiativeCommand(goblin.Id, 10));
+
+        // The hero is a Four Degrees warden with a wooden shield in hand.
+        var sheet = runtime.GetActorDocument(hero.Id)!.Sheet;
+        sheet.Clear();
+        foreach (var (key, value) in content.Character(2, 2, new[] { "wooden-shield|equipped:1" })) sheet[key] = value;
+        content.Engine().Recompute(sheet);
+
+        int ArmorClass() => content.Engine().Evaluate(runtime.Snapshot.Actor(hero.Id)!.LiveView(content.System, sheet)).ArmorClass!.Total;
+        var carried = ArmorClass();
+        var bonus = Convert.ToInt32(content.Item("wooden-shield").Properties["armorClassBonus"], System.Globalization.CultureInfo.InvariantCulture);
+
+        await runtime.EnqueueAsync(new AddStatusEffectCommand(hero.Id, "Shield raised", string.Empty, 1, EffectExpiry.StartOfTurn, hero.Id));
+        Assert.Equal(carried + bonus, ArmorClass());
+
+        await runtime.EnqueueAsync(new NextTurnCommand()); // the goblin's turn
+        Assert.Equal(carried + bonus, ArmorClass());
+        await runtime.EnqueueAsync(new NextTurnCommand()); // a new round: the hero's turn starts
+        Assert.Equal(carried, ArmorClass());
+    }
+
     // ---- Actors joining and leaving a live table (F10) ----
 
     [Fact]

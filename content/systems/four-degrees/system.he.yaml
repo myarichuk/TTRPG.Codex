@@ -91,6 +91,7 @@ conditions:
   Lesser cover: מחסה קל
   Standard cover: מחסה רגיל
   Greater cover: מחסה גדול
+  Shield raised: מגן מורם
 
 moments:
   dailyPrep: הכנות יומיות
@@ -314,6 +315,7 @@ entityTypes:
       abilities: { label: יכולות }
 
 values:
+  Raise a Shield: הרמת מגן
   Against an area effect: נגד השפעת שטח
   To Hide, Sneak or avoid detection: להסתתר, להתגנב או להימנע מגילוי
   Perception: תפיסה

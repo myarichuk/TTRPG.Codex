@@ -466,12 +466,15 @@ public class CompanionDataTests : IAsyncLifetime
     {
         var calm = Master(5);
         var scared = Master(5, more: ("condition_frightened", 2L));
-        var shielded = Master(5, shield: true);
+        // A shield counts only while it is raised: carried it changes nothing, raised (the effect held) it adds its bonus to the master's own sheet and never to the familiar's.
+        var carried = Master(5, shield: true);
+        var shielded = Master(5, shield: true, more: (SheetModel.ConditionsKey, new List<object> { "Shield raised" }));
         Assert.Equal(Convert.ToInt64(calm["armorClass"]) - 2, Convert.ToInt64(scared["armorClass"]));    // the master's own sheet shows both changes
+        Assert.Equal(Convert.ToInt64(calm["armorClass"]), Convert.ToInt64(carried["armorClass"]));
         Assert.Equal(Convert.ToInt64(calm["armorClass"]) + 2, Convert.ToInt64(shielded["armorClass"]));
 
         var baseline = Engine().Evaluate(Familiar(), new Actors(("master", calm)));
-        foreach (var master in new[] { scared, shielded })
+        foreach (var master in new[] { scared, carried, shielded })
         {
             var familiar = Engine().Evaluate(Familiar(), new Actors(("master", master)));
             foreach (var key in new[] { "ac", "fortitude", "reflex", "will" }) Assert.Equal(Value(baseline, key), Value(familiar, key));

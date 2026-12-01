@@ -406,6 +406,15 @@ public static class SystemDefinitionLoader
         return string.Join(" -> ", messages);
     }
 
+    /// <summary>The targets a sheet kind value's <c>modifiers</c> read: one name, or a list of names.</summary>
+    private static IEnumerable<string> ModifierTargetsOf(object? modifiers) => modifiers switch
+    {
+        null => Array.Empty<string>(),
+        string one => new[] { one },
+        System.Collections.IEnumerable many => many.Cast<object?>().Select(m => m?.ToString() ?? string.Empty),
+        _ => new[] { modifiers.ToString() ?? string.Empty }
+    };
+
     private static IEnumerable<string> ValidateSheetRules(SystemDefinition definition)
     {
         var rules = definition.SheetRules;
@@ -794,6 +803,50 @@ public static class SystemDefinitionLoader
             if (fieldKeys.Contains(armorClass.ModeKey))
             {
                 yield return "sheetRules.armorClass.modeKey must not collide with an actor field.";
+            }
+
+            if (armorClass.ShieldRaisedEffect is { } raisedEffect
+                && !definition.Effects.Concat(definition.Conditions).Any(e => e.Equals(raisedEffect, StringComparison.OrdinalIgnoreCase)))
+            {
+                yield return $"sheetRules.armorClass.shieldRaisedEffect '{raisedEffect}' is not one of the system's effects or conditions.";
+            }
+
+            if (armorClass.ShieldBonusType is { } bonusType && !bonusType.Equals("untyped", StringComparison.OrdinalIgnoreCase)
+                && !definition.ModifierTypes.Types.Keys.Concat(definition.ModifierTypes.PenaltyTypes.Keys).Any(t => t.Equals(bonusType, StringComparison.OrdinalIgnoreCase)))
+            {
+                yield return $"sheetRules.armorClass.shieldBonusType '{bonusType}' is not a type in modifierTypes.";
+            }
+
+            if (armorClass.Raise is { } raise)
+            {
+                if (armorClass.ShieldRaisedEffect == null) yield return "sheetRules.armorClass.raise needs sheetRules.armorClass.shieldRaisedEffect, the effect it applies.";
+                if (string.IsNullOrWhiteSpace(raise.Label)) yield return "sheetRules.armorClass.raise.label is required.";
+                if (raise.Rounds < 1) yield return "sheetRules.armorClass.raise.rounds must be 1 or more.";
+                if (!raise.Expiry.Equals("startOfTurn", StringComparison.OrdinalIgnoreCase) && !raise.Expiry.Equals("endOfTurn", StringComparison.OrdinalIgnoreCase))
+                {
+                    yield return $"sheetRules.armorClass.raise.expiry '{raise.Expiry}' is not startOfTurn or endOfTurn.";
+                }
+            }
+
+            if (armorClass.Penalties is { } penalties)
+            {
+                if (AttributeError("sheetRules.armorClass.penalties.strengthAttribute", penalties.StrengthAttribute) is { } penaltyAttributeError) yield return penaltyAttributeError;
+                if (rules.Inventory == null) yield return "sheetRules.armorClass.penalties needs sheetRules.inventory, the items it reads.";
+                if (penalties.SpeedEase < 0) yield return "sheetRules.armorClass.penalties.speedEase must not be negative.";
+                if (!string.IsNullOrWhiteSpace(penalties.SpeedTarget)
+                    && !definition.SheetKinds.SelectMany(k => k.Values).Any(v => ModifierTargetsOf(v.Modifiers).Contains(penalties.SpeedTarget, StringComparer.Ordinal)))
+                {
+                    yield return $"sheetRules.armorClass.penalties.speedTarget '{penalties.SpeedTarget}' is not a modifier target that any value of a sheet kind reads.";
+                }
+                foreach (var target in penalties.CheckTargets.Where(t => !Codex.Core.Rules.RollSiteTargets.IsRollTarget(definition, t)))
+                {
+                    yield return $"sheetRules.armorClass.penalties.checkTargets '{target}' is not a roll target of this system (check.{{attribute}} or check.skill.{{key}}).";
+                }
+
+                foreach (var target in penalties.SkipTraits.Concat(penalties.KeepTraits).SelectMany(t => t.Value).Where(t => !Codex.Core.Rules.RollSiteTargets.IsRollTarget(definition, t)))
+                {
+                    yield return $"sheetRules.armorClass.penalties skipTraits and keepTraits name '{target}', which is not a roll target of this system.";
+                }
             }
         }
 
