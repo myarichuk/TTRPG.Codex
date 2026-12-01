@@ -215,13 +215,21 @@ else
         return MoveAsync(new ItemMove(null, to.Id, itemId, Math.Max(giveQuantity, 1)), NameOf(itemId), to.Name, () => giveQuantity = 1);
     }
 
+    /// <summary>Works out again what a sheet derives from its load (the conditions carried Bulk brings, and what they grant), since the move changed its items and the
+    /// repository holds no library. Without a library it leaves the sheet alone.</summary>
+    private void SettleLoad(ActorDocument actor)
+    {
+        if (resolver == null || Ctx.System == null) return;
+        SheetRuleEngine.SettleCarried(Ctx.System, resolver, actor.Sheet);
+    }
+
     private async Task MoveAsync(ItemMove move, string itemName, string toName, Action done)
     {
         if (busy || Rules == null) return;
         busy = true;
         try
         {
-            var result = await ActorRepo.TryMoveItemAsync(move, Rules, Ctx.Access);
+            var result = await ActorRepo.TryMoveItemAsync(move, Rules, Ctx.Access, SettleLoad);
             Ctx.Notify(result switch
             {
                 ItemMoveResult.Moved => Flash.Success(L["Campaign.Items.Handed", move.Quantity, itemName, toName]),

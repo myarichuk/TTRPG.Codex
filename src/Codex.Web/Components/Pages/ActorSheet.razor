@@ -307,24 +307,7 @@ else
                     }
                     else
                     {
-                        <ul class="cond-strip list-unstyled mb-2 mt-0" aria-label="@L["Actor.Sheet.Conditions"]">
-                            @foreach (var line in held)
-                            {
-                                var shown = system.DisplayCondition(line.Name);
-                                <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name">
-                                    @{
-                                        var said = line.Value is { } level ? L["Combat.ConditionValue", shown, level] : shown;
-                                        if (!line.Listed) said = L["Combat.Condition.ImpliedBy", said, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(system.DisplayCondition))];
-                                    }
-                                    <bdi data-implied="@(line.Listed ? null : "true")">@said</bdi>
-                                    @if (canSetConditions && line.Value == null && line.Listed)
-                                    {
-                                        var removed = line.Name;
-                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@L["Actor.Sheet.ConditionRemove", shown]" data-testid="sheet-condition-remove" OnClick="() => RemoveSheetCondition(removed)" />
-                                    }
-                                </li>
-                            }
-                        </ul>
+                        <SheetConditionList Definition="system" Lines="held" CanSet="canSetConditions" OnRemove="name => RemoveSheetCondition(name)" />
                     }
                     @if (canSetConditions)
                     {
@@ -990,9 +973,7 @@ else
                             <RuleProblemList Problems="@(Problems(v => v.FieldKey == inventoryRules.Key))" Describe="Describe" TestId="inventory-problems" />
                             @if (evaluation.Inventory.Count > 0)
                             {
-                                <p class="small-muted mb-2" data-testid="inventory-weight">@(evaluation.CarryingCapacity is { } capacity
-                                    ? L["Actor.Sheet.CarriedOf", Weight(evaluation.CarriedWeight, inventoryRules), Weight(capacity, inventoryRules)]
-                                    : L["Actor.Sheet.Carried", Weight(evaluation.CarriedWeight, inventoryRules)])</p>
+                                <CarriedSummary Evaluation="evaluation" Rules="inventoryRules" Definition="system" />
                             }
                             <InventoryPanel Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
@@ -1366,6 +1347,10 @@ else
                 await LoadLinkedSheetsAsync();
                 Reevaluate();
                 baselineSheet = new Dictionary<string, object>(editSheet);
+                // The conditions the load brings, worked out again on open (a Library item's Bulk may have changed since the sheet was stored): a corrected key is a change nobody
+                // has saved, so it counts as one and Save writes it, where the rest of what the rules recompute on load is only written with some other edit.
+                if (loadedSheet.TryGetValue(SheetModel.DerivedConditionsKey, out var storedDerived)) baselineSheet[SheetModel.DerivedConditionsKey] = storedDerived;
+                else baselineSheet.Remove(SheetModel.DerivedConditionsKey);
                 SeeOnSetValues();
                 levelUpClassId = evaluation?.Classes.FirstOrDefault(c => c.IsFirst)?.Id ?? "";
                 await LoadLinkedEntriesAsync();
@@ -1919,13 +1904,6 @@ else
         }
 
         return L[violation.Key, args];
-    }
-
-    /// <summary>A weight as the inventory shows it: the number, and the system's unit in the reader's language when it names one.</summary>
-    private string Weight(double weight, InventoryRules rules)
-    {
-        var number = weight.ToString("0.##", L.Culture);
-        return rules.WeightUnit is { } unit && system != null ? $"{number} {system.DisplayValue(unit)}" : number;
     }
 
     private string? PickNote(SheetPick pick) =>

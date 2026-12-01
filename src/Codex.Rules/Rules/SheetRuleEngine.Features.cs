@@ -1018,6 +1018,8 @@ public sealed partial class SheetRuleEngine
     public SheetEvaluation EvaluateLive(Dictionary<string, object> live, ILinkedSheets? linked = null)
     {
         StripGranted(live);
+        // A host that can weigh the gear (it has a library) does not trust the stored derived key, which may be older than the items; one with none keeps the stored key.
+        if (resolver is not NullEntryResolver) ApplyCarriedConditions(live);
         ApplyGranted(live);
         return Evaluate(live, linked);
     }

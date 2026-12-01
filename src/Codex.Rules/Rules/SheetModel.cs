@@ -58,6 +58,11 @@ public sealed class SheetModel
     internal static SheetModel Need() => _current ?? throw new FormulaException("no sheet is being worked out");
 
     public const string ConditionsKey = "conditions";
+
+    /// <summary>The key the sheet rules write the conditions the sheet's own numbers bring (<see cref="InventoryRules.Encumbered"/>: carried Bulk over the
+    /// limit) under, as a list of names. It is a working copy of what the rules derive, never a record the GM keeps: <see cref="SheetConditions.Holding"/>
+    /// reads it as conditions that hold with <see cref="HeldCondition.Derived"/> set, and the rules rewrite it on every recompute. An actor field may not use the key.</summary>
+    public const string DerivedConditionsKey = "derived_conditions";
     public const string MaxSuffix = "_Max";
     public const string KindKey = "kind";
 
@@ -1332,6 +1337,8 @@ public sealed class SheetModel
                 // and that is taken off. A sheet that keeps its own armor class keeps that.
                 var bare = new Dictionary<string, object>(sheet) { [ConditionsKey] = new List<object>() };
                 foreach (var (_, key, _) in SheetConditions.Valued(owner._system)) bare[key] = 0L;
+                // The conditions the sheet's own load brings are conditions too: with none holding, the master's Encumbered does not reach what a link reads.
+                bare.Remove(DerivedConditionsKey);
                 var evaluation = new SheetRuleEngine(owner._system, owner._resolver) { Options = false }.Evaluate(bare);
                 var values = new Dictionary<string, double>(evaluation.WorkedOut(), StringComparer.Ordinal);
                 if (owner._system.SheetRules?.ArmorClass is { } armor)

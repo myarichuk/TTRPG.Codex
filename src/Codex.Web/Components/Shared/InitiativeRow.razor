@@ -149,8 +149,9 @@
             @* Brought by another condition: it ends with its source, so it has no button to remove it. *@
             @foreach (var line in implied)
             {
-                var said = L["Combat.Condition.ImpliedBy", line.Value is { } held ? $"{ConditionName(line.Name)} {held}" : ConditionName(line.Name), string.Join(", ", (line.From ?? Array.Empty<string>()).Select(ConditionName))];
-                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@line.Name" data-implied="true" aria-label="@said">
+                var shownName = line.Value is { } held ? $"{ConditionName(line.Name)} {held}" : ConditionName(line.Name);
+                var said = line.Derived ? L["Combat.Condition.FromCarried", shownName] : L["Combat.Condition.ImpliedBy", shownName, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(ConditionName))];
+                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@line.Name" data-implied="true" data-derived="@(line.Derived ? "true" : null)" aria-label="@said">
                     <DomainIcon Domain="condition" Key="@line.Name" Size="DomainIconSize.Small" />
                     @ConditionLabel(line.Name, said)
                 </li>
@@ -233,7 +234,7 @@
     private IReadOnlyList<ConditionLine> Implied =>
         Definition == null || Actor == null || State == null
             ? Array.Empty<ConditionLine>()
-            : ConditionLines.Holding(Definition, State.LiveView(Definition, Actor.Sheet)).Where(l => !l.Listed && l.From is { Count: > 0 }).ToList();
+            : ConditionLines.Holding(Definition, State.LiveView(Definition, Actor.Sheet)).Where(l => l.ShownBeside).ToList();
 
     /// <summary>Dead, stable and down are shown as the row's state, not as conditions in the list.</summary>
     private bool IsVitalsMarker(string effectId) =>

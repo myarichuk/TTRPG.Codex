@@ -1,0 +1,37 @@
+@using Codex.Core.Rules
+@using Codex.Plugin.Abstractions
+
+@* What the character carries, over the inventory: the weight, and the limits the system names (the load above which a condition holds, and the most that can be
+   carried). Plain data in, one line out, so the sheet page and a test draw the same words. *@
+<p class="small-muted mb-2" data-testid="inventory-weight" data-encumbered="@(Evaluation.IsEncumbered ? "true" : null)">@Line</p>
+
+@code {
+    [Parameter, EditorRequired] public SheetEvaluation Evaluation { get; set; } = null!;
+
+    [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
+
+    /// <summary>The system in the reader's language: the unit of the weight is said through it.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    private string Line
+    {
+        get
+        {
+            var carried = Weight(Evaluation.CarriedWeight);
+            return (Evaluation.EncumberedAbove, Evaluation.CarryingCapacity) switch
+            {
+                ({ } above, { } most) => L["Actor.Sheet.CarriedLimits", carried, Weight(above), Weight(most)],
+                ({ } above, null) => L["Actor.Sheet.CarriedEncumbered", carried, Weight(above)],
+                (null, { } most) => L["Actor.Sheet.CarriedOf", carried, Weight(most)],
+                _ => L["Actor.Sheet.Carried", carried]
+            };
+        }
+    }
+
+    /// <summary>A weight as the inventory shows it: the number, and the system's unit in the reader's language when it names one.</summary>
+    private string Weight(double weight)
+    {
+        var number = weight.ToString("0.##", L.Culture);
+        return Rules.WeightUnit is { } unit && Definition != null ? $"{number} {Definition.DisplayValue(unit)}" : number;
+    }
+}

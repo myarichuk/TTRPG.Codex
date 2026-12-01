@@ -251,6 +251,10 @@ public class YamlContentPackLoader : IContentPackLoader
             if (field.Type is FieldType.Text or FieldType.LongText or FieldType.Collection) textFields.Add(field.Key);
         }
 
+        // A Text field's translation stays text however it reads ("2"), as the entry it translates does (TextKeys).
+        var scalarText = TextKeys(type);
+        object? Translated(string key, object? value) => scalarText.Contains(key) ? YamlValues.NormalizeText(value) : YamlValues.Normalize(value);
+
         var missing = new List<string>();
         foreach (var item in items)
         {
@@ -263,14 +267,14 @@ public class YamlContentPackLoader : IContentPackLoader
 
             foreach (var (key, value) in item)
             {
-                if (textFields.Contains(key) && YamlValues.Normalize(value) is { } top) fields[key] = top;
+                if (textFields.Contains(key) && Translated(key, value) is { } top) fields[key] = top;
             }
 
             if (item.TryGetValue("properties", out var props) && props is System.Collections.IDictionary propMap)
             {
                 foreach (var (key, value) in ToStringKeyed(propMap))
                 {
-                    if (textFields.Contains(key) && YamlValues.Normalize(value) is { } normalized) fields[key] = normalized;
+                    if (textFields.Contains(key) && Translated(key, value) is { } normalized) fields[key] = normalized;
                 }
             }
 
@@ -498,6 +502,10 @@ public class YamlContentPackLoader : IContentPackLoader
         _registry.RegisterActor(item, prio);
     }
 
+    /// <summary>The keys of the type's Text and LongText fields (names compare as the field writes them): the properties whose scalars stay text.</summary>
+    private static HashSet<string> TextKeys(ContentTypeDefinition? type) =>
+        new(type?.Fields.Where(f => f.Type is FieldType.Text or FieldType.LongText).Select(f => f.Key) ?? Array.Empty<string>(), StringComparer.Ordinal);
+
     private void RegisterEntry(ContentEntry entry, string typeKey, ContentTypeDefinition? type, SystemDefinition? system, int prio)
     {
         var primary = system?.PrimaryResource;
@@ -512,7 +520,8 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        entry.Properties = YamlValues.NormalizeMap(entry.Properties);
+        // A Text or LongText field keeps the text the pack printed ("2", a price of "0"), so one field has one type; a Number field and a property no field names read as numbers.
+        entry.Properties = YamlValues.NormalizeMap(entry.Properties, TextKeys(type));
 
         if (!string.IsNullOrEmpty(entry.Inherits))
         {

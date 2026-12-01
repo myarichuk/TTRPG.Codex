@@ -317,6 +317,7 @@ entityTypes:
       abilities: { label: יכולות }
 
 values:
+  Bulk: יח׳ נפח
   Raise a Shield: הרמת מגן
   Against an area effect: נגד השפעת שטח
   To Hide, Sneak or avoid detection: להסתתר, להתגנב או להימנע מגילוי

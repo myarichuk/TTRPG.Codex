@@ -849,6 +849,30 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task ActorRepository_MovingAnItem_LetsTheCallerSettleBothSheets_BeforeTheOneSave_Async()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var dm = Access(campaignId, "dm-user", CampaignRole.DM);
+        var rules = new Codex.Plugin.Abstractions.InventoryRules();
+        var giver = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Giver", Kind = ActorKind.PlayerCharacter, OwnerUserId = "p1" };
+        var taker = new ActorDocument { Id = "actor-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Taker", Kind = ActorKind.PlayerCharacter, OwnerUserId = "p2" };
+        giver.Sheet[rules.Key] = new List<object> { "chest|qty:2" };
+        foreach (var actor in new[] { giver, taker }) await _actorRepository.SaveAsync(actor);
+
+        // The caller's settle sees each sheet with the move already made, and what it writes is in the same save.
+        var seen = new Dictionary<string, int>();
+        Assert.Equal(ItemMoveResult.Moved, await _actorRepository.TryMoveItemAsync(new ItemMove(giver.Id, taker.Id, "chest", 1), rules, dm,
+            actor => { actor.Sheet["settled"] = true; }));
+        Assert.Equal(ItemMoveResult.NotEnough, await _actorRepository.TryMoveItemAsync(new ItemMove(giver.Id, taker.Id, "chest", 9), rules, dm,
+            sheet => seen[campaignId] = 1));
+        Assert.Empty(seen); // a move that cannot be made settles nothing
+
+        using var session = _dbService.Store.OpenAsyncSession();
+        Assert.True((await session.LoadAsync<ActorDocument>(giver.Id))!.Sheet.ContainsKey("settled"));
+        Assert.True((await session.LoadAsync<ActorDocument>(taker.Id))!.Sheet.ContainsKey("settled"));
+    }
+
+    [Fact]
     public async Task ActorRepository_MovesItems_TheDmAnywhere_APlayerOnlyTheirOwnToAnotherPlayer_Async()
     {
         var campaignId = Guid.NewGuid().ToString();

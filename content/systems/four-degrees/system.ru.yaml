@@ -317,6 +317,7 @@ entityTypes:
       abilities: { label: Способности }
 
 values:
+  Bulk: ед. объёма
   Raise a Shield: Поднять щит
   Against an area effect: Против эффекта области
   To Hide, Sneak or avoid detection: Чтобы спрятаться, подкрасться или остаться незамеченным
