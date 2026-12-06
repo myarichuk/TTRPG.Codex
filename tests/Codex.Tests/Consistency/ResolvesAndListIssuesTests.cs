@@ -3,6 +3,7 @@ using Codex.Core.AI;
 using Codex.Core.Consistency;
 using Codex.Core.WorldBuilder;
 using Codex.Persistence;
+using Codex.Runtime;
 using Codex.Web.Services;
 using Microsoft.Extensions.AI;
 

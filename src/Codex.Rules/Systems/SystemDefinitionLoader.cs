@@ -7,7 +7,7 @@ using Codex.Plugin.Abstractions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>Reads and validates a <c>system.yaml</c> into a <see cref="SystemDefinition"/>.</summary>
 public static class SystemDefinitionLoader
@@ -676,7 +676,7 @@ public static class SystemDefinitionLoader
 
                     // A default rank reads the bonus; a missing bonusKey is said above, not once more per rank.
                     if (!string.IsNullOrWhiteSpace(rank.Value) && (named || !string.IsNullOrWhiteSpace(skills.BonusKey))
-                        && Codex.Core.Rules.SheetFormulas.For(definition).Check(rank.Value) is { } formulaError)
+                        && Codex.Rules.SheetFormulas.For(definition).Check(rank.Value) is { } formulaError)
                     {
                         yield return $"{path} '{rank.Key}' value '{rank.Value}' cannot be read: {formulaError}";
                     }
@@ -838,12 +838,12 @@ public static class SystemDefinitionLoader
                 {
                     yield return $"sheetRules.armorClass.penalties.speedTarget '{penalties.SpeedTarget}' is not a modifier target that any value of a sheet kind reads.";
                 }
-                foreach (var target in penalties.CheckTargets.Where(t => !Codex.Core.Rules.RollSiteTargets.IsRollTarget(definition, t)))
+                foreach (var target in penalties.CheckTargets.Where(t => !Codex.Rules.RollSiteTargets.IsRollTarget(definition, t)))
                 {
                     yield return $"sheetRules.armorClass.penalties.checkTargets '{target}' is not a roll target of this system (check.{{attribute}} or check.skill.{{key}}).";
                 }
 
-                foreach (var target in penalties.SkipTraits.Concat(penalties.KeepTraits).SelectMany(t => t.Value).Where(t => !Codex.Core.Rules.RollSiteTargets.IsRollTarget(definition, t)))
+                foreach (var target in penalties.SkipTraits.Concat(penalties.KeepTraits).SelectMany(t => t.Value).Where(t => !Codex.Rules.RollSiteTargets.IsRollTarget(definition, t)))
                 {
                     yield return $"sheetRules.armorClass.penalties skipTraits and keepTraits name '{target}', which is not a roll target of this system.";
                 }
@@ -896,7 +896,7 @@ public static class SystemDefinitionLoader
             yield return $"{where}: onChange '{choose.OnChange}' must be keep, refill or empty.";
         }
 
-        foreach (var moment in choose.ChangesOn.Where(m => !Codex.Core.Rules.SystemMoments.ChangeMoments(definition).Contains(m, StringComparer.OrdinalIgnoreCase)))
+        foreach (var moment in choose.ChangesOn.Where(m => !Codex.Rules.SystemMoments.ChangeMoments(definition).Contains(m, StringComparer.OrdinalIgnoreCase)))
         {
             yield return $"{where}: changesOn '{moment}' is not one of the system's moments (a rest, one it declares, initiative or dawn).";
         }
@@ -910,7 +910,7 @@ public static class SystemDefinitionLoader
     {
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            Codex.Core.Rules.FeatureRecovery.Initiative, Codex.Core.Rules.FeatureRecovery.Dawn, Codex.Core.Rules.FeatureRecovery.Manual
+            Codex.Rules.FeatureRecovery.Initiative, Codex.Rules.FeatureRecovery.Dawn, Codex.Rules.FeatureRecovery.Manual
         };
         foreach (var rest in definition.Vitals?.Rests ?? new List<RestRule>()) taken.Add(rest.Name);
         var inputs = definition.SheetKinds.SelectMany(k => k.Values).Where(v => v.Input).Select(v => v.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -1283,7 +1283,7 @@ public static class SystemDefinitionLoader
             }
             else
             {
-                var key = Codex.Core.Rules.SheetConditions.KeyOf(name, value);
+                var key = Codex.Rules.SheetConditions.KeyOf(name, value);
                 if (taken.TryGetValue(key, out var clash)) yield return $"{where}: the key '{key}' clashes with {clash}; a condition's value needs a key of its own.";
                 else if (keys.TryGetValue(key, out var other)) yield return $"{where}: the key '{key}' is also the value of '{other}'; each valued condition needs its own key.";
                 else if (string.Equals(key, exhaustionKey, StringComparison.OrdinalIgnoreCase)) yield return $"{where}: the key '{key}' is the exhaustion level's (vitals.exhaustion); a condition's value needs a key of its own.";
@@ -1291,7 +1291,7 @@ public static class SystemDefinitionLoader
 
                 if (!string.IsNullOrWhiteSpace(value.Max)
                     && !double.TryParse(value.Max, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)
-                    && Codex.Core.Rules.SheetFormulas.For(definition).Check(value.Max) is { } formulaError)
+                    && Codex.Rules.SheetFormulas.For(definition).Check(value.Max) is { } formulaError)
                 {
                     yield return $"{where}.max '{value.Max}' cannot be read: {formulaError}";
                 }
@@ -1300,7 +1300,7 @@ public static class SystemDefinitionLoader
             if (value.Decrease is not { } decrease) continue;
             if (!decrease.On.Equals("turnEnd", StringComparison.OrdinalIgnoreCase)
                 && !decrease.On.Equals("turnStart", StringComparison.OrdinalIgnoreCase)
-                && !Codex.Core.Rules.SystemMoments.IsTableMoment(definition, decrease.On))
+                && !Codex.Rules.SystemMoments.IsTableMoment(definition, decrease.On))
             {
                 yield return $"{where}.decrease.on '{decrease.On}' is not turnEnd, turnStart, a rest or a moment this system declares.";
             }
@@ -1345,14 +1345,14 @@ public static class SystemDefinitionLoader
         if (definition.SheetRules == null || definition.SheetKinds.Count == 0) yield break;
         // Only the kinds the rules apply to (sheetRules.kinds): on another kind every condition modifier goes to the kind's values and the sheet-rules side takes none,
         // so a companion's own 'ac' beside the character's armor class is no clash.
-        var kindTargets = Codex.Core.Rules.SheetConditions.KindTargets(definition, kind => Codex.Core.Rules.SheetRuleEngine.AppliesTo(definition, kind));
+        var kindTargets = Codex.Rules.SheetConditions.KindTargets(definition, kind => Codex.Rules.SheetRuleEngine.AppliesTo(definition, kind));
         foreach (var (name, effect) in definition.ConditionEffects)
         {
             for (var i = 0; i < effect.Modifiers.Count; i++)
             {
                 var target = effect.Modifiers[i].Target;
                 if (target.Length == 0 || !kindTargets.Contains(target)) continue;
-                if (Codex.Core.Rules.SheetRuleEngine.KindOf(definition, target) == Codex.Core.Rules.SheetRuleEngine.TargetKind.Unknown) continue;
+                if (Codex.Rules.SheetRuleEngine.KindOf(definition, target) == Codex.Rules.SheetRuleEngine.TargetKind.Unknown) continue;
                 yield return $"conditionEffects.{name}.modifiers[{i}]: the target '{target}' is claimed by both sheetRules and a sheet kind, so the condition would count twice. Give the sheet kind's value or the sheet-rules number another name.";
             }
         }
@@ -1448,11 +1448,11 @@ public static class SystemDefinitionLoader
         if (linked.Values.Any(v => Is(v.Key)) || linked.Lists.Any(l => Is(l.Key)) || linked.KeyedLists.Any(l => Is(l.Key))) return true;
         if (linked.Tracks.Any(t => Templated(t.Key) || Templated(t.Key + "_Max"))) return true;
         if (definition.Attributes.Any(a => Is(a.Key)) || definition.ActorFields.Any(f => Is(f.Key)) || definition.Resources.Any(r => Is(r.Key) || Is(r.MaxKey ?? string.Empty))) return true;
-        if (Codex.Core.Rules.SheetConditions.Valued(definition).Any(c => Is(c.Key))) return true;
+        if (Codex.Rules.SheetConditions.Valued(definition).Any(c => Is(c.Key))) return true;
         if (definition.FieldRoles.Level is { } level && Is(level)) return true;
-        if (!Codex.Core.Rules.SheetRuleEngine.AppliesTo(definition, linked) || definition.SheetRules is not { } rules) return false;
+        if (!Codex.Rules.SheetRuleEngine.AppliesTo(definition, linked) || definition.SheetRules is not { } rules) return false;
         if (Is("skills") || Is("saves")) return rules.Skills != null;
-        return Codex.Core.Rules.SheetRuleEngine.WorksOut(definition, name)
+        return Codex.Rules.SheetRuleEngine.WorksOut(definition, name)
             || (rules.HitPoints is { } hp && (Is(hp.Key) || Is(hp.CurrentKey))) || (rules.ArmorClass is { } ac && Is(ac.Key))
             || rules.SlotPools.Any(p => p.Owns(root)) || rules.Lists.Any(l => Is(l.Key)) || (rules.Inventory is { } inventory && Is(inventory.Key));
     }
@@ -1460,15 +1460,15 @@ public static class SystemDefinitionLoader
     /// <summary>The problems with a pick list's <c>changesOn</c>: each names a moment of the table, as a row choice's does.</summary>
     private static IEnumerable<string> ValidateListMoments(SystemDefinition definition)
     {
-        var moments = Codex.Core.Rules.SystemMoments.ChangeMoments(definition);
+        var moments = Codex.Rules.SystemMoments.ChangeMoments(definition);
         foreach (var kind in definition.SheetKinds)
         {
             foreach (var list in kind.Lists)
             {
                 // The sheet keeps `changes_on__{listKey}` for a list beside those of row choices, whose keys start with `choice__`: no list may take that form.
-                if (list.Key.StartsWith(Codex.Core.Rules.SheetRuleEngine.ChoicePrefix, StringComparison.Ordinal))
+                if (list.Key.StartsWith(Codex.Rules.SheetRuleEngine.ChoicePrefix, StringComparison.Ordinal))
                 {
-                    yield return $"sheetKinds.{kind.Kind}.lists.{list.Key}: a list key cannot start with '{Codex.Core.Rules.SheetRuleEngine.ChoicePrefix}' (row choices are stored under that).";
+                    yield return $"sheetKinds.{kind.Kind}.lists.{list.Key}: a list key cannot start with '{Codex.Rules.SheetRuleEngine.ChoicePrefix}' (row choices are stored under that).";
                 }
 
                 foreach (var moment in list.ChangesOn.Where(m => !moments.Contains(m, StringComparer.OrdinalIgnoreCase)))

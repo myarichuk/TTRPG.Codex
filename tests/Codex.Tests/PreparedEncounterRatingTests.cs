@@ -1,7 +1,8 @@
-using Codex.Core.Models;
-using Codex.Core.Rules;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Models;
+using Codex.Runtime;
 using Codex.Web.Services;
 using NSubstitute;
 
@@ -124,7 +125,7 @@ public class PreparedEncounterRatingTests
     [Fact]
     public async Task ACastMemberLine_IsWorthTheNumberOnTheirSheet_ElseTheEntryTheyWereMadeFrom_ElseNothing()
     {
-        _w.Registry.RegisterActor(new Codex.Core.Models.ActorDefinition { Id = "wolf", SystemId = "demo", Name = "Wolf", Properties = { ["worth"] = 6L } }, 0);
+        _w.Registry.RegisterActor(new Codex.Rules.Models.ActorDefinition { Id = "wolf", SystemId = "demo", Name = "Wolf", Properties = { ["worth"] = 6L } }, 0);
         _w.Actors.Add(new ActorDocument { Id = "wolf-1", CampaignId = "c1", Name = "Fang", Kind = ActorKind.Monster, BlueprintId = "demo:wolf" });
         _w.Actors.Add(new ActorDocument { Id = "rat-1", CampaignId = "c1", Name = "Cellar rat", Kind = ActorKind.Monster });
 
@@ -263,7 +264,7 @@ public class PreparedEncounterByLevelRatingTests
         }
 
         _w.Registry.RegisterEntry(new ContentEntry { Id = "goblin", Type = "monster", SystemId = "demo", PackId = "base", Name = "Goblin", Properties = { ["tier"] = 3L } }, 0);
-        _w.Registry.RegisterActor(new Codex.Core.Models.ActorDefinition { Id = "wolf", SystemId = "demo", Name = "Wolf", Properties = { ["tier"] = 2L } }, 0);
+        _w.Registry.RegisterActor(new Codex.Rules.Models.ActorDefinition { Id = "wolf", SystemId = "demo", Name = "Wolf", Properties = { ["tier"] = 2L } }, 0);
     }
 
     private static PreparedLine Goblins(int count) => new() { Kind = PreparedLineKind.Creature, EntryType = "monster", EntryId = "goblin", Name = "Goblin", Count = count };

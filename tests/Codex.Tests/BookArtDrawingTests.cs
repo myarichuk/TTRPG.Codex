@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Codex.Core.AI;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Runtime;
 using Codex.Web.Book;
 using Microsoft.Extensions.AI;
 

@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 public static class ContentNames
 {

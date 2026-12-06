@@ -1,6 +1,7 @@
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 using NSubstitute;
 
 namespace Codex.Tests;
@@ -95,12 +96,12 @@ public class HazardEditingTests
     {
         var published = new HomebrewEntryDocument { Id = "h1", CampaignId = "c1", EntryId = "needle", Type = "hazard", Name = "Needle", IsPublished = true };
         var homebrew = NSubstitute.Substitute.For<Codex.Persistence.IHomebrewRepository>();
-        homebrew.GetVisibleForCampaignAsync(NSubstitute.Arg.Any<Codex.Persistence.CampaignAccess>())
+        homebrew.GetVisibleForCampaignAsync(NSubstitute.Arg.Any<Codex.Runtime.CampaignAccess>())
             .Returns(Task.FromResult<IEnumerable<HomebrewEntryDocument>>([published]));
-        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Core.ContentRegistry(), homebrew, new BookTestCatalog());
-        var campaign = new Codex.Persistence.CampaignDocument { Id = "c1", SystemId = "srd5e", Name = "C" };
-        var player = new Codex.Persistence.CampaignAccess("c1", "player", Codex.Persistence.CampaignRole.Player);
-        var dm = new Codex.Persistence.CampaignAccess("c1", "dm", Codex.Persistence.CampaignRole.DM);
+        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Rules.ContentRegistry(), homebrew, new BookTestCatalog());
+        var campaign = new Codex.Runtime.CampaignDocument { Id = "c1", SystemId = "srd5e", Name = "C" };
+        var player = new Codex.Runtime.CampaignAccess("c1", "player", Codex.Runtime.CampaignRole.Player);
+        var dm = new Codex.Runtime.CampaignAccess("c1", "dm", Codex.Runtime.CampaignRole.DM);
 
         Assert.False(library.CanRead(campaign, player, "hazard"));
         Assert.True(library.CanRead(campaign, dm, "hazard"));

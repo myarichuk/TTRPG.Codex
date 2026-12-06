@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Runtime;
 using Codex.Web.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -32,7 +33,7 @@ public class PersonalExportTests : IClassFixture<RavenDbFixture>
         _media = new RavenMediaStore(_db);
         _drafts = new RavenBookDraftRepository(_db);
         _bookArt = new RavenBookArtRepository(_db);
-        var registry = new Codex.Core.ContentRegistry();
+        var registry = new Codex.Rules.ContentRegistry();
         var mentions = new MentionSources(new RegionRepository(_db), new CampaignLibrary(registry, new RavenHomebrewRepository(_db), new NoOpSystemCatalog()),
             new RavenSessionRepository(_db), new RavenNoteRepository(_db), new RavenJournalRepository(_db), new RavenWikiRepository(_db), Codex.Localization.Localizer.For("en"));
         _export = new PersonalExport(_db, _campaigns, _vault, _campaignExport, new PlayedCharacters(_actors, mentions), _drafts, _bookArt);

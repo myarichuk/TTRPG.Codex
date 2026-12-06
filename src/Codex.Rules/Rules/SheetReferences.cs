@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One Library entry a sheet uses: where it sits on the sheet (<paramref name="FieldKey"/>), the content types it may be
 /// (an inventory takes several) and its id.</summary>

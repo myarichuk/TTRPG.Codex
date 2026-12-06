@@ -2,12 +2,13 @@
 @using System.Security.Claims
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 @using Codex.Web.Components.Shared
 @using Codex.Web.Services
 @using Microsoft.AspNetCore.Components.Authorization
 @inject ICampaignRepository CampaignRepo
 @inject ISystemCatalog Catalog
-@inject Codex.Core.PluginLoader Loader
+@inject Codex.Rules.PluginLoader Loader
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IJSRuntime JS

@@ -97,7 +97,7 @@ public class SheetCheckTests
     [Fact]
     public void HowAbilityScoresWereBought_IsNotCheckedHere()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: demo
             name: Demo
             attributes:

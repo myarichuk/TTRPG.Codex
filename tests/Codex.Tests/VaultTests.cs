@@ -1,6 +1,7 @@
-using Codex.Core.Rules;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Runtime;
 
 namespace Codex.Tests;
 

@@ -1,3 +1,4 @@
+using Codex.Rules;
 namespace Codex.Core.Consistency;
 
 /// <summary>What the secret-block checks share: the blocks of every text field, each with the text of its opening line and a key that names it.</summary>

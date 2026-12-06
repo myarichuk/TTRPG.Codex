@@ -1,9 +1,9 @@
 using System.Text;
-using Codex.Core;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 using Codex.Plugin.Abstractions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Codex.SystemCheck;
+using Codex.Rules;
 using Xunit.Abstractions;
 
 namespace Codex.Tests.Reference;

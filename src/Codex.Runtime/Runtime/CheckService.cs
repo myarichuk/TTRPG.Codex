@@ -1,11 +1,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>What is rolled or read. Attribute: an attribute's check on its own. Passive: a sheet's passive score, no die.</summary>
 public enum CheckKind { Skill, Save, Attribute, Passive, ArmorClass }

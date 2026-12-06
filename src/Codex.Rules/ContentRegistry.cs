@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 public class ContentRegistry : IContentRegistry
 {

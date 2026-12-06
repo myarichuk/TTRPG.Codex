@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Codex.Core;
-using Codex.Core.Rules;
-using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Runtime;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests.Golden;

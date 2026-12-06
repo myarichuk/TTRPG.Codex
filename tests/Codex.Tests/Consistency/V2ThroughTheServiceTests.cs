@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Codex.Core.Consistency;
 using Codex.Persistence;
+using Codex.Runtime;
 
 namespace Codex.Tests.Consistency;
 
@@ -155,7 +156,7 @@ public class V2ThroughTheServiceTests
 
         saving.Service.IssueSummaryBudget = TimeSpan.FromSeconds(30);
         Assert.Null(await saving.Service.IssueSummaryAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm));
-        var other = new Codex.Persistence.CampaignDocument { Id = "c2", SystemId = "srd5e", Name = "Other" };
+        var other = new Codex.Runtime.CampaignDocument { Id = "c2", SystemId = "srd5e", Name = "Other" };
         Assert.Contains("1 open issues", await saving.Service.IssueSummaryAsync(other, WorldBuilderTests.Dm));
 
         // A check that throws leaves no note, but the next message tries again.
@@ -236,7 +237,7 @@ public class V2ThroughTheServiceTests
         NSubstitute.SubstituteExtensions.Returns(wiki.GetVisibleForCampaignAsync(NSubstitute.Arg.Any<CampaignAccess>()), new TaskCompletionSource<IEnumerable<WikiPageDocument>>().Task);
         var homebrew = NSubstitute.Substitute.For<IHomebrewRepository>();
         var catalog = NSubstitute.Substitute.For<Codex.Plugin.Abstractions.ISystemCatalog>();
-        var service = new Codex.Web.Services.ConsistencyService(catalog, new Codex.Web.Services.CampaignLibrary(new Codex.Core.ContentRegistry(), homebrew, catalog), wiki,
+        var service = new Codex.Web.Services.ConsistencyService(catalog, new Codex.Web.Services.CampaignLibrary(new Codex.Rules.ContentRegistry(), homebrew, catalog), wiki,
             NSubstitute.Substitute.For<IActorRepository>(), NSubstitute.Substitute.For<IRegionRepository>(), NSubstitute.Substitute.For<IFactRepository>(),
             NSubstitute.Substitute.For<IConsistencyDismissalRepository>());
         using var budget = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));

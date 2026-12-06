@@ -1,6 +1,6 @@
-using Codex.Core;
-using Codex.Core.Models;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Models;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;

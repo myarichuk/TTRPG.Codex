@@ -1,5 +1,5 @@
 @using Codex.Persistence
-@using Codex.Persistence.Runtime
+@using Codex.Runtime
 
 @* The live table's notebook: a panel that slides in from the right and stays open while the DM keeps
    running initiative and hit points behind it (it is not modal). Two ways to write: a note of some kind
@@ -469,7 +469,7 @@
 
     // A player character whose kind is a party member: a companion or familiar a player owns is listed with everyone else.
     private bool InTheParty(ActorDocument actor) =>
-        actor.Kind == ActorKind.PlayerCharacter && Codex.Core.Rules.SheetLayout.IsPartyMember(Definition, actor.Sheet);
+        actor.Kind == ActorKind.PlayerCharacter && Codex.Rules.SheetLayout.IsPartyMember(Definition, actor.Sheet);
 
     // ---- Mentions ----
 

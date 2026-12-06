@@ -1,6 +1,6 @@
-using Codex.Core;
+using Codex.Rules;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// How a table note reads for one viewer: its kind's name, and when in an encounter it was written. Like

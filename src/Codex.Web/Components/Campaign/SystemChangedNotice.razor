@@ -1,7 +1,7 @@
-@using Codex.Persistence
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 @inject ICampaignRepository CampaignRepo
-@inject Codex.Core.PluginLoader Loader
+@inject Codex.Rules.PluginLoader Loader
 
 @* Overhaul section 4, rule 8: the campaign records the system it last played under, and the GM is told when the loaded one
    differs, file by file. The rules already in use are the loaded ones; this only says so, and accepting records them. *@

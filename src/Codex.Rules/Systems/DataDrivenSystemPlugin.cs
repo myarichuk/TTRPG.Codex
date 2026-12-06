@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Codex.Core.Components;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Components;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// An <see cref="ICodexSystemPlugin"/> built entirely from a <see cref="SystemDefinition"/>. This is

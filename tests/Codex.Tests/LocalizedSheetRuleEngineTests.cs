@@ -1,5 +1,5 @@
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests;
 

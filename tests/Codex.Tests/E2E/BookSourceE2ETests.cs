@@ -22,7 +22,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         dm.PageError += (_, e) => errors.Add(e);
         await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, name);
-        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bsrc-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known }]);
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bsrc-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, edition);
         await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
         return (dm, campaignId, errors);

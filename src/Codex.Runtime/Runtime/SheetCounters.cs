@@ -1,7 +1,7 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// The sheet's counters: values both the sheet and the table move (current hit points, a resource pool, spell slots left).
@@ -43,23 +43,23 @@ internal static class SheetCounters
         // A sheet kind's numeric tracks (stress, armor boxes, heat): the table mirrors them in its pool, so a sheet edit merges by how much
         // it moved them. Slot tracks hold what the player writes and are not counters; neither are tracks an `each` makes. A track whose
         // minimum can go below 0 is left out, since the merge keeps a counter between 0 and its maximum.
-        if (sheet != null && system.SheetKinds.Count > 0 && Codex.Core.Rules.SheetLayout.KindOf(system, sheet) is { } kind)
+        if (sheet != null && system.SheetKinds.Count > 0 && Codex.Rules.SheetLayout.KindOf(system, sheet) is { } kind)
         {
             foreach (var track in kind.Tracks.Where(IsCounterTrack))
             {
-                if (seen.Add(track.Key)) yield return (track.Key, track.Max == null ? null : track.Key + Codex.Core.Rules.SheetModel.MaxSuffix);
+                if (seen.Add(track.Key)) yield return (track.Key, track.Max == null ? null : track.Key + Codex.Rules.SheetModel.MaxSuffix);
             }
         }
 
         // A feature's uses left, moved on the sheet and at the table alike.
-        foreach (var key in sheetKeys.Where(Codex.Core.Rules.SheetRuleEngine.IsUsesKey))
+        foreach (var key in sheetKeys.Where(Codex.Rules.SheetRuleEngine.IsUsesKey))
         {
-            if (seen.Add(key)) yield return (key, key + Codex.Core.Rules.SheetRuleEngine.UsesMaxSuffix);
+            if (seen.Add(key)) yield return (key, key + Codex.Rules.SheetRuleEngine.UsesMaxSuffix);
         }
 
         // A valued condition's value (Exhaustion 3, frightened 2) is a counter too: the table raises it, the sheet page may move it, and the two merge
         // by delta. It has no maximum key: its `max` is the table's to enforce (docs/SHEET_CONDITIONS_DESIGN.md, "Storage").
-        foreach (var (_, key, _) in Codex.Core.Rules.SheetConditions.Valued(system))
+        foreach (var (_, key, _) in Codex.Rules.SheetConditions.Valued(system))
         {
             if (seen.Add(key)) yield return (key, null);
         }
@@ -87,7 +87,7 @@ internal static class SheetCounters
 
             // A feature's uses the editor moved to full or to none - a refill or an emptying by a changed pick, or the last use spent on
             // the sheet - say where the counter ends, not by how much it moved: the table's value is put aside, not added to.
-            if (Codex.Core.Rules.SheetRuleEngine.IsUsesKey(key) && now != was && (now <= 0 || now == max))
+            if (Codex.Rules.SheetRuleEngine.IsUsesKey(key) && now != was && (now <= 0 || now == max))
             {
                 merged[key] = (long)Math.Max(0, now);
                 continue;

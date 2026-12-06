@@ -1,3 +1,4 @@
+using Codex.Runtime;
 namespace Codex.Persistence;
 
 /// <summary>An encounter the GM prepared ahead of the session (ENCOUNTER_BUILDER_DESIGN.md 2). GM only, everywhere: its name can spoil a secret.

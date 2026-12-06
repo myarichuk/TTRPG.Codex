@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Codex.Core;
-using Codex.Core.Models;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Models;
+using Codex.Rules.Systems;
 
 namespace Codex.ContentImport;
 

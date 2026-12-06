@@ -2,6 +2,7 @@ using System.IO.Compression;
 using Codex.Core.Book;
 using Codex.Web.Book;
 using Codex.Persistence;
+using Codex.Runtime;
 
 namespace Codex.Tests;
 

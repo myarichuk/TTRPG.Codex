@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
 using System.IO;
@@ -73,7 +73,7 @@ public class PluginLoadTest
         Assert.Contains("simple-d6", loader.LoadedSystemIds);
         Assert.Equal("Simple d6 (example homebrew)", loader.GetDisplayName("simple-d6"));
         Assert.NotNull(loader.GetDefinition("simple-d6"));
-        Assert.Contains(registry.RegisteredComponents, t => t == typeof(Codex.Core.Components.AttributesComponent));
+        Assert.Contains(registry.RegisteredComponents, t => t == typeof(Codex.Rules.Components.AttributesComponent));
 
         var actorSchema = loader.GetUISchemas("simple-d6").Single(s => s.EntityType == "Actor");
         Assert.Contains(actorSchema.Fields, f => f.Key == "body");

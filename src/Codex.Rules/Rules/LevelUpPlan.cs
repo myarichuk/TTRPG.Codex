@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A class or subclass feature gained at a level, as the class entry's <c>features</c> rows give it.</summary>
 public sealed record LevelFeature(string Name, string Description, string Source);

@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// What a parsed formula may contain (R7: formulas come from content packs anyone can import). The interpreter knows no

@@ -1,6 +1,7 @@
 @using System.Text
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 @inject ICampaignRepository CampaignRepo
 @inject IUserRepository UserRepo
 @inject ISystemCatalog Catalog
@@ -80,7 +81,7 @@
                     <dt>@L["Campaign.Settings.Name"]</dt><dd>@Ctx.Campaign.Name</dd>
                     <dt>@L["Campaign.Settings.System"]</dt><dd>@Catalog.GetDisplayName(Ctx.Campaign.SystemId)</dd>
                     <dt>@L["Campaign.Settings.Tagline"]</dt><dd>@(string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? "—" : Ctx.Campaign.Tagline)</dd>
-                    <dt>@L["Campaign.Settings.Description"]</dt><dd>@if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description)) { <text>—</text> } else { <div class="rules-text">@((MarkupString)Codex.Core.TextFormatting.ToHtml(Ctx.Campaign.Description))</div> }</dd>
+                    <dt>@L["Campaign.Settings.Description"]</dt><dd>@if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description)) { <text>—</text> } else { <div class="rules-text">@((MarkupString)Codex.Rules.TextFormatting.ToHtml(Ctx.Campaign.Description))</div> }</dd>
                 </dl>
             }
         </section>

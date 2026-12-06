@@ -4,6 +4,7 @@ using System.Text;
 using Codex.Core.AI;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Runtime;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.AI;
 

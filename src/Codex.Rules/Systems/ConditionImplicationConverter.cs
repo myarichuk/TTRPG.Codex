@@ -3,7 +3,7 @@ using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>Reads an item of <c>implies</c>: <c>Dazzled</c> (the name alone) or <c>{ condition, value, stays }</c>.</summary>
 public sealed class ConditionImplicationConverter : IYamlTypeConverter

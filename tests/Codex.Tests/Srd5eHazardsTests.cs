@@ -1,7 +1,7 @@
 using Codex.ContentImport;
-using Codex.Core;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -571,7 +571,7 @@ public class Srd5eHazardsTests : IAsyncLifetime
         foreach (var hazard in Hazards("srd-5.2.1", "codex-hazards"))
         {
             // The same lookup the table's check service uses, so a name that resolves here resolves there.
-            unknown.AddRange(ChecksOf(hazard).Where(c => !string.IsNullOrEmpty(c) && Codex.Persistence.Runtime.ActorChecks.Resolve(System, c) == null && !NeedsTypedBonus.Contains(c)).Select(c => $"{hazard.Id}: {c}"));
+            unknown.AddRange(ChecksOf(hazard).Where(c => !string.IsNullOrEmpty(c) && Codex.Runtime.ActorChecks.Resolve(System, c) == null && !NeedsTypedBonus.Contains(c)).Select(c => $"{hazard.Id}: {c}"));
         }
 
         Assert.Empty(unknown);
@@ -610,8 +610,8 @@ public class Srd5eHazardsTests : IAsyncLifetime
         var type = System.FindType("hazard")!;
         var pit = Hazards("srd-5.2.1").Single(h => h.Id == "spiked-pit");
 
-        var baseNumbers = Codex.Core.Systems.HazardNumbers.For(pit, type, null);
-        var midNumbers = Codex.Core.Systems.HazardNumbers.For(pit, type, "5-10");
+        var baseNumbers = Codex.Rules.Systems.HazardNumbers.For(pit, type, null);
+        var midNumbers = Codex.Rules.Systems.HazardNumbers.For(pit, type, "5-10");
 
         var first = (IDictionary<string, object>)((IList<object>)baseNumbers["damage"])[0];
         var midFirst = (IDictionary<string, object>)((IList<object>)midNumbers["damage"])[0];
@@ -619,9 +619,9 @@ public class Srd5eHazardsTests : IAsyncLifetime
         Assert.Equal("3d6", midFirst["dice"]);
         Assert.Equal("30 feet", midNumbers["depth"]);
         Assert.Equal(pit.Properties["trigger"], midNumbers["trigger"]);
-        Assert.Equal("1d6", ((IDictionary<string, object>)((IList<object>)Codex.Core.Systems.HazardNumbers.For(pit, type, "no such row")["damage"])[0])["dice"]);
-        Assert.Equal(new[] { "5-10", "11-16", "17-20" }, Codex.Core.Systems.HazardNumbers.Rows(pit, type));
-        Assert.Equal(new[] { "17-20" }, Codex.Core.Systems.HazardNumbers.Rows(Hazards("srd-5.2.1").Single(h => h.Id == "rolling-stone"), type));
+        Assert.Equal("1d6", ((IDictionary<string, object>)((IList<object>)Codex.Rules.Systems.HazardNumbers.For(pit, type, "no such row")["damage"])[0])["dice"]);
+        Assert.Equal(new[] { "5-10", "11-16", "17-20" }, Codex.Rules.Systems.HazardNumbers.Rows(pit, type));
+        Assert.Equal(new[] { "17-20" }, Codex.Rules.Systems.HazardNumbers.Rows(Hazards("srd-5.2.1").Single(h => h.Id == "rolling-stone"), type));
     }
 
     [Fact]
@@ -639,12 +639,12 @@ public class Srd5eHazardsTests : IAsyncLifetime
                   - { check: Strength }
             """).Single();
 
-        var problems = Codex.Core.Systems.HazardNumbers.Problems(entry, type, System).ToList();
+        var problems = Codex.Rules.Systems.HazardNumbers.Problems(entry, type, System).ToList();
 
         Assert.Contains(problems, p => p.Contains("saveDC") && p.Contains("saveDc"));
         Assert.Contains(problems, p => p.Contains("bogus"));
         Assert.Contains(problems, p => p.Contains("no name"));
-        Assert.All(Hazards("srd-5.2.1", "codex-hazards"), h => Assert.Empty(Codex.Core.Systems.HazardNumbers.Problems(h, type, System)));
+        Assert.All(Hazards("srd-5.2.1", "codex-hazards"), h => Assert.Empty(Codex.Rules.Systems.HazardNumbers.Problems(h, type, System)));
     }
 
     [Fact]
@@ -671,7 +671,7 @@ public class Srd5eHazardsTests : IAsyncLifetime
                   - { name: Slimed }
             """).Single();
 
-        var problems = Codex.Core.Systems.HazardNumbers.Problems(entry, type, System).ToList();
+        var problems = Codex.Rules.Systems.HazardNumbers.Problems(entry, type, System).ToList();
 
         Assert.Contains(problems, p => p.Contains("repeats the id 'a'"));
         Assert.Contains(problems, p => p.Contains("'Bare' has no check"));

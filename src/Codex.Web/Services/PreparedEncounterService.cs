@@ -1,10 +1,9 @@
 using System.Collections.Concurrent;
-using Codex.Core;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 using Codex.Web.Components.Shared;
 using Microsoft.Extensions.Logging;
 
@@ -206,7 +205,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         {
             var stored = at.Feature!.Hazard!;
             var item = lookup(stored.EntryType, stored.EntryId, stored.IsHomebrew);
-            var complex = item != null && system?.FindType(item.Entry.Type) is { } type && Codex.Core.Systems.HazardNumbers.IsComplex(item.Entry, type);
+            var complex = item != null && system?.FindType(item.Entry.Type) is { } type && Codex.Rules.Systems.HazardNumbers.IsComplex(item.Entry, type);
             hazards.Add(new EncounterHazard(item?.Entry.Name ?? stored.EntryId, stored.State, at.Name, at.Id, region.Id, stored.Entry, stored.IsHomebrew, complex));
         }
 
@@ -765,7 +764,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         var rules = shown.Encounters!.Difficulty!;
         var all = (await actors.GetVisibleForCampaignAsync(access)).GroupBy(a => a.Id).Select(g => g.First()).ToList();
         // A companion or familiar is a player-character actor too, but not one of the party; a retired character is out of play.
-        var party = all.Where(a => a.Kind == ActorKind.PlayerCharacter && !a.Retired && Codex.Core.Rules.SheetLayout.IsPartyMember(system, a.Sheet)).ToList();
+        var party = all.Where(a => a.Kind == ActorKind.PlayerCharacter && !a.Retired && Codex.Rules.SheetLayout.IsPartyMember(system, a.Sheet)).ToList();
         var valueKey = (rules.Shape == DifficultyRules.ShapeSum ? rules.CreatureValue : rules.CreatureLevel) ?? string.Empty;
         var label = shown.EntityTypes.Where(t => t.ActorBlueprint).SelectMany(t => t.Fields).FirstOrDefault(f => f.Key == valueKey)?.Label;
         return new RateKit(system, rules, all.ToDictionary(a => a.Id), await library.LookupAsync(campaign, access, culture), party, valueKey,

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>One system a release offers as an archive, as <c>systems.json</c> lists it.</summary>
 /// <param name="File">The archive's file name, beside <c>systems.json</c> (<c>system-&lt;id&gt;-&lt;version&gt;.zip</c>).</param>

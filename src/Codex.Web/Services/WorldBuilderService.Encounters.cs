@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Codex.Core;
 using Codex.Core.AI;
-using Codex.Core.Rules;
 using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Runtime;
 
 namespace Codex.Web.Services;
 
@@ -159,9 +159,9 @@ public sealed partial class WorldBuilderService
 
     private static string StateWords(HazardState state) => state switch
     {
-        Codex.Persistence.HazardState.Hidden => "hidden (nobody has found it)",
-        Codex.Persistence.HazardState.Noticed => "noticed",
-        Codex.Persistence.HazardState.Disabled => "made safe",
+        Codex.Runtime.HazardState.Hidden => "hidden (nobody has found it)",
+        Codex.Runtime.HazardState.Noticed => "noticed",
+        Codex.Runtime.HazardState.Disabled => "made safe",
         _ => "went off"
     };
 
@@ -171,7 +171,7 @@ public sealed partial class WorldBuilderService
     /// <summary>Whether a complex hazard joins the initiative order when the plan starts: the plan's own say (<c>hazardsLeftOut</c>) and the hazard's state. A simple hazard says nothing.</summary>
     private static string JoinWords(EncounterHazard h, PreparedEncounterDocument plan) =>
         !h.Complex ? string.Empty
-        : h.CannotJoin is { } why ? $"; will not join the initiative order: {(why == Codex.Persistence.HazardState.Disabled ? "made safe" : "it went off")}"
+        : h.CannotJoin is { } why ? $"; will not join the initiative order: {(why == Codex.Runtime.HazardState.Disabled ? "made safe" : "it went off")}"
         : plan.HazardsLeftOut.Contains(h.Key) ? $"; left out of the initiative order by this encounter (hazardsLeftOut existing:{WorldBundle.PlacePrefix}{h.PlaceId})"
         : "; joins the initiative order when the encounter starts";
 

@@ -1,5 +1,5 @@
-using Codex.Core;
-using Codex.Core.Components;
+using Codex.Rules;
+using Codex.Rules.Components;
 using Xunit;
 
 namespace Codex.Tests;

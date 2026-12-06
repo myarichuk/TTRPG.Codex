@@ -1,8 +1,7 @@
 using System.Globalization;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>The problems with <c>conditionEffects.&lt;name&gt;.implies</c> (docs/CONDITION_IMPLIES_DESIGN.md): a name the system knows, not the condition's own
 /// and not twice; no loop (named: <c>Dread -&gt; Shaken -&gt; Dread</c>); a <c>value</c> only on a valued condition, never on exhaustion, a number within its

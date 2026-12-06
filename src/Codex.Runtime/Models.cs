@@ -1,5 +1,5 @@
 using Codex.Plugin.Abstractions;
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 public enum CampaignRole
 {
@@ -55,12 +55,12 @@ public class CampaignDocument
     {
         var tagline = Tagline.Trim();
         var room = max - tagline.Length - 1;
-        var description = room > 20 ? Codex.Core.TextFormatting.Summary(Description, room) : string.Empty;
+        var description = room > 20 ? Codex.Rules.TextFormatting.Summary(Description, room) : string.Empty;
         return string.Join(' ', new[] { tagline, description }.Where(p => p.Length > 0));
     }
 
     /// <summary>The tagline, or the start of the description when none is set: what a card shows. A method, so it is not stored.</summary>
-    public string Pitch() => !string.IsNullOrWhiteSpace(Tagline) ? Tagline : Codex.Core.TextFormatting.Summary(Description, MaxTagline);
+    public string Pitch() => !string.IsNullOrWhiteSpace(Tagline) ? Tagline : Codex.Rules.TextFormatting.Summary(Description, MaxTagline);
 
     /// <summary>The older way a campaign stored its packs: the full list of pack ids in play, where an empty list meant "the defaults".
     /// A non-empty list keeps meaning exactly that until the next save from Settings, which writes <see cref="PacksOn"/> and

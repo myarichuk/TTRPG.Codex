@@ -4,7 +4,7 @@ using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.Serialization;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>Reads <c>choose</c> on a feature source: <c>choose: lineage</c> (the id alone) or <c>choose: { id, label, count, onChange, changesOn }</c>.</summary>
 public sealed class RowChooseConverter : IYamlTypeConverter

@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Codex.Core.Rules;
+using Codex.Rules;
 
 namespace Codex.Web.Components.Shared;
 

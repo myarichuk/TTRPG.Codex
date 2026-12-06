@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>Some of one item handed from one character to another; no giver means the DM gives it from the Library.</summary>
 public sealed record ItemMove(string? FromActorId, string ToActorId, string ItemId, int Quantity);
@@ -16,7 +16,7 @@ public enum ItemMoveResult
     Gone
 }
 
-/// <remarks>Copy semantics, which the live table (<see cref="Runtime.CampaignRuntime"/>) relies on: every document a
+/// <remarks>Copy semantics, which the live table (<see cref="CampaignRuntime"/>) relies on: every document a
 /// method returns is the caller's own copy, never an instance the store keeps, and a save or an update stores what it was
 /// given (or what <c>mutate</c> left) without the caller's object staying attached to the store. An in-memory implementation
 /// must clone on the way in and out (a JSON round trip will do); one that hands out its live instances has the table apply

@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests;
 

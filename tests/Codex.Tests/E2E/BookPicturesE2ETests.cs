@@ -53,8 +53,8 @@ public class BookPicturesE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Lamplight");
         await _app.SeedActorsAsync(
         [
-            new Codex.Web.TestSeedActor { Id = "bpic-orin-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Orin", Biography = "Lights the lamps.", Visibility = Codex.Persistence.ActorVisibility.Known },
-            new Codex.Web.TestSeedActor { Id = "bpic-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known }
+            new Codex.Web.TestSeedActor { Id = "bpic-orin-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Orin", Biography = "Lights the lamps.", Visibility = Codex.Runtime.ActorVisibility.Known },
+            new Codex.Web.TestSeedActor { Id = "bpic-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }
         ]);
         await AddModelAsync(dm, model.Url, pictures: false);
 

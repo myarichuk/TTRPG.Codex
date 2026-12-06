@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A name a feature may use, and what to call it to a person.</summary>
 public sealed record GrantName(string Key, string Label)

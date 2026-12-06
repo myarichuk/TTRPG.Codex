@@ -1,5 +1,6 @@
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Runtime;
 using Codex.Web.Book;
 
 namespace Codex.Tests;
@@ -53,7 +54,7 @@ public class BookStatBlocksTests
     [Fact]
     public void AModifierSystem_PrintsEachAttributeOnce_AsASignedModifier()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: mods
             name: Mods
             attributes:

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>What is wrong with a system's <c>issueChecks</c> (layers 2 and 3 of the consistency checker): each one a sentence naming the check. Any
 /// of them refuses the system at load. A rule must name a sheet key the system declares, a message may only fill the blanks the checker knows, and a

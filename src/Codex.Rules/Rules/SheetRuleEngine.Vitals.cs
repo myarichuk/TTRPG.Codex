@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One carried item: its place in the sheet's raw list, the entry it names and what the sheet says about it.</summary>
 public sealed record InventoryItem(int Index, string Raw, ContentEntry Entry, int Quantity, bool Equipped);

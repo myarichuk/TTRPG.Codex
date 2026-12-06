@@ -1,7 +1,7 @@
 using System.Collections;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// The multiple attack penalty (<c>sheetRules.multipleAttack</c>): what the Nth attack of a turn adds to the attack bonus. One function for

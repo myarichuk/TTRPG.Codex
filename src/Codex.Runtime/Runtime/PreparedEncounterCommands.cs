@@ -1,6 +1,6 @@
-using Codex.Core.Rules;
+using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Why a prepared encounter's start changed nothing at the table.</summary>
 public enum PreparedStartRefusal
@@ -16,7 +16,7 @@ public enum PreparedStartRefusal
 }
 
 /// <summary>A complex hazard that joins the order when a prepared encounter starts: its actor (Hidden, with the link to its placement, already at the table) and the
-/// initiative bonus its own numbers give (<see cref="Codex.Core.Systems.HazardNumbers.InitiativeOf"/>), worked out by the caller as the console's quick-add does.</summary>
+/// initiative bonus its own numbers give (<see cref="Codex.Rules.Systems.HazardNumbers.InitiativeOf"/>), worked out by the caller as the console's quick-add does.</summary>
 public sealed record PreparedHazardJoin(string ActorId, int Bonus);
 
 /// <summary>

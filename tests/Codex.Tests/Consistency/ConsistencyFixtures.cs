@@ -1,8 +1,8 @@
 using Codex.Core;
 using Codex.Core.Consistency;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests.Consistency;
 

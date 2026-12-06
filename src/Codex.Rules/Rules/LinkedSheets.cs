@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>Resolves the actor a link points to into that actor's sheet (docs/CREW_LINKS_DESIGN.md). The hosts that have the campaign's
 /// actors supply one; every other caller of the engine passes none, and then a link is <see cref="LinkState.Unknown"/>.</summary>

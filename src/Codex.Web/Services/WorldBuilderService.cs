@@ -6,6 +6,7 @@ using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Runtime;
 
 namespace Codex.Web.Services;
 
@@ -157,7 +158,7 @@ public sealed partial class WorldBuilderService(ISystemCatalog catalog, Campaign
         }
 
         // What the sheet rules read off an entry (use, modifiers...) is not a field of the type, but is kept when written.
-        if (system != null) specs.AddRange(Codex.Core.Rules.EntryGuide.Extras(system.Canonical, type.Type));
+        if (system != null) specs.AddRange(Codex.Core.AI.EntryGuide.Extras(system.Canonical, type.Type));
         return specs;
     }
 

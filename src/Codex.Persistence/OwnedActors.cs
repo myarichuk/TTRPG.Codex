@@ -1,9 +1,10 @@
+using Codex.Runtime;
 using Raven.Client.Documents;
 using Raven.Client.Documents.Session;
 
 namespace Codex.Persistence;
 
-/// <summary>The characters a player plays: who a <c>:::for</c> block (see <see cref="Codex.Core.SecretText"/>) is revealed to
+/// <summary>The characters a player plays: who a <c>:::for</c> block (see <see cref="Codex.Rules.SecretText"/>) is revealed to
 /// is decided by these.</summary>
 internal static class OwnedActors
 {

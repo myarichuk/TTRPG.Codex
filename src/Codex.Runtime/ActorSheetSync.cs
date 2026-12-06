@@ -1,8 +1,8 @@
-using Codex.Core;
-using Codex.Core.Components;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Keeps an actor's editable <see cref="ActorDocument.Sheet"/> and its runtime
@@ -81,19 +81,19 @@ public static class ActorSheetSync
             }
 
             // A feature's counter of uses ("uses_dusk_form", "uses_dusk_form_Max") comes and goes with the feature, the same way.
-            foreach (var stale in pool.Pools.Keys.Where(k => k.StartsWith(Codex.Core.Rules.SheetRuleEngine.UsesPrefix, StringComparison.Ordinal) && !actor.Sheet.ContainsKey(k)).ToList())
+            foreach (var stale in pool.Pools.Keys.Where(k => k.StartsWith(Codex.Rules.SheetRuleEngine.UsesPrefix, StringComparison.Ordinal) && !actor.Sheet.ContainsKey(k)).ToList())
             {
                 pool.Pools.Remove(stale);
             }
 
-            foreach (var key in actor.Sheet.Keys.Where(k => k.StartsWith(Codex.Core.Rules.SheetRuleEngine.UsesPrefix, StringComparison.Ordinal)))
+            foreach (var key in actor.Sheet.Keys.Where(k => k.StartsWith(Codex.Rules.SheetRuleEngine.UsesPrefix, StringComparison.Ordinal)))
             {
                 if (YamlValues.GetInt(actor.Sheet, key) is { } value) pool.Set(key, value);
             }
 
             // A valued condition's value (Exhaustion 3) is mirrored the same way: the table's pool is the live number, and the sheet's is written back
             // when it changes (ApplyStateToSheet). A sheet that does not hold it leaves the pool alone, since the table may hold a level the sheet has not met yet.
-            foreach (var (_, key, _) in Codex.Core.Rules.SheetConditions.Valued(system))
+            foreach (var (_, key, _) in Codex.Rules.SheetConditions.Valued(system))
             {
                 if (YamlValues.GetInt(actor.Sheet, key) is { } value) pool.Set(key, value);
             }
@@ -122,13 +122,13 @@ public static class ActorSheetSync
     private static void MirrorTracks(IReadOnlyDictionary<string, object> sheet, ResourcePoolComponent pool, SystemDefinition system)
     {
         if (system.SheetKinds.Count == 0) return;
-        var kindName = YamlValues.GetString(sheet, Core.Rules.SheetModel.KindKey);
+        var kindName = YamlValues.GetString(sheet, SheetModel.KindKey);
         var kind = system.SheetKinds.FirstOrDefault(k => string.Equals(k.Kind, kindName, StringComparison.OrdinalIgnoreCase)) ?? system.SheetKinds[0];
         foreach (var track in kind.Tracks)
         {
             if (track.Each != null || track.Holds != null || track.Display.Equals("slots", StringComparison.OrdinalIgnoreCase)) continue;
             if (YamlValues.GetInt(sheet, track.Key) is { } value) pool.Set(track.Key, value);
-            if (YamlValues.GetInt(sheet, track.Key + Core.Rules.SheetModel.MaxSuffix) is { } max) pool.Set(track.Key + Core.Rules.SheetModel.MaxSuffix, max);
+            if (YamlValues.GetInt(sheet, track.Key + SheetModel.MaxSuffix) is { } max) pool.Set(track.Key + SheetModel.MaxSuffix, max);
         }
     }
 
@@ -200,11 +200,11 @@ public static class ActorSheetSync
         // applies, and the printed method totals the base scores alone. So they are the base scores. Restatting a character keeps
         // the rest of the sheet, their background bonuses and Ability Score Improvements included; the printed method leaves those
         // out, and they count again if the DM picks another method.
-        actor.Sheet[Codex.Core.Rules.SheetRuleEngine.MethodKey] = Codex.Core.Rules.SheetRuleEngine.PrintedMethod;
+        actor.Sheet[Codex.Rules.SheetRuleEngine.MethodKey] = Codex.Rules.SheetRuleEngine.PrintedMethod;
         foreach (var attribute in system?.Attributes ?? new List<AttributeDefinition>())
         {
             if (YamlValues.GetInt(blueprint.Properties, attribute.Key) is not { } printed) continue;
-            actor.Sheet[Codex.Core.Rules.SheetRuleEngine.BasePrefix + attribute.Key] = (long)printed;
+            actor.Sheet[Codex.Rules.SheetRuleEngine.BasePrefix + attribute.Key] = (long)printed;
         }
 
         ApplySheetToState(actor, system, registry);

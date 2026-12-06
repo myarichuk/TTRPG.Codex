@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// One way to pay for an action: spend <see cref="Amount"/> from the resource pool whose sheet key is <see cref="Key"/>, or

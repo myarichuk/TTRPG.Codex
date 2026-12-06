@@ -10,7 +10,7 @@ using Jint.Runtime;
 using JsFunction = Jint.Native.Function.Function;
 using Jint.Native.Object;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A script that failed: it threw, ran too long or too far, or returned what the host cannot read. The message names
 /// the system, what was being worked out, the script and (when the engine knows it) the line, for the GM.</summary>

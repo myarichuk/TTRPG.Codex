@@ -1,3 +1,4 @@
+using Codex.Runtime;
 namespace Codex.Persistence;
 
 public interface INoteRepository

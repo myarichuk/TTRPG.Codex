@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// Which typed modifiers on one target count, by their types' stacking rules (overhaul section 3, "Modifiers"). One routine for

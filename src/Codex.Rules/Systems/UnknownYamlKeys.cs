@@ -3,7 +3,7 @@ using System.Reflection;
 using YamlDotNet.RepresentationModel;
 using YamlDotNet.Serialization;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// The keys in a YAML document that the type it is read into has no property for. The deserializers ignore them (a newer file must

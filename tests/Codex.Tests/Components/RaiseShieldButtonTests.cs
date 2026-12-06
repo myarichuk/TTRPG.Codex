@@ -1,10 +1,8 @@
 using Bunit;
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Runtime;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
 using Microsoft.AspNetCore.Components;
@@ -201,7 +199,7 @@ public class RaiseShieldButtonTests(FourDegreesShieldContent content) : Componen
     public void ThePanelsBreakdown_SaysWhatARaisedShieldWouldGive_InTheReadersLanguage(string culture, string line)
     {
         Services.AddSingleton(Codex.Localization.Localizer.For(culture));
-        Services.AddSingleton<IContentRegistry>(new Codex.Core.ContentRegistry());
+        Services.AddSingleton<IContentRegistry>(new Codex.Rules.ContentRegistry());
         var sheet = content.Character(2, 2, new[] { "wooden-shield|equipped:1" });
         var evaluation = content.Evaluate(sheet);
         var cut = Render<ArmorClassPanel>(p => p

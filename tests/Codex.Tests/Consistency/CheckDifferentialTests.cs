@@ -1,5 +1,6 @@
 using Codex.Core;
 using Codex.Core.Consistency;
+using Codex.Rules;
 
 namespace Codex.Tests.Consistency;
 

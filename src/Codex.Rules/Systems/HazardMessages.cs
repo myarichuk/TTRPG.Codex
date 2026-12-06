@@ -1,4 +1,4 @@
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// The words of the hazard checks (<see cref="HazardNumbers.Problems"/>, <see cref="HazardNumbers.ScalingProblems"/>). The core has no localizer, so each message is a key

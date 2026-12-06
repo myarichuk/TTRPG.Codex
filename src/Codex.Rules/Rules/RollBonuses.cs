@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// The stable ids of opt-in modifiers (docs/ROLL_BONUSES_DESIGN.md): what a roll's <c>optIns</c> names to tick them. The index is the

@@ -1,5 +1,5 @@
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests;
 
@@ -108,10 +108,10 @@ public class SystemDefinitionTests
         var registry = new ComponentRegistry();
         new DataDrivenSystemPlugin(SystemDefinitionLoader.Parse(Minimal)).RegisterComponents(registry);
 
-        Assert.NotNull(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Core.Components.AttributesComponent))));
-        Assert.NotNull(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Core.Components.ResourcePoolComponent))));
+        Assert.NotNull(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Rules.Components.AttributesComponent))));
+        Assert.NotNull(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Rules.Components.ResourcePoolComponent))));
         // Conditions live only at the table: never persisted, so never registered for snapshots.
-        Assert.Null(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Core.Components.ActiveEffectsComponent))));
+        Assert.Null(registry.Resolve(ComponentRegistry.NameOf(typeof(Codex.Rules.Components.ActiveEffectsComponent))));
     }
 
     [Fact]

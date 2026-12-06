@@ -5,6 +5,7 @@ using Raven.Client.Documents.Operations.Backups;
 using Raven.Client.Documents.Operations.OngoingTasks;
 using System;
 using Microsoft.Extensions.Logging;
+using Codex.Runtime;
 
 namespace Codex.Persistence;
 
@@ -54,7 +55,8 @@ public class RavenDbService : IDisposable
                 logger?.LogDebug(ex, "RavenDB server was already started.");
             }
 
-            var databaseOptions = new DatabaseOptions(databaseName);
+            // EmbeddedServer.GetDocumentStore initializes the store with these conventions; they cannot be changed afterwards.
+            var databaseOptions = new DatabaseOptions(databaseName) { Conventions = RavenConventions.Create() };
             var store = EmbeddedServer.Instance.GetDocumentStore(databaseOptions);
             store.Initialize();
 

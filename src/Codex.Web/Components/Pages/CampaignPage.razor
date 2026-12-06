@@ -3,16 +3,15 @@
 @page "/campaigns/{CampaignId}/{Section}/{Arg1}"
 @page "/campaigns/{CampaignId}/{Section}/{Arg1}/{Arg2}"
 @using System.Security.Claims
-@using Codex.Persistence
-@using Codex.Persistence.Runtime
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 @using Microsoft.AspNetCore.Components.Authorization
 @implements IDisposable
 @inject ICampaignRepository CampaignRepo
 @inject IActorRepository ActorRepo
 @inject ICampaignAccessResolver AccessResolver
 @inject ISystemCatalog Catalog
-@inject Codex.Core.PluginLoader Loader
+@inject Codex.Rules.PluginLoader Loader
 @inject CampaignRuntimeManager RuntimeManager
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS

@@ -1,5 +1,5 @@
-using Codex.Core.Rules;
-using Codex.Core.Systems;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Codex.SystemCheck;
 
 namespace Codex.Tests.Reference;

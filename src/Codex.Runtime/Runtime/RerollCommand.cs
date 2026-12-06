@@ -1,10 +1,9 @@
 using System.Text.RegularExpressions;
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>What the system's <c>rerolls</c> offer on a roll: which rolls can be made again, and what the actor holds to pay with. Pure, so the table pages and the
 /// command agree.</summary>

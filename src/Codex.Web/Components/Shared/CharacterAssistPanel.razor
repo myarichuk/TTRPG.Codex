@@ -1,9 +1,9 @@
 @* Asking the AI for changes to this sheet, or for what fits the character (docs/SERVER_ACCESS_AND_VAULT.md 6). The model works
    through tools (CharacterAssist), every change it proposes is checked before it shows here, and the person ticks what to take.
    Taking puts the changes on the sheet unsaved: the sheet's own Save stores them, with its "changed meanwhile" check. *@
-@using Codex.Core.Rules
-@using Codex.Persistence
 @using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
 @using Codex.Web.Services
 @implements IDisposable
 @inject CharacterAssist Assist

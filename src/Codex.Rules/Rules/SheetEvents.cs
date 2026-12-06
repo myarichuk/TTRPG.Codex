@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>Something that happened at the table, to one sheet: <c>damage</c> with its <c>amount</c>, <c>turnStart</c>, a
 /// <c>roll</c> with its <c>definition</c>, <c>inputs</c> and <c>outcome</c>. Handlers read the fields as <c>ev.amount</c>.</summary>

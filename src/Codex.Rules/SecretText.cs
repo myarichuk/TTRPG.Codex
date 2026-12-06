@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>Who may read a block of a text.</summary>
 public enum SecretAudience

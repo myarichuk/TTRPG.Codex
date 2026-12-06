@@ -2,6 +2,8 @@
 @using Codex.Core.AI
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
 @inject IHomebrewRepository Homebrew
 @inject IContentRegistry Registry
 @inject CastService Cast
@@ -12,7 +14,7 @@
 @inject IJSRuntime JS
 @inject MentionSources MentionSources
 @inject AiFeatures Ai
-@inject Codex.Core.PluginLoader Loader
+@inject Codex.Rules.PluginLoader Loader
 
 <div class="page-header mb-3">
     <div>

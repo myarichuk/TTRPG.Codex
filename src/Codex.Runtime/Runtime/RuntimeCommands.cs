@@ -1,10 +1,9 @@
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Immediate, clamped damage (3.4/B7) with the table's vitals rules applied: the damage
 /// type is checked against the creature's immunities, resistances and vulnerabilities, temporary
@@ -17,13 +16,13 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
 
     public string UndoKind => "Damage";
 
-    private Codex.Core.Rules.DamageReport _outcome = Codex.Core.Rules.DamageReport.Nothing;
+    private Codex.Rules.DamageReport _outcome = Codex.Rules.DamageReport.Nothing;
 
     /// <summary>Once applied: the save the creature owes to keep concentrating, or null when it was not concentrating (R4).</summary>
     public int? ConcentrationDc => _outcome.ConcentrationDc;
 
     /// <summary>Once applied: everything the table's rules did with the damage (immunity, temporary hit points, down or dead, concentration).</summary>
-    public Codex.Core.Rules.DamageReport Report => _outcome;
+    public Codex.Rules.DamageReport Report => _outcome;
 
     /// <summary>Once applied: the damage that reached the creature (after resistance, immunity and temporary hit points), by the table's own rules; 0 when a
     /// system handler took the damage instead.</summary>
@@ -44,7 +43,7 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
             var fields = new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = (double)Amount, ["critical"] = IsCritical, ["source"] = SourceId };
             if (nonlethal) fields["nonlethal"] = true;
             if (!string.IsNullOrWhiteSpace(DamageType)) fields["damageType"] = DamageType;
-            _raised = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent("damage", fields));
+            _raised = TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("damage", fields));
             return;
         }
 
@@ -107,7 +106,7 @@ public sealed record ApplyHealingCommand(string ActorId, string PoolName, int Am
 
     public string UndoKind => "Healing";
 
-    private Codex.Core.Rules.HealReport _outcome = Codex.Core.Rules.HealReport.Nothing;
+    private Codex.Rules.HealReport _outcome = Codex.Rules.HealReport.Nothing;
 
     private TableEvents.Outcome? _raised;
     private TableEvents.Outcome? _followed;
@@ -120,7 +119,7 @@ public sealed record ApplyHealingCommand(string ActorId, string PoolName, int Am
     {
         if (TableEvents.Handles(runtime, "heal"))
         {
-            _raised = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent("heal",
+            _raised = TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("heal",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = (double)Amount, ["source"] = SourceId }));
             return;
         }
@@ -195,7 +194,7 @@ public sealed record RollDeathSaveCommand(string ActorId, string RollerUserId) :
 
     public string UndoKind => "DeathSave";
 
-    private Codex.Core.Rules.DeathSaveReport _outcome = Codex.Core.Rules.DeathSaveReport.None;
+    private Codex.Rules.DeathSaveReport _outcome = Codex.Rules.DeathSaveReport.None;
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -226,7 +225,7 @@ public sealed record RecordDeathSaveCommand(string ActorId, bool Success, int Co
 
     public string UndoKind => "DeathSave";
 
-    private Codex.Core.Rules.DeathSaveReport _outcome = Codex.Core.Rules.DeathSaveReport.None;
+    private Codex.Rules.DeathSaveReport _outcome = Codex.Rules.DeathSaveReport.None;
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -241,7 +240,7 @@ public sealed record RecordDeathSaveCommand(string ActorId, bool Success, int Co
 
 internal static class DeathSaveEvents
 {
-    public static SessionEvent Describe(CampaignRuntime runtime, string actorId, Codex.Core.Rules.DeathSaveReport outcome)
+    public static SessionEvent Describe(CampaignRuntime runtime, string actorId, Codex.Rules.DeathSaveReport outcome)
     {
         var name = runtime.ActorTerm(actorId);
         var parts = new List<EventMessage>();
@@ -305,7 +304,7 @@ public sealed record AdjustConditionCommand(string ActorId, string Condition, in
 
     public void Apply(CampaignRuntime runtime)
     {
-        _exhaustion = Codex.Core.Rules.VitalsHandlers.IsExhaustion(runtime.System, Condition);
+        _exhaustion = Codex.Rules.VitalsHandlers.IsExhaustion(runtime.System, Condition);
         if (runtime.GetEntity(ActorId) is { } e)
         {
             _outcome = TableRules.AdjustCondition(runtime, ActorId, e, Condition, Delta);
@@ -330,7 +329,7 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 
     public string UndoKind => "HitDice";
 
-    private Codex.Core.Rules.HitDiceReport? _outcome;
+    private Codex.Rules.HitDiceReport? _outcome;
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -518,7 +517,7 @@ public sealed record SetInitiativeCommand(string ActorId, int InitiativeRoll, in
         // throws (a die it cannot roll) leaves the order as it was. The refill itself is not atomic: a counter refilled before the one that threw keeps its new value and its log line.
         if (runtime.ActiveEncounter?.Participants.Any(p => p.ActorId == ActorId) != true && runtime.GetEntity(ActorId) is { } entity)
         {
-            _refilled = TableRules.RefillCounters(runtime, ActorId, entity, Codex.Core.Rules.FeatureRecovery.Initiative, RollerUserId);
+            _refilled = TableRules.RefillCounters(runtime, ActorId, entity, Codex.Rules.FeatureRecovery.Initiative, RollerUserId);
         }
 
         var encounter = runtime.GetOrCreateEncounter();
@@ -617,7 +616,7 @@ public sealed record NextTurnCommand : IRuntimeCommand
         var startedHere = false;
         runtime.ApplyUndoably(current.ActorId, "TurnAdvance", () =>
         {
-            if (TableEvents.Handles(runtime, "turnEnd")) _raised.AddRange(TableEvents.Raise(runtime, current.ActorId, new Codex.Core.Rules.SheetEvent("turnEnd", new Dictionary<string, object?>()), Dice).Messages);
+            if (TableEvents.Handles(runtime, "turnEnd")) _raised.AddRange(TableEvents.Raise(runtime, current.ActorId, new Codex.Rules.SheetEvent("turnEnd", new Dictionary<string, object?>()), Dice).Messages);
 
             // Valued conditions that fall at the end of a turn (frightened 2 -> 1): on every system, with or without an events: handler.
             _raised.AddRange(runtime.DecreaseConditionsUndoably(current.ActorId, "turnEnd"));
@@ -643,7 +642,7 @@ public sealed record NextTurnCommand : IRuntimeCommand
 
     private void StartTurn(CampaignRuntime runtime, string actorId)
     {
-        if (TableEvents.Handles(runtime, "turnStart")) _raised.AddRange(TableEvents.Raise(runtime, actorId, new Codex.Core.Rules.SheetEvent("turnStart", new Dictionary<string, object?>()), Dice).Messages);
+        if (TableEvents.Handles(runtime, "turnStart")) _raised.AddRange(TableEvents.Raise(runtime, actorId, new Codex.Rules.SheetEvent("turnStart", new Dictionary<string, object?>()), Dice).Messages);
         _raised.AddRange(runtime.DecreaseConditionsUndoably(actorId, "turnStart"));
     }
 
@@ -969,7 +968,7 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
 /// sheet with the host's dice, recorded in the roll log with its outcome and mark, and what it asks of the actor applied as an
 /// event's intents are (<see cref="TableEvents.Roll"/>). Undoable like damage, for what it changed.
 /// </summary>
-public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.Core.Rules.SheetRollRequest Request, bool IsSecret = false,
+public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.Rules.SheetRollRequest Request, bool IsSecret = false,
     IDiceSource? Dice = null, bool Nonlethal = false) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
@@ -977,10 +976,10 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
     public string UndoKind => "DiceRoll";
 
     private TableEvents.Outcome _outcome = TableEvents.Outcome.None;
-    private Codex.Core.Rules.SheetRollResult? _rolled;
+    private Codex.Rules.SheetRollResult? _rolled;
 
     /// <summary>Once applied: the roll, or null when it could not be made (<see cref="Failed"/> says why).</summary>
-    public Codex.Core.Rules.SheetRollResult? Rolled => _rolled;
+    public Codex.Rules.SheetRollResult? Rolled => _rolled;
 
     public string? Failed => _outcome.Failed;
 
@@ -1012,7 +1011,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
     public RollLogEntry? Entry { get; private set; }
 
     /// <summary>The log entry for a roll made from a definition: the same for a roll and for one made again.</summary>
-    internal static RollLogEntry EntryOf(CampaignRuntime runtime, string actorId, string rollerUserId, Codex.Core.Rules.SheetRollResult roll, bool isSecret)
+    internal static RollLogEntry EntryOf(CampaignRuntime runtime, string actorId, string rollerUserId, Codex.Rules.SheetRollResult roll, bool isSecret)
     {
         var pool = runtime.System?.Rolls.FirstOrDefault(r => r.Key == roll.Definition)?.Pool != null;
         return new RollLogEntry
@@ -1024,7 +1023,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
             Total = (int)Math.Round(roll.Total),
             IsSecret = isSecret,
             // The bonuses the roller ticked are said in the label, so the table's log shows what counted.
-            Label = Codex.Core.Rules.RollBonusLabel.Of(roll.Label ?? roll.Definition, roll.Bonuses, pool),
+            Label = Codex.Rules.RollBonusLabel.Of(roll.Label ?? roll.Definition, roll.Bonuses, pool),
             // The same words as parts, so each reader's log line can say them in their language; Label stays the English fallback.
             Name = roll.Label ?? roll.Definition,
             Pool = pool,
@@ -1269,8 +1268,8 @@ public sealed record RaiseEventCommand(string ActorId, string Type, IReadOnlyDic
 
     public void Apply(CampaignRuntime runtime)
     {
-        if (runtime.System is not { SheetKinds.Count: > 0 } system || !Codex.Core.Rules.SheetEvents.Handles(system, Type)) return;
-        _outcome = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent(Type, Fields), Dice);
+        if (runtime.System is not { SheetKinds.Count: > 0 } system || !Codex.Rules.SheetEvents.Handles(system, Type)) return;
+        _outcome = TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Type, Fields), Dice);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) => Describe(runtime, "SheetEvent", ActorId, _outcome);
@@ -1344,7 +1343,7 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
         _happened.AddRange(TableRules.RefillCounters(runtime, ActorId, e, RestName));
         if (!PoolsOnly && TableEvents.Handles(runtime, "rest"))
         {
-            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent("rest",
+            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("rest",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = RestName })).Messages);
         }
     }
@@ -1374,7 +1373,7 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     {
         if (runtime.GetEntity(ActorId) is not { } e) return;
         // An offered moment run by hand would do its handler (spend the points) without taking back what it is the choice in place of.
-        if (Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment) is { OfferOnly: true })
+        if (Codex.Rules.SystemMoments.Find(runtime.System, Moment) is { OfferOnly: true })
         {
             Refused = true;
             return;
@@ -1385,17 +1384,17 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
         // Valued conditions that fall at this moment (value.decrease).
         _happened.AddRange(TableRules.DecreaseConditions(runtime, ActorId, e, Moment, nested: true));
         // The slot pools that recover at it (slotPools[].recoversOn names a declared moment) fill to their maximum, as a rest fills them.
-        if (e.Has<Codex.Core.Components.ResourcePoolComponent>())
+        if (e.Has<Codex.Rules.Components.ResourcePoolComponent>())
         {
-            var slotKeys = Codex.Core.Rules.SystemMoments.SlotKeysRecoveredAt(runtime.System, e.Get<Codex.Core.Components.ResourcePoolComponent>().Pools.Keys, Moment);
+            var slotKeys = Codex.Rules.SystemMoments.SlotKeysRecoveredAt(runtime.System, e.Get<Codex.Rules.Components.ResourcePoolComponent>().Pools.Keys, Moment);
             if (slotKeys.Count > 0) _happened.AddRange(TableRules.RefillSlots(runtime, e, slotKeys));
         }
 
         // Then the system's own handler for it, when it has one (a sheet kind's system: armor boxes reset at "loadChosen"). The handlers are the party's, so a
         // companion or familiar (partyMember: false) gets none of them, only the recoveries above.
-        if (TableEvents.Handles(runtime, Moment) && (runtime.GetActorDocument(ActorId)?.Sheet is not { } sheet || Codex.Core.Rules.SystemMoments.RunsHandler(runtime.System, sheet)))
+        if (TableEvents.Handles(runtime, Moment) && (runtime.GetActorDocument(ActorId)?.Sheet is not { } sheet || Codex.Rules.SystemMoments.RunsHandler(runtime.System, sheet)))
         {
-            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal))).Messages);
+            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal))).Messages);
         }
     }
 
@@ -1403,13 +1402,13 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     {
         var actor = runtime.ActorTerm(ActorId);
         if (Refused) return SessionEvent.From("Rest", new[] { EventMessage.Of("Offer.NotAButton", actor, MomentLabel(runtime)) }, new[] { ActorId });
-        var message = string.Equals(Moment, Codex.Core.Rules.FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase)
+        var message = string.Equals(Moment, Codex.Rules.FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase)
             ? (_happened.Count > 0 ? EventMessage.Of("Rest.DawnWith", actor).With(_happened) : EventMessage.Of("Rest.Dawn", actor))
             : (_happened.Count > 0 ? EventMessage.Of("Rest.MomentWith", actor, MomentLabel(runtime)).With(_happened) : EventMessage.Of("Rest.Moment", actor, MomentLabel(runtime)));
         return SessionEvent.From("Rest", new[] { message }, new[] { ActorId });
     }
 
-    private string MomentLabel(CampaignRuntime runtime) => Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
+    private string MomentLabel(CampaignRuntime runtime) => Codex.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
 }
 
 /// <summary>
@@ -1438,7 +1437,7 @@ public sealed record TakeOfferCommand(string ActorId, string Moment) : IUndoable
         var standing = runtime.StateOf(ActorId);
         if (!runtime.TakeOffer(ActorId, Moment, out _deathUndone)) return;
         var reverted = runtime.StateOf(ActorId);
-        if (TableEvents.Handles(runtime, Moment)) _outcome = TableEvents.Raise(runtime, ActorId, new Codex.Core.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal)));
+        if (TableEvents.Handles(runtime, Moment)) _outcome = TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal)));
         var done = runtime.StateOf(ActorId);
         if (standing != null && reverted != null && done != null && done.SameAs(reverted) && done.SheetKeysChangedFrom(reverted).Count == 0)
         {
@@ -1455,7 +1454,7 @@ public sealed record TakeOfferCommand(string ActorId, string Moment) : IUndoable
     {
         var name = runtime.ActorTerm(ActorId);
         if (!Taken) return SessionEvent.From("SheetEvent", new[] { EventMessage.Of("Offer.Gone", name) }, new[] { ActorId });
-        var label = Codex.Core.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
+        var label = Codex.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
         var parts = new List<EventMessage> { EventMessage.Of("Offer.Taken", name, new EventTerm(EventTerm.SystemKind, label, runtime.System?.DisplayValue(label) ?? label)) };
         parts.AddRange(_outcome.Messages);
         if (_deathUndone) parts.Add(EventMessage.Of("Offer.DeathUndone", name));
@@ -1511,8 +1510,8 @@ public sealed record CampaignEventCommand(string Type, IReadOnlyDictionary<strin
 
     public void Apply(CampaignRuntime runtime)
     {
-        if (runtime.System is not { } system || !Codex.Core.Rules.SheetEvents.Handles(system, Type)) return;
-        _outcome = TableEvents.RaiseOnCampaign(runtime, new Codex.Core.Rules.SheetEvent(Type, Fields));
+        if (runtime.System is not { } system || !Codex.Rules.SheetEvents.Handles(system, Type)) return;
+        _outcome = TableEvents.RaiseOnCampaign(runtime, new Codex.Rules.SheetEvent(Type, Fields));
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) =>
@@ -1533,10 +1532,10 @@ public sealed record EditCampaignObjectsCommand(Func<Dictionary<string, object>,
     public void Apply(CampaignRuntime runtime)
     {
         var state = runtime.CampaignObjectState;
-        var before = Codex.Core.Rules.CampaignObjects.Copy(state);
+        var before = Codex.Rules.CampaignObjects.Copy(state);
         Changed = Edit(state);
         if (!Changed) return;
-        foreach (var key in state.Keys.Union(before.Keys).Where(k => !Codex.Core.YamlValues.SameValue(state.GetValueOrDefault(k), before.GetValueOrDefault(k))).ToList())
+        foreach (var key in state.Keys.Union(before.Keys).Where(k => !Codex.Rules.YamlValues.SameValue(state.GetValueOrDefault(k), before.GetValueOrDefault(k))).ToList())
         {
             runtime.CampaignKeyWritten(key);
         }

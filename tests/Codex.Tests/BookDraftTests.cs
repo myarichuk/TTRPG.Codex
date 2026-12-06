@@ -3,6 +3,7 @@ using Microsoft.Extensions.AI;
 using System.Text.RegularExpressions;
 using Codex.Persistence;
 using Codex.Web.Book;
+using Codex.Runtime;
 
 namespace Codex.Tests;
 
@@ -593,7 +594,7 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
     private sealed class SrdCatalog : Codex.Plugin.Abstractions.ISystemCatalog
     {
         private readonly Codex.Plugin.Abstractions.SystemDefinition _srd =
-            Codex.Core.Systems.SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+            Codex.Rules.Systems.SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
 
         public bool IsLoaded => true;
         public IReadOnlySet<string> LoadedSystemIds { get; } = new HashSet<string> { "srd5e" };

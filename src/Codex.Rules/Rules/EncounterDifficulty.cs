@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A problem the readout has to say, as a resource key and its arguments, so the page words it in the reader's language and a test can name it.</summary>
 public sealed record DifficultyIssue(string Key, params object[] Args);

@@ -1,12 +1,14 @@
 using System.Text.Json;
 using Codex.Core.AI;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Core;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Services;
+using Codex.Rules;
+using Codex.Runtime;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -517,7 +519,7 @@ public class WorldBuilderTests
         var providers = new AiProviderService(new EphemeralDataProtectionProvider(), Substitute.For<IUserRepository>(), new AIConfiguration(), new AIImageConfiguration(),
             Substitute.For<IHttpClientFactory>(), NullLogger<AiProviderService>.Instance, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), new ServerAiUsage(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), NullLogger<ServerAiUsage>.Instance));
         var components = new ComponentRegistry();
-        var runtimes = new Codex.Persistence.Runtime.CampaignRuntimeManager(actorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
+        var runtimes = new Codex.Runtime.CampaignRuntimeManager(actorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
             Substitute.For<IEncounterRepository>(), components, new PluginLoader(NullLogger<PluginLoader>.Instance, components, Substitute.For<IContentPackLoader>()), NullLoggerFactory.Instance);
         var cast = new CastService(runtimes, registry, components, catalog, actorRepo, wiki);
         var regions = Substitute.For<IRegionRepository>();

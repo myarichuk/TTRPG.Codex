@@ -7,7 +7,7 @@ using System.Xml.Linq;
 using Codex.Plugin.Abstractions;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// The JSON schema of system.yaml and the author's reference (overhaul section 6), both generated from

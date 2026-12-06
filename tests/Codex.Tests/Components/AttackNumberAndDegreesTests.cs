@@ -1,9 +1,8 @@
 using Bunit;
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Localization;
-using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Runtime;
 using Codex.Tests.Reference;
 using Codex.Web.Components.Shared;
 using Microsoft.AspNetCore.Components;
@@ -157,8 +156,8 @@ public class CheckGradeTests(DegreesContent content)
     public void ANaturalTwentyOnACriticalFailure_GoesUpToAFailure_AndWithoutACheckDieThereIsNoShift()
     {
         Assert.Equal("failure", Grade(10, 20, 30)!.Outcome); // 10 misses 30 by 20, a critical failure; the 20 lifts it one step.
-        var entry = new Codex.Persistence.RollLogEntry { Total = 10, Kept = new List<int> { 20 }, CheckDieIndex = null };
-        Codex.Persistence.Runtime.CheckGrading.Apply(entry, content.System, content.Resolver, DegreesContent.Hero(), 30);
+        var entry = new Codex.Runtime.RollLogEntry { Total = 10, Kept = new List<int> { 20 }, CheckDieIndex = null };
+        Codex.Runtime.CheckGrading.Apply(entry, content.System, content.Resolver, DegreesContent.Hero(), 30);
         Assert.Equal("criticalFailure", entry.Outcome);
         Assert.Equal(30, entry.Dc);
     }
@@ -222,16 +221,16 @@ public class CheckGradeTests(DegreesContent content)
     [Fact]
     public void ARollLogEntryAgainstADc_GetsItsDegree_AndOneWithoutIsLeftAlone()
     {
-        var entry = new Codex.Persistence.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
-        Codex.Persistence.Runtime.CheckGrading.Apply(entry, content.System, content.Resolver, DegreesContent.Hero(), 30);
+        var entry = new Codex.Runtime.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
+        Codex.Runtime.CheckGrading.Apply(entry, content.System, content.Resolver, DegreesContent.Hero(), 30);
         Assert.Equal("success", entry.Outcome);
 
-        var none = new Codex.Persistence.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
-        Codex.Persistence.Runtime.CheckGrading.Apply(none, content.System, content.Resolver, DegreesContent.Hero(), null);
+        var none = new Codex.Runtime.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
+        Codex.Runtime.CheckGrading.Apply(none, content.System, content.Resolver, DegreesContent.Hero(), null);
         Assert.Null(none.Outcome);
 
-        var plain = new Codex.Persistence.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
-        Codex.Persistence.Runtime.CheckGrading.Apply(plain, new SystemDefinition { Id = "plain" }, NullEntryResolver.Instance, null, 30);
+        var plain = new Codex.Runtime.RollLogEntry { Total = 27, Kept = new List<int> { 20 }, CheckDieIndex = 0 };
+        Codex.Runtime.CheckGrading.Apply(plain, new SystemDefinition { Id = "plain" }, NullEntryResolver.Instance, null, 30);
         Assert.Null(plain.Outcome);
     }
 
@@ -432,7 +431,7 @@ public class ActionsPanelAttackNumberTests : ComponentTestBase
     [Fact]
     public void TheEventFeedSaysADegreeInTheReadersLanguage()
     {
-        var term = Codex.Persistence.EventTerm.Degree("criticalFailure");
+        var term = Codex.Runtime.EventTerm.Degree("criticalFailure");
         Assert.Equal("critical failure", term.Text);
         foreach (var (culture, words) in new[] { ("en", "Critical failure"), ("ru", "Критический провал"), ("he", "כישלון קריטי") })
         {

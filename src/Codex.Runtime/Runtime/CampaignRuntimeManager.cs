@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using Codex.Core;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
 using Microsoft.Extensions.Logging;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Starts, caches, and evicts one <see cref="CampaignRuntime"/> per live campaign (3.1). A DI
@@ -58,7 +58,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
     /// <summary>Loads the campaign's library for the rules a table runs (packs and homebrew), set by the host. The table reads
     /// it when it starts; an entry added while it runs is seen by the next table. None: the table knows no entries.</summary>
-    public Func<CampaignDocument, CampaignAccess, SystemDefinition, Task<Codex.Core.Rules.IEntryResolver>>? EntryResolvers { get; set; }
+    public Func<CampaignDocument, CampaignAccess, SystemDefinition, Task<Codex.Rules.IEntryResolver>>? EntryResolvers { get; set; }
 
     public CampaignRuntime? TryGet(string campaignId) => _runtimes.GetValueOrDefault(campaignId);
 
@@ -196,11 +196,11 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         {
             try
             {
-                var raised = Codex.Core.Rules.SheetEvents.Raise(system, Codex.Core.Rules.NullEntryResolver.Instance, new Dictionary<string, object>(),
-                    new Codex.Core.Rules.SheetEvent(type, fields), null, state);
+                var raised = Codex.Rules.SheetEvents.Raise(system, Codex.Rules.NullEntryResolver.Instance, new Dictionary<string, object>(),
+                    new Codex.Rules.SheetEvent(type, fields), null, state);
                 return raised.Campaign is { Changed.Count: > 0 };
             }
-            catch (Exception ex) when (ex is Codex.Core.Rules.SheetEventException or Codex.Core.Rules.FormulaException)
+            catch (Exception ex) when (ex is Codex.Rules.SheetEventException or Codex.Rules.FormulaException)
             {
                 failed = ex.Message;
                 return false;
@@ -538,7 +538,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
         await runtime.DisposeAsync();
         // A system DLL replaced while this table ran may now have nothing left using its old load context.
-        Codex.Core.Systems.FolderLoadContexts.Sweep();
+        Codex.Rules.Systems.FolderLoadContexts.Sweep();
 
         completeSession &= runtime.ActiveEncounter is not { EndedAt: null, Participants.Count: > 0 };
         var campaign = completeSession ? await campaignRepository.GetAsync(campaignId) : null;

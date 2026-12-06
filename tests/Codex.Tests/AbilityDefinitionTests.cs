@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Codex.Core.Models;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Models;
 using Xunit;
 
 namespace Codex.Tests;

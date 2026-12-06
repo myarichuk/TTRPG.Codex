@@ -1,6 +1,6 @@
 using Bunit;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 using Codex.Web.Components.Shared;
 
 namespace Codex.Tests.Components;

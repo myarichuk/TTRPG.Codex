@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -14,7 +14,7 @@ public class FlavorPackTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, true);
     }
 
-    private static readonly SystemDefinition Demo = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+    private static readonly SystemDefinition Demo = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
         id: demo
         name: Demo
         entityTypes:
@@ -102,7 +102,7 @@ public class FlavorPackTests : IDisposable
     [Fact]
     public void TheEditorOffersLoreFields_ToEveryType_UnlessTheSystemDeclaresThem()
     {
-        var definition = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var definition = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: lore
             name: Lore
             entityTypes:
@@ -112,7 +112,7 @@ public class FlavorPackTests : IDisposable
                   - { key: flavor, label: Legend, type: Text }
               - { type: beast, label: Beast, actorBlueprint: true }
             """);
-        var schemas = new Codex.Core.Systems.DataDrivenSystemPlugin(definition).GetUISchemas().ToDictionary(s => s.EntityType);
+        var schemas = new Codex.Rules.Systems.DataDrivenSystemPlugin(definition).GetUISchemas().ToDictionary(s => s.EntityType);
         Assert.Equal(new[] { "flavor", "habitat", "behavior", "imagePrompt" }, definition.FindType("beast")!.EditorFields().Select(f => f.Key)); // what the homebrew editor renders
 
         Assert.Equal(new[] { "flavor", "imagePrompt" }, schemas["item"].Fields.Select(f => f.Key));

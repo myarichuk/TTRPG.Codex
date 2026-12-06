@@ -1,4 +1,4 @@
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// Watches the content roots and reloads the systems when a file under them changes (overhaul step 10,

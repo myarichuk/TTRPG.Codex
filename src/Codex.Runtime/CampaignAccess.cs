@@ -1,4 +1,4 @@
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// A resolved (campaign, user, role) triple. This is the only thing repository methods that

@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One number or choice of a <c>values</c> widget. <see cref="Input"/> is entered on the sheet; an attribute's score is
 /// entered too.</summary>

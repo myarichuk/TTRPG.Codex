@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
-using Codex.Core.Systems;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 using Codex.Web.Services;
 
 namespace Codex.Tests;
@@ -150,7 +151,7 @@ public class SessionEventTextTests
     [Fact]
     public void A_wiki_reveal_names_the_page_and_never_the_secret_and_every_player_may_read_it()
     {
-        var evt = new Codex.Persistence.Runtime.LogWikiRevealCommand("Saltmere").Describe(null!);
+        var evt = new Codex.Runtime.LogWikiRevealCommand("Saltmere").Describe(null!);
         Assert.Equal("Something new about Saltmere was revealed in the wiki.", evt.Text(Localizer.For("en")));
         Assert.Empty(evt.ActorIds);
         var player = new CampaignAccess("c", "p1", CampaignRole.Player);

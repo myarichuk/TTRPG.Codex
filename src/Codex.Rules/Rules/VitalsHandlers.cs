@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A creature as the vitals handlers read it: its pools (current values, maxima, temporary hit points, the death-save
 /// tallies, exhaustion, hit dice), the conditions it carries, whether it is a player character, and its sheet (whose lists name
@@ -46,7 +46,7 @@ public sealed record RestStep(string Kind, string? Key = null, int Amount = 0);
 /// concentration, exhaustion, hit dice and rests, as
 /// <c>system.yaml</c>'s <c>vitals:</c> section describes them (srd5e's). Each reads a <see cref="VitalsView"/> and returns
 /// intents; nothing here changes a creature. The table applies the intents to the creature it read
-/// (Codex.Persistence.Runtime.TableRules), in order.
+/// (Codex.Runtime.TableRules), in order.
 /// <para>The intents are the ones a sheet knows (<c>set { track, to }</c> on a pool, <c>condition { add, source } | { remove }</c>,
 /// <c>roll</c> left for the table) and three the table does: <c>counter { key, to } | { key, clear: true }</c> for a tally the
 /// table keeps beside the sheet (the death saves, both ways), <c>kill</c> (the dead condition; down, stable and the tallies

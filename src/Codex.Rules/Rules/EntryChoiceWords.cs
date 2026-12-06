@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>What a choice asks for, in parts a title is built from: how many, the level its <c>where</c> asks for (a <c>level</c> property equal to N),
 /// and the noun, already singular or plural by the count (<see cref="Noun"/> is null for a value choice, and when the list's type has no name).</summary>

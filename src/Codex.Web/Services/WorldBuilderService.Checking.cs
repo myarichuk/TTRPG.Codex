@@ -1,11 +1,11 @@
 using System.Text.RegularExpressions;
-using Codex.Core;
 using Codex.Core.AI;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 
 namespace Codex.Web.Services;
 
@@ -137,8 +137,8 @@ public sealed partial class WorldBuilderService
     private async Task<ILinkedSheets?> LinkedSheetsAsync(SystemDefinition system, CampaignAccess access, IReadOnlyDictionary<string, object> sheet)
     {
         if (system.SheetKinds.Count == 0) return null;
-        var ids = Codex.Persistence.Runtime.ActorLinkedSheets.LinkedIds(sheet);
-        return ids.Count == 0 ? null : new Codex.Persistence.Runtime.ActorLinkedSheets(await actorRepository.GetForRulesAsync(access, ids));
+        var ids = Codex.Runtime.ActorLinkedSheets.LinkedIds(sheet);
+        return ids.Count == 0 ? null : new Codex.Runtime.ActorLinkedSheets(await actorRepository.GetForRulesAsync(access, ids));
     }
 
     /// <summary>The system's hazard type (HAZARDS_DESIGN.md 5), or null when it has none: then a place's hazard is ignored and its trap stays text.</summary>

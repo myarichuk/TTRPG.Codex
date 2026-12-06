@@ -1,4 +1,4 @@
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Lines of dialogue are table notes with a speaker (<see cref="SessionNote.SpeakerActorId"/>). This is where

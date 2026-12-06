@@ -1,7 +1,7 @@
-using Codex.Core.Components;
-using Codex.Core.Rules;
+using Codex.Rules;
+using Codex.Rules.Components;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// The <c>damaged</c> and <c>healed</c> events: raised after the table's own vitals rules took damage or healing, so a system can

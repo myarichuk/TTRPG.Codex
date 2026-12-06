@@ -1,6 +1,6 @@
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Codex.SystemCheck;
 using Codex.Tests.Reference;
 
@@ -319,8 +319,8 @@ public sealed class SupplierContractTests : IDisposable
     public async Task TheLibrary_SaysASystemContainsCompiledCode()
     {
         var folder = Installed();
-        var loader = new Codex.Core.PluginLoader(Microsoft.Extensions.Logging.Abstractions.NullLogger<Codex.Core.PluginLoader>.Instance, new ComponentRegistry(),
-            new Codex.Core.YamlContentPackLoader(new Codex.Core.ContentRegistry()));
+        var loader = new Codex.Rules.PluginLoader(Microsoft.Extensions.Logging.Abstractions.NullLogger<Codex.Rules.PluginLoader>.Instance, new ComponentRegistry(),
+            new Codex.Rules.YamlContentPackLoader(new Codex.Rules.ContentRegistry()));
 
         await loader.LoadAndInitializeAsync(folder);
 

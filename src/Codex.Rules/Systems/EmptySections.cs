@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Reflection;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>A section left empty in system.yaml (<c>derived:</c> with nothing under it, <c>lists:</c>, <c>ranked:</c>) reads as null, which
 /// the rules would trip over. This puts an empty list or map in its place, all the way down, so an empty section means nothing there.</summary>

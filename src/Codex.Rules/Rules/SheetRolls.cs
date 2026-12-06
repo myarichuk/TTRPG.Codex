@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One input as the roll used it, and who supplied it: <c>roller</c>, <c>gm</c>, <c>weapon</c>, <c>parent</c> or
 /// <c>default</c> (nobody did, so the definition's default).</summary>

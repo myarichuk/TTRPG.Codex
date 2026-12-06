@@ -104,9 +104,9 @@ public class BookRouteE2ETests : IClassFixture<AppFixture>
         await E2EHelpers.LoginAsync(player, "pl_" + playerId, password);
         await E2EHelpers.JoinAsync(player, invite);
         await _app.SeedActorsAsync([
-            new Codex.Web.TestSeedActor { Id = "bk0-mira-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Mira", Kind = Codex.Persistence.ActorKind.PlayerCharacter, OwnerUserId = playerId },
+            new Codex.Web.TestSeedActor { Id = "bk0-mira-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Mira", Kind = Codex.Runtime.ActorKind.PlayerCharacter, OwnerUserId = playerId },
             // The cast is the people the party meets (BOOK_EXPORT 51): a player's character alone makes no Cast chapter.
-            new Codex.Web.TestSeedActor { Id = "bk0-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Kind = Codex.Persistence.ActorKind.NonPlayerCharacter }]);
+            new Codex.Web.TestSeedActor { Id = "bk0-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Kind = Codex.Runtime.ActorKind.NonPlayerCharacter }]);
 
         // Both drafts exist, so the draft routes have something to serve: the refusal below is the player's, not "no draft yet".
         foreach (var edition in new[] { "dm", "party" })
@@ -165,7 +165,7 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         dm.PageError += (_, e) => pageErrors.Add(e);
         await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
-        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bp-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known }]);
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bp-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
 
         // Settings holds one line and a link; the book has its own page, in the rail under World.
         await E2EHelpers.GoToSectionAsync(dm, campaignId, "settings");
@@ -607,7 +607,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         var veraId = "bdr-vera-" + Guid.NewGuid();
-        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = veraId, CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known }]);
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = veraId, CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
         var dialog = dm.GetByTestId("book-page");
         await Assertions.Expect(dialog).ToBeVisibleAsync();
@@ -628,7 +628,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
 
         // The campaign changes under the edited chapter: on opening again the chapter says so, naming the entry.
-        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = veraId, CampaignId = campaignId, Name = "Vera", Biography = "Rings the bell at dusk.", Visibility = Codex.Persistence.ActorVisibility.Known }]);
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = veraId, CampaignId = campaignId, Name = "Vera", Biography = "Rings the bell at dusk.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
         var stale = dm.GetByTestId("book-draft-stale");
         await Assertions.Expect(stale).ToBeVisibleAsync();
@@ -695,12 +695,12 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor
         {
-            Id = "bdl-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Persistence.ActorVisibility.Known,
+            Id = "bdl-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Runtime.ActorVisibility.Known,
             Biography = "Keeps the lighthouse.\n\n:::dm\nThe vault key lies under the chapel altar.\n:::"
         }, new Codex.Web.TestSeedActor
         {
             // A portrait the book cannot read: the Problems tab names it (41.24).
-            Id = "bdl-oren-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Oren the ferryman", Visibility = Codex.Persistence.ActorVisibility.Known, HasPortrait = true
+            Id = "bdl-oren-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Oren the ferryman", Visibility = Codex.Runtime.ActorVisibility.Known, HasPortrait = true
         }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
@@ -792,10 +792,10 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
 
         var mira = "bpp-mira-" + Guid.NewGuid();
         await _app.SeedActorsAsync([
-            new Codex.Web.TestSeedActor { Id = mira, CampaignId = campaignId, Name = "Mira", Kind = Codex.Persistence.ActorKind.PlayerCharacter, OwnerUserId = playerId },
+            new Codex.Web.TestSeedActor { Id = mira, CampaignId = campaignId, Name = "Mira", Kind = Codex.Runtime.ActorKind.PlayerCharacter, OwnerUserId = playerId },
             new Codex.Web.TestSeedActor
             {
-                Id = "bpp-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Persistence.ActorVisibility.Known,
+                Id = "bpp-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Runtime.ActorVisibility.Known,
                 Biography = "Keeps the lighthouse.\n\n:::for [[actor:" + mira + "]]\nShe told Mira where the bell is buried.\n:::"
             }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
@@ -841,7 +841,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor
         {
-            Id = "bas-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera Holloway", Visibility = Codex.Persistence.ActorVisibility.Known, Biography = "Keeps the lighthouse."
+            Id = "bas-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera Holloway", Visibility = Codex.Runtime.ActorVisibility.Known, Biography = "Keeps the lighthouse."
         }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
@@ -920,8 +920,8 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var bio = string.Join("\n\n", Enumerable.Range(0, 70).Select(i => $"Line {i} of the keeper's long story, which goes on past one page and then another."));
         var wall = string.Join(" ", Enumerable.Range(0, 2600).Select(i => "PUBLIC_WALL"));
         await _app.SeedActorsAsync([
-            new Codex.Web.TestSeedActor { Id = "bdf-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = bio, Visibility = Codex.Persistence.ActorVisibility.Known },
-            new Codex.Web.TestSeedActor { Id = "bdf-wall-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Wall", Biography = wall, Visibility = Codex.Persistence.ActorVisibility.Known }]);
+            new Codex.Web.TestSeedActor { Id = "bdf-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = bio, Visibility = Codex.Runtime.ActorVisibility.Known },
+            new Codex.Web.TestSeedActor { Id = "bdf-wall-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Wall", Biography = wall, Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "Line 69 of" })).ToHaveCountAsync(1);
@@ -986,7 +986,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor
         {
-            Id = "bai-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Persistence.ActorVisibility.Known,
+            Id = "bai-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Runtime.ActorVisibility.Known,
             Biography = "Keeps the lighthouse on the point.\n\nHer lighthouse log is kept dry.\n\n:::dm\nCANARY_AI_SECRET\n:::"
         }]);
 
@@ -1099,12 +1099,12 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         await _app.SeedActorsAsync([
             new Codex.Web.TestSeedActor
             {
-                Id = "bshape-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Persistence.ActorVisibility.Known,
+                Id = "bshape-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Visibility = Codex.Runtime.ActorVisibility.Known,
                 Biography = "Keeps the lighthouse on the point. REWRITE_WHOLE " + Long("vera") + "\n\n:::dm\nCANARY_SHAPE_SECRET\n:::"
             },
             new Codex.Web.TestSeedActor
             {
-                Id = "bshape-oren-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Oren", Visibility = Codex.Persistence.ActorVisibility.Known,
+                Id = "bshape-oren-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Oren", Visibility = Codex.Runtime.ActorVisibility.Known,
                 Biography = "Rows out to the lighthouse at dusk. REWRITE_WHOLE " + Long("oren")
             }]);
 
@@ -1196,12 +1196,12 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var veraId = "bmg-vera-" + Guid.NewGuid();
         Codex.Web.TestSeedActor Vera(string bio) => new()
         {
-            Id = veraId, CampaignId = campaignId, Name = "Vera", Visibility = Codex.Persistence.ActorVisibility.Known,
+            Id = veraId, CampaignId = campaignId, Name = "Vera", Visibility = Codex.Runtime.ActorVisibility.Known,
             Biography = bio + "\n\nHer log is kept dry.\n\n:::dm\nCANARY_MERGE_SECRET\n:::"
         };
         await _app.SeedActorsAsync([
             Vera("Keeps the lighthouse on the point."),
-            new Codex.Web.TestSeedActor { Id = "bmg-tom-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Tomas", Visibility = Codex.Persistence.ActorVisibility.Known, Biography = "Tom mends nets." }
+            new Codex.Web.TestSeedActor { Id = "bmg-tom-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Tomas", Visibility = Codex.Runtime.ActorVisibility.Known, Biography = "Tom mends nets." }
         ]);
 
         await E2EHelpers.GotoInteractiveAsync(dm, "/settings/ai");
@@ -1234,7 +1234,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         // The campaign changes Vera's biography and gains Ann.
         await _app.SeedActorsAsync([
             Vera("Keeps the lighthouse on the far point."),
-            new Codex.Web.TestSeedActor { Id = "bmg-ann-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Ann", Visibility = Codex.Persistence.ActorVisibility.Known, Biography = "PUBLIC_ANN sells fish." }
+            new Codex.Web.TestSeedActor { Id = "bmg-ann-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Ann", Visibility = Codex.Runtime.ActorVisibility.Known, Biography = "PUBLIC_ANN sells fish." }
         ]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
@@ -1361,7 +1361,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var a = await context.NewPageAsync();
         await E2EHelpers.LoginAsync(a, "dm_" + dmId, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(a, "Two Tabs");
-        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bdt-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known }]);
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bdt-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
 
         async Task OpenAsync(IPage page)
         {
@@ -1415,7 +1415,7 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor
         {
-            Id = "btw-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "ורה הולוויי", Visibility = Codex.Persistence.ActorVisibility.Known,
+            Id = "btw-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "ורה הולוויי", Visibility = Codex.Runtime.ActorVisibility.Known,
             Biography = "ורה שומרת על המגדלור של גרייווטר."
         }]);
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");

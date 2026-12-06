@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One modifier of a condition that holds, as the sheet-rules side takes it (docs/SHEET_CONDITIONS_DESIGN.md): <see cref="Feature"/> is a
 /// stand-in feature that carries this modifier alone, named after the condition (or after the modifier's own <c>source</c>), so the working, a roll's

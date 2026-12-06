@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One modifier of a feature: <c>{ target, amount, type, when }</c>. Keys the editor does not know stay in <see cref="Extra"/>.</summary>
 public sealed class GrantModifier

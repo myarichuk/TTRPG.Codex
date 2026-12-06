@@ -1,6 +1,7 @@
 @page "/admin"
 @attribute [Authorize(Roles = UserRoles.ServerAdmin)]
 @using Codex.Persistence
+@using Codex.Runtime
 @using System.Security.Claims
 @inject IUserRepository Users
 @inject IServerSettingsStore Settings

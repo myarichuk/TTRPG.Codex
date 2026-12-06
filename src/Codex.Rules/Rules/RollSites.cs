@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>The kinds of roll a sheet-rules system makes (docs/ROLL_BONUSES_DESIGN.md, "Roll targets"). Generic roll words, never a system's own.</summary>
 public enum RollKind

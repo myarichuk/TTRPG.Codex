@@ -1,7 +1,7 @@
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// A campaign's own objects (overhaul step 7): its clocks and tables, as <see cref="CampaignObjects"/> reads them. A document of

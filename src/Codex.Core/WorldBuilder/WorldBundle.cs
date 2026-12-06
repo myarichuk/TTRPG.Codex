@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Codex.Core.AI;
 using Codex.Core.Consistency;
+using Codex.Rules;
 
 namespace Codex.Core.WorldBuilder;
 

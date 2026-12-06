@@ -1,7 +1,8 @@
-using Codex.Core;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 
 namespace Codex.Web.Components.Shared;
 
@@ -42,7 +43,7 @@ public static class HazardOffers
         // A hazard's `conditions` are what its effect puts on the creatures it catches (the Rolling Stone's Prone), not conditions on the hazard. The
         // seed copies every entry field onto the sheet, where that key is the actor's own condition list, so the row showed a condition made of the
         // effect's raw data. Hazard rules read the entry, never this sheet, so the key is dropped and the state worked out again.
-        if (actor.Sheet.Remove(Codex.Core.Rules.SheetModel.ConditionsKey)) ActorSheetSync.ApplySheetToState(actor, system, components);
+        if (actor.Sheet.Remove(Codex.Rules.SheetModel.ConditionsKey)) ActorSheetSync.ApplySheetToState(actor, system, components);
         return actor;
     }
 

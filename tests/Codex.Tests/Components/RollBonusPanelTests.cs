@@ -1,5 +1,5 @@
 using Bunit;
-using Codex.Core.Rules;
+using Codex.Rules;
 using Codex.Web.Components.Shared;
 
 namespace Codex.Tests.Components;

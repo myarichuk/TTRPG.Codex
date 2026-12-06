@@ -1,6 +1,6 @@
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
-/// <remarks>Copy semantics, which the live table (<see cref="Runtime.CampaignRuntime"/>) relies on: every document a
+/// <remarks>Copy semantics, which the live table (<see cref="CampaignRuntime"/>) relies on: every document a
 /// method returns is the caller's own copy, never an instance the store keeps, and a save stores what it was
 /// given without the caller's object staying attached to the store. An in-memory implementation
 /// must clone on the way in and out (a JSON round trip will do); one that hands out its live instances has the table apply

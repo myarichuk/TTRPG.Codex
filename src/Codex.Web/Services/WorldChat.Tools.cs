@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Codex.Core.WorldBuilder;
 using Codex.Persistence;
+using Codex.Runtime;
 using Microsoft.Extensions.AI;
 
 namespace Codex.Web.Services;

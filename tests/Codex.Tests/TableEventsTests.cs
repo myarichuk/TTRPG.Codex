@@ -1,9 +1,9 @@
-using Codex.Core.Components;
-using Codex.Core.Systems;
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
+using Codex.Runtime;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -117,7 +117,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
 
         // The vitals rules would have stopped at zero; the track's own minimum is -5.
         Assert.Equal(-2, Pool(runtime, hero.Id, "HP"));
-        Assert.Equal(-2, Codex.Core.YamlValues.GetInt(await StoredAsync(campaignId, hero.Id).ContinueWith(t => t.Result.Sheet), "HP"));
+        Assert.Equal(-2, Codex.Rules.YamlValues.GetInt(await StoredAsync(campaignId, hero.Id).ContinueWith(t => t.Result.Sheet), "HP"));
         Assert.Contains("Vex: HP 10 → -2.", await LogAsync(session));
 
         await runtime.EnqueueAsync(new ApplyHealingCommand(hero.Id, "HP", 5, "dm"));
@@ -232,13 +232,13 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         var stored = await StoredAsync(campaignId, hero.Id);
         Assert.Equal(new object[] { "Dead" }, (List<object>)stored.Sheet["conditions"]);
         Assert.Equal("keep me", stored.Sheet["notes"]);
-        Assert.True(Codex.Core.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
+        Assert.True(Codex.Rules.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
         Assert.Contains("Vex is now Dead.", await LogAsync(session));
 
         await runtime.EnqueueAsync(new UndoLastChangeCommand(hero.Id));
         stored = await StoredAsync(campaignId, hero.Id);
         Assert.False(stored.Sheet.ContainsKey("conditions"));
-        Assert.False(Codex.Core.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
+        Assert.False(Codex.Rules.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
 
         Assert.Equal(1, Pool(runtime, helper.Id, "stress"));
         Assert.Equal(0, Pool(runtime, hero.Id, "stress"));
-        Assert.Equal(1, Codex.Core.YamlValues.GetInt((await StoredAsync(campaignId, helper.Id)).Sheet, "stress"));
+        Assert.Equal(1, Codex.Rules.YamlValues.GetInt((await StoredAsync(campaignId, helper.Id)).Sheet, "stress"));
         var log = await LogAsync(session);
         Assert.Contains(log, l => l.Contains("Lurk: stress 0 → 1.") && l.Contains("Vex: assisted Lurk"));
     }
@@ -354,7 +354,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "train", new Dictionary<string, object?>()));
         Assert.Contains("Vex: Skills changed.", await LogAsync(session));
         var skills = (IDictionary<string, object>)(await StoredAsync(campaignId, hero.Id)).Sheet["skills"];
-        Assert.Equal(2L, Codex.Core.YamlValues.ToNumber(((IDictionary<string, object>)skills["climb"])["level"]) is { } level ? (long)level : -1);
+        Assert.Equal(2L, Codex.Rules.YamlValues.ToNumber(((IDictionary<string, object>)skills["climb"])["level"]) is { } level ? (long)level : -1);
 
         var hang = new RaiseEventCommand(hero.Id, "hang", new Dictionary<string, object?>());
         await runtime.EnqueueAsync(hang);
@@ -390,20 +390,20 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         runtime.Hydrate(new[] { hero, friend });
         await using var _ = runtime;
         var ora = runtime.GetEntity(friend.Id)!.Value;
-        runtime.World.AddStatus(ora, "Blessed", "bless", Codex.Core.Components.ActiveEffect.Indefinite, Codex.Core.Components.EffectExpiry.EndOfTurn, hero.Id, heldBy: hero.Id);
+        runtime.World.AddStatus(ora, "Blessed", "bless", Codex.Rules.Components.ActiveEffect.Indefinite, Codex.Rules.Components.EffectExpiry.EndOfTurn, hero.Id, heldBy: hero.Id);
 
         await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "fall", new Dictionary<string, object?>()));
 
         Assert.Equal(1, Pool(runtime, hero.Id, "falls"));
-        Assert.False(Codex.Core.CodexWorld.HasStatus(ora, "Blessed"));
-        Assert.False(Codex.Core.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
+        Assert.False(Codex.Rules.CodexWorld.HasStatus(ora, "Blessed"));
+        Assert.False(Codex.Rules.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
         Assert.Contains("Vex: falls 0 → 1. Vex stops concentrating; 1 held effects end.", await LogAsync(session));
 
         await runtime.EnqueueAsync(new ApplyDamageCommand(hero.Id, "HP", 12, "dm"));
         await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "fall", new Dictionary<string, object?>()));
 
         Assert.Equal(2, Pool(runtime, hero.Id, "falls"));
-        Assert.True(Codex.Core.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
+        Assert.True(Codex.Rules.CodexWorld.HasStatus(runtime.GetEntity(hero.Id)!.Value, "Dead"));
         Assert.Contains(await LogAsync(session), l => l.EndsWith("Vex dies.", StringComparison.Ordinal));
     }
 
@@ -415,7 +415,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         var (runtime, session) = await TableAsync(campaignId, hero);
         await using var _ = runtime;
 
-        var command = new MakeRollCommand(hero.Id, "player", new Codex.Core.Rules.SheetRollRequest { Definition = "push" },
+        var command = new MakeRollCommand(hero.Id, "player", new Codex.Rules.SheetRollRequest { Definition = "push" },
             Dice: new Codex.Plugin.Abstractions.Dice.SequenceDiceSource(new[] { 5 }));
         await runtime.EnqueueAsync(command);
 
@@ -438,21 +438,21 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         await using var _ = runtime;
 
         // Unticked: the charm adds nothing and costs nothing.
-        var plain = new MakeRollCommand(hero.Id, "player", new Codex.Core.Rules.SheetRollRequest { Definition = "lucky" }, Dice: new SequenceDiceSource(new[] { 4 }));
+        var plain = new MakeRollCommand(hero.Id, "player", new Codex.Rules.SheetRollRequest { Definition = "lucky" }, Dice: new SequenceDiceSource(new[] { 4 }));
         await runtime.EnqueueAsync(plain);
         Assert.Equal(4, plain.Rolled!.Total);
         Assert.Equal(2, Pool(runtime, hero.Id, "uses_charm"));
 
         // Ticked: +1, and one use of the counter goes, in the table's state and on the stored sheet.
-        var ticked = new MakeRollCommand(hero.Id, "player", new Codex.Core.Rules.SheetRollRequest { Definition = "lucky", OptIns = new[] { "kind:hero#0" } }, Dice: new SequenceDiceSource(new[] { 4 }));
+        var ticked = new MakeRollCommand(hero.Id, "player", new Codex.Rules.SheetRollRequest { Definition = "lucky", OptIns = new[] { "kind:hero#0" } }, Dice: new SequenceDiceSource(new[] { 4 }));
         await runtime.EnqueueAsync(ticked);
         Assert.Equal(5, ticked.Rolled!.Total);
         Assert.Equal(1, Pool(runtime, hero.Id, "uses_charm"));
-        Assert.Equal(1, Codex.Core.YamlValues.GetInt((await StoredAsync(campaignId, hero.Id)).Sheet, "uses_charm"));
+        Assert.Equal(1, Codex.Rules.YamlValues.GetInt((await StoredAsync(campaignId, hero.Id)).Sheet, "uses_charm"));
 
         // A pool that is empty refuses the tick instead of rolling for free.
         await runtime.EnqueueAsync(new AdjustResourceCommand(hero.Id, "uses_charm", -1, "Lucky charm"));
-        var empty = new MakeRollCommand(hero.Id, "player", new Codex.Core.Rules.SheetRollRequest { Definition = "lucky", OptIns = new[] { "kind:hero#0" } }, Dice: new SequenceDiceSource(new[] { 4 }));
+        var empty = new MakeRollCommand(hero.Id, "player", new Codex.Rules.SheetRollRequest { Definition = "lucky", OptIns = new[] { "kind:hero#0" } }, Dice: new SequenceDiceSource(new[] { 4 }));
         await runtime.EnqueueAsync(empty);
         Assert.Equal(0, Pool(runtime, hero.Id, "uses_charm"));
         Assert.Null(empty.Rolled);

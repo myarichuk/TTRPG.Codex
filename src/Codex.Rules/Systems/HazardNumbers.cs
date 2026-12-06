@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>One way to find, disarm or deal with a hazard: a row of the detect, disarm or methods list (HAZARDS_DESIGN.md 3.1). The keys are fixed engine words.</summary>
 /// <param name="Id">The name other rows refer to by <c>after</c>; unique in its list.</param>

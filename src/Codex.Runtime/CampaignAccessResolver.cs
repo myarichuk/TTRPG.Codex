@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 public class CampaignAccessResolver(ICampaignRepository campaignRepository, ISystemCatalog? systemCatalog = null) : ICampaignAccessResolver
 {

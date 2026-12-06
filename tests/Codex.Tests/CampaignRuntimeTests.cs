@@ -1,8 +1,8 @@
-using Codex.Core.Components;
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules.Components;
+using Codex.Runtime;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -66,7 +66,7 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
         var campaigns = new CampaignRepository(_dbService, new NoOpSystemCatalog(), _actorRepository, _sessionRepository,
             new RavenNoteRepository(_dbService), new RegionRepository(_dbService), new FactRepository(_dbService),
             new RavenHomebrewRepository(_dbService), _encounterRepository, lifecycle: hooks);
-        var loader = new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
+        var loader = new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
         return (new CampaignRuntimeManager(_actorRepository, _sessionRepository, campaigns, _encounterRepository, _componentRegistry, loader, NullLoggerFactory.Instance, hooks), campaigns);
     }
 
@@ -132,7 +132,7 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
             var campaigns = new CampaignRepository(_dbService, new NoOpSystemCatalog(), _actorRepository, _sessionRepository,
                 new RavenNoteRepository(_dbService), new RegionRepository(_dbService), new FactRepository(_dbService),
                 new RavenHomebrewRepository(_dbService), _encounterRepository, lifecycle: hooks);
-            var loader = new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
+            var loader = new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
             await loader.LoadAndInitializeAsync(root);
             var manager = new CampaignRuntimeManager(_actorRepository, _sessionRepository, campaigns, _encounterRepository, _componentRegistry, loader, NullLoggerFactory.Instance, hooks);
             var campaignId = Guid.NewGuid().ToString();
@@ -184,7 +184,7 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
             var campaigns = new CampaignRepository(_dbService, new NoOpSystemCatalog(), _actorRepository, _sessionRepository,
                 new RavenNoteRepository(_dbService), new RegionRepository(_dbService), new FactRepository(_dbService),
                 new RavenHomebrewRepository(_dbService), _encounterRepository, lifecycle: hooks);
-            var loader = new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
+            var loader = new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
             await loader.LoadAndInitializeAsync(root);
             var manager = new CampaignRuntimeManager(_actorRepository, _sessionRepository, campaigns, _encounterRepository, _componentRegistry, loader, NullLoggerFactory.Instance, hooks);
             var campaignId = Guid.NewGuid().ToString();
@@ -255,7 +255,7 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
         actors.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => fail
             ? Task.FromException<IEnumerable<ActorDocument>>(new TimeoutException("database busy"))
             : Task.FromResult<IEnumerable<ActorDocument>>(Array.Empty<ActorDocument>()));
-        var loader = new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
+        var loader = new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, _componentRegistry, Substitute.For<IContentPackLoader>());
         var manager = new CampaignRuntimeManager(actors, _sessionRepository, campaigns, _encounterRepository, _componentRegistry, loader, NullLoggerFactory.Instance);
         var changes = new List<string>();
         manager.RuntimeChanged += changes.Add;

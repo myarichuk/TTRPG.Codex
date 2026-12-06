@@ -1,7 +1,6 @@
 using Bunit;
 using Codex.Localization;
-using Codex.Persistence;
-using Codex.Persistence.Runtime;
+using Codex.Runtime;
 using Codex.Web.Components.Shared;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -287,7 +286,7 @@ public class HazardsPanelTests : ComponentTestBase
     private static HazardView Stone(bool inOrder = true, bool itsTurn = false, bool hasEffect = true) =>
         Pit(name: "Rolling Stone") with
         {
-            Turn = new HazardTurn("stone1", new[] { new Codex.Core.Systems.HazardStep("Roll", "Moves 60 feet."), new Codex.Core.Systems.HazardStep("Crush", "On any creature's turn.", Strikes: true) }, inOrder, itsTurn, hasEffect)
+            Turn = new HazardTurn("stone1", new[] { new Codex.Rules.Systems.HazardStep("Roll", "Moves 60 feet."), new Codex.Rules.Systems.HazardStep("Crush", "On any creature's turn.", Strikes: true) }, inOrder, itsTurn, hasEffect)
         };
 
     [Fact]

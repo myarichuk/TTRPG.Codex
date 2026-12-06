@@ -135,11 +135,11 @@
       "items": {
         "$ref": "#/$defs/LayoutSection"
       },
-      "description": "The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Core.Rules.SheetLayout)."
+      "description": "The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout)."
     },
     "campaign": {
       "$ref": "#/$defs/CampaignObjectsDefinition",
-      "description": "State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Core.Rules.CampaignObjects)."
+      "description": "State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Rules.CampaignObjects)."
     },
     "modifierTypes": {
       "$ref": "#/$defs/ModifierTypesDefinition",
@@ -216,7 +216,7 @@
     "events": {
       "type": "object",
       "additionalProperties": {},
-      "description": "Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Core.Rules.SheetEvents, since a handler is written in either shape."
+      "description": "Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape."
     }
   },
   "additionalProperties": false,
@@ -4730,7 +4730,7 @@
       "additionalProperties": false
     },
     "TrackDefinition": {
-      "description": "A resource with a current value (overhaul section 3): hit points, stress, armor per location, spell slots. Its current value is a number on the sheet under Key, or for a slot track the list of what its slots hold. Formulas read the current value by the key and the maximum as `{key}_Max`. Overflow, WhenFull and Beyond act when the track changes (Codex.Core.Rules.SheetIntents).",
+      "description": "A resource with a current value (overhaul section 3): hit points, stress, armor per location, spell slots. Its current value is a number on the sheet under Key, or for a slot track the list of what its slots hold. Formulas read the current value by the key and the maximum as `{key}_Max`. Overflow, WhenFull and Beyond act when the track changes (Codex.Rules.SheetIntents).",
       "type": "object",
       "properties": {
         "key": {

@@ -1,8 +1,8 @@
 using Codex.Core.AI;
 using Codex.Core.Consistency;
-using Codex.Core.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests.Consistency;
 
@@ -338,7 +338,7 @@ public class SystemIssueCheckTests : IDisposable
         Assert.Contains(CompiledProblems(system), p => p.Contains("not an ICodexIssueCheck"));
     }
 
-    private static IReadOnlyList<string> CompiledProblems(SystemDefinition system) => Codex.Core.Rules.CompiledSuppliers.Problems(system);
+    private static IReadOnlyList<string> CompiledProblems(SystemDefinition system) => Codex.Rules.CompiledSuppliers.Problems(system);
 
     [Fact]
     public void TheDefaultRun_IncludesTheSystemsChecks_AndTheNamesAreKnownScopes()

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
 namespace Codex.Core.WorldBuilder;
 

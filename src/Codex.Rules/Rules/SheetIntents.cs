@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>What applying intents to a sheet came to.</summary>
 public sealed class SheetIntentResult

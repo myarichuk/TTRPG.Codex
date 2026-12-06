@@ -1,6 +1,5 @@
-using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Runtime;
 
 namespace Codex.Web.Components.Shared;
 
@@ -43,7 +42,7 @@ public static class TableVisibility
     public static IReadOnlyList<RerollChoice> RerollsFor(SystemDefinition? system, RollLogEntry entry, bool isDm, bool isOwner, ActorStateSnapshot? state, ActorDocument? actor)
     {
         if (system == null || actor == null || !(isDm || isOwner) || (entry.IsSecret && !isDm)) return Array.Empty<RerollChoice>();
-        var kind = Codex.Core.Rules.SheetLayout.KindOf(system, actor.Sheet);
+        var kind = Codex.Rules.SheetLayout.KindOf(system, actor.Sheet);
         return Rerolls.Offered(system, entry, actor.Sheet)
             .Select(r => new RerollChoice(r.Key, r.Label.Length > 0 ? r.Label : r.Key, Rerolls.CanPay(system, r, state, actor.Sheet), r.Spend!.By,
                 kind?.Tracks.FirstOrDefault(t => t.Key == r.Spend.Track)?.Label is { Length: > 0 } track ? track : r.Spend.Track))

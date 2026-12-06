@@ -2,7 +2,7 @@ using System.Linq;
 using System.Reflection;
 using DefaultEcs;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// Bridges boxed component instances - which is all <c>ComponentRegistry.Snapshot</c>/<c>Hydrate</c>

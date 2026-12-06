@@ -1,7 +1,7 @@
-using Codex.Core;
-using Codex.Core.Rules;
+using Codex.Rules;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
+using Codex.Runtime;
 using Raven.Client.Exceptions;
 using Raven.Client.Documents;
 using Raven.Client.Documents.Session;

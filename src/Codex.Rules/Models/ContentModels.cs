@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Models;
+namespace Codex.Rules.Models;
 
 public class AbilityDefinition : IAbilityDefinition
 {

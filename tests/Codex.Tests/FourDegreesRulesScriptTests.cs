@@ -1,9 +1,8 @@
 using System.IO.Compression;
-using Codex.Core;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;

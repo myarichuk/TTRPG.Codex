@@ -1,4 +1,4 @@
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Lets the live-table runtime hear that a campaign is about to be deleted without the campaign
