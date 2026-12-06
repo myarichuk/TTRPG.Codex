@@ -1,4 +1,5 @@
 using Codex.Core;
+using Codex.Rules;
 using Raven.Client.Documents;
 using Raven.Client.Documents.Indexes;
 

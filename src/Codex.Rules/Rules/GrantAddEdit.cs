@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// How the feature editor reads and writes one <c>adds</c> row of a ranked list (skills, saving throws): which of three kinds it is

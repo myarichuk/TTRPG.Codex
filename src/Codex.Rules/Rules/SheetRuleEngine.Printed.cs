@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A number a printed creature carries (its armor class, a save, Perception, a DC, a Strike's bonus), with what the conditions that hold do to it:
 /// <see cref="Printed"/> as the stat block prints it, <see cref="Total"/> with the condition modifiers added, who gave them (<see cref="Bonuses"/>) and the

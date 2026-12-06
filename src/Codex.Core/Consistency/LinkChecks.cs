@@ -1,3 +1,4 @@
+using Codex.Rules;
 namespace Codex.Core.Consistency;
 
 /// <summary>Which page a stored link reaches, as the wiki resolves it: the page with that slug first, else the one whose title makes that slug

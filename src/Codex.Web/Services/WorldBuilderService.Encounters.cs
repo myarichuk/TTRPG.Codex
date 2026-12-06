@@ -1,13 +1,12 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Codex.Core;
 using Codex.Core.AI;
-using Codex.Core.Rules;
 using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
 namespace Codex.Web.Services;
 

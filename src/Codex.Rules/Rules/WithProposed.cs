@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A resolver that also knows entries written for one character and kept nowhere yet, so the rules can be run on a sheet
 /// that picks them. An extra entry of the same type and id hides the inner one.</summary>

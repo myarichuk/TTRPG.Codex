@@ -1,4 +1,4 @@
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>What a load problem is about.</summary>
 public enum LoadProblemSource

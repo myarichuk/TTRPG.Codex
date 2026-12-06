@@ -1,8 +1,8 @@
 using System.Text;
-using Codex.Core.AI;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
-namespace Codex.Core.Rules;
+namespace Codex.Core.AI;
 
 /// <summary>
 /// What a writer of entries (a model homebrewing a spell or a weapon) is told about making an entry roll something on the sheet:

@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.Loader;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>
 /// One load context per folder of DLLs, for the DLLs it holds now (overhaul steps 9 and 10): a data system's compiled suppliers

@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>What kind of time a <see cref="SystemMoment"/> is.</summary>
 public enum MomentKind

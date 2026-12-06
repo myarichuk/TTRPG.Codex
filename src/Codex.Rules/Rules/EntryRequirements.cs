@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>What a rule's conditions ask of an entry a model is about to write: the properties the entry is given whatever the model
 /// says, and sentences for what can only be asked of it ("level: at most 3").</summary>

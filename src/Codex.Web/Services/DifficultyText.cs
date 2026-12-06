@@ -1,5 +1,5 @@
-using Codex.Core.Rules;
 using Codex.Localization;
+using Codex.Rules;
 
 namespace Codex.Web.Services;
 

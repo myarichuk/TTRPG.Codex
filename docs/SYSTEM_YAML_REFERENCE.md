@@ -37,8 +37,8 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `vitals` | [VitalsRules](#vitalsrules) | Table rules for hit points, death, damage types, exhaustion, hit dice and rests. Null: none. |
 | `sheetRules` | [SheetRules](#sheetrules) | Character-sheet rules (attribute generation, pick constraints, lists, derived fields). Null means "no rules": any value goes, which is what a loose homebrew wants. |
 | `sheetKinds` | list of [SheetKindDefinition](#sheetkinddefinition) | The kinds of sheet the system has, each with its own values, modifiers, lists and keyed lists. Empty for a system that only has SheetRules. |
-| `layout` | list of [LayoutSection](#layoutsection) | The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Core.Rules.SheetLayout). |
-| `campaign` | [CampaignObjectsDefinition](#campaignobjectsdefinition) | State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Core.Rules.CampaignObjects). |
+| `layout` | list of [LayoutSection](#layoutsection) | The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout). |
+| `campaign` | [CampaignObjectsDefinition](#campaignobjectsdefinition) | State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Rules.CampaignObjects). |
 | `modifierTypes` | [ModifierTypesDefinition](#modifiertypesdefinition) | How bonuses of one type combine on one target. |
 | `progressions` | map of text (a number is text too) | Named per-level formulas (`bab.good: "level"`), read by `progression(name, level)`. |
 | `functions` | map of [FunctionDefinition](#functiondefinition) | Named functions, callable from any formula by name. |
@@ -50,7 +50,7 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `rolls` | list of [RollDefinition](#rolldefinition) | Named rolls with inputs and outcomes (see Rolls.cs). |
 | `moments` | list of [MomentDefinition](#momentdefinition) | The system's own moments (`downtime`, `loadChosen`): named times at which counters refill and an `events:` handler of the same name runs. Rests (`vitals.rests`), `initiative` and `dawn` are moments too and need no declaring. |
 | `rerolls` | list of [SystemRerollDefinition](#systemrerolldefinition) | Ways a roll already made can be made again at a cost: `{ key, label, spend: { track, by }, keep }`. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is rerolled once, and a reroll is never rerolled. |
-| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Core.Rules.SheetEvents, since a handler is written in either shape. |
+| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
 
 ## LicenseInfo
 
@@ -1157,7 +1157,7 @@ One entry of a keyed list (a skill, an action): its key, label, attribute and gr
 
 ## TrackDefinition
 
-A resource with a current value (overhaul section 3): hit points, stress, armor per location, spell slots. Its current value is a number on the sheet under Key, or for a slot track the list of what its slots hold. Formulas read the current value by the key and the maximum as `{key}_Max`. Overflow, WhenFull and Beyond act when the track changes (Codex.Core.Rules.SheetIntents).
+A resource with a current value (overhaul section 3): hit points, stress, armor per location, spell slots. Its current value is a number on the sheet under Key, or for a slot track the list of what its slots hold. Formulas read the current value by the key and the maximum as `{key}_Max`. Overflow, WhenFull and Beyond act when the track changes (Codex.Rules.SheetIntents).
 
 | Key | Type | What it is |
 |---|---|---|

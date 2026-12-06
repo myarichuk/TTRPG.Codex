@@ -469,7 +469,7 @@
 
     // A player character whose kind is a party member: a companion or familiar a player owns is listed with everyone else.
     private bool InTheParty(ActorDocument actor) =>
-        actor.Kind == ActorKind.PlayerCharacter && Codex.Core.Rules.SheetLayout.IsPartyMember(Definition, actor.Sheet);
+        actor.Kind == ActorKind.PlayerCharacter && Codex.Rules.SheetLayout.IsPartyMember(Definition, actor.Sheet);
 
     // ---- Mentions ----
 

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>The problems with a system's <c>encounters.difficulty</c> block (ENCOUNTER_BUILDER_DESIGN.md 2.1): each is a sentence naming the path, so an author can find the line.
 /// A half-edited block (a field of the other shape left behind) is an error, not something ignored.</summary>

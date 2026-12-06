@@ -236,7 +236,7 @@ public class V2ThroughTheServiceTests
         NSubstitute.SubstituteExtensions.Returns(wiki.GetVisibleForCampaignAsync(NSubstitute.Arg.Any<CampaignAccess>()), new TaskCompletionSource<IEnumerable<WikiPageDocument>>().Task);
         var homebrew = NSubstitute.Substitute.For<IHomebrewRepository>();
         var catalog = NSubstitute.Substitute.For<Codex.Plugin.Abstractions.ISystemCatalog>();
-        var service = new Codex.Web.Services.ConsistencyService(catalog, new Codex.Web.Services.CampaignLibrary(new Codex.Core.ContentRegistry(), homebrew, catalog), wiki,
+        var service = new Codex.Web.Services.ConsistencyService(catalog, new Codex.Web.Services.CampaignLibrary(new Codex.Rules.ContentRegistry(), homebrew, catalog), wiki,
             NSubstitute.Substitute.For<IActorRepository>(), NSubstitute.Substitute.For<IRegionRepository>(), NSubstitute.Substitute.For<IFactRepository>(),
             NSubstitute.Substitute.For<IConsistencyDismissalRepository>());
         using var budget = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));

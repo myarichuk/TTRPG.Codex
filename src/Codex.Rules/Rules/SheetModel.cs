@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One modifier that reached a target, and whether it counted (a lower bonus of a type that does not stack does not).</summary>
 /// <summary>A track as it stands on one sheet: its definition, its bounds and declared start worked out (null where there are

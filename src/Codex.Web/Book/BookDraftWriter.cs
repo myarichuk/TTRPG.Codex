@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using Codex.Core;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Rules;
 
 namespace Codex.Web.Book;
 

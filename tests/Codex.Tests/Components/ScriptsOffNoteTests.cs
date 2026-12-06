@@ -1,9 +1,9 @@
 using System.IO.Compression;
 using System.Security.Claims;
 using Bunit;
-using Codex.Core;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// YamlDotNet hands back <c>object</c> graphs as strings, <c>List&lt;object&gt;</c> and

@@ -1,9 +1,8 @@
-using Codex.Core;
 using Codex.Core.Consistency;
-using Codex.Core.Rules;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
 namespace Codex.Web.Services;
 

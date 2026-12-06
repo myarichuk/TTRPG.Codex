@@ -1,10 +1,9 @@
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Models;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Models;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests;
 

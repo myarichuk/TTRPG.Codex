@@ -29,7 +29,7 @@ public class EncountersSectionTests : ComponentTestBase
         // The editor offers "Start at the table" only while a table runs, so it asks the manager. This one has no table running.
         var components = new Codex.Plugin.Abstractions.ComponentRegistry();
         Services.AddSingleton(new Codex.Persistence.Runtime.CampaignRuntimeManager(_w.ActorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
-            Substitute.For<IEncounterRepository>(), components, new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, components, Substitute.For<Codex.Plugin.Abstractions.IContentPackLoader>()), NullLoggerFactory.Instance));
+            Substitute.For<IEncounterRepository>(), components, new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, components, Substitute.For<Codex.Plugin.Abstractions.IContentPackLoader>()), NullLoggerFactory.Instance));
     }
 
     private IRenderedComponent<CascadingValue<CampaignContext>> Draw(string? route = null, bool dm = true, string culture = "en", params BestiaryEntry[] shortlist)

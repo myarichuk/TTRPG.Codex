@@ -1,6 +1,6 @@
 using Codex.Core.Book;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.AI;
 
 namespace Codex.Tests;

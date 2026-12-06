@@ -1,6 +1,6 @@
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 using NSubstitute;
 
 namespace Codex.Tests;
@@ -97,7 +97,7 @@ public class HazardEditingTests
         var homebrew = NSubstitute.Substitute.For<Codex.Persistence.IHomebrewRepository>();
         homebrew.GetVisibleForCampaignAsync(NSubstitute.Arg.Any<Codex.Persistence.CampaignAccess>())
             .Returns(Task.FromResult<IEnumerable<HomebrewEntryDocument>>([published]));
-        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Core.ContentRegistry(), homebrew, new BookTestCatalog());
+        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Rules.ContentRegistry(), homebrew, new BookTestCatalog());
         var campaign = new Codex.Persistence.CampaignDocument { Id = "c1", SystemId = "srd5e", Name = "C" };
         var player = new Codex.Persistence.CampaignAccess("c1", "player", Codex.Persistence.CampaignRole.Player);
         var dm = new Codex.Persistence.CampaignAccess("c1", "dm", Codex.Persistence.CampaignRole.DM);

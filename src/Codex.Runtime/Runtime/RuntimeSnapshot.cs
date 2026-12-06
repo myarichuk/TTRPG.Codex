@@ -1,6 +1,6 @@
-using Codex.Core.Components;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
 
 namespace Codex.Persistence.Runtime;
 
@@ -68,10 +68,10 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
         .Where(c => !Effects.Any(e => string.Equals(e.EffectId, c, StringComparison.OrdinalIgnoreCase)))
         .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-    /// <summary>The sheet as the table has it (<see cref="Codex.Core.Rules.SheetConditions.LiveView(SystemDefinition, IReadOnlyDictionary{string, object}, IReadOnlyDictionary{string, int}?, IEnumerable{string}?, IEnumerable{string}?)"/>): <paramref name="sheet"/> with its own conditions as the
+    /// <summary>The sheet as the table has it (<see cref="Codex.Rules.SheetConditions.LiveView(SystemDefinition, IReadOnlyDictionary{string, object}, IReadOnlyDictionary{string, int}?, IEnumerable{string}?, IEnumerable{string}?)"/>): <paramref name="sheet"/> with its own conditions as the
     /// table has them, the pools over its numbers and the statuses joined in. A copy, never saved.</summary>
     public Dictionary<string, object> LiveView(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) =>
-        Codex.Core.Rules.SheetConditions.LiveView(system, WithTableConditions(sheet), Pools, Effects.Select(e => e.EffectId));
+        Codex.Rules.SheetConditions.LiveView(system, WithTableConditions(sheet), Pools, Effects.Select(e => e.EffectId));
 
     /// <summary><paramref name="sheet"/> with <c>conditions</c> replaced by the table's copy of them, when the table has one.</summary>
     public IReadOnlyDictionary<string, object> WithTableConditions(IReadOnlyDictionary<string, object> sheet)

@@ -1,6 +1,6 @@
-using Codex.Core.Models;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Models;
 using Codex.Web.Services;
 using NSubstitute;
 

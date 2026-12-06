@@ -1,9 +1,8 @@
 using Bunit;
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 

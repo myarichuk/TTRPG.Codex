@@ -1,10 +1,10 @@
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -75,7 +75,7 @@ public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
         var campaigns = new CampaignRepository(_dbService, new NoOpSystemCatalog(), _actors, _sessions,
             new RavenNoteRepository(_dbService), new RegionRepository(_dbService), new FactRepository(_dbService),
             new RavenHomebrewRepository(_dbService), _encounters, lifecycle: hooks);
-        var loader = new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, _registry, Substitute.For<IContentPackLoader>());
+        var loader = new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, _registry, Substitute.For<IContentPackLoader>());
         return (new CampaignRuntimeManager(_actors, _sessions, campaigns, _encounters, _registry, loader, NullLoggerFactory.Instance, hooks), campaigns);
     }
 
@@ -1147,7 +1147,7 @@ public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(12, Hp(runtime, hero.Id));
         Assert.False(Has(runtime, hero.Id, "Unconscious"));
         Assert.Null(runtime.Snapshot.Actor(hero.Id)!.UndoKind);
-        Assert.Equal(12, Codex.Core.YamlValues.GetInt((await StoredAsync(campaignId, hero.Id))!.Sheet, "HP"));
+        Assert.Equal(12, Codex.Rules.YamlValues.GetInt((await StoredAsync(campaignId, hero.Id))!.Sheet, "HP"));
 
         // A hit, then the turn ends and a condition wears off: the hit can no longer be taken back on its own.
         await runtime.EnqueueAsync(new AddStatusEffectCommand(hero.Id, "Prone", "", 1, EffectExpiry.EndOfTurn, hero.Id));

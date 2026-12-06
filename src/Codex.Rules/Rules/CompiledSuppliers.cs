@@ -4,10 +4,10 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>Compiled code that failed: it threw, or returned what the host cannot read. The message names the system, what was
 /// being worked out and the type, for the GM (rule 5).</summary>

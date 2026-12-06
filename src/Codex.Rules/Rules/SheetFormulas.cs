@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 using DynamicExpresso;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// Something a formula reads members of: a list pick (<c>c.classLevel</c>), a keyed-list entry (<c>s.ranks</c>), an entry's

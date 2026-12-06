@@ -1,10 +1,9 @@
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
 using DefaultEcs;
 using Microsoft.Extensions.Logging;
 
@@ -104,7 +103,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     /// <summary>The campaign's library for the rules the table runs (an event handler reading an item, a track's maximum from a
     /// class): set by the host when the table starts. None knows no entries.</summary>
-    public Codex.Core.Rules.IEntryResolver Resolver { get; set; } = Codex.Core.Rules.NullEntryResolver.Instance;
+    public Codex.Rules.IEntryResolver Resolver { get; set; } = Codex.Rules.NullEntryResolver.Instance;
 
     /// <summary>Where the campaign's clocks and tables are written back; set by the host when the table starts. None: they
     /// change at the table and are not stored.</summary>
@@ -190,21 +189,21 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>Resolves a linked actor's sheet as the table had it after the last command (docs/CREW_LINKS_DESIGN.md): the live crew sheet is the
     /// source of what a member's link brings. Null for an actor nothing links to, or the table does not hold. A page's render reads this, never
     /// the loop's own documents, like <see cref="Snapshot"/>.</summary>
-    public Codex.Core.Rules.ILinkedSheets Linked => new CopiedLinkedSheets(_linkedCopies);
+    public Codex.Rules.ILinkedSheets Linked => new CopiedLinkedSheets(_linkedCopies);
 
-    private sealed class CopiedLinkedSheets(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> copies) : Codex.Core.Rules.ILinkedSheets
+    private sealed class CopiedLinkedSheets(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> copies) : Codex.Rules.ILinkedSheets
     {
         public IReadOnlyDictionary<string, object>? Sheet(string actorId) => copies.GetValueOrDefault(actorId);
     }
 
-    private sealed class LiveLinkedSheets(CampaignRuntime runtime) : Codex.Core.Rules.ILinkedSheets
+    private sealed class LiveLinkedSheets(CampaignRuntime runtime) : Codex.Rules.ILinkedSheets
     {
         public IReadOnlyDictionary<string, object>? Sheet(string actorId) => runtime._actorDocs.GetValueOrDefault(actorId) is { Retired: false } doc ? doc.Sheet : null;
     }
 
     /// <summary>For the loop's own work (a command, hydrate): the sheets the cached documents hold now. Null when the sheet links to an actor
     /// the table does not hold (retired, say): that link is left unknown, not taken as a deleted crew, so what the link made is kept.</summary>
-    internal Codex.Core.Rules.ILinkedSheets? LinkedFor(IReadOnlyDictionary<string, object>? sheet)
+    internal Codex.Rules.ILinkedSheets? LinkedFor(IReadOnlyDictionary<string, object>? sheet)
     {
         if (sheet == null) return null;
         var held = Codex.Persistence.Runtime.ActorLinkedSheets.LinkedIds(sheet).All(id => _actorDocs.TryGetValue(id, out var doc) && !doc.Retired);
@@ -241,7 +240,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
         if (sheet == null) return;
         var targets = sheet
-            .Where(p => p.Key.StartsWith(Codex.Core.Rules.SheetLinks.KeyPrefix, StringComparison.Ordinal))
+            .Where(p => p.Key.StartsWith(Codex.Rules.SheetLinks.KeyPrefix, StringComparison.Ordinal))
             .Select(p => YamlValues.GetString(sheet, p.Key))
             .Where(id => !string.IsNullOrEmpty(id))
             .Select(id => id!)
@@ -273,17 +272,17 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// without opening it) joins the table full, so its Use button works before anyone opens and saves the sheet. Only missing
     /// counters are added: what was spent, and every other key, is left as stored.</summary>
     /// <summary>The feature counters of a sheet as the rules now work them out, written the way the sheet page writes them
-    /// (<see cref="Codex.Core.Rules.SheetRuleEngine.ApplyCounters"/>): a counter the sheet has never written (an ability the pack
+    /// (<see cref="Codex.Rules.SheetRuleEngine.ApplyCounters"/>): a counter the sheet has never written (an ability the pack
     /// only now grants uses to, or a sheet seeded without opening it) joins the table full, one whose maximum, name or refill rules
     /// changed with the pack takes the new ones, and one whose feature is gone leaves. So a table shows the counters of a pack that
     /// changed under it before anyone opens the sheet, and a rest at the table refills them. What was spent is kept. The sheet in
     /// the library is written when its page next saves; this is the table's copy.</summary>
     private void SeedNewCounters(ActorDocument actor)
     {
-        if (System == null || Resolver is Codex.Core.Rules.NullEntryResolver) return;
-        var engine = new Codex.Core.Rules.SheetRuleEngine(System, Resolver);
-        Codex.Core.Rules.SheetEvaluation evaluation;
-        Codex.Core.Rules.ILinkedSheets? linked;
+        if (System == null || Resolver is Codex.Rules.NullEntryResolver) return;
+        var engine = new Codex.Rules.SheetRuleEngine(System, Resolver);
+        Codex.Rules.SheetEvaluation evaluation;
+        Codex.Rules.ILinkedSheets? linked;
         try
         {
             // A link to an actor the table does not hold (retired, say) is left unknown rather than taken as a deleted one, so its counters stay.
@@ -298,7 +297,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         // Counters stored and no feature found: the library did not resolve the sheet's entries (a pack off, a class gone). Leave what is stored.
-        string Counters() => string.Join("|", actor.Sheet.Where(p => Codex.Core.Rules.SheetRuleEngine.IsUsesKey(p.Key)).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value}"));
+        string Counters() => string.Join("|", actor.Sheet.Where(p => Codex.Rules.SheetRuleEngine.IsUsesKey(p.Key)).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value}"));
         var before = Counters();
         if (evaluation.Features.Count == 0 && before.Length > 0) return;
 
@@ -306,7 +305,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (Counters() != before) ActorSheetSync.ApplySheetToState(actor, System, _componentRegistry);
     }
 
-    /// <summary>The actor's sheet as the table has it now (<see cref="Codex.Core.Rules.SheetConditions.LiveView"/>): the stored sheet with the live pools over its
+    /// <summary>The actor's sheet as the table has it now (<see cref="Codex.Rules.SheetConditions.LiveView"/>): the stored sheet with the live pools over its
     /// numbers and the table's statuses and valued conditions in <c>conditions</c>. For working numbers out, never for saving; a copy.
     /// An actor the table holds no entity for, or a table with no system, gets a copy of the stored sheet.</summary>
     internal Dictionary<string, object> LiveSheetOf(ActorDocument actor)
@@ -314,26 +313,26 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (System == null || !_actorEntities.TryGetValue(actor.Id, out var entity)) return new Dictionary<string, object>(actor.Sheet);
         var pools = entity.Has<ResourcePoolComponent>() ? entity.Get<ResourcePoolComponent>().Pools : null;
         var statuses = entity.Has<ActiveEffectsComponent>() ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => e.EffectId).ToList() : null;
-        return Codex.Core.Rules.SheetConditions.LiveView(System, actor.Sheet, pools, statuses);
+        return Codex.Rules.SheetConditions.LiveView(System, actor.Sheet, pools, statuses);
     }
 
     /// <summary>The values of the system's valued conditions on a sheet, as one string to compare before and after the table's pools are written onto it.</summary>
     private string ValuedConditionValues(IReadOnlyDictionary<string, object> sheet) =>
-        System == null ? "" : string.Join("|", Codex.Core.Rules.SheetConditions.Valued(System).Select(v => YamlValues.GetInt(sheet, v.Key)?.ToString() ?? ""));
+        System == null ? "" : string.Join("|", Codex.Rules.SheetConditions.Valued(System).Select(v => YamlValues.GetInt(sheet, v.Key)?.ToString() ?? ""));
 
     /// <summary>Takes off what the sheet's conditions granted its Number fields last time and puts on what they grant now
-    /// (<see cref="Codex.Core.Rules.SheetRuleEngine.StripGranted"/> and <c>ApplyGranted</c>, as the sheet page's recompute does), so a sheet stored while the
+    /// (<see cref="Codex.Rules.SheetRuleEngine.StripGranted"/> and <c>ApplyGranted</c>, as the sheet page's recompute does), so a sheet stored while the
     /// table moved a condition's value agrees with it. A sheet the rules cannot work out is left as it is.</summary>
     private void SettleGranted(Dictionary<string, object> sheet)
     {
-        if (System == null || Resolver is Codex.Core.Rules.NullEntryResolver) return;
+        if (System == null || Resolver is Codex.Rules.NullEntryResolver) return;
         try
         {
-            var engine = new Codex.Core.Rules.SheetRuleEngine(System, Resolver);
+            var engine = new Codex.Rules.SheetRuleEngine(System, Resolver);
             engine.StripGranted(sheet);
             engine.ApplyGranted(sheet);
         }
-        catch (Exception ex) when (ex is Codex.Core.Rules.FormulaException or InvalidOperationException)
+        catch (Exception ex) when (ex is Codex.Rules.FormulaException or InvalidOperationException)
         {
             _logger.LogWarning(ex, "Could not settle what the conditions grant a stored sheet");
         }
@@ -342,7 +341,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>Takes the campaign's clocks and tables as stored. Called once, with <see cref="Hydrate"/>.</summary>
     public void HydrateCampaignObjects(IReadOnlyDictionary<string, object>? state)
     {
-        _campaignObjects = Codex.Core.Rules.CampaignObjects.Copy(state);
+        _campaignObjects = Codex.Rules.CampaignObjects.Copy(state);
         PublishSnapshot();
     }
 
@@ -1274,7 +1273,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (_pendingCampaignKeys.Count == 0) return;
         var keys = _pendingCampaignKeys.ToList();
         _pendingCampaignKeys.Clear();
-        if (CampaignObjectsStore != null) await CampaignObjectsStore.WriteKeysAsync(CampaignId, Codex.Core.Rules.CampaignObjects.Copy(_campaignObjects), keys);
+        if (CampaignObjectsStore != null) await CampaignObjectsStore.WriteKeysAsync(CampaignId, Codex.Rules.CampaignObjects.Copy(_campaignObjects), keys);
     }
 
     /// <summary>Applies a sheet save made while the table is live (see <c>ReplaceActorCommand</c>):
@@ -1448,7 +1447,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             _activeSession?.Notes.ToArray() ?? Array.Empty<SessionNote>(),
             actors,
             _rosterVersion,
-            Codex.Core.Rules.CampaignObjects.Copy(_campaignObjects),
+            Codex.Rules.CampaignObjects.Copy(_campaignObjects),
             Hazards.Live(),
             Hazards.Undoable());
     }

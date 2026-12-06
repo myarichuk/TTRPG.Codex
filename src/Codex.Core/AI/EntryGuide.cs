@@ -1,7 +1,7 @@
-using Codex.Core.AI;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
-namespace Codex.Core.Rules;
+namespace Codex.Core.AI;
 
 /// <summary>Everything a writer of entries of one type is told about making them count on the sheet: what a feature does
 /// (<see cref="FeatureGrantGuide"/>) and what the entry rolls (<see cref="ActionUseGuide"/>).</summary>

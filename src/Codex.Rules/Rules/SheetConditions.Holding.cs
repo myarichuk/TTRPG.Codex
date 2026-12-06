@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One condition that holds: its worked-out value (the stored number, or what a holder brings if that is higher; 1 for an unvalued one),
 /// whether the sheet holds it on its own, and the conditions that bring it.</summary>

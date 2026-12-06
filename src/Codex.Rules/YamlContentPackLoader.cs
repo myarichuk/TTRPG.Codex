@@ -5,16 +5,15 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Codex.Core.Models;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Models;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// Loads a content pack - a directory or a <c>.zip</c>/<c>.cdx</c> archive - into the

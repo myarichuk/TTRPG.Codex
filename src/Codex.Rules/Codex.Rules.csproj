@@ -1,13 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The rules engine: system definitions, content packs, sheet rules and table rules, with no AI client, database or UI
-       dependency, so that another host (a headless game, a tool) can reuse it. Namespaces stay Codex.Core.* (the files moved
-       here from Codex.Core unchanged). -->
+       dependency, so that another host (a headless game, a tool) can reuse it. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Codex.Core</RootNamespace>
+    <RootNamespace>Codex.Rules</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

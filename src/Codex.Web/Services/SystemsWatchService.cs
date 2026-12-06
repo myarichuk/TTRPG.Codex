@@ -1,5 +1,5 @@
-using Codex.Core;
-using Codex.Core.Systems;
+using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Web.Services;
 

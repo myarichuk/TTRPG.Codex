@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 public sealed partial class SheetRuleEngine
 {

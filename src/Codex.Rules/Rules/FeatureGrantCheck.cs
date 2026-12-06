@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// The check a written entry (a model's draft, a homebrew author's) passes before it is kept, for what its features add to the ranked lists

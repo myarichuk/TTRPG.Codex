@@ -124,7 +124,7 @@ public static class LegacyTypeNames
     };
 
     // Where the moved types are now: Codex.Rules and Codex.Runtime.
-    private static readonly Assembly[] Homes = [typeof(Codex.Core.ContentRegistry).Assembly, typeof(EncounterDocument).Assembly];
+    private static readonly Assembly[] Homes = [typeof(Codex.Rules.ContentRegistry).Assembly, typeof(EncounterDocument).Assembly];
 
     /// <summary>
     /// The current (assembly, type name) for a name Newtonsoft.Json read from a <c>"$type"</c>, generic arguments included; the input

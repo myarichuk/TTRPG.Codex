@@ -1,7 +1,6 @@
 using Bunit;
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Models;
+using Codex.Rules.Components;
+using Codex.Rules.Models;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
@@ -9,6 +8,7 @@ using Microsoft.AspNetCore.Components;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
+using Codex.Rules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;

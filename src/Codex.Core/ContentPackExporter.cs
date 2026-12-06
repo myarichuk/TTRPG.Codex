@@ -5,8 +5,9 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Codex.Core.Models;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Models;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 

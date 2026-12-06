@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Codex.Rules;
 using Microsoft.Extensions.AI;
 
 namespace Codex.Core.AI;

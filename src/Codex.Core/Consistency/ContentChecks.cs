@@ -1,3 +1,4 @@
+using Codex.Rules;
 using System.Text.RegularExpressions;
 
 namespace Codex.Core.Consistency;

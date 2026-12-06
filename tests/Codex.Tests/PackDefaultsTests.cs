@@ -1,10 +1,9 @@
-using Codex.Core;
-using Codex.Core.Models;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Models;
+using Codex.Rules.Systems;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;
 using Microsoft.AspNetCore.Components;

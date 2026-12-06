@@ -5,7 +5,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// Renders the small Markdown subset rules text and written histories actually use - paragraphs, headings, <c>**bold**</c>,

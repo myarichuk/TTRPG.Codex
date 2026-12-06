@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Persistence;
+using Codex.Rules;
 
 namespace Codex.Tests;
 

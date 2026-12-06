@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Localization;
+using Codex.Rules;
 
 namespace Codex.Persistence;
 

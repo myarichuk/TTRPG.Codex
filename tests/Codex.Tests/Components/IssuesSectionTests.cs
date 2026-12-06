@@ -73,7 +73,7 @@ public class IssuesSectionTests : ComponentTestBase
         homebrew.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(Array.Empty<HomebrewEntryDocument>().AsEnumerable());
         var catalog = Substitute.For<ISystemCatalog>();
         catalog.GetDefinition("srd5e").Returns(new SystemDefinition { Id = "srd5e", Name = "SRD" });
-        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Core.ContentRegistry(), homebrew, catalog);
+        var library = new Codex.Web.Services.CampaignLibrary(new Codex.Rules.ContentRegistry(), homebrew, catalog);
         Service = new ConsistencyService(catalog, library, wiki, actors, regions, facts, dismissals, homebrew);
         Services.AddSingleton(Service);
         Services.AddSingleton(rechecks);

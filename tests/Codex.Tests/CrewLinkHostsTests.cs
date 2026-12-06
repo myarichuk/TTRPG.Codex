@@ -1,9 +1,9 @@
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Codex.Web.Components.Shared;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -255,7 +255,7 @@ public class CrewLinkWidgetsTests
     public void ARetiredOrMissingLinkedActor_IsHeld_NotLeaked_AndTheWidgetSaysWhy()
     {
         var group = LinkFixture.Group("c", "Old Crew", upgrades: new[] { "composed" });
-        var member = new Dictionary<string, object> { [Codex.Core.Rules.SheetModel.KindKey] = "member", ["link__group"] = group.Id };
+        var member = new Dictionary<string, object> { [Codex.Rules.SheetModel.KindKey] = "member", ["link__group"] = group.Id };
         var engine = new SheetRuleEngine(System, LinkFixture.All);
 
         // In the trash: its sheet is not handed out, the link is unknown, the widget says deleted.

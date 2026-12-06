@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -16,7 +16,7 @@ public class TranslationRowGuardTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, true);
     }
 
-    private static readonly SystemDefinition Demo = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+    private static readonly SystemDefinition Demo = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
         id: demo
         name: Demo
         entityTypes:

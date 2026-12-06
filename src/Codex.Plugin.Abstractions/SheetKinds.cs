@@ -4,7 +4,7 @@ namespace Codex.Plugin.Abstractions;
 
 // The primitives of docs/SYSTEM_IMPLEMENTATION_OVERHAUL.md section 3, as system.yaml declares them. The vocabulary is in
 // tests/Codex.Tests/Fixtures/reference/README.md. Shapes that YAML lets an author write two ways (a target or a list of
-// targets, a type or { type, positiveOnly }) are read as object and normalised by the engine (Codex.Core.Rules.SheetModel).
+// targets, a type or { type, positiveOnly }) are read as object and normalised by the engine (Codex.Rules.SheetModel).
 
 /// <summary>A kind of sheet (<c>character</c>, <c>crew</c>): its values, modifiers, lists and keyed lists.</summary>
 public sealed class SheetKindDefinition
@@ -411,7 +411,7 @@ public sealed class ConditionDecreaseDefinition
 /// A resource with a current value (overhaul section 3): hit points, stress, armor per location, spell slots. Its current value
 /// is a number on the sheet under <see cref="Key"/>, or for a slot track the list of what its slots hold. Formulas read the
 /// current value by the key and the maximum as <c>{key}_Max</c>. <see cref="Overflow"/>, <see cref="WhenFull"/> and
-/// <see cref="Beyond"/> act when the track changes (Codex.Core.Rules.SheetIntents).
+/// <see cref="Beyond"/> act when the track changes (Codex.Rules.SheetIntents).
 /// </summary>
 public sealed class TrackDefinition
 {

@@ -1,6 +1,6 @@
-using Codex.Core;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -189,10 +189,10 @@ public sealed class SystemReloadTests : IDisposable
         await _loader.LoadAndInitializeAsync(_root);
 
         var definition = _loader.GetDefinition("scripted")!;
-        var evaluated = new Codex.Core.Rules.SheetModel(definition, Codex.Core.Rules.NullEntryResolver.Instance, new Dictionary<string, object> { ["kind"] = "hero" }).Evaluate();
+        var evaluated = new Codex.Rules.SheetModel(definition, Codex.Rules.NullEntryResolver.Instance, new Dictionary<string, object> { ["kind"] = "hero" }).Evaluate();
         Assert.Equal(1d, evaluated.Values["double"]);
         Assert.Empty(evaluated.Warnings);
-        Assert.Empty(Codex.Core.Rules.SystemScripts.Problems(definition));
+        Assert.Empty(Codex.Rules.SystemScripts.Problems(definition));
     }
 
     [Fact]

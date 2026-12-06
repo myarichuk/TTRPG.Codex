@@ -1,5 +1,5 @@
-using Codex.Core.Components;
-using Codex.Core.Rules;
+using Codex.Rules;
+using Codex.Rules.Components;
 
 namespace Codex.Persistence.Runtime;
 

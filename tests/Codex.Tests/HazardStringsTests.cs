@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using Codex.Core.Systems;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Tests;
 

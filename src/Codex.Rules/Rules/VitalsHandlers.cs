@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A creature as the vitals handlers read it: its pools (current values, maxima, temporary hit points, the death-save
 /// tallies, exhaustion, hit dice), the conditions it carries, whether it is a player character, and its sheet (whose lists name

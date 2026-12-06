@@ -1,7 +1,6 @@
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
 namespace Codex.Web.Components.Shared;
 

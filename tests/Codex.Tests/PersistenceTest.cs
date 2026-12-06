@@ -1,6 +1,6 @@
 using Codex.Localization;
-using Codex.Core;
 using Codex.Persistence;
+using Codex.Rules;
 using Raven.Client.Documents;
 using Raven.Client.ServerWide.Operations;
 using Raven.Embedded;
@@ -187,8 +187,8 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         var loaded = await _actorRepository.GetVisibleAsync(actor.Id, Access(campaignId, "dm-user", CampaignRole.DM));
 
         Assert.NotNull(loaded);
-        Assert.Equal(4, Codex.Core.YamlValues.GetInt(loaded.Sheet, "level"));
-        Assert.Equal(30, Codex.Core.YamlValues.GetInt(loaded.Sheet, "speed"));
+        Assert.Equal(4, Codex.Rules.YamlValues.GetInt(loaded.Sheet, "level"));
+        Assert.Equal(30, Codex.Rules.YamlValues.GetInt(loaded.Sheet, "speed"));
     }
 
     [Fact]
@@ -212,9 +212,9 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(true, rope["used"]);
         Assert.Equal("lantern", items[1]);
         var hunt = Assert.IsType<Dictionary<string, object>>(Assert.IsType<Dictionary<string, object>>(loaded.Sheet["actions"])["hunt"]);
-        Assert.Equal(2, Codex.Core.YamlValues.ToNumber(hunt["rating"]));
+        Assert.Equal(2, Codex.Rules.YamlValues.ToNumber(hunt["rating"]));
         Assert.Equal(new object[] { "Bruised" }, Assert.IsType<List<object>>(Assert.IsType<Dictionary<string, object>>(loaded.Sheet["harm"])["1"]));
-        Assert.Equal(0, Codex.Core.YamlValues.ChangedKeys(loaded.Sheet, written));
+        Assert.Equal(0, Codex.Rules.YamlValues.ChangedKeys(loaded.Sheet, written));
     }
 
     [Fact]
@@ -875,7 +875,7 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(ItemMoveResult.Moved, await _actorRepository.TryMoveItemAsync(new ItemMove(wren.Id, maud.Id, "potion-of-healing", 1), rules, dm));
 
         using var session = _dbService.Store.OpenAsyncSession();
-        int CountOf(ActorDocument a) => Codex.Core.Rules.InventoryMoves.Count(Codex.Core.Rules.SheetRuleEngine.RawList(a.Sheet, rules.Key), rules, "potion-of-healing");
+        int CountOf(ActorDocument a) => Codex.Rules.InventoryMoves.Count(Codex.Rules.SheetRuleEngine.RawList(a.Sheet, rules.Key), rules, "potion-of-healing");
         Assert.Equal(2, CountOf((await session.LoadAsync<ActorDocument>(bram.Id))!));
         Assert.Equal(0, CountOf((await session.LoadAsync<ActorDocument>(wren.Id))!));
         Assert.False((await session.LoadAsync<ActorDocument>(wren.Id))!.Sheet.ContainsKey(rules.Key));

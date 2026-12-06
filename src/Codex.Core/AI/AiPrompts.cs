@@ -1,5 +1,6 @@
 using System.Text;
 using Codex.Core.WorldBuilder;
+using Codex.Rules;
 
 namespace Codex.Core.AI;
 

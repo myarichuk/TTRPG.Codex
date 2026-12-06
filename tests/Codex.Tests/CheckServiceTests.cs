@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Codex.Web.Components.Shared;
 using Microsoft.Extensions.Logging.Abstractions;
 

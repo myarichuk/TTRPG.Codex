@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 
 namespace Codex.Web.Services;
 

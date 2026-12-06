@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A system's formula with the sheet's numbers in it, for the sheet's sums: "mod(dex)" reads "DEX +2" and
 /// "2 + (level - 1) / 4" reads "2 + (3 - 1) / 4".</summary>

@@ -1,4 +1,4 @@
-using Codex.Core.Rules;
+using Codex.Rules;
 
 namespace Codex.Persistence;
 

@@ -1,7 +1,6 @@
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
 using Codex.Web.Components.Shared;
 using Microsoft.Extensions.Logging.Abstractions;
 

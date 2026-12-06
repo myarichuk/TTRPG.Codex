@@ -38,7 +38,7 @@ public class EncounterDifficultyUiTests : ComponentTestBase
         Services.AddSingleton(ViewerClock.ForZone("UTC"));
         var components = new ComponentRegistry();
         Services.AddSingleton(new Codex.Persistence.Runtime.CampaignRuntimeManager(_w.ActorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
-            Substitute.For<IEncounterRepository>(), components, new Codex.Core.PluginLoader(NullLogger<Codex.Core.PluginLoader>.Instance, components, Substitute.For<IContentPackLoader>()), NullLoggerFactory.Instance));
+            Substitute.For<IEncounterRepository>(), components, new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, components, Substitute.For<IContentPackLoader>()), NullLoggerFactory.Instance));
     }
 
     private static PreparedLine Goblins(int count) => new() { Kind = PreparedLineKind.Creature, EntryType = "monster", EntryId = "goblin", Name = "Goblin", Count = count };

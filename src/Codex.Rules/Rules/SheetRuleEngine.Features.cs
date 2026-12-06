@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A feature's typed contribution to a number: <c>{ target, amount, type, when, optIn }</c>. With <see cref="OptIn"/> it is a tick box:
 /// it counts only in a roll whose player ticked it, never on the sheet.</summary>

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>Where a rank a key holds came from: <see cref="Kind"/> is one of <see cref="RankSourceKinds"/>; <see cref="Name"/> the entry or
 /// feature that gave it ("Sage", "Rogue: Expertise"); <see cref="Feature"/> the feature, when it was one.</summary>

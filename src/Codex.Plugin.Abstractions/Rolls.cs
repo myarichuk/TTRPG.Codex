@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Codex.Plugin.Abstractions;
 
 // Roll definitions (docs/SYSTEM_IMPLEMENTATION_OVERHAUL.md, section 3, "Rolls"), as system.yaml declares them. The engine is
-// Codex.Core.Rules.SheetRolls; the vocabulary is in tests/Codex.Tests/Fixtures/reference/README.md.
+// Codex.Rules.SheetRolls; the vocabulary is in tests/Codex.Tests/Fixtures/reference/README.md.
 
 /// <summary>
 /// A named roll: how its dice are built (<see cref="Dice"/>, or <see cref="Pool"/> dice of <see cref="Die"/>), what is

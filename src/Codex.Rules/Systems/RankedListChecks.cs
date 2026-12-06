@@ -1,7 +1,6 @@
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>What is wrong with a system's <c>sheetRules.ranked</c> lists, and with the places that read them (<c>armorClass.rank</c>, an action's
 /// <c>rank</c>). Kept apart from the loader's other checks; the loader makes one call.</summary>

@@ -1,7 +1,6 @@
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Components;
 using DefaultEcs;
 
 namespace Codex.Persistence.Runtime;

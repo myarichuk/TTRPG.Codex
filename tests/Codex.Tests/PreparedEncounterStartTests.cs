@@ -1,11 +1,10 @@
-using Codex.Core;
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Codex.Web.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;

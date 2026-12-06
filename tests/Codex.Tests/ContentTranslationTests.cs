@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -14,7 +14,7 @@ public class ContentTranslationTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, true);
     }
 
-    private static readonly SystemDefinition Demo = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+    private static readonly SystemDefinition Demo = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
         id: demo
         name: Demo
         entityTypes:
@@ -132,7 +132,7 @@ public class ContentTranslationTests : IDisposable
     [Fact]
     public void SystemTranslation_LocalizesLabels_ButNotKeysOrOptions()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: demo
             name: Demo
             attributes:
@@ -175,7 +175,7 @@ public class ContentTranslationTests : IDisposable
         Write("sys/system.ru.yaml", "name: Демо\nattributes:\n  str: { label: Сила }\n");
         Write("sys/system.he.yaml", "name: [broken\n");
 
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Load(Path.Combine(_root, "sys", "system.yaml"));
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Load(Path.Combine(_root, "sys", "system.yaml"));
 
         Assert.Equal("Сила", system.Localize("ru").Attributes[0].Label);
         Assert.False(system.Translations.ContainsKey("he")); // a broken translation falls back instead of failing the system
@@ -185,7 +185,7 @@ public class ContentTranslationTests : IDisposable
     [Fact]
     public void LocalizedSystem_ShowsTranslatedValues_ButKeepsCanonicalWordsForTheRules()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: demo
             name: Demo
             attributes:
@@ -246,7 +246,7 @@ public class ContentTranslationTests : IDisposable
 
     private static SystemDefinition TranslatedSkillsSystem()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse(SkillsYaml);
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse(SkillsYaml);
         system.Translations["ru"] = new SystemTranslation
         {
             SheetRules =
@@ -281,7 +281,7 @@ public class ContentTranslationTests : IDisposable
     public void Skills_ListedByTheirEnglishLabel_AreStillProficient_OnALocalizedSystem()
     {
         var ru = TranslatedSkillsSystem().Localize("ru");
-        var engine = new Codex.Core.Rules.SheetRuleEngine(ru, Codex.Core.Rules.NullEntryResolver.Instance);
+        var engine = new Codex.Rules.SheetRuleEngine(ru, Codex.Rules.NullEntryResolver.Instance);
         var sheet = new Dictionary<string, object>
         {
             ["level"] = 5L, ["str"] = 14L, ["attrMethod"] = "manual",

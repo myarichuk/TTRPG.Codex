@@ -1,10 +1,10 @@
 using System.Text.RegularExpressions;
-using Codex.Core;
 using Codex.Core.AI;
-using Codex.Core.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Codex.Web.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -30,8 +30,8 @@ public class SystemNeutralityTests
     private static ComponentRegistry Registry()
     {
         var registry = new ComponentRegistry();
-        registry.Register<Codex.Core.Components.ResourcePoolComponent>();
-        registry.Register<Codex.Core.Components.AttributesComponent>();
+        registry.Register<Codex.Rules.Components.ResourcePoolComponent>();
+        registry.Register<Codex.Rules.Components.AttributesComponent>();
         return registry;
     }
 

@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>What checking a system archive found: the system it holds, what stops it installing, and what it would load
 /// with.</summary>

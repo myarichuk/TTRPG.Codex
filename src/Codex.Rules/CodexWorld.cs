@@ -2,9 +2,9 @@ using System;
 using DefaultEcs;
 using DefaultEcs.System;
 using System.Collections.Generic;
-using Codex.Core.Components;
+using Codex.Rules.Components;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// One ECS world. Before 3.1 this was registered as a single DI singleton shared by every

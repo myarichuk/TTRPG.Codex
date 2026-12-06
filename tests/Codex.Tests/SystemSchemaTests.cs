@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 

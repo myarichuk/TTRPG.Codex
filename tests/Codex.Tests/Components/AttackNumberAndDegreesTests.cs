@@ -1,9 +1,8 @@
 using Bunit;
-using Codex.Core;
-using Codex.Core.Rules;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Tests.Reference;
 using Codex.Web.Components.Shared;
 using Microsoft.AspNetCore.Components;

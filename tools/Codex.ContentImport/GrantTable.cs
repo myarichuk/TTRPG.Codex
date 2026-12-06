@@ -1,8 +1,7 @@
 using System.Globalization;
-using Codex.Core;
-using Codex.Core.Models;
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Models;
 using YamlDotNet.Serialization;
 
 namespace Codex.ContentImport;

@@ -1,7 +1,7 @@
 using System.Text;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// What a writer of entries (a model homebrewing a subclass, a pack's author) is told about making a feature do something on

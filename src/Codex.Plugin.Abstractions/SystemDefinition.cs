@@ -764,11 +764,11 @@ public class SystemDefinition
     public List<SheetKindDefinition> SheetKinds { get; set; } = new();
 
     /// <summary>The sheet's layout for a system with no <see cref="SheetKinds"/> (each kind has its own). Empty: the host's
-    /// built-in widgets, in the order the sheet has always had them (Codex.Core.Rules.SheetLayout).</summary>
+    /// built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout).</summary>
     public List<LayoutSection> Layout { get; set; } = new();
 
     /// <summary>State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none.
-    /// The state itself is the campaign's (Codex.Core.Rules.CampaignObjects).</summary>
+    /// The state itself is the campaign's (Codex.Rules.CampaignObjects).</summary>
     public CampaignObjectsDefinition? Campaign { get; set; }
 
     /// <summary>How bonuses of one type combine on one target.</summary>
@@ -814,7 +814,7 @@ public class SystemDefinition
     /// <c>{ script: file#export }</c>, or a list of <c>{ when, intents }</c> lines. <c>damaged</c> and <c>healed</c> are raised after the table's own
     /// damage and healing, with what the vitals rules did (<c>dealt</c>, <c>before</c>, <c>after</c>, <c>max</c>); <c>damage</c> and <c>heal</c> replace
     /// that built-in path. Read as YAML gives it, and parsed by
-    /// Codex.Core.Rules.SheetEvents, since a handler is written in either shape.</summary>
+    /// Codex.Rules.SheetEvents, since a handler is written in either shape.</summary>
     public Dictionary<string, object> Events { get; set; } = new();
 
     /// <summary>Translations by language tag ("ru"), filled by the loader from <c>system.&lt;locale&gt;.yaml</c> files.</summary>

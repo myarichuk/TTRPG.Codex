@@ -3,12 +3,12 @@ using System.Text;
 using System.Text.Json;
 using Codex.Core;
 using Codex.Core.AI;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Web.Services;
 
@@ -383,7 +383,7 @@ public sealed partial class WorldBuilderService
         }
 
         // Where the system reads features or rolls off this type, say how an entry states what it does on the sheet.
-        if (system != null && Codex.Core.Rules.EntryGuide.For(system.Canonical, key) is { } grants) sb.AppendLine().AppendLine(grants);
+        if (system != null && Codex.Core.AI.EntryGuide.For(system.Canonical, key) is { } grants) sb.AppendLine().AppendLine(grants);
 
         return sb.ToString().TrimEnd();
     }

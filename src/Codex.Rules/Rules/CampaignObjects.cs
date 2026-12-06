@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>A clock as the campaign keeps it. <see cref="Visibility"/> is <c>gm</c> or <c>players</c>.</summary>
 public sealed record CampaignClock(string Name, int Segments, int Filled, string Visibility)

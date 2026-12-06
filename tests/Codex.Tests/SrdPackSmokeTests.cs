@@ -1,5 +1,5 @@
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -137,7 +137,7 @@ public class SrdPackSmokeTests : IAsyncLifetime
         Assert.Equal("strict", definition.SheetRules!.Enforcement);
         Assert.Equal(27, definition.SheetRules.Attributes!.PointBuy!.Budget);
         Assert.Equal(new[] { "cantrips", "spells", "grantedSpells", "feats", "invocations", "fightingStyles", "extraOriginFeats" }, definition.SheetRules.Lists.Select(l => l.Key));
-        Assert.Empty(Codex.Core.Systems.SystemDefinitionLoader.Validate(definition));
+        Assert.Empty(Codex.Rules.Systems.SystemDefinitionLoader.Validate(definition));
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private sealed class RegistryResolver(ContentRegistry registry) : Codex.Core.Rules.IEntryResolver
+    private sealed class RegistryResolver(ContentRegistry registry) : Codex.Rules.IEntryResolver
     {
         public ContentEntry? Resolve(string type, string id) => registry.GetEntries("srd5e", type).FirstOrDefault(e => e.Id == id);
         public IEnumerable<ContentEntry> Candidates(string type) => registry.GetEntries("srd5e", type);
@@ -231,7 +231,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
     [Fact]
     public void ALegalPointBuyFighterWithSageBonuses_HasNoViolations()
     {
-        var engine = new Codex.Core.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
+        var engine = new Codex.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
         var sheet = new Dictionary<string, object>();
         engine.InitializeSheet(sheet);
         sheet["class"] = "fighter";
@@ -250,7 +250,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
     [Fact]
     public void AWizardClericWithAnAsi_RaisesTheScore_AndCombinesSpellSlots()
     {
-        var engine = new Codex.Core.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
+        var engine = new Codex.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
         var sheet = new Dictionary<string, object>();
         engine.InitializeSheet(sheet);
         sheet["class"] = "wizard";
@@ -279,7 +279,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
     [Fact]
     public void AWarlock_GetsPactSlots_AtTheirSlotLevel()
     {
-        var engine = new Codex.Core.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
+        var engine = new Codex.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
         var sheet = new Dictionary<string, object> { ["class"] = "warlock", ["level"] = 5L };
         var evaluation = engine.Evaluate(sheet);
         var pact = Assert.Single(evaluation.SlotPools);
@@ -289,7 +289,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
 
     // ---- Sheet gaps strict mode exposed (audit R1, R3, R9, R14-R17, R21, R22) ----
 
-    private Codex.Core.Rules.SheetRuleEngine Engine() => new(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
+    private Codex.Rules.SheetRuleEngine Engine() => new(_loader.GetDefinition("srd5e")!, new RegistryResolver(_registry));
 
     private Dictionary<string, object> NewSheet(string cls, int level, params (string Key, object Value)[] more)
     {
@@ -302,7 +302,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
         return sheet;
     }
 
-    private static string Problems(Codex.Core.Rules.SheetEvaluation evaluation) => string.Join(" | ", evaluation.Violations.Select(v => v.FieldKey + ": " + v.Message));
+    private static string Problems(Codex.Rules.SheetEvaluation evaluation) => string.Join(" | ", evaluation.Violations.Select(v => v.FieldKey + ": " + v.Message));
 
     private static List<object> Items(params string[] items) => items.Cast<object>().ToList();
 
@@ -356,7 +356,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
         var plain = engine.Evaluate(NewSheet("fighter", 1, weapons));
         var archer = engine.Evaluate(NewSheet("fighter", 1, weapons, ("fightingStyles", Items("archery"))));
 
-        int Attack(Codex.Core.Rules.SheetEvaluation evaluation, string id) => evaluation.Actions.Single(a => a.Entry.Id == id).AttackBonus!.Value;
+        int Attack(Codex.Rules.SheetEvaluation evaluation, string id) => evaluation.Actions.Single(a => a.Entry.Id == id).AttackBonus!.Value;
         Assert.Equal(Attack(plain, "longbow") + 2, Attack(archer, "longbow"));
         Assert.Equal(Attack(plain, "longsword"), Attack(archer, "longsword"));
     }
@@ -599,15 +599,15 @@ public class SrdSheetScenarioTests : IAsyncLifetime
     public void ClassSharesAreMatchedAsAWhole_NotPickByPick()
     {
         int[][] eligible = { new[] { 0, 1 }, new[] { 0, 1 }, new[] { 0, 2 } };
-        Assert.Equal(new[] { 0, 0, 0 }, Codex.Core.Rules.SheetRuleEngine.OverEachShare(eligible, new[] { 2, 1, 0 }, shared: 0));
+        Assert.Equal(new[] { 0, 0, 0 }, Codex.Rules.SheetRuleEngine.OverEachShare(eligible, new[] { 2, 1, 0 }, shared: 0));
 
         // One too many is still one too many, and the shared part takes one.
         int[][] four = { new[] { 0, 1 }, new[] { 0, 1 }, new[] { 0, 2 }, new[] { 2 } };
-        Assert.Equal(new[] { 0, 0, 1 }, Codex.Core.Rules.SheetRuleEngine.OverEachShare(four, new[] { 2, 1, 0 }, shared: 0));
-        Assert.Equal(new[] { 0, 0, 0 }, Codex.Core.Rules.SheetRuleEngine.OverEachShare(four, new[] { 2, 1, 0 }, shared: 1));
+        Assert.Equal(new[] { 0, 0, 1 }, Codex.Rules.SheetRuleEngine.OverEachShare(four, new[] { 2, 1, 0 }, shared: 0));
+        Assert.Equal(new[] { 0, 0, 0 }, Codex.Rules.SheetRuleEngine.OverEachShare(four, new[] { 2, 1, 0 }, shared: 1));
     }
 
-    private sealed class WithHomebrew(Codex.Core.Rules.IEntryResolver inner, params ContentEntry[] extra) : Codex.Core.Rules.IEntryResolver
+    private sealed class WithHomebrew(Codex.Rules.IEntryResolver inner, params ContentEntry[] extra) : Codex.Rules.IEntryResolver
     {
         public ContentEntry? Resolve(string type, string id) => extra.FirstOrDefault(e => e.Type == type && e.Id == id) ?? inner.Resolve(type, id);
         public IEnumerable<ContentEntry> Candidates(string type) => inner.Candidates(type).Concat(extra.Where(e => e.Type == type));
@@ -624,7 +624,7 @@ public class SrdSheetScenarioTests : IAsyncLifetime
             return entry;
         }
 
-        var engine = new Codex.Core.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new WithHomebrew(new RegistryResolver(_registry),
+        var engine = new Codex.Rules.SheetRuleEngine(_loader.GetDefinition("srd5e")!, new WithHomebrew(new RegistryResolver(_registry),
             Class("hexer", ("spellcastingAbility", "cha")),
             Class("channeler", ("hitDie", "d8"), ("spellcasting", wizard.Properties["spellcasting"]))));
 

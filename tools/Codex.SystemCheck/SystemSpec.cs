@@ -1,6 +1,5 @@
-using Codex.Core;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 

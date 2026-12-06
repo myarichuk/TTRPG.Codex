@@ -1,8 +1,8 @@
-using Codex.Core.Components;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;

@@ -1,6 +1,6 @@
-using Codex.Core;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Web.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -10,7 +10,7 @@ namespace Codex.Tests;
 /// <summary>The detail path honours the same player-facing rule as the browser's chips and search.</summary>
 public class CampaignLibraryTests
 {
-    private static readonly SystemDefinition Demo = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+    private static readonly SystemDefinition Demo = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
         id: demo
         name: Demo
         entityTypes:

@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Codex.Core.Components;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Persistence;
 using Codex.Persistence.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
@@ -136,7 +136,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal((first.Id, "lucky"), (storedAgain.RerollOf, storedAgain.RerollKey));
         // The point is gone from the table's sheet and from the stored actor.
         Assert.Equal(1L, runtime.GetActorDocument(hero.Id)!.Sheet["luck"]);
-        Assert.Equal(1, Codex.Core.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
+        Assert.Equal(1, Codex.Rules.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
 
         Assert.Equal(2, Luck(runtime, hero.Id));
         Assert.Equal(2L, runtime.GetActorDocument(hero.Id)!.Sheet["luck"]);
-        Assert.Equal(2, Codex.Core.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
+        Assert.Equal(2, Codex.Rules.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
         Assert.Equal(2, runtime.Snapshot.RollLog.Count);
         // The first roll can be rerolled again, and the stored log says so too.
         Assert.Null(first.RerolledBy);
@@ -393,7 +393,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Single(runtime.Snapshot.RollLog);
         Assert.Equal(2, Luck(runtime, hero.Id));
         Assert.Equal(2L, runtime.GetActorDocument(hero.Id)!.Sheet["luck"]);
-        Assert.Equal(2, Codex.Core.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
+        Assert.Equal(2, Codex.Rules.YamlValues.GetInt((await StoredAsync(hero)).Sheet, "luck"));
         Assert.Contains(await LogAsync(session), l => l.Contains("cannot be rolled again"));
     }
 

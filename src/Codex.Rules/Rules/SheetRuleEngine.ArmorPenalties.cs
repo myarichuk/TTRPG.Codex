@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One penalty a worn item puts on a modifier target (<see cref="ArmorPenaltyRules"/>): <see cref="Amount"/> is already negative and already eased.</summary>
 internal sealed record WornPenalty(ContentEntry Item, string Target, int Amount);

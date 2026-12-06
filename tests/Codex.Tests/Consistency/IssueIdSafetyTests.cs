@@ -39,7 +39,7 @@ public class IssueIdSafetyTests
     [Fact]
     public void AHomebrewReference_WhoseValueIsASentence_GivesAnIdThatIsOneBoundedToken()
     {
-        var system = Codex.Core.Systems.SystemDefinitionLoader.Parse("""
+        var system = Codex.Rules.Systems.SystemDefinitionLoader.Parse("""
             id: demo
             name: Demo
             entityTypes:

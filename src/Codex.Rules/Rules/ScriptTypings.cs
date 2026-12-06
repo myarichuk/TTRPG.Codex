@@ -1,7 +1,7 @@
 using System.Text;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// <c>codex.d.ts</c> for one system (overhaul section 4, script supplier): TypeScript declarations of what a script in the

@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>One boost a source gives. <see cref="Kind"/> is <see cref="BoostKinds"/>; <see cref="Options"/> the attribute keys a choice may
 /// take (all of them for a free boost; the one attribute for a fixed boost); <see cref="Picked"/> the attribute the boost goes to now, null

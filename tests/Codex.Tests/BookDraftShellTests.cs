@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using Codex.Core;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Rules;
 using Codex.Web.Book;
 
 namespace Codex.Tests;

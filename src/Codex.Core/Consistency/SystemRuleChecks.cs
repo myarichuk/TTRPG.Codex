@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Core.Consistency;
 

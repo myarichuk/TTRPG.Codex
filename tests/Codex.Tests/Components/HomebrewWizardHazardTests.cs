@@ -1,10 +1,10 @@
 using AngleSharp.Dom;
 using Bunit;
-using Codex.Core;
-using Codex.Core.Systems;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Codex.Web.Components.Campaign;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;

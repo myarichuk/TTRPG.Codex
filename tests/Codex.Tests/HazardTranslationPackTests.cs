@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using Codex.Core;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;

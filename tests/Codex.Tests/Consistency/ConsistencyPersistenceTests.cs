@@ -26,7 +26,7 @@ public class ConsistencySnapshotMapperTests
         var region = new RegionDocument { Id = "regions/1", Locations = { new LocationDocument { Id = "p-1", Name = "Docks", Description = "Wet. TODO" } } };
         var fact = new FactDocument { Id = "facts/1-A", Summary = "The keeper lies." };
 
-        var snapshot = ConsistencySnapshots.From(pages, actors, new[] { region }, new[] { fact }, Campaign(), null, Codex.Core.Rules.NullEntryResolver.Instance);
+        var snapshot = ConsistencySnapshots.From(pages, actors, new[] { region }, new[] { fact }, Campaign(), null, Codex.Rules.NullEntryResolver.Instance);
 
         Assert.Equal(new[] { true, false }, snapshot.Pages.Select(p => p.PartyVisible));
         Assert.Null(snapshot.Pages[0].ActorId);
@@ -67,7 +67,7 @@ public class ConsistencySnapshotMapperTests
     {
         var system = Fx.System(); // enforcement: strict in the system itself
         var snapshot = ConsistencySnapshots.From(Array.Empty<WikiPageDocument>(), Array.Empty<ActorDocument>(), Array.Empty<RegionDocument>(), Array.Empty<FactDocument>(),
-            Campaign(setting), setting == null ? null : system, Codex.Core.Rules.NullEntryResolver.Instance);
+            Campaign(setting), setting == null ? null : system, Codex.Rules.NullEntryResolver.Instance);
         Assert.Equal(expected, snapshot.Enforcement);
     }
 }

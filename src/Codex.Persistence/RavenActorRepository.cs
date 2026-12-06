@@ -1,5 +1,4 @@
-using Codex.Core;
-using Codex.Core.Rules;
+using Codex.Rules;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
 using Raven.Client.Exceptions;

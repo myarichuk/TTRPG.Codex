@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>Where the engine finds the entries a sheet references (packs plus a campaign's homebrew).</summary>
 public interface IEntryResolver

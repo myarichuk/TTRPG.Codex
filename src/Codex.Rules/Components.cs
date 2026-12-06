@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using DefaultEcs;
 
-namespace Codex.Core.Components;
+namespace Codex.Rules.Components;
 
 /// <summary>Which turn boundary an <see cref="ActiveEffect"/>'s round count ticks down on.</summary>
 public enum EffectExpiry
@@ -12,7 +12,7 @@ public enum EffectExpiry
 
 /// <summary>
 /// One status effect an entity is currently under. Durations are whole rounds that tick on
-/// <see cref="Codex.Core.CodexWorld.AdvanceTurn"/> - never on wall-clock time - and expire
+/// <see cref="Codex.Rules.CodexWorld.AdvanceTurn"/> - never on wall-clock time - and expire
 /// relative to a specific creature's turn (<see cref="AnchorId"/>, the actor whose turn boundary
 /// counts), matching how conditions actually work at a table. The anchor is an id, not a live
 /// entity, so the effect can be stored with the actor and survive the table being ended.

@@ -1,7 +1,6 @@
-using Codex.Core.Rules;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Systems;
+namespace Codex.Rules.Systems;
 
 /// <summary>The problems with <c>sheetRules.printed</c> (docs/CONDITION_IMPLIES_DESIGN.md, part b): an entry has a <c>from</c> and a <c>target</c>, or a <c>list</c> and
 /// a <c>bonus</c>, never both; a target is the armor class key, a derived value, a Number field, <c>save.&lt;attribute&gt;</c> or <c>check.skill.&lt;key&gt;</c>; and not one a

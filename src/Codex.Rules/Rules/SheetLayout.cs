@@ -1,6 +1,6 @@
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// The sections a sheet is laid out in (overhaul section 3, "Layout"). A sheet kind's declared layout; for a kind with none, the

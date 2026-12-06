@@ -1,10 +1,10 @@
 using System.Reflection;
-using Codex.Core.Components;
-using Codex.Core.Systems;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
 using Microsoft.Extensions.Logging;
 
-namespace Codex.Core;
+namespace Codex.Rules;
 
 /// <summary>
 /// Discovers game systems and content packs under one or more content roots and loads them once at

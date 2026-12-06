@@ -1,6 +1,6 @@
-using Codex.Core;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Rules;
 
 namespace Codex.Web.Components.Campaign;
 

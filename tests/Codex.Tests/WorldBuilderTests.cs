@@ -1,12 +1,13 @@
 using System.Text.Json;
 using Codex.Core.AI;
-using Codex.Core.Systems;
+using Codex.Rules.Systems;
 using Codex.Core.WorldBuilder;
 using Codex.Core;
 using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Services;
+using Codex.Rules;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;

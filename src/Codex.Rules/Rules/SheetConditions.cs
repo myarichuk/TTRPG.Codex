@@ -1,7 +1,7 @@
 using System.Text;
 using Codex.Plugin.Abstractions;
 
-namespace Codex.Core.Rules;
+namespace Codex.Rules;
 
 /// <summary>
 /// Which conditions hold on a sheet (docs/SHEET_CONDITIONS_DESIGN.md): the ones the sheet lists under

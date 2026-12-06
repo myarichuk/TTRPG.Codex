@@ -1,5 +1,5 @@
 using System.Globalization;
-using Codex.Core.Rules;
+using Codex.Rules;
 using Codex.Core.WorldBuilder;
 using Codex.Plugin.Abstractions;
 using Codex.Core;
