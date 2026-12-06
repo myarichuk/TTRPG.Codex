@@ -18,11 +18,11 @@ published text is copied (overhaul section 8 records the licences).
 
 This version reads part of each `system.yaml`: attributes, entity types and condition names; since step 2
 `modifierTypes`, `progressions`, `functions` (formulas), `conditionEffects` and, in each sheet kind, `values`, `modifiers`,
-`lists` and `keyedLists` (`Codex.Core.Rules.SheetModel`); since step 3 `tracks`; since step 4 `rolls`
-(`Codex.Core.Rules.SheetRolls`); since step 5 `events` and the parts of tracks that act when a track changes
-(`Codex.Core.Rules.SheetEvents`, `SheetIntents`); since step 6 each sheet kind's `layout` (`Codex.Core.Rules.SheetLayout`);
-since step 7 `campaign` (`Codex.Core.Rules.CampaignObjects`); since step 8 `functions` and handlers that are scripts
-(`Codex.Core.Rules.SystemScripts`). Every key is read now, and `ReferenceFixtureTests` checks that the loader names none as
+`lists` and `keyedLists` (`Codex.Rules.SheetModel`); since step 3 `tracks`; since step 4 `rolls`
+(`Codex.Rules.SheetRolls`); since step 5 `events` and the parts of tracks that act when a track changes
+(`Codex.Rules.SheetEvents`, `SheetIntents`); since step 6 each sheet kind's `layout` (`Codex.Rules.SheetLayout`);
+since step 7 `campaign` (`Codex.Rules.CampaignObjects`); since step 8 `functions` and handlers that are scripts
+(`Codex.Rules.SystemScripts`). Every key is read now, and `ReferenceFixtureTests` checks that the loader names none as
 unread.
 
 ## How progress is tracked
@@ -163,7 +163,7 @@ Events and intents, as step 5 built them:
 - A list in an intent's fields (a log line's `args`) is text, element by element, except an element that is a dotted path
   (`ev.helper`, `item.name`), which is read. So a clock named "the vault's alarm" stays its name.
 
-At the table, as step 6 built it (`Codex.Persistence.Runtime.TableEvents`):
+At the table, as step 6 built it (`Codex.Runtime.TableEvents`):
 - For a system with sheet kinds, damage and healing from the combat console raise `damage` and `heal` (`{ amount,
   damageType, critical, source }`) when the system handles them, instead of the table's vitals rules; the next turn raises
   `turnEnd` for whose turn ended and `turnStart` for whose begins; a rest raises `rest` (`{ name }`) after the rest's own
@@ -193,7 +193,7 @@ Layout, as step 6 built it:
 - `modifierTypes` has a fourth rule, `best`: exactly one modifier of the type counts, the greatest. 5e's armor class base is
   one (`base: best`): worn armor, else the best of Unarmored Defense, each class's defense and 10 + Dexterity.
 
-Campaign objects, as step 7 built them (`Codex.Core.Rules.CampaignObjects`):
+Campaign objects, as step 7 built them (`Codex.Rules.CampaignObjects`):
 - The system's `campaign` says what a campaign may keep: `clocks` (`segments`, the sizes allowed, any from 2 when empty;
   `visibility`, of `gm` and `players`, the first a new clock's) and `tables` (`key`, `label`, `itemFields` with their
   bounds, `visibility`: `players` unless `gm`). The state is the campaign's: `clocks: [{ name, segments, filled,
@@ -215,7 +215,7 @@ Campaign objects, as step 7 built them (`Codex.Core.Rules.CampaignObjects`):
   so the change is in the session log and written back key by key. A player sees only what is not kept for the GM, and a log
   line naming such a thing (`EventTerm.GmOnly`) is left out of a player's log.
 
-Scripts, as step 8 built them (`Codex.Core.Rules.SystemScripts`, Jint):
+Scripts, as step 8 built them (`Codex.Rules.SystemScripts`, Jint):
 - A script is a `.js` file in the system's folder (or below it), at most 256 KB, an ES module with named exports. system.yaml
   names an export as `file#export`: a function (`functions.<name>: { script }`) or a handler (`events.<type>: { script }`).
   The loader reads only the files named; one outside the folder, missing, too big, not parsing or without the export is a
@@ -233,7 +233,7 @@ Scripts, as step 8 built them (`Codex.Core.Rules.SystemScripts`, Jint):
 - More intents, for scripts and lines alike: `set { list, key, field, to }` and `adjust { list, key, field, by }` change a
   per-pick field of a keyed-list entry (by key) or a pick (by id), a number within its field's bounds. Three the table does
   to the creature rather than its sheet, which srd5e's built-in vitals handlers return too
-  (`Codex.Core.Rules.VitalsHandlers`): `kill { condition? }` (by the system's `vitals.down` when it has one; otherwise the
+  (`Codex.Rules.VitalsHandlers`): `kill { condition? }` (by the system's `vitals.down` when it has one; otherwise the
   creature's held effects and the effects counted on its turns end, and `condition` is added), `endConcentration` (every
   effect the creature holds up ends, on whichever creature carries it) and `counter { key, to | by | clear: true }` (a tally
   kept beside the sheet, as 5e's death saves are). Each takes `actor`.
@@ -244,7 +244,7 @@ Scripts, as step 8 built them (`Codex.Core.Rules.SystemScripts`, Jint):
 - `Codex.SystemCheck --types` writes `codex.d.ts` with the system's own names, for `// @ts-check` in an editor. The street
   fixture's `rules.js` reads it, and a test keeps the committed one current.
 
-Compiled code, as step 9 built it (`Codex.Core.Rules.CompiledSuppliers`; the interfaces in `Codex.Plugin.Abstractions`,
+Compiled code, as step 9 built it (`Codex.Rules.CompiledSuppliers`; the interfaces in `Codex.Plugin.Abstractions`,
 `Compiled.cs`):
 - system.yaml names a type as `{ type: "Namespace.Type, Assembly" }`: a function (`functions.<name>`, an `ICodexFunction`), a
   handler (`events.<type>`, an `ICodexEventHandler`) or a widget (`widgets.<name>`, an `ICodexWidget`, placed in a layout as
