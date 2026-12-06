@@ -54,7 +54,8 @@ public class RavenDbService : IDisposable
                 logger?.LogDebug(ex, "RavenDB server was already started.");
             }
 
-            var databaseOptions = new DatabaseOptions(databaseName);
+            // EmbeddedServer.GetDocumentStore initializes the store with these conventions; they cannot be changed afterwards.
+            var databaseOptions = new DatabaseOptions(databaseName) { Conventions = RavenConventions.Create() };
             var store = EmbeddedServer.Instance.GetDocumentStore(databaseOptions);
             store.Initialize();
 
