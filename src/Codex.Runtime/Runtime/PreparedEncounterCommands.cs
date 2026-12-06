@@ -1,6 +1,6 @@
 using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Why a prepared encounter's start changed nothing at the table.</summary>
 public enum PreparedStartRefusal

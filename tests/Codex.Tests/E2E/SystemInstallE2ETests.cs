@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using System.Text;
-using Codex.Persistence;
+using Codex.Runtime;
 using Microsoft.Playwright;
 
 namespace Codex.Tests.E2E;

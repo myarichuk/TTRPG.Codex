@@ -1,5 +1,5 @@
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
+using Codex.Runtime;
 using Raven.Client.Documents.Conventions;
 using Raven.Client.Documents.Indexes;
 using Xunit;

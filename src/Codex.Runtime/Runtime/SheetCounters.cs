@@ -1,7 +1,7 @@
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// The sheet's counters: values both the sheet and the table move (current hit points, a resource pool, spell slots left).

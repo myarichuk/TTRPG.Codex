@@ -1,7 +1,7 @@
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Puts a degree on a roll that was made against a DC: the system's <c>dice.checkRoll</c> grades it (<see cref="SheetRolls.Grade"/>), so a roll
 /// made off the table and one made at it say the same thing.</summary>

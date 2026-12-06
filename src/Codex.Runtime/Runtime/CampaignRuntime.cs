@@ -7,7 +7,7 @@ using Codex.Rules.Components;
 using DefaultEcs;
 using Microsoft.Extensions.Logging;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// One live campaign's ECS state (3.1), replacing the single <c>CodexWorld</c> DI singleton every
@@ -206,7 +206,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     internal Codex.Rules.ILinkedSheets? LinkedFor(IReadOnlyDictionary<string, object>? sheet)
     {
         if (sheet == null) return null;
-        var held = Codex.Persistence.Runtime.ActorLinkedSheets.LinkedIds(sheet).All(id => _actorDocs.TryGetValue(id, out var doc) && !doc.Retired);
+        var held = Codex.Runtime.ActorLinkedSheets.LinkedIds(sheet).All(id => _actorDocs.TryGetValue(id, out var doc) && !doc.Retired);
         return held ? new LiveLinkedSheets(this) : null;
     }
 

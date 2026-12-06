@@ -3,9 +3,8 @@
 @page "/campaigns/{CampaignId}/{Section}/{Arg1}"
 @page "/campaigns/{CampaignId}/{Section}/{Arg1}/{Arg2}"
 @using System.Security.Claims
-@using Codex.Persistence
-@using Codex.Persistence.Runtime
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 @using Microsoft.AspNetCore.Components.Authorization
 @implements IDisposable
 @inject ICampaignRepository CampaignRepo

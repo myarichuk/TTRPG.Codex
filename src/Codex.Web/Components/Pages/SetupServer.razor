@@ -1,6 +1,7 @@
 @page "/setup/server"
 @attribute [Authorize(Roles = UserRoles.ServerAdmin)]
 @using Codex.Persistence
+@using Codex.Runtime
 @using System.Security.Claims
 @inject IServerSettingsStore Settings
 @inject NavigationManager Nav

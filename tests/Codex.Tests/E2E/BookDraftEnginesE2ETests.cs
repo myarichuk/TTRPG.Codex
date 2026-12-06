@@ -77,8 +77,8 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         var dm = await SignInAsync(context);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([
-            new Codex.Web.TestSeedActor { Id = "bde-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Persistence.ActorVisibility.Known },
-            new Codex.Web.TestSeedActor { Id = "bde-short-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Short", Biography = Story(30), Visibility = Codex.Persistence.ActorVisibility.Known }]);
+            new Codex.Web.TestSeedActor { Id = "bde-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known },
+            new Codex.Web.TestSeedActor { Id = "bde-short-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Short", Biography = Story(30), Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await OpenAsync(dm, campaignId);
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
         await Assertions.Expect(preview.Locator(".page h1").First).ToHaveTextAsync("Saltmere Chronicle");
@@ -92,11 +92,11 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         string[] names = ["Ash Morrow", "Brother Oswin", "Captain Ilse Varn", "Mistress Ondine", "Old Tam", "Pell the Ferryman", "The Widow Crane"];
         await _app.SeedActorsAsync(names.Select((name, i) => new Codex.Web.TestSeedActor
         {
-            Id = $"bde-{i}-" + Guid.NewGuid(), CampaignId = campaignId, Name = name, Visibility = Codex.Persistence.ActorVisibility.Known,
+            Id = $"bde-{i}-" + Guid.NewGuid(), CampaignId = campaignId, Name = name, Visibility = Codex.Runtime.ActorVisibility.Known,
             Biography = string.Join("\n\n", Enumerable.Range(0, 3 + i % 4).Select(k => $"{name} paragraph {k}: keeps watch over the harbour lights, trades rumours for salt fish, and remembers every storm since the bell tower fell into the sea. Nobody asks twice."))
         }));
         await _app.SeedActorsAsync([
-            new Codex.Web.TestSeedActor { Id = "bde-long-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Long", Biography = Story(130), Visibility = Codex.Persistence.ActorVisibility.Known }]);
+            new Codex.Web.TestSeedActor { Id = "bde-long-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Long", Biography = Story(130), Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await context.CloseAsync();
         await using var fresh = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
         dm = await SignInAsync(fresh);

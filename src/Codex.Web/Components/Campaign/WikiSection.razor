@@ -2,6 +2,7 @@
 @using Codex.Core.AI
 @using Codex.Persistence
 @using Codex.Rules
+@using Codex.Runtime
 @inject IWikiRepository WikiRepo
 @inject IActorRepository ActorRepo
 @inject INoteRepository NoteRepo
@@ -11,7 +12,7 @@
 @inject IRegionRepository RegionRepo
 @inject PlaceWikiSync PlaceSync
 @inject ILogger<WikiSection> Logger
-@inject Codex.Persistence.Runtime.CampaignRuntimeManager Runtimes
+@inject Codex.Runtime.CampaignRuntimeManager Runtimes
 @inject IJSRuntime JS
 @implements IDisposable
 
@@ -508,7 +509,7 @@ else
         {
             if (Runtimes.TryGet(Ctx.Campaign.Id) is { ActiveSession: not null } table)
             {
-                await table.EnqueueAsync(new Codex.Persistence.Runtime.LogWikiRevealCommand(title));
+                await table.EnqueueAsync(new Codex.Runtime.LogWikiRevealCommand(title));
             }
         }
         catch (Exception ex)

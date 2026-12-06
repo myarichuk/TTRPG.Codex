@@ -571,7 +571,7 @@ public class Srd5eHazardsTests : IAsyncLifetime
         foreach (var hazard in Hazards("srd-5.2.1", "codex-hazards"))
         {
             // The same lookup the table's check service uses, so a name that resolves here resolves there.
-            unknown.AddRange(ChecksOf(hazard).Where(c => !string.IsNullOrEmpty(c) && Codex.Persistence.Runtime.ActorChecks.Resolve(System, c) == null && !NeedsTypedBonus.Contains(c)).Select(c => $"{hazard.Id}: {c}"));
+            unknown.AddRange(ChecksOf(hazard).Where(c => !string.IsNullOrEmpty(c) && Codex.Runtime.ActorChecks.Resolve(System, c) == null && !NeedsTypedBonus.Contains(c)).Select(c => $"{hazard.Id}: {c}"));
         }
 
         Assert.Empty(unknown);

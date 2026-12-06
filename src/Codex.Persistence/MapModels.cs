@@ -1,3 +1,4 @@
+using Codex.Runtime;
 namespace Codex.Persistence;
 
 /// <summary>How a map's grid is laid out (MAPS_DESIGN.md 2, 9.2). The browser draws it over the picture, so turning it off needs no new image.</summary>

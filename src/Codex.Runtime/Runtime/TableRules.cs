@@ -3,7 +3,7 @@ using Codex.Rules;
 using Codex.Rules.Components;
 using DefaultEcs;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// The table's vitals rules, as <c>system.yaml</c>'s <c>vitals:</c> section describes them: damage

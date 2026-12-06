@@ -2,7 +2,7 @@ using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Components;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// An immutable picture of everything a table page renders, published by the runtime's command

@@ -1,7 +1,7 @@
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// A Library entry a vault character brings along because no pack has it: a subclass the AI wrote for the concept, say. It lives

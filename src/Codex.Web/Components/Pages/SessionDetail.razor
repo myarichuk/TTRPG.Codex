@@ -5,6 +5,7 @@
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Runtime
 @using Microsoft.AspNetCore.Components.Authorization
 @inject ICampaignRepository CampaignRepo
 @inject Codex.Web.Services.ViewerClock Clock
@@ -21,7 +22,7 @@
 @inject ITemplateRepository TemplateRepo
 @inject ILogger<SessionDetail> Logger
 @inject AuthenticationStateProvider AuthStateProvider
-@inject Codex.Persistence.Runtime.CampaignRuntimeManager RuntimeManager
+@inject Codex.Runtime.CampaignRuntimeManager RuntimeManager
 @inject NavigationManager Nav
 @implements IDisposable
 

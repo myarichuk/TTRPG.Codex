@@ -5,7 +5,7 @@ using Codex.Rules;
 using Codex.Rules.Components;
 using DefaultEcs;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// The live table raising a system's declared events (overhaul step 6, "events → intents"): damage, healing, a turn starting

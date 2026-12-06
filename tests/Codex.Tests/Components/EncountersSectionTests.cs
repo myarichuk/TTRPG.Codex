@@ -1,6 +1,7 @@
 using Bunit;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Runtime;
 using Codex.Web.Components.Campaign;
 using Codex.Web.Components.Pages;
 using Codex.Web.Services;
@@ -28,7 +29,7 @@ public class EncountersSectionTests : ComponentTestBase
         Services.AddSingleton(ViewerClock.ForZone("UTC"));
         // The editor offers "Start at the table" only while a table runs, so it asks the manager. This one has no table running.
         var components = new Codex.Plugin.Abstractions.ComponentRegistry();
-        Services.AddSingleton(new Codex.Persistence.Runtime.CampaignRuntimeManager(_w.ActorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
+        Services.AddSingleton(new Codex.Runtime.CampaignRuntimeManager(_w.ActorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
             Substitute.For<IEncounterRepository>(), components, new Codex.Rules.PluginLoader(NullLogger<Codex.Rules.PluginLoader>.Instance, components, Substitute.For<Codex.Plugin.Abstractions.IContentPackLoader>()), NullLoggerFactory.Instance));
     }
 

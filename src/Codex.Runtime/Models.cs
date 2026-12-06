@@ -1,5 +1,5 @@
 using Codex.Plugin.Abstractions;
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 public enum CampaignRole
 {

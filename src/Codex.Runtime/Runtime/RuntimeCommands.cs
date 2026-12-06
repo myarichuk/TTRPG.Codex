@@ -3,7 +3,7 @@ using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
 using Codex.Rules.Components;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Immediate, clamped damage (3.4/B7) with the table's vitals rules applied: the damage
 /// type is checked against the creature's immunities, resistances and vulnerabilities, temporary

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Codex.Core.AI;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Runtime;
 using Microsoft.Extensions.Logging;
 
 namespace Codex.Web.Book;

@@ -1,4 +1,4 @@
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>A place taken off the map, and the places inside it that moved up to its parent.</summary>
 public sealed record RemovedLocation(LocationDocument Location, IReadOnlyList<string> MovedIds);

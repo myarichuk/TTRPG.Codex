@@ -1,12 +1,12 @@
 using Codex.Localization;
 using Codex.Rules;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// How a save of an actor is copied onto the stored one: the fields a save may change, and a player's history and sheet text
 /// merged with the blocks they may not read (<see cref="SecretText"/>). Used by the RavenDB <c>ActorRepository</c> and by
-/// the live table (<see cref="Runtime.CampaignRuntime"/>); moved out of the repository so that the table builds without RavenDB.
+/// the live table (<see cref="CampaignRuntime"/>); moved out of the repository so that the table builds without RavenDB.
 /// </summary>
 internal static class ActorFieldCopy
 {

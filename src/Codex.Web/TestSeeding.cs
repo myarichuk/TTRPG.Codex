@@ -1,4 +1,4 @@
-using Codex.Persistence;
+using Codex.Runtime;
 
 namespace Codex.Web;
 
@@ -28,7 +28,7 @@ public sealed class TestSeedActor
     public string? SystemId { get; set; }
 
     /// <summary>A vault character's homebrew entries it carries.</summary>
-    public List<Codex.Persistence.CarriedEntry>? Carried { get; set; }
+    public List<Codex.Runtime.CarriedEntry>? Carried { get; set; }
     public ActorVisibility Visibility { get; set; } = ActorVisibility.Known;
     public int Hp { get; set; }
     public int HpMax { get; set; }

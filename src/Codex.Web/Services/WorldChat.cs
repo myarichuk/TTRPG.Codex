@@ -4,6 +4,7 @@ using Codex.Core.AI;
 using Codex.Core.WorldBuilder;
 using Codex.Localization;
 using Codex.Persistence;
+using Codex.Runtime;
 using Microsoft.Extensions.AI;
 
 namespace Codex.Web.Services;

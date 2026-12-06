@@ -4,7 +4,7 @@ using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
 using Microsoft.Extensions.Logging;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Starts, caches, and evicts one <see cref="CampaignRuntime"/> per live campaign (3.1). A DI

@@ -3,7 +3,7 @@ using Codex.Rules.Components;
 using Codex.Rules.Models;
 using Codex.Localization;
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
+using Codex.Runtime;
 using Microsoft.AspNetCore.Components;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Components.Shared;

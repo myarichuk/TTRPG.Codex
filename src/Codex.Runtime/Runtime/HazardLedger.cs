@@ -3,7 +3,7 @@ using Codex.Rules;
 using Codex.Rules.Systems;
 using Newtonsoft.Json.Linq;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>A hazard placed on a place, as the table works on it: the Library entry resolved, and the placement as it was stored when the table read it
 /// (HAZARDS_DESIGN.md 4.1, 11). The command takes it whole, because a command runs on the loop and the loop reads no repository.</summary>

@@ -1,4 +1,4 @@
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>
 /// One mutation applied to a <see cref="CampaignRuntime"/>'s ECS world. Every command runs on the

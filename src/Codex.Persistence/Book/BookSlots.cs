@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Codex.Core.Book;
+using Codex.Runtime;
 
 namespace Codex.Persistence;
 

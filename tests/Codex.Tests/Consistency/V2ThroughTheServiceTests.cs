@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Codex.Core.Consistency;
 using Codex.Persistence;
+using Codex.Runtime;
 
 namespace Codex.Tests.Consistency;
 
@@ -155,7 +156,7 @@ public class V2ThroughTheServiceTests
 
         saving.Service.IssueSummaryBudget = TimeSpan.FromSeconds(30);
         Assert.Null(await saving.Service.IssueSummaryAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm));
-        var other = new Codex.Persistence.CampaignDocument { Id = "c2", SystemId = "srd5e", Name = "Other" };
+        var other = new Codex.Runtime.CampaignDocument { Id = "c2", SystemId = "srd5e", Name = "Other" };
         Assert.Contains("1 open issues", await saving.Service.IssueSummaryAsync(other, WorldBuilderTests.Dm));
 
         // A check that throws leaves no note, but the next message tries again.

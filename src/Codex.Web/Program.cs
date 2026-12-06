@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Codex.Core.AI;
 using Codex.Rules;
+using Codex.Runtime;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
@@ -231,7 +232,7 @@ builder.Services.AddSingleton<CampaignLibrary>();
 builder.Services.AddScoped<MentionSources>();
 builder.Services.AddScoped<VaultService>();
 builder.Services.AddScoped<WorldChatSessions>();
-builder.Services.AddSingleton<Codex.Persistence.Runtime.CampaignRuntimeManager>();
+builder.Services.AddSingleton<Codex.Runtime.CampaignRuntimeManager>();
 builder.Services.AddHostedService<IdleRuntimeEvictionService>();
 builder.Services.AddHostedService<SystemsWatchService>();
 builder.Services.AddSingleton<JsonBackups>();
@@ -297,7 +298,7 @@ var app = builder.Build();
 // reads), loaded once when the table starts.
 {
     var library = app.Services.GetRequiredService<CampaignLibrary>();
-    app.Services.GetRequiredService<Codex.Persistence.Runtime.CampaignRuntimeManager>().EntryResolvers =
+    app.Services.GetRequiredService<Codex.Runtime.CampaignRuntimeManager>().EntryResolvers =
         async (campaign, access, system) => await CachedEntryResolver.LoadAsync(library, campaign, access, system);
 }
 

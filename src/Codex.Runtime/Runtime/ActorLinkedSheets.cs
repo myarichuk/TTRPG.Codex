@@ -1,6 +1,6 @@
 using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>Resolves a linked actor's sheet from a set of loaded actor documents (docs/CREW_LINKS_DESIGN.md): the sheet page's linked actors,
 /// or a table card's campaign actors when no table is live. A retired actor (in the trash) gives no sheet and is <see cref="LinkedActorStatus.Deleted"/>;

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Codex.Localization;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// One sentence of the session log as a resource key plus its arguments, so each reader sees it in their own

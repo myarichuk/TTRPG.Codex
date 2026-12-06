@@ -252,7 +252,7 @@
             : field?.Display(value) ?? value;
 
     // Written for one character (a vault character's carried entry) and in no Library yet.
-    private bool IsCarried => Item.Homebrew == null && Item.Entry.PackId == Codex.Persistence.CarriedEntry.PackId;
+    private bool IsCarried => Item.Homebrew == null && Item.Entry.PackId == Codex.Runtime.CarriedEntry.PackId;
 
     private bool IsHomebrew => Item.IsHomebrew || IsCarried;
 

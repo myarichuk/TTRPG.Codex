@@ -3,6 +3,7 @@ using Microsoft.Extensions.AI;
 using System.Text.RegularExpressions;
 using Codex.Persistence;
 using Codex.Web.Book;
+using Codex.Runtime;
 
 namespace Codex.Tests;
 

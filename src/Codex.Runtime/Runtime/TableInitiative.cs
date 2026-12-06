@@ -1,7 +1,7 @@
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>How a creature's initiative roll is made, the one place the combat console and a prepared encounter's start both work it out, so a creature
 /// rolls the same either way (ENCOUNTER_BUILDER_DESIGN.md 4.2). The die, the bonus field and the tie-break attribute are the system's (<see cref="DiceConventions"/>).</summary>

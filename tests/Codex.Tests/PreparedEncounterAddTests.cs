@@ -1,6 +1,6 @@
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
 using Codex.Rules;
+using Codex.Runtime;
 using Codex.Web.Services;
 using NSubstitute;
 

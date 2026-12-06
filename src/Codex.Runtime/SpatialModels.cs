@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 
 /// <summary>How big a place is, from the widest down: a region (<see cref="RegionDocument"/>) holds areas, an area holds

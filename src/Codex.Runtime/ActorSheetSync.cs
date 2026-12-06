@@ -2,7 +2,7 @@ using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Components;
 
-namespace Codex.Persistence;
+namespace Codex.Runtime;
 
 /// <summary>
 /// Keeps an actor's editable <see cref="ActorDocument.Sheet"/> and its runtime

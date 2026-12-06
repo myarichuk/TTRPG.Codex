@@ -3,7 +3,7 @@ using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Systems;
 
-namespace Codex.Persistence.Runtime;
+namespace Codex.Runtime;
 
 /// <summary>What a <see cref="HazardCommand"/> does (HAZARDS_DESIGN.md 4.2).</summary>
 public enum HazardAction

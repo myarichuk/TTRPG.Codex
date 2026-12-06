@@ -1,3 +1,4 @@
+using Codex.Runtime;
 namespace Codex.Persistence;
 
 /// <summary>The RavenDB half of <see cref="CampaignAccessResolver"/>: the access check every RavenDB repository write starts with.

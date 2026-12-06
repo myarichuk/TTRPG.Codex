@@ -1,3 +1,4 @@
+using Codex.Runtime;
 namespace Codex.Persistence;
 
 /// <summary>Which box a mention was written in, besides a table note.</summary>
