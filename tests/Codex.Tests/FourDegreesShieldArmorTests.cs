@@ -319,9 +319,31 @@ public class FourDegreesArmorPenaltyTests(FourDegreesShieldContent content) : IC
     [Fact]
     public void ArmorThatIsCarriedButNotWorn_TakesNothing()
     {
+        // The three weigh 4 + 2 + 4 = 10 Bulk, over the limit at a Strength modifier of 0, which would make the character encumbered. This test pins what the armor itself does (nothing, unworn),
+        // so the encumbrance limit is switched off while it runs (the fixture's system object is restored; the tests of a class run one at a time).
+        var inventory = content.System.SheetRules!.Inventory!;
+        var limit = inventory.Encumbered;
+        inventory.Encumbered = null;
+        try
+        {
+            var (skills, speed) = Changes(0, "full-plate", "chain-mail", "tower-shield");
+            AssertChecks(skills, 0, 0, 0, 0);
+            Assert.Equal(0, speed);
+        }
+        finally
+        {
+            inventory.Encumbered = limit;
+        }
+    }
+
+    [Fact]
+    public void ArmorThatIsCarriedButNotWorn_StillWeighsWhatItWeighs_SoTooMuchOfItEncumbers()
+    {
+        // The same 10 Bulk at a Strength modifier of 0 is over the limit of 5: encumbered (clumsy 1 on Dexterity checks, -10 feet of Speed), though none of it is worn.
         var (skills, speed) = Changes(0, "full-plate", "chain-mail", "tower-shield");
-        AssertChecks(skills, 0, 0, 0, 0);
-        Assert.Equal(0, speed);
+        Assert.Equal(-1, skills["acrobatics"]);
+        Assert.Equal(0, skills["arcana"]);
+        Assert.Equal(-10, speed);
     }
 
     [Fact]

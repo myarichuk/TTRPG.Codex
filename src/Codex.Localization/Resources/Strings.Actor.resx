@@ -259,6 +259,8 @@
   <data name="Actor.Sheet.Inventory" xml:space="preserve"><value>Inventory</value></data>
   <data name="Actor.Sheet.Carried" xml:space="preserve"><value>Carrying {0}</value></data>
   <data name="Actor.Sheet.CarriedOf" xml:space="preserve"><value>Carrying {0} of {1}</value></data>
+  <data name="Actor.Sheet.CarriedEncumbered" xml:space="preserve"><value>Carrying {0}. Encumbered above {1}.</value></data>
+  <data name="Actor.Sheet.CarriedLimits" xml:space="preserve"><value>Carrying {0}. Encumbered above {1}. The most you can carry is {2}.</value></data>
   <data name="Actor.Sheet.History" xml:space="preserve"><value>History</value></data>
   <data name="Actor.Sheet.Said" xml:space="preserve"><value>Said</value></data>
   <data name="Actor.Sheet.InNotes" xml:space="preserve"><value>In notes</value></data>
@@ -426,6 +428,7 @@
   <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>{0} names a spellcasting ability but has no spellcasting table, so it gets no spell slots or prepared spells.</value></data>
   <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: {1} chosen beyond your background, but {2} gives {3}. A species or feat may give more.</value></data>
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: carrying {1:0.##} of the {2} you can carry.</value></data>
+  <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: the weight of {1} is "{2}", which cannot be added up, so it counts as nothing.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: {1} picked, but only {2} allowed at this level.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: point buy scores run from {1} to {2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>Point buy: {0} of {1} points spent.</value></data>

@@ -259,6 +259,8 @@
   <data name="Actor.Sheet.Inventory" xml:space="preserve"><value>Инвентарь</value></data>
   <data name="Actor.Sheet.Carried" xml:space="preserve"><value>Ноша: {0}</value></data>
   <data name="Actor.Sheet.CarriedOf" xml:space="preserve"><value>Ноша: {0} из {1}</value></data>
+  <data name="Actor.Sheet.CarriedEncumbered" xml:space="preserve"><value>Ноша: {0}. Перегрузка выше {1}.</value></data>
+  <data name="Actor.Sheet.CarriedLimits" xml:space="preserve"><value>Ноша: {0}. Перегрузка выше {1}. Предел: {2}.</value></data>
   <data name="Actor.Sheet.History" xml:space="preserve"><value>История</value></data>
   <data name="Actor.Sheet.Said" xml:space="preserve"><value>Реплики</value></data>
   <data name="Actor.Sheet.InNotes" xml:space="preserve"><value>В заметках</value></data>
@@ -426,6 +428,7 @@
   <data name="Actor.Rule.NoSpellTable" xml:space="preserve"><value>Класс «{0}» указывает заклинательную характеристику, но у него нет таблицы заклинаний, поэтому он не получает ячеек и подготовленных заклинаний.</value></data>
   <data name="Actor.Rule.SkillChoices" xml:space="preserve"><value>{0}: сверх предыстории выбрано {1}, но {2} даёт {3}. Вид или черта могут давать больше.</value></data>
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: несёте {1:0.##} из {2}, что можете унести.</value></data>
+  <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: вес предмета «{1}» записан как «{2}», его нельзя сложить, поэтому он считается за ноль.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: выбрано {1}, но на этом уровне разрешено только {2}.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: при покупке очков значения идут от {1} до {2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>Покупка очков: потрачено {0} из {1}.</value></data>

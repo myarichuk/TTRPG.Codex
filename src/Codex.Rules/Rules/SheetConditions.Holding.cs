@@ -4,8 +4,9 @@ using Codex.Plugin.Abstractions;
 namespace Codex.Rules;
 
 /// <summary>One condition that holds: its worked-out value (the stored number, or what a holder brings if that is higher; 1 for an unvalued one),
-/// whether the sheet holds it on its own, and the conditions that bring it.</summary>
-public sealed record HeldCondition(string Name, double Value, bool Listed, IReadOnlyList<string> From);
+/// whether the sheet holds it on its own, and the conditions that bring it. <see cref="Derived"/>: the sheet's own numbers bring it (carried Bulk over the
+/// limit, <see cref="InventoryRules.Encumbered"/>) and it is not listed: it has no <c>From</c>, no remove button, and ends when the numbers do.</summary>
+public sealed record HeldCondition(string Name, double Value, bool Listed, IReadOnlyList<string> From, bool Derived = false);
 
 /// <summary>A valued condition lowered at a moment: its key, and the number it had and now has.</summary>
 public sealed record ConditionDrop(string Condition, string Key, int From, int To);
@@ -31,6 +32,15 @@ public static partial class SheetConditions
             if (Find(name) >= 0) continue;
             var effect = EffectOf(system, name);
             held.Add(new Held(effect?.Name ?? name, effect is { } found ? ValueOf(found.Name, found.Effect, sheet) : 1, true, new List<string>()));
+        }
+
+        // What the sheet's own numbers bring (carried Bulk over the limit) holds like a listed condition, so what it implies is brought below; one the GM also
+        // listed is already held (and stays removable), so it is not added again.
+        foreach (var name in DerivedNames(system, sheet))
+        {
+            if (Find(name) >= 0) continue;
+            var effect = EffectOf(system, name);
+            held.Add(new Held(effect?.Name ?? name, effect is { } found ? ValueOf(found.Name, found.Effect, sheet) : 1, false, new List<string>(), true));
         }
 
         // A formula on an implied value is worked out by a SheetModel, whose own constructor reads what holds: that inner read has no use for implied
@@ -84,13 +94,24 @@ public static partial class SheetConditions
             }
         }
 
-        return held.Select(h => new HeldCondition(h.Name, h.Value, h.Listed, h.From)).ToList();
+        return held.Select(h => new HeldCondition(h.Name, h.Value, h.Listed, h.From, h.Derived)).ToList();
+    }
+
+    /// <summary>The conditions the sheet's rules derived from its own numbers (<see cref="SheetModel.DerivedConditionsKey"/>), as the system names them. Only the
+    /// condition the system's <c>inventory.encumbered</c> names counts, so a key left from rules that changed brings nothing.</summary>
+    private static IEnumerable<string> DerivedNames(SystemDefinition system, IReadOnlyDictionary<string, object> sheet)
+    {
+        if (system.SheetRules?.Inventory?.Encumbered is not { Condition: { Length: > 0 } condition }) yield break;
+        foreach (var name in SheetRuleEngine.RawList(sheet, SheetModel.DerivedConditionsKey))
+        {
+            if (string.Equals(name, condition, StringComparison.OrdinalIgnoreCase)) yield return condition;
+        }
     }
 
     [ThreadStatic]
     private static bool _workingFormula;
 
-    private sealed record Held(string Name, double Value, bool Listed, List<string> From);
+    private sealed record Held(string Name, double Value, bool Listed, List<string> From, bool Derived = false);
 
     /// <summary>The value an implied valued condition is brought at: a number, or a formula in which <c>value</c> is the holder's, rounded down and clamped
     /// to the condition's maximum. 1 when none is written; 0 (it does not hold) for a formula that cannot be worked out.</summary>

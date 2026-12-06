@@ -276,6 +276,12 @@ public static class SystemDefinitionLoader
             yield return $"fieldRoles: '{role}' is not an actor field.";
         }
 
+        // Reserved whatever the system's rules are: any sheet may carry the key the rules derive conditions under.
+        if (actorFieldKeys.Contains(Codex.Core.Rules.SheetModel.DerivedConditionsKey))
+        {
+            yield return $"actor field key '{Codex.Core.Rules.SheetModel.DerivedConditionsKey}' is reserved for the conditions the sheet derives from what it carries.";
+        }
+
         foreach (var error in ValidateSheetRules(definition))
         {
             yield return error;
@@ -860,6 +866,30 @@ public static class SystemDefinitionLoader
             foreach (var type in inventory.Types.Where(t => definition.FindType(t) == null))
             {
                 yield return $"sheetRules.inventory.types '{type}' is not an entity type this system declares.";
+            }
+
+            if (inventory.Weight is { } weight)
+            {
+                if (string.IsNullOrWhiteSpace(weight.Property)) yield return "sheetRules.inventory.weight.property is required (the item property that holds the weight as text).";
+                if (weight.Light is { } light)
+                {
+                    if (string.IsNullOrWhiteSpace(light.Value)) yield return "sheetRules.inventory.weight.light.value is required (the word an item prints for light).";
+                    if (light.Per < 1) yield return "sheetRules.inventory.weight.light.per must be 1 or more.";
+                    if (weight.Negligible.Any(n => string.Equals(n?.Trim(), light.Value?.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    {
+                        yield return $"sheetRules.inventory.weight.negligible lists '{light.Value}', which is also the light word.";
+                    }
+                }
+            }
+
+            if (inventory.Encumbered is { } encumbered)
+            {
+                if (string.IsNullOrWhiteSpace(encumbered.Above)) yield return "sheetRules.inventory.encumbered.above is required (a formula such as \"5 + mod(str)\").";
+                if (string.IsNullOrWhiteSpace(encumbered.Condition)) yield return "sheetRules.inventory.encumbered.condition is required (the condition that holds while the load is over the limit).";
+                else if (!definition.Conditions.Concat(definition.ConditionEffects.Keys).Any(c => c.Equals(encumbered.Condition, StringComparison.OrdinalIgnoreCase)))
+                {
+                    yield return $"sheetRules.inventory.encumbered.condition '{encumbered.Condition}' is not one of the system's conditions.";
+                }
             }
         }
 

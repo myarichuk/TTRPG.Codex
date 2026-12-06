@@ -347,7 +347,7 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
     /// <summary>The most of one item moved at once: enough for a dragon's hoard of coins, not a typo's worth of zeros.</summary>
     public const int MaxItemsMoved = 100_000;
 
-    public async Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access)
+    public async Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access, Action<ActorDocument>? settle = null)
     {
         if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return ItemMoveResult.NotAllowed;
         access = current;
@@ -382,11 +382,13 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
                 var carried = SheetRuleEngine.RawList(from.Sheet, rules.Key);
                 if (!InventoryMoves.Take(carried, rules, move.ItemId, move.Quantity)) return ItemMoveResult.NotEnough;
                 StoreInventory(from, rules, carried);
+                settle?.Invoke(from);
             }
 
             var received = SheetRuleEngine.RawList(to.Sheet, rules.Key);
             InventoryMoves.Add(received, rules, move.ItemId.Trim(), move.Quantity);
             StoreInventory(to, rules, received);
+            settle?.Invoke(to);
             try
             {
                 // Both sheets in one save: the item is never on both, nor on neither.

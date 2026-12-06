@@ -105,8 +105,10 @@ public interface IActorRepository
     /// is never on both or on neither. The DM may give from the Library (no giver) or move between any of the campaign's characters;
     /// a player may only hand what their own character carries to another player's character the party knows of. The receiver gets
     /// it unequipped. A sheet open in an editor meanwhile is told it changed when it is saved, as for any other change.
+    /// <paramref name="settle"/> runs on each sheet whose inventory changed, before the save, so what the sheet derives from its load
+    /// (the conditions carried Bulk brings) is worked out again with the new items; it is the caller's, since the repository holds no library.
     /// </summary>
-    Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access);
+    Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access, Action<ActorDocument>? settle = null);
 
     /// <summary>
     /// The dashboard's "recent archives" list: a user's own actors across every campaign they're

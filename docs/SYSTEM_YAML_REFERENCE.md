@@ -784,9 +784,39 @@ The items a sheet carries, stored under Key as `"item-id|qty:2,equipped:1"`. Ite
 | `quantityChoice` | text (a number is text too) | The name the item's quantity is stored under after its id (`qty:2`); none stored is 1. Default `qty`. |
 | `equippedChoice` | text (a number is text too) | The name that marks an item worn or wielded (`equipped:1`). Default `equipped`. |
 | `weightProperty` | text (a number is text too) | The item property holding one item's weight; the sheet adds them up, times their quantities. |
+| `weight` | [InventoryWeightRules](#inventoryweightrules) | How the weight of an item is read when the item property is text (a printed Bulk: `2`, `L`, `-`) rather than a number. None (the default): WeightProperty is a number and the sheet adds it up, as before. When set, it replaces WeightProperty. |
 | `weightUnit` | text (a number is text too) | The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone. |
 | `capacity` | text (a number is text too) | A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit. |
+| `encumbered` | [InventoryEncumbrance](#inventoryencumbrance) | A limit under Capacity: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is at or below it. None: nothing is derived from what is carried. |
 | `runeType` | text (a number is text too) | The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the choice `rune.{id}` (`"ledge-axe\|equipped:1,rune.edge-1:1"`). While the item is equipped, the rune's `modifiers` reach the sheet as typed modifiers (on a weapon, `attack` and `damage` reach that weapon alone), its `extraDice` add copies of the weapon's damage dice, and its `slots`, `group` and `appliesTo` are checked. None: the item carries no runes. |
+
+## InventoryWeightRules
+
+How a weight that an item prints as text counts toward what is carried (Weight). A number is that much. The light word counts as a light item, and Per light items make 1 (the light items of the whole load are counted, then divided, and the remainder is dropped). A negligible word counts nothing, and so does an empty or missing value. A value that is none of these is reported once, by item, and counts nothing. Each item's weight is for one of it; its quantity multiplies it.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | The item property holding the weight as text. Default `weight`. |
+| `light` | [InventoryLight](#inventorylight) | The word for a light item, and how many make 1. None: no word means light. |
+| `negligible` | list of text (a number is text too) | Words that count for nothing (a dash for an item that weighs next to nothing). Compared without regard to case. |
+
+## InventoryLight
+
+The light item of InventoryWeightRules: its word, and how many of them make 1.
+
+| Key | Type | What it is |
+|---|---|---|
+| `value` | text (a number is text too) | The word an item prints for light (`L`). Compared without regard to case. |
+| `per` | whole number | How many light items make 1; 1 or more. Default 10. |
+
+## InventoryEncumbrance
+
+A limit on what is carried that brings a condition (Encumbered).
+
+| Key | Type | What it is |
+|---|---|---|
+| `above` | text (a number is text too) | A formula for the greatest weight carried without the condition ("5 + mod(str)"); carrying more brings it. A load of exactly this is not over it. Attribute scores in the formula are the character's totals. |
+| `condition` | text (a number is text too) | The condition that holds while the load is over the limit, as the system's `conditions` name it. Its modifiers and what it implies apply wherever conditions do; it is never stored, so it cannot be removed by hand, and a GM who also lists it by hand has it once. |
 
 ## SkillRules
 

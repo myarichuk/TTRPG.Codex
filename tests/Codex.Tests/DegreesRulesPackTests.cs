@@ -699,8 +699,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
         var gear = Entries("gear", PackId).ToList();
         Assert.Equal(124, gear.Count);
 
-        // The loader reads a quoted number (a Bulk of "1", a price of "0") as a number, so the values are compared as the text they print.
-        string? Text(ContentEntry e, string key) => e.Properties.GetValueOrDefault(key)?.ToString();
+        // Price, Bulk and hands are Text fields: the loader keeps what the pack prints (a Bulk of "1", a price of "0") as a string, so a number and the letter L are one type.
+        string? Text(ContentEntry e, string key) => e.Properties.TryGetValue(key, out var value) ? Assert.IsType<string>(value) : null;
         string Counts(IEnumerable<string?> values) => string.Join(' ', values.GroupBy(v => v ?? "-").OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => $"{g.Key}:{g.Count()}"));
         IEnumerable<string> TraitsOf(ContentEntry e) => ((IEnumerable<object>?)e.Properties.GetValueOrDefault("traits") ?? Array.Empty<object>()).Select(t => (string)t);
 

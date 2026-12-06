@@ -1,0 +1,33 @@
+@using Codex.Plugin.Abstractions
+
+@* The conditions and spell effects that hold on a sheet, as chips. One a GM listed (and that has no value) has a remove button when the viewer may set conditions. One another condition brings
+   says what brings it, and one the sheet's own numbers bring (carried Bulk over the limit) says so; neither has a button, since each ends when its source does. *@
+<ul class="cond-strip list-unstyled mb-2 mt-0" aria-label="@L["Actor.Sheet.Conditions"]">
+    @foreach (var line in Lines)
+    {
+        var shown = Definition.DisplayCondition(line.Name);
+        var said = line.Value is { } level ? L["Combat.ConditionValue", shown, level] : shown;
+        if (line.Derived) said = L["Combat.Condition.FromCarried", said];
+        else if (!line.Listed) said = L["Combat.Condition.ImpliedBy", said, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(Definition.DisplayCondition))];
+        <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name">
+            <bdi data-implied="@(line.Listed ? null : "true")" data-derived="@(line.Derived ? "true" : null)">@said</bdi>
+            @if (CanSet && line.Value == null && line.Listed)
+            {
+                var removed = line.Name;
+                <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@L["Actor.Sheet.ConditionRemove", shown]" data-testid="sheet-condition-remove" OnClick="() => OnRemove.InvokeAsync(removed)" />
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<ConditionLine> Lines { get; set; } = Array.Empty<ConditionLine>();
+
+    /// <summary>Whether the viewer may set conditions on this sheet (the GM, off a live table).</summary>
+    [Parameter] public bool CanSet { get; set; }
+
+    /// <summary>A listed condition's remove button: the condition as the system names it.</summary>
+    [Parameter] public EventCallback<string> OnRemove { get; set; }
+}
