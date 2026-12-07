@@ -76,7 +76,9 @@ Below it, tabs hold the attributes and skills, the picks (feats, spells and so o
 
 **Rule checks.** Point buy, class spell lists, subclass and feat limits come from the system. Under [[ui:Page.Campaign.Section.Settings]] you set **[[ui:Campaign.Settings.Rules.Label]]** to *Strict* (players cannot save a sheet that breaks a rule), *Warn only*, or *Off*. The DM can always enter scores by hand. A character with several classes prepares spells against each class's own limit, so a wizard 5 / cleric 1 cannot spend the cleric's share on wizard spells. A homebrew class with no hit die, or with spell slots but no spellcasting ability, is named in a warning, and so are skills chosen beyond what the class offers.
 
-**Carried weight.** The inventory adds up what the character carries and shows it against what they can carry (for the SRD, Strength × 15 pounds). Carrying more is a warning, not a block.
+**Carried weight.** The inventory adds up what the character carries and shows it against what they can carry (for the SRD, Strength × 15 pounds). Carrying more is a warning, not a block. A system that counts Bulk instead of pounds adds it up in the same place and shows its limits. Past the first limit the sheet applies Encumbered by itself, with its penalties, and drops it when the load is back under.
+
+**Attacks, spells and armor.** Where a system describes them, a weapon's strike rolls its attack and its damage, with Strength added as the rules say, and casting a spell rolls its attack or shows its save and spends a slot of the right rank. Armor class counts a shield only while it is raised, and worn armor's penalties apply, eased by enough Strength.
 
 **Levelling up.** The [[ui:Actor.Sheet.LevelUp]] panel explains what the next level brings from the Library's class entries and which choices it forces. With an AI model set up, it can also suggest picks that fit the character and the story.
 
@@ -223,6 +225,8 @@ To place a complex hazard from here, open the [[ui:Encounters.Add.Hazards]] tab 
 
 The encounter is then marked as run, and the list says when. You can run it again. From the editor, [[ui:Encounters.Start]] does the same while a table is running; save your changes first.
 
+To bring another prepared encounter into a fight that is already running, press [[ui:Combat.Prepared.OpenAdd]]. The fight keeps its place. The confirmation counts only the creatures who are not in the fight yet, and names those who already are; when nobody new would join, it does not ask and tells you why. A complex hazard that joins from a plan at another place is listed on the Hazards panel, with its place, for as long as it is in the order.
+
 ![The table's list of prepared encounters, opened beside the usual way to start a fight, with each one's place, creatures and difficulty band.](shot:encounter-start)
 
 ### Build one with AI {#encounters-ai}
@@ -243,6 +247,8 @@ This is the part you use at the table.
 
 ![The live table: initiative order, hit-point bars, condition badges and the dice tray.](shot:table)
 
+**Controls that come from the system.** A system can add controls to a creature's panel, and they appear only when they apply. A creature with a shield equipped can raise it on its own turn, and the shield counts for armor class until the start of its next turn. When a character's dying value rises and it has hero points, its owner and the DM are offered to spend them all to avoid death: that takes back the rise, not the damage. In a system with nonlethal damage, the damage box has a [[ui:Combat.Nonlethal]] tick, already ticked after a strike with a nonlethal weapon, so a character brought to 0 is unconscious instead of dying. A character knocked out on another creature's turn moves in the order to just before that creature. A condition that comes from what is carried, such as Encumbered, says so and has no remove button, because it goes when the load does.
+
 ### What players see {#players-view}
 
 Players follow the same initiative order and see changes the moment you make them. They see exact numbers for their own characters, while creatures show only how they look ([[ui:Combat.Hp.Healthy]], [[ui:Combat.Hp.Bloodied]] and so on), and hidden NPCs do not appear in the order at all. While a hidden creature acts, the turn banner reads “[[ui:Combat.SomeoneUnseen]]”, as a DM pauses behind the screen; its name, rolls and place in the order stay hidden. On a phone the table is laid out for one hand.
@@ -252,7 +258,7 @@ Players follow the same initiative order and see changes the moment you make the
 
 ## After the session {#after}
 
-Open [[ui:Page.Campaign.Section.Sessions]] and choose the session. Everything that happened at the table is in its event log: rolls, damage, conditions, turns.
+Open [[ui:Page.Campaign.Section.Sessions]] and choose the session. Everything that happened at the table is in its event log: rolls, damage, conditions, turns. Game terms in the lines, such as damage types, conditions and feature names, read in each person's own language where the system or its translation has them.
 
 - **Recap.** Write what the party should remember, or press [[ui:Session.Prefill]] to start from the log. Once it is saved, the players can read it.
 - **DM summary.** A separate, secret summary for you. It can include things the players never saw.

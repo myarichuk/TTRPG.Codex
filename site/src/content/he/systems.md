@@ -22,10 +22,13 @@ description: מדריך למפתחים לכתיבת מערכת משחק ב-TTRPG
 | `packs/<שם>/` | רשומות הספרייה: מקצועות, כשרונות, לחשים, מפלצות, כל מה שיש במערכת שלכם. כל רשומה היא קובץ YAML קטן. |
 | `spec.yaml` | אופציונלי. בדיקות שאתם כותבים, למשל "הדף הזה צריך להסתכם ב-8". |
 
-באפליקציה יש שתי מערכות שאפשר לקרוא תוך כדי עבודה. הן הדוגמאות הטובות ביותר, כי הן אמיתיות:
+במאגר יש שלוש מערכות שאפשר לקרוא תוך כדי עבודה. הן הדוגמאות הטובות ביותר, כי הן אמיתיות:
 
 - מערכת SRD 5.2.1: `content/systems/srd5e/system.yaml`
 - מערכת Forged in the Dark SRD: `content/systems/fitd-srd/system.yaml`
+- מערכת Four Degrees: `content/systems/four-degrees/system.yaml`, עם סקריפט קטן ומבודד, `rules.js`, לחוקים שנתונים לא יכולים לבטא
+
+הגרסה של האפליקציה כוללת את הראשונה; את האחרות שליט המבוך מתקין מקובץ zip (ראו [״טוענים באפליקציה״](#load)).
 
 הקטעים שלהלן לקוחים מהן כשזה מתאים, וממשחק קטן ומומצא בשם **Lantern Run** שאנחנו בונים יחד.
 
@@ -434,5 +437,5 @@ dotnet run --project tools/Codex.SystemCheck -- \
 
 - [המפרט המלא של `system.yaml`](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/SYSTEM_YAML_REFERENCE.md), כל מפתח וסוג.
 - [מערכות וחבילות תוכן](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md), פורמט החבילה ואיך עובדות הטעינה והגרסאות.
-- שתי המערכות המובנות, שמשתמשות כמעט בכל מה שתואר כאן.
-- [דיווח חדש](https://github.com/myarichuk/TTRPG.Codex/issues) אם חוק שאתם רוצים עדיין אי אפשר לכתוב כנתונים.
+- שלוש המערכות שלמעלה, שמשתמשות כמעט בכל מה שתואר כאן.
+- [דיווח חדש](https://github.com/myarichuk/TTRPG.Codex/issues) אם חוק שאתם רוצים אי אפשר לכתוב לא כנתונים ולא כסקריפט קטן.
