@@ -277,9 +277,9 @@ public static class SystemDefinitionLoader
         }
 
         // Reserved whatever the system's rules are: any sheet may carry the key the rules derive conditions under.
-        if (actorFieldKeys.Contains(Codex.Core.Rules.SheetModel.DerivedConditionsKey))
+        if (actorFieldKeys.Contains(Codex.Rules.SheetModel.DerivedConditionsKey))
         {
-            yield return $"actor field key '{Codex.Core.Rules.SheetModel.DerivedConditionsKey}' is reserved for the conditions the sheet derives from what it carries.";
+            yield return $"actor field key '{Codex.Rules.SheetModel.DerivedConditionsKey}' is reserved for the conditions the sheet derives from what it carries.";
         }
 
         foreach (var error in ValidateSheetRules(definition))
