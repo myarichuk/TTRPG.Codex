@@ -407,6 +407,7 @@ The rules a system applies to a character sheet, declared in `system.yaml` so a 
 | `features` | list of [FeatureSource](#featuresource) | Where a sheet's features come from (a class's and a subclass's feature rows, a species' traits, the feats picked), so what a feature says it grants reaches the sheet: numbers it changes, entries it adds to a list, and a counter of its uses. Empty: features are text only. |
 | `actions` | list of [ActionSource](#actionsource) | What a sheet can do with a roll: casting what it picked, attacking with what it holds. Each source names where the entries are and how their attack bonus, save DC and dice are worked out. Empty: the sheet has no actions. |
 | `multipleAttack` | [MultipleAttackRules](#multipleattackrules) | The penalty on each attack of a turn after the first. Null: every attack has the same bonus. |
+| `progression` | [ProgressionRules](#progressionrules) | How many feats and skill increases a character has earned by its level, and the checks on them (ProgressionRules). Null: nothing is counted. |
 
 ## AttributeRules
 
@@ -505,6 +506,7 @@ A property of the entry a sheet field references: `{ field: background, property
 | `or` | [FieldProperty](#fieldproperty) | Optional fallback, read only by `containsPropertyOfField`: when the entry above has no value for its property, this field and property are read instead (a witch's spells are of her patron's tradition, a spellcaster's of her class's). |
 | `also` | [FieldProperty](#fieldproperty) | Optional addition, read by `containsPropertyOfField`, `ranked[].attributeFrom` and a boost source's `keyAlso`: the names this field and property hold are joined to the first's (not read instead, as Or is). A property may hold one word or a list of words (and, for the two attribute readers, a word written `a\|b` is two attributes). A feat of a character whose ancestry holds `traits: [dwarf]` and whose heritage holds `grantsTraits: [elf]` is of the ancestry by either; a rogue's racket that allows a second key attribute adds it to the class's. |
 | `except` | list of text (a number is text too) | Optional, read by `containsPropertyOfField` only: words of the property that do not count (an ancestry's creature types, `humanoid` and `plant`, are traits that say what it is, not which ancestry a feat belongs to). Compared without regard to case. |
+| `stripSuffix` | text (a number is text too) | Optional, read by `containsPropertyOfField` only: an ending taken off each word read, so an entry's `id` (`fighter-class`, with `property: id`) names the word a candidate carries (`fighter`, in a class feat's traits). `id` and `name` may be read as a property here, as a condition's own property may. Compared without regard to case. |
 
 ## AttributeRange
 
@@ -847,11 +849,35 @@ A limit on what is carried that brings a condition (Encumbered).
 | `backgroundProperty` | text (a number is text too) | The property on that entry listing the skills it grants. Default `skillProficiencies`. |
 | `backgroundChoices` | true or false | Whether a word of that list written `a\|b` (or `a\|b\|c`) is a choice among those skills, left to the player as a pick of the first rank (stored as the choices of a feature are: `choice__{entryId}__background-skills`, with `-2`, `-3` for a second and third such word). Off by default, and then a word that names no skill grants nothing. A skill the entry or the first class already trains (a fixed grant read before the pick) is not offered. |
 | `warnRepeatedTraining` | true or false | Whether a skill that two sources both make trained is a warning on the sheet. The book's rule gives the second source's training to another skill of the player's choice instead; the sheet has no shape for moving it, so it says so and the player ticks the other skill themself. The sources that count are the background, a feature's fixed grant and a choice, each at the first rank; a rank step up (a raise) does not. Off by default. |
+| `open` | list of [OpenSkillDefinition](#openskilldefinition) | Open-ended skills (a Lore: each subject, a trade or a place or a kind of creature, is a skill of its own, with its own rank). A rank list may then hold `{key}:{subject}` (`lore:scribing`) beside the fixed List; each subject held at any rank is a skill row of the sheet. Empty (the default): the skills are the fixed list and nothing else, and a key that is none of them is a warning. |
+| `backgroundFeat` | [BackgroundFeatRule](#backgroundfeatrule) | A feat the background grants (BackgroundFeatRule): the entry property that names it and the list it goes into. Null: none. |
 | `classChoicesProperty` | text (a number is text too) | The first class's property saying how many skills it lets a character choose: a number, or text whose first number is it ("Choose 2: Acrobatics, …"). More chosen than that (beyond the background's) is a warning, since a species or feat may grant more. |
 | `list` | list of [SkillDefinition](#skilldefinition) | The skills, in the order the sheet shows them. |
 | `passives` | list of [PassiveRule](#passiverule) | Scores worked out from a skill's bonus (passive Perception). |
 | `ranks` | list of [RankDefinition](#rankdefinition) | The ranks a skill can hold, lowest first, each with the sheet list that holds the skills the player set at it and what it is worth. A skill's rank is the highest list that holds it, or that a feature, the background or a choice gives. Left out, the ranks are the two lists above: `proficient` (ProficienciesKey, worth BonusKey) and `expert` (ExpertiseKey, worth twice it). Naming ranks makes ProficienciesKey and ExpertiseKey unused. |
 | `saves` | [SaveRules](#saverules) | Saving throws as a ranked list over the attributes; see SaveRules. Left out: one rank, as described there. |
+
+## OpenSkillDefinition
+
+An open-ended skill (Open): the family a subject belongs to. Its subjects are written `{Key}:{subject}` in the rank lists, rank as the fixed skills do.
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) | Required: the word before the colon in a rank list name (`lore`). No fixed skill may share it. |
+| `label` | text (a number is text too) | The family's name as the sheet shows it ("Lore"). |
+| `canonicalLabel` | text (a number is text too) | The family's name in the system's own language, set when a translation changes Label: a subject typed with either word is the same subject. |
+| `attribute` | text (a number is text too) | The attribute every subject's bonus adds. Required: the key of one of the system's attributes. |
+| `format` | text (a number is text too) | How a subject's row is named: `{0}` is the subject, capitalized ("Scribing"). Default: the subject, a space, then Label ("Scribing Lore"). A translation words it in its own order. |
+| `backgroundProperty` | text (a number is text too) | The property of the background entry (the skills' BackgroundField) that names a subject the background trains, as text. A single word, or two joined by `or`, names the subject (or a choice between the two); any longer text is a description the player turns into a subject, which the sheet asks for. Null: the background grants none. |
+
+## BackgroundFeatRule
+
+A feat a background grants beside its skills (BackgroundFeat): the background entry's Property holds the feat's id, or two ids written `a|b` when the skill the player picks decides which (the n-th id goes with the n-th option of the background's `a|b` skill word). The feat goes into List as a grant, which takes no slot.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the background entry's property holding the feat id (or `a\|b`). |
+| `list` | text (a number is text too) | Required: the key of the list the feat is put in; one of `sheetRules.lists`. |
 
 ## SkillDefinition
 
@@ -1048,6 +1074,79 @@ A weapon trait that changes the multiple attack penalty: the first variant whose
 | `property` | text (a number is text too) | The weapon's property that holds its traits (a list, or one word). |
 | `has` | text (a number is text too) | The trait that selects this variant. |
 | `penalties` | list of whole number |  |
+
+## ProgressionRules
+
+What a level gives (`sheetRules.progression`): the Slots a character has earned by its level (feats of a list, or skill increases), and the checks the sheet makes against them. All of it is a warning, never a block: a table may house-rule more, and the sheet does not know the level each pick was made at.
+
+| Key | Type | What it is |
+|---|---|---|
+| `classField` | text (a number is text too) | The sheet field naming the class whose levels the slots follow, and whose entry id keys a slot's Overrides. Default `class`. The first class counts. |
+| `subclassField` | text (a number is text too) | The sheet field naming the class's subclass (a rogue's racket), whose entry id keys PlusBySubclass. Null: none. |
+| `levelField` | text (a number is text too) | The sheet value that is the character's level. Default `level`. |
+| `entryLevelProperty` | text (a number is text too) | The entry property holding a feat's own level (`level`). A feat picked in a slot's list whose level is above the character's is a warning. Default `level`. |
+| `slots` | list of [SlotRule](#slotrule) | The slots, one for each list or for skill increases. A slot's levels may be given as a list and a regular run together (a class feat at 1st level, then every second one). |
+| `rankGates` | list of [RankGate](#rankgate) | The level a skill rank may first be reached at through a skill increase: `{ rank: master, level: 7 }`. A rank above that of the character's level is a warning. |
+| `prerequisitesProperty` | text (a number is text too) | The entry property holding a feat's prerequisites as text (`prerequisites`). When set, text of the form "trained in Athletics" or "expert in Arcana, Nature, or Religion" (a rank word of the skills' ranks, "in", then skills; a word `X Lore` or `Lore` is an open skill's subject) is checked against the character's ranks for each feat picked in a slot list, as a warning. Text of another shape is ignored. Null: no prerequisites are read. |
+
+## SlotRule
+
+One kind of slot (`sheetRules.progression.slots[]`): a feat of List a character earns at the levels it names, or a skill increase.
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) | Required, unique: names the slot. |
+| `label` | text (a number is text too) | The slot's name as the sheet shows it and its warnings start with ("Skill feats"). |
+| `list` | text (a number is text too) | The list whose picks the slot is for: one of `sheetRules.lists`. Exclusive with SkillIncreases. |
+| `skillIncreases` | true or false | The slot is a skill increase: one step up for one skill, counted against the ranks the character holds above its first level's. |
+| `alsoLists` | list of text (a number is text too) | Other lists whose picks count against this slot, filling it when its own list is full. A skill feat is a general feat as well: the general feats slot lists the skill feats here. |
+| `overrides` | map of [SlotLevels](#slotlevels) | Levels for a class that earns them differently, keyed by the class entry's id. The override replaces At, `From` and `Every` whole. |
+| `extraFrom` | list of [ExtraSlotSource](#extraslotsource) | Slots a feature gives in its own text: one more for each entry named here that the character holds. Only for a list slot. |
+| `firstLevel` | [FirstLevelSkills](#firstlevelskills) | For a skill increase: how many skills the character may be trained in by its first level without spending one (the class's own number and the attribute's modifier). |
+| `at` | list of whole number | Levels listed one by one (`[1]`). |
+| `from` | whole number | The first level of a regular run, with Every. |
+| `every` | whole number | The distance between levels of the run. Needs From. |
+
+## SlotLevels
+
+The levels a slot is earned at: At lists them, and From with Every adds `From`, `From + Every`, and so on. Both may be given.
+
+| Key | Type | What it is |
+|---|---|---|
+| `at` | list of whole number | Levels listed one by one (`[1]`). |
+| `from` | whole number | The first level of a regular run, with Every. |
+| `every` | whole number | The distance between levels of the run. Needs From. |
+
+## ExtraSlotSource
+
+A feat slot a feature gives in its text ("gain a general feat"): one more slot for each of the entries the character holds. Read from a field's value (a heritage) or from the picks of a list (an ancestry feat); Entries are the ids of the entries that give the slot.
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | The actor field whose entry's id is looked for. Exclusive with List. |
+| `list` | text (a number is text too) | The list whose picks' ids are looked for. Exclusive with Field. |
+| `entries` | list of text (a number is text too) | The entry ids that give a slot each. |
+
+## FirstLevelSkills
+
+The skills a character is trained in before any skill increase (FirstLevel): the class entry's Property (a number), plus the modifier of Attribute when it is positive, plus Plus and the class's own PlusByClass. A skill a source trains (the background, a feature) is not counted: it is the source's.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | The class entry property holding the number of extra skills. Required. |
+| `attribute` | text (a number is text too) | The attribute whose positive modifier adds to it. Required. |
+| `plus` | whole number | A number added for every class. |
+| `plusByClass` | map of whole number | A number added for one class, keyed by the class entry's id (a class that also picks one skill among two). |
+| `plusBySubclass` | map of whole number | A number added for one subclass (a rogue's racket that trains one skill of the player's choice), keyed by the subclass entry's id. Needs `progression.subclassField`. |
+
+## RankGate
+
+A rank that a skill increase may reach only from a level on (RankGates).
+
+| Key | Type | What it is |
+|---|---|---|
+| `rank` | text (a number is text too) | Required: a key of the skills' ranks. |
+| `level` | whole number | The first level at which a skill may be at that rank. |
 
 ## SheetKindDefinition
 

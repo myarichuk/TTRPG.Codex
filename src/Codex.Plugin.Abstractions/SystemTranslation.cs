@@ -84,6 +84,15 @@ public class SheetRulesTranslation
     /// <summary>Skill key -> label.</summary>
     public Dictionary<string, string> Skills { get; set; } = new();
 
+    /// <summary>Open skill key (<c>lore</c>) -> how a subject's row is named, <c>{0}</c> being the subject ("Знание: {0}"). The family's own label is the translated words before it.</summary>
+    public Dictionary<string, string> OpenSkills { get; set; } = new();
+
+    /// <summary>Open skill key -> the family's label ("Знание").</summary>
+    public Dictionary<string, string> OpenSkillLabels { get; set; } = new();
+
+    /// <summary>Progression slot key (<c>skillFeats</c>) -> label.</summary>
+    public Dictionary<string, string> Slots { get; set; } = new();
+
     /// <summary>Rank key (<c>proficient</c>, <c>expert</c>) -> label, for the skills' and the saving throws' ranks. A system with no
     /// <c>ranks</c> of its own has the two defaults, and this is how they are worded in another language.</summary>
     public Dictionary<string, string> Ranks { get; set; } = new();

@@ -705,6 +705,8 @@ public static class SystemDefinitionLoader
             }
         }
 
+        foreach (var error in OpenSkillAndProgressionProblems(definition, rules)) yield return error;
+
         foreach (var error in RankedListChecks.Problems(definition, fieldKeys, rules.Lists.Select(l => l.Key).ToHashSet(StringComparer.OrdinalIgnoreCase))) yield return error;
 
         if (rules.Spellcasting is { } spellcasting && DerivedKeyError("sheetRules.spellcasting.bonusKey", spellcasting.BonusKey) is { } spellError)
@@ -1649,6 +1651,137 @@ public static class SystemDefinitionLoader
             if (list.ModifiersFrom?.When != null) yield return ($"lists.{list.Key}.modifiersFrom", list.ModifiersFrom.When);
         }
     }
+
+    /// <summary>The open skills (<c>sheetRules.skills.open</c>), the background's feat and <c>sheetRules.progression</c>.</summary>
+    private static IEnumerable<string> OpenSkillAndProgressionProblems(SystemDefinition definition, SheetRules rules)
+    {
+        var listKeys = rules.Lists.Select(l => l.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (rules.Skills is { } skills)
+        {
+            var backgroundType = definition.ActorFields.FirstOrDefault(f => f.Key == skills.BackgroundField)?.TargetEntityType;
+            foreach (var open in skills.Open)
+            {
+                if (string.IsNullOrWhiteSpace(open.Key) || open.Key.Contains(SkillRules.OpenSeparator) || open.Key.Any(char.IsWhiteSpace))
+                {
+                    yield return "every sheetRules.skills.open entry needs a key with no colon or space.";
+                    continue;
+                }
+
+                if (skills.List.Any(s => s.Key.Equals(open.Key, StringComparison.OrdinalIgnoreCase)))
+                {
+                    yield return $"sheetRules.skills.open '{open.Key}' is also a skill of the fixed list.";
+                }
+
+                if (string.IsNullOrWhiteSpace(open.Label))
+                {
+                    yield return $"sheetRules.skills.open '{open.Key}' needs a label.";
+                }
+
+                if (RequiredAttributeError(definition, $"sheetRules.skills.open '{open.Key}' attribute", open.Attribute) is { } attributeError) yield return attributeError;
+
+                if (open.Format != null && !open.Format.Contains("{0}", StringComparison.Ordinal))
+                {
+                    yield return $"sheetRules.skills.open '{open.Key}' format must hold {{0}}, where the subject goes.";
+                }
+            }
+
+            foreach (var duplicate in Duplicates(skills.Open.Select(o => o.Key)))
+            {
+                yield return $"sheetRules.skills.open key '{duplicate}' is declared more than once.";
+            }
+
+            if (skills.BackgroundFeat is { } feat)
+            {
+                if (string.IsNullOrWhiteSpace(feat.Property)) yield return "sheetRules.skills.backgroundFeat needs a property.";
+                if (!listKeys.Contains(feat.List ?? string.Empty)) yield return $"sheetRules.skills.backgroundFeat list '{feat.List}' is not one of sheetRules.lists.";
+                // A value `a|b` is decided by the background's skill pick: without sheetRules.skills.backgroundChoices it stays undecided (and is warned about); single ids need nothing.
+                if (PropertyError(definition, backgroundType, feat.Property, "sheetRules.skills.backgroundFeat property") is { } featProperty) yield return featProperty;
+            }
+
+            foreach (var open in skills.Open.Where(o => !string.IsNullOrWhiteSpace(o.BackgroundProperty)))
+            {
+                if (PropertyError(definition, backgroundType, open.BackgroundProperty!,$"sheetRules.skills.open '{open.Key}' backgroundProperty") is { } openProperty) yield return openProperty;
+            }
+        }
+
+        if (rules.Progression is not { } progression) yield break;
+        var skillRules = rules.Skills;
+        if (skillRules == null && (progression.RankGates.Count > 0 || progression.Slots.Any(s => s.SkillIncreases)))
+        {
+            yield return "sheetRules.progression's skill increases and rank gates read the skills, so sheetRules.skills is required.";
+        }
+
+        foreach (var slotList in progression.Slots.Where(s => s.List != null).Select(s => rules.Lists.FirstOrDefault(l => l.Key == s.List)).OfType<ListRule>().Select(l => l.TargetEntityType).Distinct())
+        {
+            if (PropertyError(definition, slotList, progression.EntryLevelProperty, "sheetRules.progression.entryLevelProperty") is { } levelProperty) yield return levelProperty;
+            if (progression.PrerequisitesProperty != null && PropertyError(definition, slotList, progression.PrerequisitesProperty, "sheetRules.progression.prerequisitesProperty") is { } prerequisiteProperty) yield return prerequisiteProperty;
+        }
+
+        var referenceFields = definition.ActorFields.Where(f => f.Type == FieldType.EntityReference).Select(f => f.Key).ToHashSet(StringComparer.Ordinal);
+        if (!referenceFields.Contains(progression.ClassField)) yield return $"sheetRules.progression.classField '{progression.ClassField}' is not an EntityReference actor field.";
+        if (!definition.ActorFields.Any(f => f.Key == progression.LevelField && f.Type == FieldType.Number))
+        {
+            yield return $"sheetRules.progression.levelField '{progression.LevelField}' is not a Number actor field.";
+        }
+
+        foreach (var duplicate in Duplicates(progression.Slots.Select(s => s.Key)))
+        {
+            yield return $"sheetRules.progression.slots key '{duplicate}' is declared more than once.";
+        }
+
+        foreach (var slot in progression.Slots)
+        {
+            var where = $"sheetRules.progression.slots '{slot.Key}'";
+            if (string.IsNullOrWhiteSpace(slot.Key) || string.IsNullOrWhiteSpace(slot.Label)) yield return "every sheetRules.progression.slots entry needs a key and a label.";
+            if ((slot.List == null) == !slot.SkillIncreases) yield return $"{where} counts either a list or skill increases, not both and not neither.";
+            if (slot.List != null && !listKeys.Contains(slot.List)) yield return $"{where} list '{slot.List}' is not one of sheetRules.lists.";
+            foreach (var also in slot.AlsoLists.Where(a => !listKeys.Contains(a))) yield return $"{where} alsoLists '{also}' is not one of sheetRules.lists.";
+            if (slot.SkillIncreases && slot.AlsoLists.Count > 0) yield return $"{where}: alsoLists is for a list slot.";
+            if (slot.FirstLevel != null && !slot.SkillIncreases) yield return $"{where}: firstLevel is for skill increases.";
+            if (slot.FirstLevel is { } first)
+            {
+                if (string.IsNullOrWhiteSpace(first.Property)) yield return $"{where}: firstLevel needs a property.";
+                if (RequiredAttributeError(definition, $"{where} firstLevel.attribute", first.Attribute) is { } firstError) yield return firstError;
+            }
+
+            if (slot.ExtraFrom.Count > 0 && slot.List == null) yield return $"{where}: extraFrom is for a list slot.";
+            foreach (var source in slot.ExtraFrom)
+            {
+                if ((source.Field == null) == (source.List == null)) yield return $"{where} extraFrom names either a field or a list, not both and not neither.";
+                if (source.Field != null && !definition.ActorFields.Any(f => f.Key == source.Field && f.Type == FieldType.EntityReference)) yield return $"{where} extraFrom field '{source.Field}' is not an EntityReference actor field.";
+                if (source.List != null && !listKeys.Contains(source.List)) yield return $"{where} extraFrom list '{source.List}' is not one of sheetRules.lists.";
+                if (source.Entries.Count == 0) yield return $"{where} extraFrom needs the ids of the entries that give a slot.";
+            }
+
+            if (slot.FirstLevel is { PlusBySubclass.Count: > 0 } && (progression.SubclassField == null || !referenceFields.Contains(progression.SubclassField)))
+            {
+                yield return $"{where}: firstLevel.plusBySubclass needs sheetRules.progression.subclassField, an EntityReference actor field.";
+            }
+
+            foreach (var (name, levels) in new[] { ("levels", (SlotLevels)slot) }.Concat(slot.Overrides.Select(o => ($"overrides.{o.Key}", o.Value))))
+            {
+                if (levels.Every is <= 0 || (levels.Every != null && levels.From == null) || (levels.From != null && levels.Every == null))
+                {
+                    yield return $"{where} {name}: from and every go together, and every must be above 0.";
+                }
+
+                if (levels.At.Count == 0 && levels.From == null) yield return $"{where} {name} names no level (at, or from with every).";
+                if (levels.At.Any(l => l < 1)) yield return $"{where} {name}: levels start at 1.";
+            }
+        }
+
+        foreach (var gate in progression.RankGates)
+        {
+            if (skillRules != null && !skillRules.SkillRanks().Any(r => r.Key.Equals(gate.Rank, StringComparison.OrdinalIgnoreCase))) yield return $"sheetRules.progression.rankGates rank '{gate.Rank}' is not a rank of the skills.";
+            if (gate.Level < 1) yield return $"sheetRules.progression.rankGates '{gate.Rank}' level must be 1 or more.";
+        }
+    }
+
+    /// <summary>An error when the entity type <paramref name="entityType"/> exists and declares no field named <paramref name="property"/>; null when it does, or when the type is not known (another check says so).</summary>
+    private static string? PropertyError(SystemDefinition definition, string? entityType, string property, string what) =>
+        entityType != null && definition.EntityTypes.FirstOrDefault(t => t.Type == entityType) is { } type && !type.Fields.Any(f => f.Key == property)
+            ? $"{what} '{property}' is not a field of the '{entityType}' entity type."
+            : null;
 
     private static IEnumerable<string> ValidateFeatureSources(SystemDefinition definition, SheetRules rules)
     {

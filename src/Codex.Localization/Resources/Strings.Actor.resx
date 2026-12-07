@@ -454,6 +454,22 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: {1} can take only one flaw.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: at level {1}, a modifier runs from {2} to {3}, and this one is {4}.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: trained by more than one source ({1}). You become trained in another skill of your choice instead, so tick another skill.</value></data>
+  <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>{0}: {1} taken, but only {2} earned by level {3}.</value></data>
+  <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: this is a level {1} feat, and you are level {2}.</value></data>
+  <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>{0}: needs {1} in {2}.</value></data>
+  <data name="Actor.Rule.SkillRankLevel" xml:space="preserve"><value>{0}: {1} needs level {2}.</value></data>
+  <data name="Actor.Rule.BackgroundFeatPending" xml:space="preserve"><value>{0}: pick the background's skill to decide which feat it gives.</value></data>
+  <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>{0}: needs {1} in one of: {2}.</value></data>
+  <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: you trained {1} yourself, but {3} gives {2} at the first level. A feat, heritage or doubled training may give more.</value></data>
+  <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: it is in {1}. It is one feat, so keep it in one of them.</value></data>
+  <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>Slots used at your level: {0} of {1}.</value></data>
+  <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} is already on your sheet.</value></data>
+  <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>Add a {0} subject</value></data>
+  <data name="Actor.Skills.AddOpenButton" xml:space="preserve"><value>Add</value></data>
+  <data name="Actor.Skills.AddOpenHint" xml:space="preserve"><value>Type the subject, such as Scribing or Desert. It is added as trained, and choosing None on its row takes it off.</value></data>
+  <data name="Actor.Choice.SubjectLabel" xml:space="preserve"><value>Name a subject for {0}</value></data>
+  <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>Use this subject</value></data>
+  <data name="Actor.Choice.SubjectHint" xml:space="preserve"><value>Type one subject, such as Desert or Scribing. Writing the word {0} before or after it is fine.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: {1} isn't trained with {2}. Without training you have disadvantage on checks, attacks and saves that use Strength or Dexterity, and can't cast spells.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: needs Strength {1}, or your Speed drops by 10 feet.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: gives disadvantage on Stealth checks.</value></data>

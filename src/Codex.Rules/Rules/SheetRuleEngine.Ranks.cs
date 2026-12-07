@@ -43,8 +43,13 @@ public sealed record RowChoiceInfo(string OnChange, IReadOnlyList<string> Change
 /// <see cref="Target"/> is its list's key, a value choice's is <see cref="SheetRuleEngine.ValueTarget"/>; their picks are entry ids and values.
 /// </summary>
 public sealed record PendingChoice(string Key, string Label, string Source, int Count, IReadOnlyList<string> Made, IReadOnlyList<ChoiceOption> Options,
-    int? Rank, string Target, bool Raise, bool Adopted, ActiveFeature Feature, int? MinRank = null, int? MaxRank = null, RowChoiceInfo? Row = null, string? BlockedBy = null)
+    int? Rank, string Target, bool Raise, bool Adopted, ActiveFeature Feature, int? MinRank = null, int? MaxRank = null, RowChoiceInfo? Row = null, string? BlockedBy = null,
+    OpenSkillDefinition? OpenSkill = null)
 {
+    /// <summary>The choice also takes a subject the player names (<see cref="SkillRules.Open"/>: the Lore a background asks for, "related to the terrain you worked in"), so the picker
+    /// shows a box to type it in, besides the options it offers (none, or the two the background names).</summary>
+    public bool TakesSubject => OpenSkill != null;
+
     /// <summary>The choice picks among rows (an entry's rows, or a feature's options), not keys of a ranked list. <see cref="Target"/> is then
     /// <see cref="SheetRuleEngine.RowsTarget"/>, and the picks are the rows' names as the entry writes them.</summary>
     public bool IsRow => Row != null;
@@ -83,6 +88,9 @@ public sealed partial class SheetRuleEngine
 
     /// <summary>The id of the choice a background's <c>a|b</c> skill word makes (<see cref="SkillRules.BackgroundChoices"/>); a second such word is <c>background-skills-2</c>.</summary>
     public const string BackgroundSkillsChoiceId = "background-skills";
+
+    /// <summary>The id of the choice a background's Lore makes when it is a description or two subjects joined by "or" (<see cref="OpenSkillDefinition.BackgroundProperty"/>); a second is <c>background-lore-2</c>.</summary>
+    public const string BackgroundLoreChoiceId = "background-lore";
 
     /// <summary>The prefix of the sheet keys that hold a choice's picks: <c>choice__{entryId}__{choiceId}</c>.</summary>
     public const string ChoicePrefix = "choice__";
@@ -147,6 +155,28 @@ public sealed partial class SheetRuleEngine
             if (list.Count == 0) sheet.Remove(ranks[i].SheetKey);
             else sheet[ranks[i].SheetKey] = list.Cast<object>().ToList();
         }
+    }
+
+    /// <summary>As <see cref="SetOwnRank(Dictionary{string, object}, IReadOnlyList{RankDefinition}, int, string[])"/> for a key that may be an open skill's subject: every raw name of the lists that
+    /// normalizes to the same subject (<c>lore:Desert Lore</c>, <c>lore:desert</c>) is taken out first, so removing a row removes the subject however it was typed.</summary>
+    public static void SetOwnRank(Dictionary<string, object> sheet, IReadOnlyList<RankDefinition> ranks, int rank, SkillRules skills, string key)
+    {
+        if (skills.OpenOf(key) is not { } open)
+        {
+            SetOwnRank(sheet, ranks, rank, key);
+            return;
+        }
+
+        var canonical = SkillRules.OpenKey(open.Skill, open.Subject);
+        foreach (var definition in ranks)
+        {
+            var list = RawList(sheet, definition.SheetKey);
+            if (list.RemoveAll(n => skills.OpenOf(n) is { } same && SkillRules.OpenKey(same.Skill, same.Subject).Equals(canonical, StringComparison.OrdinalIgnoreCase)) == 0) continue;
+            if (list.Count == 0) sheet.Remove(definition.SheetKey);
+            else sheet[definition.SheetKey] = list.Cast<object>().ToList();
+        }
+
+        SetOwnRank(sheet, ranks, rank, canonical);
     }
 
     /// <summary>The ranked list and rank a grant's <c>to</c> names: <c>skills</c> or <c>saves</c> (no rank), or a rank's own sheet list
@@ -285,7 +315,18 @@ public sealed partial class SheetRuleEngine
         /// <summary>A general list's base number (10 for a DC); 0 for the skills and the saves.</summary>
         public int Base { get; init; }
         public IReadOnlyList<RankDefinition> Ranks { get; } = ranks;
-        public IReadOnlyList<RankedKey> Keys { get; } = keys;
+
+        /// <summary>The keys the list is declared with.</summary>
+        public IReadOnlyList<RankedKey> FixedKeys { get; } = keys;
+
+        /// <summary>The open skills (<see cref="SkillRules.Open"/>) whose subjects the list takes as keys of their own; none for a list that has none.</summary>
+        public IReadOnlyList<OpenSkillDefinition> OpenSkills { get; init; } = Array.Empty<OpenSkillDefinition>();
+
+        // The subjects some source or the player named (lore:scribing), registered as they are met: each is a key of the list from then on.
+        private readonly Dictionary<string, RankedKey> open = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The declared keys, then the open subjects met so far, in the order of their names.</summary>
+        public IReadOnlyList<RankedKey> Keys => open.Count == 0 ? FixedKeys : FixedKeys.Concat(open.Values.OrderBy(k => k.Label, StringComparer.OrdinalIgnoreCase)).ToList();
         public Dictionary<string, int> Own { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, int> Granted { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, List<RankSource>> Sources { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -295,10 +336,29 @@ public sealed partial class SheetRuleEngine
 
         public int Top => Ranks.Count;
 
+        /// <summary>How many keys two sources both make trained (the book moves the second one's training to another skill): the number of skills that raise the trained-twice warning.</summary>
+        public int RepeatedTraining() => Keys.Count(k => Sources.TryGetValue(k.Key, out var g)
+            && g.Where(s => s.Rank == 1 && s.Kind is RankSourceKinds.Background or RankSourceKinds.Feature or RankSourceKinds.Choice).Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 2);
+
         /// <summary>The rank a key holds at this point: the player's or a source's, whichever is higher.</summary>
         public int Now(string key) => Math.Max(Own.GetValueOrDefault(key), Granted.GetValueOrDefault(key));
 
-        public RankedKey? Match(string name) => Keys.FirstOrDefault(k => k.Names.Contains(name, StringComparer.OrdinalIgnoreCase));
+        public RankedKey? Match(string name) =>
+            FixedKeys.FirstOrDefault(k => k.Names.Contains(name, StringComparer.OrdinalIgnoreCase)) ?? Subject(name);
+
+        /// <summary>The key of an open subject written <c>lore:scribing</c> (the subject normalized, so "Lore:Scribing " is the same key); null when the name is no such key.
+        /// The key is registered, so it shows as a row of the list.</summary>
+        public RankedKey? Subject(string name)
+        {
+            if (OpenSkills.Count == 0 || name.IndexOf(SkillRules.OpenSeparator) <= 0) return null;
+            var head = name[..name.IndexOf(SkillRules.OpenSeparator)].Trim();
+            if (OpenSkills.FirstOrDefault(o => o.Key.Equals(head, StringComparison.OrdinalIgnoreCase)) is not { } skill) return null;
+            var subject = SkillRules.NormalizeSubject(name[(name.IndexOf(SkillRules.OpenSeparator) + 1)..], skill);
+            if (subject.Length == 0) return null;
+            var key = SkillRules.OpenKey(skill, subject);
+            if (!open.TryGetValue(key, out var found)) open[key] = found = new RankedKey(key, skill.LabelOf(subject), skill.Attribute, new[] { key }, skill);
+            return found;
+        }
 
         /// <summary>The keys a source gives a rank of 1 or more without needing the player's own ranks: the background, fixed ranks, choices with
         /// no <c>minRank</c>. Only these excuse a tick from the class's skill count; an expertise pick needs the proficiency it sits on.</summary>
@@ -322,14 +382,15 @@ public sealed partial class SheetRuleEngine
         }
     }
 
-    private sealed record RankedKey(string Key, string Label, string? Attribute, IReadOnlyList<string> Names);
+    /// <summary><see cref="OpenSkill"/> is set for an open subject (<c>lore:scribing</c>): such a key is only offered by a choice that names it.</summary>
+    private sealed record RankedKey(string Key, string Label, string? Attribute, IReadOnlyList<string> Names, OpenSkillDefinition? OpenSkill = null);
 
     private sealed record ChoiceInstance(ActiveFeature Feature, FeatureAdd Add, FeatureChoice Choice, string Key);
 
     private IReadOnlyList<RankedList> BuildRankedLists(SkillRules rules)
     {
         var skills = new RankedList(SkillsTarget, rules.Label, rules.SkillRanks(),
-            rules.List.Select(s => new RankedKey(s.Key, s.Label, s.Attribute, new[] { s.Key, s.Label, s.CanonicalLabel ?? s.Label })).ToList());
+            rules.List.Select(s => new RankedKey(s.Key, s.Label, s.Attribute, new[] { s.Key, s.Label, s.CanonicalLabel ?? s.Label })).ToList()) { OpenSkills = rules.Open };
         var saves = new RankedList(SavesTarget, "Saving throws", rules.SaveRanks(),
             system.Attributes.Select(a => new RankedKey(a.Key, a.Label, a.Key,
                 new[] { a.Key, a.Abbreviation, a.Label, a.CanonicalAbbreviation, a.CanonicalLabel }.Where(n => !string.IsNullOrEmpty(n)).Cast<string>().ToList())).ToList());
@@ -399,6 +460,9 @@ public sealed partial class SheetRuleEngine
         // A background word written a|b (BackgroundChoices) is no skill: it is a pick between those skills, made below with the other choices.
         ContentEntry? pickingBackground = null;
         var backgroundPicks = new List<string[]>();
+        // The background's Lore (SkillRules.Open): a plain subject is trained like its skills; two joined by "or" are a pick between them; a longer text is a description of a subject the player names.
+        var lorePicks = new List<(OpenSkillDefinition Open, IReadOnlyList<string> From)>();
+        ContentEntry? loreBackground = null;
         if (skillRules is { } rules && skills != null && saves != null)
         {
             if (ReferencedEntry(rules.BackgroundField, sheet) is { } background)
@@ -412,6 +476,22 @@ public sealed partial class SheetRuleEngine
                         backgroundPicks.Add(name.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                     }
                     else if (skills.Match(name) is { } key) skills.Give(key.Key, 1, RankSourceKinds.Background, background.Name, null, independent: true);
+                }
+
+                foreach (var open in rules.Open.Where(o => !string.IsNullOrWhiteSpace(o.BackgroundProperty)))
+                {
+                    var text = background.Properties.GetValueOrDefault(open.BackgroundProperty!)?.ToString()?.Trim() ?? string.Empty;
+                    var subjects = text.Split(" or ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    var oneWord = subjects.Length > 0 && subjects.All(s => s.Length > 0 && !s.Contains(' ', StringComparison.Ordinal));
+                    if (oneWord && subjects.Length == 1)
+                    {
+                        if (skills.Subject(SkillRules.OpenKey(open, SkillRules.NormalizeSubject(subjects[0], open))) is { } key) skills.Give(key.Key, 1, RankSourceKinds.Background, background.Name, null, independent: true);
+                    }
+                    else if (text.Length > 0)
+                    {
+                        loreBackground = background;
+                        lorePicks.Add((open, oneWord ? subjects.Select(s => SkillRules.OpenKey(open, SkillRules.NormalizeSubject(s, open))).ToList() : new[] { open.Key }));
+                    }
                 }
             }
 
@@ -499,6 +579,23 @@ public sealed partial class SheetRuleEngine
             }
         }
 
+        // The background's Lore picks: a choice of one subject at the first rank, stored as the skill pick is (`background-lore`, `-2` for a second family).
+        if (loreBackground != null && skills != null && skillRules != null)
+        {
+            var number = 0;
+            foreach (var (open, from) in lorePicks)
+            {
+                var id = ++number == 1 ? BackgroundLoreChoiceId : BackgroundLoreChoiceId + "-" + number;
+                var fieldLabel = system.EntityTypes.FirstOrDefault(t => t.Type == loreBackground.Type)?.Fields.FirstOrDefault(f => f.Key == open.BackgroundProperty)?.Label;
+                var choice = new FeatureChoice(id, true, 1, from, null, null, null);
+                var add = new FeatureAdd(SkillsTarget, Array.Empty<string>(), null, null, 0, choice);
+                var feature = new ActiveFeature(string.IsNullOrWhiteSpace(fieldLabel) ? open.BackgroundProperty! : fieldLabel!, null, loreBackground, null, sheet, null,
+                    Array.Empty<FeatureModifier>(), new[] { add }, null);
+                var key = ChoiceKey(loreBackground.Id, 1, id);
+                if (keysSeen.Add(key)) choices.Add((skills, new ChoiceInstance(feature, add, choice, key)));
+            }
+        }
+
         string SourceName(ActiveFeature f) => f.Name.Equals(f.Source.Name, StringComparison.OrdinalIgnoreCase) ? f.Name : $"{f.Source.Name}: {f.Name}";
 
         // On a list of one key, a grant may leave its entries out: it means that key.
@@ -546,8 +643,7 @@ public sealed partial class SheetRuleEngine
         if (skillRules is { WarnRepeatedTraining: true } && skills != null)
         {
             // The player's own replacement: a skill they ticked that no source trains. One for each repeat clears the warning, so it is a to-do the player can finish.
-            var repeats = skills.Keys.Count(k => skills.Sources.TryGetValue(k.Key, out var g)
-                && g.Where(s => s.Rank == 1 && s.Kind is RankSourceKinds.Background or RankSourceKinds.Feature or RankSourceKinds.Choice).Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 2);
+            var repeats = skills.RepeatedTraining();
             var replacements = skills.Keys.Count(k => skills.Own.GetValueOrDefault(k.Key) >= 1 && skills.Granted.GetValueOrDefault(k.Key) < 1);
             foreach (var key in repeats > replacements ? skills.Keys : Array.Empty<RankedKey>())
             {
@@ -608,9 +704,11 @@ public sealed partial class SheetRuleEngine
 
         foreach (var list in lists)
         {
-            if (list.Target == SkillsTarget) result.Skills.AddRange(list.Keys.Select(k => ScoreOf(list, k)));
-            else if (list.Target == SavesTarget) result.SavingThrows.AddRange(list.Keys.Select(k => ScoreOf(list, k)));
-            else result.Ranked[list.Target] = list.Keys.Select(k => ScoreOf(list, k)).ToList();
+            // An open subject is a row only while it is held at some rank: one a choice merely offered (the second of two Lore subjects a background names) is not.
+            var keys = list.Keys.Where(k => k.OpenSkill == null || list.Now(k.Key) > 0).ToList();
+            if (list.Target == SkillsTarget) result.Skills.AddRange(keys.Select(k => ScoreOf(list, k)));
+            else if (list.Target == SavesTarget) result.SavingThrows.AddRange(keys.Select(k => ScoreOf(list, k)));
+            else result.Ranked[list.Target] = keys.Select(k => ScoreOf(list, k)).ToList();
         }
 
         // What each rank is worth now, held or not, so the level-up can say how the numbers move.
@@ -718,6 +816,8 @@ public sealed partial class SheetRuleEngine
             return;
         }
 
+        // A word of `from` that names an open skill's family (`lore`) lets the player name any subject of it; the subjects named in full (`lore:legal`) are options like fixed skills.
+        var typed = choice.From?.Select(n => list.OpenSkills.FirstOrDefault(o => o.Key.Equals(n, StringComparison.OrdinalIgnoreCase))).OfType<OpenSkillDefinition>().FirstOrDefault();
         var from = choice.From?.Select(n => list.Match(n)?.Key).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // The first class's own pick of skills (a grant on the class entry): its picks are not "beyond the class's skills", they are those
@@ -726,8 +826,9 @@ public sealed partial class SheetRuleEngine
             && firstOwner.Type == feature.Source.Type && firstOwner.Id.Equals(feature.Source.Id, StringComparison.OrdinalIgnoreCase);
 
         // Whether a key fits, by the ranks so far: this choice's own picks are not in them yet, so a pick never props up itself.
+        // An open subject is only a pick of a choice that names it or its family: "any skill" never offers the Lore subjects the sheet happens to hold.
         bool Fits(RankedKey key) =>
-            (from == null || from.Contains(key.Key)) && FilterAllows(key, choice)
+            (key.OpenSkill != null ? from?.Contains(key.Key) == true || typed == key.OpenSkill : from == null || from.Contains(key.Key)) && FilterAllows(key, choice)
             && list.Now(key.Key) >= min.Value && list.Now(key.Key) <= max.Value && (!raise || list.Now(key.Key) < list.Top);
 
         var offered = list.Keys.Where(k => Fits(k) && list.Now(k.Key) < (raise ? list.Top : rank!.Value)).ToList();
@@ -796,11 +897,12 @@ public sealed partial class SheetRuleEngine
             else list.Give(key.Key, rank!.Value, RankSourceKinds.Choice, sourceName, feature, independent: min.Value == 0 && !isClassChoice);
         }
 
-        var open = offered.Count(k => valid.All(v => v.Key != k.Key));
+        // A subject the player may name is always one more thing to pick, so the choice is open until it is made.
+        var open = offered.Count(k => valid.All(v => v.Key != k.Key)) + (typed != null ? 1 : 0);
         var remaining = choice.Choose - valid.Count;
         var options = list.Keys.Where(k => offered.Contains(k) || valid.Contains(k)).Select(k => new ChoiceOption(k.Key, k.Label)).ToList();
         var pending = new PendingChoice(storeKey, feature.Name, feature.Source.Name, choice.Choose, valid.Select(v => v.Key).ToList(), options,
-            raise ? null : rank, list.Target, raise, adopted, feature, choice.MinRank == null ? null : min, choice.MaxRank == null ? null : max);
+            raise ? null : rank, list.Target, raise, adopted, feature, choice.MinRank == null ? null : min, choice.MaxRank == null ? null : max, OpenSkill: typed);
 
         if (adopted)
         {

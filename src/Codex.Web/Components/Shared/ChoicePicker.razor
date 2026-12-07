@@ -1,3 +1,4 @@
+@using Codex.Plugin.Abstractions
 @using Codex.Rules
 
 @* One choice a feature leaves to the player (an expertise pick, a skill, a row of an entry): a fieldset of checkboxes for the keys it offers,
@@ -126,6 +127,20 @@
                 </span>
             }
         </div>
+        @if (Choice.TakesSubject)
+        {
+            @* A Lore the background describes rather than names ("related to the terrain you worked in"): the player types the subject. *@
+            <div class="d-flex flex-wrap align-items-end gap-2 mt-2" data-testid="choice-subject">
+                <div>
+                    <label for="@(id)-subject" class="field-label">@L["Actor.Choice.SubjectLabel", Choice.OpenSkill!.Label]</label>
+                    <input id="@(id)-subject" type="text" class="field-input field-sm" maxlength="60" autocomplete="off" aria-describedby="@(id)-subject-hint"
+                           disabled="@Disabled" value="@subject" @oninput="e => subject = e.Value?.ToString() ?? string.Empty" @onkeydown="OnSubjectKeyAsync" data-testid="choice-subject-input" />
+                </div>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(Disabled || SkillRules.NormalizeSubject(subject, Choice.OpenSkill).Length == 0)"
+                             OnClick="AddSubjectAsync" data-testid="choice-subject-add">@L["Actor.Choice.SubjectAdd"]</CodexButton>
+            </div>
+            <p id="@(id)-subject-hint" class="field-hint mb-0">@L["Actor.Choice.SubjectHint", Choice.OpenSkill!.Label]</p>
+        }
     }
     @if (Choice.Adopted && !Disabled)
     {
@@ -162,6 +177,23 @@
     [Parameter] public bool Disabled { get; set; }
 
     private string search = string.Empty;
+
+    // The subject the player is typing into a Lore choice (Choice.TakesSubject).
+    private string subject = string.Empty;
+
+    private async Task AddSubjectAsync()
+    {
+        if (Choice.OpenSkill is not { } skill) return;
+        var named = SkillRules.NormalizeSubject(subject, skill);
+        if (named.Length == 0) return;
+        var key = SkillRules.OpenKey(skill, named);
+        // One wanted: the new subject replaces the pick. Several: it joins them, up to the count.
+        var picks = Choice.Count == 1 ? new List<string> { key } : Choice.Made.Where(m => !m.Equals(key, StringComparison.OrdinalIgnoreCase)).Append(key).Take(Choice.Count).ToList();
+        subject = string.Empty;
+        await OnPicks.InvokeAsync(picks);
+    }
+
+    private Task OnSubjectKeyAsync(KeyboardEventArgs e) => e.Key == "Enter" ? AddSubjectAsync() : Task.CompletedTask;
 
     /// <summary>The choice picks Library entries (a list of entries is its target) or a value (<see cref="SheetRuleEngine.ValueTarget"/>).</summary>
     private bool IsEntry => !Choice.IsRow && Choice.Rank == null && !Choice.Raise

@@ -48,7 +48,13 @@ public class BackgroundSkillChoiceTests : ComponentTestBase, IAsyncLifetime
         sheet["level"] = 1L;
         sheet[SheetRuleEngine.MethodKey] = SheetRuleEngine.ManualMethod;
         var key = engine.Recompute(sheet).PendingChoices.Single(c => c.Key.Contains(SheetRuleEngine.BackgroundSkillsChoiceId, StringComparison.Ordinal)).Key;
-        if (picked.Length > 0) SheetRuleEngine.SetChoice(sheet, key, picked);
+        if (picked.Length > 0)
+        {
+            SheetRuleEngine.SetChoice(sheet, key, picked);
+            // The hermit's Lore is a phrase, so the player names the subject too; with it named, no question is left open.
+            var lore = engine.Recompute(sheet).PendingChoices.Single(c => c.Key.Contains(SheetRuleEngine.BackgroundLoreChoiceId, StringComparison.Ordinal)).Key;
+            SheetRuleEngine.SetChoice(sheet, lore, new[] { "lore:cave" });
+        }
         return (sheet, engine.Recompute(sheet));
     }
 
@@ -68,8 +74,10 @@ public class BackgroundSkillChoiceTests : ComponentTestBase, IAsyncLifetime
 
         var cut = Block(evaluation, "en", e => edit = e);
 
-        cut.WaitForAssertion(() => Assert.Contains("Trained skills", cut.Find("legend").TextContent), Wait);
-        Assert.Equal(new[] { "Nature", "Occultism" }, cut.FindAll("fieldset label").Select(l => l.TextContent.Trim()).Order());
+        // The hermit's Lore (a phrase) is asked for in a fieldset of its own, so the skills' one is found by its choice.
+        const string skillsFieldset = "fieldset[data-rule-key*='" + SheetRuleEngine.BackgroundSkillsChoiceId + "']";
+        cut.WaitForAssertion(() => Assert.Contains("Trained skills", cut.Find(skillsFieldset + " legend").TextContent), Wait);
+        Assert.Equal(new[] { "Nature", "Occultism" }, cut.FindAll(skillsFieldset + " label").Select(l => l.TextContent.Trim()).Order());
         cut.Find(Id("choice-pick-occultism")).Change(true);
         cut.WaitForAssertion(() => Assert.NotNull(edit), Wait);
         Assert.Equal(new[] { "occultism" }, edit!.Picks);
@@ -103,10 +111,11 @@ public class BackgroundSkillChoiceTests : ComponentTestBase, IAsyncLifetime
 
         var cut = Block(evaluation, culture);
 
-        cut.WaitForAssertion(() => Assert.Contains(legend, cut.Find("legend").TextContent), Wait);
+        const string skillsFieldset = "fieldset[data-rule-key*='" + SheetRuleEngine.BackgroundSkillsChoiceId + "']";
+        cut.WaitForAssertion(() => Assert.Contains(legend, cut.Find(skillsFieldset + " legend").TextContent), Wait);
         Assert.DoesNotContain("Trained skills", cut.Markup);
-        Assert.Equal(new[] { skills["nature"], skills["occultism"] }.Order(), cut.FindAll("fieldset label").Select(l => l.TextContent.Trim()).Order());
-        if (occultism != null) Assert.Contains(occultism, cut.FindAll("fieldset label").Select(l => l.TextContent.Trim()));
+        Assert.Equal(new[] { skills["nature"], skills["occultism"] }.Order(), cut.FindAll(skillsFieldset + " label").Select(l => l.TextContent.Trim()).Order());
+        if (occultism != null) Assert.Contains(occultism, cut.FindAll(skillsFieldset + " label").Select(l => l.TextContent.Trim()));
     }
 
     [Theory]

@@ -454,6 +454,22 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: у «{1}» может быть только одна слабость.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: на уровне {1} модификатор должен быть от {2} до {3}, а здесь он равен {4}.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>«{0}»: этот навык дают сразу несколько источников ({1}). Вместо повторного обучения вы обучаетесь другому навыку на ваш выбор: отметьте другой навык.</value></data>
+  <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>«{0}»: взято {1}, а к {3} уровню положено только {2}.</value></data>
+  <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>«{0}»: эта черта {1} уровня, а ваш уровень — {2}.</value></data>
+  <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>«{0}»: нужен ранг «{1}» в навыке: {2}.</value></data>
+  <data name="Actor.Rule.SkillRankLevel" xml:space="preserve"><value>«{0}»: ранг «{1}» доступен с {2} уровня.</value></data>
+  <data name="Actor.Rule.BackgroundFeatPending" xml:space="preserve"><value>«{0}»: выберите навык предыстории, и станет ясно, какую черту она даёт.</value></data>
+  <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>«{0}»: нужен ранг «{1}» хотя бы в одном из навыков: {2}.</value></data>
+  <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: вы сами обучили {1}, а на первом уровне класс «{3}» даёт {2}. Черта, наследие или двойное обучение могут давать больше.</value></data>
+  <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>«{0}»: черта стоит в списках: {1}. Это одна черта, оставьте её в одном из них.</value></data>
+  <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>Занято ячеек для вашего уровня: {0} из {1}.</value></data>
+  <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>«{0}» уже есть в листе.</value></data>
+  <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>Добавить область: {0}</value></data>
+  <data name="Actor.Skills.AddOpenButton" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Actor.Skills.AddOpenHint" xml:space="preserve"><value>Впишите область, например «Письмо» или «Пустыня». Она добавляется как обученная; чтобы убрать её, выберите «Нет» в её строке.</value></data>
+  <data name="Actor.Choice.SubjectLabel" xml:space="preserve"><value>Укажите область: {0}</value></data>
+  <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>Взять эту область</value></data>
+  <data name="Actor.Choice.SubjectHint" xml:space="preserve"><value>Впишите одну область, например «Пустыня» или «Письмо». Слово «{0}» до или после неё писать необязательно.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: класс «{1}» не обучен: {2}. Без обучения у вас помеха при проверках, атаках и спасбросках с Силой или Ловкостью, и вы не можете накладывать заклинания.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: требуется Сила {1}, иначе Скорость падает на 10 футов.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: даёт помеху при проверках Скрытности.</value></data>
