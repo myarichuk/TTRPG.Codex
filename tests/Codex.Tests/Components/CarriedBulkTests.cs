@@ -1,10 +1,10 @@
 using Bunit;
 using Codex.Core;
-using Codex.Core.Rules;
-using Codex.Core.Systems;
+using Codex.Rules;
+using Codex.Rules.Systems;
 using Codex.Localization;
 using Codex.Persistence;
-using Codex.Persistence.Runtime;
+using Codex.Runtime;
 using Codex.Plugin.Abstractions;
 using Codex.Web.Components.Shared;
 using Codex.Web.Services;

@@ -97,6 +97,11 @@ internal static class RankedListChecks
             {
                 yield return $"sheetRules.ranked '{k}' attributeFrom.field '{from.Field}' is not an EntityReference actor field.";
             }
+
+            if (list.AttributeFrom?.Also is { } also && !referenceFields.Contains(also.Field))
+            {
+                yield return $"sheetRules.ranked '{k}' attributeFrom.also.field '{also.Field}' is not an EntityReference actor field.";
+            }
         }
 
         if (rules.ArmorClass?.Rank is { } armor)

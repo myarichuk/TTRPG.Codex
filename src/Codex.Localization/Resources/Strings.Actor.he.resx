@@ -452,6 +452,8 @@
   <data name="Actor.Rule.BoostCant" xml:space="preserve"><value>{0}: {1} אינה אחת האפשרויות לשיפור הזה.</value></data>
   <data name="Actor.Rule.BoostTrade" xml:space="preserve"><value>{0}: כדי להחליף, ויתרו על {1} שיפורים קבועים בדיוק.</value></data>
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: ל{1} יכולה להיות חולשה אחת בלבד.</value></data>
+  <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: ברמה {1} המתאם נע בין &#x200E;{2}&#x200E; לבין &#x200E;{3}&#x200E;, והמתאם כאן הוא &#x200E;{4}&#x200E;.</value></data>
+  <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: יותר ממקור אחד מקנה אימון במיומנות הזו ({1}). במקום זאת מתאמנים במיומנות אחרת לבחירה, ולכן יש לסמן מיומנות אחרת.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: {1} אינו מאומן ב{2}. ללא אימון יש חיסרון בבדיקות, בהתקפות ובהצלות שמשתמשות בכוח או בזריזות, ואי אפשר להטיל לחשים.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: דורש כוח {1}, אחרת המהירות יורדת ב-10 רגל.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: נותן חיסרון בבדיקות התגנבות.</value></data>

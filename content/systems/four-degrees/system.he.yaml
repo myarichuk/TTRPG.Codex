@@ -28,6 +28,10 @@ actorFields:
   faithTaboos: { label: איסורים, category: אמונה, description: מה האמונה אוסרת, במילים שלך. }
   armorClass: { label: דרגת שריון, category: קרב }
   ancestrySpeed: { label: מהירות המוצא, category: קרב, description: מועתק מהמוצא בעת הבחירה, ברגליים; 0 אם המוצא לא קובע מהירות (אז המהירות 25). }
+  ancestrySize: { label: גודל, category: כללי, options: { Tiny: זעיר, Small: קטן, Medium: בינוני, Large: גדול, Huge: ענק, Gargantuan: אדיר }, description: "מועתק מהמוצא בעת הבחירה. להצגה בלבד: אף כלל בדף אינו תלוי בגודל." }
+  ancestryExtraLanguages: { label: שפות נוספות של המוצא, category: כללי, description: "מועתק מהמוצא בעת הבחירה: כמה שפות הוא מאפשר לבחור, לפני המתאם של התבונה. זה חלק מ«שפות לבחירה», והמספר ההוא הוא שנקרא." }
+  ancestryLanguages: { label: שפות, category: כללי, description: "השפות שכל בני המוצא מדברים, מועתקות מהמוצא בעת הבחירה." }
+  chosenLanguages: { label: שפות שנבחרו, category: כללי, description: "שפות שנבחרו מעבר לשפות המוצא. מוקלדות ידנית. הדף מציג כמה שפות אפשר לבחור (שפות לבחירה) ואינו בודק את השמות או את הכמות." }
 
 maxSuffix: מקס׳
 
@@ -317,6 +321,7 @@ entityTypes:
       abilities: { label: יכולות }
 
 values:
+  Trained skills: מיומנויות מאומנות
   Bulk: יח׳ נפח
   Raise a Shield: הרמת מגן
   Against an area effect: נגד השפעת שטח
@@ -432,6 +437,7 @@ values:
 sheetRules:
   derived:
     familiarAbilities: יכולות נוספות של יצור קשור
+    languagesToChoose: שפות לבחירה
   boostSources:
     ancestry: מוצא
     background: רקע
@@ -443,11 +449,13 @@ sheetRules:
     lvl20: דרגה 20
   lists:
     feats: כשרונות
+    ancestryFeats: כשרונות מוצא
     cantrips: לחשונים
     spells: לחשים
     focusSpells: לחשי מיקוד
     grantedSpells: לחשים מוענקים
   listDescriptions:
+    ancestryFeats: רק כשרונות של המוצא ושל המורשת, כשהיא מוסיפה תכונה.
     cantrips: רק המסורת של המקצוע שלך, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
     spells: הלחשים שאתה מכיר או מכין. רק המסורת של המקצוע שלך, לא גבוהים מהתא הגבוה ביותר שלך, עד המספר שבטבלת המקצוע.
     focusSpells: לחשי מיקוד שיכולת מקצוע, כשרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
@@ -455,6 +463,7 @@ sheetRules:
   messages:
     "that heritage belongs to another ancestry.": המורשת הזו שייכת למוצא אחר.
     "that subclass belongs to another class.": תת-המקצוע הזה שייך למקצוע אחר.
+    "not a feat of your ancestry or heritage.": אינו כשרון של המוצא או של המורשת.
     "that is not a cantrip.": זה אינו לחשון.
     "that is not a focus spell.": זה אינו לחש מיקוד.
     "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.

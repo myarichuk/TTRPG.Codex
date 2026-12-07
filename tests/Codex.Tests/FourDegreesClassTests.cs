@@ -47,6 +47,9 @@ public class FourDegreesClassTests : IAsyncLifetime
     private static List<string> Problems(SheetEvaluation evaluation) =>
         evaluation.Violations.Select(v => $"violation {v.Key}: {v.Message}").Concat(evaluation.Warnings.Select(v => $"warning {v.Key}: {v.Message}")).ToList();
 
+    /// <summary>The warnings that say a skill is trained by two sources (rules <c>skills</c>): the test background (Acolyte) trains Religion, as the cleric class entry's and a faith patron's own grants do.</summary>
+    private static List<string> Repeats(SheetEvaluation evaluation) => Problems(evaluation).Where(p => p.StartsWith("warning " + SheetRuleEngine.SkillTrainedTwiceKey, StringComparison.Ordinal)).ToList();
+
     private Dictionary<string, object> Character(string cls, string? subclass, int level, string classBoost)
     {
         var sheet = new Dictionary<string, object>();
@@ -213,7 +216,9 @@ public class FourDegreesClassTests : IAsyncLifetime
         var sheet = Character(cls, subclass, 1, string.Empty);
         var evaluation = Engine().Recompute(sheet);
 
-        Assert.Empty(Problems(evaluation));
+        // The background's Religion and the cleric class entry's own Religion (every cleric trains it, whatever the subclass) are one skill from two sources: the book moves the second to another skill, so the sheet says so (and nothing else).
+        Assert.Equal(cls == "cleric-class" ? 1 : 0, Repeats(evaluation).Count);
+        Assert.Empty(Problems(evaluation).Except(Repeats(evaluation)));
         // The class's boost goes to its key attribute, which also takes the free boost of the level (+2). The dwarf's own boosts are Constitution and Wisdom (so Wisdom is +3), and its flaw is Charisma (so the bard's Charisma is +1).
         Assert.Equal((long)modifier, sheet[key]);
         Assert.Equal(Number(entry, "hp") + 2 + Number(Entry("ancestry", "dwarf-ancestry"), "hp"), Convert.ToInt64(sheet["HP_Max"], CultureInfo.InvariantCulture));
@@ -500,7 +505,9 @@ public class FourDegreesClassTests : IAsyncLifetime
         var sheet = Character(cls, subclass, 1, string.Empty);
         var evaluation = Engine().Recompute(sheet);
 
-        Assert.Empty(Problems(evaluation));
+        // A patron of faith trains Religion, which the background (Acolyte) trains too: the repeat is said, and nothing else.
+        Assert.Equal(skill == "religion" ? 1 : 0, Repeats(evaluation).Count);
+        Assert.Empty(Problems(evaluation).Except(Repeats(evaluation)));
         // The class's boost goes to Intelligence, which the background's boost also takes: +2.
         Assert.Equal(2L, sheet["int"]);
         Assert.Equal(Number(entry, "hp") + 2 + Number(Entry("ancestry", "dwarf-ancestry"), "hp"), Convert.ToInt64(sheet["HP_Max"], CultureInfo.InvariantCulture));

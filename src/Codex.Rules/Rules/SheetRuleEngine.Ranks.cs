@@ -81,8 +81,14 @@ public sealed partial class SheetRuleEngine
     /// a source <c>{ field: class, firstOnly: true }</c>). Its picks stay what the class's skill count reads (see <c>ClassChoicesProperty</c>).</summary>
     public const string ClassSkillsChoiceId = "class-skills";
 
+    /// <summary>The id of the choice a background's <c>a|b</c> skill word makes (<see cref="SkillRules.BackgroundChoices"/>); a second such word is <c>background-skills-2</c>.</summary>
+    public const string BackgroundSkillsChoiceId = "background-skills";
+
     /// <summary>The prefix of the sheet keys that hold a choice's picks: <c>choice__{entryId}__{choiceId}</c>.</summary>
     public const string ChoicePrefix = "choice__";
+
+    /// <summary>The key of the warning for a skill two sources both make trained (<see cref="SkillRules.WarnRepeatedTraining"/>).</summary>
+    public const string SkillTrainedTwiceKey = "Actor.Rule.SkillTrainedTwice";
 
     /// <summary>The key of the warning for a choice the player has not made (or made in part).</summary>
     public const string ChoicePendingKey = "Actor.Rule.ChoicePending";
@@ -390,13 +396,22 @@ public sealed partial class SheetRuleEngine
         var saves = lists.FirstOrDefault(l => l.Target == SavesTarget);
 
         // Fixed sources: the background gives skills, the first class gives saving throws, both at the first rank.
+        // A background word written a|b (BackgroundChoices) is no skill: it is a pick between those skills, made below with the other choices.
+        ContentEntry? pickingBackground = null;
+        var backgroundPicks = new List<string[]>();
         if (skillRules is { } rules && skills != null && saves != null)
         {
             if (ReferencedEntry(rules.BackgroundField, sheet) is { } background)
             {
-                foreach (var name in Names(background.Properties.GetValueOrDefault(rules.BackgroundProperty)))
+                var listed = background.Properties.GetValueOrDefault(rules.BackgroundProperty);
+                foreach (var name in Names(listed))
                 {
-                    if (skills.Match(name) is { } key) skills.Give(key.Key, 1, RankSourceKinds.Background, background.Name, null, independent: true);
+                    if (rules.BackgroundChoices && name.Contains('|', StringComparison.Ordinal))
+                    {
+                        pickingBackground = background;
+                        backgroundPicks.Add(name.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                    }
+                    else if (skills.Match(name) is { } key) skills.Give(key.Key, 1, RankSourceKinds.Background, background.Name, null, independent: true);
                 }
             }
 
@@ -465,6 +480,25 @@ public sealed partial class SheetRuleEngine
             }
         }
 
+        // The background's a|b words: each is a choice of one skill among its options, at the first rank. It is the choice of a feature of the background's own (named
+        // for the field it comes from, "Trained skills"), so it is stored, warned and shown as any other choice. It runs with the others, after the fixed ranks, so a skill
+        // the background or the class already trains is not offered again.
+        if (pickingBackground != null && skills != null && skillRules != null)
+        {
+            var fieldLabel = system.EntityTypes.FirstOrDefault(t => t.Type == pickingBackground.Type)?.Fields.FirstOrDefault(f => f.Key == skillRules.BackgroundProperty)?.Label;
+            var number = 0;
+            foreach (var words in backgroundPicks)
+            {
+                var id = ++number == 1 ? BackgroundSkillsChoiceId : BackgroundSkillsChoiceId + "-" + number;
+                var choice = new FeatureChoice(id, true, 1, words, null, null, null);
+                var add = new FeatureAdd(SkillsTarget, Array.Empty<string>(), null, null, 0, choice);
+                var feature = new ActiveFeature(string.IsNullOrWhiteSpace(fieldLabel) ? skillRules.BackgroundProperty : fieldLabel!, null, pickingBackground, null, sheet, null,
+                    Array.Empty<FeatureModifier>(), new[] { add }, null);
+                var key = ChoiceKey(pickingBackground.Id, 1, id);
+                if (keysSeen.Add(key)) choices.Add((skills, new ChoiceInstance(feature, add, choice, key)));
+            }
+        }
+
         string SourceName(ActiveFeature f) => f.Name.Equals(f.Source.Name, StringComparison.OrdinalIgnoreCase) ? f.Name : $"{f.Source.Name}: {f.Name}";
 
         // On a list of one key, a grant may leave its entries out: it means that key.
@@ -505,6 +539,24 @@ public sealed partial class SheetRuleEngine
             var raises = choices.Where(c => c.List == list && c.Choice.Add.Raise > 0)
                 .OrderBy(c => ResolveRank(list, c.Choice.Choice.MinRank, 0) ?? 0).Select(c => c.Choice);
             foreach (var choice in raises) ApplyChoice(list, choice, sheet, result, warned, SourceName(choice.Feature));
+        }
+
+        // A skill two sources both make trained: the book has the second source's training go to another skill of the player's choice (rules `backgrounds`, `initial-proficiencies`,
+        // `skills`). The sheet has no shape for moving a grant, so it says so, and the player ticks the other skill themself. Only first-rank grants count, not a rank step up.
+        if (skillRules is { WarnRepeatedTraining: true } && skills != null)
+        {
+            // The player's own replacement: a skill they ticked that no source trains. One for each repeat clears the warning, so it is a to-do the player can finish.
+            var repeats = skills.Keys.Count(k => skills.Sources.TryGetValue(k.Key, out var g)
+                && g.Where(s => s.Rank == 1 && s.Kind is RankSourceKinds.Background or RankSourceKinds.Feature or RankSourceKinds.Choice).Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 2);
+            var replacements = skills.Keys.Count(k => skills.Own.GetValueOrDefault(k.Key) >= 1 && skills.Granted.GetValueOrDefault(k.Key) < 1);
+            foreach (var key in repeats > replacements ? skills.Keys : Array.Empty<RankedKey>())
+            {
+                if (!skills.Sources.TryGetValue(key.Key, out var given)) continue;
+                var trained = given.Where(s => s.Rank == 1 && s.Kind is RankSourceKinds.Background or RankSourceKinds.Feature or RankSourceKinds.Choice).Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (trained.Count < 2) continue;
+                result.Warnings.Add(new RuleViolation(skillRules.SkillRanks()[0].SheetKey, $"{key.Label}: trained by {string.Join(" and ", trained)}. You become trained in another skill of your choice instead; tick it yourself.",
+                    SkillTrainedTwiceKey, new object?[] { key.Label, string.Join(", ", trained) }));
+            }
         }
 
         // Values: what each rank is worth, worked out once and only if a key holds it.
@@ -599,6 +651,14 @@ public sealed partial class SheetRuleEngine
         }
     }
 
+    /// <summary>The attribute the player's boost from <paramref name="field"/>'s entry went to, when one of its slots offers all of <paramref name="options"/> and is picked (or stands for the class's key attribute).</summary>
+    private string? PickedKeyBoost(string field, IReadOnlyList<string> options, SheetEvaluation result)
+    {
+        var source = Rules?.Attributes?.Boosts?.Sources.FirstOrDefault(s => s.Field == field);
+        var summary = source == null ? null : result.Attributes?.Boosts?.Sources.FirstOrDefault(s => s.Key == source.Key);
+        return summary?.Slots.FirstOrDefault(s => s.Kind == BoostKinds.OneOf && s.Picked != null && options.All(o => s.Options.Contains(o)))?.Picked;
+    }
+
     private IReadOnlyList<RankedList> BuildGeneralLists(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
     {
         var rules = Rules!;
@@ -612,15 +672,25 @@ public sealed partial class SheetRuleEngine
                 var classField = rules.Multiclass?.ClassField ?? rules.Skills?.ClassField ?? "class";
                 var entry = from.Field == classField ? FirstClass(sheet, result, from.Field) : ReferencedEntry(from.Field, sheet);
                 var named = entry?.Properties.GetValueOrDefault(from.Property);
+                List<string>? choiceOptions = null;
                 if (named is string choice && choice.Contains('|', StringComparison.Ordinal))
                 {
                     // "str|dex": a choice between attributes. The class DC cannot know which one the player chose, so the one with the higher modifier counts.
-                    var options = AttributesNamedIn(choice.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Cast<object>().ToList());
-                    fromEntry = options.OrderByDescending(a => ModifierOf(sheet, result, a)).FirstOrDefault();
+                    choiceOptions = AttributesNamedIn(AttributeWords(choice));
+                    fromEntry = choiceOptions.OrderByDescending(a => ModifierOf(sheet, result, a)).FirstOrDefault();
                 }
                 else
                 {
                     fromEntry = entry == null ? null : AttributesNamedIn(named).FirstOrDefault();
+                }
+
+                // What a second entry allows joins the choice (a rogue's racket may allow Strength beside the class's Dexterity). The key attribute is the one the player put the class's boost in
+                // (the boost slot that offers all of them); with no such pick (a typed-in sheet, or no boosts built), the higher modifier of them all counts.
+                if (entry != null)
+                {
+                    var extra = from.Also is { } also ? AttributesNamedIn(AttributeWords(ReferencedEntry(also.Field, sheet)?.Properties.GetValueOrDefault(also.Property))) : new List<string>();
+                    var all = (choiceOptions ?? (fromEntry == null ? new List<string>() : new List<string> { fromEntry })).Concat(extra).Distinct().ToList();
+                    if (all.Count > 1) fromEntry = PickedKeyBoost(from.Field, all, result) ?? all.OrderByDescending(a => ModifierOf(sheet, result, a)).FirstOrDefault();
                 }
             }
 
