@@ -761,6 +761,50 @@ Reads a rank value from a ranked list by a property of an entry: the worn body a
 | `list` | text (a number is text too) | Required: the key of a `sheetRules.ranked` list. |
 | `property` | text (a number is text too) | Required: the entry property naming the key (`armorCategory`). |
 | `unarmored` | text (a number is text too) | Armor class only: the key that counts when no body armor is worn. |
+| `byGroup` | [RankByGroup](#rankbygroup) | An action's rank only: features that let the player pick one group of the entries (a weapon group) and raise the rank of that group's entries. An entry in the picked group uses the higher of its own key's rank and the group rank for its key. Off when not given. |
+| `byEntry` | [RankByEntry](#rankbyentry) | An action's rank only: features that raise the rank of the one entry a referenced entry names (a faith's favored weapon). The entry uses the higher of its own key's rank and that rank. Off when not given. |
+
+## RankByGroup
+
+Group picks that raise an action's rank (ByGroup). Each From item names a feature the sheet has (a class feature at its level); once the sheet has it, the player picks one value of Property (a weapon group) for it, stored as `choice__{entryId}__{choice}` and warned about until made. The entries whose Property equals the pick take the item's rank for their key, when that is higher than the rank they already hold. Nothing is added to a rank the feature's own `adds` already give: the higher of the two counts.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the entry property that names the group (`group`). |
+| `type` | text (a number is text too) | Required: the entity type whose entries' values of Property are the groups on offer (`weapon`); homebrew entries count. |
+| `label` | text (a number is text too) | What the pick is called in the warning ("choose 1 more weapon group"); translated as a system word. Default: Property. |
+| `from` | list of [GroupRankGrant](#grouprankgrant) | The features that ask for a pick. Needs at least one. |
+
+## GroupRankGrant
+
+One feature that asks for a group pick and what the pick is worth (From).
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the feature's name, matched exactly (feature rows have no key); the sheet must have it (a class feature at its level). |
+| `source` | text (a number is text too) | The id of the entry that carries the feature (`fighter-class`), for a name two entries share. Empty: any entry. |
+| `choice` | text (a number is text too) | Required, unique among the grants: the choice's id within its entry; the pick is stored under `choice__{entryId}__{choice}`. It may not contain `__`. |
+| `ranks` | map of text (a number is text too) | Required: the rank an entry of the picked group gets, by the key the list ranks (a weapon's category): `{ simple: master, advanced: expert }`. A key left out gets nothing. |
+
+## RankByEntry
+
+Ranks for the one entry a referenced entry names (ByEntry): the weapon a faith's entry names as its favored one.
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | Required: the EntityReference actor field whose entry names the entry (`faith`). |
+| `property` | text (a number is text too) | Required: the property of that entry that holds the id of the favored entry (`favoredWeapon`). |
+| `from` | list of [EntryRankGrant](#entryrankgrant) | The features that give the rank. Needs at least one. |
+
+## EntryRankGrant
+
+One feature that gives the named entry a rank (From).
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the feature's name, matched exactly; the sheet must have it (a feature at its level). |
+| `source` | text (a number is text too) | The id of the entry that carries the feature, for a name two entries share (a doctrine's "Third Doctrine"). Empty: any entry. |
+| `rank` | text (a number is text too) | Required: the rank the entry gets, whatever its key, by the rank's key. |
 
 ## RaiseShieldRules
 

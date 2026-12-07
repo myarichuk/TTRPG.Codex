@@ -98,6 +98,10 @@ public sealed record SheetAction(
     /// <summary>How many of this action a turn allows, from the source's <c>count</c>; null when it names none or fails.</summary>
     public int? Count { get; init; }
 
+    /// <summary>Set when a feature's group pick or a named entry (a favored weapon) raised the rank the attack and damage were worked out with (<see cref="RankLookup.ByGroup"/>,
+    /// <see cref="RankLookup.ByEntry"/>): which feature, which group, which rank. Null when the entry's own rank stands.</summary>
+    public RankOrigin? RankFrom { get; init; }
+
     /// <summary>The lowest die face that is a critical hit, from the source's <c>critical</c>; null when it names none or fails.</summary>
     public int? Critical { get; init; }
 
@@ -135,6 +139,8 @@ public sealed partial class SheetRuleEngine
         values["castMod"] = caster == null ? 0 : ModifierOf(sheet, result, caster.Attribute);
 
         var trainedClass = Rules.Proficiencies is { } training ? FirstClass(sheet, result, training.ClassField) : null;
+        // The group picks of the features the sheet has (asked for by an action's rank.byGroup): a pending choice each until the player picks.
+        var groupPicks = Rules.Actions.Any(a => a.Rank?.ByGroup != null) ? EvaluateGroupPicks(sheet, result) : new List<GroupPick>();
 
         foreach (var source in Rules.Actions)
         {
@@ -158,6 +164,7 @@ public sealed partial class SheetRuleEngine
             {
                 var use = YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object> ?? new Dictionary<string, object>();
                 var names = new Dictionary<string, double>(values, StringComparer.Ordinal);
+                RankOrigin? rankFrom = null;
                 var abilities = AttributesNamedIn(use.GetValueOrDefault("abilities"));
                 names["abilityMod"] = abilities.Count == 0 ? 0 : abilities.Max(a => ModifierOf(sheet, result, a));
                 names["trained"] = Rules.Proficiencies == null || (trainedClass != null && WeaponTrained(entry, trainedClass, Rules.Proficiencies)) ? 1 : 0;
@@ -174,8 +181,11 @@ public sealed partial class SheetRuleEngine
                     var held = rankKey != null && result.Ranked.TryGetValue(rankLookup.List, out var rankScores)
                         ? rankScores.FirstOrDefault(s => s.Key.Equals(rankKey, StringComparison.OrdinalIgnoreCase))
                         : null;
-                    names["rankValue"] = held?.RankBonus ?? 0;
-                    names["rankIndex"] = held?.Rank ?? 0;
+                    // A group pick or a named entry may raise it; the number the attack and the damage formulas read is then the raised rank's.
+                    var raised = RaisedRank(rankLookup, entry, rankKey, held?.Rank ?? 0, held?.RankBonus ?? 0, groupPicks, sheet, result);
+                    rankFrom = raised.From;
+                    names["rankValue"] = raised.Value;
+                    names["rankIndex"] = raised.Index;
                 }
 
                 var level = source.LevelProperty == null ? 0 : (int)(ToDouble(Property(entry, source.LevelProperty)) ?? 0);
@@ -252,6 +262,7 @@ public sealed partial class SheetRuleEngine
                 {
                     Count = Number(source.Count, names),
                     Critical = Number(source.Critical, names),
+                    RankFrom = rankFrom,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });

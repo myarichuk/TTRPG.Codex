@@ -219,6 +219,11 @@
     private string EntryLegend(string who)
     {
         var names = EntityType is { } type ? Entries?.TypeNames(type) : null;
+        if (IsValue && Choice.Noun is { Length: > 0 } valueNoun)
+        {
+            return L["Actor.Choice.TitleNoun", who, Choice.Count, Entries?.DisplayValue(valueNoun) ?? valueNoun].ToString();
+        }
+
         var want = EntryChoiceWords.Wants(Choice, names?.Singular, names?.Plural, n => EntityType is { } t ? Entries?.LevelName(t, n) : null);
         return (want.Noun, want.Level) switch
         {

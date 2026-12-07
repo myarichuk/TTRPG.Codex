@@ -581,6 +581,8 @@
   <data name="Actor.Features.Note" xml:space="preserve"><value>То, что дают умения, вычисляется по записям Библиотеки. Использования возвращаются в момент, указанный у каждого умения.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>Действия</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} к попаданию</value></data>
+  <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>ранг: {0} (группа: {1})</value></data>
+  <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>ранг: {0} (любимое оружие)</value></data>
   <data name="Actor.Actions.Save" xml:space="preserve"><value>спасбросок {0}, Сл {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>лечит {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>Урон</value></data>

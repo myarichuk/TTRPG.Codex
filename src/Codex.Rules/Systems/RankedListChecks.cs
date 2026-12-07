@@ -117,12 +117,66 @@ internal static class RankedListChecks
             }
         }
 
+        if (rules.ArmorClass?.Rank is { } armorRank && (armorRank.ByGroup != null || armorRank.ByEntry != null))
+        {
+            yield return "sheetRules.armorClass.rank.byGroup and byEntry are read by an action's rank only.";
+        }
+
+        var choiceIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var action in rules.Actions.Where(a => a.Rank != null))
         {
-            if (!named.Any(l => l.Key.Equals(action.Rank!.List, StringComparison.OrdinalIgnoreCase)))
+            var lookup = action.Rank!;
+            var list = named.FirstOrDefault(l => l.Key.Equals(lookup.List, StringComparison.OrdinalIgnoreCase));
+            if (list == null)
             {
-                yield return $"sheetRules.actions '{action.Key}' rank.list '{action.Rank!.List}' is not a sheetRules.ranked list.";
+                yield return $"sheetRules.actions '{action.Key}' rank.list '{lookup.List}' is not a sheetRules.ranked list.";
+                continue;
             }
+
+            var rankKeys = rules.RanksFor(list).Select(r => r.Key).ToList();
+            var where = $"sheetRules.actions '{action.Key}' rank";
+            foreach (var problem in GroupProblems(d, where, lookup.ByGroup, list, rankKeys, choiceIds)) yield return problem;
+            foreach (var problem in EntryProblems(where, lookup.ByEntry, referenceFields, rankKeys)) yield return problem;
+        }
+    }
+
+    private static IEnumerable<string> GroupProblems(SystemDefinition d, string where, RankByGroup? by, RankedListRule list, List<string> rankKeys, HashSet<string> choiceIds)
+    {
+        if (by == null) yield break;
+        var path = $"{where}.byGroup";
+        if (string.IsNullOrWhiteSpace(by.Property)) yield return $"{path}.property is required.";
+        if (string.IsNullOrWhiteSpace(by.Type)) yield return $"{path}.type is required.";
+        else if (d.FindType(by.Type) == null) yield return $"{path}.type '{by.Type}' is not one of the system's entity types.";
+        if (by.From.Count == 0) yield return $"{path}.from needs at least one feature.";
+        var categories = list.Keys().Select(k => k.Key).ToList();
+        foreach (var grant in by.From)
+        {
+            var named = string.IsNullOrWhiteSpace(grant.Feature) ? "(no name)" : grant.Feature;
+            if (string.IsNullOrWhiteSpace(grant.Feature)) yield return $"{path}.from needs a feature name on every item.";
+            if (string.IsNullOrWhiteSpace(grant.Choice)) yield return $"{path}.from '{named}' needs a choice id.";
+            else if (grant.Choice.Contains("__", StringComparison.Ordinal)) yield return $"{path}.from '{named}' choice '{grant.Choice}' cannot contain '__' (it joins the parts of the stored key).";
+            else if (!choiceIds.Add(grant.Choice)) yield return $"{path}.from '{named}' choice '{grant.Choice}' is used by another group pick; two would share their picks.";
+            if (grant.Ranks.Count == 0) yield return $"{path}.from '{named}' needs ranks.";
+            foreach (var (category, rank) in grant.Ranks)
+            {
+                if (!categories.Contains(category, StringComparer.OrdinalIgnoreCase)) yield return $"{path}.from '{named}' ranks key '{category}' is not a key of {list.Key}.";
+                if (!rankKeys.Contains(rank, StringComparer.OrdinalIgnoreCase)) yield return $"{path}.from '{named}' ranks '{category}: {rank}' is not a rank of {list.Key}.";
+            }
+        }
+    }
+
+    private static IEnumerable<string> EntryProblems(string where, RankByEntry? by, HashSet<string> referenceFields, List<string> rankKeys)
+    {
+        if (by == null) yield break;
+        var path = $"{where}.byEntry";
+        if (!referenceFields.Contains(by.Field)) yield return $"{path}.field '{by.Field}' is not an EntityReference actor field.";
+        if (string.IsNullOrWhiteSpace(by.Property)) yield return $"{path}.property is required.";
+        if (by.From.Count == 0) yield return $"{path}.from needs at least one feature.";
+        foreach (var grant in by.From)
+        {
+            var named = string.IsNullOrWhiteSpace(grant.Feature) ? "(no name)" : grant.Feature;
+            if (string.IsNullOrWhiteSpace(grant.Feature)) yield return $"{path}.from needs a feature name on every item.";
+            if (!rankKeys.Contains(grant.Rank, StringComparer.OrdinalIgnoreCase)) yield return $"{path}.from '{named}' rank '{grant.Rank}' is not a rank of the list.";
         }
     }
 }
