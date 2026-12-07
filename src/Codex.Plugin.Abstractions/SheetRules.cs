@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace Codex.Plugin.Abstractions;
 
@@ -105,6 +106,132 @@ public class SheetRules
 
     /// <summary>The penalty on each attack of a turn after the first. Null: every attack has the same bonus.</summary>
     public MultipleAttackRules? MultipleAttack { get; set; }
+
+    /// <summary>How many feats and skill increases a character has earned by its level, and the checks on them (<see cref="ProgressionRules"/>). Null: nothing is counted.</summary>
+    public ProgressionRules? Progression { get; set; }
+}
+
+/// <summary>
+/// What a level gives (<c>sheetRules.progression</c>): the <see cref="Slots"/> a character has earned by its level (feats of a list, or skill increases), and the checks the
+/// sheet makes against them. All of it is a warning, never a block: a table may house-rule more, and the sheet does not know the level each pick was made at.
+/// </summary>
+public class ProgressionRules
+{
+    /// <summary>The sheet field naming the class whose levels the slots follow, and whose entry id keys a slot's <see cref="SlotRule.Overrides"/>. Default <c>class</c>. The first class counts.</summary>
+    public string ClassField { get; set; } = "class";
+
+    /// <summary>The sheet field naming the class's subclass (a rogue's racket), whose entry id keys <see cref="FirstLevelSkills.PlusBySubclass"/>. Null: none.</summary>
+    public string? SubclassField { get; set; }
+
+    /// <summary>The sheet value that is the character's level. Default <c>level</c>.</summary>
+    public string LevelField { get; set; } = "level";
+
+    /// <summary>The entry property holding a feat's own level (<c>level</c>). A feat picked in a slot's list whose level is above the character's is a warning. Default <c>level</c>.</summary>
+    public string EntryLevelProperty { get; set; } = "level";
+
+    /// <summary>The slots, one for each list or for skill increases. A slot's levels may be given as a list and a regular run together (a class feat at 1st level, then every second one).</summary>
+    public List<SlotRule> Slots { get; set; } = new();
+
+    /// <summary>The level a skill rank may first be reached at through a skill increase: <c>{ rank: master, level: 7 }</c>. A rank above that of the character's level is a warning.</summary>
+    public List<RankGate> RankGates { get; set; } = new();
+
+    /// <summary>The entry property holding a feat's prerequisites as text (<c>prerequisites</c>). When set, text of the form "trained in Athletics" or "expert in Arcana, Nature, or Religion" (a rank word of the
+    /// skills' ranks, "in", then skills; a word <c>X Lore</c> or <c>Lore</c> is an open skill's subject) is checked against the character's ranks for each feat picked in a slot list, as a warning. Text of
+    /// another shape is ignored. Null: no prerequisites are read.</summary>
+    public string? PrerequisitesProperty { get; set; }
+}
+
+/// <summary>The levels a slot is earned at: <see cref="At"/> lists them, and <see cref="From"/> with <see cref="Every"/> adds <c>From</c>, <c>From + Every</c>, and so on. Both may be given.</summary>
+public class SlotLevels
+{
+    /// <summary>Levels listed one by one (<c>[1]</c>).</summary>
+    public List<int> At { get; set; } = new();
+
+    /// <summary>The first level of a regular run, with <see cref="Every"/>.</summary>
+    public int? From { get; set; }
+
+    /// <summary>The distance between levels of the run. Needs <see cref="From"/>.</summary>
+    public int? Every { get; set; }
+
+    /// <summary>How many slots a character of <paramref name="level"/> has earned.</summary>
+    public int CountAt(int level)
+    {
+        var count = At.Count(l => l <= level);
+        if (From is { } from && Every is > 0 and var every && level >= from) count += (level - from) / every + 1;
+        return count;
+    }
+}
+
+/// <summary>One kind of slot (<c>sheetRules.progression.slots[]</c>): a feat of <see cref="List"/> a character earns at the levels it names, or a skill increase.</summary>
+public class SlotRule : SlotLevels
+{
+    /// <summary>Required, unique: names the slot.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>The slot's name as the sheet shows it and its warnings start with ("Skill feats").</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The list whose picks the slot is for: one of <c>sheetRules.lists</c>. Exclusive with <see cref="SkillIncreases"/>.</summary>
+    public string? List { get; set; }
+
+    /// <summary>The slot is a skill increase: one step up for one skill, counted against the ranks the character holds above its first level's.</summary>
+    public bool SkillIncreases { get; set; }
+
+    /// <summary>Other lists whose picks count against this slot, filling it when its own list is full. A skill feat is a general feat as well: the general feats slot lists the skill feats here.</summary>
+    public List<string> AlsoLists { get; set; } = new();
+
+    /// <summary>Levels for a class that earns them differently, keyed by the class entry's id. The override replaces <see cref="SlotLevels.At"/>, <c>From</c> and <c>Every</c> whole.</summary>
+    public Dictionary<string, SlotLevels> Overrides { get; set; } = new();
+
+    /// <summary>Slots a feature gives in its own text: one more for each entry named here that the character holds. Only for a list slot.</summary>
+    public List<ExtraSlotSource> ExtraFrom { get; set; } = new();
+
+    /// <summary>For a skill increase: how many skills the character may be trained in by its first level without spending one (the class's own number and the attribute's modifier).</summary>
+    public FirstLevelSkills? FirstLevel { get; set; }
+}
+
+/// <summary>The skills a character is trained in before any skill increase (<see cref="SlotRule.FirstLevel"/>): the class entry's <see cref="Property"/> (a number), plus the modifier of
+/// <see cref="Attribute"/> when it is positive, plus <see cref="Plus"/> and the class's own <see cref="PlusByClass"/>. A skill a source trains (the background, a feature) is not counted: it is the source's.</summary>
+public class FirstLevelSkills
+{
+    /// <summary>The class entry property holding the number of extra skills. Required.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>The attribute whose positive modifier adds to it. Required.</summary>
+    public string Attribute { get; set; } = string.Empty;
+
+    /// <summary>A number added for every class.</summary>
+    public int Plus { get; set; }
+
+    /// <summary>A number added for one class, keyed by the class entry's id (a class that also picks one skill among two).</summary>
+    public Dictionary<string, int> PlusByClass { get; set; } = new();
+
+    /// <summary>A number added for one subclass (a rogue's racket that trains one skill of the player's choice), keyed by the subclass entry's id. Needs <c>progression.subclassField</c>.</summary>
+    public Dictionary<string, int> PlusBySubclass { get; set; } = new();
+}
+
+/// <summary>A feat slot a feature gives in its text ("gain a general feat"): one more slot for each of the entries the character holds. Read from a field's value (a heritage) or from the picks of a list
+/// (an ancestry feat); <see cref="Entries"/> are the ids of the entries that give the slot.</summary>
+public class ExtraSlotSource
+{
+    /// <summary>The actor field whose entry's id is looked for. Exclusive with <see cref="List"/>.</summary>
+    public string? Field { get; set; }
+
+    /// <summary>The list whose picks' ids are looked for. Exclusive with <see cref="Field"/>.</summary>
+    public string? List { get; set; }
+
+    /// <summary>The entry ids that give a slot each.</summary>
+    public List<string> Entries { get; set; } = new();
+}
+
+/// <summary>A rank that a skill increase may reach only from a level on (<see cref="ProgressionRules.RankGates"/>).</summary>
+public class RankGate
+{
+    /// <summary>Required: a key of the skills' ranks.</summary>
+    public string Rank { get; set; } = string.Empty;
+
+    /// <summary>The first level at which a skill may be at that rank.</summary>
+    public int Level { get; set; }
 }
 
 /// <summary>
@@ -619,6 +746,54 @@ public class SkillRules
     /// are the background, a feature's fixed grant and a choice, each at the first rank; a rank step up (a raise) does not. Off by default.</summary>
     public bool WarnRepeatedTraining { get; set; }
 
+    /// <summary>Open-ended skills (a Lore: each subject, a trade or a place or a kind of creature, is a skill of its own, with its own rank). A rank list may then hold
+    /// <c>{key}:{subject}</c> (<c>lore:scribing</c>) beside the fixed <see cref="List"/>; each subject held at any rank is a skill row of the sheet. Empty (the default): the
+    /// skills are the fixed list and nothing else, and a key that is none of them is a warning.</summary>
+    public List<OpenSkillDefinition> Open { get; set; } = new();
+
+    /// <summary>A feat the background grants (<see cref="BackgroundFeatRule"/>): the entry property that names it and the list it goes into. Null: none.</summary>
+    public BackgroundFeatRule? BackgroundFeat { get; set; }
+
+    /// <summary>The open skill a rank list name belongs to (<c>lore:scribing</c>) and the subject, normalized (<see cref="NormalizeSubject"/>); null when the name is no
+    /// such key, or names no subject.</summary>
+    public (OpenSkillDefinition Skill, string Subject)? OpenOf(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || Open.Count == 0) return null;
+        var colon = name.IndexOf(OpenSeparator);
+        if (colon <= 0) return null;
+        var head = name[..colon].Trim();
+        var skill = Open.FirstOrDefault(o => o.Key.Equals(head, StringComparison.OrdinalIgnoreCase));
+        if (skill == null) return null;
+        var subject = NormalizeSubject(name[(colon + 1)..], skill);
+        return subject.Length == 0 ? null : (skill, subject);
+    }
+
+    /// <summary>The separator between an open skill's key and its subject: <c>lore:scribing</c>.</summary>
+    public const char OpenSeparator = ':';
+
+    /// <summary>A subject as the sheet keeps it: lower case, trimmed, runs of spaces turned into one hyphen, and the skill's own word at the end left off (so "Scribing Lore" and
+    /// "scribing" are one subject).</summary>
+    public static string NormalizeSubject(string? text, OpenSkillDefinition? skill = null)
+    {
+        // Direction marks and other invisible format characters are dropped; every kind of white space (a no-break space too) and the underscore separate words.
+        var clean = new string((text ?? string.Empty).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format).ToArray()).ToLowerInvariant();
+        var words = clean.Split(new[] { '_' }.Concat(clean.Where(char.IsWhiteSpace).Distinct()).ToArray(), StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (skill != null)
+        {
+            // A leading "lore:" is the key itself; the family word ("Lore", or its translation, or the English one) at either end names the family, not the subject.
+            if (words.Count > 0 && words[0].StartsWith(skill.Key.ToLowerInvariant() + OpenSeparator, StringComparison.Ordinal)) words[0] = words[0][(skill.Key.Length + 1)..];
+            words.RemoveAll(w => w.Length == 0);
+            var family = new[] { skill.Label, skill.CanonicalLabel, skill.Key }.Where(f => !string.IsNullOrWhiteSpace(f)).Select(f => f!.Trim().ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+            if (words.Count > 0 && family.Contains(words[^1])) words.RemoveAt(words.Count - 1);
+            if (words.Count > 0 && family.Contains(words[0])) words.RemoveAt(0);
+        }
+
+        return string.Join('-', words).Trim('-', ':');
+    }
+
+    /// <summary>The key a subject has among the rank lists' names: <c>lore:scribing</c>.</summary>
+    public static string OpenKey(OpenSkillDefinition skill, string subject) => skill.Key + OpenSeparator + subject;
+
     /// <summary>The first class's property saying how many skills it lets a character choose: a number, or text whose first
     /// number is it ("Choose 2: Acrobatics, …"). More chosen than that (beyond the background's) is a warning, since a
     /// species or feat may grant more.</summary>
@@ -654,6 +829,48 @@ public class SkillRules
     {
         new RankDefinition { Key = "proficient", Label = "Proficient", SheetKey = DefaultSaveKey, Value = BonusKey }
     };
+}
+
+/// <summary>An open-ended skill (<see cref="SkillRules.Open"/>): the family a subject belongs to. Its subjects are written <c>{Key}:{subject}</c> in the rank lists, rank as the fixed skills do.</summary>
+public class OpenSkillDefinition
+{
+    /// <summary>Required: the word before the colon in a rank list name (<c>lore</c>). No fixed skill may share it.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>The family's name as the sheet shows it ("Lore").</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The family's name in the system's own language, set when a translation changes <see cref="Label"/>: a subject typed with either word is the same subject.</summary>
+    public string? CanonicalLabel { get; set; }
+
+    /// <summary>The attribute every subject's bonus adds. Required: the key of one of the system's attributes.</summary>
+    public string Attribute { get; set; } = string.Empty;
+
+    /// <summary>How a subject's row is named: <c>{0}</c> is the subject, capitalized ("Scribing"). Default: the subject, a space, then <see cref="Label"/> ("Scribing Lore").
+    /// A translation words it in its own order.</summary>
+    public string? Format { get; set; }
+
+    /// <summary>The property of the background entry (the skills' <see cref="SkillRules.BackgroundField"/>) that names a subject the background trains, as text. A single word, or two
+    /// joined by <c>or</c>, names the subject (or a choice between the two); any longer text is a description the player turns into a subject, which the sheet asks for. Null: the background grants none.</summary>
+    public string? BackgroundProperty { get; set; }
+
+    /// <summary>The name a subject's row shows: the subject as words, in <see cref="Format"/>.</summary>
+    public string LabelOf(string subject)
+    {
+        var words = string.Join(' ', subject.Split('-', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Length == 0 ? w : char.ToUpperInvariant(w[0]) + w[1..]));
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, string.IsNullOrWhiteSpace(Format) ? "{0} " + Label : Format, words);
+    }
+}
+
+/// <summary>A feat a background grants beside its skills (<see cref="SkillRules.BackgroundFeat"/>): the background entry's <see cref="Property"/> holds the feat's id, or two ids written
+/// <c>a|b</c> when the skill the player picks decides which (the n-th id goes with the n-th option of the background's <c>a|b</c> skill word). The feat goes into <see cref="List"/> as a grant, which takes no slot.</summary>
+public class BackgroundFeatRule
+{
+    /// <summary>Required: the background entry's property holding the feat id (or <c>a|b</c>).</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: the key of the list the feat is put in; one of <c>sheetRules.lists</c>.</summary>
+    public string List { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -1458,6 +1675,10 @@ public class FieldProperty
     /// <summary>Optional, read by <c>containsPropertyOfField</c> only: words of the property that do not count (an ancestry's creature types, <c>humanoid</c> and <c>plant</c>, are traits that
     /// say what it is, not which ancestry a feat belongs to). Compared without regard to case.</summary>
     public List<string> Except { get; set; } = new();
+
+    /// <summary>Optional, read by <c>containsPropertyOfField</c> only: an ending taken off each word read, so an entry's <c>id</c> (<c>fighter-class</c>, with <c>property: id</c>) names the word a
+    /// candidate carries (<c>fighter</c>, in a class feat's traits). <c>id</c> and <c>name</c> may be read as a property here, as a condition's own property may. Compared without regard to case.</summary>
+    public string? StripSuffix { get; set; }
 }
 
 /// <summary>

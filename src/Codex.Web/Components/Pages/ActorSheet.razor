@@ -953,6 +953,7 @@ else
                                                      Missing="evaluation.ListMissing.GetValueOrDefault(list.Key) ?? Array.Empty<MissingPick>()"
                                                      Options="evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()"
                                                      Limit="evaluation.ListLimits.GetValueOrDefault(list.Key)"
+                                                     Slot="evaluation.Slots.FirstOrDefault(s => s.List == list.Key)"
                                                      ReadOnly="@(!CanEdit)"
                                                      LibraryPath="@LibraryPath"
                                                      Type="system?.FindType(list.TargetEntityType)"

@@ -14,6 +14,11 @@
             {
                 <div class="field-hint">@Rule.Description</div>
             }
+            @if (Slot != null)
+            {
+                @* What the character's level has earned for this list (sheetRules.progression): a sentence, so it reads the same to a screen reader. *@
+                <div class="field-hint @(Slot.Used > Slot.Earned ? "text-danger" : "")" data-testid="list-@Rule.Key-slots">@L["Actor.Progress.SlotUse", Slot.Used, Slot.Earned]</div>
+            }
         </div>
         <span class="pill @(Limit.HasValue && Picks.Count > Limit ? "pill-danger" : "")" data-testid="list-@Rule.Key-count">
             @(Limit.HasValue ? L["Layout.Picker.Count", Picks.Count, Limit] : Picks.Count.ToString())
@@ -85,6 +90,8 @@
     /// <summary>Picks the Library no longer has, shown by id so they can still be removed.</summary>
     [Parameter] public IReadOnlyList<MissingPick> Missing { get; set; } = Array.Empty<MissingPick>();
     [Parameter] public int? Limit { get; set; }
+    /// <summary>The slots the level has earned for this list and how many its picks use; null for a list with no slots.</summary>
+    [Parameter] public SlotUse? Slot { get; set; }
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public string LibraryPath { get; set; } = string.Empty;
     [Parameter] public ContentTypeDefinition? Type { get; set; }

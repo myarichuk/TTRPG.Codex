@@ -973,7 +973,10 @@ public sealed partial class SheetRuleEngine
             sheet[GrantedPrefix + field.Key] = (long)(total - start);
         }
 
+        // The feat the background grants beside its skills goes into its list as a grant, which takes no slot (it leaves with the background).
+        var backgroundFeat = BackgroundFeatOf(sheet);
         var targets = features.SelectMany(f => f.Adds.Select(a => a.To))
+            .Concat(backgroundFeat != null ? new[] { backgroundFeat.List } : Array.Empty<string>())
             .Concat(sheet.Keys.Where(k => k.StartsWith(GrantedPrefix, StringComparison.Ordinal) && sheet[k] is not (long or int or double)).Select(k => k[GrantedPrefix.Length..]))
             .Distinct(StringComparer.Ordinal)
             .Where(to => to.Length > 0 && RankTargetOf(to) == null) // a ranked list's grants live in the evaluation only (EvaluateRanks), never on the sheet
@@ -995,6 +998,7 @@ public sealed partial class SheetRuleEngine
             }
 
             granted.AddRange(picked.Where(p => p.Add.To == to).SelectMany(p => p.Valid));
+            if (backgroundFeat is { FeatId: { Length: > 0 } featId } && backgroundFeat.List == to) granted.Add(list == null ? featId : EntryId(list.TargetEntityType, featId) ?? featId);
 
             granted = granted.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var before = RawList(sheet, GrantedPrefix + to);

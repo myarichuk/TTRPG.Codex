@@ -454,6 +454,22 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: ל{1} יכולה להיות חולשה אחת בלבד.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: ברמה {1} המתאם נע בין &#x200E;{2}&#x200E; לבין &#x200E;{3}&#x200E;, והמתאם כאן הוא &#x200E;{4}&#x200E;.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: יותר ממקור אחד מקנה אימון במיומנות הזו ({1}). במקום זאת מתאמנים במיומנות אחרת לבחירה, ולכן יש לסמן מיומנות אחרת.</value></data>
+  <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>{0}: נלקחו {1}, אבל עד דרגה {3} מגיעים רק {2}.</value></data>
+  <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: זה כשרון של דרגה {1}, והדרגה הנוכחית היא {2}.</value></data>
+  <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} במיומנות {2}.</value></data>
+  <data name="Actor.Rule.SkillRankLevel" xml:space="preserve"><value>{0}: רמת מיומנות {1} זמינה מדרגה {2}.</value></data>
+  <data name="Actor.Rule.BackgroundFeatPending" xml:space="preserve"><value>{0}: יש לבחור את מיומנות הרקע כדי לקבוע איזה כשרון הוא נותן.</value></data>
+  <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} באחת מהמיומנויות האלה: {2}.</value></data>
+  <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: אימנתם {1}, אבל המקצוע {3} נותן {2} ברמה הראשונה. כשרון, מורשת או אימון כפול עשויים לתת יותר.</value></data>
+  <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: הכשרון מופיע ברשימות האלה: {1}. זה כשרון אחד, ולכן יש להשאיר אותו ברשימה אחת.</value></data>
+  <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>מקומות בשימוש ברמה שלכם: {0} מתוך {1}.</value></data>
+  <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} כבר מופיע בדף הדמות.</value></data>
+  <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>הוספת תחום: {0}</value></data>
+  <data name="Actor.Skills.AddOpenButton" xml:space="preserve"><value>הוספה</value></data>
+  <data name="Actor.Skills.AddOpenHint" xml:space="preserve"><value>יש לכתוב את התחום, למשל כתיבה או מדבר. הוא מתווסף כמאומן, ובחירה ב"ללא" בשורה שלו מסירה אותו.</value></data>
+  <data name="Actor.Choice.SubjectLabel" xml:space="preserve"><value>ציינו תחום: {0}</value></data>
+  <data name="Actor.Choice.SubjectAdd" xml:space="preserve"><value>לקחת את התחום הזה</value></data>
+  <data name="Actor.Choice.SubjectHint" xml:space="preserve"><value>יש לכתוב תחום אחד, למשל מדבר או כתיבה. אין צורך להוסיף לפניו או אחריו את המילה {0}.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: {1} אינו מאומן ב{2}. ללא אימון יש חיסרון בבדיקות, בהתקפות ובהצלות שמשתמשות בכוח או בזריזות, ואי אפשר להטיל לחשים.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: דורש כוח {1}, אחרת המהירות יורדת ב-10 רגל.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: נותן חיסרון בבדיקות התגנבות.</value></data>

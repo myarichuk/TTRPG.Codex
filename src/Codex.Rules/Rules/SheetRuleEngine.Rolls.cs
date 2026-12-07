@@ -70,9 +70,11 @@ public sealed partial class SheetRuleEngine
     public RollSite SkillSite(string skill)
     {
         var found = Rules?.Skills?.List.FirstOrDefault(s => s.Key.Equals(skill, StringComparison.OrdinalIgnoreCase));
+        // An open subject (lore:scribing) is a skill of its own, on its family's attribute, targeted by its normalized key.
+        var open = found == null ? Rules?.Skills?.OpenOf(skill) : null;
         var targets = new List<string> { RollSiteTargets.Check };
-        if (found?.Attribute is { Length: > 0 } attribute) targets.Add($"{RollSiteTargets.Check}.{AttributeKey(attribute)}");
-        targets.Add($"{RollSiteTargets.Check}.{RollSiteTargets.Skill}.{found?.Key ?? skill}");
+        if ((found?.Attribute ?? open?.Skill.Attribute) is { Length: > 0 } attribute) targets.Add($"{RollSiteTargets.Check}.{AttributeKey(attribute)}");
+        targets.Add($"{RollSiteTargets.Check}.{RollSiteTargets.Skill}.{found?.Key ?? (open is { } o ? SkillRules.OpenKey(o.Skill, o.Subject) : skill)}");
         return new RollSite(RollKind.SkillCheck, targets);
     }
 

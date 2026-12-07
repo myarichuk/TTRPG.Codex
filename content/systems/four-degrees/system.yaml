@@ -101,8 +101,8 @@ entityTypes:
     fields:
       - { key: boosts,    label: Attribute boosts, type: TagList, description: "A word is a fixed boost, a|b one of two, free any attribute. A background whose limited boost depends on a faith's attribute (the pack holds no faiths) lists it as free; its description says which one is limited." }
       - { key: skills,    label: Trained skills,   type: TagList, description: "The skill keys the background trains; a|b is a choice between two." }
-      - { key: lore,      label: Lore,             type: Text,    description: "The Lore subject, as text. The sheet's skill list has no Lore, so it is shown and not computed." }
-      - { key: skillFeat, label: Skill feat,       type: Text,    description: "The id of the skill feat the background grants; a|b when the skill chosen decides it." }
+      - { key: lore,      label: Lore,             type: Text,    description: "The Lore subject: one word is trained as it stands, two joined by or are a choice between them, and a longer text is a description the player turns into a subject on the sheet." }
+      - { key: skillFeat, label: Skill feat,       type: Text,    description: "The id of the skill feat the background grants, put in the sheet's skill feats as a grant; a|b when the skill chosen decides it (the first goes with the first skill of the a|b word)." }
       - { key: traits,    label: Traits,           type: TagList, description: "Trait keys; the rarity word is one." }
   - type: class
     label: Class
@@ -932,10 +932,17 @@ sheetRules:
     label: Skills
     # The background trains skills (rules entries `backgrounds`, `initial-proficiencies`): its `skills` words are skill keys, and a word `a|b` is a choice between those skills, picked by the player and stored as
     # any choice is. A skill that two sources make trained is a warning: the book has the second one train another skill of the player's choice instead (rules entries `backgrounds`, `skills`,
-    # `step-7-record-class-details`), which the sheet cannot move for the player, so it says so and the player ticks the other skill. The background's Lore subject is text (the sheet has no Lore skill).
+    # `step-7-record-class-details`), which the sheet cannot move for the player, so it says so and the player ticks the other skill.
     backgroundProperty: skills
     backgroundChoices: true
     warnRepeatedTraining: true
+    # The background's skill feat (rules entry `backgrounds`: "a skill feat"; the martial disciple's `cat-fall|quick-jump` goes with its `acrobatics|athletics` pick, in the same order): a grant into `skillFeats`, no slot used.
+    backgroundFeat: { property: skillFeat, list: skillFeats }
+    # Lore (rules entries `skills`, `backgrounds`): each subject, a trade or a place or a kind of creature, is a skill of its own on Intelligence, with its own rank. A rank list holds it as `lore:<subject>`
+    # (the subject lower case, spaces as hyphens), and each subject held at any rank is a row of the skills. The background's `lore` is a plain subject ("Scribing"), two joined by "or" (a choice between them) or a
+    # description the player turns into a subject ("related to the terrain you worked in ..."): the sheet asks for it.
+    open:
+      - { key: lore, label: Lore, attribute: int, backgroundProperty: lore }
     list:
       - { key: acrobatics,  label: Acrobatics,  attribute: dex }
       - { key: arcana,      label: Arcana,      attribute: int }
@@ -953,8 +960,7 @@ sheetRules:
       - { key: stealth,     label: Stealth,     attribute: dex }
       - { key: survival,    label: Survival,    attribute: wis }
       - { key: thievery,    label: Thievery,    attribute: dex }
-      # The book also has Lore, an open-ended skill: each subject (a trade, a place, a kind of creature) counts as a skill of its own, with its own
-      # rank, all on Intelligence. The sheet's skill list is fixed, so Lore is not modelled yet; a Lore subject is a decision for chapter 4.
+      # Lore is the open skill above: its subjects are not in this fixed list.
     ranks:
       - { key: trained,   label: Trained,   sheetKey: skillTrained,   value: "level + 2" }
       - { key: expert,    label: Expert,    sheetKey: skillExpert,    value: "level + 4" }
@@ -966,6 +972,77 @@ sheetRules:
         - { key: expert,    label: Expert,    sheetKey: saveExpert,    value: "level + 4" }
         - { key: master,    label: Master,    sheetKey: saveMaster,    value: "level + 6" }
         - { key: legendary, label: Legendary, sheetKey: saveLegendary, value: "level + 8" }
+
+  # Feats and skill increases by level (rules entry `class-features`: "Class Feats", "Skill Feats", "General Feats", "Skill Increases", "Ancestry Feats", and each class's feature rows of those names). The sheet counts the
+  # character's picks against what its level has earned and warns when there are more; it does not say at which level each was taken. A feat above the character's level is a warning too, and so is a feat whose
+  # prerequisite ("trained in Athletics", "expert in Arcana, Nature, or Religion"; 143 of the pack's feats start with a rank word and 139 of them are read; the rest are left to the player) names a rank the character lacks.
+  progression:
+    classField: class
+    subclassField: subclass
+    levelField: level
+    prerequisitesProperty: prerequisites
+    # A skill increase makes a skill master from 7th level and legendary from 15th (`class-features`, "Skill Increases": "at least 7th level ... master", "at least 15th level ... legendary").
+    rankGates:
+      - { rank: master, level: 7 }
+      - { rank: legendary, level: 15 }
+    slots:
+      # "<Class> Feats": at 2nd level and every even-numbered level for the bard, cleric, druid, witch and wizard; at 1st level and every even-numbered level for the fighter, ranger and rogue.
+      - key: classFeats
+        label: Class feats
+        list: classFeats
+        from: 2
+        every: 2
+        # Natural Ambition (feats.yaml `natural-ambition`, a human ancestry feat): "You gain a 1st-level class feat for your class."
+        extraFrom:
+          - { list: ancestryFeats, entries: [natural-ambition] }
+        overrides:
+          fighter-class: { at: [1], from: 2, every: 2 }
+          ranger-class: { at: [1], from: 2, every: 2 }
+          rogue-class: { at: [1], from: 2, every: 2 }
+      # "Skill Feats": at 2nd level and every 2 levels thereafter; the rogue's own row: "At 1st level and every level thereafter".
+      - key: skillFeats
+        label: Skill feats
+        list: skillFeats
+        alsoLists: [generalFeats] # a general feat with the skill trait may use a skill slot that is free
+        from: 2
+        every: 2
+        overrides:
+          rogue-class: { from: 1, every: 1 }
+      # "General Feats": at 3rd level and every 4 levels thereafter. A skill feat is a general feat as well (`class-features`: "any general feat (including skill feats)"), so skill feats beyond the skill slots fill these.
+      - key: generalFeats
+        label: General feats
+        list: generalFeats
+        alsoLists: [skillFeats]
+        from: 3
+        every: 4
+        # A general feat a feature gives in its text: the heritage `versatile-human` ("Select a general feat of your choice") and the ancestry feat `general-training` ("You gain a 1st-level general feat").
+        # (General Training may be taken more than once; the sheet counts one for each time it is listed, and a list holds an entry once, so a second one is not modelled.)
+        extraFrom:
+          - { field: heritage, entries: [versatile-human] }
+          - { list: ancestryFeats, entries: [general-training] }
+      # "Ancestry Feats": "In addition to the ancestry feat you started with, you gain an ancestry feat at 5th level and every 4 levels thereafter" (1st, 5th, 9th, 13th, 17th).
+      - key: ancestryFeats
+        label: Ancestry feats
+        list: ancestryFeats
+        at: [1]
+        from: 5
+        every: 4
+        # Ancestral Paragon (feats.yaml `ancestral-paragon`, a general feat): "You gain a 1st-level ancestry feat." Adopted Ancestry (`adopted-ancestry`) only widens which ancestry feats may be taken: no slot.
+        extraFrom:
+          - { list: generalFeats, entries: [ancestral-paragon] }
+      # "Skill Increases": at 3rd level and every 2 levels thereafter; the rogue's own row: "At 2nd level and every level thereafter". What a class trains at the first level is not an increase: the class's `extraSkills` and
+      # a positive Intelligence modifier (the "Initial Proficiencies" rows: "Trained in a number of additional skills equal to N plus your Intelligence modifier"), the fighter's own choice of Acrobatics or Athletics, the
+      # cleric's "one skill determined by your choice of deity" (classes.yaml, cleric "Initial Proficiencies"), the mastermind racket's "one of the following skills of your choice" (subclasses.yaml, Mastermind), and
+      # a replacement for each skill two sources train (the trained-twice warning). Only the steps above trained are counted as increases; the trained skills beyond that allowance are a softer warning of their own,
+      # since a feat (Skill Training), a heritage or an ancestry feat may train more.
+      - key: skillIncreases
+        label: Skill increases
+        skillIncreases: true
+        from: 3
+        every: 2
+        overrides:
+          rogue-class: { from: 2, every: 1 }
+        firstLevel: { property: extraSkills, attribute: int, plusByClass: { fighter-class: 1, cleric-class: 1 }, plusBySubclass: { mastermind: 1 } }
 
   # The numbers a printed creature carries as its stat block prints them. A condition's modifiers reach each by its target.
   printed:
@@ -983,15 +1060,40 @@ sheetRules:
       targetEntityType: feat
     # The ancestry feats a character may take: those that carry a trait of the chosen ancestry (an ancestry feat's trait line holds the ancestry's key) or a trait the chosen heritage adds (`grantsTraits`: a half-elf's
     # heritage adds elf and half-elf; a versatile heritage's own feats carry its key). Rules entries `ancestry-entries` ("Ancestry Feats") and `playing-a-versatile-heritage` ("you can choose from those available to your
-    # ancestry as well as those specific to your versatile heritage"). The `feats` list above is not narrowed, so a feat of any kind still goes there; this one is the narrowed picker. Not checked: the feat's level
-    # against the character's, and how many a character has (feat slots are not counted, section 22).
+    # ancestry as well as those specific to your versatile heritage"). The `feats` list above is not narrowed, so a feat of any kind still goes there; this one is the narrowed picker. Its slots, and the
+    # feat's level against the character's, are checked (sheetRules.progression).
     - key: ancestryFeats
       label: Ancestry feats
-      description: Only feats of your ancestry, and of your heritage when it adds a trait.
+      description: Only feats of your ancestry, and of your heritage when it adds a trait. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
       targetEntityType: feat
       within: feats
       where:
         - { property: traits, containsPropertyOfField: { field: ancestry, property: traits, except: [humanoid, plant], also: { field: heritage, property: grantsTraits } }, message: "not a feat of your ancestry or heritage." }
+    # The class's feats (rules entry `class-features`, "Class Feats"; the class's "<Class> Feats" row): the feats that carry the class's name as a trait (`fighter`). A class entry has no traits, so the
+    # trait is read from its id (`fighter-class`, the ending taken off). Like the ancestry feats it narrows `feats`, so a feat in both is one feat.
+    - key: classFeats
+      label: Class feats
+      description: Only feats of your class. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
+      targetEntityType: feat
+      within: feats
+      where:
+        - { property: traits, containsPropertyOfField: { field: class, property: id, stripSuffix: -class }, message: "not a feat of your class." }
+    # Skill feats (rules entry `class-features`, "Skill Feats": "feats with the skill trait"). The background's feat is a grant into this list. The rank a feat asks for is checked (sheetRules.progression).
+    - key: skillFeats
+      label: Skill feats
+      description: Only feats with the skill trait. You must be trained in the skill. The feat your background gives is added for you and takes no slot.
+      targetEntityType: feat
+      within: feats
+      where:
+        - { property: traits, contains: skill, message: "not a skill feat." }
+    # General feats (rules entry `class-features`, "General Feats": "you can select any general feat (including skill feats)"): a skill feat carries the general trait too, so it may fill a general slot.
+    - key: generalFeats
+      label: General feats
+      description: Any feat with the general trait, skill feats included. A feat that another feature gives you by name goes in Feats.
+      targetEntityType: feat
+      within: feats
+      where:
+        - { property: traits, contains: general, message: "not a general feat." }
     # Spellcasting: the cantrips and spells of the class's tradition (the spell's `traditions` hold the class's `tradition`), the spells no higher than the highest rank the class has a slot for at the
     # character's level, and the counts of the class's table. A class that casts none offers nothing.
     - key: cantrips
@@ -1047,6 +1149,9 @@ sheetRules:
     - { field: faith, property: features, byField: level }
     - { list: feats }
     - { list: ancestryFeats }
+    - { list: classFeats }
+    - { list: skillFeats }
+    - { list: generalFeats }
 
 # The play-time half: a DC and a speed the kind owns, and trinkets whose modifiers reach them through the kind's own feature source.
 sheetKinds:

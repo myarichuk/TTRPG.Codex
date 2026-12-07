@@ -95,6 +95,22 @@
     </ul>
     @if (CanEdit)
     {
+        @* An open skill (Lore): each subject is a skill of its own, named here and held as a row from then on. *@
+        @foreach (var open in Rules.Open)
+        {
+            var box = $"{id}-open-{open.Key}";
+            <div class="d-flex flex-wrap align-items-end gap-2 mt-2" data-testid="@("add-" + open.Key)">
+                <div>
+                    <label for="@box" class="field-label">@L["Actor.Skills.AddOpen", open.Label]</label>
+                    <input id="@box" type="text" class="field-input field-sm" maxlength="60" autocomplete="off" aria-describedby="@(box)-hint" value="@OpenText(open)"
+                           @oninput="e => opened[open.Key] = e.Value?.ToString() ?? string.Empty" @onkeydown="e => OnOpenKeyAsync(open, e)" data-testid="@("add-" + open.Key + "-input")" />
+                </div>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(SkillRules.NormalizeSubject(OpenText(open), open).Length == 0)"
+                             OnClick="() => AddOpenAsync(open)" data-testid="@("add-" + open.Key + "-button")">@L["Actor.Skills.AddOpenButton"]</CodexButton>
+            </div>
+            <p id="@(box)-hint" class="field-hint mb-0">@L["Actor.Skills.AddOpenHint", open.Label]</p>
+        }
+        <p class="field-hint" role="status" aria-live="polite" data-testid="add-open-notice">@heldNotice</p>
         <p class="field-hint">@L["Actor.Skills.Hint"]</p>
     }
 </section>
@@ -193,7 +209,8 @@
         var rank = int.TryParse(raw, out var chosen) ? chosen : 0;
         // At or below what a source gives, the player's own tick would change nothing: it is cleared rather than kept.
         if (rank <= skill.GrantedRank) rank = 0;
-        SheetRuleEngine.SetOwnRank(Sheet, Rules.SkillRanks(), rank, skill.Key, skill.Label);
+        if (Rules.OpenOf(skill.Key) != null) SheetRuleEngine.SetOwnRank(Sheet, Rules.SkillRanks(), rank, Rules, skill.Key); // every spelling of a subject goes with its row
+        else SheetRuleEngine.SetOwnRank(Sheet, Rules.SkillRanks(), rank, skill.Key, skill.Label);
         await Changed.InvokeAsync();
     }
 
@@ -213,7 +230,8 @@
     private async Task SetAsync(string listKey, string skill, bool on)
     {
         var list = SheetRuleEngine.RawList(Sheet, listKey);
-        list.RemoveAll(n => n.Equals(skill, StringComparison.OrdinalIgnoreCase));
+        var held = Rules.OpenOf(skill);
+        list.RemoveAll(n => n.Equals(skill, StringComparison.OrdinalIgnoreCase) || (held != null && Rules.OpenOf(n) is { } same && same.Skill == held.Value.Skill && same.Subject == held.Value.Subject));
         if (on) list.Add(skill);
         // Dropping proficiency drops expertise with it.
         if (!on && listKey == ProficiencyKey && ExpertiseListKey != null)
@@ -223,6 +241,35 @@
         }
 
         Store(listKey, list);
+        await Changed.InvokeAsync();
+    }
+
+    // What the player has typed into each open skill's box, by the family's key.
+    private readonly Dictionary<string, string> opened = new(StringComparer.OrdinalIgnoreCase);
+
+    private Task OnOpenKeyAsync(OpenSkillDefinition open, KeyboardEventArgs e) => e.Key == "Enter" ? AddOpenAsync(open) : Task.CompletedTask;
+
+    // Said when the subject named is already a row.
+    private string? heldNotice;
+
+    private string OpenText(OpenSkillDefinition open) => opened.GetValueOrDefault(open.Key) ?? string.Empty;
+
+    /// <summary>Names a subject of an open skill (a Lore) as trained, which makes it a row; one already held keeps the rank it has.</summary>
+    private async Task AddOpenAsync(OpenSkillDefinition open)
+    {
+        var subject = SkillRules.NormalizeSubject(OpenText(open), open);
+        if (subject.Length == 0) return;
+        var key = SkillRules.OpenKey(open, subject);
+        opened[open.Key] = string.Empty;
+        if (Evaluation.Skills.Any(s => s.Key.Equals(key, StringComparison.OrdinalIgnoreCase)))
+        {
+            // Already a row: nothing changes, and the reader is told (a screen reader reads the status).
+            heldNotice = L["Actor.Skills.AddOpenHeld", open.LabelOf(subject)];
+            return;
+        }
+
+        heldNotice = null;
+        SheetRuleEngine.SetOwnRank(Sheet, Rules.SkillRanks(), 1, key);
         await Changed.InvokeAsync();
     }
 

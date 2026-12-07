@@ -1093,6 +1093,14 @@ public class SystemDefinition
             skills.Label = t.SkillsLabel ?? rules.Skills.Label;
             skills.List = rules.Skills.List.Select(s => { var c = Copy(s); c.CanonicalLabel = s.CanonicalLabel ?? s.Label; c.Label = Pick(t.Skills, s.Key, s.Label); return c; }).ToList();
             skills.Passives = rules.Skills.Passives.Select(p => { var c = Copy(p); c.Label = Pick(t.Passives, p.Key, p.Label); return c; }).ToList();
+            skills.Open = rules.Skills.Open.Select(o =>
+            {
+                var c = Copy(o);
+                c.CanonicalLabel = o.CanonicalLabel ?? o.Label;
+                c.Label = Pick(t.OpenSkillLabels, o.Key, o.Label);
+                c.Format = t.OpenSkills.TryGetValue(o.Key, out var format) && !string.IsNullOrWhiteSpace(format) ? format : o.Format;
+                return c;
+            }).ToList();
             // Rank labels: the ranks written out (the two defaults too, so they can be worded in this language) with their labels translated.
             if (t.Ranks.Count > 0)
             {
@@ -1101,6 +1109,12 @@ public class SystemDefinition
                 skills.Saves = new SaveRules { Ranks = rules.Skills.SaveRanks().Select(Rank).ToList() };
             }
             copy.Skills = skills;
+        }
+        if (rules.Progression != null)
+        {
+            var progression = Copy(rules.Progression);
+            progression.Slots = rules.Progression.Slots.Select(s => { var c = Copy(s); c.Label = Pick(t.Slots, s.Key, s.Label); return c; }).ToList();
+            copy.Progression = progression;
         }
         // The general lists' own ranks, worded the same way (a list that takes the skills' ranks gets them translated through copy.Skills). The lists' labels stay as written.
         if (t.Ranks.Count > 0 && rules.Ranked.Any(l => l.Ranks.Count > 0))

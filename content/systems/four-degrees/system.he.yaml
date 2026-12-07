@@ -450,12 +450,18 @@ sheetRules:
   lists:
     feats: כשרונות
     ancestryFeats: כשרונות מוצא
+    classFeats: כשרונות מקצוע
+    skillFeats: כשרונות מיומנות
+    generalFeats: כשרונות כלליים
     cantrips: לחשונים
     spells: לחשים
     focusSpells: לחשי מיקוד
     grantedSpells: לחשים מוענקים
   listDescriptions:
-    ancestryFeats: רק כשרונות של המוצא ושל המורשת, כשהיא מוסיפה תכונה.
+    ancestryFeats: רק כשרונות של המוצא ושל המורשת, כשהיא מוסיפה תכונה. כשרון שיכולת אחרת נותנת בשמו, וכשרון הקדשה של ארכיטיפ, נרשמים ב"כשרונות".
+    classFeats: רק כשרונות של המקצוע. כשרון שיכולת אחרת נותנת בשמו, וכשרון הקדשה של ארכיטיפ, נרשמים ב"כשרונות".
+    skillFeats: רק כשרונות עם תכונת המיומנות. נדרש אימון במיומנות. הכשרון שהרקע נותן נוסף עבורך ואינו תופס מקום.
+    generalFeats: כל כשרון כללי, כולל כשרונות מיומנות. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות".
     cantrips: רק המסורת של המקצוע שלך, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
     spells: הלחשים שאתה מכיר או מכין. רק המסורת של המקצוע שלך, לא גבוהים מהתא הגבוה ביותר שלך, עד המספר שבטבלת המקצוע.
     focusSpells: לחשי מיקוד שיכולת מקצוע, כשרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
@@ -464,6 +470,9 @@ sheetRules:
     "that heritage belongs to another ancestry.": המורשת הזו שייכת למוצא אחר.
     "that subclass belongs to another class.": תת-המקצוע הזה שייך למקצוע אחר.
     "not a feat of your ancestry or heritage.": אינו כשרון של המוצא או של המורשת.
+    "not a feat of your class.": אינו כשרון של המקצוע.
+    "not a skill feat.": אינו כשרון מיומנות.
+    "not a general feat.": אינו כשרון כללי.
     "that is not a cantrip.": זה אינו לחשון.
     "that is not a focus spell.": זה אינו לחש מיקוד.
     "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.
@@ -488,6 +497,17 @@ sheetRules:
     stealth: התגנבות
     survival: הישרדות
     thievery: גניבה
+  # Lore: a subject's row reads "ידע: מדבר".
+  openSkillLabels:
+    lore: ידע
+  openSkills:
+    lore: "ידע: {0}"
+  slots:
+    classFeats: כשרונות מקצוע
+    skillFeats: כשרונות מיומנות
+    generalFeats: כשרונות כלליים
+    ancestryFeats: כשרונות מוצא
+    skillIncreases: העלאות מיומנות
   slotPools:
     slots: תאי לחשים
   ranks:

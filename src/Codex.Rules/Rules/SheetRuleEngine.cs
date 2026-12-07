@@ -44,6 +44,13 @@ public sealed record SheetPick(int Index, string Raw, ContentEntry Entry, IReadO
 /// it can be shown and taken off.</summary>
 public sealed record MissingPick(int Index, string Id);
 
+/// <summary>One progression slot on this sheet (<see cref="SlotRule"/>): <see cref="Earned"/> the character has by its level, <see cref="Used"/> the sheet holds (the player's own picks of the
+/// slot's list, those of the lists that overflow into it, or the skill increases the ranks use). <see cref="List"/> is the slot's list key, null for skill increases.</summary>
+public sealed record SlotUse(string Key, string Label, string? List, int Earned, int Used)
+{
+    public int Left => Math.Max(Earned - Used, 0);
+}
+
 /// <summary>A picked entry that grants score increases, and what the player did with them.</summary>
 public sealed record IncreaseGrant(SheetPick Pick, int Points, IReadOnlyList<string> Options, int? Cap);
 
@@ -115,6 +122,10 @@ public sealed class SheetEvaluation
     public Dictionary<string, IReadOnlyList<MissingPick>> ListMissing { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public Dictionary<string, int?> ListLimits { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What each progression slot (<see cref="ProgressionRules"/>) has earned at the character's level and how much of it the sheet holds. Empty without progression rules.</summary>
+    public List<SlotUse> Slots { get; } = new();
+
     public AttributeSummary? Attributes { get; set; }
 
     /// <summary>Picks that grant score increases (empty when the system declares none).</summary>
@@ -1350,16 +1361,20 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         if (condition.ContainsPropertyOfField is { } containsProperty)
         {
             // The value comes from the entry the field names; when that entry has none, from the entry of the fallback field (a witch's tradition is her patron's, not her class's).
-            var wanted = WantedNames(ReferencedEntry(containsProperty.Field, sheet)?.Properties.GetValueOrDefault(containsProperty.Property));
+            List<string> Wanted(FieldProperty source) =>
+                WantedNames(ReferencedEntry(source.Field, sheet) is { } named ? CandidateValue(named, source.Property) : null)
+                    .Select(n => !string.IsNullOrEmpty(containsProperty.StripSuffix) && n.EndsWith(containsProperty.StripSuffix, StringComparison.OrdinalIgnoreCase) ? n[..^containsProperty.StripSuffix.Length] : n).ToList();
+
+            var wanted = Wanted(containsProperty);
             if (wanted.Count == 0 && containsProperty.Or is { } fallback)
             {
-                wanted = WantedNames(ReferencedEntry(fallback.Field, sheet)?.Properties.GetValueOrDefault(fallback.Property));
+                wanted = Wanted(fallback);
             }
 
             // What a second entry names counts as well (a heritage's granted traits beside the ancestry's own).
             if (containsProperty.Also is { } also)
             {
-                wanted = wanted.Concat(WantedNames(ReferencedEntry(also.Field, sheet)?.Properties.GetValueOrDefault(also.Property))).ToList();
+                wanted = wanted.Concat(Wanted(also)).ToList();
             }
 
             if (containsProperty.Except.Count > 0) wanted = wanted.Where(n => !containsProperty.Except.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();

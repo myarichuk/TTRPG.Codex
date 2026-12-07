@@ -56,6 +56,9 @@ public sealed partial class SheetRuleEngine
             }
         }
 
+        EvaluateBackgroundFeat(sheet, result);
+        EvaluateProgression(sheet, result, ranked, rules);
+
         foreach (var passive in rules.Passives)
         {
             var skill = result.Skills.FirstOrDefault(s => s.Key.Equals(passive.Skill, StringComparison.OrdinalIgnoreCase));
