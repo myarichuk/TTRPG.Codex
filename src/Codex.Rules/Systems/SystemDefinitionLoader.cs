@@ -464,6 +464,14 @@ public static class SystemDefinitionLoader
                 yield return $"sheetRules.attributes.standardArray must list one score per attribute ({definition.Attributes.Count}).";
             }
 
+            if (attributes.Range is { } range)
+            {
+                if (range.Min == null) yield return "sheetRules.attributes.range.min is required.";
+                if (range.Max == null) yield return "sheetRules.attributes.range.max is required.";
+                if (range.Min > range.Max) yield return $"sheetRules.attributes.range: min ({range.Min}) is above max ({range.Max}).";
+                if (range.Level < 1) yield return "sheetRules.attributes.range.level must be at least 1.";
+            }
+
             var offersBoosts = attributes.Methods.Contains("boosts") || attributes.Default.Equals("boosts", StringComparison.OrdinalIgnoreCase);
             if (offersBoosts && attributes.Boosts is not { } boostRules)
             {
@@ -498,6 +506,13 @@ public static class SystemDefinitionLoader
                     if (source.Field != null && !referenceFields.Contains(source.Field))
                     {
                         yield return $"sheetRules.attributes.boosts.sources['{source.Key}'].field '{source.Field}' is not an EntityReference actor field.";
+                    }
+
+                    if (source.KeyAlso is { } keyAlso)
+                    {
+                        if (source.Field == null) yield return $"sheetRules.attributes.boosts.sources['{source.Key}'].keyAlso: needs a field source (it widens the boost of the entry the field names).";
+                        if (!referenceFields.Contains(keyAlso.Field)) yield return $"sheetRules.attributes.boosts.sources['{source.Key}'].keyAlso.field '{keyAlso.Field}' is not an EntityReference actor field.";
+                        if (string.IsNullOrWhiteSpace(keyAlso.Property)) yield return $"sheetRules.attributes.boosts.sources['{source.Key}'].keyAlso.property is required.";
                     }
 
                     if (source.Free < 0 || source.Free > definition.Attributes.Count)
@@ -895,7 +910,7 @@ public static class SystemDefinitionLoader
 
         foreach (var condition in rules.Constraints.SelectMany(c => c.Where).Concat(rules.Lists.SelectMany(l => l.Where)))
         {
-            var referencedFields = new[] { condition.EqualsField, condition.ContainsNameOfField, condition.LteField, condition.GteField, condition.EqualsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Or?.Field, condition.LteLookup?.Field }
+            var referencedFields = new[] { condition.EqualsField, condition.ContainsNameOfField, condition.LteField, condition.GteField, condition.EqualsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Or?.Field, condition.ContainsPropertyOfField?.Also?.Field, condition.LteLookup?.Field }
                 .Where(f => f != null);
             foreach (var field in referencedFields.Where(f => !fieldKeys.Contains(f!)))
             {
@@ -906,12 +921,54 @@ public static class SystemDefinitionLoader
             {
                 yield return $"a sheet rule on '{condition.Property}' has an 'or' that nothing reads (only containsPropertyOfField reads one, one level deep).";
             }
+
+            if (condition.EqualsPropertyOfField?.Also != null || condition.ContainsPropertyOfField?.Also?.Also != null || condition.ContainsPropertyOfField?.Or?.Also != null)
+            {
+                yield return $"a sheet rule on '{condition.Property}' has an 'also' that nothing reads (only containsPropertyOfField reads one, one level deep, beside the property itself).";
+            }
+        }
+
+        foreach (var condition in rules.Constraints.SelectMany(c => c.Where).Concat(rules.Lists.SelectMany(l => l.Where)))
+        {
+            // An 'also' joins one more property to the first; the one it names has no 'or' or 'also' of its own, and no list of excepted words (they are read from the first only).
+            if (condition.ContainsPropertyOfField?.Also is { } joined && (joined.Or != null || joined.Also != null || joined.Except.Count > 0))
+            {
+                yield return $"a sheet rule on '{condition.Property}': the 'also' of a containsPropertyOfField is a field and a property only; its own 'or', 'also' and 'except' are ignored.";
+            }
+
+            if (condition.EqualsPropertyOfField?.Except.Count > 0 || condition.ContainsPropertyOfField?.Or?.Except.Count > 0)
+            {
+                yield return $"a sheet rule on '{condition.Property}' has an 'except' that nothing reads (only the first property of a containsPropertyOfField reads one).";
+            }
+        }
+
+        foreach (var list in rules.Lists.Where(l => l.Within != null))
+        {
+            var wider = rules.Lists.FirstOrDefault(l => l.Key == list.Within);
+            if (wider == null || wider.Key == list.Key || wider.TargetEntityType != list.TargetEntityType)
+                yield return $"sheetRules.lists['{list.Key}'].within must name another list of the same entry type.";
+        }
+
+        foreach (var list in rules.Ranked.Where(r => r.AttributeFrom?.Also is { } a && (a.Or != null || a.Also != null || a.Except.Count > 0)))
+        {
+            yield return $"sheetRules.ranked['{list.Key}'].attributeFrom.also is a field and a property only; its own 'or', 'also' and 'except' are ignored.";
+        }
+
+        foreach (var source in rules.Attributes?.Boosts?.Sources.Where(s => s.KeyAlso != null && (s.KeyAlso.Or != null || s.KeyAlso.Also != null || s.KeyAlso.Except.Count > 0)) ?? Enumerable.Empty<BoostSource>())
+        {
+            yield return $"sheetRules.attributes.boosts.sources['{source.Key}'].keyAlso is a field and a property only; its own 'or', 'also' and 'except' are ignored.";
         }
 
         var ignoredOr = rules.Ranked.Select(r => r.AttributeFrom).Concat(rules.HitPoints == null ? Array.Empty<FieldProperty?>() : new[] { rules.HitPoints.PerLevelBonus, rules.HitPoints.Once }).Count(p => p?.Or != null);
         if (ignoredOr > 0)
         {
             yield return $"{ignoredOr} sheet field reference(s) have an 'or' that nothing reads (only containsPropertyOfField reads one).";
+        }
+
+        var ignoredAlso = (rules.HitPoints == null ? Array.Empty<FieldProperty?>() : new[] { rules.HitPoints.PerLevelBonus, rules.HitPoints.Once }).Count(p => p?.Also != null);
+        if (ignoredAlso > 0)
+        {
+            yield return $"{ignoredAlso} sheet field reference(s) have an 'also' that nothing reads (only containsPropertyOfField and a ranked list's attributeFrom read one).";
         }
     }
 

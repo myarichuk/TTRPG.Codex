@@ -56,17 +56,19 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
             {
                 object? wanted = null;
                 // The value comes from the entry the field names, or when that entry has none, from the entry of the fallback field.
-                foreach (var source in new[] { containsProperty, containsProperty.Or })
+                // A property that holds a list of words (an ancestry's traits) needs only one of them on the entry: the first is written, and the engine accepts any.
+                foreach (var source in new[] { containsProperty, containsProperty.Or, containsProperty.Also })
                 {
                     if (source == null) continue;
                     var field = system.ActorFields.FirstOrDefault(f => f.Key == source.Field);
                     var id = sheet.TryGetValue(source.Field, out var named) ? named?.ToString() : null;
                     var entry = field?.TargetEntityType == null || string.IsNullOrEmpty(id) ? null : entries.Resolve(field.TargetEntityType, id);
-                    if (entry != null && entry.Properties.TryGetValue(source.Property, out var value) && value != null && value.ToString()?.Length > 0)
-                    {
-                        wanted = value;
-                        break;
-                    }
+                    if (entry == null || !entry.Properties.TryGetValue(source.Property, out var value) || value == null) continue;
+                    var isList = value is not string and IEnumerable<object>;
+                    var first = isList ? ((IEnumerable<object>)value).Select(o => o?.ToString() ?? string.Empty).FirstOrDefault(n => n.Length > 0 && !containsProperty.Except.Contains(n, StringComparer.OrdinalIgnoreCase)) : value.ToString();
+                    if (string.IsNullOrEmpty(first)) continue;
+                    wanted = isList ? first : value;
+                    break;
                 }
 
                 if (wanted == null) return null;

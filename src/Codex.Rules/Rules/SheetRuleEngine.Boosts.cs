@@ -64,7 +64,16 @@ public sealed partial class SheetRuleEngine
             var rest = key[(BoostKeyPrefix.Length + source.Key.Length + 2)..];
             var dot = rest.LastIndexOf('.');
             var current = ReferencedEntry(source.Field, sheet)?.Id;
-            if (dot < 0 || current == null || !string.Equals(rest[..dot], current, StringComparison.OrdinalIgnoreCase)) sheet.Remove(key);
+            if (dot < 0 || current == null || !string.Equals(rest[..dot], current, StringComparison.OrdinalIgnoreCase)) { sheet.Remove(key); continue; }
+
+            // A source a second entry widens (a class's key boost, a racket's): the pick goes when the entry now offers no such slot or leaves the picked attribute out, so changing the racket
+            // does not leave the player a violation to clear. The slot then stands for the class's own key attribute again, or is fixed.
+            if (source.KeyAlso != null && ReferencedEntry(source.Field, sheet) is { } entry && rest[(dot + 1)..] is ['b', ..] and var slotId)
+            {
+                var slot = ReadBoostWords(rules, source, entry, sheet).Slots.FirstOrDefault(s => s.Id == slotId);
+                var picked = RawList(sheet, key).FirstOrDefault();
+                if (slot.Id == null || (!string.IsNullOrWhiteSpace(picked) && MatchAttribute(picked) is { } match && !slot.Options.Contains(match.Key))) sheet.Remove(key);
+            }
         }
     }
 
@@ -84,20 +93,16 @@ public sealed partial class SheetRuleEngine
             var fixedBoosts = new List<string>();
             var slots = new List<(string Id, string Kind, List<string> Options)>();
             var flaws = new List<string>();
+            string? widenedId = null, widenedDefault = null;
             if (source.Field != null)
             {
                 if (ReferencedEntry(source.Field, sheet) is not { } entry) continue;
-                var listed = entry.Properties.GetValueOrDefault(rules.Property);
-                var words = listed is string single ? new List<string> { single } : (listed as IEnumerable<object>)?.Select(o => o?.ToString() ?? "").ToList() ?? new List<string>();
-                var number = 0;
-                foreach (var word in words.Select(w => w.Trim()).Where(w => w.Length > 0))
-                {
-                    if (word.StartsWith('-')) { if (MatchAttribute(word[1..].Trim()) is { } flaw) flaws.Add(flaw.Key); continue; }
-                    if (word.Equals("free", StringComparison.OrdinalIgnoreCase)) { slots.Add(("b" + ++number, BoostKinds.Free, AllAttributeKeys())); continue; }
-                    var options = word.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(MatchAttribute).OfType<AttributeDefinition>().Select(a => a.Key).Distinct().ToList();
-                    if (options.Count == 1) fixedBoosts.Add(options[0]);
-                    else if (options.Count > 1) slots.Add(("b" + ++number, BoostKinds.OneOf, options));
-                }
+                var read = ReadBoostWords(rules, source, entry, sheet);
+                fixedBoosts.AddRange(read.Fixed);
+                slots.AddRange(read.Slots);
+                flaws.AddRange(read.Flaws);
+                widenedId = read.WidenedId;
+                widenedDefault = read.WidenedDefault;
             }
             else if (source.Level is { } from)
             {
@@ -161,6 +166,8 @@ public sealed partial class SheetRuleEngine
                 var key = BoostChoiceKey(source, entryId, id);
                 var raw = RawList(sheet, key).FirstOrDefault();
                 string? picked = null;
+                // An unpicked slot that a second entry widened stands for the key attribute the class names (the rogue's Dexterity), so a sheet made before the racket was read keeps its boost; picking another is the player's choice.
+                if (string.IsNullOrWhiteSpace(raw) && id == widenedId && widenedDefault != null) picked = widenedDefault;
                 if (!string.IsNullOrWhiteSpace(raw))
                 {
                     var match = MatchAttribute(raw);
@@ -206,7 +213,59 @@ public sealed partial class SheetRuleEngine
         return (deltas, new BoostSummary(summaries, halves));
     }
 
+    /// <summary>What an entry's boost words make of a source: its fixed boosts, its slots (a word of one attribute is fixed, <c>a|b</c> a choice, <c>free</c> any), its flaws, and the slot a second entry widened
+    /// (<see cref="BoostSource.KeyAlso"/>) with the attribute it stands for until the player picks.</summary>
+    private (List<string> Fixed, List<(string Id, string Kind, List<string> Options)> Slots, List<string> Flaws, string? WidenedId, string? WidenedDefault) ReadBoostWords(BoostRules rules, BoostSource source, ContentEntry entry, IReadOnlyDictionary<string, object> sheet)
+    {
+        var fixedBoosts = new List<string>();
+        var slots = new List<(string Id, string Kind, List<string> Options)>();
+        var flaws = new List<string>();
+        string? widenedId = null, widenedDefault = null;
+        var listed = entry.Properties.GetValueOrDefault(rules.Property);
+        var words = listed is string single ? new List<string> { single } : (listed as IEnumerable<object>)?.Select(o => o?.ToString() ?? "").ToList() ?? new List<string>();
+        var number = 0;
+
+        // The key boost, widened: the word that names what the entry's own key attribute names also offers what the other entry (a subclass) allows.
+        var widen = new List<string>();
+        var keyOptions = new List<string>();
+        if (source.KeyAlso is { } keyAlso)
+        {
+            keyOptions = AttributesNamedIn(AttributeWords(entry.Properties.GetValueOrDefault(keyAlso.Property)));
+            widen = AttributesNamedIn(AttributeWords(ReferencedEntry(keyAlso.Field, sheet)?.Properties.GetValueOrDefault(keyAlso.Property)));
+        }
+
+        foreach (var word in words.Select(w => w.Trim()).Where(w => w.Length > 0))
+        {
+            if (word.StartsWith('-')) { if (MatchAttribute(word[1..].Trim()) is { } flaw) flaws.Add(flaw.Key); continue; }
+            if (word.Equals("free", StringComparison.OrdinalIgnoreCase)) { slots.Add(("b" + ++number, BoostKinds.Free, AllAttributeKeys())); continue; }
+            var options = word.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(MatchAttribute).OfType<AttributeDefinition>().Select(a => a.Key).Distinct().ToList();
+            var widened = false;
+            if (widen.Count > 0 && keyOptions.Count > 0 && options.Count > 0 && options.Count == keyOptions.Count && !options.Except(keyOptions).Any())
+            {
+                options = options.Concat(widen).Distinct().ToList();
+                widen = new List<string>(); // the first matching word only
+                widened = options.Count > 1;
+            }
+
+            if (options.Count == 1) fixedBoosts.Add(options[0]);
+            else if (options.Count > 1)
+            {
+                slots.Add(("b" + ++number, BoostKinds.OneOf, options));
+                if (widened && keyOptions.Count == 1) { widenedId = "b" + number; widenedDefault = keyOptions[0]; }
+            }
+        }
+
+        return (fixedBoosts, slots, flaws, widenedId, widenedDefault);
+    }
+
     private List<string> AllAttributeKeys() => system.Attributes.Select(a => a.Key).ToList();
+
+    /// <summary>The attribute words a property holds: each word of a list, or the one text, with a word written <c>a|b</c> read as two (a key attribute that is a choice).</summary>
+    private static List<object> AttributeWords(object? listed)
+    {
+        var words = listed == null ? new List<string>() : listed is not string and IEnumerable<object> list ? list.Select(o => o?.ToString() ?? "").ToList() : new List<string> { listed.ToString() ?? "" };
+        return words.SelectMany(w => w.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Cast<object>().ToList();
+    }
 
     private int BoostLevel(IReadOnlyDictionary<string, object> sheet)
     {

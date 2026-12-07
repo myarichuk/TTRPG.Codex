@@ -609,6 +609,16 @@ public class SkillRules
     /// <summary>The property on that entry listing the skills it grants. Default <c>skillProficiencies</c>.</summary>
     public string BackgroundProperty { get; set; } = "skillProficiencies";
 
+    /// <summary>Whether a word of that list written <c>a|b</c> (or <c>a|b|c</c>) is a choice among those skills, left to the player as a pick of the first rank
+    /// (stored as the choices of a feature are: <c>choice__{entryId}__background-skills</c>, with <c>-2</c>, <c>-3</c> for a second and third such word). Off by
+    /// default, and then a word that names no skill grants nothing. A skill the entry or the first class already trains (a fixed grant read before the pick) is not offered.</summary>
+    public bool BackgroundChoices { get; set; }
+
+    /// <summary>Whether a skill that two sources both make trained is a warning on the sheet. The book's rule gives the second source's training to another skill
+    /// of the player's choice instead; the sheet has no shape for moving it, so it says so and the player ticks the other skill themself. The sources that count
+    /// are the background, a feature's fixed grant and a choice, each at the first rank; a rank step up (a raise) does not. Off by default.</summary>
+    public bool WarnRepeatedTraining { get; set; }
+
     /// <summary>The first class's property saying how many skills it lets a character choose: a number, or text whose first
     /// number is it ("Choose 2: Acrobatics, …"). More chosen than that (beyond the background's) is a warning, since a
     /// species or feat may grant more.</summary>
@@ -1021,6 +1031,23 @@ public class AttributeRules
 
     /// <summary>The rules of the "boosts" method; required when <c>methods</c> offers it.</summary>
     public BoostRules? Boosts { get; set; }
+
+    /// <summary>A range the character's modifiers should stay in while the character is at the given level: one outside it is a warning, never a block. Not set: no range is checked.</summary>
+    public AttributeRange? Range { get; set; }
+}
+
+/// <summary>The range of an attribute modifier at the start of play (<c>sheetRules.attributes.range</c>): at <see cref="Level"/> or below, a modifier lower than <see cref="Min"/> or higher
+/// than <see cref="Max"/> is a warning. Read on the modifier scale whatever the system's attributes are (a score is turned into its modifier), and not on a creature that prints its numbers.</summary>
+public class AttributeRange
+{
+    /// <summary>The highest level the range holds at. Default 1.</summary>
+    public int Level { get; set; } = 1;
+
+    /// <summary>The lowest modifier. Required.</summary>
+    public int? Min { get; set; }
+
+    /// <summary>The highest modifier. Required.</summary>
+    public int? Max { get; set; }
 }
 
 /// <summary>
@@ -1258,6 +1285,12 @@ public class BoostSource
     /// source's other choices (<c>boost__{key}__{entryId}.flaws</c>, one attribute each), lower that attribute, and give nothing back.
     /// No attribute takes two flaws from the source, the entry's own included. Default false.</summary>
     public bool VoluntaryFlaws { get; set; }
+
+    /// <summary>Optional, field sources only: another entry may add attributes to the source's key boost. <c>{ field: subclass, property: keyAttribute }</c>: the boost word of this source's entry that
+    /// equals its own <c>keyAttribute</c> (the same <see cref="FieldProperty.Property"/> read on the entry the source's <see cref="Field"/> names; a class's boost <c>dex</c> beside its key
+    /// attribute <c>dex</c>, or <c>str|dex</c> beside <c>str|dex</c>) becomes a choice that also offers the attributes the other entry's property names (a rogue's racket that allows Strength).
+    /// While the other entry names none, the boost is as it was. Only one word is widened, the first that matches; a stored pick that the new options leave out is a violation, as any pick is.</summary>
+    public FieldProperty? KeyAlso { get; set; }
 }
 
 /// <summary>The trade a source allows: give up <see cref="Fixed"/> of its fixed boosts, get <see cref="Free"/> free ones.</summary>
@@ -1337,6 +1370,10 @@ public class ListRule
 
     /// <summary>Candidate property that, when true, lets the same entry be picked more than once.</summary>
     public string? RepeatableProperty { get; set; }
+
+    /// <summary>The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives
+    /// its features once, from the other list, not as a second copy. Null (the default): a feat in two lists is two copies, as it always was.</summary>
+    public string? Within { get; set; }
 }
 
 /// <summary>
@@ -1373,7 +1410,9 @@ public class RuleCondition
     public string? ContainsNameOfField { get; set; }
 
     /// <summary>Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case
-    /// (a spell whose <c>traditions</c> hold the <c>tradition</c> of the chosen class). Fails while nothing is chosen.</summary>
+    /// (a spell whose <c>traditions</c> hold the <c>tradition</c> of the chosen class). Fails while nothing is chosen. The property read may hold a list: any of its names will do,
+    /// and a <see cref="FieldProperty.Also"/> adds the names of a second entry's property (a feat whose <c>traits</c> hold one of the chosen ancestry's <c>traits</c> or one of the chosen
+    /// heritage's <c>grantsTraits</c>).</summary>
     public FieldProperty? ContainsPropertyOfField { get; set; }
 
     /// <summary>Candidate list property contains this constant (<c>classes</c> contains <c>Warlock</c>), by name or id, ignoring case.
@@ -1409,6 +1448,16 @@ public class FieldProperty
     /// <summary>Optional fallback, read only by <c>containsPropertyOfField</c>: when the entry above has no value for its property, this field and property are read instead
     /// (a witch's spells are of her patron's tradition, a spellcaster's of her class's).</summary>
     public FieldProperty? Or { get; set; }
+
+    /// <summary>Optional addition, read by <c>containsPropertyOfField</c>, <c>ranked[].attributeFrom</c> and a boost source's <c>keyAlso</c>: the names this field and property hold are
+    /// joined to the first's (not read instead, as <see cref="Or"/> is). A property may hold one word or a list of words (and, for the two attribute readers, a word written <c>a|b</c> is two attributes). A feat of a
+    /// character whose ancestry holds <c>traits: [dwarf]</c> and whose heritage holds <c>grantsTraits: [elf]</c> is of the ancestry by either; a rogue's racket that allows a second
+    /// key attribute adds it to the class's.</summary>
+    public FieldProperty? Also { get; set; }
+
+    /// <summary>Optional, read by <c>containsPropertyOfField</c> only: words of the property that do not count (an ancestry's creature types, <c>humanoid</c> and <c>plant</c>, are traits that
+    /// say what it is, not which ancestry a feat belongs to). Compared without regard to case.</summary>
+    public List<string> Except { get; set; } = new();
 }
 
 /// <summary>

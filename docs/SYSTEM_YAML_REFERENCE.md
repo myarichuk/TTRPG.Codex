@@ -422,6 +422,7 @@ How ability scores are generated and adjusted.
 | `bonuses` | [BonusRules](#bonusrules) | Bonuses granted by a referenced entry (a background's "+2/+1 among these abilities"). |
 | `increases` | [IncreaseRules](#increaserules) | Score increases granted by entries picked in a list (an Ability Score Improvement feat). |
 | `boosts` | [BoostRules](#boostrules) | The rules of the "boosts" method; required when `methods` offers it. |
+| `range` | [AttributeRange](#attributerange) | A range the character's modifiers should stay in while the character is at the given level: one outside it is a warning, never a block. Not set: no range is checked. |
 
 ## PointBuyRules
 
@@ -481,6 +482,7 @@ One source of boosts: the entry a sheet field refers to, or a level milestone wi
 | `free` | whole number | How many free boosts a milestone gives. Default 0. |
 | `trade` | [BoostTrade](#boosttrade) | Optional: the player may give up some of the source's fixed boosts for free ones. |
 | `voluntaryFlaws` | true or false | Optional, field sources only: the player may add flaws of their own on top of the entry's. They are stored beside the source's other choices (`boost__{key}__{entryId}.flaws`, one attribute each), lower that attribute, and give nothing back. No attribute takes two flaws from the source, the entry's own included. Default false. |
+| `keyAlso` | [FieldProperty](#fieldproperty) | Optional, field sources only: another entry may add attributes to the source's key boost. `{ field: subclass, property: keyAttribute }`: the boost word of this source's entry that equals its own `keyAttribute` (the same Property read on the entry the source's Field names; a class's boost `dex` beside its key attribute `dex`, or `str\|dex` beside `str\|dex`) becomes a choice that also offers the attributes the other entry's property names (a rogue's racket that allows Strength). While the other entry names none, the boost is as it was. Only one word is widened, the first that matches; a stored pick that the new options leave out is a violation, as any pick is. |
 
 ## BoostTrade
 
@@ -491,6 +493,28 @@ The trade a source allows: give up Fixed of its fixed boosts, get Free free ones
 | `fixed` | whole number | How many fixed boosts are given up. Default 2. |
 | `free` | whole number | How many free boosts come back. Default 1. |
 | `flaws` | text (a number is text too) | What happens to the source's flaws once the trade is made: `keep` (they still apply) or `drop` (the trade replaces the boosts and the flaws both). Default `keep`. |
+
+## FieldProperty
+
+A property of the entry a sheet field references: `{ field: background, property: feat }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | The EntityReference actor field naming the entry. |
+| `property` | text (a number is text too) | The property read from that entry. |
+| `or` | [FieldProperty](#fieldproperty) | Optional fallback, read only by `containsPropertyOfField`: when the entry above has no value for its property, this field and property are read instead (a witch's spells are of her patron's tradition, a spellcaster's of her class's). |
+| `also` | [FieldProperty](#fieldproperty) | Optional addition, read by `containsPropertyOfField`, `ranked[].attributeFrom` and a boost source's `keyAlso`: the names this field and property hold are joined to the first's (not read instead, as Or is). A property may hold one word or a list of words (and, for the two attribute readers, a word written `a\|b` is two attributes). A feat of a character whose ancestry holds `traits: [dwarf]` and whose heritage holds `grantsTraits: [elf]` is of the ancestry by either; a rogue's racket that allows a second key attribute adds it to the class's. |
+| `except` | list of text (a number is text too) | Optional, read by `containsPropertyOfField` only: words of the property that do not count (an ancestry's creature types, `humanoid` and `plant`, are traits that say what it is, not which ancestry a feat belongs to). Compared without regard to case. |
+
+## AttributeRange
+
+The range of an attribute modifier at the start of play (`sheetRules.attributes.range`): at Level or below, a modifier lower than Min or higher than Max is a warning. Read on the modifier scale whatever the system's attributes are (a score is turned into its modifier), and not on a creature that prints its numbers.
+
+| Key | Type | What it is |
+|---|---|---|
+| `level` | whole number | The highest level the range holds at. Default 1. |
+| `min` | whole number | The lowest modifier. Required. |
+| `max` | whole number | The highest modifier. Required. |
 
 ## DerivedField
 
@@ -529,7 +553,7 @@ One condition on a candidate entry. Exactly one comparison is set; Property name
 | `orEmpty` | true or false | With EqualsField: a candidate whose property is empty (absent, null or blank text; an empty list is not read as empty) is allowed too, so an entry that names no owner is open to every owner (a heritage with no ancestry). |
 | `equalsPropertyOfField` | [FieldProperty](#fieldproperty) | Candidate value equals a property of the entry a sheet field references (e.g. the feat named by the chosen background). |
 | `containsNameOfField` | text (a number is text too) | Candidate list property contains the display name of the entry a sheet field references. |
-| `containsPropertyOfField` | [FieldProperty](#fieldproperty) | Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case (a spell whose `traditions` hold the `tradition` of the chosen class). Fails while nothing is chosen. |
+| `containsPropertyOfField` | [FieldProperty](#fieldproperty) | Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case (a spell whose `traditions` hold the `tradition` of the chosen class). Fails while nothing is chosen. The property read may hold a list: any of its names will do, and a Also adds the names of a second entry's property (a feat whose `traits` hold one of the chosen ancestry's `traits` or one of the chosen heritage's `grantsTraits`). |
 | `contains` | text (a number is text too) | Candidate list property contains this constant (`classes` contains `Warlock`), by name or id, ignoring case. ContainsNameOfField does the same with the name of the entry a sheet field references. |
 | `containsChoice` | text (a number is text too) | Candidate list property contains a value picked in another choice of the same feature (an entry choice's `where`: the spell list a Magic Initiate picked). Fails while that choice has no pick, so what depends on it offers nothing yet. |
 | `equalsChoice` | text (a number is text too) | Candidate value equals a value picked in another choice of the same feature. Fails while that choice has no pick. |
@@ -537,16 +561,6 @@ One condition on a candidate entry. Exactly one comparison is set; Property name
 | `gteField` | text (a number is text too) | Candidate numeric value >= this numeric sheet field. A candidate without the property passes. |
 | `lteLookup` | [LookupRule](#lookuprule) | Candidate numeric value <= a value looked up in a referenced entry's table. |
 | `message` | text (a number is text too) | Shown when the condition fails. |
-
-## FieldProperty
-
-A property of the entry a sheet field references: `{ field: background, property: feat }`.
-
-| Key | Type | What it is |
-|---|---|---|
-| `field` | text (a number is text too) | The EntityReference actor field naming the entry. |
-| `property` | text (a number is text too) | The property read from that entry. |
-| `or` | [FieldProperty](#fieldproperty) | Optional fallback, read only by `containsPropertyOfField`: when the entry above has no value for its property, this field and property are read instead (a witch's spells are of her patron's tradition, a spellcaster's of her class's). |
 
 ## LookupRule
 
@@ -574,6 +588,7 @@ A list of entries picked on the sheet (`sheetRules.lists`): spells, feats, fight
 | `maxCount` | [CountRule](#countrule) | How many may be picked. Null: any number. |
 | `category` | text (a number is text too) | A group heading for the list. Translated with the system's other headings, but this version does not group lists by it. |
 | `repeatableProperty` | text (a number is text too) | Candidate property that, when true, lets the same entry be picked more than once. |
+| `within` | text (a number is text too) | The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy. Null (the default): a feat in two lists is two copies, as it always was. |
 
 ## CountRule
 
@@ -830,6 +845,8 @@ A limit on what is carried that brings a condition (Encumbered).
 | `savingThrowsProperty` | text (a number is text too) | The class entry property listing the attributes (keys, abbreviations or labels) whose saving throws are proficient. Default `savingThrows`. |
 | `backgroundField` | text (a number is text too) | The sheet field naming the entry that grants skills on its own (a background). Default `background`. |
 | `backgroundProperty` | text (a number is text too) | The property on that entry listing the skills it grants. Default `skillProficiencies`. |
+| `backgroundChoices` | true or false | Whether a word of that list written `a\|b` (or `a\|b\|c`) is a choice among those skills, left to the player as a pick of the first rank (stored as the choices of a feature are: `choice__{entryId}__background-skills`, with `-2`, `-3` for a second and third such word). Off by default, and then a word that names no skill grants nothing. A skill the entry or the first class already trains (a fixed grant read before the pick) is not offered. |
+| `warnRepeatedTraining` | true or false | Whether a skill that two sources both make trained is a warning on the sheet. The book's rule gives the second source's training to another skill of the player's choice instead; the sheet has no shape for moving it, so it says so and the player ticks the other skill themself. The sources that count are the background, a feature's fixed grant and a choice, each at the first rank; a rank step up (a raise) does not. Off by default. |
 | `classChoicesProperty` | text (a number is text too) | The first class's property saying how many skills it lets a character choose: a number, or text whose first number is it ("Choose 2: Acrobatics, …"). More chosen than that (beyond the background's) is a warning, since a species or feat may grant more. |
 | `list` | list of [SkillDefinition](#skilldefinition) | The skills, in the order the sheet shows them. |
 | `passives` | list of [PassiveRule](#passiverule) | Scores worked out from a skill's bonus (passive Perception). |

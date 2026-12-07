@@ -1766,6 +1766,10 @@
         "boosts": {
           "$ref": "#/$defs/BoostRules",
           "description": "The rules of the \"boosts\" method; required when `methods` offers it."
+        },
+        "range": {
+          "$ref": "#/$defs/AttributeRange",
+          "description": "A range the character's modifiers should stay in while the character is at the given level: one outside it is a warning, never a block. Not set: no range is checked."
         }
       },
       "additionalProperties": false
@@ -1961,6 +1965,10 @@
         "voluntaryFlaws": {
           "type": "boolean",
           "description": "Optional, field sources only: the player may add flaws of their own on top of the entry's. They are stored beside the source's other choices (`boost__{key}__{entryId}.flaws`, one attribute each), lower that attribute, and give nothing back. No attribute takes two flaws from the source, the entry's own included. Default false."
+        },
+        "keyAlso": {
+          "$ref": "#/$defs/FieldProperty",
+          "description": "Optional, field sources only: another entry may add attributes to the source's key boost. `{ field: subclass, property: keyAttribute }`: the boost word of this source's entry that equals its own `keyAttribute` (the same Property read on the entry the source's Field names; a class's boost `dex` beside its key attribute `dex`, or `str|dex` beside `str|dex`) becomes a choice that also offers the attributes the other entry's property names (a rogue's racket that allows Strength). While the other entry names none, the boost is as it was. Only one word is widened, the first that matches; a stored pick that the new options leave out is a violation, as any pick is."
         }
       },
       "additionalProperties": false
@@ -1984,6 +1992,67 @@
             "boolean"
           ],
           "description": "What happens to the source's flaws once the trade is made: `keep` (they still apply) or `drop` (the trade replaces the boosts and the flaws both). Default `keep`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "FieldProperty": {
+      "description": "A property of the entry a sheet field references: `{ field: background, property: feat }`.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The EntityReference actor field naming the entry."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The property read from that entry."
+        },
+        "or": {
+          "$ref": "#/$defs/FieldProperty",
+          "description": "Optional fallback, read only by `containsPropertyOfField`: when the entry above has no value for its property, this field and property are read instead (a witch's spells are of her patron's tradition, a spellcaster's of her class's)."
+        },
+        "also": {
+          "$ref": "#/$defs/FieldProperty",
+          "description": "Optional addition, read by `containsPropertyOfField`, `ranked[].attributeFrom` and a boost source's `keyAlso`: the names this field and property hold are joined to the first's (not read instead, as Or is). A property may hold one word or a list of words (and, for the two attribute readers, a word written `a|b` is two attributes). A feat of a character whose ancestry holds `traits: [dwarf]` and whose heritage holds `grantsTraits: [elf]` is of the ancestry by either; a rogue's racket that allows a second key attribute adds it to the class's."
+        },
+        "except": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Optional, read by `containsPropertyOfField` only: words of the property that do not count (an ancestry's creature types, `humanoid` and `plant`, are traits that say what it is, not which ancestry a feat belongs to). Compared without regard to case."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AttributeRange": {
+      "description": "The range of an attribute modifier at the start of play (`sheetRules.attributes.range`): at Level or below, a modifier lower than Min or higher than Max is a warning. Read on the modifier scale whatever the system's attributes are (a score is turned into its modifier), and not on a creature that prints its numbers.",
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "description": "The highest level the range holds at. Default 1."
+        },
+        "min": {
+          "type": "integer",
+          "description": "The lowest modifier. Required."
+        },
+        "max": {
+          "type": "integer",
+          "description": "The highest modifier. Required."
         }
       },
       "additionalProperties": false
@@ -2117,7 +2186,7 @@
         },
         "containsPropertyOfField": {
           "$ref": "#/$defs/FieldProperty",
-          "description": "Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case (a spell whose `traditions` hold the `tradition` of the chosen class). Fails while nothing is chosen."
+          "description": "Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case (a spell whose `traditions` hold the `tradition` of the chosen class). Fails while nothing is chosen. The property read may hold a list: any of its names will do, and a Also adds the names of a second entry's property (a feat whose `traits` hold one of the chosen ancestry's `traits` or one of the chosen heritage's `grantsTraits`)."
         },
         "contains": {
           "type": [
@@ -2170,33 +2239,6 @@
             "boolean"
           ],
           "description": "Shown when the condition fails."
-        }
-      },
-      "additionalProperties": false
-    },
-    "FieldProperty": {
-      "description": "A property of the entry a sheet field references: `{ field: background, property: feat }`.",
-      "type": "object",
-      "properties": {
-        "field": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "The EntityReference actor field naming the entry."
-        },
-        "property": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "The property read from that entry."
-        },
-        "or": {
-          "$ref": "#/$defs/FieldProperty",
-          "description": "Optional fallback, read only by `containsPropertyOfField`: when the entry above has no value for its property, this field and property are read instead (a witch's spells are of her patron's tradition, a spellcaster's of her class's)."
         }
       },
       "additionalProperties": false
@@ -2310,6 +2352,14 @@
             "boolean"
           ],
           "description": "Candidate property that, when true, lets the same entry be picked more than once."
+        },
+        "within": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy. Null (the default): a feat in two lists is two copies, as it always was."
         }
       },
       "additionalProperties": false
@@ -3432,6 +3482,14 @@
             "boolean"
           ],
           "description": "The property on that entry listing the skills it grants. Default `skillProficiencies`."
+        },
+        "backgroundChoices": {
+          "type": "boolean",
+          "description": "Whether a word of that list written `a|b` (or `a|b|c`) is a choice among those skills, left to the player as a pick of the first rank (stored as the choices of a feature are: `choice__{entryId}__background-skills`, with `-2`, `-3` for a second and third such word). Off by default, and then a word that names no skill grants nothing. A skill the entry or the first class already trains (a fixed grant read before the pick) is not offered."
+        },
+        "warnRepeatedTraining": {
+          "type": "boolean",
+          "description": "Whether a skill that two sources both make trained is a warning on the sheet. The book's rule gives the second source's training to another skill of the player's choice instead; the sheet has no shape for moving it, so it says so and the player ticks the other skill themself. The sources that count are the background, a feature's fixed grant and a choice, each at the first rank; a rank step up (a raise) does not. Off by default."
         },
         "classChoicesProperty": {
           "type": [

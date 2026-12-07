@@ -53,6 +53,15 @@ actorFields:
   - { key: faithTaboos, label: Taboos,      type: LongText, category: Faith, description: "What the faith forbids, in your own words." }
   - { key: armorClass,  label: Armor Class, type: Number,          defaultValue: 10, category: Combat }
   - { key: ancestrySpeed, label: Ancestry speed, type: Number,     defaultValue: 0, category: Combat, description: "Copied from your ancestry when you choose it, in feet; 0 when the ancestry gives none (the speed is then 25)." }
+  # What the ancestry's box prints besides its numbers (rules entry `ancestry-entries`: Size, Languages), copied once when the ancestry is chosen (sheetRules.inherits). The size is shown and has no effect on the sheet's numbers.
+  # The picks of languages beyond the fixed ones are free text: the sheet has no list of the book's languages (the pack holds none), so it shows how many may be chosen (the derived value `languagesToChoose`) and checks neither the names nor the count.
+  # The size is a dropdown so it is shown by name in the reader's language (the translation files word each option). The ancestry's own number of extra languages is a field only because the formula of `languagesToChoose` reads it
+  # (a formula reads fields); the number to read is `languagesToChoose` (the ancestry's extra languages and a positive Intelligence modifier). The fixed languages are a tag list of the pack's own words (lowercase, as the pack writes them): a tag
+  # list is one text box, which has no label per word, so they are not translated.
+  - { key: ancestrySize,  label: Size, type: Dropdown, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], category: General, description: "Copied from your ancestry when you choose it. Shown only: no rule of the sheet changes with size." }
+  - { key: ancestryLanguages, label: Languages, type: TagList, category: General, description: "The languages every member of your ancestry speaks, copied when you choose it." }
+  - { key: ancestryExtraLanguages, label: Ancestry's extra languages, type: Number, defaultValue: 0, category: General, description: "Copied from your ancestry when you choose it: the languages it lets you choose, before your Intelligence modifier. It is part of Languages to choose, which is the number to read." }
+  - { key: chosenLanguages, label: Chosen languages, type: TagList, category: General, description: "The languages you chose beyond your ancestry's. Typed in: the sheet shows how many you may choose (Languages to choose) and checks neither the names nor how many you typed." }
 
 fieldRoles:
   level: level
@@ -83,7 +92,7 @@ entityTypes:
     fields:
       - { key: ancestry, label: Ancestry, type: EntityReference, targetEntityType: ancestry, description: "The ancestry this heritage can be picked with. Empty: a versatile heritage, which any ancestry may take." }
       - { key: traits,   label: Traits,   type: TagList, description: "Trait keys, as the Library's trait entries name them; the rarity word is one." }
-      - { key: grantsTraits, label: Granted traits, type: TagList, description: "Trait keys the heritage adds to its owner (a mixed-ancestry heritage adds its parent ancestry's). Not read by the sheet yet." }
+      - { key: grantsTraits, label: Granted traits, type: TagList, description: "Trait keys the heritage adds to its owner (a mixed-ancestry heritage adds its parent ancestry's). The sheet's ancestry feats list also offers the feats that carry one of them." }
   - type: background
     label: Background
     pluralLabel: Backgrounds
@@ -101,7 +110,7 @@ entityTypes:
     folder: classes
     fields:
       - { key: hp,           label: Hit points per level, type: Number, description: "Added at 1st level and at every level after it, with the Constitution modifier." }
-      - { key: keyAttribute, label: Key attribute,        type: Text, description: "The attribute the class cares about most and its class DC uses. a|b is a choice between two; the class DC takes the higher modifier." }
+      - { key: keyAttribute, label: Key attribute,        type: Text, description: "The attribute the class cares about most and its class DC uses. a|b is a choice between two; the class DC uses the one the class's boost went to (the higher modifier of the two when the scores are typed in)." }
       - { key: boosts,       label: Attribute boosts,     type: TagList, description: "The boost the class gives: a word is a fixed boost, a|b one of two." }
       - { key: savingThrows, label: Saves trained,        type: TagList, description: "The saving throws the class starts trained in, by attribute (con for Fortitude, dex for Reflex, wis for Will). Higher ranks are grants of the features." }
       - { key: extraSkills,  label: Extra skills,         type: Number, description: "How many more skills the class trains, plus the Intelligence modifier when it is positive. Shown, not computed." }
@@ -120,7 +129,7 @@ entityTypes:
     filterFields: [class]
     fields:
       - { key: class,        label: Class,         type: EntityReference, targetEntityType: class, description: "The class this choice belongs to." }
-      - { key: keyAttribute, label: Key attribute, type: Text, description: "A key attribute the choice allows besides the class's (the class DC and the boost do not read it)." }
+      - { key: keyAttribute, label: Key attribute, type: Text, description: "A key attribute the choice allows besides the class's (rules entry class-key-attribute). The class's boost may go to it, and the class DC uses the attribute the boost went to." }
       # A class whose choice decides the tradition (a witch's patron) leaves the class's own `tradition` empty and writes it here; the sheet's spell lists read the class's, else the subclass's.
       - { key: tradition,    label: Tradition,     type: Dropdown, options: [arcane, divine, occult, primal], description: "The tradition of the spells a character of this choice casts, for a class that leaves its own empty. The sheet's spells and cantrips are those whose traditions hold it." }
       - { key: features,     label: Features,      type: Collection, description: "One row per feature: name, level (1 when none), description, and grants (adds) to the sheet's ranked lists." }
@@ -738,12 +747,18 @@ sheetRules:
   # `familiarAbilities`, and the familiar kind reads the total through its link. Hidden: a character without a familiar has no use for it on the sheet.
   derived:
     - { key: familiarAbilities, label: Extra familiar abilities, formula: "0", signed: false, hidden: true }
+    # The languages a character may choose beyond the ancestry's own (rules entries `ancestry-entries` and `languages`: "a number of additional languages equal to your Intelligence modifier" when it is positive;
+    # the ancestry's own extra number, which only the human has, is added; rules entry `intelligence`).
+    - { key: languagesToChoose, label: Languages to choose, formula: "ancestryExtraLanguages + max(0, mod(int))", signed: false }
 
   # Attributes: typed in, or built from boosts. Each source gives boosts to different attributes (an ancestry's own, the class's, and
   # four free ones at levels 1, 5, 10, 15 and 20); a boost is +1 to the modifier, but from +4 it is half of that.
   attributes:
     methods: [manual, boosts]
     default: manual
+    # At 1st level no modifier is lower than -1 or higher than +4 (rules entries `attribute-boosts`: "At 1st level, a character can never have any attribute modifier that's higher than +4", and
+    # `step-6-finish-attribute-modifiers`: "no attribute modifier lower than -1 or higher than +4"). A warning, not a block: a table may allow more, and a typed-in sheet is not built from boosts.
+    range: { level: 1, min: -1, max: 4 }
     boosts:
       label: Boosts
       sources:
@@ -753,7 +768,9 @@ sheetRules:
         - { key: ancestry, label: Ancestry, field: ancestry, trade: { fixed: 2, free: 1, flaws: drop }, voluntaryFlaws: true }
         # The background gives two boosts: one of two attributes it names and one free (the entry's `boosts`, as an ancestry's are).
         - { key: background, label: Background, field: background }
-        - { key: class,    label: Class,    field: class }
+        # The class's boost goes to its key attribute (rules entry `class-key-attribute`: "they gain an attribute boost to their key attribute modifier"). A racket that allows another key attribute (the rogue's class
+        # holds `dex`; the subclass entries `ruffian` (`str`), `mastermind` (`int`) and `scoundrel` (`cha`) each say "You can choose ... as your key attribute") widens that one boost into a choice: `keyAlso`.
+        - { key: class,    label: Class,    field: class, keyAlso: { field: subclass, property: keyAttribute } }
         # The step that finishes the 1st-level build: four free boosts, each to a different modifier.
         - { key: lvl1,     label: Level 1,  level: 1,  free: 4 }
         - { key: lvl5,     label: Level 5,  level: 5,  free: 4 }
@@ -762,10 +779,11 @@ sheetRules:
         - { key: lvl20,    label: Level 20, level: 20, free: 4 }
 
   # Choosing an ancestry copies its speed onto the sheet once; the character's speed reads it. Only the ancestry's own number: a heritage's or a feat's change to it is not modelled.
+  # Its size (text), its fixed languages (a list) and the number of languages it lets a character choose are copied the same way (rules entry `ancestry-entries`); the size is shown only.
   inherits:
     - field: ancestry
       appliedKey: ancestryApplied
-      copy: { speed: ancestrySpeed }
+      copy: { speed: ancestrySpeed, size: ancestrySize, languages: ancestryLanguages, extraLanguages: ancestryExtraLanguages }
 
   inventory:
     key: inventory
@@ -821,7 +839,8 @@ sheetRules:
   # publish their scores as values under their own keys; armor and weapons hold one rank per category and publish nothing.
   ranked:
     - { key: perception, label: Perception, ranksOf: skills, attribute: wis, publish: true }
-    - { key: classDc, label: Class DC, ranksOf: skills, base: 10, attributeFrom: { field: class, property: keyAttribute }, publish: true }
+    # The class DC runs on the class's key attribute. A key attribute that is a choice (`str|dex`), and the one a subclass may add (a rogue's racket), count as a choice: the DC uses the one the class's boost went to (rules entry `class-key-attribute`); with scores typed in, or no boost placed yet, the higher modifier of them.
+    - { key: classDc, label: Class DC, ranksOf: skills, base: 10, attributeFrom: { field: class, property: keyAttribute, also: { field: subclass, property: keyAttribute } }, publish: true }
     # A spellcaster's spell attack modifier and spell DC share one rank (the book's classes grant both together) and run on the class's key attribute, which the class's text says. A class that casts
     # no spells has no rank in them: they show the attribute alone.
     - { key: spellAttack, label: Spell attack, ranksOf: skills, attributeFrom: { field: class, property: keyAttribute }, publish: true }
@@ -911,6 +930,12 @@ sheetRules:
   # Ranks: trained, expert, master, legendary, worth the level plus 2, 4, 6, 8. An untrained skill adds its attribute alone.
   skills:
     label: Skills
+    # The background trains skills (rules entries `backgrounds`, `initial-proficiencies`): its `skills` words are skill keys, and a word `a|b` is a choice between those skills, picked by the player and stored as
+    # any choice is. A skill that two sources make trained is a warning: the book has the second one train another skill of the player's choice instead (rules entries `backgrounds`, `skills`,
+    # `step-7-record-class-details`), which the sheet cannot move for the player, so it says so and the player ticks the other skill. The background's Lore subject is text (the sheet has no Lore skill).
+    backgroundProperty: skills
+    backgroundChoices: true
+    warnRepeatedTraining: true
     list:
       - { key: acrobatics,  label: Acrobatics,  attribute: dex }
       - { key: arcana,      label: Arcana,      attribute: int }
@@ -956,6 +981,17 @@ sheetRules:
     - key: feats
       label: Feats
       targetEntityType: feat
+    # The ancestry feats a character may take: those that carry a trait of the chosen ancestry (an ancestry feat's trait line holds the ancestry's key) or a trait the chosen heritage adds (`grantsTraits`: a half-elf's
+    # heritage adds elf and half-elf; a versatile heritage's own feats carry its key). Rules entries `ancestry-entries` ("Ancestry Feats") and `playing-a-versatile-heritage` ("you can choose from those available to your
+    # ancestry as well as those specific to your versatile heritage"). The `feats` list above is not narrowed, so a feat of any kind still goes there; this one is the narrowed picker. Not checked: the feat's level
+    # against the character's, and how many a character has (feat slots are not counted, section 22).
+    - key: ancestryFeats
+      label: Ancestry feats
+      description: Only feats of your ancestry, and of your heritage when it adds a trait.
+      targetEntityType: feat
+      within: feats
+      where:
+        - { property: traits, containsPropertyOfField: { field: ancestry, property: traits, except: [humanoid, plant], also: { field: heritage, property: grantsTraits } }, message: "not a feat of your ancestry or heritage." }
     # Spellcasting: the cantrips and spells of the class's tradition (the spell's `traditions` hold the class's `tradition`), the spells no higher than the highest rank the class has a slot for at the
     # character's level, and the counts of the class's table. A class that casts none offers nothing.
     - key: cantrips
@@ -1010,6 +1046,7 @@ sheetRules:
     - { field: subclass, property: features, byField: level }
     - { field: faith, property: features, byField: level }
     - { list: feats }
+    - { list: ancestryFeats }
 
 # The play-time half: a DC and a speed the kind owns, and trinkets whose modifiers reach them through the kind's own feature source.
 sheetKinds:

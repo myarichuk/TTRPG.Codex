@@ -452,6 +452,8 @@
   <data name="Actor.Rule.BoostCant" xml:space="preserve"><value>{0}: {1} is not one of the choices for this boost.</value></data>
   <data name="Actor.Rule.BoostTrade" xml:space="preserve"><value>{0}: to trade, give up exactly {1} of its fixed boosts.</value></data>
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: {1} can take only one flaw.</value></data>
+  <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: at level {1}, a modifier runs from {2} to {3}, and this one is {4}.</value></data>
+  <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: trained by more than one source ({1}). You become trained in another skill of your choice instead, so tick another skill.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: {1} isn't trained with {2}. Without training you have disadvantage on checks, attacks and saves that use Strength or Dexterity, and can't cast spells.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: needs Strength {1}, or your Speed drops by 10 feet.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: gives disadvantage on Stealth checks.</value></data>

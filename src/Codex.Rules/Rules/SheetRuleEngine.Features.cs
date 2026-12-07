@@ -359,9 +359,12 @@ public sealed partial class SheetRuleEngine
             {
                 var list = rules.Lists.FirstOrDefault(l => l.Key == source.List);
                 if (list == null) continue;
+                // A list that narrows another (`within`): what is picked in both is one feat, given by the other list.
+                var wider = list.Within == null ? null : RawList(sheet, list.Within).Select(p => ParsePick(p).Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 foreach (var raw in RawList(sheet, list.Key))
                 {
                     if (resolver.Resolve(list.TargetEntityType, ParsePick(raw).Id) is not { } entry) continue;
+                    if (wider != null && wider.Contains(entry.Id)) continue;
                     // The second Skilled is copy 2: what it asks the player to choose is stored apart from the first's.
                     var copy = copies[entry.Id] = copies.GetValueOrDefault(entry.Id) + 1;
                     AddFeatures(found, source, entry, views[0], sheet, collected, copy);

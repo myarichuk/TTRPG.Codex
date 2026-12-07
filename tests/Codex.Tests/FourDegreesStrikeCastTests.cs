@@ -63,7 +63,8 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
     private SheetAction Strike(Dictionary<string, object> sheet, string weapon)
     {
         var evaluation = Engine().Recompute(sheet);
-        Assert.Empty(Problems(evaluation));
+        // A Strength of -2 at 1st level (the weak character above) is outside the book's -1 to +4: the range warning is the only thing that may be said.
+        Assert.Empty(Problems(evaluation).Where(p => !p.StartsWith("warning " + SheetRuleEngine.AttributeRangeKey, StringComparison.Ordinal)));
         return evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
     }
 

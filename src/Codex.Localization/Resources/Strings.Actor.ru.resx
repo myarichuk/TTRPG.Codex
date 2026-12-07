@@ -452,6 +452,8 @@
   <data name="Actor.Rule.BoostCant" xml:space="preserve"><value>{0}: «{1}» не подходит для этого повышения.</value></data>
   <data name="Actor.Rule.BoostTrade" xml:space="preserve"><value>{0}: для обмена отдайте ровно столько постоянных повышений: {1}.</value></data>
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: у «{1}» может быть только одна слабость.</value></data>
+  <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: на уровне {1} модификатор должен быть от {2} до {3}, а здесь он равен {4}.</value></data>
+  <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>«{0}»: этот навык дают сразу несколько источников ({1}). Вместо повторного обучения вы обучаетесь другому навыку на ваш выбор: отметьте другой навык.</value></data>
   <data name="Actor.Rule.ArmorUntrained" xml:space="preserve"><value>{0}: класс «{1}» не обучен: {2}. Без обучения у вас помеха при проверках, атаках и спасбросках с Силой или Ловкостью, и вы не можете накладывать заклинания.</value></data>
   <data name="Actor.Rule.ArmorStrength" xml:space="preserve"><value>{0}: требуется Сила {1}, иначе Скорость падает на 10 футов.</value></data>
   <data name="Actor.Rule.ArmorStealth" xml:space="preserve"><value>{0}: даёт помеху при проверках Скрытности.</value></data>

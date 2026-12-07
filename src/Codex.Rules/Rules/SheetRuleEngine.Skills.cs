@@ -159,13 +159,26 @@ public sealed partial class SheetRuleEngine
         foreach (var rule in Rules.Inherits)
         {
             var id = YamlValues.GetString(sheet, rule.Field);
-            if (string.IsNullOrEmpty(id) || string.Equals(YamlValues.GetString(sheet, rule.AppliedKey), id, StringComparison.OrdinalIgnoreCase)) continue;
+            if (string.IsNullOrEmpty(id)) continue;
+            var already = string.Equals(YamlValues.GetString(sheet, rule.AppliedKey), id, StringComparison.OrdinalIgnoreCase);
             var entry = ReferencedEntry(rule.Field, sheet);
             if (entry == null) continue;
             foreach (var (property, key) in rule.Copy)
             {
-                if (entry.Properties.TryGetValue(property, out var value) && value != null) sheet[key] = value;
+                // The entry was applied before: only a copy the sheet does not hold yet is made (a field added since), never over what the player has set.
+                if (already && sheet.ContainsKey(key)) continue;
+                // A list is copied, so the sheet never holds the library entry's own list (an edit of the sheet's would change the entry's).
+                if (entry.Properties.TryGetValue(property, out var value) && value != null)
+                    sheet[key] = value is not string and IEnumerable<object> list ? list.ToList() : value;
+                else if (!already && sheet.ContainsKey(key))
+                {
+                    // A new entry that has no such property: what the last one gave goes, back to the field's own start.
+                    var seed = system.ActorFields.FirstOrDefault(f => f.Key == key) is { } field ? YamlValues.SeedOf(field) : null;
+                    if (seed != null) sheet[key] = seed; else sheet.Remove(key);
+                }
             }
+
+            if (already) continue;
 
             sheet[rule.AppliedKey] = id;
         }

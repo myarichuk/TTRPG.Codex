@@ -342,7 +342,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         static bool Safe(RuleCondition c) =>
             c != null && c.Property != null && (c.In == null || c.In.All(o => o != null)) && Field(c.EqualsPropertyOfField) && Field(c.ContainsPropertyOfField)
             && (c.LteLookup == null || c.LteLookup.Field != null && c.LteLookup.Table != null && c.LteLookup.ByField != null && c.LteLookup.RowKey != null && c.LteLookup.Column != null);
-        static bool Field(FieldProperty? f) => f == null || f.Field != null && f.Property != null && Field(f.Or);
+        static bool Field(FieldProperty? f) => f == null || f.Field != null && f.Property != null && Field(f.Or) && Field(f.Also);
         var types = new List<string>();
         foreach (var constraint in Rules.Constraints)
         {
@@ -722,7 +722,25 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             a => bases[a.Key] + bonuses.GetValueOrDefault(a.Key) + increases.GetValueOrDefault(a.Key));
 
         result.Attributes = new AttributeSummary(method, spent, budget, eligible, bonuses, increases, totals, boostSummary);
+
+        // The range of a modifier at the start of play (a warning: a table may allow more, and a sheet may be typed in before it is built). Read on the modifier scale; a creature that prints its numbers has none.
+        if (rules.Range is { Min: { } min, Max: { } max } range && !printed && BoostLevel(sheet) <= range.Level)
+        {
+            foreach (var attribute in system.Attributes)
+            {
+                var modifier = attribute.ModifierFor(totals[attribute.Key]) ?? 0;
+                if (modifier >= min && modifier <= max) continue;
+                result.Warnings.Add(new RuleViolation(attribute.Key, $"{attribute.Label}: at level {range.Level}, a modifier runs from {SignedText(min)} to {SignedText(max)}, and this one is {SignedText(modifier)}.",
+                    AttributeRangeKey, new object?[] { attribute.Label, range.Level, SignedText(min), SignedText(max), SignedText(modifier) }));
+            }
+        }
     }
+
+    /// <summary>The key of the warning for a modifier outside <see cref="AttributeRules.Range"/>.</summary>
+    public const string AttributeRangeKey = "Actor.Rule.AttributeRange";
+
+    /// <summary>A modifier as it is printed: a sign on every number but zero, and the true minus sign (U+2212) for a negative one.</summary>
+    private static string SignedText(int value) => value > 0 ? "+" + value.ToString(System.Globalization.CultureInfo.InvariantCulture) : value < 0 ? "−" + (-value).ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
 
     private IEnumerable<IncreaseGrant> EvaluateIncreases(IncreaseRules rules, IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
     {
@@ -1332,13 +1350,20 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         if (condition.ContainsPropertyOfField is { } containsProperty)
         {
             // The value comes from the entry the field names; when that entry has none, from the entry of the fallback field (a witch's tradition is her patron's, not her class's).
-            var wanted = ReferencedEntry(containsProperty.Field, sheet)?.Properties.GetValueOrDefault(containsProperty.Property)?.ToString();
-            if (string.IsNullOrEmpty(wanted) && containsProperty.Or is { } fallback)
+            var wanted = WantedNames(ReferencedEntry(containsProperty.Field, sheet)?.Properties.GetValueOrDefault(containsProperty.Property));
+            if (wanted.Count == 0 && containsProperty.Or is { } fallback)
             {
-                wanted = ReferencedEntry(fallback.Field, sheet)?.Properties.GetValueOrDefault(fallback.Property)?.ToString();
+                wanted = WantedNames(ReferencedEntry(fallback.Field, sheet)?.Properties.GetValueOrDefault(fallback.Property));
             }
 
-            return !string.IsNullOrEmpty(wanted) && NamesIn(value).Any(n => n.Equals(wanted, StringComparison.OrdinalIgnoreCase));
+            // What a second entry names counts as well (a heritage's granted traits beside the ancestry's own).
+            if (containsProperty.Also is { } also)
+            {
+                wanted = wanted.Concat(WantedNames(ReferencedEntry(also.Field, sheet)?.Properties.GetValueOrDefault(also.Property))).ToList();
+            }
+
+            if (containsProperty.Except.Count > 0) wanted = wanted.Where(n => !containsProperty.Except.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
+            return wanted.Count > 0 && NamesIn(value).Any(n => wanted.Contains(n, StringComparer.OrdinalIgnoreCase));
         }
 
         if (condition.LteField != null || condition.GteField != null)
@@ -1374,6 +1399,10 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
     /// <summary>The names a candidate's value holds: each element of a list, or the value itself.</summary>
     private static IEnumerable<string> NamesIn(object? value) =>
         value is not string && value is IEnumerable<object> list ? list.Select(o => o?.ToString() ?? string.Empty) : new[] { value?.ToString() ?? string.Empty };
+
+    /// <summary>The names an entry's property holds, to look for in a candidate: the words of a list, or the one word of a text; none for a missing or blank value.</summary>
+    private static List<string> WantedNames(object? value) =>
+        value == null ? new List<string>() : NamesIn(value).Where(n => n.Length > 0).ToList();
 
     private static object? CandidateValue(ContentEntry candidate, string property) => property.ToLowerInvariant() switch
     {
