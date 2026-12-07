@@ -151,7 +151,7 @@
       },
       {
         "title": "Built to take other systems",
-        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the bundled d6 example, is one short file and a few entry files. Rules that need real logic, such as 5E's spell slots and level-ups, take a compiled plugin. Other publishers' content is not included.",
+        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the bundled d6 example, is one short file and a few entry files. Rules that need real logic can be a small sandboxed script, or a compiled plugin. Other publishers' content is not included.",
         "link": { "href": "https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md", "label": "Read the content pack format" }
       },
       {

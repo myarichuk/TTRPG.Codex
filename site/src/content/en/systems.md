@@ -19,10 +19,13 @@ A system is a folder under `content/systems/`. It holds one `system.yaml` and, b
 | `packs/<name>/` | Library entries: classes, talents, spells, monsters, whatever your system has. Each entry is one small YAML file. |
 | `spec.yaml` | Optional. Checks you write, such as "this sheet should work out to 8". |
 
-The app ships with two systems you can read while you work. They are the best examples there are, because they are the real thing:
+The repository has three systems you can read while you work. They are the best examples there are, because they are the real thing:
 
 - the SRD 5.2.1 system: `content/systems/srd5e/system.yaml`
 - the Forged in the Dark SRD system: `content/systems/fitd-srd/system.yaml`
+- the Four Degrees system: `content/systems/four-degrees/system.yaml`, with a small sandboxed script, `rules.js`, for the rules data cannot say
+
+The app's own release includes the first one; a GM installs the others from a zip (see [Load it in the app](#load)).
 
 The snippets below come from them where they fit, and from a small made-up game called **Lantern Run** that we build together.
 
@@ -431,5 +434,5 @@ When you change the rules, raise `version`. The campaign's DM sees what changed 
 
 - The [full `system.yaml` reference](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/SYSTEM_YAML_REFERENCE.md), every key and type.
 - [Systems and content packs](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md), the pack format and how loading and versions work.
-- The two bundled systems, which use almost everything described here.
-- A [new issue](https://github.com/myarichuk/TTRPG.Codex/issues) if a rule you want cannot be written as data yet.
+- The three systems above, which use almost everything described here.
+- A [new issue](https://github.com/myarichuk/TTRPG.Codex/issues) if a rule you want can be written neither as data nor as a small script.
