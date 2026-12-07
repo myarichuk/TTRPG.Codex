@@ -581,6 +581,8 @@
   <data name="Actor.Features.Note" xml:space="preserve"><value>מה שהיכולות מעניקות מחושב מהערכים בספרייה. השימושים מתמלאים מחדש בזמן שכל יכולת מציינת.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>פעולות</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} לפגיעה</value></data>
+  <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>דרגה: {0} (קבוצה: {1})</value></data>
+  <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>דרגה: {0} (נשק מועדף)</value></data>
   <data name="Actor.Actions.Save" xml:space="preserve"><value>הצלת {0}, ד"ק {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>מרפא {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>נזק</value></data>

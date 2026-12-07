@@ -702,6 +702,77 @@ public class RankLookup
     public string Property { get; set; } = string.Empty;
     /// <summary>Armor class only: the key that counts when no body armor is worn.</summary>
     public string? Unarmored { get; set; }
+
+    /// <summary>An action's rank only: features that let the player pick one group of the entries (a weapon group) and raise the rank of that group's
+    /// entries. An entry in the picked group uses the higher of its own key's rank and the group rank for its key. Off when not given.</summary>
+    public RankByGroup? ByGroup { get; set; }
+
+    /// <summary>An action's rank only: features that raise the rank of the one entry a referenced entry names (a faith's favored weapon). The entry uses the
+    /// higher of its own key's rank and that rank. Off when not given.</summary>
+    public RankByEntry? ByEntry { get; set; }
+}
+
+/// <summary>
+/// Group picks that raise an action's rank (<see cref="RankLookup.ByGroup"/>). Each <see cref="From"/> item names a feature the sheet has (a class feature at
+/// its level); once the sheet has it, the player picks one value of <see cref="Property"/> (a weapon group) for it, stored as <c>choice__{entryId}__{choice}</c>
+/// and warned about until made. The entries whose <see cref="Property"/> equals the pick take the item's rank for their key, when that is higher than the
+/// rank they already hold. Nothing is added to a rank the feature's own <c>adds</c> already give: the higher of the two counts.
+/// </summary>
+public class RankByGroup
+{
+    /// <summary>Required: the entry property that names the group (<c>group</c>).</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: the entity type whose entries' values of <see cref="Property"/> are the groups on offer (<c>weapon</c>); homebrew entries count.</summary>
+    public string Type { get; set; } = string.Empty;
+
+    /// <summary>What the pick is called in the warning ("choose 1 more weapon group"); translated as a system word. Default: <see cref="Property"/>.</summary>
+    public string? Label { get; set; }
+
+    /// <summary>The features that ask for a pick. Needs at least one.</summary>
+    public List<GroupRankGrant> From { get; set; } = new();
+}
+
+/// <summary>One feature that asks for a group pick and what the pick is worth (<see cref="RankByGroup.From"/>).</summary>
+public class GroupRankGrant
+{
+    /// <summary>Required: the feature's name, matched exactly (feature rows have no key); the sheet must have it (a class feature at its level).</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature (<c>fighter-class</c>), for a name two entries share. Empty: any entry.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Required, unique among the grants: the choice's id within its entry; the pick is stored under <c>choice__{entryId}__{choice}</c>. It may not contain <c>__</c>.</summary>
+    public string Choice { get; set; } = string.Empty;
+
+    /// <summary>Required: the rank an entry of the picked group gets, by the key the list ranks (a weapon's category): <c>{ simple: master, advanced: expert }</c>. A key left out gets nothing.</summary>
+    public Dictionary<string, string> Ranks { get; set; } = new();
+}
+
+/// <summary>Ranks for the one entry a referenced entry names (<see cref="RankLookup.ByEntry"/>): the weapon a faith's entry names as its favored one.</summary>
+public class RankByEntry
+{
+    /// <summary>Required: the EntityReference actor field whose entry names the entry (<c>faith</c>).</summary>
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>Required: the property of that entry that holds the id of the favored entry (<c>favoredWeapon</c>).</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>The features that give the rank. Needs at least one.</summary>
+    public List<EntryRankGrant> From { get; set; } = new();
+}
+
+/// <summary>One feature that gives the named entry a rank (<see cref="RankByEntry.From"/>).</summary>
+public class EntryRankGrant
+{
+    /// <summary>Required: the feature's name, matched exactly; the sheet must have it (a feature at its level).</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature, for a name two entries share (a doctrine's "Third Doctrine"). Empty: any entry.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Required: the rank the entry gets, whatever its key, by the rank's key.</summary>
+    public string Rank { get; set; } = string.Empty;
 }
 
 /// <summary>Saving throws as a ranked list over the system's attributes (the first class's <c>savingThrows</c> put each of its attributes at the

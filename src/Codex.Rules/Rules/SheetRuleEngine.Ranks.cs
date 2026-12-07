@@ -44,8 +44,9 @@ public sealed record RowChoiceInfo(string OnChange, IReadOnlyList<string> Change
 /// </summary>
 public sealed record PendingChoice(string Key, string Label, string Source, int Count, IReadOnlyList<string> Made, IReadOnlyList<ChoiceOption> Options,
     int? Rank, string Target, bool Raise, bool Adopted, ActiveFeature Feature, int? MinRank = null, int? MaxRank = null, RowChoiceInfo? Row = null, string? BlockedBy = null,
-    OpenSkillDefinition? OpenSkill = null)
+    OpenSkillDefinition? OpenSkill = null, string? Noun = null)
 {
+    // Noun: what a value choice picks, as the system words it ("weapon group"), for the picker's title; null: the title says only how many.
     /// <summary>The choice also takes a subject the player names (<see cref="SkillRules.Open"/>: the Lore a background asks for, "related to the terrain you worked in"), so the picker
     /// shows a box to type it in, besides the options it offers (none, or the two the background names).</summary>
     public bool TakesSubject => OpenSkill != null;

@@ -64,7 +64,11 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
     {
         var evaluation = Engine().Recompute(sheet);
         // A Strength of -2 at 1st level (the weak character above) is outside the book's -1 to +4: the range warning is the only thing that may be said.
-        Assert.Empty(Problems(evaluation).Where(p => !p.StartsWith("warning " + SheetRuleEngine.AttributeRangeKey, StringComparison.Ordinal)));
+        // A fighter of 5th level or more has an open weapon group pick (Fighter Weapon Mastery, Weapon Legend): a notice, and these numbers are the category ranks without it (FourDegreesWeaponGroupTests has the picks).
+        var fighterGroupKeys = new[] { "choice__fighter-class__weapon-mastery-group", "choice__fighter-class__weapon-legend-group" };
+        Assert.Empty(evaluation.Violations);
+        Assert.Empty(evaluation.Warnings.Where(w => w.Key != SheetRuleEngine.AttributeRangeKey
+            && !(w.Key == SheetRuleEngine.ChoicePendingKey && fighterGroupKeys.Contains(w.FieldKey))).Select(w => $"warning {w.Key}: {w.Message}"));
         return evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
     }
 

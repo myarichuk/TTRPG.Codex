@@ -3137,6 +3137,155 @@
             "boolean"
           ],
           "description": "Armor class only: the key that counts when no body armor is worn."
+        },
+        "byGroup": {
+          "$ref": "#/$defs/RankByGroup",
+          "description": "An action's rank only: features that let the player pick one group of the entries (a weapon group) and raise the rank of that group's entries. An entry in the picked group uses the higher of its own key's rank and the group rank for its key. Off when not given."
+        },
+        "byEntry": {
+          "$ref": "#/$defs/RankByEntry",
+          "description": "An action's rank only: features that raise the rank of the one entry a referenced entry names (a faith's favored weapon). The entry uses the higher of its own key's rank and that rank. Off when not given."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RankByGroup": {
+      "description": "Group picks that raise an action's rank (ByGroup). Each From item names a feature the sheet has (a class feature at its level); once the sheet has it, the player picks one value of Property (a weapon group) for it, stored as `choice__{entryId}__{choice}` and warned about until made. The entries whose Property equals the pick take the item's rank for their key, when that is higher than the rank they already hold. Nothing is added to a rank the feature's own `adds` already give: the higher of the two counts.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property that names the group (`group`)."
+        },
+        "type": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entity type whose entries' values of Property are the groups on offer (`weapon`); homebrew entries count."
+        },
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the pick is called in the warning (\"choose 1 more weapon group\"); translated as a system word. Default: Property."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GroupRankGrant"
+          },
+          "description": "The features that ask for a pick. Needs at least one."
+        }
+      },
+      "additionalProperties": false
+    },
+    "GroupRankGrant": {
+      "description": "One feature that asks for a group pick and what the pick is worth (From).",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the feature's name, matched exactly (feature rows have no key); the sheet must have it (a class feature at its level)."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature (`fighter-class`), for a name two entries share. Empty: any entry."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required, unique among the grants: the choice's id within its entry; the pick is stored under `choice__{entryId}__{choice}`. It may not contain `__`."
+        },
+        "ranks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Required: the rank an entry of the picked group gets, by the key the list ranks (a weapon's category): `{ simple: master, advanced: expert }`. A key left out gets nothing."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RankByEntry": {
+      "description": "Ranks for the one entry a referenced entry names (ByEntry): the weapon a faith's entry names as its favored one.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the EntityReference actor field whose entry names the entry (`faith`)."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the property of that entry that holds the id of the favored entry (`favoredWeapon`)."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntryRankGrant"
+          },
+          "description": "The features that give the rank. Needs at least one."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EntryRankGrant": {
+      "description": "One feature that gives the named entry a rank (From).",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the feature's name, matched exactly; the sheet must have it (a feature at its level)."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature, for a name two entries share (a doctrine's \"Third Doctrine\"). Empty: any entry."
+        },
+        "rank": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the rank the entry gets, whatever its key, by the rank's key."
         }
       },
       "additionalProperties": false

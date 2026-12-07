@@ -192,7 +192,7 @@ entityTypes:
       # a grant, as in a class's); the rest is shown beside the faith.
       - { key: font,          label: Divine font,     type: Dropdown, options: [heal, harm, either], description: "The spells a cleric of the faith prepares in its extra slots: heal, harm, or the player's choice." }
       - { key: sanctification, label: Sanctification, type: Dropdown, options: [none, holy, unholy, either], description: "Whether a cleric of the faith may or must take the holy or unholy trait." }
-      - { key: favoredWeapon, label: Favored weapon,  type: EntityReference, targetEntityType: weapon, description: "The weapon a cleric of the faith is trained in. Shown, not computed: the sheet's weapon ranks are by category." }
+      - { key: favoredWeapon, label: Favored weapon,  type: EntityReference, targetEntityType: weapon, description: "The weapon a cleric of the faith is trained in. The Strike with it takes the rank the cleric's class and doctrine rows give for the deity's favored weapon, when that is higher than its category's." }
       - { key: domains,       label: Domains,         type: TagList, description: "The domains a cleric of the faith may take, as words." }
       - { key: features,      label: Features,        type: Collection, description: "One row per benefit: name, level (1 when none), description, and grants (adds), such as the trained skill the faith gives a cleric." }
   - type: feat
@@ -870,13 +870,36 @@ sheetRules:
   # Weapon specialization (class feature rows "Weapon Specialization" and "Greater Weapon Specialization"): 2 damage with a weapon in which the character is an expert, 3 for a master, 4 for a legendary one;
   # the greater one makes that 4, 6 and 8. The rank index is 2, 3 and 4 for those ranks (trained is 1 and adds nothing), so the first feature adds it and the greater one adds it again. A feature
   # counts when the sheet has it at its level (the class tables' rows), whichever class gave it. The feature is matched by its exact name (feature rows have no key), so a rename in the pack breaks it.
+  # Weapon groups (class rows "Fighter Weapon Mastery", level 5, and "Weapon Legend", level 13): each asks the player for one weapon group (the `group` of the weapon entries; a stored choice of its own,
+  # warned until made). A weapon of that group takes the rank the row gives for its category when that is higher than the category's own: master (simple, martial, unarmed) and expert (advanced) from the
+  # first row, legendary and master from the second. The higher counts, so the Weapon Legend row's own `adds` (master and expert for the categories) are not counted twice. The features are matched by
+  # name and the class that carries them, as the specialization rows are.
+  # A cleric's deity's favored weapon (the faith's `favoredWeapon`) takes a rank of its own whatever its category: trained from the class row "Deity" (level 1), expert from the cloistered doctrine's
+  # "Fourth Doctrine" (11) and the warpriest's "Third Doctrine" (7), master from the warpriest's "Final Doctrine" (19). Those doctrine names repeat across the two subclasses, so each names its subclass.
   # Not here: sneak attack's dice (a rogue feature row that says them in prose only), and a weapon's critical specialization.
   actions:
     - key: strike
       label: Strike
       inventory: equipped
       tag: weapons
-      rank: { list: weapons, property: weaponCategory }
+      rank:
+        list: weapons
+        property: weaponCategory
+        byGroup:
+          property: group
+          type: weapon
+          label: weapon group
+          from:
+            - { feature: Fighter Weapon Mastery, source: fighter-class, choice: weapon-mastery-group, ranks: { simple: master, martial: master, unarmed: master, advanced: expert } }
+            - { feature: Weapon Legend, source: fighter-class, choice: weapon-legend-group, ranks: { simple: legendary, martial: legendary, unarmed: legendary, advanced: master } }
+        byEntry:
+          field: faith
+          property: favoredWeapon
+          from:
+            - { feature: Deity, source: cleric-class, rank: trained }
+            - { feature: Third Doctrine, source: warpriest, rank: expert }
+            - { feature: Fourth Doctrine, source: cloistered-cleric, rank: expert }
+            - { feature: Final Doctrine, source: warpriest, rank: master }
       attackBonus: "abilityMod + rankValue"
       damageBonus: "0"
       damageVariants:

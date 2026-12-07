@@ -581,6 +581,8 @@
   <data name="Actor.Features.Note" xml:space="preserve"><value>What your features grant is worked out from the Library entries. Each use comes back at the time its feature names.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>Actions</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} to hit</value></data>
+  <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>{0} rank (group: {1})</value></data>
+  <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>{0} rank (favored weapon)</value></data>
   <data name="Actor.Actions.Save" xml:space="preserve"><value>{0} save DC {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>heals {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>Damage</value></data>

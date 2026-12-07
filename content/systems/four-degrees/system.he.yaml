@@ -334,6 +334,22 @@ values:
   spell slot: תא לחשים
   Armor: שריון
   Weapons: כלי נשק
+  weapon group: קבוצת נשק
+  axe: גרזן
+  bow: קשת
+  brawling: קרב יד
+  club: אלה
+  crossbow: קשת צלב
+  dart: חץ הטלה
+  flail: מחבט שרשרת
+  hammer: פטיש
+  knife: סכין
+  pick: מכוש
+  polearm: נשק מוט
+  shield: מגן
+  sling: קלע
+  spear: חנית
+  sword: חרב
   Unarmored: ללא שריון
   Light armor: שריון קל
   Medium armor: שריון בינוני

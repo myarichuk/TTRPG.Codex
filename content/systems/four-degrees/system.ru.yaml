@@ -334,6 +334,22 @@ values:
   spell slot: ячейка заклинаний
   Armor: Доспехи
   Weapons: Оружие
+  weapon group: оружейная группа
+  axe: топор
+  bow: лук
+  brawling: кулачный бой
+  club: дубинка
+  crossbow: арбалет
+  dart: дротик
+  flail: цеп
+  hammer: молот
+  knife: нож
+  pick: кирка
+  polearm: древковое оружие
+  shield: щит
+  sling: праща
+  spear: копьё
+  sword: меч
   Unarmored: Без доспехов
   Light armor: Лёгкий доспех
   Medium armor: Средний доспех

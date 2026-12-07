@@ -297,6 +297,12 @@
         var parts = new List<string>();
         if (action.Level > 0) parts.Add(action.Source.LevelLabel is { } levelWord ? $"{Definition?.DisplayValue(levelWord) ?? levelWord} {action.Level}" : L["Actor.Slots.Level", action.Level]);
         if (action.Attack != null && action.AttackBonus is { } bonus) parts.Add(L["Actor.Actions.ToHit", Signed(bonus)]);
+        // Where a raised rank came from: the weapon group the player picked, or the deity's favored weapon.
+        if (action.RankFrom is { } from)
+        {
+            parts.Add(from.Group is { } group ? L["Actor.Actions.RankFromGroup", from.RankLabel, Definition?.DisplayValue(group) ?? group] : L["Actor.Actions.RankFromEntry", from.RankLabel]);
+        }
+
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", AttributeName(action.SaveAttribute), dc] : AttributeName(action.SaveAttribute));
         if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
         return string.Join(" · ", parts);
