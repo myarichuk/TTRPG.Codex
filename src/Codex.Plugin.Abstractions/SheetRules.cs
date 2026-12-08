@@ -354,6 +354,53 @@ public class ActionSource
 
     /// <summary>Each of these that fits the sheet adds to the damage on top of the bonus above.</summary>
     public List<DamageAddition> DamageAdditions { get; set; } = new();
+
+    /// <summary>Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the
+    /// target). Each is a tick box on that entry's damage roll (target <c>damage.entry.{entry id}</c>), never part of the always-on damage; unticked, nothing is added. The dice take
+    /// the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals.</summary>
+    public List<DamageDiceRule> DamageDice { get; set; } = new();
+}
+
+/// <summary>Extra damage dice an action source offers as a tick box (<see cref="ActionSource.DamageDice"/>): <c>{count}d{die}</c> on the damage roll of an entry that
+/// <see cref="Fits"/> (or that a held <see cref="Widen"/> feature lets through), while the sheet has the feature <see cref="Feature"/>.</summary>
+public class DamageDiceRule
+{
+    /// <summary>Required: the name of a feature the sheet has now (a class feature at its level, or a feat), matched exactly like <see cref="DamageAddition.Feature"/>. It is also the tick box's source.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature (a class, a subclass, a feat), as <c>rank.byGroup</c>'s <c>source</c>; left out: any entry with a feature of that name.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>How many dice: a formula over the sheet's numbers (<c>level</c>), rounded down. Default 1. Nothing is offered when it comes to less than 1.</summary>
+    public string Count { get; set; } = "1";
+
+    /// <summary>Required: the number of faces of each die, a formula over the sheet's numbers (<c>level >= 6 ? 6 : 4</c>). Nothing is offered when it comes to less than 1.</summary>
+    public string Die { get; set; } = string.Empty;
+
+    /// <summary>The tick box: its <c>label</c> (the feature's name when left out; translated like any system text). It cannot spend or end a condition.</summary>
+    public OptInDefinition? OptIn { get; set; }
+
+    /// <summary>Required: the entries the dice fit; any one of these suffices, and each is read like a <see cref="DamageVariant"/> (its attack kind and its trait), all of its parts holding. Its <c>bonus</c> is not used.</summary>
+    public List<DamageVariant> Fits { get; set; } = new();
+
+    /// <summary>While the sheet also has another feature, entries that do not <see cref="Fits"/> may still get the dice, within a limit on the weapon's die.</summary>
+    public List<DamageDiceWidening> Widen { get; set; } = new();
+}
+
+/// <summary>A feature that lets <see cref="DamageDiceRule"/> dice reach entries beyond the ones it names (<see cref="DamageDiceRule.Widen"/>): any entry whose die is no larger than the limit for its category.</summary>
+public class DamageDiceWidening
+{
+    /// <summary>Required: the name of a feature the sheet has now.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature, as <see cref="DamageDiceRule.Source"/>.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Required: the entry property that holds the category (<c>weaponCategory</c>), read as text.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (<see cref="DamageDiceRule.Fits"/>). The limit applies only to entries that fit through the widening, never to ones that fit on their own.</summary>
+    public Dictionary<string, int> MaxDie { get; set; } = new();
 }
 
 /// <summary>Where an action source reads the defense an entry is cast against: <see cref="Property"/> is a text property (<c>Reflex</c>, <c>AC</c>, <c>basic Will</c>); a word listed in

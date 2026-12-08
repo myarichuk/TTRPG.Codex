@@ -4345,6 +4345,13 @@
             "$ref": "#/$defs/DamageAddition"
           },
           "description": "Each of these that fits the sheet adds to the damage on top of the bonus above."
+        },
+        "damageDice": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageDiceRule"
+          },
+          "description": "Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals."
         }
       },
       "additionalProperties": false
@@ -4510,6 +4517,145 @@
             "boolean"
           ],
           "description": "Required."
+        }
+      },
+      "additionalProperties": false
+    },
+    "DamageDiceRule": {
+      "description": "Extra damage dice an action source offers as a tick box (DamageDice): `{count}d{die}` on the damage roll of an entry that Fits (or that a held Widen feature lets through), while the sheet has the feature Feature.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of a feature the sheet has now (a class feature at its level, or a feat), matched exactly like Feature. It is also the tick box's source."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature (a class, a subclass, a feat), as `rank.byGroup`'s `source`; left out: any entry with a feature of that name."
+        },
+        "count": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "How many dice: a formula over the sheet's numbers (`level`), rounded down. Default 1. Nothing is offered when it comes to less than 1."
+        },
+        "die": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the number of faces of each die, a formula over the sheet's numbers (`level >= 6 ? 6 : 4`). Nothing is offered when it comes to less than 1."
+        },
+        "optIn": {
+          "$ref": "#/$defs/OptInDefinition",
+          "description": "The tick box: its `label` (the feature's name when left out; translated like any system text). It cannot spend or end a condition."
+        },
+        "fits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageVariant"
+          },
+          "description": "Required: the entries the dice fit; any one of these suffices, and each is read like a DamageVariant (its attack kind and its trait), all of its parts holding. Its `bonus` is not used."
+        },
+        "widen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageDiceWidening"
+          },
+          "description": "While the sheet also has another feature, entries that do not Fits may still get the dice, within a limit on the weapon's die."
+        }
+      },
+      "additionalProperties": false
+    },
+    "OptInDefinition": {
+      "description": "What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the tick box says. None: the modifier's source."
+        },
+        "spends": {
+          "$ref": "#/$defs/OptInSpendDefinition",
+          "description": "A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource)."
+        },
+        "ends": {
+          "type": "boolean",
+          "description": "Only on a condition's effects: rolling with it ticked removes the condition."
+        }
+      },
+      "additionalProperties": false
+    },
+    "OptInSpendDefinition": {
+      "description": "What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "amount": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "DamageDiceWidening": {
+      "description": "A feature that lets DamageDiceRule dice reach entries beyond the ones it names (Widen): any entry whose die is no larger than the limit for its category.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of a feature the sheet has now."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature, as Source."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property that holds the category (`weaponCategory`), read as text."
+        },
+        "maxDie": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own."
         }
       },
       "additionalProperties": false
@@ -5013,50 +5159,6 @@
         "optIn": {
           "$ref": "#/$defs/OptInDefinition",
           "description": "Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md)."
-        }
-      },
-      "additionalProperties": false
-    },
-    "OptInDefinition": {
-      "description": "What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.",
-      "type": "object",
-      "properties": {
-        "label": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "What the tick box says. None: the modifier's source."
-        },
-        "spends": {
-          "$ref": "#/$defs/OptInSpendDefinition",
-          "description": "A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource)."
-        },
-        "ends": {
-          "type": "boolean",
-          "description": "Only on a condition's effects: rolling with it ticked removes the condition."
-        }
-      },
-      "additionalProperties": false
-    },
-    "OptInSpendDefinition": {
-      "description": "What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).",
-      "type": "object",
-      "properties": {
-        "key": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        "amount": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
         }
       },
       "additionalProperties": false
