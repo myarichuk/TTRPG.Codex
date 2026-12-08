@@ -78,8 +78,7 @@ public sealed partial class SheetRuleEngine
         // The player's own picks of a list: what a grant put there (a background's feat) is not a slot's.
         int Own(string list)
         {
-            var granted = RawList(sheet, GrantedPrefix + list).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            return RawList(sheet, list).Count(raw => !granted.Contains(ParsePick(raw).Id));
+            return PlayersOwn(sheet, list, RawList(sheet, list), raw => ParsePick(raw).Id).Count;
         }
 
         var listSlots = progression.Slots.Where(s => s.List != null).ToList();
@@ -96,9 +95,8 @@ public sealed partial class SheetRuleEngine
             var target = Rules.Lists.FirstOrDefault(l => l.Key.Equals(slot.List, StringComparison.OrdinalIgnoreCase));
             foreach (var other in slot.AlsoLists.Select(l => listSlots.FirstOrDefault(s => s.List!.Equals(l, StringComparison.OrdinalIgnoreCase))).OfType<SlotRule>())
             {
-                var granted = RawList(sheet, GrantedPrefix + other.List).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var fits = (result.ListPicks.GetValueOrDefault(other.List!) ?? Array.Empty<SheetPick>())
-                    .Count(p => !granted.Contains(p.Entry.Id) && (target == null || views.Any(v => target.Where.All(w => Holds(w, p.Entry, v)))));
+                var fits = PlayersOwn(sheet, other.List!, result.ListPicks.GetValueOrDefault(other.List!) ?? Array.Empty<SheetPick>(), p => p.Entry.Id)
+                    .Count(p => (target == null || views.Any(v => target.Where.All(w => Holds(w, p.Entry, v)))));
                 var overflow = Math.Min(Math.Max(own[other.Key] - earned[other.Key] - moved[other.Key], 0), fits);
                 var room = Math.Max(earned[slot.Key] - (own[slot.Key] - moved[slot.Key]) - extra[slot.Key], 0);
                 var take = Math.Min(overflow, room);
@@ -124,16 +122,19 @@ public sealed partial class SheetRuleEngine
         var inLists = new Dictionary<string, List<(string Label, ContentEntry Entry)>>(StringComparer.OrdinalIgnoreCase);
         foreach (var slot in listSlots)
         {
-            var granted = RawList(sheet, GrantedPrefix + slot.List).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var label = Rules.Lists.FirstOrDefault(l => l.Key.Equals(slot.List, StringComparison.OrdinalIgnoreCase))?.Label ?? slot.Label;
-            foreach (var pick in (result.ListPicks.GetValueOrDefault(slot.List!) ?? Array.Empty<SheetPick>()).Where(p => !granted.Contains(p.Entry.Id)))
+            foreach (var pick in PlayersOwn(sheet, slot.List!, result.ListPicks.GetValueOrDefault(slot.List!) ?? Array.Empty<SheetPick>(), p => p.Entry.Id))
             {
                 if (!inLists.TryGetValue(pick.Entry.Id, out var seen)) inLists[pick.Entry.Id] = seen = new();
                 if (seen.All(s => s.Label != label)) seen.Add((label, pick.Entry));
             }
         }
 
-        foreach (var twice in inLists.Values.Where(v => v.Count > 1))
+        // A repeatable feat (the lists' `repeatableProperty` / `repeatableWhen`) in two lists is two copies, as the book allows: nothing to say.
+        bool RepeatableInSlotLists(ContentEntry entry) =>
+            Rules.Lists.Where(l => listSlots.Any(s => s.List!.Equals(l.Key, StringComparison.OrdinalIgnoreCase))).Any(l => IsRepeatable(l, entry));
+
+        foreach (var twice in inLists.Values.Where(v => v.Count > 1 && !RepeatableInSlotLists(v[0].Entry)))
         {
             var names = string.Join(", ", twice.Select(t => t.Label));
             result.Warnings.Add(new RuleViolation(listSlots[0].List!, $"{twice[0].Entry.Name}: it is in {names}. It is one feat, so take it in one of them.", FeatTwiceKey, new object?[] { twice[0].Entry, names }));
@@ -175,6 +176,33 @@ public sealed partial class SheetRuleEngine
         }
     }
 
+    /// <summary>The picks of a list the player made themself: what a grant put there (<c>granted__list</c>, one entry for each id) is not theirs. A grant takes one copy of its id when the entry is repeatable (the player's own
+    /// copies stay), and every copy when it is not.</summary>
+    private List<T> PlayersOwn<T>(IReadOnlyDictionary<string, object> sheet, string listKey, IEnumerable<T> picks, Func<T, string> idOf)
+    {
+        var left = RawList(sheet, GrantedPrefix + listKey).GroupBy(id => id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var list = Rules?.Lists.FirstOrDefault(l => l.Key.Equals(listKey, StringComparison.OrdinalIgnoreCase));
+        var own = new List<T>();
+        foreach (var pick in picks)
+        {
+            var id = idOf(pick);
+            if (left.TryGetValue(id, out var remaining))
+            {
+                var repeats = list != null && resolver.Resolve(list.TargetEntityType, id) is { } entry && IsRepeatable(list, entry);
+                if (!repeats) continue;
+                if (remaining > 0)
+                {
+                    left[id] = remaining - 1;
+                    continue;
+                }
+            }
+
+            own.Add(pick);
+        }
+
+        return own;
+    }
+
     /// <summary>How many slots the character's feats give by their own text (<see cref="SlotRule.ExtraFrom"/>): one for each entry named that the character holds, as a field's value or as a pick of a list.</summary>
     private int ExtraSlots(SlotRule slot, IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
     {
@@ -185,8 +213,7 @@ public sealed partial class SheetRuleEngine
             if (source.Field != null && ReferencedEntry(source.Field, sheet) is { } held && wanted.Contains(held.Id)) count++;
             if (source.List != null)
             {
-                var granted = RawList(sheet, GrantedPrefix + source.List).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                count += (result.ListPicks.GetValueOrDefault(source.List) ?? Array.Empty<SheetPick>()).Count(p => wanted.Contains(p.Entry.Id) && !granted.Contains(p.Entry.Id));
+                count += PlayersOwn(sheet, source.List, result.ListPicks.GetValueOrDefault(source.List) ?? Array.Empty<SheetPick>(), p => p.Entry.Id).Count(p => wanted.Contains(p.Entry.Id));
             }
         }
 

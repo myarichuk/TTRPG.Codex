@@ -360,11 +360,13 @@ public sealed partial class SheetRuleEngine
                 var list = rules.Lists.FirstOrDefault(l => l.Key == source.List);
                 if (list == null) continue;
                 // A list that narrows another (`within`): what is picked in both is one feat, given by the other list.
+                // A repeatable feat is not merged: a pick of it in either list is a copy of its own (a granted Domain Initiate in the feats and the player's own in the class feats are two copies).
                 var wider = list.Within == null ? null : RawList(sheet, list.Within).Select(p => ParsePick(p).Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 foreach (var raw in RawList(sheet, list.Key))
                 {
                     if (resolver.Resolve(list.TargetEntityType, ParsePick(raw).Id) is not { } entry) continue;
-                    if (wider != null && wider.Contains(entry.Id)) continue;
+                    if (wider != null && wider.Contains(entry.Id) && !IsRepeatable(list, entry)) continue;
+
                     // The second Skilled is copy 2: what it asks the player to choose is stored apart from the first's.
                     var copy = copies[entry.Id] = copies.GetValueOrDefault(entry.Id) + 1;
                     AddFeatures(found, source, entry, views[0], sheet, collected, copy);
@@ -1004,10 +1006,24 @@ public sealed partial class SheetRuleEngine
             var before = RawList(sheet, GrantedPrefix + to);
             var held = RawList(sheet, to);
             string IdOf(string raw) => list == null ? raw : ParsePick(raw).Id;
-            // Off: what was added before and is granted no more. On: what is granted and not there yet.
-            held.RemoveAll(raw => before.Contains(IdOf(raw), StringComparer.OrdinalIgnoreCase) && !granted.Contains(IdOf(raw), StringComparer.OrdinalIgnoreCase));
+            // Off: what was added before and is granted no more (one copy of a repeatable entry: the player's own copies stay). On: what is granted and not there yet
+            // (a repeatable entry the player already holds is granted one more copy, once: it is in the remembered list from then on).
+            bool Repeats(string id) => list != null && resolver.Resolve(list.TargetEntityType, id) is { } entry && IsRepeatable(list, entry);
+            foreach (var id in before.Where(id => !granted.Contains(id, StringComparer.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (Repeats(id))
+                {
+                    var last = held.FindLastIndex(raw => IdOf(raw).Equals(id, StringComparison.OrdinalIgnoreCase));
+                    if (last >= 0) held.RemoveAt(last);
+                }
+                else
+                {
+                    held.RemoveAll(raw => IdOf(raw).Equals(id, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
             var added = before.Where(id => granted.Contains(id, StringComparer.OrdinalIgnoreCase)).ToList();
-            foreach (var id in granted.Where(id => !held.Any(raw => IdOf(raw).Equals(id, StringComparison.OrdinalIgnoreCase))))
+            foreach (var id in granted.Where(id => !held.Any(raw => IdOf(raw).Equals(id, StringComparison.OrdinalIgnoreCase)) || (Repeats(id) && !before.Contains(id, StringComparer.OrdinalIgnoreCase))))
             {
                 held.Add(id);
                 added.Add(id);

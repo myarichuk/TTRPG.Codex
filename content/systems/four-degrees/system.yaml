@@ -1039,7 +1039,7 @@ sheetRules:
         from: 3
         every: 4
         # A general feat a feature gives in its text: the heritage `versatile-human` ("Select a general feat of your choice") and the ancestry feat `general-training` ("You gain a 1st-level general feat").
-        # (General Training may be taken more than once; the sheet counts one for each time it is listed, and a list holds an entry once, so a second one is not modelled.)
+        # (General Training may be taken more than once, so the ancestry feats list may hold it twice: each copy counts and gives a slot.)
         extraFrom:
           - { field: heritage, entries: [versatile-human] }
           - { list: ancestryFeats, entries: [general-training] }
@@ -1078,9 +1078,12 @@ sheetRules:
     - { list: strikes, bonus: bonus, range: range, name: name }
 
   lists:
+    # A feat whose text says "You can select this feat more than once" (or "multiple times", "up to three times", "a second time"; 33 feats of the pack's `special`) may be picked again, in this list and in the four below:
+    # each copy is a pick of its own. The caps ("up to five times", the second and third lesson by level) are not enforced.
     - key: feats
       label: Feats
       targetEntityType: feat
+      repeatableWhen: { property: special, matches: 'this feat (more than once|multiple times|up to \w+ times|a second time)' }
     # The ancestry feats a character may take: those that carry a trait of the chosen ancestry (an ancestry feat's trait line holds the ancestry's key) or a trait the chosen heritage adds (`grantsTraits`: a half-elf's
     # heritage adds elf and half-elf; a versatile heritage's own feats carry its key). Rules entries `ancestry-entries` ("Ancestry Feats") and `playing-a-versatile-heritage` ("you can choose from those available to your
     # ancestry as well as those specific to your versatile heritage"). The `feats` list above is not narrowed, so a feat of any kind still goes there; this one is the narrowed picker. Its slots, and the
@@ -1090,6 +1093,7 @@ sheetRules:
       description: Only feats of your ancestry, and of your heritage when it adds a trait. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
       targetEntityType: feat
       within: feats
+      repeatableWhen: { property: special, matches: 'this feat (more than once|multiple times|up to \w+ times|a second time)' }
       where:
         - { property: traits, containsPropertyOfField: { field: ancestry, property: traits, except: [humanoid, plant], also: { field: heritage, property: grantsTraits } }, message: "not a feat of your ancestry or heritage." }
     # The class's feats (rules entry `class-features`, "Class Feats"; the class's "<Class> Feats" row): the feats that carry the class's name as a trait (`fighter`). A class entry has no traits, so the
@@ -1099,6 +1103,7 @@ sheetRules:
       description: Only feats of your class. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
       targetEntityType: feat
       within: feats
+      repeatableWhen: { property: special, matches: 'this feat (more than once|multiple times|up to \w+ times|a second time)' }
       where:
         - { property: traits, containsPropertyOfField: { field: class, property: id, stripSuffix: -class }, message: "not a feat of your class." }
     # Skill feats (rules entry `class-features`, "Skill Feats": "feats with the skill trait"). The background's feat is a grant into this list. The rank a feat asks for is checked (sheetRules.progression).
@@ -1107,6 +1112,7 @@ sheetRules:
       description: Only feats with the skill trait. You must be trained in the skill. The feat your background gives is added for you and takes no slot.
       targetEntityType: feat
       within: feats
+      repeatableWhen: { property: special, matches: 'this feat (more than once|multiple times|up to \w+ times|a second time)' }
       where:
         - { property: traits, contains: skill, message: "not a skill feat." }
     # General feats (rules entry `class-features`, "General Feats": "you can select any general feat (including skill feats)"): a skill feat carries the general trait too, so it may fill a general slot.
@@ -1115,6 +1121,7 @@ sheetRules:
       description: Any feat with the general trait, skill feats included. A feat that another feature gives you by name goes in Feats.
       targetEntityType: feat
       within: feats
+      repeatableWhen: { property: special, matches: 'this feat (more than once|multiple times|up to \w+ times|a second time)' }
       where:
         - { property: traits, contains: general, message: "not a general feat." }
     # Spellcasting: the cantrips and spells of the class's tradition (the spell's `traditions` hold the class's `tradition`), the spells no higher than the highest rank the class has a slot for at the
