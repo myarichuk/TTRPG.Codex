@@ -1659,9 +1659,23 @@ public class ListRule
     /// <summary>Candidate property that, when true, lets the same entry be picked more than once.</summary>
     public string? RepeatableProperty { get; set; }
 
+    /// <summary>For a pack that says a feat may be taken again only in its text: an entry is repeatable when this property's text matches the pattern (<c>{ property: special, matches: "more than once|multiple times" }</c>).
+    /// Read besides <see cref="RepeatableProperty"/>; either one makes an entry repeatable. Null (the default): no entry is repeatable by its text.</summary>
+    public RepeatableWhen? RepeatableWhen { get; set; }
+
     /// <summary>The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives
-    /// its features once, from the other list, not as a second copy. Null (the default): a feat in two lists is two copies, as it always was.</summary>
+    /// its features once, from the other list, not as a second copy; a repeatable entry (<see cref="RepeatableProperty"/>, <see cref="RepeatableWhen"/>) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was.</summary>
     public string? Within { get; set; }
+}
+
+/// <summary>A repeatable entry read from its text (<see cref="ListRule.RepeatableWhen"/>).</summary>
+public class RepeatableWhen
+{
+    /// <summary>Required: the candidate's property whose text is read (<c>special</c>); <c>id</c>, <c>name</c> and <c>tags</c> may be read too.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: a regular expression, matched anywhere in the text without regard to case (<c>more than once|multiple times</c>). A pattern that is not valid makes no entry repeatable and is reported when the system loads.</summary>
+    public string Matches { get; set; } = string.Empty;
 }
 
 /// <summary>

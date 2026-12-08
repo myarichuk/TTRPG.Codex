@@ -329,13 +329,14 @@ public class FourDegreesProgressionTests(ITestOutputHelper output) : IAsyncLifet
     public void AFeatInTwoSlotLists_IsOneFeat_AndSaidOnce()
     {
         var sheet = Character("acolyte", "fighter-class", 3);
-        Put(sheet, "skillFeats", "additional-lore");
+        // A feat that can be taken once (a repeatable one in two lists is two copies, and nothing to say: FourDegreesPicksAndRepeatsTests).
+        Put(sheet, "skillFeats", "cat-fall");
         Assert.False(Says(Engine().Recompute(sheet), SheetRuleEngine.FeatTwiceKey));
-        Put(sheet, "generalFeats", "additional-lore");
+        Put(sheet, "generalFeats", "cat-fall");
 
         var warning = Assert.Single(Engine().Recompute(sheet).Warnings, w => w.Key == SheetRuleEngine.FeatTwiceKey);
 
-        Assert.Equal("additional-lore", ((ContentEntry)warning.Args![0]!).Id);
+        Assert.Equal("cat-fall", ((ContentEntry)warning.Args![0]!).Id);
         Assert.Equal("Skill feats, General feats", warning.Args[1]);
     }
 

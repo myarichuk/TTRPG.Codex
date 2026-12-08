@@ -951,6 +951,28 @@ public static class SystemDefinitionLoader
                 yield return $"sheetRules.lists['{list.Key}'].within must name another list of the same entry type.";
         }
 
+        foreach (var list in rules.Lists.Where(l => l.RepeatableWhen != null))
+        {
+            var rule = list.RepeatableWhen!;
+            if (string.IsNullOrWhiteSpace(rule.Property) || string.IsNullOrWhiteSpace(rule.Matches))
+            {
+                yield return $"sheetRules.lists['{list.Key}'].repeatableWhen needs a property and a pattern (matches); it makes no entry repeatable.";
+                continue;
+            }
+
+            var broken = false;
+            try
+            {
+                _ = new System.Text.RegularExpressions.Regex(rule.Matches);
+            }
+            catch (ArgumentException)
+            {
+                broken = true;
+            }
+
+            if (broken) yield return $"sheetRules.lists['{list.Key}'].repeatableWhen.matches is not a valid regular expression; it makes no entry repeatable.";
+        }
+
         foreach (var list in rules.Ranked.Where(r => r.AttributeFrom?.Also is { } a && (a.Or != null || a.Also != null || a.Except.Count > 0)))
         {
             yield return $"sheetRules.ranked['{list.Key}'].attributeFrom.also is a field and a property only; its own 'or', 'also' and 'except' are ignored.";

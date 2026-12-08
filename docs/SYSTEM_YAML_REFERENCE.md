@@ -590,7 +590,8 @@ A list of entries picked on the sheet (`sheetRules.lists`): spells, feats, fight
 | `maxCount` | [CountRule](#countrule) | How many may be picked. Null: any number. |
 | `category` | text (a number is text too) | A group heading for the list. Translated with the system's other headings, but this version does not group lists by it. |
 | `repeatableProperty` | text (a number is text too) | Candidate property that, when true, lets the same entry be picked more than once. |
-| `within` | text (a number is text too) | The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy. Null (the default): a feat in two lists is two copies, as it always was. |
+| `repeatableWhen` | [RepeatableWhen](#repeatablewhen) | For a pack that says a feat may be taken again only in its text: an entry is repeatable when this property's text matches the pattern (`{ property: special, matches: "more than once\|multiple times" }`). Read besides RepeatableProperty; either one makes an entry repeatable. Null (the default): no entry is repeatable by its text. |
+| `within` | text (a number is text too) | The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy; a repeatable entry (RepeatableProperty, RepeatableWhen) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was. |
 
 ## CountRule
 
@@ -603,6 +604,15 @@ A limit on a list (`maxCount`): a constant, a table lookup per class, or both, p
 | `plus` | whole number | A number added to the limit. Default 0. |
 | `also` | list of [LookupRule](#lookuprule) | More tables added to Lookup for every class (a subclass's own grants). |
 | `fromField` | [FieldProperty](#fieldproperty) | A number on the entry a sheet field references, added once (a species' extra feat). |
+
+## RepeatableWhen
+
+A repeatable entry read from its text (RepeatableWhen).
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the candidate's property whose text is read (`special`); `id`, `name` and `tags` may be read too. |
+| `matches` | text (a number is text too) | Required: a regular expression, matched anywhere in the text without regard to case (`more than once\|multiple times`). A pattern that is not valid makes no entry repeatable and is reported when the system loads. |
 
 ## RankedListRule
 

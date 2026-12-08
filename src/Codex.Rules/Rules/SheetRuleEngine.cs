@@ -570,7 +570,38 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
     }
 
     private bool IsRepeatable(ListRule list, ContentEntry entry) =>
-        list.RepeatableProperty != null && entry.Properties.TryGetValue(list.RepeatableProperty, out var value) && value is true or "true" or "True";
+        (list.RepeatableProperty != null && entry.Properties.TryGetValue(list.RepeatableProperty, out var value) && value is true or "true" or "True")
+        || (list.RepeatableWhen is { } byText && RepeatableByText(byText, entry));
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Regex?> RepeatablePatterns = new(StringComparer.Ordinal);
+
+    /// <summary>Whether the text of the entry's property (<see cref="RepeatableWhen.Property"/>) matches the pattern; a missing property, or a pattern that is no regular expression, is no match.</summary>
+    private static bool RepeatableByText(RepeatableWhen rule, ContentEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(rule.Property) || string.IsNullOrWhiteSpace(rule.Matches)) return false;
+        var pattern = RepeatablePatterns.GetOrAdd(rule.Matches, source =>
+        {
+            try
+            {
+                return new Regex(source, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        });
+        if (pattern == null) return false;
+        var raw = CandidateValue(entry, rule.Property);
+        var text = raw is IEnumerable<object> items ? string.Join(" ", items) : raw?.ToString();
+        try
+        {
+            return !string.IsNullOrEmpty(text) && pattern.IsMatch(text);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
 
     // ---- Picks ----
 
