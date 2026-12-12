@@ -109,6 +109,10 @@ public sealed record SheetAction(
     /// alternative's), each with its source. Dice amounts are not here: they wait for the roll (<see cref="SheetRuleEngine.Bonuses"/>).</summary>
     public IReadOnlyList<ActionBonus> Bonuses { get; init; } = Array.Empty<ActionBonus>();
 
+    /// <summary>The tick boxes of extra damage dice this action's damage roll offers (<see cref="ActionSource.DamageDice"/>): not in <see cref="Damage"/>, which holds the
+    /// always-on dice and numbers only. <see cref="SheetRuleEngine.OptIns"/> offers them on the roll site of this entry.</summary>
+    public IReadOnlyList<ActionDiceOffer> DamageDice { get; init; } = Array.Empty<ActionDiceOffer>();
+
     /// <summary>The <see cref="ActionBonus.Roll"/> of a bonus to the attack roll.</summary>
     public const string AttackRoll = "attack";
 
@@ -118,6 +122,10 @@ public sealed record SheetAction(
     /// <summary>Whether an expression has dice to roll; a plain number is shown, not rolled.</summary>
     public static bool HasDice(string? expression) => expression != null && expression.Contains('d', StringComparison.OrdinalIgnoreCase);
 }
+
+/// <summary>One tick box of extra damage dice on an action's damage roll: <see cref="Id"/> (<see cref="OptInIds.ActionDice"/>), the text it says (<see cref="Label"/>), the dice
+/// as the roll appends them (<see cref="Amount"/>, <c>+2d6</c>), the feature that gives them (<see cref="Source"/>) and the roll target it reaches (<c>damage.entry.{id}</c>).</summary>
+public sealed record ActionDiceOffer(string Id, string Label, string Amount, string Source, OptInDefinition Definition, string Target);
 
 public sealed partial class SheetRuleEngine
 {
@@ -218,6 +226,10 @@ public sealed partial class SheetRuleEngine
                 var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
                 var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
+                // Extra dice the roller ticks (a precision die): offered beside the roll, never part of the dice above.
+                var diceOffers = heals || dice == null || source.DamageDice.Count == 0
+                    ? Array.Empty<ActionDiceOffer>()
+                    : DamageDiceOffers(source, entry, attack, dice, result, formula => Number(formula, names));
 
                 var costs = new List<ActionCost>();
                 var higherSlotsAllowed = source.HigherSlots is not { } rule
@@ -263,6 +275,7 @@ public sealed partial class SheetRuleEngine
                     Count = Number(source.Count, names),
                     Critical = Number(source.Critical, names),
                     RankFrom = rankFrom,
+                    DamageDice = diceOffers,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
@@ -304,6 +317,41 @@ public sealed partial class SheetRuleEngine
     {
         if (variant.Attack != null && !variant.Attack.Equals(attack, StringComparison.OrdinalIgnoreCase)) return false;
         return variant.Has == null || Names(Property(entry, variant.Property ?? string.Empty)).Contains(variant.Has);
+    }
+
+    /// <summary>The tick boxes of extra dice (<see cref="ActionSource.DamageDice"/>) an entry's damage roll offers: each rule whose feature the sheet has, for an entry it fits (one of its
+    /// <c>fits</c>, or one a held <c>widen</c> feature lets through within the die limit). <paramref name="dice"/> is what the Strike really rolls, after the rune dice, so only the size of its die is read.</summary>
+    private IReadOnlyList<ActionDiceOffer> DamageDiceOffers(ActionSource source, ContentEntry entry, string? attack, string dice, SheetEvaluation result, Func<string?, int?> number)
+    {
+        var offers = new List<ActionDiceOffer>();
+        for (var i = 0; i < source.DamageDice.Count; i++)
+        {
+            var rule = source.DamageDice[i];
+            if (!result.Features.Any(f => IsNamedFeature(f, rule.Feature, rule.Source))) continue;
+            var fits = rule.Fits.Any(v => VariantFits(v, entry, attack))
+                || rule.Widen.Any(w => result.Features.Any(f => IsNamedFeature(f, w.Feature, w.Source)) && WithinDieLimit(w, entry, dice));
+            if (!fits) continue;
+            if (number(rule.Count) is not { } count || count < 1 || number(rule.Die) is not { } die || die < 1) continue;
+            var label = string.IsNullOrWhiteSpace(rule.OptIn?.Label) ? rule.Feature : rule.OptIn!.Label!;
+            offers.Add(new ActionDiceOffer(OptInIds.ActionDice(source.Key, entry.Id, i), label, $"+{count.ToString(CultureInfo.InvariantCulture)}d{die.ToString(CultureInfo.InvariantCulture)}",
+                rule.Feature, rule.OptIn ?? new OptInDefinition(), $"{RollSiteTargets.Damage}.{RollSiteTargets.Entry}.{entry.Id}"));
+        }
+
+        return offers;
+    }
+
+    /// <summary>Whether a widening reaches an entry: its category must be one <c>maxDie</c> lists (any other category, or none, is not widened), and the entry's die no larger than that category's limit
+    /// (a plain number for damage has no die, so it is within).</summary>
+    private static bool WithinDieLimit(DamageDiceWidening widening, ContentEntry entry, string dice)
+    {
+        if (Property(entry, widening.Property)?.ToString() is not { } category) return false;
+        foreach (var (name, limit) in widening.MaxDie)
+        {
+            if (!name.Equals(category, StringComparison.OrdinalIgnoreCase)) continue;
+            return LeadingDice.Match(dice) is not { Success: true } lead || int.Parse(lead.Groups["sides"].Value, CultureInfo.InvariantCulture) <= limit;
+        }
+
+        return false;
     }
 
     /// <summary>Whether a class's weapon training covers an item, by one of its tags or by its name.</summary>

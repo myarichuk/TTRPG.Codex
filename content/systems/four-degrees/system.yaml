@@ -876,7 +876,14 @@ sheetRules:
   # name and the class that carries them, as the specialization rows are.
   # A cleric's deity's favored weapon (the faith's `favoredWeapon`) takes a rank of its own whatever its category: trained from the class row "Deity" (level 1), expert from the cloistered doctrine's
   # "Fourth Doctrine" (11) and the warpriest's "Third Doctrine" (7), master from the warpriest's "Final Doctrine" (19). Those doctrine names repeat across the two subclasses, so each names its subclass.
-  # Not here: sneak attack's dice (a rogue feature row that says them in prose only), and a weapon's critical specialization.
+  # Sneak attack (class rows "Sneak Attack", rogue, level 1; feat "Sneak Attacker"; racket row "Ruffian"; rules entry on precision damage): the dice are a tick box on the Strike's damage roll, offered
+  # beside the roll and not in the always-on damage, because the book asks for a target that is off-guard, which the sheet does not know. Precision damage adds to the Strike's own damage and
+  # is of its type, so the box names no type of its own. The class row: a Strike with an agile or finesse melee weapon or unarmed attack, or any ranged weapon or unarmed attack, deals an extra 1d6; one more
+  # die at 5th, 11th and 17th level. A thrown melee weapon used at range must also be agile or finesse, which a Strike with it already says (a thrown weapon is a melee entry, `use.attack: melee`).
+  # The feat "Sneak Attacker" (archetype, level 4) gives it as 1d4, 1d6 from 6th level, and never more dice. The racket "Ruffian" lets it work with any weapon except a simple weapon with a die above d8 or a
+  # martial or advanced one with a die above d6; the die is the one the Strike rolls (after the rune dice, which add copies of it, not faces). The book's limit names only simple, martial and advanced weapons, so the
+  # widening lists only those: an unarmed attack is not widened (the pack's one unarmed attack, the fist, is agile and finesse and fits on its own). The limit never applies to a weapon that fits on its own. The features are matched by exact name and the entry that carries them, as the specialization rows are.
+  # Not here: ranger's Precision (a choice inside a class row), the feats that change sneak attack, and a weapon's critical specialization.
   actions:
     - key: strike
       label: Strike
@@ -909,6 +916,27 @@ sheetRules:
       damageAdditions:
         - { feature: Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
         - { feature: Greater Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
+      damageDice:
+        - feature: Sneak Attack
+          source: rogue-class
+          count: "1 + (level >= 5 ? 1 : 0) + (level >= 11 ? 1 : 0) + (level >= 17 ? 1 : 0)"
+          die: "6"
+          optIn: { label: Target is off-guard }
+          fits:
+            - { attack: ranged }
+            - { attack: melee, property: traits, has: agile }
+            - { attack: melee, property: traits, has: finesse }
+          widen:
+            - { feature: Ruffian, source: ruffian, property: weaponCategory, maxDie: { simple: 8, martial: 6, advanced: 6 } }
+        - feature: Sneak Attacker
+          source: sneak-attacker
+          count: "1"
+          die: "level >= 6 ? 6 : 4"
+          optIn: { label: Target is off-guard }
+          fits:
+            - { attack: ranged }
+            - { attack: melee, property: traits, has: agile }
+            - { attack: melee, property: traits, has: finesse }
 
     # Casting (rules casting-spells, spell-attacks, spell-attack-rolls, spell-dc, spell-slots, focus-spells). The spell attack roll and the spell DC are the published values spellAttack and spellDc.
     # A spell names what it is cast against in its `defense` text: "AC" is a spell attack roll, a saving throw's name asks for that save against the spell DC (the save's attribute is the one

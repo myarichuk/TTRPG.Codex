@@ -1058,6 +1058,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
+| `damageDice` | list of [DamageDiceRule](#damagedicerule) | Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals. |
 
 ## ActionDefense
 
@@ -1109,6 +1110,50 @@ A number added to the damage while the sheet has a feature of that name (Feature
 |---|---|---|
 | `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class feature at its level). |
 | `bonus` | text (a number is text too) | Required. |
+
+## DamageDiceRule
+
+Extra damage dice an action source offers as a tick box (DamageDice): `{count}d{die}` on the damage roll of an entry that Fits (or that a held Widen feature lets through), while the sheet has the feature Feature.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class feature at its level, or a feat), matched exactly like Feature. It is also the tick box's source. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature (a class, a subclass, a feat), as `rank.byGroup`'s `source`; left out: any entry with a feature of that name. |
+| `count` | text (a number is text too) | How many dice: a formula over the sheet's numbers (`level`), rounded down. Default 1. Nothing is offered when it comes to less than 1. |
+| `die` | text (a number is text too) | Required: the number of faces of each die, a formula over the sheet's numbers (`level >= 6 ? 6 : 4`). Nothing is offered when it comes to less than 1. |
+| `optIn` | [OptInDefinition](#optindefinition) | The tick box: its `label` (the feature's name when left out; translated like any system text). It cannot spend or end a condition. |
+| `fits` | list of [DamageVariant](#damagevariant) | Required: the entries the dice fit; any one of these suffices, and each is read like a DamageVariant (its attack kind and its trait), all of its parts holding. Its `bonus` is not used. |
+| `widen` | list of [DamageDiceWidening](#damagedicewidening) | While the sheet also has another feature, entries that do not Fits may still get the dice, within a limit on the weapon's die. |
+
+## OptInDefinition
+
+What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | What the tick box says. None: the modifier's source. |
+| `spends` | [OptInSpendDefinition](#optinspenddefinition) | A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource). |
+| `ends` | true or false | Only on a condition's effects: rolling with it ticked removes the condition. |
+
+## OptInSpendDefinition
+
+What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) |  |
+| `amount` | text (a number is text too) |  |
+
+## DamageDiceWidening
+
+A feature that lets DamageDiceRule dice reach entries beyond the ones it names (Widen): any entry whose die is no larger than the limit for its category.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of a feature the sheet has now. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature, as Source. |
+| `property` | text (a number is text too) | Required: the entry property that holds the category (`weaponCategory`), read as text. |
+| `maxDie` | map of whole number | The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own. |
 
 ## MultipleAttackRules
 
@@ -1248,25 +1293,6 @@ A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source:
 | `source` | text (a number is text too) | Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry. |
 | `when` | text (a number is text too) | A formula; the modifier counts only while it holds. |
 | `optIn` | [OptInDefinition](#optindefinition) | Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md). |
-
-## OptInDefinition
-
-What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.
-
-| Key | Type | What it is |
-|---|---|---|
-| `label` | text (a number is text too) | What the tick box says. None: the modifier's source. |
-| `spends` | [OptInSpendDefinition](#optinspenddefinition) | A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource). |
-| `ends` | true or false | Only on a condition's effects: rolling with it ticked removes the condition. |
-
-## OptInSpendDefinition
-
-What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).
-
-| Key | Type | What it is |
-|---|---|---|
-| `key` | text (a number is text too) |  |
-| `amount` | text (a number is text too) |  |
 
 ## PickListDefinition
 

@@ -20,6 +20,10 @@ public static class OptInIds
     /// <summary>A modifier a sheet kind lists itself: <c>kind:{kind}#{index}</c>.</summary>
     public static string Kind(string kind, int index) => $"kind:{kind}#{index}";
 
+    /// <summary>The dice an action source offers on one entry's damage roll (<c>damageDice</c>): <c>dice:{action key}:{entry id}#{index}</c>, the index being the
+    /// rule's place in the source's list. The entry is in the id, so two weapons the sheet holds never share a tick box; the prefix cannot clash with a feature's <c>{source id}#{index}</c>.</summary>
+    public static string ActionDice(string actionKey, string entryId, int index) => $"dice:{actionKey}:{entryId}#{index}";
+
     /// <summary>A feature that reaches the sheet through a link (docs/CREW_LINKS_DESIGN.md): <c>link:{link key}:{source id}#{index}</c>, so a
     /// crew's entry and the member's own entry of the same id never collide. Links are not built yet; nothing calls this.</summary>
     public static string Link(string linkKey, string sourceId, int index) => $"link:{linkKey}:{Feature(sourceId, index)}";

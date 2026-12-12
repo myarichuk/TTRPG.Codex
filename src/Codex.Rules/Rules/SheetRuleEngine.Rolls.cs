@@ -121,22 +121,50 @@ public sealed partial class SheetRuleEngine
     /// site reads and whose <c>when</c> holds, with the id <see cref="OptInIds"/> gives it (the index counts every modifier of the source entry, across
     /// its rows and copies, so ids never clash and survive edits to anything else). The same records a named roll offers
     /// (<see cref="SheetRolls.OptIns"/>), a <c>spends</c> already checked against the sheet's pool.</summary>
-    public IReadOnlyList<RollOptIn> OptIns(IReadOnlyDictionary<string, object> sheet, RollSite site, ILinkedSheets? linked = null) =>
-        OptInsReaching(sheet, modifier => site.Reads(modifier.Target), linked);
+    /// <param name="evaluated">An evaluation of <paramref name="sheet"/> the caller already holds; the action-dice boxes (<see cref="ActionSource.DamageDice"/>) read it instead of evaluating again.
+    /// They are only worked out for a site that reads a <c>damage.entry.*</c> target, so a save or an attack never pays for an evaluation.</param>
+    public IReadOnlyList<RollOptIn> OptIns(IReadOnlyDictionary<string, object> sheet, RollSite site, ILinkedSheets? linked = null, SheetEvaluation? evaluated = null) =>
+        OptInsReaching(sheet, site.Reads, linked, site.Targets.Any(IsDamageEntryTarget), evaluated);
+
+    private static bool IsDamageEntryTarget(string target) => target.StartsWith($"{RollSiteTargets.Damage}.{RollSiteTargets.Entry}.", StringComparison.Ordinal);
 
     /// <summary>Every tick box the sheet's features hold for any sheet-rules roll (the dice tray's "bonuses for the next roll"): the same records as
     /// <see cref="OptIns(IReadOnlyDictionary{string, object}, RollSite, ILinkedSheets)"/>, each with its <see cref="RollOptIn.Target"/>, for modifiers whose
     /// target is a name some roll reads.</summary>
-    public IReadOnlyList<RollOptIn> AllOptIns(IReadOnlyDictionary<string, object> sheet, ILinkedSheets? linked = null) =>
-        OptInsReaching(sheet, modifier => RollSiteTargets.IsRollTarget(system, modifier.Target), linked);
+    public IReadOnlyList<RollOptIn> AllOptIns(IReadOnlyDictionary<string, object> sheet, ILinkedSheets? linked = null, SheetEvaluation? evaluated = null) =>
+        OptInsReaching(sheet, target => RollSiteTargets.IsRollTarget(system, target), linked, true, evaluated);
 
-    private IReadOnlyList<RollOptIn> OptInsReaching(IReadOnlyDictionary<string, object> sheet, Func<FeatureModifier, bool> reaches, ILinkedSheets? linked = null)
+    /// <param name="reaches">Whether a roll target (<c>check</c>, <c>damage.entry.dagger</c>) is one the roll in question reads.</param>
+    /// <param name="actionDice">Whether to work out the action-dice boxes: false for a roll that reads no <c>damage.entry.*</c> target.</param>
+    private IReadOnlyList<RollOptIn> OptInsReaching(IReadOnlyDictionary<string, object> sheet, Func<string, bool> reaches, ILinkedSheets? linked, bool actionDice, SheetEvaluation? evaluated)
     {
-        if (Apart(sheet) is { } apart) return apart.OptInsReaching(sheet, reaches, linked);
+        if (Apart(sheet) is { } apart) return apart.OptInsReaching(sheet, reaches, linked, actionDice, evaluated);
+        var offered = ModifierOptIns(sheet, reaches, linked);
+        // An action source's extra dice (damageDice) are not modifiers of any feature: they come from the actions the sheet's evaluation works out. Only a system that declares them pays for it.
+        if (actionDice && Rules != null && Rules.Actions.Any(a => a.DamageDice.Count > 0)) offered = offered.Concat(ActionDiceOptIns(sheet, reaches, linked, evaluated)).ToList();
+        return offered;
+    }
+
+    /// <summary>The tick boxes of <see cref="ActionSource.DamageDice"/> that fit a roll reading <paramref name="reaches"/>: each is on the damage roll of its own entry (<c>damage.entry.{id}</c>), so only that Strike's damage reads it.</summary>
+    private List<RollOptIn> ActionDiceOptIns(IReadOnlyDictionary<string, object> sheet, Func<string, bool> reaches, ILinkedSheets? linked, SheetEvaluation? evaluated)
+    {
+        var offered = new List<RollOptIn>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var offer in (evaluated ?? Evaluate(sheet, linked)).Actions.SelectMany(a => a.DamageDice))
+        {
+            if (!reaches(offer.Target) || !seen.Add(offer.Id)) continue;
+            offered.Add(SheetRolls.Offer(sheet, new OptInModifier(offer.Id, offer.Label, offer.Amount, offer.Source, offer.Definition, null, offer.Target)));
+        }
+
+        return offered;
+    }
+
+    private List<RollOptIn> ModifierOptIns(IReadOnlyDictionary<string, object> sheet, Func<string, bool> reaches, ILinkedSheets? linked)
+    {
         var offered = new List<RollOptIn>();
         var features = ActiveFeatures(sheet, linked).Where(f => !f.OnKind).ToList();
-        var conditions = ConditionModifiers(sheet).Where(c => c.Modifier.OptIn != null && reaches(c.Modifier)).ToList();
-        if (conditions.Count == 0 && !features.Any(f => f.Modifiers.Any(m => m.OptIn != null && reaches(m)))) return offered;
+        var conditions = ConditionModifiers(sheet).Where(c => c.Modifier.OptIn != null && reaches(c.Modifier.Target)).ToList();
+        if (conditions.Count == 0 && !features.Any(f => f.Modifiers.Any(m => m.OptIn != null && reaches(m.Target)))) return offered;
 
         var derived = DerivedNumbers(WorkedOutDerived(sheet));
         // The amount a tick box shows, or null when it is off (its when does not hold) or its formula cannot be worked out.
@@ -152,7 +180,7 @@ public sealed partial class SheetRuleEngine
             foreach (var modifier in feature.Modifiers)
             {
                 var index = perSource[feature.Source.Id] = perSource.GetValueOrDefault(feature.Source.Id) + 1;
-                if (modifier.OptIn is not { } optIn || !reaches(modifier)) continue;
+                if (modifier.OptIn is not { } optIn || !reaches(modifier.Target)) continue;
 
                 if (TextOf(feature, modifier) is not { } text) continue; // off, or an amount that cannot be worked out
                 var label = string.IsNullOrWhiteSpace(optIn.Label) ? feature.Name : optIn.Label!;
