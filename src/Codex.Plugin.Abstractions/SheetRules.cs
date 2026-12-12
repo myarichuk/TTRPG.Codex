@@ -359,6 +359,87 @@ public class ActionSource
     /// target). Each is a tick box on that entry's damage roll (target <c>damage.entry.{entry id}</c>), never part of the always-on damage; unticked, nothing is added. The dice take
     /// the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals.</summary>
     public List<DamageDiceRule> DamageDice { get; set; } = new();
+
+    /// <summary>An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see <see cref="CriticalEffectRules"/>. It is
+    /// shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given.</summary>
+    public CriticalEffectRules? CriticalEffects { get; set; }
+}
+
+/// <summary>
+/// The effect an action's entry has on a critical success (<see cref="ActionSource.CriticalEffects"/>), and who gets it. The effect is a line of a content entry (<see cref="Text"/>): its description holds
+/// one <c>Label: text</c> line per value of the entry's <see cref="Property"/> (<c>Sword: ...</c> for a weapon of group <c>sword</c>); the line whose label equals the entry's value (ignoring case) is the
+/// effect, and an entry whose value has no line has none. The text is read from the entry at run time, never copied into the system.
+/// <para>A <see cref="From"/> item is a way to have the effect, tried for each of the action's entries: the sheet must have its feature, and the entry must fit it (see
+/// <see cref="CriticalEffectGrant"/>). Any one item that holds gives the effect. An item with a <see cref="CriticalEffectGrant.When"/> gives it only on that condition, which the sheet cannot know: it
+/// is shown with the effect. When several items give an effect, it is one effect: no condition is shown when any of them has none, otherwise the conditions of all of them, each once.</para>
+/// </summary>
+public class CriticalEffectRules
+{
+    /// <summary>Required: the entry property whose value picks the effect (<c>group</c>), compared with each line's label ignoring case.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: the content entry whose description holds the lines, as <c>{ type: rule, id: critical-specialization }</c>. The type is one of the system's entity types.</summary>
+    public CriticalEffectText Text { get; set; } = new();
+
+    /// <summary>Required, at least one: who gets the effect.</summary>
+    public List<CriticalEffectGrant> From { get; set; } = new();
+}
+
+/// <summary>The content entry whose description holds the lines of an effect (<see cref="CriticalEffectRules.Text"/>).</summary>
+public class CriticalEffectText
+{
+    /// <summary>Required: the entry's entity type.</summary>
+    public string Type { get; set; } = string.Empty;
+
+    /// <summary>Required: the entry's id.</summary>
+    public string Id { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// One way to have a critical effect (<see cref="CriticalEffectRules.From"/>). It gives the effect to an entry when the sheet has <see cref="Feature"/>, every restriction below that is given holds
+/// (<see cref="MinLevel"/>, <see cref="MinRank"/>), and the entry is selected: by one of <see cref="Fits"/>, <see cref="Entries"/>, <see cref="Favored"/> or <see cref="WidenedBy"/> (any one of those
+/// that are given), or by none of them being given, which selects every entry.
+/// </summary>
+public class CriticalEffectGrant
+{
+    /// <summary>Required: the name of a feature the sheet has now (a class row at its level, or a picked feat), matched exactly like <see cref="DamageDiceRule.Feature"/>.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>The sheet's level (the system's level field) must be at least this, for a feature that says "from 5th level" in its own text and whose row is lower (a feat). Left out: no limit.</summary>
+    public int? MinLevel { get; set; }
+
+    /// <summary>The rank the action works out for the entry (its category's, raised by a weapon group or a favored entry: see <see cref="RankLookup"/>) must be this one or higher, by the key of the
+    /// action's rank list (<c>master</c>). Needs the action's <c>rank</c>. Left out: any rank.</summary>
+    public string? MinRank { get; set; }
+
+    /// <summary>Selects the entries that fit any one of these, each read like <see cref="DamageDiceRule.Fits"/> (an attack kind, a trait of a property; its <c>bonus</c> is not used).</summary>
+    public List<DamageVariant> Fits { get; set; } = new();
+
+    /// <summary>Selects the entries with one of these ids.</summary>
+    public List<string> Entries { get; set; } = new();
+
+    /// <summary>Selects the one entry the action's <c>rank.byEntry</c> names (a deity's favored weapon). Needs it.</summary>
+    public bool Favored { get; set; }
+
+    /// <summary>Selects the entries a <see cref="DamageDiceRule.Widen"/> item of the action reaches: its feature (and source) as written there. The widening counts only while the sheet has it and the rule's own
+    /// feature, and within its die limit, so the limits are written once, in <c>damageDice</c>.</summary>
+    public CriticalEffectWidening? WidenedBy { get; set; }
+
+    /// <summary>What the player must make true for the effect to apply, when the sheet cannot know (<c>Target is off-guard</c>): shown with the effect, in the system's language (a system word). Left out: the effect is unconditional.</summary>
+    public string? When { get; set; }
+}
+
+/// <summary>The feature of a <see cref="DamageDiceRule.Widen"/> item a critical effect follows (<see cref="CriticalEffectGrant.WidenedBy"/>).</summary>
+public class CriticalEffectWidening
+{
+    /// <summary>Required: the widening's feature, as written in <c>damageDice[].widen[].feature</c>.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The widening's source, as written there; left out: any widening of that feature.</summary>
+    public string? Source { get; set; }
 }
 
 /// <summary>Extra damage dice an action source offers as a tick box (<see cref="ActionSource.DamageDice"/>): <c>{count}d{die}</c> on the damage roll of an entry that

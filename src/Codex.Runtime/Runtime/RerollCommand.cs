@@ -188,6 +188,8 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                 };
                 // Against the same number as the first roll, so its degree is worked out again.
                 CheckGrading.Apply(entry, system, runtime.Resolver, runtime.LiveSheetOf(doc), replay.Dc);
+                // The weapon's effect goes with the new roll if that one is a critical success, whatever the first was.
+                CheckGrading.AttachEffect(entry, replay.CriticalEffect);
                 runtime.RecordRoll(entry);
                 return entry;
             case RollReplay.OfDefinition:

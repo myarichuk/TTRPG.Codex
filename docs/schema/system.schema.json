@@ -4352,6 +4352,10 @@
             "$ref": "#/$defs/DamageDiceRule"
           },
           "description": "Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals."
+        },
+        "criticalEffects": {
+          "$ref": "#/$defs/CriticalEffectRules",
+          "description": "An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given."
         }
       },
       "additionalProperties": false
@@ -4656,6 +4660,147 @@
             "type": "integer"
           },
           "description": "The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CriticalEffectRules": {
+      "description": "The effect an action's entry has on a critical success (CriticalEffects), and who gets it. The effect is a line of a content entry (Text): its description holds one `Label: text` line per value of the entry's Property (`Sword: ...` for a weapon of group `sword`); the line whose label equals the entry's value (ignoring case) is the effect, and an entry whose value has no line has none. The text is read from the entry at run time, never copied into the system. A From item is a way to have the effect, tried for each of the action's entries: the sheet must have its feature, and the entry must fit it (see CriticalEffectGrant). Any one item that holds gives the effect. An item with a When gives it only on that condition, which the sheet cannot know: it is shown with the effect. When several items give an effect, it is one effect: no condition is shown when any of them has none, otherwise the conditions of all of them, each once.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property whose value picks the effect (`group`), compared with each line's label ignoring case."
+        },
+        "text": {
+          "$ref": "#/$defs/CriticalEffectText",
+          "description": "Required: the content entry whose description holds the lines, as `{ type: rule, id: critical-specialization }`. The type is one of the system's entity types."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CriticalEffectGrant"
+          },
+          "description": "Required, at least one: who gets the effect."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CriticalEffectText": {
+      "description": "The content entry whose description holds the lines of an effect (Text).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry's entity type."
+        },
+        "id": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry's id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CriticalEffectGrant": {
+      "description": "One way to have a critical effect (From). It gives the effect to an entry when the sheet has Feature, every restriction below that is given holds (MinLevel, MinRank), and the entry is selected: by one of Fits, Entries, Favored or WidenedBy (any one of those that are given), or by none of them being given, which selects every entry.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of a feature the sheet has now (a class row at its level, or a picked feat), matched exactly like Feature."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name."
+        },
+        "minLevel": {
+          "type": "integer",
+          "description": "The sheet's level (the system's level field) must be at least this, for a feature that says \"from 5th level\" in its own text and whose row is lower (a feat). Left out: no limit."
+        },
+        "minRank": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The rank the action works out for the entry (its category's, raised by a weapon group or a favored entry: see RankLookup) must be this one or higher, by the key of the action's rank list (`master`). Needs the action's `rank`. Left out: any rank."
+        },
+        "fits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageVariant"
+          },
+          "description": "Selects the entries that fit any one of these, each read like Fits (an attack kind, a trait of a property; its `bonus` is not used)."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Selects the entries with one of these ids."
+        },
+        "favored": {
+          "type": "boolean",
+          "description": "Selects the one entry the action's `rank.byEntry` names (a deity's favored weapon). Needs it."
+        },
+        "widenedBy": {
+          "$ref": "#/$defs/CriticalEffectWidening",
+          "description": "Selects the entries a Widen item of the action reaches: its feature (and source) as written there. The widening counts only while the sheet has it and the rule's own feature, and within its die limit, so the limits are written once, in `damageDice`."
+        },
+        "when": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the player must make true for the effect to apply, when the sheet cannot know (`Target is off-guard`): shown with the effect, in the system's language (a system word). Left out: the effect is unconditional."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CriticalEffectWidening": {
+      "description": "The feature of a Widen item a critical effect follows (WidenedBy).",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the widening's feature, as written in `damageDice[].widen[].feature`."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The widening's source, as written there; left out: any widening of that feature."
         }
       },
       "additionalProperties": false

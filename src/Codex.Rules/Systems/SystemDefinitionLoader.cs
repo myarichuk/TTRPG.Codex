@@ -711,6 +711,8 @@ public static class SystemDefinitionLoader
 
         foreach (var error in ActionDiceChecks.Problems(definition)) yield return error;
 
+        foreach (var error in CriticalEffectChecks.Problems(definition)) yield return error;
+
         if (rules.Spellcasting is { } spellcasting && DerivedKeyError("sheetRules.spellcasting.bonusKey", spellcasting.BonusKey) is { } spellError)
         {
             yield return spellError;

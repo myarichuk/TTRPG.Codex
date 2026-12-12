@@ -414,6 +414,7 @@
   <data name="Actor.Sheet.WikiPage" xml:space="preserve"><value>Wiki: {0}</value></data>
   <data name="Actor.Sheet.RevealHistory" xml:space="preserve"><value>Once you save, players can read this character’s history, except its GM blocks. Check the rest for secrets first.</value></data>
   <data name="Actor.Rule.NotInLibrary" xml:space="preserve"><value>{0}: "{1}" is not in the Library.</value></data>
+  <data name="Actor.Rule.CriticalEffectMissing" xml:space="preserve"><value>{0}: the rules entry '{1}' that says what a critical specialization does was not found, so its text is left out.</value></data>
   <data name="Actor.Rule.FormulaError" xml:space="preserve"><value>{0}: the system's formula for this can't be worked out, so it is left out. The GM can check the system's rules.</value></data>
   <data name="Actor.Rule.ScriptError" xml:space="preserve"><value>{0}: the system's script failed, so it is left out. {1}</value></data>
   <data name="Actor.Rule.CompiledError" xml:space="preserve"><value>{0}: the system's compiled code failed, so it is left out. {1}</value></data>
@@ -730,6 +731,9 @@
   <data name="Actor.Actions.CountOf" xml:space="preserve"><value>{0} per turn</value></data>
   <data name="Actor.Actions.Crit" xml:space="preserve"><value>crit {0}–{1}</value></data>
   <data name="Actor.Actions.CritOf" xml:space="preserve"><value>Critical hit on a roll of {0} to {1}</value></data>
+  <data name="Actor.Actions.CritEffect" xml:space="preserve"><value>Critical specialization ({0})</value></data>
+  <data name="Actor.Actions.CritEffectWhen" xml:space="preserve"><value>Only when: {0}</value></data>
+  <data name="Actor.Actions.CritEffectOr" xml:space="preserve"><value>or</value></data>
   <data name="Actor.Grants.Unknown" xml:space="preserve"><value>{0} (not in this system)</value></data>
   <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>Features with the same name share one pool: one sets the maximum, the others spend from it.</value></data>
   <data name="Actor.Grants.Refills" xml:space="preserve"><value>Refills</value></data>

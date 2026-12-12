@@ -1,6 +1,7 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Rules.Components
+@using Codex.Runtime
 
 @* What the sheet can cast and attack with (sheetRules.actions): a row per spell or weapon with its attack bonus, saving
    throw and dice, and buttons that pay its cost (a slot, another pool's points, or nothing) and roll. The owner says where
@@ -147,6 +148,22 @@
                             }
                         </div>
                     }
+                    @if (action.CriticalEffect is { } criticalEffect)
+                    {
+                        @* What a critical success of this weapon may add (the player may always decide not to), with what the sheet cannot know; the text folds out. *@
+                        var (effectLabel, effectText) = EffectLine(criticalEffect);
+                        @if (effectText.Length > 0)
+                        {
+                            <details class="action-effect" data-testid="action-effect-@entryKey">
+                                <summary>@L["Actor.Actions.CritEffect", effectLabel]@if (criticalEffect.Conditions.Count > 0) {<span class="small-muted" data-testid="action-effect-when-@entryKey"> · @EffectWhen(criticalEffect)</span>}</summary>
+                                <p class="effect-text mb-0" data-testid="action-effect-text-@entryKey">@effectText</p>
+                            </details>
+                        }
+                        else
+                        {
+                            <p class="action-effect small mb-0" data-testid="action-effect-@entryKey">@L["Actor.Actions.CritEffect", effectLabel]@if (criticalEffect.Conditions.Count > 0) {<span class="small-muted"> · @EffectWhen(criticalEffect)</span>}</p>
+                        }
+                    }
                 </li>
             }
         </ul>
@@ -170,6 +187,9 @@
 
     /// <summary>Names an entry in the reader's language; the entry's own name when it cannot.</summary>
     [Parameter] public Func<ContentEntry, string?>? EntryName { get; set; }
+
+    /// <summary>The content entry in the reader's language (the library's translation of it), for the text of a critical effect; null reads the entry as the pack has it.</summary>
+    [Parameter] public Func<ContentEntry, ContentEntry>? Localized { get; set; }
 
     [Parameter] public bool ReadOnly { get; set; }
 
@@ -288,6 +308,19 @@
     private int? CritFrom(SheetAction action) =>
         action.Critical is { } from && Definition?.Dice.CheckTopFace() is { } top && from >= 1 && from < top ? from : null;
 
+    /// <summary>"Only when: Target is off-guard": what the player must make true, in the system's words for the reader.</summary>
+    private string EffectWhen(CriticalEffect effect) => CriticalEffectWords.When(L, effect.Conditions.Select(c => Definition?.DisplayValue(c) ?? c));
+
+    /// <summary>The effect's label ("Sword") and text in the reader's language: the same line of the translated entry, else the pack's own.</summary>
+    private (string Label, string Text) EffectLine(CriticalEffect effect) =>
+        CriticalEffects.Read(effect, effect.Rule == null ? null : Localized?.Invoke(effect.Rule), Definition?.DisplayValue(effect.Group));
+
+    /// <summary>The effect as the roll's log keeps it: canonical (the group, the rules entry's type and id, the system's own condition words), which each reader of the log reads in their language.</summary>
+    private static RollLogEffect? EffectOf(SheetAction action) =>
+        action.CriticalEffect is { } effect
+            ? new RollLogEffect { Group = effect.Group, RuleType = effect.Rule?.Type, RuleId = effect.Rule?.Id, Conditions = effect.Conditions.ToList() }
+            : null;
+
     private string AttributeName(string key) => Definition?.Attributes.FirstOrDefault(a => a.Key == key) is { } attribute ? attribute.Abbreviation ?? attribute.Label : key;
 
     private static string Signed(int value) => value >= 0 ? $"+{value}" : value.ToString();
@@ -336,7 +369,7 @@
             var dc = ChecksAgainstDc ? against : null;
             // What the roll was against is the next target's to say: the box is emptied once it is used.
             if (dc != null) against = null;
-            await OnRoll.InvokeAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc));
+            await OnRoll.InvokeAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc, dc == null ? null : EffectOf(action)));
         }
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {

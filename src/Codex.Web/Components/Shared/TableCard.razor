@@ -195,6 +195,7 @@
 
                     <ActionsPanel Evaluation="Evaluation" Definition="Definition" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Bare="true" TurnKey="TurnKey"
                                   EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
+                                  Localized="entry => ContentRegistry.Show(entry, L.Culture.Name)"
                                   Spend="SpendAsync"
                                   OnRoll="RollAsync"
                                   OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
@@ -559,7 +560,7 @@
         tray.Used(built.Applied);
         // The attack and the damage of a weapon with the system's nonlethal trait are noted in the log, so the damage input that follows starts with its Nonlethal tick set.
         var nonlethal = roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && Definition?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true;
-        await Send(new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal));
+        await Send(new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect));
         // A bonus that ends a condition takes it off the creature, when it has it.
         foreach (var condition in RollBonusLive.ToEnd(built.Applied, State)) await Send(new RemoveStatusEffectCommand(Actor.Id, condition));
     }

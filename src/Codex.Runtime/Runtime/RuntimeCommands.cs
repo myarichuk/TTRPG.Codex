@@ -913,7 +913,8 @@ public sealed record RemoveActorCommand(string ActorId) : IRuntimeCommand
 /// touch ECS state - the roll log lives on the live session, exactly like everything else 3.2
 /// already logs - so <see cref="AffectedActorIds"/> is empty.
 /// </summary>
-public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null, bool Nonlethal = false) : IRuntimeCommand
+public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null, bool Nonlethal = false,
+    RollLogEffect? CriticalEffect = null) : IRuntimeCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
@@ -942,7 +943,9 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
         // Against a DC, the roll says its degree (the system's checkRoll); a system without one leaves the entry as it was.
         // On the sheet as the table has it, so a condition the table holds counts in the grade as it does in the bonus.
         CheckGrading.Apply(entry, runtime.System, runtime.Resolver, ActorId != null && runtime.GetActorDocument(ActorId) is { } actor ? runtime.LiveSheetOf(actor) : null, Dc);
-        entry.Replay = new RollReplay { Kind = RollReplay.OfExpression, Dc = Dc };
+        // A critical success of an attack whose weapon has an effect says it; any other degree does not.
+        CheckGrading.AttachEffect(entry, CriticalEffect);
+        entry.Replay = new RollReplay { Kind = RollReplay.OfExpression, Dc = Dc, CriticalEffect = CriticalEffect };
         _entry = entry;
         runtime.RecordRoll(entry);
     }

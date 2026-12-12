@@ -1,3 +1,5 @@
+@using Codex.Runtime
+
 @* One resolved roll: what it was for, each die as a face (dropped dice struck through), the modifier,
    and the total in display type. A roll made from a system's roll definition shows its named outcome, and is marked
    critical or fumble from that outcome, never from the dice. Otherwise a natural 20 or 1 on the roll's one d20 check die is
@@ -50,6 +52,23 @@
         }
         <span class="dice-total" aria-label="@L["Actor.Dice.Total", Total]">@Total</span>
     </div>
+    @if (CriticalEffect is { } effect)
+    {
+        @* A critical success of an attack whose weapon has an effect: said in words beside the result, never applied. *@
+        var shown = ShowEffect?.Invoke(effect) ?? new ShownEffect(effect.Group, string.Empty, effect.Conditions);
+        @* The log's own row is small: the heading and the condition only; the full text is in the result beside the sheet. *@
+        <p class="dice-effect small" data-testid="dice-critical-effect">
+            <strong>@L["Actor.Actions.CritEffect", shown.Group]</strong>
+            @if (!Compact && !string.IsNullOrEmpty(shown.Text))
+            {
+                <span> @shown.Text</span>
+            }
+            @if (shown.Conditions.Count > 0)
+            {
+                <span class="small-muted" data-testid="dice-critical-effect-when"> @CriticalEffectWords.When(L, shown.Conditions)</span>
+            }
+        </p>
+    }
 </div>
 
 @code {
@@ -82,6 +101,12 @@
 
     /// <summary>What the roll was graded against, said beside the outcome ("against 18").</summary>
     [Parameter] public int? Dc { get; set; }
+
+    /// <summary>What the attack's weapon does on this critical success, as the log keeps it (canonical); null for every other result.</summary>
+    [Parameter] public RollLogEffect? CriticalEffect { get; set; }
+
+    /// <summary>Reads <see cref="CriticalEffect"/> in this reader's language (<see cref="CriticalEffectWords.Show"/>); without it the canonical group and conditions are shown and no text.</summary>
+    [Parameter] public Func<RollLogEffect, ShownEffect>? ShowEffect { get; set; }
 
     private string OutcomeClass => Mark switch
     {
