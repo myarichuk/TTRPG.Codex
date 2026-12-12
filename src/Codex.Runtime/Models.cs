@@ -535,6 +535,10 @@ public class RollLogEntry
     /// from the dice.</summary>
     public string? Mark { get; set; }
 
+    /// <summary>What the attack's weapon does on a critical success, for a roll that was graded and is one (<see cref="Mark"/> is <c>critical</c>): the effect the roller's sheet offered with the roll
+    /// (<see cref="CheckGrading.AttachEffect"/>). Null for every other roll, degree and result, and for entries from before this existed.</summary>
+    public RollLogEffect? CriticalEffect { get; set; }
+
     /// <summary>Which of the session's <see cref="SessionDocument.SystemStamps"/> the table ran under when this roll was made
     /// (its index; they are only ever appended to). Null for a roll made off the table, or before rolls were stamped.</summary>
     public int? SystemStamp { get; set; }
@@ -583,6 +587,9 @@ public class RollReplay
     /// <summary>The number the roll was graded against, if the roller asked for a degree.</summary>
     public int? Dc { get; set; }
 
+    /// <summary>For a dice expression made for an attack: the critical effect its weapon had, so a roll made again that is a critical success carries it (<see cref="CheckGrading.AttachEffect"/>).</summary>
+    public RollLogEffect? CriticalEffect { get; set; }
+
     /// <summary>For a definition: its key, the inputs supplied and who supplied each, and the opt-in bonuses ticked.</summary>
     public string? RollKey { get; set; }
 
@@ -595,6 +602,24 @@ public class RollReplay
     public string? CheckKind { get; set; }
     public int? Bonus { get; set; }
     public string? Dice { get; set; }
+}
+
+/// <summary>The critical effect an attack roll's weapon has for its roller (<see cref="RollLogEntry.CriticalEffect"/>), kept as canonical data, not as words: each reader's language says it when
+/// it is displayed, as it does an outcome. Nothing is applied by it; the player may always decide not to. Entries stored before this had a roller's translated words in <see cref="Group"/> and a
+/// <c>Text</c> that is no longer read: they load, and show the group as stored.</summary>
+public class RollLogEffect
+{
+    /// <summary>The weapon group (or other value) the effect is for, as the entry writes it ("sword").</summary>
+    public string Group { get; set; } = string.Empty;
+
+    /// <summary>The entity type of the content entry whose line is the effect's text ("rule"); null when it could not be found.</summary>
+    public string? RuleType { get; set; }
+
+    /// <summary>The id of that entry ("critical-specialization").</summary>
+    public string? RuleId { get; set; }
+
+    /// <summary>What the roller must make true for it to apply, as the system writes it ("Target is off-guard"); empty when the effect always applies.</summary>
+    public List<string> Conditions { get; set; } = new();
 }
 
 /// <summary>A bonus a roll counted, as its log line says it: the English words as the rules wrote them, which a reader's language may replace.</summary>

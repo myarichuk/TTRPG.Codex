@@ -1422,6 +1422,11 @@ dialog.codex-dialog-wide { width: min(680px, 94vw); }
 .action-row:first-child { border-top: 0; }
 .action-what { display: flex; flex-direction: column; min-width: 8rem; flex: 1 1 8rem; }
 .action-name { font-weight: 700; }
+/* A weapon's critical effect (criticalEffects of an action source): its text folds out under the Strike row, and a critical roll's result says it. */
+.action-row > .action-effect { flex-basis: 100%; margin-top: calc(-1 * var(--space-2)); }
+.action-effect > summary { cursor: pointer; color: var(--text-3); width: fit-content; }
+.action-effect > .effect-text { margin-top: var(--space-2); }
+.dice-effect { margin: 0; flex-basis: 100%; }
 .action-slot { width: auto; }
 .slot-pips { display: inline-flex; gap: var(--space-2); flex-wrap: wrap; }
 .slot-pip { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--arcane); background: transparent; }

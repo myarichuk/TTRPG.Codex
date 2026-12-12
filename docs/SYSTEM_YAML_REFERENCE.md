@@ -1059,6 +1059,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
 | `damageDice` | list of [DamageDiceRule](#damagedicerule) | Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals. |
+| `criticalEffects` | [CriticalEffectRules](#criticaleffectrules) | An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given. |
 
 ## ActionDefense
 
@@ -1154,6 +1155,50 @@ A feature that lets DamageDiceRule dice reach entries beyond the ones it names (
 | `source` | text (a number is text too) | The id of the entry that carries the feature, as Source. |
 | `property` | text (a number is text too) | Required: the entry property that holds the category (`weaponCategory`), read as text. |
 | `maxDie` | map of whole number | The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own. |
+
+## CriticalEffectRules
+
+The effect an action's entry has on a critical success (CriticalEffects), and who gets it. The effect is a line of a content entry (Text): its description holds one `Label: text` line per value of the entry's Property (`Sword: ...` for a weapon of group `sword`); the line whose label equals the entry's value (ignoring case) is the effect, and an entry whose value has no line has none. The text is read from the entry at run time, never copied into the system. A From item is a way to have the effect, tried for each of the action's entries: the sheet must have its feature, and the entry must fit it (see CriticalEffectGrant). Any one item that holds gives the effect. An item with a When gives it only on that condition, which the sheet cannot know: it is shown with the effect. When several items give an effect, it is one effect: no condition is shown when any of them has none, otherwise the conditions of all of them, each once.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the entry property whose value picks the effect (`group`), compared with each line's label ignoring case. |
+| `text` | [CriticalEffectText](#criticaleffecttext) | Required: the content entry whose description holds the lines, as `{ type: rule, id: critical-specialization }`. The type is one of the system's entity types. |
+| `from` | list of [CriticalEffectGrant](#criticaleffectgrant) | Required, at least one: who gets the effect. |
+
+## CriticalEffectText
+
+The content entry whose description holds the lines of an effect (Text).
+
+| Key | Type | What it is |
+|---|---|---|
+| `type` | text (a number is text too) | Required: the entry's entity type. |
+| `id` | text (a number is text too) | Required: the entry's id. |
+
+## CriticalEffectGrant
+
+One way to have a critical effect (From). It gives the effect to an entry when the sheet has Feature, every restriction below that is given holds (MinLevel, MinRank), and the entry is selected: by one of Fits, Entries, Favored or WidenedBy (any one of those that are given), or by none of them being given, which selects every entry.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class row at its level, or a picked feat), matched exactly like Feature. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name. |
+| `minLevel` | whole number | The sheet's level (the system's level field) must be at least this, for a feature that says "from 5th level" in its own text and whose row is lower (a feat). Left out: no limit. |
+| `minRank` | text (a number is text too) | The rank the action works out for the entry (its category's, raised by a weapon group or a favored entry: see RankLookup) must be this one or higher, by the key of the action's rank list (`master`). Needs the action's `rank`. Left out: any rank. |
+| `fits` | list of [DamageVariant](#damagevariant) | Selects the entries that fit any one of these, each read like Fits (an attack kind, a trait of a property; its `bonus` is not used). |
+| `entries` | list of text (a number is text too) | Selects the entries with one of these ids. |
+| `favored` | true or false | Selects the one entry the action's `rank.byEntry` names (a deity's favored weapon). Needs it. |
+| `widenedBy` | [CriticalEffectWidening](#criticaleffectwidening) | Selects the entries a Widen item of the action reaches: its feature (and source) as written there. The widening counts only while the sheet has it and the rule's own feature, and within its die limit, so the limits are written once, in `damageDice`. |
+| `when` | text (a number is text too) | What the player must make true for the effect to apply, when the sheet cannot know (`Target is off-guard`): shown with the effect, in the system's language (a system word). Left out: the effect is unconditional. |
+
+## CriticalEffectWidening
+
+The feature of a Widen item a critical effect follows (WidenedBy).
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the widening's feature, as written in `damageDice[].widen[].feature`. |
+| `source` | text (a number is text too) | The widening's source, as written there; left out: any widening of that feature. |
 
 ## MultipleAttackRules
 

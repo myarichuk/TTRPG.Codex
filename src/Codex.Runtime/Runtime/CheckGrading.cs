@@ -25,4 +25,14 @@ public static class CheckGrading
             // A check roll that cannot be worked out is the system's to fix (the loader says so); the roll itself still stands.
         }
     }
+
+    /// <summary>The mark the system's check roll gives its critical success (<c>mark: critical</c> on the outcome): what a critical effect waits for, so no outcome's name is read here.</summary>
+    public const string CriticalMark = "critical";
+
+    /// <summary>Puts the critical effect the roll's weapon had on <paramref name="entry"/> when the entry has been graded and is a critical success (<see cref="RollLogEntry.Mark"/>); any other degree, or a roll
+    /// with no number it was against, takes nothing. Call it after <see cref="Apply"/>.</summary>
+    public static void AttachEffect(RollLogEntry entry, RollLogEffect? effect)
+    {
+        entry.CriticalEffect = effect != null && entry.Outcome != null && entry.Mark == CriticalMark ? effect : null;
+    }
 }

@@ -47,6 +47,21 @@ condition modifiers. Nothing here changes a system that does not name the new ke
    he) in the pill beside the roll, and the dice mark is a second cue, never the only one. Outcome keys the system adds beyond the four
    fall back to the system's own words.
 
+6. **Critical effects.** An action source may declare `criticalEffects`: the effect an entry has on a critical success (a weapon group's critical
+   specialization), worked out per entry from the sheet. The system names the entry property that picks the effect (`property: group`), the content
+   entry whose description holds one `Label: text` line per value (`text: { type: rule, id: ... }`, read at run time and never copied), and the
+   `from` items that say who has it: each names a feature the sheet has (a class row at its level, a picked feat) and what must hold for the entry
+   (`minLevel`, `minRank` of the rank the action already works out, then any one selector: `fits`, `entries`, `favored` for `rank.byEntry`'s entry, or
+   `widenedBy` for an entry a `damageDice` widening reaches), with an optional `when`, a system word for what the sheet cannot know ("Target is
+   off-guard"). Items that give the same entry its effect are one effect: no condition when any has none, else the conditions, each once. The effect
+   is `SheetAction.CriticalEffect` (group, text, conditions), shown on the action's card (a disclosure: heading and condition, the text folds out).
+   It is said again on a graded roll's result only when the roll is a critical success: the panel sends the effect, in the roller's words, with a
+   graded attack (`ActionRoll.CriticalEffect`, only when an "against" number is given), and `CheckGrading.AttachEffect` keeps it on the log entry
+   (`RollLogEntry.CriticalEffect`) when the entry's mark is the system's `critical`, so no outcome name is read in C#. Any other degree, or a roll
+   with no number it was against, carries none. A roll made again (`RerollCommand`) is graded again and carries the effect only if the new roll is the
+   critical one (the effect is kept on the roll's replay). Nothing is applied to the sheet or the table. Four Degrees' weapon groups are the first
+   user (docs/DEGREES_IMPORT_DESIGN.md, "Built later: critical specialization").
+
 ## Not built
 
 - **Done in P12 (see HAZARDS_DESIGN.md 11):** hazard checks now grade through `checkRoll` (`ActorChecks.Grade(system, ...)`), `triggersOn: [failure]` means failure or worse, and the skipped test is built. The text below is what stood before.
@@ -70,5 +85,6 @@ Files touched (the plan asks that the next step to touch the Actions panel, H4b,
 - `src/Codex.Persistence/Runtime`: `CheckGrading.cs` (new), `RuntimeCommands.cs` (`RollDiceCommand.Dc`).
 - `src/Codex.Web/Components`: `Shared/ActionsPanel.razor` (attack number and "against" controls), `Shared/RollRequest.cs` (`ActionRoll.AttackNumber`, `Dc`), `Shared/DegreeWords.cs` (new), `Shared/TableCard.razor`, `Shared/CombatConsole.razor`, `Pages/ActorSheet.razor`.
 - `src/Codex.Localization/Resources`: `Strings.Actor` (en, ru, he).
+- Critical effects (decision 6): `SheetRules.cs` (`CriticalEffectRules`), `SheetRuleEngine.CriticalEffects.cs`, `CriticalEffects.cs` (the line reader), `CriticalEffectChecks.cs` (loader), `RollLogEntry.CriticalEffect` and `CheckGrading.AttachEffect`, `ActionsPanel.razor`, `DiceResult.razor`; tests `FourDegreesCriticalSpecializationTests`, `FourDegreesCriticalEffectRollTests`, `Components/CriticalEffectComponentTests.cs`.
 - Tests: `tests/Codex.Tests/Components/AttackNumberAndDegreesTests.cs`; the degrees fixture (`system.yaml`, weapons pack, three new expectations in `spec.yaml` and `progress.txt`).
 - Generated: `docs/schema/system.schema.json`, `docs/SYSTEM_YAML_REFERENCE.md`.

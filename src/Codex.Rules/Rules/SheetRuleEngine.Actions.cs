@@ -113,6 +113,10 @@ public sealed record SheetAction(
     /// always-on dice and numbers only. <see cref="SheetRuleEngine.OptIns"/> offers them on the roll site of this entry.</summary>
     public IReadOnlyList<ActionDiceOffer> DamageDice { get; init; } = Array.Empty<ActionDiceOffer>();
 
+    /// <summary>What the entry does on a critical success for this sheet (<see cref="ActionSource.CriticalEffects"/>): its weapon group's effect, and what the player must make true for it, when
+    /// a feature of the sheet gives it. Null when the sheet has none for this entry. Shown on the action and said in a graded critical success; nothing is applied.</summary>
+    public CriticalEffect? CriticalEffect { get; init; }
+
     /// <summary>The <see cref="ActionBonus.Roll"/> of a bonus to the attack roll.</summary>
     public const string AttackRoll = "attack";
 
@@ -231,6 +235,11 @@ public sealed partial class SheetRuleEngine
                     ? Array.Empty<ActionDiceOffer>()
                     : DamageDiceOffers(source, entry, attack, dice, result, formula => Number(formula, names));
 
+                // The effect a critical success may add (a weapon group's), for an attack roll only.
+                var criticalEffect = attack == null || heals || source.CriticalEffects == null ? null
+                    : CriticalEffectOf(source, entry, attack, dice, (int)names.GetValueOrDefault("rankIndex"),
+                        system.FieldRoles.Level is { } levelName && names.TryGetValue(levelName, out var sheetLevel) ? sheetLevel : null, sheet, result);
+
                 var costs = new List<ActionCost>();
                 var higherSlotsAllowed = source.HigherSlots is not { } rule
                     || (FirstClass(sheet, result, rule.Field) is { } casterClass && casterClass.Properties.GetValueOrDefault(rule.Property)?.ToString() is { } kind && kind.Equals(rule.Equals, StringComparison.OrdinalIgnoreCase));
@@ -276,6 +285,7 @@ public sealed partial class SheetRuleEngine
                     Critical = Number(source.Critical, names),
                     RankFrom = rankFrom,
                     DamageDice = diceOffers,
+                    CriticalEffect = criticalEffect,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
