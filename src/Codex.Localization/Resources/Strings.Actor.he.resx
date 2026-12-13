@@ -414,6 +414,7 @@
   <data name="Actor.Sheet.WikiPage" xml:space="preserve"><value>ויקי: {0}</value></data>
   <data name="Actor.Sheet.RevealHistory" xml:space="preserve"><value>אחרי השמירה השחקנים יוכלו לקרוא את ההיסטוריה של הדמות, מלבד הבלוקים של שליט המבוך. כדאי לבדוק קודם שאין סודות בשאר.</value></data>
   <data name="Actor.Rule.NotInLibrary" xml:space="preserve"><value>{0}: "{1}" אינו בספרייה.</value></data>
+  <data name="Actor.Rule.CriticalEffectMissing" xml:space="preserve"><value>{0}: רשומת החוקים '{1}', שמפרטת מה עושה התמחות קריטית, לא נמצאה, ולכן הטקסט שלה מושמט.</value></data>
   <data name="Actor.Rule.FormulaError" xml:space="preserve"><value>{0}: אי אפשר לחשב את הנוסחה של השיטה לערך הזה, ולכן הוא מושמט. מנהל המשחק יכול לבדוק את חוקי השיטה.</value></data>
   <data name="Actor.Rule.ScriptError" xml:space="preserve"><value>{0}: הסקריפט של השיטה נכשל, ולכן הערך מושמט. {1}</value></data>
   <data name="Actor.Rule.CompiledError" xml:space="preserve"><value>{0}: הקוד המהודר של השיטה נכשל, ולכן הערך מושמט. {1}</value></data>
@@ -730,6 +731,9 @@
   <data name="Actor.Actions.CountOf" xml:space="preserve"><value>בכל תור: {0}</value></data>
   <data name="Actor.Actions.Crit" xml:space="preserve"><value>קריטי {0}–{1}</value></data>
   <data name="Actor.Actions.CritOf" xml:space="preserve"><value>פגיעה קריטית בהטלה של {0} עד {1}</value></data>
+  <data name="Actor.Actions.CritEffect" xml:space="preserve"><value>התמחות קריטית ({0})</value></data>
+  <data name="Actor.Actions.CritEffectWhen" xml:space="preserve"><value>רק אם: {0}</value></data>
+  <data name="Actor.Actions.CritEffectOr" xml:space="preserve"><value>או</value></data>
   <data name="Actor.Grants.Unknown" xml:space="preserve"><value>{0} (לא קיים במערכת הזו)</value></data>
   <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>יכולות עם אותו שם חולקות מאגר אחד: אחת קובעת את המקסימום, והאחרות מוציאות ממנו.</value></data>
   <data name="Actor.Grants.Refills" xml:space="preserve"><value>מילוי מחדש</value></data>

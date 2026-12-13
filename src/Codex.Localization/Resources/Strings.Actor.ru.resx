@@ -414,6 +414,7 @@
   <data name="Actor.Sheet.WikiPage" xml:space="preserve"><value>Вики: {0}</value></data>
   <data name="Actor.Sheet.RevealHistory" xml:space="preserve"><value>После сохранения игроки смогут прочитать историю персонажа, кроме блоков мастера. Сначала проверьте остальное на секреты.</value></data>
   <data name="Actor.Rule.NotInLibrary" xml:space="preserve"><value>{0}: «{1}» нет в Библиотеке.</value></data>
+  <data name="Actor.Rule.CriticalEffectMissing" xml:space="preserve"><value>{0}: не найдена запись правил «{1}», в которой сказано, что делает критическая специализация, поэтому её текст пропущен.</value></data>
   <data name="Actor.Rule.FormulaError" xml:space="preserve"><value>{0}: формулу системы для этого значения не удаётся вычислить, поэтому оно пропущено. Мастер может проверить правила системы.</value></data>
   <data name="Actor.Rule.ScriptError" xml:space="preserve"><value>{0}: скрипт системы завершился с ошибкой, поэтому значение пропущено. {1}</value></data>
   <data name="Actor.Rule.CompiledError" xml:space="preserve"><value>{0}: скомпилированный код системы завершился с ошибкой, поэтому значение пропущено. {1}</value></data>
@@ -730,6 +731,9 @@
   <data name="Actor.Actions.CountOf" xml:space="preserve"><value>За ход: {0}</value></data>
   <data name="Actor.Actions.Crit" xml:space="preserve"><value>крит. {0}–{1}</value></data>
   <data name="Actor.Actions.CritOf" xml:space="preserve"><value>Критическое попадание при выпадении от {0} до {1}</value></data>
+  <data name="Actor.Actions.CritEffect" xml:space="preserve"><value>Критическая специализация ({0})</value></data>
+  <data name="Actor.Actions.CritEffectWhen" xml:space="preserve"><value>Только если: {0}</value></data>
+  <data name="Actor.Actions.CritEffectOr" xml:space="preserve"><value>или</value></data>
   <data name="Actor.Grants.Unknown" xml:space="preserve"><value>{0} (нет в этой системе)</value></data>
   <data name="Actor.Grants.UsesKeyHint" xml:space="preserve"><value>Особенности с одним именем делят один запас: одна задаёт максимум, остальные тратят из него.</value></data>
   <data name="Actor.Grants.Refills" xml:space="preserve"><value>Восполнение</value></data>

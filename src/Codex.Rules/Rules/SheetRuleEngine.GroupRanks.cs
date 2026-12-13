@@ -22,6 +22,11 @@ public sealed partial class SheetRuleEngine
     private static bool IsNamedFeature(ActiveFeature feature, string name, string? source) =>
         !feature.OnKind && feature.Name == name && (string.IsNullOrEmpty(source) || feature.Source.Id.Equals(source, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Whether <paramref name="entry"/> is the one the referenced entry (a faith) names on the rule's property (its favored weapon).</summary>
+    private bool IsFavoredEntry(RankByEntry byEntry, ContentEntry entry, IReadOnlyDictionary<string, object> sheet) =>
+        ReferencedEntry(byEntry.Field, sheet) is { } holder && Property(holder, byEntry.Property)?.ToString() is { Length: > 0 } named
+        && named.Equals(entry.Id, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The groups an entity type's entries name on <paramref name="property"/>, each once, in order. The resolver gives the campaign's entries too.</summary>
     private List<string> GroupsOf(RankByGroup rule) =>
         resolver.Candidates(rule.Type)
@@ -104,9 +109,7 @@ public sealed partial class SheetRuleEngine
             }
         }
 
-        if (lookup.ByEntry is { } byEntry
-            && ReferencedEntry(byEntry.Field, sheet) is { } holder && Property(holder, byEntry.Property)?.ToString() is { Length: > 0 } named
-            && named.Equals(entry.Id, StringComparison.OrdinalIgnoreCase))
+        if (lookup.ByEntry is { } byEntry && IsFavoredEntry(byEntry, entry, sheet))
         {
             foreach (var grant in byEntry.From)
             {

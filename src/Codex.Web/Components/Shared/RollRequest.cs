@@ -1,5 +1,6 @@
 using Codex.Rules;
 using Codex.Rules.Components;
+using Codex.Runtime;
 
 namespace Codex.Web.Components.Shared;
 
@@ -16,5 +17,6 @@ public sealed record RollRequest(string Label, int Bonus, RollKind? Kind = null,
 /// <summary>A roll an action asks for (ActionsPanel): the check die with <see cref="CheckBonus"/> (an attack), or the dice of
 /// <see cref="Expression"/> (damage, healing). <paramref name="Kind"/> and <paramref name="Action"/> say which roll of which action it is, so the host can
 /// add what features give it. <paramref name="CheckBonus"/> already carries the multiple attack penalty of <paramref name="AttackNumber"/>; <paramref name="Dc"/> is
-/// the number the attack is against (armor class), when the roller gave one, so the roll can say its degree.</summary>
-public sealed record ActionRoll(string Label, int? CheckBonus, string? Expression, RollKind? Kind = null, SheetAction? Action = null, int? AttackNumber = null, int? Dc = null);
+/// the number the attack is against (armor class), when the roller gave one, so the roll can say its degree. <paramref name="CriticalEffect"/> is what the weapon does on a critical success, in the roller's words, sent with a
+/// graded attack so that a roll that turns out critical says it (the roll's result and log entry); null for any other roll.</summary>
+public sealed record ActionRoll(string Label, int? CheckBonus, string? Expression, RollKind? Kind = null, SheetAction? Action = null, int? AttackNumber = null, int? Dc = null, RollLogEffect? CriticalEffect = null);

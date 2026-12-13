@@ -181,7 +181,7 @@ else
         </div>
 
         <div class="col-lg-4">
-            <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
+            <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
                             RerollsOf="RerollsOf" OnReroll="RerollAsync" Counts="RerollCounts" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 
 
@@ -956,6 +956,9 @@ else
 
     // A word of the system a roll's line shows on its own (its outcome, a sheet roll's key), in the reader's language.
     private string RollWord(string word) => DegreeWords.Of(L, Definition, word) ?? Definition?.DisplayOption(L.Culture.Name, string.Empty, word) ?? word;
+
+    // The critical effect a roll carries, in this reader's language (the log keeps it canonical).
+    private ShownEffect ShowRollEffect(RollLogEffect effect) => CriticalEffectWords.Show(effect, Definition, ContentRegistry, L.Culture.Name);
 
     private IEnumerable<RollLogEntry> VisibleRollLog() =>
         TableVisibility.Rolls(snapshot.RollLog, Access.IsDm, KnownIds);

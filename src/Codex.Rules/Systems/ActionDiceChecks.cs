@@ -61,9 +61,9 @@ internal static class ActionDiceChecks
         }
     }
 
-    private static IEnumerable<string> FitProblems(DamageVariant fit, string where)
+    internal static IEnumerable<string> FitProblems(DamageVariant fit, string where, string bonusReason = "the dice come from count and die")
     {
-        if (!string.IsNullOrWhiteSpace(fit.Bonus)) yield return $"{where}: bonus is not read here (the dice come from count and die); remove it.";
+        if (!string.IsNullOrWhiteSpace(fit.Bonus)) yield return $"{where}: bonus is not read here ({bonusReason}); remove it.";
         if (fit.Attack == null && fit.Property == null && fit.Has == null)
         {
             yield return $"{where}: nothing in it, so it would fit every entry; give an attack kind or a property with a trait.";
