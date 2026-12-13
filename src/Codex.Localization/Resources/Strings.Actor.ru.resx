@@ -584,6 +584,8 @@
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} к попаданию</value></data>
   <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>ранг: {0} (группа: {1})</value></data>
   <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>ранг: {0} (любимое оружие)</value></data>
+  <data name="Actor.Actions.RankFromCategory" xml:space="preserve"><value>ранг: {0} (как {1}: {2})</value></data>
+  <data name="Actor.Actions.RankFromGroupCategory" xml:space="preserve"><value>ранг: {0} (группа: {1}; как {2}: {3})</value></data>
   <data name="Actor.Actions.Save" xml:space="preserve"><value>спасбросок {0}, Сл {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>лечит {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>Урон</value></data>

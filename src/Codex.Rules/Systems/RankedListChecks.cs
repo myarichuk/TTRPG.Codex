@@ -117,9 +117,9 @@ internal static class RankedListChecks
             }
         }
 
-        if (rules.ArmorClass?.Rank is { } armorRank && (armorRank.ByGroup != null || armorRank.ByEntry != null))
+        if (rules.ArmorClass?.Rank is { } armorRank && (armorRank.ByGroup != null || armorRank.ByEntry != null || armorRank.AsCategory.Count > 0))
         {
-            yield return "sheetRules.armorClass.rank.byGroup and byEntry are read by an action's rank only.";
+            yield return "sheetRules.armorClass.rank.byGroup, byEntry and asCategory are read by an action's rank only.";
         }
 
         var choiceIds = new HashSet<string>(StringComparer.Ordinal);
@@ -137,6 +137,47 @@ internal static class RankedListChecks
             var where = $"sheetRules.actions '{action.Key}' rank";
             foreach (var problem in GroupProblems(d, where, lookup.ByGroup, list, rankKeys, choiceIds)) yield return problem;
             foreach (var problem in EntryProblems(where, lookup.ByEntry, referenceFields, rankKeys)) yield return problem;
+            foreach (var problem in CategoryProblems(where, lookup, list, choiceIds)) yield return problem;
+        }
+    }
+
+    private static IEnumerable<string> CategoryProblems(string where, RankLookup lookup, RankedListRule list, HashSet<string> choiceIds)
+    {
+        var categories = list.Keys().Select(k => k.Key).ToList();
+        for (var i = 0; i < lookup.AsCategory.Count; i++)
+        {
+            var alias = lookup.AsCategory[i];
+            var path = $"{where}.asCategory[{i}]";
+            var named = string.IsNullOrWhiteSpace(alias.Feature) ? "(no name)" : alias.Feature;
+            if (string.IsNullOrWhiteSpace(alias.Feature)) yield return $"{path}: feature is required.";
+            if (alias.Map.Count == 0) yield return $"{path}: '{named}' needs a map, the category each category counts as.";
+            foreach (var (from, to) in alias.Map)
+            {
+                if (!categories.Contains(from, StringComparer.OrdinalIgnoreCase)) yield return $"{path}: '{named}' map key '{from}' is not a key of {list.Key}.";
+                if (!categories.Contains(to, StringComparer.OrdinalIgnoreCase)) yield return $"{path}: '{named}' map '{from}: {to}' is not a key of {list.Key}.";
+                else if (from.Equals(to, StringComparison.OrdinalIgnoreCase)) yield return $"{path}: '{named}' map '{from}: {to}' changes nothing.";
+            }
+
+            var picksGroup = !string.IsNullOrWhiteSpace(alias.Choice);
+            if (alias.Choice != null && !picksGroup) yield return $"{path}: '{named}' choice is empty; leave it out for a feature that picks no group.";
+            if (picksGroup)
+            {
+                if (lookup.ByGroup == null) yield return $"{path}: '{named}' choice needs the rank's byGroup, which names the groups to pick from.";
+                if (alias.Choice!.Contains("__", StringComparison.Ordinal)) yield return $"{path}: '{named}' choice '{alias.Choice}' cannot contain '__' (it joins the parts of the stored key).";
+                else if (!choiceIds.Add(alias.Choice)) yield return $"{path}: '{named}' choice '{alias.Choice}' is used by another group pick; two would share their picks.";
+                if (alias.Fits.Count > 0 || alias.Entries.Count > 0) yield return $"{path}: '{named}' names a choice and fits or entries; the pick is what selects the entries, give one or the other.";
+            }
+            else if (alias.Fits.Count == 0 && alias.Entries.Count == 0)
+            {
+                yield return $"{path}: '{named}' selects no entries; give fits, entries or a choice.";
+            }
+
+            for (var f = 0; f < alias.Fits.Count; f++)
+            {
+                foreach (var problem in ActionDiceChecks.FitProblems(alias.Fits[f], $"{path}.fits[{f}]", "a fit only picks which entries count as the other category")) yield return problem;
+            }
+
+            if (alias.Entries.Any(string.IsNullOrWhiteSpace)) yield return $"{path}: '{named}' entries holds an empty id.";
         }
     }
 

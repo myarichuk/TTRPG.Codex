@@ -98,8 +98,8 @@ public sealed record SheetAction(
     /// <summary>How many of this action a turn allows, from the source's <c>count</c>; null when it names none or fails.</summary>
     public int? Count { get; init; }
 
-    /// <summary>Set when a feature's group pick or a named entry (a favored weapon) raised the rank the attack and damage were worked out with (<see cref="RankLookup.ByGroup"/>,
-    /// <see cref="RankLookup.ByEntry"/>): which feature, which group, which rank. Null when the entry's own rank stands.</summary>
+    /// <summary>Set when a feature's group pick, a named entry (a favored weapon) or counting as another category raised the rank the attack and damage were worked out with
+    /// (<see cref="RankLookup.ByGroup"/>, <see cref="RankLookup.ByEntry"/>, <see cref="RankLookup.AsCategory"/>): which feature, which group, which rank. Null when the entry's own rank stands.</summary>
     public RankOrigin? RankFrom { get; init; }
 
     /// <summary>The lowest die face that is a critical hit, from the source's <c>critical</c>; null when it names none or fails.</summary>
@@ -194,7 +194,7 @@ public sealed partial class SheetRuleEngine
                         ? rankScores.FirstOrDefault(s => s.Key.Equals(rankKey, StringComparison.OrdinalIgnoreCase))
                         : null;
                     // A group pick or a named entry may raise it; the number the attack and the damage formulas read is then the raised rank's.
-                    var raised = RaisedRank(rankLookup, entry, rankKey, held?.Rank ?? 0, held?.RankBonus ?? 0, groupPicks, sheet, result);
+                    var raised = RaisedRank(rankLookup, entry, use.GetValueOrDefault("attack")?.ToString(), rankKey, held?.Rank ?? 0, held?.RankBonus ?? 0, groupPicks, sheet, result);
                     rankFrom = raised.From;
                     names["rankValue"] = raised.Value;
                     names["rankIndex"] = raised.Index;

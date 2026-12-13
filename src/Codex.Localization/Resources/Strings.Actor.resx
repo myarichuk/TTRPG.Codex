@@ -584,6 +584,8 @@
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} to hit</value></data>
   <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>{0} rank (group: {1})</value></data>
   <data name="Actor.Actions.RankFromEntry" xml:space="preserve"><value>{0} rank (favored weapon)</value></data>
+  <data name="Actor.Actions.RankFromCategory" xml:space="preserve"><value>{0} rank (as {1}: {2})</value></data>
+  <data name="Actor.Actions.RankFromGroupCategory" xml:space="preserve"><value>{0} rank (group: {1}; as {2}: {3})</value></data>
   <data name="Actor.Actions.Save" xml:space="preserve"><value>{0} save DC {1}</value></data>
   <data name="Actor.Actions.Heals" xml:space="preserve"><value>heals {0}</value></data>
   <data name="Actor.Actions.Damage" xml:space="preserve"><value>Damage</value></data>

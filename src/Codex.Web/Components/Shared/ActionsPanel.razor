@@ -325,15 +325,21 @@
 
     private static string Signed(int value) => value >= 0 ? $"+{value}" : value.ToString();
 
+    /// <summary>A group's display word with a capital when it is written in Latin letters (English "Sword"); other scripts are left as written.</summary>
+    private static string Capitalized(string word) => word.Length > 0 && word[0] is >= 'a' and <= 'z' ? char.ToUpperInvariant(word[0]) + word[1..] : word;
+
     private string Meta(SheetAction action, string? damage)
     {
         var parts = new List<string>();
         if (action.Level > 0) parts.Add(action.Source.LevelLabel is { } levelWord ? $"{Definition?.DisplayValue(levelWord) ?? levelWord} {action.Level}" : L["Actor.Slots.Level", action.Level]);
         if (action.Attack != null && action.AttackBonus is { } bonus) parts.Add(L["Actor.Actions.ToHit", Signed(bonus)]);
-        // Where a raised rank came from: the weapon group the player picked, or the deity's favored weapon.
+        // Where a raised rank came from: the feature that lets the weapon count as another category, the weapon group the player picked, or the deity's favored weapon.
         if (action.RankFrom is { } from)
         {
-            parts.Add(from.Group is { } group ? L["Actor.Actions.RankFromGroup", from.RankLabel, Definition?.DisplayValue(group) ?? group] : L["Actor.Actions.RankFromEntry", from.RankLabel]);
+            parts.Add(from.AsFeature is { } asFeature && from is { AsCategory: { } viaCategory, Group: { } viaGroup }
+                    ? L["Actor.Actions.RankFromGroupCategory", from.RankLabel, Capitalized(Definition?.DisplayValue(viaGroup) ?? viaGroup), (Definition?.DisplayValue(viaCategory) ?? viaCategory).ToLowerInvariant(), asFeature]
+                : from.AsCategory is { } category ? L["Actor.Actions.RankFromCategory", from.RankLabel, (Definition?.DisplayValue(category) ?? category).ToLowerInvariant(), from.Feature]
+                : from.Group is { } group ? L["Actor.Actions.RankFromGroup", from.RankLabel, Definition?.DisplayValue(group) ?? group] : L["Actor.Actions.RankFromEntry", from.RankLabel]);
         }
 
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", AttributeName(action.SaveAttribute), dc] : AttributeName(action.SaveAttribute));
