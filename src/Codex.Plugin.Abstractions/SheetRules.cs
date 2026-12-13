@@ -838,6 +838,39 @@ public class RankLookup
     /// <summary>An action's rank only: features that raise the rank of the one entry a referenced entry names (a faith's favored weapon). The entry uses the
     /// higher of its own key's rank and that rank. Off when not given.</summary>
     public RankByEntry? ByEntry { get; set; }
+
+    /// <summary>An action's rank only: features that let an entry count as one of another category, for its rank (a weapon "treated as" a simple or martial one, for proficiency). The entry
+    /// uses the higher of its own category's rank and the other category's, and the group and favored-entry raises are tried for each of the categories it counts as. Off when not given.</summary>
+    public List<RankAsCategory> AsCategory { get; set; } = new();
+}
+
+/// <summary>
+/// A feature that makes some entries count as another category for an action's rank (<see cref="RankLookup.AsCategory"/>): the weapons of an ancestry's familiarity feat, or the advanced weapons
+/// of a group the player picked. The sheet must have the feature (a class feature at its level, or a picked feat). An entry whose own category is a key of <see cref="Map"/> also counts as the
+/// category it maps to, once: a martial weapon treated as simple does not go on to count as unarmed, and a weapon treated as martial by one feature is not treated as simple by another's map.
+/// The entry then uses the higher of its own rank and each such category's, never lower. Which entries: the ones in the group the player picks for <see cref="Choice"/> (needs the rank's
+/// <c>byGroup</c>, which names the groups), or the ones that fit <see cref="Fits"/> or are listed in <see cref="Entries"/>.
+/// </summary>
+public class RankAsCategory
+{
+    /// <summary>Required: the feature's name, matched exactly (feature rows have no key); the sheet must have it.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature (a feat), for a name two entries share. Empty: any entry.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>A group pick: the id of the choice within the feature's entry; the player picks one group (as <c>byGroup</c>'s items do, stored under <c>choice__{entryId}__{choice}</c>, warned about until
+    /// made) and the entries of that group are the ones this reaches. Unique among the group picks, no <c>__</c>. Needs the rank's <c>byGroup</c>. Left out: <see cref="Fits"/> and <see cref="Entries"/> pick the entries.</summary>
+    public string? Choice { get; set; }
+
+    /// <summary>Selects the entries that fit any one of these, each read like <see cref="DamageDiceRule.Fits"/> (an attack kind, a trait of a property; its <c>bonus</c> is not used).</summary>
+    public List<DamageVariant> Fits { get; set; } = new();
+
+    /// <summary>Selects the entries with one of these ids; an entry that fits any one of <see cref="Fits"/> or is listed here is reached.</summary>
+    public List<string> Entries { get; set; } = new();
+
+    /// <summary>Required: the category an entry also counts as, by the key of its own category (<c>{ martial: simple, advanced: martial }</c>), both keys of the rank's list. A category left out is not changed.</summary>
+    public Dictionary<string, string> Map { get; set; } = new();
 }
 
 /// <summary>

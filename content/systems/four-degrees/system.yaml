@@ -907,6 +907,27 @@ sheetRules:
             - { feature: Third Doctrine, source: warpriest, rank: expert }
             - { feature: Fourth Doctrine, source: cloistered-cleric, rank: expert }
             - { feature: Final Doctrine, source: warpriest, rank: master }
+        # A weapon that counts as another category for proficiency (feats; each says "for the purposes of proficiency"). The weapon uses the higher of its own category's rank and the other's, and the
+        # group raises above are tried for each, so a fighter master with the martial weapons of a group is a master with an advanced weapon of that group that counts as martial. The map is
+        # one step: a martial weapon treated as simple does not go on to count as unarmed, and two feats never chain.
+        # Advanced Weapon Training (classes, fighter feats, 6th level): "Choose a weapon group. You gain proficiency with all advanced weapons in that group as if they were martial weapons of their weapon group."
+        # The six ancestry weapon familiarity feats (ancestries; the same words in each): "You have familiarity with weapons with the [ancestry] trait plus the [named ones]... for the purposes of proficiency,
+        # you treat any of these that are martial weapons as simple weapons and any that are advanced weapons as martial weapons." The weapons are the ones the feat's text names; their critical
+        # specialization at 5th level (criticalEffects below) reaches the same weapons, so the lists are written once here (anchors) and used there.
+        asCategory:
+          - { feature: Advanced Weapon Training, source: advanced-weapon-training, choice: advanced-weapon-group, map: { advanced: martial } }
+          # Dwarven: the dwarf trait plus the battle axe, pick and warhammer.
+          - { feature: Dwarven Weapon Familiarity, source: dwarven-weapon-familiarity, fits: &dwarven-fits [{ property: traits, has: dwarf }], entries: &dwarven-entries [battle-axe, pick, warhammer], map: { martial: simple, advanced: martial } }
+          # Elven: the elf trait plus longbows, composite longbows, rapiers, shortbows and composite shortbows.
+          - { feature: Elven Weapon Familiarity, source: elven-weapon-familiarity, fits: &elven-fits [{ property: traits, has: elf }], entries: &elven-entries [longbow, composite-longbow, rapier, shortbow, composite-shortbow], map: { martial: simple, advanced: martial } }
+          # Gnome: the gnome trait plus the glaive and kukri.
+          - { feature: Gnome Weapon Familiarity, source: gnome-weapon-familiarity, fits: &gnome-fits [{ property: traits, has: gnome }], entries: &gnome-entries [glaive, kukri], map: { martial: simple, advanced: martial } }
+          # Goblin: the goblin trait only.
+          - { feature: Goblin Weapon Familiarity, source: goblin-weapon-familiarity, fits: &goblin-fits [{ property: traits, has: goblin }], map: { martial: simple, advanced: martial } }
+          # Halfling: the halfling trait plus the sling and shortsword.
+          - { feature: Halfling Weapon Familiarity, source: halfling-weapon-familiarity, fits: &halfling-fits [{ property: traits, has: halfling }], entries: &halfling-entries [sling, shortsword], map: { martial: simple, advanced: martial } }
+          # Orc: the orc trait plus the falchion and greataxe.
+          - { feature: Orc Weapon Familiarity, source: orc-weapon-familiarity, fits: &orc-fits [{ property: traits, has: orc }], entries: &orc-entries [falchion, greataxe], map: { martial: simple, advanced: martial } }
       attackBonus: "abilityMod + rankValue"
       damageBonus: "0"
       damageVariants:
@@ -983,19 +1004,20 @@ sheetRules:
             when: Target is off-guard
             widenedBy: { feature: Ruffian, source: ruffian }
           # The ancestry weapon familiarity feats (feats): "At 5th level, whenever you get a critical hit with one of these weapons, you get its critical specialization effect." These weapons are the ones the feat
-          # names: the weapons with the ancestry's trait, plus the ones it lists by name; the level is the character's, not the feat's own (1st). Each feat's text names its weapons, and so does its line here.
+          # names: the weapons with the ancestry's trait, plus the ones it lists by name; the level is the character's, not the feat's own (1st). Each feat's weapons are the ones its `asCategory` item
+          # above lists (written once there, the anchors named for the ancestry are used here).
           # Dwarven: the dwarf trait plus the battle axe, pick and warhammer.
-          - { feature: Dwarven Weapon Familiarity, source: dwarven-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: dwarf }], entries: [battle-axe, pick, warhammer] }
+          - { feature: Dwarven Weapon Familiarity, source: dwarven-weapon-familiarity, minLevel: 5, fits: *dwarven-fits, entries: *dwarven-entries }
           # Elven: the elf trait plus longbows, composite longbows, rapiers, shortbows and composite shortbows.
-          - { feature: Elven Weapon Familiarity, source: elven-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: elf }], entries: [longbow, composite-longbow, rapier, shortbow, composite-shortbow] }
+          - { feature: Elven Weapon Familiarity, source: elven-weapon-familiarity, minLevel: 5, fits: *elven-fits, entries: *elven-entries }
           # Gnome: the gnome trait plus the glaive and kukri.
-          - { feature: Gnome Weapon Familiarity, source: gnome-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: gnome }], entries: [glaive, kukri] }
+          - { feature: Gnome Weapon Familiarity, source: gnome-weapon-familiarity, minLevel: 5, fits: *gnome-fits, entries: *gnome-entries }
           # Goblin: the goblin trait only.
-          - { feature: Goblin Weapon Familiarity, source: goblin-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: goblin }] }
+          - { feature: Goblin Weapon Familiarity, source: goblin-weapon-familiarity, minLevel: 5, fits: *goblin-fits }
           # Halfling: the halfling trait plus the sling and shortsword.
-          - { feature: Halfling Weapon Familiarity, source: halfling-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: halfling }], entries: [sling, shortsword] }
+          - { feature: Halfling Weapon Familiarity, source: halfling-weapon-familiarity, minLevel: 5, fits: *halfling-fits, entries: *halfling-entries }
           # Orc: the orc trait plus the falchion and greataxe.
-          - { feature: Orc Weapon Familiarity, source: orc-weapon-familiarity, minLevel: 5, fits: [{ property: traits, has: orc }], entries: [falchion, greataxe] }
+          - { feature: Orc Weapon Familiarity, source: orc-weapon-familiarity, minLevel: 5, fits: *orc-fits, entries: *orc-entries }
 
     # Casting (rules casting-spells, spell-attacks, spell-attack-rolls, spell-dc, spell-slots, focus-spells). The spell attack roll and the spell DC are the published values spellAttack and spellDc.
     # A spell names what it is cast against in its `defense` text: "AC" is a spell attack roll, a saving throw's name asks for that save against the spell DC (the save's attribute is the one

@@ -334,6 +334,6 @@ public class FourDegreesWeaponGroupTests : IAsyncLifetime
     {
         var yaml = Header + "\n  armorClass: { unarmored: '10', dexAttribute: str, rank: { list: weapons, property: category, byGroup: { property: group, type: weapon, from: [" + Good + "] } } }\n";
         var error = Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(yaml));
-        Assert.Contains("sheetRules.armorClass.rank.byGroup and byEntry are read by an action's rank only.", error.Message);
+        Assert.Contains("sheetRules.armorClass.rank.byGroup, byEntry and asCategory are read by an action's rank only.", error.Message);
     }
 }

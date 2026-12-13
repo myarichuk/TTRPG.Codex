@@ -773,6 +773,7 @@ Reads a rank value from a ranked list by a property of an entry: the worn body a
 | `unarmored` | text (a number is text too) | Armor class only: the key that counts when no body armor is worn. |
 | `byGroup` | [RankByGroup](#rankbygroup) | An action's rank only: features that let the player pick one group of the entries (a weapon group) and raise the rank of that group's entries. An entry in the picked group uses the higher of its own key's rank and the group rank for its key. Off when not given. |
 | `byEntry` | [RankByEntry](#rankbyentry) | An action's rank only: features that raise the rank of the one entry a referenced entry names (a faith's favored weapon). The entry uses the higher of its own key's rank and that rank. Off when not given. |
+| `asCategory` | list of [RankAsCategory](#rankascategory) | An action's rank only: features that let an entry count as one of another category, for its rank (a weapon "treated as" a simple or martial one, for proficiency). The entry uses the higher of its own category's rank and the other category's, and the group and favored-entry raises are tried for each of the categories it counts as. Off when not given. |
 
 ## RankByGroup
 
@@ -815,6 +816,30 @@ One feature that gives the named entry a rank (From).
 | `feature` | text (a number is text too) | Required: the feature's name, matched exactly; the sheet must have it (a feature at its level). |
 | `source` | text (a number is text too) | The id of the entry that carries the feature, for a name two entries share (a doctrine's "Third Doctrine"). Empty: any entry. |
 | `rank` | text (a number is text too) | Required: the rank the entry gets, whatever its key, by the rank's key. |
+
+## RankAsCategory
+
+A feature that makes some entries count as another category for an action's rank (AsCategory): the weapons of an ancestry's familiarity feat, or the advanced weapons of a group the player picked. The sheet must have the feature (a class feature at its level, or a picked feat). An entry whose own category is a key of Map also counts as the category it maps to, once: a martial weapon treated as simple does not go on to count as unarmed, and a weapon treated as martial by one feature is not treated as simple by another's map. The entry then uses the higher of its own rank and each such category's, never lower. Which entries: the ones in the group the player picks for Choice (needs the rank's `byGroup`, which names the groups), or the ones that fit Fits or are listed in Entries.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the feature's name, matched exactly (feature rows have no key); the sheet must have it. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature (a feat), for a name two entries share. Empty: any entry. |
+| `choice` | text (a number is text too) | A group pick: the id of the choice within the feature's entry; the player picks one group (as `byGroup`'s items do, stored under `choice__{entryId}__{choice}`, warned about until made) and the entries of that group are the ones this reaches. Unique among the group picks, no `__`. Needs the rank's `byGroup`. Left out: Fits and Entries pick the entries. |
+| `fits` | list of [DamageVariant](#damagevariant) | Selects the entries that fit any one of these, each read like Fits (an attack kind, a trait of a property; its `bonus` is not used). |
+| `entries` | list of text (a number is text too) | Selects the entries with one of these ids; an entry that fits any one of Fits or is listed here is reached. |
+| `map` | map of text (a number is text too) | Required: the category an entry also counts as, by the key of its own category (`{ martial: simple, advanced: martial }`), both keys of the rank's list. A category left out is not changed. |
+
+## DamageVariant
+
+A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`melee`), and Property with Has a trait of the entry's property. Both given: both must hold. Bonus is a formula, read like DamageBonus.
+
+| Key | Type | What it is |
+|---|---|---|
+| `attack` | text (a number is text too) | The kind of attack the entry's `use.attack` must be (`melee` or `ranged`). Left out: any. |
+| `property` | text (a number is text too) | The entry property that lists traits (`traits`), read with Has. |
+| `has` | text (a number is text too) | A trait that the entry's Property must list (ignoring case). Left out: no trait is needed. |
+| `bonus` | text (a number is text too) | Required. |
 
 ## RaiseShieldRules
 
@@ -1091,17 +1116,6 @@ A pool an action spends from besides slots: the sheet's number under Key, up to 
 | `maxKey` | text (a number is text too) | Default `{key}_Max`. |
 | `amount` | whole number | How much one use spends. Default 1. |
 | `label` | text (a number is text too) | The pool's name as the system says it (translated like any system text). |
-
-## DamageVariant
-
-A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`melee`), and Property with Has a trait of the entry's property. Both given: both must hold. Bonus is a formula, read like DamageBonus.
-
-| Key | Type | What it is |
-|---|---|---|
-| `attack` | text (a number is text too) | The kind of attack the entry's `use.attack` must be (`melee` or `ranged`). Left out: any. |
-| `property` | text (a number is text too) | The entry property that lists traits (`traits`), read with Has. |
-| `has` | text (a number is text too) | A trait that the entry's Property must list (ignoring case). Left out: no trait is needed. |
-| `bonus` | text (a number is text too) | Required. |
 
 ## DamageAddition
 
