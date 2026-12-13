@@ -975,6 +975,44 @@ public static class SystemDefinitionLoader
             }
 
             if (broken) yield return $"sheetRules.lists['{list.Key}'].repeatableWhen.matches is not a valid regular expression; it makes no entry repeatable.";
+
+            // The caps: each limit is a pattern with a `count` group, or an `ordinal` and a `level` group; a word it captures is a number or one of `numbers`.
+            for (var i = 0; i < rule.Limits.Count; i++)
+            {
+                var limit = rule.Limits[i];
+                var where = $"sheetRules.lists['{list.Key}'].repeatableWhen.limits[{i}]";
+                if (string.IsNullOrWhiteSpace(limit.Matches))
+                {
+                    yield return $"{where} needs a pattern (matches); it limits nothing.";
+                    continue;
+                }
+
+                System.Text.RegularExpressions.Regex? pattern = null;
+                try
+                {
+                    pattern = new System.Text.RegularExpressions.Regex(limit.Matches);
+                }
+                catch (ArgumentException)
+                {
+                }
+
+                if (pattern == null)
+                {
+                    yield return $"{where}.matches is not a valid regular expression; it limits nothing.";
+                    continue;
+                }
+
+                var groups = pattern.GetGroupNames();
+                var count = groups.Contains("count");
+                var gate = groups.Contains("ordinal") && groups.Contains("level");
+                if (!count && !gate) yield return $"{where}.matches has neither a (?<count>...) group nor an (?<ordinal>...) and a (?<level>...) group; it limits nothing.";
+                else if (count && gate) yield return $"{where}.matches has both a count group and an ordinal and level group; only the count is read.";
+            }
+
+            foreach (var number in rule.Numbers.Where(n => n.Value < 1))
+            {
+                yield return $"sheetRules.lists['{list.Key}'].repeatableWhen.numbers['{number.Key}'] is {number.Value}; a number word stands for 1 or more.";
+            }
         }
 
         foreach (var list in rules.Ranked.Where(r => r.AttributeFrom?.Also is { } a && (a.Or != null || a.Also != null || a.Except.Count > 0)))
