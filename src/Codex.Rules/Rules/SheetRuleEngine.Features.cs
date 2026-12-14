@@ -750,6 +750,7 @@ public sealed partial class SheetRuleEngine
         {
             EvaluateKeyedChoices(features, sheet, result);
             EvaluateEntryChoices(features, sheet, result);
+            EvaluateFeatureChoices(features, sheet, result);
         }
 
         var derived = DerivedNumbers(result);

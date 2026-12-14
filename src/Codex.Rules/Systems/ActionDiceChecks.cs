@@ -39,6 +39,11 @@ internal static class ActionDiceChecks
                     if (optIn.Ends) yield return $"{where}: optIn.ends only works on a condition's effect.";
                 }
 
+                if (rule.WhenChoice is { } gate)
+                {
+                    foreach (var problem in FeatureChoiceChecks.GateProblems(d, gate, rule.Feature, rule.Source, $"{where}.whenChoice")) yield return problem;
+                }
+
                 if (rule.Fits.Count == 0) yield return $"{where}: fits is empty, so the dice would fit no entry; list the entries they fit (an attack kind, a trait).";
                 for (var f = 0; f < rule.Fits.Count; f++)
                 {

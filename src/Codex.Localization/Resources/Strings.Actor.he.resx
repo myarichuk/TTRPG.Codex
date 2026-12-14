@@ -597,6 +597,7 @@
   <data name="Actor.Actions.Healing" xml:space="preserve"><value>ריפוי</value></data>
   <data name="Actor.Actions.RollAttack" xml:space="preserve"><value>{0}: התקפה</value></data>
   <data name="Actor.Actions.RollAttackNth" xml:space="preserve"><value>{0}: התקפה {1}</value></data>
+  <data name="Actor.Actions.RollAttackNthVia" xml:space="preserve"><value>{0}: התקפה {1} ({2})</value></data>
   <data name="Actor.Actions.AttackNumber" xml:space="preserve"><value>התקפה בתור הזה</value></data>
   <data name="Actor.Actions.AttackOption" xml:space="preserve"><value>התקפה {0} ({1})</value></data>
   <data name="Actor.Actions.AttackOptionLater" xml:space="preserve"><value>התקפה {0} ואילך ({1})</value></data>

@@ -1721,6 +1721,13 @@
         "archetypes": {
           "$ref": "#/$defs/ArchetypeRules",
           "description": "Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (ArchetypeRules). Null: no feat belongs to an archetype as far as the rules know."
+        },
+        "featureChoices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeatureValueChoice"
+          },
+          "description": "Features of generated content that leave the player a pick among a short list of words the system gives (FeatureValueChoice): the content's own row cannot carry the pick, so the system names the feature and says what is offered. Empty: no feature asks for such a pick."
         }
       },
       "additionalProperties": false
@@ -4686,6 +4693,10 @@
             "$ref": "#/$defs/DamageDiceWidening"
           },
           "description": "While the sheet also has another feature, entries that do not Fits may still get the dice, within a limit on the weapon's die."
+        },
+        "whenChoice": {
+          "$ref": "#/$defs/ChoiceGate",
+          "description": "The dice are offered only while the sheet's pick of a FeatureValueChoice is the word given (a hunter's edge): with no pick, or another one, nothing is offered. Left out: no condition."
         }
       },
       "additionalProperties": false
@@ -4768,6 +4779,45 @@
             "type": "integer"
           },
           "description": "The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ChoiceGate": {
+      "description": "A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the choice's id in `featureChoices`."
+        },
+        "is": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the word the pick must be (one of the choice's options, ignoring case)."
         }
       },
       "additionalProperties": false
@@ -4933,7 +4983,7 @@
       "additionalProperties": false
     },
     "MultipleAttackVariant": {
-      "description": "A weapon trait that changes the multiple attack penalty: the first variant whose weapon has it wins.",
+      "description": "A variant of the multiple attack penalty. Without OptIn it is a weapon trait that changes the penalty: the first variant whose weapon has it wins, always. With OptIn it is a tick box on the Strike that the player ticks when it holds (a hunted prey): while ticked, the penalties of the variants that apply to that Strike are used in place of the normal ones where they are better, the most favourable per attack number. It applies when the sheet has Feature (if given), the pick named by WhenChoice (if given), the Strike's own rank is at least MinRank (if given), and the weapon has the trait Has (if given). Only the Actions panel offers it; a named roll's `attackPenalty()` never reads it.",
       "type": "object",
       "properties": {
         "property": {
@@ -4942,7 +4992,7 @@
             "number",
             "boolean"
           ],
-          "description": "The weapon's property that holds its traits (a list, or one word)."
+          "description": "The weapon's property that holds its traits (a list, or one word). Left out only on an opt-in variant that names no trait."
         },
         "has": {
           "type": [
@@ -4950,13 +5000,45 @@
             "number",
             "boolean"
           ],
-          "description": "The trait that selects this variant."
+          "description": "The trait that selects this variant. Left out only on an opt-in variant that names no trait: it then fits every weapon."
         },
         "penalties": {
           "type": "array",
           "items": {
             "type": "integer"
           }
+        },
+        "optIn": {
+          "$ref": "#/$defs/OptInDefinition",
+          "description": "Makes the variant a tick box: its `label` (translated like any system text). It cannot spend or end a condition. While ticked, each attack number takes the better of the variant's penalty and the weapon's own (the table's, or its always-on trait variant), so ticking never makes a penalty worse; the roll's label says the variant was used."
+        },
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Opt-in only: the name of a feature the sheet must have now, matched exactly like Feature. Left out: no feature needed."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Opt-in only: the id of the entry that carries Feature. Left out: any entry with a feature of that name."
+        },
+        "whenChoice": {
+          "$ref": "#/$defs/ChoiceGate",
+          "description": "Opt-in only: the sheet's pick of a FeatureValueChoice must be the word given; its feature and source default to this variant's."
+        },
+        "minRank": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Opt-in only: the rank the Strike works out for the weapon (see RankLookup) must be this one or higher, by the key of the action's rank list (`master`)."
         }
       },
       "additionalProperties": false
@@ -5272,6 +5354,56 @@
         "completeAfter": {
           "type": "integer",
           "description": "How many of an archetype's other feats the character must hold before it may take a further dedication. Default 2; 0 turns the rule off."
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeatureValueChoice": {
+      "description": "A pick among fixed words that a feature asks for (`sheetRules.featureChoices`): the system names a feature the sheet has (a class row at its level, a feat) and the words the player picks one of. It is a choice of a value like any other (stored as `choice__{entry id}__{choice}`, a warning until made, a violation when the stored word is no longer offered, radio buttons in the choice picker), and other rules read it: a WhenChoice offers its dice only for one of the words.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of a feature the sheet has now, matched exactly like Feature."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature, as Source; left out: any entry with a feature of that name. The pick is stored under it."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the choice's name within its entry (no `__`); the sheet stores the pick under `choice__{entry id}__{choice}`."
+        },
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the choice picks, as a lower-case noun the picker's title uses (`hunter's edge`); translated like any system word. Left out: the choice's id read as words."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "Required, at least two: the words offered. The word is what is stored and what Is compares (ignoring case); each is translated like any system word."
         }
       },
       "additionalProperties": false

@@ -409,6 +409,7 @@ The rules a system applies to a character sheet, declared in `system.yaml` so a 
 | `multipleAttack` | [MultipleAttackRules](#multipleattackrules) | The penalty on each attack of a turn after the first. Null: every attack has the same bonus. |
 | `progression` | [ProgressionRules](#progressionrules) | How many feats and skill increases a character has earned by its level, and the checks on them (ProgressionRules). Null: nothing is counted. |
 | `archetypes` | [ArchetypeRules](#archetyperules) | Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (ArchetypeRules). Null: no feat belongs to an archetype as far as the rules know. |
+| `featureChoices` | list of [FeatureValueChoice](#featurevaluechoice) | Features of generated content that leave the player a pick among a short list of words the system gives (FeatureValueChoice): the content's own row cannot carry the pick, so the system names the feature and says what is offered. Empty: no feature asks for such a pick. |
 
 ## AttributeRules
 
@@ -1152,6 +1153,7 @@ Extra damage dice an action source offers as a tick box (DamageDice): `{count}d{
 | `optIn` | [OptInDefinition](#optindefinition) | The tick box: its `label` (the feature's name when left out; translated like any system text). It cannot spend or end a condition. |
 | `fits` | list of [DamageVariant](#damagevariant) | Required: the entries the dice fit; any one of these suffices, and each is read like a DamageVariant (its attack kind and its trait), all of its parts holding. Its `bonus` is not used. |
 | `widen` | list of [DamageDiceWidening](#damagedicewidening) | While the sheet also has another feature, entries that do not Fits may still get the dice, within a limit on the weapon's die. |
+| `whenChoice` | [ChoiceGate](#choicegate) | The dice are offered only while the sheet's pick of a FeatureValueChoice is the word given (a hunter's edge): with no pick, or another one, nothing is offered. Left out: no condition. |
 
 ## OptInDefinition
 
@@ -1182,6 +1184,17 @@ A feature that lets DamageDiceRule dice reach entries beyond the ones it names (
 | `source` | text (a number is text too) | The id of the entry that carries the feature, as Source. |
 | `property` | text (a number is text too) | Required: the entry property that holds the category (`weaponCategory`), read as text. |
 | `maxDie` | map of whole number | The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own. |
+
+## ChoiceGate
+
+A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on. |
+| `source` | text (a number is text too) | The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on. |
+| `choice` | text (a number is text too) | Required: the choice's id in `featureChoices`. |
+| `is` | text (a number is text too) | Required: the word the pick must be (one of the choice's options, ignoring case). |
 
 ## CriticalEffectRules
 
@@ -1238,13 +1251,18 @@ The multiple attack penalty (`sheetRules.multipleAttack`): Penalties is what the
 
 ## MultipleAttackVariant
 
-A weapon trait that changes the multiple attack penalty: the first variant whose weapon has it wins.
+A variant of the multiple attack penalty. Without OptIn it is a weapon trait that changes the penalty: the first variant whose weapon has it wins, always. With OptIn it is a tick box on the Strike that the player ticks when it holds (a hunted prey): while ticked, the penalties of the variants that apply to that Strike are used in place of the normal ones where they are better, the most favourable per attack number. It applies when the sheet has Feature (if given), the pick named by WhenChoice (if given), the Strike's own rank is at least MinRank (if given), and the weapon has the trait Has (if given). Only the Actions panel offers it; a named roll's `attackPenalty()` never reads it.
 
 | Key | Type | What it is |
 |---|---|---|
-| `property` | text (a number is text too) | The weapon's property that holds its traits (a list, or one word). |
-| `has` | text (a number is text too) | The trait that selects this variant. |
+| `property` | text (a number is text too) | The weapon's property that holds its traits (a list, or one word). Left out only on an opt-in variant that names no trait. |
+| `has` | text (a number is text too) | The trait that selects this variant. Left out only on an opt-in variant that names no trait: it then fits every weapon. |
 | `penalties` | list of whole number |  |
+| `optIn` | [OptInDefinition](#optindefinition) | Makes the variant a tick box: its `label` (translated like any system text). It cannot spend or end a condition. While ticked, each attack number takes the better of the variant's penalty and the weapon's own (the table's, or its always-on trait variant), so ticking never makes a penalty worse; the roll's label says the variant was used. |
+| `feature` | text (a number is text too) | Opt-in only: the name of a feature the sheet must have now, matched exactly like Feature. Left out: no feature needed. |
+| `source` | text (a number is text too) | Opt-in only: the id of the entry that carries Feature. Left out: any entry with a feature of that name. |
+| `whenChoice` | [ChoiceGate](#choicegate) | Opt-in only: the sheet's pick of a FeatureValueChoice must be the word given; its feature and source default to this variant's. |
+| `minRank` | text (a number is text too) | Opt-in only: the rank the Strike works out for the weapon (see RankLookup) must be this one or higher, by the key of the action's rank list (`master`). |
 
 ## ProgressionRules
 
@@ -1332,6 +1350,18 @@ Archetypes (`sheetRules.archetypes`): feats that name an archetype entry (Field)
 | `classProperty` | text (a number is text too) | The property of an archetype entry that names the class it trains the specialties of (an EntityReference field of the archetype's entry type). A character of that class may not take its dedication feat. Default `class`. An archetype that names none is open to every class. |
 | `characterClassField` | text (a number is text too) | The actor field that names the character's class (an EntityReference field). Default `class`. The classes of a multiclass sheet count as well. |
 | `completeAfter` | whole number | How many of an archetype's other feats the character must hold before it may take a further dedication. Default 2; 0 turns the rule off. |
+
+## FeatureValueChoice
+
+A pick among fixed words that a feature asks for (`sheetRules.featureChoices`): the system names a feature the sheet has (a class row at its level, a feat) and the words the player picks one of. It is a choice of a value like any other (stored as `choice__{entry id}__{choice}`, a warning until made, a violation when the stored word is no longer offered, radio buttons in the choice picker), and other rules read it: a WhenChoice offers its dice only for one of the words.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of a feature the sheet has now, matched exactly like Feature. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature, as Source; left out: any entry with a feature of that name. The pick is stored under it. |
+| `choice` | text (a number is text too) | Required: the choice's name within its entry (no `__`); the sheet stores the pick under `choice__{entry id}__{choice}`. |
+| `label` | text (a number is text too) | What the choice picks, as a lower-case noun the picker's title uses (`hunter's edge`); translated like any system word. Left out: the choice's id read as words. |
+| `options` | list of text (a number is text too) | Required, at least two: the words offered. The word is what is stored and what Is compares (ignoring case); each is translated like any system word. |
 
 ## SheetKindDefinition
 
