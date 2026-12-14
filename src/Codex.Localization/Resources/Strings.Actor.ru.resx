@@ -463,6 +463,8 @@
   <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>«{0}»: нужен ранг «{1}» хотя бы в одном из навыков: {2}.</value></data>
   <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: вы сами обучили {1}, а на первом уровне класс «{3}» даёт {2}. Черта, наследие или двойное обучение могут давать больше.</value></data>
   <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>«{0}»: черта стоит в списках: {1}. Это одна черта, оставьте её в одном из них.</value></data>
+  <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>«{0}»: взята {1, plural, one{# раз} few{# раза} many{# раз} other{# раза}}, а можно не больше {2}.</value></data>
+  <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>«{0}»: {1}-й раз эту черту можно взять с {2} уровня.</value></data>
   <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>Занято ячеек для вашего уровня: {0} из {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>«{0}» уже есть в листе.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>Добавить область: {0}</value></data>

@@ -1837,6 +1837,23 @@ public class RepeatableWhen
 
     /// <summary>Required: a regular expression, matched anywhere in the text without regard to case (<c>more than once|multiple times</c>). A pattern that is not valid makes no entry repeatable and is reported when the system loads.</summary>
     public string Matches { get; set; } = string.Empty;
+
+    /// <summary>Caps on the copies, read from the same text (<see cref="Property"/>) the pattern is matched against. None (the default): a repeatable entry has no cap, as before. Each limit is a pattern with named groups
+    /// (see <see cref="RepeatLimit"/>); the entry's cap is the lowest of what its text says.</summary>
+    public List<RepeatLimit> Limits { get; set; } = new();
+
+    /// <summary>The words a limit's <c>count</c> and <c>ordinal</c> groups may capture, with the number each stands for (<c>{ two: 2, three: 3, second: 2, third: 3 }</c>), without regard to case. A digit needs no entry.
+    /// A captured word that is not here (and no number) makes that limit unreadable, so it is ignored. Empty (the default): only digits are read.</summary>
+    public Dictionary<string, int> Numbers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+/// <summary>A cap on the copies of a repeatable entry (<see cref="RepeatableWhen.Limits"/>): a regular expression matched anywhere in the text without regard to case, with one of two shapes of named groups.
+/// <c>count</c>: at most that many copies (<c>up to (?&lt;count&gt;\w+) times</c>). <c>ordinal</c> and <c>level</c>: that copy (<c>second</c> is the 2nd) needs at least that character level; every match of the pattern in the text is one such gate,
+/// and the highest copy a text names is also the most copies there are.</summary>
+public class RepeatLimit
+{
+    /// <summary>Required: the pattern, with a <c>count</c> group, or an <c>ordinal</c> and a <c>level</c> group.</summary>
+    public string Matches { get; set; } = string.Empty;
 }
 
 /// <summary>

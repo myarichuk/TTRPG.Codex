@@ -463,6 +463,8 @@
   <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} באחת מהמיומנויות האלה: {2}.</value></data>
   <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: אימנתם {1}, אבל המקצוע {3} נותן {2} ברמה הראשונה. כשרון, מורשת או אימון כפול עשויים לתת יותר.</value></data>
   <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: הכשרון מופיע ברשימות האלה: {1}. זה כשרון אחד, ולכן יש להשאיר אותו ברשימה אחת.</value></data>
+  <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: יש {1} עותקים, ומותר לכל היותר {2}.</value></data>
+  <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>{0}: עותק {1} זמין מדרגה {2}.</value></data>
   <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>מקומות בשימוש ברמה שלכם: {0} מתוך {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} כבר מופיע בדף הדמות.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>הוספת תחום: {0}</value></data>

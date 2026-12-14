@@ -14,7 +14,7 @@ public class FourDegreesPicksAndRepeatsTests : IAsyncLifetime
     private const string SystemId = "four-degrees";
     private static readonly IReadOnlySet<string> Packs = new HashSet<string> { "four-degrees-core", "four-degrees-rules" };
 
-    /// <summary>The feats of the pack whose <c>special</c> says "You can select / take this feat more than once", "multiple times", "up to three times" or "a second time". The last four name a cap, which the sheet does not enforce.</summary>
+    /// <summary>The feats of the pack whose <c>special</c> says "You can select / take this feat more than once", "multiple times", "up to three times" or "a second time". The last four name a cap, which the sheet enforces (FourDegreesRepeatLimitsTests).</summary>
     private static readonly string[] RepeatableFeats =
     {
         "additional-lore", "advanced-arcana", "advanced-dogma", "advanced-domain", "advanced-general-training", "advanced-hunter-s-trick", "advanced-maneuver", "advanced-muse-s-whispers",

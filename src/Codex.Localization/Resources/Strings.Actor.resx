@@ -463,6 +463,8 @@
   <data name="Actor.Rule.FeatPrerequisiteAny" xml:space="preserve"><value>{0}: needs {1} in one of: {2}.</value></data>
   <data name="Actor.Rule.SkillTrainedBeyond" xml:space="preserve"><value>{0}: you trained {1} yourself, but {3} gives {2} at the first level. A feat, heritage or doubled training may give more.</value></data>
   <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: it is in {1}. It is one feat, so keep it in one of them.</value></data>
+  <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: taken {1} times; at most {2}.</value></data>
+  <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>{0}: copy {1} needs level {2}.</value></data>
   <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>Slots used at your level: {0} of {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} is already on your sheet.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>Add a {0} subject</value></data>

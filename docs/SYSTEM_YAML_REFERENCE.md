@@ -613,6 +613,16 @@ A repeatable entry read from its text (RepeatableWhen).
 |---|---|---|
 | `property` | text (a number is text too) | Required: the candidate's property whose text is read (`special`); `id`, `name` and `tags` may be read too. |
 | `matches` | text (a number is text too) | Required: a regular expression, matched anywhere in the text without regard to case (`more than once\|multiple times`). A pattern that is not valid makes no entry repeatable and is reported when the system loads. |
+| `limits` | list of [RepeatLimit](#repeatlimit) | Caps on the copies, read from the same text (Property) the pattern is matched against. None (the default): a repeatable entry has no cap, as before. Each limit is a pattern with named groups (see RepeatLimit); the entry's cap is the lowest of what its text says. |
+| `numbers` | map of whole number | The words a limit's `count` and `ordinal` groups may capture, with the number each stands for (`{ two: 2, three: 3, second: 2, third: 3 }`), without regard to case. A digit needs no entry. A captured word that is not here (and no number) makes that limit unreadable, so it is ignored. Empty (the default): only digits are read. |
+
+## RepeatLimit
+
+A cap on the copies of a repeatable entry (Limits): a regular expression matched anywhere in the text without regard to case, with one of two shapes of named groups. `count`: at most that many copies (`up to (?<count>\w+) times`). `ordinal` and `level`: that copy (`second` is the 2nd) needs at least that character level; every match of the pattern in the text is one such gate, and the highest copy a text names is also the most copies there are.
+
+| Key | Type | What it is |
+|---|---|---|
+| `matches` | text (a number is text too) | Required: the pattern, with a `count` group, or an `ordinal` and a `level` group. |
 
 ## RankedListRule
 

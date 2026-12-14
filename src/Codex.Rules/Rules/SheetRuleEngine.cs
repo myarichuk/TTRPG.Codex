@@ -557,6 +557,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             }
         }
 
+        EvaluateRepeatLimits(sheet, result);
         EvaluateSlotPools(views, result);
         EvaluateInventory(sheet, result);
         EvaluateHitPoints(sheet, result);
@@ -575,24 +576,32 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Regex?> RepeatablePatterns = new(StringComparer.Ordinal);
 
+    private static Regex? CompilePattern(string source)
+    {
+        try
+        {
+            return new Regex(source, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The text a repeatable rule reads from an entry: its property's text (a list's items joined by a space), the one the pattern and the limits are matched against.</summary>
+    private static string? RepeatText(RepeatableWhen rule, ContentEntry entry)
+    {
+        var raw = CandidateValue(entry, rule.Property);
+        return raw is IEnumerable<object> items ? string.Join(" ", items) : raw?.ToString();
+    }
+
     /// <summary>Whether the text of the entry's property (<see cref="RepeatableWhen.Property"/>) matches the pattern; a missing property, or a pattern that is no regular expression, is no match.</summary>
     private static bool RepeatableByText(RepeatableWhen rule, ContentEntry entry)
     {
         if (string.IsNullOrWhiteSpace(rule.Property) || string.IsNullOrWhiteSpace(rule.Matches)) return false;
-        var pattern = RepeatablePatterns.GetOrAdd(rule.Matches, source =>
-        {
-            try
-            {
-                return new Regex(source, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-        });
+        var pattern = RepeatablePatterns.GetOrAdd(rule.Matches, CompilePattern);
         if (pattern == null) return false;
-        var raw = CandidateValue(entry, rule.Property);
-        var text = raw is IEnumerable<object> items ? string.Join(" ", items) : raw?.ToString();
+        var text = RepeatText(rule, entry);
         try
         {
             return !string.IsNullOrEmpty(text) && pattern.IsMatch(text);

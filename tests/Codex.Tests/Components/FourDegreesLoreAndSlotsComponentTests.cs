@@ -163,6 +163,25 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
     }
 
     [Theory]
+    [InlineData("en", "taken 6 times; at most 5")]
+    [InlineData("ru", "взята 6 раз")]
+    [InlineData("he", "יש 6 עותקים")]
+    public void ACopyPastTheCap_IsShownInTheProblemList_InTheReadersLanguage(string culture, string expected)
+    {
+        var (engine, sheet) = Sheet("acolyte", "rogue-class", 8, culture);
+        sheet["feats"] = Enumerable.Repeat("skill-mastery", 6).Cast<object>().ToList();
+        // The sheet page gives the evaluation's warnings (not its violations) to the "worth a look" panel, which is this component.
+        var warnings = engine.Recompute(sheet).Warnings;
+        Assert.Contains(warnings, w => w.Key == SheetRuleEngine.RepeatCapKey);
+        var localizer = Localizer.For(culture);
+
+        var cut = Render<RuleWarningsPanel>(p => p.Add(x => x.Warnings, warnings).Add(x => x.Describe, w => localizer[w.Key!, w.Args!.Select(a => a is ContentEntry e ? e.Name : a).ToArray()]));
+
+        cut.WaitForAssertion(() => Assert.Contains(expected, cut.Find("[data-testid='rule-warnings']").TextContent), Wait);
+        Assert.Contains("Skill Mastery", cut.Markup);
+    }
+
+    [Theory]
     [InlineData("en")]
     [InlineData("ru")]
     [InlineData("he")]
@@ -180,6 +199,8 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
             (SheetRuleEngine.FeatPrerequisiteAnyKey, new object?[] { entry, "trained", "Athletics, Arcana" }),
             (SheetRuleEngine.SkillTrainedBeyondKey, new object?[] { "Skills", 5, 4, entry }),
             (SheetRuleEngine.FeatTwiceKey, new object?[] { entry, "Skill feats, General feats" }),
+            (SheetRuleEngine.RepeatCapKey, new object?[] { entry, 6, 5 }),
+            (SheetRuleEngine.RepeatLevelKey, new object?[] { entry, 2, 14 }),
             ("Actor.Progress.SlotUse", new object?[] { 1, 2 }),
             ("Actor.Skills.AddOpenHeld", new object?[] { "Desert Lore" }),
             ("Actor.Skills.AddOpen", new object?[] { "Lore" }),
@@ -206,7 +227,8 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
         var resx = System.Xml.Linq.XDocument.Load(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Localization", "Resources", "Strings.Actor.he.resx"));
         var ours = new[] { "Actor.Rule.SlotOver", "Actor.Rule.FeatLevel", "Actor.Rule.FeatPrerequisite", "Actor.Rule.SkillRankLevel", "Actor.Rule.BackgroundFeatPending", "Actor.Skills.AddOpen",
             "Actor.Skills.AddOpenButton", "Actor.Skills.AddOpenHint", "Actor.Choice.SubjectLabel", "Actor.Choice.SubjectAdd", "Actor.Choice.SubjectHint",
-            "Actor.Rule.FeatPrerequisiteAny", "Actor.Rule.SkillTrainedBeyond", "Actor.Rule.FeatTwice", "Actor.Progress.SlotUse", "Actor.Skills.AddOpenHeld" };
+            "Actor.Rule.FeatPrerequisiteAny", "Actor.Rule.SkillTrainedBeyond", "Actor.Rule.FeatTwice", "Actor.Progress.SlotUse", "Actor.Skills.AddOpenHeld",
+            "Actor.Rule.RepeatCap", "Actor.Rule.RepeatLevel" };
         foreach (var name in ours)
         {
             var value = resx.Descendants("data").Single(d => (string?)d.Attribute("name") == name).Element("value")!.Value;
