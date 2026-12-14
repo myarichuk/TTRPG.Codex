@@ -914,7 +914,20 @@ public static class SystemDefinitionLoader
             }
         }
 
-        foreach (var condition in rules.Constraints.SelectMany(c => c.Where).Concat(rules.Lists.SelectMany(l => l.Where)))
+        // A condition's alternative (`or`, which may have one of its own) is checked as a condition of its own; it has no message (the first condition's own is the one shown).
+        var written = rules.Constraints.SelectMany(c => c.Where).Concat(rules.Lists.SelectMany(l => l.Where)).ToList();
+        static IEnumerable<RuleCondition> Chain(RuleCondition c)
+        {
+            for (var next = c; next != null; next = next.Or) yield return next;
+        }
+
+        foreach (var condition in written.SelectMany(Chain).Where(c => c.Or?.Message != null))
+        {
+            yield return $"a sheet rule on '{condition.Property}': the 'or' has a message of its own that nothing reads (the first condition's message is shown when none holds).";
+        }
+
+        var conditions = written.SelectMany(Chain).ToList();
+        foreach (var condition in conditions)
         {
             var referencedFields = new[] { condition.EqualsField, condition.ContainsNameOfField, condition.LteField, condition.GteField, condition.EqualsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Or?.Field, condition.ContainsPropertyOfField?.Also?.Field, condition.LteLookup?.Field }
                 .Where(f => f != null);
@@ -934,7 +947,7 @@ public static class SystemDefinitionLoader
             }
         }
 
-        foreach (var condition in rules.Constraints.SelectMany(c => c.Where).Concat(rules.Lists.SelectMany(l => l.Where)))
+        foreach (var condition in conditions)
         {
             // An 'also' joins one more property to the first; the one it names has no 'or' or 'also' of its own, and no list of excepted words (they are read from the first only).
             if (condition.ContainsPropertyOfField?.Also is { } joined && (joined.Or != null || joined.Also != null || joined.Except.Count > 0))
@@ -1015,6 +1028,11 @@ public static class SystemDefinitionLoader
             }
         }
 
+        if (rules.Archetypes is { } archetypes)
+        {
+            foreach (var problem in ArchetypeProblems(definition, rules, archetypes, fieldKeys)) yield return problem;
+        }
+
         foreach (var list in rules.Ranked.Where(r => r.AttributeFrom?.Also is { } a && (a.Or != null || a.Also != null || a.Except.Count > 0)))
         {
             yield return $"sheetRules.ranked['{list.Key}'].attributeFrom.also is a field and a property only; its own 'or', 'also' and 'except' are ignored.";
@@ -1036,6 +1054,45 @@ public static class SystemDefinitionLoader
         {
             yield return $"{ignoredAlso} sheet field reference(s) have an 'also' that nothing reads (only containsPropertyOfField and a ranked list's attributeFrom read one).";
         }
+    }
+
+    /// <summary>The problems with <c>sheetRules.archetypes</c>: the list it reads must be a root feat list, its entry type must carry the archetype reference (an EntityReference to a type the system declares), that
+    /// type the class reference, the traits property and the dedication trait must be named, the character's class field must be an actor field, and <c>completeAfter</c> may not be negative. A block that
+    /// names none of these does nothing, so each is said.</summary>
+    private static IEnumerable<string> ArchetypeProblems(SystemDefinition definition, SheetRules rules, ArchetypeRules archetypes, ISet<string> fieldKeys)
+    {
+        var list = rules.Lists.FirstOrDefault(l => l.Key.Equals(archetypes.List, StringComparison.OrdinalIgnoreCase));
+        if (list == null)
+        {
+            yield return $"sheetRules.archetypes.list '{archetypes.List}' is not one of the sheet's lists; the archetype rules do nothing.";
+        }
+        else
+        {
+            if (list.Within != null) yield return $"sheetRules.archetypes.list '{archetypes.List}' narrows '{list.Within}' (within); name the widest list, so the picks of the lists that narrow it are read too.";
+            var entryType = definition.FindType(list.TargetEntityType);
+            var reference = entryType?.Fields.FirstOrDefault(f => f.Key == archetypes.Field);
+            if (reference == null || reference.Type != FieldType.EntityReference || string.IsNullOrWhiteSpace(reference.TargetEntityType) || definition.FindType(reference.TargetEntityType) == null)
+            {
+                yield return $"sheetRules.archetypes.field '{archetypes.Field}' is not an EntityReference field of '{list.TargetEntityType}' that points to an entity type the system declares; no feat belongs to an archetype.";
+            }
+            else
+            {
+                var archetypeType = definition.FindType(reference.TargetEntityType)!;
+                if (archetypeType.Fields.FirstOrDefault(f => f.Key == archetypes.ClassProperty) is not { Type: FieldType.EntityReference })
+                {
+                    yield return $"sheetRules.archetypes.classProperty '{archetypes.ClassProperty}' is not an EntityReference field of '{archetypeType.Type}'; no archetype names a class, so none is refused to its class.";
+                }
+            }
+
+            if (entryType != null && entryType.Fields.All(f => f.Key != archetypes.TraitsProperty))
+            {
+                yield return $"sheetRules.archetypes.traitsProperty '{archetypes.TraitsProperty}' is not a field of '{list.TargetEntityType}'; no feat is a dedication.";
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(archetypes.DedicationTrait)) yield return "sheetRules.archetypes.dedicationTrait is required (the trait that marks an archetype's dedication feat).";
+        if (!fieldKeys.Contains(archetypes.CharacterClassField)) yield return $"sheetRules.archetypes.characterClassField '{archetypes.CharacterClassField}' is not an actor field; no class is refused.";
+        if (archetypes.CompleteAfter < 0) yield return $"sheetRules.archetypes.completeAfter is {archetypes.CompleteAfter}; it must be 0 or more.";
     }
 
     /// <summary>Whether <paramref name="choose"/> is sound on its own: an id, a count of 1 or more, a known <c>onChange</c>, and

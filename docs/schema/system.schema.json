@@ -1717,6 +1717,10 @@
         "progression": {
           "$ref": "#/$defs/ProgressionRules",
           "description": "How many feats and skill increases a character has earned by its level, and the checks on them (ProgressionRules). Null: nothing is counted."
+        },
+        "archetypes": {
+          "$ref": "#/$defs/ArchetypeRules",
+          "description": "Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (ArchetypeRules). Null: no feat belongs to an archetype as far as the rules know."
         }
       },
       "additionalProperties": false
@@ -2243,6 +2247,14 @@
         "lteLookup": {
           "$ref": "#/$defs/LookupRule",
           "description": "Candidate numeric value <= a value looked up in a referenced entry's table."
+        },
+        "present": {
+          "type": "boolean",
+          "description": "Candidate property has a value (`true`: it is not absent, null or blank text, and not an empty list) or has none (`false`). A feat whose `archetype` is present belongs to an archetype."
+        },
+        "or": {
+          "$ref": "#/$defs/RuleCondition",
+          "description": "An alternative: the condition holds when the comparison above holds or this one does (a class's own feats, or an archetype's). One level only; the alternative carries a property of its own and no message (this condition's is shown when neither holds). A condition with no comparison of its own holds whatever the alternative says."
         },
         "message": {
           "type": [
@@ -5201,6 +5213,65 @@
         "level": {
           "type": "integer",
           "description": "The first level at which a skill may be at that rank."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ArchetypeRules": {
+      "description": "Archetypes (`sheetRules.archetypes`): feats that name an archetype entry (Field), one of which is the archetype's dedication feat. A character may take an archetype's other feats only once it holds that dedication; may not take the dedication of the archetype of a class it already is; and may not take a further dedication until the dedications it holds are complete (CompleteAfter other feats of each). Which slots take the feats is the lists' business (a list's `where` may let an archetype feat in, beside the class's own); this block adds the three rules over the picks held in a list and the lists that narrow it, and takes the feats the rules refuse out of what the picker offers. The three are warnings on the sheet, never a block, as the other checks on feats are.",
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the key of the widest feat list (the one the others narrow with `within`). The feats held in it and in the lists that narrow it are the feats the character has, and its entry type is the one that carries Field."
+        },
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The property of a feat that names its archetype's entry (an EntityReference field of the list's entry type). A feat that has none belongs to no archetype. Default `archetype`."
+        },
+        "traitsProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The feat property that holds its traits, a list of words. Default `traits`."
+        },
+        "dedicationTrait": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the trait that marks an archetype's dedication feat (`dedication`). Each archetype has one such feat; a feat of the archetype without it is one of the archetype's other feats."
+        },
+        "classProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The property of an archetype entry that names the class it trains the specialties of (an EntityReference field of the archetype's entry type). A character of that class may not take its dedication feat. Default `class`. An archetype that names none is open to every class."
+        },
+        "characterClassField": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The actor field that names the character's class (an EntityReference field). Default `class`. The classes of a multiclass sheet count as well."
+        },
+        "completeAfter": {
+          "type": "integer",
+          "description": "How many of an archetype's other feats the character must hold before it may take a further dedication. Default 2; 0 turns the rule off."
         }
       },
       "additionalProperties": false

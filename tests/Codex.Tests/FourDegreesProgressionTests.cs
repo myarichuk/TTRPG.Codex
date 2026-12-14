@@ -124,7 +124,14 @@ public class FourDegreesProgressionTests(ITestOutputHelper output) : IAsyncLifet
         Assert.Equal(new object?[] { "Class feats", 2, 1, 1 }, warning.Args);
         Assert.Equal(0, Slot(over, "classFeats").Left);
         Assert.Contains(over.ListOptions["classFeats"], e => e.Id == "exacting-strike");
-        Assert.All(over.ListOptions["classFeats"], e => Assert.Contains("fighter", ((IEnumerable<object>)e.Properties["traits"]).Select(t => t.ToString())));
+        // The class's own feats, and the dedication feats of the other classes' archetypes (an archetype's other feats wait for its dedication, and a fighter's own archetype is no use to a fighter).
+        Assert.All(over.ListOptions["classFeats"], e =>
+        {
+            var traits = ((IEnumerable<object>)e.Properties["traits"]).Select(t => t.ToString()).ToList();
+            Assert.True(traits.Contains("fighter") || (traits.Contains("dedication") && e.Id != "fighter-dedication"), e.Id);
+        });
+        Assert.DoesNotContain(over.ListOptions["classFeats"], e => e.Id == "fighter-dedication");
+        Assert.Contains(over.ListOptions["classFeats"], e => e.Id == "wizard-dedication");
 
         // A feat of another class is no class feat of this one: the list says so, as the ancestry feats' does.
         Put(sheet, "classFeats", "accompany");

@@ -48,8 +48,17 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
         return sheet;
     }
 
-    private static void Put(Dictionary<string, object> sheet, string key, string id, int copies) =>
+    private static void Put(Dictionary<string, object> sheet, string key, string id, int copies)
+    {
         sheet[key] = Enumerable.Repeat(id, copies).Cast<object>().ToList();
+
+        // Skill Mastery is an archetype feat of the rogue archetype: the picker offers it only to a character that holds Rogue Dedication (which a rogue cannot take), so the sheets that take it are not a rogue's, and
+        // hold the dedication in the plain Feats list.
+        if (id != "skill-mastery") return;
+        var feats = sheet.TryGetValue("feats", out var held) && held is List<object> list ? list : new List<object>();
+        if (!feats.Contains("rogue-dedication")) feats.Insert(0, "rogue-dedication");
+        sheet["feats"] = feats;
+    }
 
     private static RuleViolation? Warning(SheetEvaluation evaluation, string key, string? feat = null) =>
         evaluation.Warnings.FirstOrDefault(w => w.Key == key && (feat == null || ((ContentEntry)w.Args![0]!).Id == feat));
@@ -94,15 +103,15 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
     [Fact]
     public void SkillMastery_FiveCopiesAreFine_TheSixthIsNotOffered_AndASixCopySheetWarns()
     {
-        var five = Check("skill-mastery", "rogue-class", 8, 5);
+        var five = Check("skill-mastery", "wizard-class", 8, 5);
         Assert.True(five.Capped); // all five taken: no sixth offered
         Assert.False(five.Warned);
 
-        var four = Check("skill-mastery", "rogue-class", 8, 4);
+        var four = Check("skill-mastery", "wizard-class", 8, 4);
         Assert.False(four.Capped); // the fifth is still offered
         Assert.False(four.Warned);
 
-        var sheet = Character("acolyte", "rogue-class", 8);
+        var sheet = Character("acolyte", "wizard-class", 8);
         Put(sheet, "feats", "skill-mastery", 6);
         var warning = Warning(Engine().Recompute(sheet), SheetRuleEngine.RepeatCapKey, "skill-mastery")!;
         Assert.Equal(6, warning.Args![1]);
@@ -114,7 +123,7 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
     public void ACopyInTheNarrowerListsCountsToo()
     {
         // Three in the feats and two in the skill feats are five, whichever list each was picked in.
-        var sheet = Character("acolyte", "rogue-class", 8);
+        var sheet = Character("acolyte", "wizard-class", 8);
         Put(sheet, "feats", "skill-mastery", 3);
         Put(sheet, "classFeats", "skill-mastery", 2);
         var five = Engine().Recompute(sheet);
@@ -303,7 +312,7 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
 
         var localized = _system.Localize(culture);
         var engine = Engine(localized);
-        var sheet = Character("acolyte", "rogue-class", 8);
+        var sheet = Character("acolyte", "wizard-class", 8);
         Put(sheet, "feats", "skill-mastery", 6);
         Assert.NotNull(Warning(engine.Recompute(sheet), SheetRuleEngine.RepeatCapKey, "skill-mastery"));
         Put(sheet, "feats", "skill-mastery", 5);
@@ -356,7 +365,7 @@ public class FourDegreesRepeatLimitsTests : IAsyncLifetime
     public void ASystemWithNoLimits_IsUntouched()
     {
         foreach (var list in _system.SheetRules!.Lists.Where(l => l.TargetEntityType == "feat")) list.RepeatableWhen!.Limits.Clear();
-        var sheet = Character("acolyte", "rogue-class", 8);
+        var sheet = Character("acolyte", "wizard-class", 8);
         Put(sheet, "feats", "skill-mastery", 7);
         var evaluation = Engine().Recompute(sheet);
 

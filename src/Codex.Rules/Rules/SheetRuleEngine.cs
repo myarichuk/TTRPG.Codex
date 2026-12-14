@@ -352,7 +352,8 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         if (Rules == null) return true;
         static bool Safe(RuleCondition c) =>
             c != null && c.Property != null && (c.In == null || c.In.All(o => o != null)) && Field(c.EqualsPropertyOfField) && Field(c.ContainsPropertyOfField)
-            && (c.LteLookup == null || c.LteLookup.Field != null && c.LteLookup.Table != null && c.LteLookup.ByField != null && c.LteLookup.RowKey != null && c.LteLookup.Column != null);
+            && (c.LteLookup == null || c.LteLookup.Field != null && c.LteLookup.Table != null && c.LteLookup.ByField != null && c.LteLookup.RowKey != null && c.LteLookup.Column != null)
+            && (c.Or == null || Safe(c.Or));
         static bool Field(FieldProperty? f) => f == null || f.Field != null && f.Property != null && Field(f.Or) && Field(f.Also);
         var types = new List<string>();
         foreach (var constraint in Rules.Constraints)
@@ -558,6 +559,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         }
 
         EvaluateRepeatLimits(sheet, result);
+        EvaluateArchetypes(sheet, result);
         EvaluateSlotPools(views, result);
         EvaluateInventory(sheet, result);
         EvaluateHitPoints(sheet, result);
@@ -1337,10 +1339,14 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
 
     /// <summary>Whether a candidate meets a condition on this sheet. <paramref name="choices"/> are the picks of the other choices of the feature copy an
     /// entry choice belongs to (choice id to picks), which <c>containsChoice</c> and <c>equalsChoice</c> read; without them those fail.</summary>
-    public bool Holds(RuleCondition condition, ContentEntry candidate, IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, IReadOnlyList<string>>? choices = null)
+    public bool Holds(RuleCondition condition, ContentEntry candidate, IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, IReadOnlyList<string>>? choices = null) =>
+        HoldsOwn(condition, candidate, sheet, choices) || (condition.Or != null && Holds(condition.Or, candidate, sheet, choices));
+
+    private bool HoldsOwn(RuleCondition condition, ContentEntry candidate, IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, IReadOnlyList<string>>? choices)
     {
         var value = CandidateValue(candidate, condition.Property);
 
+        if (condition.Present.HasValue) return HasValue(value) == condition.Present.Value;
         if (condition.Contains != null) return NamesIn(value).Any(n => n.Equals(condition.Contains, StringComparison.OrdinalIgnoreCase));
         if (condition.ContainsChoice != null)
         {
@@ -1450,6 +1456,10 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
 
         return true;
     }
+
+    /// <summary>Whether a candidate's value is there: not absent, null or blank text, and not a list with no words in it.</summary>
+    private static bool HasValue(object? value) =>
+        value is not string && value is IEnumerable<object> list ? list.Any(o => !string.IsNullOrWhiteSpace(o?.ToString())) : !string.IsNullOrWhiteSpace(value?.ToString());
 
     /// <summary>The names a candidate's value holds: each element of a list, or the value itself.</summary>
     private static IEnumerable<string> NamesIn(object? value) =>

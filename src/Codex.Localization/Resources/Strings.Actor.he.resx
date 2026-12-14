@@ -465,6 +465,9 @@
   <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: הכשרון מופיע ברשימות האלה: {1}. זה כשרון אחד, ולכן יש להשאיר אותו ברשימה אחת.</value></data>
   <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: יש {1} עותקים, ומותר לכל היותר {2}.</value></data>
   <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>{0}: עותק {1} זמין מדרגה {2}.</value></data>
+  <data name="Actor.Rule.ArchetypeNeedsDedication" xml:space="preserve"><value>{0}: נדרש כשרון ההקדשה {1}.</value></data>
+  <data name="Actor.Rule.ArchetypeOwnClass" xml:space="preserve"><value>{0}: לא מיועד למקצוע שלכם ({1}).</value></data>
+  <data name="Actor.Rule.ArchetypeFinish" xml:space="preserve"><value>יש להשלים את {0} לפני הקדשה אחרת: {1, plural, one{חסר עוד כשרון אחד} two{חסרים עוד # כשרונות} other{חסרים עוד # כשרונות}} של אותו ארכיטיפ.</value></data>
   <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>מקומות בשימוש ברמה שלכם: {0} מתוך {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} כבר מופיע בדף הדמות.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>הוספת תחום: {0}</value></data>
