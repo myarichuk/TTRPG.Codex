@@ -109,6 +109,39 @@ public class SheetRules
 
     /// <summary>How many feats and skill increases a character has earned by its level, and the checks on them (<see cref="ProgressionRules"/>). Null: nothing is counted.</summary>
     public ProgressionRules? Progression { get; set; }
+
+    /// <summary>Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (<see cref="ArchetypeRules"/>). Null: no feat belongs to an archetype as far as the rules know.</summary>
+    public ArchetypeRules? Archetypes { get; set; }
+}
+
+/// <summary>
+/// Archetypes (<c>sheetRules.archetypes</c>): feats that name an archetype entry (<see cref="Field"/>), one of which is the archetype's dedication feat. A character may take an archetype's other feats only once it holds that
+/// dedication; may not take the dedication of the archetype of a class it already is; and may not take a further dedication until the dedications it holds are complete (<see cref="CompleteAfter"/> other feats of each). Which slots take
+/// the feats is the lists' business (a list's <c>where</c> may let an archetype feat in, beside the class's own); this block adds the three rules over the picks held in a list and the lists that narrow it, and takes the feats the
+/// rules refuse out of what the picker offers. The three are warnings on the sheet, never a block, as the other checks on feats are.
+/// </summary>
+public class ArchetypeRules
+{
+    /// <summary>Required: the key of the widest feat list (the one the others narrow with <c>within</c>). The feats held in it and in the lists that narrow it are the feats the character has, and its entry type is the one that carries <see cref="Field"/>.</summary>
+    public string List { get; set; } = string.Empty;
+
+    /// <summary>The property of a feat that names its archetype's entry (an EntityReference field of the list's entry type). A feat that has none belongs to no archetype. Default <c>archetype</c>.</summary>
+    public string Field { get; set; } = "archetype";
+
+    /// <summary>The feat property that holds its traits, a list of words. Default <c>traits</c>.</summary>
+    public string TraitsProperty { get; set; } = "traits";
+
+    /// <summary>Required: the trait that marks an archetype's dedication feat (<c>dedication</c>). Each archetype has one such feat; a feat of the archetype without it is one of the archetype's other feats.</summary>
+    public string DedicationTrait { get; set; } = string.Empty;
+
+    /// <summary>The property of an archetype entry that names the class it trains the specialties of (an EntityReference field of the archetype's entry type). A character of that class may not take its dedication feat. Default <c>class</c>. An archetype that names none is open to every class.</summary>
+    public string ClassProperty { get; set; } = "class";
+
+    /// <summary>The actor field that names the character's class (an EntityReference field). Default <c>class</c>. The classes of a multiclass sheet count as well.</summary>
+    public string CharacterClassField { get; set; } = "class";
+
+    /// <summary>How many of an archetype's other feats the character must hold before it may take a further dedication. Default 2; 0 turns the rule off.</summary>
+    public int CompleteAfter { get; set; } = 2;
 }
 
 /// <summary>
@@ -1913,6 +1946,13 @@ public class RuleCondition
 
     /// <summary>Candidate numeric value &lt;= a value looked up in a referenced entry's table.</summary>
     public LookupRule? LteLookup { get; set; }
+
+    /// <summary>Candidate property has a value (<c>true</c>: it is not absent, null or blank text, and not an empty list) or has none (<c>false</c>). A feat whose <c>archetype</c> is present belongs to an archetype.</summary>
+    public bool? Present { get; set; }
+
+    /// <summary>An alternative: the condition holds when the comparison above holds or this one does (a class's own feats, or an archetype's). One level only; the alternative carries a property of its own and no message
+    /// (this condition's is shown when neither holds). A condition with no comparison of its own holds whatever the alternative says.</summary>
+    public RuleCondition? Or { get; set; }
 
     /// <summary>Shown when the condition fails.</summary>
     public string? Message { get; set; }

@@ -465,6 +465,9 @@
   <data name="Actor.Rule.FeatTwice" xml:space="preserve"><value>{0}: it is in {1}. It is one feat, so keep it in one of them.</value></data>
   <data name="Actor.Rule.RepeatCap" xml:space="preserve"><value>{0}: taken {1} times; at most {2}.</value></data>
   <data name="Actor.Rule.RepeatLevel" xml:space="preserve"><value>{0}: copy {1} needs level {2}.</value></data>
+  <data name="Actor.Rule.ArchetypeNeedsDedication" xml:space="preserve"><value>{0} needs {1}.</value></data>
+  <data name="Actor.Rule.ArchetypeOwnClass" xml:space="preserve"><value>{0}: not for your own class ({1}).</value></data>
+  <data name="Actor.Rule.ArchetypeFinish" xml:space="preserve"><value>Finish {0} ({1, plural, one{# more feat} other{# more feats}} of its archetype) before another dedication.</value></data>
   <data name="Actor.Progress.SlotUse" xml:space="preserve"><value>Slots used at your level: {0} of {1}.</value></data>
   <data name="Actor.Skills.AddOpenHeld" xml:space="preserve"><value>{0} is already on your sheet.</value></data>
   <data name="Actor.Skills.AddOpen" xml:space="preserve"><value>Add a {0} subject</value></data>

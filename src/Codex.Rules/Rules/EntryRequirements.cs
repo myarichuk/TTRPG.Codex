@@ -23,7 +23,8 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
 
         foreach (var condition in where)
         {
-            if (condition.EqualsPropertyOfField != null) return null;
+            if (condition.EqualsPropertyOfField != null || condition.Present.HasValue) return null;
+            // An alternative (`or`) widens what the engine accepts; the entry is written for the condition's own comparison, which the alternative also allows.
             if (NotProperties.Contains(condition.Property, StringComparer.OrdinalIgnoreCase) && Compares(condition)) return null;
 
             if (condition.Equals != null)
@@ -126,7 +127,7 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
         return new EntryRequirements(properties, hints);
     }
 
-    private static bool Compares(RuleCondition c) => c.Equals != null || c.In != null || c.Gte.HasValue || c.Lte.HasValue || c.EqualsField != null || c.ContainsNameOfField != null || c.ContainsPropertyOfField != null || c.Contains != null || c.ContainsChoice != null || c.EqualsChoice != null || c.LteField != null || c.GteField != null || c.LteLookup != null;
+    private static bool Compares(RuleCondition c) => c.Equals != null || c.In != null || c.Gte.HasValue || c.Lte.HasValue || c.EqualsField != null || c.ContainsNameOfField != null || c.ContainsPropertyOfField != null || c.Contains != null || c.ContainsChoice != null || c.EqualsChoice != null || c.LteField != null || c.GteField != null || c.LteLookup != null || c.Present.HasValue;
 
     private static void Raise(Dictionary<string, double> bounds, string property, double value) =>
         bounds[property] = bounds.TryGetValue(property, out var current) ? Math.Max(current, value) : value;

@@ -1186,6 +1186,23 @@ sheetRules:
     - { from: classDcValue,    target: classDc }
     - { list: strikes, bonus: bonus, range: range, name: name }
 
+  # Archetypes (rules entries `archetypes`, `dedication-details`, `multiclass-dedications`). A feat's `archetype` field names its archetype (57 feats; each archetype has one dedication feat, with the `dedication` trait,
+  # and the other feats of the archetype carry only `archetype`). "You gain an archetype by selecting archetype feats instead of your normal feats ... select that archetype's dedication feat, using one of your class feat
+  # choices. Once you've taken the dedication feat, you can select any feat from that archetype": the class feats list below takes an archetype feat in a class feat slot (its `where`), and the three rules here are warnings
+  # and picker filters over every feat held, in the Feats list or any list that narrows it:
+  #   - a feat of an archetype needs the archetype's dedication feat ("Fighter Dedication" is named in the feat's prerequisites);
+  #   - the dedication of an archetype whose `class` is the character's class is not for them ("You can't select a multiclass archetype's dedication feat if you are already a member of that class");
+  #   - "you can't select a different dedication feat until you have taken two other feats from your current archetype": a character with N dedications has finished at least N - 1 of them (`completeAfter` other
+  #     feats of the archetype each). The sheet does not store the order the feats were taken in, so it cannot tell which dedication is the newest.
+  archetypes:
+    list: feats
+    field: archetype
+    traitsProperty: traits
+    dedicationTrait: dedication
+    classProperty: class
+    characterClassField: class
+    completeAfter: 2
+
   lists:
     # A feat whose text says "You can select this feat more than once" (or "multiple times", "up to three times", "a second time"; 33 feats of the pack's `special`) may be picked again, in this list and in the four below:
     # each copy is a pick of its own. Four of the 33 name a cap in the same text (`limits`; `numbers` are the words the text counts with): "You can select this feat up to five times" (skill-mastery) and "up to three times"
@@ -1207,7 +1224,7 @@ sheetRules:
     # feat's level against the character's, are checked (sheetRules.progression).
     - key: ancestryFeats
       label: Ancestry feats
-      description: Only feats of your ancestry, and of your heritage when it adds a trait. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
+      description: Only feats of your ancestry, and of your heritage when it adds a trait. A feat that another feature gives you by name goes in Feats. An archetype's feats go in Class feats.
       targetEntityType: feat
       within: feats
       repeatableWhen: *repeatable-feat
@@ -1215,14 +1232,17 @@ sheetRules:
         - { property: traits, containsPropertyOfField: { field: ancestry, property: traits, except: [humanoid, plant], also: { field: heritage, property: grantsTraits } }, message: "not a feat of your ancestry or heritage." }
     # The class's feats (rules entry `class-features`, "Class Feats"; the class's "<Class> Feats" row): the feats that carry the class's name as a trait (`fighter`). A class entry has no traits, so the
     # trait is read from its id (`fighter-class`, the ending taken off). Like the ancestry feats it narrows `feats`, so a feat in both is one feat.
+    # An archetype feat takes a class feat slot (rules entry `archetypes`: "select that archetype's dedication feat, using one of your class feat choices"; "Most archetype feats are taken in place of class feats"; "An archetype feat
+    # is subject to any restrictions on the class feat it replaces"), so a feat that names an archetype is allowed as well (`or`), and the slot's level check applies to it. Which archetype feats may be taken, and when,
+    # is sheetRules.archetypes. The 49 archetype feats that are no dedication carry only the `archetype` trait (none has `skill` or `general`), so they fit no skill or general slot: the class feat slots and Feats take them.
     - key: classFeats
       label: Class feats
-      description: Only feats of your class. A feat that another feature gives you by name, and an archetype's dedication feat, go in Feats.
+      description: Only feats of your class, and the feats of an archetype once you hold its dedication feat. A feat that another feature gives you by name goes in Feats.
       targetEntityType: feat
       within: feats
       repeatableWhen: *repeatable-feat
       where:
-        - { property: traits, containsPropertyOfField: { field: class, property: id, stripSuffix: -class }, message: "not a feat of your class." }
+        - { property: traits, containsPropertyOfField: { field: class, property: id, stripSuffix: -class }, or: { property: archetype, present: true }, message: "not a feat of your class or of an archetype." }
     # Skill feats (rules entry `class-features`, "Skill Feats": "feats with the skill trait"). The background's feat is a grant into this list. The rank a feat asks for is checked (sheetRules.progression).
     - key: skillFeats
       label: Skill feats

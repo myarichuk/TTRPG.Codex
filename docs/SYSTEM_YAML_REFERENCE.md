@@ -408,6 +408,7 @@ The rules a system applies to a character sheet, declared in `system.yaml` so a 
 | `actions` | list of [ActionSource](#actionsource) | What a sheet can do with a roll: casting what it picked, attacking with what it holds. Each source names where the entries are and how their attack bonus, save DC and dice are worked out. Empty: the sheet has no actions. |
 | `multipleAttack` | [MultipleAttackRules](#multipleattackrules) | The penalty on each attack of a turn after the first. Null: every attack has the same bonus. |
 | `progression` | [ProgressionRules](#progressionrules) | How many feats and skill increases a character has earned by its level, and the checks on them (ProgressionRules). Null: nothing is counted. |
+| `archetypes` | [ArchetypeRules](#archetyperules) | Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (ArchetypeRules). Null: no feat belongs to an archetype as far as the rules know. |
 
 ## AttributeRules
 
@@ -562,6 +563,8 @@ One condition on a candidate entry. Exactly one comparison is set; Property name
 | `lteField` | text (a number is text too) | Candidate numeric value <= / >= a numeric sheet field. |
 | `gteField` | text (a number is text too) | Candidate numeric value >= this numeric sheet field. A candidate without the property passes. |
 | `lteLookup` | [LookupRule](#lookuprule) | Candidate numeric value <= a value looked up in a referenced entry's table. |
+| `present` | true or false | Candidate property has a value (`true`: it is not absent, null or blank text, and not an empty list) or has none (`false`). A feat whose `archetype` is present belongs to an archetype. |
+| `or` | [RuleCondition](#rulecondition) | An alternative: the condition holds when the comparison above holds or this one does (a class's own feats, or an archetype's). One level only; the alternative carries a property of its own and no message (this condition's is shown when neither holds). A condition with no comparison of its own holds whatever the alternative says. |
 | `message` | text (a number is text too) | Shown when the condition fails. |
 
 ## LookupRule
@@ -1315,6 +1318,20 @@ A rank that a skill increase may reach only from a level on (RankGates).
 |---|---|---|
 | `rank` | text (a number is text too) | Required: a key of the skills' ranks. |
 | `level` | whole number | The first level at which a skill may be at that rank. |
+
+## ArchetypeRules
+
+Archetypes (`sheetRules.archetypes`): feats that name an archetype entry (Field), one of which is the archetype's dedication feat. A character may take an archetype's other feats only once it holds that dedication; may not take the dedication of the archetype of a class it already is; and may not take a further dedication until the dedications it holds are complete (CompleteAfter other feats of each). Which slots take the feats is the lists' business (a list's `where` may let an archetype feat in, beside the class's own); this block adds the three rules over the picks held in a list and the lists that narrow it, and takes the feats the rules refuse out of what the picker offers. The three are warnings on the sheet, never a block, as the other checks on feats are.
+
+| Key | Type | What it is |
+|---|---|---|
+| `list` | text (a number is text too) | Required: the key of the widest feat list (the one the others narrow with `within`). The feats held in it and in the lists that narrow it are the feats the character has, and its entry type is the one that carries Field. |
+| `field` | text (a number is text too) | The property of a feat that names its archetype's entry (an EntityReference field of the list's entry type). A feat that has none belongs to no archetype. Default `archetype`. |
+| `traitsProperty` | text (a number is text too) | The feat property that holds its traits, a list of words. Default `traits`. |
+| `dedicationTrait` | text (a number is text too) | Required: the trait that marks an archetype's dedication feat (`dedication`). Each archetype has one such feat; a feat of the archetype without it is one of the archetype's other feats. |
+| `classProperty` | text (a number is text too) | The property of an archetype entry that names the class it trains the specialties of (an EntityReference field of the archetype's entry type). A character of that class may not take its dedication feat. Default `class`. An archetype that names none is open to every class. |
+| `characterClassField` | text (a number is text too) | The actor field that names the character's class (an EntityReference field). Default `class`. The classes of a multiclass sheet count as well. |
+| `completeAfter` | whole number | How many of an archetype's other feats the character must hold before it may take a further dedication. Default 2; 0 turns the rule off. |
 
 ## SheetKindDefinition
 

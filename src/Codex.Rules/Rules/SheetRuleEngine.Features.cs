@@ -579,6 +579,8 @@ public sealed partial class SheetRuleEngine
             EqualsChoice = Text(map, "equalsChoice"),
             LteField = Text(map, "lteField"),
             GteField = Text(map, "gteField"),
+            Present = Cell(map, "present") is bool present ? present : Cell(map, "present") is "true" or "True" ? true : Cell(map, "present") is "false" or "False" ? false : null,
+            Or = Cell(map, "or") is IDictionary<string, object> alternative ? ParseCondition(alternative) : null,
             LteLookup = lookup == null ? null : new LookupRule
             {
                 Field = Text(lookup, "field") ?? string.Empty,

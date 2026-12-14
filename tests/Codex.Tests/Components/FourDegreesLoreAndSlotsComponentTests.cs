@@ -201,6 +201,10 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
             (SheetRuleEngine.FeatTwiceKey, new object?[] { entry, "Skill feats, General feats" }),
             (SheetRuleEngine.RepeatCapKey, new object?[] { entry, 6, 5 }),
             (SheetRuleEngine.RepeatLevelKey, new object?[] { entry, 2, 14 }),
+            (SheetRuleEngine.ArchetypeNeedsDedicationKey, new object?[] { entry, entry }),
+            (SheetRuleEngine.ArchetypeOwnClassKey, new object?[] { entry, entry }),
+            (SheetRuleEngine.ArchetypeFinishKey, new object?[] { entry, 1 }),
+            (SheetRuleEngine.ArchetypeFinishKey, new object?[] { entry, 2 }),
             ("Actor.Progress.SlotUse", new object?[] { 1, 2 }),
             ("Actor.Skills.AddOpenHeld", new object?[] { "Desert Lore" }),
             ("Actor.Skills.AddOpen", new object?[] { "Lore" }),
@@ -228,7 +232,7 @@ public class FourDegreesLoreAndSlotsComponentTests : ComponentTestBase, IAsyncLi
         var ours = new[] { "Actor.Rule.SlotOver", "Actor.Rule.FeatLevel", "Actor.Rule.FeatPrerequisite", "Actor.Rule.SkillRankLevel", "Actor.Rule.BackgroundFeatPending", "Actor.Skills.AddOpen",
             "Actor.Skills.AddOpenButton", "Actor.Skills.AddOpenHint", "Actor.Choice.SubjectLabel", "Actor.Choice.SubjectAdd", "Actor.Choice.SubjectHint",
             "Actor.Rule.FeatPrerequisiteAny", "Actor.Rule.SkillTrainedBeyond", "Actor.Rule.FeatTwice", "Actor.Progress.SlotUse", "Actor.Skills.AddOpenHeld",
-            "Actor.Rule.RepeatCap", "Actor.Rule.RepeatLevel" };
+            "Actor.Rule.RepeatCap", "Actor.Rule.RepeatLevel", "Actor.Rule.ArchetypeNeedsDedication", "Actor.Rule.ArchetypeOwnClass", "Actor.Rule.ArchetypeFinish" };
         foreach (var name in ours)
         {
             var value = resx.Descendants("data").Single(d => (string?)d.Attribute("name") == name).Element("value")!.Value;
