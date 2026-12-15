@@ -2784,6 +2784,14 @@
           ],
           "description": "One slot, as a button's label and the table log name it (\"spell slot\": \"Use a level 3 spell slot\"). The pool's label when not set. Translated through the system's values, like the label."
         },
+        "levelLabel": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The word the system uses for a slot's level (`Rank`), shown before the number on the slot rows, in the cast picker and in the table log (\"Rank 2\") in place of \"Level 2\"; translated like any system text. Null: \"Level\"."
+        },
         "field": {
           "type": [
             "string",

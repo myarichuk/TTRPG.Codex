@@ -1691,6 +1691,10 @@ public class SlotPoolRule
 
     public string UnitName => Unit ?? Label;
 
+    /// <summary>The word the system uses for a slot's level (<c>Rank</c>), shown before the number on the slot rows, in the cast picker and in
+    /// the table log ("Rank 2") in place of "Level 2"; translated like any system text. Null: "Level".</summary>
+    public string? LevelLabel { get; set; }
+
     /// <summary>The sheet field naming the class entry, and the sheet value whose row is read
     /// (with multiclass rules, use their <see cref="MulticlassRules.ClassLevelKey"/>).</summary>
     public string Field { get; set; } = "class";

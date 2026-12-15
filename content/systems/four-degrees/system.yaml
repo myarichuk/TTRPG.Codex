@@ -1338,6 +1338,7 @@ sheetRules:
     - key: slots
       label: Spell slots
       unit: spell slot
+      levelLabel: Rank
       field: class
       byField: level
       table: spellcasting

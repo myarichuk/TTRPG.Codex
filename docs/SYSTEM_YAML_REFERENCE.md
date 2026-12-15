@@ -705,6 +705,7 @@ One pool of expendable slots. For each of the sheet's classes, the class entry's
 | `key` | text (a number is text too) | Required, unique: the prefix of the pool's sheet keys (`slots_1`, `slots_1_Max`). Default `slots`. |
 | `label` | text (a number is text too) | The pool's name as the sheet and the table show it. Default "Spell slots". |
 | `unit` | text (a number is text too) | One slot, as a button's label and the table log name it ("spell slot": "Use a level 3 spell slot"). The pool's label when not set. Translated through the system's values, like the label. |
+| `levelLabel` | text (a number is text too) | The word the system uses for a slot's level (`Rank`), shown before the number on the slot rows, in the cast picker and in the table log ("Rank 2") in place of "Level 2"; translated like any system text. Null: "Level". |
 | `field` | text (a number is text too) | The sheet field naming the class entry, and the sheet value whose row is read (with multiclass rules, use their ClassLevelKey). |
 | `byField` | text (a number is text too) | The sheet value whose row of the table is read. Default `level`. |
 | `table` | text (a number is text too) | Required: the class entry property holding the table, one row per level (each row's `level` is its key). Default `spellcasting`. |

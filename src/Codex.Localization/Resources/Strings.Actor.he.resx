@@ -7,11 +7,14 @@
   <data name="Actor.Slots.Title" xml:space="preserve"><value>תאים</value></data>
   <data name="Actor.Slots.Level" xml:space="preserve"><value>דרגה {0}</value></data>
   <data name="Actor.Slots.LevelHidden" xml:space="preserve"><value>{0}, דרגה {1}: </value></data>
+  <data name="Actor.Slots.LevelHiddenWord" xml:space="preserve"><value>{0}, {1} {2}: </value></data>
   <data name="Actor.Slots.Count" xml:space="preserve"><value>{0} מתוך {1}</value></data>
   <data name="Actor.Slots.Use" xml:space="preserve"><value>שימוש</value></data>
   <data name="Actor.Slots.Regain" xml:space="preserve"><value>החזרה</value></data>
   <data name="Actor.Slots.UseOther" xml:space="preserve"><value>שימוש ב{1} בדרגה {0}</value></data>
   <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>החזרת {1} בדרגה {0}</value></data>
+  <data name="Actor.Slots.UseOtherWord" xml:space="preserve"><value>שימוש: {2}, {0} {1}</value></data>
+  <data name="Actor.Slots.RegainOtherWord" xml:space="preserve"><value>החזרה: {2}, {0} {1}</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>מקסימום נקודות חיים</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>מחושב: ממוצע לכל דרגה</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>מחושב: ההטלות שלי</value></data>
@@ -615,8 +618,10 @@
   <data name="Actor.Actions.SaveSuffix" xml:space="preserve"><value>{0} (הצלת {1}, ד"ק {2})</value></data>
   <data name="Actor.Actions.SlotFor" xml:space="preserve"><value>משבצת עבור {0}</value></data>
   <data name="Actor.Actions.SlotOption" xml:space="preserve"><value>דרגה {0} (נותרו {1})</value></data>
+  <data name="Actor.Actions.SlotOptionWord" xml:space="preserve"><value>{0} {1} (נותרו {2})</value></data>
   <data name="Actor.Actions.NoSlots" xml:space="preserve"><value>אין משבצת מתאימה</value></data>
   <data name="Actor.Actions.Spent" xml:space="preserve"><value>{0}: {2}, דרגה {1}</value></data>
+  <data name="Actor.Actions.SpentWord" xml:space="preserve"><value>{0}: {1}, {2} {3}</value></data>
   <data name="Actor.Actions.CostFor" xml:space="preserve"><value>מחיר עבור {0}</value></data>
   <data name="Actor.Actions.Free" xml:space="preserve"><value>חינם</value></data>
   <data name="Actor.Actions.AtWill" xml:space="preserve"><value>ללא הגבלה</value></data>
