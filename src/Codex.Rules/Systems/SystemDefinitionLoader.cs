@@ -709,6 +709,10 @@ public static class SystemDefinitionLoader
 
         foreach (var error in RankedListChecks.Problems(definition, fieldKeys, rules.Lists.Select(l => l.Key).ToHashSet(StringComparer.OrdinalIgnoreCase))) yield return error;
 
+        foreach (var error in FeatureChoiceChecks.Problems(definition)) yield return error;
+
+        foreach (var error in FeatureChoiceChecks.VariantProblems(definition)) yield return error;
+
         foreach (var error in ActionDiceChecks.Problems(definition)) yield return error;
 
         foreach (var error in CriticalEffectChecks.Problems(definition)) yield return error;

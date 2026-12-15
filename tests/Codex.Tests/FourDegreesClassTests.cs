@@ -451,6 +451,10 @@ public class FourDegreesClassTests : IAsyncLifetime
         Assert.False(ranger.Properties.ContainsKey("tradition"));
 
         var sheet = Character("ranger-class", null, 1, "dex");
+        var open = Engine().Recompute(sheet);
+        // The row "Hunter's Edge" asks for an edge (docs/DEGREES_IMPORT_DESIGN.md, "the ranger's hunter's edge"): the only thing open on a new ranger, so it is picked here and the rest is checked clean.
+        Assert.Equal(new[] { "warning " + SheetRuleEngine.ChoicePendingKey + ": Hunter's Edge (Ranger): choose 1 more hunter's edge." }, Problems(open));
+        SheetRuleEngine.SetChoice(sheet, "choice__ranger-class__hunters-edge", new[] { "Flurry" });
         var evaluation = Engine().Recompute(sheet);
 
         Assert.Empty(Problems(evaluation));

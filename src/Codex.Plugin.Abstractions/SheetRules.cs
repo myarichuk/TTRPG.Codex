@@ -112,6 +112,49 @@ public class SheetRules
 
     /// <summary>Archetypes: groups of feats, one of them the archetype's dedication, that a character takes in place of its class's own feats (<see cref="ArchetypeRules"/>). Null: no feat belongs to an archetype as far as the rules know.</summary>
     public ArchetypeRules? Archetypes { get; set; }
+
+    /// <summary>Features of generated content that leave the player a pick among a short list of words the system gives (<see cref="FeatureValueChoice"/>): the content's own row cannot carry the pick, so the system names the
+    /// feature and says what is offered. Empty: no feature asks for such a pick.</summary>
+    public List<FeatureValueChoice> FeatureChoices { get; set; } = new();
+}
+
+/// <summary>
+/// A pick among fixed words that a feature asks for (<c>sheetRules.featureChoices</c>): the system names a feature the sheet has (a class row at its level, a feat) and the words the player picks one of. It is a choice of a value like
+/// any other (stored as <c>choice__{entry id}__{choice}</c>, a warning until made, a violation when the stored word is no longer offered, radio buttons in the choice picker), and other rules read it:
+/// a <see cref="DamageDiceRule.WhenChoice"/> offers its dice only for one of the words.
+/// </summary>
+public class FeatureValueChoice
+{
+    /// <summary>Required: the name of a feature the sheet has now, matched exactly like <see cref="DamageDiceRule.Feature"/>.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature, as <see cref="DamageDiceRule.Source"/>; left out: any entry with a feature of that name. The pick is stored under it.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Required: the choice's name within its entry (no <c>__</c>); the sheet stores the pick under <c>choice__{entry id}__{choice}</c>.</summary>
+    public string Choice { get; set; } = string.Empty;
+
+    /// <summary>What the choice picks, as a lower-case noun the picker's title uses (<c>hunter's edge</c>); translated like any system word. Left out: the choice's id read as words.</summary>
+    public string? Label { get; set; }
+
+    /// <summary>Required, at least two: the words offered. The word is what is stored and what <see cref="ChoiceGate.Is"/> compares (ignoring case); each is translated like any system word.</summary>
+    public List<string> Options { get; set; } = new();
+}
+
+/// <summary>A condition on the pick of a <see cref="FeatureValueChoice"/>: it holds when the sheet's pick of that choice is <see cref="Is"/>.</summary>
+public class ChoiceGate
+{
+    /// <summary>The feature that carries the choice, as written in <c>featureChoices</c>; left out: the feature of the rule the gate is on.</summary>
+    public string? Feature { get; set; }
+
+    /// <summary>The id of the entry that carries it, as written in <c>featureChoices</c>; left out: the source of the rule the gate is on.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Required: the choice's id in <c>featureChoices</c>.</summary>
+    public string Choice { get; set; } = string.Empty;
+
+    /// <summary>Required: the word the pick must be (one of the choice's options, ignoring case).</summary>
+    public string Is { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -280,16 +323,37 @@ public class MultipleAttackRules
     public List<MultipleAttackVariant> Variants { get; set; } = new();
 }
 
-/// <summary>A weapon trait that changes the multiple attack penalty: the first variant whose weapon has it wins.</summary>
+/// <summary>
+/// A variant of the multiple attack penalty. Without <see cref="OptIn"/> it is a weapon trait that changes the penalty: the first variant whose weapon has it wins, always.
+/// With <see cref="OptIn"/> it is a tick box on the Strike that the player ticks when it holds (a hunted prey): while ticked, the penalties of the variants that apply to that Strike are used in place of the normal ones where they are better,
+/// the most favourable per attack number. It applies when the sheet has <see cref="Feature"/> (if given), the pick named by <see cref="WhenChoice"/> (if given), the Strike's own rank is at least
+/// <see cref="MinRank"/> (if given), and the weapon has the trait <see cref="Has"/> (if given). Only the Actions panel offers it; a named roll's <c>attackPenalty()</c> never reads it.
+/// </summary>
 public class MultipleAttackVariant
 {
-    /// <summary>The weapon's property that holds its traits (a list, or one word).</summary>
+    /// <summary>The weapon's property that holds its traits (a list, or one word). Left out only on an opt-in variant that names no trait.</summary>
     public string Property { get; set; } = string.Empty;
 
-    /// <summary>The trait that selects this variant.</summary>
+    /// <summary>The trait that selects this variant. Left out only on an opt-in variant that names no trait: it then fits every weapon.</summary>
     public string Has { get; set; } = string.Empty;
 
     public List<int> Penalties { get; set; } = new();
+
+    /// <summary>Makes the variant a tick box: its <c>label</c> (translated like any system text). It cannot spend or end a condition. While ticked, each attack number takes the better of the variant's penalty and the
+    /// weapon's own (the table's, or its always-on trait variant), so ticking never makes a penalty worse; the roll's label says the variant was used.</summary>
+    public OptInDefinition? OptIn { get; set; }
+
+    /// <summary>Opt-in only: the name of a feature the sheet must have now, matched exactly like <see cref="DamageDiceRule.Feature"/>. Left out: no feature needed.</summary>
+    public string? Feature { get; set; }
+
+    /// <summary>Opt-in only: the id of the entry that carries <see cref="Feature"/>. Left out: any entry with a feature of that name.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Opt-in only: the sheet's pick of a <see cref="FeatureValueChoice"/> must be the word given; its feature and source default to this variant's.</summary>
+    public ChoiceGate? WhenChoice { get; set; }
+
+    /// <summary>Opt-in only: the rank the Strike works out for the weapon (see <see cref="RankLookup"/>) must be this one or higher, by the key of the action's rank list (<c>master</c>).</summary>
+    public string? MinRank { get; set; }
 }
 
 /// <summary>
@@ -499,6 +563,9 @@ public class DamageDiceRule
 
     /// <summary>While the sheet also has another feature, entries that do not <see cref="Fits"/> may still get the dice, within a limit on the weapon's die.</summary>
     public List<DamageDiceWidening> Widen { get; set; } = new();
+
+    /// <summary>The dice are offered only while the sheet's pick of a <see cref="FeatureValueChoice"/> is the word given (a hunter's edge): with no pick, or another one, nothing is offered. Left out: no condition.</summary>
+    public ChoiceGate? WhenChoice { get; set; }
 }
 
 /// <summary>A feature that lets <see cref="DamageDiceRule"/> dice reach entries beyond the ones it names (<see cref="DamageDiceRule.Widen"/>): any entry whose die is no larger than the limit for its category.</summary>

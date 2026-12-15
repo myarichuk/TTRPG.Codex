@@ -883,7 +883,12 @@ sheetRules:
   # The feat "Sneak Attacker" (archetype, level 4) gives it as 1d4, 1d6 from 6th level, and never more dice. The racket "Ruffian" lets it work with any simple weapon whose die is up to d8, or a
   # martial or advanced one whose die is up to d6; the die is the one the Strike rolls (after the rune dice, which add copies of it, not faces). The book's limit names only simple, martial and advanced weapons, so the
   # widening lists only those: an unarmed attack is not widened (the pack's one unarmed attack, the fist, is agile and finesse and fits on its own). The limit never applies to a weapon that fits on its own. The features are matched by exact name and the entry that carries them, as the specialization rows are.
-  # Not here: ranger's Precision (a choice inside a class row), and the feats that change sneak attack. A weapon's critical specialization is `criticalEffects` below.
+  # The ranger's Precision hunter's edge (class rows "Hunter's Edge", level 1, and "Masterful Hunter", level 17, each saying what the chosen edge gives): the edge is a pick of the row (`featureChoices`, below), and
+  # these dice are offered only while it is Precision (`whenChoice`). Hunter's Edge: "The first time you hit your hunted prey in a round, you also deal 1d8 additional precision damage", 2d8 at 11th level and 3d8 at 19th.
+  # Masterful Hunter: "The second time in a round you hit your hunted prey, you also deal 1d8 precision damage. At 19th level, your second hit ... deals 2d8 precision damage, and your third hit ... deals 1d8."
+  # The sheet does not count hits, so each hit is a box of its own (first, second, third) that the player ticks on the right one; nothing stops two being ticked on one roll. The text names no weapon, so every
+  # Strike fits (each is a melee or a ranged attack). Precision damage adds to the Strike's own damage, of its type, as sneak attack's does. The prey, as the sheet cannot know it, is the player's word.
+  # Not here: the feats that change sneak attack. A weapon's critical specialization is `criticalEffects` below.
   actions:
     - key: strike
       label: Strike
@@ -958,6 +963,29 @@ sheetRules:
             - { attack: ranged }
             - { attack: melee, property: traits, has: agile }
             - { attack: melee, property: traits, has: finesse }
+        - feature: "Hunter's Edge"
+          source: ranger-class
+          whenChoice: { choice: hunters-edge, is: Precision }
+          count: "1 + (level >= 11 ? 1 : 0) + (level >= 19 ? 1 : 0)"
+          die: "8"
+          optIn: { label: First hit on your hunted prey this round }
+          fits: &every-strike
+            - { attack: melee }
+            - { attack: ranged }
+        - feature: Masterful Hunter
+          source: ranger-class
+          whenChoice: { feature: "Hunter's Edge", choice: hunters-edge, is: Precision }
+          count: "level >= 19 ? 2 : 1"
+          die: "8"
+          optIn: { label: Second hit on your hunted prey this round }
+          fits: *every-strike
+        - feature: Masterful Hunter
+          source: ranger-class
+          whenChoice: { feature: "Hunter's Edge", choice: hunters-edge, is: Precision }
+          count: "level >= 19 ? 1 : 0"
+          die: "8"
+          optIn: { label: Third hit on your hunted prey this round }
+          fits: *every-strike
       # Critical specialization (rules entry `critical-specialization`): on a critical success with a Strike, the weapon's group gives an effect, one line per group in that entry's description ("Sword: ...");
       # the line is read from the entry at run time, so its text is never copied here. The player can always decide not to apply it. The sheet shows the effect on the Strike when one of the items below holds for
       # that weapon, with the condition the sheet cannot know; several items that hold are one effect, unconditional when any of them is. The features are matched by exact name and the entry that carries them.
@@ -1058,6 +1086,16 @@ sheetRules:
     penalties: [0, -5, -10]
     variants:
       - { property: traits, has: agile, penalties: [0, -4, -8] }
+      # The ranger's Flurry hunter's edge (class row "Hunter's Edge", level 1): "Your multiple attack penalty for attacks against your hunted prey is -3 (-2 with an agile attack) on your second attack of the turn
+      # instead of -5, and -6 (-4 with an agile attack) on your third or subsequent attack of the turn, instead of -10." The sheet does not know the prey, so it is a tick box on the Strike
+      # ("Against your hunted prey") that replaces the penalty while ticked; it offers itself only with the Flurry edge picked (`featureChoices`). Unlike the agile variant above, which is the weapon's own, these are the player's.
+      - { feature: "Hunter's Edge", source: ranger-class, whenChoice: { choice: hunters-edge, is: Flurry }, optIn: { label: Against your hunted prey }, penalties: [0, -3, -6] }
+      - { feature: "Hunter's Edge", source: ranger-class, whenChoice: { choice: hunters-edge, is: Flurry }, optIn: { label: Against your hunted prey }, property: traits, has: agile, penalties: [0, -2, -4] }
+      # Masterful Hunter (class row, level 17), Flurry: "If you have master proficiency with your weapon, your multiple attack penalty for attacks against your hunted prey is -2 (-1 with an agile weapon) on your second
+      # attack of the turn, and -4 (-2 with an agile weapon) on your third and subsequent attacks of the turn." The weapon's rank is the one the Strike works out (a group pick may raise it), and master or better counts.
+      # Where both rows apply the most favourable number wins.
+      - { feature: Masterful Hunter, source: ranger-class, whenChoice: { feature: "Hunter's Edge", choice: hunters-edge, is: Flurry }, minRank: master, optIn: { label: Against your hunted prey }, penalties: [0, -2, -4] }
+      - { feature: Masterful Hunter, source: ranger-class, whenChoice: { feature: "Hunter's Edge", choice: hunters-edge, is: Flurry }, minRank: master, optIn: { label: Against your hunted prey }, property: traits, has: agile, penalties: [0, -1, -2] }
 
   # Ranks: trained, expert, master, legendary, worth the level plus 2, 4, 6, 8. An untrained skill adds its attribute alone.
   skills:
@@ -1306,6 +1344,12 @@ sheetRules:
       column: slots
       # The daily preparations (a moment, not a rest) refill them: the table's moment button and the sheet's moments panel do it.
       recoversOn: [dailyPrep]
+
+  # Picks inside a feature row of the generated content: the rows cannot carry a pick, so the system names the feature and the words on offer (a stored word, a warning until made, radio buttons on the sheet).
+  # Hunter's Edge (classes, ranger, level 1): "Choose a hunter's edge." The three edges are the row's own words: Flurry, Outwit, Precision. Precision is built (`damageDice` above reads it) and Flurry (`multipleAttack.variants`
+  # above reads it); Outwit (circumstance bonuses against the prey, and to its attacks' AC) is kept as the pick, so the sheet records which one the character has.
+  featureChoices:
+    - { feature: "Hunter's Edge", source: ranger-class, choice: hunters-edge, label: hunter's edge, options: [Flurry, Outwit, Precision] }
 
   features:
     - { field: ancestry }

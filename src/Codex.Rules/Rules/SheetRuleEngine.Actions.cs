@@ -113,6 +113,10 @@ public sealed record SheetAction(
     /// always-on dice and numbers only. <see cref="SheetRuleEngine.OptIns"/> offers them on the roll site of this entry.</summary>
     public IReadOnlyList<ActionDiceOffer> DamageDice { get; init; } = Array.Empty<ActionDiceOffer>();
 
+    /// <summary>The tick boxes that replace this attack's multiple attack penalty while ticked (<see cref="MultipleAttackVariant.OptIn"/>): one per label, the penalties the most favourable of the variants that apply to this
+    /// entry now. Empty when the system has none or none applies. The Actions panel offers them and the roll's attack bonus carries the one ticked.</summary>
+    public IReadOnlyList<AttackPenaltyOffer> AttackPenalties { get; init; } = Array.Empty<AttackPenaltyOffer>();
+
     /// <summary>What the entry does on a critical success for this sheet (<see cref="ActionSource.CriticalEffects"/>): its weapon group's effect, and what the player must make true for it, when
     /// a feature of the sheet gives it. Null when the sheet has none for this entry. Shown on the action and said in a graded critical success; nothing is applied.</summary>
     public CriticalEffect? CriticalEffect { get; init; }
@@ -126,6 +130,10 @@ public sealed record SheetAction(
     /// <summary>Whether an expression has dice to roll; a plain number is shown, not rolled.</summary>
     public static bool HasDice(string? expression) => expression != null && expression.Contains('d', StringComparison.OrdinalIgnoreCase);
 }
+
+/// <summary>A tick box that swaps the multiple attack penalty (<see cref="SheetAction.AttackPenalties"/>): <see cref="Label"/> is the variant's text (a system word) and <see cref="Penalties"/> what the 1st, 2nd and later
+/// attacks add while it is ticked, one per attack of the system's own table.</summary>
+public sealed record AttackPenaltyOffer(string Label, IReadOnlyList<int> Penalties);
 
 /// <summary>One tick box of extra damage dice on an action's damage roll: <see cref="Id"/> (<see cref="OptInIds.ActionDice"/>), the text it says (<see cref="Label"/>), the dice
 /// as the roll appends them (<see cref="Amount"/>, <c>+2d6</c>), the feature that gives them (<see cref="Source"/>) and the roll target it reaches (<c>damage.entry.{id}</c>).</summary>
@@ -285,6 +293,7 @@ public sealed partial class SheetRuleEngine
                     Critical = Number(source.Critical, names),
                     RankFrom = rankFrom,
                     DamageDice = diceOffers,
+                    AttackPenalties = attack == null ? Array.Empty<AttackPenaltyOffer>() : AttackPenaltyOffers(source, entry, attack, (int)names.GetValueOrDefault("rankIndex"), result),
                     CriticalEffect = criticalEffect,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
@@ -338,6 +347,7 @@ public sealed partial class SheetRuleEngine
         {
             var rule = source.DamageDice[i];
             if (!result.Features.Any(f => IsNamedFeature(f, rule.Feature, rule.Source))) continue;
+            if (rule.WhenChoice is { } gate && !ChoiceHolds(gate, rule.Feature, rule.Source, result)) continue;
             var fits = rule.Fits.Any(v => VariantFits(v, entry, attack))
                 || rule.Widen.Any(w => result.Features.Any(f => IsNamedFeature(f, w.Feature, w.Source)) && WithinDieLimit(w, entry, dice));
             if (!fits) continue;

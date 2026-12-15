@@ -95,6 +95,21 @@
                     @if (!ReadOnly)
                     {
                         <div class="d-flex flex-wrap align-items-center gap-1 ms-auto">
+                            @if (MapRules != null)
+                            {
+                                @* A variant of the multiple attack penalty the player ticks when it holds (a hunted prey): its penalties replace the normal ones for the next attack roll of this weapon. *@
+                                @for (var v = 0; v < action.AttackPenalties.Count; v++)
+                                {
+                                    var offer = action.AttackPenalties[v];
+                                    var variantKey = VariantKey(entryKey, offer);
+                                    var box = $"{id}-map-{entryKey}-{v}";
+                                    <span class="d-inline-flex align-items-center gap-1 me-2" data-testid="attack-variant-@entryKey">
+                                        <input id="@box" type="checkbox" class="field-box mt-0" checked="@variantsTicked.Contains(variantKey)" data-testid="@($"attack-variant-box-{entryKey}-{v}")"
+                                               @onchange="e => ToggleVariant(variantKey, (bool)e.Value!)" />
+                                        <label for="@box" class="mb-0 small">@(Definition?.DisplayValue(offer.Label) ?? offer.Label)</label>
+                                    </span>
+                                }
+                            }
                             @if (action.Spends)
                             {
                                 var payable = cost != null && cost.CanPay(Value);
@@ -272,14 +287,42 @@
     /// <summary>One choice of the attack-number control: "Attack 2 (−5)", and for the last row "Attack 3 or later (−10)".</summary>
     private string AttackOptionText(int n)
     {
-        var penalty = MapRules!.Penalties[n - 1];
+        // With a variant box ticked the numbers in use are the first ticked weapon's, not the table's.
+        var penalty = Actions.FirstOrDefault(a => TickedOf(a).Count > 0) is { } ticked ? PenaltyFor(ticked, n) : MapRules!.Penalties[n - 1];
         var text = penalty == 0 ? L["Actor.Actions.AttackNoPenalty"] : SignedMinus(penalty);
         return n == MapRules.Penalties.Count && n > 1 ? L["Actor.Actions.AttackOptionLater", n, text] : L["Actor.Actions.AttackOption", n, text];
     }
 
     /// <summary>What the multiple attack penalty adds to this action's attack roll: the table's row for the attack number, or the weapon's variant of it.</summary>
-    private int AttackPenaltyOf(SheetAction action) =>
-        MapRules == null ? 0 : MultipleAttack.Penalty(MapRules, attackNumber, name => action.Entry.Properties.GetValueOrDefault(name));
+    private int AttackPenaltyOf(SheetAction action) => PenaltyFor(action, attackNumber);
+
+    /// <summary>The variant boxes ticked for this weapon.</summary>
+    private List<AttackPenaltyOffer> TickedOf(SheetAction action)
+    {
+        var entryKey = action.Entry.Type + "-" + action.Entry.Id;
+        return action.AttackPenalties.Where(o => variantsTicked.Contains(VariantKey(entryKey, o))).ToList();
+    }
+
+    /// <summary>The penalty of the <paramref name="n"/>th attack with this weapon: the table's (or the weapon's own variant of it), or, with a variant box ticked (a hunted prey), the better of that and the ticked
+    /// variants' number for that attack, so a box never makes the penalty worse.</summary>
+    private int PenaltyFor(SheetAction action, int n)
+    {
+        if (MapRules == null) return 0;
+        var own = MultipleAttack.Penalty(MapRules, n, name => action.Entry.Properties.GetValueOrDefault(name));
+        var ticked = TickedOf(action);
+        return ticked.Count == 0 ? own : Math.Max(own, ticked.Max(o => MultipleAttack.At(o.Penalties, n)));
+    }
+
+    // The variant boxes the player has ticked, by weapon and label; they stay ticked (the prey stays hunted) until the player unticks them.
+    private readonly HashSet<string> variantsTicked = new(StringComparer.Ordinal);
+
+    private static string VariantKey(string entryKey, AttackPenaltyOffer offer) => entryKey + "|" + offer.Label;
+
+    private void ToggleVariant(string key, bool on)
+    {
+        if (on) variantsTicked.Add(key);
+        else variantsTicked.Remove(key);
+    }
 
     private IReadOnlyList<SheetAction> Actions =>
         Evaluation?.Actions.OrderBy(a => Evaluation.Actions.FindIndex(x => x.Source == a.Source)).ThenBy(a => a.Level).ThenBy(a => Name(a), StringComparer.CurrentCultureIgnoreCase).ToList()
@@ -371,7 +414,9 @@
         if (action.Attack != null)
         {
             var number = MapRules == null ? 1 : attackNumber;
-            var label = number > 1 ? L["Actor.Actions.RollAttackNth", name, number] : L["Actor.Actions.RollAttack", name];
+            // A ticked variant (a hunted prey) says so in the label, so the log shows which penalty was used.
+            var via = number > 1 ? string.Join(", ", TickedOf(action).Select(o => (Definition?.DisplayValue(o.Label) ?? o.Label).ToLowerInvariant())) : string.Empty;
+            var label = number > 1 ? (via.Length > 0 ? L["Actor.Actions.RollAttackNthVia", name, number, via] : L["Actor.Actions.RollAttackNth", name, number]) : L["Actor.Actions.RollAttack", name];
             var dc = ChecksAgainstDc ? against : null;
             // What the roll was against is the next target's to say: the box is emptied once it is used.
             if (dc != null) against = null;
