@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Codex.Plugin.Abstractions;
 
 namespace Codex.Rules;
@@ -136,6 +137,9 @@ public sealed partial class SheetRuleEngine
 
     /// <param name="reaches">Whether a roll target (<c>check</c>, <c>damage.entry.dagger</c>) is one the roll in question reads.</param>
     /// <param name="actionDice">Whether to work out the action-dice boxes: false for a roll that reads no <c>damage.entry.*</c> target.</param>
+    /// <remarks>Never inlined: a test finds the tick-box read by this frame on the stack (CheckServiceTests, a read that throws inside it), and a hot
+    /// optimized build would otherwise fold it into its caller.</remarks>
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private IReadOnlyList<RollOptIn> OptInsReaching(IReadOnlyDictionary<string, object> sheet, Func<string, bool> reaches, ILinkedSheets? linked, bool actionDice, SheetEvaluation? evaluated)
     {
         if (Apart(sheet) is { } apart) return apart.OptInsReaching(sheet, reaches, linked, actionDice, evaluated);
