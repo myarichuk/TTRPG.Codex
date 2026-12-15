@@ -387,6 +387,8 @@
 
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", AttributeName(action.SaveAttribute), dc] : AttributeName(action.SaveAttribute));
         if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        // What a hit adds that the numbers do not hold, as the row prints it (a type's attack row): shown as it is.
+        if (action.Note != null) parts.Add(action.Note);
         return string.Join(" · ", parts);
     }
 

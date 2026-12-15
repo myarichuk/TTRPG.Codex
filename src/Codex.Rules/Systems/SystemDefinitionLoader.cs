@@ -342,6 +342,11 @@ public static class SystemDefinitionLoader
             yield return error;
         }
 
+        foreach (var error in KindActionChecks.Problems(definition))
+        {
+            yield return error;
+        }
+
         foreach (var error in ImplicationChecks.Problems(definition))
         {
             yield return error;

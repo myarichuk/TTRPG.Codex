@@ -1096,6 +1096,9 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `higherSlots` | [HigherSlotRule](#higherslotrule) | Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other character spends a slot of the entry's own level only. Null: a higher slot always works. |
 | `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
+| `attackVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus. |
+| `diceCount` | text (a number is text too) | A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (`1d8` is `2d8` for 2), the rest of the dice kept. A plain number is left alone. Null: the entry's own count. |
+| `rows` | [ActionRows](#actionrows) | Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See ActionRows. Null: the entry is the action. |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
 | `damageDice` | list of [DamageDiceRule](#damagedicerule) | Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals. |
 | `criticalEffects` | [CriticalEffectRules](#criticaleffectrules) | An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given. |
@@ -1130,6 +1133,19 @@ A pool an action spends from besides slots: the sheet's number under Key, up to 
 | `maxKey` | text (a number is text too) | Default `{key}_Max`. |
 | `amount` | whole number | How much one use spends. Default 1. |
 | `label` | text (a number is text too) | The pool's name as the system says it (translated like any system text). |
+
+## ActionRows
+
+An action source whose actions are the rows of a collection property of each entry (Rows): a companion type's attack rows. Each row becomes one action, as if it were an entry with a `use` map built from the row's own fields: the fields below name which of the row's fields say what, and a row without one rolls without it (no Attack: no attack roll; no Damage: no damage). The action's name is the row's Name, its id the entry's id and the row's place (`ape-0`), and the row's other fields (`traits`) stay on it, so a variant that reads a trait of the entry reads the row's.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the entry property holding the rows (a Collection field). |
+| `name` | text (a number is text too) | The row field that names the action. Default `name`. |
+| `attack` | text (a number is text too) | The row field that says the kind of attack (`melee` or `ranged`), like a `use` map's `attack`. Default `attack`. |
+| `damage` | text (a number is text too) | The row field with the damage dice. Default `damage`. |
+| `damageType` | text (a number is text too) | The row field with the damage type. Default `damageType`. |
+| `note` | text (a number is text too) | The row field with a line of text the action shows beside its numbers (what a hit adds that the numbers do not hold). Default `note`. |
 
 ## DamageAddition
 
@@ -1380,6 +1396,7 @@ A kind of sheet (`character`, `crew`): its values, modifiers, lists and keyed li
 | `links` | list of [SheetLinkDefinition](#sheetlinkdefinition) | Links to the sheet of another actor of the campaign: `{ key, kind, label }` (a scoundrel's crew). The sheet stores the linked actor's id under `link__{key}`. A feature source with `link` reads the linked sheet's picks, and a formula reads its values with `link('key', 'value')`. Links are one step deep and read only (docs/CREW_LINKS_DESIGN.md). |
 | `keyedLists` | list of [KeyedListDefinition](#keyedlistdefinition) | Fixed sets of keys (skills, actions), each key with its own fields and worked-out values. |
 | `tracks` | list of [TrackDefinition](#trackdefinition) | Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring. |
+| `actions` | list of [ActionSource](#actionsource) | What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them. |
 | `layout` | list of [LayoutSection](#layoutsection) | How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value, track, list and keyed list in turn). |
 
 ## ValueDefinition

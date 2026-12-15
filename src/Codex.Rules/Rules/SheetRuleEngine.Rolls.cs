@@ -15,8 +15,8 @@ public sealed partial class SheetRuleEngine
         _ => null
     };
 
-    /// <summary>An action of a source that reads the inventory is made with a weapon; one that reads lists, with a picked entry (a spell).</summary>
-    private static string KindWord(ActionSource source) => source.Inventory != null ? RollSiteTargets.Weapon : RollSiteTargets.Spell;
+    /// <summary>An action of a source that reads the inventory is made with a weapon, and so is one whose entries' rows are the attacks (a creature type's); one that reads lists, with a picked entry (a spell).</summary>
+    private static string KindWord(ActionSource source) => source.Inventory != null || source.Rows != null ? RollSiteTargets.Weapon : RollSiteTargets.Spell;
 
     /// <summary>The attack roll of an action of <paramref name="source"/> that makes an attack of the range <paramref name="attack"/>
     /// (<c>use.attack</c>) with the entry <paramref name="entryId"/>.</summary>
@@ -115,7 +115,8 @@ public sealed partial class SheetRuleEngine
     /// the dice that wait for the roll. Opt-ins are never in it (<see cref="OptIns"/>).</summary>
     public RollSiteBonus Bonuses(IReadOnlyDictionary<string, object> sheet, RollSite site, ILinkedSheets? linked = null) =>
         Apart(sheet) is { } apart ? apart.Bonuses(sheet, site, linked)
-            : SiteBonus(ActiveFeatures(sheet, linked).Concat(ConditionModifiers(sheet).Select(c => c.Feature)).Concat(WornPenaltyFeatures(sheet, TotalModifierOf(sheet))), site, DerivedNumbers(WorkedOutDerived(sheet)), null);
+            // The worn items' penalties are the rules' (a kind they do not apply to has no attribute rules to work the wearer's modifier out with, and no worn items).
+            : SiteBonus(ActiveFeatures(sheet, linked).Concat(ConditionModifiers(sheet).Select(c => c.Feature)).Concat(Rules == null ? Array.Empty<ActiveFeature>() : WornPenaltyFeatures(sheet, TotalModifierOf(sheet))), site, DerivedNumbers(WorkedOutDerived(sheet)), null);
 
     /// <summary>The tick boxes <paramref name="site"/> offers on <paramref name="sheet"/>: each opt-in modifier of the sheet's features whose target the
     /// site reads and whose <c>when</c> holds, with the id <see cref="OptInIds"/> gives it (the index counts every modifier of the source entry, across

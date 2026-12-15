@@ -1248,6 +1248,24 @@ public sealed class SheetModel
 
     internal double ModifierTotal(string target) => Stack("modifiers:" + target, new[] { target }, null);
 
+    /// <summary>What the kind's modifiers add to a roll that reads <paramref name="targets"/> (an action's roll site), for a kind the sheet rules do not apply to, where the kind's model owns the conditions. The
+    /// targets one of the kind's values already counts (<c>modifiers: attack</c>) are left out, so nothing counts twice. They stack together as one pool, apart from the values' own. 0 when they cannot be worked out.</summary>
+    internal double SiteModifier(IReadOnlyCollection<string> targets)
+    {
+        using var _ = Enter();
+        var counted = (Kind?.Values ?? new List<ValueDefinition>()).SelectMany(v => Strings(v.Modifiers)).ToHashSet(StringComparer.Ordinal);
+        var rest = targets.Where(t => !counted.Contains(t)).ToList();
+        if (rest.Count == 0) return 0;
+        try
+        {
+            return Stack("site", rest, null);
+        }
+        catch (FormulaException)
+        {
+            return 0;
+        }
+    }
+
     /// <summary><c>link('crew', 'tier')</c>: the worked-out value (or keyed entry, track maximum, attribute) of the linked sheet. 0 when the sheet has no such
     /// link set, the link is unknown (no <see cref="ILinkedSheets"/>), the linked actor is gone or of another kind, or it has no such value. The linked
     /// sheet is worked out by a model with no resolver of its own, so its links are not followed: one step only.</summary>
