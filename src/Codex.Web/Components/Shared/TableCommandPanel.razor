@@ -94,7 +94,7 @@
     @if (Snapshot.Actor(ActorId)?.UndoKind is { } undoKind)
     {
         <div class="console-row">
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="undo-btn" OnClick="() => Send(new UndoLastChangeCommand(ActorId))" aria-label="@(L["Combat.UndoTo", Name, L["Event.Type." + undoKind]])"><LucideIcon IconName="undo-2" Size="14" /> @L["Combat.Undo", L["Event.Type." + undoKind]]</CodexButton>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="undo-btn" OnClick="() => Send(new UndoLastChangeCommand(ActorId, CurrentUserId, IsDm))" aria-label="@(L["Combat.UndoTo", Name, L["Event.Type." + undoKind]])"><LucideIcon IconName="undo-2" Size="14" /> @L["Combat.Undo", L["Event.Type." + undoKind]]</CodexButton>
         </div>
     }
 
@@ -211,6 +211,9 @@
     [Parameter] public bool Down { get; set; }
     [Parameter] public bool Stable { get; set; }
     [Parameter] public bool IsDm { get; set; }
+
+    /// <summary>Who is looking: an undo that gives another actor's point back is for the GM or a player who owns both.</summary>
+    [Parameter] public string? CurrentUserId { get; set; }
     [Parameter] public SystemDefinition? Definition { get; set; }
     [Parameter, EditorRequired] public RuntimeSnapshot Snapshot { get; set; } = RuntimeSnapshot.Empty;
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, ActorDocument> ActorsById { get; set; } = new Dictionary<string, ActorDocument>();

@@ -1395,6 +1395,7 @@ A kind of sheet (`character`, `crew`): its values, modifiers, lists and keyed li
 | `lists` | list of [PickListDefinition](#picklistdefinition) | Lists of picks (classes, feats, items), each with fields of its own per pick. |
 | `features` | list of [FeatureSource](#featuresource) | Where the kind's sheets get features (special abilities, upgrades) from, as `sheetRules.features` does for a system with sheet rules; on a sheet kind a source names a `list` of the kind's `lists` (no `field`, no `byField`), or with `link` a list of the linked kind, whose picks on the linked sheet it reads (see Link). Each pick's own properties carry the grants: `modifiers` (targets are the kind's values, keyed entries or groups), `uses` and `spends` (counters), `options` with `choose`, and `adds` with a `choice` over a keyed list. A list that is a source may not also have `modifiersFrom`, or its modifiers would count twice. |
 | `links` | list of [SheetLinkDefinition](#sheetlinkdefinition) | Links to the sheet of another actor of the campaign: `{ key, kind, label }` (a scoundrel's crew). The sheet stores the linked actor's id under `link__{key}`. A feature source with `link` reads the linked sheet's picks, and a formula reads its values with `link('key', 'value')`. Links are one step deep and read only (docs/CREW_LINKS_DESIGN.md). |
+| `borrows` | list of [SheetBorrowDefinition](#sheetborrowdefinition) | Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rerolls` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged. |
 | `keyedLists` | list of [KeyedListDefinition](#keyedlistdefinition) | Fixed sets of keys (skills, actions), each key with its own fields and worked-out values. |
 | `tracks` | list of [TrackDefinition](#trackdefinition) | Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring. |
 | `actions` | list of [ActionSource](#actionsource) | What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them. |
@@ -1487,6 +1488,15 @@ A link from one kind of sheet to the sheet of another actor (`links: [{ key: cre
 | `key` | text (a number is text too) | Required: the link's name, as feature sources (`link: crew`) and `link('crew', ...)` name it. Unique in the kind. |
 | `kind` | text (a number is text too) | Required: the `kind` of the sheet the link points to; one of the system's sheet kinds. |
 | `label` | text (a number is text too) | The link's name as the sheet shows it, also the name given to what it brings ("Composed (Crew)"); the key when empty. |
+
+## SheetBorrowDefinition
+
+A pool a kind pays from a linked sheet (`borrows: [{ pool: heroPoints, link: owner }]`): the track's key, and the key of the link whose sheet holds it.
+
+| Key | Type | What it is |
+|---|---|---|
+| `pool` | text (a number is text too) | Required: the key of a track of the linked kind (`heroPoints`), which this kind has no track of. |
+| `link` | text (a number is text too) | Required: the key of one of this kind's `links` (`owner`); the actor it points to pays. |
 
 ## KeyedListDefinition
 

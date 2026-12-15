@@ -38,7 +38,7 @@
                     {
                         var key = choice.Key;
                         <RerollButton Label="@Say(choice.Label)" Cost="choice.Cost" Track="@Say(choice.Track)" Roll="@($"{RollerName(rolled)}, {RollLabel?.Invoke(rolled) ?? rolled.Label ?? rolled.Expression}, {rolled.Total}")"
-                                      CanPay="choice.CanPay" OnReroll="() => OnReroll.InvokeAsync((rolled, key))" TestId="@($"reroll-{key}")" />
+                                      CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held" OnReroll="() => OnReroll.InvokeAsync((rolled, key))" TestId="@($"reroll-{key}")" />
                     }
                 }
                 else if (entry.RerolledBy != null)

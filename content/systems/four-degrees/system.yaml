@@ -436,8 +436,8 @@ entityTypes:
 
 # Spending a hero point to roll a check again (hero-points): the second result must be used (keep: new), and the rule counts it as a fortune effect,
 # so a check is rerolled at most once (fortune-and-misfortune), which the table's one reroll per roll already is. The table offers it on a roll made
-# with a check die, to the character's owner and the GM; a hero point can also be spent on a familiar's or companion's behalf, which the sheet cannot
-# express yet, so the GM does that by hand.
+# with a check die, to the character's owner and the GM. A hero point can also be spent on a familiar's or companion's behalf: those kinds borrow the pool (`borrows`)
+# from their owner (below), so the reroll is offered on their rolls and takes the owner's point. Avoiding death with hero points is still the creature's own.
 rerolls:
   - { key: heroPoint, label: Hero Point reroll, spend: { track: heroPoints, by: 1 }, keep: new }
 
@@ -1396,6 +1396,9 @@ sheetKinds:
     partyMember: false
     links:
       - { key: owner, kind: character, label: Owner }
+    # No hero points of its own: the player spends the owner's (hero-points).
+    borrows:
+      - { pool: heroPoints, link: owner }
     lists:
       - key: type
         label: Type
@@ -1501,6 +1504,9 @@ sheetKinds:
     partyMember: false
     links:
       - { key: master, kind: character, label: Bonded to }
+    # No hero points of its own: the player spends the master's (hero-points).
+    borrows:
+      - { pool: heroPoints, link: master }
     lists:
       # The picks are meant to change at the daily preparations (`changesOn`): the sheet says so under the list, and after that moment the sheet and the table point
       # back to it. It is guidance, as a row choice's `changesOn` is; nothing is locked.

@@ -141,7 +141,7 @@ else
                                            OnRemoveCondition="effectId => SendAsync(new RemoveStatusEffectCommand(actorId, effectId))">
                                 @if (isSelected)
                                 {
-                                    <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm"
+                                    <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
                                                        Definition="Definition" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)"
                                                        Send="SendAsync" OnMessage="OnMessage" OnClose="() => ToggleSelected(actorId)" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
                                                        OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
@@ -898,8 +898,12 @@ else
     /// <summary>The rerolls this viewer may press on a roll in the log: the GM's, and the owner's of their own actor's roll.</summary>
     private IReadOnlyList<RerollChoice> RerollsOf(RollLogEntry entry) =>
         entry.ActorId is { } actorId
-            ? TableVisibility.RerollsFor(Definition, entry, Access.IsDm, CanTrackSlots(actorId), snapshot.Actor(actorId), ActorsById.GetValueOrDefault(actorId))
+            ? TableVisibility.RerollsFor(Definition, entry, Access.IsDm, CanTrackSlots(actorId), snapshot.Actor(actorId), ActorsById.GetValueOrDefault(actorId), LenderOf)
             : Array.Empty<RerollChoice>();
+
+    // Whose pool pays for a companion's reroll (its owner's): the actor as this viewer knows it, and whether they may edit it. None when the table does not show it to them.
+    private RerollLender? LenderOf(string actorId) =>
+        ActorsById.GetValueOrDefault(actorId) is { } lender && snapshot.Actor(actorId) is { } state ? new RerollLender(lender, state, CanTrackSlots(actorId)) : null;
 
     private bool RerollCounts(RollLogEntry entry) => Rerolls.Counts(Definition, entry, id => snapshot.RollLog.FirstOrDefault(r => r.Id == id));
 

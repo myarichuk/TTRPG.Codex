@@ -5557,6 +5557,13 @@
           },
           "description": "Links to the sheet of another actor of the campaign: `{ key, kind, label }` (a scoundrel's crew). The sheet stores the linked actor's id under `link__{key}`. A feature source with `link` reads the linked sheet's picks, and a formula reads its values with `link('key', 'value')`. Links are one step deep and read only (docs/CREW_LINKS_DESIGN.md)."
         },
+        "borrows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SheetBorrowDefinition"
+          },
+          "description": "Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rerolls` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged."
+        },
         "keyedLists": {
           "type": "array",
           "items": {
@@ -5914,6 +5921,29 @@
             "boolean"
           ],
           "description": "The link's name as the sheet shows it, also the name given to what it brings (\"Composed (Crew)\"); the key when empty."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SheetBorrowDefinition": {
+      "description": "A pool a kind pays from a linked sheet (`borrows: [{ pool: heroPoints, link: owner }]`): the track's key, and the key of the link whose sheet holds it.",
+      "type": "object",
+      "properties": {
+        "pool": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the key of a track of the linked kind (`heroPoints`), which this kind has no track of."
+        },
+        "link": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the key of one of this kind's `links` (`owner`); the actor it points to pays."
         }
       },
       "additionalProperties": false

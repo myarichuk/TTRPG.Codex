@@ -851,27 +851,35 @@ public sealed record ReviveCommand(string ActorId) : IUndoableCommand
 
 /// <summary>Takes back the last change to a creature's pools and conditions (R5): a damage number typed wrong, a condition put
 /// on the wrong row. Refused, and logged as such, when something has changed the creature since; see <see cref="CampaignRuntime.Undo"/>.</summary>
-public sealed record UndoLastChangeCommand(string ActorId) : IRuntimeCommand
+/// <param name="UserId">Who asks. Only read when the change being taken back gave another actor's point back (a companion's reroll paid by its owner).</param>
+/// <param name="AsGm">Whether the one asking is the GM. True by default, as the undo button has been the GM's; a player asking passes false and their id, and may take back a
+/// change that paid from another actor's pool only when they own both.</param>
+public sealed record UndoLastChangeCommand(string ActorId, string? UserId = null, bool AsGm = true) : IRuntimeCommand
 {
-    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+    public IReadOnlyCollection<string> AffectedActorIds => _lenderId == null ? new[] { ActorId } : new[] { ActorId, _lenderId };
 
     private string? _undone;
     private bool _orderKept;
+    private bool _refused;
+    private string? _lenderId;
 
     public void Apply(CampaignRuntime runtime)
     {
-        _undone = runtime.Undo(ActorId);
+        _undone = runtime.Undo(ActorId, UserId, AsGm);
+        _refused = runtime.UndoRefused;
         _orderKept = _undone != null && runtime.OrderNotRestored;
+        _lenderId = _undone != null ? runtime.UndoneLenderId : null;
     }
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         var name = runtime.ActorTerm(ActorId);
-        var parts = new List<EventMessage> { _undone != null ? EventMessage.Of("Undo.Done", name) : EventMessage.Of("Undo.Nothing", name) };
+        var parts = new List<EventMessage> { _undone != null ? EventMessage.Of("Undo.Done", name) : EventMessage.Of(_refused ? "Undo.NotAllowed" : "Undo.Nothing", name) };
         // The change had moved the creature in the initiative order, and someone has been moved since: the order is left as it is now.
         if (_orderKept) parts.Add(EventMessage.Of("Undo.OrderKept", name));
-        return SessionEvent.From("Undo", parts,
-            new[] { ActorId });
+        // What it had paid from another actor's pool is theirs again.
+        if (_lenderId != null) parts.Add(EventMessage.Of("Undo.Returned", name, runtime.ActorTerm(_lenderId)));
+        return SessionEvent.From("Undo", parts, AffectedActorIds);
     }
 }
 
