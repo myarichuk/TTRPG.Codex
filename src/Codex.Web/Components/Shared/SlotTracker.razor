@@ -25,23 +25,24 @@
                         var key = rule.KeyFor(level);
                         var max = Value(rule.MaxKeyFor(level)) ?? 0;
                         var current = Math.Clamp(Value(key) ?? max, 0, max);
-                        var label = $"level {level} {rule.UnitName}";
+                        var word = rule.LevelLabel is { } levelWord ? Definition?.DisplayValue(levelWord) ?? levelWord : null;
+                        var label = $"{(word ?? "level").ToLowerInvariant()} {level} {rule.UnitName}";
                         <li class="slot-row" data-testid="slot-row-@key">
-                            <span class="slot-level">@L["Actor.Slots.Level", level]</span>
+                            <span class="slot-level">@(word == null ? L["Actor.Slots.Level", level] : $"{word} {level}")</span>
                             <span class="slot-pips" aria-hidden="true">
                                 @for (var i = 0; i < max; i++)
                                 {
                                     <span class="slot-pip @(i < current ? "slot-pip-full" : "")"></span>
                                 }
                             </span>
-                            <span class="small" data-testid="slot-count-@key"><span class="visually-hidden">@L["Actor.Slots.LevelHidden", PoolName(Definition, rule.Label), level]</span>@L["Actor.Slots.Count", current, max]</span>
+                            <span class="small" data-testid="slot-count-@key"><span class="visually-hidden">@(word == null ? L["Actor.Slots.LevelHidden", PoolName(Definition, rule.Label), level] : L["Actor.Slots.LevelHiddenWord", PoolName(Definition, rule.Label), word.ToLowerInvariant(), level])</span>@L["Actor.Slots.Count", current, max]</span>
                             @if (!ReadOnly)
                             {
                                 <span class="ms-auto d-flex gap-1">
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0)" data-testid="@($"slot-use-{key}")"
-                                            aria-label="@L["Actor.Slots.UseOther", level, Unit(rule)]" OnClick="() => OnAdjust.InvokeAsync((key, -1, label))">@L["Actor.Slots.Use"]</CodexButton>
+                                            aria-label="@(word == null ? L["Actor.Slots.UseOther", level, Unit(rule)] : L["Actor.Slots.UseOtherWord", word.ToLowerInvariant(), level, Unit(rule)])" OnClick="() => OnAdjust.InvokeAsync((key, -1, label))">@L["Actor.Slots.Use"]</CodexButton>
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current >= max)" data-testid="@($"slot-regain-{key}")"
-                                            aria-label="@L["Actor.Slots.RegainOther", level, Unit(rule)]" @onclick="() => OnAdjust.InvokeAsync((key, 1, label))">@L["Actor.Slots.Regain"]</CodexButton>
+                                            aria-label="@(word == null ? L["Actor.Slots.RegainOther", level, Unit(rule)] : L["Actor.Slots.RegainOtherWord", word.ToLowerInvariant(), level, Unit(rule)])" @onclick="() => OnAdjust.InvokeAsync((key, 1, label))">@L["Actor.Slots.Regain"]</CodexButton>
                                 </span>
                             }
                         </li>

@@ -333,8 +333,11 @@
     /// <summary>A cost as the picker shows it: a slot by its level, any other pool by its name and amount, or free.</summary>
     private string CostText(ActionCost cost) =>
         cost.Free ? (cost.Label == ActionCost.AtWillLabel ? L["Actor.Actions.AtWill"] : L["Actor.Actions.Free"])
-        : cost.Slot != null ? L["Actor.Actions.SlotOption", cost.Level, cost.Left(Value) ?? 0]
+        : cost.Slot != null ? (SlotWord(cost.Slot) is { } word ? L["Actor.Actions.SlotOptionWord", word, cost.Level, cost.Left(Value) ?? 0] : L["Actor.Actions.SlotOption", cost.Level, cost.Left(Value) ?? 0])
         : L["Actor.Actions.PoolOption", PoolName(cost), cost.Amount, cost.Left(Value) ?? 0];
+
+    /// <summary>The system's word for a slot's level ("Rank") in the reader's language; null when the pool names none (the plain "level" strings are used).</summary>
+    private string? SlotWord(SlotPoolRule pool) => pool.LevelLabel is { } word ? Definition?.DisplayValue(word) ?? word : null;
 
     private string PoolName(ActionCost cost) => cost.Label is { } label ? Definition?.DisplayValue(label) ?? label : cost.Key ?? string.Empty;
 
@@ -408,7 +411,9 @@
         if (cost is { Free: false, Key: { } key })
         {
             var label = cost.Slot is { } slot
-                ? L["Actor.Actions.Spent", name, cost.Level, Definition?.DisplayValue(slot.UnitName) ?? slot.UnitName]
+                ? (SlotWord(slot) is { } word
+                    ? L["Actor.Actions.SpentWord", name, Definition?.DisplayValue(slot.UnitName) ?? slot.UnitName, word.ToLowerInvariant(), cost.Level]
+                    : L["Actor.Actions.Spent", name, cost.Level, Definition?.DisplayValue(slot.UnitName) ?? slot.UnitName])
                 : L["Actor.Actions.SpentFrom", name, cost.Amount, PoolName(cost)];
             if (!await Spend((key, -cost.Amount, label))) return;
         }
