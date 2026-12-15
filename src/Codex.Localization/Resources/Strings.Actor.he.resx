@@ -15,6 +15,14 @@
   <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>החזרת {1} בדרגה {0}</value></data>
   <data name="Actor.Slots.UseOtherWord" xml:space="preserve"><value>שימוש: {2}, {0} {1}</value></data>
   <data name="Actor.Slots.RegainOtherWord" xml:space="preserve"><value>החזרה: {2}, {0} {1}</value></data>
+  <data name="Actor.Slots.PreparedFor" xml:space="preserve"><value>לחש מוכן, {0}, תא {1}</value></data>
+  <data name="Actor.Slots.PreparedSlot" xml:space="preserve"><value>תא {0}</value></data>
+  <data name="Actor.Slots.PreparedNone" xml:space="preserve"><value>לא הוכן לחש</value></data>
+  <data name="Actor.Slots.PreparedReady" xml:space="preserve"><value>פנוי</value></data>
+  <data name="Actor.Slots.PreparedSpent" xml:space="preserve"><value>נוצל</value></data>
+  <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>לא הוכן או שהתאים שלו נוצלו: יש להכין את הלחש בתא בדף הדמות</value></data>
+  <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, לחש מוכן: {1}</value></data>
+  <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, לא הוכן לחש</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>מקסימום נקודות חיים</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>מחושב: ממוצע לכל דרגה</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>מחושב: ההטלות שלי</value></data>

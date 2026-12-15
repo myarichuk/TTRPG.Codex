@@ -15,6 +15,14 @@
   <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>Regain a level {0} {1}</value></data>
   <data name="Actor.Slots.UseOtherWord" xml:space="preserve"><value>Use a {2}, {0} {1}</value></data>
   <data name="Actor.Slots.RegainOtherWord" xml:space="preserve"><value>Regain a {2}, {0} {1}</value></data>
+  <data name="Actor.Slots.PreparedFor" xml:space="preserve"><value>Prepared spell, {0}, slot {1}</value></data>
+  <data name="Actor.Slots.PreparedSlot" xml:space="preserve"><value>Slot {0}</value></data>
+  <data name="Actor.Slots.PreparedNone" xml:space="preserve"><value>No spell prepared</value></data>
+  <data name="Actor.Slots.PreparedReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="Actor.Slots.PreparedSpent" xml:space="preserve"><value>Spent</value></data>
+  <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>Not prepared, or its slots are spent: prepare the spell in a slot on the sheet</value></data>
+  <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, prepared spell: {1}</value></data>
+  <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, no spell prepared</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>Maximum hit points</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>Worked out: average per level</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>Worked out: my rolls</value></data>

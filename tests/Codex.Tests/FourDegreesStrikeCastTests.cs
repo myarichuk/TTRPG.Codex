@@ -247,13 +247,16 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
     [Fact]
     public void APreparedCaster_SpendsOnlyASlotOfTheSpellsOwnRank_ASpontaneousOneMaySpendAHigherSlot()
     {
-        // heightened-spells: a prepared caster heightens by preparing the spell in a higher slot (not tracked here), a spontaneous one by casting it from a higher slot.
+        // heightened-spells: a prepared caster heightens by preparing the spell in a higher slot (FourDegreesPreparedSlotsTests), a spontaneous one by casting it from a higher slot.
+        // With the spell prepared in one slot of the 1st rank (one of the 3) the caster has that slot and no other.
         var wizard = Character("wizard-class", null, 3, str: 0, dex: 0, cha: 0);
         wizard["spells"] = new List<object> { "charm" };
+        wizard["slots_1_s2_Spell"] = "charm";
         var evaluation = Engine().Recompute(wizard);
 
         Assert.Equal("prepared", _registry.GetEntries(SystemId, "class", Packs).Single(c => c.Id == "wizard-class").Properties["casting"]);
         Assert.Equal(new[] { 1 }, Cast(evaluation, "charm").Costs.Select(c => c.Level).Order());
+        Assert.Equal("slots_1_s2", Assert.Single(Cast(evaluation, "charm").Costs).Key);
         Assert.Equal(new[] { 1, 2 }, Cast(BardEvaluation(), "charm").Costs.Select(c => c.Level).Order());
     }
 

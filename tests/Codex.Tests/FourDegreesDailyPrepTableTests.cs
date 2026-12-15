@@ -90,6 +90,71 @@ public class FourDegreesDailyPrepTableTests : IClassFixture<RavenDbFixture>, IAs
         Assert.All(slotKeys, key => Assert.Equal(0, Pool(key)));
     }
 
+    private Dictionary<string, object> WizardSheet()
+    {
+        var resolver = new PackResolver(_content);
+        var sheet = new Dictionary<string, object>();
+        new SheetRuleEngine(_system, resolver).InitializeSheet(sheet);
+        sheet["ancestry"] = "dwarf-ancestry";
+        sheet["background"] = "acolyte";
+        sheet["class"] = "wizard-class";
+        sheet["level"] = 3L;
+        sheet[SheetRuleEngine.MethodKey] = SheetRuleEngine.ManualMethod;
+        foreach (var key in new[] { "str", "dex", "con", "int", "wis", "cha" }) sheet[SheetRuleEngine.BasePrefix + key] = 12L;
+        new SheetRuleEngine(_system, resolver).Recompute(sheet);
+        return sheet;
+    }
+
+    [Fact]
+    public async Task APreparedSlotsSpend_MovesItsLevelsCountToo_AndOneUndoPutsBothBack()
+    {
+        var resolver = new PackResolver(_content);
+        var sheet = WizardSheet();
+        Assert.Equal(3L, sheet["slots_1"]);
+        var campaignId = Guid.NewGuid().ToString();
+        var doc = new ActorDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Name = "Mira", Kind = ActorKind.PlayerCharacter, Sheet = sheet };
+        ActorSheetSync.ApplySheetToState(doc, _system, _registry);
+        await _actors.SaveAsync(doc);
+        var session = new SessionDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Status = SessionStatus.Live };
+        await _sessions.SaveAsync(session);
+        await using var runtime = new CampaignRuntime(campaignId, _actors, _registry, NullLogger.Instance, _sessions, session, system: _system) { Resolver = resolver };
+        runtime.Hydrate(new[] { doc });
+        int Pool(string key) => runtime.GetEntity(doc.Id)!.Value.Get<ResourcePoolComponent>().Get(key);
+
+        await runtime.EnqueueAsync(new AdjustResourceCommand(doc.Id, "slots_1_s2", -1, "rank 1 spell slot"));
+
+        Assert.Equal(0, Pool("slots_1_s2"));
+        Assert.Equal(2, Pool("slots_1"));
+        Assert.Equal(1, Pool("slots_1_s1"));
+
+        await runtime.EnqueueAsync(new UndoLastChangeCommand(doc.Id));
+
+        Assert.Equal(1, Pool("slots_1_s2"));
+        Assert.Equal(3, Pool("slots_1"));
+    }
+
+    [Fact]
+    public void ASlotSpentOnTheSheetAndAnotherAtTheTable_LeaveTwoSpent_AndTheSameSlotOnBothLeavesOne()
+    {
+        var baseline = WizardSheet();
+        var edited = new Dictionary<string, object>(baseline) { ["slots_1_s1"] = 0L, ["slots_1"] = 2L };      // the sheet spent the first slot
+        var live = new Dictionary<string, object>(baseline) { ["slots_1_s2"] = 0L, ["slots_1"] = 2L };        // the table spent the second
+        var merged = new Dictionary<string, object>(edited);
+
+        SheetCounters.MergeByDelta(merged, edited, baseline, live, _system);
+
+        Assert.Equal(0L, merged["slots_1_s1"]);
+        Assert.Equal(0L, merged["slots_1_s2"]);
+        Assert.Equal(1L, merged["slots_1_s3"]);
+        Assert.Equal(1L, merged["slots_1"]);
+
+        // The same slot spent in both places is one slot spent.
+        var same = new Dictionary<string, object>(edited);
+        SheetCounters.MergeByDelta(same, edited, baseline, new Dictionary<string, object>(baseline) { ["slots_1_s1"] = 0L, ["slots_1"] = 2L }, _system);
+        Assert.Equal(0L, same["slots_1_s1"]);
+        Assert.Equal(2L, same["slots_1"]);
+    }
+
     private Dictionary<string, object> ClericSheet(long level)
     {
         var resolver = new PackResolver(_content);

@@ -32,7 +32,7 @@ public class FourDegreesSlotsAtTableComponentTests : ComponentTestBase, IAsyncLi
     }
 
     // A level 3 caster: the table of spells per day is 3/2 (three 1st-rank slots, two 2nd-rank slots). The bard is spontaneous, the wizard prepared.
-    private (SheetEvaluation Evaluation, Dictionary<string, object> Sheet) Caster(string culture, string cls, string? subclass)
+    private (SheetEvaluation Evaluation, Dictionary<string, object> Sheet) Caster(string culture, string cls, string? subclass, Action<Dictionary<string, object>>? prepare = null)
     {
         var engine = new SheetRuleEngine(system.Localize(culture), new Resolver(registry));
         var sheet = new Dictionary<string, object>();
@@ -46,6 +46,7 @@ public class FourDegreesSlotsAtTableComponentTests : ComponentTestBase, IAsyncLi
         foreach (var key in new[] { "str", "dex", "con", "int", "wis", "cha" }) sheet[SheetRuleEngine.BasePrefix + key] = 2L;
         sheet["spells"] = new List<object> { "charm" };
         sheet["cantrips"] = new List<object> { "guidance" };
+        prepare?.Invoke(sheet);
         var evaluation = engine.Recompute(sheet);
         // The slots start full, as a sheet that has been through the daily preparations.
         foreach (var key in sheet.Keys.Where(k => k.StartsWith("slots_", StringComparison.Ordinal) && k.EndsWith("_Max", StringComparison.Ordinal)).ToList())
@@ -150,16 +151,86 @@ public class FourDegreesSlotsAtTableComponentTests : ComponentTestBase, IAsyncLi
     }
 
     [Fact]
-    public void APreparedCaster_HasOnlyTheSpellsOwnRank_AndACantripAsksForNoSlot()
+    public void APreparedCaster_HasOnlyTheSlotsTheSpellIsPreparedIn_AndACantripAsksForNoSlot()
     {
-        var (evaluation, sheet) = Caster("en", "wizard-class", null);
+        // Charm is prepared in two of the three 1st-rank slots.
+        var (evaluation, sheet) = Caster("en", "wizard-class", null, s => { s["slots_1_s1_Spell"] = "charm"; s["slots_1_s2_Spell"] = "charm"; });
         var spent = new List<(string Key, int Delta, string Label)>();
         var cut = Draw("en", evaluation, sheet, spent);
 
         Assert.Empty(cut.FindAll(Id("action-slot-spell-charm")));
-        Assert.Equal("Rank 1 (3 left)", cut.Find(Id("action-left-spell-charm")).TextContent.Trim());
+        Assert.Equal("Rank 1 (2 left)", cut.Find(Id("action-left-spell-charm")).TextContent.Trim());
         Assert.Empty(cut.FindAll(Id("action-use-spell-guidance")));
         Assert.Empty(cut.FindAll(Id("action-left-spell-guidance")));
         Assert.Empty(cut.FindAll("[data-testid*='action-slot-spell-guidance']"));
+    }
+
+    [Theory]
+    [InlineData("en", "Charm: spell slot, rank 2")]
+    [InlineData("ru", ": ячейка заклинаний, ранг 2")]
+    [InlineData("he", ": תא לחשים, דרגה 2")]
+    public void ACastOfAPreparedSpell_SpendsThatSlotOnly_AndOffersTheUnspentOnes(string culture, string label)
+    {
+        // Charm is prepared in the first 1st-rank slot and heightened in the first 2nd-rank slot; the first has been cast from already.
+        var (evaluation, sheet) = Caster(culture, "wizard-class", null, s => { s["slots_1_s1_Spell"] = "charm"; s["slots_2_s1_Spell"] = "charm"; });
+        sheet["slots_1_s1"] = 0L;
+        var spent = new List<(string Key, int Delta, string Label)>();
+        var cut = Draw(culture, evaluation, sheet, spent);
+
+        // Only the unspent slot is offered, so there is nothing to pick between.
+        Assert.Empty(cut.FindAll(Id("action-slot-spell-charm")));
+        cut.Find(Id("action-use-spell-charm")).Click();
+        cut.WaitForAssertion(() => Assert.Single(spent), TimeSpan.FromSeconds(10));
+        Assert.Equal("slots_2_s1", spent[0].Key);
+        Assert.Equal(-1, spent[0].Delta);
+        Assert.EndsWith(label, spent[0].Label);
+    }
+
+    [Fact]
+    public void ASpellPreparedNowhere_OrWithEverySlotSpent_CannotBeCast_AndSaysWhy()
+    {
+        var (evaluation, sheet) = Caster("en", "wizard-class", null, s => s["slots_1_s1_Spell"] = "charm");
+        var spent = new List<(string Key, int Delta, string Label)>();
+        var cut = Draw("en", evaluation, sheet, spent);
+        Assert.False(cut.Find(Id("action-use-spell-charm")).HasAttribute("disabled"));
+
+        sheet["slots_1_s1"] = 0L;
+        cut.Render();
+
+        Assert.True(cut.Find(Id("action-use-spell-charm")).HasAttribute("disabled"));
+        Assert.Equal("Not prepared, or its slots are spent: prepare the spell in a slot on the sheet", cut.Find(Id("action-no-slot-spell-charm")).TextContent.Trim());
+        Assert.Empty(spent);
+    }
+
+    [Theory]
+    [InlineData("en", "Spent", "Ready")]
+    [InlineData("ru", "Потрачена", "Готова")]
+    [InlineData("he", "נוצל", "פנוי")]
+    public void TheSlotTracker_ListsEachPreparedSlotWithItsSpell_AndWhetherItIsSpent_AndTakesAChoice(string culture, string spentWord, string readyWord)
+    {
+        var (evaluation, sheet) = Caster(culture, "wizard-class", null, s => { s["slots_1_s1_Spell"] = "charm"; s["slots_1_s2_Spell"] = "charm"; });
+        sheet["slots_1_s2"] = 0L;
+        Services.AddSingleton(Localizer.For(culture));
+        var chosen = new List<(string Key, string? SpellId)>();
+        var adjusted = new List<(string Key, int Delta, string Label)>();
+
+        var cut = Render<SlotTracker>(p => p.Add(x => x.Definition, system.Localize(culture)).Add(x => x.Pools, evaluation.SlotPools.Select(s => s.Rule))
+            .Add(x => x.Keys, sheet.Keys.ToList()).Add(x => x.Value, key => Read(sheet, key)).Add(x => x.Prepared, evaluation.PreparedSlots)
+            .Add(x => x.OnPrepare, c => chosen.Add(c)).Add(x => x.OnAdjust, c => adjusted.Add(c)));
+
+        // Five slots in all; the level's count is the unspent ones (2 of 3, 2 of 2) and it has no Use or Regain of its own.
+        Assert.Equal(5, cut.FindAll("[data-testid^='slot-prepared-slots_'][data-testid*='_s']").Count(e => e.TagName == "LI"));
+        Assert.Contains("2", cut.Find(Id("slot-count-slots_1")).TextContent);
+        Assert.Empty(cut.FindAll(Id("slot-use-slots_1")));
+        Assert.Equal(readyWord, cut.Find(Id("slot-state-slots_1_s1")).TextContent.Trim());
+        Assert.Equal(spentWord, cut.Find(Id("slot-state-slots_1_s2")).TextContent.Trim());
+        Assert.Equal("charm", cut.Find(Id("slot-spell-slots_1_s1")).QuerySelector("option[selected]")?.GetAttribute("value"));
+        // A 1st-rank slot offers the 1st-rank spells only (and an empty choice).
+        Assert.Equal(2, cut.Find(Id("slot-spell-slots_1_s3")).QuerySelectorAll("option").Length);
+
+        cut.Find(Id("slot-spell-slots_1_s3")).Change("charm");
+        cut.WaitForAssertion(() => Assert.Equal(("slots_1_s3_Spell", "charm"), Assert.Single(chosen)), TimeSpan.FromSeconds(10));
+        cut.Find(Id("slot-toggle-slots_1_s2")).Click();
+        cut.WaitForAssertion(() => Assert.Equal(("slots_1_s2", 1), (adjusted[0].Key, adjusted[0].Delta)), TimeSpan.FromSeconds(10));
     }
 }

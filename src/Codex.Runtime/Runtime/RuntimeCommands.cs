@@ -1304,9 +1304,20 @@ public sealed record AdjustResourceCommand(string ActorId, string PoolName, int 
     public void Apply(CampaignRuntime runtime)
     {
         Applied = true;
-        if (runtime.GetEntity(ActorId) is { } e && !runtime.World.AdjustResource(e, PoolName, Delta, key => TableRules.MaxKeyOf(runtime, key)))
+        if (runtime.GetEntity(ActorId) is not { } e) return;
+        var before = e.Has<Codex.Rules.Components.ResourcePoolComponent>() && e.Get<Codex.Rules.Components.ResourcePoolComponent>().Pools.TryGetValue(PoolName, out var was) ? was : (int?)null;
+        if (!runtime.World.AdjustResource(e, PoolName, Delta, key => TableRules.MaxKeyOf(runtime, key)))
         {
             Failed = $"Not enough {PoolName} left to spend {-Delta}.";
+            return;
+        }
+
+        // One prepared slot's counter (slots_2_s1) moves its level's count (slots_2) by what it really moved, in the same step, so the two never disagree and one undo puts both back.
+        if (before is { } start && !PoolName.EndsWith("_Max", StringComparison.Ordinal)
+            && runtime.System?.SheetRules?.SlotPools.FirstOrDefault(p => p.TryPrepared(PoolName, out _, out _)) is { } rule && rule.TryPrepared(PoolName, out var level, out _)
+            && e.Get<Codex.Rules.Components.ResourcePoolComponent>().Pools.TryGetValue(PoolName, out var now) && now != start)
+        {
+            runtime.World.AdjustResource(e, rule.KeyFor(level), now - start, key => TableRules.MaxKeyOf(runtime, key));
         }
     }
 

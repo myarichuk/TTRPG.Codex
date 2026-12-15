@@ -24,7 +24,9 @@
                     {
                         var key = rule.KeyFor(level);
                         var max = Value(rule.MaxKeyFor(level)) ?? 0;
-                        var current = Math.Clamp(Value(key) ?? max, 0, max);
+                        // A preparing caster's level counts the slots of its own that are unspent, each with its spell.
+                        var prepared = Prepared.Where(s => s.Rule.Key == rule.Key && s.Level == level).OrderBy(s => s.Index).ToList();
+                        var current = prepared.Count > 0 ? prepared.Count(s => (Value(s.SpentKey) ?? 1) > 0) : Math.Clamp(Value(key) ?? max, 0, max);
                         var word = rule.LevelLabel is { } levelWord ? Definition?.DisplayValue(levelWord) ?? levelWord : null;
                         var label = $"{(word ?? "level").ToLowerInvariant()} {level} {rule.UnitName}";
                         <li class="slot-row" data-testid="slot-row-@key">
@@ -36,7 +38,48 @@
                                 }
                             </span>
                             <span class="small" data-testid="slot-count-@key"><span class="visually-hidden">@(word == null ? L["Actor.Slots.LevelHidden", PoolName(Definition, rule.Label), level] : L["Actor.Slots.LevelHiddenWord", PoolName(Definition, rule.Label), word.ToLowerInvariant(), level])</span>@L["Actor.Slots.Count", current, max]</span>
-                            @if (!ReadOnly)
+                            @if (prepared.Count > 0)
+                            {
+                                var levelText = word == null ? L["Actor.Slots.Level", level].ToString() : $"{word} {level}";
+                                <ul class="list-unstyled mb-0 w-100 slot-prepared" data-testid="slot-prepared-@key">
+                                    @foreach (var slot in prepared)
+                                    {
+                                        var spent = (Value(slot.SpentKey) ?? 1) <= 0;
+                                        var slotName = L["Actor.Slots.PreparedFor", levelText, slot.Index].ToString();
+                                        var field = $"{id}-{slot.SpentKey}";
+                                        var adjustLabel = (slot.Spell == null ? L["Actor.Slots.PreparedLogEmpty", label] : L["Actor.Slots.PreparedLog", label, SpellName(slot.Spell)]).ToString();
+                                        var toggle =(spent ? L["Actor.Slots.Regain"] : L["Actor.Slots.Use"]).ToString();
+                                        var spellName = slot.Spell == null ? L["Actor.Slots.PreparedNone"].ToString() : SpellName(slot.Spell);
+                                        var state = (spent ? L["Actor.Slots.PreparedSpent"] : L["Actor.Slots.PreparedReady"]).ToString();
+                                        var slotTag = L["Actor.Slots.PreparedSlot", slot.Index].ToString();
+                                        <li class="d-flex flex-wrap align-items-center gap-2" data-testid="slot-prepared-@slot.SpentKey">
+                                            <span class="small">@slotTag</span>
+                                            @if (!ReadOnly && OnPrepare.HasDelegate)
+                                            {
+                                                <select id="@field" class="form-select form-select-sm w-auto" aria-label="@slotName" data-testid="slot-spell-@slot.SpentKey" value="@(slot.Spell?.Id ?? string.Empty)"
+                                                        @onchange="e => OnPrepare.InvokeAsync((slot.SpellKey, string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString()))">
+                                                    <option value="">@L["Actor.Slots.PreparedNone"]</option>
+                                                    @foreach (var choice in slot.Choices.OrderBy(c => SpellName(c), StringComparer.CurrentCultureIgnoreCase))
+                                                    {
+                                                        <option value="@choice.Id">@SpellName(choice)</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <span class="small" data-testid="slot-spell-@slot.SpentKey">@spellName</span>
+                                            }
+                                            <span class="small-muted" data-testid="slot-state-@slot.SpentKey">@state</span>
+                                            @if (!ReadOnly)
+                                            {
+                                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"slot-toggle-{slot.SpentKey}")" aria-label="@($"{toggle}: {slotName}")"
+                                                             OnClick="() => OnAdjust.InvokeAsync((slot.SpentKey, spent ? 1 : -1, adjustLabel))">@toggle</CodexButton>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else if (!ReadOnly)
                             {
                                 <span class="ms-auto d-flex gap-1">
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0)" data-testid="@($"slot-use-{key}")"
@@ -84,6 +127,20 @@
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public string? Title { get; set; }
 
+    /// <summary>The slots of the pools whose class prepares a spell into each (<see cref="SheetEvaluation.PreparedSlots"/>): a level that has them lists each slot with its spell and whether it is spent,
+    /// in place of the Use and Regain buttons of the level. Empty: every level is one count.</summary>
+    [Parameter] public IEnumerable<PreparedSlot> Prepared { get; set; } = Array.Empty<PreparedSlot>();
+
+    /// <summary>A spell's name in the reader's language; the entry's own name without it.</summary>
+    [Parameter] public Func<ContentEntry, string?>? EntryName { get; set; }
+
+    /// <summary>(the slot's spell key, the chosen spell's id or null for none) when the player picks the spell of a prepared slot. Without a handler the spell is only shown (the table's card).</summary>
+    [Parameter] public EventCallback<(string Key, string? SpellId)> OnPrepare { get; set; }
+
+    private readonly string id = $"slots-{Guid.NewGuid():N}";
+
+    private string SpellName(ContentEntry entry) => EntryName?.Invoke(entry) ?? entry.Name;
+
     /// <summary>(key, delta, readable label) for a Use or Regain.</summary>
     [Parameter] public EventCallback<(string Key, int Delta, string Label)> OnAdjust { get; set; }
 
@@ -91,7 +148,7 @@
     [Parameter] public EventCallback<(string Name, List<string> Keys)> OnRest { get; set; }
 
     private List<int> Levels(SlotPoolRule rule) =>
-        Keys.Where(k => rule.Owns(k) && k.EndsWith("_Max", StringComparison.Ordinal))
+        Keys.Where(k => rule.OwnsLevel(k) && k.EndsWith("_Max", StringComparison.Ordinal))
             .Select(k => int.Parse(k[(rule.Key.Length + 1)..^4]))
             .Where(level => (Value(rule.MaxKeyFor(level)) ?? 0) > 0)
             .Distinct()
@@ -100,7 +157,7 @@
 
     private List<string> RestoredBy(IEnumerable<SlotPoolRule> rules, string rest) =>
         rules.Where(r => r.RecoversOn.Contains(rest, StringComparer.OrdinalIgnoreCase))
-            .SelectMany(r => Levels(r).Select(r.KeyFor))
+            .SelectMany(r => Keys.Where(k => r.Owns(k) && !k.EndsWith("_Max", StringComparison.Ordinal)))
             .ToList();
 
     /// <summary>A panel heading: the pool's own name ("Spell slots") when only one pool applies.</summary>

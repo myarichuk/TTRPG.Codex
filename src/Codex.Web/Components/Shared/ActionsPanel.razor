@@ -114,23 +114,24 @@
                             {
                                 var payable = cost != null && cost.CanPay(Value);
                                 var reasonId = $"{id}-cost-{entryKey}";
-                                @if (action.Costs.Count > 1)
+                                var offered = Offered(action);
+                                @if (offered.Count > 1)
                                 {
-                                    <select class="form-select form-select-sm action-slot" aria-label="@(action.Costs.All(c => c.Slot != null) ? L["Actor.Actions.SlotFor", name] : L["Actor.Actions.CostFor", name])" data-testid="action-slot-@entryKey"
+                                    <select class="form-select form-select-sm action-slot" aria-label="@(offered.All(c => c.Slot != null) ? L["Actor.Actions.SlotFor", name] : L["Actor.Actions.CostFor", name])" data-testid="action-slot-@entryKey"
                                             value="@(cost?.Id)" @onchange="e => chosen[entryKey] = e.Value?.ToString() ?? string.Empty">
-                                        @foreach (var option in action.Costs)
+                                        @foreach (var option in offered)
                                         {
-                                            <option value="@option.Id">@CostText(option)</option>
+                                            <option value="@option.Id">@CostText(action, option)</option>
                                         }
                                     </select>
                                 }
                                 else if (cost != null)
                                 {
-                                    <span class="small-muted" data-testid="action-left-@entryKey">@CostText(cost)</span>
+                                    <span class="small-muted" data-testid="action-left-@entryKey">@CostText(action, cost)</span>
                                 }
                                 else
                                 {
-                                    <span class="small-muted" id="@reasonId">@L["Actor.Actions.NoSlots"]</span>
+                                    <span class="small-muted" id="@reasonId" data-testid="action-no-slot-@entryKey">@(PreparesSlots(action) ? L["Actor.Actions.NoPreparedSlot"] : L["Actor.Actions.NoSlots"])</span>
                                 }
                                 @if (cost != null && !payable)
                                 {
@@ -331,10 +332,22 @@
     private string Name(SheetAction action) => EntryName?.Invoke(action.Entry) ?? action.Entry.Name;
 
     /// <summary>A cost as the picker shows it: a slot by its level, any other pool by its name and amount, or free.</summary>
-    private string CostText(ActionCost cost) =>
-        cost.Free ? (cost.Label == ActionCost.AtWillLabel ? L["Actor.Actions.AtWill"] : L["Actor.Actions.Free"])
-        : cost.Slot != null ? (SlotWord(cost.Slot) is { } word ? L["Actor.Actions.SlotOptionWord", word, cost.Level, cost.Left(Value) ?? 0] : L["Actor.Actions.SlotOption", cost.Level, cost.Left(Value) ?? 0])
-        : L["Actor.Actions.PoolOption", PoolName(cost), cost.Amount, cost.Left(Value) ?? 0];
+    private string CostText(SheetAction action, ActionCost cost)
+    {
+        // A prepared slot counts the unspent slots of its level that hold this spell: "Rank 2 (2 left)".
+        var left = cost.IsPrepared ? action.Costs.Count(c => c.IsPrepared && c.Level == cost.Level && c.CanPay(Value)) : cost.Left(Value) ?? 0;
+        return cost.Free ? (cost.Label == ActionCost.AtWillLabel ? L["Actor.Actions.AtWill"] : L["Actor.Actions.Free"])
+            : cost.Slot != null ? (SlotWord(cost.Slot) is { } word ? L["Actor.Actions.SlotOptionWord", word, cost.Level, left] : L["Actor.Actions.SlotOption", cost.Level, left])
+            : L["Actor.Actions.PoolOption", PoolName(cost), cost.Amount, left];
+    }
+
+    /// <summary>The costs the picker offers: a prepared slot only while it is unspent, and one for each level however many slots of it hold the spell (they are the same choice).</summary>
+    private List<ActionCost> Offered(SheetAction action) =>
+        action.Costs.Where(c => !c.IsPrepared || c.CanPay(Value)).GroupBy(c => c.IsPrepared ? "prepared-" + c.Level : c.Id).Select(g => g.First()).ToList();
+
+    /// <summary>Whether this action's slots are the ones its caster prepared spells in (so that no cost means the spell is not prepared, or every slot it is in is spent).</summary>
+    private bool PreparesSlots(SheetAction action) =>
+        action.Level > 0 && Evaluation?.PreparedSlots.Any(s => action.Source.Spends.Contains(s.Rule.Key)) == true;
 
     /// <summary>The system's word for a slot's level ("Rank") in the reader's language; null when the pool names none (the plain "level" strings are used).</summary>
     private string? SlotWord(SlotPoolRule pool) => pool.LevelLabel is { } word ? Definition?.DisplayValue(word) ?? word : null;
@@ -345,9 +358,10 @@
     /// pool that can (the lowest slot with one left), else the first.</summary>
     private ActionCost? SelectedCost(SheetAction action)
     {
-        if (action.Costs.Count == 0) return null;
-        if (chosen.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var key) && action.Costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
-        return action.Costs.FirstOrDefault(c => c.Slot == null && c.CanPay(Value)) ?? action.Costs.FirstOrDefault(c => c.CanPay(Value)) ?? action.Costs[0];
+        var costs = Offered(action);
+        if (costs.Count == 0) return null;
+        if (chosen.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var key) && costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
+        return costs.FirstOrDefault(c => c.Slot == null && c.CanPay(Value)) ?? costs.FirstOrDefault(c => c.CanPay(Value)) ?? costs[0];
     }
 
     /// <summary>The lowest face that is a critical hit, when it is below the check die's top face (the system's, never assumed).</summary>

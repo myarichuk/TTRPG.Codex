@@ -1051,7 +1051,7 @@ sheetRules:
     # A spell names what it is cast against in its `defense` text: "AC" is a spell attack roll, a saving throw's name asks for that save against the spell DC (the save's attribute is the one
     # the sheet saves with: Fortitude Constitution, Reflex Dexterity, Will Wisdom). Spells carry no damage dice in their data, so none is rolled here: the damage stays in the spell's text.
     # A spell's `rank` plays the level: a ranked spell spends a slot (spell-slots) of its own rank, or a higher one only for a spontaneous caster (heightened-spells: a prepared caster heightens by preparing
-    # the spell in a higher slot, which the sheet does not track, so a prepared caster casts at the spell's own rank; the class's `casting` property tells them apart), a cantrip spends nothing and a focus spell spends 1 focus point (focus-spells), so each of the
+    # the spell in a higher slot, so it casts from the slot it prepared the spell in, which the pool's `prepared` rule tracks; the class's `casting` property tells them apart), a cantrip spends nothing and a focus spell spends 1 focus point (focus-spells), so each of the
     # three is its own source and takes the entries of its kind (the pack's `kind`). Rituals take no slot (casting-rituals) and are not cast from the sheet.
     # Left: a focus spell and an innate spell use the attribute its own source names for the spell attack and DC (spell-attack-rolls); the sheet has one spellAttack and one spellDc, the class's.
     - key: cast
@@ -1345,6 +1345,9 @@ sheetRules:
       column: slots
       # The daily preparations (a moment, not a rest) refill them: the table's moment button and the sheet's moments panel do it.
       recoversOn: [dailyPrep]
+      # A class that prepares (its `casting` property) puts a spell into each slot at the daily preparations (spell-slots, heightened-spells): the sheet keeps the spell of each slot and whether it is spent, a cast
+      # spends the slot the spell is in (at that slot's rank) and a spell prepared nowhere is not cast from slots. The preparations un-spend every slot and keep the spells in them. A spontaneous class is not asked.
+      prepared: { property: casting, equals: prepared }
 
   # Picks inside a feature row of the generated content: the rows cannot carry a pick, so the system names the feature and the words on offer (a stored word, a warning until made, radio buttons on the sheet).
   # Hunter's Edge (classes, ranger, level 1): "Choose a hunter's edge." The three edges are the row's own words: Flurry, Outwit, Precision. Precision is built (`damageDice` above reads it) and Flurry (`multipleAttack.variants`

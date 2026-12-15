@@ -1727,17 +1727,81 @@ public class SlotPoolRule
     /// named after the moment. <c>dawn</c> refills it at the table only (the sheet's panel offers declared moments).</summary>
     public List<string> RecoversOn { get; set; } = new();
 
+    /// <summary>Opt-in: a class (any one of the pool's own classes) whose <c>prepared.property</c> equals <c>prepared.equals</c> prepares a spell into each slot
+    /// at its daily preparations, and casts from the slot it prepared the spell in. The sheet then keeps, for each slot, the spell in it (<c>{key}_{level}_s{i}_Spell</c>) and whether it is
+    /// spent (<c>{key}_{level}_s{i}</c>, a counter of 1 that this pool's moments refill), and an action that spends the pool offers only the unspent slots holding its spell. Null (or no class
+    /// that matches): the pool counts its slots of each level and any slot of the spell's level or higher (<c>higherSlots</c> of the action) pays.</summary>
+    public PreparedSlotsRule? Prepared { get; set; }
+
     public string KeyFor(int slotLevel) => $"{Key}_{slotLevel}";
     public string MaxKeyFor(int slotLevel) => $"{Key}_{slotLevel}_Max";
 
-    /// <summary>True for "{Key}_{n}" and "{Key}_{n}_Max".</summary>
-    public bool Owns(string sheetKey)
+    /// <summary>The counter of one prepared slot (the <paramref name="index"/>th, from 1, of its level): 1 while the slot is unspent, 0 once cast from.</summary>
+    public string SpentKeyFor(int slotLevel, int index) => $"{Key}_{slotLevel}_s{index}";
+    public string SpentMaxKeyFor(int slotLevel, int index) => $"{SpentKeyFor(slotLevel, index)}_Max";
+
+    /// <summary>The sheet value naming the spell (its entry id) prepared in one slot; absent while the slot is empty.</summary>
+    public string SpellKeyFor(int slotLevel, int index) => $"{SpentKeyFor(slotLevel, index)}_Spell";
+
+    /// <summary>True for a slot level's own keys ("{Key}_{n}", "{Key}_{n}_Max"), which the daily count and the Use and Regain buttons act on.</summary>
+    public bool OwnsLevel(string sheetKey) => Split(sheetKey, out var rest) && int.TryParse(rest, out _);
+
+    /// <summary>True for a prepared slot's counter ("{Key}_{n}_s{i}", "{Key}_{n}_s{i}_Max"); not the spell kept beside it (<see cref="OwnsSpell"/>).</summary>
+    public bool OwnsPrepared(string sheetKey) => Split(sheetKey, out var rest) && TryPreparedRest(rest, out _, out _);
+
+    /// <summary>True for the sheet value holding the spell prepared in a slot ("{Key}_{n}_s{i}_Spell").</summary>
+    public bool OwnsSpell(string sheetKey) =>
+        sheetKey.Length > Key.Length + 1 + "_Spell".Length && sheetKey.EndsWith("_Spell", System.StringComparison.Ordinal) && sheetKey.StartsWith(Key + "_", System.StringComparison.Ordinal)
+        && TryPreparedRest(sheetKey.Substring(Key.Length + 1, sheetKey.Length - Key.Length - 1 - "_Spell".Length), out _, out _);
+
+    /// <summary>For a slot level's own key ("{Key}_{n}" or its maximum): the level.</summary>
+    public bool TryLevel(string sheetKey, out int level)
     {
-        if (!sheetKey.StartsWith(Key + "_", System.StringComparison.Ordinal)) return false;
-        var rest = sheetKey.Substring(Key.Length + 1);
-        if (rest.EndsWith("_Max", System.StringComparison.Ordinal)) rest = rest.Substring(0, rest.Length - 4);
-        return rest.Length > 0 && int.TryParse(rest, out _);
+        level = 0;
+        return Split(sheetKey, out var rest) && int.TryParse(rest, out level);
     }
+
+    /// <summary>For a prepared slot's counter ("{Key}_{n}_s{i}" or its maximum): the slot's level and place.</summary>
+    public bool TryPrepared(string sheetKey, out int level, out int index)
+    {
+        level = 0;
+        index = 0;
+        return Split(sheetKey, out var rest) && TryPreparedRest(rest, out level, out index);
+    }
+
+    /// <summary>The level of any of this pool's keys (a level's own or a prepared slot's, with or without its maximum).</summary>
+    public bool TryAnyLevel(string sheetKey, out int level) => TryLevel(sheetKey, out level) || TryPrepared(sheetKey, out level, out _);
+
+    /// <summary>True for a slot level's keys and a prepared slot's counters: "{Key}_{n}", "{Key}_{n}_Max", "{Key}_{n}_s{i}" and "{Key}_{n}_s{i}_Max".</summary>
+    public bool Owns(string sheetKey) => Split(sheetKey, out var rest) && (int.TryParse(rest, out _) || TryPreparedRest(rest, out _, out _));
+
+    // The part after "{Key}_" without a trailing "_Max".
+    private bool Split(string sheetKey, out string rest)
+    {
+        rest = string.Empty;
+        if (!sheetKey.StartsWith(Key + "_", System.StringComparison.Ordinal)) return false;
+        rest = sheetKey.Substring(Key.Length + 1);
+        if (rest.EndsWith("_Max", System.StringComparison.Ordinal)) rest = rest.Substring(0, rest.Length - 4);
+        return rest.Length > 0;
+    }
+
+    private static bool TryPreparedRest(string rest, out int level, out int index)
+    {
+        level = 0;
+        index = 0;
+        var at = rest.IndexOf("_s", System.StringComparison.Ordinal);
+        return at > 0 && int.TryParse(rest.Substring(0, at), out level) && int.TryParse(rest.Substring(at + 2), out index) && index > 0;
+    }
+}
+
+/// <summary>When a slot pool's classes prepare a spell into each slot (<see cref="SlotPoolRule.Prepared"/>): the class entry's <see cref="Property"/> holds <see cref="Equals"/> (ignoring case).</summary>
+public class PreparedSlotsRule
+{
+    /// <summary>Required: the property of the class entry (the pool's own <c>field</c>) that tells a preparing caster from another (<c>casting</c>).</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: the value of that property that means the class prepares (<c>prepared</c>).</summary>
+    public new string Equals { get; set; } = string.Empty;
 }
 
 /// <summary>How several classes' slots combine: each class adds its level times its caster type's

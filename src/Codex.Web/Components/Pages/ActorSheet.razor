@@ -1022,6 +1022,7 @@ else
                         <section class="panel" aria-labelledby="sheet-slots-heading" data-testid="sheet-slots">
                             <div class="panel-title"><h2 id="sheet-slots-heading" class="h5"><LucideIcon IconName="flame" Size="18" Class="title-icon" /> @SlotTracker.Heading(system, Rules.SlotPools, editSheet.Keys)</h2></div>
                             <SlotTracker Definition="system" Pools="Rules.SlotPools" Keys="editSheet.Keys.ToList()" Value="key => YamlValues.GetInt(editSheet, key)" ReadOnly="@(!CanEdit)"
+                                         Prepared="evaluation?.PreparedSlots ?? new List<PreparedSlot>()" EntryName="Nm" OnPrepare="PrepareSlot"
                                          OnAdjust="AdjustSlot" OnRest="RestSlots" />
                             <p class="small-muted mt-2 mb-0">@L["Actor.Sheet.SlotsNote"]</p>
                         </section>
@@ -1931,12 +1932,30 @@ else
         SetOtherClasses(rules, SheetRuleEngine.ParseClassLevels(editSheet, rules.Key).Select(c => c.Id == classId ? c with { Level = level } : c).ToList());
     }
 
+    /// <summary>The spell a preparing caster puts into one of its slots (<see cref="PreparedSlot.SpellKey"/>); none empties the slot. The slot's spent counter is left as it is.</summary>
+    private void PrepareSlot((string Key, string? SpellId) change)
+    {
+        if (change.SpellId == null) editSheet.Remove(change.Key);
+        else editSheet[change.Key] = change.SpellId;
+        Reevaluate();
+    }
+
     private void AdjustSlot((string Key, int Delta, string Label) change)
     {
         var maxKey = SystemDefinition.PoolMaxKey(system, change.Key);
         var max = YamlValues.GetInt(editSheet, maxKey) ?? 0;
         var current = YamlValues.GetInt(editSheet, change.Key) ?? max;
-        editSheet[change.Key] = (long)Math.Clamp(current + change.Delta, 0, max);
+        var next = Math.Clamp(current + change.Delta, 0, max);
+        editSheet[change.Key] = (long)next;
+
+        // A prepared slot's counter moves its level's count (slots_2_s1 moves slots_2) by what it really moved, as the table's command does.
+        if (next != current && !change.Key.EndsWith("_Max", StringComparison.Ordinal)
+            && Rules?.SlotPools.FirstOrDefault(p => p.TryPrepared(change.Key, out _, out _)) is { } rule && rule.TryPrepared(change.Key, out var level, out _))
+        {
+            var levelKey = rule.KeyFor(level);
+            var levelMax = YamlValues.GetInt(editSheet, rule.MaxKeyFor(level)) ?? 0;
+            editSheet[levelKey] = (long)Math.Clamp((YamlValues.GetInt(editSheet, levelKey) ?? levelMax) + next - current, 0, levelMax);
+        }
     }
 
     /// <summary>An action's cost spent on the sheet being edited: refused, changing nothing, when the pool has less left than it

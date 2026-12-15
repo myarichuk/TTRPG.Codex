@@ -15,6 +15,14 @@
   <data name="Actor.Slots.RegainOther" xml:space="preserve"><value>Вернуть: {1} {0} уровня</value></data>
   <data name="Actor.Slots.UseOtherWord" xml:space="preserve"><value>Потратить: {2}, {0} {1}</value></data>
   <data name="Actor.Slots.RegainOtherWord" xml:space="preserve"><value>Вернуть: {2}, {0} {1}</value></data>
+  <data name="Actor.Slots.PreparedFor" xml:space="preserve"><value>Подготовленное заклинание, {0}, ячейка {1}</value></data>
+  <data name="Actor.Slots.PreparedSlot" xml:space="preserve"><value>Ячейка {0}</value></data>
+  <data name="Actor.Slots.PreparedNone" xml:space="preserve"><value>Заклинание не подготовлено</value></data>
+  <data name="Actor.Slots.PreparedReady" xml:space="preserve"><value>Готова</value></data>
+  <data name="Actor.Slots.PreparedSpent" xml:space="preserve"><value>Потрачена</value></data>
+  <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>Не подготовлено или его ячейки потрачены: подготовьте заклинание в ячейке на листе</value></data>
+  <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, подготовленное заклинание: {1}</value></data>
+  <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, заклинание не подготовлено</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>Максимум очков здоровья</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>Расчёт: среднее за уровень</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>Расчёт: мои броски</value></data>

@@ -105,7 +105,8 @@ public static class EventTerms
     private static string? Slot(SystemDefinition? system, SystemDefinition? shown, Localizer l, string key)
     {
         var rule = system?.SheetRules?.SlotPools.FirstOrDefault(p => p.Owns(key));
-        if (rule == null || !int.TryParse(key[(rule.Key.Length + 1)..], out var level)) return null;
+        // A level's count ("slots_2") and one of its prepared slots ("slots_2_s1") are slots of the same rank.
+        if (rule == null || !rule.TryAnyLevel(key, out var level)) return null;
         if (l.IsEnglish) return null;
         return l["Event.Slot.Other", level, shown?.DisplayValue(rule.UnitName) ?? rule.UnitName];
     }
