@@ -2876,6 +2876,10 @@
             ]
           },
           "description": "Rest names that refill this pool (\"Short Rest\", \"Long Rest\"); the table offers one button per name. A name may also be a moment the system declares in `moments`: the table's moment command and the sheet's moments panel then refill the pool, and no rest button is named after the moment. `dawn` refills it at the table only (the sheet's panel offers declared moments)."
+        },
+        "prepared": {
+          "$ref": "#/$defs/PreparedSlotsRule",
+          "description": "Opt-in: a class (any one of the pool's own classes) whose `prepared.property` equals `prepared.equals` prepares a spell into each slot at its daily preparations, and casts from the slot it prepared the spell in. The sheet then keeps, for each slot, the spell in it (`{key}_{level}_s{i}_Spell`) and whether it is spent (`{key}_{level}_s{i}`, a counter of 1 that this pool's moments refill), and an action that spends the pool offers only the unspent slots holding its spell. Null (or no class that matches): the pool counts its slots of each level and any slot of the spell's level or higher (`higherSlots` of the action) pays."
         }
       },
       "additionalProperties": false
@@ -2909,6 +2913,29 @@
             ]
           },
           "description": "Slots per caster level, each like `\"4/3/2\"`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "PreparedSlotsRule": {
+      "description": "When a slot pool's classes prepare a spell into each slot (Prepared): the class entry's Property holds Equals (ignoring case).",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the property of the class entry (the pool's own `field`) that tells a preparing caster from another (`casting`)."
+        },
+        "equals": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the value of that property that means the class prepares (`prepared`)."
         }
       },
       "additionalProperties": false

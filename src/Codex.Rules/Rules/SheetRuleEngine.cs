@@ -92,7 +92,23 @@ public sealed record PassiveScore(string Key, string Label, int Value);
 public sealed record SpellcastingScore(string ClassName, string Attribute, int SaveDc, int AttackBonus);
 
 /// <summary>A slot pool's maximum slots per slot level for this sheet.</summary>
-public sealed record SlotPool(SlotPoolRule Rule, IReadOnlyDictionary<int, int> Max);
+/// <param name="Prepared">The sheet's class prepares a spell into each slot of this pool (<see cref="SlotPoolRule.Prepared"/>): each slot has its own spent counter and spell.</param>
+public sealed record SlotPool(SlotPoolRule Rule, IReadOnlyDictionary<int, int> Max, bool Prepared = false);
+
+/// <summary>
+/// One slot of a preparing caster's pool (<see cref="SlotPoolRule.Prepared"/>): the <see cref="Index"/>th slot of <see cref="Level"/>, the spell prepared in it (<see cref="Spell"/>, null while empty),
+/// and the spells the player may put there (<see cref="Choices"/>: the entries an action spending the pool offers, of a level from 1 up to the slot's).
+/// </summary>
+public sealed record PreparedSlot(SlotPoolRule Rule, int Level, int Index, ContentEntry? Spell, IReadOnlyList<ContentEntry> Choices)
+{
+    /// <summary>The slot's counter: 1 while unspent, 0 once cast from.</summary>
+    public string SpentKey => Rule.SpentKeyFor(Level, Index);
+
+    public string SpentMaxKey => Rule.SpentMaxKeyFor(Level, Index);
+
+    /// <summary>The sheet value holding the prepared spell's entry id.</summary>
+    public string SpellKey => Rule.SpellKeyFor(Level, Index);
+}
 
 /// <summary>The engine's whole verdict on one sheet, used by the UI to render and by save to decide.</summary>
 public sealed class SheetEvaluation
@@ -138,6 +154,9 @@ public sealed class SheetEvaluation
     public IReadOnlyList<ContentEntry> MulticlassOptions { get; set; } = Array.Empty<ContentEntry>();
 
     public List<SlotPool> SlotPools { get; } = new();
+
+    /// <summary>The slots of the pools whose class prepares a spell into each (<see cref="SlotPool.Prepared"/>), by level and place, with the spell in each and the spells that may go there.</summary>
+    public List<PreparedSlot> PreparedSlots { get; } = new();
 
     /// <summary>The features the sheet has now (empty when the system names no feature sources).</summary>
     public List<ActiveFeature> Features { get; } = new();
@@ -570,6 +589,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         EvaluateChecks(sheet, result);
         EvaluateSpellcasting(sheet, result);
         EvaluateProficiencies(sheet, result);
+        EvaluatePreparedSlots(sheet, result);
         EvaluateActions(sheet, result);
         return result;
     }
@@ -1111,6 +1131,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         foreach (var rule in Rules!.SlotPools)
         {
             var contributions = new List<(string? CasterType, int Level, Dictionary<int, int> Slots)>();
+            var prepares = false;
             foreach (var view in views)
             {
                 var entry = ReferencedEntry(rule.Field, view);
@@ -1125,7 +1146,9 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 if (row == null) continue;
                 var slotLevel = rule.SlotLevelColumn == null ? null : ToDouble(Cell(row, rule.SlotLevelColumn));
                 var slots = ParseSlots(Cell(row, rule.Column), slotLevel.HasValue ? (int)slotLevel.Value : null);
-                if (slots.Count > 0) contributions.Add((casterType, (int)level.Value, slots));
+                if (slots.Count == 0) continue;
+                contributions.Add((casterType, (int)level.Value, slots));
+                if (rule.Prepared is { Property.Length: > 0 } prepared && entry.Properties.GetValueOrDefault(prepared.Property)?.ToString() is { } kind && kind.Equals(prepared.Equals, StringComparison.OrdinalIgnoreCase)) prepares = true;
             }
 
             if (contributions.Count == 0) continue;
@@ -1142,7 +1165,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 foreach (var (slotLevel, count) in contributions.SelectMany(c => c.Slots)) max[slotLevel] = max.GetValueOrDefault(slotLevel) + count;
             }
 
-            if (max.Count > 0) result.SlotPools.Add(new SlotPool(rule, max));
+            if (max.Count > 0) result.SlotPools.Add(new SlotPool(rule, max, prepares));
         }
     }
 
@@ -1200,9 +1223,32 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 if (current == null) current = max;
                 else if (previousMax.HasValue && max > previousMax.Value) current += max - previousMax.Value;
                 sheet[key] = (long)Math.Clamp(current.Value, 0, max);
+
+                // A preparing caster's slots each have their own counter (1 unspent, 0 spent; a new slot starts unspent) and the spell prepared in it, which stays while the slot does. The
+                // level's own count then follows the counters, so what the daily count says never disagrees with what the slots say.
+                if (pool?.Prepared != true) continue;
+                // A character from before slots were kept one by one has no counters of its own yet: they start from what the level's count says (that many unspent, the rest spent), so
+                // slots already spent today do not come back.
+                var seeded = !Enumerable.Range(1, Math.Max(max, previousMax ?? 0)).Any(i => sheet.ContainsKey(rule.SpentKeyFor(level, i)));
+                var left = Math.Clamp(current.Value, 0, max);
+                var unspent = 0;
+                for (var index = 1; index <= max; index++)
+                {
+                    var spent = rule.SpentKeyFor(level, index);
+                    keep.Add(spent);
+                    keep.Add(rule.SpentMaxKeyFor(level, index));
+                    keep.Add(rule.SpellKeyFor(level, index));
+                    sheet[rule.SpentMaxKeyFor(level, index)] = 1L;
+                    sheet[spent] = seeded ? (index <= left ? 1L : 0L) : (long)Math.Clamp(YamlValues.GetInt(sheet, spent) ?? 1, 0, 1);
+                    unspent += (int)(long)sheet[spent];
+                }
+
+                sheet[key] = (long)unspent;
             }
 
-            foreach (var stale in sheet.Keys.Where(k => rule.Owns(k) && !keep.Contains(k)).ToList()) sheet.Remove(stale);
+            // The spells prepared in the slots go with the slots that go, but only while the pool still prepares: a sheet whose class does not resolve for a moment (or changes) keeps them.
+            var trimSpells = pool?.Prepared == true;
+            foreach (var stale in sheet.Keys.Where(k => !keep.Contains(k) && (rule.Owns(k) || (trimSpells && rule.OwnsSpell(k)))).ToList()) sheet.Remove(stale);
         }
     }
 

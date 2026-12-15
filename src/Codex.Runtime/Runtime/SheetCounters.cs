@@ -95,5 +95,15 @@ internal static class SheetCounters
 
             merged[key] = (long)Math.Clamp(next, 0, Math.Max(0, max ?? int.MaxValue));
         }
+
+        // A level whose slots are prepared one by one counts the unspent ones: the same slot spent on the sheet and at the table is one slot spent, not two.
+        foreach (var pool in system?.SheetRules?.SlotPools ?? new List<SlotPoolRule>())
+        {
+            foreach (var level in merged.Keys.Where(k => !k.EndsWith("_Max", StringComparison.Ordinal) && pool.TryPrepared(k, out _, out _)).Select(k => { pool.TryPrepared(k, out var l, out _); return l; }).Distinct().ToList())
+            {
+                var unspent = merged.Where(m => !m.Key.EndsWith("_Max", StringComparison.Ordinal) && pool.TryPrepared(m.Key, out var l, out _) && l == level).Sum(m => Math.Clamp(YamlValues.GetInt(merged, m.Key) ?? 0, 0, 1));
+                merged[pool.KeyFor(level)] = (long)unspent;
+            }
+        }
     }
 }

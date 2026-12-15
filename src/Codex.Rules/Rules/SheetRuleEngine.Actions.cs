@@ -27,6 +27,13 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     /// <summary>The slot's level when <see cref="Slot"/> is set; 0 otherwise.</summary>
     public int Level { get; init; }
 
+    /// <summary>For a slot a preparing caster prepared the spell in (<see cref="SlotPoolRule.Prepared"/>): the slot's place among those of its level, from 1; 0 for any other cost. The cost's own
+    /// key is then that slot's counter, so spending it spends that slot only.</summary>
+    public int PreparedIndex { get; init; }
+
+    /// <summary>Whether this is one prepared slot (see <see cref="PreparedIndex"/>).</summary>
+    public bool IsPrepared => PreparedIndex > 0;
+
     /// <summary>The maximum to assume when the sheet holds none under <see cref="MaxKey"/> (a feature counter's evaluated
     /// maximum); null: 0, so a pool with no maximum on the sheet has nothing left.</summary>
     public int? FallbackMax { get; init; }
@@ -45,6 +52,10 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     /// <summary>One slot of <paramref name="pool"/> at <paramref name="level"/>.</summary>
     public static ActionCost OfSlot(SlotPoolRule pool, int level, string? damage) =>
         new(pool.KeyFor(level), 1, pool.MaxKeyFor(level), pool.UnitName, damage) { Slot = pool, Level = level };
+
+    /// <summary>The <paramref name="index"/>th prepared slot of <paramref name="pool"/> at <paramref name="level"/>: its own counter of one, which a new sheet has not written yet (so it reads as unspent).</summary>
+    public static ActionCost OfPreparedSlot(SlotPoolRule pool, int level, int index, string? damage) =>
+        new(pool.SpentKeyFor(level, index), 1, pool.SpentMaxKeyFor(level, index), pool.UnitName, damage) { Slot = pool, Level = level, PreparedIndex = index, FallbackMax = 1 };
 
     /// <summary><paramref name="amount"/> from a feature's counter of uses, read as the Table card's Use and Regain read it.</summary>
     public static ActionCost OfCounter(FeatureCounter counter, int amount, string? damage) =>
@@ -278,6 +289,17 @@ public sealed partial class SheetRuleEngine
                 {
                     foreach (var pool in source.Spends.Select(k => result.SlotPools.FirstOrDefault(p => p.Rule.Key == k)).OfType<SlotPool>())
                     {
+                        // A preparing caster pays with the slots the spell was prepared in, at those slots' level (the spell heightened if that is higher); a spell prepared nowhere has none.
+                        if (pool.Prepared)
+                        {
+                            foreach (var slot in result.PreparedSlots.Where(s => s.Rule == pool.Rule && s.Level >= level && s.Spell != null && s.Spell.Type == entry.Type && s.Spell.Id == entry.Id))
+                            {
+                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, dice == null ? null : WithBonus(MoreDice(dice, perSlot, slot.Level - level), bonus)));
+                            }
+
+                            continue;
+                        }
+
                         foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
                         {
                             if (slotLevel < level || max <= 0 || (slotLevel > level && !higherSlotsAllowed)) continue;
@@ -324,6 +346,35 @@ public sealed partial class SheetRuleEngine
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
+            }
+        }
+    }
+
+    /// <summary>The slots of each pool whose class prepares a spell into each (<see cref="SlotPool.Prepared"/>): the spell the sheet names for the slot (an entry of the source's lists; an id the lists no
+    /// longer hold leaves the slot empty) and the spells that may go there, from the sources that spend the pool: an entry of a level of 1 or more, no higher than the slot's.</summary>
+    private void EvaluatePreparedSlots(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
+    {
+        foreach (var pool in result.SlotPools.Where(p => p.Prepared))
+        {
+            var levelOf = new List<(ContentEntry Entry, int Level)>();
+            foreach (var source in Rules!.Actions.Where(a => a.LevelProperty != null && a.Spends.Contains(pool.Rule.Key)))
+            {
+                foreach (var entry in ActionEntries(source, result, sheet))
+                {
+                    var level = (int)(ToDouble(Property(entry, source.LevelProperty!)) ?? 0);
+                    if (level > 0 && levelOf.All(c => c.Entry.Type != entry.Type || c.Entry.Id != entry.Id)) levelOf.Add((entry, level));
+                }
+            }
+
+            foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
+            {
+                var choices = levelOf.Where(c => c.Level <= slotLevel).Select(c => c.Entry).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+                for (var index = 1; index <= max; index++)
+                {
+                    var id = sheet.GetValueOrDefault(pool.Rule.SpellKeyFor(slotLevel, index))?.ToString();
+                    var spell = id == null ? null : choices.FirstOrDefault(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+                    result.PreparedSlots.Add(new PreparedSlot(pool.Rule, slotLevel, index, spell, choices));
+                }
             }
         }
     }

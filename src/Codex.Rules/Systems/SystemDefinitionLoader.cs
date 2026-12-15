@@ -776,6 +776,11 @@ public static class SystemDefinitionLoader
                 yield return $"sheetRules.slotPools '{pool.Key}' combine.rounding must be up, down or nearest.";
             }
 
+            if (pool.Prepared is { } prepared && (string.IsNullOrWhiteSpace(prepared.Property) || string.IsNullOrWhiteSpace(prepared.Equals)))
+            {
+                yield return $"sheetRules.slotPools '{pool.Key}' prepared needs a property and an equals.";
+            }
+
             if (definition.Resources.Any(r => pool.Owns(r.Key) || (r.MaxKey != null && pool.Owns(r.MaxKey))))
             {
                 yield return $"sheetRules.slotPools '{pool.Key}' would overwrite a declared resource.";

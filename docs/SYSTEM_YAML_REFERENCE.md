@@ -716,6 +716,7 @@ One pool of expendable slots. For each of the sheet's classes, the class entry's
 | `excludeCasterTypes` | list of text (a number is text too) | Classes with one of these caster types do not count. |
 | `combine` | [SlotCombineRule](#slotcombinerule) | How two or more contributing classes combine into one table. Null: each class's slots are added up level by level. |
 | `recoversOn` | list of text (a number is text too) | Rest names that refill this pool ("Short Rest", "Long Rest"); the table offers one button per name. A name may also be a moment the system declares in `moments`: the table's moment command and the sheet's moments panel then refill the pool, and no rest button is named after the moment. `dawn` refills it at the table only (the sheet's panel offers declared moments). |
+| `prepared` | [PreparedSlotsRule](#preparedslotsrule) | Opt-in: a class (any one of the pool's own classes) whose `prepared.property` equals `prepared.equals` prepares a spell into each slot at its daily preparations, and casts from the slot it prepared the spell in. The sheet then keeps, for each slot, the spell in it (`{key}_{level}_s{i}_Spell`) and whether it is spent (`{key}_{level}_s{i}`, a counter of 1 that this pool's moments refill), and an action that spends the pool offers only the unspent slots holding its spell. Null (or no class that matches): the pool counts its slots of each level and any slot of the spell's level or higher (`higherSlots` of the action) pays. |
 
 ## SlotCombineRule
 
@@ -726,6 +727,15 @@ How several classes' slots combine: each class adds its level times its caster t
 | `weights` | map of number | Caster type -> how much each of its class levels counts (`full: 1, half: 0.5`); a type not listed counts 0. |
 | `rounding` | text (a number is text too) | "up", "down" or "nearest", applied once to the weighted sum of every class's levels. |
 | `table` | list of text (a number is text too) | Slots per caster level, each like `"4/3/2"`. |
+
+## PreparedSlotsRule
+
+When a slot pool's classes prepare a spell into each slot (Prepared): the class entry's Property holds Equals (ignoring case).
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the property of the class entry (the pool's own `field`) that tells a preparing caster from another (`casting`). |
+| `equals` | text (a number is text too) | Required: the value of that property that means the class prepares (`prepared`). |
 
 ## HitPointRules
 
