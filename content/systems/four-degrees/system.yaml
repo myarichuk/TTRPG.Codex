@@ -1387,8 +1387,8 @@ sheetKinds:
 
   # An animal companion (docs/COMPANIONS_DESIGN.md): a creature of its own, owned by a character, not a party member. Its numbers come from its type (a `companion` entry),
   # its stage and specialization (the player sets both; they are not checked against the owner's feats) and the owner's level. Ranks are 0 untrained to 4 legendary
-  # (rankBonus). A type skill other than Intimidation, Stealth and Survival is trained and no stage raises it. Not modelled: size, Speeds, senses, barding, each attack
-  # row's dice and traits (they stay on the type's entry; a list widget cannot show a collection, so the sheet shows the damage bonus and the type's entry holds the rows).
+  # (rankBonus). A type skill other than Intimidation, Stealth and Survival is trained and no stage raises it. Not modelled: size, Speeds, senses, barding, and what an
+  # attack row's `extra` says (shown, not applied).
   - kind: companion
     label: Animal companion
     role: player
@@ -1452,6 +1452,20 @@ sheetKinds:
     tracks:
       # The type's hit points, plus a number and the Constitution modifier for each level.
       - { key: HP, label: Hit Points, max: "first(type).hp + (6 + con) * level + modifiers('HP_Max')", start: max, display: number }
+    # Each attack row of the type is a Strike on the sheet (the `actions` widget below). The attack bonus is the value above: Strength, or for a row with the finesse trait the better of Strength and
+    # Dexterity (`attackFinesse`). The value already counts the conditions (target `attack`), and a sheet kind has no condition modifiers of the rules' side, so a roll never adds them twice. The dice
+    # are the row's die, `damageDice` of them (the stage's count), plus `damageBonus`. The multiple attack penalty is the system's, and the agile trait of the row lowers it as it does for a weapon.
+    # A row's `extra` (the book's words for what a hit adds) is shown as printed; nothing is applied.
+    actions:
+      - key: strike
+        label: Strike
+        lists: [type]
+        rows: { property: attacks, attack: kind, note: extra }
+        attackBonus: "attack"
+        attackVariants:
+          - { property: traits, has: finesse, bonus: "attackFinesse" }
+        diceCount: "damageDice"
+        damageBonus: "damageBonus"
     layout:
       - section: Companion
         widgets:
@@ -1466,6 +1480,8 @@ sheetKinds:
       - section: Attacks
         widgets:
           - { widget: values, keys: [attack, attackFinesse, damageDice, damageExtra, damageBonus] }
+          - { widget: actions }
+          # For an attack the type's rows do not hold (a thrown rock its text describes): the bonus and the multiple attack penalty are asked for by hand.
           - { widget: roll, roll: companionStrike }
       - section: Skills
         widgets:

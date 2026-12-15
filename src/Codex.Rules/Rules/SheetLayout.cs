@@ -167,6 +167,16 @@ public static class SheetLayout
             {
                 if (kind.Features.Count == 0) yield return "features shows a sheet kind's feature sources, and this kind has none; it shows nothing.";
             }
+            // "actions" shows a sheet kind's own actions (sheetKinds[].actions); it needs some.
+            else if (kind != null && string.Equals(name, "actions", StringComparison.OrdinalIgnoreCase))
+            {
+                if (kind.Actions.Count == 0)
+                {
+                    // A kind the rules apply to shows sheetRules.actions; one they do not shows only its own.
+                    if (!SheetRuleEngine.AppliesTo(system, kind)) yield return "actions shows a sheet kind's own actions, and this kind has none; it shows nothing.";
+                    else if (system.SheetRules is { Actions.Count: 0 }) yield return "actions shows the system's sheetRules.actions for this kind, and the system declares none; it shows nothing.";
+                }
+            }
             else if (kind != null) yield return $"{name} is a built-in widget over {reads}, which a sheet kind does not have; it shows nothing.";
             yield break;
         }

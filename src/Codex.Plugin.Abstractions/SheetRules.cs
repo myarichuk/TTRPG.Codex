@@ -449,6 +449,17 @@ public class ActionSource
     /// <summary>The first of these that fits the entry replaces <see cref="DamageBonus"/> for it (a weapon's attribute to damage depends on its range and traits).</summary>
     public List<DamageVariant> DamageVariants { get; set; } = new();
 
+    /// <summary>The first of these that fits the entry replaces <see cref="AttackBonus"/> for it, as <see cref="DamageVariants"/> do for the damage (a finesse attack takes the better attribute). Each
+    /// <c>bonus</c> is a formula read like <see cref="AttackBonus"/>.</summary>
+    public List<DamageVariant> AttackVariants { get; set; } = new();
+
+    /// <summary>A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (<c>1d8</c> is <c>2d8</c> for 2), the rest of the dice kept. A plain number is left alone. Null: the
+    /// entry's own count.</summary>
+    public string? DiceCount { get; set; }
+
+    /// <summary>Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See <see cref="ActionRows"/>. Null: the entry is the action.</summary>
+    public ActionRows? Rows { get; set; }
+
     /// <summary>Each of these that fits the sheet adds to the damage on top of the bonus above.</summary>
     public List<DamageAddition> DamageAdditions { get; set; } = new();
 
@@ -625,6 +636,33 @@ public class HigherSlotRule
 
     /// <summary>Required: the value (ignoring case) that allows a higher slot.</summary>
     public new string Equals { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// An action source whose actions are the rows of a collection property of each entry (<see cref="ActionSource.Rows"/>): a companion type's attack rows. Each row becomes one action, as if it were an entry
+/// with a <c>use</c> map built from the row's own fields: the fields below name which of the row's fields say what, and a row without one rolls without it (no <see cref="Attack"/>: no attack roll; no
+/// <see cref="Damage"/>: no damage). The action's name is the row's <see cref="Name"/>, its id the entry's id and the row's place (<c>ape-0</c>), and the row's other fields (<c>traits</c>) stay on it, so a variant
+/// that reads a trait of the entry reads the row's.
+/// </summary>
+public class ActionRows
+{
+    /// <summary>Required: the entry property holding the rows (a Collection field).</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>The row field that names the action. Default <c>name</c>.</summary>
+    public string Name { get; set; } = "name";
+
+    /// <summary>The row field that says the kind of attack (<c>melee</c> or <c>ranged</c>), like a <c>use</c> map's <c>attack</c>. Default <c>attack</c>.</summary>
+    public string Attack { get; set; } = "attack";
+
+    /// <summary>The row field with the damage dice. Default <c>damage</c>.</summary>
+    public string Damage { get; set; } = "damage";
+
+    /// <summary>The row field with the damage type. Default <c>damageType</c>.</summary>
+    public string DamageType { get; set; } = "damageType";
+
+    /// <summary>The row field with a line of text the action shows beside its numbers (what a hit adds that the numbers do not hold). Default <c>note</c>.</summary>
+    public string Note { get; set; } = "note";
 }
 
 /// <summary>A damage bonus for the entries it fits: <see cref="Attack"/> is the entry's <c>use.attack</c> (<c>melee</c>), and <see cref="Property"/> with <see cref="Has"/> a trait of the entry's property.

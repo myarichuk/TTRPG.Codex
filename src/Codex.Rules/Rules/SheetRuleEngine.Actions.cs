@@ -98,6 +98,9 @@ public sealed record SheetAction(
     /// <summary>How many of this action a turn allows, from the source's <c>count</c>; null when it names none or fails.</summary>
     public int? Count { get; init; }
 
+    /// <summary>A line of text the action shows beside its numbers, from the row's own note field (<see cref="ActionRows.Note"/>); null when the source has no rows or the row has none.</summary>
+    public string? Note { get; init; }
+
     /// <summary>Set when a feature's group pick, a named entry (a favored weapon) or counting as another category raised the rank the attack and damage were worked out with
     /// (<see cref="RankLookup.ByGroup"/>, <see cref="RankLookup.ByEntry"/>, <see cref="RankLookup.AsCategory"/>): which feature, which group, which rank. Null when the entry's own rank stands.</summary>
     public RankOrigin? RankFrom { get; init; }
@@ -141,11 +144,25 @@ public sealed record ActionDiceOffer(string Id, string Label, string Amount, str
 
 public sealed partial class SheetRuleEngine
 {
-    private static readonly Regex LeadingDice = new(@"^(?<count>[0-9]+)d(?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
+    private static readonly Regex DieWithOptionalCount = new(@"^(?<count>[0-9]*)[dD](?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
+    private static readonly Regex LeadingDice =new(@"^(?<count>[0-9]+)d(?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
 
-    private void EvaluateActions(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
+    /// <summary>The sources of a sheet kind's own actions (<see cref="SheetKindDefinition.Actions"/>), for a sheet the rules do not apply to: the kind-only engine reads these where the
+    /// rules' engine reads <c>sheetRules.actions</c>. None for any other sheet.</summary>
+    private IReadOnlyList<ActionSource> KindActionSources(IReadOnlyDictionary<string, object> sheet) =>
+        Rules == null && SheetLayout.KindOf(system, sheet) is { Actions.Count: > 0 } kind ? kind.Actions : Array.Empty<ActionSource>();
+
+    private void EvaluateActions(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result) => EvaluateActions(sheet, result, Rules!.Actions);
+
+    /// <summary>The number a roll site adds to an action: with the rules, what features and conditions add (<see cref="SiteBonus(SheetEvaluation, RollSite)"/>); on a kind they do not apply to, what the kind's
+    /// model adds for the site's targets that none of its values already counts (<see cref="SheetModel.SiteModifier"/>), so a condition aimed at <c>attack.ranged</c> reaches a ranged row.</summary>
+    private RollSiteBonus ActionSite(SheetEvaluation result, RollSite site, SheetModel? kindModel) =>
+        kindModel == null ? SiteBonus(result, site) : new RollSiteBonus((int)Math.Floor(kindModel.SiteModifier(site.Targets)), Array.Empty<RollBonus>(), Array.Empty<RollDice>());
+
+    private void EvaluateActions(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result, IReadOnlyList<ActionSource> sources, ILinkedSheets? linked = null, SheetModel.LinkCache? links = null)
     {
-        if (Rules!.Actions.Count == 0) return;
+        if (sources.Count == 0) return;
+        var kindModel = Rules == null ? new SheetModel(system, resolver, sheet, linked, links ?? new SheetModel.LinkCache()) : null;
 
         var values = FormulaContext(sheet);
         foreach (var (key, value) in result.Derived)
@@ -158,11 +175,11 @@ public sealed partial class SheetRuleEngine
         values["castSave"] = caster?.SaveDc ?? 0;
         values["castMod"] = caster == null ? 0 : ModifierOf(sheet, result, caster.Attribute);
 
-        var trainedClass = Rules.Proficiencies is { } training ? FirstClass(sheet, result, training.ClassField) : null;
+        var trainedClass = Rules?.Proficiencies is { } training ? FirstClass(sheet, result, training.ClassField) : null;
         // The group picks of the features the sheet has (asked for by an action's rank.byGroup): a pending choice each until the player picks.
-        var groupPicks = Rules.Actions.Any(a => a.Rank?.ByGroup != null) ? EvaluateGroupPicks(sheet, result) : new List<GroupPick>();
+        var groupPicks = sources.Any(a => a.Rank?.ByGroup != null) ? EvaluateGroupPicks(sheet, result) : new List<GroupPick>();
 
-        foreach (var source in Rules.Actions)
+        foreach (var source in sources)
         {
             var failed = false;
             int? Number(string? formula, IReadOnlyDictionary<string, double> names)
@@ -187,9 +204,9 @@ public sealed partial class SheetRuleEngine
                 RankOrigin? rankFrom = null;
                 var abilities = AttributesNamedIn(use.GetValueOrDefault("abilities"));
                 names["abilityMod"] = abilities.Count == 0 ? 0 : abilities.Max(a => ModifierOf(sheet, result, a));
-                names["trained"] = Rules.Proficiencies == null || (trainedClass != null && WeaponTrained(entry, trainedClass, Rules.Proficiencies)) ? 1 : 0;
+                names["trained"] = Rules?.Proficiencies is not { } proficiencies || (trainedClass != null && WeaponTrained(entry, trainedClass, proficiencies)) ? 1 : 0;
                 // Bound for every action once any has a rank, so a formula naming it never fails on an action without one (it is 0 there).
-                if (Rules.Actions.Any(a => a.Rank != null))
+                if (sources.Any(a => a.Rank != null))
                 {
                     names["rankValue"] = 0;
                     names["rankIndex"] = 0;
@@ -227,12 +244,18 @@ public sealed partial class SheetRuleEngine
                 }
 
                 if (dice != null && source.Inventory != null) dice = WeaponDice(result, entry, dice);
+                // The number of dice the sheet rolls for the entry (a creature's grows with its stage), in place of the count the entry names.
+                // A die written without a count (d8) is one, and the die's letter may be either case (1D8).
+                if (dice != null && Number(source.DiceCount, names) is { } diceCount && DieWithOptionalCount.Match(dice) is { Success: true } leading)
+                {
+                    dice = $"{Math.Max(diceCount, 1).ToString(CultureInfo.InvariantCulture)}d{leading.Groups["sides"].Value}{leading.Groups["rest"].Value}";
+                }
 
                 var heals = use.GetValueOrDefault("heals") is true;
                 // What features add to this action's attack and damage rolls (docs/ROLL_BONUSES_DESIGN.md): the always-on numbers are worked out here,
                 // the dice wait for the roll. Healing is not damage: the dice of a cure are not a damage roll, so the damage targets leave them alone.
-                var attackSite = attack == null ? RollSiteBonus.None : SiteBonus(result, AttackSiteOf(source, attack, entry.Id));
-                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? SiteBonus(result, DamageSiteOf(source, attack, entry.Id)) : RollSiteBonus.None;
+                var attackSite = attack == null ? RollSiteBonus.None : ActionSite(result, AttackSiteOf(source, attack, entry.Id), kindModel);
+                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id), kindModel) : RollSiteBonus.None;
                 // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
                 var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
                 var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
@@ -281,14 +304,17 @@ public sealed partial class SheetRuleEngine
                     ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => WithBonus(source.Inventory == null ? o.Value.ToString()!.Replace(" ", "") : WeaponDice(result, entry, o.Value.ToString()!.Replace(" ", "")), bonus))
                     : new Dictionary<string, string>();
 
+                // The first attack variant that fits the entry replaces the source's attack bonus (a finesse attack takes the better attribute).
+                var attackFormula = source.AttackVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.AttackBonus;
                 result.Actions.Add(new SheetAction(source, entry, level,
-                    attack, attack == null ? null : Number(source.AttackBonus, names) is { } toHit ? toHit + attackSite.Number : null,
+                    attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number : null,
                     saveAttribute, saveAttribute == null ? null : Number(source.SaveDc, names),
                     dice == null ? null : WithBonus(dice, bonus),
                     use.GetValueOrDefault("damageType")?.ToString(),
                     heals,
                     costs, alternatives)
                 {
+                    Note = source.Rows != null && Property(entry, source.Rows.Note)?.ToString() is { Length: > 0 } note ? note : null,
                     Count = Number(source.Count, names),
                     Critical = Number(source.Critical, names),
                     RankFrom = rankFrom,
@@ -308,10 +334,19 @@ public sealed partial class SheetRuleEngine
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var list in source.Lists)
         {
-            foreach (var pick in result.ListPicks.GetValueOrDefault(list) ?? Array.Empty<SheetPick>())
+            // On a kind the rules do not apply to, a rows source reads the first pick of the list, as the kind's own formulas do (first(type)): the numbers beside it are that pick's.
+            var picks = PickedEntries(sheet, result, list);
+            foreach (var picked in Rules == null && source.Rows != null ? picks.Take(1) : picks)
             {
-                if (source.Where.Any(c => !Holds(c, pick.Entry, sheet))) continue;
-                if (seen.Add(pick.Entry.Type + "/" + pick.Entry.Id)) yield return pick.Entry;
+                if (source.Where.Any(c => !Holds(c, picked, sheet))) continue;
+                if (!seen.Add(picked.Type + "/" + picked.Id)) continue;
+                if (source.Rows == null)
+                {
+                    yield return picked;
+                    continue;
+                }
+
+                foreach (var row in RowEntries(source, source.Rows, picked)) yield return row;
             }
         }
 
@@ -326,7 +361,53 @@ public sealed partial class SheetRuleEngine
         }
     }
 
-    private static readonly Regex DefenseWords = new(@"\p{L}+", RegexOptions.Compiled);
+    /// <summary>The entries picked in a list: the rules' list on a sheet the rules apply to, or a list of the sheet kind (its picks stored as an id, or a map with one) on a sheet they do not. An id the library does not have is left out.</summary>
+    private IEnumerable<ContentEntry> PickedEntries(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result, string listKey)
+    {
+        if (Rules != null)
+        {
+            foreach (var pick in result.ListPicks.GetValueOrDefault(listKey) ?? Array.Empty<SheetPick>()) yield return pick.Entry;
+            yield break;
+        }
+
+        var list = SheetLayout.KindOf(system, sheet)?.Lists.FirstOrDefault(l => l.Key == listKey);
+        if (list?.Type == null || !sheet.TryGetValue(listKey, out var raw) || raw is string || raw is not System.Collections.IEnumerable picks) yield break;
+        foreach (var pick in picks)
+        {
+            var id = pick is IDictionary<string, object> map ? (map.TryGetValue("id", out var mapped) ? mapped?.ToString() : null) : pick?.ToString();
+            if (!string.IsNullOrEmpty(id) && resolver.Resolve(list.Type, ParsePick(id).Id) is { } entry) yield return entry;
+        }
+    }
+
+    /// <summary>One stand-in entry per row of the entry's collection property (<see cref="ActionRows"/>): named by the row, with the row's own fields and a <c>use</c> map built from the ones the source names, so the
+    /// action reads it as it reads any entry. Its id is the entry's with the row's place after it.</summary>
+    private static IEnumerable<ContentEntry> RowEntries(ActionSource source, ActionRows rows, ContentEntry entry)
+    {
+        if (!entry.Properties.TryGetValue(rows.Property, out var raw) || YamlValues.Normalize(raw) is not IEnumerable<object> items) yield break;
+        var place = 0;
+        foreach (var item in items)
+        {
+            var at = place++;
+            if (item is not Dictionary<string, object> row) continue;
+            var use = new Dictionary<string, object>();
+            if (row.GetValueOrDefault(rows.Attack)?.ToString() is { Length: > 0 } attack) use["attack"] = attack;
+            if (row.GetValueOrDefault(rows.Damage)?.ToString() is { Length: > 0 } damage) use["damage"] = damage;
+            if (row.GetValueOrDefault(rows.DamageType)?.ToString() is { Length: > 0 } damageType) use["damageType"] = damageType;
+            var standIn = new ContentEntry
+            {
+                Id = $"{entry.Id}-{at.ToString(CultureInfo.InvariantCulture)}",
+                Type = entry.Type,
+                Name = row.GetValueOrDefault(rows.Name)?.ToString() ?? entry.Name,
+                SystemId = entry.SystemId,
+                PackId = entry.PackId
+            };
+            foreach (var (key, value) in row) standIn.Properties[key] = value;
+            standIn.Properties[source.Property] = use;
+            yield return standIn;
+        }
+    }
+
+    private static readonly Regex DefenseWords =new(@"\p{L}+", RegexOptions.Compiled);
 
     /// <summary>The attack kind of an action whose attack comes from a defense word, not from a <c>use</c> map: it is neither melee nor ranged.</summary>
     private const string SpellAttackKind = "spell";

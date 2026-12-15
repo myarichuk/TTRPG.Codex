@@ -4493,6 +4493,25 @@
           },
           "description": "The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits)."
         },
+        "attackVariants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DamageVariant"
+          },
+          "description": "The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus."
+        },
+        "diceCount": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (`1d8` is `2d8` for 2), the rest of the dice kept. A plain number is left alone. Null: the entry's own count."
+        },
+        "rows": {
+          "$ref": "#/$defs/ActionRows",
+          "description": "Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See ActionRows. Null: the entry is the action."
+        },
         "damageAdditions": {
           "type": "array",
           "items": {
@@ -4613,6 +4632,61 @@
             "boolean"
           ],
           "description": "The pool's name as the system says it (translated like any system text)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ActionRows": {
+      "description": "An action source whose actions are the rows of a collection property of each entry (Rows): a companion type's attack rows. Each row becomes one action, as if it were an entry with a `use` map built from the row's own fields: the fields below name which of the row's fields say what, and a row without one rolls without it (no Attack: no attack roll; no Damage: no damage). The action's name is the row's Name, its id the entry's id and the row's place (`ape-0`), and the row's other fields (`traits`) stay on it, so a variant that reads a trait of the entry reads the row's.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property holding the rows (a Collection field)."
+        },
+        "name": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The row field that names the action. Default `name`."
+        },
+        "attack": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The row field that says the kind of attack (`melee` or `ranged`), like a `use` map's `attack`. Default `attack`."
+        },
+        "damage": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The row field with the damage dice. Default `damage`."
+        },
+        "damageType": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The row field with the damage type. Default `damageType`."
+        },
+        "note": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The row field with a line of text the action shows beside its numbers (what a hit adds that the numbers do not hold). Default `note`."
         }
       },
       "additionalProperties": false
@@ -5488,6 +5562,13 @@
             "$ref": "#/$defs/TrackDefinition"
           },
           "description": "Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionSource"
+          },
+          "description": "What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them."
         },
         "layout": {
           "type": "array",

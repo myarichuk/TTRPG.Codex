@@ -46,6 +46,11 @@ public sealed class SheetKindDefinition
     /// <summary>Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring.</summary>
     public List<TrackDefinition> Tracks { get; set; } = new();
 
+    /// <summary>What the sheet can do with a roll, as <c>sheetRules.actions</c> says it for a character: sources whose <c>lists</c> name lists of this kind, and whose formulas read the kind's values (<c>attack</c>,
+    /// <c>damageBonus</c>). The kind's own model works them out, so they are for a kind the system's <c>sheetRules</c> do not apply to (<c>sheetRules.kinds</c>); a kind they apply to uses <c>sheetRules.actions</c>.
+    /// A source here has no <c>inventory</c>, <c>rank</c>, slots, <c>criticalEffects</c> or <c>damageDice</c>. The <c>actions</c> layout widget shows them.</summary>
+    public List<ActionSource> Actions { get; set; } = new();
+
     /// <summary>How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value,
     /// track, list and keyed list in turn).</summary>
     public List<LayoutSection> Layout { get; set; } = new();
