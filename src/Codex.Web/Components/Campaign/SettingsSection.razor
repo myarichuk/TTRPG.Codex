@@ -12,6 +12,10 @@
 @inject NavigationManager Nav
 @inject IConfiguration Config
 @inject IJSRuntime JS
+@inject IActorRepository ActorRepo
+@inject CampaignLibrary Library
+@inject CampaignRuntimeManager RuntimeManager
+@inject Microsoft.Extensions.Logging.ILogger<SettingsSection> Logger
 
 <div class="page-header mb-3">
     <div>
@@ -70,6 +74,26 @@
                                 <option value="off">@L["Campaign.Settings.Rules.Off"]</option>
                             </select>
                             <div id="cs-rules-help" class="field-hint">@L["Campaign.Settings.Rules.Hint"]</div>
+                        </div>
+                    }
+                    @if (ShowsCarried)
+                    {
+                        <div class="mb-3">
+                            <div class="field-check">
+                                <input id="cs-carried" type="checkbox" class="field-box" @bind="trackCarried" aria-describedby="cs-carried-help" data-testid="settings-carried-weight" />
+                                <label for="cs-carried">@L["Campaign.Settings.CarriedWeight.Label"]</label>
+                            </div>
+                            <div id="cs-carried-help" class="field-hint">@L["Campaign.Settings.CarriedWeight.Hint"]</div>
+                        </div>
+                    }
+                    @if (ShowsCoinBulk)
+                    {
+                        <div class="mb-3">
+                            <div class="field-check">
+                                <input id="cs-coin-bulk" type="checkbox" class="field-box" @bind="coinBulk" disabled="@(ShowsCarried && !trackCarried)" aria-describedby="cs-coin-bulk-help" data-testid="settings-coin-bulk" />
+                                <label for="cs-coin-bulk">@L["Campaign.Settings.CoinBulk.Label"]</label>
+                            </div>
+                            <div id="cs-coin-bulk-help" class="field-hint">@L["Campaign.Settings.CoinBulk.Hint"]</div>
                         </div>
                     }
                     <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="settings-save" data-save-shortcut="" Busy="@saveGate.IsBusy">@L["Campaign.Settings.SaveDetails"]</CodexButton>
@@ -283,6 +307,8 @@
     private string tagline = string.Empty;
     private string systemId = string.Empty;
     private string rulesEnforcement = "inherit";
+    private bool coinBulk = true;
+    private bool trackCarried = true;
     private HashSet<string> activePacks = new();
     private Dictionary<string, string> usernames = new();
 
@@ -299,12 +325,20 @@
         tagline = Ctx.Campaign.Tagline;
         systemId = Ctx.Campaign.SystemId;
         rulesEnforcement = string.IsNullOrWhiteSpace(Ctx.Campaign.RulesEnforcement) ? "inherit" : Ctx.Campaign.RulesEnforcement;
+        coinBulk = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase);
+        trackCarried = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase);
         activePacks = PackSelection.Selected(Ctx.Campaign.Choice(), Registry.GetPacks(Ctx.Campaign.SystemId));
 
         usernames = await MemberNames.LoadAsync(UserRepo, Ctx.Campaign);
     }
 
     private bool IsOwner => Ctx.Campaign.OwnerId == Ctx.UserId;
+
+    /// <summary>The switch for the carried weight is offered only where the system tracks one.</summary>
+    private bool ShowsCarried => Ctx.System?.SheetRules?.Inventory is { } inventory && (inventory.Weight != null || !string.IsNullOrWhiteSpace(inventory.Capacity) || inventory.Encumbered != null);
+
+    /// <summary>The switch for the Bulk of coins is offered only where the system has coins to weigh.</summary>
+    private bool ShowsCoinBulk => Ctx.System?.SheetRules?.Inventory?.Coins != null;
 
     // The owner is the GM; anyone else holding the GM role is a co-GM.
     private string RoleLabel(CampaignRole role, bool isOwner) => role switch
@@ -342,16 +376,57 @@
         var newTagline = CampaignDocument.CleanTagline(tagline);
         var newSystemId = systemId;
         var newEnforcement = rulesEnforcement == "inherit" ? null : rulesEnforcement;
+        var coinsShown = ShowsCoinBulk;
+        var coinsOn = coinBulk;
+        var carriedShown = ShowsCarried;
+        var carriedOn = trackCarried;
+        // What the STORED campaign had, read inside the change: this page may be stale (a second GM tab), and the sheets must follow what really changed.
+        HashSet<string>? offBefore = null;
+        string? systemBefore = null;
+        settleFailures = 0;
         try
         {
             await ChangeAsync(campaign =>
             {
+                offBefore = campaign.RulesOff.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                systemBefore = campaign.SystemId;
                 campaign.Name = newName;
                 campaign.Description = newDescription;
                 campaign.Tagline = newTagline;
                 campaign.SystemId = newSystemId;
                 campaign.RulesEnforcement = newEnforcement;
-            }, L["Common.Saved"]);
+                // The coin choice is kept while the whole weight is off (it has no effect then, and comes back when the weight does).
+                if (coinsShown)
+                {
+                    campaign.RulesOff.RemoveAll(k => string.Equals(k, Codex.Rules.HouseRules.CoinBulk, StringComparison.OrdinalIgnoreCase));
+                    if (!coinsOn) campaign.RulesOff.Add(Codex.Rules.HouseRules.CoinBulk);
+                }
+
+                if (carriedShown)
+                {
+                    campaign.RulesOff.RemoveAll(k => string.Equals(k, Codex.Rules.HouseRules.CarriedWeight, StringComparison.OrdinalIgnoreCase));
+                    if (!carriedOn) campaign.RulesOff.Add(Codex.Rules.HouseRules.CarriedWeight);
+                }
+            }, L["Common.Saved"], async updated =>
+            {
+                // A switched-off (or back on) rule changes what each sheet derives from its load, and the Encumbered condition is stored on the sheet: settle every actor now.
+                if (offBefore != null && updated.SystemId == systemBefore && !offBefore.SetEquals(updated.RulesOff))
+                {
+                    try
+                    {
+                        // The running table first: what it works out while the sheets are settled must already be the new rules.
+                        await RuntimeManager.ApplyRulesOffAsync(updated, Ctx.Access);
+                        await SettleActorsAsync(updated);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The setting is stored; only the sheets are left as they were. Say so rather than fail the save.
+                        Logger.LogWarning(ex, "Could not apply the changed house rules to the table and the sheets of campaign {CampaignId}", updated.Id);
+                        settleFailures = Math.Max(settleFailures, 1);
+                    }
+                }
+            });
+            if (settleFailures > 0) Ctx.Notify(Flash.Error(L["Campaign.Settings.SettleFailed", settleFailures]));
         }
         catch (Exception ex) when (ex is InvalidOperationException or LocalizedException { Key: "Campaign.SystemMissing" })
         {
@@ -359,14 +434,54 @@
         }
     }
 
+    /// <summary>Works out again what every actor of the campaign derives from its load, after the campaign's switched-off rules changed, and saves the ones whose sheet changed
+    /// (the stored Encumbered condition). The resolver is built from the stored campaign (it carries the new rules; nothing is cached across loads). A table that is running takes
+    /// the save through the runtime like any sheet save, so it keeps its live state.</summary>
+    private async Task SettleActorsAsync(CampaignDocument updated)
+    {
+        if (Ctx.System == null) return;
+        var system = Ctx.System;
+        var campaignResolver = await CachedEntryResolver.LoadAsync(Library, updated, Ctx.Access, system);
+        foreach (var actor in (await ActorRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList())
+        {
+            // One actor that cannot be read or saved (a store error, a timeout) must not stop the others; the GM is told how many were left.
+            try
+            {
+                // The sheet as stored, which a running table merges the change against; the settle works on the actor's own copy.
+                var baseline = CloneSheet(actor.Sheet);
+                // A vault character carries entries of its own, which no pack has: its sheet is read with them, as its page reads it.
+                var resolver = actor.Carried.Count == 0 ? campaignResolver
+                    : await CachedEntryResolver.LoadAsync(Library, updated, Ctx.Access, system, actor.Carried.Select(c => c.ToEntry(system.Id)));
+                Codex.Rules.SheetRuleEngine.SettleCarried(system, resolver, actor.Sheet);
+                if (DerivedOf(baseline) == DerivedOf(actor.Sheet)) continue;
+                if (!await RuntimeManager.TrySaveActorAsync(actor, baseline, Ctx.Access, system)) settleFailures++;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning(ex, "Could not settle the carried load of actor {ActorId} after the house rules changed", actor.Id);
+                settleFailures++;
+            }
+        }
+    }
+
+    private int settleFailures;
+
+    private static string DerivedOf(IReadOnlyDictionary<string, object> sheet) => string.Join("|", Codex.Rules.SheetRuleEngine.RawList(sheet, Codex.Rules.SheetModel.DerivedConditionsKey));
+
+    /// <summary>A copy of a sheet whose lists are copies too, so working one out cannot change the other.</summary>
+    private static Dictionary<string, object> CloneSheet(Dictionary<string, object> sheet) =>
+        sheet.ToDictionary(p => p.Key, p => p.Value is List<object> list ? (object)list.ToList() : p.Value);
+
     /// <summary>Writes a DM-only change and, once it is stored, says <paramref name="done"/> and reloads. A role taken away
     /// since the page loaded is refused by the store; <see cref="CampaignContext.WithCurrentRoleAsync"/> says so instead.</summary>
-    private async Task ChangeAsync(Action<CampaignDocument> mutate, string done)
+    private async Task ChangeAsync(Action<CampaignDocument> mutate, string done, Func<CampaignDocument, Task>? stored = null)
     {
         try
         {
-            if (await Ctx.WithCurrentRoleAsync(() => CampaignRepo.UpdateAsDmAsync(Ctx.Access, mutate)))
+            CampaignDocument? updated = null;
+            if (await Ctx.WithCurrentRoleAsync(async () => updated = await CampaignRepo.UpdateAsDmAsync(Ctx.Access, mutate)))
             {
+                if (stored != null && updated != null) await stored(updated);
                 Ctx.Notify(Flash.Success(done));
                 await Ctx.ReloadAsync();
             }

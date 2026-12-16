@@ -53,15 +53,20 @@ actorFields:
   - { key: faithTaboos, label: Taboos,      type: LongText, category: Faith, description: "What the faith forbids, in your own words." }
   - { key: armorClass,  label: Armor Class, type: Number,          defaultValue: 10, category: Combat }
   - { key: ancestrySpeed, label: Ancestry speed, type: Number,     defaultValue: 0, category: Combat, description: "Copied from your ancestry when you choose it, in feet; 0 when the ancestry gives none (the speed is then 25)." }
-  # What the ancestry's box prints besides its numbers (rules entry `ancestry-entries`: Size, Languages), copied once when the ancestry is chosen (sheetRules.inherits). The size is shown and has no effect on the sheet's numbers.
+  # What the ancestry's box prints besides its numbers (rules entry `ancestry-entries`: Size, Languages), copied once when the ancestry is chosen (sheetRules.inherits). The size feeds the Bulk rules (sheetRules.inventory.sizes); the rest is shown.
   # The picks of languages beyond the fixed ones are free text: the sheet has no list of the book's languages (the pack holds none), so it shows how many may be chosen (the derived value `languagesToChoose`) and checks neither the names nor the count.
   # The size is a dropdown so it is shown by name in the reader's language (the translation files word each option). The ancestry's own number of extra languages is a field only because the formula of `languagesToChoose` reads it
   # (a formula reads fields); the number to read is `languagesToChoose` (the ancestry's extra languages and a positive Intelligence modifier). The fixed languages are a tag list of the pack's own words (lowercase, as the pack writes them): a tag
   # list is one text box, which has no label per word, so they are not translated.
-  - { key: ancestrySize,  label: Size, type: Dropdown, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], category: General, description: "Copied from your ancestry when you choose it. Shown only: no rule of the sheet changes with size." }
+  - { key: ancestrySize,  label: Size, type: Dropdown, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], category: General, description: "Copied from your ancestry when you choose it. It changes how much you can carry (see Gear): larger sizes carry more, Tiny less." }
   - { key: ancestryLanguages, label: Languages, type: TagList, category: General, description: "The languages every member of your ancestry speaks, copied when you choose it." }
   - { key: ancestryExtraLanguages, label: Ancestry's extra languages, type: Number, defaultValue: 0, category: General, description: "Copied from your ancestry when you choose it: the languages it lets you choose, before your Intelligence modifier. It is part of Languages to choose, which is the number to read." }
   - { key: chosenLanguages, label: Chosen languages, type: TagList, category: General, description: "The languages you chose beyond your ancestry's. Typed in: the sheet shows how many you may choose (Languages to choose) and checks neither the names nor how many you typed." }
+  # The coins carried (sheetRules.inventory.coins adds up their Bulk). The sheet's inventory is a tab of its own, not a category, so these sit in a "Gear" group of the fields tab, named as the inventory is.
+  - { key: cp, label: Copper,   type: Number, defaultValue: 0, min: 0, category: Gear }
+  - { key: sp, label: Silver,   type: Number, defaultValue: 0, min: 0, category: Gear }
+  - { key: gp, label: Gold,     type: Number, defaultValue: 0, min: 0, category: Gear }
+  - { key: pp, label: Platinum, type: Number, defaultValue: 0, min: 0, category: Gear }
 
 fieldRoles:
   level: level
@@ -779,7 +784,7 @@ sheetRules:
         - { key: lvl20,    label: Level 20, level: 20, free: 4 }
 
   # Choosing an ancestry copies its speed onto the sheet once; the character's speed reads it. Only the ancestry's own number: a heritage's or a feat's change to it is not modelled.
-  # Its size (text), its fixed languages (a list) and the number of languages it lets a character choose are copied the same way (rules entry `ancestry-entries`); the size is shown only.
+  # Its size (text), its fixed languages (a list) and the number of languages it lets a character choose are copied the same way (rules entry `ancestry-entries`); the size feeds the Bulk rules (inventory.sizes), the rest is shown only.
   inherits:
     - field: ancestry
       appliedKey: ancestryApplied
@@ -795,12 +800,25 @@ sheetRules:
     # counted, then divided), a negligible or missing Bulk counts nothing. A quantity multiplies the Bulk of one.
     # Carrying more than 5 plus the Strength modifier makes the character encumbered (clumsy 1 and -10 feet to Speed, conditionEffects below); the sheet holds the condition by itself
     # while the load is over that, and not at exactly that. More than 10 plus the Strength modifier cannot be carried, and the sheet says so. Both read the Strength modifier with boosts.
-    # Not done: the Bulk of coins (`bulk-of-coins`: the sheet keeps no coin count), the Bulk conversions of other sizes (`bulk-conversions-for-different-sizes`), negligible items
-    # carried "in vast numbers" (the GM's call) and the 5-foot floor of a Speed with a penalty.
+    # Coins (`bulk-of-coins`): the four coin fields above are added together whatever the denomination, and every 1000 coins weigh 1 Bulk, rounded down (999 coins are 0, 1999 are 1).
+    # Coins are not items: they never count as light items and a size does not convert them. A table can switch coin Bulk off, or all carried Bulk, in the campaign settings (house rules).
+    # Sizes (`bulk-conversions-for-different-sizes`): the character's `ancestrySize` changes the limits (both the encumbered limit and the most carried are multiplied, rounded down) and
+    # converts what each item prints before the light items are divided. An item at or below `negligible` counts nothing, above that and at or below `light` it is one light item, above
+    # `light` it counts as printed; `L` is below every number. So a Large character counts L as nothing and a 1-Bulk item as light; Huge, 1 as nothing and 2 as light; Gargantuan, 2 as
+    # nothing and 4 as light. Tiny has no thresholds: the dash counts as a light item instead of nothing, and its limits are halved. Small, Medium, empty or any other value change nothing; an ancestry whose size is not a single option (two sizes to pick from) counts as standard until the player picks one.
+    # Not done: negligible items carried "in vast numbers" (the GM's call) and the 5-foot floor of a Speed with a penalty.
     weight: { property: bulk, light: { value: L, per: 10 }, negligible: ["—", "-"] }
     weightUnit: Bulk
     capacity: "10 + mod(str)"
     encumbered: { above: "5 + mod(str)", condition: Encumbered }
+    coins: { fields: [cp, sp, gp, pp], per: 1000 }
+    sizes:
+      field: ancestrySize
+      by:
+        Tiny:       { limit: 0.5, negligibleAsLight: true }
+        Large:      { limit: 2, light: 1, negligible: L }
+        Huge:       { limit: 4, light: 2, negligible: 1 }
+        Gargantuan: { limit: 8, light: 4, negligible: 2 }
 
   # Armor: its base and Dexterity up to its cap, then the rank in what is worn (the armor list below).
   armorClass:

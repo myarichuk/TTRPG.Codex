@@ -1271,7 +1271,37 @@ else
         _ => L["Actor.Sheet.VisLabelHidden"]
     };
 
-    protected override async Task OnParametersSetAsync() => await ReloadAsync();
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!subscribedToRules)
+        {
+            RuntimeManager.RulesChanged += OnRulesChanged;
+            subscribedToRules = true;
+        }
+
+        await ReloadAsync();
+    }
+
+    private bool subscribedToRules;
+
+    /// <summary>The GM switched a house rule while this page was open: the sheet is worked out again under the new set, so a save does not write back what the old one derived.</summary>
+    private void OnRulesChanged(string campaignId, IReadOnlyCollection<string> rulesOff)
+    {
+        if (Vault || campaign?.Id != campaignId) return;
+        (resolver as CachedEntryResolver)?.UseRulesOff(rulesOff);
+        InvokeAsync(() =>
+        {
+            Reevaluate();
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>Before a save works the sheet out: takes the campaign's switched-off rules as stored now, for a page opened before the GM changed them (and one whose circuit missed the notice).</summary>
+    private async Task RefreshRulesOffAsync()
+    {
+        if (Vault || campaign == null || resolver is not CachedEntryResolver cached) return;
+        if (await CampaignRepo.GetAsync(campaign.Id) is { } stored) cached.UseRulesOff(stored.RulesOff);
+    }
 
     private async Task ReloadAsync()
     {
@@ -2148,6 +2178,7 @@ else
         if (actor == null || access == null || campaign == null) return;
         flash = null; // a message from an earlier attempt must not outlive this one
         engine?.PruneChoices(editSheet, linkedSheets); // picks of an entry that left the sheet are dropped on save, not while it is being edited
+        await RefreshRulesOffAsync();
         Reevaluate();
         if (evaluation is { HasViolations: true })
         {
@@ -2277,7 +2308,11 @@ else
         }
     }
 
-    public void Dispose() => aiCall.Dispose();
+    public void Dispose()
+    {
+        if (subscribedToRules) RuntimeManager.RulesChanged -= OnRulesChanged;
+        aiCall.Dispose();
+    }
 
     // ---- Level up (U4): what the next level brings, from a copy of the sheet at that level, before it is taken. ----
 

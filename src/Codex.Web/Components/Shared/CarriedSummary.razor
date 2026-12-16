@@ -3,7 +3,10 @@
 
 @* What the character carries, over the inventory: the weight, and the limits the system names (the load above which a condition holds, and the most that can be
    carried). Plain data in, one line out, so the sheet page and a test draw the same words. *@
-<p class="small-muted mb-2" data-testid="inventory-weight" data-encumbered="@(Evaluation.IsEncumbered ? "true" : null)">@Line</p>
+@if (Evaluation.TracksCarried)
+{
+    <p class="small-muted mb-2" data-testid="inventory-weight" data-encumbered="@(Evaluation.IsEncumbered ? "true" : null)">@Line</p>
+}
 
 @code {
     [Parameter, EditorRequired] public SheetEvaluation Evaluation { get; set; } = null!;

@@ -271,6 +271,11 @@
   <data name="Campaign.Settings.Rules.Warn" xml:space="preserve"><value>Warn only: show problems, allow saving</value></data>
   <data name="Campaign.Settings.Rules.Off" xml:space="preserve"><value>Off: no checks</value></data>
   <data name="Campaign.Settings.Rules.Hint" xml:space="preserve"><value>Point buy, class spell lists, subclass and feat limits come from the system's rules. The GM can always save regardless.</value></data>
+  <data name="Campaign.Settings.CarriedWeight.Label" xml:space="preserve"><value>Track what characters carry</value></data>
+  <data name="Campaign.Settings.CarriedWeight.Hint" xml:space="preserve"><value>Off: no carried total, no limits and no encumbered condition at this table.</value></data>
+  <data name="Campaign.Settings.SettleFailed" xml:space="preserve"><value>Saved, but the carried load was not updated on {0, plural, one{# sheet} other{# sheets}}. Open them and save to fix it.</value></data>
+  <data name="Campaign.Settings.CoinBulk.Label" xml:space="preserve"><value>Coins count toward what is carried</value></data>
+  <data name="Campaign.Settings.CoinBulk.Hint" xml:space="preserve"><value>Off: coins weigh nothing at this table. It has no effect while carried weight is off.</value></data>
   <data name="Campaign.Settings.SaveDetails" xml:space="preserve"><value>Save details</value></data>
   <data name="Campaign.Settings.Cover.Title" xml:space="preserve"><value>Cover art</value></data>
   <data name="Campaign.Settings.Cover.Current" xml:space="preserve"><value>Current cover art</value></data>

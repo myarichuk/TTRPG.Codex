@@ -148,8 +148,10 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        if (Rules == null || Ctx.System == null || loadedFor == Ctx.Campaign.Id) return;
-        loadedFor = Ctx.Campaign.Id;
+        // Loaded again when the GM switched a house rule since (the moves below settle sheets under the resolver's rules).
+        var key = Ctx.Campaign.Id + "|" + string.Join(",", Ctx.Campaign.RulesOff.Order(StringComparer.OrdinalIgnoreCase));
+        if (Rules == null || Ctx.System == null || loadedFor == key) return;
+        loadedFor = key;
         resolver = await CachedEntryResolver.LoadAsync(Library, Ctx.Campaign, Ctx.Access, Ctx.System);
         browseType ??= Rules.Types.FirstOrDefault();
     }
@@ -219,7 +221,9 @@ else
     private void SettleLoad(ActorDocument actor)
     {
         if (resolver == null || Ctx.System == null) return;
-        SheetRuleEngine.SettleCarried(Ctx.System, resolver, actor.Sheet);
+        // A vault character carries entries of its own, which no pack has; its sheet is read with them.
+        IEntryResolver reading = actor.Carried.Count == 0 ? resolver : new WithProposed(resolver, actor.Carried.Select(c => c.ToEntry(Ctx.System.Id)).ToArray());
+        SheetRuleEngine.SettleCarried(Ctx.System, reading, actor.Sheet);
     }
 
     private async Task MoveAsync(ItemMove move, string itemName, string toName, Action done)

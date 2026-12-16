@@ -96,6 +96,8 @@ public sealed class ConsistencyService(ISystemCatalog catalog, CampaignLibrary l
             ?? brews?.FirstOrDefault(h => string.Equals(h.Type, type, StringComparison.OrdinalIgnoreCase) && string.Equals(h.EntryId, id, StringComparison.Ordinal))?.ToEntry();
 
         public IEnumerable<ContentEntry> Candidates(string type) => inner.Candidates(type);
+
+        public IReadOnlySet<string> RulesOff => inner.RulesOff;
     }
 
     private static void DmOnly(CampaignAccess access)

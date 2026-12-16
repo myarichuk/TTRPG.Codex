@@ -909,6 +909,8 @@ The items a sheet carries, stored under Key as `"item-id|qty:2,equipped:1"`. Ite
 | `weightUnit` | text (a number is text too) | The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone. |
 | `capacity` | text (a number is text too) | A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit. |
 | `encumbered` | [InventoryEncumbrance](#inventoryencumbrance) | A limit under Capacity: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is at or below it. None: nothing is derived from what is carried. |
+| `coins` | [InventoryCoins](#inventorycoins) | Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing. |
+| `sizes` | [InventorySizes](#inventorysizes) | How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs Weight (it converts the weights that item properties print as text). None (the default): every character carries by the same numbers. |
 | `runeType` | text (a number is text too) | The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the choice `rune.{id}` (`"ledge-axe\|equipped:1,rune.edge-1:1"`). While the item is equipped, the rune's `modifiers` reach the sheet as typed modifiers (on a weapon, `attack` and `damage` reach that weapon alone), its `extraDice` add copies of the weapon's damage dice, and its `slots`, `group` and `appliesTo` are checked. None: the item carries no runes. |
 
 ## InventoryWeightRules
@@ -938,6 +940,35 @@ A limit on what is carried that brings a condition (Encumbered).
 |---|---|---|
 | `above` | text (a number is text too) | A formula for the greatest weight carried without the condition ("5 + mod(str)"); carrying more brings it. A load of exactly this is not over it. Attribute scores in the formula are the character's totals. |
 | `condition` | text (a number is text too) | The condition that holds while the load is over the limit, as the system's `conditions` name it. Its modifiers and what it implies apply wherever conditions do; it is never stored, so it cannot be removed by hand, and a GM who also lists it by hand has it once. |
+
+## InventoryCoins
+
+The weight of coins (Coins). The coins of every field in Fields are added up whatever the denomination, divided by Per and rounded down, and that many whole units are added to what is carried. Coins are not items: they never join the light-item pool and size does not convert them.
+
+| Key | Type | What it is |
+|---|---|---|
+| `fields` | list of text (a number is text too) | The keys of the actor fields (Number) that hold a count of coins. |
+| `per` | whole number | How many coins make 1 unit of weight; 1 or more. Default 1000. |
+
+## InventorySizes
+
+How a character's size changes what it carries (Sizes). The size is the text of the actor field Field; a value that is empty, is not a key of By or no field holds is the standard size, which changes nothing and is never a problem.
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | The key of the actor field that holds the size (a dropdown, stored as the option name). |
+| `by` | map of [InventorySize](#inventorysize) | The conversions by size name, compared without regard to case. |
+
+## InventorySize
+
+What one size changes. Thresholds are ordered, not exact: an item whose printed weight is at or below Negligible counts nothing; above that and at or below Light it counts as one light item; above Light it counts as printed. A threshold is a number or the light word (below every number). All of it is done for each item before the light items are divided, so converted items join the light pool.
+
+| Key | Type | What it is |
+|---|---|---|
+| `limit` | number | What the encumbrance limit and the carrying capacity are multiplied by (0.5, 2, 4). The result is rounded down to a whole number. Default 1. |
+| `light` | text (a number is text too) | The greatest printed weight that counts as one light item. None: no item is converted to light by its number. |
+| `negligible` | text (a number is text too) | The greatest printed weight that counts as nothing. None: no number counts as nothing. |
+| `negligibleAsLight` | true or false | The weight words that count for nothing at the standard size (the dash) count as one light item instead. An empty or missing weight still counts nothing. |
 
 ## SkillRules
 
