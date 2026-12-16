@@ -5,8 +5,10 @@ namespace Codex.Rules;
 
 /// <summary>One condition that holds: its worked-out value (the stored number, or what a holder brings if that is higher; 1 for an unvalued one),
 /// whether the sheet holds it on its own, and the conditions that bring it. <see cref="Derived"/>: the sheet's own numbers bring it (carried Bulk over the
-/// limit, <see cref="InventoryRules.Encumbered"/>) and it is not listed: it has no <c>From</c>, no remove button, and ends when the numbers do.</summary>
-public sealed record HeldCondition(string Name, double Value, bool Listed, IReadOnlyList<string> From, bool Derived = false);
+/// limit, <see cref="InventoryRules.Encumbered"/>) and it is not listed: it has no <c>From</c>, no remove button, and ends when the numbers do.
+/// <see cref="Waived"/>: the GM set a derived condition aside on this sheet (<see cref="SheetModel.WaivedConditionsKey"/>); it is only returned when asked for
+/// (<c>includeWaived</c>), brings no modifiers and implies nothing, and <see cref="WaiveReason"/> is the GM's reason, or null.</summary>
+public sealed record HeldCondition(string Name, double Value, bool Listed, IReadOnlyList<string> From, bool Derived = false, bool Waived = false, string? WaiveReason = null);
 
 /// <summary>A valued condition lowered at a moment: its key, and the number it had and now has.</summary>
 public sealed record ConditionDrop(string Condition, string Key, int From, int To);
@@ -22,7 +24,13 @@ public static partial class SheetConditions
     /// implied ones in the order they are found. A condition's value is the highest of its own and what each holder brings, clamped to its maximum: the rules
     /// of the game count the highest and add nothing up. Names compare without regard to case.
     /// </summary>
-    public static IReadOnlyList<HeldCondition> Holding(SystemDefinition system, IReadOnlyDictionary<string, object> sheet)
+    /// <remarks>
+    /// <b>The one place a waive is applied</b> (docs/CONDITION_WAIVE_DESIGN.md). A derived condition the GM waived on this sheet never enters the list the effects
+    /// and <c>implies</c> are worked from, so it brings no modifiers and implies nothing wherever conditions are read. <paramref name="includeWaived"/> (only the lists
+    /// that draw conditions pass it) adds it back at the end, marked <see cref="HeldCondition.Waived"/>, when the numbers bring it now. A waive covers the derived source
+    /// only: one the GM also listed, or another condition implies, holds as usual.
+    /// </remarks>
+    public static IReadOnlyList<HeldCondition> Holding(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, bool includeWaived = false)
     {
         var listed = Listed(system, sheet);
         var held = new List<Held>();
@@ -36,9 +44,17 @@ public static partial class SheetConditions
 
         // What the sheet's own numbers bring (carried Bulk over the limit) holds like a listed condition, so what it implies is brought below; one the GM also
         // listed is already held (and stays removable), so it is not added again.
+        var waived = Waived(sheet);
+        var setAside = new List<string>();
         foreach (var name in DerivedNames(system, sheet))
         {
             if (Find(name) >= 0) continue;
+            if (waived.ContainsKey(name))
+            {
+                setAside.Add(name);
+                continue;
+            }
+
             var effect = EffectOf(system, name);
             held.Add(new Held(effect?.Name ?? name, effect is { } found ? ValueOf(found.Name, found.Effect, sheet) : 1, false, new List<string>(), true));
         }
@@ -94,7 +110,19 @@ public static partial class SheetConditions
             }
         }
 
-        return held.Select(h => new HeldCondition(h.Name, h.Value, h.Listed, h.From, h.Derived)).ToList();
+        var result = held.Select(h => new HeldCondition(h.Name, h.Value, h.Listed, h.From, h.Derived)).ToList();
+        if (!includeWaived) return result;
+        // Shown, not held: the value is what it would be at, for the chip's wording only.
+        foreach (var name in setAside)
+        {
+            if (Find(name) >= 0) continue;
+            var effect = EffectOf(system, name);
+            var reason = waived.GetValueOrDefault(name);
+            result.Add(new HeldCondition(effect?.Name ?? name, effect is { } found ? ValueOf(found.Name, found.Effect, sheet) : 1, false, Array.Empty<string>(), true, true,
+                string.IsNullOrEmpty(reason) ? null : reason));
+        }
+
+        return result;
     }
 
     /// <summary>The conditions the sheet's rules derived from its own numbers (<see cref="SheetModel.DerivedConditionsKey"/>), as the system names them. Only the

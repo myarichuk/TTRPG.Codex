@@ -1782,6 +1782,10 @@ a.table-name:hover { text-decoration-color: currentColor; }
 }
 .cond-chip .cx-btn { min-height: 26px; min-width: 26px; }
 .cond-chip .cx-rune { min-width: 26px; }
+/* A condition the GM set aside: struck through and said in words ("waived"), so it reads as set aside, not gone. */
+.cond-waived { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.8; }
+.cond-reason { font-weight: 400; font-size: var(--fs-sm, 0.85em); overflow-wrap: anywhere; }
+.cond-waive-form { font-weight: 400; }
 .turn-banner { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 5; }
 .avatar.token { width: 56px; height: 56px; font-size: var(--fs-lg); border-radius: 50%; border: 3px solid var(--kind, var(--border-strong)); box-shadow: var(--frame), var(--shadow-1); object-fit: cover; }
 .participant .hp-bar.hp-numbered { margin-top: var(--space-3); }

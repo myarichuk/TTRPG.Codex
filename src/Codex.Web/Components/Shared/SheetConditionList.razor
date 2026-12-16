@@ -1,20 +1,32 @@
 @using Codex.Plugin.Abstractions
 
 @* The conditions and spell effects that hold on a sheet, as chips. One a GM listed (and that has no value) has a remove button when the viewer may set conditions. One another condition brings
-   says what brings it, and one the sheet's own numbers bring (carried Bulk over the limit) says so; neither has a button, since each ends when its source does. *@
+   says what brings it, and one the sheet's own numbers bring (carried Bulk over the limit) says so; neither has a button, since each ends when its source does. A derived one the GM
+   set aside (waived) is still drawn, marked "waived" with the GM's reason, and brings nothing; the GM gets "Waive" on a derived one and "Lift waive" on a waived one, and a player gets
+   neither. A condition set by hand shows the reason it was set for. *@
 <ul class="cond-strip list-unstyled mb-2 mt-0" aria-label="@L["Actor.Sheet.Conditions"]">
     @foreach (var line in Lines)
     {
         var shown = Definition.DisplayCondition(line.Name);
         var said = line.Value is { } level ? L["Combat.ConditionValue", shown, level] : shown;
-        if (line.Derived) said = L["Combat.Condition.FromCarried", said];
+        if (line.Waived) said = line.Reason is { Length: > 0 } why ? L["Combat.Condition.WaivedBecause", said, why] : L["Combat.Condition.Waived", said];
+        else if (line.Derived) said = L["Combat.Condition.FromCarried", said];
         else if (!line.Listed) said = L["Combat.Condition.ImpliedBy", said, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(Definition.DisplayCondition))];
-        <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name">
-            <bdi data-implied="@(line.Listed ? null : "true")" data-derived="@(line.Derived ? "true" : null)">@said</bdi>
+        <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name" data-waived="@(line.Waived ? "true" : null)">
+            <bdi class="@(line.Waived ? "cond-waived" : null)" data-implied="@(line.Listed ? null : "true")" data-derived="@(line.Derived ? "true" : null)">@said</bdi>
+            @if (!line.Waived && line.Listed && line.Reason is { Length: > 0 } reason)
+            {
+                <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><bdi>@reason</bdi></span>
+            }
             @if (CanSet && line.Value == null && line.Listed)
             {
                 var removed = line.Name;
                 <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@L["Actor.Sheet.ConditionRemove", shown]" data-testid="sheet-condition-remove" OnClick="() => OnRemove.InvokeAsync(removed)" />
+            }
+            @if (CanWaive && line.Derived && !line.Listed)
+            {
+                var waived = line.Name;
+                <WaiveControl Condition="@shown" Actor="@ActorName" Waived="line.Waived" OnWaive="why => OnWaive.InvokeAsync((waived, why))" OnLift="() => OnLift.InvokeAsync(waived)" />
             }
         </li>
     }
@@ -28,6 +40,18 @@
     /// <summary>Whether the viewer may set conditions on this sheet (the GM, off a live table).</summary>
     [Parameter] public bool CanSet { get; set; }
 
+    /// <summary>Whether the viewer may waive and lift a derived condition: the GM, at a live table or off it.</summary>
+    [Parameter] public bool CanWaive { get; set; }
+
+    /// <summary>The creature's name, for the waive buttons' accessible names.</summary>
+    [Parameter] public string ActorName { get; set; } = string.Empty;
+
     /// <summary>A listed condition's remove button: the condition as the system names it.</summary>
     [Parameter] public EventCallback<string> OnRemove { get; set; }
+
+    /// <summary>The GM waived a derived condition: its name as the system names it, and the reason typed (null for none).</summary>
+    [Parameter] public EventCallback<(string Condition, string? Reason)> OnWaive { get; set; }
+
+    /// <summary>The GM lifted the waive of a derived condition.</summary>
+    [Parameter] public EventCallback<string> OnLift { get; set; }
 }

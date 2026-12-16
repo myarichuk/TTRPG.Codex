@@ -291,8 +291,10 @@ public sealed record StabilizeCommand(string ActorId, string SourceId) : IUndoab
 }
 
 /// <summary>Raises or lowers a valued condition's value (Exhaustion 3, frightened 2) within 0 and its maximum. It holds while the value is above 0 and
-/// is never stored as a status. The exhaustion condition keeps its own level and its death at the top (<c>vitals.exhaustion</c>), and its log lines.</summary>
-public sealed record AdjustConditionCommand(string ActorId, string Condition, int Delta) : IUndoableCommand
+/// is never stored as a status. The exhaustion condition keeps its own level and its death at the top (<c>vitals.exhaustion</c>), and its log lines.
+/// <paramref name="Reason"/> (optional, cleaned as <see cref="SheetConditions.CleanReason"/>) is kept on the sheet (<see cref="SheetModel.ConditionReasonsKey"/>) when this
+/// raises the condition from 0, and forgotten when the level reaches 0 again; a later raise keeps the reason it started with.</summary>
+public sealed record AdjustConditionCommand(string ActorId, string Condition, int Delta, string? Reason = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -307,9 +309,15 @@ public sealed record AdjustConditionCommand(string ActorId, string Condition, in
         _exhaustion = Codex.Rules.VitalsHandlers.IsExhaustion(runtime.System, Condition);
         if (runtime.GetEntity(ActorId) is { } e)
         {
+            var key = TableRules.ValuedKeyOf(runtime.System, Condition);
+            var was = key != null && e.Has<ResourcePoolComponent>() ? e.Get<ResourcePoolComponent>().Get(key) : 0;
             _outcome = TableRules.AdjustCondition(runtime, ActorId, e, Condition, Delta);
+            if (_outcome is { } o && key != null) _startedWithReason = TableRules.NoteReason(runtime, ActorId, o.Name, was, o.Level, Reason, restate: Delta == 0);
         }
     }
+
+    // The reason kept for the condition when this raised it from nothing; null otherwise.
+    private string? _startedWithReason;
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
@@ -318,7 +326,10 @@ public sealed record AdjustConditionCommand(string ActorId, string Condition, in
         if (_outcome is not { } o) message = _exhaustion ? EventMessage.Of("Exhaustion.Failed", name) : EventMessage.Of("Condition.Failed", name, EventTerm.Condition(Condition));
         else if (_exhaustion) message = o.Died ? EventMessage.Of("Exhaustion.Died", name) : o.Level == 0 ? EventMessage.Of("Exhaustion.None", name) : EventMessage.Of("Exhaustion.Level", name, o.Level);
         else message = o.Level == 0 ? EventMessage.Of("Condition.None", name, EventTerm.Condition(o.Name)) : EventMessage.Of("Condition.Level", name, EventTerm.Condition(o.Name), o.Level);
-        return SessionEvent.From(UndoKind, new[] { message }, new[] { ActorId });
+        // The reason is said once, when the condition starts with it (or is given one): the line that raised it from nothing. The death of exhaustion says it too.
+        var parts = new List<EventMessage> { message };
+        if (_outcome is { Level: > 0 } && _startedWithReason is { } why) parts.Add(EventMessage.Of("Condition.Reason", why));
+        return SessionEvent.From(UndoKind, parts, new[] { ActorId });
     }
 }
 
@@ -371,8 +382,11 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 /// already under (B6). <paramref name="AnchorActorId"/> is whose turn ticks the duration down -
 /// usually the affected actor itself, but a DM-applied hazard might anchor to its source instead.
 /// <paramref name="Rounds"/> below one means the effect lasts until it is removed. <paramref name="HeldBy"/> names the creature
-/// whose concentration keeps it up (R4): it gets the system's concentration condition, and the effect ends when that does.</summary>
-public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null) : IUndoableCommand
+/// whose concentration keeps it up (R4): it gets the system's concentration condition, and the effect ends when that does.
+/// <paramref name="Reason"/> is an optional short text for why it was set ("Fairy curse"), cleaned to one line of at most <see cref="SheetConditions.MaxReasonLength"/> characters
+/// (<see cref="SheetConditions.CleanReason"/>) and kept on the effect, so it goes when the effect does, whatever ends it.</summary>
+public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null,
+    string? Reason = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = string.IsNullOrEmpty(HeldBy) || HeldBy == ActorId ? new[] { ActorId } : new[] { ActorId, HeldBy };
 
@@ -384,7 +398,7 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
         {
             var concentration = TableRules.ConcentrationCondition(runtime);
             var holder = concentration != null && !string.IsNullOrEmpty(HeldBy) ? runtime.GetEntity(HeldBy) : null;
-            runtime.World.AddStatus(e, EffectId, SourceId, Rounds, Expiry, AnchorActorId, holder != null ? HeldBy : null);
+            runtime.World.AddStatus(e, EffectId, SourceId, Rounds, Expiry, AnchorActorId, holder != null ? HeldBy : null, Reason);
             if (holder is { } concentrating && !TableRules.IsConcentrating(runtime, concentrating))
             {
                 runtime.World.AddStatus(concentrating, concentration!, "concentrating", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, HeldBy!);
@@ -410,6 +424,7 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
             parts.Add(EventMessage.Of("Concentration.Holds", runtime.ActorTerm(HeldBy)));
         }
 
+        if (SheetConditions.CleanReason(Reason) is { } why) parts.Add(EventMessage.Of("Condition.Reason", why));
         return SessionEvent.From("StatusEffect", parts, string.IsNullOrEmpty(HeldBy) ? new[] { ActorId } : new[] { ActorId, HeldBy });
     }
 }
@@ -481,6 +496,8 @@ public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId) 
                 if (own.Count == 0) doc.Sheet.Remove(SheetModel.ConditionsKey);
                 else doc.Sheet[SheetModel.ConditionsKey] = own.Cast<object>().ToList();
                 runtime.SheetKeyWritten(ActorId, SheetModel.ConditionsKey);
+                // The reason it was set for goes with it.
+                if (SheetConditions.ClearReason(doc.Sheet, EffectId)) runtime.SheetKeyWritten(ActorId, SheetModel.ConditionReasonsKey);
             }
         }
     }

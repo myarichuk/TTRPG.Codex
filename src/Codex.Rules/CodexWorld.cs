@@ -52,7 +52,7 @@ public sealed class CodexWorld : IDisposable
     /// the actor named by <paramref name="anchorId"/>; a round count below one means the effect
     /// lasts until it is removed.
     /// </summary>
-    public void AddStatus(Entity entity, string effectId, string sourceId, int roundsRemaining, EffectExpiry expiry, string anchorId, string? heldBy = null)
+    public void AddStatus(Entity entity, string effectId, string sourceId, int roundsRemaining, EffectExpiry expiry, string anchorId, string? heldBy = null, string? reason = null)
     {
         if (!entity.Has<ActiveEffectsComponent>())
         {
@@ -60,7 +60,7 @@ public sealed class CodexWorld : IDisposable
         }
 
         var rounds = roundsRemaining < 1 ? ActiveEffect.Indefinite : roundsRemaining;
-        entity.Get<ActiveEffectsComponent>().Effects.Add(new ActiveEffect(effectId, sourceId, rounds, expiry, anchorId, string.IsNullOrEmpty(heldBy) ? null : heldBy));
+        entity.Get<ActiveEffectsComponent>().Effects.Add(new ActiveEffect(effectId, sourceId, rounds, expiry, anchorId, string.IsNullOrEmpty(heldBy) ? null : heldBy, SheetConditions.CleanReason(reason)));
     }
 
     /// <summary>

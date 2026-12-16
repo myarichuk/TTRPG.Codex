@@ -176,7 +176,9 @@ public class CarriedBulkTests : ComponentTestBase
         var derived = Assert.Single(cut.FindAll("[data-derived='true']"));
         Assert.Equal("Encumbered", derived.GetAttribute("data-effect-id"));
         Assert.Equal("Encumbered, from what is carried", derived.GetAttribute("aria-label"));
-        Assert.Empty(derived.QuerySelectorAll("button"));
+        // No remove button: the GM can only waive it (the one button there is), see ConditionWaiveComponentTests.
+        var buttons = derived.QuerySelectorAll("button");
+        Assert.Equal("condition-waive", Assert.Single(buttons).GetAttribute("data-testid"));
         Assert.Equal("Clumsy 1, from Encumbered", cut.Find("[data-effect-id='Clumsy']").GetAttribute("aria-label"));
     }
 

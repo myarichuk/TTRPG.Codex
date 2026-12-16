@@ -141,6 +141,13 @@
                 <option value="@EffectExpiry.StartOfTurn">@L["Combat.StartOfTurn"]</option>
             </select>
         </div>
+        <div>
+            <label for="cond-reason-@ActorId" class="field-label">@L["Combat.Reason.Label"]</label>
+            <input id="cond-reason-@ActorId" class="field-input field-sm w-8" data-testid="condition-reason-input" maxlength="@SheetConditions.MaxReasonLength" autocomplete="off"
+                   aria-describedby="cond-reason-hint-@ActorId" value="@conditionReason"
+                   @oninput="e => conditionReason = e.Value?.ToString() ?? string.Empty" />
+            <div id="cond-reason-hint-@ActorId" class="field-hint">@L["Combat.Reason.Hint"]</div>
+        </div>
         @if (Vitals?.Concentration != null && Snapshot.Encounter is { } fight)
         {
             <div>
@@ -246,6 +253,7 @@
     private int rounds = 1;
     private EffectExpiry expiry = EffectExpiry.EndOfTurn;
     private string heldBy = string.Empty;
+    private string conditionReason = string.Empty;
     private int diceToSpend = 1;
 
     // The table's buttons name no source: the person who pressed one is not where the damage, healing or condition came from.
@@ -337,8 +345,11 @@
         // What is typed may be the name in the reader's language (the picker offers those): the rules know it by its own.
         var effectId = ConditionLines.Canonical(Definition, condition);
         var holder = heldBy;
+        // Why it was set ("Fairy curse"): optional, one short line; the command cleans it again.
+        var reason = SheetConditions.CleanReason(conditionReason);
         condition = string.Empty;
         heldBy = string.Empty;
+        conditionReason = string.Empty;
 
         // A valued condition is its value and never a status: adding it starts it at 1, and one already held is raised with +.
         if (ConditionLines.ValuedNamed(Definition, LiveSheet, effectId) is { } valued)
@@ -346,14 +357,16 @@
             var level = Pools.GetValueOrDefault(valued.Key);
             if (level > 0)
             {
+                // Already held: the level stays, but a reason typed is kept (set or replaced), through a change by nothing.
+                if (reason != null) await Send(new AdjustConditionCommand(ActorId, valued.Name, 0, reason));
                 await OnMessage.InvokeAsync(Flash.Info(L["Combat.ConditionHolds", Definition?.DisplayCondition(valued.Name) ?? valued.Name, level]));
                 return;
             }
 
-            await Send(new AdjustConditionCommand(ActorId, valued.Name, 1));
+            await Send(new AdjustConditionCommand(ActorId, valued.Name, 1, reason));
             return;
         }
 
-        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, rounds, expiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder));
+        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, rounds, expiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason));
     }
 }
