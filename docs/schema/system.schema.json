@@ -3710,6 +3710,14 @@
           "$ref": "#/$defs/InventoryEncumbrance",
           "description": "A limit under Capacity: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is at or below it. None: nothing is derived from what is carried."
         },
+        "coins": {
+          "$ref": "#/$defs/InventoryCoins",
+          "description": "Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing."
+        },
+        "sizes": {
+          "$ref": "#/$defs/InventorySizes",
+          "description": "How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs Weight (it converts the weights that item properties print as text). None (the default): every character carries by the same numbers."
+        },
         "runeType": {
           "type": [
             "string",
@@ -3789,6 +3797,81 @@
             "boolean"
           ],
           "description": "The condition that holds while the load is over the limit, as the system's `conditions` name it. Its modifiers and what it implies apply wherever conditions do; it is never stored, so it cannot be removed by hand, and a GM who also lists it by hand has it once."
+        }
+      },
+      "additionalProperties": false
+    },
+    "InventoryCoins": {
+      "description": "The weight of coins (Coins). The coins of every field in Fields are added up whatever the denomination, divided by Per and rounded down, and that many whole units are added to what is carried. Coins are not items: they never join the light-item pool and size does not convert them.",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The keys of the actor fields (Number) that hold a count of coins."
+        },
+        "per": {
+          "type": "integer",
+          "description": "How many coins make 1 unit of weight; 1 or more. Default 1000."
+        }
+      },
+      "additionalProperties": false
+    },
+    "InventorySizes": {
+      "description": "How a character's size changes what it carries (Sizes). The size is the text of the actor field Field; a value that is empty, is not a key of By or no field holds is the standard size, which changes nothing and is never a problem.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The key of the actor field that holds the size (a dropdown, stored as the option name)."
+        },
+        "by": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/InventorySize"
+          },
+          "description": "The conversions by size name, compared without regard to case."
+        }
+      },
+      "additionalProperties": false
+    },
+    "InventorySize": {
+      "description": "What one size changes. Thresholds are ordered, not exact: an item whose printed weight is at or below Negligible counts nothing; above that and at or below Light it counts as one light item; above Light it counts as printed. A threshold is a number or the light word (below every number). All of it is done for each item before the light items are divided, so converted items join the light pool.",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "number",
+          "description": "What the encumbrance limit and the carrying capacity are multiplied by (0.5, 2, 4). The result is rounded down to a whole number. Default 1."
+        },
+        "light": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The greatest printed weight that counts as one light item. None: no item is converted to light by its number."
+        },
+        "negligible": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The greatest printed weight that counts as nothing. None: no number counts as nothing."
+        },
+        "negligibleAsLight": {
+          "type": "boolean",
+          "description": "The weight words that count for nothing at the standard size (the dash) count as one light item instead. An empty or missing weight still counts nothing."
         }
       },
       "additionalProperties": false

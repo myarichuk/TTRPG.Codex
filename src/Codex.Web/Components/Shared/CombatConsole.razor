@@ -307,6 +307,7 @@ else
         if (!subscribedToManager)
         {
             RuntimeManager.RuntimeChanged += OnRuntimeChanged;
+            RuntimeManager.RulesChanged += OnRulesChanged;
             subscribedToManager = true;
         }
 
@@ -344,6 +345,20 @@ else
         SessionStatus.Live => L["Combat.Status.Live"],
         _ => L["Combat.Status.Completed"]
     };
+
+    /// <summary>The GM switched a house rule on or off: what this page worked out under the old set is worked out again under the new one.</summary>
+    private void OnRulesChanged(string campaignId, IReadOnlyCollection<string> rulesOff)
+    {
+        if (campaignId != CampaignId) return;
+        resolver?.UseRulesOff(rulesOff);
+        InvokeAsync(() =>
+        {
+            evaluations.Clear();
+            workedSheets.Clear();
+            printedNumbers.Clear();
+            StateHasChanged();
+        });
+    }
 
     /// <summary>A player's open table page attaches the moment the DM starts (or ends) the table.</summary>
     private void OnRuntimeChanged(string campaignId)
@@ -980,6 +995,7 @@ else
         if (subscribedToManager)
         {
             RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
+            RuntimeManager.RulesChanged -= OnRulesChanged;
         }
 
         await Task.CompletedTask;

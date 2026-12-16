@@ -9,4 +9,6 @@ public sealed class WithProposed(IEntryResolver inner, params ContentEntry[] ext
     public ContentEntry? Resolve(string type, string id) => extra.FirstOrDefault(e => e.Type == type && e.Id == id) ?? inner.Resolve(type, id);
 
     public IEnumerable<ContentEntry> Candidates(string type) => inner.Candidates(type).Concat(extra.Where(e => e.Type == type));
+
+    public IReadOnlySet<string> RulesOff => inner.RulesOff;
 }

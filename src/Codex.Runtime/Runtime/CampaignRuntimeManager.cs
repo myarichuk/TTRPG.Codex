@@ -62,6 +62,23 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
     public CampaignRuntime? TryGet(string campaignId) => _runtimes.GetValueOrDefault(campaignId);
 
+    /// <summary>Fires with the campaign id and its switched-off rules (<c>CampaignDocument.RulesOff</c>) after the GM changed them, so a page that already loaded the campaign's
+    /// rules (a sheet, the table console, the items page) takes the new set instead of working out the old rules until it is reloaded.</summary>
+    public event Action<string, IReadOnlyCollection<string>>? RulesChanged;
+
+    /// <summary>Tells the running table, and every open page, that the campaign's switched-off rules changed. The table's rules were loaded when it started, so its resolver is
+    /// built again from <paramref name="campaign"/> (the stored one, with the new set); a table started with no library has none to rebuild. Done before the actors are settled, so
+    /// what the table works out while they are is the new rules. The runtime reads its resolver afresh for each engine it builds, so work already under way finishes on the old one.</summary>
+    public async Task ApplyRulesOffAsync(CampaignDocument campaign, CampaignAccess access)
+    {
+        if (TryGet(campaign.Id) is { System: { } system } runtime && runtime.Resolver is not NullEntryResolver && EntryResolvers != null)
+        {
+            runtime.Resolver = await EntryResolvers(campaign, access, system);
+        }
+
+        RulesChanged?.Invoke(campaign.Id, campaign.RulesOff.ToList());
+    }
+
     /// <summary>Starts a campaign's runtime if it isn't already running, hydrating it from every
     /// actor the DM can see (the runtime is server-authoritative and must never be visibility-
     /// filtered the way a player's own queries are). Only the DM can start a campaign - there is no

@@ -81,6 +81,10 @@ public class CampaignDocument
     /// uses the system's own setting; "strict", "warn" or "off" override it for this campaign.</summary>
     public string? RulesEnforcement { get; set; }
 
+    /// <summary>House rules: engine rules this campaign switched off, by key (<c>Codex.Rules.HouseRules</c>; <c>coinBulk</c> stops coins weighing anything, <c>carriedWeight</c> stops tracking what is carried at all: no total, limits or Encumbered).
+    /// Empty (the default, and every campaign stored before this existed): everything is on.</summary>
+    public List<string> RulesOff { get; set; } = new();
+
     /// <summary>Every user with access to this campaign, and what they can do here (1.4).</summary>
     public List<CampaignMember> Members { get; set; } = new();
 

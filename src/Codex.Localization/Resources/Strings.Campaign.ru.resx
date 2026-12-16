@@ -271,6 +271,11 @@
   <data name="Campaign.Settings.Rules.Warn" xml:space="preserve"><value>Только предупреждать: показывать проблемы, но разрешать сохранение</value></data>
   <data name="Campaign.Settings.Rules.Off" xml:space="preserve"><value>Выключено: без проверок</value></data>
   <data name="Campaign.Settings.Rules.Hint" xml:space="preserve"><value>Покупка очков, списки заклинаний классов, ограничения подклассов и черт берутся из правил системы. Мастер всегда может сохранить лист независимо от проверок.</value></data>
+  <data name="Campaign.Settings.CarriedWeight.Label" xml:space="preserve"><value>Учитывать, что несут персонажи</value></data>
+  <data name="Campaign.Settings.CarriedWeight.Hint" xml:space="preserve"><value>Выключено: за этим столом нет общего веса ноши, пределов и состояния перегрузки.</value></data>
+  <data name="Campaign.Settings.SettleFailed" xml:space="preserve"><value>Сохранено, но ноша не обновлена в {0, plural, one{# листе} few{# листах} many{# листах} other{# листах}}. Откройте листы и сохраните их, чтобы исправить.</value></data>
+  <data name="Campaign.Settings.CoinBulk.Label" xml:space="preserve"><value>Учитывать вес монет</value></data>
+  <data name="Campaign.Settings.CoinBulk.Hint" xml:space="preserve"><value>Выключено: за этим столом монеты ничего не весят. Не действует, пока учёт ноши выключен.</value></data>
   <data name="Campaign.Settings.SaveDetails" xml:space="preserve"><value>Сохранить сведения</value></data>
   <data name="Campaign.Settings.Cover.Title" xml:space="preserve"><value>Обложка</value></data>
   <data name="Campaign.Settings.Cover.Current" xml:space="preserve"><value>Текущая обложка</value></data>

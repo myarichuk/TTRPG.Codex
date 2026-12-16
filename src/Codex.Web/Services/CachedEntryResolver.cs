@@ -18,7 +18,10 @@ public sealed class CachedEntryResolver : IEntryResolver
     /// and id stands.</param>
     public static async Task<CachedEntryResolver> LoadAsync(CampaignLibrary library, CampaignDocument campaign, CampaignAccess access, SystemDefinition system, IEnumerable<ContentEntry>? extra = null)
     {
-        var resolver = new CachedEntryResolver();
+        var resolver = new CachedEntryResolver
+        {
+            RulesOff = campaign.RulesOff.Count == 0 ? HouseRules.None : new HashSet<string>(campaign.RulesOff, StringComparer.OrdinalIgnoreCase)
+        };
         var types = system.ActorFields.Where(f => f.Type == FieldType.EntityReference && f.TargetEntityType != null).Select(f => f.TargetEntityType!)
             .Concat(system.SheetRules?.Lists.Select(l => l.TargetEntityType) ?? Enumerable.Empty<string>())
             .Concat(system.SheetRules?.Inventory?.Types ?? Enumerable.Empty<string>())
@@ -51,6 +54,16 @@ public sealed class CachedEntryResolver : IEntryResolver
         }
 
         return resolver;
+    }
+
+    /// <summary>The campaign's switched-off rules (<see cref="CampaignDocument.RulesOff"/>), the same for every engine built on this resolver.</summary>
+    public IReadOnlySet<string> RulesOff { get; private set; } = HouseRules.None;
+
+    /// <summary>Takes the campaign's switched-off rules as they are now, for a page that loaded this resolver before the GM changed them. Every engine built on it reads the new set.</summary>
+    public void UseRulesOff(IEnumerable<string> off)
+    {
+        var set = new HashSet<string>(off, StringComparer.OrdinalIgnoreCase);
+        RulesOff = set.Count == 0 ? HouseRules.None : set;
     }
 
     public ContentEntry? Resolve(string type, string id) =>

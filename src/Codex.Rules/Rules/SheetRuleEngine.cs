@@ -9,6 +9,27 @@ public interface IEntryResolver
 {
     ContentEntry? Resolve(string type, string id);
     IEnumerable<ContentEntry> Candidates(string type);
+
+    /// <summary>The engine rules the campaign this resolver was built for has switched off (<see cref="HouseRules"/> keys). Empty: every rule is on. A resolver that wraps another
+    /// must forward it.</summary>
+    IReadOnlySet<string> RulesOff => HouseRules.None;
+}
+
+/// <summary>Engine rules a campaign may switch off at its table (<c>CampaignDocument.RulesOff</c>). Everything is on unless a key is named.</summary>
+public static class HouseRules
+{
+    /// <summary>The Bulk of coins (<see cref="InventoryRules.Coins"/>): off, coins weigh nothing.</summary>
+    public const string CoinBulk = "coinBulk";
+
+    /// <summary>All carried weight (<see cref="InventoryRules.Weight"/>, its limits and the condition <see cref="InventoryRules.Encumbered"/> names): off, nothing is worked out or shown.
+    /// Coins then count for nothing too.</summary>
+    public const string CarriedWeight = "carriedWeight";
+
+    /// <summary>No rule is off.</summary>
+    public static readonly IReadOnlySet<string> None = new HashSet<string>();
+
+    /// <summary>The keys of the rules a campaign can switch off.</summary>
+    public static readonly IReadOnlyList<string> All = new[] { CarriedWeight, CoinBulk };
 }
 
 /// <summary>A resolver that knows no entries - enough for <see cref="SheetRuleEngine.InitializeSheet"/>.</summary>
@@ -194,6 +215,10 @@ public sealed class SheetEvaluation
 
     /// <summary>What <see cref="Inventory"/> weighs, quantities counted.</summary>
     public double CarriedWeight { get; set; }
+
+    /// <summary>False when the campaign switched the carried weight off (<see cref="HouseRules.CarriedWeight"/>): <see cref="CarriedWeight"/> and the limits are not worked out and
+    /// nothing is shown. True otherwise.</summary>
+    public bool TracksCarried { get; set; } = true;
 
     /// <summary>How much the character can carry, when the system says (<see cref="InventoryRules.Capacity"/>).</summary>
     public long? CarryingCapacity { get; set; }

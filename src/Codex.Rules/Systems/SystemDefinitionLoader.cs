@@ -917,6 +917,63 @@ public static class SystemDefinitionLoader
                 }
             }
 
+            if (inventory.Coins is { } coins)
+            {
+                if (coins.Fields.Count == 0) yield return "sheetRules.inventory.coins.fields is required (the Number fields that hold the coins).";
+                if (coins.Per < 1) yield return "sheetRules.inventory.coins.per must be 1 or more.";
+                foreach (var key in coins.Fields)
+                {
+                    var field = definition.ActorFields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
+                    if (field == null) yield return $"sheetRules.inventory.coins.fields '{key}' is not an actor field.";
+                    else if (field.Type != FieldType.Number) yield return $"sheetRules.inventory.coins.fields '{key}' is not a Number field.";
+                }
+
+                if (inventory.Weight == null) yield return "sheetRules.inventory.coins needs sheetRules.inventory.weight (the text weights it adds to).";
+            }
+
+            if (inventory.Sizes is { } sizes)
+            {
+                if (inventory.Weight == null) yield return "sheetRules.inventory.sizes needs sheetRules.inventory.weight (the text weights it converts).";
+                if (string.IsNullOrWhiteSpace(sizes.Field)) yield return "sheetRules.inventory.sizes.field is required (the actor field that holds the size).";
+                else if (definition.ActorFields.FirstOrDefault(f => string.Equals(f.Key, sizes.Field, StringComparison.OrdinalIgnoreCase)) is not { } sizeField)
+                {
+                    yield return $"sheetRules.inventory.sizes.field '{sizes.Field}' is not an actor field.";
+                }
+                else if (sizeField.Type == FieldType.Dropdown && sizeField.Options is { Count: > 0 } sizeOptions)
+                {
+                    foreach (var name in sizes.By.Keys.Where(k => !sizeOptions.Contains(k?.Trim() ?? string.Empty, StringComparer.OrdinalIgnoreCase)))
+                    {
+                        yield return $"sheetRules.inventory.sizes.by '{name}' is not one of the options of the field '{sizes.Field}'.";
+                    }
+                }
+
+                foreach (var clash in sizes.By.Keys.GroupBy(k => k?.Trim() ?? string.Empty, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+                {
+                    yield return $"sheetRules.inventory.sizes.by names '{clash.Key}' more than once (names are compared without regard to case).";
+                }
+
+                if (sizes.By.Count == 0) yield return "sheetRules.inventory.sizes.by is required (the conversions, by size name).";
+                if (inventory.Weight is { Light: null } && sizes.By.Values.Any(s => s != null && (s.NegligibleAsLight || !string.IsNullOrWhiteSpace(s.Light))))
+                {
+                    yield return "sheetRules.inventory.sizes: light and negligibleAsLight need sheetRules.inventory.weight.light (the light items they turn items into).";
+                }
+
+                var lightWord = inventory.Weight?.Light?.Value?.Trim();
+                double? Threshold(string? text) =>
+                    lightWord != null && string.Equals(text?.Trim(), lightWord, StringComparison.OrdinalIgnoreCase) ? (double?)-1 // the light word is below every number, 0 included
+                    : double.TryParse(text?.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var n) && double.IsFinite(n) && n >= 0 ? (double?)n : null;
+                foreach (var (name, size) in sizes.By)
+                {
+                    if (size == null) { yield return $"sheetRules.inventory.sizes.by.{name} is empty."; continue; }
+                    if (!(size.Limit > 0) || !double.IsFinite(size.Limit)) yield return $"sheetRules.inventory.sizes.by.{name}.limit must be more than 0.";
+                    var light = Threshold(size.Light);
+                    var negligible = Threshold(size.Negligible);
+                    if (!string.IsNullOrWhiteSpace(size.Light) && light == null) yield return $"sheetRules.inventory.sizes.by.{name}.light '{size.Light}' is neither a number nor the light word.";
+                    if (!string.IsNullOrWhiteSpace(size.Negligible) && negligible == null) yield return $"sheetRules.inventory.sizes.by.{name}.negligible '{size.Negligible}' is neither a number nor the light word.";
+                    if (light is { } l && negligible is { } g && g >= l) yield return $"sheetRules.inventory.sizes.by.{name}.negligible must be below light.";
+                }
+            }
+
             if (inventory.Encumbered is { } encumbered)
             {
                 if (string.IsNullOrWhiteSpace(encumbered.Above)) yield return "sheetRules.inventory.encumbered.above is required (a formula such as \"5 + mod(str)\").";

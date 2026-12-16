@@ -1543,6 +1543,13 @@ public class InventoryRules
     /// at or below it. None: nothing is derived from what is carried.</summary>
     public InventoryEncumbrance? Encumbered { get; set; }
 
+    /// <summary>Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing.</summary>
+    public InventoryCoins? Coins { get; set; }
+
+    /// <summary>How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs <see cref="Weight"/> (it converts the weights that
+    /// item properties print as text). None (the default): every character carries by the same numbers.</summary>
+    public InventorySizes? Sizes { get; set; }
+
     /// <summary>The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the
     /// choice <c>rune.{id}</c> (<c>"ledge-axe|equipped:1,rune.edge-1:1"</c>). While the item is equipped, the rune's <c>modifiers</c> reach the sheet
     /// as typed modifiers (on a weapon, <c>attack</c> and <c>damage</c> reach that weapon alone), its <c>extraDice</c> add copies of the weapon's
@@ -1576,6 +1583,52 @@ public class InventoryLight
 
     /// <summary>How many light items make 1; 1 or more. Default 10.</summary>
     public int Per { get; set; } = 10;
+}
+
+/// <summary>
+/// The weight of coins (<see cref="InventoryRules.Coins"/>). The coins of every field in <see cref="Fields"/> are added up whatever the denomination, divided by <see cref="Per"/> and
+/// rounded down, and that many whole units are added to what is carried. Coins are not items: they never join the light-item pool and size does not convert them.
+/// </summary>
+public class InventoryCoins
+{
+    /// <summary>The keys of the actor fields (Number) that hold a count of coins.</summary>
+    public List<string> Fields { get; set; } = new();
+
+    /// <summary>How many coins make 1 unit of weight; 1 or more. Default 1000.</summary>
+    public int Per { get; set; } = 1000;
+}
+
+/// <summary>
+/// How a character's size changes what it carries (<see cref="InventoryRules.Sizes"/>). The size is the text of the actor field <see cref="Field"/>; a value that is empty, is not
+/// a key of <see cref="By"/> or no field holds is the standard size, which changes nothing and is never a problem.
+/// </summary>
+public class InventorySizes
+{
+    /// <summary>The key of the actor field that holds the size (a dropdown, stored as the option name).</summary>
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>The conversions by size name, compared without regard to case.</summary>
+    public Dictionary<string, InventorySize> By { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+/// <summary>
+/// What one size changes. Thresholds are ordered, not exact: an item whose printed weight is at or below <see cref="Negligible"/> counts nothing; above that and at or below
+/// <see cref="Light"/> it counts as one light item; above <see cref="Light"/> it counts as printed. A threshold is a number or the light word (below every number). All of it is
+/// done for each item before the light items are divided, so converted items join the light pool.
+/// </summary>
+public class InventorySize
+{
+    /// <summary>What the encumbrance limit and the carrying capacity are multiplied by (0.5, 2, 4). The result is rounded down to a whole number. Default 1.</summary>
+    public double Limit { get; set; } = 1;
+
+    /// <summary>The greatest printed weight that counts as one light item. None: no item is converted to light by its number.</summary>
+    public string? Light { get; set; }
+
+    /// <summary>The greatest printed weight that counts as nothing. None: no number counts as nothing.</summary>
+    public string? Negligible { get; set; }
+
+    /// <summary>The weight words that count for nothing at the standard size (the dash) count as one light item instead. An empty or missing weight still counts nothing.</summary>
+    public bool NegligibleAsLight { get; set; }
 }
 
 /// <summary>A limit on what is carried that brings a condition (<see cref="InventoryRules.Encumbered"/>).</summary>

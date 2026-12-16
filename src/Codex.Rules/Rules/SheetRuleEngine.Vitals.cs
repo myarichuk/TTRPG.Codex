@@ -71,14 +71,17 @@ public sealed partial class SheetRuleEngine
 
         // What it all weighs, and how much the character can carry (F24). The limits' formulas read the attribute totals (boosts and increases included), as the
         // armor strength check does, so they are right on a sheet no recompute has written the totals onto.
-        result.CarriedWeight = CarriedWeightOf(rules, result.Inventory, result.Warnings);
+        // A campaign that switched off the carried weight (HouseRules.CarriedWeight) has no total, no limits and no warning.
+        var tracked = TracksCarried;
+        result.TracksCarried = tracked;
+        result.CarriedWeight = tracked ? CarriedWeightOf(rules, result.Inventory, sheet, result.Warnings) : 0;
         // A system that names neither a text weight nor an encumbrance limit (srd5e) reads the sheet as stored, exactly as before.
         var limits = rules.Weight != null || rules.Encumbered != null ? WithAttributeTotals(sheet) : sheet;
-        if (rules.Encumbered is { Above.Length: > 0 } encumbrance)
+        if (tracked && rules.Encumbered is { Above.Length: > 0 } encumbrance)
         {
             try
             {
-                result.EncumberedAbove = EvaluateFormula(limits, FormulaContext(limits), encumbrance.Above);
+                result.EncumberedAbove = ScaledLimit(rules, limits, EvaluateFormula(limits, FormulaContext(limits), encumbrance.Above));
             }
             catch (Exception)
             {
@@ -86,11 +89,11 @@ public sealed partial class SheetRuleEngine
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(rules.Capacity))
+        if (tracked && !string.IsNullOrWhiteSpace(rules.Capacity))
         {
             try
             {
-                result.CarryingCapacity = EvaluateFormula(limits, FormulaContext(limits), rules.Capacity);
+                result.CarryingCapacity = ScaledLimit(rules, limits, EvaluateFormula(limits, FormulaContext(limits), rules.Capacity));
             }
             catch (Exception)
             {
