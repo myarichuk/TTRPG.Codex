@@ -41,6 +41,12 @@ public sealed class SheetKindDefinition
     /// <c>link('key', 'value')</c>. Links are one step deep and read only (docs/CREW_LINKS_DESIGN.md).</summary>
     public List<SheetLinkDefinition> Links { get; set; } = new();
 
+    /// <summary>Pools this kind has none of, that are paid from the sheet a link points to instead: <c>{ pool: heroPoints, link: owner }</c> (a companion spends its owner's
+    /// hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A <c>rerolls</c> entry that spends the pool is then offered
+    /// for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its
+    /// own is unchanged.</summary>
+    public List<SheetBorrowDefinition> Borrows { get; set; } = new();
+
     /// <summary>Fixed sets of keys (skills, actions), each key with its own fields and worked-out values.</summary>
     public List<KeyedListDefinition> KeyedLists { get; set; } = new();
     /// <summary>Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring.</summary>
@@ -68,6 +74,16 @@ public sealed class SheetLinkDefinition
 
     /// <summary>The link's name as the sheet shows it, also the name given to what it brings ("Composed (Crew)"); the key when empty.</summary>
     public string Label { get; set; } = string.Empty;
+}
+
+/// <summary>A pool a kind pays from a linked sheet (<c>borrows: [{ pool: heroPoints, link: owner }]</c>): the track's key, and the key of the link whose sheet holds it.</summary>
+public sealed class SheetBorrowDefinition
+{
+    /// <summary>Required: the key of a track of the linked kind (<c>heroPoints</c>), which this kind has no track of.</summary>
+    public string Pool { get; set; } = string.Empty;
+
+    /// <summary>Required: the key of one of this kind's <c>links</c> (<c>owner</c>); the actor it points to pays.</summary>
+    public string Link { get; set; } = string.Empty;
 }
 
 /// <summary>A section of a sheet's layout: a tab of its own, or with <see cref="Aside"/> a column shown beside every tab.</summary>

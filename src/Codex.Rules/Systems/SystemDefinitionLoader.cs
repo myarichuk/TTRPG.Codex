@@ -1720,6 +1720,25 @@ public static class SystemDefinitionLoader
                 else if (!definition.SheetKinds.Any(k => string.Equals(k.Kind, link.Kind, StringComparison.OrdinalIgnoreCase))) yield return $"{where}: '{link.Kind}' is not one of the system's sheet kinds.";
             }
 
+            var borrowed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var borrow in kind.Borrows)
+            {
+                var where = $"sheetKinds.{kind.Kind}.borrows ({borrow.Pool})";
+                if (string.IsNullOrWhiteSpace(borrow.Pool) || string.IsNullOrWhiteSpace(borrow.Link))
+                {
+                    yield return $"sheetKinds.{kind.Kind}.borrows: a borrow needs a pool and a link.";
+                    continue;
+                }
+
+                if (!borrowed.Add(borrow.Pool)) yield return $"{where}: the pool is borrowed twice.";
+                if (kind.Tracks.Any(t => t.Key == borrow.Pool)) yield return $"{where}: the kind has a track of its own by that name, so it borrows nothing.";
+                if (kind.Links.FirstOrDefault(l => l.Key == borrow.Link) is not { } through) yield return $"{where}: '{borrow.Link}' is not a link of {kind.Kind}.";
+                else if (definition.SheetKinds.FirstOrDefault(k => string.Equals(k.Kind, through.Kind, StringComparison.OrdinalIgnoreCase)) is { } lender && lender.Tracks.All(t => t.Key != borrow.Pool))
+                {
+                    yield return $"{where}: '{lender.Kind}', which the link points to, has no track called '{borrow.Pool}'.";
+                }
+            }
+
             foreach (var (at, formula) in KindFormulas(kind))
             {
                 foreach (System.Text.RegularExpressions.Match call in LinkCall.Matches(formula))

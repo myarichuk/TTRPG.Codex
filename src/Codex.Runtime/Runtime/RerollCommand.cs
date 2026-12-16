@@ -31,8 +31,23 @@ public static class Rerolls
         };
         if (!hasCheckDie) return Array.Empty<SystemRerollDefinition>();
         // Only what the actor's kind of sheet has to pay with: a monster has no hero points.
+        // A pool the kind borrows through a link (a companion's owner's hero points) counts, once the sheet names who it is borrowed from.
         var tracks = actorSheet == null ? null : SheetLayout.KindOf(system, actorSheet)?.Tracks.Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
-        return system.Rerolls.Where(r => r.Spend != null && (tracks == null || tracks.Contains(r.Spend.Track))).ToList();
+        return system.Rerolls.Where(r => r.Spend != null && (tracks == null || tracks.Contains(r.Spend.Track) || (actorSheet != null && LenderOf(system, actorSheet, r.Spend.Track, entry.ActorId) != null))).ToList();
+    }
+
+    /// <summary>The actor whose pool pays for <paramref name="track"/> on this sheet when the sheet's kind has no such track but borrows it (<c>borrows</c>): the id its link
+    /// stores. Null for a kind with a track of its own, one that does not borrow it, and a sheet whose link names nobody.</summary>
+    /// <param name="selfId">The borrower's own id: a link to itself lends nothing.</param>
+    /// <param name="sheetOf">Finds a sheet by actor id; with it, the linked actor must be of the kind the link declares (a link to a sheet of another kind lends nothing).</param>
+    public static string? LenderOf(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, string track, string? selfId = null,
+        Func<string, IReadOnlyDictionary<string, object>?>? sheetOf = null)
+    {
+        if (SheetLayout.KindOf(system, sheet) is not { } kind || kind.Tracks.Any(t => t.Key == track)) return null;
+        if (kind.Borrows.FirstOrDefault(b => b.Pool == track) is not { } borrow || SheetLinks.ActorId(sheet, borrow.Link) is not { } id || id == selfId) return null;
+        if (sheetOf == null) return id;
+        var declared = kind.Links.FirstOrDefault(l => l.Key == borrow.Link)?.Kind;
+        return sheetOf(id) is { } lent && SheetLayout.KindOf(system, lent) is { } lentKind && string.Equals(lentKind.Kind, declared, StringComparison.OrdinalIgnoreCase) ? id : null;
     }
 
     /// <summary>Whether this roll is the one that counts: a roll that was not rerolled does; of a roll and its reroll, the second does unless the reroll
@@ -92,9 +107,12 @@ public enum RerollFailure
 /// <param name="AsGm">Whether the one asking is the GM; otherwise only the actor's owner may, and never on a secret roll.</param>
 public sealed record RerollCommand(string ActorId, string EntryId, string RerollKey, string UserId, bool AsGm = false, IDiceSource? Dice = null) : IUndoableCommand
 {
-    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+    public IReadOnlyCollection<string> AffectedActorIds => _lenderId == null ? new[] { ActorId } : new[] { ActorId, _lenderId };
 
     public string UndoKind => "DiceRoll";
+
+    // Whose pool paid, when the actor has none of its own and borrows it through a link (<c>borrows</c>: a companion's owner's hero points); null when it paid itself.
+    private string? _lenderId;
 
     /// <summary>Why nothing was done; <see cref="RerollFailure.None"/> when the roll was made again.</summary>
     public RerollFailure Failed { get; private set; }
@@ -124,28 +142,44 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
             return;
         }
 
-        if (!AsGm && (_old.IsSecret || doc.OwnerUserId != UserId))
+        // The pool that pays: the actor's own, or the linked actor's when its kind borrows it. Whoever spends the lender's point must be able to edit the lender too.
+        var lenderId = Rerolls.LenderOf(system, doc.Sheet, spend.Track, ActorId, id => runtime.GetActorDocument(id) is { Retired: false } found ? found.Sheet : null);
+        if (lenderId == null && Rerolls.LenderOf(system, doc.Sheet, spend.Track, ActorId) != null)
+        {
+            // The link names an actor that is not on the table, or not of the kind the link declares.
+            Failed = RerollFailure.Short;
+            return;
+        }
+
+        var payerId = lenderId ?? ActorId;
+        var payer = lenderId == null ? doc : runtime.GetActorDocument(lenderId);
+        if (!AsGm && (_old.IsSecret || doc.OwnerUserId != UserId || (lenderId != null && payer?.OwnerUserId != UserId)))
         {
             Failed = RerollFailure.NotAllowed;
             return;
         }
 
-        if (Rerolls.Held(runtime.LiveSheetOf(doc), spend.Track) < spend.By)
+        // A lender who is not on the table cannot pay.
+        if (payer == null || runtime.GetEntity(payerId) == null || Rerolls.Held(runtime.LiveSheetOf(payer), spend.Track) < spend.By)
         {
             Failed = RerollFailure.Short;
             return;
         }
 
-        _spent = TableEvents.Spend(runtime, ActorId, spend.Track, spend.By);
+        var payerBefore = lenderId == null ? null : runtime.StateOf(payerId);
+        _spent = TableEvents.Spend(runtime, payerId, spend.Track, spend.By);
         var made = _spent.Failed == null ? Again(runtime, system, doc, _old) : null;
         if (made == null)
         {
             // Nothing was rolled, so nothing is kept: the cost goes back.
-            if (_spent.Failed == null) TableEvents.Spend(runtime, ActorId, spend.Track, -spend.By);
+            if (_spent.Failed == null) TableEvents.Spend(runtime, payerId, spend.Track, -spend.By);
             _spent = TableEvents.Outcome.None;
             Failed = RerollFailure.CouldNotRoll;
             return;
         }
+
+        _lenderId = lenderId;
+        if (payerBefore != null) runtime.NoteLender(payerId, payerBefore);
 
         made.RerollOf = _old.Id;
         made.RerollKey = _reroll.Key;
@@ -244,11 +278,24 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
         {
             var what = _old!.Name ?? _old.Label ?? _old.Expression;
             var named = new EventTerm(EventTerm.SystemKind, what, system?.DisplayValue(what) ?? what);
-            message = EventMessage.Of(_reroll!.KeepsHigher ? "Roll.RerolledHigher" : "Roll.Rerolled", actor, cost, named, Made.Total, _old.Total);
+            // When the point was the lender's (a companion's owner's), the line says whose.
+            if (_lenderId == null)
+            {
+                message = EventMessage.Of(_reroll!.KeepsHigher ? "Roll.RerolledHigher" : "Roll.Rerolled", actor, cost, named, Made.Total, _old.Total);
+            }
+            else
+            {
+                // Whose it was, and how much of which pool: the pool is named as the lender's kind labels it.
+                var track = _reroll!.Spend!.Track;
+                var poolLabel = runtime.GetActorDocument(_lenderId) is { } lender && system != null && SheetLayout.KindOf(system, lender.Sheet)?.Tracks.FirstOrDefault(t => t.Key == track)?.Label is { Length: > 0 } named2 ? named2 : track;
+                var pool = new EventTerm(EventTerm.SystemKind, poolLabel, system?.DisplayValue(poolLabel) ?? poolLabel);
+                message = EventMessage.Of(_reroll.KeepsHigher ? "Roll.RerolledHigherFrom" : "Roll.RerolledFrom", actor, cost, named, Made.Total, _old.Total, runtime.ActorTerm(_lenderId), _reroll.Spend.By, pool);
+            }
+
             parts.AddRange(_spent.Messages);
         }
 
         parts.Insert(0, message);
-        return SessionEvent.From("DiceRoll", parts, new[] { ActorId });
+        return SessionEvent.From("DiceRoll", parts, AffectedActorIds);
     }
 }

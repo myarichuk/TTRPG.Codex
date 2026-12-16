@@ -3,7 +3,11 @@
    page decides whether to offer it at all. *@
 <span class="reroll" data-testid="@TestId">
     <CodexButton Small="true" OnClick="@(() => CanPay ? OnReroll.InvokeAsync() : Task.CompletedTask)" aria-label="@L["Combat.RerollFor", Named, Roll]"
-                 aria-disabled="@(CanPay ? null : "true")" aria-describedby="@(CanPay ? null : reasonId)" data-testid="@(TestId + "-button")">@Named</CodexButton>
+                 aria-disabled="@(CanPay ? null : "true")" aria-describedby="@Described" data-testid="@(TestId + "-button")">@Named</CodexButton>
+    @if (PaidBy != null)
+    {
+        <span class="small-muted ms-1" id="@fromId" data-testid="@(TestId + "-from")">@L["Combat.RerollFrom", PaidBy, Track, Held]</span>
+    }
     @if (!CanPay)
     {
         <span class="small-muted ms-1" id="@reasonId" data-testid="@(TestId + "-why")">@L["Combat.RerollShort", Track]</span>
@@ -25,6 +29,12 @@
     /// <summary>Whether the actor can pay. When not, the button does nothing and says why.</summary>
     [Parameter] public bool CanPay { get; set; } = true;
 
+    /// <summary>When the point is another actor's (a companion's owner's): their name; the button then says whose pool it draws on and how much it holds.</summary>
+    [Parameter] public string? PaidBy { get; set; }
+
+    /// <summary>What <see cref="PaidBy"/> holds of the track now.</summary>
+    [Parameter] public int Held { get; set; }
+
     [Parameter] public EventCallback OnReroll { get; set; }
 
     [Parameter] public string TestId { get; set; } = "reroll";
@@ -32,4 +42,8 @@
     private string Named => Track.Length == 0 ? Label : L["Combat.RerollCost", Label, Cost, Track];
 
     private readonly string reasonId = "reroll-why-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly string fromId = "reroll-from-" + Guid.NewGuid().ToString("N")[..8];
+
+    // What the button is described by: whose pool pays (with its count), and why it cannot.
+    private string? Described => string.Join(' ', new[] { PaidBy != null ? fromId : null, CanPay ? null : reasonId }.Where(id => id != null)) is { Length: > 0 } ids ? ids : null;
 }

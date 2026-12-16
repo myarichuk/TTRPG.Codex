@@ -17,7 +17,19 @@ public sealed class RerollButtonTests : ComponentTestBase
         sheetKinds:
           - kind: hero
             tracks: [{ key: luck, max: 3 }]
+          - kind: pet
+            links: [{ key: boss, kind: hero, label: Boss }]
+            borrows: [{ pool: luck, link: boss }]
         """);
+
+    private static ActorDocument Pet(string? boss = "boss") => new()
+    {
+        Id = "vex", Name = "Vex", OwnerUserId = "player-1",
+        Sheet = boss == null ? new Dictionary<string, object> { ["kind"] = "pet" } : new Dictionary<string, object> { ["kind"] = "pet", ["link__boss"] = boss }
+    };
+
+    private static RerollLender Boss(long luck, bool canEdit = true) =>
+        new(new ActorDocument { Id = "boss", Name = "Ayla", OwnerUserId = "player-1", Sheet = new Dictionary<string, object> { ["kind"] = "hero", ["luck"] = luck } }, null, canEdit);
 
     private static RollLogEntry Roll(bool secret = false, string? rerolledBy = null) => new()
     {
@@ -125,6 +137,64 @@ public sealed class RerollButtonTests : ComponentTestBase
         Assert.Empty(TableVisibility.RerollsOnSheet(System, snapshot, Roll(), hero, isDm: false, canEdit: true));
         mine.RerolledBy = "next";
         Assert.Empty(TableVisibility.RerollsOnSheet(System, snapshot, mine, hero, isDm: false, canEdit: true));
+    }
+
+    [Fact]
+    public void APetsRoll_OffersItsBossesPool_NamingWhoPaysAndTheirCount_WhenTheViewerMayEditThem()
+    {
+        var entry = Roll();
+        RerollLender? Lender(string id) => id == "boss" ? Boss(2) : null;
+        (RollLogEntry, string)? sent = null;
+        var cut = Panel(entry, e => TableVisibility.RerollsFor(System, e, isDm: false, isOwner: true, null, Pet(), Lender), r => sent = r);
+
+        var button = cut.WaitForElement(Id("reroll-lucky-button"), TimeSpan.FromSeconds(10));
+        var from = cut.Find(Id("reroll-lucky-from"));
+        Assert.Equal("Paid by Ayla: luck, 2 left.", from.TextContent.Trim());
+        Assert.Contains(from.Id, button.GetAttribute("aria-describedby"));
+        Assert.Null(button.GetAttribute("aria-disabled"));
+
+        button.Click();
+
+        Assert.Equal((entry, "lucky"), sent);
+    }
+
+    [Fact]
+    public void APetsRoll_WithABossWhoHoldsNone_StaysOffAndSaysWhoseCountIsEmpty()
+    {
+        var cut = Panel(Roll(), e => TableVisibility.RerollsFor(System, e, isDm: false, isOwner: true, null, Pet(), id => Boss(0)));
+
+        var button = cut.WaitForElement(Id("reroll-lucky-button"), TimeSpan.FromSeconds(10));
+        Assert.Equal("true", button.GetAttribute("aria-disabled"));
+        Assert.Equal("Paid by Ayla: luck, 0 left.", cut.Find(Id("reroll-lucky-from")).TextContent.Trim());
+        Assert.Single(cut.FindAll(Id("reroll-lucky-why")));
+    }
+
+    [Fact]
+    public void APetsRoll_OffersNothing_WithNoBossLinked_ABossTheViewerCannotEdit_OrNoWayToFindThem_ButTheGmMayAlways()
+    {
+        Assert.Empty(TableVisibility.RerollsFor(System, Roll(), isDm: false, isOwner: true, null, Pet(null), _ => Boss(2)));
+        Assert.Empty(TableVisibility.RerollsFor(System, Roll(), isDm: false, isOwner: true, null, Pet(), _ => Boss(2, canEdit: false)));
+        Assert.Empty(TableVisibility.RerollsFor(System, Roll(), isDm: false, isOwner: true, null, Pet()));
+        Assert.Empty(TableVisibility.RerollsFor(System, Roll(), isDm: false, isOwner: true, null, Pet(), _ => null));
+        var byGm = Assert.Single(TableVisibility.RerollsFor(System, Roll(), isDm: true, isOwner: false, null, Pet(), _ => Boss(2, canEdit: false)));
+        Assert.Equal(("Ayla", 2, true), (byGm.PaidBy, byGm.Held, byGm.CanPay));
+    }
+
+    [Fact]
+    public void APetsRoll_OffersNothing_WhenTheLinkedActorIsNotOfTheKindTheLinkDeclares()
+    {
+        var other = new RerollLender(new ActorDocument { Id = "boss", Name = "Rex", OwnerUserId = "player-1", Sheet = new Dictionary<string, object> { ["kind"] = "pet", ["luck"] = 3L } }, null, true);
+
+        Assert.Empty(TableVisibility.RerollsFor(System, Roll(), isDm: true, isOwner: true, null, Pet(), _ => other));
+    }
+
+    [Fact]
+    public void AnActorWithAPoolOfItsOwn_IsUnchanged_EvenWhereItsKindCouldBorrow()
+    {
+        var own = Assert.Single(TableVisibility.RerollsFor(System, Roll(), isDm: false, isOwner: true, null, Hero(1), _ => Boss(3)));
+
+        Assert.Null(own.PaidBy);
+        Assert.True(own.CanPay);
     }
 
     [Fact]

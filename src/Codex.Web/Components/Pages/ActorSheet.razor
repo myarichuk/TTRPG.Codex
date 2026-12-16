@@ -267,7 +267,7 @@ else
                             {
                                 var key = choice.Key;
                                 var rolled = lastRoll;
-                                <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay"
+                                <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
                                               OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-reroll-{key}")" />
                             }
                         }
@@ -352,7 +352,7 @@ else
                     {
                         var key = choice.Key;
                         var rolled = sheetRollEntry;
-                        <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay"
+                        <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
                                       OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-roll-reroll-{key}")" />
                     }
                     @if (sheetRollNote != null)
@@ -628,7 +628,11 @@ else
         if (roll == null || actor == null || access == null || !CanEdit) return Array.Empty<RerollChoice>();
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession == null || !live.HasActor(actor.Id)) return Array.Empty<RerollChoice>();
-        return TableVisibility.RerollsOnSheet(system, live.Snapshot, roll, actor, access.IsDm, CanEdit);
+        // A companion's reroll is paid from its owner's pool: the owner's actor as the table holds it, which this viewer may edit when it is theirs (or they are the GM).
+        var isDm = access.IsDm;
+        RerollLender? LenderOf(string id) => noteActors.GetValueOrDefault(id) is { } lender && live.HasActor(id)
+            ? new RerollLender(lender, live.Snapshot.Actor(id), isDm || lender.OwnerUserId == currentUserId) : null;
+        return TableVisibility.RerollsOnSheet(system, live.Snapshot, roll, actor, isDm, CanEdit, LenderOf);
     }
 
     private string RerollRollText(RollLogEntry? roll) => roll == null ? string.Empty : $"{roll.Label ?? roll.Expression}, {roll.Total}";

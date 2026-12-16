@@ -399,7 +399,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     // Order: the initiative order as it was before and after the change, when the change moved someone in it (a knock-out takes its place before the turn it fell in), so
     // undoing the blow takes the move back too.
-    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null);
+    // Lender: another creature whose pool the change paid from (a companion's reroll paid with its owner's hero point), as it was before and after, so undoing the change gives it back.
+    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null, (string ActorId, ActorState Before, ActorState After)? Lender = null);
 
     /// <summary>One place in the initiative order as an undo point keeps it: who holds it, and the roll and tiebreak that put them there. Whether they have acted is not kept:
     /// the turns move on after a change, and taking it back must not take a turn back with it.</summary>
@@ -410,6 +411,12 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     private Dictionary<string, (TurnState State, bool HasActed)>? FlagsNow() =>
         _activeEncounter?.Participants.ToDictionary(p => p.ActorId, p => (p.State, p.HasActed), StringComparer.Ordinal);
+
+    /// <summary>Set by <see cref="Undo"/>: the change was refused because it would give back another actor's point to someone who may not spend it.</summary>
+    internal bool UndoRefused { get; private set; }
+
+    /// <summary>Set by <see cref="Undo"/>: the actor whose point the undone change had paid, and that is now back; null otherwise.</summary>
+    internal string? UndoneLenderId { get; private set; }
 
     /// <summary>Set by <see cref="Undo"/>: the creature's change had moved the order, and the order was not put back because someone was moved since.</summary>
     internal bool OrderNotRestored { get; private set; }
@@ -451,29 +458,52 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>What the creature's last change was (an event type: "Damage"), while it can still be taken back: nothing has
     /// changed the creature since. Null otherwise.</summary>
     private string? UndoableKind(string actorId, Entity entity) =>
-        _undo.TryGetValue(actorId, out var point) && point.After.SameAs(ActorState.Of(entity)) && SheetStillAfter(actorId, point) ? point.Kind : null;
+        _undo.TryGetValue(actorId, out var point) && point.After.SameAs(ActorState.Of(entity)) && SheetStillAfter(actorId, point.Before, point.After) && LenderStillAfter(point) ? point.Kind : null;
 
     // The keys the change wrote still hold what it wrote: nothing has changed them since.
-    private bool SheetStillAfter(string actorId, UndoPoint point)
+    private bool SheetStillAfter(string actorId, ActorState before, ActorState after)
     {
-        var keys = point.After.SheetKeysChangedFrom(point.Before);
+        var keys = after.SheetKeysChangedFrom(before);
         if (keys.Count == 0) return true;
         var sheet = _actorDocs.GetValueOrDefault(actorId)?.Sheet;
-        return sheet != null && keys.All(k => YamlValues.SameValue(sheet.GetValueOrDefault(k), point.After.Sheet!.GetValueOrDefault(k)));
+        return sheet != null && keys.All(k => YamlValues.SameValue(sheet.GetValueOrDefault(k), after.Sheet!.GetValueOrDefault(k)));
     }
+
+    // The creature whose pool the change paid from is as the change left it: giving its point back would otherwise wipe out what happened to it since.
+    private bool LenderStillAfter(UndoPoint point) =>
+        point.Lender is not { } lender
+        || (_actorEntities.TryGetValue(lender.ActorId, out var entity) && lender.After.SameAs(ActorState.Of(entity)) && SheetStillAfter(lender.ActorId, lender.Before, lender.After));
+
+    // The pool a command is paying from another creature's (its owner's), set from inside it: the creature, and its state before and after.
+    private (string ActorId, ActorState Before, ActorState After)? _lenderInFlight;
+
+    /// <summary>A command paid from <paramref name="lenderId"/>'s pool (a companion's reroll with its owner's hero point): the creature's undo point keeps both states, so undoing
+    /// it gives the point back, and exists even when the creature's own state did not change.</summary>
+    internal void NoteLender(string lenderId, ActorState before) =>
+        _lenderInFlight = StateOf(lenderId) is { } after ? (lenderId, before, after) : null;
 
     /// <summary>Puts the creature's pools and conditions back as they were before its last change (R5). Returns the kind of
     /// change undone, or null when there is none or something has changed the creature since (a turn ticked its conditions,
     /// another hit landed): undoing then would wipe that out too. Effects the change ended on other creatures (a death ends
     /// what the dead one concentrated on) do not come back.</summary>
-    internal string? Undo(string actorId)
+    internal string? Undo(string actorId, string? userId = null, bool asGm = true)
     {
+        UndoRefused = false;
+        UndoneLenderId = null;
         if (!_actorEntities.TryGetValue(actorId, out var entity) || UndoableKind(actorId, entity) is not { } kind)
         {
             return null;
         }
 
         var point = _undo[actorId];
+        // Giving back a point that was another actor's takes it from the one asking too: only the GM, or a player who owns both, may (as they could have spent it).
+        if (point.Lender is { } owed && !asGm
+            && (userId == null || _actorDocs.GetValueOrDefault(actorId)?.OwnerUserId != userId || _actorDocs.GetValueOrDefault(owed.ActorId)?.OwnerUserId != userId))
+        {
+            UndoRefused = true;
+            return null;
+        }
+
         point.Before.Restore(entity);
         if (_actorDocs.TryGetValue(actorId, out var doc))
         {
@@ -486,6 +516,24 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         OrderNotRestored = point.Order is { } moved && !RestoreOrder(moved);
+        if (point.Lender is { } lender)
+        {
+            // Like the creature itself: its pools and conditions go back whole (the guard found them as the change left them), but of the sheet only the keys the change
+            // wrote, so what was edited on it since stays.
+            if (_actorEntities.TryGetValue(lender.ActorId, out var lenderEntity)) lender.Before.Restore(lenderEntity);
+            if (_actorDocs.TryGetValue(lender.ActorId, out var lenderDoc))
+            {
+                foreach (var key in lender.After.SheetKeysChangedFrom(lender.Before))
+                {
+                    if (lender.Before.Sheet!.TryGetValue(key, out var held)) lenderDoc.Sheet[key] = held;
+                    else lenderDoc.Sheet.Remove(key);
+                    SheetKeyWritten(lender.ActorId, key);
+                }
+            }
+
+            _dirtyActorIds.Add(lender.ActorId);
+            UndoneLenderId = lender.ActorId;
+        }
 
         // Taking a reroll back gives the roll its chance again: the first roll is no longer marked as rerolled. Both rolls stay in the log.
         if (_rerollPoints.Remove(actorId, out var rerolled) && ReferenceEquals(rerolled.Point, point))
@@ -669,10 +717,13 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var orderBefore = OrderNow();
         var flagsBefore = FlagsNow();
         _rerollInFlight = null;
+        _lenderInFlight = null;
         _pendingOffers.Remove(actorId);
         changes();
         var rerolled = _rerollInFlight;
         _rerollInFlight = null;
+        var lent = _lenderInFlight;
+        _lenderInFlight = null;
         if (target is { IsAlive: true } changed && before != null)
         {
             var after = ActorState.Of(changed, GetActorDocument(actorId));
@@ -684,9 +735,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
                     flagsBefore.Where(f => flagsAfter.TryGetValue(f.Key, out var now) && now != f.Value).ToDictionary(f => f.Key, f => f.Value, StringComparer.Ordinal));
             }
 
-            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null)
+            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null || lent != null)
             {
-                var point = new UndoPoint(kind, before, after, moved);
+                var point = new UndoPoint(kind, before, after, moved, lent);
                 _undo[actorId] = point;
                 if (rerolled is { } r && r.ActorId == actorId) _rerollPoints[actorId] = (point, r.Old);
                 else _rerollPoints.Remove(actorId);
