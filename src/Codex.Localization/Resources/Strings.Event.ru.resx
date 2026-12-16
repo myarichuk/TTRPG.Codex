@@ -45,6 +45,13 @@
   <data name="Event.Condition.Failed" xml:space="preserve"><value>Изменить «{1}» у {0} не удалось.</value></data>
   <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: «{1}» снижается до {2}.</value></data>
   <data name="Event.Condition.Ends" xml:space="preserve"><value>{0}: «{1}» заканчивается.</value></data>
+  <data name="Event.Condition.Reason" xml:space="preserve"><value>Причина: {0}.</value></data>
+  <data name="Event.Condition.Waived" xml:space="preserve"><value>{0} отменяет действие состояния «{1}» для {2}.</value></data>
+  <data name="Event.Condition.WaivedBecause" xml:space="preserve"><value>{0} отменяет действие состояния «{1}» для {2}: {3}.</value></data>
+  <data name="Event.Condition.WaiveLifted" xml:space="preserve"><value>{0} возвращает действие состояния «{1}» для {2}.</value></data>
+  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>Отменять или возвращать действие состояния «{0}» для {1} может только Мастер.</value></data>
+  <data name="Event.Condition.WaiveUnavailable" xml:space="preserve"><value>Действие состояния «{0}» нельзя отменить для {1}: лист не определяет его сам.</value></data>
+  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>«{0}» у {1}: всё уже так, как просили, ничего не изменилось.</value></data>
   <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0} тратит кости хитов: {1} (d{2}: {3}) и восстанавливает {4} хитов.</value></data>
   <data name="Event.HitDice.None" xml:space="preserve"><value>У {0} не осталось костей хитов.</value></data>
   <data name="Event.HitDice.Player" xml:space="preserve"><value>{0} тратит кости хитов и восстанавливает хиты.</value></data>
@@ -175,6 +182,7 @@
   <data name="Event.Type.Stabilized" xml:space="preserve"><value>Стабилизация</value></data>
   <data name="Event.Type.StatusEffect" xml:space="preserve"><value>Состояние</value></data>
   <data name="Event.Type.StatusEffectRemoved" xml:space="preserve"><value>Состояние снято</value></data>
+  <data name="Event.Type.ConditionWaive" xml:space="preserve"><value>Отмена действия состояния</value></data>
   <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>Временные хиты</value></data>
   <data name="Event.Type.TurnAdvance" xml:space="preserve"><value>Ход</value></data>
   <data name="Event.Type.TurnState" xml:space="preserve"><value>Состояние хода</value></data>

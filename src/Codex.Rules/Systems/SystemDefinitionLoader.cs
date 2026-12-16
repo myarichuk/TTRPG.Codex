@@ -282,6 +282,11 @@ public static class SystemDefinitionLoader
             yield return $"actor field key '{Codex.Rules.SheetModel.DerivedConditionsKey}' is reserved for the conditions the sheet derives from what it carries.";
         }
 
+        foreach (var reserved in new[] { Codex.Rules.SheetModel.WaivedConditionsKey, Codex.Rules.SheetModel.ConditionReasonsKey }.Where(k => actorFieldKeys.Contains(k)))
+        {
+            yield return $"actor field key '{reserved}' is reserved for the conditions the GM set aside, and the reasons conditions were set for.";
+        }
+
         foreach (var error in ValidateSheetRules(definition))
         {
             yield return error;

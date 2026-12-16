@@ -399,6 +399,7 @@ public static class SheetIntents
             if (conditions.RemoveAll(c => string.Equals(c, remove, StringComparison.OrdinalIgnoreCase)) == 0) return true;
             sheet[SheetModel.ConditionsKey] = conditions.Cast<object>().ToList();
             result.Touch(SheetModel.ConditionsKey);
+            if (SheetConditions.ClearReason(sheet, remove)) result.Touch(SheetModel.ConditionReasonsKey);
             return true;
         }
 
@@ -408,8 +409,10 @@ public static class SheetIntents
         {
             var max = new SheetRuleEngine(system, resolver).ConditionMax(condition, sheet);
             var next = Math.Floor(Math.Clamp(to, 0, max ?? double.MaxValue));
-            if ((YamlValues.ToNumber(sheet.GetValueOrDefault(key)) ?? 0) == next) return;
+            var was = YamlValues.ToNumber(sheet.GetValueOrDefault(key)) ?? 0;
+            if (was == next) return;
             Write(key, next);
+            if (SheetConditions.ForgetReasonOnLevelChange(sheet, condition, was, next)) result.Touch(SheetModel.ConditionReasonsKey);
         }
 
         private void AddCondition(string condition)
@@ -419,6 +422,8 @@ public static class SheetIntents
             conditions.Add(condition);
             sheet[SheetModel.ConditionsKey] = conditions.Cast<object>().ToList();
             result.Touch(SheetModel.ConditionsKey);
+            // An intent carries no reason: one left from an earlier hold of this condition is not this one's.
+            if (SheetConditions.ClearReason(sheet, condition)) result.Touch(SheetModel.ConditionReasonsKey);
         }
     }
 }

@@ -187,6 +187,18 @@
   <data name="Combat.SpellEffects" xml:space="preserve"><value>Spell effects</value></data>
   <data name="Combat.Condition.ImpliedBy" xml:space="preserve"><value>{0}, from {1}</value></data>
   <data name="Combat.Condition.FromCarried" xml:space="preserve"><value>{0}, from what is carried</value></data>
+  <data name="Combat.Condition.Waived" xml:space="preserve"><value>{0}, waived</value></data>
+  <data name="Combat.Condition.WaivedBecause" xml:space="preserve"><value>{0}, waived: {1}</value></data>
+  <data name="Combat.Waive" xml:space="preserve"><value>Waive</value></data>
+  <data name="Combat.WaiveFor" xml:space="preserve"><value>Waive {0} on {1}</value></data>
+  <data name="Combat.WaiveLift" xml:space="preserve"><value>Lift waiver</value></data>
+  <data name="Combat.WaiveLiftFor" xml:space="preserve"><value>Lift the waiver of {0} on {1}</value></data>
+  <data name="Combat.WaiveCancelFor" xml:space="preserve"><value>Cancel waiving {0} on {1}</value></data>
+  <data name="Combat.WaiveReasonFor" xml:space="preserve"><value>Reason for waiving {0} on {1} (optional)</value></data>
+  <data name="Combat.WaiveHint" xml:space="preserve"><value>Set aside until you lift it. It changes no numbers and brings nothing with it.</value></data>
+  <data name="Combat.Reason.Label" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Combat.Reason.Hint" xml:space="preserve"><value>A few words, up to 80 characters.</value></data>
+  <data name="Combat.Reason.Title" xml:space="preserve"><value>Reason: {0}</value></data>
   <data name="Combat.Card.PrintedTitle" xml:space="preserve"><value>printed {0}; {1}</value></data>
   <data name="Combat.SetOnSheet" xml:space="preserve"><value>Set on the character sheet. Until removed.</value></data>
   <data name="Combat.ConditionHolds" xml:space="preserve"><value>{0} is already {1}. Use + to raise it.</value></data>

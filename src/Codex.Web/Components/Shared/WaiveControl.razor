@@ -1,0 +1,126 @@
+@using Codex.Rules
+@using Microsoft.AspNetCore.Components.Web
+
+@* The GM's way to set aside a condition the sheet works out by itself (Encumbered), for one creature: a "Waive" button that opens a small inline field for an optional reason,
+   and, once it is waived, a "Lift waiver" button. Only drawn for the GM; a player sees the chip's state and reason, never this. The host does the work (the table's commands, or
+   the sheet page's own save), so this component only asks.
+   Focus: opening the form puts the cursor in the reason field; confirming, cancelling or pressing Escape anywhere in the form returns it to the button the GM used, so a keyboard
+   or screen-reader user is never left on nothing. Plain buttons, not CodexButton, because focus needs the element. *@
+@if (Waived)
+{
+    <button type="button" class="cx-btn cx-etched cx-sm" data-testid="condition-waive-lift" aria-label="@L["Combat.WaiveLiftFor", Condition, Actor]" @ref="liftButton"
+            @onclick="LiftAsync">@L["Combat.WaiveLift"]</button>
+}
+else if (!open)
+{
+    <button type="button" class="cx-btn cx-etched cx-sm" data-testid="condition-waive" aria-label="@L["Combat.WaiveFor", Condition, Actor]" @ref="waiveButton"
+            @onclick="Open">@L["Combat.Waive"]</button>
+}
+else
+{
+    <span class="cond-waive-form d-inline-flex flex-wrap align-items-center gap-1" role="group" aria-label="@L["Combat.WaiveFor", Condition, Actor]" @onkeydown="OnFormKey">
+        <input type="text" class="field-input field-sm" data-testid="condition-waive-reason" maxlength="@SheetConditions.MaxReasonLength" autocomplete="off" @ref="reasonInput"
+               aria-label="@L["Combat.WaiveReasonFor", Condition, Actor]" aria-describedby="@HintId" placeholder="@L["Combat.Reason.Label"]"
+               value="@reason" @oninput="e => reason = e.Value?.ToString() ?? string.Empty" @onkeydown="OnInputKey" />
+        <button type="button" class="cx-btn cx-blood cx-sm" data-testid="condition-waive-confirm" aria-label="@L["Combat.WaiveFor", Condition, Actor]"
+                @onclick="ConfirmAsync">@L["Combat.Waive"]</button>
+        <button type="button" class="cx-btn cx-etched cx-sm" data-testid="condition-waive-cancel" aria-label="@L["Combat.WaiveCancelFor", Condition, Actor]"
+                @onclick="Close">@L["Common.Cancel"]</button>
+        <span id="@HintId" class="field-hint">@L["Combat.WaiveHint"]</span>
+    </span>
+}
+
+@code {
+    /// <summary>The condition's name as the reader's language writes it.</summary>
+    [Parameter, EditorRequired] public string Condition { get; set; } = string.Empty;
+
+    /// <summary>The creature's name, for the buttons' accessible names.</summary>
+    [Parameter, EditorRequired] public string Actor { get; set; } = string.Empty;
+
+    /// <summary>Whether the condition is waived now: the button is then "Lift waiver".</summary>
+    [Parameter] public bool Waived { get; set; }
+
+    /// <summary>The reason typed, or null for none (the host cleans and limits it).</summary>
+    [Parameter] public EventCallback<string?> OnWaive { get; set; }
+
+    [Parameter] public EventCallback OnLift { get; set; }
+
+    private bool open;
+    private string reason = string.Empty;
+    private readonly string hintId = "waive-hint-" + Guid.NewGuid().ToString("N")[..8];
+    private string HintId => hintId;
+    private ElementReference reasonInput;
+    private ElementReference waiveButton;
+    private ElementReference liftButton;
+    private bool focusReason;
+    private bool focusButton;
+    // Set when this control asked the host for a change: the button that shows once the host has answered takes the focus too.
+    private bool followChange;
+    private bool lastWaived;
+
+    protected override void OnInitialized() => lastWaived = Waived;
+
+    protected override void OnParametersSet()
+    {
+        if (Waived == lastWaived) return;
+        lastWaived = Waived;
+        if (followChange)
+        {
+            followChange = false;
+            focusButton = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusReason)
+        {
+            focusReason = false;
+            await reasonInput.FocusAsync();
+        }
+        else if (focusButton && !open)
+        {
+            focusButton = false;
+            await (Waived ? liftButton : waiveButton).FocusAsync();
+        }
+    }
+
+    private void Open()
+    {
+        open = true;
+        followChange = false;
+        focusReason = true;
+    }
+
+    private async Task ConfirmAsync()
+    {
+        var typed = string.IsNullOrWhiteSpace(reason) ? null : reason;
+        Close();
+        followChange = true;
+        await OnWaive.InvokeAsync(typed);
+    }
+
+    private async Task LiftAsync()
+    {
+        followChange = true;
+        await OnLift.InvokeAsync();
+    }
+
+    // Enter in the field confirms; Escape anywhere in the form (the field, the buttons) closes it.
+    private async Task OnInputKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await ConfirmAsync();
+    }
+
+    private void OnFormKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    private void Close()
+    {
+        open = false;
+        reason = string.Empty;
+        focusButton = true;
+    }
+}

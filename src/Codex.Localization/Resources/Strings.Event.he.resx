@@ -45,6 +45,13 @@
   <data name="Event.Condition.Failed" xml:space="preserve"><value>לא ניתן היה לשנות את {1} של {0}.</value></data>
   <data name="Event.Condition.Drops" xml:space="preserve"><value>{0}: {1}, דרגה {2}.</value></data>
   <data name="Event.Condition.Ends" xml:space="preserve"><value>{0}: ללא {1}.</value></data>
+  <data name="Event.Condition.Reason" xml:space="preserve"><value>סיבה: {0}.</value></data>
+  <data name="Event.Condition.Waived" xml:space="preserve"><value>{0}: השפעת {1} הושעתה עבור {2}.</value></data>
+  <data name="Event.Condition.WaivedBecause" xml:space="preserve"><value>{0}: השפעת {1} הושעתה עבור {2}. סיבה: {3}.</value></data>
+  <data name="Event.Condition.WaiveLifted" xml:space="preserve"><value>{0}: השפעת {1} הוחזרה עבור {2}.</value></data>
+  <data name="Event.Condition.WaiveRefused" xml:space="preserve"><value>רק למנהל המשחק מותר להשעות או להחזיר את השפעת {0} עבור {1}.</value></data>
+  <data name="Event.Condition.WaiveUnavailable" xml:space="preserve"><value>אי אפשר להשעות את השפעת {0} עבור {1}: הדף אינו מחשב אותה בעצמו.</value></data>
+  <data name="Event.Condition.WaiveUnchanged" xml:space="preserve"><value>{0} עבור {1}: המצב כבר כפי שהתבקש, ולכן דבר לא השתנה.</value></data>
   <data name="Event.HitDice.Spent" xml:space="preserve"><value>{0}: ניצול קוביות חיים: {1} (d{2}: {3}), התאוששות ב-{4} נקודות חיים.</value></data>
   <data name="Event.HitDice.None" xml:space="preserve"><value>ל-{0} לא נותרו קוביות חיים לניצול.</value></data>
   <data name="Event.HitDice.Player" xml:space="preserve"><value>{0}: ניצול קוביות חיים והתאוששות.</value></data>
@@ -175,6 +182,7 @@
   <data name="Event.Type.Stabilized" xml:space="preserve"><value>ייצוב</value></data>
   <data name="Event.Type.StatusEffect" xml:space="preserve"><value>מצב</value></data>
   <data name="Event.Type.StatusEffectRemoved" xml:space="preserve"><value>הסרת מצב</value></data>
+  <data name="Event.Type.ConditionWaive" xml:space="preserve"><value>השעיית השפעת מצב</value></data>
   <data name="Event.Type.TemporaryHitPoints" xml:space="preserve"><value>נק' חיים זמניות</value></data>
   <data name="Event.Type.TurnAdvance" xml:space="preserve"><value>תור</value></data>
   <data name="Event.Type.TurnState" xml:space="preserve"><value>מצב תור</value></data>

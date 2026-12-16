@@ -138,7 +138,9 @@ else
                                            IsCurrent="isCurrent" IsSelected="isSelected" IsDm="Access.IsDm" Dead="dead" Down="down" Stable="IsStable(actorId)"
                                            CanSeeExact="CanSeeExact(actorId)" CanRollDeathSave="Access.IsDm || IsOwnCharacter(actorId)"
                                            OnToggleSelected="() => ToggleSelected(actorId)" OnRollDeathSave="() => SendAsync(new RollDeathSaveCommand(actorId, CurrentUserId))"
-                                           OnRemoveCondition="effectId => SendAsync(new RemoveStatusEffectCommand(actorId, effectId))">
+                                           OnRemoveCondition="effectId => SendAsync(new RemoveStatusEffectCommand(actorId, effectId))"
+                                           OnWaiveCondition="w => SendAsync(new WaiveConditionCommand(actorId, w.Condition, w.Reason, CurrentUserId, Access.IsDm))"
+                                           OnLiftWaive="condition => SendAsync(new LiftWaiveCommand(actorId, condition, CurrentUserId, Access.IsDm))">
                                 @if (isSelected)
                                 {
                                     <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"

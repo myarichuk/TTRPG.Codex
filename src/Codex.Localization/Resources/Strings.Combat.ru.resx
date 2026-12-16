@@ -187,6 +187,18 @@
   <data name="Combat.SpellEffects" xml:space="preserve"><value>Эффекты заклинаний</value></data>
   <data name="Combat.Condition.ImpliedBy" xml:space="preserve"><value>{0}, из-за: {1}</value></data>
   <data name="Combat.Condition.FromCarried" xml:space="preserve"><value>{0}, из-за переносимого груза</value></data>
+  <data name="Combat.Condition.Waived" xml:space="preserve"><value>{0}, не действует</value></data>
+  <data name="Combat.Condition.WaivedBecause" xml:space="preserve"><value>{0}, не действует: {1}</value></data>
+  <data name="Combat.Waive" xml:space="preserve"><value>Отменить действие</value></data>
+  <data name="Combat.WaiveFor" xml:space="preserve"><value>Отменить действие состояния «{0}» у {1}</value></data>
+  <data name="Combat.WaiveLift" xml:space="preserve"><value>Вернуть действие</value></data>
+  <data name="Combat.WaiveLiftFor" xml:space="preserve"><value>Вернуть действие состояния «{0}» у {1}</value></data>
+  <data name="Combat.WaiveCancelFor" xml:space="preserve"><value>Не отменять действие состояния «{0}» у {1}</value></data>
+  <data name="Combat.WaiveReasonFor" xml:space="preserve"><value>Причина отмены действия состояния «{0}» у {1} (необязательно)</value></data>
+  <data name="Combat.WaiveHint" xml:space="preserve"><value>Отмена действует, пока Мастер её не снимет. Числа не меняются, другие состояния не добавляются.</value></data>
+  <data name="Combat.Reason.Label" xml:space="preserve"><value>Причина (необязательно)</value></data>
+  <data name="Combat.Reason.Hint" xml:space="preserve"><value>Несколько слов, до 80 знаков.</value></data>
+  <data name="Combat.Reason.Title" xml:space="preserve"><value>Причина: {0}</value></data>
   <data name="Combat.Card.PrintedTitle" xml:space="preserve"><value>в описании {0}; {1}</value></data>
   <data name="Combat.SetOnSheet" xml:space="preserve"><value>Задано в листе персонажа. Пока не снято.</value></data>
   <data name="Combat.ConditionHolds" xml:space="preserve"><value>«{0}» уже на уровне {1}. Чтобы повысить, нажмите +.</value></data>

@@ -63,6 +63,14 @@ public sealed class SheetModel
     /// limit) under, as a list of names. It is a working copy of what the rules derive, never a record the GM keeps: <see cref="SheetConditions.Holding"/>
     /// reads it as conditions that hold with <see cref="HeldCondition.Derived"/> set, and the rules rewrite it on every recompute. An actor field may not use the key.</summary>
     public const string DerivedConditionsKey = "derived_conditions";
+
+    /// <summary>The key the GM's waives of derived conditions are kept under: a map from the condition's name to the reason (empty for none). The rules never write it
+    /// (<see cref="SheetConditions.Waived"/>); it lasts until the GM lifts it. An actor field may not use the key.</summary>
+    public const string WaivedConditionsKey = "waived_conditions";
+
+    /// <summary>The key the reasons of conditions set by hand are kept under: a map from the condition's name to a short text (<see cref="SheetConditions.ReasonOf"/>).
+    /// A table status keeps its reason on the effect itself. An actor field may not use the key.</summary>
+    public const string ConditionReasonsKey = "condition_reasons";
     public const string MaxSuffix = "_Max";
     public const string KindKey = "kind";
 

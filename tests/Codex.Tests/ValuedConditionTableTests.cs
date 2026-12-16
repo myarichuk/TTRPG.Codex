@@ -90,4 +90,36 @@ public class ValuedConditionTableTests : IClassFixture<RavenDbFixture>, IDisposa
         await runtime.EnqueueAsync(new UndoLastChangeCommand(hero.Id));
         Assert.Equal(2, pool.Get("condition_fading"));
     }
+
+    [Fact]
+    public async Task AHandler_ThatEndsAValuedCondition_ForgetsItsReason_AndOneStartedAgainHasNone()
+    {
+        var system = System();
+        var campaignId = Guid.NewGuid().ToString();
+        var hero = new ActorDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Name = "Vex", Kind = ActorKind.PlayerCharacter };
+        hero.Sheet["kind"] = "hero";
+        hero.Sheet["HP"] = 10L;
+        hero.Sheet["HP_Max"] = 10L;
+        ActorSheetSync.ApplySheetToState(hero, system, _registry);
+        await _actors.SaveAsync(hero);
+        var session = new SessionDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Status = SessionStatus.Live };
+        await _sessions.SaveAsync(session);
+        var runtime = new CampaignRuntime(campaignId, _actors, _registry, NullLogger.Instance, _sessions, session, system: system);
+        runtime.Hydrate(new[] { hero });
+        await using var _ = runtime;
+        var sheet = runtime.GetActorDocument(hero.Id)!.Sheet;
+
+        await runtime.EnqueueAsync(new AdjustConditionCommand(hero.Id, "Fading", 1, "Fairy curse"));
+        Assert.Equal("Fairy curse", Codex.Rules.SheetConditions.ReasonOf(sheet, "Fading"));
+        await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "fade", new Dictionary<string, object?>())); // to 2: keeps its reason
+        Assert.Equal("Fairy curse", Codex.Rules.SheetConditions.ReasonOf(runtime.GetActorDocument(hero.Id)!.Sheet, "Fading"));
+
+        await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "fade", new Dictionary<string, object?>())); // the handler ends it
+        Assert.Null(Codex.Rules.SheetConditions.ReasonOf(runtime.GetActorDocument(hero.Id)!.Sheet, "Fading"));
+
+        await runtime.EnqueueAsync(new RaiseEventCommand(hero.Id, "fade", new Dictionary<string, object?>())); // and it starts again, with no reason
+        Assert.Equal(1, runtime.GetEntity(hero.Id)!.Value.Get<ResourcePoolComponent>().Get("condition_fading"));
+        Assert.Null(Codex.Rules.SheetConditions.ReasonOf(runtime.GetActorDocument(hero.Id)!.Sheet, "Fading"));
+        Assert.False(runtime.GetActorDocument(hero.Id)!.Sheet.ContainsKey(Codex.Rules.SheetModel.ConditionReasonsKey));
+    }
 }

@@ -54,7 +54,8 @@ public sealed record ParticipantSnapshot(string ActorId, int InitiativeRoll, int
 /// sheet's <c>conditions</c>), which a page's copy of the sheet does not follow until it reloads: one the GM removed at the table is gone here at once.
 /// Null when the runtime has no copy of the sheet.</summary>
 public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools, IReadOnlyList<EffectSnapshot> Effects, string? UndoKind = null,
-    bool IsDead = false, bool IsDown = false, IReadOnlyList<string>? SheetConditions = null, IReadOnlyList<string>? OfferedMoments = null)
+    bool IsDead = false, bool IsDown = false, IReadOnlyList<string>? SheetConditions = null, IReadOnlyList<string>? OfferedMoments = null,
+    IReadOnlyDictionary<string, string>? SheetWaived = null, IReadOnlyDictionary<string, string>? SheetReasons = null)
 {
     /// <summary>The moments the creature's owner or the GM may take in place of its last change (a script's <c>offer</c>: avoiding death by spending hero points), while
     /// that change is still its last. Each is a declared moment of scope <c>offer</c>; its button is on the creature's table card.</summary>
@@ -76,16 +77,30 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     /// <summary><paramref name="sheet"/> with <c>conditions</c> replaced by the table's copy of them, when the table has one.</summary>
     public IReadOnlyDictionary<string, object> WithTableConditions(IReadOnlyDictionary<string, object> sheet)
     {
-        if (SheetConditions == null) return sheet;
+        if (SheetConditions == null && SheetWaived == null && SheetReasons == null) return sheet;
         var copy = new Dictionary<string, object>(sheet, StringComparer.Ordinal);
-        if (SheetConditions.Count == 0) copy.Remove(SheetModel.ConditionsKey);
-        else copy[SheetModel.ConditionsKey] = SheetConditions.Cast<object>().ToList();
+        if (SheetConditions != null)
+        {
+            if (SheetConditions.Count == 0) copy.Remove(SheetModel.ConditionsKey);
+            else copy[SheetModel.ConditionsKey] = SheetConditions.Cast<object>().ToList();
+        }
+
+        // The GM's waives and the reasons of hand-set conditions move at the table as the conditions do: the page's copy of the sheet does not follow until it reloads.
+        Overlay(copy, SheetModel.WaivedConditionsKey, SheetWaived);
+        Overlay(copy, SheetModel.ConditionReasonsKey, SheetReasons);
         return copy;
+    }
+
+    private static void Overlay(Dictionary<string, object> sheet, string key, IReadOnlyDictionary<string, string>? table)
+    {
+        if (table == null) return;
+        if (table.Count == 0) sheet.Remove(key);
+        else sheet[key] = table.ToDictionary(p => p.Key, p => (object)p.Value, StringComparer.Ordinal);
     }
 }
 
 /// <summary>A condition on an actor; <see cref="RoundsRemaining"/> below zero means it lasts until removed.</summary>
-public sealed record EffectSnapshot(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string? HeldBy = null)
+public sealed record EffectSnapshot(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string? HeldBy = null, string? Reason = null)
 {
     public bool IsIndefinite => RoundsRemaining < 0;
 }

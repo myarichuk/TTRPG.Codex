@@ -115,9 +115,11 @@
             @foreach (var (condition, level, from) in valued)
             {
                 var isExhaustion = Vitals?.Exhaustion is { } exhaustionRules && condition.Key == exhaustionRules.Key;
-                <li class="cond-chip" data-testid="@(isExhaustion ? "exhaustion-badge" : "valued-badge")" data-condition="@condition.Name" data-level="@level" title="@(L["Combat.ExhaustionTitle", ConditionName(condition.Name), level])">
+                var valuedReason = ReasonOnSheet(condition.Name);
+                <li class="cond-chip" data-testid="@(isExhaustion ? "exhaustion-badge" : "valued-badge")" data-condition="@condition.Name" data-level="@level" title="@(L["Combat.ExhaustionTitle", ConditionName(condition.Name), level] + (valuedReason == null ? "" : ". " + L["Combat.Reason.Title", valuedReason]))">
                     <DomainIcon Domain="condition" Key="@condition.Name" Size="DomainIconSize.Small" />
                     @ConditionLabel(condition.Name, from.Count > 0 ? L["Combat.Condition.ImpliedBy", $"{ConditionName(condition.Name)} {level}", string.Join(", ", from.Select(ConditionName))] : $"{ConditionName(condition.Name)} {level}")
+                    @ReasonText(valuedReason)
                 </li>
             }
             @foreach (var effect in effects)
@@ -125,9 +127,11 @@
                 var effectId = effect.EffectId;
                 var tip = effect.IsIndefinite ? L["Combat.UntilRemoved"] : effect.Expiry == EffectExpiry.StartOfTurn ? L["Combat.EffectEndsStart", effect.RoundsRemaining] : L["Combat.EffectEndsEnd", effect.RoundsRemaining];
                 if (effect.HeldBy != null) tip += " " + L["Combat.EffectHeldBy", ActorsById.GetValueOrDefault(effect.HeldBy)?.Name ?? L["Combat.SomeoneUnseen"]];
+                if (effect.Reason is { Length: > 0 } effectReason) tip += " " + L["Combat.Reason.Title", effectReason];
                 <li class="cond-chip" data-testid="condition-badge" data-effect-id="@effectId" title="@tip">
                     <DomainIcon Domain="condition" Key="@effectId" Size="DomainIconSize.Small" />
                     @ConditionLabel(effectId, effect.IsIndefinite ? ConditionName(effectId) : $"{ConditionName(effectId)} ({effect.RoundsRemaining})")
+                    @ReasonText(effect.Reason)
                     @if (IsDm)
                     {
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", effectId, Name])" OnClick="() => OnRemoveCondition.InvokeAsync(effectId)" />
@@ -137,9 +141,11 @@
             @* Set on the sheet page before the table ran: it counts at the table, lasts until removed, and the same × takes it off the sheet. *@
             @foreach (var sheetCondition in onSheet)
             {
-                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@sheetCondition" data-on-sheet="true" title="@L["Combat.SetOnSheet"]">
+                var sheetReason = ReasonOnSheet(sheetCondition);
+                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@sheetCondition" data-on-sheet="true" title="@(L["Combat.SetOnSheet"] + (sheetReason == null ? "" : " " + L["Combat.Reason.Title", sheetReason]))">
                     <DomainIcon Domain="condition" Key="@sheetCondition" Size="DomainIconSize.Small" />
                     @ConditionLabel(sheetCondition, ConditionName(sheetCondition))
+                    @ReasonText(sheetReason)
                     @if (IsDm)
                     {
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", ConditionName(sheetCondition), Name])" OnClick="() => OnRemoveCondition.InvokeAsync(sheetCondition)" />
@@ -150,10 +156,18 @@
             @foreach (var line in implied)
             {
                 var shownName = line.Value is { } held ? $"{ConditionName(line.Name)} {held}" : ConditionName(line.Name);
-                var said = line.Derived ? L["Combat.Condition.FromCarried", shownName] : L["Combat.Condition.ImpliedBy", shownName, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(ConditionName))];
-                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@line.Name" data-implied="true" data-derived="@(line.Derived ? "true" : null)" aria-label="@said">
+                var said = line.Waived ? WaivedSaid(shownName, line.Reason)
+                    : line.Derived ? L["Combat.Condition.FromCarried", shownName] : L["Combat.Condition.ImpliedBy", shownName, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(ConditionName))];
+                var waivedName = line.Name;
+                <li class="cond-chip" data-testid="condition-badge" data-effect-id="@line.Name" data-implied="true" data-derived="@(line.Derived ? "true" : null)" data-waived="@(line.Waived ? "true" : null)" aria-label="@said">
                     <DomainIcon Domain="condition" Key="@line.Name" Size="DomainIconSize.Small" />
-                    @ConditionLabel(line.Name, said)
+                    <span class="@(line.Waived ? "cond-waived" : null)">@ConditionLabel(line.Name, said)</span>
+                    @* The GM sets aside what the sheet works out by itself, for this creature, and lifts it again; a player sees the state and the reason and no button. *@
+                    @if (IsDm && line.Derived)
+                    {
+                        <WaiveControl Condition="@ConditionName(line.Name)" Actor="@Name" Waived="line.Waived"
+                                      OnWaive="why => OnWaiveCondition.InvokeAsync((waivedName, why))" OnLift="() => OnLiftWaive.InvokeAsync(waivedName)" />
+                    }
                 </li>
             }
         </ul>
@@ -184,6 +198,10 @@
     [Parameter] public EventCallback OnToggleSelected { get; set; }
     [Parameter] public EventCallback OnRollDeathSave { get; set; }
     [Parameter] public EventCallback<string> OnRemoveCondition { get; set; }
+    /// <summary>The GM waived a derived condition on this creature: the condition as the system names it, and the reason typed (null for none).</summary>
+    [Parameter] public EventCallback<(string Condition, string? Reason)> OnWaiveCondition { get; set; }
+    /// <summary>The GM lifted the waive of a derived condition on this creature.</summary>
+    [Parameter] public EventCallback<string> OnLiftWaive { get; set; }
     /// <summary>The DM's command panel, when this row is selected.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -235,6 +253,25 @@
         Definition == null || Actor == null || State == null
             ? Array.Empty<ConditionLine>()
             : ConditionLines.Holding(Definition, State.LiveView(Definition, Actor.Sheet)).Where(l => l.ShownBeside).ToList();
+
+    /// <summary>The creature's sheet as the table has it (statuses, values, waives and reasons), or null before the table has state for it.</summary>
+    private Dictionary<string, object>? LiveSheet =>
+        Definition == null || State == null ? null : State.LiveView(Definition, Actor?.Sheet ?? new Dictionary<string, object>());
+
+    /// <summary>The reason a condition the sheet holds (set on the sheet page, or a valued one raised at the table) was set for, or null.</summary>
+    private string? ReasonOnSheet(string condition) => LiveSheet is { } live ? SheetConditions.ReasonOf(live, condition) : null;
+
+    private string WaivedSaid(string shownName, string? reason) =>
+        reason is { Length: > 0 } ? L["Combat.Condition.WaivedBecause", shownName, reason] : L["Combat.Condition.Waived", shownName];
+
+    /// <summary>A condition's reason as text on its chip (so a phone shows it without a hover, and a screen reader reads it); nothing when there is none.</summary>
+    private RenderFragment ReasonText(string? reason) => __builder =>
+    {
+        if (reason is { Length: > 0 })
+        {
+            <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><bdi>@reason</bdi></span>
+        }
+    };
 
     /// <summary>Dead, stable and down are shown as the row's state, not as conditions in the list.</summary>
     private bool IsVitalsMarker(string effectId) =>

@@ -338,6 +338,19 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>A command changed a sheet key the conditions read (a waived condition): works out again what the conditions grant the sheet's Number fields and marks each key
+    /// that moved as written, so the next persist stores it and an undo point takes it back with the change.</summary>
+    internal void SettleSheet(string actorId)
+    {
+        if (!_actorDocs.TryGetValue(actorId, out var doc)) return;
+        var before = new Dictionary<string, object>(doc.Sheet);
+        SettleGranted(doc.Sheet);
+        foreach (var key in doc.Sheet.Keys.Union(before.Keys).Where(k => !YamlValues.SameValue(doc.Sheet.GetValueOrDefault(k), before.GetValueOrDefault(k))).ToList())
+        {
+            SheetKeyWritten(actorId, key);
+        }
+    }
+
     /// <summary>Takes the campaign's clocks and tables as stored. Called once, with <see cref="Hydrate"/>.</summary>
     public void HydrateCampaignObjects(IReadOnlyDictionary<string, object>? state)
     {
@@ -1327,6 +1340,11 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (CampaignObjectsStore != null) await CampaignObjectsStore.WriteKeysAsync(CampaignId, Codex.Rules.CampaignObjects.Copy(_campaignObjects), keys);
     }
 
+    private static readonly HashSet<string> TableOwnedConditionKeys = new(StringComparer.Ordinal)
+    {
+        Codex.Rules.SheetModel.WaivedConditionsKey, Codex.Rules.SheetModel.ConditionReasonsKey, Codex.Rules.SheetModel.ConditionsKey
+    };
+
     /// <summary>Applies a sheet save made while the table is live (see <c>ReplaceActorCommand</c>):
     /// the page's edits are merged onto the runtime's current copy - a field the editor did not change
     /// keeps its live value, so a stale sheet never reverts table damage - and the entity is
@@ -1352,7 +1370,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
         foreach (var (key, value) in edited.Sheet)
         {
             var carriedAlong = baselineSheet != null && baselineSheet.TryGetValue(key, out var was) && YamlValues.SameValue(was, value);
-            merged[key] = carriedAlong && live.Sheet.TryGetValue(key, out var current) ? current : value;
+            // A condition key the table has since cleared (a waive lifted or undone, a condition removed) stays cleared when the editor only carried it along:
+            // falling back to the page's copy would bring the old waive or reason back without a word in the log.
+            if (carriedAlong && TableOwnedConditionKeys.Contains(key) && !live.Sheet.ContainsKey(key)) continue;
+            merged[key] =carriedAlong && live.Sheet.TryGetValue(key, out var current) ? current : value;
         }
 
         if (baselineSheet != null)
@@ -1483,13 +1504,16 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 ? new Dictionary<string, int>(entity.Get<ResourcePoolComponent>().Pools)
                 : null;
             IReadOnlyList<EffectSnapshot> effects = entity.Has<ActiveEffectsComponent>()
-                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy)).ToArray()
+                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason)).ToArray()
                 : Array.Empty<EffectSnapshot>();
             IReadOnlyList<string>? sheetConditions = _actorDocs.TryGetValue(actorId, out var doc)
                 ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey).ToArray()
                 : null;
+            // The sheet's waives and hand-set reasons, as the table has them (a copy: the page reads it long after the loop has moved on).
+            var waived = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Waived(doc.Sheet), StringComparer.OrdinalIgnoreCase);
+            var reasons = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Reasons(doc.Sheet), StringComparer.OrdinalIgnoreCase);
             actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions,
-                OffersOf(actorId, entity));
+                OffersOf(actorId, entity), waived, reasons);
         }
 
         _snapshot = new RuntimeSnapshot(

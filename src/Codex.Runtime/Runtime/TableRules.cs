@@ -160,6 +160,38 @@ internal static class TableRules
         return (found.Name, level, false);
     }
 
+    /// <summary>The key a valued condition's number lives under (the exhaustion level's, or <c>value.key</c>), or null when the system has no such valued condition.</summary>
+    internal static string? ValuedKeyOf(SystemDefinition? system, string condition)
+    {
+        if (system == null) return null;
+        if (VitalsHandlers.IsExhaustion(system, condition)) return system.Vitals!.Exhaustion!.Key;
+        return SheetConditions.EffectOf(system, condition) is { Effect.Value: { } value } found ? SheetConditions.KeyOf(found.Name, value) : null;
+    }
+
+    /// <summary>Keeps the reason a valued condition was raised for, on the sheet: set when the level goes from 0 to above it (a raise without a reason clears an old one),
+    /// forgotten when the level reaches 0. Returns the reason kept, or null. Written as a new map, so an undo point sees the change.</summary>
+    internal static string? NoteReason(CampaignRuntime runtime, string actorId, string condition, int was, int now, string? reason, bool restate = false)
+    {
+        if (runtime.GetActorDocument(actorId) is not { } doc) return null;
+        string? kept = null;
+        var changed = false;
+        if (now <= 0) changed = SheetConditions.ClearReason(doc.Sheet, condition);
+        // Adding a condition already held, with a reason typed (the add panel): the reason is set, or replaced, without changing the level.
+        else if (restate && SheetConditions.CleanReason(reason) is { } restated)
+        {
+            kept = restated;
+            changed = SheetConditions.SetReason(doc.Sheet, condition, kept);
+        }
+        else if (was <= 0)
+        {
+            kept = SheetConditions.CleanReason(reason);
+            changed = SheetConditions.SetReason(doc.Sheet, condition, kept);
+        }
+
+        if (changed) runtime.SheetKeyWritten(actorId, SheetModel.ConditionReasonsKey);
+        return kept;
+    }
+
     /// <summary>Lowers every valued condition whose <c>decrease.on</c> is <paramref name="moment"/> (<c>turnEnd</c>, <c>turnStart</c>, a rest or a moment) by its
     /// <c>by</c>, on this creature, never below 0. Returns what happened, in words, for the log: with the creature named (<paramref name="nested"/> false), or
     /// without it for a line that is already about the creature (a rest). A condition at 0 is left alone.</summary>
@@ -171,6 +203,7 @@ internal static class TableRules
         foreach (var drop in SheetConditions.Drops(system, key => pool.Pools.TryGetValue(key, out var now) ? now : null, moment))
         {
             pool.Set(drop.Key, drop.To);
+            if (drop.To == 0) NoteReason(runtime, actorId, drop.Condition, drop.From, 0, null);
             var term = EventTerm.Condition(drop.Condition);
             messages.Add(nested
                 ? drop.To == 0 ? EventMessage.Of("Rest.ConditionEnds", term) : EventMessage.Of("Rest.ConditionDrops", term, drop.To)

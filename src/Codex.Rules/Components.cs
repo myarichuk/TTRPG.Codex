@@ -18,8 +18,9 @@ public enum EffectExpiry
 /// entity, so the effect can be stored with the actor and survive the table being ended.
 /// A <see cref="RoundsRemaining"/> below zero means "until removed".
 /// <see cref="HeldBy"/> names the actor whose concentration keeps the effect up: it ends when they stop concentrating.
+/// <see cref="Reason"/> is the short text the one who set it gave ("Fairy curse"); it lives and ends with the effect, whatever ends it, and undo brings it back with it.
 /// </summary>
-public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null)
+public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null)
 {
     public const int Indefinite = -1;
 

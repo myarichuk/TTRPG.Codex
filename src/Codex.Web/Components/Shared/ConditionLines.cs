@@ -9,8 +9,10 @@ public sealed record ValuedCondition(string Name, string Key, int? Max);
 /// <summary>A condition or spell effect that holds, for a list: the rules' name, its value when it has one (null for an unvalued one), the conditions that bring
 /// it (<see cref="From"/>: empty for one that only the sheet or the table holds), and whether it is held on its own (<see cref="Listed"/>): one that is not
 /// has no remove button, since it ends when its source does. <see cref="Derived"/> is one the sheet's own numbers bring (carried Bulk over the limit): it
-/// is not listed and has no source condition, so it says where it comes from in words and has no remove button.</summary>
-public sealed record ConditionLine(string Name, int? Value, IReadOnlyList<string>? From = null, bool Listed = true, bool Derived = false)
+/// is not listed and has no source condition, so it says where it comes from in words and has no remove button. <see cref="Waived"/> is a derived one the GM set
+/// aside on this sheet: it brings nothing, is still drawn (marked, so everyone sees it is set aside and not gone) and the GM may lift it. <see cref="Reason"/> is the
+/// GM's reason for the waive, or, for a condition set by hand, the reason it was set for.</summary>
+public sealed record ConditionLine(string Name, int? Value, IReadOnlyList<string>? From = null, bool Listed = true, bool Derived = false, bool Waived = false, string? Reason = null)
 {
     /// <summary>Whether another condition brings it (the line says "from" those); a derived line is told apart by <see cref="Derived"/>, not by this.</summary>
     public bool Implied => !Listed && !Derived && From is { Count: > 0 };
@@ -47,14 +49,19 @@ public static class ConditionLines
 
     /// <summary>The conditions and effects that hold on <paramref name="sheet"/> (<see cref="SheetConditions.Of"/>), each with its value when it has one.
     /// A valued one that is above 0 is listed once, under the name the system writes it by.</summary>
-    public static IReadOnlyList<ConditionLine> Holding(SystemDefinition system, IReadOnlyDictionary<string, object> sheet)
+    public static IReadOnlyList<ConditionLine> Holding(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, string>? statusReasons = null)
     {
         var valued = Valued(system, null).ToDictionary(v => v.Name, v => v.Key, StringComparer.OrdinalIgnoreCase);
         var lines = new List<ConditionLine>();
-        foreach (var held in SheetConditions.Holding(system, sheet))
+        // The one list that asks for a waived condition too: it is drawn, marked, and brings nothing (the effects read Holding without it).
+        foreach (var held in SheetConditions.Holding(system, sheet, includeWaived: true))
         {
             int? value = valued.ContainsKey(held.Name) ? (int)held.Value : null;
-            lines.Add(new ConditionLine(held.Name, value, held.From, held.Listed, held.Derived));
+            // A table status keeps its reason on the effect (statusReasons, by effect id); a condition on the sheet or a valued one, in the sheet's reasons.
+            var reason = held.Waived ? held.WaiveReason
+                : held.Listed ? SheetConditions.ReasonOf(sheet, held.Name) ?? (statusReasons != null && statusReasons.TryGetValue(held.Name, out var onEffect) ? onEffect : null)
+                : null;
+            lines.Add(new ConditionLine(held.Name, value, held.From, held.Listed, held.Derived, held.Waived, reason));
         }
 
         // Exhaustion held only by vitals.exhaustion (no conditionEffects entry) is not in Of; its level in the sheet is its record.

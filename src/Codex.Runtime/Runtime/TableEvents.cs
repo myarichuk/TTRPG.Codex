@@ -340,6 +340,8 @@ internal static class TableEvents
                 {
                     runtime.World.RemoveStatus(entity, removed);
                     own.RemoveAll(c => string.Equals(c, removed, StringComparison.OrdinalIgnoreCase));
+                    // The reason it was set for goes with it (a status's own reason is on the effect and went with it).
+                    if (SheetConditions.ClearReason(doc.Sheet, removed)) runtime.SheetKeyWritten(actorId, SheetModel.ConditionReasonsKey);
                     messages.Add(EventMessage.Of("Sheet.ConditionRemoved", name, EventTerm.Condition(removed)));
                     // What the ended condition leaves behind as a condition of its own (Prone after Unconscious, `stays`): written once, and said on its own line.
                     foreach (var stayed in SheetConditions.Stays(system, removed).Where(c => !after.Contains(c, StringComparer.OrdinalIgnoreCase) && !own.Contains(c, StringComparer.OrdinalIgnoreCase)))
@@ -360,8 +362,10 @@ internal static class TableEvents
             if (valuedKeys.TryGetValue(key, out var valued))
             {
                 var level = YamlValues.GetInt(live, key) ?? 0;
+                var levelWas = pool.Pools.TryGetValue(key, out var heldLevel) ? heldLevel : 0;
                 pool.Set(key, level);
                 doc.Sheet[key] = (long)level;
+                if (SheetConditions.ForgetReasonOnLevelChange(doc.Sheet, valued, levelWas, level)) runtime.SheetKeyWritten(actorId, SheetModel.ConditionReasonsKey);
                 messages.Add(level == 0 ? EventMessage.Of("Condition.None", name, EventTerm.Condition(valued)) : EventMessage.Of("Condition.Level", name, EventTerm.Condition(valued), level));
                 runtime.SheetKeyWritten(actorId, key);
                 continue;
