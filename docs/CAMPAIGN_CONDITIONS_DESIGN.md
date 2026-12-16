@@ -397,7 +397,7 @@ at that entry's path, and adds the campaign's own:
   unknown target at least warns, `SheetRuleEngine.Features.cs:771`). So a book condition with a mistyped target loads and does nothing. For a campaign condition, a target must be one
   `KindOf` knows (armor class, hit points, a derived value, a Number field, a published ranked key, a roll target), or one
   `SheetConditions.KindTargets` lists. Message: "'spd' is not a number this system's sheet has, so the effect would do nothing." Open
-  question 2 asks whether the loader should check this too.
+  question 2 is settled: the loader reports the same thing for a book condition as a load warning, not an error.
 - **Amount:** a number, a formula `SheetFormulas.For(system).Check` reads (with `value` in it only for a valued condition), or dice where a roll
   reads the target (as `OptInChecks` decides).
 - **Type:** one of `modifierTypes`, or none.
@@ -590,6 +590,11 @@ line in that plan's section 6. **CC6 waits for the waive and reason PR to be mer
 
 CC1 and CC2 come first and in order. CC5 needs only CC2 and can come before CC3. CC7 and CC8 need CC4. CC9 needs CC6.
 
+Notes for later steps, from the CC2 review:
+- **CC3 keeps entry ids unique.** `Merge` reports a blank or repeated id and leaves that entry out; it does not repair it. A save of a new entry calls `Check(system, entry)`, and
+  a save of an existing one calls `Check(system, entry, editing: true)`.
+- **CC10 localizes the `Loader` problems.** They carry the loader's English text unchanged; the other `Wizard.Condition.*` keys have their own strings.
+
 ### Tests
 
 - **CC1:** the loader's existing condition tests pass unchanged, with the same messages. srd5e and fitd goldens byte-identical.
@@ -659,9 +664,9 @@ CC1 and CC2 come first and in order. CC5 needs only CC2 and can come before CC3.
 1. **Something like a date, before a calendar exists.** Should a moment ending take a count, `ends: { moment: dailyPrep, times: 7 }` ("until
    the 7th daily preparations")? It is one more number on `ActiveEffect`, counted down by `EndAtMoment`. **Recommended:** yes, in CC5. It covers
    "a week" well enough until a calendar design.
-2. **Unknown targets in `system.yaml`.** The loader does not refuse a book condition's modifier with a target nothing reads. **Recommended:**
-   run the new known-target check on the shipped systems in CC2 (CC1 stays a pure move). If they pass, make it a loader error. If not, make it a warning and fix the
-   data in its own PR.
+2. **Unknown targets in `system.yaml`.** Settled in CC2. The known-target check was run over the book conditions of every shipped system
+   (srd5e, four-degrees, fitd-srd) and all pass. It is still a load warning, not a loader error (`PluginLoader.ProblemsOf`), because minimal systems and
+   third-party ones name targets with no sheet behind them; making it an error broke 74 tests that use such systems. CC10 or later can revisit it.
 3. **Rename while held.** Refuse (this design), or rename every held copy (statuses at the table, stored states, sheet lists) in one step?
    **Recommended:** refuse. Renaming a curse that is in play is rare, and the refusal names who holds it.
 4. **Free text in the picker.** Keep it, or allow only known conditions? **Recommended:** keep it, with the hint and the "Make it a campaign

@@ -157,7 +157,7 @@ public sealed class FeatureGrantVocabulary
         return string.IsNullOrWhiteSpace(label) ? char.ToUpperInvariant(key[0]) + key[1..] : label;
     }
 
-    private static List<GrantName> ComputeTargets(SystemDefinition system, SheetRules rules)
+    internal static List<GrantName> ComputeTargets(SystemDefinition system, SheetRules rules)
     {
         var targets = new List<GrantName>();
         void Add(string key, string? label)
@@ -176,7 +176,7 @@ public sealed class FeatureGrantVocabulary
         return targets;
     }
 
-    private static IEnumerable<string> ComputeFormulaNames(SystemDefinition system, SheetRules rules)
+    internal static IEnumerable<string> ComputeFormulaNames(SystemDefinition system, SheetRules rules)
     {
         if (system.FieldRoles.Level is { } level) yield return level;
         if (rules.Multiclass is { } multiclass) yield return multiclass.ClassLevelKey;

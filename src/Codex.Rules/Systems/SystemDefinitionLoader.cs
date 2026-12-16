@@ -312,6 +312,11 @@ public static class SystemDefinitionLoader
             yield return error;
         }
 
+        foreach (var error in ValidateCampaignConditionType(definition))
+        {
+            yield return error;
+        }
+
         foreach (var error in EncounterChecks.Problems(definition))
         {
             yield return error;
@@ -1267,6 +1272,27 @@ public static class SystemDefinitionLoader
 
             if (reroll.Spend is { By: < 1 }) yield return $"{where}: spend.by must be a whole number of at least 1.";
             if (!string.Equals(reroll.Keep, "new", StringComparison.OrdinalIgnoreCase) && !reroll.KeepsHigher) yield return $"{where}: keep '{reroll.Keep}' must be new or higher.";
+        }
+    }
+
+    /// <summary>The problems with <c>campaignConditions</c> on a content type (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.1): at most one type has it, it is neither an actor
+    /// blueprint nor a hazard, and none of its fields is named for a key the entry reserves (<c>modifiers</c>, <c>value</c>, <c>implies</c>, <c>ends</c>).</summary>
+    private static IEnumerable<string> ValidateCampaignConditionType(SystemDefinition definition)
+    {
+        var types = definition.EntityTypes.Where(t => t.CampaignConditions).ToList();
+        if (types.Count > 1)
+        {
+            yield return $"entity types {string.Join(", ", types.Select(t => $"'{t.Type}'"))} all have campaignConditions; only one type can be the campaign's conditions.";
+        }
+
+        foreach (var type in types)
+        {
+            if (type.ActorBlueprint) yield return $"entity type '{type.Type}' is both an actorBlueprint and has campaignConditions; a creature is not a condition.";
+            if (type.Hazard != null) yield return $"entity type '{type.Type}' is both a hazard and has campaignConditions; a hazard is not a condition.";
+            foreach (var field in type.Fields.Where(f => CampaignConditions.ReservedKeys.Contains(f.Key, StringComparer.Ordinal)))
+            {
+                yield return $"entity type '{type.Type}' has campaignConditions, so its entries keep '{field.Key}' for the condition itself; call the field something else.";
+            }
         }
     }
 

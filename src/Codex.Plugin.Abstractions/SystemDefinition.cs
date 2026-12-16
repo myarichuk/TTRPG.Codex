@@ -182,6 +182,12 @@ public class ContentTypeDefinition
     /// A hazard type may not also be an actor blueprint. None: entries of this type are not hazards.</summary>
     public HazardDefinition? Hazard { get; set; }
 
+    /// <summary>Makes a campaign's own entries of this type its conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md): a homebrew entry of this type is a condition
+    /// of the campaign, with its <c>modifiers</c>, <c>value</c>, <c>implies</c> and <c>ends</c> read from the entry's properties, so those four keys may not be
+    /// fields of the type. A pack entry of the type stays the book condition's text. At most one type has it, and it is neither an actor blueprint nor a
+    /// hazard. Off: a campaign of this system has no conditions of its own.</summary>
+    public bool CampaignConditions { get; set; }
+
     public string FolderOrType => string.IsNullOrWhiteSpace(Folder) ? Type : Folder;
     public string PluralOrLabel => string.IsNullOrWhiteSpace(PluralLabel) ? Label : PluralLabel;
 }
@@ -792,6 +798,13 @@ public class SystemDefinition
     /// <summary>What a condition or a spell effect does while it holds, by its name in <see cref="Conditions"/> or <see cref="Effects"/>.</summary>
     public Dictionary<string, ConditionEffectDefinition> ConditionEffects { get; set; } = new();
 
+    /// <summary>The conditions a campaign wrote itself (docs/CAMPAIGN_CONDITIONS_DESIGN.md): empty as loaded, filled only on a copy made by
+    /// <see cref="WithCampaignConditions"/>. Each one's effect is in <see cref="ConditionEffects"/> under its name, like a book condition's;
+    /// this list says which names are the campaign's, and what else the condition is (its entry, its text, its default ending).
+    /// <see cref="Conditions"/> and <see cref="Effects"/> stay the book's lists.</summary>
+    [NotInYaml]
+    public List<CampaignConditionDefinition> CampaignConditions { get; set; } = new();
+
     /// <summary>What the system says about hazards beyond the type's own fields: how hard a hazard of each level is. Absent on a system with no hazard type.</summary>
     public HazardRules? Hazards { get; set; }
 
@@ -861,8 +874,31 @@ public class SystemDefinition
     /// <summary>Sets what <see cref="Fingerprint"/> gives: the loader's, once it has read every file.</summary>
     public void SetFingerprint(SystemFingerprint fingerprint) => _fingerprint = fingerprint;
 
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SystemDefinition> _localized = new();
+    // Not readonly: a copy made by WithCampaignConditions gets a cache of its own (a shallow copy would hand back the book-only translation).
+    private System.Collections.Concurrent.ConcurrentDictionary<string, SystemDefinition> _localized = new();
     private SystemDefinition? _canonical;
+
+    /// <summary>
+    /// A shallow copy with <paramref name="conditions"/> added as the campaign's own: a <b>new</b> <see cref="ConditionEffects"/> dictionary (the book's
+    /// entries shared, each campaign condition added under its name), a new <see cref="CampaignConditions"/> list, and a fresh cache of
+    /// <see cref="Localize"/>d copies, so <c>Localize</c> of the copy holds the campaign's conditions. A condition already in the campaign list with the
+    /// same <see cref="CampaignConditionDefinition.EntryId"/> is replaced. Nothing of this definition is changed. Call it on the canonical definition:
+    /// the copy keeps the original's <c>_canonical</c> link, so called on the canonical definition the copy is its own <see cref="Canonical"/> (the merged
+    /// one), and called on a localized copy its <see cref="Canonical"/> is still that copy's book-only original.
+    /// </summary>
+    public SystemDefinition WithCampaignConditions(IEnumerable<(CampaignConditionDefinition Definition, ConditionEffectDefinition Effect)> conditions)
+    {
+        var added = conditions.ToList();
+        var replaced = new HashSet<string>(added.Select(a => a.Definition.EntryId), System.StringComparer.Ordinal);
+        var copy = (SystemDefinition)MemberwiseClone();
+        copy._localized = new();
+        copy.CampaignConditions = CampaignConditions.Where(c => !replaced.Contains(c.EntryId)).Concat(added.Select(a => a.Definition)).ToList();
+        var effects = new Dictionary<string, ConditionEffectDefinition>(ConditionEffects, ConditionEffects.Comparer);
+        foreach (var gone in CampaignConditions.Where(c => replaced.Contains(c.EntryId))) effects.Remove(gone.Name);
+        foreach (var (definition, effect) in added) effects[definition.Name] = effect;
+        copy.ConditionEffects = effects;
+        return copy;
+    }
 
     /// <summary>The definition as system.yaml wrote it: this one, or the original a localized copy was made from. Prompts for AI
     /// models and images take their wording from here, so they stay in one language whatever the reader's.</summary>
@@ -1002,7 +1038,8 @@ public class SystemDefinition
                 Description = et?.Description ?? e.Description,
                 Fields = e.Fields.Select(f => Field(f, et == null ? null : Find(et.Fields, f.Key))).ToList(),
                 SummaryFields = e.SummaryFields, FilterFields = e.FilterFields, ActorBlueprint = e.ActorBlueprint,
-                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard
+                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard,
+                CampaignConditions = e.CampaignConditions
             };
         }).ToList();
         copy.Moments = Moments.Select(m => new MomentDefinition { Key = m.Key, OnSet = m.OnSet, Scope = m.Scope, While = m.While, Note = m.Note, Label = t.Moments.TryGetValue(m.Key, out var shown) ? shown : m.Label }).ToList();

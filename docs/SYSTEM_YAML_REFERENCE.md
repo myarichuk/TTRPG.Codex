@@ -158,6 +158,7 @@ One kind of content a system's packs can carry (class, feat, spell, monster, ite
 | `attributeProperties` | map of text (a number is text too) | For actor blueprints: property -> attribute key map (e.g. "strength" -> "str"). |
 | `playerFacing` | true or false | True for types a player may pick on their own sheet (class, species, background...). |
 | `hazard` | [HazardDefinition](#hazarddefinition) | Makes this type a hazard (a trap, an environmental danger, a haunt): says which of its fields hold each part of a hazard. A hazard type may not also be an actor blueprint. None: entries of this type are not hazards. |
+| `campaignConditions` | true or false | Makes a campaign's own entries of this type its conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md): a homebrew entry of this type is a condition of the campaign, with its `modifiers`, `value`, `implies` and `ends` read from the entry's properties, so those four keys may not be fields of the type. A pack entry of the type stays the book condition's text. At most one type has it, and it is neither an actor blueprint nor a hazard. Off: a campaign of this system has no conditions of its own. |
 
 ## HazardDefinition
 

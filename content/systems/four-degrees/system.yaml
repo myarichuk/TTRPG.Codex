@@ -388,6 +388,7 @@ entityTypes:
     folder: conditions
     icon: skull
     fields: []
+    campaignConditions: true   # a homebrew entry of this type is a condition of the campaign; a pack entry stays the book condition's text
 
   # A trait's definition for the Library: what the word means wherever a feat, weapon or creature carries it. The entry's id is the trait's key, and
   # the importer's allowlist gate reads these keys and names as game terms.
