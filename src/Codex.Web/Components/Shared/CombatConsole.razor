@@ -144,7 +144,7 @@ else
                                 @if (isSelected)
                                 {
                                     <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
-                                                       Definition="Definition" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)"
+                                                       Definition="Definition" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
                                                        Send="SendAsync" OnMessage="OnMessage" OnClose="() => ToggleSelected(actorId)" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
                                                        OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
                                 }
@@ -295,6 +295,10 @@ else
         .ToList();
 
     private static string Slug(string text) => text.Replace(' ', '-').ToLowerInvariant();
+
+    /// <summary>The Library page of the system's campaign conditions, which the panel's free-text hint links to; null for a system with none.</summary>
+    private string? ConditionsLibraryHref =>
+        Definition != null && CampaignConditions.TypeOf(Definition) is { } conditionType ? $"/campaigns/{Campaign.Id}/library/{Uri.EscapeDataString(conditionType.Type)}" : null;
 
     protected override async Task OnParametersSetAsync()
     {

@@ -383,4 +383,29 @@
   <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>Столкновение «{0}» добавлено к бою. Не вступили в бой: {1}.</value></data>
   <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>Уже в бою: {0}.</value></data>
   <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>Добавить некуда: столкновение не идёт.</value></data>
+  <data name="Combat.SetOnSheetEnding" xml:space="preserve"><value>Задано в листе персонажа. {0}</value></data>
+  <data name="Combat.Lasts.Label" xml:space="preserve"><value>Длится</value></data>
+  <data name="Combat.Lasts.Rounds" xml:space="preserve"><value>На число раундов</value></data>
+  <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>До ближайшего момента «{1}», существо: {0}</value></data>
+  <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>Пока не снято</value></data>
+  <data name="Combat.Lasts.Times" xml:space="preserve"><value>Сколько раз</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>Сколько раз должен наступить этот момент: от 1 до 30.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>Число раз должно быть целым числом от 1 до 30. Ничего не добавлено.</value></data>
+  <data name="Combat.Dawn" xml:space="preserve"><value>рассвет</value></data>
+  <data name="Combat.CampaignCondition" xml:space="preserve"><value>Состояние кампании</value></data>
+  <data name="Combat.FreeText.Hint" xml:space="preserve"><value>Состояния с таким названием нет. Отметка только показывается и ничего не меняет в листе.</value></data>
+  <data name="Combat.FreeText.Make" xml:space="preserve"><value>Сделать состоянием кампании</value></data>
+  <data name="Combat.FreeText.NewTab" xml:space="preserve"><value>(откроется в новой вкладке)</value></data>
+  <data name="Combat.MomentFor" xml:space="preserve"><value>{0} для существа {1}</value></data>
+  <data name="Combat.About" xml:space="preserve"><value>О состоянии: {0}</value></data>
+  <data name="Combat.Words.Label" xml:space="preserve"><value>Что оно делает</value></data>
+  <data name="Combat.Words.Modifier" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Combat.Words.PerValue" xml:space="preserve"><value>{0} {1} за каждую ступень значения</value></data>
+  <data name="Combat.Words.Brings" xml:space="preserve"><value>Влечёт за собой: {0}</value></data>
+  <data name="Combat.Words.ValueMax" xml:space="preserve"><value>Значение растёт до {0}</value></data>
+  <data name="Combat.Words.RoundsLeft" xml:space="preserve"><value>Осталось: {0, plural, one{# раунд} few{# раунда} many{# раундов} other{# раунда}}</value></data>
+  <data name="Combat.Words.StepsDown" xml:space="preserve"><value>Значение уменьшается на {0} в момент «{1}»</value></data>
+  <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>Значение уменьшается на {0} в конце каждого хода</value></data>
+  <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>Значение уменьшается на {0} в начале каждого хода</value></data>
+  <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>Здесь длится, пока не снято; чтобы считать раунды, добавьте это состояние за столом.</value></data>
 </root>

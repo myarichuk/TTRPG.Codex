@@ -12,11 +12,17 @@
         if (line.Waived) said = line.Reason is { Length: > 0 } why ? L["Combat.Condition.WaivedBecause", said, why] : L["Combat.Condition.Waived", said];
         else if (line.Derived) said = L["Combat.Condition.FromCarried", said];
         else if (!line.Listed) said = L["Combat.Condition.ImpliedBy", said, string.Join(", ", (line.From ?? Array.Empty<string>()).Select(Definition.DisplayCondition))];
-        <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name" data-waived="@(line.Waived ? "true" : null)">
+        // A table status reaches this list with the rest of the sheet's conditions, so its ending comes in beside it: a status that waits for a moment is never "until removed".
+        var live = Endings != null && Endings.TryGetValue(line.Name, out var found) ? found : null;
+        <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name" data-waived="@(line.Waived ? "true" : null)" title="@(live?.EndsAt is { } end ? ConditionWords.Moment(L, Definition, ActorName, end.Moment, end.Times) : null)">
             <bdi class="@(line.Waived ? "cond-waived" : null)" data-implied="@(line.Listed ? null : "true")" data-derived="@(line.Derived ? "true" : null)">@said</bdi>
             @if (!line.Waived && line.Listed && line.Reason is { Length: > 0 } reason)
             {
                 <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><bdi>@reason</bdi></span>
+            }
+            @if (!line.Waived && line.Listed)
+            {
+                <ConditionCard Definition="Definition" Condition="@line.Name" Value="line.Value" Live="live" Creature="@ActorName" OnSheetList="@(live == null)" Reason="@line.Reason" />
             }
             @if (CanSet && line.Value == null && line.Listed)
             {
@@ -43,7 +49,11 @@
     /// <summary>Whether the viewer may waive and lift a derived condition: the GM, at a live table or off it.</summary>
     [Parameter] public bool CanWaive { get; set; }
 
-    /// <summary>The creature's name, for the waive buttons' accessible names.</summary>
+    /// <summary>The endings of the table's statuses by name (rounds left, the moment a status waits for), from the actor's snapshot; null off the table. A listed name with none is on
+    /// the sheet's own list, which keeps no ending.</summary>
+    [Parameter] public IReadOnlyDictionary<string, LiveEnding>? Endings { get; set; }
+
+    /// <summary>The creature's name, for the waive buttons' accessible names and a card's "until {creature}'s next ...": the name this viewer is shown.</summary>
     [Parameter] public string ActorName { get; set; } = string.Empty;
 
     /// <summary>A listed condition's remove button: the condition as the system names it.</summary>

@@ -383,4 +383,29 @@
   <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>מפגש הקרב {0} נוסף לקרב. אלה לא הצטרפו: {1}.</value></data>
   <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>כבר בקרב: {0}.</value></data>
   <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>אין מפגש קרב מתנהל שאפשר להוסיף אליו.</value></data>
+  <data name="Combat.SetOnSheetEnding" xml:space="preserve"><value>מדף הדמות. {0}</value></data>
+  <data name="Combat.Lasts.Label" xml:space="preserve"><value>משך</value></data>
+  <data name="Combat.Lasts.Rounds" xml:space="preserve"><value>למספר סבבים</value></data>
+  <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>עד האירוע הבא: {1}, עבור {0}</value></data>
+  <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>עד להסרה</value></data>
+  <data name="Combat.Lasts.Times" xml:space="preserve"><value>מספר פעמים</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לחול, בין 1 ל-30.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>מספר הפעמים חייב להיות מספר שלם בין 1 ל-30. דבר לא נוסף.</value></data>
+  <data name="Combat.Dawn" xml:space="preserve"><value>עלות השחר</value></data>
+  <data name="Combat.CampaignCondition" xml:space="preserve"><value>מצב של הקמפיין</value></data>
+  <data name="Combat.FreeText.Hint" xml:space="preserve"><value>אין מצב בשם הזה. הסימון רק מוצג ואינו משנה דבר בדף הדמות.</value></data>
+  <data name="Combat.FreeText.Make" xml:space="preserve"><value>ליצור מצב של הקמפיין</value></data>
+  <data name="Combat.FreeText.NewTab" xml:space="preserve"><value>(נפתח בלשונית חדשה)</value></data>
+  <data name="Combat.MomentFor" xml:space="preserve"><value>{0} עבור {1}</value></data>
+  <data name="Combat.About" xml:space="preserve"><value>פרטים על {0}</value></data>
+  <data name="Combat.Words.Label" xml:space="preserve"><value>מה זה עושה</value></data>
+  <data name="Combat.Words.Modifier" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Combat.Words.PerValue" xml:space="preserve"><value>{0} {1} על כל שלב בערך</value></data>
+  <data name="Combat.Words.Brings" xml:space="preserve"><value>מביא איתו: {0}</value></data>
+  <data name="Combat.Words.ValueMax" xml:space="preserve"><value>הערך עולה עד {0}</value></data>
+  <data name="Combat.Words.RoundsLeft" xml:space="preserve"><value>{0, plural, one{נותר סבב #} two{נותרו # סבבים} other{נותרו # סבבים}}</value></data>
+  <data name="Combat.Words.StepsDown" xml:space="preserve"><value>הערך יורד: {0}, באירוע: {1}</value></data>
+  <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>הערך יורד: {0}, בסוף כל תור</value></data>
+  <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>הערך יורד: {0}, בתחילת כל תור</value></data>
+  <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>כאן המצב נשאר עד להסרה; כדי לספור סבבים, יש להוסיף אותו ליד השולחן.</value></data>
 </root>
