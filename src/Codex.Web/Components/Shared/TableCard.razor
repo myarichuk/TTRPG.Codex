@@ -70,23 +70,26 @@
                     <DomainIcon Domain="condition" Key="@condition.Name" Size="DomainIconSize.Small" />
                     @(from.Count > 0 ? L["Combat.Condition.ImpliedBy", $"{ConditionName(condition.Name)} {level}", string.Join(", ", from.Select(ConditionName))] : $"{ConditionName(condition.Name)} {level}")
                     @ReasonText(valuedReason)
+                    <ConditionCard Definition="Definition" Condition="@condition.Name" Value="level" Creature="@Actor.Name" Reason="@valuedReason" />
                 </li>
             }
             @foreach (var effect in Effects)
             {
-                <li class="cond-chip" data-testid="table-card-condition" title="@(effect.Reason is { Length: > 0 } ? L["Combat.Reason.Title", effect.Reason] : null)">
+                <li class="cond-chip" data-testid="table-card-condition" title="@EffectTitle(effect)">
                     <DomainIcon Domain="condition" Key="@effect.EffectId" Size="DomainIconSize.Small" />
                     @(effect.IsIndefinite ? ConditionName(effect.EffectId) : $"{ConditionName(effect.EffectId)} ({effect.RoundsRemaining})")
                     @ReasonText(effect.Reason)
+                    <ConditionCard Definition="Definition" Condition="@effect.EffectId" Live="LiveEnding.From(effect)" Creature="@Actor.Name" Reason="@effect.Reason" />
                 </li>
             }
             @foreach (var sheetCondition in OnlyOnSheet)
             {
                 var sheetReason = ReasonOnSheet(sheetCondition);
-                <li class="cond-chip" data-testid="table-card-condition" data-on-sheet="true" title="@(L["Combat.SetOnSheet"] + (sheetReason == null ? "" : " " + L["Combat.Reason.Title", sheetReason]))">
+                <li class="cond-chip" data-testid="table-card-condition" data-on-sheet="true" title="@(ConditionWords.SetOnSheetNote(L, Definition, sheetCondition, Actor.Name) + (sheetReason == null ? "" : " " + L["Combat.Reason.Title", sheetReason]))">
                     <DomainIcon Domain="condition" Key="@sheetCondition" Size="DomainIconSize.Small" />
                     @ConditionName(sheetCondition)
                     @ReasonText(sheetReason)
+                    <ConditionCard Definition="Definition" Condition="@sheetCondition" Creature="@Actor.Name" OnSheetList="true" Reason="@sheetReason" />
                 </li>
             }
             @* Brought by another condition: it ends with its source, so there is nothing to remove. One the GM set aside (waived) is still here, marked, and brings nothing. *@
@@ -339,6 +342,15 @@
         .ToList();
 
     private string ConditionName(string condition) => Definition?.DisplayCondition(condition) ?? condition;
+
+    /// <summary>A status chip's tooltip: the moment it waits for, when it has one (a status with an ending is indefinite in rounds, so the chip must never read as "until removed"), then why it was set.</summary>
+    private string? EffectTitle(EffectSnapshot effect)
+    {
+        var parts = new List<string>();
+        if (effect.EndsAt is { } end) parts.Add(ConditionWords.Moment(L, Definition, Actor.Name, end.Moment, end.Times));
+        if (effect.Reason is { Length: > 0 }) parts.Add(L["Combat.Reason.Title", effect.Reason]);
+        return parts.Count == 0 ? null : string.Join(" ", parts);
+    }
 
     /// <summary>The reason a condition the sheet holds (set on the sheet page, or a valued one raised at the table) was set for, or null.</summary>
     private string? ReasonOnSheet(string condition) => Definition == null ? null : SheetConditions.ReasonOf(LiveSheet(), condition);

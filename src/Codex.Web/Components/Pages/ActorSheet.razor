@@ -296,7 +296,7 @@ else
                     }
                     else
                     {
-                        <SheetConditionList Definition="system" Lines="held" CanSet="canSetConditions" CanWaive="CanWaiveConditions" ActorName="@DisplayName"
+                        <SheetConditionList Definition="system" Lines="held" CanSet="canSetConditions" CanWaive="CanWaiveConditions" ActorName="@DisplayName" Endings="StatusEndings()"
                                             OnRemove="name => RemoveSheetCondition(name)" OnWaive="w => WaiveSheetConditionAsync(w.Condition, w.Reason)" OnLift="name => LiftSheetWaiveAsync(name)" />
                     }
                     @if (canSetConditions)
@@ -308,7 +308,7 @@ else
                                 <label for="sheet-condition-input" class="field-label">@L["Combat.Condition"]</label>
                                 <input id="sheet-condition-input" class="field-input field-sm w-8" list="sheet-conditions-list" data-testid="sheet-condition-input" @bind="newCondition" @bind:event="oninput" />
                                 <datalist id="sheet-conditions-list">
-                                    @foreach (var option in ConditionLines.Options(system, SheetConditionValues(), L["Combat.SpellEffects"], (name, level) => L["Combat.ConditionValue", name, level]))
+                                    @foreach (var option in ConditionLines.Options(system, SheetConditionValues(), L["Combat.SpellEffects"], (name, level) => L["Combat.ConditionValue", name, level], L["Combat.CampaignCondition"]))
                                     {
                                         <option value="@option.Shown" label="@option.Value"></option>
                                     }
@@ -1662,6 +1662,12 @@ else
                 .ToDictionary(g => g.Key, g => g.First().Reason!, StringComparer.OrdinalIgnoreCase)
             : null;
 
+    /// <summary>The endings of the table's statuses by name (rounds left, the moment one waits for): a chip reads them before it says "until removed". Null off the table.</summary>
+    private IReadOnlyDictionary<string, LiveEnding>? StatusEndings() =>
+        actor != null && TableOfActor() is { } live && live.Snapshot.Actor(actor.Id) is { } state
+            ? state.Effects.GroupBy(e => e.EffectId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => LiveEnding.From(LiveEnding.Best(g)), StringComparer.OrdinalIgnoreCase)
+            : null;
+
     /// <summary>Only the GM sets conditions on the sheet, and only off the table: at a live table they belong to the table (its statuses and values), and
     /// a save would be merged over them.</summary>
     private bool CanSetConditions => access?.IsDm == true && actor != null && TableOfActor() == null;
@@ -1703,6 +1709,8 @@ else
         if (raw.Contains(name, StringComparer.OrdinalIgnoreCase)) return;
         SheetConditions.SetReason(editSheet, name, reason);
         SetRawList(SheetModel.ConditionsKey, raw.Append(name).ToList());
+        // A sheet's list keeps no ending, so a count of rounds cannot run here (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.7). A moment default still holds: it ends at the creature's next such rest at the table.
+        if (ConditionWords.CampaignNamed(system, name) is { Ends.Rounds: > 0 }) flash = Flash.Info(L["Combat.OnSheet.RoundsDefault"]);
     }
 
     /// <summary>Only the GM waives a derived condition, at a live table or off it.</summary>

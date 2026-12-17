@@ -114,33 +114,77 @@
         <div>
             <label for="cond-@ActorId" class="field-label">@L["Combat.Condition"]</label>
             <input id="cond-@ActorId" class="field-input field-sm w-8" list="conditions-@ActorId" data-testid="condition-input"
-                   value="@condition"
-                   @oninput="e => condition = e.Value?.ToString() ?? string.Empty" />
-            @* A datalist has no groups: the spell effects come after the conditions, each labelled with its group, and a valued condition that holds says its value. *@
+                   value="@condition" aria-describedby="@(FreeText ? $"cond-free-hint-{ActorId}" : null)"
+                   @oninput="OnConditionInput" />
+            @* A datalist has no groups: the spell effects and the campaign's own conditions come after the conditions, each labelled with its group, and a valued condition that holds says its value. *@
             <datalist id="conditions-@ActorId" data-testid="conditions-list">
                 @foreach (var option in PickOptions)
                 {
                     <option value="@option.Shown" label="@option.Value"></option>
                 }
             </datalist>
+            @* Text that is no condition is still added, as a mark that changes nothing on the sheet; the GM may make it a real one, in a new tab so the live table stays. *@
+            @if (FreeText)
+            {
+                <div id="cond-free-hint-@ActorId" class="field-hint" data-testid="condition-free-hint">
+                    @L["Combat.FreeText.Hint"]
+                    @if (IsDm && ConditionsLibraryHref != null)
+                    {
+                        <a href="@MakeConditionHref" target="_blank" rel="noopener" data-testid="condition-make-campaign">@L["Combat.FreeText.Make"]<span class="visually-hidden"> @L["Combat.FreeText.NewTab"]</span></a>
+                    }
+                </div>
+            }
         </div>
-        <div>
-            <label for="rounds-@ActorId" class="field-label">@L["Combat.Rounds"]</label>
-            <input id="rounds-@ActorId" type="number" min="0" inputmode="numeric" class="field-input field-sm" data-testid="condition-rounds-input" placeholder="∞"
-                   value="@rounds" title="@L["Combat.RoundsTitle"]" aria-describedby="rounds-hint-@ActorId"
-                   @oninput="e => rounds = int.TryParse(e.Value?.ToString(), out var r) && r > 0 ? r : 0" />
-            @* Said on screen, not only in title=, which a phone never shows (U5). *@
-            <div id="rounds-hint-@ActorId" class="field-hint">@L["Combat.RoundsTitle"]</div>
-        </div>
-        <div>
-            <label for="expiry-@ActorId" class="field-label">@L["Combat.EndsAt"]</label>
-            <select id="expiry-@ActorId" class="field-select field-sm" data-testid="condition-expiry-select"
-                    value="@expiry.ToString()"
-                    @onchange="e => expiry = Enum.TryParse<EffectExpiry>(e.Value?.ToString(), out var x) ? x : EffectExpiry.EndOfTurn">
-                <option value="@EffectExpiry.EndOfTurn">@L["Combat.EndOfTurn"]</option>
-                <option value="@EffectExpiry.StartOfTurn">@L["Combat.StartOfTurn"]</option>
-            </select>
-        </div>
+        @* How long it lasts, in one control: for rounds, until a rest or moment of this creature's, or until removed. A valued condition lasts as long as its value, so it has none. *@
+        @if (!ValuedChosen)
+        {
+            <div>
+                <label for="lasts-@ActorId" class="field-label">@L["Combat.Lasts.Label"]</label>
+                <select id="lasts-@ActorId" class="field-select field-sm" data-testid="condition-lasts-select" value="@LastsValue" @onchange="LastsChanged">
+                    <option value="rounds">@L["Combat.Lasts.Rounds"]</option>
+                    @foreach (var moment in EndMoments)
+                    {
+                        <option value="@("moment:" + moment.Key)">@L["Combat.Lasts.UntilMoment", ConditionWords.Isolate(Name), ConditionWords.MomentIsolated(L, Definition, moment.Key)]</option>
+                    }
+                    <option value="removed">@L["Combat.Lasts.UntilRemoved"]</option>
+                </select>
+            </div>
+            @if (lasting == Lasting.Rounds)
+            {
+                <div>
+                    <label for="rounds-@ActorId" class="field-label">@L["Combat.Rounds"]</label>
+                    <input id="rounds-@ActorId" type="number" min="0" inputmode="numeric" class="field-input field-sm" data-testid="condition-rounds-input" placeholder="∞"
+                           value="@rounds" title="@L["Combat.RoundsTitle"]" aria-describedby="rounds-hint-@ActorId"
+                           @oninput="e => { lastsTouched = true; rounds = int.TryParse(e.Value?.ToString(), out var r) && r > 0 ? r : 0; }" />
+                    @* Said on screen, not only in title=, which a phone never shows (U5). *@
+                    <div id="rounds-hint-@ActorId" class="field-hint">@L["Combat.RoundsTitle"]</div>
+                </div>
+                <div>
+                    <label for="expiry-@ActorId" class="field-label">@L["Combat.EndsAt"]</label>
+                    <select id="expiry-@ActorId" class="field-select field-sm" data-testid="condition-expiry-select"
+                            value="@expiry.ToString()"
+                            @onchange="e => { lastsTouched = true; expiry = Enum.TryParse<EffectExpiry>(e.Value?.ToString(), out var x) ? x : EffectExpiry.EndOfTurn; }">
+                        <option value="@EffectExpiry.EndOfTurn">@L["Combat.EndOfTurn"]</option>
+                        <option value="@EffectExpiry.StartOfTurn">@L["Combat.StartOfTurn"]</option>
+                    </select>
+                </div>
+            }
+            else if (lasting == Lasting.Moment)
+            {
+                <div>
+                    <label for="lasts-times-@ActorId" class="field-label">@L["Combat.Lasts.Times"]</label>
+                    <input id="lasts-times-@ActorId" type="number" min="1" max="@CampaignConditions.MaxTimes" inputmode="numeric" class="field-input field-sm cond-lasts-times" data-testid="condition-times-input"
+                           value="@timesText" aria-describedby="@(timesInvalid ? $"lasts-times-hint-{ActorId} lasts-times-error-{ActorId}" : $"lasts-times-hint-{ActorId}")" aria-invalid="@(timesInvalid ? "true" : null)"
+                           @oninput="e => { lastsTouched = true; timesInvalid = false; timesText = e.Value?.ToString() ?? string.Empty; }" />
+                    <div id="lasts-times-hint-@ActorId" class="field-hint">@L["Combat.Lasts.TimesHint"]</div>
+                    @* What is shown is what is sent: an out-of-range or blank count is not clamped behind the GM's back, Add refuses and says so here. *@
+                    @if (timesInvalid)
+                    {
+                        <div id="lasts-times-error-@ActorId" class="field-error" role="alert" data-testid="condition-times-error">@L["Combat.Lasts.TimesError"]</div>
+                    }
+                </div>
+            }
+        }
         <div>
             <label for="cond-reason-@ActorId" class="field-label">@L["Combat.Reason.Label"]</label>
             <input id="cond-reason-@ActorId" class="field-input field-sm w-8" data-testid="condition-reason-input" maxlength="@SheetConditions.MaxReasonLength" autocomplete="off"
@@ -186,14 +230,27 @@
         }
     </div>
 
-    @if (Rests.Count > 0)
+    @{
+        var restsHere = RestsHere;
+        var momentButtons = MomentButtons;
+    }
+    @if (restsHere.Count > 0 || momentButtons.Count > 0)
     {
-        var hitDice = HitDice;
+        var hitDice = restsHere.Count > 0 ? HitDice : null;
         <div class="console-row">
             <span class="small-muted pb-1">@L["Combat.Rest"]</span>
-            @foreach (var rest in Rests)
+            @* A rest is this creature's own, a full one (its pool refills and what ends at it ends), an NPC's too: only the party bar's button reaches the player characters at once. *@
+            @foreach (var rest in restsHere)
             {
                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"rest-{Slug(rest)}")" OnClick="() => OnRest.InvokeAsync(rest)">@RestLabel(rest)</CodexButton>
+            }
+            @* A moment that is not a rest, when something this creature holds ends at it (an "until dawn" a monster has): the party bar sends it to every such creature, this to this one. *@
+            @foreach (var moment in momentButtons)
+            {
+                var key = moment.Key;
+                var momentShown = Capitalize(ConditionWords.MomentLabel(L, Definition, key));
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"moment-{Slug(key)}")" aria-label="@L["Combat.MomentFor", ConditionWords.Isolate(momentShown), ConditionWords.Isolate(Name)]"
+                             OnClick="() => Send(new MomentCommand(ActorId, key))">@momentShown</CodexButton>
             }
             @if (hitDice is { Max: > 0 } dice)
             {
@@ -229,6 +286,10 @@
     [Parameter] public IReadOnlyList<string> Rests { get; set; } = Array.Empty<string>();
     [Parameter] public Func<string, string> RestLabel { get; set; } = rest => rest;
 
+    /// <summary>The campaign Library's page for the system's campaign conditions (<c>/campaigns/{id}/library/{type}</c>), or null when the system has none: where the free-text hint's
+    /// "Make it a campaign condition" link goes.</summary>
+    [Parameter] public string? ConditionsLibraryHref { get; set; }
+
     /// <summary>The creature's hit dice: left, most, and the die to spend (null when the table can't tell).</summary>
     [Parameter] public (int Current, int Max, int? Sides)? HitDice { get; set; }
 
@@ -252,6 +313,22 @@
     private string condition = string.Empty;
     private int rounds = 1;
     private EffectExpiry expiry = EffectExpiry.EndOfTurn;
+
+    // "Lasts": for rounds (the rounds and the end-or-start of the turn above), until a moment of this creature's (with how many times it must come), or until removed.
+    // It starts at the chosen condition's default and follows the field until the GM touches the control (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.3 and 7.1).
+    private enum Lasting { Rounds, Moment, Removed }
+    private Lasting lasting = Lasting.Rounds;
+    private string lastsMoment = string.Empty;
+    private string timesText = "1";
+    private bool timesInvalid;
+
+    /// <summary>The count the "times" field shows, as a number: 0 when what is typed is no whole number. Set, it rewrites the field to match.</summary>
+    private int lastsTimes
+    {
+        get => int.TryParse(timesText, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : 0;
+        set => timesText = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+    private bool lastsTouched;
     private string heldBy = string.Empty;
     private string conditionReason = string.Empty;
     private int diceToSpend = 1;
@@ -273,7 +350,132 @@
             : null;
 
     private IReadOnlyList<PickOption> PickOptions =>
-        ConditionLines.Options(Definition, Pools, L["Combat.SpellEffects"], (shown, level) => L["Combat.ConditionValue", shown, level]);
+        ConditionLines.Options(Definition, Pools, L["Combat.SpellEffects"], (shown, level) => L["Combat.ConditionValue", shown, level], L["Combat.CampaignCondition"]);
+
+    /// <summary>Text is typed that names no condition: it is still added, as a mark the sheet does not read.</summary>
+    private bool FreeText => !string.IsNullOrWhiteSpace(condition) && !ConditionLines.Known(Definition, condition);
+
+    private string? MakeConditionHref => ConditionsLibraryHref == null ? null : $"{ConditionsLibraryHref}?new=1&name={Uri.EscapeDataString(condition.Trim())}";
+
+    /// <summary>The chosen condition is a valued one: its value is its ending, so it has no "Lasts".</summary>
+    private bool ValuedChosen => !string.IsNullOrWhiteSpace(condition) && ConditionLines.ValuedNamed(Definition, LiveSheet, ConditionLines.Canonical(Definition, condition)) != null;
+
+    /// <summary>The moments a status may last until, for the control's options.</summary>
+    private IReadOnlyList<GrantName> EndMoments => Definition == null ? Array.Empty<GrantName>() : ConditionWords.EndMoments(Definition);
+
+    private string LastsValue => lasting switch
+    {
+        Lasting.Moment => "moment:" + lastsMoment,
+        Lasting.Removed => "removed",
+        _ => "rounds"
+    };
+
+    /// <summary>The ending the campaign condition of this name starts with (its <c>ends</c>), or null: a book condition, a spell effect, free text or a campaign condition with none.</summary>
+    private ConditionEnding? DefaultEnding(string effectId) => ConditionWords.CampaignNamed(Definition, effectId)?.Ends;
+
+    private static EffectExpiry ExpiryOf(ConditionEnding ending) => string.Equals(ending.Turn, "start", StringComparison.OrdinalIgnoreCase) ? EffectExpiry.StartOfTurn : EffectExpiry.EndOfTurn;
+
+    /// <summary>"Lasts" back at the default of what the field names: today's (1 round, the end of the turn) for a book condition, a spell effect or free text; the entry's own
+    /// ending for a campaign condition, and until removed for one that has none (4.1).</summary>
+    private void ResetLasts()
+    {
+        lasting = Lasting.Rounds;
+        timesInvalid = false;
+        lastsMoment = string.Empty;
+        lastsTimes = 1;
+        rounds = 1;
+        expiry = EffectExpiry.EndOfTurn;
+        var effectId = ConditionLines.Canonical(Definition, condition);
+        if (ConditionWords.CampaignNamed(Definition, effectId) is not { } campaign) return;
+        if (campaign.Ends is { Moment: { Length: > 0 } moment } ends)
+        {
+            lasting = Lasting.Moment;
+            lastsMoment = SystemMoments.Find(Definition, moment)?.Key ?? moment;
+            lastsTimes = ends.Times ?? 1;
+            rounds = 0;
+        }
+        else if (campaign.Ends is { Rounds: > 0 } byRounds)
+        {
+            rounds = byRounds.Rounds!.Value;
+            expiry = ExpiryOf(byRounds);
+        }
+        else
+        {
+            lasting = Lasting.Removed;
+            rounds = 0;
+        }
+    }
+
+    private void OnConditionInput(ChangeEventArgs e)
+    {
+        condition = e.Value?.ToString() ?? string.Empty;
+        if (!lastsTouched) ResetLasts();
+    }
+
+    private void LastsChanged(ChangeEventArgs e)
+    {
+        lastsTouched = true;
+        timesInvalid = false;
+        var picked = e.Value?.ToString() ?? "rounds";
+        if (picked.StartsWith("moment:", StringComparison.Ordinal))
+        {
+            lasting = Lasting.Moment;
+            lastsMoment = picked["moment:".Length..];
+            // The campaign condition's own moment keeps its own count; any other starts at one.
+            lastsTimes = DefaultEnding(ConditionLines.Canonical(Definition, condition)) is { Moment: { Length: > 0 } own } ends && string.Equals(own, lastsMoment, StringComparison.OrdinalIgnoreCase) ? ends.Times ?? 1 : 1;
+            rounds = 0;
+        }
+        else if (picked == "removed")
+        {
+            lasting = Lasting.Removed;
+            rounds = 0;
+        }
+        else
+        {
+            lasting = Lasting.Rounds;
+            // Back to rounds: the campaign condition's own count and turn boundary when it has them, else what was there (at least one round).
+            if (DefaultEnding(ConditionLines.Canonical(Definition, condition)) is { Rounds: > 0 } own)
+            {
+                rounds = own.Rounds!.Value;
+                expiry = ExpiryOf(own);
+            }
+            else if (rounds < 1) rounds = 1;
+        }
+    }
+
+    /// <summary>What "Lasts" sends for <paramref name="effectId"/>: always the rounds and turn boundary it shows (rounds 0 for a moment or until removed). A moment is always sent
+    /// whole (<see cref="EffectEnd"/>, the entry's own or the GM's), never left to the table's copy of the entry, so a stale page cannot make the table apply another ending. The flag is
+    /// for the entry's own rounds only, where the rounds and turn are sent as well. Until removed sends rounds 0 and no flag.</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt, bool UseDefault) LastsToSend(string effectId)
+    {
+        var entry = DefaultEnding(effectId);
+        switch (lasting)
+        {
+            case Lasting.Moment:
+                return (0, expiry, new EffectEnd(lastsMoment, lastsTimes), false);
+            case Lasting.Removed:
+                return (0, expiry, null, false);
+            default:
+                return (rounds, expiry, null, entry is { Rounds: > 0 } byRounds && rounds == byRounds.Rounds && expiry == ExpiryOf(byRounds));
+        }
+    }
+
+    /// <summary>The moments that are not rests that this creature holds something until (a status's ending, or a campaign condition on its sheet's list), and the rests among them.</summary>
+    private IReadOnlyList<SystemMoment> HeldMoments
+    {
+        get
+        {
+            if (Definition == null || Snapshot.Actor(ActorId) is not { } state) return Array.Empty<SystemMoment>();
+            var endings = state.Effects.Select(e => e.EndsAt?.Moment).ToList();
+            IEnumerable<string> listed = state.SheetConditions ?? (IEnumerable<string>)(ActorsById.GetValueOrDefault(ActorId) is { } doc ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey) : new List<string>());
+            return SystemMoments.Of(Definition).Where(m => !m.ActorOnly && m.Kind != MomentKind.Initiative && SystemMoments.HeldUntil(Definition, endings, listed, m.Key)).ToList();
+        }
+    }
+
+    /// <summary>The rests this panel offers: the table's, and any rest this creature holds something until that the table's list does not name (a full rest, as the table's rest button sends).</summary>
+    private IReadOnlyList<string> RestsHere => Rests.Concat(HeldMoments.Where(m => m.IsRest).Select(m => m.Key)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    private IReadOnlyList<SystemMoment> MomentButtons => HeldMoments.Where(m => !m.IsRest).ToList();
     private string PrimaryKey => SystemDefinition.PrimaryKeyOf(Definition);
     private static readonly DownRules NoDownRules = new();
     private string DeadCondition => (Vitals?.Down ?? NoDownRules).DeadCondition;
@@ -342,14 +544,25 @@
             return;
         }
 
+        // A valued condition has no "Lasts", so the count only matters for a status.
+        if (lasting == Lasting.Moment && !ValuedChosen && (lastsTimes < 1 || lastsTimes > CampaignConditions.MaxTimes))
+        {
+            timesInvalid = true;
+            return;
+        }
+
         // What is typed may be the name in the reader's language (the picker offers those): the rules know it by its own.
         var effectId = ConditionLines.Canonical(Definition, condition);
         var holder = heldBy;
         // Why it was set ("Fairy curse"): optional, one short line; the command cleans it again.
         var reason = SheetConditions.CleanReason(conditionReason);
+        var (sendRounds, sendExpiry, endsAt, useDefault) = LastsToSend(effectId);
         condition = string.Empty;
         heldBy = string.Empty;
         conditionReason = string.Empty;
+        // The next one starts at today's default again, until the GM touches "Lasts".
+        lastsTouched = false;
+        ResetLasts();
 
         // A valued condition is its value and never a status: adding it starts it at 1, and one already held is raised with +.
         if (ConditionLines.ValuedNamed(Definition, LiveSheet, effectId) is { } valued)
@@ -367,6 +580,8 @@
             return;
         }
 
-        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, rounds, expiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason));
+        // Always the rounds and turn boundary "Lasts" shows. A moment chosen is EndsAt; the flag is on top, only where the control was left at the entry's own ending, because the runtime
+        // takes the entry's ending in place of Rounds when it is set (so a stale rounds field could not otherwise give a campaign condition a one-round status).
+        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, sendRounds, sendExpiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason, endsAt, useDefault));
     }
 }

@@ -1,0 +1,86 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* The details button of a campaign condition's chip, and the card it opens in place (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 7.2 and 7.3): what the GM wrote, what the
+   condition does, how it ends and why it was set. A disclosure: aria-expanded, aria-controls, the name "About {condition}", the keyboard, and Escape closes it. A book
+   condition has no button. Everything shown comes from the localized merged definition this page already holds (the description has its GM-only blocks taken out
+   when the campaign's conditions were merged, and is rendered here as a player reads it, whoever looks); the creature is named as this viewer is shown it. Nothing
+   is read from a homebrew entry or a repository. *@
+@if (Definition != null && ConditionWords.IsCampaign(Definition, Condition))
+{
+    <span class="cond-about" @onkeydown="KeyAsync">
+        <button type="button" @ref="button" class="cx-btn cx-rune cx-sm" data-testid="condition-about" aria-expanded="@(open ? "true" : "false")" aria-controls="@id"
+                aria-label="@L["Combat.About", ConditionWords.Isolate(Shown)]" @onclick="() => open = !open">
+            <LucideIcon IconName="info" Size="14" />
+        </button>
+        <div id="@id" class="cond-card" data-testid="condition-card" hidden="@(!open)">
+            @if (open && ConditionWords.Lines(L, Definition, Condition, Value, Live, Creature, OnSheetList) is { } lines)
+            {
+                @if (!string.IsNullOrWhiteSpace(lines.Description))
+                {
+                    <div class="rules-text small" data-testid="condition-card-description">@((MarkupString)SecretRender.Html(lines.Description, TextFormatting.ToHtml, null))</div>
+                }
+
+                @if (lines.Effects.Count > 0)
+                {
+                    <ul class="list-unstyled small mb-1" aria-label="@L["Combat.Words.Label"]" data-testid="condition-card-effects">
+                        @foreach (var effect in lines.Effects)
+                        {
+                            <li>@effect</li>
+                        }
+                    </ul>
+                }
+
+                <p class="small mb-1" data-testid="condition-card-ending">@lines.Ending</p>
+                @if (Reason is { Length: > 0 })
+                {
+                    <p class="small-muted mb-0" data-testid="condition-card-reason">@L["Combat.Reason.Title", ConditionWords.Isolate(Reason)]</p>
+                }
+            }
+        </div>
+    </span>
+}
+
+@code {
+    /// <summary>The localized merged definition the page holds: the campaign's conditions are in it.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    /// <summary>The condition's name as the system writes it.</summary>
+    [Parameter, EditorRequired] public string Condition { get; set; } = string.Empty;
+
+    /// <summary>A valued condition's level as held.</summary>
+    [Parameter] public int? Value { get; set; }
+
+    /// <summary>The status's ending (rounds left, the moment it waits for); null for a name on a sheet's list.</summary>
+    [Parameter] public LiveEnding? Live { get; set; }
+
+    /// <summary>The creature's name as this viewer is shown it (a stranger's public name for a masked one): never looked up here.</summary>
+    [Parameter] public string Creature { get; set; } = string.Empty;
+
+    /// <summary>The name is on a sheet's list, which keeps no count of rounds (4.7).</summary>
+    [Parameter] public bool OnSheetList { get; set; }
+
+    /// <summary>Why it was set, when the GM said.</summary>
+    [Parameter] public string? Reason { get; set; }
+
+    private readonly string id = $"cond-card-{Guid.NewGuid():N}";
+    private bool open;
+    private ElementReference button;
+
+    private string Shown => Definition?.DisplayCondition(Condition) ?? Condition;
+
+    /// <summary>Escape closes the card and puts the focus back on its button.</summary>
+    private async Task KeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || !open) return;
+        open = false;
+        try
+        {
+            await button.FocusAsync();
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException)
+        {
+            // No browser to focus in (a test, a prerender): the card is closed all the same.
+        }
+    }
+}

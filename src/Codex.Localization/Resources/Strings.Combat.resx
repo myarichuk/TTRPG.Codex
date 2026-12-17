@@ -383,4 +383,29 @@
   <data name="Combat.Prepared.AddedSome" xml:space="preserve"><value>{0} joined the fight. These did not join: {1}.</value></data>
   <data name="Combat.Prepared.AlreadyIn" xml:space="preserve"><value>Already in the fight: {0}.</value></data>
   <data name="Combat.Prepared.Refused.NoEncounterRunning" xml:space="preserve"><value>There is no fight to add to.</value></data>
+  <data name="Combat.SetOnSheetEnding" xml:space="preserve"><value>Set on the character sheet. {0}</value></data>
+  <data name="Combat.Lasts.Label" xml:space="preserve"><value>Lasts</value></data>
+  <data name="Combat.Lasts.Rounds" xml:space="preserve"><value>For rounds</value></data>
+  <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>Until {0}'s next {1}</value></data>
+  <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>Until removed</value></data>
+  <data name="Combat.Lasts.Times" xml:space="preserve"><value>Times</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>How many times it must come, 1 to 30.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>Times must be a whole number from 1 to 30. Nothing was added.</value></data>
+  <data name="Combat.Dawn" xml:space="preserve"><value>dawn</value></data>
+  <data name="Combat.CampaignCondition" xml:space="preserve"><value>Campaign condition</value></data>
+  <data name="Combat.FreeText.Hint" xml:space="preserve"><value>No condition has this name. The status is only shown; it changes nothing on the sheet.</value></data>
+  <data name="Combat.FreeText.Make" xml:space="preserve"><value>Make it a campaign condition</value></data>
+  <data name="Combat.FreeText.NewTab" xml:space="preserve"><value>(opens in a new tab)</value></data>
+  <data name="Combat.MomentFor" xml:space="preserve"><value>{0} for {1}</value></data>
+  <data name="Combat.About" xml:space="preserve"><value>About {0}</value></data>
+  <data name="Combat.Words.Label" xml:space="preserve"><value>What it does</value></data>
+  <data name="Combat.Words.Modifier" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Combat.Words.PerValue" xml:space="preserve"><value>{0} {1} for each step of its value</value></data>
+  <data name="Combat.Words.Brings" xml:space="preserve"><value>Brings {0}</value></data>
+  <data name="Combat.Words.ValueMax" xml:space="preserve"><value>Its value goes up to {0}</value></data>
+  <data name="Combat.Words.RoundsLeft" xml:space="preserve"><value>{0, plural, one{# round left} other{# rounds left}}</value></data>
+  <data name="Combat.Words.StepsDown" xml:space="preserve"><value>Steps down by {0} at {1}</value></data>
+  <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>Steps down by {0} at the end of each turn</value></data>
+  <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>Steps down by {0} at the start of each turn</value></data>
+  <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>Lasts until removed here; add it at the table to count rounds.</value></data>
 </root>

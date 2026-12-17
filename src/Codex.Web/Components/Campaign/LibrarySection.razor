@@ -184,6 +184,9 @@
     /// <summary>?new=1 opens the wizard on arrival (the Bestiary's "New homebrew creature" links here).</summary>
     [SupplyParameterFromQuery(Name = "new")] public string? OpenNew { get; set; }
 
+    /// <summary>?name=... with ?new=1 fills the new entry's name (the table's "Make it a campaign condition" link); dropped with the flag.</summary>
+    [SupplyParameterFromQuery(Name = "name")] public string? OpenName { get; set; }
+
     private HomebrewWizard wizard = null!;
     private bool aiReady;
     private int version;
@@ -210,19 +213,41 @@
     {
         if (firstRender && Ctx.IsDm && OpenNew is "1" or "true")
         {
-            // Drop the flag so a reload or Back doesn't reopen the wizard.
-            Nav.NavigateTo(Nav.GetUriWithQueryParameter("new", (string?)null), replace: true);
-            await NewHomebrew();
+            // Drop the flag (and the name) so a reload or Back doesn't reopen the wizard.
+            // The name is read before the navigation: it may reset the query parameters.
+            var name = OpenName;
+            Nav.NavigateTo(Nav.GetUriWithQueryParameters(new Dictionary<string, object?> { ["new"] = null, ["name"] = null }), replace: true);
+            await wizard.OpenAsync(NewEntry(Ctx.Campaign, RouteType, Ctx.UserId, name));
         }
     }
 
-    private Task NewHomebrew() => wizard.OpenAsync(new HomebrewEntryDocument
+    private Task NewHomebrew() => wizard.OpenAsync(NewEntry(Ctx.Campaign, RouteType, Ctx.UserId, null));
+
+    /// <summary>The blank entry the wizard opens on: of the page's type, by this author, and named <paramref name="name"/> when one was given (trimmed, to the wizard's 120).</summary>
+    public static HomebrewEntryDocument NewEntry(CampaignDocument campaign, string? type, string authorUserId, string? name) => new()
     {
-        CampaignId = Ctx.Campaign.Id,
-        SystemId = Ctx.Campaign.SystemId,
-        Type = RouteType ?? string.Empty,
-        AuthorUserId = Ctx.UserId
-    });
+        CampaignId = campaign.Id,
+        SystemId = campaign.SystemId,
+        Type = type ?? string.Empty,
+        AuthorUserId = authorUserId,
+        Name = string.IsNullOrWhiteSpace(name) ? string.Empty : CutTo(name.Trim(), 120)
+    };
+
+    /// <summary>At most <paramref name="max"/> UTF-16 units (what the name input's maxlength counts), cut between whole characters: never inside a surrogate pair or a letter with its marks.</summary>
+    public static string CutTo(string text, int max)
+    {
+        if (text.Length <= max) return text;
+        var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(text);
+        var end = 0;
+        while (enumerator.MoveNext())
+        {
+            var next = enumerator.ElementIndex + ((string)enumerator.Current).Length;
+            if (next > max) break;
+            end = next;
+        }
+
+        return text[..end];
+    }
 
     private async Task CloneAsHomebrew(LibraryItem item)
     {
