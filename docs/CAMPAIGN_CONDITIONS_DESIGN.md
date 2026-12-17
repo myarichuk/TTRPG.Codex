@@ -143,7 +143,8 @@ Every target, type and moment above is one the same system's own `conditionEffec
   `ConditionImplication`). `value.key` may not be written (3.4).
 - `ends` is the default ending (section 4). It is one of:
   - `{ rounds: 3, turn: end }` (or `turn: start`): as the table's rounds field today, counted on the creature's own turns;
-  - `{ moment: Long Rest }`: a rest of `vitals.rests` or a moment the system declares;
+  - `{ moment: Long Rest }`: a rest of `vitals.rests` or a moment the system declares. It may add `times`, a whole number from 1 to 30:
+    `{ moment: dailyPrep, times: 7 }` is "until the 7th daily preparations" (open question 1, settled yes). `times` goes only with a moment;
   - absent: until removed.
 
   A valued condition has no `ends`. Its value is its ending (4.4).
@@ -167,6 +168,7 @@ public sealed class ConditionEnding
     public int? Rounds { get; set; }               // with Turn
     public string Turn { get; set; } = "end";      // "end" or "start" of the creature's own turn
     public string? Moment { get; set; }            // a rest or a declared moment
+    public int? Times { get; set; }                // with Moment: how many times it must come (1 to 30); null: the next one
 }
 ```
 
@@ -311,22 +313,38 @@ listen to):
 
 ### 4.2 Until a moment
 
-- `ActiveEffect` (`Codex.Rules/Components.cs`) gains a last positional parameter, `string? EndsAt = null`, as `HeldBy` was added. Old stored
-  states read it as null. A status with `EndsAt` is always indefinite in rounds, so ending an encounter keeps it and turns never tick it.
-- `AddStatusEffectCommand` gains `string? EndsAt = null` and passes it to `World.AddStatus`.
-- **The pages read a snapshot, not the effect.** `CampaignRuntime.cs:1485` copies five fields into `EffectSnapshot` (`EffectId`, `SourceId`,
-  `RoundsRemaining`, `Expiry`, `HeldBy`). `EffectSnapshot` gains `EndsAt` too. Without it a card would read the status as indefinite and say
+- `ActiveEffect` (`Codex.Rules/Components.cs`) gains a last positional parameter, `EffectEnd? EndsAt = null`, as `HeldBy` was added. Old stored
+  states read it as null. `EffectEnd` is `(string Moment, int Times = 1)`: the moment, and how many times it must still come for the creature
+  (each moment counts it down by one; it ends at 0). A status with `EndsAt` is always indefinite in rounds (`World.AddStatus` makes it so), so ending an
+  encounter keeps it and turns never tick it.
+- `AddStatusEffectCommand` gains `EffectEnd? EndsAt = null` and `bool UseDefaultEnding = false`, and passes the ending to `World.AddStatus`. The moment is
+  looked up with `SystemMoments.Find` and stored as the system writes its key; times are held to 30. A moment that is none of the table's (unknown,
+  initiative, a turn word, one only a script offers or one creature's own act) drops the ending: the status is added as if none were given.
+  **The default ending is asked for, never assumed.** Only when `UseDefaultEnding` is true, no `EndsAt` is passed and the effect is a campaign condition whose
+  entry has `ends`, the command takes the entry's ending in place of `Rounds`: a moment (with its `times`) as `EndsAt`, or rounds and turn as the rounds and
+  expiry. With the flag false, rounds below 1 still mean until removed (the table panel's "∞" sends exactly that). Nothing sets the flag yet: **CC6's
+  "Lasts" control sets it** when the GM leaves the ending at the entry's default, and sends `EndsAt` or rounds when they change it.
+- **The pages read a snapshot, not the effect.** `CampaignRuntime` copies the effect's fields into `EffectSnapshot` (`EffectId`, `SourceId`,
+  `RoundsRemaining`, `Expiry`, `HeldBy`, `Reason`). `EffectSnapshot` gains `EndsAt` too. Without it a card would read the status as indefinite and say
   "until removed".
+- **The party bar brings the moments that are not rests (CC5).** A moment matters to a creature, a monster or a companion too, when its snapshot holds a status
+  whose `EndsAt.Moment` is that moment, or its sheet list holds a campaign condition whose default ends there (`SystemMoments.HeldUntil`). The party bar's
+  button for a declared moment or dawn shows when that holds for any creature at the table, and sends the `MomentCommand` to each such creature as well as to the
+  player characters it already reaches. A rest is still the party bar's rest buttons (player characters only). A per-creature moment button is CC6's.
 - **The words are the ones `decrease.on` already takes**, without `turnEnd` and `turnStart`: a rest of `vitals.rests` or a moment the system
   declares (`SystemMoments.IsTableMoment`, as `ValidateConditionValues` checks). A moment of scope `offer` is refused: it only exists as a
   script's offer. So "until the next rest" is `Long Rest` or `Short Rest` on srd5e, and `dailyPrep` (Daily preparations) on four-degrees,
   which has no `vitals.rests`.
 - **Ending it.** A new `TableRules.EndAtMoment(runtime, actorId, entity, moment)`:
-  - removes each of the creature's statuses whose `EndsAt` is that moment (without regard to case);
-  - goes through `TableRules.RemoveStatusLeaving`, so a `stays` condition it implies is written as other removals write it;
+  - counts down each of the creature's statuses whose `EndsAt` is that moment (without regard to case), and removes the one whose count was 1. A
+    status that stays is logged `Rest.ConditionTimes` ("has 2 more times to go");
+  - removes that one status only (another of the same name stays), and writes the `stays` condition it implies as a status, as other removals
+    write it (the same rule as `RemoveStatusLeaving`, for one instance);
   - also takes off the sheet's own `conditions` list each campaign condition whose definition's default ending is that moment (4.7), as
-    `RemoveStatusEffectCommand` already edits that list;
-  - returns one `Rest.Lifted` line per condition, the line a rest's `clearsConditions` already writes.
+    `RemoveStatusEffectCommand` already edits that list, and its reason with it. A list holds no count, so one whose default has `times` above 1 is
+    taken off the list and becomes a status with `times - 1` left: from then on the table counts it;
+  - returns one `Rest.Lifted` line per condition that ended, the line a rest's `clearsConditions` already writes, and a `Status.Gained` line for
+    each `stays` condition written.
 
   `RestCommand` calls it after `DecreaseConditions` when it is a full rest (not `PoolsOnly`: the sheet's own rest button lifts no condition
   today). `MomentCommand` calls it beside its `DecreaseConditions`.
@@ -358,7 +376,11 @@ never a status"). Its ending is its value:
   undoing it brings back the conditions it ended. A valued drop at a turn has its own undo point (`DecreaseConditionsUndoably`), as today.
 - Log lines:
   - adding with a moment ending: `Status.Gained` followed by a new `Status.UntilMoment`, "until {creature}'s next {moment}". The creature is
-    always named, as `Status.UntilEnd` names the turn's owner, because "their" has a gender in Hebrew.
+    always named, as `Status.UntilEnd` names the turn's owner, because "their" has a gender in Hebrew. With `times` above 1 the line is
+    `Status.UntilMomentTimes` ("until {creature}'s {moment}, which must come {n} more times"); in Russian and Hebrew the words come before the number.
+    A rest is named as a rest term (read in the reader's language); another moment by the system's label, as `Rest.Moment` does. **CC10:** that label
+    is the system's own word and is not translated in a log line, as `Rest.Moment`'s is not; translating the declared moments' labels is for CC10 if wanted.
+    The chips still read the snapshot's rounds, so CC6 must read `EffectSnapshot.EndsAt` before it says "until removed".
   - ending at a moment: `Rest.Lifted` inside the rest's or moment's line;
   - every other line is as today.
 - The reason, when the GM wrote one, is on the gain line, as the waive and reason PR adds it.
@@ -369,7 +391,7 @@ There is no campaign calendar. A search for calendar, date and day tracking find
 dates are real-world dates. So "until a date" cannot be built now.
 - `ends` refuses a `date` or `days` key with a message that says so.
 - A later step adds it on top of a calendar design: an `EndsOn` date on `ActiveEffect`, ended when the GM moves the calendar on.
-- Open question 1 asks whether to add a count of moments meanwhile ("until the 7th daily preparations").
+- Meanwhile a moment ending takes a count: `times` (open question 1, settled yes in CC5).
 
 ### 4.7 Off the table
 
@@ -584,7 +606,7 @@ line in that plan's section 6. **CC6 waits for the waive and reason PR to be mer
 | CC3 | `CampaignConditionsService`, its cache and `HomebrewChanged`. The hosts in 3.7, for pages and services; a table started after a change gets the merged definition | the services, `RavenHomebrewRepository.cs`, `CampaignRuntimeManager.cs` (start only), `CampaignPage.razor`, `ActorSheet.razor` | Sonnet; Opus reviews the host list |
 | CC4 | A running table takes a change: `CampaignDefinitions`, `ApplyCampaignConditionsAsync`, `UseDefinitionCommand`, `RulesChanged`. `HoldersAsync`, with rename and delete refused while held | `CampaignRuntimeManager.cs`, `CampaignRuntime.cs`, `RuntimeCommands.cs`, the service, `HomebrewWizard.razor` | Sonnet; Opus reviews |
 | CC5 | Endings: `ActiveEffect.EndsAt`, `EffectSnapshot.EndsAt`, `AddStatusEffectCommand.EndsAt`, `TableRules.EndAtMoment` (statuses and sheet-list entries) in `RestCommand` and `MomentCommand`, `Status.UntilMoment` | `Components.cs`, `CampaignRuntime.cs`, `RuntimeCommands.cs`, `TableRules.cs`, `Strings.Event*` | Sonnet |
-| CC6 | The table: the third group in the picker, "Lasts", the free-text hint, the chip card and `ConditionWords` (after the waive and reason PR) | `TableCommandPanel.razor`, `ConditionLines.cs`, new `ConditionWords.cs`, `TableCard.razor`, `InitiativeRow.razor`, `SheetConditionList.razor` | Sonnet |
+| CC6 | The table: the third group in the picker, "Lasts" (sets `AddStatusEffectCommand.UseDefaultEnding` while the ending is left at the default; "∞" stays rounds 0 without it), a per-creature moment button on the card (a monster's "until dawn" or a rest it takes alone), the free-text hint, the chip card (read `EffectSnapshot.EndsAt` before saying "until removed") and `ConditionWords` (after the waive and reason PR) | `TableCommandPanel.razor`, `ConditionLines.cs`, new `ConditionWords.cs`, `TableCard.razor`, `InitiativeRow.razor`, `SheetConditionList.razor` | Sonnet |
 | CC7 | The form: `ConditionStepForm` in `HomebrewWizard`, the modifier rows from `FeatureGrantEditor`, live checks, the Library card | `HomebrewWizard.razor`, new `ConditionStepForm.razor`, `FeatureGrantEditor.razor`, `EntryDetail.razor` | Sonnet |
 | CC8 | The world builder: the parser keeps the condition keys, `ConditionGuide`, `ConditionsAsync`, the review card | `WorldBundle.cs`, `ConditionGuide.cs`, `EntryGuide.cs`, `WorldBuilderService.Checking.cs`, `WorldProposalPanel` | Sonnet; Opus reviews the guide text |
 | CC9 | Scene suggestions: the two fields, their editors, export, the `conditions` field on place and encounter proposals, the "Suggested here" row | `SpatialModels.cs`, `PreparedEncounterDocument`, `WorldSection.razor`, `EncounterEditor.razor`, `CampaignExportService.cs`, `WorldBundle.cs`, `TableCommandPanel.razor` | Sonnet |
@@ -669,9 +691,9 @@ Notes for later steps, from the CC2 review:
 
 ## 9. Open questions
 
-1. **Something like a date, before a calendar exists.** Should a moment ending take a count, `ends: { moment: dailyPrep, times: 7 }` ("until
-   the 7th daily preparations")? It is one more number on `ActiveEffect`, counted down by `EndAtMoment`. **Recommended:** yes, in CC5. It covers
-   "a week" well enough until a calendar design.
+1. **Something like a date, before a calendar exists.** Settled in CC5: yes. A moment ending takes a count, `ends: { moment: dailyPrep, times: 7 }`
+   ("until the 7th daily preparations"), a whole number from 1 to 30 and only with a moment (`CampaignConditions.Check`). It is one more number on
+   `ActiveEffect.EndsAt`, counted down by `EndAtMoment`. It covers "a week" well enough until a calendar design.
 2. **Unknown targets in `system.yaml`.** Settled in CC2. The known-target check was run over the book conditions of every shipped system
    (srd5e, four-degrees, fitd-srd) and all pass. It is still a load warning, not a loader error (`PluginLoader.ProblemsOf`), because minimal systems and
    third-party ones name targets with no sheet behind them; making it an error broke 74 tests that use such systems. CC10 or later can revisit it.

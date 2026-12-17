@@ -384,10 +384,35 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 /// <paramref name="Rounds"/> below one means the effect lasts until it is removed. <paramref name="HeldBy"/> names the creature
 /// whose concentration keeps it up (R4): it gets the system's concentration condition, and the effect ends when that does.
 /// <paramref name="Reason"/> is an optional short text for why it was set ("Fairy curse"), cleaned to one line of at most <see cref="SheetConditions.MaxReasonLength"/> characters
-/// (<see cref="SheetConditions.CleanReason"/>) and kept on the effect, so it goes when the effect does, whatever ends it.</summary>
+/// (<see cref="SheetConditions.CleanReason"/>) and kept on the effect, so it goes when the effect does, whatever ends it.
+/// <paramref name="EndsAt"/> makes the effect last until a rest or a moment of the creature's own instead of a number of rounds (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.2):
+/// <see cref="TableRules.EndAtMoment"/> ends it there. The moment must be a rest or a moment of the table (not initiative, and not one only a script offers): the key is stored as the
+/// system writes it, and the times are held to <see cref="CampaignConditions.MaxTimes"/>; any other ending is dropped and the effect is added as if none were given.
+/// <paramref name="UseDefaultEnding"/> (false: nothing is taken, and rounds below one still mean until removed): when true, no <paramref name="EndsAt"/> is passed and the effect is a campaign
+/// condition whose entry has a default ending, that ending is taken (<see cref="Ending"/>) in place of <paramref name="Rounds"/>. Nothing sets it yet: the table's "Lasts" control will (CC6).</summary>
 public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null,
-    string? Reason = null) : IUndoableCommand
+    string? Reason = null, EffectEnd? EndsAt = null, bool UseDefaultEnding = false) : IUndoableCommand
 {
+    /// <summary>The ending as it is stored: the moment as the system writes its key, at most <see cref="CampaignConditions.MaxTimes"/> times; null for a moment that is none of the table's.</summary>
+    private static EffectEnd? Canonical(CampaignRuntime runtime, EffectEnd? end)
+    {
+        if (EffectEnd.Clean(end) is not { } clean || SystemMoments.Find(runtime.System, clean.Moment) is not { } moment) return null;
+        return moment.Kind == MomentKind.Initiative || moment.ActorOnly || moment.OfferOnly ? null : new EffectEnd(moment.Key, Math.Min(clean.Times, CampaignConditions.MaxTimes));
+    }
+
+    /// <summary>The rounds, turn boundary and moment the effect is added with: what the caller passed, else (when asked) the campaign condition's default ending, else the rounds given.</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? Ends) Ending(CampaignRuntime runtime)
+    {
+        if (EndsAt != null) return Canonical(runtime, EndsAt) is { } given ? (ActiveEffect.Indefinite, Expiry, given) : (Rounds, Expiry, null);
+        if (UseDefaultEnding && runtime.System?.CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, EffectId, StringComparison.OrdinalIgnoreCase)) is { Ends: { } fallback })
+        {
+            if (!string.IsNullOrWhiteSpace(fallback.Moment)) return Canonical(runtime, new EffectEnd(fallback.Moment, fallback.Times ?? 1)) is { } kept ? (ActiveEffect.Indefinite, Expiry, kept) : (Rounds, Expiry, null);
+            if (fallback.Rounds is { } rounds and > 0) return (rounds, string.Equals(fallback.Turn, "start", StringComparison.OrdinalIgnoreCase) ? EffectExpiry.StartOfTurn : EffectExpiry.EndOfTurn, null);
+        }
+
+        return (Rounds, Expiry, null);
+    }
+
     public IReadOnlyCollection<string> AffectedActorIds { get; } = string.IsNullOrEmpty(HeldBy) || HeldBy == ActorId ? new[] { ActorId } : new[] { ActorId, HeldBy };
 
     public string UndoKind => "StatusEffect";
@@ -398,7 +423,8 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
         {
             var concentration = TableRules.ConcentrationCondition(runtime);
             var holder = concentration != null && !string.IsNullOrEmpty(HeldBy) ? runtime.GetEntity(HeldBy) : null;
-            runtime.World.AddStatus(e, EffectId, SourceId, Rounds, Expiry, AnchorActorId, holder != null ? HeldBy : null, Reason);
+            var (rounds, expiry, ends) = Ending(runtime);
+            runtime.World.AddStatus(e, EffectId, SourceId, rounds, expiry, AnchorActorId, holder != null ? HeldBy : null, Reason, ends);
             if (holder is { } concentrating && !TableRules.IsConcentrating(runtime, concentrating))
             {
                 runtime.World.AddStatus(concentrating, concentration!, "concentrating", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, HeldBy!);
@@ -414,11 +440,16 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
         {
             LogTerms.Source(runtime, SourceId) is { } source ? EventMessage.Of("Status.GainedFrom", name, effect, source) : EventMessage.Of("Status.Gained", name, effect)
         };
-        var start = Expiry == EffectExpiry.StartOfTurn;
-        // The turn is always named, even the creature's own: "their turn" has a gender in Hebrew.
-        parts.Add(Rounds < 1
-            ? EventMessage.Of("Status.Indefinite")
-            : EventMessage.Of(start ? "Status.UntilStart" : "Status.UntilEnd", Rounds, runtime.ActorTerm(AnchorActorId)));
+        var (rounds, expiry, ends) = Ending(runtime);
+        var start = expiry == EffectExpiry.StartOfTurn;
+        // The turn is always named, even the creature's own: "their turn" has a gender in Hebrew. So is the creature a moment is counted for.
+        parts.Add(ends != null
+            ? ends.Times > 1
+                ? EventMessage.Of("Status.UntilMomentTimes", name, TableRules.MomentTerm(runtime, ends.Moment), ends.Times)
+                : EventMessage.Of("Status.UntilMoment", name, TableRules.MomentTerm(runtime, ends.Moment))
+            : rounds < 1
+                ? EventMessage.Of("Status.Indefinite")
+                : EventMessage.Of(start ? "Status.UntilStart" : "Status.UntilEnd", rounds, runtime.ActorTerm(AnchorActorId)));
         if (!string.IsNullOrEmpty(HeldBy) && TableRules.ConcentrationCondition(runtime) != null)
         {
             parts.Add(EventMessage.Of("Concentration.Holds", runtime.ActorTerm(HeldBy)));
@@ -1376,6 +1407,9 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
             _happened = TableRules.Rest(runtime, ActorId, e, RestName, PoolNames);
             // Valued conditions that fall at this rest (value.decrease); the rest's own exhaustionDelta is left out when Exhaustion has one.
             _happened.AddRange(TableRules.DecreaseConditions(runtime, ActorId, e, RestName, nested: true));
+            // The creature's own conditions that last until this rest (a status's EndsAt, or a campaign condition on its sheet list whose entry ends here). The sheet's own
+            // rest button (PoolsOnly) lifts none, as it lifts no condition today.
+            _happened.AddRange(TableRules.EndAtMoment(runtime, ActorId, e, RestName));
         }
 
         // The feature counters that name this rest refill by their own rules: all, a part, or a roll.
@@ -1422,6 +1456,8 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
         _happened = TableRules.RefillCounters(runtime, ActorId, e, Moment);
         // Valued conditions that fall at this moment (value.decrease).
         _happened.AddRange(TableRules.DecreaseConditions(runtime, ActorId, e, Moment, nested: true));
+        // The creature's own conditions that last until this moment (dawn, dailyPrep...), counted down or ended.
+        _happened.AddRange(TableRules.EndAtMoment(runtime, ActorId, e, Moment));
         // The slot pools that recover at it (slotPools[].recoversOn names a declared moment) fill to their maximum, as a rest fills them.
         if (e.Has<Codex.Rules.Components.ResourcePoolComponent>())
         {

@@ -295,6 +295,27 @@ public class CampaignConditionsTests
     }
 
     [Fact]
+    public void Check_TimesCountsAMoment_WholeFromOneToThirty_AndOnlyWithAMoment()
+    {
+        string[] For(string system, params (string, object)[] properties) => Keys(Check(system, Condition("x", "Gloom", properties)));
+
+        Assert.Empty(For("four-degrees", ("ends", Map(("moment", "dailyPrep"), ("times", 7L)))));
+        Assert.Empty(For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", 1L)))));
+        Assert.Empty(For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", 30L)))));
+        Assert.Equal(new[] { CampaignConditionProblems.EndsTimes }, For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", 0L)))));
+        Assert.Equal(new[] { CampaignConditionProblems.EndsTimes }, For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", 31L)))));
+        Assert.Equal(new[] { CampaignConditionProblems.EndsTimes }, For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", 2.5)))));
+        Assert.Equal(new[] { CampaignConditionProblems.EndsTimes }, For("srd5e", ("ends", Map(("moment", "Long Rest"), ("times", "often")))));
+        // With rounds it says so; with nothing to count it is only the missing kind.
+        Assert.Equal(new[] { CampaignConditionProblems.EndsTimesMoment }, For("srd5e", ("ends", Map(("rounds", 3L), ("times", 2L)))));
+        Assert.Equal(new[] { CampaignConditionProblems.EndsKind }, For("srd5e", ("ends", Map(("times", 2L)))));
+        // Read keeps the number, and says nothing of one it could not read twice.
+        Assert.Equal(7, CampaignConditions.Read(Condition("a", "A", ("ends", Map(("moment", "dailyPrep"), ("times", 7L))))).Definition.Ends!.Times);
+        Assert.Null(CampaignConditions.Read(Condition("a", "A", ("ends", Map(("moment", "Long Rest"))))).Definition.Ends!.Times);
+        Assert.Equal("ends.times", Assert.Single(CampaignConditions.Read(Condition("a", "A", ("ends", Map(("moment", "Long Rest"), ("times", "often"))))).Problems).Path);
+    }
+
+    [Fact]
     public void Check_AValueKeyWritten_IsRefused_AndAValuesOwnChecksRun()
     {
         Assert.Equal(CampaignConditionProblems.ValueKeyWritten, Assert.Single(Check("srd5e", Condition("x", "Gloom", ("value", Map(("key", "fear")))))).Key);

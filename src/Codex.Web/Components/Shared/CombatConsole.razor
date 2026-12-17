@@ -793,7 +793,13 @@ else
     /// <summary>Whether <paramref name="moment"/> does anything to some player character at the table: a counter refills at it, a choice is
     /// usually changed then, or the system's handler for it touches the character's sheet kind. The table then offers the GM the moment.</summary>
     private bool Matters(string moment) =>
-        Actors.Any(a => ReceivesMoment(a, moment) && SystemMoments.Matters(Definition, a.Sheet, moment));
+        Actors.Any(a => (ReceivesMoment(a, moment) && SystemMoments.Matters(Definition, a.Sheet, moment)) || HoldsEndingAt(a, moment));
+
+    /// <summary>Whether this creature, a player character or not, holds a condition that ends at <paramref name="moment"/> (a status, or a campaign condition on its sheet list):
+    /// the moment matters to it, and only the party bar can bring it.</summary>
+    private bool HoldsEndingAt(ActorDocument actor, string moment) =>
+        snapshot.Actor(actor.Id) is { } state
+        && SystemMoments.HeldUntil(Definition, state.Effects.Select(e => e.EndsAt?.Moment), state.SheetConditions ?? SheetRuleEngine.RawList(actor.Sheet, SheetModel.ConditionsKey), moment);
 
     /// <summary>Whether the party bar's <paramref name="moment"/> reaches this actor: a player character, and for a declared moment (a session's hero points) a member of the
     /// party, not a companion or familiar (<c>partyMember: false</c>). Dawn goes to every character, as it always has.</summary>
@@ -809,7 +815,8 @@ else
     {
         var dawn = string.Equals(moment, FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase);
         // Dawn goes to every character, as it always has; a declared moment only to those whose sheet it touches.
-        foreach (var actor in Actors.Where(a => ReceivesMoment(a, moment) && snapshot.Actor(a.Id) != null && (dawn || SystemMoments.Matters(Definition, a.Sheet, moment))))
+        // And to any creature, an NPC too, that holds a condition ending at it.
+        foreach (var actor in Actors.Where(a => snapshot.Actor(a.Id) != null && ((ReceivesMoment(a, moment) && (dawn || SystemMoments.Matters(Definition, a.Sheet, moment))) || HoldsEndingAt(a, moment))))
         {
             await SendAsync(new MomentCommand(actor.Id, moment));
         }

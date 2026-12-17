@@ -160,6 +160,9 @@
   <data name="Event.Status.GainedFrom" xml:space="preserve"><value>{0} gained {1} from {2}.</value></data>
   <data name="Event.Status.UntilStart" xml:space="preserve"><value>It lasts {0, plural, one{# round} other{# rounds}}, ending at the start of {1}'s turn.</value></data>
   <data name="Event.Status.UntilEnd" xml:space="preserve"><value>It lasts {0, plural, one{# round} other{# rounds}}, ending at the end of {1}'s turn.</value></data>
+  <data name="Event.Status.UntilMoment" xml:space="preserve"><value>It lasts until {0}'s next {1}.</value></data>
+  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>It lasts until {0}'s {1}, which must come {2, plural, one{# more time} other{# more times}}.</value></data>
+  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} ({1} more to go)</value></data>
   <data name="Event.Slot.Other" xml:space="preserve"><value>level {0} {1}</value></data>
   <data name="Event.Type.ActorJoined" xml:space="preserve"><value>Joined</value></data>
   <data name="Event.Type.ActorLeft" xml:space="preserve"><value>Left</value></data>
