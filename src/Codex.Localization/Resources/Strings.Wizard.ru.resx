@@ -62,6 +62,7 @@
   <data name="Wizard.Error.OnlyDm" xml:space="preserve"><value>Редактировать собственные материалы может только мастер.</value></data>
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>Сохранено, но иллюстрацию сохранить не удалось. Попробуйте добавить её снова из библиотеки.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>Не удалось удалить эту запись.</value></data>
+  <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>Состояние наложено на: {0}. Сначала снимите его или создайте новое состояние.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>Отбросить изменения?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>Ничего из «{0}» ещё не сохранено.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>эта запись</value></data>

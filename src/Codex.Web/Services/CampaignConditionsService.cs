@@ -3,6 +3,7 @@ using System.Globalization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
+using Codex.Rules.Components;
 using Codex.Runtime;
 
 namespace Codex.Web.Services;
@@ -34,23 +35,110 @@ public sealed class CampaignConditionsService
     /// <summary>For a test: runs after a merge was loaded and before it is judged current, with the campaign id.</summary>
     public Func<string, Task>? AfterLoad { get; set; }
 
-    public CampaignConditionsService(ISystemCatalog catalog, IHomebrewRepository homebrew, ILogger<CampaignConditionsService> log)
+    // What HoldersAsync reads, and who is told when the conditions change. All optional: without them the service merges and checks as before, holds nobody and tells no table.
+    private readonly IActorRepository? actors;
+    private readonly Func<string, string, Task<CampaignAccess?>>? access;
+    private readonly ComponentRegistry? components;
+    private readonly CampaignRuntimeManager? runtimes;
+
+    public CampaignConditionsService(ISystemCatalog catalog, IHomebrewRepository homebrew, ILogger<CampaignConditionsService> log,
+        IActorRepository? actors = null, Func<string, string, Task<CampaignAccess?>>? access = null, ComponentRegistry? components = null, CampaignRuntimeManager? runtimes = null)
     {
         this.catalog = catalog;
         this.homebrew = homebrew;
         this.log = log;
+        this.actors = actors;
+        this.access = access;
+        this.components = components;
+        this.runtimes = runtimes;
         homebrew.HomebrewChanged += OnChanged;
     }
 
-    // An empty type (a campaign deleted) drops whatever the campaign has; otherwise only a change to the type its system flags matters.
+    // An empty type (a campaign deleted) drops whatever the campaign has; otherwise only a change to the type its system flags matters: the type of a merge the cache holds, or of
+    // the running table's own system (a table can run with nothing cached, and a table's system may be older than the catalog's).
+    // The table and the open pages are told here, after the drop and in the same handler, so what they read is the new merge: a separate listener could run first and read the old one.
     private void OnChanged(string campaignId, string type)
     {
-        if (type.Length == 0 || cache.Any(p => p.Key.Campaign == campaignId
-                && CampaignConditions.TypeOf(p.Value.Canonical) is { } flagged && string.Equals(flagged.Type, type, StringComparison.OrdinalIgnoreCase)))
+        if (type.Length == 0)
         {
             Drop(campaignId);
+            return;
+        }
+
+        bool Flags(SystemDefinition? system) => system != null && CampaignConditions.TypeOf(system) is { } flagged && string.Equals(flagged.Type, type, StringComparison.OrdinalIgnoreCase);
+        var cached = cache.Any(p => p.Key.Campaign == campaignId && Flags(p.Value.Canonical));
+        var atTable = runtimes?.TryGet(campaignId) is { } runtime && Flags(runtime.BaseSystem);
+        if (cached) Drop(campaignId);
+        if ((cached || atTable) && runtimes != null) _ = TellTableAsync(campaignId);
+    }
+
+    private async Task TellTableAsync(string campaignId)
+    {
+        try
+        {
+            await runtimes!.ApplyCampaignConditionsAsync(campaignId);
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Campaign {CampaignId}: the table could not take the changed conditions", campaignId);
         }
     }
+
+    /// <summary>The names of the actors that hold the campaign condition <paramref name="name"/> (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.4), each once, in name order: a status at the
+    /// running table or stored in the actor's state, a name in its sheet's <c>conditions</c> list, or a value above 0 under the condition's key. <paramref name="entryId"/> gives the key
+    /// of a valued condition that the merge left out; otherwise it is found by name. Empty when the service was built without the actors, or the campaign has none.</summary>
+    public async Task<IReadOnlyList<string>> HoldersAsync(CampaignDocument campaign, string name, string? entryId = null)
+    {
+        if (actors == null || access == null || components == null || string.IsNullOrWhiteSpace(name)) return Array.Empty<string>();
+        if (await access(campaign.Id, campaign.OwnerId) is not { IsDm: true } gm) return Array.Empty<string>();
+
+        var merged = await MergedAsync(campaign);
+        var key = entryId != null ? CampaignConditions.KeyOf(entryId)
+            : merged == null ? null : SheetConditions.Valued(merged).Where(v => string.Equals(v.Condition, name, StringComparison.OrdinalIgnoreCase)).Select(v => v.Key).FirstOrDefault();
+        var live = runtimes?.TryGet(campaign.Id)?.Snapshot;
+        bool Same(string? other) => string.Equals(other?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        var held = new List<string>();
+        foreach (var actor in (await actors.GetVisibleForCampaignAsync(gm)).Where(a => !a.Retired)) // a retired actor is out of play: it holds nothing
+        {
+            var sheetNames = ListedNames(actor.Sheet);
+            var hydrated = components.Hydrate(actor.State).ToList();
+            var stored = hydrated.OfType<ActiveEffectsComponent>().SelectMany(c => c.Effects).Select(e => e.EffectId);
+            var pools = hydrated.OfType<ResourcePoolComponent>().Select(p => key != null && p.Pools.TryGetValue(key, out var v) ? v : 0).DefaultIfEmpty(0).Max();
+            var atTable = live?.Actor(actor.Id);
+            var holds = sheetNames.Any(Same) || stored.Any(Same) || (key != null && (YamlValues.GetInt(actor.Sheet, key) ?? 0) > 0) || pools > 0
+                || (atTable != null && (atTable.Effects.Any(e => Same(e.EffectId)) || (atTable.SheetConditions ?? Array.Empty<string>()).Any(Same) || (key != null && (atTable.Pool(key) ?? 0) > 0)));
+            if (holds) held.Add(actor.Name);
+        }
+
+        return held.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    private static IEnumerable<string> ListedNames(IReadOnlyDictionary<string, object> sheet) =>
+        sheet.TryGetValue(SheetModel.ConditionsKey, out var raw) && raw is System.Collections.IEnumerable list and not string ? list.Cast<object?>().Select(i => i?.ToString() ?? string.Empty) : Array.Empty<string>();
+
+    /// <summary>The guard of 3.4, shared by the homebrew form and the world builder: who holds the STORED entry <paramref name="storedDocId"/> (its document id) when the save would change
+    /// what a held status stores of it: its name, its type or its entry id (<paramref name="newType"/>, <paramref name="newEntryId"/>, <paramref name="newName"/> are what the save would
+    /// write), or when it is deleted (<paramref name="newType"/> null). It is judged by the stored entry's type, not the new one, so changing a held condition into another type is refused
+    /// too. Empty when there is no such stored entry (a new one), it is not of the campaign's condition type, nothing about it changes, or nobody holds it. Imports are not guarded.</summary>
+    public async Task<IReadOnlyList<string>> HeldAgainstChangeAsync(CampaignDocument campaign, string? storedDocId, string? newType, string? newEntryId, string? newName)
+    {
+        if (string.IsNullOrEmpty(storedDocId) || access == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true } gm) return Array.Empty<string>();
+        if (await homebrew.GetVisibleAsync(storedDocId, gm) is not { } stored || stored.CampaignId != campaign.Id) return Array.Empty<string>();
+        if (await MergedAsync(campaign) is not { } merged || CampaignConditions.TypeOf(merged) is not { } flagged
+            || !string.Equals(flagged.Type, stored.Type, StringComparison.OrdinalIgnoreCase)) return Array.Empty<string>();
+
+        var unchanged = newType != null && string.Equals(newType, stored.Type, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(newEntryId, stored.EntryId, StringComparison.Ordinal)
+            && string.Equals(newName?.Trim(), stored.Name.Trim(), StringComparison.Ordinal);
+        return unchanged ? Array.Empty<string>() : await HoldersAsync(campaign, stored.Name, stored.EntryId);
+    }
+
+    /// <summary>The text of a refusal naming the holders: the resource key and its argument, for a <see cref="Codex.Localization.LocalizedException"/> or a page's own words.</summary>
+    public const string HeldKey = "Wizard.Condition.HeldBy";
+
+    /// <summary>The holders' names for the refusal: each in a bidirectional isolate (so a name in another script does not reorder the sentence around it), joined with a comma.</summary>
+    public static string HeldNames(IEnumerable<string> names) => string.Join(", ", names.Select(n => "⁨" + n + "⁩"));
 
     /// <summary>Forgets the campaign's merged definitions; the next read makes them again.</summary>
     public void Drop(string campaignId)
@@ -64,6 +152,15 @@ public sealed class CampaignConditionsService
     public Task<SystemDefinition?> MergedAsync(CampaignDocument campaign) => MergedAsync(campaign.Id, campaign.SystemId);
 
     public async Task<SystemDefinition?> MergedAsync(string campaignId, string systemId) => (await BuiltAsync(campaignId, systemId))?.Definition;
+
+    /// <summary>The campaign's conditions merged onto <paramref name="baseDefinition"/>, which is what a running table started with: not cached, and never the catalog's current
+    /// definition, so a table does not change system version mid-session because the system was reloaded. With no base, as <see cref="MergedAsync(CampaignDocument)"/>.</summary>
+    public async Task<SystemDefinition?> MergedAsync(CampaignDocument campaign, SystemDefinition? baseDefinition)
+    {
+        if (baseDefinition == null) return await MergedAsync(campaign);
+        if (campaign.Id.Length == 0 || CampaignConditions.TypeOf(baseDefinition) == null) return baseDefinition;
+        return (await BuildAsync(campaign.Id, baseDefinition)).Definition;
+    }
 
     /// <summary>The merged definition in the reader's language (the current UI culture when none is given): the canonical definition is merged first and the merged copy is
     /// localized, never the other way round, so the campaign's conditions are in it. Null when the catalog has no such system.</summary>

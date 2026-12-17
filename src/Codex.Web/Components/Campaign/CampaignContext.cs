@@ -15,7 +15,8 @@ public sealed class CampaignContext
     public required CampaignDocument Campaign { get; init; }
     public required CampaignAccess Access { get; init; }
     public required string UserId { get; init; }
-    public SystemDefinition? System { get; init; }
+    /// <summary>The campaign's system as the page and the table read it. Not fixed: the page takes the new one in place when the campaign's own conditions change (<c>RulesChanged</c>).</summary>
+    public SystemDefinition? System { get; set; }
     /// <summary>The actors in play, for lists and pickers: retired ones (D17) are left out.</summary>
     public required IReadOnlyList<ActorDocument> Actors { get; init; }
 

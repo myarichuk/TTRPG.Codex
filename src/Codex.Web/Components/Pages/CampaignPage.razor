@@ -391,10 +391,32 @@ else
     // The section the side rail marks as the one open: the templates belong to the wiki.
     private string NavSection => CurrentSection == "templates" ? "wiki" : CurrentSection;
 
+    // This page's own language: the circuit's, read here. A reload on a change that another request made (the GM's save, in the GM's language) must still localize in this reader's.
+    private string uiCulture = string.Empty;
+    private int rulesLoads;
+
     protected override void OnInitialized()
     {
+        uiCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
         // The "Live" badge next to Table follows the runtime starting or stopping, on every page.
         RuntimeManager.RuntimeChanged += OnRuntimeChanged;
+        // The campaign's own conditions (or its switched-off rules) changed: the sections below read the system through the context, which takes the new one.
+        RuntimeManager.RulesChanged += OnRulesChanged;
+    }
+
+    private void OnRulesChanged(string campaignId, IReadOnlyCollection<string> rulesOff)
+    {
+        if (campaignId != CampaignId) return;
+        InvokeAsync(async () =>
+        {
+            // Of two changes in quick succession the later load is the one installed: a slow earlier one that ends after it is dropped.
+            var mine = ++rulesLoads;
+            if (context == null || campaign == null) return;
+            var fresh = await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(CampaignId)?.System, uiCulture);
+            if (mine != rulesLoads || context == null) return;
+            context.System = fresh;
+            StateHasChanged();
+        });
     }
 
     protected override async Task OnParametersSetAsync()
@@ -456,7 +478,7 @@ else
                 Campaign = campaign,
                 Access = access,
                 UserId = currentUserId!,
-                System = await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(campaign.Id)?.System), // the running table's own definition, else the merged one: the page and the table read the same
+                System = await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(campaign.Id)?.System, uiCulture), // the running table's own definition, else the merged one: the page and the table read the same
                 Actors = actors.Where(a => !a.Retired).ToList(),
                 AllActors = actors,
                 ReloadAsync = async () => { await ReloadAsync(); StateHasChanged(); },
@@ -475,5 +497,9 @@ else
         flash = Flash.Success(L["Campaign.SystemChanged.Accepted"]);
     }
 
-    public void Dispose() => RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
+    public void Dispose()
+    {
+        RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
+        RuntimeManager.RulesChanged -= OnRulesChanged;
+    }
 }

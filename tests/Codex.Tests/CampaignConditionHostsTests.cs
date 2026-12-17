@@ -128,7 +128,7 @@ public class CampaignConditionHostsTests : IClassFixture<RavenDbFixture>, IAsync
     {
         var manager = new CampaignRuntimeManager(_actors, _sessions, _campaigns, _encounters, _components, _loader, NullLoggerFactory.Instance);
         manager.EntryResolvers = (_, _, _) => Task.FromResult<IEntryResolver>(new Pack());
-        if (withCampaignDefinitions) manager.CampaignDefinitions = campaign => _service.MergedAsync(campaign);
+        if (withCampaignDefinitions) manager.CampaignDefinitions = (campaign, baseDefinition) => _service.MergedAsync(campaign, baseDefinition);
         return manager;
     }
 
@@ -183,7 +183,9 @@ public class CampaignConditionHostsTests : IClassFixture<RavenDbFixture>, IAsync
 
         chill.Properties = Modifiers("attack", -5);
         await SaveAsync(chill, gm);
-        Assert.Equal(plain - 2, LongbowAttack(first.System!, first.LiveSheetOf(first.GetActorDocument(hero.Id)!))); // a running table keeps its own (CC4 changes that)
+        // A running table takes the change when it is told (CC4: the service tells it when an entry changes; here the manager is told by hand, as this service has no manager).
+        await manager.ApplyCampaignConditionsAsync(campaign);
+        Assert.Equal(plain - 5, LongbowAttack(first.System!, first.LiveSheetOf(first.GetActorDocument(hero.Id)!)));
 
         await manager.EvictAsync(campaign.Id);
         var second = await manager.GetOrStartAsync(campaign, gm);

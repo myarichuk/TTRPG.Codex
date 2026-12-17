@@ -318,6 +318,12 @@ else
             Attach(existing);
         }
 
+        // Another definition arrived (the campaign's own conditions changed): the engine is built for it. A load in flight takes the newest on its own, when it ends.
+        if (rulesLoading is { IsCompleted: true } && Definition != null && !ReferenceEquals(rulesFor, Definition))
+        {
+            rulesLoading = LoadRulesAsync();
+        }
+
         if (runtime == null && Access.IsDm && !sessionsLoadedFor)
         {
             sessionsLoadedFor = true;
@@ -443,23 +449,37 @@ else
         }
     }
 
+    // The definition the engine and the resolver were built for: the page hands over another when the campaign's own conditions change, and they are built again for it.
+    private SystemDefinition? rulesFor;
+
     private async Task LoadRulesAsync()
     {
-        try
+        // A definition that arrives while one is loading is built for next, and a load that ended on an older one installs nothing: the console ends on the newest.
+        // The last check and the end of the task follow each other with nothing awaited between, so a definition cannot arrive in the gap.
+        while (Definition is { } definition)
         {
-            resolver = await CachedEntryResolver.LoadAsync(Library, Campaign, Access, Definition!);
-            engine = new SheetRuleEngine(Definition!, resolver);
-            evaluations.Clear();
-            workedSheets.Clear();
-            printedNumbers.Clear();
-        }
-        catch (Exception)
-        {
-            // Without the engine, initiative rolls fall back to the bare die and hit dice to the sheet's own count.
-            engine = null;
+            rulesFor = definition;
+            try
+            {
+                var loaded = await CachedEntryResolver.LoadAsync(Library, Campaign, Access, definition);
+                if (!ReferenceEquals(definition, Definition)) continue;
+                resolver = loaded;
+                engine = new SheetRuleEngine(definition, loaded);
+                evaluations.Clear();
+                workedSheets.Clear();
+                printedNumbers.Clear();
+            }
+            catch (Exception)
+            {
+                // Without the engine, initiative rolls fall back to the bare die and hit dice to the sheet's own count.
+                engine = null;
+                if (!ReferenceEquals(definition, Definition)) continue;
+            }
+
+            break;
         }
 
-        await InvokeAsync(StateHasChanged);
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private void Detach()

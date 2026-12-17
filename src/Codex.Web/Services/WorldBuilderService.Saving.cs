@@ -363,14 +363,30 @@ public sealed partial class WorldBuilderService
             case EditTarget.Homebrew:
                 {
                     var entry = (await homebrew.GetVisibleForCampaignAsync(access)).FirstOrDefault(h => string.Equals($"{h.Type}/{h.EntryId}", id, StringComparison.OrdinalIgnoreCase)) ?? throw gone;
+                    // A campaign condition that someone holds is neither renamed nor deleted (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.4): the same guard as the homebrew form's.
+                    async Task NotHeldAsync(string? newName)
+                    {
+                        // A delete is the call with no new type; an edit's type and entry id are the stored ones (this edit renames, it does not retype).
+                        if (Conditions != null && await Conditions.HeldAgainstChangeAsync(campaign, entry.Id, newName == null ? null : entry.Type, entry.EntryId, newName) is { Count: > 0 } holders)
+                        {
+                            throw new LocalizedException(CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders));
+                        }
+                    }
+
                     if (draft.Remove)
                     {
+                        await NotHeldAsync(null);
                         if (!await homebrew.TryDeleteAsync(entry.Id, access)) throw new LocalizedException("WorldBuilder.Error.OnlyDm");
                         return new WorldEdit(target, $"{entry.Type}/{entry.EntryId}", entry.Name, entry.IsPublished, Removed: true, Text: false);
                     }
 
                     if (draft.BeforeStamp != null && draft.BeforeStamp != HomebrewStamp(entry)) throw changed;
-                    if (draft.Rename is { Length: > 0 } rename) entry.Name = rename.Trim();
+                    if (draft.Rename is { Length: > 0 } rename)
+                    {
+                        await NotHeldAsync(rename.Trim());
+                        entry.Name = rename.Trim();
+                    }
+
                     // Rules text, not wiki text: links become plain names.
                     if (draft.Body != null) entry.Description = WorldBundleParser.ResolveLinks(draft.Body, bundle, keepLinks: false).Trim();
                     foreach (var (name, value) in draft.Properties.Where(p => draft.BeforeProperties == null || !Same(draft.BeforeProperties.GetValueOrDefault(p.Key), p.Value)))

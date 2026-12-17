@@ -62,6 +62,7 @@
   <data name="Wizard.Error.OnlyDm" xml:space="preserve"><value>Only the GM can edit homebrew.</value></data>
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>Saved, but the art could not be stored. Try adding it again from the Library.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>Could not delete that entry.</value></data>
+  <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>Held by {0}. End it on them first, or make a new condition.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>Discard your changes?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>Nothing about “{0}” has been saved yet.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>this entry</value></data>

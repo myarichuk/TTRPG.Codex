@@ -7,6 +7,7 @@
 @using Codex.Web.Components.Campaign
 @using Codex.Web.Services
 @inject IHomebrewRepository Homebrew
+@inject CampaignConditionsService ConditionSource
 @inject CampaignLibrary Library
 @inject AiFeatures Ai
 @inject ArtService Art
@@ -535,6 +536,15 @@
             }
         }
 
+        // A campaign condition that someone holds is not renamed, retyped or given another id: a held status stores its name, so that would leave one that does nothing.
+        // Judged by the entry as stored (its document id), not by the type the form now says.
+        if (!isNew && await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, draft.Type, draft.EntryId, draft.Name) is { Count: > 0 } holders)
+        {
+            error = L[CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders)];
+            current = 0;
+            return;
+        }
+
         saving = true;
         error = null;
         try
@@ -601,6 +611,12 @@
     private async Task DeleteAsync()
     {
         if (draft == null || isNew) return;
+        if (await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, null, null, null) is { Count: > 0 } holders)
+        {
+            error = L[CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders)];
+            return;
+        }
+
         if (!await confirm.ShowAsync(L["Wizard.DeleteTitle", draft.Name], L["Wizard.DeleteBody"], L["Wizard.Delete"], isDestructive: true))
         {
             return;

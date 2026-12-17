@@ -139,6 +139,44 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         Assert.DoesNotContain(t.Stone.Id, entry);
     }
 
+    // CC4: the console listens for a change of the campaign's rules (and its own conditions) while it is drawn, and stops when it goes.
+    [Fact]
+    public async Task TheConsole_ListensForRulesChanged_WhileDrawn_AndLetsGoOfItOnDispose()
+    {
+        var t = await OpenAsync();
+        var manager = Services.GetRequiredService<CampaignRuntimeManager>();
+        int Listeners() => typeof(CampaignRuntimeManager).GetField(nameof(CampaignRuntimeManager.RulesChanged), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(manager) is Delegate d ? d.GetInvocationList().Length : 0;
+        var before = Listeners();
+
+        var cut = Draw(t, new[] { t.Pc }, new[] { t.Pc, t.Stone });
+        cut.WaitForAssertion(() => Assert.Equal(before + 1, Listeners()), Patience);
+
+        await cut.Instance.DisposeAsync();
+        Assert.Equal(before, Listeners());
+    }
+
+    // CC4: the page hands the console another definition when the campaign's own conditions change; the console builds its engine for it, and of two in quick succession ends on the newer.
+    [Fact]
+    public async Task TheConsole_BuildsItsEngineForANewDefinition_AndEndsOnTheNewestOfTwo()
+    {
+        var t = await OpenAsync();
+        var cut = Draw(t, new[] { t.Pc }, new[] { t.Pc, t.Stone });
+        SystemDefinition? BuiltFor() => (SystemDefinition?)typeof(CombatConsole).GetField("rulesFor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(cut.Instance);
+        cut.WaitForAssertion(() => Assert.Same(t.System, BuiltFor()), Patience);
+
+        var second = t.System.Localize("ru");
+        var third = t.System.Localize("he");
+        Assert.NotSame(second, third);
+        cut.Render(p => p.Add(x => x.Definition, second));
+        cut.Render(p => p.Add(x => x.Definition, third)); // while the load for the second may still be running
+
+        cut.WaitForAssertion(() => Assert.Same(third, BuiltFor()), Patience);
+        // Nothing is left running that would put the older one back.
+        await Task.Delay(500);
+        Assert.Same(third, BuiltFor());
+    }
+
     [Fact]
     public async Task APlayersRollLog_NeverShowsTheHiddenHazardsSecretRoll_NorItsNameOrId()
     {
