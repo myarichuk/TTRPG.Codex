@@ -386,6 +386,36 @@ public sealed class ConditionEffectDefinition
     public List<ConditionImplication> Implies { get; set; } = new();
 }
 
+/// <summary>A condition a campaign wrote itself (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.2): what a campaign's homebrew condition is besides its
+/// <see cref="ConditionEffectDefinition"/> (modifiers, value, implies), which is in <see cref="SystemDefinition.ConditionEffects"/> under <see cref="Name"/>.</summary>
+public sealed class CampaignConditionDefinition
+{
+    /// <summary>The homebrew entry's <c>EntryId</c>: stable, used by place and encounter lists.</summary>
+    public string EntryId { get; set; } = "";
+
+    /// <summary>As the GM wrote it; the name the table stores.</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>Markdown, shown to everyone who sees the chip.</summary>
+    public string? Description { get; set; }
+
+    /// <summary>The default ending; null: until removed.</summary>
+    public ConditionEnding? Ends { get; set; }
+}
+
+/// <summary>How a campaign condition ends by itself: after rounds of the creature's own turns, or at a moment (a rest, or one the system declares). One of the two.</summary>
+public sealed class ConditionEnding
+{
+    /// <summary>With <see cref="Turn"/>: the number of the creature's own turns it lasts.</summary>
+    public int? Rounds { get; set; }
+
+    /// <summary><c>end</c> or <c>start</c> of the creature's own turn.</summary>
+    public string Turn { get; set; } = "end";
+
+    /// <summary>A rest of <c>vitals.rests</c> or a moment the system declares.</summary>
+    public string? Moment { get; set; }
+}
+
 /// <summary>One item of <c>implies</c>: a condition name, or <c>{ condition, value, stays }</c>.</summary>
 public sealed class ConditionImplication
 {

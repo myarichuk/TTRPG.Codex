@@ -738,6 +738,7 @@ entityTypes:
     folder: conditions
     icon: skull
     fields: []
+    campaignConditions: true   # a homebrew entry of this type is a condition of the campaign; a pack entry stays the book condition's text
 
   - type: equipment
     label: Equipment

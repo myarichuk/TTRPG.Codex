@@ -562,10 +562,12 @@ public class PluginLoader(
     }
 
     /// <summary>What is wrong with a loaded definition that still lets it load: rolls, events, layout, campaign objects, scripts
-    /// and compiled code that do not fit. The install check (<see cref="SystemArchive"/>) reports the same.</summary>
+    /// and compiled code that do not fit, and a condition's modifier whose target nothing reads (it would do nothing, without a word:
+    /// docs/CAMPAIGN_CONDITIONS_DESIGN.md, open question 2). The install check (<see cref="SystemArchive"/>) reports the same.</summary>
     public static IEnumerable<string> ProblemsOf(SystemDefinition definition) =>
         Rules.SheetRolls.Problems(definition).Concat(Rules.SheetEvents.Problems(definition)).Concat(Rules.SheetLayout.Problems(definition))
-            .Concat(Rules.CampaignObjects.DefinitionProblems(definition)).Concat(Rules.SystemScripts.Problems(definition)).Concat(Rules.CompiledSuppliers.Problems(definition)).Concat(Rules.ModifierStacking.Problems(definition));
+            .Concat(Rules.CampaignObjects.DefinitionProblems(definition)).Concat(Rules.SystemScripts.Problems(definition)).Concat(Rules.CompiledSuppliers.Problems(definition)).Concat(Rules.ModifierStacking.Problems(definition))
+            .Concat(Rules.CampaignConditions.UnknownTargets(definition));
 
     /// <summary>How many unknown keys a load problem names before it only counts the rest.</summary>
     public const int UnknownKeysListed = 12;
