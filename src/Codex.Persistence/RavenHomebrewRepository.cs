@@ -1,11 +1,20 @@
+using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
 using Raven.Client.Documents;
 
 namespace Codex.Persistence;
 
-public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewRepository
+/// <param name="catalog">Tells which content type of the campaign's system holds its campaign conditions (<see cref="CampaignConditions.TypeOf"/>), so a new entry of
+/// that type gets an id of its own. None: no type is checked.</param>
+public class RavenHomebrewRepository(RavenDbService dbService, ISystemCatalog? catalog = null) : IHomebrewRepository
 {
+    public event Action<string, string>? HomebrewChanged;
+
+    /// <summary>Raises <see cref="HomebrewChanged"/>. Public for a write that stores homebrew inside a larger save of its own (the vault's accept) and so cannot go through here.</summary>
+    public void RaiseChanged(string campaignId, string type) => HomebrewChanged?.Invoke(campaignId, type);
+
+
     public async Task<IEnumerable<HomebrewEntryDocument>> GetVisibleForCampaignAsync(CampaignAccess access)
     {
         using var session = dbService.Store.OpenAsyncSession();
@@ -65,8 +74,18 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
             entry.EntryId = Slugify(entry.Name);
         }
 
+        // A campaign condition may not repeat the id of another the campaign has (CampaignConditions.Merge leaves a repeated id out and does not repair it):
+        // "curse" saved twice is "curse" and "curse-2". Whenever the stored (type, id) is new or changes (a new entry, a type changed into the condition type, an edit
+        // that changes the id), and only for the type the system flags; other types keep their ids as written. The entry's own document is not "another".
+        var identityChanged = existing == null || !string.Equals(existing.Type, entry.Type, StringComparison.OrdinalIgnoreCase) || !string.Equals(existing.EntryId, entry.EntryId, StringComparison.Ordinal);
+        if (identityChanged && await IsConditionTypeAsync(session, access.CampaignId, entry.Type))
+        {
+            entry.EntryId = await UnusedConditionIdAsync(session, access.CampaignId, entry.Type, entry.EntryId, entry.Id);
+        }
+
         entry.UpdatedAt = DateTime.UtcNow;
 
+        var oldType = existing?.Type;
         if (existing == null)
         {
             await session.StoreAsync(entry);
@@ -85,7 +104,45 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
         }
 
         await session.SaveChangesAsync();
+        RaiseChanged(access.CampaignId, entry.Type);
+        if (oldType != null && !string.Equals(oldType, entry.Type, StringComparison.OrdinalIgnoreCase)) RaiseChanged(access.CampaignId, oldType);
         return true;
+    }
+
+    private async Task<bool> IsConditionTypeAsync(Raven.Client.Documents.Session.IAsyncDocumentSession session, string campaignId, string type)
+    {
+        if (catalog == null) return false;
+        var campaign = await session.LoadAsync<CampaignDocument>(campaignId);
+        return campaign != null && IsConditionType(campaign.SystemId, type);
+    }
+
+    /// <summary>Whether <paramref name="type"/> is the type <paramref name="systemId"/> flags for its campaign conditions. False with no catalog.</summary>
+    public bool IsConditionType(string systemId, string type) =>
+        catalog?.GetDefinition(systemId) is { } system && CampaignConditions.TypeOf(system) is { } flagged && string.Equals(flagged.Type, type, StringComparison.OrdinalIgnoreCase);
+
+    // Ids are taken by their value key (CampaignConditions.KeyOf), as the engine tells them apart: "My-Hex" and "my_hex" are one.
+    private static async Task<string> UnusedConditionIdAsync(Raven.Client.Documents.Session.IAsyncDocumentSession session, string campaignId, string type, string id, string ownDocumentId)
+    {
+        var taken = (await session.Query<HomebrewEntryDocument, HomebrewByCampaignIndex>()
+                .Customize(x => x.WaitForNonStaleResults())
+                .Where(h => h.CampaignId == campaignId && h.Type == type)
+                .ToListAsync())
+            .Where(h => h.Id != ownDocumentId)
+            .Select(h => CampaignConditions.KeyOf(h.EntryId))
+            .ToHashSet(StringComparer.Ordinal);
+        if (!taken.Contains(CampaignConditions.KeyOf(id))) return id;
+        var number = 2;
+        while (taken.Contains(CampaignConditions.KeyOf($"{id}-{number}"))) number++;
+        return $"{id}-{number}";
+    }
+
+    public async Task<IEnumerable<HomebrewEntryDocument>> GetOfTypeForCampaignAsync(string campaignId, string type)
+    {
+        using var session = dbService.Store.OpenAsyncSession();
+        return Normalized(await session.Query<HomebrewEntryDocument, HomebrewByCampaignIndex>()
+            .Customize(x => x.WaitForNonStaleResults())
+            .Where(h => h.CampaignId == campaignId && h.Type == type)
+            .ToListAsync());
     }
 
     public async Task<bool> SetArtAsync(string id, bool hasArt, CampaignAccess access)
@@ -130,6 +187,7 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
 
         session.Delete(entry);
         await session.SaveChangesAsync();
+        RaiseChanged(access.CampaignId, entry.Type);
         return true;
     }
 
@@ -188,6 +246,7 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
         using var session = dbService.Store.OpenAsyncSession();
         await session.StoreAsync(entry);
         await session.SaveChangesAsync();
+        RaiseChanged(entry.CampaignId, entry.Type);
     }
 
     public async Task DeleteAllForCampaignAsync(string campaignId)
@@ -204,6 +263,9 @@ public class RavenHomebrewRepository(RavenDbService dbService) : IHomebrewReposi
         }
 
         await session.SaveChangesAsync();
+        // A campaign with no entries is still told (an empty type: any cache of the campaign goes), so a deleted campaign's merge is not kept.
+        var types = toDelete.Select(d => d.Type).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var type in types.Count == 0 ? new List<string> { string.Empty } : types) RaiseChanged(campaignId, type);
     }
 
     public static string Slugify(string name)

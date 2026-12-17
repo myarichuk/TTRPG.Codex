@@ -150,7 +150,7 @@
         var ct = call.Begin();
         try
         {
-            var started = await Assist.StartAsync(Character(), Sheet, Campaign, Access) ?? throw new InvalidOperationException("The system is not loaded.");
+            var started = await Assist.StartAsync(Character(), Sheet, Campaign, Access, System) ?? throw new InvalidOperationException("The system is not loaded.");
             var model = await Providers.ChatClientForAsync(UserId);
             var answer = await Assist.RunAsync(started, model, instruction, highlights, L.Culture.Name, ct);
             ct.ThrowIfCancellationRequested();

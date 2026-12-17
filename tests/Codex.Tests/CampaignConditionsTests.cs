@@ -423,6 +423,23 @@ public class CampaignConditionsTests
     }
 
     [Fact]
+    public void Merge_AndCheck_TakeIdsWithOneValueKeyAsOneId()
+    {
+        var canonical = Shipped("srd5e");
+        var (merged, leftOut) = CampaignConditions.Merge(canonical, new[]
+        {
+            Condition("my-hex", "Hex one", Modifiers(Modifier("check", -1L))),
+            Condition("my_hex", "Hex two", Modifiers(Modifier("check", -1L)))
+        });
+
+        Assert.Equal(new[] { "Hex one" }, merged.CampaignConditions.Select(c => c.Name));
+        Assert.Equal(new[] { CampaignConditionProblems.IdTaken }, Keys(leftOut));
+        Assert.Equal("my_hex", Assert.Single(leftOut).EntryId);
+        Assert.Contains(CampaignConditions.Check(merged, Condition("My-Hex", "Hex three", Modifiers(Modifier("check", -1L)))), p => p.Key == CampaignConditionProblems.IdTaken);
+        Assert.DoesNotContain(CampaignConditions.Check(merged, Condition("my-hex", "Hex one", Modifiers(Modifier("check", -1L))), editing: true), p => p.Key == CampaignConditionProblems.IdTaken);
+    }
+
+    [Fact]
     public void Merge_AValuedCondition_KeepsItsValueUnderTheEntrysKey_NotTheNamesOrTheOneWritten()
     {
         var canonical = Shipped("srd5e");

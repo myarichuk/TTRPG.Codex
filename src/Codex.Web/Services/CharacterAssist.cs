@@ -51,9 +51,11 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         AttributeDefinition? Attribute = null, ListRule? List = null, InventoryRules? Inventory = null, SkillRules? Skills = null);
 
     /// <summary>A session for <paramref name="actor"/> with the sheet as the page holds it, the Library read for the caller.</summary>
-    public async Task<CharacterAssistSession?> StartAsync(ActorDocument actor, IReadOnlyDictionary<string, object> sheet, CampaignDocument campaign, CampaignAccess access)
+    /// <param name="pageSystem">The definition the page works from (the table's, or the campaign's merged one), so what the model is told and what is checked
+    /// counts a campaign condition the sheet holds; its canonical form is used. None: the catalog's.</param>
+    public async Task<CharacterAssistSession?> StartAsync(ActorDocument actor, IReadOnlyDictionary<string, object> sheet, CampaignDocument campaign, CampaignAccess access, SystemDefinition? pageSystem = null)
     {
-        if (catalog.GetDefinition(campaign.SystemId) is not { } system) return null;
+        if ((pageSystem?.Canonical ?? catalog.GetDefinition(campaign.SystemId)) is not { } system) return null;
         return new CharacterAssistSession
         {
             Actor = actor,

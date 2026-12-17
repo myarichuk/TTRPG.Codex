@@ -143,6 +143,9 @@ public static class CampaignConditions
     /// <summary>The key a campaign condition's value is kept under: from the entry's id, which never changes, so a rename does not orphan a stored value.</summary>
     public static string KeyOf(string entryId) => "condition_homebrew_" + SheetConditions.Slug(entryId);
 
+    /// <summary>Whether two entry ids are one id to the engine: they give the same value key (<see cref="KeyOf"/>), so "My-Hex" and "my_hex" would share a stored value.</summary>
+    public static bool SameId(string? a, string? b) => a != null && b != null && string.Equals(KeyOf(a), KeyOf(b), StringComparison.Ordinal);
+
     /// <summary>Whether <paramref name="entry"/> is a campaign's own (a homebrew entry) rather than a pack's.</summary>
     public static bool IsHomebrew(ContentEntry entry) => entry.PackId.StartsWith(HomebrewPackPrefix, StringComparison.Ordinal);
 
@@ -372,7 +375,7 @@ public static class CampaignConditions
         // The id and the name. A blank id is a new entry that has not been saved: it is compared by name only.
         var identity = problems.Count;
         var blank = string.IsNullOrWhiteSpace(entry.Id);
-        if (!blank && !editing && system.CampaignConditions.Any(c => c.EntryId == entry.Id)) Problem(string.Empty, CampaignConditionProblems.IdTaken, entry.Id);
+        if (!blank && !editing && system.CampaignConditions.Any(c => SameId(c.EntryId, entry.Id))) Problem(string.Empty, CampaignConditionProblems.IdTaken, entry.Id);
         var self = editing && !blank ? entry.Id : null;
         if (name.Length == 0) Problem("name", CampaignConditionProblems.NameEmpty);
         else if (name.Length > MaxNameLength) Problem("name", CampaignConditionProblems.NameTooLong, name, MaxNameLength);
@@ -583,7 +586,7 @@ public static class CampaignConditions
         if (TypeOf(canonical) is not { } type) return (canonical, leftOut);
 
         var merged = canonical;
-        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal); // value keys: ids that give one key are one id
         var ordered = entries
             .Where(e => IsHomebrew(e) && string.Equals(e.Type, type.Type, StringComparison.OrdinalIgnoreCase))
             .OrderBy(e => e.Id ?? string.Empty, StringComparer.Ordinal)
@@ -597,7 +600,7 @@ public static class CampaignConditions
                 continue;
             }
 
-            if (!ids.Add(entry.Id))
+            if (!ids.Add(KeyOf(entry.Id)))
             {
                 leftOut.Add(new CampaignConditionProblem(entry.Id, name, string.Empty, CampaignConditionProblems.IdTaken, new object?[] { entry.Id }));
                 continue;

@@ -171,7 +171,9 @@ builder.Services.AddSingleton<IMapRepository>(sp => new RavenMapRepository(sp.Ge
 builder.Services.AddSingleton<IFactRepository, FactRepository>();
 builder.Services.AddSingleton<IEncounterRepository, RavenEncounterRepository>();
 builder.Services.AddSingleton<IPreparedEncounterRepository, RavenPreparedEncounterRepository>();
-builder.Services.AddSingleton<IHomebrewRepository, RavenHomebrewRepository>();
+// One instance under both names: the vault's accept raises the same HomebrewChanged the interface exposes.
+builder.Services.AddSingleton<RavenHomebrewRepository>();
+builder.Services.AddSingleton<IHomebrewRepository>(sp => sp.GetRequiredService<RavenHomebrewRepository>());
 builder.Services.AddSingleton<IWikiRepository, RavenWikiRepository>();
 builder.Services.AddSingleton<ITemplateRepository, RavenTemplateRepository>();
 builder.Services.AddSingleton<ICampaignObjectsRepository, RavenCampaignObjectsRepository>();
@@ -228,6 +230,7 @@ builder.Services.AddSingleton(sp => new SystemInstaller(sp.GetRequiredService<Pl
     builder.Configuration, sp.GetRequiredService<ILogger<SystemInstaller>>(),
     SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath)));
 builder.Services.AddSingleton<ContentPackExporter>();
+builder.Services.AddSingleton<CampaignConditionsService>();
 builder.Services.AddSingleton<CampaignLibrary>();
 builder.Services.AddScoped<MentionSources>();
 builder.Services.AddScoped<VaultService>();
@@ -298,8 +301,11 @@ var app = builder.Build();
 // reads), loaded once when the table starts.
 {
     var library = app.Services.GetRequiredService<CampaignLibrary>();
-    app.Services.GetRequiredService<Codex.Runtime.CampaignRuntimeManager>().EntryResolvers =
-        async (campaign, access, system) => await CachedEntryResolver.LoadAsync(library, campaign, access, system);
+    var runtimes = app.Services.GetRequiredService<Codex.Runtime.CampaignRuntimeManager>();
+    runtimes.EntryResolvers = async (campaign, access, system) => await CachedEntryResolver.LoadAsync(library, campaign, access, system);
+    // The rules a table starts with are the campaign's: the system with the campaign's own conditions merged in.
+    var conditions = app.Services.GetRequiredService<CampaignConditionsService>();
+    runtimes.CampaignDefinitions = campaign => conditions.MergedAsync(campaign);
 }
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();

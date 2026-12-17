@@ -60,6 +60,11 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     /// it when it starts; an entry added while it runs is seen by the next table. None: the table knows no entries.</summary>
     public Func<CampaignDocument, CampaignAccess, SystemDefinition, Task<Codex.Rules.IEntryResolver>>? EntryResolvers { get; set; }
 
+    /// <summary>The system as the campaign reads it: the catalog's definition with the campaign's own conditions merged in (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7), set by the host
+    /// because Runtime cannot reach the homebrew merge. A table reads it when it starts, so a table started after a change has the change; a table already running keeps
+    /// the definition it started with. None, or null back: the plugin's own definition.</summary>
+    public Func<CampaignDocument, Task<SystemDefinition?>>? CampaignDefinitions { get; set; }
+
     public CampaignRuntime? TryGet(string campaignId) => _runtimes.GetValueOrDefault(campaignId);
 
     /// <summary>Fires with the campaign id and its switched-off rules (<c>CampaignDocument.RulesOff</c>) after the GM changed them, so a page that already loaded the campaign's
@@ -118,6 +123,8 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             var encounter = await FindOpenEncounterAsync(session);
             var plugin = pluginLoader.GetPlugin(campaign.SystemId);
             session = await StampSessionAsync(session, campaign.SystemId);
+            // The campaign's own conditions are in the rules the table starts with.
+            var definition = (CampaignDefinitions != null ? await CampaignDefinitions(campaign) : null) ?? plugin?.Definition;
 
             var runtime = new CampaignRuntime(
                 campaign.Id,
@@ -128,7 +135,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
                 session,
                 encounterRepository,
                 plugin?.GetDiceRoller(),
-                plugin?.Definition,
+                definition,
                 encounter);
             // Every roll says which of the session's systems it was made under; a session reopened after the rules changed
             // has two, and its rolls are told apart.
@@ -145,7 +152,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
                 // A table reads the campaign's library when its system has features to work out: a sheet kind's, or sheetRules'
                 // (counters of uses). Without it a system's counters would wait for each sheet to be opened and saved.
-                if (EntryResolvers != null && plugin?.Definition is { } definition && (definition.SheetKinds.Count > 0 || definition.SheetRules is { Features.Count: > 0 }))
+                if (EntryResolvers != null && definition != null && (definition.SheetKinds.Count > 0 || definition.SheetRules is { Features.Count: > 0 }))
                 {
                     runtime.Resolver = await EntryResolvers(campaign, dmAccess, definition);
                 }

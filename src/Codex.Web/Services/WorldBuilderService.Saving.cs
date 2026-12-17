@@ -41,7 +41,7 @@ public sealed partial class WorldBuilderService
         var characters = wanting
             .Select(d => $"{d.Name.Trim()}: {TextFormatting.Summary(WorldBundleParser.ResolveLinks(d.Body ?? d.Pitch, bundle, keepLinks: false), 800)}")
             .ToList();
-        var picks = await ai.PickGearAsync(characters, campaign, catalog.GetDefinition(campaign.SystemId), access.UserId, ItemsFor(campaign, access), ct);
+        var picks = await ai.PickGearAsync(characters, campaign, await SystemOfAsync(campaign), access.UserId, ItemsFor(campaign, access), ct);
         for (var i = 0; i < wanting.Count; i++)
         {
             wanting[i].Gear = picks?[i] ?? new List<DraftGear>();
@@ -102,7 +102,7 @@ public sealed partial class WorldBuilderService
             await Saved(draft, PageStep, page.Id);
         }
 
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var entries = new List<HomebrewEntryDocument>();
         var shortlist = new List<BestiaryEntry>();
         var existing = (await homebrew.GetVisibleForCampaignAsync(access)).ToList();
@@ -437,7 +437,7 @@ public sealed partial class WorldBuilderService
                     if (draft.Stats is { } creature)
                     {
                         // The creature's stat block is laid over the sheet: what it prints replaces the same entries, and the rest of the sheet stays.
-                        var system = catalog.GetDefinition(campaign.SystemId);
+                        var system = await SystemOfAsync(campaign);
                         var item = await library.GetAsync(campaign, access, creature.Type, creature.Id, creature.Homebrew) ?? throw new LocalizedException("WorldBuilder.Error.StatsGone", draft.Name);
                         // The sheet as stored before the block is laid over it (Restat sets keys in place and removes none), the baseline a live table
                         // merges against: what the block prints wins, a key it leaves alone keeps the table's live value, a pool moves by the difference.
@@ -457,7 +457,7 @@ public sealed partial class WorldBuilderService
                     // Only the keys the review card showed, only if the sheet still holds what it showed, and only if the Library and the sheet's rules
                     // still allow it: the same check the proposal passed, run again against the sheet as it is now.
                     var actor = await actorRepository.GetVisibleAsync(id, access) ?? throw gone;
-                    var system = catalog.GetDefinition(campaign.SystemId) ?? throw gone;
+                    var system = await SystemOfAsync(campaign) ?? throw gone;
                     // As the proposal was checked: not a retired character, and not a bestiary creature or a hazard (the actor may have become one since).
                     if (actor.Retired || ConsistencySnapshots.RoleOf(actor) == Codex.Core.Consistency.ActorRole.Monster) throw gone;
                     var current = actor.Sheet ?? new Dictionary<string, object>();

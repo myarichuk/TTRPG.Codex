@@ -20,7 +20,7 @@ public sealed partial class WorldBuilderService
     public async Task<WorldChatRequest> ChatRequestAsync(CampaignDocument campaign, CampaignAccess access)
     {
         DmOnly(access);
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var types = await HomebrewTypesAsync(campaign, access, system);
         return new WorldChatRequest(
             catalog.GetDisplayName(campaign.SystemId),
@@ -202,7 +202,7 @@ public sealed partial class WorldBuilderService
     {
         if (campaign == null || await actorRepository.GetVisibleAsync(id, access) is not { Retired: false } actor || actor.IsVault
             || ConsistencySnapshots.RoleOf(actor) == Codex.Core.Consistency.ActorRole.Monster) return null;
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var keys = SheetProposal.EditableKeys(system);
         var sheet = actor.Sheet ?? new Dictionary<string, object>();
         var sb = new StringBuilder();
@@ -283,7 +283,7 @@ public sealed partial class WorldBuilderService
     public async Task<string> SearchLibraryAsync(CampaignDocument campaign, CampaignAccess access, string? query, string? type)
     {
         DmOnly(access);
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var searched = string.IsNullOrWhiteSpace(type) ? CreatureTypes(system) : new List<string> { type.Trim() };
         var lines = new List<string>();
         foreach (var t in searched)
@@ -369,7 +369,7 @@ public sealed partial class WorldBuilderService
     public async Task<string> HomebrewFieldsAsync(CampaignDocument campaign, CampaignAccess access, string type)
     {
         DmOnly(access);
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var key = TypeSpellings(await HomebrewTypesAsync(campaign, access, system), campaign.SystemId).GetValueOrDefault(type.Trim());
         if (key == null) return $"\"{type}\" is not a homebrew type.";
         var definition = system?.Canonical.FindType(key) ?? new ContentTypeDefinition { Type = key, Label = CampaignLibrary.Humanize(key) };

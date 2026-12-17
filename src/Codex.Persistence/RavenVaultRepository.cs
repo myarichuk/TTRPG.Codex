@@ -5,7 +5,8 @@ using Raven.Client.Documents;
 
 namespace Codex.Persistence;
 
-public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
+/// <param name="homebrew">Told of the entries a character brings into a campaign (<see cref="RavenHomebrewRepository.RaiseChanged"/>), which this repository stores inside its own save.</param>
+public class RavenVaultRepository(RavenDbService dbService, RavenHomebrewRepository? homebrew = null) : IVaultRepository
 {
     public const int MaxName = 120;
 
@@ -201,9 +202,15 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
                 .Customize(x => x.WaitForNonStaleResults())
                 .Where(h => h.CampaignId == campaign.Id)
                 .ToListAsync();
+        var storedTypes = new List<string>();
+        var conditionKeys = new HashSet<string>(StringComparer.Ordinal); // value keys of the condition entries the campaign has, and those this accept stores
+        foreach (var held in has.Where(h => homebrew?.IsConditionType(campaign.SystemId, h.Type) == true)) conditionKeys.Add(Codex.Rules.CampaignConditions.KeyOf(held.EntryId));
         foreach (var carried in bringing)
         {
             if (has.Any(h => carried.Is(h.Type, h.EntryId))) continue; // the campaign's own entry of that id stands
+            // A campaign condition whose value key another already has (the campaign's, or one carried in this accept) is not stored: two would share a stored value.
+            if (homebrew?.IsConditionType(campaign.SystemId, carried.Type) == true && !conditionKeys.Add(Codex.Rules.CampaignConditions.KeyOf(carried.EntryId))) continue;
+            storedTypes.Add(carried.Type);
             await session.StoreAsync(new HomebrewEntryDocument
             {
                 Id = Guid.NewGuid().ToString(),
@@ -251,6 +258,7 @@ public class RavenVaultRepository(RavenDbService dbService) : IVaultRepository
             return null;
         }
 
+        foreach (var type in storedTypes.Distinct(StringComparer.OrdinalIgnoreCase)) homebrew?.RaiseChanged(campaign.Id, type);
         return (request, added);
     }
 

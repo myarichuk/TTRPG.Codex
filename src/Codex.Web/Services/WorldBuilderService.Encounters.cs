@@ -200,7 +200,7 @@ public sealed partial class WorldBuilderService
     public async Task<string> RateEncounterAsync(CampaignDocument campaign, CampaignAccess access, IReadOnlyList<ProposalCreature>? creatures)
     {
         DmOnly(access);
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         if (encounters == null || system == null) return "Prepared encounters are not available.";
         if (system.Encounters?.Difficulty == null) return "This system declares no difficulty readout, so a lineup is not rated.";
         if (creatures is not { Count: > 0 }) return "Nothing was rated: give \"creatures\", the lines of the lineup.";
