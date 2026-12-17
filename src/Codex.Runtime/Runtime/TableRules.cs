@@ -213,6 +213,111 @@ internal static class TableRules
         return messages;
     }
 
+    // ---- Endings at a moment ----
+
+    /// <summary>A rest or a moment as the log names it: a rest by its name (read in the reader's language), another moment by the system's label.</summary>
+    internal static object MomentTerm(CampaignRuntime runtime, string moment) =>
+        SystemMoments.Find(runtime.System, moment) is { } found ? (found.IsRest ? EventTerm.Rest(found.Key) : found.Label) : moment;
+
+    /// <summary>
+    /// <paramref name="moment"/> (a rest of the creature's, or a moment of the table) comes for this creature only (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.2):
+    /// <list type="bullet">
+    /// <item>each of its statuses that ends at that moment (<see cref="ActiveEffect.EndsAt"/>, any case) counts it down by one, and goes when none are left. It goes through
+    /// <see cref="RemoveEffectLeaving"/>, so what it implies and leaves behind (<c>stays</c>) is written as a status, as other endings write it;</item>
+    /// <item>each campaign condition on the creature's own sheet list whose entry ends at that moment (a list holds no ending, so the entry's default is the rule) leaves the list.
+    /// One that has more than one time to come is carried into the table as a status that has the rest of its times, since a list cannot count.</item>
+    /// </list>
+    /// Returns what happened, in words, for the log of the rest or moment (a line about the creature already). Other creatures' statuses are never touched.
+    /// </summary>
+    public static List<EventMessage> EndAtMoment(CampaignRuntime runtime, string actorId, Entity entity, string moment)
+    {
+        var messages = new List<EventMessage>();
+        if (string.IsNullOrWhiteSpace(moment)) return messages;
+        var same = (string? other) => string.Equals(other, moment, StringComparison.OrdinalIgnoreCase);
+
+        if (entity.Has<ActiveEffectsComponent>())
+        {
+            var effects = entity.Get<ActiveEffectsComponent>().Effects;
+            // Snapshot first: an ending writes statuses (what it leaves behind) into the same list.
+            foreach (var effect in effects.Where(e => e.EndsAt != null && same(e.EndsAt.Moment)).ToList())
+            {
+                var index = effects.IndexOf(effect);
+                if (index < 0) continue;
+                var term = EventTerm.Condition(effect.EffectId);
+                if (effect.EndsAt!.Times > 1)
+                {
+                    var left = effect.EndsAt.Times - 1;
+                    effects[index] = effect with { EndsAt = effect.EndsAt with { Times = left } };
+                    messages.Add(EventMessage.Of("Rest.ConditionTimes", term, left));
+                    continue;
+                }
+
+                messages.Add(EventMessage.Of("Rest.Lifted", term));
+                messages.AddRange(RemoveEffectLeaving(runtime, entity, actorId, effect).Select(stayed => EventMessage.Of("Status.Gained", runtime.ActorTerm(actorId), EventTerm.Condition(stayed))));
+            }
+        }
+
+        if (runtime.System is { CampaignConditions.Count: > 0 } system && runtime.GetActorDocument(actorId) is { } doc)
+        {
+            var endingHere = system.CampaignConditions.Where(c => c.Ends is { Moment: { } m } && same(m)).ToDictionary(c => c.Name, c => c.Ends!, StringComparer.OrdinalIgnoreCase);
+            var own = SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey);
+            var leaving = own.Where(endingHere.ContainsKey).ToList();
+            if (leaving.Count > 0)
+            {
+                own.RemoveAll(c => endingHere.ContainsKey(c));
+                foreach (var name in leaving.Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    var reason = SheetConditions.ReasonOf(doc.Sheet, name);
+                    if (SheetConditions.ClearReason(doc.Sheet, name)) runtime.SheetKeyWritten(actorId, SheetModel.ConditionReasonsKey);
+                    var times = Math.Max(1, endingHere[name].Times ?? 1);
+                    var term = EventTerm.Condition(name);
+                    // A status of the same name keeps the creature under it: the entry leaves the list, and nothing is lifted or counted, so nothing is said.
+                    var stillHeld = CodexWorld.HasStatus(entity, name);
+                    if (times > 1)
+                    {
+                        // A list holds no count: from here the table counts it, with the times still to come (a status already there keeps its own count).
+                        if (stillHeld) continue;
+                        runtime.World.AddStatus(entity, name, "rules", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, actorId, null, reason, new EffectEnd(SystemMoments.Find(system, moment)?.Key ?? moment, times - 1));
+                        messages.Add(EventMessage.Of("Rest.ConditionTimes", term, times - 1));
+                        continue;
+                    }
+
+                    if (stillHeld) continue;
+                    messages.Add(EventMessage.Of("Rest.Lifted", term));
+                    foreach (var left in SheetConditions.Stays(system, name).Where(c => !CodexWorld.HasStatus(entity, c) && !own.Contains(c, StringComparer.OrdinalIgnoreCase)))
+                    {
+                        runtime.World.AddStatus(entity, left, "rules", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, actorId);
+                        messages.Add(EventMessage.Of("Status.Gained", runtime.ActorTerm(actorId), EventTerm.Condition(left)));
+                    }
+                }
+
+                if (own.Count == 0) doc.Sheet.Remove(SheetModel.ConditionsKey);
+                else doc.Sheet[SheetModel.ConditionsKey] = own.Cast<object>().ToList();
+                runtime.SheetKeyWritten(actorId, SheetModel.ConditionsKey);
+            }
+        }
+
+        return messages;
+    }
+
+    /// <summary>Takes this one status off the creature (another of the same name stays), and writes what it leaves as conditions of their own (<c>stays</c>) as statuses,
+    /// unless the creature still holds the condition by another or already has them. Returns the ones it wrote.</summary>
+    private static IReadOnlyList<string> RemoveEffectLeaving(CampaignRuntime runtime, Entity entity, string actorId, ActiveEffect effect)
+    {
+        var stayed = new List<string>();
+        entity.Get<ActiveEffectsComponent>().Effects.Remove(effect);
+        if (runtime.System is { } system && !CodexWorld.HasStatus(entity, effect.EffectId))
+        {
+            foreach (var left in SheetConditions.Stays(system, effect.EffectId).Where(c => !CodexWorld.HasStatus(entity, c)))
+            {
+                runtime.World.AddStatus(entity, left, "rules", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, actorId);
+                stayed.Add(left);
+            }
+        }
+
+        return stayed;
+    }
+
     // ---- Hit dice ----
 
     /// <summary>Spends hit dice by the vitals rules (<see cref="VitalsHandlers.SpendHitDice"/>), rolled with the table's dice and

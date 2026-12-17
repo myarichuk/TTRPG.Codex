@@ -52,15 +52,17 @@ public sealed class CodexWorld : IDisposable
     /// the actor named by <paramref name="anchorId"/>; a round count below one means the effect
     /// lasts until it is removed.
     /// </summary>
-    public void AddStatus(Entity entity, string effectId, string sourceId, int roundsRemaining, EffectExpiry expiry, string anchorId, string? heldBy = null, string? reason = null)
+    public void AddStatus(Entity entity, string effectId, string sourceId, int roundsRemaining, EffectExpiry expiry, string anchorId, string? heldBy = null, string? reason = null, EffectEnd? endsAt = null)
     {
         if (!entity.Has<ActiveEffectsComponent>())
         {
             entity.Set(new ActiveEffectsComponent());
         }
 
-        var rounds = roundsRemaining < 1 ? ActiveEffect.Indefinite : roundsRemaining;
-        entity.Get<ActiveEffectsComponent>().Effects.Add(new ActiveEffect(effectId, sourceId, rounds, expiry, anchorId, string.IsNullOrEmpty(heldBy) ? null : heldBy, SheetConditions.CleanReason(reason)));
+        // A status that ends at a moment is indefinite in rounds: no turn ticks it, and the end of an encounter keeps it.
+        var ends = EffectEnd.Clean(endsAt);
+        var rounds = roundsRemaining < 1 || ends != null ? ActiveEffect.Indefinite : roundsRemaining;
+        entity.Get<ActiveEffectsComponent>().Effects.Add(new ActiveEffect(effectId, sourceId, rounds, expiry, anchorId, string.IsNullOrEmpty(heldBy) ? null : heldBy, SheetConditions.CleanReason(reason), ends));
     }
 
     /// <summary>

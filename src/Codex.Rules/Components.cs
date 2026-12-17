@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DefaultEcs;
 
@@ -19,12 +20,23 @@ public enum EffectExpiry
 /// A <see cref="RoundsRemaining"/> below zero means "until removed".
 /// <see cref="HeldBy"/> names the actor whose concentration keeps the effect up: it ends when they stop concentrating.
 /// <see cref="Reason"/> is the short text the one who set it gave ("Fairy curse"); it lives and ends with the effect, whatever ends it, and undo brings it back with it.
+/// <see cref="EndsAt"/> is a rest or a moment the effect lasts until (and how many times it must come); an effect with one is always indefinite in rounds, so turns never
+/// tick it and the end of an encounter keeps it. Old stored effects have none.
 /// </summary>
-public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null)
+public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null)
 {
     public const int Indefinite = -1;
 
     public bool IsIndefinite => RoundsRemaining < 0;
+}
+
+/// <summary>When a status ends at a moment: a rest of the system or a moment it declares (<see cref="Moment"/>, any case), and <see cref="Times"/>, how many times it must
+/// still come for that creature before the status goes (1: the next one). Each time the moment comes, <c>TableRules.EndAtMoment</c> counts it down.</summary>
+public sealed record EffectEnd(string Moment, int Times = 1)
+{
+    /// <summary>The ending cleaned for storage: no moment, no ending; fewer than one time is one.</summary>
+    public static EffectEnd? Clean(EffectEnd? end) =>
+        end == null || string.IsNullOrWhiteSpace(end.Moment) ? null : new EffectEnd(end.Moment.Trim(), Math.Max(1, end.Times));
 }
 
 /// <summary>An entity can have any number of concurrent effects, each expiring independently.</summary>

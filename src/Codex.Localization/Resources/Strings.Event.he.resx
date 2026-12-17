@@ -160,6 +160,9 @@
   <data name="Event.Status.GainedFrom" xml:space="preserve"><value>{0}: {1}, מקור: {2}.</value></data>
   <data name="Event.Status.UntilStart" xml:space="preserve"><value>למשך סבבים: {0}, עד תחילת התור של {1}.</value></data>
   <data name="Event.Status.UntilEnd" xml:space="preserve"><value>למשך סבבים: {0}, עד סוף התור של {1}.</value></data>
+  <data name="Event.Status.UntilMoment" xml:space="preserve"><value>עד האירוע הבא: {1}, עבור {0}.</value></data>
+  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>עד האירוע: {1}, עבור {0}. מספר הפעמים שנותרו: {2}.</value></data>
+  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — מספר הפעמים שנותרו: {1}</value></data>
   <data name="Event.Slot.Other" xml:space="preserve"><value>{1} בדרגה {0}</value></data>
   <data name="Event.Type.ActorJoined" xml:space="preserve"><value>הצטרפות</value></data>
   <data name="Event.Type.ActorLeft" xml:space="preserve"><value>עזיבה</value></data>

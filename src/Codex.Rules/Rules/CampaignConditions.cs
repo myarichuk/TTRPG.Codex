@@ -45,6 +45,8 @@ public static class CampaignConditionProblems
     public const string EndsDate = "Wizard.Condition.EndsDate";
     public const string EndsKind = "Wizard.Condition.EndsKind";
     public const string EndsRounds = "Wizard.Condition.EndsRounds";
+    public const string EndsTimes = "Wizard.Condition.EndsTimes";
+    public const string EndsTimesMoment = "Wizard.Condition.EndsTimesMoment";
     public const string EndsTurn = "Wizard.Condition.EndsTurn";
     public const string EndsTurnMoment = "Wizard.Condition.EndsTurnMoment";
     public const string EndsMoment = "Wizard.Condition.EndsMoment";
@@ -82,10 +84,12 @@ public static class CampaignConditionProblems
         [AmountValueUnvalued] = "'{0}' reads value, but this condition has no value.",
         [AmountDiceUnread] = "'{0}' is dice, but no roll of the sheet rules reads '{1}' as dice, so it would count for nothing.",
         [TypeUnknown] = "'{0}' is not one of this system's modifier types.",
-        [EndsShape] = "'ends' is written as {{ rounds, turn }} or {{ moment }}; '{0}' is not part of it.",
+        [EndsShape] = "'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.",
         [EndsDate] = "A campaign has no calendar yet, so 'ends' cannot take '{0}'. Use rounds, or a moment such as a rest.",
         [EndsKind] = "'ends' needs exactly one of rounds or moment.",
         [EndsRounds] = "Rounds run from 1 to 100 and are whole, not '{0}'.",
+        [EndsTimes] = "'times' is a whole number from 1 to 30, not '{0}'.",
+        [EndsTimesMoment] = "'times' counts a moment: it goes with 'moment', not with rounds.",
         [EndsTurn] = "'turn' is end or start, not '{0}'.",
         [EndsTurnMoment] = "'turn' goes with rounds; an ending at a moment has none.",
         [EndsMoment] = "'{0}' is not a rest or a moment this system declares.",
@@ -133,6 +137,9 @@ public static class CampaignConditions
     public const int MaxModifiers = 12;
     public const int MaxImplies = 6;
     public const int MaxRounds = 100;
+
+    /// <summary>The most times a moment ending may count (<c>ends: { moment, times }</c>).</summary>
+    public const int MaxTimes = 30;
 
     /// <summary>The property keys an entry of the type reserves for the condition; the type's own <c>fields</c> may not use them.</summary>
     public static readonly IReadOnlyList<string> ReservedKeys = new[] { "modifiers", "value", "implies", "ends" };
@@ -327,6 +334,11 @@ public static class CampaignConditions
                     break;
                 case "moment":
                     ending.Moment = Text(value);
+                    break;
+                case "times":
+                    // Unreadable is said here, once; Check then sees no number and says nothing more of it.
+                    if (YamlValues.ToNumber(value) is { } times && double.IsFinite(times) && times % 1 == 0 && Math.Abs(times) < int.MaxValue) ending.Times = (int)times;
+                    else problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { Text(value) });
                     break;
                 case "date" or "days":
                     hadDate = true;
@@ -553,6 +565,13 @@ public static class CampaignConditions
         if (valued) problem("ends", CampaignConditionProblems.EndsOnValued, Array.Empty<object?>());
         if ((ends.Rounds != null || roundsUnreadable ? 1 : 0) + (string.IsNullOrWhiteSpace(ends.Moment) ? 0 : 1) != 1) problem("ends", CampaignConditionProblems.EndsKind, Array.Empty<object?>());
         if (ends.Rounds is { } rounds && (rounds < 1 || rounds > MaxRounds)) problem("ends.rounds", CampaignConditionProblems.EndsRounds, new object?[] { rounds });
+        if (ends.Times is { } times)
+        {
+            if (times < 1 || times > MaxTimes) problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { times });
+            // With no moment and no rounds the ending is already "no kind"; 'times' only needs its own word when rounds are what it is beside.
+            if (string.IsNullOrWhiteSpace(ends.Moment) && (ends.Rounds != null || roundsUnreadable)) problem("ends.times", CampaignConditionProblems.EndsTimesMoment, Array.Empty<object?>());
+        }
+
         if (!ends.Turn.Equals("end", StringComparison.Ordinal) && !ends.Turn.Equals("start", StringComparison.Ordinal)) problem("ends.turn", CampaignConditionProblems.EndsTurn, new object?[] { ends.Turn });
         // A rest or a moment of the table, as the vocabulary lists them (a moment that only a script offers is no time of the table, and nothing ends a status at initiative).
         if (!string.IsNullOrWhiteSpace(ends.Moment) && !vocabulary.EndMoments.Any(m => string.Equals(m.Key, ends.Moment, StringComparison.OrdinalIgnoreCase)))

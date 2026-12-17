@@ -163,6 +163,17 @@ public static class SystemMoments
         MattersByItsKeys(system, sheet, moment)
         || (system is { SheetKinds.Count: > 0 } && RunsHandler(system, sheet) && HandlerTouches(system, SheetLayout.KindOf(system, sheet), moment));
 
+    /// <summary>Whether a creature holds a condition that ends at <paramref name="moment"/> (any case): one of its statuses has that moment as its ending
+    /// (<paramref name="statusEndMoments"/>, each status's <c>EndsAt.Moment</c> or null), or a campaign condition on its sheet list (<paramref name="listedConditions"/>) whose
+    /// entry's default ending is there. That makes the moment matter to it, a player character or not: nothing else ends such a condition.</summary>
+    public static bool HeldUntil(SystemDefinition? system, IEnumerable<string?> statusEndMoments, IEnumerable<string> listedConditions, string moment)
+    {
+        if (statusEndMoments.Any(m => m != null && Same(m, moment))) return true;
+        var listed = listedConditions.ToList();
+        return listed.Count > 0 && system != null
+            && system.CampaignConditions.Any(c => c.Ends is { Moment: { } m } && Same(m, moment) && listed.Contains(c.Name, StringComparer.OrdinalIgnoreCase));
+    }
+
     private static bool MattersByItsKeys(SystemDefinition? system, IReadOnlyDictionary<string, object> sheet, string moment) =>
         sheet.Keys.Any(k => SheetRuleEngine.IsUsesKey(k) && FeatureRecovery.For(sheet, k, moment).Count > 0)
         || SlotKeysRecoveredAt(system, sheet.Keys, moment).Count > 0

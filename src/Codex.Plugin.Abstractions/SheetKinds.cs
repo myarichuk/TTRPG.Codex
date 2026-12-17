@@ -414,6 +414,9 @@ public sealed class ConditionEnding
 
     /// <summary>A rest of <c>vitals.rests</c> or a moment the system declares.</summary>
     public string? Moment { get; set; }
+
+    /// <summary>With <see cref="Moment"/>: how many times it must come for the creature before the condition ends (<c>times: 7</c> on <c>dailyPrep</c> is "until the 7th daily preparations"). Null: the next one.</summary>
+    public int? Times { get; set; }
 }
 
 /// <summary>One item of <c>implies</c>: a condition name, or <c>{ condition, value, stays }</c>.</summary>

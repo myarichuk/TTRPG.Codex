@@ -160,6 +160,9 @@
   <data name="Event.Status.GainedFrom" xml:space="preserve"><value>{0} получает состояние «{1}» от {2}.</value></data>
   <data name="Event.Status.UntilStart" xml:space="preserve"><value>Длится раундов: {0}, до начала хода: {1}.</value></data>
   <data name="Event.Status.UntilEnd" xml:space="preserve"><value>Длится раундов: {0}, до конца хода: {1}.</value></data>
+  <data name="Event.Status.UntilMoment" xml:space="preserve"><value>Длится до ближайшего момента «{1}», существо: {0}.</value></data>
+  <data name="Event.Status.UntilMomentTimes" xml:space="preserve"><value>Длится до момента «{1}», существо: {0}, раз осталось: {2}.</value></data>
+  <data name="Event.Rest.ConditionTimes" xml:space="preserve"><value>{0} — раз осталось: {1}</value></data>
   <data name="Event.Slot.Other" xml:space="preserve"><value>{1} {0} уровня</value></data>
   <data name="Event.Type.ActorJoined" xml:space="preserve"><value>Вход</value></data>
   <data name="Event.Type.ActorLeft" xml:space="preserve"><value>Выход</value></data>
