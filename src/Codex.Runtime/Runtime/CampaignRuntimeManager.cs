@@ -61,9 +61,10 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     public Func<CampaignDocument, CampaignAccess, SystemDefinition, Task<Codex.Rules.IEntryResolver>>? EntryResolvers { get; set; }
 
     /// <summary>The system as the campaign reads it: the catalog's definition with the campaign's own conditions merged in (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7), set by the host
-    /// because Runtime cannot reach the homebrew merge. A table reads it when it starts, so a table started after a change has the change; a table already running keeps
-    /// the definition it started with. None, or null back: the plugin's own definition.</summary>
-    public Func<CampaignDocument, Task<SystemDefinition?>>? CampaignDefinitions { get; set; }
+    /// because Runtime cannot reach the homebrew merge. It is given the base definition to merge onto (the plugin's, as the table started with it; null: the catalog's current one).
+    /// A table reads it when it starts, and again when the campaign's conditions change (<see cref="ApplyCampaignConditionsAsync(CampaignDocument)"/>), always on its own base.
+    /// None, or null back: the plugin's own definition.</summary>
+    public Func<CampaignDocument, SystemDefinition?, Task<SystemDefinition?>>? CampaignDefinitions { get; set; }
 
     public CampaignRuntime? TryGet(string campaignId) => _runtimes.GetValueOrDefault(campaignId);
 
@@ -82,6 +83,42 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         }
 
         RulesChanged?.Invoke(campaign.Id, campaign.RulesOff.ToList());
+    }
+
+    /// <summary>The campaign's own conditions changed (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7): the running table, if any, takes the campaign's conditions as <see cref="CampaignDefinitions"/>
+    /// merges them onto the base definition the table started with (never the catalog's current one: a table does not change system version mid-session), through a
+    /// <see cref="UseDefinitionCommand"/> on its own loop (no command sees half of the change; it is not undoable and logs nothing). The resolver is not rebuilt: the merge changes
+    /// no entry it loads. Then <see cref="RulesChanged"/> is raised, with a table or without one, and also if the apply failed, so every open page takes the new definition. Done under
+    /// the campaign's start gate, so two changes land in the order they were read and a start in flight is waited for. Without a <see cref="CampaignDefinitions"/> delegate the table
+    /// keeps its definition.</summary>
+    public async Task ApplyCampaignConditionsAsync(CampaignDocument campaign)
+    {
+        try
+        {
+            var gate = GateFor(campaign.Id);
+            await gate.WaitAsync();
+            try
+            {
+                if (TryGet(campaign.Id) is { } runtime && CampaignDefinitions != null && await CampaignDefinitions(campaign, runtime.BaseSystem) is { } definition)
+                {
+                    await runtime.EnqueueAsync(new UseDefinitionCommand(definition));
+                }
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+        finally
+        {
+            RulesChanged?.Invoke(campaign.Id, campaign.RulesOff.ToList());
+        }
+    }
+
+    /// <summary>As <see cref="ApplyCampaignConditionsAsync(CampaignDocument)"/>, for a caller that has the id only; a campaign that no longer exists changes nothing.</summary>
+    public async Task ApplyCampaignConditionsAsync(string campaignId)
+    {
+        if (await campaignRepository.GetAsync(campaignId) is { } campaign) await ApplyCampaignConditionsAsync(campaign);
     }
 
     /// <summary>Starts a campaign's runtime if it isn't already running, hydrating it from every
@@ -124,7 +161,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             var plugin = pluginLoader.GetPlugin(campaign.SystemId);
             session = await StampSessionAsync(session, campaign.SystemId);
             // The campaign's own conditions are in the rules the table starts with.
-            var definition = (CampaignDefinitions != null ? await CampaignDefinitions(campaign) : null) ?? plugin?.Definition;
+            var definition = (CampaignDefinitions != null ? await CampaignDefinitions(campaign, plugin?.Definition) : null) ?? plugin?.Definition;
 
             var runtime = new CampaignRuntime(
                 campaign.Id,
@@ -137,6 +174,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
                 plugin?.GetDiceRoller(),
                 definition,
                 encounter);
+            runtime.BaseSystem = plugin?.Definition;
             // Every roll says which of the session's systems it was made under; a session reopened after the rules changed
             // has two, and its rolls are told apart.
             if (session.SystemStamps.Count > 0 && session.SystemStamps[^1].SystemId == campaign.SystemId) runtime.SystemStampIndex = session.SystemStamps.Count - 1;

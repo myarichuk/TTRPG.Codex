@@ -32,6 +32,14 @@ public static class TestSeedEndpoints
             runtimeDefinitions = runtimes.CampaignDefinitions != null
         })).AllowAnonymous();
 
+        // How many pages and components listen for a change of the campaign's rules right now: a page that is closed must have let go of it.
+        app.MapGet("/test/diagnostics/rules-listeners", (CampaignRuntimeManager runtimes) =>
+            Results.Ok(new
+            {
+                count = typeof(CampaignRuntimeManager).GetField(nameof(CampaignRuntimeManager.RulesChanged), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                    .GetValue(runtimes) is Delegate listeners ? listeners.GetInvocationList().Length : 0
+            })).AllowAnonymous();
+
         app.MapPost("/test/seed/users", async (List<Codex.Web.TestSeedUser> users, IUserRepository userRepository, IServerSettingsStore settings) =>
         {
             // A seeded server skips the first-time setup and lets anyone sign up and create campaigns, as servers did before
@@ -125,11 +133,17 @@ public static class TestSeedEndpoints
             {
                 var campaign = await campaignRepository.GetAsync(seed.CampaignId);
                 if (campaign == null) return Results.NotFound(seed.CampaignId);
-                var entry = new HomebrewEntryDocument
-                {
-                    CampaignId = campaign.Id, SystemId = campaign.SystemId, EntryId = seed.EntryId, Type = seed.Type, Name = seed.Name,
-                    Description = seed.Description, IsPublished = seed.IsPublished, AuthorUserId = campaign.OwnerId
-                };
+                // An entry that is already there is changed, as the homebrew form would change it: this is how a test edits a condition while a page is open.
+                var entry = (await homebrew.GetOfTypeForCampaignAsync(campaign.Id, seed.Type)).FirstOrDefault(e => e.EntryId == seed.EntryId) ?? new HomebrewEntryDocument();
+                entry.CampaignId = campaign.Id;
+                entry.SystemId = campaign.SystemId;
+                entry.EntryId = seed.EntryId;
+                entry.Type = seed.Type;
+                entry.Name = seed.Name;
+                entry.Description = seed.Description;
+                entry.IsPublished = seed.IsPublished;
+                entry.AuthorUserId = campaign.OwnerId;
+                entry.Properties.Clear();
                 foreach (var (key, value) in seed.Properties ?? new Dictionary<string, object>())
                 {
                     entry.Properties[key] = value is System.Text.Json.JsonElement element ? SheetValue(element) : value;

@@ -230,7 +230,15 @@ builder.Services.AddSingleton(sp => new SystemInstaller(sp.GetRequiredService<Pl
     builder.Configuration, sp.GetRequiredService<ILogger<SystemInstaller>>(),
     SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath)));
 builder.Services.AddSingleton<ContentPackExporter>();
-builder.Services.AddSingleton<CampaignConditionsService>();
+// It holds the (scoped) access resolver through a scope of its own, as BookGate's callers do: who holds a condition is asked of the campaign's owner, as its GM.
+builder.Services.AddSingleton(sp => new CampaignConditionsService(sp.GetRequiredService<ISystemCatalog>(), sp.GetRequiredService<IHomebrewRepository>(),
+    sp.GetRequiredService<ILogger<CampaignConditionsService>>(), sp.GetRequiredService<IActorRepository>(),
+    async (campaignId, userId) =>
+    {
+        using var scope = sp.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<ICampaignAccessResolver>().ResolveAsync(campaignId, userId);
+    },
+    sp.GetRequiredService<ComponentRegistry>(), sp.GetRequiredService<CampaignRuntimeManager>()));
 builder.Services.AddSingleton<CampaignLibrary>();
 builder.Services.AddScoped<MentionSources>();
 builder.Services.AddScoped<VaultService>();
@@ -305,7 +313,7 @@ var app = builder.Build();
     runtimes.EntryResolvers = async (campaign, access, system) => await CachedEntryResolver.LoadAsync(library, campaign, access, system);
     // The rules a table starts with are the campaign's: the system with the campaign's own conditions merged in.
     var conditions = app.Services.GetRequiredService<CampaignConditionsService>();
-    runtimes.CampaignDefinitions = campaign => conditions.MergedAsync(campaign);
+    runtimes.CampaignDefinitions = (campaign, baseDefinition) => conditions.MergedAsync(campaign, baseDefinition);
 }
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();

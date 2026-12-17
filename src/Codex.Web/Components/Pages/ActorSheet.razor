@@ -1281,6 +1281,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (uiCulture.Length == 0) uiCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
         if (!subscribedToRules)
         {
             RuntimeManager.RulesChanged += OnRulesChanged;
@@ -1297,12 +1298,29 @@ else
     {
         if (Vault || campaign?.Id != campaignId) return;
         (resolver as CachedEntryResolver)?.UseRulesOff(rulesOff);
-        InvokeAsync(() =>
+        InvokeAsync(async () =>
         {
+            // The campaign's own conditions may have changed too: the page takes the definition as the table (or the campaign) has it now, and works the sheet out again under it.
+            // Only what the system gives changes (the engine, the form's schema and layout, the hidden keys); what is typed and not yet saved stays.
+            // Of two changes in quick succession the later load is the one installed.
+            var mine = ++rulesLoads;
+            if (campaign != null && actor != null && await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(CampaignId)?.System, uiCulture) is { } fresh
+                && mine == rulesLoads && !ReferenceEquals(fresh, system))
+            {
+                system = fresh;
+                if (resolver != null) engine = new SheetRuleEngine(fresh, resolver);
+                ShapeFromSystem();
+                layout = SheetLayout.For(fresh, editSheet);
+            }
+
             Reevaluate();
             StateHasChanged();
         });
     }
+
+    // This page's own language, read when it opens: a reload on a change another request made (the GM's save, in the GM's language) still localizes in this reader's.
+    private string uiCulture = string.Empty;
+    private int rulesLoads;
 
     /// <summary>Before a save works the sheet out: takes the campaign's switched-off rules as stored now, for a page opened before the GM changed them (and one whose circuit missed the notice).</summary>
     private async Task RefreshRulesOffAsync()
@@ -1341,24 +1359,8 @@ else
                 // since (overhaul step 10), so what the page shows and saves is what the table's rules do.
                 // The campaign's own conditions are in it, so a held one lowers the same numbers here as at the table.
                 // A vault sheet has no campaign (and no table): the service gives the catalog's definition for it.
-                system = await ConditionSource.SheetDefinitionAsync(campaign, Vault ? null : RuntimeManager.TryGet(CampaignId)?.System);
-                schema = system != null
-                    ? DataDrivenSystemPlugin.BuildActorSchema(system)
-                    : SystemCatalog.GetUISchemas(campaign.SystemId).FirstOrDefault(s => s.EntityType == DataDrivenSystemPlugin.ActorSchemaType);
-                attributeKeys = (system?.Attributes.Select(a => a.Key) ?? Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                hiddenKeys = attributeKeys
-                    .Concat(attributeKeys.Select(k => SheetRuleEngine.BasePrefix + k))
-                    .Concat(attributeKeys.Select(k => SheetRuleEngine.BonusPrefix + k))
-                    .Append(SheetRuleEngine.MethodKey)
-                    .Concat(system?.SheetRules?.Lists.Select(l => l.Key) ?? Enumerable.Empty<string>())
-                    .Concat(system?.SheetRules?.Multiclass is { } mc ? new[] { mc.Key, mc.ClassLevelKey } : Array.Empty<string>())
-                    .Concat(system?.SheetRules?.HitPoints is { } hp ? new[] { hp.ModeKey, hp.RollsKey } : Array.Empty<string>())
-                    .Concat(system?.SheetRules?.ArmorClass is { } ac ? new[] { ac.Key, ac.ModeKey, ac.MiscField } : Array.Empty<string>())
-                    .Concat(system?.SheetRules?.Inventory is { } inv ? new[] { inv.Key } : Array.Empty<string>())
-                    .Concat(system?.SheetRules?.Skills is { } sk ? sk.SkillRanks().Concat(sk.SaveRanks()).Select(r => r.SheetKey) : Enumerable.Empty<string>())
-                    .Concat(system?.SheetRules is { } ranked ? ranked.Ranked.SelectMany(l => ranked.RanksFor(l)).Select(r => r.SheetKey) : Enumerable.Empty<string>())
-                    .Concat(system?.SheetRules?.Inherits.Select(i => i.AppliedKey) ?? Enumerable.Empty<string>())
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                system = await ConditionSource.SheetDefinitionAsync(campaign, Vault ? null : RuntimeManager.TryGet(CampaignId)?.System, uiCulture);
+                ShapeFromSystem();
 
                 ActorSheetSync.ApplyStateToSheet(actor, system, Components);
                 wikiPage = string.IsNullOrEmpty(actor.WikiPageId) || access == null ? null
@@ -1411,6 +1413,29 @@ else
         }
 
         loading = false;
+    }
+
+    /// <summary>What the page derives from the system alone: the form's schema, the attribute keys, and the keys the generic form hides because the rules draw them. Run again
+    /// when the system is replaced under an open page (the campaign's own conditions changed).</summary>
+    private void ShapeFromSystem()
+    {
+        schema = system != null
+            ? DataDrivenSystemPlugin.BuildActorSchema(system)
+            : SystemCatalog.GetUISchemas(campaign!.SystemId).FirstOrDefault(s => s.EntityType == DataDrivenSystemPlugin.ActorSchemaType);
+        attributeKeys = (system?.Attributes.Select(a => a.Key) ?? Enumerable.Empty<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        hiddenKeys = attributeKeys
+            .Concat(attributeKeys.Select(k => SheetRuleEngine.BasePrefix + k))
+            .Concat(attributeKeys.Select(k => SheetRuleEngine.BonusPrefix + k))
+            .Append(SheetRuleEngine.MethodKey)
+            .Concat(system?.SheetRules?.Lists.Select(l => l.Key) ?? Enumerable.Empty<string>())
+            .Concat(system?.SheetRules?.Multiclass is { } mc ? new[] { mc.Key, mc.ClassLevelKey } : Array.Empty<string>())
+            .Concat(system?.SheetRules?.HitPoints is { } hp ? new[] { hp.ModeKey, hp.RollsKey } : Array.Empty<string>())
+            .Concat(system?.SheetRules?.ArmorClass is { } ac ? new[] { ac.Key, ac.ModeKey, ac.MiscField } : Array.Empty<string>())
+            .Concat(system?.SheetRules?.Inventory is { } inv ? new[] { inv.Key } : Array.Empty<string>())
+            .Concat(system?.SheetRules?.Skills is { } sk ? sk.SkillRanks().Concat(sk.SaveRanks()).Select(r => r.SheetKey) : Enumerable.Empty<string>())
+            .Concat(system?.SheetRules is { } ranked ? ranked.Ranked.SelectMany(l => ranked.RanksFor(l)).Select(r => r.SheetKey) : Enumerable.Empty<string>())
+            .Concat(system?.SheetRules?.Inherits.Select(i => i.AppliedKey) ?? Enumerable.Empty<string>())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     // The sheets the actors this sheet links to have (docs/CREW_LINKS_DESIGN.md), for every evaluation, roll and intent on this page. Loaded with the

@@ -1558,6 +1558,18 @@ public sealed record CampaignEventCommand(string Type, IReadOnlyDictionary<strin
             _outcome.Touched.Count > 0 ? _outcome.Touched.Distinct().ToArray() : null);
 }
 
+/// <summary>The table takes another definition of its system: the campaign's own conditions changed (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7). Sent through the table's loop so no
+/// command sees half of the change. It is not undoable and writes no line to the log: it is not something that happened at the table.</summary>
+public sealed record UseDefinitionCommand(SystemDefinition Definition) : IRuntimeCommand, ISilentCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    public void Apply(CampaignRuntime runtime) => runtime.UseDefinition(Definition);
+
+    // Never called (see ISilentCommand).
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Campaign", new[] { EventMessage.Of("Campaign.Unchanged") });
+}
+
 /// <summary>The GM changing the campaign's objects themselves (a clock added, renamed or resized; a faction added): the edit
 /// runs on the table's copy and returns false to change nothing. <see cref="Said"/> is what the log says; a message about
 /// something kept for the GM names it with <see cref="EventTerm.GmOnly"/>.</summary>

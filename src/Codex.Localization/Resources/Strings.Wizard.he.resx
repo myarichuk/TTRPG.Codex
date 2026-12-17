@@ -62,6 +62,7 @@
   <data name="Wizard.Error.OnlyDm" xml:space="preserve"><value>רק שליט המבוך יכול לערוך תוכן ביתי.</value></data>
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>נשמר, אך לא ניתן היה לאחסן את האיור. נסו להוסיף אותו שוב מהספרייה.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>לא ניתן היה למחוק את הרשומה.</value></data>
+  <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>המצב חל כעת על: {0}. יש להסיר אותו קודם, או ליצור מצב חדש.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>לבטל את השינויים?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>שום דבר מ-״{0}״ עדיין לא נשמר.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>הרשומה הזו</value></data>

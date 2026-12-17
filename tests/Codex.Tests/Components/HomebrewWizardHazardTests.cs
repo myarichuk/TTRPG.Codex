@@ -36,6 +36,7 @@ public class HomebrewWizardHazardTests : ComponentTestBase
         Services.AddSingleton<ISystemCatalog>(Catalog);
         Services.AddLogging();
         Services.AddSingleton(new CampaignLibrary(registry, _homebrew, Catalog));
+        Services.AddSingleton(new CampaignConditionsService(Catalog, _homebrew, Microsoft.Extensions.Logging.Abstractions.NullLogger<CampaignConditionsService>.Instance));
         Services.AddSingleton(new AiFeatures(null!, registry, Catalog));
         Services.AddSingleton(new ArtService(null!, _homebrew, null!, null!, null!, null!));
         var context = new CampaignContext

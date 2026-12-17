@@ -22,6 +22,11 @@ public interface IRuntimeCommand
     SessionEvent Describe(CampaignRuntime runtime);
 }
 
+/// <summary>A command that is the table's own housekeeping, not something that happened at it: it writes no line to the session's log (its <see cref="IRuntimeCommand.Describe"/> is never called).</summary>
+internal interface ISilentCommand
+{
+}
+
 /// <summary>A command whose work is several of the table's usual log lines: its own event, then these, in this order and in the same session write. A prepared
 /// encounter's start writes each creature's initiative line as a roll at the console would, with that creature's own actor ids, so redaction is per creature.
 /// Called after <see cref="IRuntimeCommand.Describe"/>, against the same runtime.</summary>

@@ -99,7 +99,32 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     /// <summary>The campaign's system, for the table rules (<see cref="SystemDefinition.Vitals"/>,
     /// dice conventions). Null for a bare runtime, which then applies plain clamped damage.</summary>
-    public SystemDefinition? System { get; }
+    public SystemDefinition? System => _system;
+
+    private volatile SystemDefinition? _system;
+
+    /// <summary>The definition the table started with, before the campaign's own conditions were merged in: what a later merge is made onto, so a table never changes system version
+    /// mid-session. Set by the manager when the table starts; null for a bare runtime.</summary>
+    public SystemDefinition? BaseSystem { get; internal set; }
+
+    /// <summary>Takes another definition of the same system (the campaign's own conditions changed). Only <see cref="UseDefinitionCommand"/> calls it, on the loop, so no command sees half a change.</summary>
+    internal void UseDefinition(SystemDefinition? definition)
+    {
+        _system = definition;
+        if (definition == null) return;
+
+        // A valued condition the definition has only now (a campaign condition saved while the table runs) has no pool yet, and a step reads a missing pool as 0: a sheet already at
+        // frightened 2 would step to 1, not 3. Its pool starts from the sheet's value, as hydrating would have made it; a pool the table already holds is left alone.
+        foreach (var (id, entity) in _actorEntities)
+        {
+            if (!entity.Has<ResourcePoolComponent>() || _actorDocs.GetValueOrDefault(id) is not { } doc) continue;
+            var pool = entity.Get<ResourcePoolComponent>();
+            foreach (var (_, key, _) in Codex.Rules.SheetConditions.Valued(definition))
+            {
+                if (!pool.Pools.ContainsKey(key) && YamlValues.GetInt(doc.Sheet, key) is { } value) pool.Set(key, value);
+            }
+        }
+    }
 
     /// <summary>The campaign's library for the rules the table runs (an event handler reading an item, a track's maximum from a
     /// class): set by the host when the table starts. None knows no entries.</summary>
@@ -158,7 +183,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _activeSession = activeSession;
         _encounterRepository = encounterRepository;
         DiceRoller = diceRoller ?? StandardDiceRoller.Instance;
-        System = system;
+        _system = system;
         Checks = new CheckService(this);
         Hazards = new HazardLedger(this);
         _activeEncounter = activeEncounter is { EndedAt: null } ? activeEncounter : null;
@@ -1222,7 +1247,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                     await PersistCampaignObjectsAsync();
                     var (leftOrReturned, inheritedTurn, inheritor) = Hazards.TakeSyncNotes();
                     var hazardNotes = leftOrReturned.Concat(await Hazards.FlushAsync()).ToList();
-                    await AppendSessionEventAsync(queued.Command);
+                    if (queued.Command is not ISilentCommand) await AppendSessionEventAsync(queued.Command);
                     if (hazardNotes.Count > 0) await AppendSessionEventAsync(new HazardNoteCommand(hazardNotes));
                     // The creature who inherited the turn begins it as "Next turn" would have it: a turn event of its own, which a player sees like any other.
                     if (inheritedTurn.Count > 0) await AppendSessionEventAsync(new HazardNoteCommand(inheritedTurn, "TurnAdvance", inheritor));
