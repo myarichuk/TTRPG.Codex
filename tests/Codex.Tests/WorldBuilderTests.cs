@@ -410,6 +410,9 @@ public class WorldBuilderTests
     internal sealed record Saving(WorldBuilderService Service, List<WikiPageDocument> Pages, List<HomebrewEntryDocument> Entries, List<ActorDocument> Actors, List<FactDocument> Facts)
     {
         public List<RegionDocument> NewRegions { get; } = new();
+
+        /// <summary>The campaign's conditions service, when the fakes were built with it (<see cref="ServiceWithConditions"/>).</summary>
+        public CampaignConditionsService? Conditions { get; set; }
         public List<(string RegionId, LocationDocument Place)> AddedPlaces { get; } = new();
 
         /// <summary>While true, saving a homebrew entry fails, as a save that breaks half-way would.</summary>
@@ -459,7 +462,11 @@ public class WorldBuilderTests
     internal static Saving ServiceFor(SystemDefinition system, ContentRegistry registry, IEnumerable<RegionDocument>? existingRegions = null, params HomebrewEntryDocument[] existing) =>
         Build(system, null, existingRegions ?? Array.Empty<RegionDocument>(), registry, existing);
 
-    private static Saving Build(SystemDefinition system, IEnumerable<WikiPageDocument>? existingPages, IEnumerable<RegionDocument> existingRegions, ContentRegistry? registry, HomebrewEntryDocument[] existing)
+    /// <summary>The same fakes with the campaign's conditions service wired in (as the app has it), reading the condition entries the fakes hold and told when one is saved.</summary>
+    internal static Saving ServiceWithConditions(SystemDefinition system, ContentRegistry? registry, params HomebrewEntryDocument[] existing) =>
+        Build(system, null, Array.Empty<RegionDocument>(), registry ?? new ContentRegistry(), existing, withConditions: true);
+
+    private static Saving Build(SystemDefinition system, IEnumerable<WikiPageDocument>? existingPages, IEnumerable<RegionDocument> existingRegions, ContentRegistry? registry, HomebrewEntryDocument[] existing, bool withConditions = false)
     {
         registry ??= new ContentRegistry();
         var pages = new List<WikiPageDocument>();
@@ -516,6 +523,13 @@ public class WorldBuilderTests
         catalog.GetDisplayName(Arg.Any<string>()).Returns("SRD");
         var campaigns = Substitute.For<ICampaignRepository>();
         var library = new CampaignLibrary(registry, homebrew, catalog);
+        var conditionsService = withConditions ? new CampaignConditionsService(catalog, homebrew, NullLogger<CampaignConditionsService>.Instance) : null;
+        if (conditionsService != null)
+        {
+            homebrew.GetOfTypeForCampaignAsync(Arg.Any<string>(), Arg.Any<string>())
+                .Returns(ci => Task.FromResult<IEnumerable<HomebrewEntryDocument>>(existing.Concat(entries).Where(e => string.Equals(e.Type, ci.ArgAt<string>(1), StringComparison.OrdinalIgnoreCase)).ToList()));
+        }
+
         var providers = new AiProviderService(new EphemeralDataProtectionProvider(), Substitute.For<IUserRepository>(), new AIConfiguration(), new AIImageConfiguration(),
             Substitute.For<IHttpClientFactory>(), NullLogger<AiProviderService>.Instance, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), new ServerAiUsage(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), NullLogger<ServerAiUsage>.Instance));
         var components = new ComponentRegistry();
@@ -534,7 +548,8 @@ public class WorldBuilderTests
             return Task.FromResult<IReadOnlyList<IssueDismissal>>(Array.Empty<IssueDismissal>());
         });
         var consistency = new ConsistencyService(catalog, library, wiki, actorRepo, regions, factRepo, dismissals, homebrew);
-        var saving = created = new Saving(new WorldBuilderService(catalog, library, homebrew, wiki, factRepo, cast, regions, campaigns, actorRepo, ai, consistency: consistency), pages, entries, actors, facts);
+        var saving = created = new Saving(new WorldBuilderService(catalog, library, homebrew, wiki, factRepo, cast, regions, campaigns, actorRepo, ai, consistency: consistency, conditions: conditionsService), pages, entries, actors, facts);
+        saving.Conditions = conditionsService;
         regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => existingRegions.Concat(saving.NewRegions).ToList().AsEnumerable());
         campaigns.UpdateAsDmAsync(Arg.Any<CampaignAccess>(), Arg.Any<Action<CampaignDocument>>()).Returns(ci =>
         {
@@ -547,6 +562,7 @@ public class WorldBuilderTests
             var entry = ci.Arg<HomebrewEntryDocument>();
             entry.Id = $"entry-{entries.Count + 1}"; // as the repository does
             entries.Add(entry);
+            conditionsService?.Drop(entry.CampaignId); // the repository's HomebrewChanged
             return true;
         });
         regions.SaveAsync(Arg.Do<RegionDocument>(saving.NewRegions.Add), Arg.Any<CampaignAccess>()).Returns(true);

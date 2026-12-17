@@ -171,6 +171,10 @@
                             }
                             @Concerns(current.Concerns)
                             @Fields(current, onlyChanged: true)
+                            @if (IsCondition(current) && (current.Properties.Count > 0))
+                            {
+                                @ConditionCard(current)
+                            }
                             @if (current.Retag)
                             {
                                 @TagDiff(current.BeforeTags ?? new List<string>(), current.Tags)
@@ -199,7 +203,12 @@
                                 <p class="wb-callout"><LucideIcon IconName="copy" Size="14" /> @L["WorldChat.Proposal.BasedOn", current.BasedOnName]</p>
                             }
                             @Concerns(current.Concerns)
+                            @* A condition's own four keys are told as the card; any field its type declares is still listed. *@
                             @Fields(current, onlyChanged: false)
+                            @if (IsCondition(current))
+                            {
+                                @ConditionCard(current)
+                            }
                             @Tags(current.Tags)
                             @if (!string.IsNullOrWhiteSpace(current.Body))
                             {
@@ -448,6 +457,36 @@
     private string FieldLabel(string type, string key) =>
         Ctx.System?.FindType(type)?.EditorFields().FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Label is { Length: > 0 } label ? label : key;
 
+    // Whether the draft is one of the campaign's own conditions: an entry of the type the system marks for them.
+    private bool IsCondition(WorldDraft d) =>
+        d.Type != null && Ctx is { System: { } system } && CampaignConditions.TypeOf(system) is { } flagged && string.Equals(flagged.Type, d.Type, StringComparison.OrdinalIgnoreCase);
+
+    // A condition as the table will show it: what it does in words, its value and how it steps down, what it brings, and how it ends. The same words as the homebrew form's preview
+    // and the chip's card (ConditionWords). Its description is the entry's text, shown below. An edit shows the condition as it will be, its changed fields kept beside it.
+    private RenderFragment ConditionCard(WorldDraft d) => __builder =>
+    {
+        var properties = d.BeforeProperties != null ? new Dictionary<string, object>(d.BeforeProperties) : new Dictionary<string, object>();
+        foreach (var (key, value) in d.Properties) properties[key] = value;
+        var words = Codex.Web.Components.Shared.ConditionWords.Preview(L, Ctx.System, new ContentEntry { Type = d.Type!, Name = d.Rename ?? d.Name, Description = d.Body, Properties = properties });
+        <h4 class="label-caps mt-2">@L["Combat.Words.Label"]</h4>
+        <div class="wb-condition" data-testid="world-condition-card">
+            @if (words.Effects.Count == 0)
+            {
+                <p class="small-muted" data-testid="world-condition-plain">@L["WorldChat.Proposal.Condition.Plain"]</p>
+            }
+            else
+            {
+                <ul class="mb-1" data-testid="world-condition-effects">
+                    @foreach (var line in words.Effects)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            }
+            <p class="mb-0" data-testid="world-condition-ends"><strong>@L["WorldChat.Proposal.Condition.Ends"]</strong> @words.Ending</p>
+        </div>
+    };
+
     // A field's value as the DM reads it: text as it is, a list as a list, anything else as JSON.
     private string Show(object? value) => value switch
     {
@@ -462,7 +501,9 @@
     // A homebrew entry's fields: every one for a new entry, the ones that change (old → new) for an edit.
     private RenderFragment Fields(WorldDraft d, bool onlyChanged) => __builder =>
     {
-        var rows = d.Properties.Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value)).ToList();
+        var card = !onlyChanged && IsCondition(d);
+        var rows = d.Properties.Where(p => !(card && CampaignConditions.ReservedKeys.Contains(p.Key)))
+            .Where(p => !onlyChanged || d.BeforeProperties == null || !WorldBuilderService.Same(d.BeforeProperties.GetValueOrDefault(p.Key), p.Value)).ToList();
         if (rows.Count == 0) return;
         <h4 class="label-caps mt-2">@L["WorldChat.Proposal.Fields"]</h4>
         <dl class="wb-fields" data-testid="world-reader-fields">

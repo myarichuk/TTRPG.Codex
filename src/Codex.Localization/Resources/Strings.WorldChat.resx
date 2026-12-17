@@ -163,6 +163,8 @@
   <data name="WorldChat.Proposal.BecomesKind" xml:space="preserve"><value>Becomes: {0}</value></data>
   <data name="WorldChat.Proposal.Hazard" xml:space="preserve"><value>Hazard here: {0}. Only you see it; it starts hidden.</value></data>
   <data name="WorldChat.Proposal.Concerns" xml:space="preserve"><value>Numbers to look at</value></data>
+  <data name="WorldChat.Proposal.Condition.Plain" xml:space="preserve"><value>No numbers: this condition is only text, and the story keeps track of it.</value></data>
+  <data name="WorldChat.Proposal.Condition.Ends" xml:space="preserve"><value>How it ends:</value></data>
   <data name="WorldChat.Proposal.Targets" xml:space="preserve"><value>{0, plural, one{Tags # page or entry} other{Tags # pages and entries}}</value></data>
   <data name="WorldChat.Proposal.OnBestiary" xml:space="preserve"><value>This creature is already on the Bestiary.</value></data>
   <data name="WorldChat.Proposal.ToBestiary" xml:space="preserve"><value>Puts {0} on the campaign's Bestiary.</value></data>

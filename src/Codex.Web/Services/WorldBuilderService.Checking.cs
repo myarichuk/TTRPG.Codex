@@ -72,6 +72,7 @@ public sealed partial class WorldBuilderService
         editErrors.AddRange(await VariantsAsync(campaign, access, check.Bundle));
         var (hazardErrors, hazardWarnings) = await HazardsAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(hazardErrors);
+        editErrors.AddRange(await ConditionsAsync(campaign, access, system, check.Bundle));
         editErrors.AddRange(await PicksAsync(campaign, access, check.Bundle));
         var (encounterErrors, encounterWarnings) = await EncountersAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(encounterErrors);
@@ -219,6 +220,77 @@ public sealed partial class WorldBuilderService
         }
 
         return (errors, warnings);
+    }
+
+    /// <summary>
+    /// What is wrong with the campaign conditions a proposal makes or edits (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 5.4): each draft of the system's condition type is held to
+    /// <see cref="CampaignConditionsService.CheckAsync(CampaignDocument, ContentEntry, bool)"/>, the checks the homebrew form runs, against the campaign's merged definition (an edit of an
+    /// existing one with <c>editing</c> true, so its own name is not a clash). Every problem is an error: the draft is not ready, and each goes back to the model with its field path and
+    /// its English text so it can fix and propose again. Every edit that is not a delete is checked, not only one that changes the fields, so the save never meets a problem the model
+    /// was not told of. Drafts of one proposal are also held against each other, so two cannot take one name, and one cannot bring another. A system with no condition type, or a
+    /// builder with no conditions service, has nothing to check.
+    /// </summary>
+    private async Task<List<string>> ConditionsAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition? system, WorldBundle bundle) =>
+        (await ConditionProblemsAsync(campaign, system, bundle.Drafts)).Select(p => $"{p.Draft.Ref} ({p.Draft.Kind} '{p.Draft.Name}'): {p.Problem}").ToList();
+
+    /// <summary>The problems of the condition drafts among <paramref name="drafts"/>, each with its draft: the work of <see cref="ConditionsAsync"/>, and what the save asks before it stores anything.</summary>
+    private async Task<List<(WorldDraft Draft, CampaignConditionProblem Problem)>> ConditionProblemsAsync(CampaignDocument campaign, SystemDefinition? system, IEnumerable<WorldDraft> drafts)
+    {
+        var found = new List<(WorldDraft Draft, CampaignConditionProblem Problem)>();
+        if (conditions == null || system == null || CampaignConditions.TypeOf(system) is not { } type) return found;
+
+        var list = drafts.ToList();
+        bool IsCondition(WorldDraft d) => string.Equals(d.Type, type.Type, StringComparison.OrdinalIgnoreCase);
+        var newOnes = list.Where(d => d is { Kind: DraftKinds.Homebrew } && IsCondition(d)).ToList();
+        var edits = list.Where(d => d is { Kind: DraftKinds.Edit, Remove: false, BeforeProperties: not null } && IsCondition(d)).ToList();
+        // The names the proposal's own conditions will have: one that brings another of them brings a campaign condition.
+        var drafted = newOnes.Select(d => d.Name.Trim()).Concat(edits.Select(d => (d.Rename is { Length: > 0 } r ? r : d.Name).Trim())).ToList();
+
+        // What the proposal has made so far, by the id it edits (null for a new one) and the name it will have: the next must not take the same.
+        var seen = new List<(string? EntryId, string Name)>();
+
+        async Task JudgeAsync(WorldDraft draft, string? entryId, string name, Dictionary<string, object> properties)
+        {
+            var entry = new ContentEntry
+            {
+                Id = entryId ?? string.Empty, Type = type.Type, Name = name, Description = draft.Body, Properties = properties,
+                PackId = CampaignConditions.HomebrewPackPrefix + campaign.Id
+            };
+            var problems = (await conditions.CheckAsync(campaign, entry, editing: entryId != null)).ToList();
+            var trimmed = name.Trim();
+            var named = problems.Any(p => p.Path == "name");
+            if (!named && seen.Any(s => string.Equals(s.Name, trimmed, StringComparison.OrdinalIgnoreCase) && (entryId == null || s.EntryId != entryId)))
+            {
+                problems.Add(new CampaignConditionProblem(entry.Id, trimmed, "name", CampaignConditionProblems.NameClashCampaign, new object?[] { trimmed }));
+            }
+
+            seen.Add((entryId, trimmed));
+            foreach (var problem in problems)
+            {
+                // "Unknown" for a name that is another draft of this proposal is the wrong reason: it is a campaign condition, which may not be brought.
+                var brought = problem.Key == CampaignConditionProblems.ImpliesUnknown && problem.Args.FirstOrDefault() is string said
+                    && !string.Equals(said.Trim(), trimmed, StringComparison.OrdinalIgnoreCase) && drafted.Any(n => string.Equals(n, said.Trim(), StringComparison.OrdinalIgnoreCase));
+                found.Add((draft, brought ? problem with { Key = CampaignConditionProblems.ImpliesCampaign } : problem));
+            }
+        }
+
+        foreach (var draft in newOnes)
+        {
+            await JudgeAsync(draft, null, draft.Name, draft.Properties);
+        }
+
+        foreach (var draft in edits)
+        {
+            WorldBundle.ParseTarget(draft.Target!, out var id);
+            var merged = new Dictionary<string, object>(draft.BeforeProperties!);
+            foreach (var (key, value) in draft.Properties) merged[key] = value;
+            // The key may be written in any case; the entry id the merged definition holds is the one the check compares.
+            var written = id[(id.IndexOf('/') + 1)..];
+            var entryId = system.CampaignConditions.FirstOrDefault(c => CampaignConditions.SameId(c.EntryId, written))?.EntryId ?? written;
+            await JudgeAsync(draft, entryId, draft.Rename is { Length: > 0 } rename ? rename : draft.Name, merged);
+        }
+
+        return found;
     }
 
     /// <summary>Names each edit after what it changes and keeps that text as it is now, for the review card to show beside the new
@@ -477,6 +549,14 @@ public sealed partial class WorldBuilderService
             if (!string.Equals(item.Entry.Type, draft.Type, StringComparison.OrdinalIgnoreCase))
             {
                 errors.Add($"{draft.Ref} (homebrew '{draft.Name}'): basedOn '{draft.BasedOn}' is a {item.Entry.Type}, but the entry is a {draft.Type}; a variant has its base's type.");
+                continue;
+            }
+
+            // A campaign condition describes itself in its own words: a book condition's text is not a starting point to copy (the campaign's own condition may be).
+            if (!item.IsHomebrew && await SystemOfAsync(campaign) is { } rules && CampaignConditions.TypeOf(rules) is { } conditionType && string.Equals(conditionType.Type, draft.Type, StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add($"{draft.Ref} (homebrew '{draft.Name}'): basedOn '{draft.BasedOn}' is a book {draft.Type}; a campaign condition is written in its own words, so leave out basedOn " +
+                           "(basedOn may name only one of the campaign's own conditions, existing:homebrew:<type>/<id>).");
                 continue;
             }
 

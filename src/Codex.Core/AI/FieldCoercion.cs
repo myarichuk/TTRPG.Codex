@@ -73,6 +73,10 @@ internal static class FieldCoercion
             case "Structured":
                 // What the sheet rules read off an entry (use, modifiers, adds, uses): a map or a list of maps, kept as written.
                 return value.ValueKind is JsonValueKind.Object or JsonValueKind.Array ? Plain(value, NestedDepth) : null;
+            case AsWrittenType:
+                // A key whose own check reads it (a campaign condition's): every kind of JSON is kept as written, empty maps and lists and false included, so the check
+                // accepts it or refuses it with a path, instead of the value vanishing unseen.
+                return AsWritten(value, NestedDepth);
             case "Text":
                 return value.ValueKind switch
                 {
@@ -150,6 +154,21 @@ internal static class FieldCoercion
     // How deep a row's cell may nest (a list of maps holding a list), and how many values one list or map may hold.
     private const int NestedDepth = 3;
     private const int NestedSize = 40;
+
+    /// <summary>The spec type of a property kept exactly as written (<see cref="AsWritten"/>).</summary>
+    public const string AsWrittenType = "AsWritten";
+
+    private static object? AsWritten(JsonElement value, int depth) => value.ValueKind switch
+    {
+        JsonValueKind.String => value.GetString()!.Trim(),
+        JsonValueKind.Number => value.TryGetInt64(out var whole) ? (object)whole : value.GetDouble(),
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        JsonValueKind.Array when depth > 0 => value.EnumerateArray().Take(NestedSize).Select(e => AsWritten(e, depth - 1)).Where(e => e != null).Select(e => e!).ToList(),
+        JsonValueKind.Object when depth > 0 => value.EnumerateObject().Take(NestedSize).Select(p => (p.Name, Value: AsWritten(p.Value, depth - 1))).Where(p => p.Value != null)
+            .ToDictionary(p => p.Name, p => p.Value!),
+        _ => null
+    };
 
     private static object? Plain(JsonElement value, int depth) => value.ValueKind switch
     {
