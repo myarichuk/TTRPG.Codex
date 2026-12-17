@@ -186,4 +186,93 @@
   <data name="Wizard.Hazard.Problem.DamageCount" xml:space="preserve"><value>{0}у части урона количество «{1}»; нужны кости или целое число.</value></data>
   <data name="Wizard.Hazard.Problem.ConditionNoName" xml:space="preserve"><value>{0}у состояния нет названия.</value></data>
   <data name="Wizard.Hazard.Problem.ConditionUnknown" xml:space="preserve"><value>{0}«{1}» не входит в состояния системы.</value></data>
+  <data name="Wizard.Condition.Step.Effects" xml:space="preserve"><value>Что оно делает</value></data>
+  <data name="Wizard.Condition.Step.Brings" xml:space="preserve"><value>Что оно влечёт за собой</value></data>
+  <data name="Wizard.Condition.Step.Ends" xml:space="preserve"><value>Как оно заканчивается</value></data>
+  <data name="Wizard.Condition.Intro.Effects" xml:space="preserve"><value>Что меняется, пока оно действует на существо, и есть ли у него значение. Эффект предлагается, только если лист этой системы может его применить.</value></data>
+  <data name="Wizard.Condition.Intro.Brings" xml:space="preserve"><value>Другие состояния и эффекты этой системы, которые приходят вместе с ним.</value></data>
+  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>Когда оно проходит само. Мастер всегда может снять его раньше.</value></data>
+  <data name="Wizard.Condition.Sum.Effects" xml:space="preserve"><value>Эффектов: {0}</value></data>
+  <data name="Wizard.Condition.Sum.NoEffects" xml:space="preserve"><value>без эффектов (только текст)</value></data>
+  <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{ничего не влечёт за собой} other{влечёт состояний: #}}</value></data>
+  <data name="Wizard.Condition.Checks" xml:space="preserve"><value>Исправьте это перед сохранением</value></data>
+  <data name="Wizard.Condition.Blocked" xml:space="preserve"><value>Это состояние пока нельзя сохранить. {0}</value></data>
+  <data name="Wizard.Condition.Form.OnlyWhatApplies" xml:space="preserve"><value>Здесь предлагаются только эффекты, которые лист этой системы может применить.</value></data>
+  <data name="Wizard.Condition.Form.NoTargets" xml:space="preserve"><value>В листе этой системы нет чисел, которые может менять состояние. Здесь состояние — это его текст, окончание и то, что оно влечёт за собой.</value></data>
+  <data name="Wizard.Condition.Form.ModifierN" xml:space="preserve"><value>Модификатор {0}</value></data>
+  <data name="Wizard.Condition.Form.Group.Rules" xml:space="preserve"><value>Числа и броски</value></data>
+  <data name="Wizard.Condition.Form.Group.Kinds" xml:space="preserve"><value>Значения и шкалы</value></data>
+  <data name="Wizard.Condition.Form.ValueLegend" xml:space="preserve"><value>Значение</value></data>
+  <data name="Wizard.Condition.Form.Valued" xml:space="preserve"><value>У него есть значение</value></data>
+  <data name="Wizard.Condition.Form.ValuedHint" xml:space="preserve"><value>Значение растёт и убывает (1, 2, 3), а не просто включено или выключено. В величине модификатора можно использовать value, например -value.</value></data>
+  <data name="Wizard.Condition.Form.Max" xml:space="preserve"><value>Наибольшее значение</value></data>
+  <data name="Wizard.Condition.Form.MaxHint" xml:space="preserve"><value>Число. Оставьте пустым, если предела нет.</value></data>
+  <data name="Wizard.Condition.Form.StepsDown" xml:space="preserve"><value>Убывает само</value></data>
+  <data name="Wizard.Condition.Form.StepsBy" xml:space="preserve"><value>Убывает на</value></data>
+  <data name="Wizard.Condition.Form.StepsWhen" xml:space="preserve"><value>Когда</value></data>
+  <data name="Wizard.Condition.Form.Turn.End" xml:space="preserve"><value>В конце каждого хода</value></data>
+  <data name="Wizard.Condition.Form.Turn.Start" xml:space="preserve"><value>В начале каждого хода</value></data>
+  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>Состояния и эффекты этой системы, которые приходят вместе с этим. Каждое действует, пока действует это.</value></data>
+  <data name="Wizard.Condition.Form.BringsN" xml:space="preserve"><value>Влекомое состояние {0}</value></data>
+  <data name="Wizard.Condition.Form.BringsCondition" xml:space="preserve"><value>Состояние или эффект</value></data>
+  <data name="Wizard.Condition.Form.BringsOf" xml:space="preserve"><value>Влекомое состояние {0}: какое именно</value></data>
+  <data name="Wizard.Condition.Form.BringsValue" xml:space="preserve"><value>Значение</value></data>
+  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>Остаётся, когда это заканчивается</value></data>
+  <data name="Wizard.Condition.Form.RemoveBrings" xml:space="preserve"><value>Убрать влекомое состояние {0}</value></data>
+  <data name="Wizard.Condition.Form.AddBrings" xml:space="preserve"><value>Добавить влекомое состояние</value></data>
+  <data name="Wizard.Condition.Form.EndsValued" xml:space="preserve"><value>Оно заканчивается, когда его значение доходит до 0.</value></data>
+  <data name="Wizard.Condition.Form.RemoveEnding" xml:space="preserve"><value>Убрать окончание</value></data>
+  <data name="Wizard.Condition.Form.EndsLegend" xml:space="preserve"><value>Оно заканчивается</value></data>
+  <data name="Wizard.Condition.Form.EndsRounds" xml:space="preserve"><value>Через несколько раундов</value></data>
+  <data name="Wizard.Condition.Form.Rounds" xml:space="preserve"><value>Раунды</value></data>
+  <data name="Wizard.Condition.Form.RoundsHint" xml:space="preserve"><value>Целое число от 1 до {0}.</value></data>
+  <data name="Wizard.Condition.Form.CountedAt" xml:space="preserve"><value>Считается</value></data>
+  <data name="Wizard.Condition.Form.EndsMoment" xml:space="preserve"><value>На ближайшем отдыхе или в ближайший момент существа</value></data>
+  <data name="Wizard.Condition.Form.Moment" xml:space="preserve"><value>Отдых или момент</value></data>
+  <data name="Wizard.Condition.Form.Times" xml:space="preserve"><value>Сколько раз</value></data>
+  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>Сколько раз он должен наступить: от 1 до {0}. Если оставить пустым, то на ближайшем.</value></data>
+  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>Пока его не снимут</value></data>
+  <data name="Wizard.Condition.Card.Does" xml:space="preserve"><value>Что оно делает</value></data>
+  <data name="Wizard.Condition.Card.DoesNothing" xml:space="preserve"><value>В листе оно ничего не меняет.</value></data>
+  <data name="Wizard.Condition.Card.Ends" xml:space="preserve"><value>Как оно заканчивается</value></data>
+  <data name="Wizard.Condition.Card.LeftOut" xml:space="preserve"><value>Не попало в правила стола</value></data>
+  <data name="Wizard.Condition.Card.LeftOutHint" xml:space="preserve"><value>Пока это не исправлено, ни одно существо не может получить это состояние.</value></data>
+  <data name="Wizard.Condition.Words.UntilMoment" xml:space="preserve"><value>До ближайшего момента «{0}» у существа</value></data>
+  <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>До момента «{0}» у существа; сколько раз он должен наступить: {1}</value></data>
+  <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>У состояния должно быть название.</value></data>
+  <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>Название «{0}» длиннее допустимого: не более {1, plural, one{# знака} few{# знаков} many{# знаков} other{# знака}}.</value></data>
+  <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>«{0}» — уже состояние или эффект этой системы; у состояния кампании должно быть своё название.</value></data>
+  <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>«{0}» — название, которое правила этой системы используют для состояния (мёртв, стабилен, концентрация, при смерти или истощение); у состояния кампании должно быть своё название.</value></data>
+  <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>«{0}» — так на языке «{2}» называется «{1}»; у состояния кампании должно быть своё название.</value></data>
+  <data name="Wizard.Condition.NameClashCampaign" xml:space="preserve"><value>«{0}» — уже состояние этой кампании; у каждого должно быть своё название.</value></data>
+  <data name="Wizard.Condition.IdEmpty" xml:space="preserve"><value>У состояния должен быть собственный идентификатор.</value></data>
+  <data name="Wizard.Condition.IdTaken" xml:space="preserve"><value>У другого состояния этой кампании уже есть идентификатор «{0}»; у каждого он должен быть свой.</value></data>
+  <data name="Wizard.Condition.ModifierShape" xml:space="preserve"><value>«modifiers» — это список {{ target, amount, type }}; «{0}» таким не является.</value></data>
+  <data name="Wizard.Condition.ModifierKey" xml:space="preserve"><value>Модификатор записывается как {{ target, amount, type }}; «{0}» в него не входит.</value></data>
+  <data name="Wizard.Condition.TargetEmpty" xml:space="preserve"><value>У модификатора должна быть цель.</value></data>
+  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>«{0}» — не число, которое есть в листе этой системы, поэтому эффект ничего не изменит.</value></data>
+  <data name="Wizard.Condition.AmountEmpty" xml:space="preserve"><value>У модификатора должна быть величина.</value></data>
+  <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>«{0}» не удаётся прочитать: {1}</value></data>
+  <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>«{0}» использует value, но у этого состояния нет значения.</value></data>
+  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>«{0}» — это кубики, но ни один бросок правил листа не читает «{1}» как кубики, так что это ни на что не повлияет.</value></data>
+  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>«{0}» — не тип модификатора этой системы.</value></data>
+  <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>«ends» записывается как {{ rounds, turn }} или {{ moment, times }}; «{0}» в это не входит.</value></data>
+  <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>У кампании пока нет календаря, поэтому «ends» не принимает «{0}». Используйте раунды или момент, например отдых.</value></data>
+  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>В «ends» нужно указать ровно одно из двух: раунды или момент.</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Раунды — целое число от 1 до 100, а не «{0}».</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>«times» — целое число от 1 до 30, а не «{0}».</value></data>
+  <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>«times» считает моменты: оно идёт вместе с «moment», а не с раундами.</value></data>
+  <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>«turn» — это end или start, а не «{0}».</value></data>
+  <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>«turn» идёт вместе с раундами; у окончания на моменте его нет.</value></data>
+  <data name="Wizard.Condition.EndsMoment" xml:space="preserve"><value>«{0}» — не отдых и не момент, объявленный этой системой.</value></data>
+  <data name="Wizard.Condition.EndsOnValued" xml:space="preserve"><value>У состояния со значением нет «ends»: его окончание — это значение (value.decrease уменьшает его само).</value></data>
+  <data name="Wizard.Condition.ValueShape" xml:space="preserve"><value>«value» записывается как {{ max, decrease: {{ on, by }} }}; «{0}» в это не входит.</value></data>
+  <data name="Wizard.Condition.ValueKeyWritten" xml:space="preserve"><value>Ключ значения состояния кампании не записывается: приложение даёт ему свой.</value></data>
+  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>Влекомое состояние — это название или {{ condition, value, stays }}; «{0}» в это не входит.</value></data>
+  <data name="Wizard.Condition.ImpliesCampaign" xml:space="preserve"><value>«{0}» — состояние кампании; состояние кампании может влечь за собой только состояние или эффект системы.</value></data>
+  <data name="Wizard.Condition.ImpliesUnknown" xml:space="preserve"><value>«{0}» — не состояние и не эффект этой системы, которые может влечь за собой состояние кампании.</value></data>
+  <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>Для «{0}» нельзя задать значение: у него нет собственного значения, или это уровень истощения.</value></data>
+  <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>Модификаторов у состояния не больше: {1}. Сейчас: {0}.</value></data>
+  <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>Влекомых состояний не больше: {1}. Сейчас: {0}.</value></data>
+  <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
 </root>

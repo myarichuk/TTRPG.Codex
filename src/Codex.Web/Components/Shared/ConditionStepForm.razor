@@ -1,0 +1,632 @@
+@using System.Globalization
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Web.Services
+
+@* One step of the homebrew wizard for a campaign condition (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 5.3): what it does (modifiers, a value), what it brings (the
+   book conditions it implies) and how it ends. It reads and writes the entry's own keys, in the shape CampaignConditions.Read reads (modifiers, value, implies, ends),
+   and offers only what ConditionVocabulary offers, so a saved entry is one the checks accept. What the checks found (Problems, by path) is said beside the field it is
+   about and named by that field's aria-describedby. *@
+
+@switch (Step)
+{
+    case EffectsStep:
+        <div class="condition-form" data-testid="condition-effects">
+            <p class="field-hint mt-0" data-testid="condition-effects-note">@L["Wizard.Condition.Form.OnlyWhatApplies"]</p>
+            @if (Targets.Count == 0)
+            {
+                <p class="field-hint" data-testid="condition-no-targets">@L["Wizard.Condition.Form.NoTargets"]</p>
+            }
+            else
+            {
+                var listError = SayAt("modifiers");
+                <fieldset class="grants-group" aria-labelledby="@(id)-mods" aria-describedby="@(listError != null ? id + "-mods-error" : null)">
+                    <legend id="@(id)-mods" class="label-caps">@L["Actor.Grants.Modifiers"]</legend>
+                    <FieldError Id="@(id + "-mods-error")" Message="@listError" TestId="condition-modifiers-error" />
+                    @for (var i = 0; i < model.Modifiers.Count; i++)
+                    {
+                        var index = i;
+                        var n = index + 1;
+                        var modifier = model.Modifiers[index];
+                        var rowError = SayRow("modifiers", index, ModifierFieldKeys);
+                        <div class="grants-row" role="group" aria-label="@L["Wizard.Condition.Form.ModifierN", n]" aria-describedby="@(rowError != null ? id + "-m" + n + "-error" : null)" data-testid="condition-modifier">
+                            <GrantModifierCells Id="@id" N="n" Modifier="modifier"
+                                                TargetGroups="TargetGroups" ModifierTypes="TypeChoices"
+                                                TargetError="@SayField("modifiers", index, TargetKeys)" AmountError="@SayField("modifiers", index, AmountKeys)" TypeError="@SayField("modifiers", index, TypeKeys)"
+                                                Edit="@(edit => EditModifierAsync(index, edit))" />
+                            <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Grants.RemoveModifier", n]" OnClick="() => RemoveModifierAsync(index)" />
+                            <FieldError Id="@(id + "-m" + n + "-error")" Message="@rowError" TestId="condition-modifier-error" />
+                        </div>
+                    }
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(model.Modifiers.Count >= CampaignConditions.MaxModifiers)" OnClick="AddModifierAsync" data-testid="condition-add-modifier">
+                        <LucideIcon IconName="plus" Size="14" /> @L["Actor.Grants.AddModifier"]
+                    </CodexButton>
+                </fieldset>
+            }
+
+            @{
+                var valueError = SayAt("value");
+                var maxError = SayAt("value.max");
+                var byError = SayAt("value.decrease.by");
+                var onError = SayAt("value.decrease.on");
+                var decreaseError = Join(SayAt("value.decrease"), SayAt("value.key"));
+                var valueMessage = Join(valueError, decreaseError);
+            }
+            <fieldset class="grants-group mt-3" aria-labelledby="@(id)-value" aria-describedby="@(id)-valued-hint@(valueMessage != null ? " " + id + "-value-error" : null)">
+                <legend id="@(id)-value" class="label-caps">@L["Wizard.Condition.Form.ValueLegend"]</legend>
+                <div class="field-check">
+                    <input id="@(id)-valued" type="checkbox" class="field-box" checked="@model.Valued" aria-describedby="@(id)-valued-hint" data-testid="condition-valued"
+                           @onchange="@(e => SetValuedAsync((bool)e.Value!))" />
+                    <label for="@(id)-valued">@L["Wizard.Condition.Form.Valued"]</label>
+                </div>
+                <div id="@(id)-valued-hint" class="field-hint">@L["Wizard.Condition.Form.ValuedHint"]</div>
+                <FieldError Id="@(id + "-value-error")" Message="@valueMessage" TestId="condition-value-error" />
+                @if (model.Valued)
+                {
+                    <div class="grants-row">
+                        <div class="grants-cell">
+                            <label for="@(id)-max" class="field-label">@L["Wizard.Condition.Form.Max"]</label>
+                            <input id="@(id)-max" type="text" inputmode="numeric" class="field-input field-sm" value="@model.Max" aria-describedby="@(id)-max-hint@(maxError != null ? " " + id + "-max-error" : null)"
+                                   aria-invalid="@(maxError != null ? "true" : null)" data-testid="condition-max"
+                                   @onchange="@(e => EditAsync(() => model.Max = Clean(e.Value)))" />
+                            <span id="@(id)-max-hint" class="field-hint mt-0">@L["Wizard.Condition.Form.MaxHint"]</span>
+                            <FieldError Id="@(id + "-max-error")" Message="@maxError" TestId="condition-max-error" />
+                        </div>
+                    </div>
+                    <div class="field-check">
+                        <input id="@(id)-steps" type="checkbox" class="field-box" checked="@model.Steps" data-testid="condition-steps"
+                               @onchange="@(e => SetStepsAsync((bool)e.Value!))" />
+                        <label for="@(id)-steps">@L["Wizard.Condition.Form.StepsDown"]</label>
+                    </div>
+                    @if (model.Steps)
+                    {
+                        <div class="grants-row">
+                            <div class="grants-cell">
+                                <label for="@(id)-by" class="field-label">@L["Wizard.Condition.Form.StepsBy"]</label>
+                                <input id="@(id)-by" type="text" inputmode="numeric" class="field-input field-sm" value="@model.By" aria-invalid="@(byError != null ? "true" : null)"
+                                       aria-describedby="@(byError != null ? id + "-by-error" : null)" data-testid="condition-by"
+                                       @onchange="@(e => EditAsync(() => model.By = Clean(e.Value)))" />
+                                <FieldError Id="@(id + "-by-error")" Message="@byError" TestId="condition-by-error" />
+                            </div>
+                            <div class="grants-cell">
+                                <label for="@(id)-on" class="field-label">@L["Wizard.Condition.Form.StepsWhen"]</label>
+                                <select id="@(id)-on" class="field-select field-sm" aria-invalid="@(onError != null ? "true" : null)" aria-describedby="@(onError != null ? id + "-on-error" : null)" data-testid="condition-on"
+                                        @onchange="@(e => EditAsync(() => model.On = e.Value?.ToString() ?? string.Empty))">
+                                    @foreach (var moment in WhenChoices(model.On))
+                                    {
+                                        <option value="@moment.Key" selected="@(moment.Key == model.On)">@moment.Label</option>
+                                    }
+                                </select>
+                                <FieldError Id="@(id + "-on-error")" Message="@onError" TestId="condition-on-error" />
+                            </div>
+                        </div>
+                    }
+                }
+            </fieldset>
+        </div>
+        break;
+
+    case BringsStep:
+        <div class="condition-form" data-testid="condition-brings">
+            <p class="field-hint mt-0">@L["Wizard.Condition.Form.BringsHint"]</p>
+            @{
+                var impliesError = SayAt("implies");
+            }
+            <fieldset class="grants-group" aria-labelledby="@(id)-brings" aria-describedby="@(impliesError != null ? id + "-brings-error" : null)">
+                <legend id="@(id)-brings" class="label-caps">@L["Wizard.Condition.Step.Brings"]</legend>
+                <FieldError Id="@(id + "-brings-error")" Message="@impliesError" TestId="condition-implies-list-error" />
+                @for (var i = 0; i < model.Implies.Count; i++)
+                {
+                    var index = i;
+                    var n = index + 1;
+                    var item = model.Implies[index];
+                    var listed = Vocabulary?.Implied.FirstOrDefault(v => string.Equals(v.Name, item.Condition, StringComparison.OrdinalIgnoreCase));
+                    var conditionError = SayField("implies", index, ImpliesConditionKeys);
+                    var valueFieldError = SayField("implies", index, ImpliesValueKeys, "value");
+                    var rowError = SayRow("implies", index, ImpliesConditionKeys.Concat(ImpliesValueKeys).ToHashSet(), "value");
+                    <div class="grants-row" role="group" aria-label="@L["Wizard.Condition.Form.BringsN", n]" aria-describedby="@(rowError != null ? id + "-i" + n + "-error" : null)" data-testid="condition-implies">
+                        <div class="grants-cell grants-wide">
+                            <label for="@(id)-i@(n)-condition" class="field-label">@L["Wizard.Condition.Form.BringsCondition"]</label>
+                            <select id="@(id)-i@(n)-condition" class="field-select field-sm" aria-label="@($"{L["Wizard.Condition.Form.BringsCondition"]}, {L["Wizard.Condition.Form.BringsN", n]}")" aria-invalid="@(conditionError != null ? "true" : null)"
+                                    aria-describedby="@(conditionError != null ? id + "-i" + n + "-condition-error" : null)" data-testid="condition-implied"
+                                    @onchange="@(e => EditImpliedAsync(index, row => SetImplied(row, e.Value?.ToString() ?? string.Empty)))">
+                                <option value="" selected="@(item.Condition.Length == 0)">@L["Actor.Grants.Choose"]</option>
+                                @foreach (var option in ImpliedChoices(item.Condition))
+                                {
+                                    <option value="@option.Key" selected="@string.Equals(option.Key, item.Condition, StringComparison.OrdinalIgnoreCase)">@option.Label</option>
+                                }
+                            </select>
+                            <FieldError Id="@(id + "-i" + n + "-condition-error")" Message="@conditionError" TestId="condition-implied-error" />
+                        </div>
+                        @if (listed is { ValueAllowed: true })
+                        {
+                            <div class="grants-cell">
+                                <label for="@(id)-i@(n)-value" class="field-label">@L["Wizard.Condition.Form.BringsValue"]</label>
+                                <input id="@(id)-i@(n)-value" type="text" class="field-input field-sm" value="@item.Value" placeholder="@L["Actor.Grants.AmountPlaceholder"]"
+                                       aria-invalid="@(valueFieldError != null ? "true" : null)" aria-describedby="@(valueFieldError != null ? id + "-i" + n + "-value-error" : null)" data-testid="condition-implied-value"
+                                       @onchange="@(e => EditImpliedAsync(index, row => row.Value = Clean(e.Value)))" />
+                                <FieldError Id="@(id + "-i" + n + "-value-error")" Message="@valueFieldError" TestId="condition-implied-value-error" />
+                            </div>
+                        }
+                        @* 'stays' is offered where it is allowed; where it is not but one is written (by the world builder, say), the box stays so it can be taken off. *@
+                        @if (item.Condition.Length > 0 && ((!model.Valued && listed is not { Valued: true }) || item.Stays))
+                        {
+                            <div class="grants-cell grants-wide">
+                                <div class="field-check">
+                                    <input id="@(id)-i@(n)-stays" type="checkbox" class="field-box" checked="@item.Stays" data-testid="condition-stays"
+                                           @onchange="@(e => EditImpliedAsync(index, row => row.Stays = (bool)e.Value!))" />
+                                    <label for="@(id)-i@(n)-stays">@L["Wizard.Condition.Form.Stays"]</label>
+                                </div>
+                            </div>
+                        }
+                        <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Wizard.Condition.Form.RemoveBrings", n]" OnClick="() => RemoveImpliedAsync(index)" />
+                        <FieldError Id="@(id + "-i" + n + "-error")" Message="@rowError" TestId="condition-implies-error" />
+                    </div>
+                }
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(model.Implies.Count >= CampaignConditions.MaxImplies)" OnClick="AddImpliedAsync" data-testid="condition-add-implied">
+                    <LucideIcon IconName="plus" Size="14" /> @L["Wizard.Condition.Form.AddBrings"]
+                </CodexButton>
+            </fieldset>
+        </div>
+        break;
+
+    case EndsStep:
+        <div class="condition-form" data-testid="condition-ends">
+            @if (model.Valued)
+            {
+                // An entry written elsewhere (the world builder, an import) may hold an 'ends' a valued condition cannot have: said here, with the way to take it off, since this step has no field for it.
+                var staleEnds = SayAt("ends");
+                <p class="mb-0" data-testid="condition-ends-valued" aria-describedby="@(staleEnds != null ? id + "-ends-error" : null)">@L["Wizard.Condition.Form.EndsValued"]</p>
+                <FieldError Id="@(id + "-ends-error")" Message="@staleEnds" TestId="condition-ends-error" />
+                @if (Values.ContainsKey("ends"))
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="RemoveEndingAsync" data-testid="condition-remove-ends">@L["Wizard.Condition.Form.RemoveEnding"]</CodexButton>
+                }
+            }
+            else
+            {
+                var endsError = SayAt("ends");
+                <fieldset class="grants-group" aria-labelledby="@(id)-ends" aria-describedby="@(endsError != null ? id + "-ends-error" : null)">
+                    <legend id="@(id)-ends" class="label-caps">@L["Wizard.Condition.Form.EndsLegend"]</legend>
+                    <FieldError Id="@(id + "-ends-error")" Message="@endsError" TestId="condition-ends-error" />
+
+                    <div class="field-check">
+                        <input id="@(id)-ends-rounds" type="radio" name="@(id)-ends-kind" class="field-box" checked="@(model.EndKind == EndKind.Rounds)" data-testid="condition-ends-rounds"
+                               @onchange="@(() => SetEndKindAsync(EndKind.Rounds))" />
+                        <label for="@(id)-ends-rounds">@L["Wizard.Condition.Form.EndsRounds"]</label>
+                    </div>
+                    @if (model.EndKind == EndKind.Rounds)
+                    {
+                        var roundsError = SayAt("ends.rounds");
+                        var turnError = SayAt("ends.turn");
+                        <div class="grants-row">
+                            <div class="grants-cell">
+                                <label for="@(id)-rounds" class="field-label">@L["Wizard.Condition.Form.Rounds"]</label>
+                                <input id="@(id)-rounds" type="text" inputmode="numeric" class="field-input field-sm" value="@model.Rounds" aria-invalid="@(roundsError != null ? "true" : null)"
+                                       aria-describedby="@(id)-rounds-hint@(roundsError != null ? " " + id + "-rounds-error" : null)" data-testid="condition-rounds"
+                                       @onchange="@(e => EditAsync(() => model.Rounds = Clean(e.Value)))" />
+                                <span id="@(id)-rounds-hint" class="field-hint mt-0">@L["Wizard.Condition.Form.RoundsHint", CampaignConditions.MaxRounds]</span>
+                                <FieldError Id="@(id + "-rounds-error")" Message="@roundsError" TestId="condition-rounds-error" />
+                            </div>
+                            <div class="grants-cell">
+                                <label for="@(id)-turn" class="field-label">@L["Wizard.Condition.Form.CountedAt"]</label>
+                                <select id="@(id)-turn" class="field-select field-sm" aria-invalid="@(turnError != null ? "true" : null)" aria-describedby="@(turnError != null ? id + "-turn-error" : null)" data-testid="condition-turn"
+                                        @onchange="@(e => EditAsync(() => model.Turn = e.Value?.ToString() ?? "end"))">
+                                    <option value="end" selected="@(model.Turn == "end")">@L["Wizard.Condition.Form.Turn.End"]</option>
+                                    <option value="start" selected="@(model.Turn == "start")">@L["Wizard.Condition.Form.Turn.Start"]</option>
+                                </select>
+                                <FieldError Id="@(id + "-turn-error")" Message="@turnError" TestId="condition-turn-error" />
+                            </div>
+                        </div>
+                    }
+
+                    @if (Vocabulary is { EndMoments.Count: > 0 })
+                    {
+                        <div class="field-check">
+                            <input id="@(id)-ends-moment" type="radio" name="@(id)-ends-kind" class="field-box" checked="@(model.EndKind == EndKind.Moment)" data-testid="condition-ends-moment"
+                                   @onchange="@(() => SetEndKindAsync(EndKind.Moment))" />
+                            <label for="@(id)-ends-moment">@L["Wizard.Condition.Form.EndsMoment"]</label>
+                        </div>
+                        @if (model.EndKind == EndKind.Moment)
+                        {
+                            var momentError = SayAt("ends.moment");
+                            var timesError = SayAt("ends.times");
+                            <div class="grants-row">
+                                <div class="grants-cell">
+                                    <label for="@(id)-moment" class="field-label">@L["Wizard.Condition.Form.Moment"]</label>
+                                    <select id="@(id)-moment" class="field-select field-sm" aria-invalid="@(momentError != null ? "true" : null)" aria-describedby="@(momentError != null ? id + "-moment-error" : null)" data-testid="condition-moment"
+                                            @onchange="@(e => EditAsync(() => model.Moment = e.Value?.ToString() ?? string.Empty))">
+                                        @foreach (var moment in MomentChoices(model.Moment))
+                                        {
+                                            <option value="@moment.Key" selected="@(moment.Key == model.Moment)">@moment.Label</option>
+                                        }
+                                    </select>
+                                    <FieldError Id="@(id + "-moment-error")" Message="@momentError" TestId="condition-moment-error" />
+                                </div>
+                                <div class="grants-cell">
+                                    <label for="@(id)-times" class="field-label">@L["Wizard.Condition.Form.Times"]</label>
+                                    <input id="@(id)-times" type="text" inputmode="numeric" class="field-input field-sm" value="@model.Times" aria-invalid="@(timesError != null ? "true" : null)"
+                                           aria-describedby="@(id)-times-hint@(timesError != null ? " " + id + "-times-error" : null)" data-testid="condition-times"
+                                           @onchange="@(e => EditAsync(() => model.Times = Clean(e.Value)))" />
+                                    <span id="@(id)-times-hint" class="field-hint mt-0">@L["Wizard.Condition.Form.TimesHint", CampaignConditions.MaxTimes]</span>
+                                    <FieldError Id="@(id + "-times-error")" Message="@timesError" TestId="condition-times-error" />
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    <div class="field-check">
+                        <input id="@(id)-ends-removed" type="radio" name="@(id)-ends-kind" class="field-box" checked="@(model.EndKind == EndKind.Removed)" data-testid="condition-ends-removed"
+                               @onchange="@(() => SetEndKindAsync(EndKind.Removed))" />
+                        <label for="@(id)-ends-removed">@L["Wizard.Condition.Form.EndsRemoved"]</label>
+                    </div>
+                </fieldset>
+            }
+        </div>
+        break;
+}
+
+@code {
+    public const string EffectsStep = "effects";
+    public const string BringsStep = "brings";
+    public const string EndsStep = "ends";
+
+    private enum EndKind { Removed, Rounds, Moment }
+
+    private sealed class ImpliedRow
+    {
+        public string Condition { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+        public bool Stays { get; set; }
+    }
+
+    /// <summary>The entry's condition keys as the form edits them. Always read afresh from <see cref="Values"/>, which stays the one copy.</summary>
+    private sealed class Model
+    {
+        public List<GrantModifier> Modifiers { get; } = new();
+        public bool Valued { get; set; }
+        public string Max { get; set; } = string.Empty;
+        public bool Steps { get; set; }
+        public string By { get; set; } = "1";
+        public string On { get; set; } = "turnEnd";
+        public List<ImpliedRow> Implies { get; } = new();
+        public EndKind EndKind { get; set; }
+        public string Rounds { get; set; } = "1";
+        public string Turn { get; set; } = "end";
+        public string Moment { get; set; } = string.Empty;
+        public string Times { get; set; } = string.Empty;
+    }
+
+    private static readonly IReadOnlySet<string> TargetKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.TargetEmpty, CampaignConditionProblems.TargetUnknown };
+    private static readonly IReadOnlySet<string> AmountKeys = new HashSet<string>(StringComparer.Ordinal)
+    {
+        CampaignConditionProblems.AmountEmpty, CampaignConditionProblems.AmountUnreadable, CampaignConditionProblems.AmountValueUnvalued, CampaignConditionProblems.AmountDiceUnread
+    };
+    private static readonly IReadOnlySet<string> TypeKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.TypeUnknown };
+    private static readonly IReadOnlySet<string> ModifierFieldKeys = TargetKeys.Concat(AmountKeys).Concat(TypeKeys).ToHashSet(StringComparer.Ordinal);
+    private static readonly IReadOnlySet<string> ImpliesConditionKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.ImpliesUnknown, CampaignConditionProblems.ImpliesCampaign };
+    private static readonly IReadOnlySet<string> ImpliesValueKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.ImpliesValue };
+
+    private readonly string id = "cnd" + Guid.NewGuid().ToString("N")[..6];
+    private Model model = new();
+
+    /// <summary>Which part of the condition this step shows: <see cref="EffectsStep"/>, <see cref="BringsStep"/> or <see cref="EndsStep"/>.</summary>
+    [Parameter, EditorRequired] public string Step { get; set; } = EffectsStep;
+
+    /// <summary>The campaign's system as the reader sees it: the words for targets, conditions, rests and moments. Its keys are what is stored.</summary>
+    [Parameter] public SystemDefinition? System { get; set; }
+
+    /// <summary>The entry's properties: <c>modifiers</c>, <c>value</c>, <c>implies</c> and <c>ends</c> are the form's.</summary>
+    [Parameter, EditorRequired] public Dictionary<string, object> Values { get; set; } = new();
+    [Parameter] public EventCallback<Dictionary<string, object>> ValuesChanged { get; set; }
+
+    /// <summary>Everything the checks found in the entry as it stands (<c>CampaignConditionsService.CheckAsync</c>); each is said by the field its path names.</summary>
+    [Parameter] public IReadOnlyList<CampaignConditionProblem> Problems { get; set; } = Array.Empty<CampaignConditionProblem>();
+
+    private ConditionVocabulary? Vocabulary => System == null ? null : ConditionWords.VocabularyOf(System);
+
+    private IReadOnlyList<GrantName> Targets => Vocabulary?.Targets ?? Array.Empty<GrantName>();
+
+    /// <summary>The targets as the vocabulary groups them: the sheet rules' numbers and rolls, then the sheet kinds' values and tracks. One group is not given a heading.</summary>
+    private IReadOnlyList<GrantModifierCells.TargetGroup> TargetGroups
+    {
+        get
+        {
+            if (Vocabulary is not { } vocabulary) return Array.Empty<GrantModifierCells.TargetGroup>();
+            var rules = vocabulary.RuleTargets.Select(t => (t.Key, t.Label)).ToList();
+            var kinds = vocabulary.KindTargets.Where(k => vocabulary.RuleTargets.All(r => r.Key != k.Key)).Select(t => (t.Key, t.Label)).ToList();
+            if (rules.Count == 0 || kinds.Count == 0) return new[] { new GrantModifierCells.TargetGroup(null, rules.Concat(kinds).ToList()) };
+            return new[]
+            {
+                new GrantModifierCells.TargetGroup(L["Wizard.Condition.Form.Group.Rules"], rules),
+                new GrantModifierCells.TargetGroup(L["Wizard.Condition.Form.Group.Kinds"], kinds)
+            };
+        }
+    }
+
+    private IReadOnlyList<(string Key, string Label)> TypeChoices => (Vocabulary?.ModifierTypes ?? Array.Empty<string>()).Select(t => (t, TypeLabel(t))).ToList();
+
+    /// <summary>A type the system keeps only the best (or the worst) of says so, since its key alone does not; the same words as the feature editor's.</summary>
+    private string TypeLabel(string type)
+    {
+        if (System?.ModifierTypes?.Types is { } types && types.TryGetValue(type, out var rule))
+        {
+            if (ModifierStacking.IsFloor(rule)) return L["Actor.Grants.FloorType", type].ToString();
+            if (ModifierStacking.IsCeiling(rule)) return L["Actor.Grants.CeilingType", type].ToString();
+        }
+
+        return type;
+    }
+
+    private Task RemoveEndingAsync() => EditAsync(() => { });
+
+    protected override void OnParametersSet() => model = ReadModel();
+
+    // ---- Reading what the entry holds ----
+
+    private Model ReadModel()
+    {
+        var read = new Model();
+        if (YamlValues.Normalize(Values.GetValueOrDefault("modifiers")) is IEnumerable<object> modifiers)
+        {
+            foreach (var item in modifiers)
+            {
+                var modifier = new GrantModifier();
+                if (item is IDictionary<string, object> map)
+                {
+                    modifier.Target = Text(Get(map, "target"));
+                    modifier.Amount = Text(Get(map, "amount"));
+                    modifier.Type = Text(Get(map, "type"));
+                }
+
+                read.Modifiers.Add(modifier);
+            }
+        }
+
+        var value = YamlValues.Normalize(Values.GetValueOrDefault("value"));
+        if (value is true || value is IDictionary<string, object>)
+        {
+            read.Valued = true;
+            if (value is IDictionary<string, object> map)
+            {
+                read.Max = Text(Get(map, "max"));
+                if (YamlValues.Normalize(Get(map, "decrease")) is IDictionary<string, object> decrease)
+                {
+                    read.Steps = true;
+                    read.On = Text(Get(decrease, "on"));
+                    read.By = decrease.ContainsKey("by") ? Text(decrease["by"]) : "1";
+                }
+            }
+        }
+
+        var implies = YamlValues.Normalize(Values.GetValueOrDefault("implies"));
+        foreach (var item in implies is IEnumerable<object> list ? list : implies == null ? Enumerable.Empty<object>() : new[] { implies })
+        {
+            var row = new ImpliedRow();
+            if (item is IDictionary<string, object> map)
+            {
+                row.Condition = Text(Get(map, "condition"));
+                row.Value = Text(Get(map, "value"));
+                row.Stays = Get(map, "stays") is true;
+            }
+            else
+            {
+                row.Condition = Text(item);
+            }
+
+            read.Implies.Add(row);
+        }
+
+        if (YamlValues.Normalize(Values.GetValueOrDefault("ends")) is IDictionary<string, object> ends && ends.Count > 0)
+        {
+            if (ends.ContainsKey("moment"))
+            {
+                read.EndKind = EndKind.Moment;
+                read.Moment = Text(ends["moment"]);
+                read.Times = Text(Get(ends, "times"));
+            }
+            else
+            {
+                read.EndKind = EndKind.Rounds;
+                read.Rounds = Text(Get(ends, "rounds"));
+                read.Turn = ends.TryGetValue("turn", out var turn) ? Text(turn) : "end";
+            }
+        }
+
+        return read;
+    }
+
+    private static object? Get(IDictionary<string, object> map, string key) => map.TryGetValue(key, out var found) ? found : null;
+
+    private static string Text(object? value) => value == null ? string.Empty : Convert.ToString(value, CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+
+    private static string Clean(object? value) => value?.ToString()?.Trim() ?? string.Empty;
+
+    // ---- Writing it back ----
+
+    /// <summary>A number as the number it is (a whole number as a long), anything else as the text it was typed: what is typed that is no number is the check's to refuse.</summary>
+    private static object Number(string text)
+    {
+        if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole)) return whole;
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) ? number : text;
+    }
+
+    private async Task WriteAsync()
+    {
+        if (model.Modifiers.Count == 0)
+        {
+            Values.Remove("modifiers");
+        }
+        else
+        {
+            Values["modifiers"] = model.Modifiers.Select(m =>
+            {
+                var map = new Dictionary<string, object> { ["target"] = m.Target, ["amount"] = Number(m.Amount) };
+                if (m.Type.Length > 0) map["type"] = m.Type;
+                return (object)map;
+            }).ToList();
+        }
+
+        if (!model.Valued)
+        {
+            Values.Remove("value");
+        }
+        else
+        {
+            var map = new Dictionary<string, object>();
+            if (model.Max.Length > 0) map["max"] = Number(model.Max);
+            if (model.Steps) map["decrease"] = new Dictionary<string, object> { ["on"] = model.On, ["by"] = Number(model.By) };
+            Values["value"] = map.Count == 0 ? true : map;
+        }
+
+        if (model.Implies.Count == 0)
+        {
+            Values.Remove("implies");
+        }
+        else
+        {
+            Values["implies"] = model.Implies.Select(i =>
+            {
+                // 'stays' is only for a condition with no value of its own and an implied one with none either; a value only where the implied one can be set.
+                var stays = i.Stays && !model.Valued && Vocabulary?.Implied.FirstOrDefault(v => string.Equals(v.Name, i.Condition, StringComparison.OrdinalIgnoreCase)) is not { Valued: true };
+                var plain = i.Value.Length == 0 && !stays;
+                if (plain) return (object)i.Condition;
+                var map = new Dictionary<string, object> { ["condition"] = i.Condition };
+                if (i.Value.Length > 0) map["value"] = Number(i.Value);
+                if (stays) map["stays"] = true;
+                return map;
+            }).ToList();
+        }
+
+        // A valued condition has no 'ends': its value is its ending. Each kind writes only its own keys, so nothing stale is left for a check to refuse.
+        if (model.Valued || model.EndKind == EndKind.Removed)
+        {
+            Values.Remove("ends");
+        }
+        else if (model.EndKind == EndKind.Rounds)
+        {
+            Values["ends"] = new Dictionary<string, object> { ["rounds"] = Number(model.Rounds), ["turn"] = model.Turn };
+        }
+        else
+        {
+            var ends = new Dictionary<string, object> { ["moment"] = model.Moment };
+            if (long.TryParse(model.Times, NumberStyles.Integer, CultureInfo.InvariantCulture, out var times) ? times != 1 : model.Times.Length > 0) ends["times"] = Number(model.Times);
+            Values["ends"] = ends;
+        }
+
+        await ValuesChanged.InvokeAsync(Values);
+    }
+
+    private Task EditAsync(Action edit)
+    {
+        edit();
+        return WriteAsync();
+    }
+
+    // Edits go to the row at its index in the current model, not to an object a handler captured when it was rendered (as the feature editor does).
+    private Task EditModifierAsync(int index, Action<GrantModifier> edit) => EditAsync(() => { if (index < model.Modifiers.Count) edit(model.Modifiers[index]); });
+
+    private Task AddModifierAsync() => EditAsync(() => model.Modifiers.Add(new GrantModifier { Amount = "1" }));
+
+    private Task RemoveModifierAsync(int index) => EditAsync(() => { if (index < model.Modifiers.Count) model.Modifiers.RemoveAt(index); });
+
+    private Task SetValuedAsync(bool valued) => EditAsync(() =>
+    {
+        model.Valued = valued;
+        if (!valued) { model.Steps = false; return; }
+        // A valued condition ends by its value; 'stays' is not allowed under it.
+        model.EndKind = EndKind.Removed;
+        foreach (var row in model.Implies) row.Stays = false;
+    });
+
+    private Task SetStepsAsync(bool steps) => EditAsync(() =>
+    {
+        model.Steps = steps;
+        if (steps && model.By.Length == 0) model.By = "1";
+        if (steps && model.On.Length == 0) model.On = "turnEnd";
+    });
+
+    private Task EditImpliedAsync(int index, Action<ImpliedRow> edit) => EditAsync(() => { if (index < model.Implies.Count) edit(model.Implies[index]); });
+
+    private Task AddImpliedAsync() => EditAsync(() => model.Implies.Add(new ImpliedRow()));
+
+    private Task RemoveImpliedAsync(int index) => EditAsync(() => { if (index < model.Implies.Count) model.Implies.RemoveAt(index); });
+
+    /// <summary>Another condition chosen: what the new one cannot take (a value it does not have, 'stays' on a valued one) is dropped, not left for a check to refuse.</summary>
+    private void SetImplied(ImpliedRow row, string condition)
+    {
+        row.Condition = condition;
+        var listed = Vocabulary?.Implied.FirstOrDefault(v => string.Equals(v.Name, condition, StringComparison.OrdinalIgnoreCase));
+        if (listed is not { ValueAllowed: true }) row.Value = string.Empty;
+        if (listed is { Valued: true }) row.Stays = false;
+    }
+
+    private Task SetEndKindAsync(EndKind kind) => EditAsync(() =>
+    {
+        model.EndKind = kind;
+        if (kind == EndKind.Rounds)
+        {
+            if (!int.TryParse(model.Rounds, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) model.Rounds = "1";
+            if (model.Turn is not ("end" or "start")) model.Turn = "end";
+        }
+        else if (kind == EndKind.Moment && (model.Moment.Length == 0 || Vocabulary?.EndMoments.All(m => !string.Equals(m.Key, model.Moment, StringComparison.OrdinalIgnoreCase)) == true))
+        {
+            model.Moment = Vocabulary?.EndMoments.FirstOrDefault()?.Key ?? string.Empty;
+        }
+    });
+
+    // ---- The choices, in the reader's words ----
+
+    private IEnumerable<(string Key, string Label)> WhenChoices(string held)
+    {
+        var choices = (Vocabulary?.DecreaseMoments ?? Array.Empty<GrantName>()).Select(m => (m.Key, m.Key switch
+        {
+            "turnEnd" => L["Wizard.Condition.Form.Turn.End"].ToString(),
+            "turnStart" => L["Wizard.Condition.Form.Turn.Start"].ToString(),
+            _ => ConditionWords.MomentLabel(L, System, m.Key)
+        })).ToList();
+        if (held.Length > 0 && choices.All(c => !string.Equals(c.Key, held, StringComparison.OrdinalIgnoreCase))) choices.Add((held, L["Actor.Grants.Unknown", held]));
+        return choices;
+    }
+
+    private IEnumerable<(string Key, string Label)> MomentChoices(string held)
+    {
+        var choices = (Vocabulary?.EndMoments ?? Array.Empty<GrantName>()).Select(m => (m.Key, ConditionWords.MomentLabel(L, System, m.Key))).ToList();
+        if (held.Length > 0 && choices.All(c => !string.Equals(c.Key, held, StringComparison.OrdinalIgnoreCase))) choices.Add((held, L["Actor.Grants.Unknown", held]));
+        return choices;
+    }
+
+    private IEnumerable<(string Key, string Label)> ImpliedChoices(string held)
+    {
+        var choices = (Vocabulary?.Implied ?? Array.Empty<ImpliableCondition>()).Select(c => (c.Name, System?.DisplayCondition(c.Name) ?? c.Name)).ToList();
+        if (held.Length > 0 && choices.All(c => !string.Equals(c.Item1, held, StringComparison.OrdinalIgnoreCase))) choices.Add((held, L["Actor.Grants.Unknown", held]));
+        return choices;
+    }
+
+    // ---- What the checks found, said by the field ----
+
+    private string Say(CampaignConditionProblem problem) => CampaignConditionsService.Say(L, problem);
+
+    private static string? Join(params string?[] texts)
+    {
+        var found = texts.Where(t => !string.IsNullOrEmpty(t)).ToList();
+        return found.Count == 0 ? null : string.Join(" ", found);
+    }
+
+    /// <summary>The problems at exactly this path, as one text; null when there are none.</summary>
+    private string? SayAt(string path) => Join(Problems.Where(p => p.Path == path).Select(Say).ToArray());
+
+    private bool OfRow(CampaignConditionProblem problem, string list, int index) => problem.Path == $"{list}[{index}]" || problem.Path.StartsWith($"{list}[{index}].", StringComparison.Ordinal);
+
+    /// <summary>Whether a field of the row shows the problem: one with one of the field's keys at the row's own path, or anything at the field's own sub-path (<c>implies[0].value</c>).</summary>
+    private static bool ShownByField(CampaignConditionProblem problem, string list, int index, IReadOnlySet<string> keys, string? sub) =>
+        (keys.Contains(problem.Key) && problem.Path == $"{list}[{index}]") || (sub != null && problem.Path == $"{list}[{index}].{sub}");
+
+    /// <summary>The problems of one row that belong to one of its fields.</summary>
+    private string? SayField(string list, int index, IReadOnlySet<string> keys, string? sub = null) =>
+        Join(Problems.Where(p => ShownByField(p, list, index, keys, sub)).Select(Say).ToArray());
+
+    /// <summary>What is wrong with the row that none of its fields shows: a shape the form cannot write, or the loader's own words.</summary>
+    private string? SayRow(string list, int index, IReadOnlySet<string> fieldKeys, string? sub = null) =>
+        Join(Problems.Where(p => OfRow(p, list, index) && !ShownByField(p, list, index, fieldKeys, sub)).Select(Say).ToArray());
+}

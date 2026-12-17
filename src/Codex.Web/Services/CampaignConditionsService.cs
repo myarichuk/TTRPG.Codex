@@ -138,6 +138,11 @@ public sealed class CampaignConditionsService
     public const string HeldKey = "Wizard.Condition.HeldBy";
 
     /// <summary>The holders' names for the refusal: each in a bidirectional isolate (so a name in another script does not reorder the sentence around it), joined with a comma.</summary>
+    /// <summary>A problem in the reader's words. The text arguments (names, targets, what was typed) are isolated, as <see cref="HeldNames"/> does, so a name in the other direction does not
+    /// scramble the sentence around it; the loader's own text (<c>Loader</c>, one whole sentence) is not.</summary>
+    public static string Say(Codex.Localization.Localizer localizer, CampaignConditionProblem problem) =>
+        localizer.Get(problem.Key, problem.Args.Select(a => a is string { Length: > 0 } s && problem.Key != CampaignConditionProblems.Loader ? "⁨" + s + "⁩" : a).ToArray());
+
     public static string HeldNames(IEnumerable<string> names) => string.Join(", ", names.Select(n => "⁨" + n + "⁩"));
 
     /// <summary>Forgets the campaign's merged definitions; the next read makes them again.</summary>

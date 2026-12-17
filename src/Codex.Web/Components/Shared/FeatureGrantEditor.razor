@@ -23,43 +23,15 @@
                     var index = i;
                     var n = index + 1;
                     var modifier = data.Modifiers[index];
-                    var amountId = $"{id}-m{n}-amount";
                     var whenId = $"{id}-m{n}-when";
                     var amountError = Vocabulary.CheckFormula(modifier.Amount);
                     var whenError = Vocabulary.CheckFormula(modifier.When);
                     <div class="grants-row" data-testid="grant-modifier">
-                        <div class="grants-cell">
-                            <label for="@(id)-m@(n)-target" class="field-label">@L["Actor.Grants.Target"]</label>
-                            <select id="@(id)-m@(n)-target" class="field-select field-sm" disabled="@ReadOnly" aria-label="@L["Actor.Grants.TargetOf", n]"
-                                    @onchange="@(e => EditModifierAsync(index, m => m.Target = e.Value?.ToString() ?? string.Empty))">
-                                <option value="" selected="@(modifier.Target.Length == 0)">@L["Actor.Grants.Choose"]</option>
-                                @foreach (var option in Options(Vocabulary.Targets.Select(t => (t.Key, t.Label)), modifier.Target))
-                                {
-                                    <option value="@option.Key" selected="@(option.Key == modifier.Target)">@option.Label</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="grants-cell">
-                            <label for="@amountId" class="field-label">@L["Actor.Grants.Amount"]</label>
-                            <input id="@amountId" type="text" class="field-input field-sm" disabled="@ReadOnly" value="@modifier.Amount" placeholder="@L["Actor.Grants.AmountPlaceholder"]"
-                                   aria-label="@L["Actor.Grants.AmountOf", n]" aria-invalid="@(amountError != null ? "true" : null)" aria-describedby="@(amountError != null ? amountId + "-error" : null)"
-                                   @onchange="@(e => EditModifierAsync(index, m => m.Amount = e.Value?.ToString()?.Trim() ?? string.Empty))" />
-                            <FieldError Id="@(amountId + "-error")" Message="@FormulaMessage(amountError)" TestId="grant-amount-error" />
-                        </div>
-                        @if (Vocabulary.ModifierTypes.Count > 0 || modifier.Type.Length > 0)
-                        {
-                            <div class="grants-cell">
-                                <label for="@(id)-m@(n)-type" class="field-label">@L["Actor.Grants.Type"]</label>
-                                <select id="@(id)-m@(n)-type" class="field-select field-sm" disabled="@ReadOnly" aria-label="@L["Actor.Grants.TypeOf", n]"
-                                        @onchange="@(e => EditModifierAsync(index, m => m.Type = e.Value?.ToString() ?? string.Empty))">
-                                    <option value="" selected="@(modifier.Type.Length == 0)">@L["Actor.Grants.NoType"]</option>
-                                    @foreach (var option in Options(Vocabulary.ModifierTypes.Select(t => (t, TypeLabel(t))), modifier.Type))
-                                    {
-                                        <option value="@option.Key" selected="@(option.Key == modifier.Type)">@option.Label</option>
-                                    }
-                                </select>
-                            </div>
-                        }
+                        <GrantModifierCells Id="@id" N="n" Modifier="modifier" ReadOnly="ReadOnly" AmountError="@FormulaMessage(amountError)"
+                                            TargetGroups="@(new[] { new GrantModifierCells.TargetGroup(null, Vocabulary.Targets.Select(t => (t.Key, t.Label)).ToList()) })"
+                                            ModifierTypes="@(Vocabulary.ModifierTypes.Select(t => (t, TypeLabel(t))).ToList())"
+                                            Edit="@(edit => EditModifierAsync(index, edit))" />
+
                         <div class="grants-cell grants-wide">
                             <label for="@whenId" class="field-label">@L["Actor.Grants.When"]</label>
                             <input id="@whenId" type="text" class="field-input field-sm" disabled="@ReadOnly" value="@modifier.When" placeholder="@L["Actor.Grants.WhenPlaceholder"]"

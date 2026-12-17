@@ -1,0 +1,100 @@
+@using Codex.Rules
+
+@* The three cells every modifier row has, a target, an amount and a type (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 5.3): shared by the feature editor and the campaign condition form, so
+   both offer the same labelled fields. The owner gives the choices (the target select may be grouped), what is wrong with each field (said under it and linked with
+   aria-describedby), and takes every edit as an action to run on its row. *@
+
+<div class="grants-cell">
+    <label for="@(Id)-m@(N)-target" class="field-label">@L["Actor.Grants.Target"]</label>
+    <select id="@(Id)-m@(N)-target" class="field-select field-sm" disabled="@ReadOnly" aria-label="@Named("Actor.Grants.Target")"
+            aria-invalid="@(TargetError != null ? "true" : null)" aria-describedby="@(TargetError != null ? Id + "-m" + N + "-target-error" : null)"
+            @onchange="@(e => EditAsync(m => m.Target = e.Value?.ToString() ?? string.Empty))">
+        <option value="" selected="@(Modifier.Target.Length == 0)">@L["Actor.Grants.Choose"]</option>
+        @foreach (var group in TargetGroups)
+        {
+            @if (group.Label != null)
+            {
+                <optgroup label="@group.Label">
+                    @foreach (var option in group.Options)
+                    {
+                        <option value="@option.Key" selected="@(option.Key == Modifier.Target)">@option.Label</option>
+                    }
+                </optgroup>
+            }
+            else
+            {
+                @foreach (var option in group.Options)
+                {
+                    <option value="@option.Key" selected="@(option.Key == Modifier.Target)">@option.Label</option>
+                }
+            }
+        }
+        @if (Modifier.Target.Length > 0 && TargetGroups.All(g => g.Options.All(o => !string.Equals(o.Key, Modifier.Target, StringComparison.OrdinalIgnoreCase))))
+        {
+            <option value="@Modifier.Target" selected="selected">@L["Actor.Grants.Unknown", Modifier.Target]</option>
+        }
+    </select>
+    <FieldError Id="@(Id + "-m" + N + "-target-error")" Message="@TargetError" TestId="grant-target-error" />
+</div>
+<div class="grants-cell">
+    <label for="@(Id)-m@(N)-amount" class="field-label">@L["Actor.Grants.Amount"]</label>
+    <input id="@(Id)-m@(N)-amount" type="text" class="field-input field-sm" disabled="@ReadOnly" value="@Modifier.Amount" placeholder="@L["Actor.Grants.AmountPlaceholder"]"
+           aria-label="@Named("Actor.Grants.Amount")" aria-invalid="@(AmountError != null ? "true" : null)" aria-describedby="@(AmountError != null ? Id + "-m" + N + "-amount-error" : null)"
+           @onchange="@(e => EditAsync(m => m.Amount = e.Value?.ToString()?.Trim() ?? string.Empty))" />
+    <FieldError Id="@(Id + "-m" + N + "-amount-error")" Message="@AmountError" TestId="grant-amount-error" />
+</div>
+@if (ModifierTypes.Count > 0 || Modifier.Type.Length > 0)
+{
+    <div class="grants-cell">
+        <label for="@(Id)-m@(N)-type" class="field-label">@L["Actor.Grants.Type"]</label>
+        <select id="@(Id)-m@(N)-type" class="field-select field-sm" disabled="@ReadOnly" aria-label="@Named("Actor.Grants.Type")"
+                aria-invalid="@(TypeError != null ? "true" : null)" aria-describedby="@(TypeError != null ? Id + "-m" + N + "-type-error" : null)"
+                @onchange="@(e => EditAsync(m => m.Type = e.Value?.ToString() ?? string.Empty))">
+            <option value="" selected="@(Modifier.Type.Length == 0)">@L["Actor.Grants.NoType"]</option>
+            @foreach (var option in ModifierTypes)
+            {
+                <option value="@option.Key" selected="@(option.Key == Modifier.Type)">@option.Label</option>
+            }
+            @if (Modifier.Type.Length > 0 && ModifierTypes.All(o => !string.Equals(o.Key, Modifier.Type, StringComparison.OrdinalIgnoreCase)))
+            {
+                <option value="@Modifier.Type" selected="selected">@L["Actor.Grants.Unknown", Modifier.Type]</option>
+            }
+        </select>
+        <FieldError Id="@(Id + "-m" + N + "-type-error")" Message="@TypeError" TestId="grant-type-error" />
+    </div>
+}
+
+@code {
+    /// <summary>The owner's id prefix: the cells' ids are <c>{Id}-m{N}-target</c>, <c>-amount</c> and <c>-type</c>.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    /// <summary>The row's place in its list, counting from 1.</summary>
+    [Parameter, EditorRequired] public int N { get; set; }
+
+    [Parameter, EditorRequired] public GrantModifier Modifier { get; set; } = null!;
+
+    /// <summary>The targets to choose among, in groups: a group with a label is an <c>optgroup</c>, one without is plain options. A target the modifier holds that none lists is
+    /// kept as a "(not in this system)" option, so the select never shows something else.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TargetGroup> TargetGroups { get; set; } = Array.Empty<TargetGroup>();
+
+    /// <summary>The types to choose among, each with the words to show.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Key, string Label)> ModifierTypes { get; set; } = Array.Empty<(string, string)>();
+
+    [Parameter] public bool ReadOnly { get; set; }
+
+    /// <summary>What is wrong with each field, in the reader's words; null: nothing. Said under the field and named by its <c>aria-describedby</c>.</summary>
+    [Parameter] public string? TargetError { get; set; }
+    [Parameter] public string? AmountError { get; set; }
+    [Parameter] public string? TypeError { get; set; }
+
+    /// <summary>An edit of the row, to run on the owner's current copy of it.</summary>
+    [Parameter, EditorRequired] public EventCallback<Action<GrantModifier>> Edit { get; set; }
+
+    /// <summary>The accessible name of a cell: its visible label first (so the name contains what is seen), then which modifier it belongs to.</summary>
+    private string Named(string labelKey) => $"{L[labelKey]}, {L["Wizard.Condition.Form.ModifierN", N]}";
+
+    private Task EditAsync(Action<GrantModifier> edit) => Edit.InvokeAsync(edit);
+
+    /// <summary>One run of the target select: <see cref="Label"/> null for options with no heading of their own.</summary>
+    public sealed record TargetGroup(string? Label, IReadOnlyList<(string Key, string Label)> Options);
+}
