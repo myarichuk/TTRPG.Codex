@@ -9,6 +9,17 @@ namespace Codex.Web;
 /// <c>Codex:EnableTestSeedEndpoint</c> is on: they write accounts and campaigns for anyone who calls them.</summary>
 public static class TestSeedEndpoints
 {
+    // A list (feats, inventory) arrives as a JSON array and is stored as the sheet keeps lists, not as its JSON text.
+    private static object SheetValue(System.Text.Json.JsonElement element) => element.ValueKind switch
+    {
+        System.Text.Json.JsonValueKind.Number => element.TryGetInt64(out var l) ? l : element.GetDouble(),
+        System.Text.Json.JsonValueKind.True => true,
+        System.Text.Json.JsonValueKind.False => false,
+        System.Text.Json.JsonValueKind.Array => element.EnumerateArray().Select(SheetValue).ToList(),
+        System.Text.Json.JsonValueKind.Object => element.EnumerateObject().ToDictionary(p => p.Name, p => SheetValue(p.Value)),
+        _ => element.ToString()
+    };
+
     public static void MapTestSeeding(this WebApplication app)
     {
         // Whether the hosts of the campaign conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7) were handed the one service by the container, not the catalog fallback.
@@ -84,17 +95,6 @@ public static class TestSeedEndpoints
                     PortraitVersion = seed.HasPortrait ? 1 : 0
                 };
 
-                // A list (feats, inventory) arrives as a JSON array and is stored as the sheet keeps lists, not as its JSON text.
-                static object SheetValue(System.Text.Json.JsonElement element) => element.ValueKind switch
-                {
-                    System.Text.Json.JsonValueKind.Number => element.TryGetInt64(out var l) ? l : element.GetDouble(),
-                    System.Text.Json.JsonValueKind.True => true,
-                    System.Text.Json.JsonValueKind.False => false,
-                    System.Text.Json.JsonValueKind.Array => element.EnumerateArray().Select(SheetValue).ToList(),
-                    System.Text.Json.JsonValueKind.Object => element.EnumerateObject().ToDictionary(p => p.Name, p => SheetValue(p.Value)),
-                    _ => element.ToString()
-                };
-
                 foreach (var (key, value) in seed.Sheet ?? new Dictionary<string, object>())
                 {
                     actor.Sheet[key] = value is System.Text.Json.JsonElement element ? SheetValue(element) : value;
@@ -113,6 +113,29 @@ public static class TestSeedEndpoints
                 actor.Sheet[SystemDefinition.PoolMaxKey(system, primary)] = (long)seed.HpMax;
                 ActorSheetSync.ApplySheetToState(actor, system, componentRegistry);
                 await actorRepository.SaveAsync(actor);
+            }
+
+            return Results.Ok();
+        }).AllowAnonymous();
+
+        // A homebrew entry of a campaign (a campaign condition, say), saved as the campaign's owner would save it: through the repository, so its id and the merged definition's cache are as in the app.
+        app.MapPost("/test/seed/homebrew", async (List<Codex.Web.TestSeedHomebrew> entries, ICampaignRepository campaignRepository, IHomebrewRepository homebrew, ICampaignAccessResolver resolver) =>
+        {
+            foreach (var seed in entries)
+            {
+                var campaign = await campaignRepository.GetAsync(seed.CampaignId);
+                if (campaign == null) return Results.NotFound(seed.CampaignId);
+                var entry = new HomebrewEntryDocument
+                {
+                    CampaignId = campaign.Id, SystemId = campaign.SystemId, EntryId = seed.EntryId, Type = seed.Type, Name = seed.Name,
+                    Description = seed.Description, IsPublished = seed.IsPublished, AuthorUserId = campaign.OwnerId
+                };
+                foreach (var (key, value) in seed.Properties ?? new Dictionary<string, object>())
+                {
+                    entry.Properties[key] = value is System.Text.Json.JsonElement element ? SheetValue(element) : value;
+                }
+
+                if (await resolver.ResolveAsync(campaign.Id, campaign.OwnerId) is not { IsDm: true } owner || !await homebrew.TrySaveAsync(entry, owner)) return Results.BadRequest(seed.Name);
             }
 
             return Results.Ok();
