@@ -60,6 +60,10 @@ public class HomebrewEntryDocument
 
 public interface IHomebrewRepository
 {
+    /// <summary>Raised with the campaign id and the entry's type after an entry was saved or deleted, by whichever path (a save, a delete, an import, a campaign import,
+    /// a character brought in with its entries). A cache of what the campaign's homebrew says (the merged campaign conditions) drops the campaign on it. Art does not raise it.</summary>
+    event Action<string, string>? HomebrewChanged;
+
     /// <summary>Entries of a campaign the caller may see: everything for the DM, published only for players.</summary>
     Task<IEnumerable<HomebrewEntryDocument>> GetVisibleForCampaignAsync(CampaignAccess access);
 
@@ -76,6 +80,9 @@ public interface IHomebrewRepository
 
     /// <summary>Every entry in a campaign regardless of publication - export/backup only.</summary>
     Task<IEnumerable<HomebrewEntryDocument>> GetAllForCampaignAsync(string campaignId);
+
+    /// <summary>The entries of one type, published or not, as the GM sees them (nothing redacted): what the merge of a campaign's own conditions reads. Not for a player's reading.</summary>
+    Task<IEnumerable<HomebrewEntryDocument>> GetOfTypeForCampaignAsync(string campaignId, string type);
 
     Task SaveAsync(HomebrewEntryDocument entry);
 

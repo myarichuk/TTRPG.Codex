@@ -11,6 +11,16 @@ public static class TestSeedEndpoints
 {
     public static void MapTestSeeding(this WebApplication app)
     {
+        // Whether the hosts of the campaign conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7) were handed the one service by the container, not the catalog fallback.
+        app.MapGet("/test/diagnostics/condition-wiring", (Codex.Web.Services.CampaignLibrary library, Codex.Web.Services.ConsistencyService consistency,
+            Codex.Web.Services.WorldBuilderService builder, Codex.Web.Services.CampaignConditionsService conditions, CampaignRuntimeManager runtimes) => Results.Ok(new
+        {
+            library = ReferenceEquals(library.Conditions, conditions),
+            consistency = ReferenceEquals(consistency.Conditions, conditions),
+            worldBuilder = ReferenceEquals(builder.Conditions, conditions),
+            runtimeDefinitions = runtimes.CampaignDefinitions != null
+        })).AllowAnonymous();
+
         app.MapPost("/test/seed/users", async (List<Codex.Web.TestSeedUser> users, IUserRepository userRepository, IServerSettingsStore settings) =>
         {
             // A seeded server skips the first-time setup and lets anyone sign up and create campaigns, as servers did before

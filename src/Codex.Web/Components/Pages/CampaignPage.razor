@@ -11,6 +11,7 @@
 @inject IActorRepository ActorRepo
 @inject ICampaignAccessResolver AccessResolver
 @inject ISystemCatalog Catalog
+@inject Codex.Web.Services.CampaignConditionsService ConditionSource
 @inject Codex.Rules.PluginLoader Loader
 @inject CampaignRuntimeManager RuntimeManager
 @inject AuthenticationStateProvider AuthStateProvider
@@ -455,7 +456,7 @@ else
                 Campaign = campaign,
                 Access = access,
                 UserId = currentUserId!,
-                System = Catalog.GetLocalizedDefinition(campaign.SystemId),
+                System = await ConditionSource.SheetDefinitionAsync(campaign, RuntimeManager.TryGet(campaign.Id)?.System), // the running table's own definition, else the merged one: the page and the table read the same
                 Actors = actors.Where(a => !a.Retired).ToList(),
                 AllActors = actors,
                 ReloadAsync = async () => { await ReloadAsync(); StateHasChanged(); },

@@ -19,15 +19,19 @@ public sealed record LibraryItem(ContentEntry Entry, PackManifest? Pack, Homebre
 /// Visibility is already decided by the repositories (a player only receives published homebrew);
 /// this class only merges and ranks.
 /// </summary>
-public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewRepository homebrew, ISystemCatalog catalog)
+public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewRepository homebrew, ISystemCatalog catalog, CampaignConditionsService? conditions = null)
 {
+    /// <summary>The conditions service this library reads the merged definition from; null where none was given (the catalog's is read). For the wiring check.</summary>
+    internal CampaignConditionsService? Conditions => conditions;
+
     public SystemDefinition? Definition(CampaignDocument campaign) => catalog.GetDefinition(campaign.SystemId);
 
     /// <summary>Content types available for this campaign: the system's declared types first (in
     /// declaration order), then any extra types packs or homebrew introduced.</summary>
     public async Task<IReadOnlyList<ContentTypeDefinition>> TypesAsync(CampaignDocument campaign, CampaignAccess access)
     {
-        var definition = catalog.GetLocalizedDefinition(campaign.SystemId);
+        // Merged with the campaign's own conditions (so a condition's card can say its effects in words); the types are the system's either way.
+        var definition = conditions != null ? await conditions.LocalizedAsync(campaign) : catalog.GetLocalizedDefinition(campaign.SystemId);
         var declared = definition?.EntityTypes.ToList() ?? new List<ContentTypeDefinition>();
         var known = declared.Select(t => t.Type).ToHashSet(StringComparer.OrdinalIgnoreCase);
 

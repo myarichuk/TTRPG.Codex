@@ -242,6 +242,7 @@ lists, section 6) it is its `EntryId`, which never changes.
   curse unpublished until it lands.
 - **Once applied, nothing is hidden.** Whoever sees the creature's chip sees the condition's name, description, effects, value and ending.
   Applying does not publish the entry; it shows the condition on that chip only.
+- **GM secret blocks are stripped** from the description the merged definition holds (`CampaignConditionsService` maps each entry through `SecretText.ForPlayers` before `Merge`), so what a chip shows never carries one. The Library card keeps them for the GM.
 - The place and encounter lists (section 6) are GM prep and never reach a player.
 
 ### 3.6 Language
@@ -265,7 +266,9 @@ A host that reads the catalog's definition sees no campaign conditions, and a he
 | `ConsistencyService`, `WorldBuilderService.Checking`, `.Reading`, `.Saving`, `.Encounters` | `GetDefinition` | merged |
 | `CampaignLibrary.cs:30` | localized catalog | merged, so a condition's card can say its effects in words |
 
-Not changed: `AiFeatures`, `CharacterAssist` and `VaultService`. They build a sheet off any table, where no condition holds.
+Not changed: `AiFeatures` and `VaultService`. They build a sheet off any table, where no condition holds.
+`CharacterAssist` moved: its panel sits on the sheet page, whose sheet can hold a campaign condition, so `StartAsync` takes the page's definition (its canonical form) and the checks and the model's reading of the sheet count the condition's effects.
+A vault sheet has no campaign: the service returns the catalog's definition for an empty campaign id.
 
 **Book-only on purpose.** Some readers build their names from `Conditions` and `Effects`, which `Merge` leaves as the book's lists. They stay
 book-only:
@@ -591,8 +594,13 @@ line in that plan's section 6. **CC6 waits for the waive and reason PR to be mer
 CC1 and CC2 come first and in order. CC5 needs only CC2 and can come before CC3. CC7 and CC8 need CC4. CC9 needs CC6.
 
 Notes for later steps, from the CC2 review:
-- **CC3 keeps entry ids unique.** `Merge` reports a blank or repeated id and leaves that entry out; it does not repair it. A save of a new entry calls `Check(system, entry)`, and
-  a save of an existing one calls `Check(system, entry, editing: true)`.
+- **CC3 keeps entry ids unique, and does not refuse a save.** `Merge` reports a blank or repeated id and leaves that entry out; it does not repair it. The repository gives a condition entry an id of its
+  own when its stored (type, id) is new or changes (`curse`, `curse-2`; ids compare by value key, `CampaignConditions.KeyOf`), but it saves whatever else it is given. So the checks are the caller's:
+  **CC7 (the homebrew form) and CC8 (the world builder) call `CampaignConditionsService.CheckAsync(campaign, entry, editing)` before saving** (`editing: true` for an existing entry), and show the problems.
+  Entries that arrive another way (an import, a campaign import, a carried entry) are not checked on the way in: they rely on `Merge`'s `LeftOut`, which the GM should see (`CampaignConditionsService.LeftOutAsync(campaign)`;
+  CC7's Library card shows it).
+- **CC4: the pages reload on `RulesChanged`.** `CampaignPage` (the `CampaignContext.System` it builds) and `HomebrewWizard` (through that context) must reload `Ctx` and listen to `RulesChanged`, as `ActorSheet` and
+  `CombatConsole` do, or an open page keeps the definition it loaded.
 - **CC10 localizes the `Loader` problems.** They carry the loader's English text unchanged; the other `Wizard.Condition.*` keys have their own strings.
 
 ### Tests

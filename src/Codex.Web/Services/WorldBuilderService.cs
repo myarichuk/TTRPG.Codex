@@ -94,8 +94,17 @@ public sealed record WorldEdit(EditTarget Target, string Id, string Name, bool S
 /// </summary>
 public sealed partial class WorldBuilderService(ISystemCatalog catalog, CampaignLibrary library, IHomebrewRepository homebrew, IWikiRepository wiki,
     IFactRepository facts, CastService cast, IRegionRepository regions, ICampaignRepository campaigns, IActorRepository actorRepository, AiFeatures ai,
-    ITemplateRepository? templates = null, ConsistencyService? consistency = null, TimeProvider? clock = null, PreparedEncounterService? encounters = null)
+    ITemplateRepository? templates = null, ConsistencyService? consistency = null, TimeProvider? clock = null, PreparedEncounterService? encounters = null,
+    CampaignConditionsService? conditions = null)
 {
+    /// <summary>The conditions service this reads the merged definition from; null: the catalog's. For the wiring check.</summary>
+    internal CampaignConditionsService? Conditions => conditions;
+
+    /// <summary>The campaign's system, canonical (not localized), with the campaign's own conditions merged in, so a check or a save reads the conditions a held one would name
+    /// (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7). Without the conditions service, the catalog's.</summary>
+    private async Task<SystemDefinition?> SystemOfAsync(CampaignDocument campaign) =>
+        conditions != null ? await conditions.MergedAsync(campaign) : catalog.GetDefinition(campaign.SystemId);
+
     /// <summary>The language the model writes in: the one the DM reads the app in.</summary>
     private static string Lang => SupportedCultures.Normalize(CultureInfo.CurrentUICulture.Name);
 

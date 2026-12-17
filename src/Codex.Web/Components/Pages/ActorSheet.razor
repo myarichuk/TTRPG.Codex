@@ -19,6 +19,7 @@
 @inject ISystemCatalog SystemCatalog
 @inject ComponentRegistry Components
 @inject CampaignLibrary Library
+@inject Codex.Web.Services.CampaignConditionsService ConditionSource
 @inject MentionSources MentionSources
 @inject AiFeatures Ai
 @inject ILogger<ActorSheet> Logger
@@ -1338,8 +1339,9 @@ else
                 // The sheet shows the system in the reader's language; the rules engine still matches the original words (see AttributeDefinition.CanonicalLabel).
                 // While the table runs, the sheet is the table's: the definition it started with, even if the system was reloaded
                 // since (overhaul step 10), so what the page shows and saves is what the table's rules do.
-                system = RuntimeManager.TryGet(CampaignId)?.System?.Localize(System.Globalization.CultureInfo.CurrentUICulture.Name)
-                    ?? SystemCatalog.GetLocalizedDefinition(campaign.SystemId);
+                // The campaign's own conditions are in it, so a held one lowers the same numbers here as at the table.
+                // A vault sheet has no campaign (and no table): the service gives the catalog's definition for it.
+                system = await ConditionSource.SheetDefinitionAsync(campaign, Vault ? null : RuntimeManager.TryGet(CampaignId)?.System);
                 schema = system != null
                     ? DataDrivenSystemPlugin.BuildActorSchema(system)
                     : SystemCatalog.GetUISchemas(campaign.SystemId).FirstOrDefault(s => s.EntityType == DataDrivenSystemPlugin.ActorSchemaType);

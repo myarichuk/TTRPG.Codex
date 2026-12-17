@@ -16,7 +16,7 @@ public sealed partial class WorldBuilderService
     public async Task<ProposalCheck> CheckAsync(CampaignDocument campaign, CampaignAccess access, string json)
     {
         DmOnly(access);
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var types = await HomebrewTypesAsync(campaign, access, system);
         var spellings = TypeSpellings(types, campaign.SystemId);
 
@@ -499,7 +499,7 @@ public sealed partial class WorldBuilderService
     private async Task<List<string>> PicksAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle)
     {
         var errors = new List<string>();
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         foreach (var draft in bundle.Drafts.Where(d => d.Kind == DraftKinds.Bestiary))
         {
             draft.Stats = null;
@@ -546,7 +546,7 @@ public sealed partial class WorldBuilderService
     public async Task<IReadOnlyList<LibraryItem>> CreaturesAsync(CampaignDocument campaign, CampaignAccess access)
     {
         var items = new List<LibraryItem>();
-        foreach (var type in CreatureTypes(catalog.GetDefinition(campaign.SystemId)))
+        foreach (var type in CreatureTypes(await SystemOfAsync(campaign)))
         {
             items.AddRange(await library.OptionsAsync(campaign, access, type, Lang));
         }
@@ -558,7 +558,7 @@ public sealed partial class WorldBuilderService
     /// miss would give the person the wrong stat block, and a blank sheet is the safer start.</summary>
     public async Task FindStatsAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle, WorldDraft? only = null)
     {
-        var system = catalog.GetDefinition(campaign.SystemId);
+        var system = await SystemOfAsync(campaign);
         var wanted = only != null ? new List<WorldDraft> { only }
             : bundle.Drafts.Where(d => d.Kind == DraftKinds.Npc && d.Stats == null && !string.IsNullOrWhiteSpace(d.SuggestedStats)).ToList();
         foreach (var draft in wanted)

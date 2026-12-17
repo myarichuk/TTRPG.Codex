@@ -99,6 +99,20 @@ public class CharacterAssistTests
     private static ChangeInput Change(string field, string op, string value, string reason = "fits") => new() { Field = field, Op = op, Value = value, Reason = reason };
 
     [Fact]
+    public async Task TheSession_WorksFromThePagesDefinition_WhenGiven_ElseTheCatalogs()
+    {
+        var service = Service();
+        Assert.Same(System, (await service.StartAsync(Actor(), Sheet(), Campaign, Player))!.System);
+
+        // The page's definition (the table's, or the campaign's merged one) holds a campaign condition; its localized form counts by its canonical one.
+        var page = System.WithCampaignConditions(new[] { (new CampaignConditionDefinition { EntryId = "chill", Name = "Chill" }, new ConditionEffectDefinition()) });
+        Assert.NotSame(System, page);
+        var started = (await service.StartAsync(Actor(), Sheet(), Campaign, Player, page.Localize("ru")))!;
+        Assert.Same(page, started.System);
+        Assert.Equal("Chill", Assert.Single(started.System.CampaignConditions).Name);
+    }
+
+    [Fact]
     public async Task APlayersRead_CarriesNoGmNotesOrSecretBlocks_ButTheGmsDoes()
     {
         var service = Service();

@@ -16,8 +16,12 @@ public sealed record ConsistencyReport(IReadOnlyList<Issue> Open, IReadOnlyList<
 /// derived each time and never stored; the only state is the DM's dismissals.
 /// </summary>
 public sealed class ConsistencyService(ISystemCatalog catalog, CampaignLibrary library, IWikiRepository wiki, IActorRepository actors,
-    IRegionRepository regions, IFactRepository facts, IConsistencyDismissalRepository dismissals, IHomebrewRepository? homebrew = null)
+    IRegionRepository regions, IFactRepository facts, IConsistencyDismissalRepository dismissals, IHomebrewRepository? homebrew = null,
+    CampaignConditionsService? conditions = null)
 {
+    /// <summary>The conditions service this reads the merged definition from; null: the catalog's. For the wiring check.</summary>
+    internal CampaignConditionsService? Conditions => conditions;
+
     /// <summary>Every issue in the campaign, <see cref="Issue.Order"/>ed, split by whether the DM dismissed it. The noisy checks (orphan pages and
     /// the like) run only with <paramref name="noise"/>, so by default they are never in the list, the count or the DM's issue panel. The one load the
     /// v2 checks add is the campaign's homebrew list (one query, beside the several the Library's resolver already makes for the sheet's types); the
@@ -63,7 +67,8 @@ public sealed class ConsistencyService(ISystemCatalog catalog, CampaignLibrary l
     private async Task<IReadOnlyList<Issue>> RunAsync(CampaignDocument campaign, CampaignAccess access, bool noise, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
-        var system = catalog.GetDefinition(campaign.SystemId);
+        // With the campaign's own conditions merged in (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7).
+        var system = conditions != null ? await conditions.MergedAsync(campaign) : catalog.GetDefinition(campaign.SystemId);
         // The repositories take no token: each load is awaited under it (WaitAsync), so a run over its budget stops waiting at once and the read
         // that is still under way finishes on its own, unread. Nothing is written here, so an abandoned read changes nothing.
         var brews = homebrew != null ? (await homebrew.GetVisibleForCampaignAsync(access).WaitAsync(cancel)).ToList() : null;
