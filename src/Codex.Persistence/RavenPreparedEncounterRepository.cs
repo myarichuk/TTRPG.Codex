@@ -149,7 +149,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
             ids = (await session.Query<PreparedEncounterDocument, PreparedEncountersByCampaignIndex>()
                 .Customize(x => x.WaitForNonStaleResults())
                 .Where(x => x.CampaignId == campaignId)
-                .ToListAsync()).Where(p => p.Conditions != null && p.Conditions.Contains(reference, StringComparer.OrdinalIgnoreCase)).Select(p => p.Id).ToList();
+                .ToListAsync()).Where(p => p.Conditions != null && p.Conditions.Any(c => RegionRepository.SameReference(c, reference))).Select(p => p.Id).ToList();
         }
 
         var changed = 0;
@@ -158,7 +158,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
             var took = false;
             await RavenUpdate.RunAsync<PreparedEncounterDocument>(dbService, id, plan =>
             {
-                took = plan.CampaignId == campaignId && plan.Conditions != null && plan.Conditions.RemoveAll(c => string.Equals(c, reference, StringComparison.OrdinalIgnoreCase)) > 0;
+                took = plan.CampaignId == campaignId && plan.Conditions != null && plan.Conditions.RemoveAll(c => RegionRepository.SameReference(c, reference)) > 0;
             });
             if (took) changed++;
         }

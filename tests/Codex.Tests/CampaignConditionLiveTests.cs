@@ -314,7 +314,7 @@ public class CampaignConditionLiveTests : IClassFixture<RavenDbFixture>, IAsyncL
     }
 
     [Fact]
-    public async Task AChangeOfType_OrOfEntryId_OfAHeldCondition_IsHeldToo_AndARetiredActorHoldsNothing_Async()
+    public async Task AChangeOfType_OrOfEntryId_OfAHeldCondition_IsHeldToo_AndARetiredActorStillHoldsIt_Async()
     {
         var (campaign, _, entry) = await WithChillAsync();
         var hero = await HeroAsync(campaign.Id, "Ash", Chill);
@@ -323,9 +323,73 @@ public class CampaignConditionLiveTests : IClassFixture<RavenDbFixture>, IAsyncL
         Assert.Equal(new[] { "Ash" }, await _service.HeldAgainstChangeAsync(campaign, entry.Id, "condition", "another-id", entry.Name));
         Assert.Empty(await _service.HeldAgainstChangeAsync(campaign, entry.Id, "condition", entry.EntryId, entry.Name));
 
+        // Held by someone at the table: the plain refusal.
+        var (plainKey, plainArgs) = await _service.HeldMessageAsync(campaign, new[] { "Ash" });
+        Assert.Equal(CampaignConditionsService.HeldKey, plainKey);
+        Assert.Equal(new object?[] { CampaignConditionsService.HeldNames(new[] { "Ash" }) }, plainArgs);
+
         await _actors.UpdateAsync(hero.Id, doc => doc.Retired = true);
-        Assert.Empty(await _service.HoldersAsync(campaign, Chill));
-        Assert.Empty(await _service.HeldAgainstChangeAsync(campaign, entry.Id, "feat", entry.EntryId, entry.Name));
+        Assert.Equal(new[] { "Ash" }, await _service.HoldersAsync(campaign, Chill));
+        Assert.Equal(new[] { "Ash" }, await _service.HeldAgainstChangeAsync(campaign, entry.Id, "feat", entry.EntryId, entry.Name));
+
+        // A retired holder is named as retired, so the GM knows to restore it first.
+        var (key, args) = await _service.HeldMessageAsync(campaign, new[] { "Ash" });
+        Assert.Equal(CampaignConditionsService.HeldRetiredKey, key);
+        Assert.Equal(new object?[] { CampaignConditionsService.HeldNames(new[] { "Ash" }), CampaignConditionsService.HeldNames(new[] { "Ash" }) }, args);
+    }
+
+    [Fact]
+    public async Task GainingOrLosingAValue_OfAHeldCondition_IsHeldLikeARename_Async()
+    {
+        // A plain status held by Ash: giving the condition a value would make its chip and its stepper disagree.
+        var (campaign, _, plain) = await WithChillAsync();
+        await HeroAsync(campaign.Id, "Ash", Chill);
+        Assert.Empty(await _service.HeldAgainstChangeAsync(campaign, plain.Id, "condition", plain.EntryId, plain.Name, newHasValue: false));
+        Assert.Equal(new[] { "Ash" }, await _service.HeldAgainstChangeAsync(campaign, plain.Id, "condition", plain.EntryId, plain.Name, newHasValue: true));
+
+        // A valued one held at 2 on a sheet: taking the value away would leave a number nothing shows and nothing can lower.
+        var (campaign2, gm2) = await NewCampaignAsync();
+        var curse = await SaveAsync(Condition(campaign2.Id, Curse, Valued()), gm2);
+        var key = CampaignConditions.KeyOf(curse.EntryId);
+        var bram = await HeroAsync(campaign2.Id, "Bram");
+        await _actors.UpdateAsync(bram.Id, doc => doc.Sheet[key] = 2L);
+        Assert.Empty(await _service.HeldAgainstChangeAsync(campaign2, curse.Id, "condition", curse.EntryId, curse.Name, newHasValue: true));
+        Assert.Equal(new[] { "Bram" }, await _service.HeldAgainstChangeAsync(campaign2, curse.Id, "condition", curse.EntryId, curse.Name, newHasValue: false));
+    }
+
+    [Fact]
+    public async Task AStoredValueOfFalse_IsNotValued_SoMakingItValuedIsHeld_AndKeepingItFalseIsNot_Async()
+    {
+        var (campaign, gm) = await NewCampaignAsync();
+        var props = Modifiers("attack", -2L);
+        props["value"] = false;
+        var entry = await SaveAsync(Condition(campaign.Id, Chill, props), gm);
+        await HeroAsync(campaign.Id, "Ash", Chill);
+
+        Assert.True(entry.Properties.ContainsKey("value"));
+        Assert.Empty(await _service.HeldAgainstChangeAsync(campaign, entry.Id, "condition", entry.EntryId, entry.Name, newHasValue: false));
+        Assert.Equal(new[] { "Ash" }, await _service.HeldAgainstChangeAsync(campaign, entry.Id, "condition", entry.EntryId, entry.Name, newHasValue: true));
+    }
+
+    [Fact]
+    public async Task TheWorldBuilder_RefusesToTakeTheValueOfAHeldValuedCondition_EvenWhenItIsWrittenAsFalse_Async()
+    {
+        var (campaign, gm) = await NewCampaignAsync();
+        var curse = await SaveAsync(Condition(campaign.Id, Curse, Valued()), gm);
+        var bram = await HeroAsync(campaign.Id, "Bram");
+        await _actors.UpdateAsync(bram.Id, doc => doc.Sheet[CampaignConditions.KeyOf(curse.EntryId)] = 2L);
+        var library = new CampaignLibrary(Registry, _homebrew, _loader, _service);
+        var builder = new WorldBuilderService(_loader, library, _homebrew, Substitute.For<IWikiRepository>(), Substitute.For<IFactRepository>(), null!,
+            Substitute.For<IRegionRepository>(), Substitute.For<ICampaignRepository>(), Substitute.For<IActorRepository>(), null!, conditions: _service);
+        var draft = new WorldDraft { Ref = "e1", Kind = DraftKinds.Edit, Name = Curse, Target = $"homebrew:condition/{curse.EntryId}" };
+        draft.Properties["value"] = false;
+        var bundle = new WorldBundle();
+        bundle.Drafts.Add(draft);
+
+        var refused = await Assert.ThrowsAsync<LocalizedException>(() => builder.SaveAsync(campaign, gm, bundle));
+
+        Assert.Equal((CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(new[] { "Bram" })), (refused.Key, refused.Args.Single()));
+        Assert.IsNotType<bool>((await _homebrew.GetOfTypeForCampaignAsync(campaign.Id, "condition")).Single().Properties["value"]);
     }
 
     [Fact]
@@ -467,5 +531,31 @@ public class CampaignConditionLiveTests : IClassFixture<RavenDbFixture>, IAsyncL
         Assert.Equal("Deep chill", (await _homebrew.GetOfTypeForCampaignAsync(campaign.Id, "condition")).Single().Name);
         await builder.SaveAsync(campaign, gm, Edit(d => d.Remove = true));
         Assert.Empty(await _homebrew.GetOfTypeForCampaignAsync(campaign.Id, "condition"));
+    }
+
+    [Fact]
+    public async Task TheWorldBuilder_RefusesToGiveAHeldPlainConditionAValue_AndDoesOnceItIsFree_Async()
+    {
+        var (campaign, gm, entry) = await WithChillAsync();
+        var hero = await HeroAsync(campaign.Id, "Ash", Chill);
+        var library = new CampaignLibrary(Registry, _homebrew, _loader, _service);
+        var builder = new WorldBuilderService(_loader, library, _homebrew, Substitute.For<IWikiRepository>(), Substitute.For<IFactRepository>(), null!,
+            Substitute.For<IRegionRepository>(), Substitute.For<ICampaignRepository>(), Substitute.For<IActorRepository>(), null!, conditions: _service);
+        WorldBundle Edit()
+        {
+            var draft = new WorldDraft { Ref = "e1", Kind = DraftKinds.Edit, Name = Chill, Target = $"homebrew:condition/{entry.EntryId}" };
+            draft.Properties["value"] = new Dictionary<string, object> { ["max"] = 3L };
+            var bundle = new WorldBundle();
+            bundle.Drafts.Add(draft);
+            return bundle;
+        }
+
+        var refused = await Assert.ThrowsAsync<LocalizedException>(() => builder.SaveAsync(campaign, gm, Edit()));
+        Assert.Equal((CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(new[] { "Ash" })), (refused.Key, refused.Args.Single()));
+        Assert.False((await _homebrew.GetOfTypeForCampaignAsync(campaign.Id, "condition")).Single().Properties.ContainsKey("value"));
+
+        await _actors.UpdateAsync(hero.Id, doc => doc.Sheet.Remove(SheetModel.ConditionsKey));
+        await builder.SaveAsync(campaign, gm, Edit());
+        Assert.True((await _homebrew.GetOfTypeForCampaignAsync(campaign.Id, "condition")).Single().Properties.ContainsKey("value"));
     }
 }

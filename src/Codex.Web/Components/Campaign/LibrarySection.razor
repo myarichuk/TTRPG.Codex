@@ -357,12 +357,15 @@
         importing = true;
         try
         {
-            var copied = await Importer.ImportAsync(sourceCampaignId, selectedImports, Ctx.Campaign, Ctx.Access);
+            var report = await Importer.ImportWithReportAsync(sourceCampaignId, selectedImports, Ctx.Campaign, Ctx.Access);
+            var copied = report.Copied;
             await CloseImportAsync();
             version++;
             Ctx.Notify(copied == 0
                 ? Flash.Info(L["Campaign.Library.NothingImported"])
-                : Flash.Success(L["Campaign.Library.Imported", copied]));
+                : report.LeftOut > 0
+                    ? Flash.Error(L["Campaign.Library.ImportedLeftOut", copied, report.LeftOut])
+                    : Flash.Success(L["Campaign.Library.Imported", copied]));
         }
         finally
         {
@@ -396,7 +399,10 @@
             }
 
             version++;
-            Ctx.Notify(Flash.Success(L["Campaign.Library.PackImported", result.Imported, result.Detail ?? "", result.Skipped]));
+            // One message (a second would replace the first): the entries are in, but conditions the merge leaves out are not in the rules yet.
+            Ctx.Notify(result.LeftOut > 0
+                ? Flash.Error(L["Campaign.Library.PackImportedLeftOut", result.Imported, result.Detail ?? "", result.Skipped, result.LeftOut])
+                : Flash.Success(L["Campaign.Library.PackImported", result.Imported, result.Detail ?? "", result.Skipped]));
         }
         catch (Exception ex)
         {

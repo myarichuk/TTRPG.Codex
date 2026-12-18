@@ -359,6 +359,78 @@ public class CampaignConditionHostsTests : IClassFixture<RavenDbFixture>, IAsync
     }
 
     [Fact]
+    public async Task AnImportOfACampaignsConditions_CountsTheOnesTheMergeLeavesOut_Async()
+    {
+        var (source, gmSource, _) = await NewCampaignAsync();
+        var (target, gmTarget, _) = await NewCampaignAsync();
+        var fine = await SaveAsync(Chill(source.Id, "Wither"), gmSource);
+        var broken = Chill(source.Id, "Rot");
+        broken.Properties = Modifiers("no-such-target", -1);
+        await SaveAsync(broken, gmSource);
+        var resolver = Substitute.For<ICampaignAccessResolver>();
+        resolver.ResolveAsync(source.Id, "gm").Returns(gmSource);
+        var import = new HomebrewImportService(_homebrewWith, Substitute.For<ICampaignRepository>(), resolver, _service);
+
+        var report = await import.ImportWithReportAsync(source.Id, new[] { fine.Id, broken.Id }, target, gmTarget);
+
+        // Both are stored (an import is not guarded), and the GM is told one of them is not in the rules.
+        Assert.Equal(2, report.Copied);
+        Assert.Equal(1, report.LeftOut);
+        Assert.Equal(new[] { "Wither" }, Names(await _service.MergedAsync(target)));
+    }
+
+    [Fact]
+    public async Task AnImport_CountsEveryConditionOfTheCampaignTheMergeLeavesOut_NotOnlyTheImportedOnes_Async()
+    {
+        var (source, gmSource, _) = await NewCampaignAsync();
+        var (target, gmTarget, _) = await NewCampaignAsync();
+        var fine = await SaveAsync(Chill(source.Id, "Wither"), gmSource);
+        // The target already holds one the rules leave out; the import itself brings nothing broken.
+        var older = Chill(target.Id, "Rot");
+        older.Properties = Modifiers("no-such-target", -1);
+        await SaveAsync(older, gmTarget);
+        var resolver = Substitute.For<ICampaignAccessResolver>();
+        resolver.ResolveAsync(source.Id, "gm").Returns(gmSource);
+        var import = new HomebrewImportService(_homebrewWith, Substitute.For<ICampaignRepository>(), resolver, _service);
+
+        var report = await import.ImportWithReportAsync(source.Id, new[] { fine.Id }, target, gmTarget);
+
+        Assert.Equal(1, report.Copied);
+        Assert.Equal(1, report.LeftOut);
+    }
+
+    [Fact]
+    public async Task APackImportOfConditions_CountsTheOnesTheMergeLeavesOut_Async()
+    {
+        var (target, gm, _) = await NewCampaignAsync();
+        var entries = new[]
+        {
+            new ContentEntry { Id = "wither", Type = "condition", Name = "Wither", Description = "Leaves wither.", Properties = Modifiers("attack", -3) },
+            new ContentEntry { Id = "rot", Type = "condition", Name = "Rot", Description = "Fruit rots.", Properties = Modifiers("no-such-target", -3) }
+        };
+        var manifest = new PackManifest { Id = "homebrew-x", Name = "X homebrew", SystemId = "srd5e", Kind = "homebrew" };
+        var zip = new MemoryStream(await new ContentPackExporter().ExportToZipBytesAsync(manifest, entries));
+        var import = new HomebrewImportService(_homebrewWith, Substitute.For<ICampaignRepository>(), Substitute.For<ICampaignAccessResolver>(), _service);
+
+        var result = await import.ImportPackAsync(zip, target, gm);
+
+        Assert.Equal(2, result.Imported);
+        Assert.Equal(1, result.LeftOut);
+    }
+
+    [Fact]
+    public async Task AnImportWithNoConditionsService_CountsNoneLeftOut_Async()
+    {
+        var (target, gm, _) = await NewCampaignAsync();
+        var manifest = new PackManifest { Id = "homebrew-x", Name = "X homebrew", SystemId = "srd5e", Kind = "homebrew" };
+        var zip = new MemoryStream(await new ContentPackExporter().ExportToZipBytesAsync(manifest,
+            new[] { new ContentEntry { Id = "rot", Type = "condition", Name = "Rot", Description = "Fruit rots.", Properties = Modifiers("no-such-target", -3) } }));
+        var import = new HomebrewImportService(_homebrewWith, Substitute.For<ICampaignRepository>(), Substitute.For<ICampaignAccessResolver>());
+
+        Assert.Equal(0, (await import.ImportPackAsync(zip, target, gm)).LeftOut);
+    }
+
+    [Fact]
     public async Task TheCache_DropsAfterAHomebrewImport_Async()
     {
         var (source, gmSource, _) = await NewCampaignAsync();

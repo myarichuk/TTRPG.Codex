@@ -105,7 +105,8 @@ public sealed class CampaignConditionsService
         bool Same(string? other) => string.Equals(other?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase);
 
         var held = new List<string>();
-        foreach (var actor in (await actors.GetVisibleForCampaignAsync(gm)).Where(a => !a.Retired)) // a retired actor is out of play: it holds nothing
+        // A retired actor counts: it keeps its sheet and state, a rename would leave its stored name doing nothing, and it may come back.
+        foreach (var actor in await actors.GetVisibleForCampaignAsync(gm))
         {
             var sheetNames = ListedNames(actor.Sheet);
             var hydrated = components.Hydrate(actor.State).ToList();
@@ -123,11 +124,32 @@ public sealed class CampaignConditionsService
     private static IEnumerable<string> ListedNames(IReadOnlyDictionary<string, object> sheet) =>
         sheet.TryGetValue(SheetModel.ConditionsKey, out var raw) && raw is System.Collections.IEnumerable list and not string ? list.Cast<object?>().Select(i => i?.ToString() ?? string.Empty) : Array.Empty<string>();
 
+    /// <summary>The entry ids of the campaign's STORED condition entries, merged or left out alike (a place's or encounter's list may still name one the merge left out), or null when they cannot be
+    /// read (no such system, a system with no campaign conditions, the store failed): the caller then keeps every ref.</summary>
+    public async Task<IReadOnlyList<string>?> StoredEntryIdsAsync(CampaignDocument campaign)
+    {
+        try
+        {
+            if (await MergedAsync(campaign) is not { } merged || CampaignConditions.TypeOf(merged) is not { } type) return null;
+            return (await homebrew.GetOfTypeForCampaignAsync(campaign.Id, type.Type)).Select(h => h.EntryId).ToList();
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Campaign {CampaignId}: the stored conditions could not be read", campaign.Id);
+            return null;
+        }
+    }
+
+    /// <summary>Whether the entry is a valued condition as the merge reads it (<c>value</c> a map), not whether it has a <c>value</c> key: <c>value: false</c> or an empty one is not valued.
+    /// Both sides of the valued-ness guard are judged by this.</summary>
+    public static bool IsValued(ContentEntry entry) => CampaignConditions.Read(entry).Effect.Value != null;
+
     /// <summary>The guard of 3.4, shared by the homebrew form and the world builder: who holds the STORED entry <paramref name="storedDocId"/> (its document id) when the save would change
     /// what a held status stores of it: its name, its type or its entry id (<paramref name="newType"/>, <paramref name="newEntryId"/>, <paramref name="newName"/> are what the save would
     /// write), or when it is deleted (<paramref name="newType"/> null). It is judged by the stored entry's type, not the new one, so changing a held condition into another type is refused
     /// too. Empty when there is no such stored entry (a new one), it is not of the campaign's condition type, nothing about it changes, or nobody holds it. Imports are not guarded.</summary>
-    public async Task<IReadOnlyList<string>> HeldAgainstChangeAsync(CampaignDocument campaign, string? storedDocId, string? newType, string? newEntryId, string? newName)
+    /// <param name="newHasValue">Whether the save would leave the entry with a <c>value</c> (null: not asked). Gaining or losing one changes what a holder stores (a status becomes a number, or a number loses its chip and stepper), so it is guarded as a rename is.</param>
+    public async Task<IReadOnlyList<string>> HeldAgainstChangeAsync(CampaignDocument campaign, string? storedDocId, string? newType, string? newEntryId, string? newName, bool? newHasValue = null)
     {
         if (string.IsNullOrEmpty(storedDocId) || access == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true } gm) return Array.Empty<string>();
         if (await homebrew.GetVisibleAsync(storedDocId, gm) is not { } stored || stored.CampaignId != campaign.Id) return Array.Empty<string>();
@@ -136,7 +158,8 @@ public sealed class CampaignConditionsService
 
         var unchanged = newType != null && string.Equals(newType, stored.Type, StringComparison.OrdinalIgnoreCase)
             && string.Equals(newEntryId, stored.EntryId, StringComparison.Ordinal)
-            && string.Equals(newName?.Trim(), stored.Name.Trim(), StringComparison.Ordinal);
+            && string.Equals(newName?.Trim(), stored.Name.Trim(), StringComparison.Ordinal)
+            && (newHasValue == null || newHasValue == IsValued(stored.ToEntry()));
         return unchanged ? Array.Empty<string>() : await HoldersAsync(campaign, stored.Name, stored.EntryId);
     }
 
@@ -156,13 +179,20 @@ public sealed class CampaignConditionsService
         if ((await MergedAsync(campaign) ?? catalog.GetDefinition(campaign.SystemId)) is not { } merged || CampaignConditions.TypeOf(merged) is not { } flagged
             || !string.Equals(flagged.Type, stored.Type, StringComparison.OrdinalIgnoreCase)) return null;
 
-        return await ListedByEntryAsync(gm, stored.EntryId);
+        return await ListedByEntryAsync(gm, stored.EntryId, flagged.Type);
     }
 
-    /// <summary>The same by the condition's entry id, for a caller that already knows the entry is a campaign condition (the world builder's removal card). Null when the service was built without the places and encounters.</summary>
-    public async Task<ConditionListing?> ListedByEntryAsync(CampaignAccess gm, string entryId)
+    /// <summary>Whether another stored entry of the campaign's condition type has the same id as <paramref name="entryId"/> once slugged (<c>my-hex</c> beside <c>My_Hex</c>), though not as written: it
+    /// is the survivor of a delete of this one, and the lists that name the id still name it, so a sweep by <see cref="CampaignConditions.SameId"/> must leave them alone.</summary>
+    private async Task<bool> HasSurvivorAsync(string campaignId, string type, string entryId) =>
+        (await homebrew.GetOfTypeForCampaignAsync(campaignId, type)).Any(h => !string.Equals(h.EntryId, entryId, StringComparison.Ordinal) && CampaignConditions.SameId(h.EntryId, entryId));
+
+    /// <summary>The same by the condition's entry id, for a caller that already knows the entry is a campaign condition (the world builder's removal card). With <paramref name="type"/> (the condition
+    /// type) it says nothing is listed when another entry with the same slugged id survives. Null when the service was built without the places and encounters.</summary>
+    public async Task<ConditionListing?> ListedByEntryAsync(CampaignAccess gm, string entryId, string? type = null)
     {
         if (regions == null || plans == null || !gm.IsDm || string.IsNullOrWhiteSpace(entryId)) return null;
+        if (type != null && await HasSurvivorAsync(gm.CampaignId, type, entryId)) return new ConditionListing(entryId, Array.Empty<string>(), Array.Empty<string>());
         var places = (await regions.GetVisibleForCampaignAsync(gm)).SelectMany(r => r.Locations).Where(l => ConditionLists.Lists(l.Conditions, entryId)).Select(l => l.Name);
         var encounters = (await plans.ListAsync(gm)).Where(p => ConditionLists.Lists(p.Conditions, entryId)).Select(p => p.Name);
         IReadOnlyList<string> Sorted(IEnumerable<string> names) => names.Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -175,12 +205,32 @@ public sealed class CampaignConditionsService
     public async Task<int> TakeOffListsAsync(CampaignDocument campaign, string entryId)
     {
         if (string.IsNullOrWhiteSpace(entryId) || regions == null || plans == null || access == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true }) return 0;
+        // Lists are matched by the slugged id, so an entry that survives under another spelling of it (my-hex beside My_Hex) keeps the refs that name it: nothing is swept then.
+        if ((await MergedAsync(campaign) ?? catalog.GetDefinition(campaign.SystemId)) is { } merged && CampaignConditions.TypeOf(merged) is { } flagged && await HasSurvivorAsync(campaign.Id, flagged.Type, entryId)) return 0;
         var item = CampaignConditions.ListReference(entryId);
         return await regions.RemoveListedConditionAsync(campaign.Id, item) + await plans.RemoveListedConditionAsync(campaign.Id, item);
     }
 
     /// <summary>The text of a refusal naming the holders: the resource key and its argument, for a <see cref="Codex.Localization.LocalizedException"/> or a page's own words.</summary>
     public const string HeldKey = "Wizard.Condition.HeldBy";
+
+    /// <summary>The refusal when some of the holders are retired actors: it names them as retired, and says to restore them first (a retired actor is out of the table's lists, so it would not be found to end it on).</summary>
+    public const string HeldRetiredKey = "Wizard.Condition.HeldByRetired";
+
+    /// <summary>The refusal's resource key and arguments for <paramref name="holders"/> (what <see cref="HoldersAsync"/> or <see cref="HeldAgainstChangeAsync"/> returned): <see cref="HeldKey"/> with the
+    /// names, or <see cref="HeldRetiredKey"/> with the names and then the retired ones among them.</summary>
+    public async Task<(string Key, object?[] Args)> HeldMessageAsync(CampaignDocument campaign, IReadOnlyList<string> holders)
+    {
+        var retired = new List<string>();
+        if (actors != null && access != null && await access(campaign.Id, campaign.OwnerId) is { IsDm: true } gm)
+        {
+            var names = holders.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            retired = (await actors.GetVisibleForCampaignAsync(gm)).Where(a => a.Retired && names.Contains(a.Name)).Select(a => a.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+
+        return retired.Count == 0 ? (HeldKey, new object?[] { HeldNames(holders) }) : (HeldRetiredKey, new object?[] { HeldNames(holders), HeldNames(retired) });
+    }
 
     /// <summary>The holders' names for the refusal: each in a bidirectional isolate (so a name in another script does not reorder the sentence around it), joined with a comma.</summary>
     /// <summary>A problem in the reader's words. The text arguments (names, targets, what was typed) are isolated, as <see cref="HeldNames"/> does, so a name in the other direction does not
@@ -286,7 +336,15 @@ public sealed class CampaignConditionsService
         var entries = (await homebrew.GetOfTypeForCampaignAsync(campaignId, type.Type)).Select(h =>
         {
             var entry = h.ToEntry();
+            // Every text the entry carries, not only its description: what a player's page, the log or the card reads of it must hold nothing of the GM's.
             if (entry.Description != null) entry.Description = SecretText.ForPlayers(entry.Description);
+            if (entry.Name != null) entry.Name = SecretText.ForPlayers(entry.Name);
+            if (entry.Tags is { Count: > 0 }) entry.Tags = entry.Tags.Select(t => SecretText.ForPlayers(t)).ToList();
+            foreach (var (key, value) in entry.Properties.ToList())
+            {
+                if (value is string text) entry.Properties[key] = SecretText.ForPlayers(text);
+            }
+
             return entry;
         }).ToList();
         var (merged, leftOut) = CampaignConditions.Merge(canonical, entries);

@@ -347,6 +347,10 @@ public sealed class WorldDraft
     /// <summary>For an edit of a place or an encounter that gives <see cref="ConditionsGiven"/>: the list stored now, in words (empty text when it lists nothing); null when the edit does not replace the list. Filled by the check, for the card's "was".</summary>
     public string? ConditionsBefore { get; set; }
 
+    /// <summary>The same list as it is stored (a book condition's rules name, <c>homebrew:&lt;EntryId&gt;</c> for a campaign condition), so the review card says each in the reader's language; <see cref="ConditionsBefore"/> is
+    /// English, for the model. Null when the edit does not replace the list; filled together with <see cref="ConditionsBefore"/>.</summary>
+    public List<string>? ConditionsBeforeItems { get; set; }
+
     /// <summary>For a delete of a campaign condition: the places and prepared encounters that list it now and that deleting takes it off, as the game master reads them, filled by the check.</summary>
     public List<string> TakenOffNames { get; set; } = new();
 }

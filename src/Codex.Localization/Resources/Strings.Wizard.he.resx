@@ -63,6 +63,7 @@
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>נשמר, אך לא ניתן היה לאחסן את האיור. נסו להוסיף אותו שוב מהספרייה.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>לא ניתן היה למחוק את הרשומה.</value></data>
   <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>המצב חל כעת על: {0}. יש להסיר אותו קודם, או ליצור מצב חדש.</value></data>
+  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>המצב חל כעת על: {0}. מתוכם פרשו: {1}. יש להחזיר את הפורשים ולהסיר ממנו את המצב קודם, או ליצור מצב חדש.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>לבטל את השינויים?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>שום דבר מ-״{0}״ עדיין לא נשמר.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>הרשומה הזו</value></data>
@@ -206,7 +207,7 @@
   <data name="Wizard.Condition.Form.Valued" xml:space="preserve"><value>יש לזה ערך</value></data>
   <data name="Wizard.Condition.Form.ValuedHint" xml:space="preserve"><value>ערך עולה ויורד (1, 2, 3) במקום להיות פעיל או כבוי. בכמות של מתאם אפשר לכתוב value, למשל -value.</value></data>
   <data name="Wizard.Condition.Form.Max" xml:space="preserve"><value>הערך הגבוה ביותר</value></data>
-  <data name="Wizard.Condition.Form.MaxHint" xml:space="preserve"><value>מספר. השאירו ריק אם אין גבול.</value></data>
+  <data name="Wizard.Condition.Form.MaxHint" xml:space="preserve"><value>מספר. אם משאירים ריק, אין גבול.</value></data>
   <data name="Wizard.Condition.Form.StepsDown" xml:space="preserve"><value>יורד מעצמו</value></data>
   <data name="Wizard.Condition.Form.StepsBy" xml:space="preserve"><value>גודל הירידה</value></data>
   <data name="Wizard.Condition.Form.StepsWhen" xml:space="preserve"><value>מתי</value></data>
@@ -241,6 +242,8 @@
   <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>עד האירוע של היצור: {0}. מספר הפעמים שהוא צריך לחול: {1}</value></data>
   <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>למצב נדרש שם.</value></data>
   <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>השם '{0}' ארוך מדי. מספר התווים המרבי: {1}.</value></data>
+  <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>שם של מצב הוא שורה אחת של טקסט פשוט, ואסור שתהיה בו שורה שמתחילה ב-':::'.</value></data>
+  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>מצב נלווה חייב שם.</value></data>
   <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>'{0}' כבר קיים כמצב או כהשפעה במערכת הזאת; למצב של הקמפיין נדרש שם משלו.</value></data>
   <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>'{0}' הוא שם שכללי המערכת הזאת משתמשים בו למצב (מת, יציב, ריכוז, התמוטטות או תשישות); למצב של הקמפיין נדרש שם משלו.</value></data>
   <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>'{0}' הוא השם של '{1}' בשפה: {2}. למצב של הקמפיין נדרש שם משלו.</value></data>
@@ -259,8 +262,8 @@
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' נכתב בצורה {{ rounds, turn }} או {{ moment, times }}; '{0}' אינו חלק מזה.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>לקמפיין עדיין אין לוח שנה, ולכן 'ends' לא מקבל '{0}'. יש להשתמש בסבבים או באירוע כמו מנוחה.</value></data>
   <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>'ends' דורש בדיוק אחד משני אלה: סבבים או אירוע.</value></data>
-  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>סבבים הם מספר שלם בין 1 ל-100, ולא '{0}'.</value></data>
-  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' הוא מספר שלם בין 1 ל-30, ולא '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>סבבים הם מספר שלם מ-1 עד {1}, ולא '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' הוא מספר שלם מ-1 עד {1}, ולא '{0}'.</value></data>
   <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>'times' סופר אירוע: הוא הולך עם 'moment', לא עם סבבים.</value></data>
   <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>'turn' הוא end או start, ולא '{0}'.</value></data>
   <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>'turn' הולך עם סבבים; לסיום באירוע אין כזה.</value></data>
@@ -274,6 +277,20 @@
   <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>לא ניתן לקבוע ערך עבור '{0}': אין לו ערך משלו, או שזו רמת התשישות.</value></data>
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>מספר המתאמים במצב לא יעלה על {1}. כרגע: {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>מספר המצבים הנלווים לא יעלה על {1}. כרגע: {0}.</value></data>
+  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>'{0}' הן קוביות, אבל המטרה '{1}' נקראת בהטלת מאגר, שבה הכמות היא מספר קוביות.</value></data>
+  <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>המפתח '{0}' של ערך המצב הזה כבר תפוס בחלק אחר של הדף; לערך של מצב נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>המפתח '{0}' כבר משמש כערך של המצב '{1}'; לכל מצב עם ערך נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>המפתח '{0}' שייך לרמת התשישות; לערך של מצב נדרש מפתח משלו.</value></data>
+  <data name="Wizard.Condition.Loader.MaxUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך המרבי '{0}': {1}</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseOn" xml:space="preserve"><value>'{0}' אינו turnEnd, turnStart, מנוחה או אירוע שהמערכת הזאת מגדירה.</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseBy" xml:space="preserve"><value>גודל הירידה בכל צעד חייב להיות 1 או יותר.</value></data>
+  <data name="Wizard.Condition.Loader.Routing" xml:space="preserve"><value>המטרה '{0}' תפוסה גם בכללי הדף וגם בסוג דף, ולכן המצב ייספר פעמיים. יש לתת שם אחר לערך של סוג הדף או למספר בכללי הדף.</value></data>
+  <data name="Wizard.Condition.Loader.ImpliesTwice" xml:space="preserve"><value>'{0}' מופיע פעמיים בין המצבים שהמצב '{1}' מביא איתו.</value></data>
+  <data name="Wizard.Condition.Loader.StaysUnderValued" xml:space="preserve"><value>'stays' אסור תחת המצב '{0}', שיש לו ערך: הוא מסתיים לפי המספר שלו (ירידה או הכפתורים), והמצב שנשאר נרשם רק כשמסירים אותו.</value></data>
+  <data name="Wizard.Condition.Loader.StaysOnValued" xml:space="preserve"><value>'stays' מיועד למצב בלי ערך; המצב '{0}' הוא מצב עם ערך.</value></data>
+  <data name="Wizard.Condition.Loader.AboveMax" xml:space="preserve"><value>הערך {0} גבוה מהערך המרבי של '{1}' ({2}).</value></data>
+  <data name="Wizard.Condition.Loader.ValueUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את הערך '{0}': {1}</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>הרשומה נמחקה, אך עדיין מופיעה ברשימות: {0}. יש להסיר אותה משם ידנית.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה ותוסר מהמקומות ומהמפגשים המוכנים שמפרטים אותה: {0}.</value></data>
 </root>

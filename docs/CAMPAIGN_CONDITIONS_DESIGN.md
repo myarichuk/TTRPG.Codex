@@ -1,9 +1,9 @@
 # Campaign conditions: design
 
-Status: designed 2026-12-16 on `origin/main`. Not built. The decisions in section 2 are the user's and are settled. It builds on
+Status: designed 2026-12-16 on `origin/main`. Built: CC1 to CC10 (section 8). The decisions in section 2 are the user's and are settled. It builds on
 `SHEET_CONDITIONS_DESIGN.md` (valued conditions, the live view), `CONDITION_IMPLIES_DESIGN.md` (`implies`, `stays`, printed creatures),
 `HOMEBREW_DRAFTING_DESIGN.md` (the homebrew wizard and its feature editor) and `ENCOUNTER_BUILDER_DESIGN.md` (prepared encounters). It
-depends on the waive and reason PR (`feat/condition-waive-reason`), which is being built now and has no commits on its branch yet; this design
+builds on the waive and reason PR (`feat/condition-waive-reason`), which is merged; this design
 uses it by what it does, not by its code. Examples use invented names and numbers.
 
 ## 1. What it is
@@ -230,8 +230,13 @@ lists, section 6) it is its `EntryId`, which never changes.
   - a name in an actor sheet's `conditions` list;
   - a value above 0 under its key.
 
-  `CampaignConditionsService.HoldersAsync(campaign, name)` answers it. See open question 3.
-- **Deleting one that a place or encounter lists** asks first, names them, and takes it off those lists.
+  A retired actor still holds it (it may come back). Giving a held condition a value, or taking its value away, is refused like a rename: a stored status or list entry
+  would otherwise change what it means under the holder. `CampaignConditionsService.HoldersAsync(campaign, name)` answers it, and `HeldAgainstChangeAsync` takes the new
+  name and whether the entry is valued. "Valued" is `CampaignConditions.Read(entry).Effect.Value != null` on both sides, so `value: false` is not valued. When a holder is retired the
+  message names the retired ones and says to restore them first or make a new condition (`Wizard.Condition.HeldByRetired`). See open question 3.
+- **Deleting one that a place or encounter lists** asks first, names them, and takes it off those lists. Lists are matched by `CampaignConditions.SameId`, not by exact
+  text, so a ref spelled with another case or with `_` for `-` is still found. If the sweep fails after the entry is gone, the form and the world builder's card say
+  which lists still hold it. A place or encounter saved from its editor drops a `homebrew:` ref only when no stored entry of the campaign has that id (`ConditionLists.WithoutGoneRefs`); a ref to an entry that exists but is left out of the rules is kept and labelled. The sweep and the "listed by" count skip a deleted id while another stored entry with the same slugged id survives (`my-hex` and `My_Hex`), since their refs are the survivor's. A condition name cannot hold a line that starts with `:::` (`Wizard.Condition.NameMarker`), and an implied condition with no name has its own message (`Wizard.Condition.ImpliesEmpty`). A failed sweep is logged.
 
 ### 3.5 Who sees what
 
@@ -244,7 +249,7 @@ lists, section 6) it is its `EntryId`, which never changes.
   curse unpublished until it lands.
 - **Once applied, nothing is hidden.** Whoever sees the creature's chip sees the condition's name, description, effects, value and ending.
   Applying does not publish the entry; it shows the condition on that chip only.
-- **GM secret blocks are stripped** from the description the merged definition holds (`CampaignConditionsService` maps each entry through `SecretText.ForPlayers` before `Merge`), so what a chip shows never carries one. The Library card keeps them for the GM.
+- **GM secret blocks are stripped** from every text the merged definition holds: the description, the name, the tags and each text property (`CampaignConditionsService` maps each entry through `SecretText.ForPlayers` before `Merge`), so what a chip shows never carries one. The Library card keeps them for the GM.
 - The place and encounter lists (section 6) are GM prep and never reach a player.
 
 ### 3.6 Language
@@ -254,6 +259,10 @@ lists, section 6) it is its `EntryId`, which never changes.
 - What is shown about it is in the reader's language: target labels (from the localized system), "status", "until the next Long Rest",
   "Fairy curse 2".
 - Names are wrapped in `<bdi>`, as `SheetConditionList` does, so a Latin name reads right in a Hebrew sentence and the other way round.
+- A modifier's type is shown by its key, as the feature editor shows it (a system's `valueLabels` translate its own words, not modifier types). A moment is said through the translation's `moments:` (`EventTerm.Moment`, `TableRules.MomentTerm`), in the chip, the card and the log alike, including the line of a moment button (`Rest.Moment`).
+- The formula parser's own English inside a loader problem's `{1}` is passed through as it is; only the words round it are translated.
+- The world builder's review card tells the list a place or encounter had before from the stored items (`WorldDraft.ConditionsBeforeItems`), each in the reader's language, with
+  "no longer in the rules" for one that names nothing; `ConditionsBefore` stays English, for the model only.
 
 ### 3.7 Hosts that must take the merged definition
 
@@ -267,6 +276,10 @@ A host that reads the catalog's definition sees no campaign conditions, and a he
 | `ActorSheet.razor:1335` (the sheet page) | the runtime's `System`, else the catalog's | the runtime's (merged), else merged |
 | `ConsistencyService`, `WorldBuilderService.Checking`, `.Reading`, `.Saving`, `.Encounters` | `GetDefinition` | merged |
 | `CampaignLibrary.cs:30` | localized catalog | merged, so a condition's card can say its effects in words |
+
+Imports (another campaign, a pack) are not guarded: they store the entries and then count the ones the merge leaves out (`ImportReport.LeftOut`, `PackImportResult.LeftOut`), which the Library says in
+its notice, and a left-out condition's list row carries a "Left out" pill for the GM. `CampaignRuntime.System` changes only through `UseDefinition`, and a character accepted into a campaign with
+a carried entry raises `HomebrewChanged` too. `CampaignExportService` needed no change.
 
 Not changed: `AiFeatures` and `VaultService`. They build a sheet off any table, where no condition holds.
 `CharacterAssist` moved: its panel sits on the sheet page, whose sheet can hold a campaign condition, so `StartAsync` takes the page's definition (its canonical form) and the checks and the model's reading of the sheet count the condition's effects.
@@ -317,13 +330,12 @@ listen to):
   states read it as null. `EffectEnd` is `(string Moment, int Times = 1)`: the moment, and how many times it must still come for the creature
   (each moment counts it down by one; it ends at 0). A status with `EndsAt` is always indefinite in rounds (`World.AddStatus` makes it so), so ending an
   encounter keeps it and turns never tick it.
-- `AddStatusEffectCommand` gains `EffectEnd? EndsAt = null` and `bool UseDefaultEnding = false`, and passes the ending to `World.AddStatus`. The moment is
+- `AddStatusEffectCommand` gains `EffectEnd? EndsAt = null`, and passes the ending to `World.AddStatus`. The moment is
   looked up with `SystemMoments.Find` and stored as the system writes its key; times are held to 30. A moment that is none of the table's (unknown,
   initiative, a turn word, one only a script offers or one creature's own act) drops the ending: the status is added as if none were given.
-  **The default ending is asked for, never assumed.** Only when `UseDefaultEnding` is true, no `EndsAt` is passed and the effect is a campaign condition whose
-  entry has `ends`, the command takes the entry's ending in place of `Rounds`: a moment (with its `times`) as `EndsAt`, or rounds and turn as the rounds and
-  expiry. With the flag false, rounds below 1 still mean until removed (the table panel's "∞" sends exactly that). Nothing sets the flag yet: **CC6's
-  "Lasts" control sets it** when the GM leaves the ending at the entry's default, and sends `EndsAt` or rounds when they change it.
+  **The command takes exactly the ending it is given; it never reads the entry's default.** An earlier draft had a `UseDefaultEnding` flag that made the command take the
+  entry's ending in its place; it was removed (CC10 review), because nothing but the table panel ever asked for it and the panel can read the default itself. The panel's "Lasts"
+  control starts at the entry's default (`DefaultLasts`) and sends the moment as `EndsAt`, or the rounds and turn, as it stands; rounds below 1 mean until removed (the "∞" button).
 - **The pages read a snapshot, not the effect.** `CampaignRuntime` copies the effect's fields into `EffectSnapshot` (`EffectId`, `SourceId`,
   `RoundsRemaining`, `Expiry`, `HeldBy`, `Reason`). `EffectSnapshot` gains `EndsAt` too. Without it a card would read the status as indefinite and say
   "until removed".
@@ -378,8 +390,8 @@ never a status"). Its ending is its value:
   - adding with a moment ending: `Status.Gained` followed by a new `Status.UntilMoment`, "until {creature}'s next {moment}". The creature is
     always named, as `Status.UntilEnd` names the turn's owner, because "their" has a gender in Hebrew. With `times` above 1 the line is
     `Status.UntilMomentTimes` ("until {creature}'s {moment}, which must come {n} more times"); in Russian and Hebrew the words come before the number.
-    A rest is named as a rest term (read in the reader's language); another moment by the system's label, as `Rest.Moment` does. **CC10:** that label
-    is the system's own word and is not translated in a log line, as `Rest.Moment`'s is not; translating the declared moments' labels is for CC10 if wanted.
+    A rest is named as a rest term (read in the reader's language); a moment the system declares is named as a moment term (`EventTerm.Moment`, CC10), which each reader sees as
+    the system's translation of their language writes it (`moments:` in a translation file), or the stored label where it has none. `Rest.Moment`'s own line still writes the label as stored.
     The chips still read the snapshot's rounds, so CC6 must read `EffectSnapshot.EndsAt` before it says "until removed".
   - ending at a moment: `Rest.Lifted` inside the rest's or moment's line;
   - every other line is as today.
@@ -553,7 +565,7 @@ encounter, place, parent places.
   Campaign conditions come after the book conditions and spell effects, each with the label "Campaign condition", as spell effects carry
   theirs (`ConditionLines.Options`). `ConditionLines.Canonical` also matches campaign names.
 - **Free text.** Text that matches nothing is still added, as today. A hint under the field says it changes nothing on the sheet, with a link
-  "Make it a campaign condition" that opens the form with that name (open question 4).
+  "Make it a campaign condition" that opens the Library in a new tab with `?new=1&name=` and the form with that name (open question 4).
 - **Ending.** The "Rounds" and "Ends at" pair becomes one control, "Lasts":
   - for rounds (then the rounds field and the end-or-start select);
   - until the creature's next {moment}, one option per moment of the vocabulary;
@@ -597,8 +609,8 @@ their chips as they are; the same card could serve them later.
 ## 8. Build order
 
 One writer at a time across worktrees (the Serena canary failed; `PF2E_HAZARDS_IMPLEMENTATION_PLAN.md` 2). Every brief starts with the Serena
-line in that plan's section 6. **CC6 waits for the waive and reason PR to be merged**: both change `ActiveEffect`, the chips and
-`TableCommandPanel`.
+line in that plan's section 6. The waive and reason PR is merged, so CC6 no longer waits for it (both changed `ActiveEffect`, the chips and
+`TableCommandPanel`).
 
 | # | Step | Main files | Who |
 |---|---|---|---|
@@ -607,11 +619,11 @@ line in that plan's section 6. **CC6 waits for the waive and reason PR to be mer
 | CC3 | `CampaignConditionsService`, its cache and `HomebrewChanged`. The hosts in 3.7, for pages and services; a table started after a change gets the merged definition | the services, `RavenHomebrewRepository.cs`, `CampaignRuntimeManager.cs` (start only), `CampaignPage.razor`, `ActorSheet.razor` | Sonnet; Opus reviews the host list |
 | CC4 | A running table takes a change: `CampaignDefinitions`, `ApplyCampaignConditionsAsync`, `UseDefinitionCommand`, `RulesChanged`. `HoldersAsync`, with rename and delete refused while held | `CampaignRuntimeManager.cs`, `CampaignRuntime.cs`, `RuntimeCommands.cs`, the service, `HomebrewWizard.razor` | Sonnet; Opus reviews |
 | CC5 | Endings: `ActiveEffect.EndsAt`, `EffectSnapshot.EndsAt`, `AddStatusEffectCommand.EndsAt`, `TableRules.EndAtMoment` (statuses and sheet-list entries) in `RestCommand` and `MomentCommand`, `Status.UntilMoment` | `Components.cs`, `CampaignRuntime.cs`, `RuntimeCommands.cs`, `TableRules.cs`, `Strings.Event*` | Sonnet |
-| CC6 | The table: the third group in the picker, "Lasts" (sets `AddStatusEffectCommand.UseDefaultEnding` while the ending is left at the default; "∞" stays rounds 0 without it), a per-creature moment button on the card (a monster's "until dawn" or a rest it takes alone), the free-text hint, the chip card (read `EffectSnapshot.EndsAt` before saying "until removed") and `ConditionWords` (after the waive and reason PR) | `TableCommandPanel.razor`, `ConditionLines.cs`, new `ConditionWords.cs`, `TableCard.razor`, `InitiativeRow.razor`, `SheetConditionList.razor` | Sonnet |
+| CC6 | The table: the third group in the picker, "Lasts" (starts at the entry's default and sends it as `EndsAt` or rounds; "∞" is rounds 0), a per-creature moment button on the card (a monster's "until dawn" or a rest it takes alone), the free-text hint, the chip card (read `EffectSnapshot.EndsAt` before saying "until removed") and `ConditionWords` (after the waive and reason PR) | `TableCommandPanel.razor`, `ConditionLines.cs`, new `ConditionWords.cs`, `TableCard.razor`, `InitiativeRow.razor`, `SheetConditionList.razor` | Sonnet |
 | CC7 | The form: `ConditionStepForm` in `HomebrewWizard`, the modifier rows from `FeatureGrantEditor`, live checks, the Library card | `HomebrewWizard.razor`, new `ConditionStepForm.razor`, `FeatureGrantEditor.razor`, `EntryDetail.razor` | Sonnet |
 | CC8 | The world builder: the parser keeps the condition keys, `ConditionGuide`, `ConditionsAsync`, the review card | `WorldBundle.cs`, `ConditionGuide.cs`, `EntryGuide.cs`, `WorldBuilderService.Checking.cs`, `WorldProposalPanel` | Sonnet; Opus reviews the guide text |
 | CC9 | Scene suggestions: the two fields, their editors, export, the `conditions` field on place and encounter proposals, the "Suggested here" row | `SpatialModels.cs`, `PreparedEncounterDocument`, `WorldSection.razor`, `EncounterEditor.razor`, `CampaignExportService.cs`, `WorldBundle.cs`, `TableCommandPanel.razor` | Sonnet |
-| CC10 | Strings en/ru/he, `SYSTEM_YAML_REFERENCE.md` and the schema regenerated, an accessibility pass | resx, docs | Haiku for strings; Sonnet for docs and accessibility |
+| CC10 | **Built.** Strings en/ru/he (the `Loader` problems have keys of their own, a declared moment's label is said in the reader's language in the log, every key the campaign-condition code uses is held to exist in all three), `SYSTEM_YAML_REFERENCE.md` (its "Campaign conditions" section is written in `SystemSchema.cs`, so the generated file keeps it) and the schema regenerated, an accessibility pass | resx, docs | Haiku for strings; Sonnet for docs and accessibility |
 | later | "Until a date", after a campaign calendar design | | |
 
 CC1 and CC2 come first and in order. CC5 needs only CC2 and can come before CC3. CC7 and CC8 need CC4. CC9 needs CC6.
@@ -624,7 +636,7 @@ Notes for later steps, from the CC2 review:
   CC7's Library card shows it).
 - **CC4: the pages reload on `RulesChanged`.** `CampaignPage` (the `CampaignContext.System` it builds) and `HomebrewWizard` (through that context) must reload `Ctx` and listen to `RulesChanged`, as `ActorSheet` and
   `CombatConsole` do, or an open page keeps the definition it loaded.
-- **CC10 localizes the `Loader` problems.** They carry the loader's English text unchanged; the other `Wizard.Condition.*` keys have their own strings.
+- **CC10 localized the `Loader` problems.** Each loader check a campaign condition can fail has a key of its own with its arguments apart (`Wizard.Condition.Loader.*`), found by `CampaignConditions.LoaderProblem` reading the loader's wording back; the loader's English text is unchanged. A message it does not know stays the one `Wizard.Condition.Loader` key, whole and in English. The checks a campaign condition's form cannot reach (an opt-in on a modifier, "needs a condition name", "cannot imply itself", an implied value on a condition that has none) are not given keys.
 
 ### Tests
 
@@ -688,7 +700,7 @@ Notes for later steps, from the CC2 review:
   - A player never receives the lists.
   - Export and import keep them, and they still name the same entries.
   - Deleting a listed campaign condition takes it off the lists.
-- **CC10:** key parity; every `L["..."]` exists; the schema has `campaignConditions`.
+- **CC10:** key parity; every key the campaign-condition code uses exists in all three languages and is not left in English (`CampaignConditionStringsTests`); each loader problem has its key and renders in Russian and Hebrew with nothing left in English (`CampaignConditionLoaderProblemTests`); a declared moment in the log is read through the system's translation; the schema has `campaignConditions` (`SystemSchemaTests`); bUnit assertions for the accessibility fixes (the free-text hint's live region, the chips' ending and reason as text, the review card's group).
 
 ## 9. Open questions
 

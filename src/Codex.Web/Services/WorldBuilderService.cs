@@ -84,7 +84,7 @@ public sealed record ApplyRecheck(bool Failed, IReadOnlyList<string> Resolved, I
 /// <summary>An existing entry a proposal changed: what kind of text, its id (a page's slug), and its name.</summary>
 /// <param name="Shared">The changed thing is one players can see (a party page, a known place or cast member, a published entry),
 /// so they read the change too, all but its hidden blocks.</param>
-public sealed record WorldEdit(EditTarget Target, string Id, string Name, bool Shared = false, bool Removed = false, bool Text = true);
+public sealed record WorldEdit(EditTarget Target, string Id, string Name, bool Shared = false, bool Removed = false, bool Text = true, IReadOnlyList<string>? StillListedBy = null);
 
 /// <summary>
 /// The world builder (docs/WORLD_BUILDER.md): what the world-building chat's tools read about the campaign, the check of a
@@ -95,7 +95,7 @@ public sealed record WorldEdit(EditTarget Target, string Id, string Name, bool S
 public sealed partial class WorldBuilderService(ISystemCatalog catalog, CampaignLibrary library, IHomebrewRepository homebrew, IWikiRepository wiki,
     IFactRepository facts, CastService cast, IRegionRepository regions, ICampaignRepository campaigns, IActorRepository actorRepository, AiFeatures ai,
     ITemplateRepository? templates = null, ConsistencyService? consistency = null, TimeProvider? clock = null, PreparedEncounterService? encounters = null,
-    CampaignConditionsService? conditions = null)
+    CampaignConditionsService? conditions = null, Microsoft.Extensions.Logging.ILogger<WorldBuilderService>? log = null)
 {
     /// <summary>The conditions service this reads the merged definition from; null: the catalog's. For the wiring check.</summary>
     internal CampaignConditionsService? Conditions => conditions;

@@ -24,6 +24,10 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
     /// <summary>The conditions service this library reads the merged definition from; null where none was given (the catalog's is read). For the wiring check.</summary>
     internal CampaignConditionsService? Conditions => conditions;
 
+    /// <summary>The entry ids of the campaign's stored condition entries (see <see cref="CampaignConditionsService.StoredEntryIdsAsync"/>); null where they cannot be read, and the caller keeps every ref.</summary>
+    public async Task<IReadOnlyList<string>?> StoredConditionIdsAsync(CampaignDocument campaign) =>
+        conditions == null ? null : await conditions.StoredEntryIdsAsync(campaign);
+
     public SystemDefinition? Definition(CampaignDocument campaign) => catalog.GetDefinition(campaign.SystemId);
 
     /// <summary>Content types available for this campaign: the system's declared types first (in

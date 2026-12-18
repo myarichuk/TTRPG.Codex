@@ -1784,7 +1784,7 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .cond-chip .cx-rune { min-width: 26px; }
 /* A condition the GM set aside: struck through and said in words ("waived"), so it reads as set aside, not gone. */
 .cond-waived { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.8; }
-.cond-reason { font-weight: 400; font-size: var(--fs-sm, 0.85em); overflow-wrap: anywhere; }
+.cond-reason, .cond-ending { font-weight: 400; font-size: var(--fs-sm, 0.85em); overflow-wrap: anywhere; }
 /* A campaign condition's details button and its card, opened in place under the chip (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 7.2). */
 .cond-about { display: contents; }
 .cond-card { flex: 1 1 100%; font-weight: 400; padding-block: var(--space-2); padding-inline: var(--space-2) 0; overflow-wrap: anywhere; }

@@ -63,6 +63,7 @@
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>Сохранено, но иллюстрацию сохранить не удалось. Попробуйте добавить её снова из библиотеки.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>Не удалось удалить эту запись.</value></data>
   <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>Состояние наложено на: {0}. Сначала снимите его или создайте новое состояние.</value></data>
+  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>Состояние наложено на: {0}. Из них в отставке: {1}. Сначала верните их из отставки и снимите состояние или создайте новое состояние.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>Отбросить изменения?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>Ничего из «{0}» ещё не сохранено.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>эта запись</value></data>
@@ -241,6 +242,8 @@
   <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>До момента «{0}» у существа; сколько раз он должен наступить: {1}</value></data>
   <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>У состояния должно быть название.</value></data>
   <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>Название «{0}» длиннее допустимого: не более {1, plural, one{# знака} few{# знаков} many{# знаков} other{# знака}}.</value></data>
+  <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>Название состояния — одна строка обычного текста: в нём не может быть строки, которая начинается с «:::».</value></data>
+  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>У влекомого состояния должно быть название.</value></data>
   <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>«{0}» — уже состояние или эффект этой системы; у состояния кампании должно быть своё название.</value></data>
   <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>«{0}» — название, которое правила этой системы используют для состояния (мёртв, стабилен, концентрация, при смерти или истощение); у состояния кампании должно быть своё название.</value></data>
   <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>«{0}» — так на языке «{2}» называется «{1}»; у состояния кампании должно быть своё название.</value></data>
@@ -259,8 +262,8 @@
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>«ends» записывается как {{ rounds, turn }} или {{ moment, times }}; «{0}» в это не входит.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>У кампании пока нет календаря, поэтому «ends» не принимает «{0}». Используйте раунды или момент, например отдых.</value></data>
   <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>В «ends» нужно указать ровно одно из двух: раунды или момент.</value></data>
-  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Раунды — целое число от 1 до 100, а не «{0}».</value></data>
-  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>«times» — целое число от 1 до 30, а не «{0}».</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Раунды — целое число от 1 до {1}, а не «{0}».</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>«times» — целое число от 1 до {1}, а не «{0}».</value></data>
   <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>«times» считает моменты: оно идёт вместе с «moment», а не с раундами.</value></data>
   <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>«turn» — это end или start, а не «{0}».</value></data>
   <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>«turn» идёт вместе с раундами; у окончания на моменте его нет.</value></data>
@@ -274,6 +277,20 @@
   <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>Для «{0}» нельзя задать значение: у него нет собственного значения, или это уровень истощения.</value></data>
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>Модификаторов у состояния не больше: {1}. Сейчас: {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>Влекомых состояний не больше: {1}. Сейчас: {0}.</value></data>
+  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>«{0}» — это кубики, но цель «{1}» читает бросок пула, где величина — число кубиков.</value></data>
+  <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>Ключ «{0}» для значения этого состояния уже занят другой частью листа; значению состояния нужен свой ключ.</value></data>
+  <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>Ключ «{0}» уже служит значением состояния «{1}»; у каждого состояния со значением должен быть свой ключ.</value></data>
+  <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>Ключ «{0}» принадлежит уровню истощения; значению состояния нужен свой ключ.</value></data>
+  <data name="Wizard.Condition.Loader.MaxUnreadable" xml:space="preserve"><value>Наибольшее значение «{0}» не удаётся прочитать: {1}</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseOn" xml:space="preserve"><value>«{0}» — не turnEnd, не turnStart, не отдых и не момент, объявленный этой системой.</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseBy" xml:space="preserve"><value>Шаг убывания должен быть не меньше 1.</value></data>
+  <data name="Wizard.Condition.Loader.Routing" xml:space="preserve"><value>Цель «{0}» занята и правилами листа, и видом листа, поэтому состояние считалось бы дважды. Дайте значению вида листа или числу в правилах листа другое имя.</value></data>
+  <data name="Wizard.Condition.Loader.ImpliesTwice" xml:space="preserve"><value>Среди состояний, которые влечёт за собой «{1}», «{0}» указано дважды.</value></data>
+  <data name="Wizard.Condition.Loader.StaysUnderValued" xml:space="preserve"><value>«stays» нельзя задавать под состоянием «{0}», у которого есть значение: оно заканчивается по своему числу (убывание или кнопки), а остающееся состояние записывается только при снятии.</value></data>
+  <data name="Wizard.Condition.Loader.StaysOnValued" xml:space="preserve"><value>«stays» — для состояния без значения; у состояния «{0}» значение есть.</value></data>
+  <data name="Wizard.Condition.Loader.AboveMax" xml:space="preserve"><value>Значение {0} больше наибольшего у «{1}» ({2}).</value></data>
+  <data name="Wizard.Condition.Loader.ValueUnreadable" xml:space="preserve"><value>Значение «{0}» не удаётся прочитать: {1}</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>Запись удалена, но осталась в списках: {0}. Уберите её оттуда вручную.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>Запись исчезнет из библиотеки и будет убрана из мест и подготовленных столкновений, где она указана: {0}.</value></data>
 </root>

@@ -103,6 +103,21 @@ public class CampaignConditionsServiceTests
     }
 
     [Fact]
+    public async Task AGmsSecretBlock_InTheNameOrATagOrATextProperty_IsNotInTheMergedDefinition_Either_Async()
+    {
+        var entry = Chill("Visible.");
+        entry.Name = "Chill\n:::dm\nthe baron\n:::";
+        entry.Tags = new List<string> { "cold\n:::dm\nthe baron\n:::" };
+        var (service, _, _, campaign) = Build(null, entry);
+
+        var merged = await service.MergedAsync(campaign);
+        var condition = Assert.Single(merged!.CampaignConditions);
+        Assert.DoesNotContain("baron", condition.Name);
+        Assert.DoesNotContain(":::dm", condition.Name);
+        Assert.Contains("baron", entry.Name); // the stored entry is not touched
+    }
+
+    [Fact]
     public async Task ASystemWithNoCampaignConditions_OrNoCampaign_IsNeverLoaded_Async()
     {
         var (service, repo, catalog, campaign) = Build(null, Chill());

@@ -217,6 +217,50 @@ public class ConditionCardTests : ComponentTestBase
         Assert.Equal("It lasts until ⁨Ash⁩'s next ⁨Long Rest⁩.", cut.Find(Id("condition-card-ending")).TextContent.Trim());
     }
 
+    // ---- CC10's accessibility pass: what a chip says is on the chip, not only in its tooltip ----
+
+    [Fact]
+    public void ABookConditionsMomentEnding_IsSaidOnTheChipItself_OnTheRowAndTheCard_NotOnlyInItsTooltip()
+    {
+        var system = System();
+        var state = State(new[] { Held("Prone", ends: new EffectEnd("Long Rest"), reason: "Tripped on the stairs"), Held(Chill, ends: new EffectEnd("Long Rest")) });
+
+        foreach (var chips in new[]
+                 {
+                     Row(system, state).FindAll("[data-testid='condition-badge']"),
+                     Card(system, state).FindAll("[data-testid='table-card-condition']")
+                 })
+        {
+            var book = chips.Single(c => c.TextContent.Contains("Tripped on the stairs"));
+            var ending = Assert.Single(book.QuerySelectorAll("[data-testid='condition-ending']"));
+            Assert.Contains("Long Rest", ending.TextContent);
+            // The reason is named for a screen reader, in words before the reason itself.
+            var reason = Assert.Single(book.QuerySelectorAll(".cond-reason"));
+            Assert.Equal("Reason:", reason.QuerySelector(".visually-hidden")!.TextContent.Trim());
+            Assert.Contains("Tripped on the stairs", reason.TextContent);
+            // A campaign condition's ending is in its card; the chip does not say it twice.
+            var campaign = chips.Single(c => c.QuerySelector("[data-testid='condition-about']") != null && c.TextContent.Contains(Chill));
+            Assert.Empty(campaign.QuerySelectorAll("[data-testid='condition-ending']"));
+        }
+    }
+
+    [Fact]
+    public void TheSheetsChip_SaysABookConditionsEndingAndItsReasonAsText()
+    {
+        var system = System();
+        var sheet = new Dictionary<string, object> { [SheetModel.ConditionsKey] = new List<object> { "Prone" } };
+        SheetConditions.SetReason(sheet, "Prone", "Tripped on the stairs");
+        var lines = ConditionLines.Holding(system, sheet, null);
+        var endings = new Dictionary<string, LiveEnding>(StringComparer.OrdinalIgnoreCase) { ["Prone"] = new LiveEnding(ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, new EffectEnd("Long Rest")) };
+
+        var cut = Render<SheetConditionList>(p => p.Add(x => x.Definition, system).Add(x => x.Lines, lines).Add(x => x.Endings, endings).Add(x => x.ActorName, "Ash"));
+
+        Assert.Contains("Long Rest", cut.Find(Id("condition-ending")).TextContent);
+        var reason = cut.Find(Id("condition-reason"));
+        Assert.Equal("Reason:", reason.QuerySelector(".visually-hidden")!.TextContent.Trim());
+        Assert.Contains("Tripped on the stairs", reason.TextContent);
+    }
+
     // ---- What the player sees ----
 
     [Fact]

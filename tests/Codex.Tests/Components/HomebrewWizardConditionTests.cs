@@ -709,6 +709,57 @@ public class HomebrewWizardConditionTests : ComponentTestBase
     }
 
     [Fact]
+    public void LosingTheValue_OfAHeldValuedCondition_IsRefusedWithWhoHoldsIt_AndGoesThroughOnceNobodyDoes()
+    {
+        var stored = StoredCondition("Fairy curse", "fairy-curse", Map(("value", Map(("max", 4L)))));
+        var key = CampaignConditions.KeyOf("fairy-curse");
+        _inPlay.Add(new ActorDocument { Id = "a1", CampaignId = "c1", Name = "Ash", Sheet = new Dictionary<string, object> { [key] = 2L } });
+        var cut = Open(entry: stored);
+        GoTo(cut, "cond-effects");
+        ByTestId(cut, "condition-valued").Change(false);
+
+        cut.Find("form.wizard").Submit();
+        cut.WaitForAssertion(() => Assert.Contains("Ash", cut.Find("p.text-danger[role=alert]").TextContent), Wait);
+        Assert.Contains("Held by", cut.Markup);
+        Assert.Null(_saved);
+
+        _inPlay.Clear();
+        Save(cut);
+        Assert.False(_saved!.Properties.ContainsKey("value"));
+    }
+
+    [Fact]
+    public void GivingAValue_ToAHeldPlainCondition_IsRefusedWithWhoHoldsIt()
+    {
+        var stored = StoredCondition("Fairy curse", "fairy-curse", Map(("modifiers", new List<object> { Map(("target", Vocabulary("srd5e").Targets.First().Key), ("amount", "-1")) })));
+        _inPlay.Add(new ActorDocument { Id = "a1", CampaignId = "c1", Name = "Ash", Sheet = new Dictionary<string, object> { [SheetModel.ConditionsKey] = new List<object> { "Fairy curse" } } });
+        var cut = Open(entry: stored);
+        GoTo(cut, "cond-effects");
+        ByTestId(cut, "condition-valued").Change(true);
+        ByTestId(cut, "condition-max").Change("3");
+
+        cut.Find("form.wizard").Submit();
+        cut.WaitForAssertion(() => Assert.Contains("Ash", cut.Find("p.text-danger[role=alert]").TextContent), Wait);
+        Assert.Null(_saved);
+    }
+
+    [Fact]
+    public void GivingAValue_ToAHeldConditionStoredWithValueFalse_IsRefusedToo()
+    {
+        // "value: false" is not a value: the stored entry is plain, so the form making it valued changes what a holder stores.
+        var stored = StoredCondition("Fairy curse", "fairy-curse", Map(("value", false), ("modifiers", new List<object> { Map(("target", Vocabulary("srd5e").Targets.First().Key), ("amount", "-1")) })));
+        _inPlay.Add(new ActorDocument { Id = "a1", CampaignId = "c1", Name = "Ash", Sheet = new Dictionary<string, object> { [SheetModel.ConditionsKey] = new List<object> { "Fairy curse" } } });
+        var cut = Open(entry: stored);
+        GoTo(cut, "cond-effects");
+        ByTestId(cut, "condition-valued").Change(true);
+        ByTestId(cut, "condition-max").Change("3");
+
+        cut.Find("form.wizard").Submit();
+        cut.WaitForAssertion(() => Assert.Contains("Ash", cut.Find("p.text-danger[role=alert]").TextContent), Wait);
+        Assert.Null(_saved);
+    }
+
+    [Fact]
     public void ANameInTheOtherDirection_IsIsolatedInTheProblemsText()
     {
         _stored.Add(new HomebrewEntryDocument { Id = "doc1", CampaignId = "c1", SystemId = "srd5e", Type = "condition", EntryId = "chill", Name = "Chill" });

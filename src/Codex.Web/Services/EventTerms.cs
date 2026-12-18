@@ -25,6 +25,7 @@ public static class EventTerms
             EventTerm.UnseenKind => l["Event.Someone"],
             EventTerm.ConditionKind => system?.DisplayCondition(culture, key),
             EventTerm.DamageTypeKind or EventTerm.RestKind => system?.DisplayOption(culture, string.Empty, key),
+            EventTerm.MomentKind => shown?.Moments.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase)) is { Label.Length: > 0 } moment ? moment.Label : null,
             EventTerm.ResourceKind => shown?.Resources.FirstOrDefault(r => r.Key == key)?.Label,
             EventTerm.SlotKind => Slot(system, shown, l, key),
             EventTerm.SystemKind => SystemWord(shown, features, key),

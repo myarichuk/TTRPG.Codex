@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 using Codex.Runtime;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -12,8 +13,27 @@ namespace Codex.Web.Services;
 /// another campaign requires the caller to be a DM there too (resolved, never assumed), so a
 /// DM can carry their own material between tables but not lift someone else's.
 /// </summary>
-public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaignRepository campaigns, ICampaignAccessResolver resolver)
+public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaignRepository campaigns, ICampaignAccessResolver resolver, CampaignConditionsService? conditions = null)
 {
+    /// <summary>How many campaign conditions of the campaign the merge leaves out after an import stored something (they fail the checks: an id taken, a broken effect): stored, but not in the rules
+    /// until fixed. Any entry of the campaign counts, not only the ones just stored. An import is not guarded, so this is how the GM is told. 0 when nothing was stored, there is no conditions
+    /// service, or the check cannot run.</summary>
+    private async Task<int> LeftOutOfAsync(CampaignDocument target, IReadOnlyCollection<HomebrewEntryDocument> stored)
+    {
+        if (conditions == null || stored.Count == 0) return 0;
+        try
+        {
+            if (await conditions.MergedAsync(target) is null) return 0;
+            // Every entry the merge leaves out, not only the ones just stored: an import can also take the id an older entry needed, or break what the campaign already had. Counted by entry,
+            // once each (an entry with two problems is one entry).
+            return (await conditions.LeftOutAsync(target)).Select(p => p.EntryId).Distinct(StringComparer.Ordinal).Count();
+        }
+        catch (Exception)
+        {
+            return 0;
+        }
+    }
+
     /// <summary>Campaigns on the same system where the caller is a DM, other than the current one.</summary>
     public async Task<IReadOnlyList<CampaignDocument>> SourceCampaignsAsync(CampaignDocument current, CampaignAccess access)
     {
@@ -48,17 +68,21 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
     }
 
     /// <summary>Copies the chosen entries into the target campaign as new documents. Returns how many were copied; an entry whose EntryId already exists in the target is skipped.</summary>
-    public async Task<int> ImportAsync(string sourceCampaignId, IEnumerable<string> entryIds, CampaignDocument target, CampaignAccess access)
+    public async Task<int> ImportAsync(string sourceCampaignId, IEnumerable<string> entryIds, CampaignDocument target, CampaignAccess access) =>
+        (await ImportWithReportAsync(sourceCampaignId, entryIds, target, access)).Copied;
+
+    /// <summary>The same, and how many of the copies are campaign conditions the merge leaves out (stored, but not in the rules until fixed).</summary>
+    public async Task<ImportReport> ImportWithReportAsync(string sourceCampaignId, IEnumerable<string> entryIds, CampaignDocument target, CampaignAccess access)
     {
         if (!access.IsDm || access.CampaignId != target.Id)
         {
-            return 0;
+            return new ImportReport(0, 0);
         }
 
         var source = await campaigns.GetAsync(sourceCampaignId);
         var candidates = (await EntriesOfAsync(sourceCampaignId, access)).ToDictionary(h => h.Id);
         var existing = (await homebrew.GetAllForCampaignAsync(target.Id)).Select(h => (h.Type, h.EntryId)).ToHashSet();
-        var copied = 0;
+        var copies = new List<HomebrewEntryDocument>();
         foreach (var id in entryIds)
         {
             if (!candidates.TryGetValue(id, out var entry) || existing.Contains((entry.Type, entry.EntryId)))
@@ -70,12 +94,12 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
             clone.ImportedFrom = $"campaign “{source?.Name ?? sourceCampaignId}”";
             if (await homebrew.TrySaveAsync(clone, access))
             {
-                copied++;
+                copies.Add(clone);
                 existing.Add((clone.Type, clone.EntryId));
             }
         }
 
-        return copied;
+        return new ImportReport(copies.Count, await LeftOutOfAsync(target, copies));
     }
 
     private static readonly IDeserializer Yaml = new DeserializerBuilder()
@@ -126,6 +150,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
 
             var existing = (await homebrew.GetAllForCampaignAsync(target.Id)).Select(h => (h.Type, h.EntryId)).ToHashSet();
             int imported = 0, skipped = 0;
+            var stored = new List<HomebrewEntryDocument>();
             foreach (var file in archive.Entries)
             {
                 var segments = file.FullName.Replace('\\', '/').TrimStart('/').Split('/');
@@ -161,6 +186,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                     if (await homebrew.TrySaveAsync(doc, access))
                     {
                         imported++;
+                        stored.Add(doc);
                         existing.Add((type, entry.Id));
                     }
                     else
@@ -170,7 +196,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                 }
             }
 
-            return new PackImportResult(imported, skipped, null, manifest.Name);
+            return new PackImportResult(imported, skipped, null, manifest.Name, await LeftOutOfAsync(target, stored));
         }
         catch (Exception ex) when (ex is InvalidDataException or YamlDotNet.Core.YamlException or InvalidOperationException)
         {
@@ -271,7 +297,10 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
 
 public enum PackImportError { NotAllowed, NotAPack, WrongSystem }
 
-public sealed record PackImportResult(int Imported, int Skipped, PackImportError? Error, string? Detail)
+/// <summary>What an import from another campaign did: <paramref name="Copied"/> entries stored, of which <paramref name="LeftOut"/> are campaign conditions the merge leaves out.</summary>
+public sealed record ImportReport(int Copied, int LeftOut);
+
+public sealed record PackImportResult(int Imported, int Skipped, PackImportError? Error, string? Detail, int LeftOut = 0)
 {
     public static PackImportResult Fail(PackImportError error, string? detail = null) => new(0, 0, error, detail);
 }

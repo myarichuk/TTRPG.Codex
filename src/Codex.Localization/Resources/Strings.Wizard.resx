@@ -63,6 +63,7 @@
   <data name="Wizard.Error.ArtFailed" xml:space="preserve"><value>Saved, but the art could not be stored. Try adding it again from the Library.</value></data>
   <data name="Wizard.Error.DeleteFailed" xml:space="preserve"><value>Could not delete that entry.</value></data>
   <data name="Wizard.Condition.HeldBy" xml:space="preserve"><value>Held by {0}. End it on them first, or make a new condition.</value></data>
+  <data name="Wizard.Condition.HeldByRetired" xml:space="preserve"><value>Held by {0}; of these, retired: {1}. Restore the retired ones and end it on them first, or make a new condition.</value></data>
   <data name="Wizard.DiscardTitle" xml:space="preserve"><value>Discard your changes?</value></data>
   <data name="Wizard.DiscardBody" xml:space="preserve"><value>Nothing about “{0}” has been saved yet.</value></data>
   <data name="Wizard.ThisEntry" xml:space="preserve"><value>this entry</value></data>
@@ -191,7 +192,7 @@
   <data name="Wizard.Condition.Step.Ends" xml:space="preserve"><value>How it ends</value></data>
   <data name="Wizard.Condition.Intro.Effects" xml:space="preserve"><value>What changes while a creature has it, and whether it has a value. An effect is only offered if this system's sheet can apply it.</value></data>
   <data name="Wizard.Condition.Intro.Brings" xml:space="preserve"><value>Other conditions and effects of this system that come with it.</value></data>
-  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>When it goes away by itself. The GM can always end it early.</value></data>
+  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>When it goes away by itself. The game master can always end it early.</value></data>
   <data name="Wizard.Condition.Sum.Effects" xml:space="preserve"><value>{0, plural, one{# effect} other{# effects}}</value></data>
   <data name="Wizard.Condition.Sum.NoEffects" xml:space="preserve"><value>no effects (text only)</value></data>
   <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{brings nothing} one{brings # condition} other{brings # conditions}}</value></data>
@@ -241,6 +242,8 @@
   <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>Until the creature's {0}, which must come {1, plural, one{# time} other{# times}}</value></data>
   <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>A condition needs a name.</value></data>
   <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>The name '{0}' is longer than {1} characters.</value></data>
+  <data name="Wizard.Condition.NameMarker" xml:space="preserve"><value>A condition's name is one line of plain text: it cannot have a line that starts with ':::'.</value></data>
+  <data name="Wizard.Condition.ImpliesEmpty" xml:space="preserve"><value>An implied condition needs a condition name.</value></data>
   <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>'{0}' is already a condition or effect of this system; a campaign condition needs a name of its own.</value></data>
   <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>'{0}' is a name the rules of this system use for a condition (dead, stable, concentrating, down or exhaustion); a campaign condition needs a name of its own.</value></data>
   <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>'{0}' is what {2} calls '{1}'; a campaign condition needs a name of its own.</value></data>
@@ -259,8 +262,8 @@
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>A campaign has no calendar yet, so 'ends' cannot take '{0}'. Use rounds, or a moment such as a rest.</value></data>
   <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>'ends' needs exactly one of rounds or moment.</value></data>
-  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Rounds run from 1 to 100 and are whole, not '{0}'.</value></data>
-  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' is a whole number from 1 to 30, not '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Rounds run from 1 to {1} and are whole, not '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' is a whole number from 1 to {1}, not '{0}'.</value></data>
   <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>'times' counts a moment: it goes with 'moment', not with rounds.</value></data>
   <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>'turn' is end or start, not '{0}'.</value></data>
   <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>'turn' goes with rounds; an ending at a moment has none.</value></data>
@@ -274,6 +277,20 @@
   <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>Implying '{0}' cannot set a value: it has no value of its own, or it is the exhaustion level.</value></data>
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>A condition has at most {1} modifiers, not {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>A condition implies at most {1} conditions, not {0}.</value></data>
+  <data name="Wizard.Condition.Loader.DicePool" xml:space="preserve"><value>'{0}' is dice, but '{1}' is read by a pool roll, where an amount is a number of dice.</value></data>
+  <data name="Wizard.Condition.Loader.KeyClash" xml:space="preserve"><value>The key '{0}' of this condition's value is already used by another part of the sheet; a condition's value needs a key of its own.</value></data>
+  <data name="Wizard.Condition.Loader.KeyShared" xml:space="preserve"><value>The key '{0}' is already the value of '{1}'; each valued condition needs its own key.</value></data>
+  <data name="Wizard.Condition.Loader.KeyExhaustion" xml:space="preserve"><value>The key '{0}' is the exhaustion level's; a condition's value needs a key of its own.</value></data>
+  <data name="Wizard.Condition.Loader.MaxUnreadable" xml:space="preserve"><value>The highest value '{0}' cannot be read: {1}</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseOn" xml:space="preserve"><value>'{0}' is not turnEnd, turnStart, a rest or a moment this system declares.</value></data>
+  <data name="Wizard.Condition.Loader.DecreaseBy" xml:space="preserve"><value>The step down must be 1 or more.</value></data>
+  <data name="Wizard.Condition.Loader.Routing" xml:space="preserve"><value>The target '{0}' is claimed by both the sheet rules and a sheet kind, so the condition would count twice. Give the sheet kind's value or the sheet-rules number another name.</value></data>
+  <data name="Wizard.Condition.Loader.ImpliesTwice" xml:space="preserve"><value>'{0}' is implied twice by '{1}'.</value></data>
+  <data name="Wizard.Condition.Loader.StaysUnderValued" xml:space="preserve"><value>'stays' is not allowed under '{0}', which is valued: it ends by its number (a drop or the stepper), and a stay is written only when it is removed.</value></data>
+  <data name="Wizard.Condition.Loader.StaysOnValued" xml:space="preserve"><value>'stays' is for a condition with no value; '{0}' is valued.</value></data>
+  <data name="Wizard.Condition.Loader.AboveMax" xml:space="preserve"><value>The value {0} is above the highest '{1}' goes ({2}).</value></data>
+  <data name="Wizard.Condition.Loader.ValueUnreadable" xml:space="preserve"><value>The value '{0}' cannot be read: {1}</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>Deleted, but still listed by {0}. Take it off those lists yourself.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>It disappears from the Library, and is taken off the places and prepared encounters that list it: {0}.</value></data>
 </root>

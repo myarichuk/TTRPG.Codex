@@ -388,10 +388,10 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 /// <paramref name="EndsAt"/> makes the effect last until a rest or a moment of the creature's own instead of a number of rounds (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.2):
 /// <see cref="TableRules.EndAtMoment"/> ends it there. The moment must be a rest or a moment of the table (not initiative, and not one only a script offers): the key is stored as the
 /// system writes it, and the times are held to <see cref="CampaignConditions.MaxTimes"/>; any other ending is dropped and the effect is added as if none were given.
-/// <paramref name="UseDefaultEnding"/> (false: nothing is taken, and rounds below one still mean until removed): when true, no <paramref name="EndsAt"/> is passed and the effect is a campaign
-/// condition whose entry has a default ending, that ending is taken (<see cref="Ending"/>) in place of <paramref name="Rounds"/>. Nothing sets it yet: the table's "Lasts" control will (CC6).</summary>
+/// Nothing is taken from the campaign condition's own entry: what the GM saw in the "Lasts" control is exactly what is sent (the rounds and turn boundary, or the moment), so a page whose copy of the
+/// entry differs from the table's cannot make the table apply another ending. Rounds below one still mean until removed.</summary>
 public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null,
-    string? Reason = null, EffectEnd? EndsAt = null, bool UseDefaultEnding = false) : IUndoableCommand
+    string? Reason = null, EffectEnd? EndsAt = null) : IUndoableCommand
 {
     /// <summary>The ending as it is stored: the moment as the system writes its key, at most <see cref="CampaignConditions.MaxTimes"/> times; null for a moment that is none of the table's.</summary>
     private static EffectEnd? Canonical(CampaignRuntime runtime, EffectEnd? end)
@@ -400,18 +400,9 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
         return moment.Kind == MomentKind.Initiative || moment.ActorOnly || moment.OfferOnly ? null : new EffectEnd(moment.Key, Math.Min(clean.Times, CampaignConditions.MaxTimes));
     }
 
-    /// <summary>The rounds, turn boundary and moment the effect is added with: what the caller passed, else (when asked) the campaign condition's default ending, else the rounds given.</summary>
-    private (int Rounds, EffectExpiry Expiry, EffectEnd? Ends) Ending(CampaignRuntime runtime)
-    {
-        if (EndsAt != null) return Canonical(runtime, EndsAt) is { } given ? (ActiveEffect.Indefinite, Expiry, given) : (Rounds, Expiry, null);
-        if (UseDefaultEnding && runtime.System?.CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, EffectId, StringComparison.OrdinalIgnoreCase)) is { Ends: { } fallback })
-        {
-            if (!string.IsNullOrWhiteSpace(fallback.Moment)) return Canonical(runtime, new EffectEnd(fallback.Moment, fallback.Times ?? 1)) is { } kept ? (ActiveEffect.Indefinite, Expiry, kept) : (Rounds, Expiry, null);
-            if (fallback.Rounds is { } rounds and > 0) return (rounds, string.Equals(fallback.Turn, "start", StringComparison.OrdinalIgnoreCase) ? EffectExpiry.StartOfTurn : EffectExpiry.EndOfTurn, null);
-        }
-
-        return (Rounds, Expiry, null);
-    }
+    /// <summary>The rounds, turn boundary and moment the effect is added with: the moment the caller passed (when it is a time of the table), else the rounds given.</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? Ends) Ending(CampaignRuntime runtime) =>
+        EndsAt != null && Canonical(runtime, EndsAt) is { } given ? (ActiveEffect.Indefinite, Expiry, given) : (Rounds, Expiry, null);
 
     public IReadOnlyCollection<string> AffectedActorIds { get; } = string.IsNullOrEmpty(HeldBy) || HeldBy == ActorId ? new[] { ActorId } : new[] { ActorId, HeldBy };
 
@@ -1476,14 +1467,14 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         var actor = runtime.ActorTerm(ActorId);
-        if (Refused) return SessionEvent.From("Rest", new[] { EventMessage.Of("Offer.NotAButton", actor, MomentLabel(runtime)) }, new[] { ActorId });
+        // The moment is told as a term (a rest by its name, a declared moment through the system's translation), as the ending lines say it, so a Russian or Hebrew log is not half English.
+        var moment = TableRules.MomentTerm(runtime, Moment);
+        if (Refused) return SessionEvent.From("Rest", new[] { EventMessage.Of("Offer.NotAButton", actor, moment) }, new[] { ActorId });
         var message = string.Equals(Moment, Codex.Rules.FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase)
             ? (_happened.Count > 0 ? EventMessage.Of("Rest.DawnWith", actor).With(_happened) : EventMessage.Of("Rest.Dawn", actor))
-            : (_happened.Count > 0 ? EventMessage.Of("Rest.MomentWith", actor, MomentLabel(runtime)).With(_happened) : EventMessage.Of("Rest.Moment", actor, MomentLabel(runtime)));
+            : (_happened.Count > 0 ? EventMessage.Of("Rest.MomentWith", actor, moment).With(_happened) : EventMessage.Of("Rest.Moment", actor, moment));
         return SessionEvent.From("Rest", new[] { message }, new[] { ActorId });
     }
-
-    private string MomentLabel(CampaignRuntime runtime) => Codex.Rules.SystemMoments.Find(runtime.System, Moment)?.Label ?? Moment;
 }
 
 /// <summary>

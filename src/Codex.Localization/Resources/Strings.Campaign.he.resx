@@ -159,6 +159,8 @@
   <data name="Campaign.Library.PackNotAPack" xml:space="preserve"><value>הקובץ הזה אינו חבילת homebrew שיוצאה מהאפליקציה.</value></data>
   <data name="Campaign.Library.PackWrongSystem" xml:space="preserve"><value>החבילה מיועדת למערכת משחק אחרת ({0}), ולכן אי אפשר להוסיף אותה לקמפיין הזה.</value></data>
   <data name="Campaign.Library.NothingImported" xml:space="preserve"><value>לא יובא דבר: כל הרשומות שנבחרו כבר קיימות כאן.</value></data>
+  <data name="Campaign.Library.PackImportedLeftOut" xml:space="preserve"><value>יובאו {0} רשומות מתוך “{1}”. אלו טיוטות. מספר המצבים שלא נכללו בכללים: {3}; הסיבה כתובה ברשומות המסומנות בספרייה. דולגו: {2} (כבר קיימות או לא קריאות).</value></data>
+  <data name="Campaign.Library.ImportedLeftOut" xml:space="preserve"><value>{0, plural, one{יובאה רשומה אחת} two{יובאו שתי רשומות} other{יובאו # רשומות}}. מספר המצבים שלא נכללו בכללים: {1}. הסיבה כתובה ברשומות המסומנות בספרייה.</value></data>
   <data name="Campaign.Library.Imported" xml:space="preserve"><value>{0, plural, one{יובאה רשומה אחת} two{יובאו שתי רשומות} other{יובאו # רשומות}}. רשומות שכבר היו כאן דולגו.</value></data>
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>עדיין אין תוכן ביתי לייצוא.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>יוצאו רשומות: {0}. הניחו את קובץ ה-zip בתיקיית התוכן כדי לטעון אותו כחבילה.</value></data>
@@ -1402,6 +1404,7 @@
   <data name="Campaign.Issues.Recheck.See" xml:space="preserve"><value>מעבר לבעיות</value></data>
   <data name="Campaign.Conditions.None" xml:space="preserve"><value>לא צוינו מצבים.</value></data>
   <data name="Campaign.Conditions.Gone" xml:space="preserve"><value>כבר לא בכללים</value></data>
+  <data name="Campaign.Conditions.Full" xml:space="preserve"><value>ברשימה יכולים להיות עד {0} מצבים. יש להסיר אחד כדי להוסיף אחר.</value></data>
   <data name="Campaign.Conditions.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Campaign.Conditions.Pick" xml:space="preserve"><value>מצב</value></data>
   <data name="Campaign.Conditions.PickNone" xml:space="preserve"><value>בחירת מצב</value></data>

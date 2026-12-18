@@ -75,6 +75,47 @@ public class CampaignConditionPickerTests : ComponentTestBase
         return Assert.IsType<AddStatusEffectCommand>(sent[0]);
     }
 
+    // ---- CC10's accessibility pass ----
+
+    [Fact]
+    public void TheFreeTextHint_ComesIntoAPoliteLiveRegionThatWasThereBeforeIt_AndTheFieldNamesIt()
+    {
+        var cut = Panel(new List<IRuntimeCommand>());
+
+        // The region is in the page before the hint is, so a screen reader announces the hint when it arrives; it says nothing while the text names a condition.
+        var region = cut.Find(Id("condition-free-hint-live"));
+        Assert.Equal("polite", region.GetAttribute("aria-live"));
+        Assert.Empty(region.QuerySelectorAll(Id("condition-free-hint")));
+        Assert.Null(cut.Find(Id("condition-input")).GetAttribute("aria-describedby"));
+
+        Pick(cut, "Marked by the hunter");
+
+        var hint = Assert.Single(cut.Find(Id("condition-free-hint-live")).QuerySelectorAll(Id("condition-free-hint")));
+        Assert.Equal(hint.Id, cut.Find(Id("condition-input")).GetAttribute("aria-describedby"));
+        Assert.Contains("changes nothing on the sheet", hint.TextContent);
+        // The link opens a new tab and says so in words for a screen reader.
+        var link = hint.QuerySelector("a[data-testid='condition-make-campaign']")!;
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Contains("opens in a new tab", link.QuerySelector(".visually-hidden")!.TextContent);
+    }
+
+    [Fact]
+    public void TheSuggestionGroupAndTheLastsControl_AreLabelled_AndEveryFieldHasItsOwnVisibleLabel()
+    {
+        var cut = Panel(new List<IRuntimeCommand>());
+        Pick(cut, Chill);
+
+        foreach (var field in cut.FindAll("#cond-a1, #lasts-a1, #lasts-times-a1, #cond-reason-a1"))
+        {
+            var label = cut.Find($"label[for='{field.Id}']");
+            Assert.False(string.IsNullOrWhiteSpace(label.TextContent));
+        }
+
+        // The times field names its hint, and says what is wrong in the same place when it is wrong.
+        Assert.Contains("lasts-times-hint-a1", cut.Find("#lasts-times-a1").GetAttribute("aria-describedby"));
+        Assert.NotNull(cut.Find("#lasts-times-hint-a1"));
+    }
+
     // ---- "Lasts" ----
 
     [Fact]
@@ -93,13 +134,12 @@ public class CampaignConditionPickerTests : ComponentTestBase
         var add = await AddAsync(cut, sent);
         Assert.Equal(Chill, add.EffectId);
         // The moment goes whole, so a page with an out-of-date copy of the entry cannot make the table apply another ending.
-        Assert.False(add.UseDefaultEnding);
         Assert.Equal(new EffectEnd("Long Rest", 1), add.EndsAt);
         Assert.Equal(0, add.Rounds); // what "Lasts" shows: not a count of rounds
     }
 
     [Fact]
-    public async Task ChangedToAnotherMoment_SendsThatEndsAt_AtOneTime_WithoutTheFlag()
+    public async Task ChangedToAnotherMoment_SendsThatEndsAt_AtOneTime()
     {
         var sent = new List<IRuntimeCommand>();
         var cut = Panel(sent);
@@ -111,7 +151,6 @@ public class CampaignConditionPickerTests : ComponentTestBase
         Assert.Equal("1", cut.Find(Id("condition-times-input")).GetAttribute("value"));
         var add = await AddAsync(cut, sent);
         Assert.Equal(new EffectEnd("Short Rest", 1), add.EndsAt);
-        Assert.False(add.UseDefaultEnding);
         Assert.Equal(0, add.Rounds);
     }
 
@@ -124,7 +163,6 @@ public class CampaignConditionPickerTests : ComponentTestBase
 
         // Left alone at "3 times": the entry's own ending, sent whole.
         var left = await AddAsync(cut, sent);
-        Assert.False(left.UseDefaultEnding);
         Assert.Equal(new EffectEnd("Long Rest", 3), left.EndsAt);
 
         // The same moment with another count is the GM's own ending.
@@ -132,7 +170,6 @@ public class CampaignConditionPickerTests : ComponentTestBase
         cut.Find(Id("condition-times-input")).Input("5");
         var counted = await AddAsync(cut, sent);
         Assert.Equal(new EffectEnd("Long Rest", 5), counted.EndsAt);
-        Assert.False(counted.UseDefaultEnding);
 
         // Away to another moment and back: the entry's count again.
         Pick(cut, Wight);
@@ -142,7 +179,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
     }
 
     [Fact]
-    public async Task Rounds_SendTheRoundsAndTheBoundaryShown_AndLeftAtTheEntrysOwnRoundsTheFlagToo()
+    public async Task Rounds_SendTheRoundsAndTheBoundaryShown_AndNothingElse()
     {
         var sent = new List<IRuntimeCommand>();
         var cut = Panel(sent);
@@ -152,19 +189,19 @@ public class CampaignConditionPickerTests : ComponentTestBase
         Assert.Equal("rounds", Lasts(cut));
         Assert.Equal("2", cut.Find(Id("condition-rounds-input")).GetAttribute("value"));
         var same = await AddAsync(cut, sent);
-        Assert.Equal((2, EffectExpiry.EndOfTurn, true, null), (same.Rounds, same.Expiry, same.UseDefaultEnding, same.EndsAt));
+        Assert.Equal((2, EffectExpiry.EndOfTurn, null), (same.Rounds, same.Expiry, same.EndsAt));
 
         Pick(cut, Frost);
         Assert.Equal("StartOfTurn", cut.Find(Id("condition-expiry-select")).GetAttribute("value"));
         var start = await AddAsync(cut, sent);
-        Assert.Equal((1, EffectExpiry.StartOfTurn, true), (start.Rounds, start.Expiry, start.UseDefaultEnding));
+        Assert.Equal((1, EffectExpiry.StartOfTurn), (start.Rounds, start.Expiry));
 
-        // Changed to other rounds: what is shown is what is sent, and the entry's ending is not asked for.
+        // Changed to other rounds: what is shown is what is sent.
         Pick(cut, Burning);
         cut.Find(Id("condition-rounds-input")).Input("4");
         cut.Find(Id("condition-expiry-select")).Change(nameof(EffectExpiry.StartOfTurn));
         var changed = await AddAsync(cut, sent);
-        Assert.Equal((4, EffectExpiry.StartOfTurn, false, null), (changed.Rounds, changed.Expiry, changed.UseDefaultEnding, changed.EndsAt));
+        Assert.Equal((4, EffectExpiry.StartOfTurn, null), (changed.Rounds, changed.Expiry, changed.EndsAt));
     }
 
     [Fact]
@@ -210,7 +247,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
         Assert.Equal("1", cut.Find(Id("condition-rounds-input")).GetAttribute("value"));
         Assert.Equal("StartOfTurn", cut.Find(Id("condition-expiry-select")).GetAttribute("value"));
         var add = await AddAsync(cut, sent);
-        Assert.Equal((1, EffectExpiry.StartOfTurn, true), (add.Rounds, add.Expiry, add.UseDefaultEnding));
+        Assert.Equal((1, EffectExpiry.StartOfTurn), (add.Rounds, add.Expiry));
     }
 
     [Fact]
@@ -224,11 +261,11 @@ public class CampaignConditionPickerTests : ComponentTestBase
         cut.Find(Id("condition-rounds-input")).Input("3");
 
         var add = await AddAsync(cut, sent);
-        Assert.Equal((3, EffectExpiry.EndOfTurn, false, null), (add.Rounds, add.Expiry, add.UseDefaultEnding, add.EndsAt));
+        Assert.Equal((3, EffectExpiry.EndOfTurn, null), (add.Rounds, add.Expiry, add.EndsAt));
     }
 
     [Fact]
-    public async Task UntilRemoved_SendsRoundsZero_AsTheInfinitySignDoes_WithoutTheFlag()
+    public async Task UntilRemoved_SendsRoundsZero_AsTheInfinitySignDoes()
     {
         var sent = new List<IRuntimeCommand>();
         var cut = Panel(sent);
@@ -239,7 +276,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
         Assert.Empty(cut.FindAll(Id("condition-rounds-input")));
         Assert.Empty(cut.FindAll(Id("condition-times-input")));
         var add = await AddAsync(cut, sent);
-        Assert.Equal((0, false, null), (add.Rounds, add.UseDefaultEnding, add.EndsAt));
+        Assert.Equal((0, null), (add.Rounds, add.EndsAt));
     }
 
     [Fact]
@@ -252,7 +289,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
 
         Assert.Equal("removed", Lasts(cut));
         var add = await AddAsync(cut, sent);
-        Assert.Equal((Homesick, 0, false, null), (add.EffectId, add.Rounds, add.UseDefaultEnding, add.EndsAt));
+        Assert.Equal((Homesick, 0, null), (add.EffectId, add.Rounds, add.EndsAt));
     }
 
     [Fact]
@@ -273,7 +310,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
         Assert.Equal("rounds", Lasts(cut));
 
         var add = await AddAsync(cut, sent);
-        Assert.Equal(("Prone", 1, EffectExpiry.EndOfTurn, false, null), (add.EffectId, add.Rounds, add.Expiry, add.UseDefaultEnding, add.EndsAt));
+        Assert.Equal(("Prone", 1, EffectExpiry.EndOfTurn, null), (add.EffectId, add.Rounds, add.Expiry, add.EndsAt));
 
         // ...and not once the GM has touched it.
         Pick(cut, Chill);

@@ -78,6 +78,7 @@
                 <li class="cond-chip" data-testid="table-card-condition" title="@EffectTitle(effect)">
                     <DomainIcon Domain="condition" Key="@effect.EffectId" Size="DomainIconSize.Small" />
                     @(effect.IsIndefinite ? ConditionName(effect.EffectId) : $"{ConditionName(effect.EffectId)} ({effect.RoundsRemaining})")
+                    @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effect.EffectId" Live="LiveEnding.From(effect)" Creature="@Actor.Name" Reason="@effect.Reason" />
                 </li>
@@ -360,7 +361,16 @@
     {
         if (reason is { Length: > 0 })
         {
-            <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><bdi>@reason</bdi></span>
+            <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><span class="visually-hidden">@L["Combat.Reason.Prefix"] </span><bdi>@reason</bdi></span>
+        }
+    };
+
+    /// <summary>The moment a status waits for, said on the chip itself when the chip has no card to say it (a book condition or a mark): a tooltip alone never reaches a phone or a keyboard.</summary>
+    private RenderFragment EndingText(EffectSnapshot effect) => __builder =>
+    {
+        if (effect.EndsAt is { } end && !ConditionWords.IsCampaign(Definition, effect.EffectId))
+        {
+            <span class="cond-ending small-muted" data-testid="condition-ending">@ConditionWords.Moment(L, Definition, Actor.Name, end.Moment, end.Times)</span>
         }
     };
 

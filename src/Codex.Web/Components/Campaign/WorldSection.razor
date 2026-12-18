@@ -399,7 +399,7 @@ else
                                      Hint="@($"{L["Campaign.World.DescHint"]} {L["Campaign.Wiki.MentionHint"]}")" />
                     </div>
                     @* GM prep, never shown to a player (not even once the place is revealed): what the table offers as quick adds while a fight is set here. *@
-                    <ConditionListField Definition="Ctx.System" Items="editingLocation.Conditions" TestId="location-conditions" Label="@L["Campaign.World.Conditions"]" Hint="@L["Campaign.World.ConditionsHint"]" />
+                    <ConditionListField Definition="Ctx.System" Items="editingLocation.Conditions" TestId="location-conditions" Label="@L["Campaign.World.Conditions"]" Hint="@L["Campaign.World.ConditionsHint"]" OnChanged="ConditionsChanged" />
                     <ArtSlot ImageUrl="@ArtService.Url(editingRegion, editingLocation)" CanEdit="true" Landscape="true" Label="@L["Campaign.World.Art"]" Class="art-compact" Alt="@L["Campaign.World.ArtFor", editingLocation.Name]" TestId="location-art"
                              OnPicked="img => SetLocationArtAsync(img)" OnRemove="() => SetLocationArtAsync(null)" Generate="GenerateLocationArtAsync" />
                     @if (locationError != null)
@@ -771,6 +771,9 @@ else
 
     private Task SaveLocationAsync() => saveGate.RunAsync(SaveLocationNowAsync);
 
+    // The list field changes the place's list in place; being the receiver of its callback is what makes this page draw again, so the form's save state sees it.
+    private Task ConditionsChanged() => Task.CompletedTask;
+
     private async Task SaveLocationNowAsync()
     {
         if (editingRegion == null || editingLocation == null) return;
@@ -788,6 +791,8 @@ else
         var storedHazard = (await RegionRepo.GetAsync(editingRegion.Id, Ctx.Access))?.Locations.FirstOrDefault(l => l.Id == editingLocation.Id)?.Feature?.Hazard;
         editingFeature.Hazard = hazardForm.Result(storedHazard);
         editingLocation.Feature = PlaceFeature.Tidy(editingFeature);
+        // A condition deleted since the form opened is gone from the store: its ref is not written back. One that still exists but is left out of the rules stays on the list.
+        editingLocation.Conditions = ConditionLists.WithoutGoneRefs(editingLocation.Conditions, await Library.StoredConditionIdsAsync(Ctx.Campaign));
         var typed = editingLocation.Description;
         editingLocation.Description = typed == null ? null : noteMentions.Encode(typed);
         if (await RegionRepo.UpsertLocationAsync(editingRegion.Id, editingLocation, Ctx.Access))

@@ -159,6 +159,8 @@
   <data name="Campaign.Library.PackNotAPack" xml:space="preserve"><value>That file is not a homebrew pack exported from this app.</value></data>
   <data name="Campaign.Library.PackWrongSystem" xml:space="preserve"><value>That pack is for a different game system ({0}), so it can't be added to this campaign.</value></data>
   <data name="Campaign.Library.NothingImported" xml:space="preserve"><value>Nothing imported: every selected entry already exists here.</value></data>
+  <data name="Campaign.Library.PackImportedLeftOut" xml:space="preserve"><value>Imported {0} entries from “{1}”. They are drafts. {3, plural, one{# condition is} other{# conditions are}} left out of the rules; the marked ones in the Library say why. {2} skipped (already here or unreadable).</value></data>
+  <data name="Campaign.Library.ImportedLeftOut" xml:space="preserve"><value>Imported {0, plural, one{# entry} other{# entries}}. {1, plural, one{# condition is} other{# conditions are}} left out of the rules; the marked ones in the Library say why.</value></data>
   <data name="Campaign.Library.Imported" xml:space="preserve"><value>Imported {0, plural, one{# entry} other{# entries}}. Entries that already existed here were skipped.</value></data>
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>There is no homebrew to export yet.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>Exported {0} entries. Drop the zip into a content folder to load it as a pack.</value></data>
@@ -1402,6 +1404,7 @@
   <data name="Campaign.Issues.Recheck.See" xml:space="preserve"><value>See the issues</value></data>
   <data name="Campaign.Conditions.None" xml:space="preserve"><value>No conditions listed.</value></data>
   <data name="Campaign.Conditions.Gone" xml:space="preserve"><value>no longer in the rules</value></data>
+  <data name="Campaign.Conditions.Full" xml:space="preserve"><value>A list holds at most {0} conditions. Remove one to add another.</value></data>
   <data name="Campaign.Conditions.Remove" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Campaign.Conditions.Pick" xml:space="preserve"><value>Condition</value></data>
   <data name="Campaign.Conditions.PickNone" xml:space="preserve"><value>Choose a condition</value></data>

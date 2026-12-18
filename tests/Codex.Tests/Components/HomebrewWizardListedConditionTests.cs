@@ -32,6 +32,7 @@ public class HomebrewWizardListedConditionTests : ComponentTestBase
     private readonly List<ActorDocument> _inPlay = new();
     private readonly CampaignDocument _campaign = new() { Id = "c1", SystemId = "srd5e", Name = "Salt", OwnerId = "dm" };
     private readonly RegionDocument _region = new() { Id = "r1", CampaignId = "c1", Name = "Vale" };
+    private readonly List<Flash> _flashes = new();
     private HomebrewEntryDocument _entry = null!;
 
     private IRenderedComponent<HomebrewWizard> Open()
@@ -75,7 +76,7 @@ public class HomebrewWizardListedConditionTests : ComponentTestBase
             Actors = [],
             AllActors = [],
             ReloadAsync = () => Task.CompletedTask,
-            Notify = _ => { },
+            Notify = flash => { lock (_flashes) _flashes.Add(flash); },
             AccessChangedAsync = () => Task.CompletedTask
         };
         var cut = Render<HomebrewWizard>(p => p.AddCascadingValue(context));
@@ -108,6 +109,30 @@ public class HomebrewWizardListedConditionTests : ComponentTestBase
         // The rest of each list stays.
         Assert.Equal(new[] { "Prone" }, _region.Locations.Single(l => l.Id == "cellar").Conditions);
         Assert.Equal(new[] { "Prone" }, _region.Locations.Single(l => l.Id == "attic").Conditions);
+    }
+
+    [Fact]
+    public void ASweepThatFails_AfterTheDelete_StillClosesTheForm_AndSaysWhereItIsStillListed()
+    {
+        var cut = Open();
+        _regionRepo.RemoveListedConditionAsync(Arg.Any<string>(), Arg.Any<string>()).Returns<Task<int>>(_ => throw new InvalidOperationException("db down"));
+
+        PressDelete(cut);
+        cut.WaitForElement("[data-testid=confirm-accept]", Patience).Click();
+
+        cut.WaitForAssertion(() => _homebrew.Received(1).TryDeleteAsync("doc1", Arg.Any<CampaignAccess>()), Patience);
+        // The entry is gone and the form is closed; the GM is told, with the names, that the lists still hold it.
+        cut.WaitForAssertion(() =>
+        {
+            Flash flash;
+            lock (_flashes) flash = Assert.Single(_flashes);
+            Assert.Equal(FlashTone.Error, flash.Tone);
+            Assert.Contains("still listed", flash.Text);
+            Assert.Contains("Cellar", flash.Text);
+            Assert.Contains("Ambush", flash.Text);
+        }, Patience);
+        Assert.Empty(cut.FindAll("[data-testid=confirm-accept]"));
+        Assert.Contains("homebrew:fairy-curse", Listing());
     }
 
     [Fact]

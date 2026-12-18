@@ -383,7 +383,11 @@ public sealed partial class WorldBuilderService
             foreach (var edit in replacing)
             {
                 WorldBundle.ParseTarget(edit.Target!, out var placeId);
-                if (places.FirstOrDefault(p => p.Id == placeId) is { } stored) edit.ConditionsBefore = ConditionLists.Describe(system, stored.Conditions);
+                if (places.FirstOrDefault(p => p.Id == placeId) is { } stored)
+                {
+                    edit.ConditionsBefore = ConditionLists.Describe(system, stored.Conditions);
+                    edit.ConditionsBeforeItems = (stored.Conditions ?? new List<string>()).ToList();
+                }
             }
         }
 
@@ -396,7 +400,7 @@ public sealed partial class WorldBuilderService
                 if (!key.StartsWith(type.Type + "/", StringComparison.OrdinalIgnoreCase)) continue;
                 var entryId = key[(key.IndexOf('/') + 1)..];
                 var found = system!.CampaignConditions.FirstOrDefault(c => CampaignConditions.SameId(c.EntryId, entryId));
-                if (found == null || await conditions.ListedByEntryAsync(access, found.EntryId) is not { Any: true } listed) continue;
+                if (found == null || await conditions.ListedByEntryAsync(access, entryId, type.Type) is not { Any: true } listed) continue;
                 removal.TakenOffNames = listed.Places.Concat(listed.Encounters).ToList();
             }
         }

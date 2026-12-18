@@ -106,8 +106,8 @@ public class SceneSuggestionTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Single(sent), Patience);
         var pressed = Assert.IsType<AddStatusEffectCommand>(sent[0]);
         var typed = await TypedAsync(cut, sent, Chill);
-        Assert.Equal((typed.EffectId, typed.Rounds, typed.Expiry, typed.EndsAt, typed.UseDefaultEnding, typed.Reason, typed.HeldBy),
-            (pressed.EffectId, pressed.Rounds, pressed.Expiry, pressed.EndsAt, pressed.UseDefaultEnding, pressed.Reason, pressed.HeldBy));
+        Assert.Equal((typed.EffectId, typed.Rounds, typed.Expiry, typed.EndsAt, typed.Reason, typed.HeldBy),
+            (pressed.EffectId, pressed.Rounds, pressed.Expiry, pressed.EndsAt, pressed.Reason, pressed.HeldBy));
         Assert.Equal(new EffectEnd("Long Rest", 1), pressed.EndsAt);
         Assert.Equal(("a1", "a1", string.Empty), (pressed.ActorId, pressed.AnchorActorId, pressed.SourceId));
         var flash = Assert.Single(flashes);
@@ -129,7 +129,7 @@ public class SceneSuggestionTests : ComponentTestBase
             cut.WaitForAssertion(() => Assert.Single(sent), Patience);
             var pressed = Assert.IsType<AddStatusEffectCommand>(sent[0]);
             var typed = await TypedAsync(cut, sent, name);
-            Assert.Equal((typed.EffectId, typed.Rounds, typed.Expiry, typed.EndsAt, typed.UseDefaultEnding), (pressed.EffectId, pressed.Rounds, pressed.Expiry, pressed.EndsAt, pressed.UseDefaultEnding));
+            Assert.Equal((typed.EffectId, typed.Rounds, typed.Expiry, typed.EndsAt), (pressed.EffectId, pressed.Rounds, pressed.Expiry, pressed.EndsAt));
         }
     }
 

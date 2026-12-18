@@ -45,7 +45,7 @@ public static class ConditionWords
 
     /// <summary>The campaign's own condition of this name (without regard to case), or null.</summary>
     public static CampaignConditionDefinition? CampaignNamed(SystemDefinition? system, string name) =>
-        system?.CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+        system?.FindCampaignCondition(name);
 
     /// <summary>Whether <paramref name="name"/> is one of the campaign's own conditions.</summary>
     public static bool IsCampaign(SystemDefinition? system, string name) => CampaignNamed(system, name) != null;

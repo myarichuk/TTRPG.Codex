@@ -138,16 +138,19 @@
                 }
             </datalist>
             @* Text that is no condition is still added, as a mark that changes nothing on the sheet; the GM may make it a real one, in a new tab so the live table stays. *@
-            @if (FreeText)
-            {
-                <div id="cond-free-hint-@ActorId" class="field-hint" data-testid="condition-free-hint">
-                    @L["Combat.FreeText.Hint"]
-                    @if (IsDm && ConditionsLibraryHref != null)
-                    {
-                        <a href="@MakeConditionHref" target="_blank" rel="noopener" data-testid="condition-make-campaign">@L["Combat.FreeText.Make"]<span class="visually-hidden"> @L["Combat.FreeText.NewTab"]</span></a>
-                    }
-                </div>
-            }
+            @* The hint appears while the GM types, with focus in the field: a polite live region that is always there says it once, and aria-describedby names it for the next visit. *@
+            <div aria-live="polite" aria-atomic="true" data-testid="condition-free-hint-live">
+                @if (FreeText)
+                {
+                    <div id="cond-free-hint-@ActorId" class="field-hint" data-testid="condition-free-hint">
+                        @L["Combat.FreeText.Hint"]
+                        @if (IsDm && ConditionsLibraryHref != null)
+                        {
+                            <a href="@MakeConditionHref" target="_blank" rel="noopener" data-testid="condition-make-campaign">@L["Combat.FreeText.Make"]<span class="visually-hidden"> @L["Combat.FreeText.NewTab"]</span></a>
+                        }
+                    </div>
+                }
+            </div>
         </div>
         @* How long it lasts, in one control: for rounds, until a rest or moment of this creature's, or until removed. A valued condition lasts as long as its value, so it has none. *@
         @if (!ValuedChosen)
@@ -190,11 +193,11 @@
                     <input id="lasts-times-@ActorId" type="number" min="1" max="@CampaignConditions.MaxTimes" inputmode="numeric" class="field-input field-sm cond-lasts-times" data-testid="condition-times-input"
                            value="@timesText" aria-describedby="@(timesInvalid ? $"lasts-times-hint-{ActorId} lasts-times-error-{ActorId}" : $"lasts-times-hint-{ActorId}")" aria-invalid="@(timesInvalid ? "true" : null)"
                            @oninput="e => { lastsTouched = true; timesInvalid = false; timesText = e.Value?.ToString() ?? string.Empty; }" />
-                    <div id="lasts-times-hint-@ActorId" class="field-hint">@L["Combat.Lasts.TimesHint"]</div>
+                    <div id="lasts-times-hint-@ActorId" class="field-hint">@L["Combat.Lasts.TimesHint", CampaignConditions.MaxTimes]</div>
                     @* What is shown is what is sent: an out-of-range or blank count is not clamped behind the GM's back, Add refuses and says so here. *@
                     @if (timesInvalid)
                     {
-                        <div id="lasts-times-error-@ActorId" class="field-error" role="alert" data-testid="condition-times-error">@L["Combat.Lasts.TimesError"]</div>
+                        <div id="lasts-times-error-@ActorId" class="field-error" role="alert" data-testid="condition-times-error">@L["Combat.Lasts.TimesError", CampaignConditions.MaxTimes]</div>
                     }
                 </div>
             }
@@ -426,14 +429,14 @@
     private IReadOnlyList<SceneSuggestion> Suggestions => IsDm ? SceneConditions.Suggest(Definition, Scene) : Array.Empty<SceneSuggestion>();
 
     /// <summary>What the Lasts control would send for <paramref name="effectId"/> if it were left at its default (what <see cref="ResetLasts"/> sets and <see cref="LastsToSend"/> then sends), without
-    /// touching the control: today's one round to the end of the turn for a book condition or spell effect; for a campaign condition its own ending (the entry's moment whole, its rounds with the flag,
-    /// or until removed when it has none).</summary>
-    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt, bool UseDefault) DefaultLasts(string effectId)
+    /// touching the control: today's one round to the end of the turn for a book condition or spell effect; for a campaign condition its own ending (the entry's moment whole, its rounds and turn
+    /// boundary, or until removed when it has none). Always sent as what it is: the table is never asked to look the entry up.</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt) DefaultLasts(string effectId)
     {
-        if (ConditionWords.CampaignNamed(Definition, effectId) is not { } campaign) return (1, EffectExpiry.EndOfTurn, null, false);
-        if (campaign.Ends is { Moment: { Length: > 0 } moment } ends) return (0, EffectExpiry.EndOfTurn, new EffectEnd(SystemMoments.Find(Definition, moment)?.Key ?? moment, ends.Times ?? 1), false);
-        if (campaign.Ends is { Rounds: > 0 } byRounds) return (byRounds.Rounds!.Value, ExpiryOf(byRounds), null, true);
-        return (0, EffectExpiry.EndOfTurn, null, false);
+        if (ConditionWords.CampaignNamed(Definition, effectId) is not { } campaign) return (1, EffectExpiry.EndOfTurn, null);
+        if (campaign.Ends is { Moment: { Length: > 0 } moment } ends) return (0, EffectExpiry.EndOfTurn, new EffectEnd(SystemMoments.Find(Definition, moment)?.Key ?? moment, ends.Times ?? 1));
+        if (campaign.Ends is { Rounds: > 0 } byRounds) return (byRounds.Rounds!.Value, ExpiryOf(byRounds), null);
+        return (0, EffectExpiry.EndOfTurn, null);
     }
 
     /// <summary>A press on "Suggested here": a valued condition is raised by one; any other is added with its default ending, exactly as the field's Add would with the control untouched. The flash says which.</summary>
@@ -447,8 +450,8 @@
             return;
         }
 
-        var (sendRounds, sendExpiry, endsAt, useDefault) = DefaultLasts(suggestion.Name);
-        await Send(new AddStatusEffectCommand(ActorId, suggestion.Name, NoSource, sendRounds, sendExpiry, ActorId, null, null, endsAt, useDefault));
+        var (sendRounds, sendExpiry, endsAt) = DefaultLasts(suggestion.Name);
+        await Send(new AddStatusEffectCommand(ActorId, suggestion.Name, NoSource, sendRounds, sendExpiry, ActorId, null, null, endsAt));
         await OnMessage.InvokeAsync(Flash.Info(L["Combat.Scene.Added", ConditionWords.Isolate(shown), ConditionWords.Isolate(Name)]));
     }
 
@@ -490,19 +493,18 @@
     }
 
     /// <summary>What "Lasts" sends for <paramref name="effectId"/>: always the rounds and turn boundary it shows (rounds 0 for a moment or until removed). A moment is always sent
-    /// whole (<see cref="EffectEnd"/>, the entry's own or the GM's), never left to the table's copy of the entry, so a stale page cannot make the table apply another ending. The flag is
-    /// for the entry's own rounds only, where the rounds and turn are sent as well. Until removed sends rounds 0 and no flag.</summary>
-    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt, bool UseDefault) LastsToSend(string effectId)
+    /// whole (<see cref="EffectEnd"/>, the entry's own or the GM's), never left to the table's copy of the entry, so a stale page cannot make the table apply another ending. Nothing else is asked
+    /// of the table: what the GM saw is what is sent. Until removed sends rounds 0.</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt) LastsToSend()
     {
-        var entry = DefaultEnding(effectId);
         switch (lasting)
         {
             case Lasting.Moment:
-                return (0, expiry, new EffectEnd(lastsMoment, lastsTimes), false);
+                return (0, expiry, new EffectEnd(lastsMoment, lastsTimes));
             case Lasting.Removed:
-                return (0, expiry, null, false);
+                return (0, expiry, null);
             default:
-                return (rounds, expiry, null, entry is { Rounds: > 0 } byRounds && rounds == byRounds.Rounds && expiry == ExpiryOf(byRounds));
+                return (rounds, expiry, null);
         }
     }
 
@@ -602,7 +604,7 @@
         var holder = heldBy;
         // Why it was set ("Fairy curse"): optional, one short line; the command cleans it again.
         var reason = SheetConditions.CleanReason(conditionReason);
-        var (sendRounds, sendExpiry, endsAt, useDefault) = LastsToSend(effectId);
+        var (sendRounds, sendExpiry, endsAt) = LastsToSend();
         condition = string.Empty;
         heldBy = string.Empty;
         conditionReason = string.Empty;
@@ -626,8 +628,7 @@
             return;
         }
 
-        // Always the rounds and turn boundary "Lasts" shows. A moment chosen is EndsAt; the flag is on top, only where the control was left at the entry's own ending, because the runtime
-        // takes the entry's ending in place of Rounds when it is set (so a stale rounds field could not otherwise give a campaign condition a one-round status).
-        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, sendRounds, sendExpiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason, endsAt, useDefault));
+        // Exactly what "Lasts" shows: the rounds and turn boundary, or the moment as EndsAt. The table takes nothing from its own copy of the entry.
+        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, sendRounds, sendExpiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason, endsAt));
     }
 }
