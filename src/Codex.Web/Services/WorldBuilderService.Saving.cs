@@ -75,6 +75,13 @@ public sealed partial class WorldBuilderService
 
         IEnumerable<WorldDraft> Pending(string step) => Kept(bundle).Where(d => !d.SavedAs.ContainsKey(step));
 
+        // Every condition is checked before anything is stored, so a bundle known to be bad does not half-apply. (Each is checked again right before its own save, for a race.)
+        var toCheck = Kept(bundle).Where(d => d.Kind == DraftKinds.Edit || (d.Kind == DraftKinds.Homebrew && !d.SavedAs.ContainsKey("homebrew")));
+        if (await ConditionProblemsAsync(campaign, await SystemOfAsync(campaign), toCheck) is { Count: > 0 } refusals)
+        {
+            throw ConditionRefused(refusals[0].Draft.Name, refusals.Where(p => p.Draft == refusals[0].Draft).Select(p => p.Problem));
+        }
+
         var pages = new List<WikiPageDocument>();
         var newPages = Pending(PageStep).Where(d => DraftKinds.IsPage(d.Kind)).ToList();
         if (newPages.Count > 0)
@@ -122,6 +129,7 @@ public sealed partial class WorldBuilderService
                 AuthorUserId = access.UserId,
                 ImportedFrom = draft.ImportedFrom
             };
+            await CheckConditionAsync(campaign, system, entry, editing: false);
             if (!await homebrew.TrySaveAsync(entry, access))
             {
                 throw new LocalizedException("WorldBuilder.Error.OnlyDm");
@@ -340,6 +348,22 @@ public sealed partial class WorldBuilderService
         return new WorldEdit(target, id, draft.Name, draft.SharedWithPlayers, draft.Remove, draft.Body != null);
     }
 
+    /// <summary>The check of docs/CAMPAIGN_CONDITIONS_DESIGN.md, 5.4, again right before a condition is stored: the repository saves what it is given, and the campaign may have changed since the
+    /// proposal was checked (a condition made meanwhile, one saved earlier in this very apply). The first problem is refused, in the reader's words, with the names isolated. An entry
+    /// of any other type, or a builder with no conditions service, is not checked here.</summary>
+    private async Task CheckConditionAsync(CampaignDocument campaign, SystemDefinition? system, HomebrewEntryDocument entry, bool editing)
+    {
+        if (conditions == null || system == null || CampaignConditions.TypeOf(system) is not { } type || !string.Equals(type.Type, entry.Type, StringComparison.OrdinalIgnoreCase)) return;
+        if ((await conditions.CheckAsync(campaign, entry, editing)) is { Count: > 0 } problems) throw ConditionRefused(entry.Name, problems);
+    }
+
+    /// <summary>The refusal of a condition at save: its name, and every problem, in the reader's words with the names isolated.</summary>
+    private static LocalizedException ConditionRefused(string name, IEnumerable<CampaignConditionProblem> problems)
+    {
+        var said = Localizer.For(Lang);
+        return new LocalizedException("WorldBuilder.Error.ConditionRefused", CampaignConditionsService.HeldNames(new[] { name }), string.Join(" ", problems.Select(p => CampaignConditionsService.Say(said, p))));
+    }
+
     /// <summary>Replaces the text an edit targets with its complete new text. The text is the DM's to review beforehand, so a target
     /// that has gone since is an error rather than something to skip quietly.</summary>
     private async Task<WorldEdit> ApplyEditAsync(WorldDraft draft, WorldBundle bundle, CampaignDocument campaign, CampaignAccess access)
@@ -395,6 +419,7 @@ public sealed partial class WorldBuilderService
                     }
 
                     if (draft.Retag) entry.Tags = new List<string>(draft.Tags);
+                    await CheckConditionAsync(campaign, await SystemOfAsync(campaign), entry, editing: true);
                     if (!await homebrew.TrySaveAsync(entry, access)) throw new LocalizedException("WorldBuilder.Error.OnlyDm");
                     return new WorldEdit(target, $"{entry.Type}/{entry.EntryId}", entry.Name, entry.IsPublished);
                 }

@@ -1694,7 +1694,14 @@ public static class WorldBundleParser
         {
             foreach (var prop in values.EnumerateObject())
             {
-                if (!specs.TryGetValue(prop.Name, out var spec)) continue;
+                if (!specs.TryGetValue(prop.Name, out var spec))
+                {
+                    // A campaign condition has few keys and the model may well invent one ("duration"): it is told, not left to find its effect missing.
+                    if (specs.Values.Count(s => s.Type == FieldCoercion.AsWrittenType) >= Codex.Rules.CampaignConditions.ReservedKeys.Count)
+                        warnings.Add($"{label}: '{prop.Name}' is not a property of this type and was dropped; use only {string.Join(", ", Codex.Rules.CampaignConditions.ReservedKeys)}.");
+                    continue;
+                }
+
                 var value = FieldCoercion.Coerce(prop.Value, spec, canonical == null ? null : v => canonical(spec.Key, v));
                 if (value != null)
                 {
