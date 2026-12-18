@@ -186,4 +186,93 @@
   <data name="Wizard.Hazard.Problem.DamageCount" xml:space="preserve"><value>{0}a damage row has count '{1}'; it must be dice or a whole number.</value></data>
   <data name="Wizard.Hazard.Problem.ConditionNoName" xml:space="preserve"><value>{0}a condition row has no name.</value></data>
   <data name="Wizard.Hazard.Problem.ConditionUnknown" xml:space="preserve"><value>{0}condition '{1}' is not one of the system's conditions.</value></data>
+  <data name="Wizard.Condition.Step.Effects" xml:space="preserve"><value>What it does</value></data>
+  <data name="Wizard.Condition.Step.Brings" xml:space="preserve"><value>What it brings</value></data>
+  <data name="Wizard.Condition.Step.Ends" xml:space="preserve"><value>How it ends</value></data>
+  <data name="Wizard.Condition.Intro.Effects" xml:space="preserve"><value>What changes while a creature has it, and whether it has a value. An effect is only offered if this system's sheet can apply it.</value></data>
+  <data name="Wizard.Condition.Intro.Brings" xml:space="preserve"><value>Other conditions and effects of this system that come with it.</value></data>
+  <data name="Wizard.Condition.Intro.Ends" xml:space="preserve"><value>When it goes away by itself. The GM can always end it early.</value></data>
+  <data name="Wizard.Condition.Sum.Effects" xml:space="preserve"><value>{0, plural, one{# effect} other{# effects}}</value></data>
+  <data name="Wizard.Condition.Sum.NoEffects" xml:space="preserve"><value>no effects (text only)</value></data>
+  <data name="Wizard.Condition.Sum.Brings" xml:space="preserve"><value>{0, plural, =0{brings nothing} one{brings # condition} other{brings # conditions}}</value></data>
+  <data name="Wizard.Condition.Checks" xml:space="preserve"><value>Fix these before saving</value></data>
+  <data name="Wizard.Condition.Blocked" xml:space="preserve"><value>This condition cannot be saved yet. {0}</value></data>
+  <data name="Wizard.Condition.Form.OnlyWhatApplies" xml:space="preserve"><value>Only effects this system's sheet can apply are offered here.</value></data>
+  <data name="Wizard.Condition.Form.NoTargets" xml:space="preserve"><value>This system's sheet has no numbers a condition can change. Here a condition is its text, an ending and what it brings.</value></data>
+  <data name="Wizard.Condition.Form.ModifierN" xml:space="preserve"><value>Modifier {0}</value></data>
+  <data name="Wizard.Condition.Form.Group.Rules" xml:space="preserve"><value>Numbers and rolls</value></data>
+  <data name="Wizard.Condition.Form.Group.Kinds" xml:space="preserve"><value>Values and tracks</value></data>
+  <data name="Wizard.Condition.Form.ValueLegend" xml:space="preserve"><value>Value</value></data>
+  <data name="Wizard.Condition.Form.Valued" xml:space="preserve"><value>It has a value</value></data>
+  <data name="Wizard.Condition.Form.ValuedHint" xml:space="preserve"><value>A value counts up and down (1, 2, 3) instead of being on or off. A modifier's amount may use value, such as -value.</value></data>
+  <data name="Wizard.Condition.Form.Max" xml:space="preserve"><value>Highest value</value></data>
+  <data name="Wizard.Condition.Form.MaxHint" xml:space="preserve"><value>A number. Leave it empty for no limit.</value></data>
+  <data name="Wizard.Condition.Form.StepsDown" xml:space="preserve"><value>Steps down by itself</value></data>
+  <data name="Wizard.Condition.Form.StepsBy" xml:space="preserve"><value>Steps down by</value></data>
+  <data name="Wizard.Condition.Form.StepsWhen" xml:space="preserve"><value>When</value></data>
+  <data name="Wizard.Condition.Form.Turn.End" xml:space="preserve"><value>At the end of each turn</value></data>
+  <data name="Wizard.Condition.Form.Turn.Start" xml:space="preserve"><value>At the start of each turn</value></data>
+  <data name="Wizard.Condition.Form.BringsHint" xml:space="preserve"><value>Conditions and effects of this system that come with this one. Each is held while this one is.</value></data>
+  <data name="Wizard.Condition.Form.BringsN" xml:space="preserve"><value>Brought condition {0}</value></data>
+  <data name="Wizard.Condition.Form.BringsCondition" xml:space="preserve"><value>Condition or effect</value></data>
+  <data name="Wizard.Condition.Form.BringsOf" xml:space="preserve"><value>Brought condition {0}: which one</value></data>
+  <data name="Wizard.Condition.Form.BringsValue" xml:space="preserve"><value>Value</value></data>
+  <data name="Wizard.Condition.Form.Stays" xml:space="preserve"><value>Stays when this ends</value></data>
+  <data name="Wizard.Condition.Form.RemoveBrings" xml:space="preserve"><value>Remove brought condition {0}</value></data>
+  <data name="Wizard.Condition.Form.AddBrings" xml:space="preserve"><value>Add a condition it brings</value></data>
+  <data name="Wizard.Condition.Form.EndsValued" xml:space="preserve"><value>It ends when its value reaches 0.</value></data>
+  <data name="Wizard.Condition.Form.RemoveEnding" xml:space="preserve"><value>Remove the ending</value></data>
+  <data name="Wizard.Condition.Form.EndsLegend" xml:space="preserve"><value>It ends</value></data>
+  <data name="Wizard.Condition.Form.EndsRounds" xml:space="preserve"><value>After a number of rounds</value></data>
+  <data name="Wizard.Condition.Form.Rounds" xml:space="preserve"><value>Rounds</value></data>
+  <data name="Wizard.Condition.Form.RoundsHint" xml:space="preserve"><value>A whole number from 1 to {0}.</value></data>
+  <data name="Wizard.Condition.Form.CountedAt" xml:space="preserve"><value>Counted at</value></data>
+  <data name="Wizard.Condition.Form.EndsMoment" xml:space="preserve"><value>At the creature's next rest or moment</value></data>
+  <data name="Wizard.Condition.Form.Moment" xml:space="preserve"><value>Rest or moment</value></data>
+  <data name="Wizard.Condition.Form.Times" xml:space="preserve"><value>Times</value></data>
+  <data name="Wizard.Condition.Form.TimesHint" xml:space="preserve"><value>How many times it must come, 1 to {0}. Leave it empty for the next one.</value></data>
+  <data name="Wizard.Condition.Form.EndsRemoved" xml:space="preserve"><value>When someone removes it</value></data>
+  <data name="Wizard.Condition.Card.Does" xml:space="preserve"><value>What it does</value></data>
+  <data name="Wizard.Condition.Card.DoesNothing" xml:space="preserve"><value>It changes nothing on the sheet.</value></data>
+  <data name="Wizard.Condition.Card.Ends" xml:space="preserve"><value>How it ends</value></data>
+  <data name="Wizard.Condition.Card.LeftOut" xml:space="preserve"><value>Left out of the table's rules</value></data>
+  <data name="Wizard.Condition.Card.LeftOutHint" xml:space="preserve"><value>No creature can hold this condition until this is put right.</value></data>
+  <data name="Wizard.Condition.Words.UntilMoment" xml:space="preserve"><value>Until the creature's next {0}</value></data>
+  <data name="Wizard.Condition.Words.UntilMomentTimes" xml:space="preserve"><value>Until the creature's {0}, which must come {1, plural, one{# time} other{# times}}</value></data>
+  <data name="Wizard.Condition.NameEmpty" xml:space="preserve"><value>A condition needs a name.</value></data>
+  <data name="Wizard.Condition.NameTooLong" xml:space="preserve"><value>The name '{0}' is longer than {1} characters.</value></data>
+  <data name="Wizard.Condition.NameClashBook" xml:space="preserve"><value>'{0}' is already a condition or effect of this system; a campaign condition needs a name of its own.</value></data>
+  <data name="Wizard.Condition.NameClashVitals" xml:space="preserve"><value>'{0}' is a name the rules of this system use for a condition (dead, stable, concentrating, down or exhaustion); a campaign condition needs a name of its own.</value></data>
+  <data name="Wizard.Condition.NameClashTranslation" xml:space="preserve"><value>'{0}' is what {2} calls '{1}'; a campaign condition needs a name of its own.</value></data>
+  <data name="Wizard.Condition.NameClashCampaign" xml:space="preserve"><value>'{0}' is already a condition of this campaign; each needs a name of its own.</value></data>
+  <data name="Wizard.Condition.IdEmpty" xml:space="preserve"><value>A condition needs an id of its own.</value></data>
+  <data name="Wizard.Condition.IdTaken" xml:space="preserve"><value>Another condition of this campaign already has the id '{0}'; each needs an id of its own.</value></data>
+  <data name="Wizard.Condition.ModifierShape" xml:space="preserve"><value>'modifiers' is a list of {{ target, amount, type }}; '{0}' is not one.</value></data>
+  <data name="Wizard.Condition.ModifierKey" xml:space="preserve"><value>A modifier is written as {{ target, amount, type }}; '{0}' is not part of it.</value></data>
+  <data name="Wizard.Condition.TargetEmpty" xml:space="preserve"><value>A modifier needs a target.</value></data>
+  <data name="Wizard.Condition.TargetUnknown" xml:space="preserve"><value>'{0}' is not a number this system's sheet has, so the effect would do nothing.</value></data>
+  <data name="Wizard.Condition.AmountEmpty" xml:space="preserve"><value>A modifier needs an amount.</value></data>
+  <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>'{0}' cannot be read: {1}</value></data>
+  <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>'{0}' reads value, but this condition has no value.</value></data>
+  <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>'{0}' is dice, but no roll of the sheet rules reads '{1}' as dice, so it would count for nothing.</value></data>
+  <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>'{0}' is not one of this system's modifier types.</value></data>
+  <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.</value></data>
+  <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>A campaign has no calendar yet, so 'ends' cannot take '{0}'. Use rounds, or a moment such as a rest.</value></data>
+  <data name="Wizard.Condition.EndsKind" xml:space="preserve"><value>'ends' needs exactly one of rounds or moment.</value></data>
+  <data name="Wizard.Condition.EndsRounds" xml:space="preserve"><value>Rounds run from 1 to 100 and are whole, not '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsTimes" xml:space="preserve"><value>'times' is a whole number from 1 to 30, not '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsTimesMoment" xml:space="preserve"><value>'times' counts a moment: it goes with 'moment', not with rounds.</value></data>
+  <data name="Wizard.Condition.EndsTurn" xml:space="preserve"><value>'turn' is end or start, not '{0}'.</value></data>
+  <data name="Wizard.Condition.EndsTurnMoment" xml:space="preserve"><value>'turn' goes with rounds; an ending at a moment has none.</value></data>
+  <data name="Wizard.Condition.EndsMoment" xml:space="preserve"><value>'{0}' is not a rest or a moment this system declares.</value></data>
+  <data name="Wizard.Condition.EndsOnValued" xml:space="preserve"><value>A valued condition has no 'ends': its value is its ending (value.decrease steps it down by itself).</value></data>
+  <data name="Wizard.Condition.ValueShape" xml:space="preserve"><value>'value' is written as {{ max, decrease: {{ on, by }} }}; '{0}' is not part of it.</value></data>
+  <data name="Wizard.Condition.ValueKeyWritten" xml:space="preserve"><value>A campaign condition's value key is not written: the app gives it one of its own.</value></data>
+  <data name="Wizard.Condition.ImpliesShape" xml:space="preserve"><value>An implied condition is a name or {{ condition, value, stays }}; '{0}' is not part of it.</value></data>
+  <data name="Wizard.Condition.ImpliesCampaign" xml:space="preserve"><value>'{0}' is a campaign condition; a campaign condition may imply only a condition or an effect of the system.</value></data>
+  <data name="Wizard.Condition.ImpliesUnknown" xml:space="preserve"><value>'{0}' is not a condition or an effect of this system that a campaign condition may imply.</value></data>
+  <data name="Wizard.Condition.ImpliesValue" xml:space="preserve"><value>Implying '{0}' cannot set a value: it has no value of its own, or it is the exhaustion level.</value></data>
+  <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>A condition has at most {1} modifiers, not {0}.</value></data>
+  <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>A condition implies at most {1} conditions, not {0}.</value></data>
+  <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
 </root>

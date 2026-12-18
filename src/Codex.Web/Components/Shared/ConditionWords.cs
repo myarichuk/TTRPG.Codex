@@ -100,9 +100,27 @@ public static class ConditionWords
     /// <summary>How the condition ends, in a sentence. A valued condition steps down by its <c>decrease</c> (or lasts until lowered). A status counts what it holds: the moment it waits for
     /// first (<see cref="LiveEnding.EndsAt"/>), else its rounds left, else nothing (until removed). With no status the entry's default is told: a moment, or rounds (not on a
     /// sheet's list, which keeps no count of them), or until removed.</summary>
-    public static string Ending(Localizer L, SystemDefinition? system, string name, LiveEnding? live, string creature, bool onSheetList = false)
+    public static string Ending(Localizer L, SystemDefinition? system, string name, LiveEnding? live, string creature, bool onSheetList = false) =>
+        EndingOf(L, system, system == null ? null : SheetConditions.EffectOf(system, name)?.Effect, CampaignNamed(system, name), live, creature, onSheetList);
+
+    /// <summary>The words of a campaign condition that is not (yet) in a definition: a draft in the homebrew form, or an entry the merge left out. Its effects and its ending as
+    /// the entry writes them (<see cref="CampaignConditions.Read"/>), with no creature: a moment reads "Until the creature's next Long Rest". A modifier with no target or no
+    /// amount, and an implied condition with no name, are rows still being filled in and are left out.</summary>
+    public static ConditionWordLines Preview(Localizer L, SystemDefinition? system, ContentEntry entry)
     {
-        var effect = system == null ? null : SheetConditions.EffectOf(system, name)?.Effect;
+        var read = CampaignConditions.Read(entry);
+        var effect = new ConditionEffectDefinition
+        {
+            Modifiers = read.Effect.Modifiers.Where(m => m.Target.Length > 0 && m.Amount.Trim().Length > 0).ToList(),
+            Value = read.Effect.Value,
+            Implies = read.Effect.Implies.Where(i => i.Condition.Length > 0).ToList()
+        };
+        return new ConditionWordLines(read.Definition.Description, system == null ? Array.Empty<string>() : Effects(L, system, effect), EndingOf(L, system, effect, read.Definition, null, string.Empty));
+    }
+
+    /// <summary><see cref="Ending"/> for an effect and a definition the caller already holds.</summary>
+    public static string EndingOf(Localizer L, SystemDefinition? system, ConditionEffectDefinition? effect, CampaignConditionDefinition? campaign, LiveEnding? live, string creature, bool onSheetList = false)
+    {
         if (effect?.Value is { } valued)
         {
             if (valued.Decrease is not { } decrease) return L["Combat.Lasts.UntilRemoved"];
@@ -118,7 +136,7 @@ public static class ConditionWords
         if (live?.EndsAt is { } end) return Moment(L, system, creature, end.Moment, end.Times);
         if (live != null) return live.IsIndefinite ? L["Combat.Lasts.UntilRemoved"] : L["Combat.Words.RoundsLeft", live.RoundsRemaining];
 
-        if (CampaignNamed(system, name)?.Ends is { } ends)
+        if (campaign?.Ends is { } ends)
         {
             if (!string.IsNullOrWhiteSpace(ends.Moment)) return Moment(L, system, creature, ends.Moment, ends.Times ?? 1);
             if (!onSheetList && ends.Rounds is > 0 and var rounds) return L[string.Equals(ends.Turn, "start", StringComparison.OrdinalIgnoreCase) ? "Combat.EffectEndsStart" : "Combat.EffectEndsEnd", rounds];
@@ -135,8 +153,10 @@ public static class ConditionWords
     /// <summary>"It lasts until Ash's next Long Rest.": the same words the log writes when the status is added (<c>Status.UntilMoment</c>, and <c>Status.UntilMomentTimes</c> above one time).</summary>
     public static string Moment(Localizer L, SystemDefinition? system, string creature, string moment, int times)
     {
-        var who = Isolate(creature);
         var label = MomentIsolated(L, system, moment);
+        // No creature (the form's preview, the Library's card): "the creature's", in words of its own.
+        if (creature.Length == 0) return times > 1 ? L["Wizard.Condition.Words.UntilMomentTimes", label, times] : L["Wizard.Condition.Words.UntilMoment", label];
+        var who = Isolate(creature);
         return times > 1 ? L["Event.Status.UntilMomentTimes", who, label, times] : L["Event.Status.UntilMoment", who, label];
     }
 

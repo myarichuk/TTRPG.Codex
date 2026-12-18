@@ -98,7 +98,8 @@
         <div class="col-lg-7 library-detail-col phone-sheet">
             <SheetBar Title="@selected.Entry.Name" CloseHref="@CloseHref" CloseLabel="@L["Library.Browser.CloseDetail"]" />
             <div class="panel" id="@detailId" tabindex="-1" data-testid="library-detail">
-                <EntryDetail Item="selected" Type="@TypeDefinition(selected.Entry.Type)" ForDm="@(Access is { IsDm: true })" Art="@(DetailArt?.Invoke(selected))">
+                <EntryDetail Item="selected" Type="@TypeDefinition(selected.Entry.Type)" ForDm="@(Access is { IsDm: true })" Art="@(DetailArt?.Invoke(selected))"
+                             ConditionSystem="conditionSystem" LeftOut="leftOut">
                     <Actions>
                         @if (DetailActions != null)
                         {
@@ -166,6 +167,8 @@
     private List<ContentTypeDefinition> types = new();
     private List<LibraryItem> results = new();
     private LibraryItem? selected;
+    private SystemDefinition? conditionSystem;
+    private IReadOnlyList<CampaignConditionProblem>? leftOut;
     private string? selectedType;
     private string query = string.Empty;
     private bool loading = true;
@@ -196,6 +199,25 @@
         if (RouteType != null && RouteId != null)
         {
             selected = await GetAsync(RouteType, RouteId);
+        }
+
+        await LoadConditionAsync();
+    }
+
+    // What the card of a campaign condition needs (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 7.2): the campaign's system with its conditions merged, in the reader's language, and, for the GM only,
+    // why the merge left this one out. A pack's entry of the type is a book condition's text: nothing is loaded for it.
+    private async Task LoadConditionAsync()
+    {
+        conditionSystem = null;
+        leftOut = null;
+        if (selected is not { IsHomebrew: true } || Campaign == null || Access == null || Library.Conditions is not { } conditions) return;
+        if (TypeDefinition(selected.Entry.Type) is not { CampaignConditions: true }) return;
+
+        conditionSystem = await conditions.LocalizedAsync(Campaign, L.Culture.Name);
+        if (Access.IsDm)
+        {
+            var entryId = selected.Entry.Id;
+            leftOut = (await conditions.LeftOutAsync(Campaign)).Where(p => CampaignConditions.SameId(p.EntryId, entryId)).ToList();
         }
     }
 

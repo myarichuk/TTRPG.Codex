@@ -75,7 +75,12 @@
                             </div>
                             <div>
                                 <label for="@(dialogId)-name" class="field-label">@L["Wizard.Name"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
-                                <input id="@(dialogId)-name" class="field-input" value="@draft.Name" @oninput="e => draft.Name = e.Value?.ToString() ?? string.Empty" required maxlength="120" data-testid="homebrew-name" />
+                                @{
+                                    var nameError = IsCondition ? SayProblems(VisibleProblems.Where(p => p.Path == "name")) : null;
+                                }
+                                <input id="@(dialogId)-name" class="field-input" value="@draft.Name" @oninput="OnNameInput" @onchange="OnNameChangedAsync" required maxlength="120" data-testid="homebrew-name"
+                                       aria-invalid="@(nameError != null ? "true" : null)" aria-describedby="@(nameError != null ? dialogId + "-name-error" : null)" />
+                                <FieldError Id="@(dialogId + "-name-error")" Message="@nameError" TestId="condition-name-error" />
                             </div>
                             <div>
                                 <label for="@(dialogId)-tags" class="field-label">@L["Wizard.Tags"]</label>
@@ -128,6 +133,18 @@
                             </ul>
                             <p class="small-muted mb-0">@L["Wizard.ReviewNote"]</p>
                         </div>
+                        break;
+
+                    case "cond-effects":
+                        <ConditionStepForm Step="@ConditionStepForm.EffectsStep" System="Ctx.System" Values="draft.Properties" ValuesChanged="OnConditionValuesChanged" Problems="conditionProblems" />
+                        break;
+
+                    case "cond-brings":
+                        <ConditionStepForm Step="@ConditionStepForm.BringsStep" System="Ctx.System" Values="draft.Properties" ValuesChanged="OnConditionValuesChanged" Problems="conditionProblems" />
+                        break;
+
+                    case "cond-ends":
+                        <ConditionStepForm Step="@ConditionStepForm.EndsStep" System="Ctx.System" Values="draft.Properties" ValuesChanged="OnConditionValuesChanged" Problems="conditionProblems" />
                         break;
 
                     default:
@@ -202,11 +219,28 @@
                 }
                 @if (BasicsValid)
                 {
-                    <EntryDetail Item="PreviewItem" Type="TypeDef" ForDm="true" />
+                    <EntryDetail Item="PreviewItem" Type="TypeDef" ForDm="true" ConditionSystem="@(IsCondition ? Ctx.System : null)" />
                 }
                 else
                 {
                     <p class="small-muted mb-0">@L["Wizard.PreviewEmpty"]</p>
+                }
+
+                @* A campaign condition's checks, all of them: each is also said beside its field. An error stops the save. The region stays mounted so a screen reader announces what appears in it. *@
+                @if (IsCondition)
+                {
+                    <div class="mt-3" aria-live="polite" data-testid="condition-checks">
+                        @if (VisibleProblems.Any())
+                        {
+                            <h4 class="label-caps">@L["Wizard.Condition.Checks"]</h4>
+                            <ul data-testid="condition-problems">
+                                @foreach (var problem in VisibleProblems)
+                                {
+                                    <li>@DescribeProblem(problem)</li>
+                                }
+                            </ul>
+                        }
+                    </div>
                 }
             </aside>
 
@@ -277,6 +311,11 @@
         saving = false;
         snapshot = Snapshot();
         await LoadReferencesAsync();
+        openedAsCondition = IsCondition;
+        stashedKeys = null;
+        nameTouched = false;
+        conditionProblems = Array.Empty<CampaignConditionProblem>();
+        await RefreshProblemsAsync();
         current = startAt != null ? Math.Max(0, Steps.FindIndex(s => s.Key == startAt)) : 0;
         StateHasChanged();
         try
@@ -295,6 +334,26 @@
     private ContentTypeDefinition? TypeDef => draft == null ? null : types.FirstOrDefault(t => string.Equals(t.Type, draft.Type, StringComparison.OrdinalIgnoreCase));
     private bool IsCreature => TypeDef?.ActorBlueprint == true;
     private bool IsHazard => TypeDef?.Hazard != null;
+
+    // The type the system marks campaignConditions: its homebrew entries are the campaign's own conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md).
+    private bool IsCondition => TypeDef?.CampaignConditions == true;
+
+    // What the checks found in the entry as it stands: refreshed after each change, and asked for again before a save. Any of it stops the save.
+    private IReadOnlyList<CampaignConditionProblem> conditionProblems = Array.Empty<CampaignConditionProblem>();
+    private int checkTicket;
+
+    // Whether the entry came in as a campaign condition. Only then are its condition keys (modifiers, value, implies, ends) a condition's own, and only then do they go when it is saved as
+    // another type; an entry that came in as another type (a feat's modifiers) keeps what it had, whatever the condition form wrote while the type said condition.
+    private bool openedAsCondition;
+
+    // What an entry that did not come in as a condition held under those four keys when its type was changed to the condition's: put back when the type is changed away again.
+    private Dictionary<string, object>? stashedKeys;
+
+    // Whether the name field has been left or a save tried: "needs a name" is not said of a new, blank condition before that.
+    private bool nameTouched;
+
+    private IEnumerable<CampaignConditionProblem> VisibleProblems => conditionProblems.Where(p => nameTouched || p.Key != CampaignConditionProblems.NameEmpty);
+
     private bool BasicsValid => draft != null && !string.IsNullOrWhiteSpace(draft.Type) && !string.IsNullOrWhiteSpace(draft.Name);
 
     /// <summary>Basics, Description, one step per field category of the type, Art, Review.</summary>
@@ -307,6 +366,13 @@
                 new("basics", L["Wizard.Step.Basics"], "file-text", L["Wizard.Intro.Basics"]),
                 new("story", L["Wizard.Description"], "feather", IsCreature ? L["Wizard.Intro.StoryCreature"] : L["Wizard.Intro.Story"], LoreCategory)
             };
+
+            if (IsCondition)
+            {
+                steps.Add(new Step("cond-effects", L["Wizard.Condition.Step.Effects"], "sliders-horizontal", L["Wizard.Condition.Intro.Effects"]));
+                steps.Add(new Step("cond-brings", L["Wizard.Condition.Step.Brings"], "layers", L["Wizard.Condition.Intro.Brings"]));
+                steps.Add(new Step("cond-ends", L["Wizard.Condition.Step.Ends"], "refresh-cw", L["Wizard.Condition.Intro.Ends"]));
+            }
 
             var categories = (TypeDef?.Fields ?? new List<FieldDefinition>())
                 .Select(StepCategoryOf).Where(c => c != LoreCategory).Distinct().ToList();
@@ -417,6 +483,9 @@
         "story" => !string.IsNullOrWhiteSpace(draft?.Description),
         "art" => pendingArt != null || (!removeArt && draft?.HasArt == true),
         "review" => false,
+        "cond-effects" => draft != null && (draft.Properties.ContainsKey("modifiers") || draft.Properties.ContainsKey("value")),
+        "cond-brings" => draft != null && draft.Properties.ContainsKey("implies"),
+        "cond-ends" => draft != null && (draft.Properties.ContainsKey("ends") || draft.Properties.ContainsKey("value")),
         _ => StepSchema(step)?.Fields.Any(f => draft!.Properties.ContainsKey(f.Key)) == true
     };
 
@@ -428,9 +497,80 @@
             "basics" => BasicsValid ? L[draft.IsPublished ? "Wizard.Sum.Visible" : "Wizard.Sum.Draft", TypeDef?.Label ?? draft.Type] : L["Wizard.Sum.NeedBasics"],
             "story" => string.IsNullOrWhiteSpace(draft.Description) ? L["Wizard.Sum.NoDescription"] : L["Wizard.Sum.Words", draft.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length],
             "art" => pendingArt != null ? L["Wizard.Sum.NewImage"] : !removeArt && draft.HasArt ? L["Wizard.Sum.HasArt"] : L["Wizard.Sum.NoArt"],
+            "cond-effects" => ConditionEffectsSummary(),
+            "cond-brings" => L["Wizard.Condition.Sum.Brings", CampaignConditions.Read(draft.ToEntry()).Effect.Implies.Count],
+            "cond-ends" => ConditionWords.Preview(L, Ctx.System, draft.ToEntry()).Ending,
             _ => StepSchema(step) is { } s ? L["Wizard.Sum.Filled", s.Fields.Count(f => draft.Properties.ContainsKey(f.Key)), s.Fields.Count] : string.Empty
         };
     }
+
+    private string ConditionEffectsSummary()
+    {
+        var effect = CampaignConditions.Read(draft!.ToEntry()).Effect;
+        var count = effect.Modifiers.Count + (effect.Value != null ? 1 : 0);
+        return count > 0 ? L["Wizard.Condition.Sum.Effects", count] : L["Wizard.Condition.Sum.NoEffects"];
+    }
+
+    // ---- The condition's checks ----
+
+    private string? SayProblems(IEnumerable<CampaignConditionProblem> found)
+    {
+        var texts = found.Select(p => CampaignConditionsService.Say(L, p)).ToList();
+        return texts.Count == 0 ? null : string.Join(" ", texts);
+    }
+
+    /// <summary>A problem in the reader's words, with the row it is about in front of it ("Modifier 2: ...").</summary>
+    private string DescribeProblem(CampaignConditionProblem problem)
+    {
+        var text = CampaignConditionsService.Say(L, problem);
+        var row = RowOf(problem.Path, "modifiers") is { } modifier ? L["Wizard.Condition.Form.ModifierN", modifier + 1]
+            : RowOf(problem.Path, "implies") is { } implied ? L["Wizard.Condition.Form.BringsN", implied + 1]
+            : null;
+        return row == null ? text : $"{row}: {text}";
+    }
+
+    private static int? RowOf(string path, string list) =>
+        path.StartsWith(list + "[", StringComparison.Ordinal) && int.TryParse(path[(list.Length + 1)..].Split(']')[0], out var index) ? index : null;
+
+    /// <summary>The step that holds what the problem is about, so a refused save opens it.</summary>
+    private int StepOf(CampaignConditionProblem problem)
+    {
+        var key = problem.Path == "name" ? "basics"
+            : problem.Path.StartsWith("modifiers", StringComparison.Ordinal) || problem.Path.StartsWith("value", StringComparison.Ordinal) ? "cond-effects"
+            : problem.Path.StartsWith("implies", StringComparison.Ordinal) ? "cond-brings"
+            : problem.Path.StartsWith("ends", StringComparison.Ordinal) ? "cond-ends"
+            : "review";
+        var at = Steps.FindIndex(s => s.Key == key);
+        return at < 0 ? Steps.Count - 1 : at;
+    }
+
+    /// <summary>Asks the checks about the entry as it stands. It is checked as a new version of itself only if it came in as a campaign condition: an entry of another type that is
+    /// retyped into the condition's is a new condition, whose name and id are taken if a condition has them. Not asked when the type is not the condition's.</summary>
+    private async Task<IReadOnlyList<CampaignConditionProblem>> CheckConditionAsync() =>
+        draft == null || !IsCondition ? Array.Empty<CampaignConditionProblem>() : await ConditionSource.CheckAsync(Ctx.Campaign, draft, editing: !isNew && openedAsCondition);
+
+    private async Task RefreshProblemsAsync()
+    {
+        var ticket = ++checkTicket;
+        var found = await CheckConditionAsync();
+        // A slower answer to an older entry is not what the form shows now.
+        if (ticket == checkTicket) conditionProblems = found;
+    }
+
+    // The name is kept as it is typed; the checks are asked when the field is left, not at each key.
+    private void OnNameInput(ChangeEventArgs e) => draft!.Name = e.Value?.ToString() ?? string.Empty;
+
+    private async Task OnNameChangedAsync(ChangeEventArgs e)
+    {
+        draft!.Name = e.Value?.ToString() ?? string.Empty;
+        nameTouched = true;
+        await RefreshProblemsAsync();
+    }
+
+    private async Task OnConditionValuesChanged(Dictionary<string, object> values) => await RefreshProblemsAsync();
+
+    private Dictionary<string, object> ReservedKeysOf(HomebrewEntryDocument entry) =>
+        CampaignConditions.ReservedKeys.Where(entry.Properties.ContainsKey).ToDictionary(k => k, k => entry.Properties[k]);
 
     private string DescriptionPlaceholder => IsCreature
         ? L["Wizard.Placeholder.Creature"]
@@ -446,8 +586,22 @@
 
     private async Task OnTypeChangedAsync(ChangeEventArgs e)
     {
+        var wasCondition = IsCondition;
         draft!.Type = e.Value?.ToString() ?? string.Empty;
+        if (!wasCondition && IsCondition)
+        {
+            // The form is about to write its own keys over whatever this entry holds under them (a feat's modifiers): kept, to be put back if the type goes back.
+            stashedKeys = ReservedKeysOf(draft);
+        }
+        else if (wasCondition && !IsCondition && !openedAsCondition && stashedKeys != null)
+        {
+            foreach (var key in CampaignConditions.ReservedKeys) draft.Properties.Remove(key);
+            foreach (var (key, value) in stashedKeys) draft.Properties[key] = value;
+            stashedKeys = null;
+        }
+
         await LoadReferencesAsync();
+        await RefreshProblemsAsync();
     }
 
     private async Task LoadReferencesAsync()
@@ -459,7 +613,11 @@
         }
     }
 
-    private void OnValuesChanged(Dictionary<string, object> _) => StateHasChanged();
+    private async Task OnValuesChanged(Dictionary<string, object> _)
+    {
+        await RefreshProblemsAsync();
+        StateHasChanged();
+    }
 
     private void GoTo(int index)
     {
@@ -509,6 +667,7 @@
     private async Task SaveAsync()
     {
         if (draft == null || saving) return;
+        nameTouched = true;
         if (!BasicsValid)
         {
             error = L["Wizard.Error.TypeNameRequired"];
@@ -536,6 +695,19 @@
             }
         }
 
+        // A campaign condition the checks refuse is not saved (the merge would leave it out whole): asked again now, not read from the list of the last change, which may be a keystroke behind.
+        if (IsCondition)
+        {
+            var found = await CheckConditionAsync();
+            conditionProblems = found;
+            if (found.Count > 0)
+            {
+                error = L["Wizard.Condition.Blocked", string.Join(" ", found.Select(DescribeProblem))];
+                current = StepOf(found[0]);
+                return;
+            }
+        }
+
         // A campaign condition that someone holds is not renamed, retyped or given another id: a held status stores its name, so that would leave one that does nothing.
         // Judged by the entry as stored (its document id), not by the type the form now says.
         if (!isNew && await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, draft.Type, draft.EntryId, draft.Name) is { Count: > 0 } holders)
@@ -547,6 +719,17 @@
 
         saving = true;
         error = null;
+
+        // A condition saved as another type does not keep its condition keys (they are not that type's). Taken off only now, after every refusal above, and put back unless the
+        // save goes through: a refused save leaves the draft as it was, so the type can still be changed back.
+        Dictionary<string, object>? stripped = null;
+        if (!IsCondition && openedAsCondition)
+        {
+            stripped = ReservedKeysOf(draft);
+            foreach (var key in stripped.Keys) draft.Properties.Remove(key);
+        }
+
+        var stored = false;
         try
         {
             draft.Name = draft.Name.Trim();
@@ -557,6 +740,8 @@
                 error = L["Wizard.Error.OnlyDm"];
                 return;
             }
+
+            stored = true;
 
             if (pendingArt != null && await PutArtAsync(draft, pendingArt) is { } artProblem)
             {
@@ -578,6 +763,10 @@
         finally
         {
             saving = false;
+            if (!stored && stripped != null && draft != null)
+            {
+                foreach (var (key, value) in stripped) draft.Properties[key] = value;
+            }
         }
     }
 

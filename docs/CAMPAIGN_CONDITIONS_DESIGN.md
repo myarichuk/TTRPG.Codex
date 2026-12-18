@@ -455,7 +455,8 @@ When the type with `campaignConditions` is chosen, `HomebrewWizard` shows a `Con
 The steps:
 1. **Basics:** name and description (the wizard's own).
 2. **What it does:**
-   - modifier rows: a target (a select grouped as the vocabulary groups them), an amount, a type, and an optional tick-box label. Reuse the
+   - modifier rows: a target (a select grouped as the vocabulary groups them), an amount and a type (no tick-box label: a condition's modifier
+     takes only `target`, `amount` and `type`, `CampaignConditions.ModifierKeys`; built in CC7). Reuse the
      modifier rows of `FeatureGrantEditor`, given `ConditionVocabulary`'s targets instead of `FeatureGrantVocabulary`'s.
    - "It has a value" check box, with the highest value, and "Steps down by itself": by how much, and when.
    - The step says plainly that an effect is only offered if the sheet can apply it.
