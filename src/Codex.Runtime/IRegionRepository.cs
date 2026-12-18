@@ -56,6 +56,11 @@ public interface IRegionRepository
     /// Idempotent: a place that already holds the same entry (and homebrew flag) answers <see cref="HazardPlacing.AlreadyThere"/> and is left as it is. DM only.</summary>
     Task<HazardPlacing> PlaceHazardIfNoneAsync(string regionId, string locationId, PlacedHazard hazard, CampaignAccess access);
 
+    /// <summary>Takes the list item <paramref name="reference"/> (<c>homebrew:&lt;EntryId&gt;</c>) off <see cref="LocationDocument.Conditions"/> of every place of the campaign that lists it, and nothing else of any
+    /// place: each region is one write under optimistic concurrency, so a place edited or a hazard moved on meanwhile keeps its changes. Campaign-scoped, no access check: the caller
+    /// (the conditions service) is the campaign's GM. Returns how many places changed.</summary>
+    Task<int> RemoveListedConditionAsync(string campaignId, string reference);
+
     /// <summary>Sets a location's visibility - the "Reveal to party" action (2.5). DM only.</summary>
     Task<bool> SetLocationVisibilityAsync(string regionId, string locationId, ActorVisibility visibility, CampaignAccess access);
 

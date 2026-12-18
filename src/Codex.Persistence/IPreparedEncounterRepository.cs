@@ -36,6 +36,11 @@ public interface IPreparedEncounterRepository
     /// </summary>
     Task<bool> MarkRunAsync(string id, string encounterId, CampaignAccess access);
 
+    /// <summary>Takes the list item <paramref name="reference"/> (<c>homebrew:&lt;EntryId&gt;</c>) off <see cref="PreparedEncounterDocument.Conditions"/> of every plan of the campaign that lists it, and nothing else of any plan:
+    /// each is one write under optimistic concurrency, so a plan edited meanwhile keeps its edits, and <see cref="PreparedEncounterDocument.UpdatedAt"/> is left as it is (this is the app's tidying, not an edit,
+    /// so a review that saw the plan's last save still holds). Campaign-scoped, no access check: the caller (the conditions service) is the campaign's GM. Returns how many plans changed.</summary>
+    Task<int> RemoveListedConditionAsync(string campaignId, string reference);
+
     /// <summary>Every plan of a campaign, for the campaign export. No access check: the export service has already required the campaign's GM.</summary>
     Task<IReadOnlyList<PreparedEncounterDocument>> GetAllForCampaignAsync(string campaignId);
 

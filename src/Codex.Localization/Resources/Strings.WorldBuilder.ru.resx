@@ -33,4 +33,5 @@
   <data name="WorldBuilder.Error.ConditionRefused" xml:space="preserve"><value>Состояние «{0}» не сохранено: {1}</value></data>
   <data name="WorldBuilder.Error.EncounterRefused" xml:space="preserve"><value>Столкновение «{0}» не удалось сохранить. {1}</value></data>
   <data name="WorldBuilder.Error.EncountersUnavailable" xml:space="preserve"><value>Подготовленные столкновения здесь недоступны.</value></data>
+  <data name="WorldBuilder.Error.ConditionRefMissing" xml:space="preserve"><value>«{0}» перечисляет состояние, которое при этом применении не сохранилось, поэтому запись не сохранена. Снимите с неё отметку или примените остальное и попросите её снова.</value></data>
 </root>

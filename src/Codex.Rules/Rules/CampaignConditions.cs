@@ -153,6 +153,17 @@ public static class CampaignConditions
     /// <summary>Whether two entry ids are one id to the engine: they give the same value key (<see cref="KeyOf"/>), so "My-Hex" and "my_hex" would share a stored value.</summary>
     public static bool SameId(string? a, string? b) => a != null && b != null && string.Equals(KeyOf(a), KeyOf(b), StringComparison.Ordinal);
 
+    /// <summary>How a place's or encounter's list (<c>LocationDocument.Conditions</c>) names a campaign condition: <c>homebrew:&lt;EntryId&gt;</c>, never its name, which a rename would change.
+    /// A book condition is listed by its rules name, which never has this prefix.</summary>
+    public const string ListPrefix = "homebrew:";
+
+    /// <summary>The list item for the campaign condition with this entry id.</summary>
+    public static string ListReference(string entryId) => ListPrefix + entryId;
+
+    /// <summary>The entry id a list item names, or null when the item is a book condition's name.</summary>
+    public static string? ListEntryId(string item) =>
+        item.StartsWith(ListPrefix, StringComparison.Ordinal) && item.Length > ListPrefix.Length ? item[ListPrefix.Length..] : null;
+
     /// <summary>Whether <paramref name="entry"/> is a campaign's own (a homebrew entry) rather than a pack's.</summary>
     public static bool IsHomebrew(ContentEntry entry) => entry.PackId.StartsWith(HomebrewPackPrefix, StringComparison.Ordinal);
 

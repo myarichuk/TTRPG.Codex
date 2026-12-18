@@ -223,6 +223,17 @@
                             }
                             break;
                     }
+                    @* The conditions a place or an encounter lists, for the game master alone: told on the card so it is reviewed, like the feature's notes. *@
+                    @if (WorldBundle.ListsConditions(current) && (current.Conditions.Count > 0 || current.ConditionsGiven))
+                    {
+                        <p class="small" data-testid="world-conditions"><LucideIcon IconName="info" Size="14" /> @(current.Conditions.Count == 0
+                            ? L["WorldChat.Proposal.ConditionsNone"]
+                            : L["WorldChat.Proposal.Conditions", string.Join(", ", current.Conditions.Select(c => Codex.Web.Components.Shared.ConditionWords.Isolate(c.Shown.Length > 0 ? c.Shown : c.Written)))])</p>
+                        @if (current.ConditionsBefore != null)
+                        {
+                            <p class="small-muted" data-testid="world-conditions-was">@(current.ConditionsBefore.Length == 0 ? L["WorldChat.Proposal.ConditionsWasNone"] : L["WorldChat.Proposal.ConditionsWas", current.ConditionsBefore])</p>
+                        }
+                    }
                     @if (Missing.Where(m => m.ByRefs.Contains(current.Ref)).ToList() is { Count: > 0 } here)
                     {
                         <div class="world-missing mt-3">
@@ -592,6 +603,11 @@
             @if (d.Before is { Length: > 0 } goesWith && WorldBundle.ParseTarget(d.Target ?? string.Empty, out _) == EditTarget.Region)
             {
                 <p class="small-muted">@goesWith</p>
+            }
+            @* A campaign condition that places and prepared encounters list is taken off their lists with it. *@
+            @if (d.TakenOffNames.Count > 0)
+            {
+                <p class="small" data-testid="world-condition-takenoff">@L["WorldChat.Proposal.TakenOff", string.Join(", ", d.TakenOffNames.Select(Codex.Web.Components.Shared.ConditionWords.Isolate))]</p>
             }
 
             return;

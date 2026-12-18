@@ -398,6 +398,8 @@ else
                                      Preview="@(text => WikiRender.ToHtml(noteMentions.Encode(text), wikiPages, noteMentions, Ctx.Campaign.Id, false, DmView.From(L, noteMentions)))" Secrets="true"
                                      Hint="@($"{L["Campaign.World.DescHint"]} {L["Campaign.Wiki.MentionHint"]}")" />
                     </div>
+                    @* GM prep, never shown to a player (not even once the place is revealed): what the table offers as quick adds while a fight is set here. *@
+                    <ConditionListField Definition="Ctx.System" Items="editingLocation.Conditions" TestId="location-conditions" Label="@L["Campaign.World.Conditions"]" Hint="@L["Campaign.World.ConditionsHint"]" />
                     <ArtSlot ImageUrl="@ArtService.Url(editingRegion, editingLocation)" CanEdit="true" Landscape="true" Label="@L["Campaign.World.Art"]" Class="art-compact" Alt="@L["Campaign.World.ArtFor", editingLocation.Name]" TestId="location-art"
                              OnPicked="img => SetLocationArtAsync(img)" OnRemove="() => SetLocationArtAsync(null)" Generate="GenerateLocationArtAsync" />
                     @if (locationError != null)
@@ -516,7 +518,7 @@ else
 
     private string LocationSnapshot() => editingLocation == null ? string.Empty : string.Join('\u0001', editingLocation.Name, editingLocation.Description, editingParentId, editingLocation.Kind,
         editingFeature.Container, editingFeature.Lock, editingFeature.Trap, editingFeature.Concealment, editingFeature.Contents, editingFeature.Creature, editingCreatureActorId,
-        hazardForm.Key, hazardForm.State, hazardForm.Levels);
+        hazardForm.Key, hazardForm.State, hazardForm.Levels, string.Join('\u0002', editingLocation.Conditions));
 
     // Who a feature may really be: anyone on the cast but the players' own characters.
     private IReadOnlyList<ActorDocument> CreatureChoices =>
@@ -727,6 +729,8 @@ else
             ParentId = location.ParentId,
             Kind = location.Kind,
             Feature = location.Feature,
+            // A copy of the list: the form adds and removes in it, and Back must leave the place as it was. A save that left it out would empty the list.
+            Conditions = new List<string>(location.Conditions ?? new List<string>()),
             Metadata = location.Metadata,
             Visibility = location.Visibility,
             HasArt = location.HasArt,

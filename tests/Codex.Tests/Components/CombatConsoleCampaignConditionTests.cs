@@ -28,6 +28,8 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
 
     private readonly RavenDbService _db;
     private readonly ActorRepository _actors;
+    private readonly MemoryPlans _plans = new();
+    private readonly List<RegionDocument> _regionList = new();
 
     public CombatConsoleCampaignConditionTests(RavenDbFixture fixture)
     {
@@ -39,7 +41,7 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
         Services.AddSingleton<ILogger<HazardsTable>>(NullLogger<HazardsTable>.Instance);
     }
 
-    private async Task<(CampaignRuntime Runtime, CampaignDocument Campaign, CampaignAccess Dm, ActorDocument Pc, ActorDocument Goblin, SystemDefinition System)> OpenAsync()
+    private async Task<(CampaignRuntime Runtime, CampaignDocument Campaign, CampaignAccess Dm, ActorDocument Pc, ActorDocument Goblin, SystemDefinition System)> OpenAsync(bool join = true)
     {
         var components = new ComponentRegistry();
         components.Register<ResourcePoolComponent>();
@@ -77,19 +79,22 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
         var runtime = await manager.GetOrStartAsync(campaign, dm);
         // The table takes the campaign's conditions, as the console does when the campaign saves one (CC4).
         await runtime.EnqueueAsync(new UseDefinitionCommand(system));
-        await runtime.EnqueueAsync(new JoinInitiativeCommand(pc.Id, "1d20", "owner"));
-        await runtime.EnqueueAsync(new JoinInitiativeCommand(goblin.Id, "1d20", "owner"));
+        if (join)
+        {
+            await runtime.EnqueueAsync(new JoinInitiativeCommand(pc.Id, "1d20", "owner"));
+            await runtime.EnqueueAsync(new JoinInitiativeCommand(goblin.Id, "1d20", "owner"));
+        }
 
         var homebrew = Substitute.For<IHomebrewRepository>();
         homebrew.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => Array.Empty<HomebrewEntryDocument>().AsEnumerable());
         var wiki = Substitute.For<IWikiRepository>();
         wiki.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => Array.Empty<WikiPageDocument>().AsEnumerable());
         var regions = Substitute.For<IRegionRepository>();
-        regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => Array.Empty<RegionDocument>().AsEnumerable());
+        regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => _regionList.ToList().AsEnumerable());
         var registry = new ContentRegistry();
         var library = new CampaignLibrary(registry, homebrew, loader);
         var cast = new CastService(manager, registry, components, loader, _actors, wiki);
-        Services.AddSingleton(new PreparedEncounterService(new MemoryPlans(), regions, _actors, library, registry, cast, manager));
+        Services.AddSingleton(new PreparedEncounterService(_plans, regions, _actors, library, registry, cast, manager));
         Services.AddSingleton(manager);
         Services.AddSingleton<ISystemCatalog>(new NoOpSystemCatalog());
         Services.AddSingleton<IContentRegistry>(registry);
@@ -136,6 +141,64 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
         cut.Find(Id("rest-long-rest")).Click();
 
         cut.WaitForAssertion(() => Assert.DoesNotContain(t.Runtime.Snapshot.Actor(t.Goblin.Id)!.Effects, e => e.EffectId == Chill), Patience);
+    }
+
+    /// <summary>CC9: a fight started from a prepared encounter at a place offers what the plan, the place and the place around it list, to the GM only, and a press adds it with the entry's own ending.</summary>
+    [Fact]
+    public async Task ASceneStartedFromAPlan_OffersWhatItsPlanAndPlacesList_ToTheGm_AndAPressAddsItAtItsDefault()
+    {
+        var t = await OpenAsync(join: false);
+        var wood = new LocationDocument { Id = "wood", Name = "Greywood", Conditions = { Homesick, "homebrew:homesick", "Blinded" } };
+        var glade = new LocationDocument { Id = "glade", Name = "Glade", ParentId = "wood", Conditions = { "homebrew:gone-for-good", "Prone" } };
+        _regionList.Add(new RegionDocument { Id = "r1", CampaignId = t.Campaign.Id, Name = "Vale", Locations = { wood, glade } });
+        var plan = new PreparedEncounterDocument { Id = "preparedencounters/plan-1", CampaignId = t.Campaign.Id, Name = "Glade ambush", Conditions = { "homebrew:chill", "Prone" } };
+        _plans.Held[plan.Id] = plan;
+        await t.Runtime.EnqueueAsync(new StartPreparedEncounterCommand(plan.Id, plan.Name, "glade", "Glade", new[] { t.Goblin.Id, t.Pc.Id }, "owner"));
+        // Not the table's state: what the scene lists is nowhere in the snapshot the table (and every player) shares.
+        Assert.Equal(("glade", plan.Id), (t.Runtime.ActiveEncounter!.LocationId, t.Runtime.ActiveEncounter.PreparedEncounterId));
+        var cut = Draw(t.Campaign, t.Dm, t.System, t.Pc, t.Goblin);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(Id("table-card"))), Patience);
+        OpenPanelOf(cut, t.Goblin);
+
+        var row = cut.WaitForElement(Id("scene-suggestions"), Patience);
+
+        Assert.Equal("group", row.GetAttribute("role"));
+        Assert.Contains("Glade ambush", cut.Find(Id("scene-label")).TextContent); // the plan's name, not the place's
+        // The plan's, then the glade's, then the wood's; a deleted entry skipped, a repeat once.
+        var names = cut.FindAll(Id("scene-suggestion")).Select(b => b.TextContent.Trim()).ToList();
+        Assert.Equal(new[] { Chill, "Prone", Homesick, "Blinded" }, names);
+        await cut.FindAll(Id("scene-suggestion")).First(b => b.TextContent.Trim() == Chill).ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Contains(t.Runtime.Snapshot.Actor(t.Goblin.Id)!.Effects, e => e.EffectId == Chill), Patience);
+        Assert.Equal(new EffectEnd("Long Rest"), Assert.Single(t.Runtime.Snapshot.Actor(t.Goblin.Id)!.Effects, e => e.EffectId == Chill).EndsAt);
+        // The console has built its scene and a press has landed; "Blinded" was only listed, never added, and the shared state (what every player is sent) never carries a list.
+        Assert.DoesNotContain("Blinded", System.Text.Json.JsonSerializer.Serialize(t.Runtime.Snapshot));
+
+        // A player's console of the same fight has no row: what the scene lists is the GM's.
+        var player = Render<CombatConsole>(p => p
+            .Add(x => x.CampaignId, t.Campaign.Id).Add(x => x.Campaign, t.Campaign)
+            .Add(x => x.Access, new CampaignAccess(t.Campaign.Id, "player-1", CampaignRole.Player)).Add(x => x.CurrentUserId, "player-1")
+            .Add(x => x.Actors, new[] { t.Pc, t.Goblin }).Add(x => x.AllActors, new[] { t.Pc, t.Goblin }).Add(x => x.Definition, t.System));
+        player.WaitForAssertion(() => Assert.NotEmpty(player.FindAll(Id("table-card"))), Patience);
+        // The command panel is the GM's alone: the table gives a player no select button on their own character's row, so no panel (and no row of the scene) can open for them.
+        var ownRow = player.Find($"[data-testid='participant-row'][data-actor-id='{t.Pc.Id}']");
+        Assert.Empty(ownRow.QuerySelectorAll("[data-testid='select-participant']"));
+        Assert.Empty(player.FindAll(Id("command-panel")));
+        Assert.Empty(player.FindAll(Id("scene-suggestions")));
+        Assert.DoesNotContain("Blinded", player.Markup); // nor does the scene's list show anywhere else on a player's table
+    }
+
+    [Fact]
+    public async Task AFightWithoutAPlanOrPlace_OffersNoSuggestions_ToTheGm()
+    {
+        var t = await OpenAsync();
+        var plain = Draw(t.Campaign, t.Dm, t.System, t.Pc, t.Goblin);
+        plain.WaitForAssertion(() => Assert.NotEmpty(plain.FindAll(Id("table-card"))), Patience);
+        OpenPanelOf(plain, t.Goblin);
+        // The panel is open and the refresh a click forces has had time to run (it reads the plan and the places, then renders); the encounter was joined by hand: no place, no plan.
+        plain.WaitForAssertion(() => Assert.NotEmpty(plain.FindAll(Id("condition-input"))), Patience);
+        await Task.Delay(500);
+        Assert.Empty(plain.FindAll(Id("scene-suggestions")));
     }
 
     [Fact]

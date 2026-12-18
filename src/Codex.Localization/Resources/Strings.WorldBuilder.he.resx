@@ -33,4 +33,5 @@
   <data name="WorldBuilder.Error.ConditionRefused" xml:space="preserve"><value>המצב „{0}” לא נשמר: {1}</value></data>
   <data name="WorldBuilder.Error.EncounterRefused" xml:space="preserve"><value>אי אפשר היה לשמור את מפגש הקרב „{0}”. {1}</value></data>
   <data name="WorldBuilder.Error.EncountersUnavailable" xml:space="preserve"><value>מפגשי קרב מוכנים אינם זמינים כאן.</value></data>
+  <data name="WorldBuilder.Error.ConditionRefMissing" xml:space="preserve"><value>„{0}” מפרט מצב שלא נשמר בהחלה הזו, ולכן הרשומה לא נשמרה. הסירו ממנה את הסימון, או החילו את השאר ובקשו אותה שוב.</value></data>
 </root>

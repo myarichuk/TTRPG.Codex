@@ -408,4 +408,8 @@
   <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>Steps down by {0} at the end of each turn</value></data>
   <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>Steps down by {0} at the start of each turn</value></data>
   <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>Lasts until removed here; add it at the table to count rounds.</value></data>
+  <data name="Combat.Scene.Label" xml:space="preserve"><value>Suggested here: {0}</value></data>
+  <data name="Combat.Scene.AddTo" xml:space="preserve"><value>Add {0} to {1}</value></data>
+  <data name="Combat.Scene.Added" xml:space="preserve"><value>{0} added to {1}.</value></data>
+  <data name="Combat.Scene.Raised" xml:space="preserve"><value>{0} raised by 1 for {1}.</value></data>
 </root>

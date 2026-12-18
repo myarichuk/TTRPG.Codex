@@ -34,6 +34,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         if (document.CampaignId != current.CampaignId) return false;
         document.Lines ??= new List<PreparedLine>();
         document.Tags ??= new List<string>();
+        document.Conditions ??= new List<string>();
         document.HazardsLeftOut ??= new List<string>();
 
         if (string.IsNullOrEmpty(document.Id))
@@ -65,6 +66,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
             stored.Lines = document.Lines;
             stored.Notes = document.Notes;
             stored.Tags = document.Tags;
+            stored.Conditions = document.Conditions;
             stored.HazardsLeftOut = document.HazardsLeftOut ?? new List<string>();
             stored.FromChatId = document.FromChatId;
             stored.UpdatedAt = DateTime.UtcNow;
@@ -138,6 +140,32 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         }
     }
 
+    public async Task<int> RemoveListedConditionAsync(string campaignId, string reference)
+    {
+        if (string.IsNullOrEmpty(campaignId) || string.IsNullOrEmpty(reference)) return 0;
+        List<string> ids;
+        using (var session = dbService.Store.OpenAsyncSession())
+        {
+            ids = (await session.Query<PreparedEncounterDocument, PreparedEncountersByCampaignIndex>()
+                .Customize(x => x.WaitForNonStaleResults())
+                .Where(x => x.CampaignId == campaignId)
+                .ToListAsync()).Where(p => p.Conditions != null && p.Conditions.Contains(reference, StringComparer.OrdinalIgnoreCase)).Select(p => p.Id).ToList();
+        }
+
+        var changed = 0;
+        foreach (var id in ids)
+        {
+            var took = false;
+            await RavenUpdate.RunAsync<PreparedEncounterDocument>(dbService, id, plan =>
+            {
+                took = plan.CampaignId == campaignId && plan.Conditions != null && plan.Conditions.RemoveAll(c => string.Equals(c, reference, StringComparison.OrdinalIgnoreCase)) > 0;
+            });
+            if (took) changed++;
+        }
+
+        return changed;
+    }
+
     public async Task<IReadOnlyList<PreparedEncounterDocument>> GetAllForCampaignAsync(string campaignId)
     {
         using var session = dbService.Store.OpenAsyncSession();
@@ -154,6 +182,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         if (string.IsNullOrEmpty(document.Id)) document.Id = PreparedEncounterDocument.IdPrefix + Guid.NewGuid();
         document.Lines ??= new List<PreparedLine>();
         document.Tags ??= new List<string>();
+        document.Conditions ??= new List<string>();
         document.HazardsLeftOut ??= new List<string>();
         document.RunEncounterIds ??= new List<string>();
         // An upsert, as every other document of an import is, but only over this campaign's own plan, or at an id nothing is stored at and that a plan
@@ -203,6 +232,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         if (campaignId != null && stored.CampaignId != campaignId) return null;
         stored.Lines ??= new List<PreparedLine>();
         stored.Tags ??= new List<string>();
+        stored.Conditions ??= new List<string>();
         stored.RunEncounterIds ??= new List<string>();
         return stored;
     }

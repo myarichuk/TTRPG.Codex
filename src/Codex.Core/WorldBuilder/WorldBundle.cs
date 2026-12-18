@@ -93,6 +93,26 @@ public sealed class DraftLine
     public string Name { get; set; } = string.Empty;
 }
 
+/// <summary>One condition a proposed (or edited) place or encounter lists (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 5.4 and 6.1). <see cref="Written"/> is what the model wrote: a book condition's name, the
+/// ref of a condition entry in the same proposal, or <c>existing:homebrew:&lt;type&gt;/&lt;id&gt;</c>. The check settles it into exactly one of <see cref="Book"/>, <see cref="Ref"/> or
+/// <see cref="EntryId"/>, and <see cref="Shown"/>, the name as the game master reads it; saving stores a book condition by its rules name and a campaign one as <c>homebrew:&lt;EntryId&gt;</c>.</summary>
+public sealed class DraftCondition
+{
+    public string Written { get; set; } = string.Empty;
+
+    /// <summary>The name as the game master reads it; filled by the check.</summary>
+    public string Shown { get; set; } = string.Empty;
+
+    /// <summary>The rules name of a book condition (after <c>ConditionLines.Canonical</c>, so a name in the game master's language is the rules name); null for a campaign condition.</summary>
+    public string? Book { get; set; }
+
+    /// <summary>The ref of a condition entry in this proposal; saving follows it to the entry's id once the entry is stored.</summary>
+    public string? Ref { get; set; }
+
+    /// <summary>The entry id of a campaign condition the campaign already has.</summary>
+    public string? EntryId { get; set; }
+}
+
 /// <summary>A proposed feature's notes for the DM (see <c>PlaceFeature</c>): free text in the campaign's own terms, empty for none.</summary>
 public sealed class DraftFeature
 {
@@ -317,6 +337,18 @@ public sealed class WorldDraft
 
     /// <summary>For an encounter, or an edit of one: the hazards at its place, as the game master reads them, filled by the check.</summary>
     public List<string> PlaceHazards { get; set; } = new();
+
+    /// <summary>For a place or an encounter, or an edit of one that gives <see cref="ConditionsGiven"/>: the conditions it lists, which the table offers as quick adds while a fight is set there. GM only.</summary>
+    public List<DraftCondition> Conditions { get; set; } = new();
+
+    /// <summary>For an edit of a place or an encounter: <see cref="Conditions"/> replaces the stored list in full (an empty list given as <c>["none"]</c> clears it); an edit that leaves it out keeps the stored list.</summary>
+    public bool ConditionsGiven { get; set; }
+
+    /// <summary>For an edit of a place or an encounter that gives <see cref="ConditionsGiven"/>: the list stored now, in words (empty text when it lists nothing); null when the edit does not replace the list. Filled by the check, for the card's "was".</summary>
+    public string? ConditionsBefore { get; set; }
+
+    /// <summary>For a delete of a campaign condition: the places and prepared encounters that list it now and that deleting takes it off, as the game master reads them, filled by the check.</summary>
+    public List<string> TakenOffNames { get; set; } = new();
 }
 
 /// <summary>Something a tags entry changes: its key, its name and its tags before the change.</summary>
@@ -442,6 +474,14 @@ public sealed class WorldBundle
                 also.Add(child);
                 pending.Enqueue(child);
             }
+
+            // A place or an encounter that lists a condition entry that is left out would be saved listing nothing: it is left out too (and what is inside it with it).
+            foreach (var lister in Drafts.Where(d => d.Selected && !gone.Contains(d) && ListsConditions(d) && d.Conditions.Any(c => string.Equals(c.Ref, parent.Ref, StringComparison.OrdinalIgnoreCase))))
+            {
+                gone.Add(lister);
+                also.Add(lister);
+                pending.Enqueue(lister);
+            }
         }
 
         // An encounter set in a place, or using a creature, that is left out would be saved pointing at nothing: it is left out too.
@@ -499,8 +539,22 @@ public sealed class WorldBundle
             }
         }
 
+        // And the condition entries it lists come back with it.
+        if (ListsConditions(draft))
+        {
+            foreach (var target in draft.Conditions.Select(c => c.Ref).Where(r => !string.IsNullOrEmpty(r)).Select(r => Find(r!)).OfType<WorldDraft>().Where(t => t != draft && !t.Selected).ToList())
+            {
+                also.Add(target);
+                also.AddRange(Select(target));
+            }
+        }
+
         return also;
     }
+
+    /// <summary>A place or an encounter (new, or an edit that is not a delete) that can list conditions.</summary>
+    public static bool ListsConditions(WorldDraft d) =>
+        d.Kind is DraftKinds.Place or DraftKinds.Encounter || d is { Kind: DraftKinds.Edit, Remove: false, Target: { } target } && ParseTarget(target, out _) is EditTarget.Place or EditTarget.Encounter;
 
     /// <summary>An encounter entry, or an edit of an encounter that is not a delete: the entries that name places and creatures of this proposal.</summary>
     public static bool IsEncounterPlan(WorldDraft d) =>
@@ -695,6 +749,8 @@ public static class WorldBundleParser
                         }
 
                         draft.Feature = ReadFeature(element);
+                        draft.Conditions = ReadConditions(element, out var placeConditionsGiven);
+                        draft.ConditionsGiven = placeConditionsGiven;
 
                         break;
                     case DraftKinds.Wiki:
@@ -1074,6 +1130,10 @@ public static class WorldBundleParser
                 errors.Add($"{label}: placeKind '{badKind}' is not one of {string.Join(", ", PlaceKinds)}.");
                 return false;
             }
+
+            // The conditions the place lists: left out keeps the stored list, given replaces it.
+            draft.Conditions = ReadConditions(element, out var placeConditionsGiven);
+            draft.ConditionsGiven = placeConditionsGiven;
         }
 
         if (kind == EditTarget.Region)
@@ -1097,7 +1157,7 @@ public static class WorldBundleParser
 
         if (draft.Remove)
         {
-            if (draft.Body != null || draft.Rename != null || moves || draft.PlaceKind != null || draft.RegionKind != null || draft.SuggestedStats != null || draft.Properties.Count > 0)
+            if (draft.Body != null || draft.Rename != null || moves || draft.PlaceKind != null || draft.RegionKind != null || draft.SuggestedStats != null || draft.Properties.Count > 0 || draft.ConditionsGiven)
             {
                 errors.Add($"{label}: a \"delete\" stands alone; make the other changes in a separate entry, or none.");
                 return false;
@@ -1136,10 +1196,10 @@ public static class WorldBundleParser
             return true;
         }
 
-        if (draft.Body == null && draft.Rename == null && !moves && draft.PlaceKind == null && draft.RegionKind == null && draft.SuggestedStats == null)
+        if (draft.Body == null && draft.Rename == null && !moves && draft.PlaceKind == null && draft.RegionKind == null && draft.SuggestedStats == null && !draft.ConditionsGiven)
         {
             errors.Add($"{label}: an edit needs something to change: its \"text\" (the COMPLETE new text, which replaces the old one), a \"rename\"" +
-                       (kind == EditTarget.Place ? ", a new \"parent\", a \"placeKind\"" : kind == EditTarget.Region ? ", a \"regionKind\"" : kind == EditTarget.Actor ? ", new \"stats\"" : string.Empty) +
+                       (kind == EditTarget.Place ? ", a new \"parent\", a \"placeKind\", the complete \"conditions\" ([\"none\"] for none)" : kind == EditTarget.Region ? ", a \"regionKind\"" : kind == EditTarget.Actor ? ", new \"stats\"" : string.Empty) +
                        ", or \"delete\": true.");
             return false;
         }
@@ -1191,6 +1251,8 @@ public static class WorldBundleParser
         if (errors.Count > before) return false;
         if (draft.Lineup.Count == 0) warnings.Add($"{label}: has no creatures, so the plan will be empty; give \"creatures\".");
         draft.HazardsLeftOut = ReadLeftOut(element, label, errors, out var okLeft, out _);
+        draft.Conditions = ReadConditions(element, out var conditionsGiven);
+        draft.ConditionsGiven = conditionsGiven;
         return okLeft;
     }
 
@@ -1226,6 +1288,31 @@ public static class WorldBundleParser
         return left;
     }
 
+    /// <summary>The most conditions a place's or an encounter's list holds (as the editors' own limit says).</summary>
+    public const int MaxListedConditions = 24;
+
+    /// <summary>
+    /// Reads <c>conditions</c> of a place or an encounter: a list of names (a book condition's, in either language), refs of condition entries in the same proposal, or
+    /// <c>existing:homebrew:&lt;type&gt;/&lt;id&gt;</c>. What each names is settled by the check (<c>WorldBuilderService</c>), which knows the rules. An empty list says nothing (a model that fills every
+    /// optional field must not change a list by it); <c>["none"]</c> alone is the empty list given.
+    /// </summary>
+    private static List<DraftCondition> ReadConditions(JsonElement element, out bool given)
+    {
+        given = false;
+        var conditions = new List<DraftCondition>();
+        if (!element.TryGetProperty("conditions", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0) return conditions;
+        given = true;
+        foreach (var item in list.EnumerateArray())
+        {
+            var text = item.ValueKind == JsonValueKind.String ? item.GetString()?.Trim() ?? string.Empty : string.Empty;
+            if (text.Length == 0 || string.Equals(text, "none", StringComparison.OrdinalIgnoreCase)) continue;
+            if (conditions.Count >= MaxListedConditions || conditions.Any(c => string.Equals(c.Written, text, StringComparison.OrdinalIgnoreCase))) continue;
+            conditions.Add(new DraftCondition { Written = Cut(text, MaxName) });
+        }
+
+        return conditions;
+    }
+
     /// <summary>Reads an edit of a prepared encounter: what it replaces (a new name, a place, the lineup in full, the notes in full, the complete tags, the status) or
     /// that it is deleted, which stands alone and arrives unticked. The id is already a GUID the campaign has.</summary>
     private static bool ReadEncounterEdit(WorldDraft draft, JsonElement element, string label, string canonical, string id, ProposalRules rules, List<string> errors, List<string> warnings)
@@ -1253,11 +1340,13 @@ public static class WorldBundleParser
         draft.HazardsLeftOut = ReadLeftOut(element, label, errors, out var okLeft, out var leftGiven);
         if (!okLeft) return false;
         draft.HazardsLeftOutGiven = leftGiven;
+        draft.Conditions = ReadConditions(element, out var conditionsGiven);
+        draft.ConditionsGiven = conditionsGiven;
 
         if (draft.Remove)
         {
             // An empty tags list and an empty place say nothing, so a delete that carries them is still a delete.
-            if (draft.Body != null || draft.Rename != null || draft.PlaceGiven || draft.LineupGiven || draft.HazardsLeftOutGiven || draft.Status != null || (draft.Retag && draft.Tags.Count > 0))
+            if (draft.Body != null || draft.Rename != null || draft.PlaceGiven || draft.LineupGiven || draft.HazardsLeftOutGiven || draft.ConditionsGiven || draft.Status != null || (draft.Retag && draft.Tags.Count > 0))
             {
                 errors.Add($"{label}: a \"delete\" stands alone; make the other changes in a separate entry, or none.");
                 return false;
@@ -1271,9 +1360,9 @@ public static class WorldBundleParser
             return true;
         }
 
-        if (draft.Body == null && draft.Rename == null && !draft.PlaceGiven && !draft.LineupGiven && !draft.HazardsLeftOutGiven && draft.Status == null && !draft.Retag)
+        if (draft.Body == null && draft.Rename == null && !draft.PlaceGiven && !draft.LineupGiven && !draft.HazardsLeftOutGiven && !draft.ConditionsGiven && draft.Status == null && !draft.Retag)
         {
-            errors.Add($"{label}: the edit changes nothing; give a new \"rename\", a \"place\" (\"none\" for no place), the complete \"creatures\", the complete \"hazardsLeftOut\" ([\"none\"] to let every hazard join), the complete \"text\" (the notes), the complete \"tags\" or a \"status\", or \"delete\": true.");
+            errors.Add($"{label}: the edit changes nothing; give a new \"rename\", a \"place\" (\"none\" for no place), the complete \"creatures\", the complete \"hazardsLeftOut\" ([\"none\"] to let every hazard join), the complete \"conditions\" ([\"none\"] for none), the complete \"text\" (the notes), the complete \"tags\" or a \"status\", or \"delete\": true.");
             return false;
         }
 

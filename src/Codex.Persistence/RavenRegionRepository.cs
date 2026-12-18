@@ -60,6 +60,8 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
                 l.Description = string.IsNullOrEmpty(l.Description) ? l.Description : SecretText.ForPlayers(l.Description, ownedActorIds);
                 // The lock, the trap and what is inside are the DM's to tell (a revealed chest still hides its mimic).
                 l.Feature = null;
+                // The conditions a place can bring are the GM's preparation: a revealed place shows its description, never this list.
+                l.Conditions = new List<string>();
                 return l;
             })
             .ToList();
@@ -178,6 +180,41 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
         });
         return region != null && patched;
     }
+
+    public async Task<int> RemoveListedConditionAsync(string campaignId, string reference)
+    {
+        if (string.IsNullOrEmpty(campaignId) || string.IsNullOrEmpty(reference)) return 0;
+        List<string> ids;
+        using (var session = dbService.Store.OpenAsyncSession())
+        {
+            ids = (await session.Query<RegionDocument, RegionsByCampaignIndex>()
+                .Customize(x => x.WaitForNonStaleResults())
+                .Where(r => r.CampaignId == campaignId)
+                .ToListAsync()).Where(r => r.Locations.Any(l => Lists(l, reference))).Select(r => r.Id).ToList();
+        }
+
+        var changed = 0;
+        foreach (var id in ids)
+        {
+            var took = 0;
+            await RavenUpdate.RunAsync<RegionDocument>(dbService, id, region =>
+            {
+                took = 0;
+                if (region.CampaignId != campaignId) return;
+                foreach (var place in region.Locations.Where(l => Lists(l, reference)))
+                {
+                    place.Conditions.RemoveAll(c => string.Equals(c, reference, StringComparison.OrdinalIgnoreCase));
+                    took++;
+                }
+            });
+            changed += took;
+        }
+
+        return changed;
+    }
+
+    private static bool Lists(LocationDocument place, string reference) =>
+        place.Conditions != null && place.Conditions.Contains(reference, StringComparer.OrdinalIgnoreCase);
 
     public async Task<HazardPlacing> PlaceHazardIfNoneAsync(string regionId, string locationId, PlacedHazard hazard, CampaignAccess access)
     {

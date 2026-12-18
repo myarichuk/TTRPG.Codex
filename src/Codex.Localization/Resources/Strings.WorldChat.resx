@@ -215,4 +215,9 @@
   <data name="WorldChat.Starter.encounter.Text" xml:space="preserve"><value>Prepare an encounter for the next session: where it takes place, who is in it, and how it could end other than by killing everyone. </value></data>
   <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>Prepare an encounter at {0}: build on what is already there, and say in the notes what the creatures want. </value></data>
   <data name="WorldChat.Can.Encounters" xml:space="preserve"><value>Prepared encounters: a place, a lineup and notes, ready for you to start at the table.</value></data>
+  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>Conditions it lists (game master only): {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>Clears its list of conditions.</value></data>
+  <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>The list now: {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>The list now is empty.</value></data>
+  <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>It will be taken off the list of: {0}</value></data>
 </root>

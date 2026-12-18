@@ -213,6 +213,10 @@ public class LocationDocument
 
     public Dictionary<string, object> Metadata { get; set; } = new();
 
+    /// <summary>Conditions this place can bring, GM only: a book condition by its rules name, or a campaign condition as "homebrew:&lt;EntryId&gt;" (never its name).
+    /// A suggestion for the table's picker; nothing is applied by itself. Never reaches a player, a revealed place included (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 6.1).</summary>
+    public List<string> Conditions { get; set; } = new();
+
     /// <summary>Fog-of-war state (2.5): Hidden by default, revealed to the party via a DM action.</summary>
     public ActorVisibility Visibility { get; set; } = ActorVisibility.Hidden;
 

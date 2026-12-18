@@ -33,4 +33,5 @@
   <data name="WorldBuilder.Error.ConditionRefused" xml:space="preserve"><value>{0} was not saved: {1}</value></data>
   <data name="WorldBuilder.Error.EncounterRefused" xml:space="preserve"><value>The encounter “{0}” could not be saved. {1}</value></data>
   <data name="WorldBuilder.Error.EncountersUnavailable" xml:space="preserve"><value>Prepared encounters are not available here.</value></data>
+  <data name="WorldBuilder.Error.ConditionRefMissing" xml:space="preserve"><value>“{0}” lists a condition that this apply did not save, so it was not saved. Untick it, or apply the rest and ask for it again.</value></data>
 </root>

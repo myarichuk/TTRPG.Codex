@@ -155,4 +155,6 @@
   <data name="Encounters.Error.HazardTaken" xml:space="preserve"><value>The place already has a hazard. A place holds one, so nothing was saved.</value></data>
   <data name="Encounters.Error.HazardNotPlaced" xml:space="preserve"><value>The hazard could not be placed on the place. Nothing was saved.</value></data>
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>Joining the order: {0}</value></data>
+  <data name="Encounters.Field.Conditions" xml:space="preserve"><value>Conditions (game master only)</value></data>
+  <data name="Encounters.ConditionsHint" xml:space="preserve"><value>Offered as quick adds at the table while this encounter runs. Never shown to players.</value></data>
 </root>

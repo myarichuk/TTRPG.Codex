@@ -150,7 +150,7 @@ public sealed partial class WorldBuilderService
             // A place's description and a cast member's history are texts of their own, which an edit can replace.
             switch (WorldBundle.ParseTarget(key, out var targetId))
             {
-                case EditTarget.Place: return await PlaceTextAsync(targetId, access);
+                case EditTarget.Place: return await PlaceTextAsync(targetId, access, campaign);
                 case EditTarget.Actor: return await ActorTextAsync(targetId, access);
                 case EditTarget.Fact: return await FactTextAsync(targetId, access);
                 case EditTarget.Region: return await RegionTextAsync(targetId, access);
@@ -171,7 +171,15 @@ public sealed partial class WorldBuilderService
         return $"# {page.Title}\nkey: existing:{page.Slug}; kind: {page.Kind.ToString().ToLowerInvariant()}; {(page.Visibility == WikiVisibility.Party ? "shared with the party" : "GM only")}\n\n{text}";
     }
 
-    private async Task<string?> PlaceTextAsync(string id, CampaignAccess access)
+    /// <summary>The conditions a place or an encounter lists, as one line for the model: an edit that gives <c>conditions</c> replaces the list, so the model must see what is stored to keep it.</summary>
+    private async Task<string> ConditionsLineAsync(CampaignDocument? campaign, IReadOnlyCollection<string>? stored)
+    {
+        if (stored == null || stored.Count == 0) return "conditions: none";
+        var system = campaign == null ? null : await SystemOfAsync(campaign);
+        return "conditions (an edit that gives conditions replaces all of these; write them back to keep them): " + ConditionLists.Describe(system, stored);
+    }
+
+    private async Task<string?> PlaceTextAsync(string id, CampaignAccess access, CampaignDocument? campaign = null)
     {
         var allRegions = (await regions.GetVisibleForCampaignAsync(access)).ToList();
         foreach (var region in allRegions)
@@ -182,7 +190,7 @@ public sealed partial class WorldBuilderService
             var page = string.IsNullOrEmpty(place.WikiPageId) ? null : pages.FirstOrDefault(p => p.Id == place.WikiPageId);
             return $"# {place.Name}\nkey: existing:{WorldBundle.PlacePrefix}{place.Id}; place in {Path(region, place)}; " +
                    $"this is the place's short description, which players read once the place is revealed ({(place.Visibility == ActorVisibility.Known ? "revealed: players can read it now" : "hidden from players for now")})" +
-                   $"{(page != null ? $"; its page, which may hold what the place hides: existing:{page.Slug}" : "")}\n\n{Cap(Editable(place.Description, names))}";
+                   $"{(page != null ? $"; its page, which may hold what the place hides: existing:{page.Slug}" : "")}\n{await ConditionsLineAsync(campaign, place.Conditions)}\n\n{Cap(Editable(place.Description, names))}";
         }
 
         return null;

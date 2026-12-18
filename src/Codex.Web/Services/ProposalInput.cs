@@ -118,6 +118,9 @@ public sealed class ProposalEntry
     [JsonPropertyName("hazardsLeftOut"), Description("For an encounter, or an edit of one (then the COMPLETE list): the complex hazards, the ones that also take a turn in the initiative order, that should NOT join it when the encounter starts. Name each by the place it is placed on, existing:place:<id>, at the encounter's place or under it (get_encounter and place_hazards say which hazards are placed there and which join). Every complex hazard there joins unless named here. An encounter never carries a hazard of its own: place one on a place's feature (feature.hazard). In an edit, [\"none\"] lets every hazard join; leave it out to keep the list.")]
     public List<string>? HazardsLeftOut { get; set; }
 
+    [JsonPropertyName("conditions"), Description("For a place or an encounter, or an edit of one (then the COMPLETE list): the conditions the table offers as quick adds while a fight is set there, for the game master alone, never shown to players. Each is a book condition's name, the ref of a condition entry in this proposal, or existing:homebrew:<type>/<id> of a campaign condition. Anything else comes back as a problem. In an edit, [\"none\"] clears the list; leave it out to keep it.")]
+    public List<string>? Conditions { get; set; }
+
     [JsonPropertyName("status"), Description("For an encounter, or an edit of one: draft (the default for a new one) or ready. Never started or run: only the game master starts an encounter.")]
     public string? Status { get; set; }
 

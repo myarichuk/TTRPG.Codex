@@ -163,6 +163,7 @@ public sealed class BookSourceReader(
             {
                 // The repository documents Feature as DM only; this keeps the book from depending on that being true forever.
                 location.Feature = null;
+                location.Conditions = new List<string>();
                 location.Metadata = new Dictionary<string, object>();
             }
         }

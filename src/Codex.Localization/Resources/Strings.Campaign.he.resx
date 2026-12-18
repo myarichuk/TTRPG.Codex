@@ -1400,4 +1400,12 @@
   <data name="Campaign.Issues.Recheck.Nothing" xml:space="preserve"><value>שום דבר לא השתנה.</value></data>
   <data name="Campaign.Issues.Recheck.Hide" xml:space="preserve"><value>הסתרה</value></data>
   <data name="Campaign.Issues.Recheck.See" xml:space="preserve"><value>מעבר לבעיות</value></data>
+  <data name="Campaign.Conditions.None" xml:space="preserve"><value>לא צוינו מצבים.</value></data>
+  <data name="Campaign.Conditions.Gone" xml:space="preserve"><value>כבר לא בכללים</value></data>
+  <data name="Campaign.Conditions.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
+  <data name="Campaign.Conditions.Pick" xml:space="preserve"><value>מצב</value></data>
+  <data name="Campaign.Conditions.PickNone" xml:space="preserve"><value>בחירת מצב</value></data>
+  <data name="Campaign.Conditions.Add" xml:space="preserve"><value>הוספה לרשימה</value></data>
+  <data name="Campaign.World.Conditions" xml:space="preserve"><value>מצבים כאן (למנהל המשחק בלבד)</value></data>
+  <data name="Campaign.World.ConditionsHint" xml:space="preserve"><value>מוצעים ככפתורי הוספה מהירה ליד השולחן בזמן קרב במקום הזה. השחקנים לעולם לא רואים את הרשימה, גם כשהמקום נחשף.</value></data>
 </root>
