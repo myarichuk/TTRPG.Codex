@@ -26,6 +26,8 @@ public static class CampaignConditionProblems
 {
     public const string NameEmpty = "Wizard.Condition.NameEmpty";
     public const string NameTooLong = "Wizard.Condition.NameTooLong";
+    public const string NameMarker = "Wizard.Condition.NameMarker";
+    public const string ImpliesEmpty = "Wizard.Condition.ImpliesEmpty";
     public const string NameClashBook = "Wizard.Condition.NameClashBook";
     public const string NameClashVitals = "Wizard.Condition.NameClashVitals";
     public const string NameClashTranslation = "Wizard.Condition.NameClashTranslation";
@@ -60,8 +62,24 @@ public static class CampaignConditionProblems
     public const string TooManyModifiers = "Wizard.Condition.TooManyModifiers";
     public const string TooManyImplies = "Wizard.Condition.TooManyImplies";
 
-    /// <summary>A problem the loader's own condition checks (<see cref="ConditionEffectChecks"/>, <c>ImplicationChecks</c>) found on the entry: <c>{0}</c> is their text, unchanged.
-    /// Its resource string should say the text in the reader's language where the loader's wording has a key; until it does, the English is shown.</summary>
+    // The loader's own condition checks (ConditionEffectChecks, ImplicationChecks), each with a key of its own and its arguments apart. The loader's English text is unchanged (a
+    // test pins it); CampaignConditions.Check reads each message's wording back into one of these (LoaderProblem) so the form says it in the reader's language.
+    public const string LoaderDicePool = "Wizard.Condition.Loader.DicePool";
+    public const string LoaderKeyClash = "Wizard.Condition.Loader.KeyClash";
+    public const string LoaderKeyShared = "Wizard.Condition.Loader.KeyShared";
+    public const string LoaderKeyExhaustion = "Wizard.Condition.Loader.KeyExhaustion";
+    public const string LoaderMaxUnreadable = "Wizard.Condition.Loader.MaxUnreadable";
+    public const string LoaderDecreaseOn = "Wizard.Condition.Loader.DecreaseOn";
+    public const string LoaderDecreaseBy = "Wizard.Condition.Loader.DecreaseBy";
+    public const string LoaderRouting = "Wizard.Condition.Loader.Routing";
+    public const string LoaderImpliesTwice = "Wizard.Condition.Loader.ImpliesTwice";
+    public const string LoaderStaysUnderValued = "Wizard.Condition.Loader.StaysUnderValued";
+    public const string LoaderStaysOnValued = "Wizard.Condition.Loader.StaysOnValued";
+    public const string LoaderAboveMax = "Wizard.Condition.Loader.AboveMax";
+    public const string LoaderValueUnreadable = "Wizard.Condition.Loader.ValueUnreadable";
+
+    /// <summary>A problem of the loader's own condition checks that has no key of its own (one a campaign condition's form cannot reach, or wording this reader does not know):
+    /// <c>{0}</c> is the loader's text, unchanged, so it is shown in English.</summary>
     public const string Loader = "Wizard.Condition.Loader";
 
     /// <summary>The English text of each key, as a format string over the arguments.</summary>
@@ -69,6 +87,8 @@ public static class CampaignConditionProblems
     {
         [NameEmpty] = "A condition needs a name.",
         [NameTooLong] = "The name '{0}' is longer than {1} characters.",
+        [NameMarker] = "A condition's name is one line of plain text: it cannot have a line that starts with ':::'.",
+        [ImpliesEmpty] = "An implied condition needs a condition name.",
         [NameClashBook] = "'{0}' is already a condition or effect of this system; a campaign condition needs a name of its own.",
         [NameClashVitals] = "'{0}' is a name the rules of this system use for a condition (dead, stable, concentrating, down or exhaustion); a campaign condition needs a name of its own.",
         [NameClashTranslation] = "'{0}' is what {2} calls '{1}'; a campaign condition needs a name of its own.",
@@ -87,8 +107,8 @@ public static class CampaignConditionProblems
         [EndsShape] = "'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.",
         [EndsDate] = "A campaign has no calendar yet, so 'ends' cannot take '{0}'. Use rounds, or a moment such as a rest.",
         [EndsKind] = "'ends' needs exactly one of rounds or moment.",
-        [EndsRounds] = "Rounds run from 1 to 100 and are whole, not '{0}'.",
-        [EndsTimes] = "'times' is a whole number from 1 to 30, not '{0}'.",
+        [EndsRounds] = "Rounds run from 1 to {1} and are whole, not '{0}'.",
+        [EndsTimes] = "'times' is a whole number from 1 to {1}, not '{0}'.",
         [EndsTimesMoment] = "'times' counts a moment: it goes with 'moment', not with rounds.",
         [EndsTurn] = "'turn' is end or start, not '{0}'.",
         [EndsTurnMoment] = "'turn' goes with rounds; an ending at a moment has none.",
@@ -102,6 +122,19 @@ public static class CampaignConditionProblems
         [ImpliesValue] = "Implying '{0}' cannot set a value: it has no value of its own, or it is the exhaustion level.",
         [TooManyModifiers] = "A condition has at most {1} modifiers, not {0}.",
         [TooManyImplies] = "A condition implies at most {1} conditions, not {0}.",
+        [LoaderDicePool] = "'{0}' is dice, but '{1}' is read by a pool roll, where an amount is a number of dice.",
+        [LoaderKeyClash] = "The key '{0}' of this condition's value is already used by another part of the sheet; a condition's value needs a key of its own.",
+        [LoaderKeyShared] = "The key '{0}' is already the value of '{1}'; each valued condition needs its own key.",
+        [LoaderKeyExhaustion] = "The key '{0}' is the exhaustion level's; a condition's value needs a key of its own.",
+        [LoaderMaxUnreadable] = "The highest value '{0}' cannot be read: {1}",
+        [LoaderDecreaseOn] = "'{0}' is not turnEnd, turnStart, a rest or a moment this system declares.",
+        [LoaderDecreaseBy] = "The step down must be 1 or more.",
+        [LoaderRouting] = "The target '{0}' is claimed by both the sheet rules and a sheet kind, so the condition would count twice. Give the sheet kind's value or the sheet-rules number another name.",
+        [LoaderImpliesTwice] = "'{0}' is implied twice by '{1}'.",
+        [LoaderStaysUnderValued] = "'stays' is not allowed under '{0}', which is valued: it ends by its number (a drop or the stepper), and a stay is written only when it is removed.",
+        [LoaderStaysOnValued] = "'stays' is for a condition with no value; '{0}' is valued.",
+        [LoaderAboveMax] = "The value {0} is above the highest '{1}' goes ({2}).",
+        [LoaderValueUnreadable] = "The value '{0}' cannot be read: {1}",
         [Loader] = "{0}"
     };
 
@@ -334,7 +367,7 @@ public static class CampaignConditions
                     else
                     {
                         roundsUnreadable = true;
-                        problem("ends.rounds", CampaignConditionProblems.EndsRounds, new object?[] { Text(value) });
+                        problem("ends.rounds", CampaignConditionProblems.EndsRounds, new object?[] { Text(value), MaxRounds });
                     }
 
                     break;
@@ -349,7 +382,7 @@ public static class CampaignConditions
                 case "times":
                     // Unreadable is said here, once; Check then sees no number and says nothing more of it.
                     if (YamlValues.ToNumber(value) is { } times && double.IsFinite(times) && times % 1 == 0 && Math.Abs(times) < int.MaxValue) ending.Times = (int)times;
-                    else problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { Text(value) });
+                    else problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { Text(value), MaxTimes });
                     break;
                 case "date" or "days":
                     hadDate = true;
@@ -402,6 +435,8 @@ public static class CampaignConditions
         var self = editing && !blank ? entry.Id : null;
         if (name.Length == 0) Problem("name", CampaignConditionProblems.NameEmpty);
         else if (name.Length > MaxNameLength) Problem("name", CampaignConditionProblems.NameTooLong, name, MaxNameLength);
+        // A line of ':::' is a block marker of the text format (a secret block): in a name it would be stripped from what players read, and could leave the name empty.
+        else if (name.Split('\n').Any(line => line.TrimStart().StartsWith(":::", StringComparison.Ordinal))) Problem("name", CampaignConditionProblems.NameMarker);
         else if (NameClash(system, self, name) is { } clash) Problem("name", clash.Key, clash.Args);
         var named = problems.Count == identity;
 
@@ -435,8 +470,15 @@ public static class CampaignConditions
         for (var i = 0; i < effect.Implies.Count; i++)
         {
             var item = effect.Implies[i];
-            if (string.IsNullOrWhiteSpace(item.Condition)) continue; // "needs a condition name" is the loader's own
             var at = $"implies[{i}]";
+            if (string.IsNullOrWhiteSpace(item.Condition))
+            {
+                // The loader says this too, in English only; this key says it in the reader's language and the loader's copy is skipped.
+                impliesSaid.Add(i);
+                Problem(at, CampaignConditionProblems.ImpliesEmpty);
+                continue;
+            }
+
             if (vocabulary.Implied.FirstOrDefault(v => string.Equals(v.Name, item.Condition, StringComparison.OrdinalIgnoreCase)) is not { } listed)
             {
                 impliesSaid.Add(i);
@@ -462,7 +504,9 @@ public static class CampaignConditions
                 var path = message[(prefix.Length + 1)..(end < 0 ? message.Length : end)];
                 // What the vocabulary already said about an implied item is not said twice.
                 if (ImpliesIndex.Match(path) is { Success: true } hit && impliesSaid.Contains(int.Parse(hit.Groups[1].Value, CultureInfo.InvariantCulture))) continue;
-                problems.Add(new CampaignConditionProblem(entry.Id, name, path, CampaignConditionProblems.Loader, new object?[] { message }));
+                var tail = end < 0 ? string.Empty : message[end..].TrimStart(':', ' ');
+                var (key, args) = LoaderProblem(path, tail) ?? (CampaignConditionProblems.Loader, new object?[] { message });
+                problems.Add(new CampaignConditionProblem(entry.Id, name, path, key, args));
             }
         }
 
@@ -470,6 +514,56 @@ public static class CampaignConditions
     }
 
     private static readonly Regex ImpliesIndex = new(@"^implies\[(\d+)\]", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private const RegexOptions LoaderOptions = RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Singleline;
+
+    // The loader's wording of each check a campaign condition can fail, read back into a key and its arguments. The wording is pinned by the loader's own tests, and each
+    // pattern is matched to it by CampaignConditionLoaderProblemTests; a message that matches none stays the one Loader key, whole.
+    private static readonly (string Path, Regex Pattern, string Key)[] LoaderWordings =
+    {
+        ("modifiers[", new Regex(@"^""(?<a>.*)"" is dice, but ""(?<t>.*)"" is read by a pool roll, where an amount is a number of dice\.$", LoaderOptions), CampaignConditionProblems.LoaderDicePool),
+        ("modifiers[", new Regex(@"^the target '(?<t>.*)' is claimed by both sheetRules and a sheet kind, so the condition would count twice\. ", LoaderOptions), CampaignConditionProblems.LoaderRouting),
+        ("value", new Regex(@"^the key '(?<k>.*)' clashes with .*; a condition's value needs a key of its own\.$", LoaderOptions), CampaignConditionProblems.LoaderKeyClash),
+        ("value", new Regex(@"^the key '(?<k>.*)' is also the value of '(?<o>.*)'; each valued condition needs its own key\.$", LoaderOptions), CampaignConditionProblems.LoaderKeyShared),
+        ("value", new Regex(@"^the key '(?<k>.*)' is the exhaustion level's \(vitals\.exhaustion\); a condition's value needs a key of its own\.$", LoaderOptions), CampaignConditionProblems.LoaderKeyExhaustion),
+        ("value.max", new Regex(@"^'(?<m>.*)' cannot be read: (?<e>.*)$", LoaderOptions), CampaignConditionProblems.LoaderMaxUnreadable),
+        ("value.decrease.on", new Regex(@"^'(?<o>.*)' is not turnEnd, turnStart, a rest or a moment this system declares\.$", LoaderOptions), CampaignConditionProblems.LoaderDecreaseOn),
+        ("value.decrease.by", new Regex(@"^must be 1 or more\.$", LoaderOptions), CampaignConditionProblems.LoaderDecreaseBy),
+        ("implies[", new Regex(@"^'(?<i>.*)' is implied twice by '(?<n>.*)'\.$", LoaderOptions), CampaignConditionProblems.LoaderImpliesTwice),
+        ("implies[", new Regex(@"^'stays' is not allowed under '(?<n>.*)', which is valued: ", LoaderOptions), CampaignConditionProblems.LoaderStaysUnderValued),
+        ("implies[", new Regex(@"^'stays' is for a condition with no value; '(?<i>.*)' is valued\.$", LoaderOptions), CampaignConditionProblems.LoaderStaysOnValued),
+        ("implies[", new Regex(@"^value (?<v>.*) is above the highest '(?<i>.*)' goes \((?<m>.*)\)\.$", LoaderOptions), CampaignConditionProblems.LoaderAboveMax),
+        ("implies[", new Regex(@"^'(?<v>.*)' cannot be read: (?<e>.*)$", LoaderOptions), CampaignConditionProblems.LoaderValueUnreadable),
+    };
+
+    /// <summary>The key and arguments of a loader problem at <paramref name="path"/> (<c>value.decrease.on</c>, <c>implies[1]</c>; <c>implies[1].value</c> for a value that cannot be read) whose text after the path
+    /// is <paramref name="tail"/>: null when the wording is none the form knows (it is then shown whole, in English). The loader's text is not changed by this.</summary>
+    internal static (string Key, object?[] Args)? LoaderProblem(string path, string tail)
+    {
+        foreach (var (at, pattern, key) in LoaderWordings)
+        {
+            if (!(at.EndsWith('[') ? path.StartsWith(at, StringComparison.Ordinal) : string.Equals(path, at, StringComparison.Ordinal))) continue;
+            if (pattern.Match(tail) is not { Success: true } match) continue;
+            string G(string group) => match.Groups[group].Value;
+            return key switch
+            {
+                CampaignConditionProblems.LoaderDicePool => (key, new object?[] { G("a"), G("t") }),
+                CampaignConditionProblems.LoaderRouting => (key, new object?[] { G("t") }),
+                CampaignConditionProblems.LoaderKeyClash or CampaignConditionProblems.LoaderKeyExhaustion => (key, new object?[] { G("k") }),
+                CampaignConditionProblems.LoaderKeyShared => (key, new object?[] { G("k"), G("o") }),
+                CampaignConditionProblems.LoaderMaxUnreadable => (key, new object?[] { G("m"), G("e") }),
+                CampaignConditionProblems.LoaderDecreaseOn => (key, new object?[] { G("o") }),
+                CampaignConditionProblems.LoaderDecreaseBy => (key, Array.Empty<object?>()),
+                CampaignConditionProblems.LoaderImpliesTwice => (key, new object?[] { G("i"), G("n") }),
+                CampaignConditionProblems.LoaderStaysUnderValued => (key, new object?[] { G("n") }),
+                CampaignConditionProblems.LoaderStaysOnValued => (key, new object?[] { G("i") }),
+                CampaignConditionProblems.LoaderAboveMax => (key, new object?[] { G("v"), G("i"), G("m") }),
+                _ => (key, new object?[] { G("v"), G("e") })
+            };
+        }
+
+        return null;
+    }
 
     private static (string Key, object?[] Args)? NameClash(SystemDefinition system, string? selfId, string name)
     {
@@ -575,10 +669,10 @@ public static class CampaignConditions
     {
         if (valued) problem("ends", CampaignConditionProblems.EndsOnValued, Array.Empty<object?>());
         if ((ends.Rounds != null || roundsUnreadable ? 1 : 0) + (string.IsNullOrWhiteSpace(ends.Moment) ? 0 : 1) != 1) problem("ends", CampaignConditionProblems.EndsKind, Array.Empty<object?>());
-        if (ends.Rounds is { } rounds && (rounds < 1 || rounds > MaxRounds)) problem("ends.rounds", CampaignConditionProblems.EndsRounds, new object?[] { rounds });
+        if (ends.Rounds is { } rounds && (rounds < 1 || rounds > MaxRounds)) problem("ends.rounds", CampaignConditionProblems.EndsRounds, new object?[] { rounds, MaxRounds });
         if (ends.Times is { } times)
         {
-            if (times < 1 || times > MaxTimes) problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { times });
+            if (times < 1 || times > MaxTimes) problem("ends.times", CampaignConditionProblems.EndsTimes, new object?[] { times, MaxTimes });
             // With no moment and no rounds the ending is already "no kind"; 'times' only needs its own word when rounds are what it is beside.
             if (string.IsNullOrWhiteSpace(ends.Moment) && (ends.Rounds != null || roundsUnreadable)) problem("ends.times", CampaignConditionProblems.EndsTimesMoment, Array.Empty<object?>());
         }

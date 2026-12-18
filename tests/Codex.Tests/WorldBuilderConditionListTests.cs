@@ -384,4 +384,23 @@ public class WorldBuilderConditionListTests
         Assert.Empty(kit.W.Plans.Held[plan.Id].Conditions);
         Assert.Equal(stamp, kit.W.Plans.Held[plan.Id].UpdatedAt);
     }
+
+    [Fact]
+    public async Task ARemoval_WhoseSweepFails_StillRemovesTheEntry_AndSaysWhichListsStillHoldIt()
+    {
+        var kit = new Kit(ExistingChill());
+        kit.W.Region.Locations.Single(l => l.Id == "cellar").Conditions.Add("homebrew:chill");
+        kit.W.RegionRepo.RemoveListedConditionAsync(Arg.Any<string>(), Arg.Any<string>()).Returns<Task<int>>(_ => throw new InvalidOperationException("db down"));
+        var check = await kit.CheckAsync("""{"ref": "d", "kind": "edit", "target": "existing:homebrew:condition/chill", "delete": true}""");
+        check.Bundle.Drafts.Single().Selected = true;
+
+        var result = await kit.Builder.SaveAsync(kit.W.Campaign, kit.W.Gm, check.Bundle);
+
+        Assert.Empty(kit.W.Brews);
+        var removed = Assert.Single(result.Changes);
+        Assert.True(removed.Removed);
+        Assert.Equal(new[] { "Cellar" }, removed.StillListedBy);
+        // The place still lists it: the GM is told so, not left to find a dead name.
+        Assert.Contains("homebrew:chill", kit.W.Region.Locations.Single(l => l.Id == "cellar").Conditions);
+    }
 }

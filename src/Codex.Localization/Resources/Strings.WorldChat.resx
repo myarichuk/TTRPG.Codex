@@ -219,5 +219,6 @@
   <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>Clears its list of conditions.</value></data>
   <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>The list now: {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>The list now is empty.</value></data>
+  <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>{0} was deleted, but it is still listed by {1}. Take it off those lists yourself.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>It will be taken off the list of: {0}</value></data>
 </root>

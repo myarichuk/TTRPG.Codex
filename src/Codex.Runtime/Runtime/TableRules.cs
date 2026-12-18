@@ -215,9 +215,12 @@ internal static class TableRules
 
     // ---- Endings at a moment ----
 
-    /// <summary>A rest or a moment as the log names it: a rest by its name (read in the reader's language), another moment by the system's label.</summary>
+    /// <summary>A rest or a moment as the log names it: a rest by its name and a declared moment by its key, each read in the reader's language (the system's translation); the built-in
+    /// dawn moment, whose label is its key, and a name the system does not know stay as they are.</summary>
     internal static object MomentTerm(CampaignRuntime runtime, string moment) =>
-        SystemMoments.Find(runtime.System, moment) is { } found ? (found.IsRest ? EventTerm.Rest(found.Key) : found.Label) : moment;
+        SystemMoments.Find(runtime.System, moment) is { } found
+            ? found.IsRest ? EventTerm.Rest(found.Key) : found.Kind == MomentKind.Declared ? EventTerm.Moment(found.Key, found.Label) : found.Label
+            : moment;
 
     /// <summary>
     /// <paramref name="moment"/> (a rest of the creature's, or a moment of the table) comes for this creature only (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 4.2):

@@ -229,9 +229,11 @@
                         <p class="small" data-testid="world-conditions"><LucideIcon IconName="info" Size="14" /> @(current.Conditions.Count == 0
                             ? L["WorldChat.Proposal.ConditionsNone"]
                             : L["WorldChat.Proposal.Conditions", string.Join(", ", current.Conditions.Select(c => Codex.Web.Components.Shared.ConditionWords.Isolate(c.Shown.Length > 0 ? c.Shown : c.Written)))])</p>
-                        @if (current.ConditionsBefore != null)
+                        @if (current.ConditionsBeforeItems != null || current.ConditionsBefore != null)
                         {
-                            <p class="small-muted" data-testid="world-conditions-was">@(current.ConditionsBefore.Length == 0 ? L["WorldChat.Proposal.ConditionsWasNone"] : L["WorldChat.Proposal.ConditionsWas", current.ConditionsBefore])</p>
+                            @* From the stored items, each by its name in the reader's language: the model's own English wording (ConditionsBefore) is only a fallback for a proposal saved before the items were kept. *@
+                            var was = BeforeConditions(current);
+                            <p class="small-muted" data-testid="world-conditions-was">@(was.Length == 0 ? L["WorldChat.Proposal.ConditionsWasNone"] : L["WorldChat.Proposal.ConditionsWas", was])</p>
                         }
                     }
                     @if (Missing.Where(m => m.ByRefs.Contains(current.Ref)).ToList() is { Count: > 0 } here)
@@ -463,6 +465,17 @@
         return string.Join(", ", parts);
     }
 
+    /// <summary>The list a place or an encounter has now, for the card's "was": each stored item by its name in the reader's language, isolated, and one that names nothing now said so.</summary>
+    private string BeforeConditions(WorldDraft d) =>
+        d.ConditionsBeforeItems == null
+            ? d.ConditionsBefore ?? string.Empty
+            : string.Join(", ", d.ConditionsBeforeItems.Select(item =>
+            {
+                var listed = ConditionLists.Resolve(Ctx.System, item);
+                var shown = Codex.Web.Components.Shared.ConditionWords.Isolate(listed.Shown);
+                return listed.Resolves ? shown : $"{shown} ({L["Campaign.Conditions.Gone"]})";
+            }));
+
     private string TypeLabel(string type) => Ctx.System?.FindType(type)?.Label is { Length: > 0 } label ? label : type;
 
     private string FieldLabel(string type, string key) =>
@@ -479,8 +492,10 @@
         var properties = d.BeforeProperties != null ? new Dictionary<string, object>(d.BeforeProperties) : new Dictionary<string, object>();
         foreach (var (key, value) in d.Properties) properties[key] = value;
         var words = Codex.Web.Components.Shared.ConditionWords.Preview(L, Ctx.System, new ContentEntry { Type = d.Type!, Name = d.Rename ?? d.Name, Description = d.Body, Properties = properties });
-        <h4 class="label-caps mt-2">@L["Combat.Words.Label"]</h4>
-        <div class="wb-condition" data-testid="world-condition-card">
+        // From the draft's place in the proposal, not its ref: a ref is the model's text and may hold anything an id may not (spaces, quotes).
+        var headingId = $"wb-condition-{Math.Max(0, Proposal?.Drafts.IndexOf(d) ?? 0)}-words";
+        <h4 id="@headingId" class="label-caps mt-2">@L["Combat.Words.Label"]</h4>
+        <div class="wb-condition" role="group" aria-labelledby="@headingId" data-testid="world-condition-card">
             @if (words.Effects.Count == 0)
             {
                 <p class="small-muted" data-testid="world-condition-plain">@L["WorldChat.Proposal.Condition.Plain"]</p>

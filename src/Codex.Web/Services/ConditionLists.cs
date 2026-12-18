@@ -17,7 +17,7 @@ public sealed record ListedCondition(string Stored, string Shown, bool Resolves,
 public static class ConditionLists
 {
     /// <summary>The most conditions one list holds: a suggestion row is a handful of buttons, not a catalogue.</summary>
-    public const int MaxItems = 24;
+    public const int MaxItems = Codex.Core.WorldBuilder.WorldBundleParser.MaxListedConditions;
 
     private static IEnumerable<PickOption> BookOptions(SystemDefinition system) =>
         ConditionLines.Options(system, null, string.Empty, (shown, _) => shown).Where(o => !o.Campaign);
@@ -43,13 +43,41 @@ public static class ConditionLists
     {
         if (system == null || string.IsNullOrWhiteSpace(typed)) return null;
         var name = ConditionLines.Canonical(system, typed);
-        if (system.CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)) is { } campaign) return CampaignConditions.ListReference(campaign.EntryId);
+        if (system.FindCampaignCondition(name) is { } campaign) return CampaignConditions.ListReference(campaign.EntryId);
         return BookOptions(system).FirstOrDefault(o => string.Equals(o.Name, name, StringComparison.OrdinalIgnoreCase))?.Name;
     }
 
-    /// <summary>The list as it is stored: trimmed, without blanks or repeats (without regard to case), at most <see cref="MaxItems"/>, in the order given.</summary>
+    /// <summary>Two list items are the same when they are one book name without regard to case, or two <c>homebrew:</c> refs whose ids are one id once slugged
+    /// (<see cref="CampaignConditions.SameId"/>: <c>my-hex</c> and <c>My_Hex</c>), the way the sweep and the lookups tell ids apart.</summary>
+    public static readonly IEqualityComparer<string> ItemComparer = new ItemEquality();
+
+    private sealed class ItemEquality : IEqualityComparer<string>
+    {
+        public bool Equals(string? x, string? y)
+        {
+            var (a, b) = ((x ?? string.Empty).Trim(), (y ?? string.Empty).Trim());
+            return CampaignConditions.ListEntryId(a) is { } ia && CampaignConditions.ListEntryId(b) is { } ib
+                ? CampaignConditions.SameId(ia, ib)
+                : string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public int GetHashCode(string value)
+        {
+            var item = (value ?? string.Empty).Trim();
+            return CampaignConditions.ListEntryId(item) is { } id ? CampaignConditions.KeyOf(id).GetHashCode(StringComparison.Ordinal) : item.GetHashCode(StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>The list as it is stored: trimmed, without blanks or repeats (<see cref="ItemComparer"/>), at most <see cref="MaxItems"/>, in the order given.</summary>
     public static List<string> Tidy(IEnumerable<string?>? items, int max = MaxItems) =>
-        (items ?? Array.Empty<string?>()).Select(i => i?.Trim() ?? string.Empty).Where(i => i.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(max).ToList();
+        (items ?? Array.Empty<string?>()).Select(i => i?.Trim() ?? string.Empty).Where(i => i.Length > 0).Distinct(ItemComparer).Take(max).ToList();
+
+    /// <summary>The list without its <c>homebrew:</c> refs to an entry that is GONE from the campaign's store (<paramref name="storedEntryIds"/>, the entry ids of the stored condition entries,
+    /// compared with <see cref="CampaignConditions.SameId"/>). A form opened before the entry was deleted must not write a dead ref back when it is saved. A ref to an entry that still exists but is left out of
+    /// the merge is KEPT (the editor shows it as no longer in the rules), so an unrelated save does not lose it. Book names are kept, and so is the whole list when the store could not be read (null).</summary>
+    public static List<string> WithoutGoneRefs(IEnumerable<string>? items, IReadOnlyCollection<string>? storedEntryIds) =>
+        (items ?? Array.Empty<string>()).Where(i => storedEntryIds == null || CampaignConditions.ListEntryId((i ?? string.Empty).Trim()) is not { } id
+            || storedEntryIds.Any(s => CampaignConditions.SameId(s, id))).ToList();
 
     /// <summary>A stored list in words for the model and for the review card ("was: ..."): each item as the reader sees it, with the key the model writes it by (<c>existing:homebrew:condition/&lt;id&gt;</c> for
     /// a campaign condition, the rules name for a book one), and an item that names nothing now said so. Empty text for an empty list.</summary>
@@ -67,5 +95,5 @@ public static class ConditionLists
 
     /// <summary>Whether a list holds the campaign condition with this entry id.</summary>
     public static bool Lists(IEnumerable<string>? items, string entryId) =>
-        items != null && items.Any(i => string.Equals(i, CampaignConditions.ListReference(entryId), StringComparison.OrdinalIgnoreCase));
+        items != null && items.Any(i => CampaignConditions.ListEntryId(i.Trim()) is { } id && CampaignConditions.SameId(id, entryId));
 }

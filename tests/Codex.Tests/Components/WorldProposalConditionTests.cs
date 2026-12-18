@@ -84,6 +84,30 @@ public class WorldProposalConditionTests : ComponentTestBase
     }
 
     [Fact]
+    public void TheCard_IsAGroupNamedByItsVisibleHeading()
+    {
+        var cut = Open("Fairy curse", Curse());
+
+        var card = cut.Find(Id("world-condition-card"));
+        Assert.Equal("group", card.GetAttribute("role"));
+        var heading = cut.Find("#" + card.GetAttribute("aria-labelledby"));
+        Assert.Equal("What it does", heading.TextContent.Trim());
+    }
+
+    [Fact]
+    public void TheCardsHeadingId_IsNotBuiltFromTheModelsRef_WhateverTheRefHolds()
+    {
+        var draft = Curse();
+        draft.Ref = "a ref with \"quotes\" and spaces";
+
+        var cut = Open("Fairy curse", draft);
+
+        var id = cut.Find(Id("world-condition-card")).GetAttribute("aria-labelledby")!;
+        Assert.Matches("^wb-condition-[0-9]+-words$", id);
+        Assert.Equal("What it does", cut.Find("#" + id).TextContent.Trim());
+    }
+
+    [Fact]
     public void TheCard_ShowsTheEndingOfAConditionThatEndsAtAMoment()
     {
         var cut = Open("Otherworldly chill", Chill());
@@ -118,6 +142,59 @@ public class WorldProposalConditionTests : ComponentTestBase
         Assert.Contains("Seen at dusk.", fields);
         Assert.DoesNotContain("modifiers", fields);
         Assert.NotEmpty(cut.FindAll(Id("world-condition-card")));
+    }
+
+    // ---- The list a place had before: told from the stored items, in the reader's words, never the model's English ----
+
+    private static WorldDraft ListEdit() => new()
+    {
+        Ref = "p", Kind = DraftKinds.Place, Name = "Cellar", OutlineName = "Cellar", Body = "Damp.", ConditionsGiven = true,
+        ConditionsBefore = "Blinded, Ghoul touch (existing:homebrew:condition/ghoul-touch), Gone (no longer in the rules)",
+        ConditionsBeforeItems = new List<string> { "Blinded", "homebrew:ghoul-touch", "homebrew:long-gone" }
+    };
+
+    [Theory]
+    [InlineData("en", "no longer in the rules")]
+    [InlineData("ru", "больше нет в правилах")]
+    [InlineData("he", "כבר לא בכללים")]
+    public void TheWasLine_NamesEachStoredItemInTheReadersLanguage_AndSaysAMissingOneIsGoneInIt(string culture, string gone)
+    {
+        var cut = Open("Cellar", ListEdit(), culture);
+
+        var was = cut.Find(Id("world-conditions-was")).TextContent;
+        Assert.Contains(gone, was);
+        Assert.Contains(Localizer.For(culture).Get("Campaign.Conditions.Gone"), was);
+        if (culture != "en")
+        {
+            // None of the model's English: its key for a campaign condition, nor its wording for one that is gone.
+            Assert.DoesNotContain("existing:homebrew", was);
+            Assert.DoesNotContain("no longer in the rules", was);
+            Assert.DoesNotContain("homebrew:", was);
+        }
+
+        // The stored name of the one the rules cannot find is what is left of it, isolated.
+        Assert.Contains("⁨long-gone⁩", was);
+    }
+
+    [Fact]
+    public void ABookConditionInTheWasLine_IsInTheReadersLanguageToo()
+    {
+        var draft = ListEdit();
+        draft.ConditionsBeforeItems = new List<string> { "Blinded" };
+        var system = Catalog.GetLocalizedDefinition("srd5e", "ru")!;
+        var shown = system.DisplayCondition("Blinded");
+
+        var cut = Open("Cellar", draft, "ru");
+
+        Assert.Contains(shown, cut.Find(Id("world-conditions-was")).TextContent);
+    }
+
+    [Fact]
+    public void AnEmptyStoredList_SaysTheListIsEmpty_InTheReadersLanguage()
+    {
+        var empty = ListEdit();
+        empty.ConditionsBeforeItems = new List<string>();
+        Assert.Equal(Localizer.For("ru").Get("WorldChat.Proposal.ConditionsWasNone"), Open("Cellar", empty, "ru").Find(Id("world-conditions-was")).TextContent.Trim());
     }
 
     [Fact]

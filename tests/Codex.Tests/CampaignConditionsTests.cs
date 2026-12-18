@@ -230,6 +230,16 @@ public class CampaignConditionsTests
         Assert.Empty(CampaignConditions.Check(merged, Condition("homesick", "Homesick", Modifiers(Modifier("save", -1L))), editing: true)); // the older version does not clash with itself
     }
 
+    [Theory]
+    [InlineData("Chill\n:::dm\nthe baron\n:::")]
+    [InlineData(":::dm\nsecret\n:::")]
+    [InlineData("Chill\n  :::")]
+    public void Check_ANameWithAMarkerLine_IsRefused_BecauseTheMergeWouldStripItOrEmptyIt(string name)
+    {
+        Assert.Equal(CampaignConditionProblems.NameMarker, Assert.Single(Check("srd5e", Condition("x", name))).Key);
+        Assert.Empty(Check("srd5e", Condition("x", "Chill: a ::: b")));  // ':::' inside a line is only text
+    }
+
     [Fact]
     public void Check_TheNameIsNotEmpty_NorOver60Characters()
     {
@@ -322,8 +332,9 @@ public class CampaignConditionsTests
 
         // The loader's checks of a value, kept at the entry: a decrease at a moment the system does not know.
         var problem = Assert.Single(Check("srd5e", Condition("x", "Gloom", ("value", Map(("decrease", Map(("on", "Elevenses"))))))));
-        Assert.Equal((CampaignConditionProblems.Loader, "value.decrease.on"), (problem.Key, problem.Path));
-        Assert.StartsWith("conditionEffects.Gloom.value.decrease.on 'Elevenses' is not turnEnd", problem.English);
+        Assert.Equal((CampaignConditionProblems.LoaderDecreaseOn, "value.decrease.on"), (problem.Key, problem.Path));
+        Assert.Equal(new object?[] { "Elevenses" }, problem.Args);
+        Assert.StartsWith("'Elevenses' is not turnEnd", problem.English);
     }
 
     [Fact]
@@ -357,12 +368,14 @@ public class CampaignConditionsTests
         Assert.Equal((CampaignConditionProblems.ImpliesUnknown, "implies[0]"), (unknown.Key, unknown.Path));
         var twice = Check("srd5e", Condition("x", "Gloom", ("implies", Items("Charmed", "Charmed"))));
         var loader = Assert.Single(twice);
-        Assert.Equal((CampaignConditionProblems.Loader, "implies[1]"), (loader.Key, loader.Path));
+        Assert.Equal((CampaignConditionProblems.LoaderImpliesTwice, "implies[1]"), (loader.Key, loader.Path));
+        Assert.Equal(new object?[] { "Charmed", "Gloom" }, loader.Args);
         Assert.Contains("is implied twice", loader.English);
 
         // stays under a valued source.
         var stays = Assert.Single(Check("srd5e", Condition("x", "Gloom", ("value", Map()), ("implies", Items(Map(("condition", "Prone"), ("stays", true)))))));
-        Assert.Equal((CampaignConditionProblems.Loader, "implies[0]"), (stays.Key, stays.Path));
+        Assert.Equal((CampaignConditionProblems.LoaderStaysUnderValued, "implies[0]"), (stays.Key, stays.Path));
+        Assert.Equal(new object?[] { "Gloom" }, stays.Args);
         Assert.Contains("'stays' is not allowed under 'Gloom', which is valued", stays.English);
     }
 

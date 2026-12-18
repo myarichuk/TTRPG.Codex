@@ -219,5 +219,6 @@
   <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>מנקה את רשימת המצבים.</value></data>
   <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>הרשימה כרגע: {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>הרשימה ריקה כרגע.</value></data>
+  <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>הרשומה {0} נמחקה, אך עדיין מופיעה ברשימות: {1}. יש להסיר אותה משם ידנית.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>יוסר מהרשימות של: {0}</value></data>
 </root>

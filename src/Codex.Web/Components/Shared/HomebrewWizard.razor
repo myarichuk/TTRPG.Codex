@@ -6,6 +6,8 @@
 @using Codex.Rules.Systems
 @using Codex.Web.Components.Campaign
 @using Codex.Web.Services
+@using Microsoft.Extensions.Logging
+@inject ILogger<HomebrewWizard> Logger
 @inject IHomebrewRepository Homebrew
 @inject CampaignConditionsService ConditionSource
 @inject CampaignLibrary Library
@@ -710,9 +712,10 @@
 
         // A campaign condition that someone holds is not renamed, retyped or given another id: a held status stores its name, so that would leave one that does nothing.
         // Judged by the entry as stored (its document id), not by the type the form now says.
-        if (!isNew && await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, draft.Type, draft.EntryId, draft.Name) is { Count: > 0 } holders)
+        if (!isNew && await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, draft.Type, draft.EntryId, draft.Name, CampaignConditionsService.IsValued(draft.ToEntry())) is { Count: > 0 } holders)
         {
-            error = L[CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders)];
+            var (heldKey, heldArgs) = await ConditionSource.HeldMessageAsync(Ctx.Campaign, holders);
+            error = L[heldKey, heldArgs];
             current = 0;
             return;
         }
@@ -802,7 +805,8 @@
         if (draft == null || isNew) return;
         if (await ConditionSource.HeldAgainstChangeAsync(Ctx.Campaign, draft.Id, null, null, null) is { Count: > 0 } holders)
         {
-            error = L[CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders)];
+            var (heldKey, heldArgs) = await ConditionSource.HeldMessageAsync(Ctx.Campaign, holders);
+            error = L[heldKey, heldArgs];
             return;
         }
 
@@ -820,7 +824,19 @@
             return;
         }
 
-        if (listed != null) await ConditionSource.TakeOffListsAsync(Ctx.Campaign, listed.EntryId);
+        // The entry is gone; a sweep that fails must not leave the form open on it, and OnDeleted must still tell the page. Say what is still listed instead.
+        if (listed != null)
+        {
+            try
+            {
+                await ConditionSource.TakeOffListsAsync(Ctx.Campaign, listed.EntryId);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Campaign {CampaignId}: the condition {EntryId} was deleted but could not be taken off the places and encounters that list it", Ctx.Campaign.Id, listed.EntryId);
+                Ctx.Notify(Flash.Error(L["Wizard.Condition.DeletedStillListed", CampaignConditionsService.HeldNames(listed.Places.Concat(listed.Encounters))]));
+            }
+        }
 
         await JS.InvokeVoidAsync("codex.closeModal", dialogId);
         var deleted = draft;

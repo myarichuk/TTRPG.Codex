@@ -80,8 +80,84 @@ public static class SystemSchema
             }
         }
 
+        text.Append(CampaignConditionsSection());
         return text.ToString().Replace("\r\n", "\n");
     }
+
+    /// <summary>The part of the reference no property of the model can say: a campaign's own conditions are entries a campaign writes, not keys of system.yaml, so what an entry
+    /// holds and what is refused (docs/CAMPAIGN_CONDITIONS_DESIGN.md) is written here, with the limits read from <see cref="CampaignConditions"/>.</summary>
+    private static string CampaignConditionsSection() => """
+
+        ## Campaign conditions
+
+        A campaign can write conditions of its own, beside the system's. A system allows it by marking one content type with `campaignConditions: true`. The shipped systems mark `condition`:
+
+        ```yaml
+        entityTypes:
+          - type: condition
+            label: Condition
+            pluralLabel: Conditions
+            folder: conditions
+            icon: skull
+            fields: []
+            campaignConditions: true
+        ```
+
+        The flag has rules the loader checks:
+
+        - At most one type of a system has it.
+        - It is not on a creature type (`actorBlueprint`) or a hazard type.
+        - No field of the type is named `modifiers`, `value`, `implies` or `ends`: the entry keeps those four for the condition itself.
+        - Only a campaign's own (homebrew) entries of that type become its conditions. A pack entry of the type stays the book's text.
+        - A system with no such type has no campaign conditions.
+
+        ### The entry
+
+        An entry's name and description are the condition's name and the text players read. The rest is kept in the entry's properties, which the homebrew form and the world builder fill in. It has the shape a condition's effects have in `conditionEffects`:
+
+        ```yaml
+        - name: Homesick                 # text only: no effects, lasts until removed
+          description: You think of home at every turn of the road.
+        - name: Otherworldly chill
+          description: The cold of the grave in your bones.
+          modifiers:
+            - { target: save.con, amount: -1, type: status }
+            - { target: speed, amount: -10 }
+          ends: { moment: dailyPrep }
+        - name: Fairy curse
+          description: Your luck sours.
+          value: { max: 3, decrease: { on: dailyPrep, by: 1 } }
+          modifiers:
+            - { target: check, amount: "-value", type: status }
+          implies: [Frightened]
+        ```
+
+        Every target, type, moment and condition an entry names must be one the same system already uses. An effect is only offered if the sheet can apply it.
+
+        | Key | What it is |
+        |---|---|
+        | `name`, `description` | The condition's name (not empty, at most [[MaxName]] characters) and the text players read. |
+        | `modifiers` | A list of `{ target, amount, type }`, at most [[MaxModifiers]]. `target` is a number the system's sheet has. `amount` is a number, a formula, or `-value` for a valued condition. `type` is one of the system's `modifierTypes`, or none. Nothing else is read: no opt-ins, source or `when`. |
+        | `value` | `{ max, decrease: { on, by } }` makes it a valued condition (level 1, 2, 3 ...). `max` is a number or a formula. `decrease.on` is `turnEnd`, `turnStart`, a rest or a moment the system declares, and `by` is 1 or more. The key that holds the value is made by the app and is never written. |
+        | `implies` | Conditions or spell effects of the system it brings with it: a name, or `{ condition, value, stays }`. At most [[MaxImplies]]. It may not bring another campaign condition. |
+        | `ends` | When it ends by itself. Either `{ rounds, turn }`: `rounds` is 1 to [[MaxRounds]] and `turn` is `end` or `start` of the creature's own turn. Or `{ moment, times }`: a rest or a moment the system declares, and `times` (1 to [[MaxTimes]], only with a moment) says how many times it must come. Left out: until removed. A valued condition has no `ends`; its value is its ending. There is no date: a campaign has no calendar yet. |
+
+        ### Names
+
+        A campaign condition's name may not be the same (ignoring capitals and spaces at the ends) as:
+
+        - a condition or spell effect of the system, or a name its vitals rules use for a condition (dead, stable, concentrating, down, exhaustion);
+        - a translated name of any of those, in any language the system ships;
+        - another condition of the same campaign.
+
+        An entry with any problem is left out of the campaign's rules whole, and its Library card says why. In the homebrew form a problem stops the entry being saved.
+
+        """
+        .Replace("[[MaxName]]", CampaignConditions.MaxNameLength.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("[[MaxModifiers]]", CampaignConditions.MaxModifiers.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("[[MaxImplies]]", CampaignConditions.MaxImplies.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("[[MaxRounds]]", CampaignConditions.MaxRounds.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+        .Replace("[[MaxTimes]]", CampaignConditions.MaxTimes.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     private static string Anchor(Type type, Model model) => type == model.Root.Type ? "systemyaml" : type.Name.ToLowerInvariant();
 

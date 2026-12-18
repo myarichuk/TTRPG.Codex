@@ -77,6 +77,10 @@
                                 @if (item.IsHomebrew)
                                 {
                                     <span class="pill pill-accent ms-2">@L["Library.Homebrew"]</span>
+                                    @if (IsLeftOut(item))
+                                    {
+                                        <span class="pill pill-warning ms-1" data-testid="library-left-out"><LucideIcon IconName="alert-triangle" Size="12" /> @L["Wizard.Condition.Card.LeftOut"]</span>
+                                    }
                                 }
                             </div>
                             <div class="row-sub">@Summary(item)</div>
@@ -169,6 +173,8 @@
     private LibraryItem? selected;
     private SystemDefinition? conditionSystem;
     private IReadOnlyList<CampaignConditionProblem>? leftOut;
+    // Every problem the campaign's merge has, for the GM's list rows (a condition left out of the rules says so on its row, not only on its own card).
+    private IReadOnlyList<CampaignConditionProblem> allLeftOut = Array.Empty<CampaignConditionProblem>();
     private string? selectedType;
     private string query = string.Empty;
     private bool loading = true;
@@ -210,16 +216,25 @@
     {
         conditionSystem = null;
         leftOut = null;
-        if (selected is not { IsHomebrew: true } || Campaign == null || Access == null || Library.Conditions is not { } conditions) return;
+        allLeftOut = Array.Empty<CampaignConditionProblem>();
+        if (Campaign == null || Library.Conditions is not { } conditions) return;
+        // The reasons are the GM's alone: a player's page never asks for them.
+        var isDm = Access is { IsDm: true };
+        if (isDm) allLeftOut = await conditions.LeftOutAsync(Campaign);
+
+        if (selected is not { IsHomebrew: true }) return;
         if (TypeDefinition(selected.Entry.Type) is not { CampaignConditions: true }) return;
 
         conditionSystem = await conditions.LocalizedAsync(Campaign, L.Culture.Name);
-        if (Access.IsDm)
-        {
-            var entryId = selected.Entry.Id;
-            leftOut = (await conditions.LeftOutAsync(Campaign)).Where(p => CampaignConditions.SameId(p.EntryId, entryId)).ToList();
-        }
+        if (isDm) leftOut = allLeftOut.Where(p => Names(p, selected.Entry)).ToList();
     }
+
+    // A problem belongs to the card whose entry it is about, by the entry's own id as written (not its slug): two entries that fight for one id (my-hex and My_Hex) have ids that differ as written, so
+    // each gets only its own problem ("id taken" is said on the one left out). The name is not compared: the merge may have stripped a secret block from it.
+    private static bool Names(CampaignConditionProblem problem, ContentEntry entry) =>
+        string.Equals(problem.EntryId, entry.Id, StringComparison.Ordinal);
+
+    private bool IsLeftOut(LibraryItem item) => item.IsHomebrew && allLeftOut.Count > 0 && TypeDefinition(item.Entry.Type) is { CampaignConditions: true } && allLeftOut.Any(p => Names(p, item.Entry));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

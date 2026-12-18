@@ -327,7 +327,11 @@ public sealed partial class WorldBuilderService
                 draft.BeforeLineup = PreparedEncounterService.ShownSummary(plan);
                 draft.BeforeStatus = plan.Status.ToString().ToLowerInvariant();
                 draft.BeforeTags = new List<string>(plan.Tags);
-                if (draft.ConditionsGiven) draft.ConditionsBefore = ConditionLists.Describe(system, plan.Conditions);
+                if (draft.ConditionsGiven)
+                {
+                    draft.ConditionsBefore = ConditionLists.Describe(system, plan.Conditions);
+                    draft.ConditionsBeforeItems = (plan.Conditions ?? new List<string>()).ToList();
+                }
                 if (draft.Remove) continue;
                 if (draft.Status != null && plan.Status == PreparedStatus.Ran) warnings.Add($"{label}: this encounter has been run, so it stays marked as run whatever status is given.");
             }

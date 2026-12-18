@@ -132,6 +132,19 @@ public class ConditionWordsTests
     }
 
     [Fact]
+    public void AModifierType_IsSaidByItsKey_EvenWhenAnUnrelatedValueLabelUsesTheSameWord()
+    {
+        var system = Merged();
+        // A system's value labels translate its own words ("Long Rest"), not modifier types: a label for "status" (fitd-srd has one) must not become the type's name.
+        system.ValueLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["status"] = "состояние" };
+
+        var chill = ConditionWords.Lines(Localizer.For("ru"), system, Chill)!;
+
+        Assert.Contains("(status)", chill.Effects[0]);
+        Assert.DoesNotContain("состояние", chill.Effects[0]);
+    }
+
+    [Fact]
     public void AValuedConditionHeldAtALevel_SaysTheAmountAtThatLevel()
     {
         var system = Merged();

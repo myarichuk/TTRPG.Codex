@@ -199,6 +199,7 @@
   <data name="Combat.Reason.Label" xml:space="preserve"><value>סיבה (לא חובה)</value></data>
   <data name="Combat.Reason.Hint" xml:space="preserve"><value>כמה מילים, עד 80 תווים.</value></data>
   <data name="Combat.Reason.Title" xml:space="preserve"><value>סיבה: {0}</value></data>
+  <data name="Combat.Reason.Prefix" xml:space="preserve"><value>סיבה:</value></data>
   <data name="Combat.Card.PrintedTitle" xml:space="preserve"><value>בדף היצור {0}; {1}</value></data>
   <data name="Combat.SetOnSheet" xml:space="preserve"><value>מדף הדמות. עד להסרה.</value></data>
   <data name="Combat.ConditionHolds" xml:space="preserve"><value>{0} כבר בדרגה {1}. כדי להגביר, לחצו +.</value></data>
@@ -389,8 +390,8 @@
   <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>עד האירוע הבא: {1}, עבור {0}</value></data>
   <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>עד להסרה</value></data>
   <data name="Combat.Lasts.Times" xml:space="preserve"><value>מספר פעמים</value></data>
-  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לחול, בין 1 ל-30.</value></data>
-  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>מספר הפעמים חייב להיות מספר שלם בין 1 ל-30. דבר לא נוסף.</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>כמה פעמים האירוע צריך לחול, מ-1 עד {0}.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>מספר הפעמים חייב להיות מספר שלם מ-1 עד {0}. דבר לא נוסף.</value></data>
   <data name="Combat.Dawn" xml:space="preserve"><value>עלות השחר</value></data>
   <data name="Combat.CampaignCondition" xml:space="preserve"><value>מצב של הקמפיין</value></data>
   <data name="Combat.FreeText.Hint" xml:space="preserve"><value>אין מצב בשם הזה. הסימון רק מוצג ואינו משנה דבר בדף הדמות.</value></data>

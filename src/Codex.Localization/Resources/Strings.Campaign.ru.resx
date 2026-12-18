@@ -159,6 +159,8 @@
   <data name="Campaign.Library.PackNotAPack" xml:space="preserve"><value>Этот файл не является набором homebrew, экспортированным из приложения.</value></data>
   <data name="Campaign.Library.PackWrongSystem" xml:space="preserve"><value>Этот набор для другой игровой системы ({0}), его нельзя добавить в эту кампанию.</value></data>
   <data name="Campaign.Library.NothingImported" xml:space="preserve"><value>Ничего не импортировано: все выбранные записи уже есть здесь.</value></data>
+  <data name="Campaign.Library.PackImportedLeftOut" xml:space="preserve"><value>Импортировано записей из «{1}»: {0}. Это черновики. Состояний, не попавших в правила: {3}; причина указана на отмеченных записях в библиотеке. Пропущено: {2} (уже есть или нечитаемы).</value></data>
+  <data name="Campaign.Library.ImportedLeftOut" xml:space="preserve"><value>{0, plural, one{Импортирована # запись} few{Импортировано # записи} many{Импортировано # записей} other{Импортировано # записи}}. Состояний, не попавших в правила: {1}. Причина указана на отмеченных записях в библиотеке.</value></data>
   <data name="Campaign.Library.Imported" xml:space="preserve"><value>{0, plural, one{Импортирована # запись} few{Импортировано # записи} many{Импортировано # записей} other{Импортировано # записи}}. Записи, которые уже были здесь, пропущены.</value></data>
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>Экспортировать пока нечего: собственного контента нет.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>Экспортировано записей: {0}. Положите архив в папку с материалами, чтобы загрузить его как набор.</value></data>
@@ -1402,6 +1404,7 @@
   <data name="Campaign.Issues.Recheck.See" xml:space="preserve"><value>К проблемам</value></data>
   <data name="Campaign.Conditions.None" xml:space="preserve"><value>Состояния не указаны.</value></data>
   <data name="Campaign.Conditions.Gone" xml:space="preserve"><value>больше нет в правилах</value></data>
+  <data name="Campaign.Conditions.Full" xml:space="preserve"><value>Предельное число состояний в списке: {0}. Уберите одно, чтобы добавить другое.</value></data>
   <data name="Campaign.Conditions.Remove" xml:space="preserve"><value>Убрать: {0}</value></data>
   <data name="Campaign.Conditions.Pick" xml:space="preserve"><value>Состояние</value></data>
   <data name="Campaign.Conditions.PickNone" xml:space="preserve"><value>Выберите состояние</value></data>

@@ -158,6 +158,12 @@ public sealed record EventTerm(string Kind, string Key, string Text)
     public static EventTerm Condition(string name) => new(ConditionKind, name, name);
     public static EventTerm DamageType(string type) => new(DamageTypeKind, type, type);
     public static EventTerm Rest(string name) => new(RestKind, name, name);
+
+    /// <summary>A moment the system declares (not a rest, which is <see cref="RestKind"/>): the key is the moment's key, the text its label as the system writes it. Each reader sees the
+    /// label in the system's translation of their language (<c>moments:</c> in a translation file), or the stored text where it has none.</summary>
+    public const string MomentKind = "moment";
+
+    public static EventTerm Moment(string key, string label) => new(MomentKind, key, label);
     public static EventTerm Resource(string key, string label) => new(ResourceKind, key, label);
     public static EventTerm Slot(string key, string label) => new(SlotKind, key, label);
     public static EventTerm User(string userId) => new(UserKind, userId, userId);

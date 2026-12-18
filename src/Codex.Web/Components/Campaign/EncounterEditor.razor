@@ -7,6 +7,8 @@
 @inject NavigationManager Nav
 @inject ILogger<EncounterEditor> Logger
 @inject IJSRuntime JS
+@inject IServiceProvider Provider
+@using Microsoft.Extensions.DependencyInjection
 
 @* One prepared encounter, or a new one (ENCOUNTER_BUILDER_DESIGN.md 5.1): its name, place, notes and status, the lineup of creatures with counts, the hazards at the place
    (read only: they are placed on the place's page), the difficulty readout (when the system declares one; it follows the unsaved lineup), and the check's errors and warnings as
@@ -101,7 +103,7 @@ else
                     <p id="encounter-notes-hint" class="field-hint mb-3">@L["Encounters.NotesHint"]</p>
 
                     @* What the table offers as quick adds while this fight runs: GM only, like the notes above. *@
-                    <ConditionListField Definition="Ctx.System" Items="draft.Conditions" TestId="encounter-conditions" Label="@L["Encounters.Field.Conditions"]" Hint="@L["Encounters.ConditionsHint"]" />
+                    <ConditionListField Definition="Ctx.System" Items="draft.Conditions" TestId="encounter-conditions" Label="@L["Encounters.Field.Conditions"]" Hint="@L["Encounters.ConditionsHint"]" OnChanged="ConditionsChanged" />
 
                     <h4 id="encounter-lineup-heading" class="h6" tabindex="-1">@L["Encounters.Creatures"]</h4>
                     @if (draft.Lines.Count == 0)
@@ -552,6 +554,9 @@ else
 
     private bool IsDirty() => draft != null && (pendingHazard != null || Snapshot() != savedJson);
 
+    // The list field changes the draft's list in place; being the receiver of its callback is what makes this page draw again, so the save bar and the unsaved-changes guard see it.
+    private Task ConditionsChanged() => Task.CompletedTask;
+
     /// <summary>No place to put a hazard on: none chosen, or the one the plan names is gone.</summary>
     private bool NoPlace => draft == null || string.IsNullOrEmpty(draft.PlaceId) || placeGone;
 
@@ -942,6 +947,8 @@ else
             var wasNew = IsNew;
             // The service tidies and stores a copy, so the draft on the page is never the object that was stored; the new id is taken only once it is stored.
             var copy = JsonSerializer.Deserialize<PreparedEncounterDocument>(Snapshot())!;
+            // A condition deleted since the form opened is gone from the store: its ref is not written back. One that still exists but is left out of the rules stays on the list.
+            copy.Conditions = ConditionLists.WithoutGoneRefs(copy.Conditions, Provider.GetService<CampaignLibrary>() is { } library ? await library.StoredConditionIdsAsync(Ctx.Campaign) : null);
             // A hazard added here is placed on the plan's place by the save, before the plan is stored; if that fails nothing is saved and the check says why.
             var result = await Encounters.SaveAsync(Ctx.Campaign, Ctx.Access, copy, pendingHazard);
             check = result.Check;

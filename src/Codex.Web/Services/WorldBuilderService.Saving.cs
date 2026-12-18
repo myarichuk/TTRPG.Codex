@@ -5,6 +5,7 @@ using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
+using Microsoft.Extensions.Logging;
 
 namespace Codex.Web.Services;
 
@@ -393,7 +394,8 @@ public sealed partial class WorldBuilderService
                         // A delete is the call with no new type; an edit's type and entry id are the stored ones (this edit renames, it does not retype).
                         if (Conditions != null && await Conditions.HeldAgainstChangeAsync(campaign, entry.Id, newName == null ? null : entry.Type, entry.EntryId, newName) is { Count: > 0 } holders)
                         {
-                            throw new LocalizedException(CampaignConditionsService.HeldKey, CampaignConditionsService.HeldNames(holders));
+                            var (heldKey, heldArgs) = await Conditions.HeldMessageAsync(campaign, holders);
+                            throw new LocalizedException(heldKey, heldArgs);
                         }
                     }
 
@@ -403,8 +405,22 @@ public sealed partial class WorldBuilderService
                         // The places and prepared encounters that list it lose it with it (the same sweep as the homebrew form's delete); the review card named them.
                         var listed = Conditions == null ? null : await Conditions.ListedByAsync(campaign, entry.Id);
                         if (!await homebrew.TryDeleteAsync(entry.Id, access)) throw new LocalizedException("WorldBuilder.Error.OnlyDm");
-                        if (listed != null) await Conditions!.TakeOffListsAsync(campaign, listed.EntryId);
-                        return new WorldEdit(target, $"{entry.Type}/{entry.EntryId}", entry.Name, entry.IsPublished, Removed: true, Text: false);
+                        // The entry is gone; a sweep that fails is said, not thrown: the apply must still report the delete it made, with what still lists it.
+                        IReadOnlyList<string>? stillListed = null;
+                        if (listed != null)
+                        {
+                            try
+                            {
+                                await Conditions!.TakeOffListsAsync(campaign, listed.EntryId);
+                            }
+                            catch (Exception ex)
+                            {
+                                log?.LogError(ex, "Campaign {CampaignId}: the condition '{EntryId}' was deleted, but taking it off the places and encounters that list it failed", campaign.Id, listed.EntryId);
+                                stillListed =listed.Places.Concat(listed.Encounters).ToList();
+                            }
+                        }
+
+                        return new WorldEdit(target, $"{entry.Type}/{entry.EntryId}", entry.Name, entry.IsPublished, Removed: true, Text: false, StillListedBy: stillListed);
                     }
 
                     if (draft.BeforeStamp != null && draft.BeforeStamp != HomebrewStamp(entry)) throw changed;
@@ -419,6 +435,13 @@ public sealed partial class WorldBuilderService
                     foreach (var (name, value) in draft.Properties.Where(p => draft.BeforeProperties == null || !Same(draft.BeforeProperties.GetValueOrDefault(p.Key), p.Value)))
                     {
                         entry.Properties[name] = value;
+                    }
+
+                    // Gaining or losing a value changes what a holder stores of it, so it is guarded as a rename is (the stored entry's own properties are the "before").
+                    if (Conditions != null && await Conditions.HeldAgainstChangeAsync(campaign, entry.Id, entry.Type, entry.EntryId, entry.Name, CampaignConditionsService.IsValued(entry.ToEntry())) is { Count: > 0 } valueHolders)
+                    {
+                        var (heldKey, heldArgs) = await Conditions.HeldMessageAsync(campaign, valueHolders);
+                        throw new LocalizedException(heldKey, heldArgs);
                     }
 
                     if (draft.Retag) entry.Tags = new List<string>(draft.Tags);

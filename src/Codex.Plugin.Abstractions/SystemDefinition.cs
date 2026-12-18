@@ -805,6 +805,10 @@ public class SystemDefinition
     [NotInYaml]
     public List<CampaignConditionDefinition> CampaignConditions { get; set; } = new();
 
+    /// <summary>The campaign's own condition of this name (without regard to case), or null: the one place a name is looked up among <see cref="CampaignConditions"/>.</summary>
+    public CampaignConditionDefinition? FindCampaignCondition(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? null : CampaignConditions.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>What the system says about hazards beyond the type's own fields: how hard a hazard of each level is. Absent on a system with no hazard type.</summary>
     public HazardRules? Hazards { get; set; }
 

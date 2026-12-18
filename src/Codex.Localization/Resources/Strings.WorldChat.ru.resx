@@ -219,5 +219,6 @@
   <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>Очищает список состояний.</value></data>
   <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>Сейчас в списке: {0}</value></data>
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>Сейчас список пуст.</value></data>
+  <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>Запись {0} удалена, но осталась в списках: {1}. Уберите её оттуда вручную.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>Будет убрано из списков: {0}</value></data>
 </root>

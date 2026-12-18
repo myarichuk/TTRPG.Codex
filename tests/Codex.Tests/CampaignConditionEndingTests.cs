@@ -89,8 +89,8 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
 
     private static string Last(SessionDocument session, string type) => session.Events.Last(e => e.Type == type).Text(Localizer.For("en"));
 
-    private static AddStatusEffectCommand Add(ActorDocument actor, string name, EffectEnd? ends = null, int rounds = 0, EffectExpiry expiry = EffectExpiry.EndOfTurn, bool useDefault = false) =>
-        new(actor.Id, name, string.Empty, rounds, expiry, actor.Id, EndsAt: ends, UseDefaultEnding: useDefault);
+    private static AddStatusEffectCommand Add(ActorDocument actor, string name, EffectEnd? ends = null, int rounds = 0, EffectExpiry expiry = EffectExpiry.EndOfTurn) =>
+        new(actor.Id, name, string.Empty, rounds, expiry, actor.Id, EndsAt: ends);
 
     // ---- A status that lasts until a rest ----
 
@@ -340,12 +340,17 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
     // ---- What a new status takes ----
 
     [Fact]
-    public async Task ANewCampaignStatus_TakesTheEntrysDefaultEnding_UnlessTheCallerPassesOne_Async()
+    public async Task ANewCampaignStatus_TakesExactlyTheEndingTheCallerPasses_NeverTheEntrysDefault_Async()
     {
         var (runtime, hero, goblin, session) = await TableAsync(System("srd5e", "Long Rest", times: 2));
         await using var _ = runtime;
 
-        await runtime.EnqueueAsync(Add(hero, Chill, useDefault: true));
+        // The entry's default is a moment, but with no ending passed the status is what was sent: until removed.
+        await runtime.EnqueueAsync(Add(hero, Chill));
+        Assert.Null(Assert.Single(Effects(runtime, hero), e => e.EffectId == Chill).EndsAt);
+        await runtime.EnqueueAsync(new UndoLastChangeCommand(hero.Id));
+
+        await runtime.EnqueueAsync(Add(hero, Chill, new EffectEnd("Long Rest", 2)));
         Assert.Equal(new EffectEnd("Long Rest", 2), Assert.Single(Effects(runtime, hero), e => e.EffectId == Chill).EndsAt);
         Assert.Contains("Aria gained Otherworldly chill.", Last(session, "StatusEffect"));
         Assert.Contains("lasts until Aria's Long Rest, which must come 2 more times.", Last(session, "StatusEffect"));
@@ -354,15 +359,13 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
         await runtime.EnqueueAsync(new UndoLastChangeCommand(hero.Id));
         Assert.Empty(Effects(runtime, hero));
 
-        await runtime.EnqueueAsync(Add(goblin, Chill, new EffectEnd("Short Rest"), useDefault: true)); // the caller's ending wins over the default
+        await runtime.EnqueueAsync(Add(goblin, Chill, new EffectEnd("Short Rest"))); // the caller's ending, not the entry's
         Assert.Equal(new EffectEnd("Short Rest", 1), Assert.Single(Effects(runtime, goblin), e => e.EffectId == Chill).EndsAt);
         Assert.Contains("It lasts until Goblin's next Short Rest.", Last(session, "StatusEffect"));
 
-        // Rounds the caller chose are theirs (the flag only stands in for none), and a book condition has no default.
+        // Rounds the caller chose are theirs.
         await runtime.EnqueueAsync(Add(goblin, Chill, rounds: 4));
         Assert.Contains(Effects(runtime, goblin), e => e.EffectId == Chill && e.EndsAt == null && e.RoundsRemaining == 4);
-        await runtime.EnqueueAsync(Add(hero, "Poisoned", useDefault: true));
-        Assert.Null(Assert.Single(Effects(runtime, hero), e => e.EffectId == "Poisoned").EndsAt);
     }
 
     [Fact]
@@ -413,13 +416,13 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
     }
 
     [Fact]
-    public async Task ARoundsDefault_IsTakenAsRoundsAndTheTurnBoundary_Async()
+    public async Task ARoundsDefault_IsSentByThePanelAsRoundsAndTheTurnBoundary_NotLookedUpByTheTable_Async()
     {
         var system = System("srd5e", "Long Rest", chillEnds: new ConditionEnding { Rounds = 3, Turn = "start" });
         var (runtime, hero, _, _) = await TableAsync(system);
         await using var _ = runtime;
 
-        await runtime.EnqueueAsync(Add(hero, Chill, useDefault: true));
+        await runtime.EnqueueAsync(Add(hero, Chill, rounds: 3, expiry: EffectExpiry.StartOfTurn));
 
         var effect = Assert.Single(Effects(runtime, hero));
         Assert.Equal((3, EffectExpiry.StartOfTurn, null), (effect.RoundsRemaining, effect.Expiry, effect.EndsAt));
@@ -477,6 +480,44 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
         Assert.Contains("Dazzled — раз осталось: 6", Say("Rest", "ru")); // no quotes, as the "lifted" line has none
         Assert.Contains($"הסרה: {Chill}", Say("Rest", "he"));
         Assert.Contains("Dazzled — מספר הפעמים שנותרו: 6", Say("Rest", "he"));
+    }
+
+    [Fact]
+    public async Task ADeclaredMomentInTheLog_IsNamedAsTheReadersTranslationNamesIt_Async()
+    {
+        var system = System("four-degrees", "dailyPrep");
+        var (runtime, hero, _, session) = await TableAsync(system);
+        await using var _ = runtime;
+
+        await runtime.EnqueueAsync(Add(hero, Chill, new EffectEnd("dailyPrep")));
+
+        var logged = session.Events.Last(e => e.Type == "StatusEffect");
+        Assert.Contains(logged.Parts.SelectMany(m => m.Kinds), kind => kind == $"{EventTerm.MomentKind}:dailyPrep");
+        string Say(string language) => logged.Text(Localizer.For(language), Codex.Web.Services.EventTerms.For(system, Localizer.For(language), new Dictionary<string, string>()));
+        Assert.Contains("until Aria's next Daily preparations", Say("en"));
+        Assert.Contains("«Ежедневная подготовка»", Say("ru"));
+        Assert.DoesNotContain("Daily preparations", Say("ru"));
+        Assert.Contains(system.Localize("he").Moments.Single(m => m.Key == "dailyPrep").Label, Say("he"));
+        Assert.DoesNotContain("Daily preparations", Say("he"));
+    }
+
+    [Fact]
+    public async Task TheMomentLineOfAMomentButton_NamesTheMomentAsATerm_SoARussianOrHebrewLogIsNotMixed_Async()
+    {
+        var system = System("four-degrees", "dailyPrep");
+        var (runtime, hero, _, session) = await TableAsync(system);
+        await using var _ = runtime;
+
+        await runtime.EnqueueAsync(new MomentCommand(hero.Id, "dailyPrep"));
+
+        var logged = session.Events.Last(e => e.Type == "Rest");
+        Assert.Contains(logged.Parts.SelectMany(m => m.Kinds), kind => kind == $"{EventTerm.MomentKind}:dailyPrep");
+        string Say(string language) => logged.Text(Localizer.For(language), Codex.Web.Services.EventTerms.For(system, Localizer.For(language), new Dictionary<string, string>()));
+        Assert.Contains("Daily preparations", Say("en"));
+        Assert.Contains("Ежедневная подготовка", Say("ru"));
+        Assert.DoesNotContain("Daily preparations", Say("ru"));
+        Assert.Contains(system.Localize("he").Moments.Single(m => m.Key == "dailyPrep").Label, Say("he"));
+        Assert.DoesNotContain("Daily preparations", Say("he"));
     }
 
     [Fact]

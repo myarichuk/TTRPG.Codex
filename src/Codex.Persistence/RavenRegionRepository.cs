@@ -203,7 +203,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
                 if (region.CampaignId != campaignId) return;
                 foreach (var place in region.Locations.Where(l => Lists(l, reference)))
                 {
-                    place.Conditions.RemoveAll(c => string.Equals(c, reference, StringComparison.OrdinalIgnoreCase));
+                    place.Conditions.RemoveAll(c => SameReference(c, reference));
                     took++;
                 }
             });
@@ -213,8 +213,12 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
         return changed;
     }
 
+    /// <summary>Whether a list item and a reference name one campaign condition, as the engine tells entry ids apart (<see cref="CampaignConditions.SameId"/>), not by case alone.</summary>
+    internal static bool SameReference(string? item, string reference) =>
+        item != null && CampaignConditions.ListEntryId(item.Trim()) is { } id && CampaignConditions.ListEntryId(reference) is { } wanted && CampaignConditions.SameId(id, wanted);
+
     private static bool Lists(LocationDocument place, string reference) =>
-        place.Conditions != null && place.Conditions.Contains(reference, StringComparer.OrdinalIgnoreCase);
+        place.Conditions != null && place.Conditions.Any(c => SameReference(c, reference));
 
     public async Task<HazardPlacing> PlaceHazardIfNoneAsync(string regionId, string locationId, PlacedHazard hazard, CampaignAccess access)
     {

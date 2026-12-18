@@ -202,7 +202,7 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
     }
 
     [Fact]
-    public async Task ACampaignConditionWithNoEnds_LeftAtItsDefault_IsIndefinite_WhereAStaleOneRoundWithTheFlagWouldNotBe()
+    public async Task ACampaignConditionWithNoEnds_LeftAtItsDefault_IsIndefinite()
     {
         var t = await OpenAsync();
         var cut = Draw(t.Campaign, t.Dm, t.System, t.Pc, t.Goblin);
@@ -217,9 +217,5 @@ public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixt
         var status = Assert.Single(t.Runtime.Snapshot.Actor(t.Goblin.Id)!.Effects, e => e.EffectId == Homesick);
         Assert.True(status.IsIndefinite);
         Assert.Null(status.EndsAt);
-
-        // Why the panel sends rounds 0 with it: the flag replaces Rounds only when the entry has an ending, so a stale 1 would have made this a one-round status.
-        await t.Runtime.EnqueueAsync(new AddStatusEffectCommand(t.Pc.Id, Homesick, string.Empty, 1, EffectExpiry.EndOfTurn, t.Pc.Id, UseDefaultEnding: true));
-        Assert.Equal(1, Assert.Single(t.Runtime.Snapshot.Actor(t.Pc.Id)!.Effects, e => e.EffectId == Homesick).RoundsRemaining);
     }
 }

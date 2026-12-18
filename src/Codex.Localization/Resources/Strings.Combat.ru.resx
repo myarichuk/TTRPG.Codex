@@ -199,6 +199,7 @@
   <data name="Combat.Reason.Label" xml:space="preserve"><value>Причина (необязательно)</value></data>
   <data name="Combat.Reason.Hint" xml:space="preserve"><value>Несколько слов, до 80 знаков.</value></data>
   <data name="Combat.Reason.Title" xml:space="preserve"><value>Причина: {0}</value></data>
+  <data name="Combat.Reason.Prefix" xml:space="preserve"><value>Причина:</value></data>
   <data name="Combat.Card.PrintedTitle" xml:space="preserve"><value>в описании {0}; {1}</value></data>
   <data name="Combat.SetOnSheet" xml:space="preserve"><value>Задано в листе персонажа. Пока не снято.</value></data>
   <data name="Combat.ConditionHolds" xml:space="preserve"><value>«{0}» уже на уровне {1}. Чтобы повысить, нажмите +.</value></data>
@@ -389,8 +390,8 @@
   <data name="Combat.Lasts.UntilMoment" xml:space="preserve"><value>До ближайшего момента «{1}», существо: {0}</value></data>
   <data name="Combat.Lasts.UntilRemoved" xml:space="preserve"><value>Пока не снято</value></data>
   <data name="Combat.Lasts.Times" xml:space="preserve"><value>Сколько раз</value></data>
-  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>Сколько раз должен наступить этот момент: от 1 до 30.</value></data>
-  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>Число раз должно быть целым числом от 1 до 30. Ничего не добавлено.</value></data>
+  <data name="Combat.Lasts.TimesHint" xml:space="preserve"><value>Сколько раз должен наступить этот момент: от 1 до {0}.</value></data>
+  <data name="Combat.Lasts.TimesError" xml:space="preserve"><value>Число раз должно быть целым числом от 1 до {0}. Ничего не добавлено.</value></data>
   <data name="Combat.Dawn" xml:space="preserve"><value>рассвет</value></data>
   <data name="Combat.CampaignCondition" xml:space="preserve"><value>Состояние кампании</value></data>
   <data name="Combat.FreeText.Hint" xml:space="preserve"><value>Состояния с таким названием нет. Отметка только показывается и ничего не меняет в листе.</value></data>

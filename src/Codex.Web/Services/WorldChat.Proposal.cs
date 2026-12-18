@@ -118,6 +118,7 @@ public sealed partial class WorldChat
                     _ => "page \"{0}\" is gone."
                 };
                 note.Append(" Deleted: the " + string.Format(System.Globalization.CultureInfo.InvariantCulture, gone, change.Name));
+                if (change.StillListedBy is { Count: > 0 } still) note.Append(" It is still listed by " + string.Join(", ", still.Select(n => $"\"{n}\"")) + ": taking it off those lists failed.");
                 continue;
             }
 
@@ -130,6 +131,11 @@ public sealed partial class WorldChat
         if (result.Recheck is { } recheck) note.Append(recheck.Describe());
         history.Add(new ChatMessage(ChatRole.User, note.Append(')').ToString()));
         Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.Applied", result.Count], icon: "circle-check") { Links = Links(result) });
+        foreach (var change in result.Changes.Where(c => c.StillListedBy is { Count: > 0 }))
+        {
+            Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Tool, Localizer.For(Lang)["WorldChat.DeletedStillListed", CampaignConditionsService.HeldNames(new[] { change.Name }), CampaignConditionsService.HeldNames(change.StillListedBy!)], icon: "triangle-alert"));
+        }
+
         await SaveAsync();
         return result;
     }

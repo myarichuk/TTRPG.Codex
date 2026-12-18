@@ -16,9 +16,14 @@
         var live = Endings != null && Endings.TryGetValue(line.Name, out var found) ? found : null;
         <li class="cond-chip" data-testid="sheet-condition" data-condition="@line.Name" data-waived="@(line.Waived ? "true" : null)" title="@(live?.EndsAt is { } end ? ConditionWords.Moment(L, Definition, ActorName, end.Moment, end.Times) : null)">
             <bdi class="@(line.Waived ? "cond-waived" : null)" data-implied="@(line.Listed ? null : "true")" data-derived="@(line.Derived ? "true" : null)">@said</bdi>
+            @* Said on the chip, not only in its tooltip, when the chip has no card to say it (a book condition or a mark): a tooltip never reaches a phone or a keyboard. *@
+            @if (live?.EndsAt is { } endsAt && !ConditionWords.IsCampaign(Definition, line.Name))
+            {
+                <span class="cond-ending small-muted" data-testid="condition-ending">@ConditionWords.Moment(L, Definition, ActorName, endsAt.Moment, endsAt.Times)</span>
+            }
             @if (!line.Waived && line.Listed && line.Reason is { Length: > 0 } reason)
             {
-                <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><bdi>@reason</bdi></span>
+                <span class="cond-reason small-muted" data-testid="condition-reason" title="@L["Combat.Reason.Title", reason]"><span class="visually-hidden">@L["Combat.Reason.Prefix"] </span><bdi>@reason</bdi></span>
             }
             @if (!line.Waived && line.Listed)
             {

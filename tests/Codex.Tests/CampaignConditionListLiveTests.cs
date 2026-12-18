@@ -228,6 +228,63 @@ public class CampaignConditionListLiveTests : IClassFixture<RavenDbFixture>, IAs
     }
 
     [Fact]
+    public async Task AListedRefThatDiffersFromTheEntryIdByMoreThanCase_IsStillFound_AndSwept_Async()
+    {
+        var (campaign, gm, _) = await NewCampaignAsync();
+        var entry = await ChillAsync(campaign, gm);
+        // The engine tells ids apart by their value key, so "-" and "_" are one id; a list written that way names the entry too.
+        var spelled = CampaignConditions.ListReference(entry.EntryId.Replace('-', '_').ToUpperInvariant());
+        Assert.NotEqual(entry.EntryId, spelled["homebrew:".Length..], StringComparer.OrdinalIgnoreCase);
+        Assert.True(CampaignConditions.SameId(entry.EntryId, spelled["homebrew:".Length..]));
+        await PlacesAsync(campaign, gm, spelled);
+        var plan = await PlanAsync(campaign, gm, "Ambush", spelled, "Prone");
+
+        var listed = (await _service.ListedByAsync(campaign, entry.Id))!;
+        Assert.Equal(new[] { "Attic", "Cellar", "Pier" }, listed.Places);
+        Assert.Equal(new[] { "Ambush" }, listed.Encounters);
+
+        Assert.Equal(4, await _service.TakeOffListsAsync(campaign, entry.EntryId));
+        Assert.Equal(new[] { "Prone" }, (await _plans.GetAsync(plan.Id, gm))!.Conditions);
+        Assert.DoesNotContain(spelled, Lists(await _regions.GetVisibleForCampaignAsync(gm)));
+    }
+
+    [Fact]
+    public async Task ASweepLeavesTheRefsAlone_WhileAnotherEntryWithTheSameSluggedIdSurvives_Async()
+    {
+        var (campaign, gm, _) = await NewCampaignAsync();
+        var first = await ChillAsync(campaign, gm);
+        // Another entry whose id is the same once slugged ("-" and "_" are one id): the refs that name the id name it too.
+        var second = new HomebrewEntryDocument
+        {
+            CampaignId = campaign.Id, SystemId = "srd5e", Type = "condition", EntryId = first.EntryId.Replace('-', '_').ToUpperInvariant(), Name = "Colder chill", Description = "Colder.",
+            Properties = new Dictionary<string, object> { ["modifiers"] = new List<object> { new Dictionary<string, object> { ["target"] = "attack", ["amount"] = -3L } } }
+        };
+        // The repository gives a new entry an unused id, so such a pair comes from outside it (an older store, a campaign import): written straight to the store.
+        using (var session = _db.Store.OpenAsyncSession())
+        {
+            await session.StoreAsync(second);
+            await session.SaveChangesAsync();
+        }
+
+        Assert.NotEqual(first.EntryId, second.EntryId);
+        Assert.True(CampaignConditions.SameId(first.EntryId, second.EntryId));
+        var reference = CampaignConditions.ListReference(first.EntryId);
+        await PlacesAsync(campaign, gm, reference);
+
+        // The first is deleted: its confirm names nothing, and the sweep takes nothing off.
+        var listed = (await _service.ListedByAsync(campaign, first.Id))!;
+        Assert.False(listed.Any);
+        Assert.True(await _homebrew.TryDeleteAsync(first.Id, gm));
+        Assert.Equal(0, await _service.TakeOffListsAsync(campaign, first.EntryId));
+        Assert.Contains(reference, Lists(await _regions.GetVisibleForCampaignAsync(gm)));
+
+        // The second is the last of its id: now the refs go.
+        Assert.True(await _homebrew.TryDeleteAsync(second.Id, gm));
+        Assert.Equal(3, await _service.TakeOffListsAsync(campaign, second.EntryId));
+        Assert.DoesNotContain(reference, Lists(await _regions.GetVisibleForCampaignAsync(gm)));
+    }
+
+    [Fact]
     public async Task ANewConditionOfTheSameName_DoesNotTakeTheIdOfADeletedOneThatAListStillNames_Async()
     {
         var (campaign, gm, _) = await NewCampaignAsync();
