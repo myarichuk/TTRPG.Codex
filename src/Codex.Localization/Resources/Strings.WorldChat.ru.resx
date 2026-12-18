@@ -215,4 +215,9 @@
   <data name="WorldChat.Starter.encounter.Text" xml:space="preserve"><value>Подготовь столкновение для следующей сессии: где оно происходит, кто в нём участвует и как оно может закончиться иначе, чем гибелью всех. </value></data>
   <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>Подготовь столкновение в месте «{0}»: опирайся на то, что там уже есть, и напиши в заметках, чего хотят существа. </value></data>
   <data name="WorldChat.Can.Encounters" xml:space="preserve"><value>Подготовленные столкновения: место, состав и заметки, которые вы сможете запустить за столом.</value></data>
+  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>Состояния в списке (только для Мастера): {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>Очищает список состояний.</value></data>
+  <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>Сейчас в списке: {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>Сейчас список пуст.</value></data>
+  <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>Будет убрано из списков: {0}</value></data>
 </root>

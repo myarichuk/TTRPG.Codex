@@ -53,6 +53,17 @@ internal sealed class MemoryPlans : IPreparedEncounterRepository
 
     public Task DeleteAllForCampaignAsync(string campaignId) => Task.CompletedTask;
 
+    public Task<int> RemoveListedConditionAsync(string campaignId, string reference)
+    {
+        var changed = 0;
+        foreach (var plan in Held.Values.Where(p => p.CampaignId == campaignId))
+        {
+            if (plan.Conditions.RemoveAll(c => string.Equals(c, reference, StringComparison.OrdinalIgnoreCase)) > 0) changed++;
+        }
+
+        return Task.FromResult(changed);
+    }
+
     /// <summary>A test sets this to see what a start does when the plan cannot be marked as run (a database fault).</summary>
     public bool ThrowOnMarkRun { get; set; }
 

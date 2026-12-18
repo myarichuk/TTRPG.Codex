@@ -1400,4 +1400,12 @@
   <data name="Campaign.Issues.Recheck.Nothing" xml:space="preserve"><value>Ничего не изменилось.</value></data>
   <data name="Campaign.Issues.Recheck.Hide" xml:space="preserve"><value>Скрыть</value></data>
   <data name="Campaign.Issues.Recheck.See" xml:space="preserve"><value>К проблемам</value></data>
+  <data name="Campaign.Conditions.None" xml:space="preserve"><value>Состояния не указаны.</value></data>
+  <data name="Campaign.Conditions.Gone" xml:space="preserve"><value>больше нет в правилах</value></data>
+  <data name="Campaign.Conditions.Remove" xml:space="preserve"><value>Убрать: {0}</value></data>
+  <data name="Campaign.Conditions.Pick" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Campaign.Conditions.PickNone" xml:space="preserve"><value>Выберите состояние</value></data>
+  <data name="Campaign.Conditions.Add" xml:space="preserve"><value>Добавить в список</value></data>
+  <data name="Campaign.World.Conditions" xml:space="preserve"><value>Состояния здесь (только для Мастера)</value></data>
+  <data name="Campaign.World.ConditionsHint" xml:space="preserve"><value>Предлагаются кнопками быстрого добавления за столом, пока здесь идёт бой. Игроки не видят этот список, даже когда место открыто.</value></data>
 </root>

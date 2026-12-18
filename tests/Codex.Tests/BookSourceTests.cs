@@ -407,7 +407,9 @@ public partial class BookSourceTests : IClassFixture<RavenDbFixture>
                     Description = "PUBLIC_SALTMERE_DESC\n\n:::dm\nCANARY_LOC_BLOCK\n:::",
                     Feature = new PlaceFeature { Container = true, Lock = "CANARY_LOCK", Trap = "CANARY_TRAP", Contents = "CANARY_CONTENTS",
                         Hazard = new PlacedHazard { Entry = "hazard/CANARY_PLACED_HAZARD", Found = { "CANARY_FOUND_ROUTE" } } },
-                    Metadata = { ["note"] = "CANARY_LOC_META" }
+                    Metadata = { ["note"] = "CANARY_LOC_META" },
+                    // CC9: the conditions a place lists are the GM's preparation; a revealed place shows its description, never this list.
+                    Conditions = { "CANARY_LISTED_CONDITION" }
                 },
                 new LocationDocument { Id = "l-hidden", Name = "CANARY_HIDDEN_PLACE", Visibility = ActorVisibility.Hidden, Description = "CANARY_HIDDEN_PLACE_DESC" }
             }

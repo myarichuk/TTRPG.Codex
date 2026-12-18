@@ -215,4 +215,9 @@
   <data name="WorldChat.Starter.encounter.Text" xml:space="preserve"><value>הכן מפגש קרב לקראת המפגש הבא: איפה הוא מתרחש, מי משתתף בו, ואיך הוא יכול להסתיים בדרך אחרת מהריגת כולם. </value></data>
   <data name="WorldChat.Starter.encounter.TextAt" xml:space="preserve"><value>הכן מפגש קרב ב„{0}”: בנה על מה שכבר נמצא שם, וכתוב בהערות מה היצורים רוצים. </value></data>
   <data name="WorldChat.Can.Encounters" xml:space="preserve"><value>מפגשי קרב מוכנים: מקום, הרכב והערות, שאפשר להתחיל ליד השולחן.</value></data>
+  <data name="WorldChat.Proposal.Conditions" xml:space="preserve"><value>מצבים ברשימה (למנהל המשחק בלבד): {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsNone" xml:space="preserve"><value>מנקה את רשימת המצבים.</value></data>
+  <data name="WorldChat.Proposal.ConditionsWas" xml:space="preserve"><value>הרשימה כרגע: {0}</value></data>
+  <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>הרשימה ריקה כרגע.</value></data>
+  <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>יוסר מהרשימות של: {0}</value></data>
 </root>

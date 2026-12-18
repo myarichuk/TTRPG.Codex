@@ -110,6 +110,20 @@
         </div>
     }
 
+    @* What the running scene lists (the prepared encounter's, its place's, the places around it): GM only, held in the GM's own console and never in the table's state. A press adds it with the default ending. *@
+    @if (IsDm && Suggestions.Count > 0)
+    {
+        <div class="console-row" role="group" aria-labelledby="scene-label-@ActorId" data-testid="scene-suggestions">
+            <span id="scene-label-@ActorId" class="small-muted pb-1" data-testid="scene-label">@L["Combat.Scene.Label", ConditionWords.Isolate(Scene!.Label)]</span>
+            @foreach (var suggestion in Suggestions)
+            {
+                var chosen = suggestion;
+                <button type="button" class="chip" data-testid="scene-suggestion" aria-label="@L["Combat.Scene.AddTo", ConditionWords.Isolate(chosen.Shown), ConditionWords.Isolate(Name)]"
+                        @onclick="() => AddSuggestedAsync(chosen)"><bdi>@chosen.Shown</bdi></button>
+            }
+        </div>
+    }
+
     <div class="console-row">
         <div>
             <label for="cond-@ActorId" class="field-label">@L["Combat.Condition"]</label>
@@ -279,6 +293,9 @@
     /// <summary>Who is looking: an undo that gives another actor's point back is for the GM or a player who owns both.</summary>
     [Parameter] public string? CurrentUserId { get; set; }
     [Parameter] public SystemDefinition? Definition { get; set; }
+
+    /// <summary>What the running scene lists, for the GM's "Suggested here" row (null: no encounter runs, or the caller is not the GM). Never part of the table's state.</summary>
+    [Parameter] public SceneSource? Scene { get; set; }
     [Parameter, EditorRequired] public RuntimeSnapshot Snapshot { get; set; } = RuntimeSnapshot.Empty;
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, ActorDocument> ActorsById { get; set; } = new Dictionary<string, ActorDocument>();
 
@@ -404,6 +421,35 @@
             lasting = Lasting.Removed;
             rounds = 0;
         }
+    }
+
+    private IReadOnlyList<SceneSuggestion> Suggestions => IsDm ? SceneConditions.Suggest(Definition, Scene) : Array.Empty<SceneSuggestion>();
+
+    /// <summary>What the Lasts control would send for <paramref name="effectId"/> if it were left at its default (what <see cref="ResetLasts"/> sets and <see cref="LastsToSend"/> then sends), without
+    /// touching the control: today's one round to the end of the turn for a book condition or spell effect; for a campaign condition its own ending (the entry's moment whole, its rounds with the flag,
+    /// or until removed when it has none).</summary>
+    private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt, bool UseDefault) DefaultLasts(string effectId)
+    {
+        if (ConditionWords.CampaignNamed(Definition, effectId) is not { } campaign) return (1, EffectExpiry.EndOfTurn, null, false);
+        if (campaign.Ends is { Moment: { Length: > 0 } moment } ends) return (0, EffectExpiry.EndOfTurn, new EffectEnd(SystemMoments.Find(Definition, moment)?.Key ?? moment, ends.Times ?? 1), false);
+        if (campaign.Ends is { Rounds: > 0 } byRounds) return (byRounds.Rounds!.Value, ExpiryOf(byRounds), null, true);
+        return (0, EffectExpiry.EndOfTurn, null, false);
+    }
+
+    /// <summary>A press on "Suggested here": a valued condition is raised by one; any other is added with its default ending, exactly as the field's Add would with the control untouched. The flash says which.</summary>
+    private async Task AddSuggestedAsync(SceneSuggestion suggestion)
+    {
+        var shown = Definition?.DisplayCondition(suggestion.Name) ?? suggestion.Name;
+        if (suggestion.Valued)
+        {
+            await Send(new AdjustConditionCommand(ActorId, suggestion.Name, 1));
+            await OnMessage.InvokeAsync(Flash.Info(L["Combat.Scene.Raised", ConditionWords.Isolate(shown), ConditionWords.Isolate(Name)]));
+            return;
+        }
+
+        var (sendRounds, sendExpiry, endsAt, useDefault) = DefaultLasts(suggestion.Name);
+        await Send(new AddStatusEffectCommand(ActorId, suggestion.Name, NoSource, sendRounds, sendExpiry, ActorId, null, null, endsAt, useDefault));
+        await OnMessage.InvokeAsync(Flash.Info(L["Combat.Scene.Added", ConditionWords.Isolate(shown), ConditionWords.Isolate(Name)]));
     }
 
     private void OnConditionInput(ChangeEventArgs e)

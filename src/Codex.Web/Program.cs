@@ -238,7 +238,8 @@ builder.Services.AddSingleton(sp => new CampaignConditionsService(sp.GetRequired
         using var scope = sp.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<ICampaignAccessResolver>().ResolveAsync(campaignId, userId);
     },
-    sp.GetRequiredService<ComponentRegistry>(), sp.GetRequiredService<CampaignRuntimeManager>()));
+    sp.GetRequiredService<ComponentRegistry>(), sp.GetRequiredService<CampaignRuntimeManager>(),
+    sp.GetRequiredService<IRegionRepository>(), sp.GetRequiredService<IPreparedEncounterRepository>()));
 builder.Services.AddSingleton<CampaignLibrary>();
 builder.Services.AddScoped<MentionSources>();
 builder.Services.AddScoped<VaultService>();

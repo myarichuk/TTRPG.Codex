@@ -130,6 +130,17 @@ public class RavenHomebrewRepository(RavenDbService dbService, ISystemCatalog? c
             .Where(h => h.Id != ownDocumentId)
             .Select(h => CampaignConditions.KeyOf(h.EntryId))
             .ToHashSet(StringComparer.Ordinal);
+        // An id a place or a prepared encounter still lists is taken too, though no entry has it now: a list item outliving its entry (a form that was open during the delete and saved after it,
+        // an undone delete of a place, a sweep that stopped half way) must not come back to life as a new condition that happens to have the same name.
+        var listed = (await session.Query<RegionDocument, RegionsByCampaignIndex>().Customize(x => x.WaitForNonStaleResults()).Where(r => r.CampaignId == campaignId).ToListAsync())
+            .SelectMany(r => r.Locations).SelectMany(l => l.Conditions ?? new List<string>())
+            .Concat((await session.Query<PreparedEncounterDocument, PreparedEncountersByCampaignIndex>().Customize(x => x.WaitForNonStaleResults()).Where(p => p.CampaignId == campaignId).ToListAsync())
+                .SelectMany(p => p.Conditions ?? new List<string>()));
+        foreach (var item in listed)
+        {
+            if (CampaignConditions.ListEntryId(item) is { } listedId) taken.Add(CampaignConditions.KeyOf(listedId));
+        }
+
         if (!taken.Contains(CampaignConditions.KeyOf(id))) return id;
         var number = 2;
         while (taken.Contains(CampaignConditions.KeyOf($"{id}-{number}"))) number++;

@@ -408,4 +408,8 @@
   <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>Значение уменьшается на {0} в конце каждого хода</value></data>
   <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>Значение уменьшается на {0} в начале каждого хода</value></data>
   <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>Здесь длится, пока не снято; чтобы считать раунды, добавьте это состояние за столом.</value></data>
+  <data name="Combat.Scene.Label" xml:space="preserve"><value>Предложено здесь: {0}</value></data>
+  <data name="Combat.Scene.AddTo" xml:space="preserve"><value>Добавить {0} для {1}</value></data>
+  <data name="Combat.Scene.Added" xml:space="preserve"><value>{0}: добавлено для {1}.</value></data>
+  <data name="Combat.Scene.Raised" xml:space="preserve"><value>{0}: значение повышено на 1 для {1}.</value></data>
 </root>

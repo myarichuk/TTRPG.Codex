@@ -275,4 +275,5 @@
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>מספר המתאמים במצב לא יעלה על {1}. כרגע: {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>מספר המצבים הנלווים לא יעלה על {1}. כרגע: {0}.</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה ותוסר מהמקומות ומהמפגשים המוכנים שמפרטים אותה: {0}.</value></data>
 </root>

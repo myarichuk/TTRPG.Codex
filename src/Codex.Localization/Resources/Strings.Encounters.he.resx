@@ -155,4 +155,6 @@
   <data name="Encounters.Error.HazardTaken" xml:space="preserve"><value>כבר יש סכנה במקום, ובמקום אחד יש סכנה אחת. דבר לא נשמר.</value></data>
   <data name="Encounters.Error.HazardNotPlaced" xml:space="preserve"><value>לא ניתן היה להציב את הסכנה במקום. דבר לא נשמר.</value></data>
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>מצטרפות לסדר: {0}</value></data>
+  <data name="Encounters.Field.Conditions" xml:space="preserve"><value>מצבים (למנהל המשחק בלבד)</value></data>
+  <data name="Encounters.ConditionsHint" xml:space="preserve"><value>מוצעים ככפתורי הוספה מהירה ליד השולחן בזמן שמפגש הקרב הזה מתנהל. לא מוצגים לשחקנים.</value></data>
 </root>

@@ -275,4 +275,5 @@
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>Модификаторов у состояния не больше: {1}. Сейчас: {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>Влекомых состояний не больше: {1}. Сейчас: {0}.</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>Запись исчезнет из библиотеки и будет убрана из мест и подготовленных столкновений, где она указана: {0}.</value></data>
 </root>

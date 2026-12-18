@@ -806,7 +806,10 @@
             return;
         }
 
-        if (!await confirm.ShowAsync(L["Wizard.DeleteTitle", draft.Name], L["Wizard.DeleteBody"], L["Wizard.Delete"], isDestructive: true))
+        // A campaign condition that places or prepared encounters list is taken off those lists with it (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.4): the confirm names them, after the refusal above.
+        var listed = await ConditionSource.ListedByAsync(Ctx.Campaign, draft.Id);
+        var body = listed is { Any: true } ? ListedBody(listed) : L["Wizard.DeleteBody"];
+        if (!await confirm.ShowAsync(L["Wizard.DeleteTitle", draft.Name], body, L["Wizard.Delete"], isDestructive: true))
         {
             return;
         }
@@ -817,11 +820,17 @@
             return;
         }
 
+        if (listed != null) await ConditionSource.TakeOffListsAsync(Ctx.Campaign, listed.EntryId);
+
         await JS.InvokeVoidAsync("codex.closeModal", dialogId);
         var deleted = draft;
         draft = null;
         await OnDeleted.InvokeAsync(deleted);
     }
+
+    /// <summary>The delete confirm for a campaign condition that is listed: the places and the prepared encounters it is taken off, each name isolated so one in another script does not scramble the sentence.</summary>
+    private string ListedBody(CampaignConditionsService.ConditionListing listed) =>
+        L["Wizard.Condition.DeleteListed", CampaignConditionsService.HeldNames(listed.Places.Concat(listed.Encounters))];
 
     private string Snapshot() => draft == null ? string.Empty : JsonSerializer.Serialize(new { draft.Type, draft.Name, draft.Description, draft.Tags, draft.IsPublished, draft.Properties });
 

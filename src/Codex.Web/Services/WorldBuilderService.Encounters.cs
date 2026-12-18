@@ -142,6 +142,7 @@ public sealed partial class WorldBuilderService
 
         if (view.Lines.Count > ContextCap) sb.AppendLine($"({view.Lines.Count - ContextCap} more lines not shown)");
         if (plan.Tags.Count > 0) sb.AppendLine("tags: " + string.Join(", ", plan.Tags));
+        sb.AppendLine(await ConditionsLineAsync(campaign, plan.Conditions));
         if (view.Hazards.Count > 0)
         {
             sb.AppendLine("hazards at the place and under it:");
@@ -326,6 +327,7 @@ public sealed partial class WorldBuilderService
                 draft.BeforeLineup = PreparedEncounterService.ShownSummary(plan);
                 draft.BeforeStatus = plan.Status.ToString().ToLowerInvariant();
                 draft.BeforeTags = new List<string>(plan.Tags);
+                if (draft.ConditionsGiven) draft.ConditionsBefore = ConditionLists.Describe(system, plan.Conditions);
                 if (draft.Remove) continue;
                 if (draft.Status != null && plan.Status == PreparedStatus.Ran) warnings.Add($"{label}: this encounter has been run, so it stays marked as run whatever status is given.");
             }
@@ -481,6 +483,9 @@ public sealed partial class WorldBuilderService
                 .Select(id => everywhere.FirstOrDefault(r => r.Locations.Any(l => l.Id == id)) is { } at ? PreparedEncounterDocument.HazardKey(at.Id, id) : null)
                 .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         }
+
+        // A new plan lists what the entry names; an edit that leaves "conditions" out keeps the stored list, and one that gives it replaces the list.
+        if (isNew || draft.ConditionsGiven) plan.Conditions = await ListedConditionsAsync(draft, bundle, access);
 
         if (isNew || draft.Body != null) plan.Notes = draft.Body == null ? null : WorldBundleParser.ResolveLinks(draft.Body, bundle, keepLinks: false).Trim();
         if (isNew || draft.Retag) plan.Tags = new List<string>(draft.Tags);

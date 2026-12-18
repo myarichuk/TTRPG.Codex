@@ -408,4 +408,8 @@
   <data name="Combat.Words.StepsDownEnd" xml:space="preserve"><value>הערך יורד: {0}, בסוף כל תור</value></data>
   <data name="Combat.Words.StepsDownStart" xml:space="preserve"><value>הערך יורד: {0}, בתחילת כל תור</value></data>
   <data name="Combat.OnSheet.RoundsDefault" xml:space="preserve"><value>כאן המצב נשאר עד להסרה; כדי לספור סבבים, יש להוסיף אותו ליד השולחן.</value></data>
+  <data name="Combat.Scene.Label" xml:space="preserve"><value>מוצע כאן: {0}</value></data>
+  <data name="Combat.Scene.AddTo" xml:space="preserve"><value>הוספת {0} אל {1}</value></data>
+  <data name="Combat.Scene.Added" xml:space="preserve"><value>בוצעה הוספה של {0} אל {1}.</value></data>
+  <data name="Combat.Scene.Raised" xml:space="preserve"><value>הערך של {0} עלה ב-1 אצל {1}.</value></data>
 </root>

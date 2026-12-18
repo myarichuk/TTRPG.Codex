@@ -73,6 +73,7 @@ public sealed partial class WorldBuilderService
         var (hazardErrors, hazardWarnings) = await HazardsAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(hazardErrors);
         editErrors.AddRange(await ConditionsAsync(campaign, access, system, check.Bundle));
+        editErrors.AddRange(await ConditionListsAsync(campaign, access, system, check.Bundle));
         editErrors.AddRange(await PicksAsync(campaign, access, check.Bundle));
         var (encounterErrors, encounterWarnings) = await EncountersAsync(campaign, access, system, check.Bundle);
         editErrors.AddRange(encounterErrors);
@@ -291,6 +292,116 @@ public sealed partial class WorldBuilderService
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Settles the conditions a place or an encounter lists (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 6.1) against the merged definition: a book condition by its rules name (a name in the game master's
+    /// language is turned into it first), a campaign condition of this proposal by its ref, and one the campaign has by <c>existing:homebrew:&lt;type&gt;/&lt;id&gt;</c>. A name that is none of them, a
+    /// ref that is not a condition entry, and an entry the same proposal deletes go back to the model as a problem (the draft is not ready). Also fills, for a deleted campaign condition, the places and
+    /// encounters it will be taken off, for the review card.
+    /// </summary>
+    private async Task<List<string>> ConditionListsAsync(CampaignDocument campaign, CampaignAccess access, SystemDefinition? system, WorldBundle bundle)
+    {
+        var errors = new List<string>();
+        var type = system == null ? null : CampaignConditions.TypeOf(system);
+        // A book name written in the game master's language is found in the view that speaks it, and stored as the rules' own name.
+        var view = conditions != null && system != null && await conditions.LocalizedAsync(campaign, Lang) is { } localized ? localized : system;
+        bool IsConditionDraft(WorldDraft d) => type != null && d.Kind == DraftKinds.Homebrew && string.Equals(d.Type, type.Type, StringComparison.OrdinalIgnoreCase);
+        var deleted = bundle.Drafts.Where(d => d is { Kind: DraftKinds.Edit, Remove: true, Target: not null } && WorldBundle.ParseTarget(d.Target, out _) == EditTarget.Homebrew)
+            .Select(d => { WorldBundle.ParseTarget(d.Target!, out var id); return id; }).ToList();
+
+        foreach (var draft in bundle.Drafts.Where(d => WorldBundle.ListsConditions(d) && d.Conditions.Count > 0))
+        {
+            var who = $"{draft.Ref} ({draft.Kind} '{draft.Name}'): conditions";
+            var settled = new List<DraftCondition>();
+            foreach (var written in draft.Conditions)
+            {
+                var text = written.Written.Trim();
+                if (system == null)
+                {
+                    errors.Add($"{who}: '{text}' cannot be checked, the campaign's system is not available.");
+                    continue;
+                }
+
+                DraftCondition? result = null;
+                var existing = WorldBundle.ExistingPrefix + WorldBundle.HomebrewPrefix;
+                if (text.StartsWith(existing, StringComparison.OrdinalIgnoreCase))
+                {
+                    var key = text[existing.Length..];
+                    var entryId = key[(key.IndexOf('/') + 1)..];
+                    var isType = type != null && key.StartsWith(type.Type + "/", StringComparison.OrdinalIgnoreCase);
+                    var found = isType ? system.CampaignConditions.FirstOrDefault(c => CampaignConditions.SameId(c.EntryId, entryId)) : null;
+                    if (found == null) errors.Add($"{who}: '{text}' is not a campaign condition the campaign has; name a book condition, the ref of a condition entry in this proposal, or existing:homebrew:{type?.Type ?? "condition"}/<id> (the Library lists them).");
+                    else if (deleted.Any(d => string.Equals(d, key, StringComparison.OrdinalIgnoreCase))) errors.Add($"{who}: '{found.Name}' is deleted by this same proposal, so nothing can list it.");
+                    else result = new DraftCondition { Written = text, EntryId = found.EntryId, Shown = found.Name };
+                }
+                else if (bundle.Find(text) is { } target)
+                {
+                    if (!IsConditionDraft(target)) errors.Add($"{who}: '{text}' is the ref of {target.Kind} '{target.Name}', which is not a campaign condition; list a condition entry's ref, or a book condition's name.");
+                    else result = new DraftCondition { Written = text, Ref = target.Ref, Shown = target.Name };
+                }
+                else if (bundle.Drafts.FirstOrDefault(d => IsConditionDraft(d) && string.Equals(d.Name.Trim(), text, StringComparison.OrdinalIgnoreCase)) is { } named)
+                {
+                    // The model wrote the new condition's name instead of its ref: the same entry, said another way.
+                    result = new DraftCondition { Written = text, Ref = named.Ref, Shown = named.Name };
+                }
+                else if ((ConditionLists.Item(system, text) ?? ConditionLists.Item(view, text)) is { } item)
+                {
+                    if (CampaignConditions.ListEntryId(item) is { } campaignId)
+                    {
+                        // The item came from this definition or the localized view of it; if it names no campaign condition in this one, it is a problem, not a crash.
+                        var found = system.CampaignConditions.FirstOrDefault(c => CampaignConditions.SameId(c.EntryId, campaignId));
+                        if (found == null) errors.Add($"{who}: '{text}' is not a campaign condition the campaign has; name a book condition, the ref of a condition entry in this proposal, or existing:homebrew:{type?.Type ?? "condition"}/<id>.");
+                        else if (deleted.Any(d => d.EndsWith("/" + found.EntryId, StringComparison.OrdinalIgnoreCase))) errors.Add($"{who}: '{found.Name}' is deleted by this same proposal, so nothing can list it.");
+                        else result = new DraftCondition { Written = text, EntryId = found.EntryId, Shown = found.Name };
+                    }
+                    else
+                    {
+                        result = new DraftCondition { Written = text, Book = item, Shown = (view ?? system).DisplayCondition(item) };
+                    }
+                }
+                else
+                {
+                    errors.Add($"{who}: '{text}' is not a condition of this system or of the campaign; name a book condition, the ref of a condition entry in this proposal, or existing:homebrew:{type?.Type ?? "condition"}/<id>.");
+                }
+
+                if (result != null && !settled.Any(s => string.Equals(s.Book, result.Book, StringComparison.OrdinalIgnoreCase) && string.Equals(s.Ref, result.Ref, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(s.EntryId, result.EntryId, StringComparison.OrdinalIgnoreCase)))
+                {
+                    settled.Add(result);
+                }
+            }
+
+            draft.Conditions = settled;
+        }
+
+        // An edit that gives the list replaces it, and the model never saw the stored one in the proposal: the card tells what it was.
+        var replacing = bundle.Drafts.Where(d => d is { Kind: DraftKinds.Edit, ConditionsGiven: true, Target: not null } && WorldBundle.ParseTarget(d.Target, out _) == EditTarget.Place).ToList();
+        if (replacing.Count > 0)
+        {
+            var places = (await regions.GetVisibleForCampaignAsync(access)).SelectMany(r => r.Locations).ToList();
+            foreach (var edit in replacing)
+            {
+                WorldBundle.ParseTarget(edit.Target!, out var placeId);
+                if (places.FirstOrDefault(p => p.Id == placeId) is { } stored) edit.ConditionsBefore = ConditionLists.Describe(system, stored.Conditions);
+            }
+        }
+
+        // A deleted campaign condition takes itself off the lists that hold it: the card names them.
+        if (conditions != null && type != null)
+        {
+            foreach (var removal in bundle.Drafts.Where(d => d is { Kind: DraftKinds.Edit, Remove: true, Target: not null } && WorldBundle.ParseTarget(d.Target, out _) == EditTarget.Homebrew))
+            {
+                WorldBundle.ParseTarget(removal.Target!, out var key);
+                if (!key.StartsWith(type.Type + "/", StringComparison.OrdinalIgnoreCase)) continue;
+                var entryId = key[(key.IndexOf('/') + 1)..];
+                var found = system!.CampaignConditions.FirstOrDefault(c => CampaignConditions.SameId(c.EntryId, entryId));
+                if (found == null || await conditions.ListedByEntryAsync(access, found.EntryId) is not { Any: true } listed) continue;
+                removal.TakenOffNames = listed.Places.Concat(listed.Encounters).ToList();
+            }
+        }
+
+        return errors;
     }
 
     /// <summary>Names each edit after what it changes and keeps that text as it is now, for the review card to show beside the new

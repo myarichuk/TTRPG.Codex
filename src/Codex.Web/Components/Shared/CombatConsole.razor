@@ -12,6 +12,7 @@
 @inject ComponentRegistry Components
 @inject CampaignLibrary Library
 @inject IRegionRepository RegionRepo
+@inject IServiceProvider Provider
 @inject ILogger<CombatConsole> Logger
 
 @* The table loop: initiative, hit points, conditions and dice, driven off one live
@@ -144,7 +145,7 @@ else
                                 @if (isSelected)
                                 {
                                     <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
-                                                       Definition="Definition" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
+                                                       Definition="Definition" Scene="scene" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
                                                        Send="SendAsync" OnMessage="OnMessage" OnClose="() => ToggleSelected(actorId)" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
                                                        OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
                                 }
@@ -335,6 +336,7 @@ else
         }
 
         await RefreshPlaceHazardsAsync();
+        await RefreshSceneAsync();
     }
 
     /// <summary>Sessions the DM can run: planned ones, and a live one the last table left behind. The
@@ -519,6 +521,7 @@ else
         }
 
         await RefreshPlaceHazardsAsync();
+        await RefreshSceneAsync();
         StateHasChanged();
     });
 
@@ -650,7 +653,12 @@ else
         return resolver.Resolve(type, at < 0 ? blueprint : blueprint[(at + 1)..]);
     }
 
-    private void ToggleSelected(string actorId) => selectedParticipantId = selectedParticipantId == actorId ? null : actorId;
+    private void ToggleSelected(string actorId)
+    {
+        selectedParticipantId = selectedParticipantId == actorId ? null : actorId;
+        // Opening a creature reads the scene's lists again: the GM may have edited the place or the plan since the fight began.
+        if (selectedParticipantId != null && Access.IsDm) _ = InvokeAsync(async () => { await RefreshSceneAsync(force: true); StateHasChanged(); });
+    }
 
     // ---- Initiative ----
 
@@ -917,6 +925,44 @@ else
         {
             Logger.LogWarning(ex, "The hazards on the encounter's place could not be read for the quick-add panel");
             placeHazards = Array.Empty<HazardOffer>();
+        }
+    }
+
+    // ---- "Suggested here" (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 6.2): what the running scene lists, GM only ----
+
+    // Held here, in the GM's own page: never in the table's state or a snapshot. Read again when the encounter, its place or its prepared encounter changes, and when a creature is opened.
+    private SceneSource? scene;
+    private string sceneFor = string.Empty;
+
+    private async Task RefreshSceneAsync(bool force = false)
+    {
+        if (!Access.IsDm) return;
+        var encounter = snapshot.Encounter;
+        var seen = encounter == null ? string.Empty : encounter.Id + "|" + encounter.LocationId + "|" + encounter.PreparedEncounterId;
+        if (!force && seen == sceneFor) return;
+        if (encounter == null)
+        {
+            sceneFor = seen;
+            scene = null;
+            return;
+        }
+
+        try
+        {
+            PreparedEncounterDocument? plan = null;
+            if (!string.IsNullOrEmpty(encounter.PreparedEncounterId) && Provider.GetService<PreparedEncounterService>() is { } plans)
+            {
+                plan = await plans.GetAsync(Access, encounter.PreparedEncounterId);
+            }
+
+            var regions = string.IsNullOrEmpty(encounter.LocationId) ? new List<RegionDocument>() : (await RegionRepo.GetVisibleForCampaignAsync(Access)).ToList();
+            scene = SceneConditions.Gather(encounter, regions, plan);
+            sceneFor = seen; // only a load that worked is remembered, so a failed one is tried again at the next refresh
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "The conditions listed for the running scene could not be read");
+            scene = null;
         }
     }
 

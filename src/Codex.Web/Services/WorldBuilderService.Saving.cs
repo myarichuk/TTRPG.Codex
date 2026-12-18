@@ -400,7 +400,10 @@ public sealed partial class WorldBuilderService
                     if (draft.Remove)
                     {
                         await NotHeldAsync(null);
+                        // The places and prepared encounters that list it lose it with it (the same sweep as the homebrew form's delete); the review card named them.
+                        var listed = Conditions == null ? null : await Conditions.ListedByAsync(campaign, entry.Id);
                         if (!await homebrew.TryDeleteAsync(entry.Id, access)) throw new LocalizedException("WorldBuilder.Error.OnlyDm");
+                        if (listed != null) await Conditions!.TakeOffListsAsync(campaign, listed.EntryId);
                         return new WorldEdit(target, $"{entry.Type}/{entry.EntryId}", entry.Name, entry.IsPublished, Removed: true, Text: false);
                     }
 
@@ -442,6 +445,8 @@ public sealed partial class WorldBuilderService
                         if (draft.Body != null) place.Description = ResolveEditText(body, bundle, keepLinks: false).Trim();
                         if (draft.Rename is { Length: > 0 } rename) place.Name = rename.Trim();
                         if (Enum.TryParse<PlaceKind>(draft.PlaceKind, ignoreCase: true, out var kind)) place.Kind = kind;
+                        // An edit that leaves "conditions" out keeps the stored list; one that gives it replaces the list.
+                        if (draft.ConditionsGiven) place.Conditions = await ListedConditionsAsync(draft, bundle, access);
                         var (parentId, into) = draft.MoveTo ? MoveParent(draft, bundle, allRegions, region, id) : (null, region);
                         var target0 = region;
                         if (draft.MoveTo)
@@ -734,6 +739,8 @@ public sealed partial class WorldBuilderService
                     Visibility = ActorVisibility.Hidden,
                     Kind = Enum.TryParse<PlaceKind>(draft.PlaceKind, ignoreCase: true, out var kind) ? kind : PlaceTree.ChildKind(parent, region.Kind),
                     ParentId = parent?.Id,
+                    // GM only, as the place's feature notes are: stored by the rules name, or homebrew:<EntryId> for a campaign condition (a ref of this proposal follows to the entry saved before places).
+                    Conditions = await ListedConditionsAsync(draft, bundle, access),
                     Feature = draft.Feature is { } feature
                         ? PlaceFeature.Tidy(new PlaceFeature
                         {
@@ -789,6 +796,27 @@ public sealed partial class WorldBuilderService
     }
 
     private const string PageStep = "page";
+
+    /// <summary>The list a place or an encounter draft is saved with: a book condition by its rules name, a campaign condition as <c>homebrew:&lt;EntryId&gt;</c> (the one this proposal made, followed to the
+    /// entry saving stored, or one the campaign had). A condition entry of this proposal that was not saved (unticked, or left out of the apply) is an error that names the draft, never a name left dangling.</summary>
+    private async Task<List<string>> ListedConditionsAsync(WorldDraft draft, WorldBundle bundle, CampaignAccess access)
+    {
+        var items = new List<string>();
+        Dictionary<string, HomebrewEntryDocument>? made = null;
+        foreach (var condition in draft.Conditions)
+        {
+            if (condition.Book != null) items.Add(condition.Book);
+            else if (condition.EntryId != null) items.Add(CampaignConditions.ListReference(condition.EntryId));
+            else if (condition.Ref != null)
+            {
+                made ??= (await homebrew.GetVisibleForCampaignAsync(access)).GroupBy(h => h.Id).ToDictionary(g => g.Key, g => g.First());
+                if (bundle.Find(condition.Ref)?.SavedAs.GetValueOrDefault("homebrew") is not { } entryDoc || !made.TryGetValue(entryDoc, out var entry)) throw new LocalizedException("WorldBuilder.Error.ConditionRefMissing", draft.Name);
+                items.Add(CampaignConditions.ListReference(entry.EntryId));
+            }
+        }
+
+        return ConditionLists.Tidy(items);
+    }
 
     /// <summary>Points each page at the place that names it, so the page shows the place's picture and sharing it reveals the place.</summary>
     private async Task LinkPagesToPlacesAsync(IEnumerable<LocationDocument> places, CampaignAccess access)

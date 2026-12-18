@@ -17,6 +17,10 @@ public class PreparedEncounterDocument
     public string? Notes { get; set; }                          // markdown, GM only
     public List<string> Tags { get; set; } = new();
 
+    /// <summary>Conditions this encounter can bring, GM only: a book condition by its rules name, or a campaign condition as "homebrew:&lt;EntryId&gt;" (never its name).
+    /// A suggestion for the table's picker; nothing is applied by itself (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 6.1).</summary>
+    public List<string> Conditions { get; set; } = new();
+
     /// <summary>The complex hazards placed at the place (or under it) that do not join the initiative order when this plan starts, each as <see cref="HazardKey"/>.
     /// Empty: every one joins, and one placed later joins too. A plan never holds a hazard line; the hazard itself is placed on the place (ENCOUNTER_BUILDER_DESIGN.md 18).</summary>
     public List<string> HazardsLeftOut { get; set; } = new();

@@ -275,4 +275,5 @@
   <data name="Wizard.Condition.TooManyModifiers" xml:space="preserve"><value>A condition has at most {1} modifiers, not {0}.</value></data>
   <data name="Wizard.Condition.TooManyImplies" xml:space="preserve"><value>A condition implies at most {1} conditions, not {0}.</value></data>
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
+  <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>It disappears from the Library, and is taken off the places and prepared encounters that list it: {0}.</value></data>
 </root>

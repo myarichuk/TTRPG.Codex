@@ -40,9 +40,13 @@ public sealed class CampaignConditionsService
     private readonly Func<string, string, Task<CampaignAccess?>>? access;
     private readonly ComponentRegistry? components;
     private readonly CampaignRuntimeManager? runtimes;
+    // What ListedByAsync and TakeOffListsAsync read and change: the places and the prepared encounters that list a condition.
+    private readonly IRegionRepository? regions;
+    private readonly IPreparedEncounterRepository? plans;
 
     public CampaignConditionsService(ISystemCatalog catalog, IHomebrewRepository homebrew, ILogger<CampaignConditionsService> log,
-        IActorRepository? actors = null, Func<string, string, Task<CampaignAccess?>>? access = null, ComponentRegistry? components = null, CampaignRuntimeManager? runtimes = null)
+        IActorRepository? actors = null, Func<string, string, Task<CampaignAccess?>>? access = null, ComponentRegistry? components = null, CampaignRuntimeManager? runtimes = null,
+        IRegionRepository? regions = null, IPreparedEncounterRepository? plans = null)
     {
         this.catalog = catalog;
         this.homebrew = homebrew;
@@ -51,6 +55,8 @@ public sealed class CampaignConditionsService
         this.access = access;
         this.components = components;
         this.runtimes = runtimes;
+        this.regions = regions;
+        this.plans = plans;
         homebrew.HomebrewChanged += OnChanged;
     }
 
@@ -132,6 +138,45 @@ public sealed class CampaignConditionsService
             && string.Equals(newEntryId, stored.EntryId, StringComparison.Ordinal)
             && string.Equals(newName?.Trim(), stored.Name.Trim(), StringComparison.Ordinal);
         return unchanged ? Array.Empty<string>() : await HoldersAsync(campaign, stored.Name, stored.EntryId);
+    }
+
+    /// <summary>Who lists a campaign condition (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.4 and 6.1): <see cref="EntryId"/> and the names of the places and of the prepared encounters whose list holds it.</summary>
+    public sealed record ConditionListing(string EntryId, IReadOnlyList<string> Places, IReadOnlyList<string> Encounters)
+    {
+        public bool Any => Places.Count > 0 || Encounters.Count > 0;
+    }
+
+    /// <summary>The places and prepared encounters whose list holds the STORED condition entry <paramref name="storedDocId"/> (its document id), for the confirm before it is deleted. Null when there is no
+    /// such entry, it is not of the campaign's condition type, or the service was built without the places and encounters or the campaign's GM. Names in name order.</summary>
+    public async Task<ConditionListing?> ListedByAsync(CampaignDocument campaign, string? storedDocId)
+    {
+        if (string.IsNullOrEmpty(storedDocId) || access == null || regions == null || plans == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true } gm) return null;
+        if (await homebrew.GetVisibleAsync(storedDocId, gm) is not { } stored || stored.CampaignId != campaign.Id) return null;
+        // The merge may be unavailable (a campaign whose merge fails); the system's own flag on the type is enough to know the entry is a condition, so the sweep still runs.
+        if ((await MergedAsync(campaign) ?? catalog.GetDefinition(campaign.SystemId)) is not { } merged || CampaignConditions.TypeOf(merged) is not { } flagged
+            || !string.Equals(flagged.Type, stored.Type, StringComparison.OrdinalIgnoreCase)) return null;
+
+        return await ListedByEntryAsync(gm, stored.EntryId);
+    }
+
+    /// <summary>The same by the condition's entry id, for a caller that already knows the entry is a campaign condition (the world builder's removal card). Null when the service was built without the places and encounters.</summary>
+    public async Task<ConditionListing?> ListedByEntryAsync(CampaignAccess gm, string entryId)
+    {
+        if (regions == null || plans == null || !gm.IsDm || string.IsNullOrWhiteSpace(entryId)) return null;
+        var places = (await regions.GetVisibleForCampaignAsync(gm)).SelectMany(r => r.Locations).Where(l => ConditionLists.Lists(l.Conditions, entryId)).Select(l => l.Name);
+        var encounters = (await plans.ListAsync(gm)).Where(p => ConditionLists.Lists(p.Conditions, entryId)).Select(p => p.Name);
+        IReadOnlyList<string> Sorted(IEnumerable<string> names) => names.Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
+        return new ConditionListing(entryId, Sorted(places), Sorted(encounters));
+    }
+
+    /// <summary>The one sweep: takes the campaign condition <paramref name="entryId"/> off the list of every place and prepared encounter of the campaign that holds it (3.4). Both ways a condition is
+    /// deleted, the homebrew form and the world builder, call it after the entry is gone. Server-side, one write per region and per plan that touches only the lists, so what else was edited
+    /// meanwhile stays. Returns how many places and encounters changed; 0 when the service was built without the repositories or the campaign's GM.</summary>
+    public async Task<int> TakeOffListsAsync(CampaignDocument campaign, string entryId)
+    {
+        if (string.IsNullOrWhiteSpace(entryId) || regions == null || plans == null || access == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true }) return 0;
+        var item = CampaignConditions.ListReference(entryId);
+        return await regions.RemoveListedConditionAsync(campaign.Id, item) + await plans.RemoveListedConditionAsync(campaign.Id, item);
     }
 
     /// <summary>The text of a refusal naming the holders: the resource key and its argument, for a <see cref="Codex.Localization.LocalizedException"/> or a page's own words.</summary>

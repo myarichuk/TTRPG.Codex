@@ -1,0 +1,86 @@
+@using Codex.Plugin.Abstractions
+
+@* The conditions a place or a prepared encounter can bring (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 6.1): a picker of the campaign's merged conditions (the system's own first, then the campaign's, labelled)
+   and the list so far, each with a remove button. GM only: the parent never draws it for a player. The list is the parent's own (the document being edited); this changes it in place and says so. A
+   campaign condition shows by its name now (it is stored by its entry id); an item that names nothing any more says so and can still be removed. *@
+<fieldset class="mb-3 condition-list-field" data-testid="@TestId" aria-describedby="@HintId">
+    <legend class="field-label">@Label</legend>
+    <p id="@HintId" class="field-hint">@Hint</p>
+    @if (Listed.Count == 0)
+    {
+        <p class="small-muted" data-testid="@(TestId)-empty">@L["Campaign.Conditions.None"]</p>
+    }
+    else
+    {
+        @* role="list": some screen readers drop the list of a styled-away bulleted list. *@
+        <ul class="list-unstyled mb-2" role="list" data-testid="@(TestId)-list">
+            @foreach (var item in Listed)
+            {
+                var stored = item.Stored;
+                <li class="d-flex align-items-center gap-2 mb-1" data-testid="@(TestId)-item" data-item="@stored">
+                    <span><bdi>@item.Shown</bdi>@if (item.Campaign && item.Resolves) {<span class="small-muted"> (@L["Combat.CampaignCondition"])</span>}@if (!item.Resolves) {<span class="small-muted" data-testid="@(TestId)-gone"> - @L["Campaign.Conditions.Gone"]</span>}</span>
+                    <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Campaign.Conditions.Remove", ConditionWords.Isolate(item.Shown)]" data-testid="@RemoveId" OnClick="() => RemoveAsync(stored)" />
+                </li>
+            }
+        </ul>
+    }
+    @if (Options.Count > 0)
+    {
+        <div class="d-flex align-items-end gap-2 flex-wrap">
+            <div>
+                <label for="@PickId" class="field-label">@L["Campaign.Conditions.Pick"]</label>
+                <select id="@PickId" class="field-select field-sm" data-testid="@(TestId)-pick" value="@picked" @onchange="e => picked = e.Value?.ToString() ?? string.Empty">
+                    <option value="">@L["Campaign.Conditions.PickNone"]</option>
+                    @foreach (var option in Options)
+                    {
+                        <option value="@option.Name">@option.Value</option>
+                    }
+                </select>
+            </div>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(picked.Length == 0)" data-testid="@AddId" OnClick="AddAsync">@L["Campaign.Conditions.Add"]</CodexButton>
+        </div>
+    }
+</fieldset>
+
+@code {
+    /// <summary>The merged definition in the reader's language: its conditions are what the picker offers and what a stored item is read against.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    /// <summary>The list being edited (a place's or an encounter's <c>Conditions</c>): changed in place.</summary>
+    [Parameter, EditorRequired] public List<string> Items { get; set; } = new();
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] public string Hint { get; set; } = string.Empty;
+
+    /// <summary>Starts the ids and test ids of this field, so two on a page do not clash.</summary>
+    [Parameter] public string TestId { get; set; } = "condition-list";
+
+    private string picked = string.Empty;
+
+    private string RemoveId => TestId + "-remove";
+    private string AddId => TestId + "-add";
+    private string HintId => TestId + "-hint";
+    private string PickId => TestId + "-pick-select";
+
+    private IReadOnlyList<ListedCondition> Listed => Items.Select(i => ConditionLists.Resolve(Definition, i)).ToList();
+
+    // The system's own conditions first and the campaign's after, as the table's picker lists them; one already on the list is not offered again.
+    private IReadOnlyList<PickOption> Options => ConditionLines.Options(Definition, null, L["Combat.SpellEffects"], (shown, level) => shown, L["Combat.CampaignCondition"])
+        .Where(o => ConditionLists.Item(Definition, o.Name) is { } item && !Items.Contains(item, StringComparer.OrdinalIgnoreCase)).ToList();
+
+    private async Task AddAsync()
+    {
+        var item = ConditionLists.Item(Definition, picked);
+        picked = string.Empty;
+        if (item == null || Items.Contains(item, StringComparer.OrdinalIgnoreCase) || Items.Count >= ConditionLists.MaxItems) return;
+        Items.Add(item);
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RemoveAsync(string stored)
+    {
+        Items.RemoveAll(i => string.Equals(i, stored, StringComparison.OrdinalIgnoreCase));
+        await OnChanged.InvokeAsync();
+    }
+}

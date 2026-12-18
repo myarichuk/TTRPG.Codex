@@ -100,6 +100,9 @@ else
                     <MarkdownEditor Id="encounter-notes" Title="@L["Encounters.Field.Notes"]" Rows="8" @bind-Value="draft.Notes" DescribedBy="encounter-notes-hint" TestId="encounter-notes" />
                     <p id="encounter-notes-hint" class="field-hint mb-3">@L["Encounters.NotesHint"]</p>
 
+                    @* What the table offers as quick adds while this fight runs: GM only, like the notes above. *@
+                    <ConditionListField Definition="Ctx.System" Items="draft.Conditions" TestId="encounter-conditions" Label="@L["Encounters.Field.Conditions"]" Hint="@L["Encounters.ConditionsHint"]" />
+
                     <h4 id="encounter-lineup-heading" class="h6" tabindex="-1">@L["Encounters.Creatures"]</h4>
                     @if (draft.Lines.Count == 0)
                     {
