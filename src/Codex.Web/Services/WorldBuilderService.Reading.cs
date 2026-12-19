@@ -225,6 +225,7 @@ public sealed partial class WorldBuilderService
                 SheetKeyKind.Choice => "one of: " + string.Join(", ", key.Options ?? new List<string>()),
                 SheetKeyKind.Reference => $"id of a Library {key.TargetTypes[0]}",
                 SheetKeyKind.Picks => $"list of Library ids ({string.Join("/", key.TargetTypes)}), each \"id\" or \"id|choice:n\"",
+                SheetKeyKind.References => $"the whole list of Library {key.TargetTypes[0]} ids: an edit sets the full new list, so write the ones to keep as well as the ones to add",
                 SheetKeyKind.Tags => "list of words",
                 _ => "text"
             };

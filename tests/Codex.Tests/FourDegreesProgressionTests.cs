@@ -684,4 +684,124 @@ public class FourDegreesProgressionTests(ITestOutputHelper output) : IAsyncLifet
         Assert.Equal(new[] { "Perception" }, engine.ReadPrerequisite("master in Perception")!.Skills);
         Assert.True(parsed.Count >= 135, $"{parsed.Count} read");
     }
+
+    // ---- the chosen languages: a list field of references (leftovers batch 3) ----
+
+    private sealed class NoEntries : IEntryResolver
+    {
+        public ContentEntry? Resolve(string type, string id) => null;
+
+        public IEnumerable<ContentEntry> Candidates(string type) => Enumerable.Empty<ContentEntry>();
+    }
+
+    private Dictionary<string, object> WithLanguages(params string[] values)
+    {
+        var sheet = Character("acolyte", "fighter-class");
+        Put(sheet, "chosenLanguages", values);
+        return sheet;
+    }
+
+    [Fact]
+    public void ChosenLanguages_AnIdATypedNameInOtherLettersAndAnUnmatchedOne_RecomputeWithNoTypeNameInTheWarnings()
+    {
+        var evaluation = Engine().Recompute(WithLanguages("dwarven", "DWARVEN", "hand signs of the docks"));
+        Assert.DoesNotContain(evaluation.Warnings.Concat(evaluation.Violations), w => w.ToString()!.Contains("System.Collections", StringComparison.Ordinal));
+        Assert.DoesNotContain(evaluation.Warnings.Concat(evaluation.Violations), w => w.Key == "chosenLanguages");
+    }
+
+    [Fact]
+    public void ChosenLanguages_AVaultTransfer_ReadsEachValueAsTheEntryItStandsFor_AndFreeTextIsNeverMissingNeverAskedForAndNeverRemoved()
+    {
+        var resolver = new PackResolver(_registry);
+        // An id, the same language in other letters, one by its name (its id is another word) and a phrase that is no language.
+        var sheet = WithLanguages("dwarven", "DWARVEN", "Fey", "hand signs of the docks");
+
+        var uses = SheetReferences.Of(_system, sheet, resolver).Where(r => r.FieldKey == "chosenLanguages").ToList();
+        Assert.Equal(new[] { "dwarven", "fey-language" }, uses.Select(u => u.Id));
+        Assert.All(uses, u => Assert.Equal(new[] { "language" }, u.Types));
+
+        // A campaign that has no language misses the two it stands for, never the phrase.
+        var missing = SheetReferences.Missing(_system, sheet, new NoEntries(), resolver).Where(r => r.FieldKey == "chosenLanguages").ToList();
+        Assert.Equal(new[] { "dwarven", "fey-language" }, missing.Select(m => m.Id));
+
+        // Leaving them out takes the values that stand for them, in any letters, and keeps the phrase; leaving out one takes only that one.
+        var all = SheetReferences.Without(_system, sheet, missing, resolver);
+        Assert.Equal(new[] { "hand signs of the docks" }, ((IEnumerable<object>)all["chosenLanguages"]).Select(o => o.ToString()));
+        var one = SheetReferences.Without(_system, sheet, missing.Where(m => m.Id == "fey-language"), resolver);
+        Assert.Equal(new[] { "dwarven", "DWARVEN", "hand signs of the docks" }, ((IEnumerable<object>)one["chosenLanguages"]).Select(o => o.ToString()));
+        Assert.False(SheetReferences.Without(_system, WithLanguages("dwarven"), SheetReferences.Of(_system, WithLanguages("dwarven"), resolver), resolver).ContainsKey("chosenLanguages"));
+
+        // Pointed at another language, a value that stands for the old one becomes the new one; the phrase stays.
+        var swapped = SheetReferences.Repointed(_system, sheet, "language", "dwarven", "elven", resolver);
+        Assert.Equal(new[] { "elven", "Fey", "hand signs of the docks" }, ((IEnumerable<object>)swapped["chosenLanguages"]).Select(o => o.ToString()));
+    }
+
+    [Fact]
+    public void ReferenceValues_ReadAListAnIdOrIdsJoinedByABar_ExactFirstThenAnyLettersByIdOrName_AndFreeTextHasNoId()
+    {
+        var options = new[] { ("dwarven", "Dwarven"), ("fey-language", "Fey"), ("fey", "Fey Folk") };
+        Assert.Equal(new[] { "a", "b" }, ReferenceValues.Split("a|b"));
+        Assert.Equal(new[] { "a", "b" }, ReferenceValues.Split(new List<object> { "a", " b ", "" }));
+        Assert.Empty(ReferenceValues.Split(null));
+        Assert.Equal("fey", ReferenceValues.Match("fey", options)); // an exact id before a name
+        Assert.Equal("fey-language", ReferenceValues.Match("FEY", options.Take(2))); // in other letters, by the name
+        Assert.Equal("dwarven", ReferenceValues.Match("DWARVEN", options));
+        Assert.Null(ReferenceValues.Match("hand signs of the docks", options));
+
+        var items = ReferenceValues.Resolve("dwarven|Dwarven|hand signs of the docks|hand signs of the docks", options);
+        Assert.Equal(new[] { ("dwarven", "dwarven"), ("hand signs of the docks", null) }, items.Select(i => (i.Raw, i.Id)));
+        Assert.Equal(new[] { "common" }, YamlValues.GetStrings(new Dictionary<string, object> { ["chosenLanguages"] = "common" }, "chosenLanguages"));
+        Assert.Equal(new[] { "a", "b" }, YamlValues.GetStrings(new Dictionary<string, object> { ["chosenLanguages"] = "a|b" }, "chosenLanguages"));
+    }
+
+    // ---- a sheet edit of the chosen languages (SheetProposal) ----
+
+    private (SortedDictionary<string, string> Set, List<string> Errors) ReadEdit(string json)
+    {
+        var errors = new List<string>();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var (set, _) = Codex.Core.WorldBuilder.SheetProposal.Read(_system, doc.RootElement, "edit", errors);
+        return (set, errors);
+    }
+
+    private List<string> CheckEdit(Dictionary<string, object> sheet, SortedDictionary<string, string> set) =>
+        Codex.Core.WorldBuilder.SheetProposal.Check(_system, new PackResolver(_registry), "off", sheet, set, Array.Empty<string>(), "edit").Errors.ToList();
+
+    [Fact]
+    public void ASheetEdit_OfTheChosenLanguages_TakesTheWholeNewList_AddingOneKeepsTheOthers_RemovingOneIsShown_AndASingleIdIsRefused()
+    {
+        var key = Codex.Core.WorldBuilder.SheetProposal.EditableKeys(_system).Single(k => k.Key == "chosenLanguages");
+        Assert.Equal(Codex.Core.WorldBuilder.SheetKeyKind.References, key.Kind);
+        Assert.Equal(new[] { "language" }, key.TargetTypes);
+
+        var sheet = WithLanguages("dwarven", "hand signs of the docks");
+        var before = Codex.Core.WorldBuilder.SheetProposal.Current(sheet, new[] { "chosenLanguages" })["chosenLanguages"];
+
+        // Adding one: the list holds the others still; only the new one is checked against the Library, and the free text the sheet already holds is carried along.
+        var (added, addErrors) = ReadEdit("""{"chosenLanguages": ["dwarven", "hand signs of the docks", "elven"]}""");
+        Assert.Empty(addErrors);
+        Assert.Empty(CheckEdit(sheet, added));
+        var change = Codex.Core.WorldBuilder.SheetProposal.Difference(before, added["chosenLanguages"])!.Value;
+        Assert.Equal(new[] { "elven" }, change.Added);
+        Assert.Empty(change.Removed);
+        Assert.Equal(new[] { "dwarven", "hand signs of the docks", "elven" }, ((IEnumerable<object>)Codex.Core.WorldBuilder.SheetProposal.Apply(sheet, added, Array.Empty<string>())["chosenLanguages"]).Select(o => o.ToString()));
+
+        // Removing one: the card shows what goes.
+        var (removed, removeErrors) = ReadEdit("""{"chosenLanguages": ["dwarven"]}""");
+        Assert.Empty(removeErrors);
+        Assert.Empty(CheckEdit(sheet, removed));
+        var gone = Codex.Core.WorldBuilder.SheetProposal.Difference(before, removed["chosenLanguages"])!.Value;
+        Assert.Empty(gone.Added);
+        Assert.Equal(new[] { "hand signs of the docks" }, gone.Removed);
+
+        // A new value that is no language (by id, by name or in other letters) is refused; one that stands for a language in other letters is not.
+        Assert.Contains("is not in the Library", string.Join(" ", CheckEdit(sheet, ReadEdit("""{"chosenLanguages": ["dwarven", "a tongue nobody has"]}""").Set)));
+        Assert.Empty(CheckEdit(sheet, ReadEdit("""{"chosenLanguages": ["DWARVEN", "Elven"]}""").Set));
+
+        // One id alone is refused (not wrapped): it would drop the others.
+        var (single, singleErrors) = ReadEdit("""{"chosenLanguages": "elven"}""");
+        Assert.Empty(single);
+        Assert.Contains("whole new list", string.Join(" ", singleErrors));
+        Assert.Null(Codex.Core.WorldBuilder.SheetProposal.Difference("\"x\"", "[\"y\"]"));
+    }
 }

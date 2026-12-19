@@ -173,6 +173,12 @@ public sealed class TakeRow
     public bool TailFromHeader { get; set; }
 
     /// <summary>
+    /// For a <c>rules</c> row that reads its tail past (<see cref="TailFromHeader"/>): the tail is the section's tables of languages, and each language the tables list makes one <c>language</c> entry
+    /// (the ones the redaction rows do not drop). The tail stays left-out text for the denylist, so every name in it is hashed whether it is kept or not.
+    /// </summary>
+    public bool TailLanguages { get; set; }
+
+    /// <summary>
     /// A block that opens with a line that is only a bold label (a table's title row) is a small table, one row to a line, as it is for a row with a level word.
     /// For a row that has none (the skills chapter's tables of difficulty classes and income).
     /// </summary>
@@ -462,6 +468,13 @@ public sealed partial class TakeList
     {
         public string Type { get; set; } = string.Empty;
         public string? Folder { get; set; }
+        public List<SystemTypeField> Fields { get; set; } = new();
+    }
+
+    private sealed class SystemTypeField
+    {
+        public string Key { get; set; } = string.Empty;
+        public List<string>? Options { get; set; }
     }
 
     /// <summary>
@@ -494,6 +507,23 @@ public sealed partial class TakeList
             if (Rows[i].Parser == "actions" && (ruleType == null || (ruleType.Folder ?? ruleType.Type) != "rules"))
             {
                 throw new DegreesException($"Take-list row {i + 1}: the actions parser also writes rule entries, and the system declares no rule type with the folder rules.");
+            }
+
+            // A rules row that takes the tables of languages in its tail also writes language entries.
+            if (Rows[i].TailLanguages)
+            {
+                var language = system.EntityTypes.FirstOrDefault(t => t.Type == "language");
+                if (language == null || (language.Folder ?? language.Type) != "languages")
+                {
+                    throw new DegreesException($"Take-list row {i + 1}: tailLanguages also writes language entries, and the system declares no language type with the folder languages.");
+                }
+
+                // The rarity a table's caption says is stored as the entry's `rarity`, a dropdown: each rarity the parser accepts must be one of its options.
+                var rarityOptions = language.Fields.FirstOrDefault(f => f.Key == "rarity")?.Options ?? new List<string>();
+                if (EntriesStage.LanguageRarities.Any(r => !rarityOptions.Contains(r)))
+                {
+                    throw new DegreesException($"Take-list row {i + 1}: tailLanguages stores the table's rarity in the language type's rarity field, which must list {string.Join(", ", EntriesStage.LanguageRarities)} as options.");
+                }
             }
 
             // The ancestries parser also writes the heritages and the ancestry feats of the ancestries it reads.
@@ -691,6 +721,11 @@ public sealed partial class TakeList
             if ((r.LeadName != null && r.Parser != "actions") || (r.TailFromHeader && r.Parser != "rules") || (r.TableRows && r.Parser == "glossary"))
             {
                 throw new DegreesException($"Take-list row {n}: leadName belongs to the actions parser, tailFromHeader to the rules parser, and tableRows to a parser that reads blocks into paragraphs.");
+            }
+
+            if (r.TailLanguages && (r.Parser != "rules" || !r.TailFromHeader))
+            {
+                throw new DegreesException($"Take-list row {n}: tailLanguages belongs to a rules row that has tailFromHeader.");
             }
 
             if (r.TableHeaders.Count > 0 && (r.Parser is not ("rules" or "actions") || r.TableHeaders.Any(t => string.IsNullOrWhiteSpace(t.Key) || t.Value.Lines < 1 || t.Value.Before < 0 || t.Value.Before > t.Value.Lines)))

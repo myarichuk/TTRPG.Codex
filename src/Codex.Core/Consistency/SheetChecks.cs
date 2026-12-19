@@ -28,9 +28,11 @@ public sealed class EmptyInventoryCheck : IConsistencyCheck
             var sources = new List<string>();
             foreach (var field in references)
             {
-                if (YamlValues.GetString(a.Sheet, field.Key) is not { Length: > 0 } id) continue;
-                if (s.Library.Resolve(field.TargetEntityType!, id) is not { } entry) continue;
-                if (KitProperties.Any(k => entry.Properties.TryGetValue(k, out var kit) && !string.IsNullOrWhiteSpace(Convert.ToString(kit, CultureInfo.InvariantCulture)))) sources.Add(entry.Name);
+                foreach (var id in YamlValues.GetStrings(a.Sheet, field.Key))
+                {
+                    if (s.Library.Resolve(field.TargetEntityType!, id) is not { } entry) continue;
+                    if (KitProperties.Any(k => entry.Properties.TryGetValue(k, out var kit) && !string.IsNullOrWhiteSpace(Convert.ToString(kit, CultureInfo.InvariantCulture)))) sources.Add(entry.Name);
+                }
             }
 
             if (sources.Count == 0) continue;

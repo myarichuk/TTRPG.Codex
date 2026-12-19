@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Degrees;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -65,6 +66,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
                                   // 48 trait lines and 29 action icons (two jumps have no trait line, the activities have no icon), and the overview table of actions lists the same 50 (name, proficiency) pairs
     [InlineData("armor", 16)]     // chapter 6a: 12 suits of armor (13 rows of the two armor tables, less the row for wearing none, against 12 descriptions) and 4 shields (4 rows, 4 descriptions)
     [InlineData("weapon", 83)]    // chapter 6a: 84 rows of the weapon tables, less the alchemical bomb (the gear chapter's) = 83; 87 descriptions, less the bomb and the 4 kinds of ammunition, plus the fist's row, which has none = 83
+    [InlineData("language", 9)]   // leftovers batch 3: the two tables of languages at the end of the languages section list 24 (11 common and 13 uncommon); 15 are dropped by redaction rows (not plainly generic names) and 9 ship (see TheLanguagesAreRulesOfTheirCategory_AndTheNineLanguagesAreThePinnedOnes)
     [InlineData("background", 40)] // chapter 7b: 40 headings that end in the background word, 40 sentences that open a background's rules and 40 that grant a skill feat; the chapter prints no list of them
     [InlineData("heritage", 49)]  // chapter 7b adds the 4 versatile heritages (two kinds, and the two of the mixed-ancestry section: 4 lore bookmark pairs, 4 heritage bookmarks); chapter 7a: the bookmark children of the eight heritages sections (5, 6, 5, 5, 6, 2, 9 and 7) are the heritage headings of their ranges, and the entries parsed
     [InlineData("companion", 16)] // chapter 8d: 19 headings in the entry-header font under the animal companions' section, 16 of them with a line of attribute modifiers, hit points, a support benefit and an advanced maneuver (the 3 others are rules)
@@ -377,16 +379,41 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(22, System.Text.RegularExpressions.Regex.Matches(html, "<tr").Count - 1);
     }
 
-    /// <summary>The languages (chapter 7b): the section's own rules and the sign language, as rules of the category Languages; the regional languages and the tables of language names are left out, so no entry is a language (the ancestries' fixed languages stay the lowercase words of their `languages` field).</summary>
+    /// <summary>
+    /// The languages (chapter 7b and leftovers batch 3): the section's own rules and the sign language are rules of the category Languages; the section's two tables list 24 languages (11 common, 13 uncommon), and only the
+    /// 9 plainly generic ones ship as `language` entries (named after an ancestry or a generic kind of creature). The 15 others are dropped by redaction rows that hold the hash of the id, and no kept language is one of them
+    /// (checked by hash: no name of a dropped language is in this file). The regional languages are not taken.
+    /// </summary>
     [Fact]
-    public void TheLanguagesAreRulesOfTheirCategory_AndNoEntryIsALanguage()
+    public void TheLanguagesAreRulesOfTheirCategory_AndTheNineLanguagesAreThePinnedOnes()
     {
         var rules = Entries("rule", PackId).Where(r => (string)r.Properties["category"] == "Languages").Select(r => r.Id).Order().ToList();
         Assert.Equal(new[] { "languages", "sign-language-rule" }, rules);
-        Assert.Empty(Entries("language", PackId));
 
-        // The tables of language names and their speakers are read past: the rules say nothing of any one language, so no capitalized word of them is the name of one (the word gate over the pack checks the rest).
-        // Structurally: no run of four capitalized words in a row (a table's rows) and no line that is a heading.
+        var languages = Entries("language", PackId).ToList();
+        Assert.Equal(9, languages.Count);
+        Assert.Equal(new[] { "common", "draconic", "dwarven", "elven", "fey-language", "gnomish", "goblin-language", "halfling-language", "orcish" }, languages.Select(l => l.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "Common", "Draconic", "Dwarven", "Elven", "Fey", "Gnomish", "Goblin", "Halfling", "Orcish" }, languages.Select(l => l.Name).Order(StringComparer.Ordinal));
+        Assert.All(languages, l => Assert.Equal("common", (string)l.Properties["rarity"]));
+        Assert.All(languages, l => Assert.StartsWith("**Speakers.** ", l.Description));
+
+        // The dropped languages: the hash of each id is in the redaction table (15 rows), still on the denylist, and the id of no kept language.
+        var dropped = RedactionTable.Embedded().Rows.Where(r => r.Action == RedactionRow.DropEntry && r.EntryHash != null && r.Reason.StartsWith("The language's name", StringComparison.Ordinal)).Select(r => r.EntryHash!).ToList();
+        Assert.Equal(15, dropped.Count);
+        Assert.Equal(15, dropped.Distinct().Count());
+        var deny = Denylist.Embedded();
+        Assert.All(dropped, h => Assert.True(deny.Contains(h), "a dropped language's name is on the denylist"));
+        Assert.All(languages, l => Assert.DoesNotContain(SpanText.Sha256(l.Id), dropped));
+        Assert.All(languages, l => Assert.DoesNotContain(Denylist.Hash(l.Name), dropped));
+
+        // The reference to the type: the sheet's Chosen languages is a list of language entries, and the type is in the system under its folder.
+        var field = _system.ActorFields.Single(f => f.Key == "chosenLanguages");
+        Assert.Equal(FieldType.EntityReference, field.Type);
+        Assert.Equal("language", field.TargetEntityType);
+        Assert.True(field.Multiple);
+        Assert.Equal("languages", _system.EntityTypes.Single(t => t.Type == "language").Folder);
+
+        // The tables of language names are not text of any rule: no run of four capitalized words in a row (a table's rows) in the rules of the section.
         Assert.All(Entries("rule", PackId).Where(r => rules.Contains(r.Id)), r => Assert.DoesNotMatch(@"(?:\b[A-Z][a-z]+\b ){4}", r.Description));
     }
 
@@ -1397,7 +1424,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     [Fact]
     public void ThePackHoldsNothingElse_AndTheReportAgrees()
     {
-        const int total = 45 + 164 + 126 + 33 + 50 + 324 + 35 + 147 + 19 + 7 + 38 + 16 + 83 + 16 + 124 + 1 + 8 + 45 + 143 + 4 + 43 + 7 + 40 + 7 + 2 + 4 + 173 + 3 + 10 + 201 + 1 + 3 + 14 + 144 + 22 + 16 + 31 + 8 + 57 + 88 + 36 + 52 + 29; // leftovers batch 1: 29 rules of sidebars (see the rule pin above) (its 39 traits are in the trait term); chapter 9b: the 52 rules of the introduction (see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9: 88 rules (75 of sections, 13 of sidebars...) and 36 actions (see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); 22 rules, 16 companions, 31 familiar abilities, 8 archetypes and their 57 feats (chapter 8d); the lessons rule, 3 classes, 14 subclasses and 144 class feats (chapter 8c); 16 gear rules and 124 gear entries (chapter 6b); then the ancestry rules, 8 ancestries, 45 heritages and 143 ancestry feats (chapter 7a); then 4 versatile heritages, their 43 feats, 7 rules and 40 backgrounds (chapter 7b); then 7 rules, 2 classes, 4 subclasses and 173 class feats (chapter 8a)
+        const int total = 45 + 164 + 126 + 33 + 50 + 324 + 35 + 147 + 19 + 7 + 38 + 16 + 83 + 16 + 124 + 1 + 8 + 45 + 143 + 4 + 43 + 7 + 40 + 7 + 2 + 4 + 173 + 3 + 10 + 201 + 1 + 3 + 14 + 144 + 22 + 16 + 31 + 8 + 57 + 88 + 36 + 52 + 29 + 9; // leftovers batch 3: the 9 languages (see TheLanguagesAreRulesOfTheirCategory_AndTheNineLanguagesAreThePinnedOnes); leftovers batch 1: 29 rules of sidebars (see the rule pin above) (its 39 traits are in the trait term); chapter 9b: the 52 rules of the introduction (see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9: 88 rules (75 of sections, 13 of sidebars...) and 36 actions (see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); 22 rules, 16 companions, 31 familiar abilities, 8 archetypes and their 57 feats (chapter 8d); the lessons rule, 3 classes, 14 subclasses and 144 class feats (chapter 8c); 16 gear rules and 124 gear entries (chapter 6b); then the ancestry rules, 8 ancestries, 45 heritages and 143 ancestry feats (chapter 7a); then 4 versatile heritages, their 43 feats, 7 rules and 40 backgrounds (chapter 7b); then 7 rules, 2 classes, 4 subclasses and 173 class feats (chapter 8a)
         Assert.Equal(total, AllEntries(PackId).Count());
 
         // import-report.yaml holds counts and ids only; its totals are the importer's own and must match what loaded.

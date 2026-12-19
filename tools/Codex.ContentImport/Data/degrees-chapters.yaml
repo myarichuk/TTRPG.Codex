@@ -721,6 +721,7 @@ rows:
     category: Languages
     approved: true
     tailFromHeader: true
+    tailLanguages: true
     countsDiffer: The section's children are the regional languages (left out) and the sign language, so its headings are not compared with its bookmark children here.
     own:
       - ["Chapter 2: Ancestries & Backgrounds", Languages]

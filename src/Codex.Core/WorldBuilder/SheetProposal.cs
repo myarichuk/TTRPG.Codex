@@ -20,6 +20,8 @@ public enum SheetKeyKind
     Reference,
     /// <summary>A list of Library entries, each as <c>id</c> or <c>id|choice:n</c> (the inventory, a spell list).</summary>
     Picks,
+    /// <summary>A reference field that holds a list (<c>multiple: true</c>: the chosen languages): the whole new list of ids, the entries kept as well as the ones added.</summary>
+    References,
     /// <summary>A list of short words.</summary>
     Tags
 }
@@ -66,12 +68,12 @@ public static class SheetProposal
                 FieldType.Number => SheetKeyKind.Number,
                 FieldType.Boolean => SheetKeyKind.Boolean,
                 FieldType.Dropdown => SheetKeyKind.Choice,
-                FieldType.EntityReference when !string.IsNullOrEmpty(f.TargetEntityType) => SheetKeyKind.Reference,
+                FieldType.EntityReference when !string.IsNullOrEmpty(f.TargetEntityType) => f.Multiple ? SheetKeyKind.References : SheetKeyKind.Reference,
                 FieldType.TagList => SheetKeyKind.Tags,
                 _ => (SheetKeyKind?)null
             };
             if (kind == null || f.Key == SheetModel.KindKey) continue;
-            keys[f.Key] = new SheetKey(f.Key, f.Label, kind.Value, f.Min, f.Max, f.Options, kind == SheetKeyKind.Reference ? new[] { f.TargetEntityType! } : Array.Empty<string>());
+            keys[f.Key] = new SheetKey(f.Key, f.Label, kind.Value, f.Min, f.Max, f.Options, kind is SheetKeyKind.Reference or SheetKeyKind.References ? new[] { f.TargetEntityType! } : Array.Empty<string>());
         }
 
         if (system.SheetRules?.Inventory is { } inventory)
@@ -170,7 +172,14 @@ public static class SheetProposal
                 return JsonSerializer.Serialize(value.GetString()!.Trim());
             default:
                 // Picks and tags: an array of strings.
-                if (value.ValueKind != JsonValueKind.Array) return Fail($"{name} takes a list (an array of strings); null clears it.");
+                if (value.ValueKind != JsonValueKind.Array)
+                {
+                    // A single id is refused, not wrapped: the value is the whole list, and one id would silently drop the others the sheet holds.
+                    return Fail(key.Kind == SheetKeyKind.References
+                        ? $"{name} takes the whole new list of Library {key.TargetTypes[0]} ids (an array of strings: the ones to keep as well as the ones to add; one id alone is refused); null clears it."
+                        : $"{name} takes a list (an array of strings); null clears it.");
+                }
+
                 var items = new List<string>();
                 foreach (var item in value.EnumerateArray())
                 {
@@ -324,6 +333,34 @@ public static class SheetProposal
         }
     }
 
+    /// <summary>What a change does to a list value, for the review card: the entries it adds and the entries it removes (a count of each value, so two
+    /// of one are two). Null when either side is not a list (a number, a text), where the card shows both values.</summary>
+    public static (IReadOnlyList<string> Added, IReadOnlyList<string> Removed)? Difference(string? beforeJson, string? afterJson)
+    {
+        static List<string>? Items(string? json)
+        {
+            if (string.IsNullOrEmpty(json) || json == "null") return new List<string>();
+            try
+            {
+                return ToSheetValue(json) is List<object> list ? list.Select(o => o.ToString() ?? string.Empty).ToList() : null;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        if (Items(beforeJson) is not { } before || Items(afterJson) is not { } after) return null;
+        var left = before.ToList();
+        var added = new List<string>();
+        foreach (var item in after)
+        {
+            if (!left.Remove(item)) added.Add(item);
+        }
+
+        return (added, left);
+    }
+
     /// <summary>The sheet with the change laid over it: a copy, the original untouched.</summary>
     public static Dictionary<string, object> Apply(IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, string> set, IEnumerable<string> clear)
     {
@@ -376,7 +413,7 @@ public static class SheetProposal
             // already holds, written the same (an item of 1500 put there on the sheet page, an item or a rune that has since left the Library), is
             // carried along, not proposed, and must not refuse every other change to that list. Matched by raw text as a multiset: a second copy
             // of a pick the sheet holds once is new. The rules below still see the whole sheet before and after.
-            var held = Raws(sheet, key.Key);
+            var held = Raws(sheet, key.Key, bars: key.Kind == SheetKeyKind.References);
             bool Proposed(string raw)
             {
                 if (held.TryGetValue(raw, out var count) && count > 0)
@@ -391,18 +428,21 @@ public static class SheetProposal
             var proposed = key.Kind switch
             {
                 SheetKeyKind.Reference => new List<string> { (string)value }.Where(Proposed).ToList(),
-                SheetKeyKind.Picks => ((List<object>)value).Cast<string>().Where(Proposed).ToList(),
+                SheetKeyKind.Picks or SheetKeyKind.References => ((List<object>)value).Cast<string>().Where(Proposed).ToList(),
                 _ => new List<string>()
             };
             var ids = key.Kind switch
             {
-                SheetKeyKind.Reference => proposed,
+                SheetKeyKind.Reference or SheetKeyKind.References => proposed,
                 SheetKeyKind.Picks => proposed.Select(p => SheetRuleEngine.ParsePick(p).Id).ToList(),
                 _ => new List<string>()
             };
             foreach (var id in ids.Distinct(StringComparer.Ordinal))
             {
-                if (!key.TargetTypes.Any(type => library.Resolve(type, id) != null))
+                // A list field also takes a value that stands for an entry by its name or in other letters, as the sheet reads it; a value that stands
+                // for none is invented text and is refused (a value the sheet already holds is carried along above, free text included).
+                if (!key.TargetTypes.Any(type => library.Resolve(type, id) != null
+                    || (key.Kind == SheetKeyKind.References && ReferenceValues.Match(id, ReferenceValues.OptionsOf(library, type)) != null)))
                 {
                     errors.Add($"{label}: '{id}' (for '{key.Key}') is not in the Library as {(key.TargetTypes.Count == 1 ? "a " + key.TargetTypes[0] : "one of " + string.Join(", ", key.TargetTypes))}; use an id search_library lists. Nothing is invented.");
                 }
@@ -440,13 +480,13 @@ public static class SheetProposal
     }
 
     /// <summary>The raw values the sheet holds for <paramref name="key"/> (a list's picks, or a reference's one id), counted.</summary>
-    private static Dictionary<string, int> Raws(IReadOnlyDictionary<string, object> sheet, string key)
+    private static Dictionary<string, int> Raws(IReadOnlyDictionary<string, object> sheet, string key, bool bars = false)
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         var value = sheet.TryGetValue(key, out var exact) ? exact : sheet.FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).Value;
         IEnumerable<string> raws = value switch
         {
-            string one => new[] { one },
+            string one => bars ? ReferenceValues.Split(one) : new[] { one },
             System.Collections.IEnumerable many => many.Cast<object?>().Select(o => Convert.ToString(o, CultureInfo.InvariantCulture)).OfType<string>(),
             _ => Array.Empty<string>()
         };

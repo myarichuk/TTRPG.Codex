@@ -263,13 +263,12 @@ else
         }
     </div>;
 
-    /// <summary>The ids a list field holds: a list, or one text (ids joined by a bar, as older entries have it).</summary>
-    private List<string> ChosenIds(FieldDefinition field)
-    {
-        var raw = GetValue(field);
-        var items = raw is null ? Array.Empty<string>() : raw is string text ? new[] { text } : raw is System.Collections.IEnumerable list ? list.Cast<object?>().Select(o => o?.ToString() ?? string.Empty).ToArray() : new[] { raw.ToString() ?? string.Empty };
-        return items.SelectMany(t => t.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct(StringComparer.Ordinal).ToList();
-    }
+    /// <summary>
+    /// The ids a list field holds: a list, or one text (ids joined by a bar, as older entries have it). A value that is not an id but spells an option's id or name in other letters (a name typed into a
+    /// field that was a tag list before it was a pick list) is read as that option; one that matches no option stays as it was typed, and is shown as it was typed, not lost.
+    /// </summary>
+    private List<string> ChosenIds(FieldDefinition field) =>
+        Codex.Rules.ReferenceValues.Resolve(GetValue(field), OptionsFor(field)).Select(i => i.Id ?? i.Raw).ToList();
 
     private async Task AddReferenceAsync(FieldDefinition field, string? id)
     {
@@ -420,6 +419,15 @@ else
 
     private IReadOnlyList<(string Id, string Name)> OptionsFor(FieldDefinition field)
     {
+        // A list field holds several values (read by ReferenceValues), so there is no one current value to keep selectable: what it holds is shown
+        // by the chosen list, a value that is not an option as it was typed. Only the offers are returned.
+        if (field.Multiple)
+        {
+            return FieldOptions != null && FieldOptions.TryGetValue(field.Key, out var offered) ? offered
+                : field.TargetEntityType != null && ReferenceOptions != null && ReferenceOptions.TryGetValue(field.TargetEntityType, out var every) ? every
+                : Array.Empty<(string Id, string Name)>();
+        }
+
         if (FieldOptions != null && FieldOptions.TryGetValue(field.Key, out var narrowed))
         {
             // Keep the current (possibly now-invalid) value selectable so the user sees what's wrong

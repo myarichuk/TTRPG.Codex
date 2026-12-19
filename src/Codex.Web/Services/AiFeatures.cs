@@ -831,12 +831,14 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         foreach (var field in system?.ActorFields ?? new List<FieldDefinition>())
         {
             if (field.Type is not (FieldType.EntityReference or FieldType.Dropdown or FieldType.Text)) continue;
-            var value = YamlValues.GetString(actor.Sheet, field.Key);
-            if (string.IsNullOrWhiteSpace(value)) continue;
+            string? value;
             if (field.Type == FieldType.EntityReference && field.TargetEntityType != null)
             {
-                value = entryName(field.TargetEntityType, value) ?? value;
+                var names = YamlValues.GetStrings(actor.Sheet, field.Key).Select(id => entryName(field.TargetEntityType, id) ?? id).ToList();
+                value = names.Count == 0 ? null : string.Join(", ", names);
             }
+            else value = YamlValues.GetString(actor.Sheet, field.Key);
+            if (string.IsNullOrWhiteSpace(value)) continue;
 
             looks.Add($"{field.Label}: {value}");
         }
@@ -878,15 +880,25 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
                 continue;
             }
 
-            var text = raw is IEnumerable<object> list ? string.Join(", ", list.Select(o => o?.ToString())) : raw.ToString() ?? string.Empty;
+            string text;
+            if (field.Type == FieldType.EntityReference && field.TargetEntityType != null && field.Multiple)
+            {
+                // A list of entries: each value read by the shared reader, so the AI is given the names; free text stays as typed.
+                var options = registry.GetEntries(systemId, field.TargetEntityType).Select(e => (e.Id, e.Name)).ToList();
+                text = string.Join(", ", ReferenceValues.Resolve(raw, options).Select(i => i.Id == null ? i.Raw : options.First(o => o.Id == i.Id).Name));
+            }
+            else
+            {
+                text = raw is IEnumerable<object> list ? string.Join(", ", list.Select(o => o?.ToString())) : raw.ToString() ?? string.Empty;
+                if (field.Type == FieldType.EntityReference && field.TargetEntityType != null && !string.IsNullOrWhiteSpace(text))
+                {
+                    text = registry.GetEntry(systemId, field.TargetEntityType, text)?.Name ?? text;
+                }
+            }
+
             if (string.IsNullOrWhiteSpace(text))
             {
                 continue;
-            }
-
-            if (field.Type == FieldType.EntityReference && field.TargetEntityType != null)
-            {
-                text = registry.GetEntry(systemId, field.TargetEntityType, text)?.Name ?? text;
             }
 
             yield return $"{field.Label}: {(field.Type == FieldType.LongText ? TextFormatting.Summary(text, 400) : text)}";

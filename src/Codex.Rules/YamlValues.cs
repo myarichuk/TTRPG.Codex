@@ -202,4 +202,9 @@ public static class YamlValues
 
     public static string? GetString(IReadOnlyDictionary<string, object> map, string key) =>
         map.TryGetValue(key, out var value) ? value?.ToString() : null;
+
+    /// <summary>The values a reference field holds, read by <see cref="ReferenceValues.Split"/> (the one reader): each item of a list, the parts of a
+    /// text joined by <c>|</c>, none for a missing or empty one. A list is never read through <c>ToString</c>, which would give its type's name.</summary>
+    public static List<string> GetStrings(IReadOnlyDictionary<string, object> map, string key) =>
+        ReferenceValues.Split(map.TryGetValue(key, out var value) ? value : null);
 }
