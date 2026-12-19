@@ -47,6 +47,10 @@ public sealed class ParsedEntry
     [JsonIgnore]
     public ParsedEntry? TraitOwner { get; set; }
 
+    /// <summary>For a trait made from a definition inside a rule or a sidebar (not from the glossary): it is dropped when another type has its id, as the trait's key is its id and the other entry's id is shipped (see <see cref="EntriesStage.Run"/>).</summary>
+    [JsonIgnore]
+    public bool FromDefinition { get; set; }
+
     /// <summary>For a class feat: the slug of its class. A class feat whose id another feat has takes it as a suffix (several classes have a feat of one name).</summary>
     public string? ClassKey { get; set; }
 
@@ -246,7 +250,7 @@ public static partial class EntriesStage
         foreach (var range in ranges)
         {
             var slice = range.BlocksIn(blocks);
-            entries.AddRange(range.Row.Parser switch
+            var made = range.Row.Parser switch
             {
                 "rules" => ParseRule(range, slice, book, compounds),
                 "items" when range.Row.ItemKind == "gear" => ParseGear(range, ranges.Where(r => r.RowNumber == range.RowNumber).ToList(), blocks, spine ?? throw new DegreesException("The items parser needs the book's bookmarks."), book, compounds),
@@ -263,10 +267,21 @@ public static partial class EntriesStage
                 // The tradition lists make no entry: they are read past, and counted against the spells (ImportPipeline.CheckSpellCounts).
                 "spelllists" => new List<ParsedEntry>(),
                 _ => ParseEntries(range, slice, book, compounds),
-            });
+            };
+            entries.AddRange(made);
+            if (range.Row.Parser == "rules" && range.Row.TraitDefinitions.Count > 0 && made.Count == 1)
+            {
+                entries.AddRange(TraitsOfRule(range, made[0], book, compounds, entries));
+            }
+
             if (range.Row.Sidebars.Count > 0 && range.PathNumber == 1)
             {
                 entries.AddRange(ParseSidebars(range, blocks, spine ?? throw new DegreesException("A row that takes a sidebar needs the book's bookmarks."), book, compounds));
+            }
+
+            if (range.Row.SidebarTraits.Count > 0 && range.PathNumber == 1)
+            {
+                entries.AddRange(ParseSidebarTraits(range, blocks, spine ?? throw new DegreesException("A row that takes a sidebar needs the book's bookmarks."), book, compounds, entries));
             }
         }
 
@@ -276,6 +291,11 @@ public static partial class EntriesStage
         // that id in the pack already committed (`shipped`, id to folder), since an id that has shipped is never renamed, whatever a later chapter brings. With nothing shipped under the id,
         // the entry of the type that is neither an action nor a spell keeps it, and an action keeps it against a spell. Every other entry of the group takes the suffix of its type.
         // Several classes have a feat of one name, and a class feat may be named like a general feat: each class feat in such a group takes its class as a suffix (every other kind of repeat still fails below).
+        // A trait made from a definition inside a rule or a sidebar is the trait of that key only if its id is its own: an entry of another type that has the id (an action, say) keeps it, as it is shipped, and the
+        // definition stays in the rule or the sidebar it is in. (The importer counts them.)
+        var otherIds = entries.Where(e => e.Type != "trait").Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        entries.RemoveAll(e => e.FromDefinition && otherIds.Contains(e.Id));
+
         SuffixClassFeats(entries, shipped);
 
         foreach (var group in entries.GroupBy(e => e.Id, StringComparer.Ordinal).Where(g => g.Select(e => e.Type).Distinct().Count() > 1).ToList())
@@ -1204,7 +1224,7 @@ public static partial class EntriesStage
     }
 
     /// <summary>Hyphenated words seen inside a line anywhere in the taken text, so a hyphen at a line end is kept for them.</summary>
-    private static HashSet<string> Compounds(BlocksResult blocks, IReadOnlyList<TakenRange> ranges)
+    internal static HashSet<string> Compounds(BlocksResult blocks, IReadOnlyList<TakenRange> ranges)
     {
         var set = new HashSet<string>(StringComparer.Ordinal);
         foreach (var range in ranges)

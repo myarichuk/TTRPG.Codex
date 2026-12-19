@@ -275,7 +275,173 @@ public class DegreesPlayingTests
         Assert.Contains("Win big and then more.", body, StringComparison.Ordinal); // the line set in goes on its label's paragraph
         Assert.Contains("• An item of the list.\nA paragraph after the list.", body, StringComparison.Ordinal); // the paragraph after the list is its own
         Assert.DoesNotContain("Win big and then more.", Read(string.Empty), StringComparison.Ordinal); // another sidebar of the row reads as before
-        Assert.Throws<DegreesException>(() => TakeList.Parse(string.Format(Row, "bodySidebars: [Odd Box], ").Replace("subheadings: true, ", string.Empty)));
+        // A row with sidebars (or subheadings) may name a body sidebar; a row with neither may not.
+        TakeList.Parse(string.Format(Row, "bodySidebars: [Odd Box], ").Replace("subheadings: true, ", string.Empty));
+        Assert.Throws<DegreesException>(() => TakeList.Parse("rows:\n  - { chapter: a, book: pc, parser: rules, target: rule, category: Test, approved: true, bodySidebars: [Odd Box], paths: [[\"Book\", \"Part\"]] }\n"));
+    }
+
+    [Fact]
+    public void ARowThatMakesTraitsOfDefinitions_NamesWhatItReadsAndOnlyOnARulesRow()
+    {
+        const string Head = "rows:\n  - { chapter: a, book: pc, approved: true, category: Test, ";
+        const string Tail = " paths: [[\"Book\", \"Part\"]] }\n";
+
+        // The sidebars of a traits row, and the rules among them, are read; the sidebars' list may not be empty.
+        var ok = TakeList.Parse(Head + "parser: rules, target: rule, sidebarTraits: [[\"Book\", \"Part\", \"Sidebar: Odd Box\"]], sidebarRules: [Odd Rule]," + Tail);
+        Assert.Single(ok.Rows[0].SidebarTraits);
+        Assert.Equal(new[] { "Odd Rule" }, ok.Rows[0].SidebarRules);
+        Assert.Single(ok.Rows[0].AllSidebars);
+        Assert.Throws<DegreesException>(() => TakeList.Parse(Head + "parser: rules, target: rule, sidebarRules: [Odd Rule]," + Tail));
+        Assert.Throws<DegreesException>(() => TakeList.Parse(Head + "parser: rules, target: rule, sidebarTraits: [[]]," + Tail));
+
+        // The definitions of a rule belong to a rules row and name a path of the row.
+        Assert.Single(TakeList.Parse(Head + "parser: rules, target: rule, traitDefinitions: [{ path: [\"Book\", \"Part\"] }]," + Tail).Rows[0].TraitDefinitions);
+        Assert.Throws<DegreesException>(() => TakeList.Parse(Head + "parser: glossary, target: trait, traitDefinitions: [{ path: [\"Book\", \"Part\"] }]," + Tail));
+        Assert.Throws<DegreesException>(() => TakeList.Parse(Head + "parser: rules, target: rule, traitDefinitions: [{ path: [\"Book\", \"Elsewhere\"] }]," + Tail));
+    }
+
+    // --- the sidebars of definitions and the rules whose paragraphs define traits (invented words only) ---
+
+    private static readonly List<SpineNode> BoxSpine = new()
+    {
+        Node(0, "Book", "Book"),
+        Node(1, "Part", "Book", "Part"),
+        new(2, "Sidebar: Box One", new[] { "Book", "Part", "Sidebar: Box One" }, 1, 1, true),
+        new(2, "Sidebar: Box Two", new[] { "Book", "Part", "Sidebar: Box Two" }, 1, 1, true),
+        Node(1, "Next", "Book", "Next"),
+    };
+
+    private static List<Block> PartBlocks(params string[] rules) =>
+        new[] { Plain("section", 700, "Part") }.Concat(rules.Select((t, i) => Plain("rules", 690 - (10 * i), t))).Append(Plain("section", 300, "Next")).Append(Plain("rules", 290, "Words after.")).ToList();
+
+    private static List<Block> Box(string title, params string[] lines) =>
+        new[] { Plain("block-header", 660, title) }.Concat(lines.Select((t, i) => Plain("rules", 650 - (10 * i), t))).ToList();
+
+    private static (BlocksResult Blocks, List<TakenRange> Ranges, List<ParsedEntry> Parsed) ParseBoxes(string rowYaml, List<Block> one, List<Block> two)
+    {
+        var taken = new Dictionary<string, List<Block>> { ["boxone"] = one };
+        if (two.Count > 0)
+        {
+            taken["boxtwo"] = two;
+        }
+
+        var book = Book(PartBlocks("Words of the part.")) with { TakenSidebars = taken };
+        var rows = TakeList.Parse("rows:\n  - { chapter: a, book: pc, parser: rules, target: rule, category: Test, approved: true, " + rowYaml + ", paths: [[Book, Part]] }\n").Rows;
+        var ranges = TakeStage.Resolve(BoxSpine, book, rows);
+        return (book, ranges, EntriesStage.Run(book, ranges, "pc", null, BoxSpine));
+    }
+
+    private const string OneBox = "sidebarTraits: [[Book, Part, \"Sidebar: Box One\"]]";
+
+    [Fact]
+    public void ASidebarOfDefinitions_ReadsTermsAndHeadingsPastItsLead_MakesRulesOfTheNamedOnes_AndOneThatHoldsNoneFailsTheRun()
+    {
+        var box = new List<Block>
+        {
+            Plain("block-header", 660, "BOX ONE"),
+            Plain("rules", 650, "A lead line says what the box is."),
+            Plain("rules", 640, "Stance: Hold your ground."),
+            Plain("rules", 630, "Flourish: Move fast."),
+            Plain("block-header", 620, "Odd Rule"),
+            Plain("rules", 610, "Two things meet."),
+        };
+        var (book, ranges, parsed) = ParseBoxes(OneBox + ", sidebarRules: [Odd Rule]", box, new List<Block>());
+
+        Assert.Equal(new[] { "flourish", "stance" }, parsed.Where(e => e.Type == "trait").Select(e => e.Id).Order());
+        Assert.Equal("Hold your ground.", parsed.Single(e => e.Id == "stance").Paragraphs.Single()); // the term is its name, not its text
+        var rule = parsed.Single(e => e.Id == "odd-rule"); // a heading the row names is a rule of the row's category
+        Assert.Equal(("rule", "Test", "pc > Book > Part > Sidebar: Box One"), (rule.Type, rule.Category, rule.Source));
+        var counts = ImportPipeline.CheckSidebarTraits(book, BoxSpine, ranges, parsed);
+        Assert.Equal((1, 3, 3, 1, 0, 1, 0), (counts.Sidebars, counts.Read, counts.Taken, counts.Rules, counts.Repeated, counts.Lead, counts.Clashing.Count)); // the lead line is read past, and counted
+
+        // A box the row names for its definitions that holds none (the reader failed, or the wrong box) fails the run instead of counting nothing.
+        var empty = ParseBoxes(OneBox, new List<Block> { Plain("block-header", 660, "BOX ONE"), Plain("rules", 650, "Only a lead line.") }, new List<Block>());
+        var failed = Assert.Throws<DegreesException>(() => ImportPipeline.CheckSidebarTraits(empty.Blocks, BoxSpine, empty.Ranges, empty.Parsed));
+        Assert.Contains("holds none", failed.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATitleSetAcrossTheGutter_HasItsOpeningLineJoined_SoTheTermKeepsTheWordsOfTheOtherColumn()
+    {
+        var row = TakeList.Parse("rows:\n  - { chapter: a, book: pc, parser: rules, target: rule, category: Test, approved: true, sidebarTraits: [[Book, Part, \"Sidebar: Round Table\"]], paths: [[Book, Part]] }\n").Rows[0];
+        var box = new List<Block>
+        {
+            Plain("block-header", 660, "ROUND"),
+            Plain("block-header", 660, "TABLE") with { Column = 1 },
+            Plain("body", 640, "Stance: Hold the line and"),
+            Plain("body", 640, "keep going.") with { Column = 1 },
+            Plain("body", 630, "Flourish: Move fast."),
+        };
+
+        var scan = EntriesStage.ScanSidebarDefinitions(row, box, "Round Table", new HashSet<string>());
+
+        // The line's last words sit level with its first, in the next column: they go on the end of it, not after the first column's text.
+        Assert.Equal(new[] { "Stance", "Flourish" }, scan.Definitions.Select(d => d.Name));
+        Assert.Equal("Hold the line and keep going.", Assert.Single(scan.Definitions[0].Parts).Text);
+        Assert.Equal(0, scan.Lead);
+    }
+
+    [Fact]
+    public void ARulesParagraphsThatDefineTraits_StartAfterTheNamedHeading_SkipWhatTheRowSkips_AndARuleThatHoldsNoneFailsTheRun()
+    {
+        const string Row = "rows:\n  - { chapter: a, book: pc, parser: rules, target: rule, category: Test, approved: true, traitDefinitions: [{ path: [Book, Part], after: Traits";
+        var spine = new List<SpineNode> { Node(0, "Book", "Book"), Node(1, "Part", "Book", "Part"), Node(1, "Next", "Book", "Next") };
+        var blocks = PartBlocks("Alpha: Not a definition, it is before the heading.", "Traits", "Beta: Quick on the draw.", "Gamma: Slow but sure.", "Delta: A third one.");
+        (BlocksResult, List<TakenRange>, List<ParsedEntry>) Run(string tail)
+        {
+            var book = Book(blocks);
+            var ranges = TakeStage.Resolve(spine, book, TakeList.Parse(Row + tail + " }], paths: [[Book, Part]] }\n").Rows);
+            return (book, ranges, EntriesStage.Run(book, ranges, "pc", null, spine));
+        }
+
+        var (_, ranges, parsed) = Run(string.Empty);
+        Assert.Equal(new[] { "beta", "delta", "gamma" }, parsed.Where(e => e.Type == "trait").Select(e => e.Id).Order()); // none from before the heading
+        Assert.Single(parsed, e => e.Type == "rule"); // the rule stays as it is
+        var counts = ImportPipeline.CheckRuleTraits(ranges, parsed);
+        Assert.Equal((1, 3, 3, 0), (counts.Rules, counts.Read, counts.Taken, counts.Already));
+
+        var (_, skipRanges, skipParsed) = Run(", skip: [Gamma]");
+        Assert.Equal(new[] { "beta", "delta" }, skipParsed.Where(e => e.Type == "trait").Select(e => e.Id).Order());
+        Assert.Equal(2, ImportPipeline.CheckRuleTraits(skipRanges, skipParsed).Read);
+        Assert.Throws<DegreesException>(() => Run(", skip: [Nothing]")); // a skipped term the rule does not hold is a stale row
+
+        // A rule named for definitions that reads none fails the run.
+        var bare = Book(PartBlocks("Words with no term.", "Traits", "Only words after the heading."));
+        var bareRanges = TakeStage.Resolve(spine, bare, TakeList.Parse(Row + " }], paths: [[Book, Part]] }\n").Rows);
+        var bareParsed = EntriesStage.Run(bare, bareRanges, "pc", null, spine);
+        Assert.Contains("holds none", Assert.Throws<DegreesException>(() => ImportPipeline.CheckRuleTraits(bareRanges, bareParsed)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AKeyTermThatTwoBoxesWordTheSameIsOneTrait_OneThatTheyWordDifferentlyFailsTheRun_AndADeclaredVariantIsARuleOfItsOwn()
+    {
+        const string Both = "sidebarTraits: [[Book, Part, \"Sidebar: Box One\"], [Book, Part, \"Sidebar: Box Two\"]]";
+        var one = Box("BOX ONE", "Stance: Hold your ground.");
+        var same = Box("BOX TWO", "Stance: hold your GROUND.");
+        var other = Box("BOX TWO", "Stance: Give no ground.");
+
+        // The same words (the case and spaces aside) are read once: the second box's term is counted as repeated, not made again.
+        var (book, ranges, parsed) = ParseBoxes(Both, one, same);
+        Assert.Single(parsed, e => e.Id == "stance");
+        Assert.Equal(1, ImportPipeline.CheckSidebarTraits(book, BoxSpine, ranges, parsed).Repeated);
+
+        // Other words under one name do not silently take the first wording: the run fails, and says where to declare it.
+        var differs = Assert.Throws<DegreesException>(() => ParseBoxes(Both, one, other));
+        Assert.Contains("worded differently", differs.Message, StringComparison.Ordinal);
+        Assert.Contains("sidebarVariants", differs.Message, StringComparison.Ordinal);
+
+        // Declared, the second box's wording is a rule named in our words, and the trait keeps the first box's.
+        const string Declared = Both + ", sidebarVariants: [{ path: [Book, Part, \"Sidebar: Box Two\"], term: Stance, name: Second Stance Wording }]";
+        var (_, _, variant) = ParseBoxes(Declared, one, other);
+        Assert.Equal("Hold your ground.", variant.Single(e => e.Id == "stance" && e.Type == "trait").Paragraphs.Single());
+        var rule = variant.Single(e => e.Id == "second-stance-wording");
+        Assert.Equal(("rule", "Test", "Give no ground."), (rule.Type, rule.Category, rule.Paragraphs.Single()));
+
+        // A variant that says the same words is a needless rule, and a variant the box does not hold is a stale row: both fail.
+        Assert.Contains("same words", Assert.Throws<DegreesException>(() => ParseBoxes(Declared, one, same)).Message, StringComparison.Ordinal);
+        var stale = Both + ", sidebarVariants: [{ path: [Book, Part, \"Sidebar: Box Two\"], term: Press, name: Second Press Wording }]";
+        var (staleBook, staleRanges, staleParsed) = ParseBoxes(stale, one, same);
+        Assert.Throws<DegreesException>(() => ImportPipeline.CheckSidebarTraits(staleBook, BoxSpine, staleRanges, staleParsed));
     }
 
     [Fact]

@@ -399,7 +399,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 35
+  droppedSidebarBlocks: 33
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 17
@@ -410,7 +410,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 15
+  droppedSidebarBlocks: 13
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 21
@@ -421,7 +421,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 15
+  droppedSidebarBlocks: 13
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 20
@@ -432,7 +432,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 32
+  droppedSidebarBlocks: 30
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 18
@@ -443,7 +443,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 41
+  droppedSidebarBlocks: 39
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 20
@@ -454,7 +454,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 15
+  droppedSidebarBlocks: 13
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 16
@@ -465,7 +465,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 28
+  droppedSidebarBlocks: 26
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 23
@@ -476,7 +476,7 @@
   parser: "classes"
   target: "class"
   entries: 1
-  droppedSidebarBlocks: 28
+  droppedSidebarBlocks: 26
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 23
@@ -1266,24 +1266,45 @@
 - chapter: "classes"
   parser: "rules"
   target: "rule"
-  entries: 7
+  entries: 11
   droppedSidebarBlocks: 0
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
-  redactionRows: [258, 259, 260, 261, 262, 263, 264, 265]
+  redactionRows: [258, 259, 260, 261, 262, 263, 264, 265, 582]
   ids:
     - "advancement-table"
     - "class-entries"
     - "class-features"
     - "class-key-attribute"
+    - "cleric-spellshape-wording"
     - "hit-points"
+    - "holy-and-unholy"
     - "initial-proficiencies"
     - "playing-the-class"
+    - "rogue-flourish-wording"
+    - "warden-spells"
+- chapter: "classes"
+  parser: "rules"
+  target: "trait"
+  entries: 8
+  droppedSidebarBlocks: 0
+  droppedOpenerBlocks: 0
+  pageReferencesLeft: 0
+  redactionRows: []
+  ids:
+    - "composition"
+    - "debilitation"
+    - "flourish"
+    - "hex"
+    - "press"
+    - "sanctified"
+    - "spellshape"
+    - "stance"
 - chapter: "conditions"
   parser: "entries"
   target: "condition"
   entries: 42
-  droppedSidebarBlocks: 21
+  droppedSidebarBlocks: 10
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   redactionRows: [1, 2, 3, 4, 5]
@@ -1333,15 +1354,19 @@
 - chapter: "conditions"
   parser: "rules"
   target: "rule"
-  entries: 3
+  entries: 7
   droppedSidebarBlocks: 0
   droppedOpenerBlocks: 0
   pageReferencesLeft: 0
-  redactionRows: []
+  redactionRows: [573, 578]
   ids:
+    - "action-changes"
     - "condition-values"
     - "conditions"
+    - "death-and-dying-rules"
+    - "groups-of-conditions"
     - "overriding-conditions"
+    - "redundant-conditions"
 - chapter: "equipment"
   parser: "items"
   target: "armor"
@@ -1666,15 +1691,17 @@
 - chapter: "equipment"
   parser: "rules"
   target: "rule"
-  entries: 3
-  droppedSidebarBlocks: 4
+  entries: 5
+  droppedSidebarBlocks: 0
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
-  redactionRows: []
+  redactionRows: [577, 581]
   ids:
     - "armor-class"
     - "armor-specialization-effects"
+    - "damaging-armor"
     - "donning-and-removing-armor"
+    - "materials"
 - chapter: "equipment"
   parser: "rules"
   target: "rule"
@@ -1711,7 +1738,7 @@
   droppedSidebarBlocks: 0
   droppedOpenerBlocks: 0
   pageReferencesLeft: 0
-  redactionRows: [112, 126, 127]
+  redactionRows: [112, 126, 127, 584]
   ids:
     - "attack-rolls"
     - "weapon-traits"
@@ -1736,6 +1763,51 @@
     - "transportation"
     - "wearing-toolkits"
     - "wheelchair-rules"
+- chapter: "equipment"
+  parser: "rules"
+  target: "trait"
+  entries: 4
+  droppedSidebarBlocks: 0
+  droppedOpenerBlocks: 0
+  pageReferencesLeft: 0
+  redactionRows: []
+  ids:
+    - "bulwark"
+    - "comfort"
+    - "flexible"
+    - "noisy"
+- chapter: "equipment"
+  parser: "rules"
+  target: "trait"
+  entries: 23
+  droppedSidebarBlocks: 0
+  droppedOpenerBlocks: 0
+  pageReferencesLeft: 0
+  redactionRows: []
+  ids:
+    - "agile"
+    - "attached"
+    - "backstabber"
+    - "backswing"
+    - "concealable"
+    - "deadly"
+    - "fatal"
+    - "finesse"
+    - "forceful"
+    - "free-hand"
+    - "jousting"
+    - "nonlethal"
+    - "parry"
+    - "propulsive"
+    - "ranged-trip"
+    - "reach"
+    - "sweep"
+    - "thrown"
+    - "twin"
+    - "two-hand"
+    - "unarmed"
+    - "versatile"
+    - "volley"
 - chapter: "feats"
   parser: "entries"
   target: "feat"
@@ -2322,7 +2394,7 @@
   parser: "actions"
   target: "action"
   entries: 6
-  droppedSidebarBlocks: 20
+  droppedSidebarBlocks: 10
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 5
@@ -2338,7 +2410,7 @@
   parser: "actions"
   target: "action"
   entries: 44
-  droppedSidebarBlocks: 31
+  droppedSidebarBlocks: 2
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   readPastBlocks: 11
@@ -2436,7 +2508,7 @@
   parser: "rules"
   target: "rule"
   entries: 1
-  droppedSidebarBlocks: 6
+  droppedSidebarBlocks: 0
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   redactionRows: []
@@ -2455,16 +2527,31 @@
 - chapter: "skills"
   parser: "rules"
   target: "rule"
-  entries: 4
+  entries: 19
   droppedSidebarBlocks: 0
   droppedOpenerBlocks: 0
   pageReferencesLeft: 0
-  redactionRows: [51, 52, 56, 57]
+  redactionRows: [51, 52, 56, 57, 574, 575, 576, 579, 580, 583, 585]
   ids:
     - "armor-and-skills"
+    - "being-stealthy"
+    - "changing-attitudes"
+    - "commanded-animals"
+    - "consumables-and-ammunition"
+    - "crafting-formulas"
+    - "examining-forgeries"
+    - "extra-preparation"
+    - "falling-notes"
+    - "forced-movement"
+    - "improving-skills"
     - "key-attribute"
+    - "leap-rule"
+    - "magical-traditions-and-skills"
+    - "multiple-attacks-with-athletics"
+    - "recall-knowledge-skills"
     - "secret-checks"
     - "skill-actions"
+    - "unobservable-stealth"
 - chapter: "skills"
   parser: "rules"
   target: "rule"
@@ -3018,18 +3105,22 @@
 - chapter: "spells"
   parser: "rules"
   target: "rule"
-  entries: 1
+  entries: 5
   droppedSidebarBlocks: 0
   droppedOpenerBlocks: 1
   pageReferencesLeft: 0
   redactionRows: []
   ids:
+    - "darkness-and-light"
+    - "illusions"
     - "spellcasting"
+    - "spellshape-actions"
+    - "subtle-spells"
 - chapter: "spells"
   parser: "rules"
   target: "rule"
   entries: 32
-  droppedSidebarBlocks: 30
+  droppedSidebarBlocks: 26
   droppedOpenerBlocks: 0
   pageReferencesLeft: 0
   redactionRows: [63, 64, 65, 66, 67, 68, 69, 70]
@@ -3081,6 +3172,19 @@
     - "effect"
     - "learning-rituals"
     - "secondary-casters"
+- chapter: "spells"
+  parser: "rules"
+  target: "trait"
+  entries: 4
+  droppedSidebarBlocks: 0
+  droppedOpenerBlocks: 0
+  pageReferencesLeft: 0
+  redactionRows: []
+  ids:
+    - "minion"
+    - "morph"
+    - "polymorph"
+    - "summoned"
 - chapter: "spells"
   parser: "spelllists"
   target: "spell"

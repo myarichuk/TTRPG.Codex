@@ -778,3 +778,15 @@ dc untrained
 rock runner
 # Chapter 8d: archer is an ordinary word of a ranger archetype's text that a left-out heading capitalizes in a pun on a gap; it names no place, group or person.
 archer
+# Leftovers batch 1 review of the pairs the gate found, each read in its entry and where the left-out text prints it: a table's header (`hardness hp`), the character sheet's label
+# (`magical tradition`), a condition's label and the first word of its text (`observed you`), and three pairs of the taken box of other spell traits that a left-out copy also makes
+# (`any strikes`, `seeks interacts`, `dc mental`), and the name of a left-out sibling sidebar that a taken one's `source:` line says, since the book bookmarks the two together (`knowledge questions`,
+# the questions asked with an action).
+# None is a name of a person, place, deity or creature. The own titles of the taken sidebars are title words now, so they need no waiver.
+hardness hp
+magical tradition
+observed you
+any strikes
+dc mental
+seeks interacts
+knowledge questions

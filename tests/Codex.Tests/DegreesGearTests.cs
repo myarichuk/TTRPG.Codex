@@ -384,6 +384,7 @@ public class DegreesGearTests
 
         // The sidebar is kept apart under its title's key: it is not among the dropped blocks (so the denylist does not hash it as left-out text), nor among the section's own.
         Assert.Empty(blocks.Dropped!);
+        Assert.Empty(blocks.LegacyDropped!); // nor does the old rule's second split hand it to the denylist as left-out text
         Assert.Equal(new[] { "Parts", "The text of the section." }, blocks.Blocks.Select(k => k.Lines[0]));
         var taken = Assert.Single(blocks.TakenSidebars!);
         Assert.Equal("wheelbox", taken.Key); // the title's letters and digits, in lowercase
@@ -401,8 +402,63 @@ public class DegreesGearTests
         var dropped = SidebarBook(plain);
         Assert.Equal(2, dropped.Dropped!.Count); // the heading and the box's lines
         Assert.Empty(dropped.TakenSidebars!);
+        Assert.Equal(2, dropped.LegacyDropped!.Count); // a sidebar that is not taken is left-out text to the denylist twice over, as ever
         // A path that is no sidebar bookmark fails the run.
         Assert.Throws<DegreesException>(() => ImportPipeline.OptionsFor(SidebarSpine, TakeList.Parse(SidebarYaml.Replace("Sidebar: Wheel Box", "Parts")).Rows));
+    }
+
+    [Fact]
+    public void ABoxOfOneTitleTakenOnTwoBookmarks_IsKeptUnderItsKeyAndPage_AndABoxTakenOnceKeepsThePlainKey()
+    {
+        var spine = new List<SpineNode>
+        {
+            new(0, "Chapter", new[] { "Chapter" }, 1, 3, false),
+            new(1, "Part A", new[] { "Chapter", "Part A" }, 1, 1, false),
+            new(2, "Sidebar: Key Terms", new[] { "Chapter", "Part A", "Sidebar: Key Terms" }, 1, 1, true),
+            new(1, "Part B", new[] { "Chapter", "Part B" }, 2, 2, false),
+            new(2, "Sidebar: Key Terms", new[] { "Chapter", "Part B", "Sidebar: Key Terms" }, 2, 2, true),
+            new(1, "Part C", new[] { "Chapter", "Part C" }, 3, 3, false),
+            new(2, "Sidebar: Lone Box", new[] { "Chapter", "Part C", "Sidebar: Lone Box" }, 3, 3, true),
+        };
+        var b = new PdfDocumentBuilder();
+        var hel = b.AddStandard14Font(Standard14Font.Helvetica);
+        var helBold = b.AddStandard14Font(Standard14Font.HelveticaBold);
+        foreach (var (part, heading, line) in new[] { ("Part A", "KEY TERMS", "First words."), ("Part B", "KEY TERMS", "Second words."), ("Part C", "LONE BOX", "Third words.") })
+        {
+            var page = b.AddPage(603, 783);
+            page.AddText(part, 16, new PdfPoint(60, 740), helBold);
+            page.AddText(heading, 11, new PdfPoint(60, 690), helBold);
+            page.AddText(line, 9, new PdfPoint(69, 676), hel);
+        }
+
+        using var doc = PdfDocument.Open(b.Build());
+        var layout = LayoutStage.Run(doc, FontRoles.Parse(Roles));
+        var rows = TakeList.Parse("""
+            rows:
+              - chapter: kit
+                book: pc
+                parser: rules
+                target: rule
+                category: Equipment
+                approved: true
+                columns: 1
+                sidebars:
+                  - ["Chapter", "Part A", "Sidebar: Key Terms"]
+                  - ["Chapter", "Part B", "Sidebar: Key Terms"]
+                  - ["Chapter", "Part C", "Sidebar: Lone Box"]
+                paths: [["Chapter", "Part A"], ["Chapter", "Part B"], ["Chapter", "Part C"]]
+            """).Rows;
+
+        var options = ImportPipeline.OptionsFor(spine, rows);
+        var blocks = BlocksStage.Run(layout.Pages, options);
+
+        Assert.Equal(new[] { "keyterms" }, options.PagedSidebarKeys); // only the title two bookmarks take
+        Assert.Equal(new[] { "keyterms@1", "keyterms@2", "lonebox" }, blocks.TakenSidebars!.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "KEY TERMS", "First words." }, blocks.TakenSidebars["keyterms@1"].SelectMany(k => k.Lines));
+        Assert.Equal(new[] { "KEY TERMS", "Second words." }, blocks.TakenSidebars["keyterms@2"].SelectMany(k => k.Lines));
+        // A taken sidebar is an entry's text: the old split of the page does not hand it to the denylist as left-out text either.
+        Assert.Empty(blocks.Dropped!);
+        Assert.Empty(blocks.LegacyDropped!);
     }
 
     [Fact]

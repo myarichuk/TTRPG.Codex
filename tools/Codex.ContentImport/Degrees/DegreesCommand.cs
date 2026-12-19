@@ -187,6 +187,20 @@ public static class DegreesCommand
             output.WriteLine($"taken sidebars: {blocks.TakenSidebars?.Count ?? 0} kept apart, with {sidebars.Labels} degree labels at line starts = {sidebars.Degrees} degree sections of their entries");
         }
 
+        if (result.Ranges.Any(r => r.Row.SidebarTraits.Count > 0))
+        {
+            var traits = ImportPipeline.CheckSidebarTraits(blocks, spine, result.Ranges, result.Parsed);
+            output.WriteLine($"sidebar definitions: {traits.Read} read in {traits.Sidebars} sidebars = {traits.Taken} entries ({traits.Rules} rules) + {traits.Repeated} repeated or already traits + {traits.Clashing.Count} left in the sidebar because another type has the id ({string.Join(", ", traits.Clashing)}); {traits.Lead} lead paragraph(s) read past");
+        }
+
+        if (result.Ranges.Any(r => r.Row.TraitDefinitions.Count > 0))
+        {
+            var rules = ImportPipeline.CheckRuleTraits(result.Ranges, result.Parsed);
+            var keys = ImportPipeline.CheckTraitKeys(result.Parsed);
+            output.WriteLine($"rule trait definitions: {rules.Read} read in {rules.Rules} rules = {rules.Taken} traits + {rules.Already} already traits + {rules.Clashing.Count} left in the rule because another type has the id ({string.Join(", ", rules.Clashing)}); " +
+                $"trait keys of weapons, armor and gear: {keys.Used} used, {keys.Defined} with a trait entry, {keys.Undefined.Count} without ({string.Join(", ", keys.Undefined)})");
+        }
+
         foreach (var cover in ImportPipeline.CheckBookmarkCoverage(spine, result.Ranges))
         {
             output.WriteLine($"bookmarks of the taken sections: {cover.Bookmarks} = {cover.Entries} entries' own + {cover.Folded} inside a taken path + {cover.LeftOut} of the sections the row leaves out; " +
@@ -360,10 +374,10 @@ public static class DegreesCommand
             .Distinct(StringComparer.Ordinal).OrderBy(h => h, StringComparer.Ordinal).ToList();
         if (options.Fresh)
         {
-            // A regeneration from scratch is reviewed before anything is written: it never drops a hash of a redacted word or of a dropped entry's name, never drops a pair a waiver, a title or a
+            // A regeneration from scratch is reviewed before anything is written: it never drops a hash of a dropped entry's name or of a redacted word that is not waived, common or a title word (ImportPipeline.NeverDropped), never drops a pair a waiver, a title or a
             // denied word does not explain, and says what it removes and what is new.
             ImportPipeline.RefuseFreshWithOtherBooks(take.Rows, options.Book);
-            var never = redacted.SpanWords.SelectMany(ImportPipeline.WordForms).Where(w => !ImportPipeline.PackSaysExactly(w, options.Pack) || redacted.SpanWords.Contains(w)).Select(Denylist.Hash).Concat(redacted.Names.SelectMany(n => new[] { n, n + "s", n + "es" }).Select(Denylist.Hash)).ToHashSet(StringComparer.Ordinal);
+            var never = ImportPipeline.NeverDropped(redacted, ImportPipeline.DenylistExclusions(blocks, ranges, Waivers.Embedded()), options.Pack);
             var reviews = new[]
             {
                 ImportPipeline.ReviewFresh("denylist", ReadHashes(path), words.Select(Denylist.Hash).ToList(), liftedWords, never, null),

@@ -461,6 +461,8 @@ public class DegreesRedactionTests : IDisposable
         var common = Denylist.EmbeddedCommon();
         var titles = take.Rows.SelectMany(r => r.Paths.Concat(r.Own).SelectMany(p => p).Concat(new[] { r.OwnName ?? string.Empty, r.Category ?? string.Empty }))
             .Concat(take.Planned.SelectMany(p => p.Paths).SelectMany(p => p))
+            // The own titles of the taken sidebars are title words of the denylist too (ImportPipeline.TakenSidebarTitle), so they are held to the same gate.
+            .Concat(take.Rows.SelectMany(r => r.AllSidebars).Select(ImportPipeline.TakenSidebarTitle).OfType<string>())
             .Where(t => t.Length > 0)
             .ToList();
 

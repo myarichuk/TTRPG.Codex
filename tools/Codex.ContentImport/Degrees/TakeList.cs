@@ -235,6 +235,32 @@ public sealed class TakeRow
     public List<List<string>> Sidebars { get; set; } = new();
 
     /// <summary>
+    /// For a <c>rules</c> row: the bookmark paths of sidebars that are glossaries of defined terms (a box of key terms, a box of spell traits): each definition in one is a <c>trait</c> entry named by its bold
+    /// term or its heading, or a <c>rule</c> entry of the row's <see cref="Category"/> when <see cref="SidebarRules"/> names it. A definition another entry of the run has by id already (the glossary's, or the same box
+    /// of another class) is not made twice: it is skipped, and the run counts it.
+    /// </summary>
+    public List<List<string>> SidebarTraits { get; set; } = new();
+
+    /// <summary>
+    /// For a <c>rules</c> row: rules of the row (one of its paths, or its own text) whose labelled paragraphs (<c>Term: text</c>) are definitions of traits (the weapon traits and the armor traits are paragraphs of the
+    /// rules about weapons and armor). The rule stays as it is; each definition also becomes a <c>trait</c> entry, unless one of that id exists already.
+    /// </summary>
+    public List<TraitDefinitionsOf> TraitDefinitions { get; set; } = new();
+
+    /// <summary>For a row with <see cref="SidebarTraits"/>: the headings of definitions that are rules, not traits (how two opposed effects meet, say), as the sidebar prints them.</summary>
+    public List<string> SidebarRules { get; set; } = new();
+
+    /// <summary>
+    /// For a row with <see cref="SidebarTraits"/>: a term that one box words differently from the same term of an earlier box (each class may word a key term in its own way) is not made a second trait, as the trait's key is
+    /// its id. It is made a <c>rule</c> of the row's category named <c>Name</c> (our words) instead. A repeated term whose wording differs and is not named here fails the run.
+    /// </summary>
+    public List<SidebarVariant> SidebarVariants { get; set; } = new();
+
+    /// <summary>Every sidebar path the row takes, as rules (<see cref="Sidebars"/>) or as definitions (<see cref="SidebarTraits"/>).</summary>
+    [YamlDotNet.Serialization.YamlIgnore]
+    public IEnumerable<List<string>> AllSidebars => Sidebars.Concat(SidebarTraits);
+
+    /// <summary>
     /// For an <c>items</c> row: names of descriptions that have no row of their own (the kinds of ammunition, whose prices sit under the weapons that fire them). They become the paragraphs of one <c>rule</c> entry,
     /// <see cref="RuleName"/>, of the category <see cref="RuleCategory"/>.
     /// </summary>
@@ -576,9 +602,9 @@ public sealed partial class TakeList
                 throw new DegreesException($"Take-list row {n}: actionGroups, splitLoneFields, noTraitLine and noIcon belong to the actions parser.");
             }
 
-            if ((r.BoxesLast.Count > 0 || r.BodySidebars.Count > 0) && (r.Parser != "rules" || !r.Subheadings))
+            if ((r.BoxesLast.Count > 0 && (r.Parser != "rules" || !r.Subheadings)) || (r.BodySidebars.Count > 0 && (r.Parser != "rules" || (!r.Subheadings && !r.AllSidebars.Any()))))
             {
-                throw new DegreesException($"Take-list row {n}: boxesLast and bodySidebars belong to a rules row with subheadings.");
+                throw new DegreesException($"Take-list row {n}: boxesLast belongs to a rules row with subheadings, and bodySidebars to a rules row with subheadings or with sidebars.");
             }
 
             if ((r.NoTraitLine != null || r.NoIcon != null) && (r.NoTraitLine == null || r.NoIcon == null || string.IsNullOrWhiteSpace(r.CountsDiffer)))
@@ -614,10 +640,20 @@ public sealed partial class TakeList
                 throw new DegreesException($"Take-list row {n}: itemKind, tables and tableColumns (each list starting with Price) belong to the items parser, which needs all three and an itemKind of armor, shield, weapon or gear.");
             }
 
-            if (((r.TwoUp.Count > 0 || r.LeadRules.Count > 0) && r.ItemKind != "gear") || (r.Sidebars.Count > 0 && r.Parser != "rules")
-                || (r.LeadRules.Count > 0 && string.IsNullOrWhiteSpace(r.RuleCategory)) || r.Sidebars.Any(p => p.Count == 0 || p.Any(string.IsNullOrWhiteSpace)))
+            if (((r.TwoUp.Count > 0 || r.LeadRules.Count > 0) && r.ItemKind != "gear") || (r.AllSidebars.Any() && r.Parser != "rules")
+                || (r.LeadRules.Count > 0 && string.IsNullOrWhiteSpace(r.RuleCategory)) || r.AllSidebars.Any(p => p.Count == 0 || p.Any(string.IsNullOrWhiteSpace)))
             {
                 throw new DegreesException($"Take-list row {n}: twoUp and leadRules belong to an items row of kind gear (leadRules needs a ruleCategory), and sidebars to the rules parser, each with titles.");
+            }
+
+            if ((r.SidebarRules.Count > 0 || r.SidebarVariants.Count > 0) && r.SidebarTraits.Count == 0)
+            {
+                throw new DegreesException($"Take-list row {n}: sidebarRules and sidebarVariants name definitions of the row's sidebarTraits, so the row needs sidebarTraits.");
+            }
+
+            if (r.SidebarVariants.Any(v => string.IsNullOrWhiteSpace(v.Term) || string.IsNullOrWhiteSpace(v.Name) || !r.SidebarTraits.Any(p => p.SequenceEqual(v.Path, StringComparer.OrdinalIgnoreCase))))
+            {
+                throw new DegreesException($"Take-list row {n}: a sidebarVariants entry needs a term, a name for its rule, and the path of one of the row's sidebarTraits.");
             }
 
             // An option that names a path or a title the row does not have would do nothing, silently: it fails here.
@@ -625,6 +661,11 @@ public sealed partial class TakeList
             if (r.LeadRules.Any(p => !r.Paths.Any(q => Same(p, q))) || r.TwoUp.Any(p => !r.Tables.Any(q => Same(p, q))))
             {
                 throw new DegreesException($"Take-list row {n}: a leadRules path must be one of the row's paths, and a twoUp path one of its tables.");
+            }
+
+            if (r.TraitDefinitions.Count > 0 && (r.Parser != "rules" || r.TraitDefinitions.Any(t => t.Path.Count == 0 || (t.After != null && string.IsNullOrWhiteSpace(t.After)) || !r.Paths.Concat(r.Own).Any(p => Same(p, t.Path)))))
+            {
+                throw new DegreesException($"Take-list row {n}: traitDefinitions belong to the rules parser, each naming one of the row's paths (or own-text paths), and an `after` heading when it has one.");
             }
 
             if (r.EntryNames.Count > 0 && (r.Parser != "rules" || r.EntryNames.Any(e => string.IsNullOrWhiteSpace(e.Value) || !r.Paths.Concat(r.Own).Any(p => p[^1].Equals(e.Key, StringComparison.OrdinalIgnoreCase))

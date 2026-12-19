@@ -5,6 +5,15 @@
   description: "Acrobatics measures your ability to perform tasks requiring coordination and grace. When you use the Escape basic action, you can use your Acrobatics modifier instead of your unarmed attack modifier. You can also use it for the basic actions Arrest a Fall and Grab an Edge instead of Reflex."
   properties:
     category: "Skills"
+- id: "action-changes"
+  name: "Action Changes"
+  source: "pc > Conditions Appendix > List of Conditions > Sidebar: Gaining and Losing Actions"
+  description: |-
+    Quickened, slowed, and stunned are the primary ways you can gain or lose actions. All these conditions alter how many actions you regain at the start of your turn. Gaining quickened or slowed on your turn doesn't adjust your actions that turn. If you get stunned on your turn, first complete any action or activity you're in the middle of. If the stunned condition has a value, lose remaining actions to reduce your stunned value rather than waiting until your next turn.
+    If you have conflicting conditions that affect your number of actions, you choose which actions you lose. For instance, the action gained from haste lets you only Stride or Strike, so if you need to lose 1 action because you're also slowed, you might decide to lose the action from haste, letting you keep your other actions that can be used more flexibly.
+    Some conditions prevent you from taking a certain subset of actions, typically reactions. Other conditions simply say you can't act. When you can't act, you're unable to take any actions at all. Unlike slowed or stunned, these don't change the number of actions you regain; they just prevent you from using them. That means if you are somehow cured of paralysis on your turn, you can act immediately.
+  properties:
+    category: "Conditions"
 - id: "actions"
   name: "Actions"
   source: "pc > Chapter 8: Playing the Game > Actions"
@@ -404,6 +413,23 @@
   description: "Before creating your first character or adventure, you should understand a number of basic concepts used in the game. New concepts are presented in bold to make them easy to find, but this is only an introduction to the basics of play. The rules that follow set out the complete game."
   properties:
     category: "Introduction"
+- id: "being-stealthy"
+  name: "Being Stealthy"
+  source: "pc > Chapter 4: Skills > Skills > Stealth (Dex) > Sidebars: Being Stealthy & Unobservable Stealth > Being Stealthy"
+  description: |-
+    If you want to be stealthy, you can use a combination of Hide and Sneak.
+    • First, Hide behind something (either by taking advantage of cover or having the concealed condition due to fog, a spell, or a similar effect). A successful Stealth check makes you hidden, though the creatures still know roughly where you are.
+    • Second, now that you're hidden, you can Sneak. That means you can move at half your Speed and attempt another Stealth check. If it's successful, you're now undetected. That means the creatures don't know which square you're in anymore.
+    If you were approaching creatures that didn't know you were there, you could begin Sneaking right away, since they didn't know your location to start with. Some actions can cause you to become observed again, but they're mostly what you'd expect: standing out in the open, attacking someone, making a bunch of noise, and so forth. Unobtrusive actions, such as Recalling Knowledge or reloading a weapon, allow you to remain hidden or undetected. If you Strike someone after successfully Hiding or Sneaking, though, they're off-guard to that Strike.
+    Creatures can try to find you using the Seek action. Three conditions explain the states of detection. Remember that these conditions are relative to each creature—you can be observed by one creature while hidden to another and undetected by a third.
+    Observed
+    You're in the creature's clear view.
+    Hidden
+    The creature knows your location but can't see you.
+    Undetected
+    The creature doesn't know your location.
+  properties:
+    category: "Skills"
 - id: "bulk"
   name: "Bulk"
   source: "pc > Chapter 6: Equipment > Bulk"
@@ -524,6 +550,19 @@
     Spells can vary in how many actions they take, as shown in the spell's stat block. You cast cantrips, spells from spell slots, and focus spells using the same process, but must expend the spell when casting a spell from a spell slot and must spend 1 Focus Point to cast a focus spell. Some rules will refer to the Cast a Spell activity, such as "if the next action you use is to Cast a Spell." Any spell qualifies as a Cast a Spell activity, and any characteristics of the spell use those of the specific spell you're casting.
   properties:
     category: "Spells"
+- id: "changing-attitudes"
+  name: "Changing Attitudes"
+  source: "pc > Chapter 4: Skills > Skills > Diplomacy (Cha) > Sidebar: Changing Attitudes"
+  description: |-
+    Your influence on NPCs is measured with a set of attitudes that reflect how they view your character. These are only a brief summary of a creature's disposition. The GM will supply additional nuance based on the history and beliefs of the characters you're interacting with, and their attitudes can change in accordance with the story.
+    • Helpful: Willing to help you and responds favorably to your requests.
+    • Friendly: Has a good attitude toward you, but won't necessarily stick their neck out to help you.
+    • Indifferent: Doesn't care about you either way. (Most NPCs start out indifferent.)
+    • Unfriendly: Dislikes you and doesn't want to help you.
+    • Hostile: Actively works against you—and might attack you just because of their dislike.
+    No one can ever change the attitude of a player character with these skills. You can roleplay interactions with player characters, and even use Diplomacy results if the player wants a mechanical sense of how convincing or charming a character is, but players make the ultimate decisions about how their characters respond.
+  properties:
+    category: "Skills"
 - id: "character-creation"
   name: "Character Creation"
   source: "pc > Chapter 1: Introduction > Character Creation"
@@ -602,6 +641,12 @@
     Additionally, when you choose your character's class, they gain an attribute boost to their key attribute modifier, increasing that attribute modifier by 1.
   properties:
     category: "Classes"
+- id: "cleric-spellshape-wording"
+  name: "Cleric Spellshape Wording"
+  source: "pc > Chapter 3: Classes > Cleric > Class Features > Cleric Feats > Sidebar: Key Terms"
+  description: "These actions tweak your spells. You must use a spellshape action directly before Casting the Spell you want to alter. If you use any action (including free actions and reactions) other than Cast a Spell directly after, you waste the benefits of the spellshape action. Effects added by a spellshape action are part of the spell's effect, not of the spellshape action."
+  properties:
+    category: "Classes"
 - id: "coins-and-currency"
   name: "Coins and Currency"
   source: "pc > Chapter 6: Equipment > Coins and Currency"
@@ -626,6 +671,15 @@
     As with ground-based movement, moving diagonally up or down in 3-D space requires counting every other diagonal as 10 feet. Measure flanking in all directions—creatures above and below an enemy can flank it just as effectively as they can from opposite sides.
   properties:
     category: "Playing the Game"
+- id: "commanded-animals"
+  name: "Commanded Animals"
+  source: "pc > Chapter 4: Skills > Skills > Performance (Cha) > Sidebar: Commanded Animals"
+  description: |-
+    Issuing commands to an animal doesn't always go smoothly. An animal is an independent creature with limited intelligence. Most animals understand only the simplest instructions, so you might be able to instruct an animal to move to a certain square but not dictate a specific path to get there, or command it to attack a certain creature but not to make its attack nonlethal. The GM decides the specifics of the action the animal uses.
+    The animal does what you commanded as soon as it can, usually as its first action on its next turn. If you successfully commanded it multiple times, it does what you said in order. It forgets all commands beyond what it can accomplish on its turn. If multiple people command the same animal, the GM determines how the animal reacts. The GM might also make the DC higher if someone has already tried to Command the Animal that round.
+    If you have a pet, animal companion, familiar, or similar minion, you can command it much more effectively.
+  properties:
+    category: "Skills"
 - id: "communication"
   name: "Communication"
   source: "pc > Chapter 3: Classes > Familiars > Communication"
@@ -690,6 +744,12 @@
   description: "Constitution measures your character's health and stamina. Constitution is important for all characters, especially those who fight in close range. Your Constitution modifier is added to your Hit Points and Fortitude saving throws."
   properties:
     category: "Introduction"
+- id: "consumables-and-ammunition"
+  name: "Consumables and Ammunition"
+  source: "pc > Chapter 4: Skills > Skills > Crafting (Int) > Sidebars: Consumables and Ammunition & Formulas > Consumables and Ammunition"
+  description: "You can Craft items with the consumable trait in batches, making up to four of the same item at once with a single check. This requires you to include the raw materials for all the items in the batch at the start, and you must complete the batch all at once. You also Craft non-magical ammunition in batches, using the quantity listed in the Ranged Weapons Table (typically 10)."
+  properties:
+    category: "Skills"
 - id: "cost"
   name: "Cost"
   source: "pc > Chapter 7: Spells > Spell Lists > Rituals > Casting Rituals > Cost"
@@ -780,6 +840,12 @@
     • Recall Knowledge about alchemical reactions, the value of items, engineering, unusual materials, and alchemical or mechanical creatures. The GM determines which creatures this applies to, but it usually includes constructs.
     You must be trained in Crafting to use it to Earn Income.
     • Earn Income by crafting goods for the market.
+  properties:
+    category: "Skills"
+- id: "crafting-formulas"
+  name: "Crafting Formulas"
+  source: "pc > Chapter 4: Skills > Skills > Crafting (Int) > Sidebars: Consumables and Ammunition & Formulas > Formulas"
+  description: "A written formula for an item helps you create it with less difficulty. This has two functions. First, it reduces the time needed to start Crafting from 2 days to 1, as you have less preparation to do. Second, you can Craft uncommon and rarer items if you're able to acquire their formulas. See the rules on formulas for more information."
   properties:
     category: "Skills"
 - id: "crafting-goods-for-the-market"
@@ -898,6 +964,31 @@
     While not their own damage category, precious materials can modify damage to penetrate a creature's resistances or take advantage of its weaknesses. For instance, silver weapons are particularly effective against werecreatures and bypass the resistances to physical damage that most devils have.
   properties:
     category: "Playing the Game"
+- id: "damaging-armor"
+  name: "Damaging Armor"
+  source: "pc > Chapter 6: Equipment > Armor > Sidebars: Materials & Damaging Armor > Damaging Armor"
+  description: |-
+    Your armor's statistics are based on the material it's predominantly made from. It's not likely your armor will take damage, as explained in Item Damage. Material Hardness HP BT Armors
+    Cloth 1 4 2 Explorer's clothing, padded armor
+    Leather 4 16 8 Hide, leather, studded leather
+    Metal 9 36 18 Breastplate, chain mail, chain shirt, full plate, half plate, scale mail, splint mail
+  properties:
+    category: "Equipment"
+- id: "darkness-and-light"
+  name: "Darkness and Light"
+  source: "pc > Chapter 7: Spells > Ranges, Areas, and Targets > Sidebar: Other Spell Traits"
+  description: "Non-magical light always shines in non-magical darkness and always fails to shine in magical darkness. Magical light always shines in non-magical darkness but shines in magical darkness only if the light spell has a higher rank than that of the darkness effect. Spells with the darkness trait or the light trait can always counteract one another, but bringing light and darkness into contact doesn't automatically do so. You must usually cast a light spell on a darkness effect directly to counteract it (and vice versa), but some spells automatically attempt to counteract opposing effects."
+  properties:
+    category: "Spells"
+- id: "death-and-dying-rules"
+  name: "Death and Dying Rules"
+  source: "pc > Conditions Appendix > List of Conditions > Sidebars: Groups of Conditions & Death and Dying Rules > Death and Dying Rules"
+  description: |-
+    The doomed, dying, unconscious, and wounded conditions all relate to the process of coming closer to death. The most significant information not contained in the conditions themselves is this: When you're reduced to 0 Hit Points, you're knocked out with the following effects:
+    • You immediately move your initiative position to directly before the creature or effect that reduced you to 0 Hit Points.
+    • You gain the dying 1 condition. If the effect that knocked you out was a critical success from the attacker or the result of your critical failure, you gain the dying 2 condition instead. If you have the wounded condition, increase these values by your wounded value. If the damage came from a nonlethal attack or effect, you don't gain the dying condition—you are instead unconscious with 0 Hit Points.
+  properties:
+    category: "Conditions"
 - id: "death-rule"
   name: "Death"
   source: "pc > Chapter 8: Playing the Game > Hit Points, Healing, and Dying > Death"
@@ -1183,6 +1274,12 @@
   description: "Generally, an item that weighs 5 to 10 pounds is 1 Bulk, an item weighing less than a few ounces is negligible, and anything in between is light. Particularly unwieldy items might have higher Bulk values. For example, a 10-foot pole isn't heavy, but its length makes it awkward to manage, so its Bulk is 1. Items made for larger or smaller creatures have greater or lesser Bulk."
   properties:
     category: "Equipment"
+- id: "examining-forgeries"
+  name: "Examining Forgeries"
+  source: "pc > Chapter 4: Skills > Skills > Performance (Cha) > Sidebar: Examining Forgeries"
+  description: "A creature on the lookout for forgeries, even one who was fooled on a passive glance, can take time to closely examine a document to see if it's a forgery. They apply different techniques and analysis methods to look beyond the surface elements and attempt a secret Perception or Society check against the forger's Society DC; any bonus you had to create the forgery initially applies to this DC. On a success, the examiner knows the document is a forgery. On a failure, they think the document is genuine and can't try again unless they get a new reason to be suspicious of the document. If a PC examines a genuine document, the GM might still pretend to roll a secret check before revealing the document is genuine."
+  properties:
+    category: "Skills"
 - id: "exploration-activities"
   name: "Exploration Activities"
   source: "pc > Chapter 8: Playing the Game > Exploration Mode > Exploration Activities"
@@ -1214,6 +1311,16 @@
     Throughout this mode of play, the GM asks the players what their characters are doing as they explore. This is important in case a conflict arises. If combat breaks out, the tasks the PCs undertook while exploring might give them an edge or otherwise inform how the combat begins.
   properties:
     category: "Introduction"
+- id: "extra-preparation"
+  name: "Extra Preparation"
+  source: "pc > Chapter 4: Skills > General Skill Actions > Earn Income (Trained) > Sidebar: Extra Preperation"
+  description: |-
+    When Earning Income, you might be able to spend days of downtime to prepare for your task and lower the DC of the skill check. This might involve rehearsing a play, studying a topic, and so on. The GM determines how long preparation takes and how much the DC changes. This is most useful when you're trying a task that's higher level than you.
+    Ending or Interrupting Tasks
+    When a task you're doing is complete, or if you stop in the middle of one, you normally have to find a new task if you want to keep Earning Income. For instance, if you quit your job working at the docks, you'll need to find another place of employment instead of picking up where you left off. This usually takes 1 day or more of downtime looking for leads on new jobs.
+    However, you might pause a task due to an adventure or event that wouldn't prevent you from returning to the old job later. The GM might decide that you can pick up where you left off, assuming the task hasn't been completed by others in your absence. Whether you roll a new skill check when you resume is also up to the GM. Generally speaking, if you had a good initial roll and want to keep it, you can, but if you had a bad initial roll, you can't try for a better one by pausing to do something else. If your statistics changed during the break—usually because you leveled up while adventuring—you can attempt a new check.
+  properties:
+    category: "Skills"
 - id: "faith"
   name: "Faith"
   source: "pc > Chapter 1: Introduction > Character Creation > Step 1: Create a Concept > Faith"
@@ -1236,6 +1343,12 @@
     A dropped object takes damage just like a falling creature. If the object lands on a creature, that creature can attempt a Reflex save using the same rules as for a creature falling on a creature. Hazards and spells that involve falling objects, such as a rock slide, have their own rules about how they interact with creatures and the damage they deal.
   properties:
     category: "Playing the Game"
+- id: "falling-notes"
+  name: "Falling Notes"
+  source: "pc > Chapter 4: Skills > Skills > Acrobatics (Dex) > Sidebars: Falling & Multiple Attacks with Athletics > Falling"
+  description: "When you fall more than 5 feet, you take falling damage when you land, which is bludgeoning damage equal to half the distance you fell. If you take any damage from a fall, you're knocked prone when you land. You can Grab an Edge as a reaction to reduce or eliminate the damage from some falls."
+  properties:
+    category: "Skills"
 - id: "familiar-abilities"
   name: "Familiar Abilities"
   source: "pc > Chapter 3: Classes > Familiars > Familiar Abilities"
@@ -1293,6 +1406,12 @@
     You spend 10 minutes performing deeds to restore your magical connection. This restores 1 Focus Point to your focus pool. The deeds you need to perform are specified in the class or ability that gives you your focus spells. These deeds can usually overlap with other tasks that relate to the source of your focus spells. For instance, a cleric with focus spells from a holy deity can usually Refocus while tending the wounds of their allies.
   properties:
     category: "Spells"
+- id: "forced-movement"
+  name: "Forced Movement"
+  source: "pc > Chapter 4: Skills > Skills > Athletics (Str) > Sidebars: Leap & Forced Movement > Forced Movement"
+  description: "Reposition and Shove force a creature to move. When an effect forces you to move, or if you start falling, the distance you move is defined by the effect that moved you, not by your Speed. Because you're not acting to move, this doesn't trigger reactions triggered by movement."
+  properties:
+    category: "Skills"
 - id: "format"
   name: "Format"
   source: "pc > Chapter 8: Playing the Game > Afflictions > Format"
@@ -1408,6 +1527,18 @@
     • Gain the dying 1 condition. If the effect that knocked you out was a critical success from the attacker or the result of your critical failure, you gain the dying 2 condition instead. If you have the wounded condition, increase your dying value by an amount equal to your wounded value. If the damage was dealt by a nonlethal attack or nonlethal effect, you don't gain the dying condition; you're instead unconscious with 0 Hit Points.
   properties:
     category: "Playing the Game"
+- id: "groups-of-conditions"
+  name: "Groups of Conditions"
+  source: "pc > Conditions Appendix > List of Conditions > Sidebars: Groups of Conditions & Death and Dying Rules > Groups of Conditions"
+  description: |-
+    Some conditions exist relative to one another or share a similar theme. It can be useful to look at these conditions together to understand how they interact.
+    Detection: Observed, hidden, undetected, unnoticed
+    Senses: Blinded, concealed, dazzled, deafened, invisible
+    Death and Dying: Doomed, dying, unconscious, wounded
+    Attitudes: Hostile, unfriendly, indifferent, friendly, helpful
+    Lowered Abilities: Clumsy, drained, enfeebled, stupefied
+  properties:
+    category: "Conditions"
 - id: "hands"
   name: "Hands"
   source: "pc > Chapter 6: Equipment > Gear > Gear Statistics > Hands"
@@ -1465,6 +1596,12 @@
     Items have Hit Points like creatures, but the rules for damaging them are different. An item has a Hardness statistic that reduces damage the item takes by that amount. The item then takes any damage left over. If an item is reduced to 0 HP, it's destroyed. An item also has a Broken Threshold. If its HP are reduced to this amount or lower, it's broken, meaning it can't be used for its normal function and it doesn't grant bonuses. You usually can't attack an attended object (one on a creature's person).
   properties:
     category: "Playing the Game"
+- id: "holy-and-unholy"
+  name: "Holy and Unholy"
+  source: "pc > Chapter 3: Classes > Cleric > Class Features > Cleric Feats > Sidebar: Key Terms"
+  description: "These traits mark something, like your character or a spell, that belongs to one side of the battle between celestials and fiends. Generally, fiends and undead are susceptible to holy abilities and celestials to unholy ones."
+  properties:
+    category: "Classes"
 - id: "hostile-actions"
   name: "Hostile Actions"
   source: "pc > Chapter 7: Spells > Hostile Actions"
@@ -1504,6 +1641,14 @@
     If you want to identify a spell but don't have it prepared or in your repertoire, you must spend an action on your turn attempting to identify it using Recall Knowledge. You typically notice a spell being cast due to its sensory spell manifestations. Identifying long-lasting spells that are already in place requires using Identify Magic instead of Recall Knowledge because you don't have the advantage of watching the spell being cast.
   properties:
     category: "Spells"
+- id: "illusions"
+  name: "Illusions"
+  source: "pc > Chapter 7: Spells > Ranges, Areas, and Targets > Sidebar: Other Spell Traits"
+  description: |-
+    Magic with the illusion trait creates false sensory stimuli. Sometimes illusions allow creatures a chance to disbelieve the spell, which lets the creature ignore the spell if it succeeds at doing so. This usually happens when a creature Seeks, Interacts, or otherwise spends actions to engage with the illusion, comparing the result of its Perception check (or another check or save the GM chooses) to the caster's spell DC. Mental illusions typically provide rules in the spell's description for disbelieving the effect (usually via a Will save).
+    If a creature engages with an illusion in a way that would prove it's not what it seems, the creature might know that an illusion is present, but it still can't ignore the illusion without successfully disbelieving it. Disbelieving a visual illusion makes it and those things it blocks seem hazy and indistinct, which might block vision enough to leave the other side concealed.
+  properties:
+    category: "Spells"
 - id: "immunity"
   name: "Immunity"
   source: "pc > Chapter 8: Playing the Game > Immunity, Weakness, and Resistance > Immunity"
@@ -1519,6 +1664,17 @@
     Temporary immunity doesn't prevent or end ongoing effects of the source of the temporary immunity. For instance, if an ability makes you frightened and you then gain temporary immunity to the ability, you don't immediately lose the frightened condition due to the immunity you just gained—you simply don't become frightened if you're targeted by the ability again before the immunity ends.
   properties:
     category: "Playing the Game"
+- id: "improving-skills"
+  name: "Improving Skills"
+  source: "pc > Chapter 4: Skills > Sidebar: Improving Skills"
+  description: |-
+    As your character advances in level, there are two main ways their skills improve: skill increases and skill feats. Your class lists the levels at which you gain each of these improvements.
+    Skill Increases
+    Skill increases improve your proficiency in skills of your choice. You can use these increases to become trained in new skills or increase your proficiency rank in skills you're trained in (from trained to expert at any level, expert to master at 7th level or higher, and master to legendary at 15th level or higher). Unlike when you first become trained at a skill, if two different abilities would make you an expert, master, or legendary in a skill, you don't get to choose a second skill to become expert in—the redundant benefit simply has no effect.
+    Skill Feats
+    Skill feats are a type of general feat that often grant you a new way to use a skill or make you better at using a skill in a particular way. Skill feats always have the skill trait.
+  properties:
+    category: "Skills"
 - id: "improvised-weapons"
   name: "Improvised Weapons"
   source: "pc > Chapter 6: Equipment > Weapons > Improvised Weapons"
@@ -1685,6 +1841,14 @@
     It is possible for your character to learn languages later in their adventuring career. Selecting the Multilingual feat, for example, grants a character two new languages chosen from those listed below. If your Intelligence changes later on, you also adjust your number of languages accordingly. Other abilities and effects might grant access to common or uncommon languages, as detailed in their descriptions. Rare or secret languages can only be discovered through play.
   properties:
     category: "Languages"
+- id: "leap-rule"
+  name: "Leap"
+  source: "pc > Chapter 4: Skills > Skills > Athletics (Str) > Sidebars: Leap & Forced Movement > Leap"
+  description: |-
+    The Leap basic action is used for High Jump and Long Jump. A horizontal Leap lets you jump up to 10 feet horizontally if your Speed is at least 15 feet, or up to 15 feet horizontally if your Speed is at least 30 feet. You land in the space where your Leap ends (meaning you can typically clear a 5-foot gap if your Speed is between 15 feet and 30 feet, or a 10-foot gap if your Speed is 30 feet or more).
+    A vertical Leap lets you jump up to 3 feet vertically and 5 feet horizontally onto an elevated surface.
+  properties:
+    category: "Skills"
 - id: "learned-spells"
   name: "Learned Spells"
   source: "pc > Chapter 4: Skills > General Skill Actions"
@@ -1779,6 +1943,18 @@
     • Earn Income by using your knowledge to practice a trade.
   properties:
     category: "Skills"
+- id: "magical-traditions-and-skills"
+  name: "Magical Traditions and Skills"
+  source: "pc > Chapter 4: Skills > General Skill Actions > Sidebar: Magical Traditions and Skills"
+  description: |-
+    Each magical tradition has a corresponding skill, as shown on the table below. You must have the trained proficiency rank in a skill to use it to Identify Magic or Learn a Spell. Something without a specific tradition, such as an item with the magical trait, can be identified using any of these skills.
+    Magical Tradition Corresponding Skill
+    Arcane Arcana
+    Divine Religion
+    Occult Occultism
+    Primal Nature
+  properties:
+    category: "Skills"
 - id: "making-attack-rolls"
   name: "Making Attack Rolls"
   source: "pc > Chapter 8: Playing the Game > Checks > Attack Rolls"
@@ -1822,6 +1998,14 @@
   description: "Master abilities primarily affect you or the magic that passes between you and your familiar."
   properties:
     category: "Classes"
+- id: "materials"
+  name: "Materials"
+  source: "pc > Chapter 6: Equipment > Armor > Sidebars: Materials & Damaging Armor > Materials"
+  description: |-
+    Most suits of armor and weapons are made from ordinary, commonly available materials like iron, leather, steel, and wood. If you're not sure what a suit of armor is made of, the GM determines the details.
+    Some armor, shields, and weapons are instead made of precious materials. These often have inherent supernatural properties. Cold iron, for example, harms fey, and silver can damage werecreatures.
+  properties:
+    category: "Equipment"
 - id: "mature-animal-companions"
   name: "Mature Animal Companions"
   source: "pc > Chapter 3: Classes > Companions > Mature Animal Companions"
@@ -1902,6 +2086,14 @@
     The multiple attack penalty doesn't apply to attacks you make when it isn't your turn (such as attacks made as part of a reaction, like Reactive Strike). You can use a weapon with the agile trait to reduce your multiple attack penalty.
   properties:
     category: "Equipment"
+- id: "multiple-attacks-with-athletics"
+  name: "Multiple Attacks with Athletics"
+  source: "pc > Chapter 4: Skills > Skills > Acrobatics (Dex) > Sidebars: Falling & Multiple Attacks with Athletics > Multiple Attacks with Athletics"
+  description: |-
+    Several Athletics actions have the attack trait, meaning that using them more than once in the same turn makes them less accurate. Since these actions use your free hand, you use the traits for your fist attack to determine the multiple attack penalty, so your fist's agile trait applies. Therefore, you take a -4 penalty if the action is your second attack of the turn, or a -8 if it's the third.
+    Some weapon traits allow you to take these actions using a weapon, in which case the penalty might be -5 or -10 if the weapon doesn't have the agile trait. Some characters can get unarmed attacks without the agile trait as well. If it's unclear which penalty to use, the GM makes the call.
+  properties:
+    category: "Skills"
 - id: "multiple-exposures"
   name: "Multiple Exposures"
   source: "pc > Chapter 8: Playing the Game > Afflictions > Multiple Exposures"
@@ -2169,6 +2361,33 @@
     **Heightened (rank).** If the spell has special effects when heightened, those effects appear at the end of the stat block.
   properties:
     category: "Spells"
+- id: "recall-knowledge-skills"
+  name: "Recall Knowledge Skills"
+  source: "pc > Chapter 4: Skills > General Skill Actions > Sidebars: Recall Knowledge Skills & Recall Knowledge Questions > Recall Knowledge Skills"
+  description: |-
+    The following skills can be used to Recall Knowledge about the listed topics. Some topics might appear on multiple lists, but the skills could give different information. For example, Arcana might tell you about the magical defenses of a construct, whereas Crafting could tell you about its sturdy resistance to physical attacks.
+    • Arcana: Arcane theories, magical traditions, creatures of arcane significance, and arcane planes.
+    • Crafting: Alchemical reactions and creatures, item value, engineering, unusual materials, and constructs.
+    • Lore: The subject of the Lore skill's subcategory.
+    • Medicine: Diseases, poisons, wounds, and forensics.
+    • Nature: The environment, flora, geography, weather, creatures of natural origin, and natural planes.
+    • Occultism: Ancient mysteries, folk superstition, obscure philosophy, creatures of occult significance, and esoteric planes.
+    • Religion: Divine agents, divine planes, theology, obscure myths, and creatures of religious significance.
+    • Society: Local history, key personalities, legal institutions, societal structure, and humanoid culture.
+    Using an applicable Lore to Recall Knowledge about a topic, such as Engineering Lore instead of Crafting to find structural weaknesses in a bridge, typically comes with a lower DC. Your special interests can pay off! In some cases, you can get the GM's permission to use a different but related skill, usually against a higher DC than normal. The GM might allow checks to Recall Knowledge using other skills. For example, you might assess the skill of an acrobat using Acrobatics. If you're using a physical skill (like in this example), the GM will most likely have you use a mental modifier—typically Intelligence—instead of the skill's normal physical attribute modifier.
+  properties:
+    category: "Skills"
+- id: "redundant-conditions"
+  name: "Redundant Conditions"
+  source: "pc > Conditions Appendix > List of Conditions > Sidebar: Redundant Conditions"
+  description: |-
+    You can have a given condition only once at a time. If an effect would impose a condition you already have, you now have that condition for the longer of the two durations. The shorter-duration condition effectively ends, though other conditions caused by the original, shorter-duration effect might continue.
+    For example, let's say you have been hit by a monster that crushes your arm; your wound causes you to be enfeebled 2 and off-guard until the end of the monster's next turn. Before the end of that creature's next turn, a trap poisons you, making you enfeebled 2 for 1 minute. In this case, the enfeebled 2 that lasts for 1 minute replaces the enfeebled 2 from the monster, so you would be enfeebled 2 for the longer duration. You would remain off-guard, since nothing replaced that condition, and it still lasts only until the end of the monster's next turn.
+    Any ability that removes a condition removes it entirely, no matter what its condition value is or how many times you've been affected by it. In the example above, a spell that removes the enfeebled condition from you would remove it entirely—the spell wouldn't need to remove it twice.
+    Redundant Conditions with Values
+    Conditions with different values are considered different conditions. If you're affected by a condition with a value multiple times, you apply only the highest value, although you might have to track both durations if one has a lower value but lasts longer. For example, if you had a slowed 2 condition that lasts 1 round and a slowed 1 condition that lasts for 6 rounds, you'd be slowed 2 for the first round, and then you'd change to slowed 1 for the remaining 5 rounds of the second effect's duration. If something reduces the condition value, it reduces it for all conditions of that name affecting you. For instance, in this example above, if something reduced your slowed value by 1, it would reduce the first condition from the example to slowed 1 and reduce the second to slowed 0, removing it.
+  properties:
+    category: "Conditions"
 - id: "religion"
   name: "Religion"
   source: "pc > Chapter 4: Skills > Skills > Religion"
@@ -2228,6 +2447,12 @@
     You can change a class feature that required a choice, making a different choice instead. Some, like changing a spell in your spell repertoire, take a week. The GM will tell you how long it takes to retrain larger choices like a druid order or a wizard school—it is always at least a month.
   properties:
     category: "Playing the Game"
+- id: "rogue-flourish-wording"
+  name: "Rogue Flourish Wording"
+  source: "pc > Chapter 3: Classes > Rogue > Class Features > Sidebar: Key Terms"
+  description: "Actions with this trait are special techniques that require too much exertion for you to perform frequently. You can use only 1 action with the flourish trait per turn."
+  properties:
+    category: "Classes"
 - id: "rules-overview"
   name: "Rules Overview"
   source: "pc > Chapter 8: Playing the Game > Rules Overview"
@@ -2643,6 +2868,12 @@
   description: "Many characters can learn a few cantrips or focus spells, but the bard, cleric, druid, witch, and wizard all gain spellcasting—the ability to cast a wide variety of spells. If your character's class grants spells, you should take time during Step 7 to learn about the spells they know and how to cast them. The fourth page of the character sheet provides space to note your character's magic tradition and their proficiency rank for their spell attack modifier and spell DC. It also gives space to record the spells in your character's repertoire or spellbook. Each class determines how and which spells a character can cast, but the spells themselves and the detailed rules for spellcasting are covered separately."
   properties:
     category: "Introduction"
+- id: "spellshape-actions"
+  name: "Spellshape Actions"
+  source: "pc > Chapter 7: Spells > Ranges, Areas, and Targets > Sidebars: Subtle Spells and Spellshape > Spellshape"
+  description: "Many spellcasters can gain access to spellshape actions, typically by selecting spellshape feats. Spellshape actions tweak the properties of your spells. You must use a spellshape action directly before casting the spell you want to alter. If you use any action (including free actions and reactions) other than casting a spell directly after, you waste the benefits of the spellshape action. The benefit is also lost if your turn ends before you cast the spell. Any additional effects added by a spellshape action are part of the spell's effect, not of the spellshape action itself."
+  properties:
+    category: "Spells"
 - id: "spontaneous-spells"
   name: "Spontaneous Spells"
   source: "pc > Chapter 7: Spells > Spell Slots > Spontaneous Spells"
@@ -2891,6 +3122,12 @@
     When your foes are defeated, some sort of truce is reached, or some other event or circumstance ends the combat, the encounter is over. You and the other participants no longer follow the initiative order, and a more free-form style of play resumes, with the game typically moving into exploration mode. Sometimes, at the end of an encounter, the GM will award Experience Points to the party or you'll find treasure to divvy up.
   properties:
     category: "Playing the Game"
+- id: "subtle-spells"
+  name: "Subtle Spells"
+  source: "pc > Chapter 7: Spells > Ranges, Areas, and Targets > Sidebars: Subtle Spells and Spellshape > Subtle Spells"
+  description: "A spell with the subtle trait can be cast without incantations and doesn't have obvious manifestations. Most of these spells enhance your subterfuge or stealth, such as invisibility. Some abilities, like the Conceal Spell feat, allow you to make spells subtle even if they wouldn't normally be."
+  properties:
+    category: "Spells"
 - id: "survival"
   name: "Survival"
   source: "pc > Chapter 4: Skills > Skills > Survival"
@@ -3099,6 +3336,12 @@
     All tasks that take longer than a turn are activities. If an activity is meant to be done during exploration, it has the exploration trait. An activity that takes a day or more of commitment and that can be done only during downtime has the downtime trait.
   properties:
     category: "Introduction"
+- id: "unobservable-stealth"
+  name: "Unobservable Stealth"
+  source: "pc > Chapter 4: Skills > Skills > Stealth (Dex) > Sidebars: Being Stealthy & Unobservable Stealth > Unobservable Stealth"
+  description: "In some cases, it can be impossible for a creature to fully observe you. Typically this happens if you're invisible, the observer is blinded, or you're in darkness and the creature can't see in darkness. In such cases, any critical failure you roll on a check to Sneak is a failure instead. You also continue to be undetected if you lose cover or greater cover against or are no longer concealed from such a creature."
+  properties:
+    category: "Skills"
 - id: "using-basic-actions"
   name: "Using Basic Actions"
   source: "pc > Chapter 8: Playing the Game > Actions > Basic Actions"
@@ -3144,6 +3387,15 @@
   description: "Spells that create walls list the depth, length, and height of the wall, also specifying how it can be positioned. Some walls can be shaped; you can manipulate the wall into a form other than a straight line, choosing its contiguous path square by square. The path of a shaped wall can't enter the same space more than once, but it can double back so one section is adjacent to another section of the wall."
   properties:
     category: "Spells"
+- id: "warden-spells"
+  name: "Warden Spells"
+  source: "pc > Chapter 3: Classes > Ranger > Class Features > Sidebar: Key Terms"
+  description: |-
+    Your relationship with the world around you extends from the physical to the magical. Certain feats grant you warden spells, which are a type of focus spell. It costs 1 Focus Point to cast a focus spell. When you gain your first warden spell, you also gain a focus pool of 1 Focus Point. You refill your focus pool during your daily preparations, and you regain 1 Focus Point by spending 10 minutes using the Refocus activity to commune with nature.
+    Your warden spells are primal spells. When you first gain a warden spell, you become trained in spell attacks and spell DCs. Your spellcasting attribute is Wisdom.
+    Focus spells are automatically heightened to half your level rounded up. Certain feats give you more focus spells. The maximum Focus Points your focus pool can hold is equal to the number of focus spells you have, but it can never be more than 3 points.
+  properties:
+    category: "Classes"
 - id: "weakness"
   name: "Weakness"
   source: "pc > Chapter 8: Playing the Game > Immunity, Weakness, and Resistance > Weakness"
@@ -3203,7 +3455,7 @@
     Finesse: You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength.
     Forceful: This weapon becomes more dangerous as you build momentum. When you attack with it more than once on your turn, the second attack gains a circumstance bonus to damage equal to the number of weapon damage dice, and each later attack gains a circumstance bonus to damage equal to double the number of damage dice.
     Free-Hand: This weapon doesn't take up your hand, usually because it is built into your armor. A free-hand weapon can't be Disarmed. You can use the hand covered by your free-hand weapon to wield other items, perform manipulate actions, and so on. You can't attack with a free-hand weapon if you're wielding anything in that hand or otherwise using that hand. When you're not wielding anything and not otherwise using the hand, you can use abilities that require you to have a hand free as well as those that require you to be wielding a weapon in that hand. Each of your hands can have only one free-hand weapon on it.
-    Jousting: The weapon is suited for mounted combat with a harness or similar means. When mounted, if you moved at least 10 feet on the action before your attack, add a circumstance bonus to damage for that attack equal to the number of damage dice for the weapon. In addition, while mounted, you can wield the weapon in one hand, changing the damage die to the listed value. As a part of your action to Mount a creature, you can switch your grip on a jousting weapon to one-handed. After that, changing your grip takes the same actions described in Carrying Items. If you dismount while wielding a jousting weapon one-handed, you can switch to using two hands as part of that action if you have a hand free at that point. If not, you'll still be holding the weapon in one hand, but not wielding it.
+    Jousting: The weapon is suited for mounted combat with a harness or similar means. When mounted, if you moved at least 10 feet on the action before your attack, add a circumstance bonus to damage for that attack equal to the number of damage dice for the weapon. In addition, while mounted, you can wield the weapon in one hand, changing the damage die to the listed value. As a part of your action to Mount a creature, you can switch your grip on a jousting weapon to one-handed. After that, changing your grip takes the same actions described in Interact. If you dismount while wielding a jousting weapon one-handed, you can switch to using two hands as part of that action if you have a hand free at that point. If not, you'll still be holding the weapon in one hand, but not wielding it.
     Monk: Many monks learn to use these weapons.
     Nonlethal: Attacks with this weapon are nonlethal, and are used to knock creatures unconscious instead of kill them. You can use a nonlethal weapon to make a lethal attack with a -2 circumstance penalty.
     Parry: This weapon can be used defensively to block attacks. While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively, gaining a +1 circumstance bonus to AC until the start of your next turn.
