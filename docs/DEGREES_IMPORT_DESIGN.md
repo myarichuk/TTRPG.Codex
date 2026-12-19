@@ -1293,3 +1293,251 @@ A prepared caster (the class's `casting` is `prepared`, such as the wizard) puts
 - **At the table and on the sheet:** the `SlotTracker` lists, under a prepared rank, each slot with its spell (a choice on the sheet, text at the table), "Ready" or "Spent", and a Use or Regain button for that slot (a hand correction; at the table it is the usual resource command, undoable). The Cast picker offers the spell's unspent slots, one choice for each rank with the number of them left ("Rank 2 (1 left)"); a cast spends that slot's counter and logs the spell and the rank ("Charm: spell slot, rank 2"). With none unspent the button is disabled and the reason says the spell is not prepared or its slots are spent. A heightened spell casts at its slot's rank (the rank in the log, nothing else changes).
 - **Tests:** `FourDegreesPreparedSlotsTests` (the keys written and trimmed, no keys for a spontaneous caster, the costs by slot with a spell in several slots and heightened, a spell too high for its slot, the preparations' refill keeping the spells), and in `FourDegreesSlotsAtTableComponentTests` the Cast picker (only unspent slots, the spend's key and label in en, ru, he, the refusal and its reason) and the tracker (slots with spells and states in en, ru, he, a choice, a toggle).
 - **Not done:** the number of slots is the table's `slots` column, not tied to the `spells` column (what the class prepares); a slot accepts any spell of the lists a Cast action reads (the `spells` and `grantedSpells` lists), not only the class tradition's list or the spellbook of a wizard; a feature's extra prepared slot (the wizard's school slot, the cleric's font, a spellcasting archetype) is not a slot of the pool; in a pool shared by two classes (multiclass), any class that matches makes the whole pool prepared, spontaneous class's slots included; preparing is not a guided step (the spells are chosen on the sheet's slot rows, and the preparations button only un-spends them); a prepared spell cannot be swapped for another one mid-day without changing its slot's choice, which does not un-spend the slot; a spell that leaves the sheet's lists keeps its id in the slot but offers nothing to cast (the slot reads empty).
+
+## Monster book: probe and design
+
+The probe ran on 2026-12-19, structure only, with `degrees fingerprint --book mc` and `degrees run --book mc`. The take-list has no `mc` rows, so only stages 1 to 3 ran, into the default work folder outside the repository. Everything below is a count, a page number, a font role or a shape. No book text appears, and no creature, family, person, place or language is named. Nothing here is built yet: this section is the design for the batches at its end.
+
+### What the probe showed
+
+- **Fingerprint and notice.** The book matches printing 1: 378 pages, bookmarks per depth [6, 37, 230, 360, 22]. The notice check passes: both credit segments are on the notice pages, 373 to 374.
+- **Fonts.** The player book's font map classifies every letter, so `degrees-fonts.yaml` needs no new row. Letters by role:
+
+  | Role | Letters |
+  |---|---|
+  | body | 864,763 |
+  | rules | 381,186 |
+  | furniture | 27,115 |
+  | block-header | 19,040 |
+  | tag | 9,463 |
+  | entry-header | 5,292 |
+  | icon | 1,883 |
+  | section | 1,825 |
+  | off-page | 1,520 |
+  | opener | 861 |
+  | display | 797 |
+- **Blocks.** There are 3,919 blocks. By role:
+  - body 1,319
+  - block-header 874
+  - rules 634
+  - tag 442
+  - entry-header 394
+  - section 222
+  - display 20
+  - table 14
+
+  The stage found 374 two-column pages and 3 one-column pages, split out 3 sidebar blocks and rebuilt 14 tables.
+- **The 436 rejected header lines.** The blocks stage left 436 two-cell header lines as blocks. Each has a name cell at the left and a cell at the right margin, and their baselines do not line up. That is the shape of a stat block's title line, so the stat block parser reads them; the table rebuild should not.
+- **Warnings.**
+  - Page 8: the sidebar split is not backed by a bookmark. This is the introduction's icon box.
+  - Three one-column pages at the end have text on both halves. They are backmatter and are not taken.
+- **Spine.** 655 bookmarks, 2 of them sidebars.
+  - **Introduction (pages 6 to 8).** Reading and roleplaying creatures (2 sections and a content sidebar). Adjusting creatures (4 sections; the first has the elite and the weak adjustments as its two children). An icon box.
+  - **Monsters (pages 9 to 358).** Below the 25 letter bookmarks are 200 family bookmarks, 358 bookmarks at depth 3 and 22 at depth 4.
+    - 81 families have no child bookmark: each is a family of one stat block. One more family has only a lore child.
+    - 21 bookmarks at depth 3 and 13 at depth 4 are not creatures. They are 8 build-your-own template sections (each with one or two ability lists below it), 2 more ability lists, 5 item, hazard or poison sections, and some lore, spellcasting and benefit sections.
+    - 9 bookmarks at depth 4 are creatures: variants under a heading.
+  - **Ability Glossary (pages 359 to 367).**
+    - Universal abilities (pages 359 to 361; no bookmark).
+    - Creature traits (pages 362 to 365: rarity, size, other traits and weapon traits).
+    - Rituals (page 365).
+    - Languages (page 366).
+    - Creatures by type (19 type bookmarks, pages 366 to 367).
+  - **Creatures by Level (pages 368 to 372).** One table, no children.
+  - **Backmatter.** The notice and the cover.
+- **Estimated stat block count.** Counting one stat block for each creature bookmark and each childless family gives about 433. The true number is higher, for two reasons:
+  - One family has 8 bookmarks over 18 pages, so some bookmarks hold more than one stat block.
+  - A few families print their own stat block above their children.
+
+  This fits the 436 rejected title lines. The level table is the independent count (see the parser below). By letters, the estimate splits evenly:
+
+  | Letters | Pages | Stat blocks (estimate) |
+  |---|---|---|
+  | A to D | 9 to 137 | about 144 |
+  | E to N | 138 to 248 | about 143 |
+  | O to Z | 249 to 358 | about 146 |
+
+### The chapter split and the take-list rows
+
+All rows go in `degrees-chapters.yaml` with `book: mc`. Their paths hold game terms and letters only; a family title is never needed in a path. A creature section uses the take-list's hashed path segment only if a later decision needs one.
+
+| # | Chapter key | Path(s) | Parser | Target | Notes |
+|---|---|---|---|---|---|
+| m1 | `creature-rules` | the introduction's two rules sections | rules | `rule` | The elite and weak children are rule entries. They are also the source of the adjustment's numbers, which are read from the extracted text in that batch; none are written here. The content sidebar and the icon box are read past. |
+| m2 | `creature-abilities` | the glossary's own text before its first child | entries (headings by font) | `creature-ability` (new) or `rule` (Q7) | The stat blocks name these abilities, so a mention becomes a link. Counted against the headings. |
+| m3 | `creature-traits` | Ability Glossary > Creature Traits | glossary | `trait` | A trait that rules-core already holds is compared by its words, as leftovers batch 1 does: the same words are read once, different words fail the run. |
+| m4 | `creature-rituals` | Ability Glossary > Rituals | entries (level word) | `spell` | Compared by name with the 19 rituals of rules-core; only new ones become entries. |
+| m5 | `creature-languages` | Ability Glossary > Languages | the leftovers batch 3 language reader, if the shape matches | `language` | The user's rule from batch 3 applies. A language already in rules-core is not repeated. |
+| m6 to m8 | `creatures-a-d`, `creatures-e-n`, `creatures-o-z` | Monsters > the letters | statblocks | `creature` | Family lore is read past and hashed. The template sections follow Q6. |
+| (none) | | Creatures by Type, Creatures by Level | read past | (none) | Counts only. The level table is the independent count of stat blocks and of each one's level. The type lists check the type traits a second time. |
+
+**Left out:** the frontmatter, the content sidebar (it holds no rules), the benefit section that has a religious shape, and all family lore.
+
+### The stat block parser (`statblocks`)
+
+`statblocks` is already a declared parser name in `TakeList.Parsers`; it is not built yet. Like the player book's parsers, it prints a count at every step and fails on any shape it does not know.
+
+- **Title line.** A two-cell line in the block-header font (the 436 above). The left cell is the name. The right-margin cell holds the kind word and the level number. The stat block runs to the next title line or the next family heading. A stat block that crosses a column or a page is joined, because the blocks stage already orders the columns.
+- **Trait line.** The tag blocks just below the title: rarity, size and the other traits. Each word must be a trait key of rules-core or of m3, or the run fails.
+- **Labelled lines.** Each is a bold label and its value. They come in a fixed order:
+  1. perception and senses
+  2. languages
+  3. skills
+  4. the six attribute modifiers on one line (signed numbers; the run fails unless there are six)
+  5. items
+  6. armor class and the three saves, with an optional note for all saves
+  7. hit points, with immunities, weaknesses and resistances
+  8. speeds
+
+  Each label is a game term on the allowlist. An unknown label fails the run. A wrapped value is joined up to the next label.
+- **Abilities.** An ability has:
+  - a bold name;
+  - an optional action icon, read from the icon font and mapped to an `actions` value as in the player book (one, two, three, reaction, free, or a range);
+  - an optional trait list in parentheses;
+  - its text.
+
+  The labelled parts inside an ability (frequency, trigger, requirement, effect) stay labelled paragraphs, and degree sections are read as the player book's are.
+- **Bands.** An ability's position decides its band:
+  - between the senses and the defenses: interaction;
+  - between hit points and speed: defense;
+  - after speed: offense.
+- **Strikes.** A Strike line opens with the melee or ranged label and an icon. It gives the weapon's name, the signed attack bonus, a trait list in parentheses (range and reach are written there), and the damage after its label: dice, type and riders. Each Strike is one row: name, bonus, range kind, traits, damage, riders.
+- **Spellcasting.**
+  - A heading line names the tradition and the kind, with a DC and an optional attack bonus.
+  - Groups by rank follow (cantrips with the rank they are cast at, constant spells, counts of uses).
+  - A spell name becomes a rules-core spell id through an `@spell()` marker, as the class grants do. A name that matches no spell stays text and is counted.
+  - Rituals are read the same way.
+- **Counts for each letter range.** These must all be equal: title lines, trait lines, defense lines and hit point lines. Each stat block's level must equal its row in the level table, compared by hash so that no name is in any file. Every family bookmark must hold at least one stat block.
+
+### The creature entry type
+
+**Today** the `creature` type in `system.yaml` has the homebrew shape:
+- level and family;
+- armor class and hit points;
+- three saves (`saveCon`, `saveDex`, `saveWis`);
+- Perception and a special DC (`classDcValue`);
+- six attribute modifiers;
+- `strikes` (name, bonus, range, damage);
+- `abilities` (name, description).
+
+`sheetRules.printed` maps armor class, the saves, Perception, the DC and the Strikes. The three homebrew creatures use this shape.
+
+**The reshape** is one hand-written step, before m6, reviewed by Opus. It keeps every key that exists today, so the homebrew creatures and the `printed` targets still work, and it adds:
+- `traits` (TagList), plus `size` and `rarity` taken from them, for filters;
+- `senses` (text);
+- `languages`, a list of references to `language` (`multiple: true`);
+- `skills` (a collection: skill key or `lore:` subject, bonus, note);
+- `items` (text, linked to rules-core gear, weapons and armor where a name matches);
+- `saveNote`;
+- `immunities`, `weaknesses` and `resistances` (collections: type, value, exception);
+- `speeds` (a collection);
+- for Strikes, `traits` and `riders`;
+- for abilities, `actions`, `traits` and `band`;
+- `spellcasting` (a collection: tradition, kind, DC, attack, and spell ids by rank).
+
+`printed` gains the skills. Three fields work differently for imported creatures:
+- **Family** is the family bookmark's title. A family title that is Reserved is renamed by the same rule as a creature's name.
+- **The special DC** stays for the homebrew creatures. The book prints no single DC, so the importer leaves it empty.
+- **Description** is empty, because no lore ships and no entry text is written. The card is the stat block alone.
+
+The imported creatures also differ from the homebrew ones in tags and source. The homebrew creatures keep their `homebrew` tag and their shape. An imported creature has no `homebrew` tag; it carries `source: mc > Monsters > <letter>`, built from the letter and never from the family title.
+
+### The creature card
+
+- **MonsterCard is not touched.** It belongs to srd5e: its `CanShow` needs the type `monster` and the score key `strength`. `Srd5eGoldenCorpusTests` and its bUnit tests pin it.
+- **A new `CreatureCard`.** It shows when the entry's type is `creature`, the system's attributes use `modifier: value` (section 19), and level, armor class and hit points are present. In order, it prints:
+  1. the name and the level;
+  2. trait chips;
+  3. Perception and senses, the languages (the linked entries' names), and the skills;
+  4. the six signed modifiers in one row, with no score;
+  5. items;
+  6. armor class and saves;
+  7. hit points with immunities, weaknesses and resistances;
+  8. speeds;
+  9. the abilities in their three bands, each with its action icon and its traits;
+  10. the Strikes, with their icons;
+  11. spellcasting by rank, with spell links.
+- **Accessibility and languages.** Labels exist in en, ru and he. Each icon has a text equivalent, and each band is a heading.
+- **At the table.** The table's creature card (`TableCard`, which shows the blueprint) uses the same component. It shows the numbers after conditions (through `printed`) and after the elite or weak adjustment.
+
+### Elite and weak
+
+- **Where.** The adjustment belongs to an actor made from a creature (a creature at the table, or one in a prepared encounter), not to the Library entry. Each creature actor has one choice: normal, elite or weak.
+- **How.** A generic setting that is data only, proposed as `sheetRules.adjustments` in `system.yaml`. Each adjustment names:
+  - a flat modifier on every `printed` target and on Strike damage;
+  - a change to hit points, looked up from a table of level bands by the creature's level;
+  - a level shift, which the encounter builder reads for its budget.
+
+  The numbers come from the extracted text of the introduction's two sections, in the batch that builds this; none are written here. No system-specific C# is needed.
+- **Why `system.yaml` and not `rules.js`.** These are static derived numbers, like a condition's modifiers through `printed`. They are not an event, and `rules.js` (section 27) handles moments and events. The engine has no level lookup yet; plan row B7 needs the same thing. If the hit point bands cannot be written as data, `rules.js` computes only the hit point change (Q1).
+- **Attribution.** Once this lands, `system.yaml` restates rules from `mc`. Its single quoted `attribution:` line then names both books (section 5).
+
+### Reserved Material across the book
+
+**Counts by kind.** These come from the bookmark titles. Each batch's gate run gives the exact numbers. No names are listed here.
+
+| Kind | Count | Proposal |
+|---|---|---|
+| Unique beings with personal names | 3, plus 1 personification whose title is a common phrase | Drop |
+| Family named after an organization | 1 family, 4 creatures | Drop, or rename to a plain description (Q3) |
+| Creatures titled as a coined name followed by a plain description in parentheses | 43 creatures in 10 families | The coined name is the gate's test (below) |
+| Families of peoples (ancestries and other humanoid kinds, each creature named as the people plus a role) | about 27 families | Kept where the book writes the people word in lowercase, as the rules-core ancestries are; otherwise renamed or dropped |
+| A benefit section of religious shape | 1 | Dropped: no deity content |
+| Language names in every stat block's languages line | one line per stat block | Coined planar and underground languages, and languages named for places, are dropped (the user's rule) |
+
+**How the gate decides.** The book's own capitalization decides, never a memory of the setting.
+- **A kind.** A name word the book writes in lowercase mid-sentence at least three times. The common-word hashes are worked out for `mc` as they were for `pc`.
+- **A proper noun.** A name word the book only ever capitalizes mid-sentence. It goes on the review list.
+- **The reviewer's choice.** For a proper noun the reviewer chooses rename or drop, never keep:
+  - **Rename** to the plain description where the book gives one. This is a rename row keyed by `entryHash`.
+  - **Drop** where the description is itself coined. This is a `drop-entry` row keyed by `entryHash`, and the name stays on the denylist.
+
+### How the gates scale to this book
+
+- **Redaction rows.** The player book needed 602 rows for 2,428 entries. The monster book's lore is read past, so its rows are about names inside the mechanics. The estimate is 200 to 400 rows.
+- **Languages need a filter, not rows.** Every stat block has a languages line. Rather than a row for each creature, the parser keeps only the names of shipped `language` entries and counts the rest. This is a gate code change, in MC-2.
+- **The denylist across books.** `--fresh` refuses whenever the take-list has rows of another book (`RefuseFreshWithOtherBooks`). Once the first `mc` row lands, neither book could be regenerated from scratch.
+  - **Proposal:** one set of hash files per book (`degrees-denylist-mc.sha256` and its pairs, common and phrases files), read together by the tests. `--fresh` then regenerates only its own book's files.
+  - This is a gate code change, in MC-2, before m6.
+- **Left-out text inside taken ranges.** Family lore is read past and hashed, as ancestry lore is. The lore says the creatures' names, so the names the stat blocks ship would be hashed and the pack would fail.
+  - **Fix:** the names of the shipped entries (after renames) are left off the word and pair denylists, as title words are today. The exception is a name a drop row reserves: `NeverDropped` keeps it.
+  - This is a gate code change, in MC-2.
+- **Allowlist.** Shipped entry names are allowed already. The new game terms are few: the stat block labels, and ability names that are entries. Waivers are reviewed in each batch.
+- **Across books.** A word that the player book's left-out text hashed may be a creature name here. A waiver is added only when the monster book writes the word in lowercase (a kind), never for a name.
+- **The pack test.** `ExpectedGeneratedPacks` in `DegreesRedactionTests` gains `rules-creatures`.
+
+### Proposed PR batches
+
+| Batch | Where it runs | What | Size |
+|---|---|---|---|
+| **MC-1:** the type and the card (no import) | anywhere: it needs no PDF | The creature type reshape, `CreatureCard` (en, ru, he), the homebrew creatures checked against the new fields, and tests with invented creatures. MonsterCard and srd5e are untouched. | M (about 1,000 to 1,500 lines with tests) |
+| **MC-2:** the parser, the gates and the glossary | local | The gate changes (per-book hash files, shipped names left off the denylist, the language filter); the `statblocks` parser; rows m1 to m5; elite and weak, with numbers read from the text; the `rules-creatures` pack, with its manifest, credit and LEGAL.md paragraph; and letters A to D (about 144 stat blocks) as the parser's proving range | L |
+| **MC-3:** letters E to N | local | About 143 stat blocks, with rows, redactions and review | M |
+| **MC-4:** letters O to Z | local | About 146 stat blocks. Also the level-table and type-table cross-check over the whole book, and `degrees denylist --book mc --fresh` | M |
+
+### Risks
+
+- **Title lines.** The parser depends on reading the 436 rejected header lines as title lines. A title that wraps, or a level cell set apart from its name, would lose a stat block. The level-table count catches this.
+- **Page layout.** There are several stat blocks on a page, art on many pages, and stat blocks that cross columns or pages.
+- **Spells from other books.** A spell named in a spellcasting section that rules-core does not hold stays text. The count of such names is reported.
+- **Riders.** Strike riders name abilities. A link that resolves to no ability fails the run.
+- **Templates.** The template sections restate abilities. Taken as rules, they may repeat ability text (Q6).
+- **Load time.** The pack is about 440 entries larger, so the loader and the tests take longer.
+- **Review burden.** An estimated 60 to 80 names will be flagged for rename or drop.
+- **Recall.** No agent fills a missing number from memory. `--check` and the count gates catch a hand edit.
+- **Id clashes across packs.** Traits, rituals and languages that rules-core already holds share their ids. The id-clash tests cover this.
+- **Estimates.** The bookmark-based counts in this section are estimates. The first parser run replaces them.
+
+### Questions for the user
+
+1. **Elite and weak.** A generic `sheetRules.adjustments` setting in `system.yaml` (recommended), with `rules.js` only for the hit point bands if they cannot be data? Or all of it in `rules.js`?
+2. **Unique beings with personal names (3, plus 1 personification).** Drop them (recommended), or keep each as a generic creature under a new name of ours?
+3. **The family named after an organization (4 creatures).** Drop it, or rename it to a plain description?
+4. **Coined name with a plain description.** When the gate flags the coined name, should the creature ship under the plain description (recommended), or be dropped?
+5. **The languages line.** Keep only shipped language links and drop the rest silently (recommended), or also note "and N other languages" on the card?
+6. **The template sections (8) and ability lists.** Take them as `rule` entries, so a GM can build a creature from them (recommended)? And the 5 item, hazard and poison sections: take them as items or hazards, or drop them?
+7. **Universal abilities.** A new `creature-ability` type (links from stat blocks, a Library filter), or `rule` entries?
+8. **Rituals.** Take only those not already in rules-core?
+9. **Descriptions.** Imported creatures have no description, because lore is dropped. Is that right?
+10. **Visibility.** Should `rules-creatures` be active by default? Should the three homebrew creatures stay visible beside it?
+11. **Gate code.** Approve per-book hash files and leaving shipped names off the denylist (MC-2)?
