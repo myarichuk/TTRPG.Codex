@@ -555,7 +555,7 @@ public class FourDegreesProgressionTests(ITestOutputHelper output) : IAsyncLifet
     [Fact]
     public void TheBackgroundsSkillFeat_IsAGrantIntoTheSkillFeats_ThatTakesNoSlot()
     {
-        Assert.Equal("student-of-the-canon", Entry("background", "acolyte").Properties["skillFeat"]);
+        Assert.Equal(new[] { "student-of-the-canon" }, ((IEnumerable<object>)Entry("background", "acolyte").Properties["skillFeat"]).Select(o => o.ToString()));
         var sheet = Character("acolyte", "fighter-class", 1);
 
         var evaluation = Engine().Recompute(sheet);
@@ -570,13 +570,13 @@ public class FourDegreesProgressionTests(ITestOutputHelper output) : IAsyncLifet
         sheet["background"] = "criminal";
         Engine().Recompute(sheet);
         Assert.DoesNotContain("student-of-the-canon", SheetRuleEngine.RawList(sheet, "skillFeats"));
-        Assert.Equal(new[] { (string)Entry("background", "criminal").Properties["skillFeat"] }, SheetRuleEngine.RawList(sheet, "skillFeats"));
+        Assert.Equal(((IEnumerable<object>)Entry("background", "criminal").Properties["skillFeat"]).Select(o => o.ToString()), SheetRuleEngine.RawList(sheet, "skillFeats"));
     }
 
     [Fact]
     public void ABackgroundFeatTheSkillPickDecides_IsAWarningUntilThePickIsMade_ThenGoesWithTheSkill()
     {
-        Assert.Equal("cat-fall|quick-jump", Entry("background", "martial-disciple").Properties["skillFeat"]);
+        Assert.Equal(new[] { "cat-fall", "quick-jump" }, ((IEnumerable<object>)Entry("background", "martial-disciple").Properties["skillFeat"]).Select(o => o.ToString()));
         Assert.Equal("acrobatics|athletics", ((IEnumerable<object>)Entry("background", "martial-disciple").Properties["skills"]).Single());
         var engine = Engine();
         var sheet = Character("martial-disciple", "fighter-class", 1, engine);

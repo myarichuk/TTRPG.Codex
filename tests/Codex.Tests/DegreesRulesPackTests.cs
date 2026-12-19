@@ -321,7 +321,11 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(9, backgrounds.Count(b => Regex.IsMatch((string)b.Properties["lore"], "^(related|for the)")));
 
         // The skill feat: every id (35 different, one background grants one of two by the skill chosen) is a feat of the pack.
-        var granted = backgrounds.SelectMany(b => ((string)b.Properties["skillFeat"]).Split('|')).ToList();
+        // The field is a list of references to feats (one id, two for the background the skill chosen decides), and no marker of the importer is left in it.
+        Assert.All(backgrounds, b => Assert.InRange(Words(b, "skillFeat").Length, 1, 2));
+        Assert.Equal(new[] { "martial-disciple" }, backgrounds.Where(b => Words(b, "skillFeat").Length == 2).Select(b => b.Id));
+        var granted = backgrounds.SelectMany(b => Words(b, "skillFeat")).ToList();
+        Assert.DoesNotContain(granted, id => id.Contains('@') || id.Contains('|'));
         Assert.Equal(41, granted.Count);
         Assert.Equal(35, granted.Distinct().Count());
         Assert.All(granted, id => Assert.Contains(id, feats));
@@ -329,6 +333,48 @@ public class DegreesRulesPackTests : IAsyncLifetime
         // The introduction of the section is a rule of its own category.
         var intro = Entries("rule", PackId).Single(r => r.Id == "backgrounds");
         Assert.Equal("Backgrounds", intro.Properties["category"]);
+    }
+
+    /// <summary>The price, income, service, formula and cost-of-living tables (and the table of armor materials) are markdown tables inside their rule entries: a header row, a separator and one row to a line, in the book's columns. The Library draws them as tables.</summary>
+    [Theory]
+    [InlineData("cost-of-living", 4, 4, "3,1,1,1", true)]
+    [InlineData("formulas", 4, 11, "2,2,2,2", true)]
+    [InlineData("spellcasting-services", 4, 5, "2,1,2,1", true)]
+    [InlineData("services", 4, 22, "1,1,1,1", false)]
+    [InlineData("animals", 3, 14, "1,4,2", true)]
+    [InlineData("income-earned", 6, 22, "2,1,1,1,1,1", false)]
+    [InlineData("damaging-armor", 5, 3, "1,1,1,1,1", false)]
+    public void ThePriceAndServiceTables_AreMarkdownTables_WithTheirColumnsAndRows(string id, int columns, int rows, string headerWords, bool footnote)
+    {
+        var rule = Entries("rule", PackId).Single(r => r.Id == id);
+        var lines = rule.Description.Split('\n').Select(l => l.Trim()).ToList();
+        var table = lines.Where(l => l.StartsWith('|')).ToList();
+
+        Assert.Equal(rows + 2, table.Count); // the header, the separator and the rows
+        Assert.All(table, l => Assert.Equal(columns, l.Trim('|').Split('|').Length));
+        Assert.Matches(@"^\|( --- \|){" + columns + "}$", table[1]);
+        Assert.DoesNotContain(table, l => l.Contains("||"));
+
+        // The header has the book's columns: the number of words in each heading, and none empty.
+        Assert.Equal(headerWords, string.Join(',', table[0].Trim('|').Split('|').Select(c => c.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length)));
+
+        // The table is one run of lines (nothing between its rows), and a footnote, where the book prints one, comes after it.
+        var first = lines.IndexOf(table[0]);
+        Assert.Equal(table, lines.Skip(first).Take(table.Count));
+        var note = lines.FindIndex(l => l.StartsWith('*'));
+        if (footnote) Assert.True(note > first + table.Count - 1, "the footnote sits after the table");
+        else Assert.True(note < 0 || note > first + table.Count - 1);
+    }
+
+    /// <summary>The Library's renderer turns one of these tables into an HTML table, with a header row and the rows (an empty cell is a space between bars).</summary>
+    [Fact]
+    public void ATableOfThePack_IsDrawnAsAnHtmlTable()
+    {
+        var html = Codex.Rules.TextFormatting.ToHtml(Entries("rule", PackId).Single(r => r.Id == "services").Description);
+
+        Assert.Contains("<table", html);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "<th scope").Count);
+        Assert.Equal(22, System.Text.RegularExpressions.Regex.Matches(html, "<tr").Count - 1);
     }
 
     /// <summary>The languages (chapter 7b): the section's own rules and the sign language, as rules of the category Languages; the regional languages and the tables of language names are left out, so no entry is a language (the ancestries' fixed languages stay the lowercase words of their `languages` field).</summary>
@@ -768,9 +814,9 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(Gear + "Alchemical Gear > Alchemical Tools", gear.Single(g => g.Id == "glow-rod").Source);
         Assert.Equal(new[] { Gear + "Assistive Items" }, gear.Where(g => Text(g, "kind") == "assistive").Select(g => g.Source!).Distinct());
         Assert.Equal(new[] { Gear + "Animals > Barding" }, gear.Where(g => Text(g, "kind") == "barding").Select(g => g.Source!).Distinct());
-        Assert.Contains("Item Level Formula Price", rules.Single(r => r.Id == "formulas").Description);
-        Assert.Contains("1st 3 gp 6th 160 gp", rules.Single(r => r.Id == "spellcasting-services").Description);
-        Assert.Contains("Ship 6 cp", rules.Single(r => r.Id == "services").Description); // a row named in plain words (its first word is on a redaction row elsewhere)
+        Assert.Contains("| Item Level | Formula Price | Item Level | Formula Price |", rules.Single(r => r.Id == "formulas").Description);
+        Assert.Contains("| 1st | 3 gp | 6th | 160 gp |", rules.Single(r => r.Id == "spellcasting-services").Description);
+        Assert.Contains("| Ship | 6 cp | | |", rules.Single(r => r.Id == "services").Description); // a row named in plain words (its first word is on a redaction row elsewhere)
         Assert.DoesNotContain("Golarion", string.Join(' ', rules.Select(r => r.Description)));
     }
 

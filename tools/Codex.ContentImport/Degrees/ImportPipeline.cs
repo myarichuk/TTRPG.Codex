@@ -241,7 +241,7 @@ public static partial class ImportPipeline
         return plural ? parts.Select(p => "=" + p) : parts;
     }
 
-    public static PipelineOutput Run(BlocksResult blocks, IReadOnlyList<SpineNode> spine, IReadOnlyList<TakeRow> rows, RedactionTable redactions, string book, IReadOnlyDictionary<string, string>? shippedIds = null)
+    public static PipelineOutput Run(BlocksResult blocks, IReadOnlyList<SpineNode> spine, IReadOnlyList<TakeRow> rows, RedactionTable redactions, string book, IReadOnlyDictionary<string, string>? shippedIds = null, bool leaveBackgroundFeatNames = false)
     {
         var ranges = TakeStage.Resolve(spine, blocks, rows);
         CheckEntryCounts(spine, blocks, ranges);
@@ -357,6 +357,7 @@ public static partial class ImportPipeline
 
         // A class's grants by name become grants by id, now that every id is final.
         var named = ResolveGrantNames(final);
+        ResolveBackgroundFeats(final, leaveBackgroundFeatNames);
         var curriculum = CheckCurriculum(final);
         return new PipelineOutput(ranges, parsed, final, report, ReportRows(blocks, spine, rows, redactions, book, parsed, final, ranges)) { GrantsByName = named, Curriculum = curriculum };
     }

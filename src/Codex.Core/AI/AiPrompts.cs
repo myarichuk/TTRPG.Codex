@@ -101,7 +101,8 @@ public sealed record LevelUpRequest(
 
 /// <summary>A field the model fills, described the way a prompt lists it. <paramref name="Hint"/> is the field's own help text.
 /// <paramref name="RowsNeedName"/>: for a Collection, a row with no "name" is dropped (the default); false where the rows have no name (a hazard's level bands), and any row with something in it stays.</summary>
-public sealed record FieldSpec(string Key, string Label, string Type, IReadOnlyList<string>? Options, double? Min, double? Max, string? Hint = null, bool RowsNeedName = true);
+public sealed record FieldSpec(string Key, string Label, string Type, IReadOnlyList<string>? Options, double? Min, double? Max, string? Hint = null, bool RowsNeedName = true,
+    bool Multiple = false, Func<string, string?>? ExistingId = null);
 
 /// <summary>The character the model is asked to make from a concept.</summary>
 /// <param name="Equipment">The items a sheet may carry, or null when the system has no inventory (the reply then has no equipment).</param>

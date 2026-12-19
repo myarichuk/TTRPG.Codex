@@ -276,13 +276,16 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
                 continue;
             }
 
+            // The model is offered the first 80 entries of a reference's type; any other id the type has is accepted too (ExistingId).
+            var all = field.Type == FieldType.EntityReference && field.TargetEntityType != null ? await optionsFor(field.TargetEntityType) : null;
             IReadOnlyList<string>? options = field.Type switch
             {
                 FieldType.Dropdown => field.Options ?? new List<string>(),
-                FieldType.EntityReference when field.TargetEntityType != null => (await optionsFor(field.TargetEntityType)).Take(80).Select(o => $"{o.Id} ({o.Name})").ToList(),
+                FieldType.EntityReference when all != null => all.Take(80).Select(o => $"{o.Id} ({o.Name})").ToList(),
                 _ => null
             };
-            fields.Add(new FieldSpec(field.Key, field.Label, field.Type.ToString(), options, field.Min, field.Max));
+            Func<string, string?>? existing = all == null ? null : id => all.Where(o => string.Equals(o.Id, id, StringComparison.OrdinalIgnoreCase)).Select(o => o.Id).FirstOrDefault();
+            fields.Add(new FieldSpec(field.Key, field.Label, field.Type.ToString(), options, field.Min, field.Max, Multiple: field.Multiple, ExistingId: existing));
         }
 
         var inventory = itemsFor == null ? null : system?.SheetRules?.Inventory;

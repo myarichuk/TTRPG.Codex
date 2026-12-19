@@ -360,7 +360,7 @@ public static partial class EntriesStage
             return new List<ParsedEntry>();
         }
 
-        var reader = new BodyReader(entry, compounds, false, range.Row.TableRows, null, range.Row.Subheadings, range.Row.ProseBoxes);
+        var reader = new BodyReader(entry, compounds, false, range.Row.TableRows, null, range.Row.Subheadings, range.Row.ProseBoxes) { TableHeaders = range.Row.TableHeaders.Count > 0 ? range.Row.TableHeaders : null };
         var skipping = false;
         var boxesLast = new List<Block>();
         var boxOpen = false;
@@ -841,7 +841,7 @@ public static partial class EntriesStage
 
         BodyReader NewReader(ParsedEntry entry, bool runOn)
         {
-            var made = new BodyReader(entry, compounds, runOn, row.TableRows);
+            var made = new BodyReader(entry, compounds, runOn, row.TableRows) { TableHeaders = row.TableHeaders.Count > 0 ? row.TableHeaders : null };
             readers.Add(made);
             return made;
         }
@@ -1335,7 +1335,104 @@ public static partial class EntriesStage
             }
         }
 
+        /// <summary>The tables of this entry's row that are written as markdown (see <see cref="TakeRow.TableHeaders"/>): entry id to the number of header lines. Null for a reader that converts none.</summary>
+        public Dictionary<string, TableSpec>? TableHeaders { get; init; }
+
+        private bool _tableOpen;
+        private bool _tableDone;
+        private int _tableSegments;
+        private readonly List<MarkdownTables.TableLine> _tableLines = new();
+
         private void ReadBlock(Block block)
+        {
+            if (TableHeaders != null && ReadTableBlock(block))
+            {
+                return;
+            }
+
+            ReadText(block);
+        }
+
+        /// <summary>
+        /// A block of an entry that has a table to convert: the table starts at the first line with two or more cells (and the short label lines right above it, which belong to a stacked header), takes
+        /// every body block that follows, and ends at a line that starts with an asterisk (a note, read as text after the table) or at a block of another role. The text before the table in the same block is read as
+        /// it always was.
+        /// </summary>
+        private bool ReadTableBlock(Block block)
+        {
+            if (_tableDone || !TableHeaders!.TryGetValue(_entry.Id, out var spec))
+            {
+                return false;
+            }
+
+            var headerLines = spec.Lines;
+            if (block.Role != "body" || block.Info is not { } info || info.Count != block.Lines.Count)
+            {
+                if (_tableOpen)
+                {
+                    CloseTable(headerLines);
+                }
+
+                return false;
+            }
+
+            var from = 0;
+            if (!_tableOpen)
+            {
+                var first = info.FindIndex(i => i.Cells != null);
+                if (first < 0)
+                {
+                    return false;
+                }
+
+                from = first - spec.Before;
+                if (from < 0 || info.Skip(from).Take(spec.Before).Any(i => i.Cells != null))
+                {
+                    throw new DegreesException($"The table of entry {_entry.Id} has {spec.Before} header line(s) before its first row of cells, and the block has fewer, or they have cells.");
+                }
+
+                if (from > 0)
+                {
+                    ReadText(block with { Lines = block.Lines.Take(from).ToList(), Info = info.Take(from).ToList() });
+                }
+
+                _tableOpen = true;
+            }
+
+            for (var i = from; i < block.Lines.Count; i++)
+            {
+                if (block.Lines[i].TrimStart().StartsWith('*'))
+                {
+                    CloseTable(headerLines);
+                    ReadText(block with { Lines = block.Lines.Skip(i).ToList(), Info = info.Skip(i).ToList() });
+                    return true;
+                }
+
+                _tableLines.Add(new MarkdownTables.TableLine(block.Lines[i], info[i], _tableSegments));
+            }
+
+            _tableSegments++;
+
+            _previousShort = true;
+            _previousPlace = (block.Page, block.Column);
+            return true;
+        }
+
+        private void CloseTable(int headerLines)
+        {
+            _tableOpen = false;
+            _tableDone = true;
+            foreach (var line in MarkdownTables.Build(_entry.Id, _tableLines, headerLines))
+            {
+                Start(string.Empty);
+                Append(line);
+            }
+
+            _tableLines.Clear();
+            _previousShort = true;
+        }
+
+        private void ReadText(Block block)
         {
             if (block.Role == "table" && block.Rows != null)
             {
@@ -1578,6 +1675,16 @@ public static partial class EntriesStage
 
         public void Finish()
         {
+            if (_tableOpen)
+            {
+                CloseTable(TableHeaders![_entry.Id].Lines);
+            }
+
+            if (TableHeaders != null && TableHeaders.ContainsKey(_entry.Id) && !_tableDone)
+            {
+                throw new DegreesException($"Entry {_entry.Id} names a table to convert (tableHeaders) and the reader found none in its text.");
+            }
+
             if (_stat != null)
             {
                 SplitRitualLabels();

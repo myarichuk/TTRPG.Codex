@@ -332,7 +332,7 @@ public static partial class EntriesStage
 
     private static string Quoted(string text) => "\"" + text + "\"";
 
-    private static string FlowList(IEnumerable<string> items) => "[" + string.Join(", ", items.Select(Quoted)) + "]";
+    internal static string FlowList(IEnumerable<string> items) => "[" + string.Join(", ", items.Select(Quoted)) + "]";
 
     /// <summary>
     /// The <c>ancestries</c> parser: one ancestry's whole range (its lore, its heritages, its ancestry feats and its statistics box) into an <c>ancestry</c> entry, <c>heritage</c> entries and <c>feat</c>

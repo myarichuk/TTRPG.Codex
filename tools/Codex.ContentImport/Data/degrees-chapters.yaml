@@ -12,6 +12,9 @@
 #   leadName  (actions parser) the name, in our own words, of the one rule made from the range's prose before its first heading
 #   tailFromHeader  (rules parser) the range ends at the first heading in the block-header font; what follows in the section (overview tables) is read past
 #   tableRows       a block of mostly multi-cell lines, or one that opens with a bold label line, is a table the extraction did not rebuild: one row to a line
+#   tableHeaders    (rules and actions rows) the tables of the row's entries that are written as markdown tables: the entry's id (the slug of its name), `lines` (the number of header lines the table has; a header set in two
+#                   lines, one above the other, is one row of cells) and `before` (how many of them come before the first line that has two or more cells). Only the named tables are converted; the cells are fitted to the
+#                   columns the data rows have (or, for a table with no gaps to cut cells by, to its header's words), and a row that does not fit fails the run
 #   spelllists (parser) the four spell lists of the spells chapter: read past, no entry; the (name, rank) pairs on them are the independent count of the spells
 #   levelWord (entries parser) a header ends in the type's word and a number; `spell|cantrip` gives several words, and the one found is the entry's kind
 #   boxes / readPastBoxes (entries row with a level word) a heading in the header font that has no entry's shape starts a box among the entries: each named title becomes a rule entry (the row's category),
@@ -186,6 +189,9 @@ rows:
     approved: true
     tableRows: true
     countsDiffer: Two jumps have an action icon and no trait line, and the actions that take no set number of actions (exploration, downtime and the like) have no action icon (some have exploration or downtime for a trait, some neither), so the headings, trait lines and icons are counted three ways that differ by those; every heading has an icon or a trait line, or it would not be a heading.
+    # The income table is a markdown table; its header is two lines (a label above the first column's heading).
+    tableHeaders:
+      income-earned: { lines: 2, before: 1 }
     paths:
       - ["Chapter 4: Skills", General Skill Actions]
   - chapter: skills
@@ -409,6 +415,9 @@ rows:
     artLabels: true
     # The damaging armor box is a table whose cells wrap; read as the body of a rule is, a wrapped cell joins its row.
     bodySidebars: [Damaging Armor]
+    # ... and it is written as a markdown table (the header was read as the end of the sentence before it).
+    tableHeaders:
+      damaging-armor: { lines: 1, before: 1 }
     sidebars:
       - ["Chapter 6: Equipment", Armor, "Sidebars: Materials & Damaging Armor", Materials]
       - ["Chapter 6: Equipment", Armor, "Sidebars: Materials & Damaging Armor", Damaging Armor]
@@ -544,6 +553,13 @@ rows:
     approved: true
     tableRows: true
     subheadings: true
+    # The price tables are written as markdown tables (one header line each); the entry ids are the slugs of the sections' names.
+    tableHeaders:
+      animals: { lines: 2 }
+      cost-of-living: { lines: 1 }
+      formulas: { lines: 1 }
+      services: { lines: 1 }
+      spellcasting-services: { lines: 1 }
     # The section under the services is called Spellcasting, as the spells chapter's introduction is.
     entryNames:
       Spellcasting: Spellcasting Services

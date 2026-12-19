@@ -171,6 +171,68 @@ public static partial class ImportPipeline
         return (resolved, left);
     }
 
+    /// <summary>
+    /// Replaces the feat names a background's <c>skillFeat</c> holds (<see cref="EntriesStage.GrantToken"/>, written as a list of markers) by the final ids of the feats they name, so the field is a list of references.
+    /// A name is matched by its slug among the feats; a name that more than one feat has (the class feats of several classes) is the one with the skill trait. A name that matches no feat, or more than one, fails the run.
+    /// Returns the number of ids written.
+    /// </summary>
+    public static int ResolveBackgroundFeats(List<FinalEntry> final, bool leaveNames = false)
+    {
+        var feats = final.Where(e => e.Type == "feat").GroupBy(e => EntriesStage.Slug(e.Name)).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+        // Only a test's synthetic book (backgrounds and no feats) opts out, by saying so; the names then stay as the markers the parser wrote, which is no pack file. Every other run fails on a background that still holds one.
+        if (leaveNames)
+        {
+            return 0;
+        }
+
+        var written = 0;
+        var problems = new List<string>();
+        foreach (var background in final.Where(e => e.Type == "background"))
+        {
+            var at = background.Raw.FindIndex(r => r.Label == "skillFeat");
+            if (at < 0)
+            {
+                problems.Add($"{background.Id}: no skill feat");
+                continue;
+            }
+
+            var ids = new List<string>();
+            foreach (Match token in EntriesStage.GrantToken.Matches(background.Raw[at].Text))
+            {
+                var slug = EntriesStage.Slug(token.Groups["name"].Value);
+                var found = feats.TryGetValue(slug, out var candidates) ? candidates : new List<FinalEntry>();
+                if (found.Count > 1)
+                {
+                    found = found.Where(f => f.Traits.Contains("skill")).ToList();
+                }
+
+                if (token.Groups["kind"].Value != "feat" || found.Count != 1)
+                {
+                    problems.Add($"{background.Id}: {token.Groups["kind"].Value}:{slug} matches {found.Count} entries");
+                    continue;
+                }
+
+                ids.Add(found[0].Id);
+            }
+
+            if (ids.Count == 0 || ids.Count != EntriesStage.GrantToken.Matches(background.Raw[at].Text).Count)
+            {
+                problems.Add($"{background.Id}: a skill feat that did not resolve");
+                continue;
+            }
+
+            background.Raw[at] = new LabelledText("skillFeat", EntriesStage.FlowList(ids));
+            written += ids.Count;
+        }
+
+        if (problems.Count > 0)
+        {
+            throw new DegreesException("A background's skill feat names no single feat of the pack: " + string.Join("; ", problems.Take(8)) + (problems.Count > 8 ? $"; and {problems.Count - 8} more" : string.Empty));
+        }
+
+        return written;
+    }
+
     private static readonly Regex CurriculumSegment = new(@"^(?<rank>cantrips|\d{1,2}(?:st|nd|rd|th)):\s*(?<names>.+)$", RegexOptions.CultureInvariant);
 
     /// <summary>

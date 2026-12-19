@@ -168,22 +168,22 @@
     Most animals panic in battle unless specifically trained otherwise. When combat begins, they become frightened 4 and fleeing as long as they're frightened. If you successfully Command your Animal using Nature, you can keep it from fleeing, though this doesn't remove its frightened condition. If the animal is attacked or damaged, it returns to frightened 4 and fleeing, with the same exceptions.
     Warhorses and warponies are combat trained. They don't become frightened or fleeing during encounters in this way.
     Animals
-    Rental Price* Purchase
-    Animal (per day) Price
-    Bird
-    Messenger raven 8 cp per day 4 gp
-    Hunting eagle 8 sp per day 8 gp
-    Dog
-    Guard dog 1 cp per day 2 sp
-    Service dog 6 cp per day 4 gp
-    Riding dog 6 cp per day 4 gp
-    Horse
-    Riding horse 1 sp per day 8 gp
-    Warhorse 1 gp per day 30 gp (level 2)
-    Pack animal 2 cp per day 2 gp
-    Pony
-    Riding pony 8 cp per day 7 gp
-    Warpony 8 sp per day 24 gp (level 2)
+    | Animal | Rental Price* (per day) | Purchase Price |
+    | --- | --- | --- |
+    | Bird | | |
+    | Messenger raven | 8 cp per day | 4 gp |
+    | Hunting eagle | 8 sp per day | 8 gp |
+    | Dog | | |
+    | Guard dog | 1 cp per day | 2 sp |
+    | Service dog | 6 cp per day | 4 gp |
+    | Riding dog | 6 cp per day | 4 gp |
+    | Horse | | |
+    | Riding horse | 1 sp per day | 8 gp |
+    | Warhorse | 1 gp per day | 30 gp (level 2) |
+    | Pack animal | 2 cp per day | 2 gp |
+    | Pony | | |
+    | Riding pony | 8 cp per day | 7 gp |
+    | Warpony | 8 sp per day | 24 gp (level 2) |
     * Might require a deposit equal to the purchase Price.
   properties:
     category: "Equipment"
@@ -762,11 +762,12 @@
   description: |-
     Cost of living provides a total cost to covers room and board, dues, taxes, and other fees. You typically need to track and pay for your cost of living only during downtime.
     Cost of Living
-    Standard of Living Week Month Year
-    Subsistence* 4 sp 2 gp 24 gp
-    Comfortable 1 gp 4 gp 52 gp
-    Fine 30 gp 130 gp 1,600 gp
-    Extravagant 100 gp 430 gp 5,200 gp
+    | Standard of Living | Week | Month | Year |
+    | --- | --- | --- | --- |
+    | Subsistence* | 4 sp | 2 gp | 24 gp |
+    | Comfortable | 1 gp | 4 gp | 52 gp |
+    | Fine | 30 gp | 130 gp | 1,600 gp |
+    | Extravagant | 100 gp | 430 gp | 5,200 gp |
     * You can attempt to Subsist using Society or Survival
     for free.
   properties:
@@ -968,10 +969,12 @@
   name: "Damaging Armor"
   source: "pc > Chapter 6: Equipment > Armor > Sidebars: Materials & Damaging Armor > Damaging Armor"
   description: |-
-    Your armor's statistics are based on the material it's predominantly made from. It's not likely your armor will take damage, as explained in Item Damage. Material Hardness HP BT Armors
-    Cloth 1 4 2 Explorer's clothing, padded armor
-    Leather 4 16 8 Hide, leather, studded leather
-    Metal 9 36 18 Breastplate, chain mail, chain shirt, full plate, half plate, scale mail, splint mail
+    Your armor's statistics are based on the material it's predominantly made from. It's not likely your armor will take damage, as explained in Item Damage.
+    | Material | Hardness | HP | BT | Armors |
+    | --- | --- | --- | --- | --- |
+    | Cloth | 1 | 4 | 2 | Explorer's clothing, padded armor |
+    | Leather | 4 | 16 | 8 | Hide, leather, studded leather |
+    | Metal | 9 | 36 | 18 | Breastplate, chain mail, chain shirt, full plate, half plate, scale mail, splint mail |
   properties:
     category: "Equipment"
 - id: "darkness-and-light"
@@ -1452,20 +1455,20 @@
     For the Price listed on the table, you can buy a common formula or pay an NPC to let you copy their formula. A purchased formula is typically a schematic on rolled-up parchment of light Bulk. You can copy a formula into your formula book in 1 hour.
     If you have a formula, you can Craft a copy of it using the Crafting skill. You can also Craft a formula by reverse-engineering it from an item you possess. Use the formula's Price and the item's Craft DC. You must meet any requirements to Craft the item, except you don't need to have access to the item or meet any special Craft Requirements listed in the item's stat block unless the GM determines otherwise.
     Formulas
-    Item Level Formula Price Item Level Formula Price
-    0* 5 sp 11 70 gp
-    1 1 gp 12 100 gp
-    2 2 gp 13 150 gp
-    3 3 gp 14 225 gp
-    4 5 gp 15 325 gp
-    5 8 gp 16 500 gp
-    6 13 gp 17 750 gp
-    7 18 gp 18 1,200 gp
-    8 25 gp 19 2,000 gp
-    9 35 gp 20 3,500 gp
-    10 50 gp
-    * Formulas for all 0-level common items from this chapter
-    can be purchased collectively in a basic crafter's book.
+    | Item Level | Formula Price | Item Level | Formula Price |
+    | --- | --- | --- | --- |
+    | 0* | 5 sp | 11 | 70 gp |
+    | 1 | 1 gp | 12 | 100 gp |
+    | 2 | 2 gp | 13 | 150 gp |
+    | 3 | 3 gp | 14 | 225 gp |
+    | 4 | 5 gp | 15 | 325 gp |
+    | 5 | 8 gp | 16 | 500 gp |
+    | 6 | 13 gp | 17 | 750 gp |
+    | 7 | 18 gp | 18 | 1,200 gp |
+    | 8 | 25 gp | 19 | 2,000 gp |
+    | 9 | 35 gp | 20 | 3,500 gp |
+    | 10 | 50 gp | | |
+    * Formulas for all 0-level common items from this chapter can be purchased collectively in a basic crafter's book.
   properties:
     category: "Equipment"
 - id: "fortune-and-misfortune"
@@ -1698,31 +1701,30 @@
   name: "Income Earned"
   source: "pc > Chapter 4: Skills > General Skill Actions"
   description: |-
-    Task
-    Level Failure Trained Expert Master Legendary
-    0 1 cp 5 cp 5 cp 5 cp 5 cp
-    1 2 cp 2 sp 2 sp 2 sp 2 sp
-    2 4 cp 3 sp 3 sp 3 sp 3 sp
-    3 8 cp 5 sp 5 sp 5 sp 5 sp
-    4 1 sp 7 sp 8 sp 8 sp 8 sp
-    5 2 sp 9 sp 1 gp 1 gp 1 gp
-    6 3 sp 1 gp, 5 sp 2 gp 2 gp 2 gp
-    7 4 sp 2 gp 2 gp, 5 sp 2 gp, 5 sp 2 gp, 5 sp
-    8 5 sp 2 gp, 5 sp 3 gp 3 gp 3 gp
-    9 6 sp 3 gp 4 gp 4 gp 4 gp
-    10 7 sp 4 gp 5 gp 6 gp 6 gp
-    11 8 sp 5 gp 6 gp 8 gp 8 gp
-    12 9 sp 6 gp 8 gp 10 gp 10 gp
-    13 1 gp 7 gp 10 gp 15 gp 15 gp
-    14 1 gp, 5 sp 8 gp 15 gp 20 gp 20 gp
-    15 2 gp 10 gp 20 gp 28 gp 28 gp
-    16 2 gp, 5 sp 13 gp 25 gp 36 gp 40 gp
-    17 3 gp 15 gp 30 gp 45 gp 55 gp
-    18 4 gp 20 gp 45 gp 70 gp 90 gp
-    19 6 gp 30 gp 60 gp 100 gp 130 gp
-    20 8 gp 40 gp 75 gp 150 gp 200 gp
-    20 — 50 gp 90 gp 175 gp 300 gp
-    (critical)
+    | Task Level | Failure | Trained | Expert | Master | Legendary |
+    | --- | --- | --- | --- | --- | --- |
+    | 0 | 1 cp | 5 cp | 5 cp | 5 cp | 5 cp |
+    | 1 | 2 cp | 2 sp | 2 sp | 2 sp | 2 sp |
+    | 2 | 4 cp | 3 sp | 3 sp | 3 sp | 3 sp |
+    | 3 | 8 cp | 5 sp | 5 sp | 5 sp | 5 sp |
+    | 4 | 1 sp | 7 sp | 8 sp | 8 sp | 8 sp |
+    | 5 | 2 sp | 9 sp | 1 gp | 1 gp | 1 gp |
+    | 6 | 3 sp | 1 gp, 5 sp | 2 gp | 2 gp | 2 gp |
+    | 7 | 4 sp | 2 gp | 2 gp, 5 sp | 2 gp, 5 sp | 2 gp, 5 sp |
+    | 8 | 5 sp | 2 gp, 5 sp | 3 gp | 3 gp | 3 gp |
+    | 9 | 6 sp | 3 gp | 4 gp | 4 gp | 4 gp |
+    | 10 | 7 sp | 4 gp | 5 gp | 6 gp | 6 gp |
+    | 11 | 8 sp | 5 gp | 6 gp | 8 gp | 8 gp |
+    | 12 | 9 sp | 6 gp | 8 gp | 10 gp | 10 gp |
+    | 13 | 1 gp | 7 gp | 10 gp | 15 gp | 15 gp |
+    | 14 | 1 gp, 5 sp | 8 gp | 15 gp | 20 gp | 20 gp |
+    | 15 | 2 gp | 10 gp | 20 gp | 28 gp | 28 gp |
+    | 16 | 2 gp, 5 sp | 13 gp | 25 gp | 36 gp | 40 gp |
+    | 17 | 3 gp | 15 gp | 30 gp | 45 gp | 55 gp |
+    | 18 | 4 gp | 20 gp | 45 gp | 70 gp | 90 gp |
+    | 19 | 6 gp | 30 gp | 60 gp | 100 gp | 130 gp |
+    | 20 | 8 gp | 40 gp | 75 gp | 150 gp | 200 gp |
+    | 20 (critical) | — | 50 gp | 90 gp | 175 gp | 300 gp |
   properties:
     category: "Skills"
 - id: "initial-proficiencies"
@@ -2563,29 +2565,30 @@
   description: |-
     The services listed on Basic Services and Cuisine describe expenditures that can come up during travels and time spent in settlements.
     Basic Services and Cuisine
-    Item Price Bulk Hands
-    Beverages
-    Mug of ale 1 cp L 1
-    Keg of ale 2 sp 2 2
-    Pot of coffee or tea 2 cp L 1
-    Bottle of wine 1 sp L 1
-    Bottle of fine wine 1 gp L 1
-    Lodging (1 day)
-    Floor space 3 cp
-    Bed (for 1) 1 sp
-    Private room (for 2) 8 sp
-    Extravagant suite (for 6) 10 gp
-    Meals
-    Poor meal 1 cp L 2
-    Square meal 3 cp L 2
-    Fine dining 1 gp L 2
-    Stabling (1 day) 2 cp
-    Toll at least 1 cp
-    Transportation (per 5 miles)
-    Caravan 3 cp
-    Carriage 2 sp
-    Ferry or riverboat 4 cp
-    Ship 6 cp
+    | Item | Price | Bulk | Hands |
+    | --- | --- | --- | --- |
+    | Beverages | | | |
+    | Mug of ale | 1 cp | L | 1 |
+    | Keg of ale | 2 sp | 2 | 2 |
+    | Pot of coffee or tea | 2 cp | L | 1 |
+    | Bottle of wine | 1 sp | L | 1 |
+    | Bottle of fine wine | 1 gp | L | 1 |
+    | Lodging (1 day) | | | |
+    | Floor space | 3 cp | | |
+    | Bed (for 1) | 1 sp | | |
+    | Private room (for 2) | 8 sp | | |
+    | Extravagant suite (for 6) | 10 gp | | |
+    | Meals | | | |
+    | Poor meal | 1 cp | L | 2 |
+    | Square meal | 3 cp | L | 2 |
+    | Fine dining | 1 gp | L | 2 |
+    | Stabling (1 day) | 2 cp | | |
+    | Toll | at least 1 cp | | |
+    | Transportation (per 5 miles) | | | |
+    | Caravan | 3 cp | | |
+    | Carriage | 2 sp | | |
+    | Ferry or riverboat | 4 cp | | |
+    | Ship | 6 cp | | |
   properties:
     category: "Equipment"
 - id: "setting-triggers"
@@ -2853,12 +2856,13 @@
   description: |-
     Spellcasting services are uncommon. Having a spell cast for you requires finding a spellcaster who knows and is willing to cast it. It's hard to find someone who can cast higher-rank spells, and uncommon spells typically cost at least 100% more, if you can find someone who knows them at all. Spells that take a long time to cast (over 1 minute) usually cost 25% more. You must pay any cost listed in the spell in addition to the Price on the table.
     Spellcasting Services
-    Spell Rank Price* Spell Rank Price*
-    1st 3 gp 6th 160 gp
-    2nd 7 gp 7th 360 gp
-    3rd 18 gp 8th 720 gp
-    4th 40 gp 9th 1,800 gp
-    5th 80 gp
+    | Spell Rank | Price* | Spell Rank | Price* |
+    | --- | --- | --- | --- |
+    | 1st | 3 gp | 6th | 160 gp |
+    | 2nd | 7 gp | 7th | 360 gp |
+    | 3rd | 18 gp | 8th | 720 gp |
+    | 4th | 40 gp | 9th | 1,800 gp |
+    | 5th | 80 gp | | |
     * Plus any cost required to cast the specific spell.
   properties:
     category: "Equipment"
