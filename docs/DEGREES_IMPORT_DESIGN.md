@@ -1162,6 +1162,13 @@ Tests: `FourDegreesSheetReadsPackTests` (engine, real pack entries) and `Backgro
 - **Pinned** in `DegreesRulesPackTests`: the nine languages by id and name (all common), the dropped ones by hash (15 rows, each still on the denylist, none the id or name of a kept language, no name in the test), the field and the type's folder, the new total; and in `SchemaFormReferenceListTests`, the pick list over old typed names (two spellings of one language are one, an unmatched name stays as typed, a pick stores ids).
 - **Not done:** an ancestry's `languages` are still the lowercase words of its box (`common`, `dwarven`, ...), copied into `ancestryLanguages` (a tag list): they are not linked to the `language` ids, since three of the nine ids carry a suffix and the words are not ids, so a link would be a name-to-id map of its own. The sheet does not check the number picked against `languagesToChoose`. The regional languages stay left out. The tables have no note (the parser reads one if there is: see above); the `manifest.yaml` description (hand-written) now says the pack holds the nine language entries.
 
+## Built (B11): the denylist regenerated
+
+**Built:** `degrees denylist --book pc --fresh` over the player book after leftovers batches 1 to 3, writing the four hash files beside `degrees-denylist.sha256`. The pack does not change (`degrees run --check` passes twice).
+- **Counts (before, after).** `degrees-denylist.sha256` 1,122 to 1,152 (30 added, 0 removed): words the left-out text makes that no earlier run had written. `degrees-pairs.sha256` 843, `degrees-common.sha256` 5,340 and `degrees-phrases.sha256` 32 are unchanged. The fresh review removed nothing from any file (0 waived, 0 since taken or common, 0 pairs of a title or a denied word): the regeneration that batch 1 left for this step found nothing to drop.
+- **Gates.** No gate flagged a word or a pair: no waiver and no allowlist line was added. The test filter `Degrees|ContentImport|FourDegrees` passes (1,382 tests).
+- Only the importer wrote the hash files; none was edited by hand.
+
 ## Built later: feat slots, skill increases and Lore
 
 Three settings of `system.yaml`, all generic and off for other systems (`skills.open`, `skills.backgroundFeat`, `progression`). Warnings only: nothing blocks a build. Tests: `FourDegreesProgressionTests` (engine, real pack entries) and `FourDegreesLoreAndSlotsComponentTests` (bUnit, en/ru/he).
