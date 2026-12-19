@@ -165,7 +165,7 @@ public static partial class ImportPipeline
 
         // The sidebars the take-list takes as rules: their titles' keys, so the blocks stage keeps them apart instead of dropping them.
         var takenSidebars = new Dictionary<int, IReadOnlySet<string>>();
-        foreach (var path in rows.SelectMany(r => r.Sidebars))
+        foreach (var path in rows.SelectMany(r => r.AllSidebars))
         {
             var (node, title) = ResolveSidebar(spine, path) ?? throw new DegreesException("A rules row names a sidebar path that is not one sidebar of the book.");
 
@@ -178,8 +178,17 @@ public static partial class ImportPipeline
             }
         }
 
+        // A title that two or more different bookmarks of the take-list share is found by its page as well.
+        var paged = rows.SelectMany(r => r.AllSidebars)
+            .Select(path => ResolveSidebar(spine, path) ?? throw new DegreesException("A rules row names a sidebar path that is not one sidebar of the book."))
+            .GroupBy(s => BlocksStage.SidebarTitleSet.Key(s.Title), StringComparer.Ordinal)
+            .Where(g => g.Select(s => s.Node.PageStart).Distinct().Count() > 1)
+            .Select(g => g.Key)
+            .ToHashSet(StringComparer.Ordinal);
+
         return new BlocksOptions
         {
+            PagedSidebarKeys = paged,
             TakenSidebarKeys = takenSidebars,
             MaxColumns = page => columns.GetValueOrDefault(page, 2),
             PinnedGutters = pinned,
@@ -254,6 +263,8 @@ public static partial class ImportPipeline
         CheckArchetypeCounts(spine, blocks, ranges, parsed);
         CheckActionCounts(spine, blocks, ranges, parsed);
         CheckSidebarDegrees(blocks, ranges, parsed);
+        CheckSidebarTraits(blocks, spine, ranges, parsed);
+        CheckRuleTraits(ranges, parsed);
         CheckSpellCounts(blocks, ranges, parsed);
         CheckSpellDegrees(blocks, ranges, parsed);
         CheckRankLists(blocks, ranges, parsed);
@@ -1186,7 +1197,7 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         var leftOut = LeftOutLines(blocks, ranges, planned);
         // A pair is NOT left off because the taken text says it too: the day a setting's name reaches a taken range, a regeneration must not silently remove its pair. A game pair that the
         // left-out text also capitalizes is waived by name in the waiver file, with its reason.
-        var game = ranges.SelectMany(r => r.Row.Paths.Concat(r.Row.Own)).SelectMany(p => p).SelectMany(PackWordCheck.CapitalPairs).ToHashSet();
+        var game = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).ToHashSet();
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         return leftOut.SelectMany(PackWordCheck.CapitalPairs).Concat(redactedPairs ?? Enumerable.Empty<(string, string)>()).Distinct()
             .Where(p => !game.Contains(p) && !denied.Contains(p.First) && !denied.Contains(p.Second) && !(waivers?.Contains(p.First + " " + p.Second) ?? false)) // a waiver line of two words waives that pair
@@ -1241,7 +1252,7 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         // A sidebar the take-list takes as a rule (TakeRow.Sidebars) is taken text, which its entry reads, so its pairs are no longer left out: the reviewer reads the taken sidebar, as the titles are read.
         var taken = (blocks.TakenSidebars ?? new Dictionary<string, List<Block>>()).Values.SelectMany(b => b).SelectMany(b => b.Lines).SelectMany(PackWordCheck.CapitalPairs);
-        var titles = ranges.SelectMany(r => r.Row.Paths.Concat(r.Row.Own)).SelectMany(p => p).SelectMany(PackWordCheck.CapitalPairs).Concat(taken);
+        var titles = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).Concat(taken);
         var withDenied = LeftOutLines(blocks, ranges, planned).SelectMany(PackWordCheck.CapitalPairs).Where(p => denied.Contains(p.First) || denied.Contains(p.Second));
         return titles.Concat(withDenied).Select(p => Denylist.PairHash(p.First, p.Second)).ToHashSet(StringComparer.Ordinal);
     }
@@ -1308,18 +1319,59 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         return waivers.Where(w => w.Contains(' ')).Select(Denylist.Hash).Where(book.Contains).ToList();
     }
 
+    /// <summary>
+    /// The titles the take-list names: each row's paths and own titles, and the own title of each sidebar it takes (<see cref="TakenSidebarTitle"/>). A taken sidebar's entry carries its title, and
+    /// the take-list test holds every one of them to the allowlist gate, so their words and pairs are game text, not setting names.
+    /// </summary>
+    private static IEnumerable<string> TitleSegments(IReadOnlyList<TakenRange> ranges) =>
+        ranges.SelectMany(r => r.Row.Paths.Concat(r.Row.Own)).SelectMany(p => p)
+            .Concat(ranges.Select(r => r.Row).Distinct().SelectMany(r => r.AllSidebars).Select(TakenSidebarTitle).OfType<string>());
+
+    /// <summary>
+    /// The title of the one sidebar a take-list sidebar path takes: its last segment, without a "Sidebar:" label. A path that ends at a bookmark naming several sidebars ("Sidebars: X &amp; Y")
+    /// has none, since a sibling the row leaves out shares that bookmark; nor do the path's other segments count, as a left-out sibling may share those too.
+    /// </summary>
+    public static string? TakenSidebarTitle(List<string> path)
+    {
+        var last = path.Count > 0 ? path[^1] : string.Empty;
+        var colon = last.IndexOf(':', StringComparison.Ordinal);
+        if (colon < 0)
+        {
+            return last.Length > 0 ? last : null;
+        }
+
+        return last[..colon].Trim() == "Sidebar" ? last[(colon + 1)..].Trim() : null;
+    }
+
+    /// <summary>
+    /// The words the word denylist leaves off: waived game terms, common words, the book keys and the words of the take-list's titles. A word that is in a taken range is NOT left off: if the
+    /// packs say it and the book keeps it in a left-out section too, the gate must fire, and a person decides in the waiver file whether it is a game term.
+    /// </summary>
+    public static HashSet<string> DenylistExclusions(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3)
+    {
+        var exclude = new HashSet<string>(waivers, StringComparer.Ordinal);
+        exclude.UnionWith(CommonWords(blocks, commonAfter));
+        exclude.UnionWith(DegreesOptions.Books); // the book keys are in every `source:` line, and are not names
+        exclude.UnionWith(TitleSegments(ranges).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()));
+        return exclude;
+    }
+
+    /// <summary>
+    /// The word hashes a regeneration from scratch may never drop: the names of the entries a drop-entry row removes (with their plurals), and the words a row takes out of a sentence in both numbers,
+    /// as <see cref="DenylistWords"/> lists them. A span word that is waived, common or a title word is not on the list, nor are its other forms, so a reviewed waiver may lift it.
+    /// </summary>
+    public static HashSet<string> NeverDropped((IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names) redacted, IReadOnlySet<string> exclude, string? packDir)
+    {
+        var spans = redacted.SpanWords.Where(w => !exclude.Contains(w)).ToList();
+        var forms = spans.SelectMany(WordForms).Where(w => !exclude.Contains(w) && (!PackSaysExactly(w, packDir) || spans.Contains(w)));
+        return forms.Concat(redacted.Names.SelectMany(n => new[] { n, n + "s", n + "es" })).Select(Denylist.Hash).ToHashSet(StringComparer.Ordinal);
+    }
+
     public static (List<string> Words, int Excluded) DenylistWords(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3, IReadOnlyList<(int Start, int End)>? planned = null,
         (IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names)? redacted = null, string? packDir = null)
     {
         var leftOut = TakeStage.LeftOut(blocks, ranges, planned).ToList();
-
-        // Only common words, the book keys and waived game terms stay off the list. A word that is in a taken range is NOT left off: if the packs say it and the book
-        // keeps it in a left-out section too, the gate must fire, and a person decides in the waiver file whether it is a game term.
-        var exclude = new HashSet<string>(waivers, StringComparer.Ordinal);
-        exclude.UnionWith(CommonWords(blocks, commonAfter));
-        exclude.UnionWith(DegreesOptions.Books); // the book keys are in every `source:` line, and are not names
-        // The words of the take-list's own titles are in every `source:` line, and the take-list test already holds them to the allowlist gate: they are not setting names.
-        exclude.UnionWith(ranges.SelectMany(r => r.Row.Paths.Concat(r.Row.Own)).SelectMany(p => p).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()));
+        var exclude = DenylistExclusions(blocks, ranges, waivers, commonAfter);
 
         // A glossary range is taken only for its trait definitions: the rest of the list (the index, the other entries, the pointer-only trait lines) is left out.
         var glossaryLeftOut = ranges.Where(r => r.Row.Parser == "glossary").SelectMany(r => EntriesStage.ScanGlossary(r.BlocksIn(blocks), new HashSet<string>(StringComparer.Ordinal)).Dropped);

@@ -73,6 +73,16 @@ rows:
     target: rule
     category: Conditions
     approved: true
+    entryNames:
+      "Sidebar: Gaining and Losing Actions": Action Changes
+    # A sentence of the redundant conditions box runs over a column, so its second half starts in lowercase: read as the body of a rule is, it joins the first.
+    bodySidebars: [Redundant Conditions]
+    # The persistent damage sidebar is left out: its two columns' lines interleave and read out of order.
+    sidebars:
+      - [Conditions Appendix, List of Conditions, "Sidebars: Groups of Conditions & Death and Dying Rules", Groups of Conditions]
+      - [Conditions Appendix, List of Conditions, "Sidebars: Groups of Conditions & Death and Dying Rules", Death and Dying Rules]
+      - [Conditions Appendix, List of Conditions, "Sidebar: Gaining and Losing Actions"]
+      - [Conditions Appendix, List of Conditions, "Sidebar: Redundant Conditions"]
     paths:
       - [Conditions Appendix, Condition Values]
       - [Conditions Appendix, Overriding Conditions]
@@ -132,6 +142,26 @@ rows:
     category: Skills
     approved: true
     tableRows: true
+    entryNames:
+      Extra Preperation: Extra Preparation
+      Falling: Falling Notes
+      Formulas: Crafting Formulas
+    sidebars:
+      - ["Chapter 4: Skills", "Sidebar: Improving Skills"]
+      - ["Chapter 4: Skills", General Skill Actions, Earn Income (Trained), "Sidebar: Extra Preperation"]
+      - ["Chapter 4: Skills", General Skill Actions, "Sidebar: Magical Traditions and Skills"]
+      - ["Chapter 4: Skills", General Skill Actions, "Sidebars: Recall Knowledge Skills & Recall Knowledge Questions", Recall Knowledge Skills]
+      - ["Chapter 4: Skills", Skills, Acrobatics (Dex), "Sidebars: Falling & Multiple Attacks with Athletics", Falling]
+      - ["Chapter 4: Skills", Skills, Acrobatics (Dex), "Sidebars: Falling & Multiple Attacks with Athletics", Multiple Attacks with Athletics]
+      - ["Chapter 4: Skills", Skills, Athletics (Str), "Sidebars: Leap & Forced Movement", Leap]
+      - ["Chapter 4: Skills", Skills, Athletics (Str), "Sidebars: Leap & Forced Movement", Forced Movement]
+      - ["Chapter 4: Skills", Skills, Crafting (Int), "Sidebars: Consumables and Ammunition & Formulas", Consumables and Ammunition]
+      - ["Chapter 4: Skills", Skills, Crafting (Int), "Sidebars: Consumables and Ammunition & Formulas", Formulas]
+      - ["Chapter 4: Skills", Skills, Diplomacy (Cha), "Sidebar: Changing Attitudes"]
+      - ["Chapter 4: Skills", Skills, Performance (Cha), "Sidebar: Commanded Animals"]
+      - ["Chapter 4: Skills", Skills, Performance (Cha), "Sidebar: Examining Forgeries"]
+      - ["Chapter 4: Skills", Skills, Stealth (Dex), "Sidebars: Being Stealthy & Unobservable Stealth", Being Stealthy]
+      - ["Chapter 4: Skills", Skills, Stealth (Dex), "Sidebars: Being Stealthy & Unobservable Stealth", Unobservable Stealth]
     paths:
       - ["Chapter 4: Skills", Key Attribute]
       - ["Chapter 4: Skills", Skill Actions]
@@ -180,6 +210,15 @@ rows:
     own:
       - ["Chapter 7: Spells"]
     ownName: Spellcasting
+    # The sidebar about spellshape actions is a rule of its own; the trait of that name is the one the key terms' boxes define.
+    entryNames:
+      Spellshape: Spellshape Actions
+    sidebarRules: [Darkness and Light, Illusions]
+    sidebarTraits:
+      - ["Chapter 7: Spells", "Ranges, Areas, and Targets", "Sidebar: Other Spell Traits"]
+    sidebars:
+      - ["Chapter 7: Spells", "Ranges, Areas, and Targets", "Sidebars: Subtle Spells and Spellshape", Spellshape]
+      - ["Chapter 7: Spells", "Ranges, Areas, and Targets", "Sidebars: Subtle Spells and Spellshape", Subtle Spells]
   - chapter: spells
     book: pc
     parser: rules
@@ -331,6 +370,7 @@ rows:
     tableRows: true
     subheadings: true
     artLabels: true
+    # The quick equipment packages sidebar is left out: its columns interleave with its lead paragraph and read out of order.
     # A section whose text goes on over a page break above the next title.
     runsToTitle:
       - ["Chapter 6: Equipment", Carrying Items, Drawing and Stowing Items]
@@ -367,6 +407,11 @@ rows:
     approved: true
     tableRows: true
     artLabels: true
+    # The damaging armor box is a table whose cells wrap; read as the body of a rule is, a wrapped cell joins its row.
+    bodySidebars: [Damaging Armor]
+    sidebars:
+      - ["Chapter 6: Equipment", Armor, "Sidebars: Materials & Damaging Armor", Materials]
+      - ["Chapter 6: Equipment", Armor, "Sidebars: Materials & Damaging Armor", Damaging Armor]
     paths:
       - ["Chapter 6: Equipment", Armor, Armor Class]
       - ["Chapter 6: Equipment", Armor, Donning and Removing Armor]
@@ -383,6 +428,10 @@ rows:
     proseBoxes: true
     runsToTitle:
       - ["Chapter 6: Equipment", Armor, Armor Statistics]
+    # The last paragraph of the armor's statistics defines the armor traits, under the heading of that column.
+    traitDefinitions:
+      - path: ["Chapter 6: Equipment", Armor, Armor Statistics]
+        after: Armor Traits
     paths:
       - ["Chapter 6: Equipment", Armor, Armor Statistics]
       - ["Chapter 6: Equipment", Shields, Shield Statistics]
@@ -416,6 +465,10 @@ rows:
     proseBoxes: true
     runsToTitle:
       - ["Chapter 6: Equipment", Weapons, Weapon Traits]
+    # The rule stays; each labelled paragraph of it is also the definition of a trait. The monk's says only who learns the weapons, so it is no trait.
+    traitDefinitions:
+      - path: ["Chapter 6: Equipment", Weapons, Weapon Traits]
+        skip: [Monk]
     paths:
       - ["Chapter 6: Equipment", Weapons, Weapon Traits]
     own:
@@ -676,6 +729,20 @@ rows:
     own:
       - ["Chapter 3: Classes", Reading Class Entries]
     ownName: Class Entries
+    sidebarRules: [Holy and Unholy, Warden Spells]
+    sidebarTraits:
+      - ["Chapter 3: Classes", Bard, Class Features, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Cleric, Class Features, Cleric Feats, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Druid, Class Features, Druid Feats, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Fighter, Class Features, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Ranger, Class Features, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Rogue, Class Features, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Witch, Class Features, "Sidebar: Key Terms"]
+      - ["Chapter 3: Classes", Wizard, Class Features, "Sidebar: Key Term"]
+    # The key terms of the first box that says one (the bard's spellshape, the fighter's flourish, press and stance) are the traits of those keys; a class that words one in its own way keeps its wording as a rule of its own.
+    sidebarVariants:
+      - { path: ["Chapter 3: Classes", Cleric, Class Features, Cleric Feats, "Sidebar: Key Terms"], term: Spellshape, name: Cleric Spellshape Wording }
+      - { path: ["Chapter 3: Classes", Rogue, Class Features, "Sidebar: Key Terms"], term: Flourish, name: Rogue Flourish Wording }
     # A section whose title is also a rule of the skills chapter's: named by what it is for.
     entryNames:
       Key Attribute: Class Key Attribute

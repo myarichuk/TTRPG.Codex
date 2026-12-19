@@ -24,7 +24,7 @@ public static partial class ImportPipeline
         foreach (var group in ranges.Where(r => r.Row.Parser == "rules").GroupBy(r => r.Row.Chapter).Where(g => g.Any(r => r.Row.LeftOutSections != null)))
         {
             var row = group.First(r => r.Row.LeftOutSections != null).Row;
-            var sidebarPaths = group.SelectMany(r => r.Row.Sidebars).Distinct().ToList();
+            var sidebarPaths = group.SelectMany(r => r.Row.AllSidebars).Distinct().ToList();
             var taken = group.Select(r => r.Node).Distinct().ToList();
             var folding = group.Where(r => !r.Own).Select(r => r.Node).ToList();
             var left = new List<SpineNode>();

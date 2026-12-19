@@ -869,7 +869,7 @@ rows:
     field: description
     span: { sha256: "e74859dbd758aad699c8aa2ad68331aca1d9f995dc32ee7765572389e0343f08", length: 76 }
     action: replace
-    text: "After that, changing your grip takes the same actions described in Carrying Items."
+    text: "After that, changing your grip takes the same actions described in Interact."
     reason: "A sentence that sent the reader to a page of the book; the pointer names the section the pack has as a rule entry."
   - book: pc
     entry: weapon-traits
@@ -2816,3 +2816,17 @@ rows:
   - { book: pc, entry: understanding-actions, field: description, span: { sha256: "4c0291fe9a796de1b9af2e769b1ddb274bf1e0d719669ed21e94e69274b941ac", length: 67 }, action: replace, text: "You will see special icons that denote actions.", reason: *c9r3 }
   - { book: pc, entry: format-of-rules, field: description, span: { sha256: "b4acb2278d33a01e027e2d9eb951e80413b95d1d3b1293a12ebe578ab0a2184f", length: 89 }, action: replace, text: "These standards are in place to make the rules elements easier to recognize.", reason: *c9r3 }
   - { book: pc, entry: reading-rules, field: description, span: { sha256: "2f8a35a9279622d752cbf4603d0a6c64976637f56315e8ae30241f44f29b35e4", length: 122 }, action: replace, text: "The rules contain many elements that give characters new and interesting ways to respond to situations in the game.", reason: *c9r3 }
+  # Leftovers batch 1 (the sidebars of the skills, conditions, equipment and spells chapters, the class key terms, and the weapon traits): pointers to pages, to another book and to a chapter. A pointer is cut, or said by the name of the section it meant.
+  - { book: pc, entry: action-changes, field: description, span: { sha256: "3bd0e662b535909ffa02025e283c7b36551f501733a2616210597f7717c714db", length: 48 }, action: cut, reason: &lb1r1 "A sentence that pointed to a page; the rule stands without the pointer." }
+  - { book: pc, entry: being-stealthy, field: description, span: { sha256: "a47a9521cbdea3a50b32c9d7318562cd0272ae5c88926a002dfcc0cce3e543b1", length: 75 }, action: replace, text: "Creatures can try to find you using the Seek action.", reason: &lb1r2 "A sentence that named a page; it is said without the page, and the rule stands." }
+  - { book: pc, entry: consumables-and-ammunition, field: description, span: { sha256: "a9bb131b9bd89094e494ffc19b2c71e1f38ccb6442946a048e616a5e5a8ea046", length: 129 }, action: replace, text: "You also Craft non-magical ammunition in batches, using the quantity listed in the Ranged Weapons Table (typically 10).", reason: *lb1r2 }
+  - { book: pc, entry: crafting-formulas, field: description, span: { sha256: "f575eefedc451fa5ef75de6d836db8e01469fa183934bb4cec827cbbf01dec50", length: 54 }, action: replace, text: "See the rules on formulas for more information.", reason: &lb1r3 "A sentence that pointed to a page; it points to the rule by its title, which the pack has." }
+  - { book: pc, entry: damaging-armor, field: description, span: { sha256: "c71a8a951e3a4936c1d17b94d92b8b371877a333cb3c0634fd2fd7a166026f71", length: 85 }, action: replace, text: "It's not likely your armor will take damage, as explained in Item Damage.", reason: *lb1r3 }
+  - { book: pc, entry: death-and-dying-rules, field: description, span: { sha256: "b51beef1eedef283164a17f862dce0cdc0fc87c7c0d8a1b99cf876cd8838cce3", length: 36 }, action: cut, reason: *lb1r1 }
+  - { book: pc, entry: falling-notes, field: description, span: { sha256: "c867b4ee6d8abadb3eda8cf074aa35bef8d4b7b6eeda7f664c6c94d1a8422718", length: 58 }, action: cut, reason: *lb1r1 }
+  - { book: pc, entry: forced-movement, field: description, span: { sha256: "ffa1df4d768e521aff4278414922aad322971f205425594aeaec502a187df34e", length: 30 }, action: cut, reason: *lb1r1 }
+  - { book: pc, entry: materials, field: description, span: { sha256: "9dcab4551a5888bd30a2f9cf2f27034aa9d790ed1708e0cd8d7427d8a127688e", length: 62 }, action: cut, reason: &lb1r4 "A sentence that pointed to a page of another book; the rule stands without it." }
+  - { book: pc, entry: warden-spells, field: description, span: { sha256: "a35e35d686d5c2f2dde3b75148faa5960bdf677c3a205cd7016eafa7249bb443", length: 51 }, action: cut, reason: *lb1r1 }
+  - { book: pc, entry: improving-skills, field: description, span: { sha256: "49d8bd1eb9e0db412088f96a0afdc4bb674b71c2732203ce9e2c25a01dc64cb1", length: 32 }, action: cut, reason: &lb1r5 "A sentence that pointed to a chapter; the rule stands without it." }
+  - { book: pc, entry: jousting, field: description, span: { sha256: "e74859dbd758aad699c8aa2ad68331aca1d9f995dc32ee7765572389e0343f08", length: 76 }, action: replace, text: "After that, changing your grip takes the same actions described in Interact.", reason: *lb1r3 }
+  - { book: pc, entry: changing-attitudes, field: description, span: { sha256: "0e179047aab709a672d946a04e299b81c4965026d2b7640d3b5c6edcf838f4cf", length: 78 }, action: cut, reason: "A sentence that sent the reader to an appendix of the book; the attitudes are listed right below it." }

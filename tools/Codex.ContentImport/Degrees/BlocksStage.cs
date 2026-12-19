@@ -67,6 +67,9 @@ public sealed class BlocksOptions
     /// <summary>By page, the keys (see <see cref="SidebarTitleSet.Key"/>) of the titles of sidebars the take-list takes as rules, only on the pages of the bookmark it names (a sidebar of the same title elsewhere is not taken): their blocks are kept apart (<see cref="BlocksResult.TakenSidebars"/>) and not dropped.</summary>
     public IReadOnlyDictionary<int, IReadOnlySet<string>> TakenSidebarKeys { get; init; } = new Dictionary<int, IReadOnlySet<string>>();
 
+    /// <summary>The keys of taken sidebar titles that more than one taken bookmark has (every class has a box of key terms): their blocks are kept under the key, an at sign and the page (see <see cref="BlocksResult.TakenSidebars"/>).</summary>
+    public IReadOnlySet<string> PagedSidebarKeys { get; init; } = new HashSet<string>();
+
     /// <summary>
     /// Pages whose one gutter a take-list row pins by its x (see <see cref="TakeRow.GutterAt"/>): a page whose text has a wider empty band than the real gutter (a feat set around a piece of art, with a gap in
     /// every line) would otherwise be cut there and merge the two real columns' lines.
@@ -366,7 +369,9 @@ public static class BlocksStage
             {
                 // What the old rule would have dropped from this page is kept for the denylist: a sidebar or a box that no bookmark names, on a page no row takes, must still be
                 // hashed as left-out text (the split by titles keeps it as the page's own).
-                legacy.AddRange(SplitPage(null).Dropped);
+                // A sidebar the take-list takes is an entry's text, not left out: the old rule would drop it too, so its blocks are left off here.
+                var takenHere = result.Taken.Select(t => TakenBlockKey(t.Block)).ToHashSet(StringComparer.Ordinal);
+                legacy.AddRange(SplitPage(null).Dropped.Where(b => !takenHere.Contains(TakenBlockKey(b))));
             }
 
             blocks.AddRange(result.Kept);
@@ -375,7 +380,9 @@ public static class BlocksStage
             foreach (var group in result.Taken.GroupBy(t => t.Key, StringComparer.Ordinal))
             {
                 // One sidebar, once: a second set of blocks under one key (the sidebar is split over two pages, or the bookmark's pages hold two of that title) fails instead of replacing the first.
-                if (!takenSidebars.TryAdd(group.Key, group.Select(t => t.Block).ToList()))
+                // A title the take-list takes on more than one bookmark (a box every class has) is kept under its key and its page, so each is found by the page it starts on.
+                var storeKey = options.PagedSidebarKeys.Contains(group.Key) ? group.Key + "@" + page.Number.ToString(System.Globalization.CultureInfo.InvariantCulture) : group.Key;
+                if (!takenSidebars.TryAdd(storeKey, group.Select(t => t.Block).ToList()))
                 {
                     throw new DegreesException("A sidebar the take-list takes was found twice (on page " + page.Number + "), so it is not known which is meant.");
                 }
@@ -399,9 +406,19 @@ public static class BlocksStage
             }
         }
 
+        // A sidebar the take-list takes is an entry's text, never left-out text: none of its blocks may also be among the dropped ones (what the denylist hashes), by either split of its page.
+        var takenKeys = takenSidebars.Values.SelectMany(v => v).Select(TakenBlockKey).ToHashSet(StringComparer.Ordinal);
+        if (dropped.Concat(legacy).Any(b => takenKeys.Contains(TakenBlockKey(b))))
+        {
+            throw new DegreesException("A block of a sidebar the take-list takes is also among the blocks left out, so the denylist would hash the text of an entry.");
+        }
+
         var byRole = blocks.GroupBy(b => b.Role).ToDictionary(g => g.Key, g => g.Count());
         return new BlocksResult(blocks, one, multi, furniture, byRole, suspect, dropped, oneNumbers, three, sidebarBlocks, openerWords, blocks.Count(b => b.Role == "table"), problems, rejected[0], legacy, takenSidebars);
     }
+
+    /// <summary>Where a block is and what it opens with: the same block, found again by a second split of its page (a cut block is a new object).</summary>
+    private static string TakenBlockKey(Block b) => string.Join('|', b.Page, b.Column, b.Role, b.Left.ToString("F1", System.Globalization.CultureInfo.InvariantCulture), b.Top.ToString("F1", System.Globalization.CultureInfo.InvariantCulture), b.Lines.Count > 0 ? b.Lines[0] : string.Empty);
 
     /// <summary>True when a block lies wholly inside a rectangle given as <c>[left, top, right, bottom]</c>.</summary>
     private static bool InRegion(Block block, IReadOnlyList<double> region) =>

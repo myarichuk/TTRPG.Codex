@@ -2454,3 +2454,33 @@ strikes
 boosts
 # The word of the name of the step 1 sidebar that this review took (Character Sheet Notes).
 notes
+# Leftovers batch 1 (the sidebars of the skills, conditions, equipment and spells chapters, and the class key terms). Each word was read in the pack's entry; none names a person, place, deity, creature or product.
+# Words of the new entries' names: Action Changes, Being Stealthy, Changing Attitudes, Damaging Armor, Examining Forgeries, Forced Movement, Improving Skills, Redundant Conditions, Unobservable Stealth.
+changes
+being
+changing
+attitudes
+damaging
+examining
+forgeries
+forced
+improving
+redundant
+unobservable
+# Ordinary words that a label, a bullet or a table's header capitalizes in the same entries: the attitudes' list (a label, then the word that opens its description), the gerund of an action's name (Hide), the header of a table and the label of a list of topics, the word of a heading in the spare time rules (interrupting a task).
+actively
+dislikes
+doesn
+willing
+hiding
+corresponding
+local
+interrupting
+# Our own word in the names of the two rules that keep a class's own wording of a key term (Cleric Spellshape Wording, Rogue Flourish Wording); the take-list names them.
+wording
+# Ordinary words of the taken sidebars' own titles (the take-list test holds those titles to this list): Magical Traditions and Skills, Commanded Animals, Key Terms, and the book's own spelling of the
+# Extra Preparation sidebar's bookmark, which the take-list must match.
+traditions
+animals
+terms
+preperation

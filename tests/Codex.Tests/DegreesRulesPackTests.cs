@@ -54,7 +54,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     [Theory]
     [InlineData("condition", 42)] // 46 bookmark children minus 4 sidebars, and 42 entry headers in the taken range
     [InlineData("gear", 124)]     // chapter 6b: 124 rows of the gear tables (counted again in EveryGearEntryCarriesItsStatisticsAndTheCountsAreThePinnedOnes)
-    [InlineData("rule", 310)]     // chapter 9b adds 52 (the rules parts of the introduction: see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9 adds 88 (the rules of play: see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); chapter 8d adds 22 (9 of the animal companions: the section's lead, the animal companions' own text, the young companions, the types and their Support action, the advancement and its 4 stages; 6 of the familiars: the lead, 3 sections and the intros of the 2 lists of abilities; 7 of the archetypes: the lead and 6 sections, one of them a sub-heading; counted by EveryCompanionFamiliarAbilityAndArchetype_HasItsFields_AndTheCountsArePinned); chapter 8c adds 1 (the witch's lessons: the section's own text and its three tiers, whose headings are paragraphs of the one rule); chapter 8a adds 7 (how a class entry is read: its own text and the sections Playing the Class, Key Attribute (named Class Key Attribute: the skills chapter has a rule of that title), Hit Points, Initial Proficiencies, Advancement Table and Class Features; the class summaries are left out); chapter 7b adds 7 (the versatile heritages' own text, its two sections about limits and about playing one, the mixed-ancestry introduction, the backgrounds' introduction, the languages' own text and the sign language); chapter 7a adds 1 (the general rules of an ancestry's entry: its nine children are paragraphs of one rule); chapter 6b adds 16 (the gear's section texts, price tables and the one sidebar the take-list names: 15 sections and the wheelchair rules); chapter 6a adds 38 (see EveryArmorShieldAndWeaponCarriesItsStatisticsAndTheCountsAreThePinnedOnes): the chapter's own text, 7 more sections' own text (5 with children, Shields and Attack Rolls), 12 of their
+    [InlineData("rule", 339)]     // leftovers batch 1 adds 29 (4 boxes of the spells chapter's Spellcasting section: the darkness and light and the illusions parts of the box of other spell traits, the spellshape actions and the subtle spells; the holy and unholy and the warden spells parts of the class key terms; 2 wordings of a key term that a class words differently from the trait of that name, the cleric's spellshape and the rogue's flourish (every other repeat of a key term says the same words and is read once); the conditions' appendix's 4 sidebars (groups of conditions, death and dying, gaining and losing actions as Action Changes, redundant conditions) and the armor materials and damaging armor; the skills chapter's 15 sidebars: the improving of skills, the extra preparation, the magical traditions, the recall knowledge skills, falling (as Falling Notes), leap (as Leap Rule, as the pack has a Leap action), forced movement, multiple attacks with athletics, the consumables and ammunition, the formulas (as Crafting Formulas), changing attitudes, commanded animals, examining forgeries, being stealthy and unobservable stealth; the sample characters', settings' and the unreadable (interleaved columns) sidebars are left out); chapter 9b adds 52 (the rules parts of the introduction: see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9 adds 88 (the rules of play: see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); chapter 8d adds 22 (9 of the animal companions: the section's lead, the animal companions' own text, the young companions, the types and their Support action, the advancement and its 4 stages; 6 of the familiars: the lead, 3 sections and the intros of the 2 lists of abilities; 7 of the archetypes: the lead and 6 sections, one of them a sub-heading; counted by EveryCompanionFamiliarAbilityAndArchetype_HasItsFields_AndTheCountsArePinned); chapter 8c adds 1 (the witch's lessons: the section's own text and its three tiers, whose headings are paragraphs of the one rule); chapter 8a adds 7 (how a class entry is read: its own text and the sections Playing the Class, Key Attribute (named Class Key Attribute: the skills chapter has a rule of that title), Hit Points, Initial Proficiencies, Advancement Table and Class Features; the class summaries are left out); chapter 7b adds 7 (the versatile heritages' own text, its two sections about limits and about playing one, the mixed-ancestry introduction, the backgrounds' introduction, the languages' own text and the sign language); chapter 7a adds 1 (the general rules of an ancestry's entry: its nine children are paragraphs of one rule); chapter 6b adds 16 (the gear's section texts, price tables and the one sidebar the take-list names: 15 sections and the wheelchair rules); chapter 6a adds 38 (see EveryArmorShieldAndWeaponCarriesItsStatisticsAndTheCountsAreThePinnedOnes): the chapter's own text, 7 more sections' own text (5 with children, Shields and Attack Rolls), 12 of their
                                   // children, Price, Item Level and Shoddy Items, 3 armor rules, the 3 statistics sections (their children are paragraphs), 6 of the weapon rules, the weapon traits and the kinds of ammunition. Before that: chapter 1: the appendix's own intro rule, condition values, overriding conditions (3); chapter 4: the chapter's own introduction, the checks' own text, 4 sections of the checks,
                                   // 17 skills' descriptions, the lead of the skills, 2 subsections of Performance, 4 of the general actions, one of Crafting and the income table (33); chapter 7: the chapter's
                                   // own introduction, the 15 spellcasting sections (6 of them with their own text before their children), their 17 children, and two boxes among the spells (35); and the
@@ -72,7 +72,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     [InlineData("archetype", 8)]  // chapter 8d: the 8 sections of the archetypes, one for each class of the book
     [InlineData("feat", 887)]     // chapter 8d adds the 57 feats of the 8 archetypes (9, 7, 8, 6, 5, 7, 7 and 8: the dedication feat and the others, each a header, a trait line and a level marker); chapter 8c adds the 144 class feats of the ranger (61), the witch (39) and the wizard (44), counted like the others (see TheRangerTheWitchAndTheWizard_CarryTheirFeatureRows_Subclasses_AndFeats_AsPinned). Chapter 8b adds the 201 class feats of the bard (69), the cleric (69) and the druid (63), counted like the others (see TheSpellcastersCarryTheirTables_FeatureRows_Subclasses_AndFeats_AsPinned). Chapter 8a adds the 173 class feats of the fighter (92) and the rogue (81): feat headers = trait lines = level markers = the printed list of the class's feats (EveryClassCarriesItsStatisticsAndFeatureRows_AndTheCountsAreThePinnedOnes); chapter 7b adds the 43 feats of the versatile heritages (EveryVersatileHeritageHasItsFeats_AndEveryBackgroundItsFields); chapter 7a adds the 143 ancestry feats (EveryAncestryFeatSitsUnderItsLevelBand_AndTheCountsAreThePinnedOnes); chapter 3: Chapter 5 of the book has no child bookmarks, so its entries are counted from the document three ways: the 126 header-font blocks that end in the
                                   // type's word and a level, the 126 trait-line blocks (one follows each header) and the 126 level markers read line by line. They agree, so no countsDiffer reason.
-    [InlineData("trait", 125)]    // chapter 2: the glossary's trait definitions. The importer finds 129 definitions and 24 trait lines that only point to a page or another book
+    [InlineData("trait", 164)]    // leftovers batch 1 adds 39: 23 of the weapon traits (the monk's says only who learns them, so it is no trait) and 4 of the armor traits (the definitions in the rules of the weapons' and armor's traits, which stay; disarm, shove and trip are left in the rule, as an action of the same name has the id), 4 of the spell traits (minion, morph, polymorph, summoned) and 8 of the class key terms (composition, debilitation, flourish, hex, press, sanctified, spellshape, stance); chapter 2: chapter 2: the glossary's trait definitions. The importer finds 129 definitions and 24 trait lines that only point to a page or another book
                                   // (153), and reads 153 occurrences of the trait mark in the range: the two counts agree, so no countsDiffer reason is needed.
                                   // Four definitions are dropped by redaction rows (names the setting invented), so the pack holds 125.
     public void ThePackHasItsCounts_AndRequiredFields(string type, int expected)
@@ -225,8 +225,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
         // 12 with one action, 4 with two, 8 reactions, 6 free actions; the others (113) are not activities.
         Assert.Equal(new[] { 12, 4, 0, 8, 6 }, new[] { "one", "two", "three", "reaction", "free" }.Select(c => feats.Count(f => f.Properties.TryGetValue("actions", out var a) && (string)a == c)));
         Assert.Equal(new[] { 32, 15, 14, 4, 0, 6 }, new[] { "prerequisites", "frequency", "trigger", "requirements", "cost", "special" }.Select(k => feats.Count(f => f.Properties.ContainsKey(k))));
-        // The trait lines name shipped traits, except three words the glossary has no definition for: the rarity word and two that other chapters' entries use too.
-        Assert.Equal(new[] { "fortune", "polymorph", "uncommon" }, feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct().Order());
+        // The trait lines name shipped traits, except two words the glossary has no definition for: the rarity word and a luck trait that other chapters' entries use too (the polymorph trait is defined by a sidebar of the spells chapter, as a trait entry).
+        Assert.Equal(new[] { "fortune", "uncommon" }, feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct().Order());
     }
 
     private static readonly string[] SkillKeys = { "acrobatics", "arcana", "athletics", "crafting", "deception", "diplomacy", "intimidation", "medicine", "nature", "occultism", "performance", "religion", "society", "stealth", "survival", "thievery" };
@@ -275,9 +275,9 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(new[] { 4, 6 }, new[] { "changeling", "nephilim" }.Select(k => lineages.Count(f => Words(f, "traits").Contains(k))));
         Assert.All(lineages, f => Assert.Equal(1L, (long)f.Properties["level"]));
 
-        // The two mixed-ancestry keys (6 feats) have no trait entry, as the shipped traits do for the other two kinds, and one word is a trait the glossary lacks that other chapters' entries use too: the gap is deliberate and visible here.
+        // The two mixed-ancestry keys (6 feats) have no trait entry, as the shipped traits do for the other two kinds, (the morph trait has an entry since leftovers batch 1, from a sidebar of the spells chapter): the gap is deliberate and visible here.
         var traitKeys = Entries("trait", PackId).Select(t => t.Id).ToHashSet();
-        Assert.Equal(new[] { "half-elf", "half-orc", "morph" }, feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct().Order());
+        Assert.Equal(new[] { "half-elf", "half-orc" }, feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct().Order());
 
         // The labelled fields of the feats, as the book prints them, and the one two-action feat.
         Assert.Equal(new[] { 10, 1, 0, 0, 0, 5 }, new[] { "prerequisites", "frequency", "trigger", "requirements", "cost", "special" }.Select(k => feats.Count(f => f.Properties.ContainsKey(k))));
@@ -452,8 +452,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
             if (firstHeightened >= 0) Assert.DoesNotContain(lines.Skip(firstHeightened), l => Regex.IsMatch(l, @"^\*\*(Critical Failure|Critical Success|Failure|Success)\.\*\*"));
         });
 
-        // A trait line names shipped traits, except eight words the glossary has no definition for (the rarity word, three kinds of changes of form, two luck traits and two more).
-        Assert.Equal(new[] { "fortune", "misfortune", "morph", "nonlethal", "polymorph", "sanctified", "summon", "uncommon" },
+        // A trait line names shipped traits, except four words the entries have no trait for (the rarity word, two luck traits and the summon trait, whose definition is a rule: the box of the summon trait).
+        Assert.Equal(new[] { "fortune", "misfortune", "summon", "uncommon" },
             spells.SelectMany(s => ((IEnumerable<object>)s.Properties["traits"]).Select(t => (string)t)).Where(t => !traitKeys.Contains(t)).Distinct().Order());
 
         // Six spells are named like a trait (darkness, fear, light, possession, scrying, sleep), so they take the suffix, and nothing else does.
@@ -514,8 +514,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(101, focus.Sum(s => s.Description!.Split('\n').Count(l => Regex.IsMatch(l, @"^\*\*(Critical Failure|Critical Success|Failure|Success)\.\*\*"))));
         Assert.Equal(73, focus.Sum(s => s.Description!.Split('\n').Count(l => l.StartsWith("**Heightened", StringComparison.Ordinal))));
 
-        // The trait lines name shipped traits, except nine words the glossary has no definition for.
-        Assert.Equal(new[] { "composition", "fortune", "hex", "morph", "nonlethal", "polymorph", "sanctified", "spellshape", "uncommon" },
+        // The trait lines name shipped traits, except two words the entries have no trait for (the luck trait and the rarity word).
+        Assert.Equal(new[] { "fortune", "uncommon" },
             focus.SelectMany(s => ((IEnumerable<object>)s.Properties["traits"]).Select(t => (string)t)).Where(t => !traitKeys.Contains(t)).Distinct().Order());
 
         // The patron each hex cantrip names is the setting's: its line is cut, and so is every deity and place a spell's example named (see the redaction rows).
@@ -578,17 +578,17 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal("pc > Chapter 7: Spells > Spell Lists > Rituals > Casting Rituals", casting.Single(r => r.Id == "casting-rituals").Source);
         Assert.Equal("pc > Chapter 7: Spells > Spell Lists > Rituals > Rituals", casting.Single(r => r.Id == "creature-creation-rituals").Source);
         Assert.Contains("Secondary Checks", casting.Single(r => r.Id == "checks").Description);
-        Assert.Equal(42, casting.Count);
+        Assert.Equal(46, casting.Count); // 4 of them boxes (leftovers batch 1): darkness and light, illusions, the spellshape actions and the subtle spells
 
-        Assert.Equal(35, rules.Count);
+        Assert.Equal(39, rules.Count);
         Assert.Contains(rules, r => r.Id == "spellcasting" && r.Source == "pc > Chapter 7: Spells");
         Assert.Contains(rules, r => r.Id == "prepared-spells" && r.Source == "pc > Chapter 7: Spells > Spell Slots > Prepared Spells");
         Assert.Equal(new[] { "phantasmal-minion-statistics", "the-summon-trait" }, rules.Where(r => r.Source == "pc > Chapter 7: Spells > Spell Lists > Spells").Select(r => r.Id).Order());
 
         // The sections that have child sections are an entry of their own text and an entry for each child: 15 sections, 17 children, the chapter's introduction and the 2 boxes.
-        Assert.Equal(1 + 15 + 17 + 2, rules.Count);
+        Assert.Equal(1 + 15 + 17 + 2 + 4, rules.Count);
         Assert.Equal(15, rules.Count(r => r.Source!.Split(" > ").Length == 3));
-        Assert.Equal(17, rules.Count(r => r.Source!.Split(" > ").Length == 4 && !r.Source.Contains("Spell Lists", StringComparison.Ordinal)));
+        Assert.Equal(17 + 2, rules.Count(r => r.Source!.Split(" > ").Length == 4 && !r.Source.Contains("Spell Lists", StringComparison.Ordinal)));
 
         // The heightened and the unlabelled stat line of a spell example are rules text, so the example of how a spell is set out keeps its labels as bold run-in headings.
         Assert.Contains("**Tradition.**", rules.Single(r => r.Id == "reading-spells").Description);
@@ -676,14 +676,17 @@ public class DegreesRulesPackTests : IAsyncLifetime
         var shippedTraits = Entries("trait", PackId).Select(t => t.Id).ToHashSet();
         var keys = armor.Concat(weapons).SelectMany(e => ((IEnumerable<object>?)e.Properties.GetValueOrDefault("traits") ?? Array.Empty<object>()).Select(t => (string)t)).Distinct().Order().ToList();
         Assert.Equal(38, keys.Count);
-        Assert.Equal(new[] { "dwarf", "elf", "gnome", "goblin", "halfling", "orc" }, keys.Where(shippedTraits.Contains));
+        // Since leftovers batch 1 the weapon traits (24) and the armor traits (4) have trait entries too, made from their definitions in the two rules (which stay); disarm, shove and trip have none, as an action of the same name has the id.
+        var withEntry = new[] { "agile", "attached", "backstabber", "backswing", "bulwark", "comfort", "concealable", "deadly", "dwarf", "elf", "fatal", "finesse", "flexible", "forceful", "free-hand", "gnome", "goblin", "halfling", "jousting", "nonlethal", "noisy", "orc", "parry", "propulsive", "ranged-trip", "reach", "sweep", "thrown", "twin", "two-hand", "unarmed", "versatile", "volley" };
+        Assert.Equal(withEntry.Order(), keys.Where(shippedTraits.Contains));
+        Assert.Equal(new[] { "disarm", "monk", "shove", "trip", "uncommon" }, keys.Where(k => !shippedTraits.Contains(k))); // the monk's definition says only who learns the weapons, so it is no trait (it stays in the rule)
         var definitions = Entries("rule", PackId).Where(r => r.Id is "weapon-traits" or "armor-statistics").Select(r => r.Description!).ToList();
         Assert.All(keys.Where(k => !shippedTraits.Contains(k) && k != "uncommon"), k =>
             Assert.Contains(definitions, d => Regex.IsMatch(d, "(?im)^" + k.Replace("-", "[- ]") + ":")));
 
-        // The rules sections of the chapter: 38 of the category Equipment from the first half (the armor, shields and weapons, and the one that holds the kinds of ammunition) and 16 from the gear (54 in all).
+        // The rules sections of the chapter: 38 of the category Equipment from the first half (the armor, shields and weapons, and the one that holds the kinds of ammunition) and 16 from the gear, and the 2 sidebars of the armor (the materials and the damaging of armor: leftovers batch 1) (56 in all).
         var rules = Entries("rule", PackId).Where(r => (string)r.Properties["category"] == "Equipment").ToList();
-        Assert.Equal(54, rules.Count);
+        Assert.Equal(56, rules.Count);
         Assert.Equal(new[] { "arrow", "blowgun dart", "bolt", "sling bullet" }, new[] { "Arrow", "Blowgun Dart", "Bolt", "Sling Bullet" }.Where(n => rules.Single(r => r.Id == "kinds-of-ammunition").Description!.Contains($"**{n}.**", StringComparison.Ordinal)).Select(n => n.ToLowerInvariant()));
         Assert.Equal(new[] { "armor-statistics", "gear-statistics", "shield-statistics", "weapon-statistics" }, rules.Where(r => r.Id.EndsWith("-statistics", StringComparison.Ordinal)).Select(r => r.Id).Order());
     }
@@ -847,7 +850,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.Equal(109, feats.Count(f => f.Properties.ContainsKey("actions")));
         // The trait line names shipped traits, except three words the glossary has no definition for (the glossary's list of traits does not hold them, so they stay as written).
         var traitKeys = Entries("trait", PackId).Select(t => t.Id).ToHashSet();
-        Assert.Equal(new[] { "flourish", "press", "stance" }, feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct().Order());
+        // (Flourish, press and stance have trait entries since leftovers batch 1: the class key terms' boxes.)
+        Assert.Empty(feats.SelectMany(f => Words(f, "traits")).Where(t => !traitKeys.Contains(t)).Distinct());
         Assert.All(feats, f => Assert.Single(Words(f, "traits").Intersect(new[] { "fighter", "rogue" })));
         Assert.Equal(new[] { "blind-fight-fighter", "blind-fight-rogue", "ricochet-stance-fighter", "ricochet-stance-rogue" }, feats.Where(f => f.Id.EndsWith("-fighter") || f.Id.EndsWith("-rogue")).Select(f => f.Id).Order());
         Assert.All(feats, f => Assert.False(Entries("feat", PackId).Any(o => o != f && o.Id == f.Id)));
@@ -1347,7 +1351,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     [Fact]
     public void ThePackHoldsNothingElse_AndTheReportAgrees()
     {
-        const int total = 45 + 125 + 126 + 33 + 50 + 324 + 35 + 147 + 19 + 7 + 38 + 16 + 83 + 16 + 124 + 1 + 8 + 45 + 143 + 4 + 43 + 7 + 40 + 7 + 2 + 4 + 173 + 3 + 10 + 201 + 1 + 3 + 14 + 144 + 22 + 16 + 31 + 8 + 57 + 88 + 36 + 52; // chapter 9b: the 52 rules of the introduction (see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9: 88 rules (75 of sections, 13 of sidebars...) and 36 actions (see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); 22 rules, 16 companions, 31 familiar abilities, 8 archetypes and their 57 feats (chapter 8d); the lessons rule, 3 classes, 14 subclasses and 144 class feats (chapter 8c); 16 gear rules and 124 gear entries (chapter 6b); then the ancestry rules, 8 ancestries, 45 heritages and 143 ancestry feats (chapter 7a); then 4 versatile heritages, their 43 feats, 7 rules and 40 backgrounds (chapter 7b); then 7 rules, 2 classes, 4 subclasses and 173 class feats (chapter 8a)
+        const int total = 45 + 164 + 126 + 33 + 50 + 324 + 35 + 147 + 19 + 7 + 38 + 16 + 83 + 16 + 124 + 1 + 8 + 45 + 143 + 4 + 43 + 7 + 40 + 7 + 2 + 4 + 173 + 3 + 10 + 201 + 1 + 3 + 14 + 144 + 22 + 16 + 31 + 8 + 57 + 88 + 36 + 52 + 29; // leftovers batch 1: 29 rules of sidebars (see the rule pin above) (its 39 traits are in the trait term); chapter 9b: the 52 rules of the introduction (see TheIntroductionsRules_AreRulesOfTheirSections_AndTheCountsArePinned); chapter 9: 88 rules (75 of sections, 13 of sidebars...) and 36 actions (see TheRulesOfPlay_AndTheBasicAndExplorationActions_CarryTheirCountsPinned); 22 rules, 16 companions, 31 familiar abilities, 8 archetypes and their 57 feats (chapter 8d); the lessons rule, 3 classes, 14 subclasses and 144 class feats (chapter 8c); 16 gear rules and 124 gear entries (chapter 6b); then the ancestry rules, 8 ancestries, 45 heritages and 143 ancestry feats (chapter 7a); then 4 versatile heritages, their 43 feats, 7 rules and 40 backgrounds (chapter 7b); then 7 rules, 2 classes, 4 subclasses and 173 class feats (chapter 8a)
         Assert.Equal(total, AllEntries(PackId).Count());
 
         // import-report.yaml holds counts and ids only; its totals are the importer's own and must match what loaded.
@@ -1362,7 +1366,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
     {
         Assert.All(AllEntries(PackId), e =>
         {
-            Assert.Matches(@"^pc > (Conditions Appendix( > [A-Za-z ]+)?|Glossary & Index|Chapter [A-Za-z0-9:& ]+( > [A-Za-z0-9: ,'!&()-]+){0,5})$", e.Source!); // chapters 1 to 7b (a title may end in an exclamation mark, or hold a short name in parentheses: the introduction's step 10) (the ancestries chapter's title has an ampersand) (the chapter title is the book's, with its number, then up to a section and a skill or a child section, and the rituals' rules are four deep; a title may have a comma or a hyphen); a later chapter widens this
+            Assert.Matches(@"^pc > (Conditions Appendix( > [A-Za-z :&]+){0,3}|Glossary & Index|Chapter [A-Za-z0-9:& ]+( > [A-Za-z0-9: ,'!&()-]+){0,5})$", e.Source!); // chapters 1 to 7b (a title may end in an exclamation mark, or hold a short name in parentheses: the introduction's step 10) (the ancestries chapter's title has an ampersand) (the chapter title is the book's, with its number, then up to a section and a skill or a child section, and the rituals' rules are four deep; a title may have a comma or a hyphen); a later chapter widens this
             Assert.DoesNotContain("homebrew", e.Tags);
             Assert.DoesNotMatch(@"(?<!Chapter )(?<!Step )(?<!D)(?<!\d)\d", e.Source!); // no page numbers (a chapter's own number, a step's and the d20's are not one)
         });
