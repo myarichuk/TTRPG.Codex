@@ -1,0 +1,5 @@
+id: deep-speech
+type: language
+name: Deep Speech
+properties:
+  kind: Rare

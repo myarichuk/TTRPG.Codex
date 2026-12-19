@@ -261,7 +261,12 @@ public class ShippedTranslationPackTests : IAsyncLifetime
         var equipment = _registry.GetEntries("srd5e", "equipment").Count(e => _registry.Localize(e, "ru").Name != e.Name);
         Assert.True(equipment >= 180, $"only {equipment} pieces of equipment are translated");
         var rules = _registry.GetEntries("srd5e", "rule").Count(e => _registry.Localize(e, "ru").Name != e.Name);
-        Assert.True(rules >= 85, $"only {rules} rule entries are translated");
+        Assert.True(rules >= 66, $"only {rules} rule entries are translated");
+
+        // The languages are their own type; every one of them is named in Russian.
+        Assert.Equal("Общий", _registry.Localize(_registry.GetEntry("srd5e", "language", "common")!, "ru").Name);
+        var languages = _registry.GetEntries("srd5e", "language").Count(e => _registry.Localize(e, "ru").Name != e.Name);
+        Assert.Equal(_registry.GetEntries("srd5e", "language").Count(), languages);
     }
 
     [Fact]

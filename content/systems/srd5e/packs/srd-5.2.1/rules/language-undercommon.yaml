@@ -1,7 +1,0 @@
-id: language-undercommon
-type: rule
-name: Undercommon
-tags:
-- language
-properties:
-  category: Language

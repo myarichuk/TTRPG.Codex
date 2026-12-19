@@ -140,6 +140,12 @@ def main():
                 j += 1
             conditions.append((ours[norm(re.sub(r"\s*\[.*", "", a[5:]))], re.sub(r"\s*\[.*", "", gr[i][5:]).strip(), "\n".join(body).strip("\n")))
 
+    # languages are their own entry type (pack folder "languages", ids without a prefix); the rest are rule entries
+    languages = [(sid[len("language-"):], name, desc) for sid, name, desc in rules if sid.startswith("language-")]
+    rules = [r for r in rules if not r[0].startswith("language-")]
+    have_languages = {f[:-5] for f in os.listdir(os.path.join(pack, "languages"))}
+    languages = [l for l in languages if l[0] in have_languages]
+
     have = {f[:-5] for f in os.listdir(os.path.join(pack, "rules"))}
     unknown = [r[0] for r in rules if r[0] not in have]
     rules = [r for r in rules if r[0] in have]
@@ -153,8 +159,9 @@ def main():
                     f.write("  description: |-\n" + "".join(("    " + l if l else "") + "\n" for l in desc.split("\n")))
 
     write(os.path.join(out, "rule", "rules.yaml"), rules)
+    write(os.path.join(out, "language", "languages.yaml"), languages)
     write(os.path.join(out, "condition", "conditions.yaml"), conditions)
-    print(f"{len(rules)} rule entries, {len(conditions)} conditions written; ids OmnisGM gave that we do not have: {unknown}")
+    print(f"{len(rules)} rule entries, {len(languages)} languages, {len(conditions)} conditions written; ids OmnisGM gave that we do not have: {unknown}")
     print("our rules not covered:", sorted(have - {r[0] for r in rules}))
     print("our conditions not covered:", sorted(set(ours.values()) - {c[0] for c in conditions}))
 

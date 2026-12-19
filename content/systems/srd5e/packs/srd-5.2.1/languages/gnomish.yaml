@@ -1,0 +1,5 @@
+id: gnomish
+type: language
+name: Gnomish
+properties:
+  kind: Standard

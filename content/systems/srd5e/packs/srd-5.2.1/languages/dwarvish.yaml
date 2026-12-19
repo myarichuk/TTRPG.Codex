@@ -1,0 +1,5 @@
+id: dwarvish
+type: language
+name: Dwarvish
+properties:
+  kind: Standard

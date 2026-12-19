@@ -114,46 +114,6 @@
   name: "Звук"
   description: |-
     Ударная громовая волна
-- id: language-abyssal
-  name: "Бездны"
-- id: language-celestial
-  name: "Небесный"
-- id: language-common
-  name: "Общий"
-- id: language-common-sign-language
-  name: "Общий язык жестов"
-- id: language-deep-speech
-  name: "Глубинная речь"
-- id: language-draconic
-  name: "Драконий"
-- id: language-druidic
-  name: "Друидический"
-- id: language-dwarvish
-  name: "Дварфский"
-- id: language-elvish
-  name: "Эльфийский"
-- id: language-giant
-  name: "Великаний"
-- id: language-gnomish
-  name: "Гномий"
-- id: language-goblin
-  name: "Гоблинский"
-- id: language-halfling
-  name: "Полуросликов"
-- id: language-infernal
-  name: "Инфернальный"
-- id: language-orc
-  name: "Оркский"
-- id: language-primordial
-  name: "Первичный"
-  description: |-
-    Первичный включает диалекты Аквана, Ауран, Игнан и Терран. Существа, знающие один из этих диалектов, могут общаться с теми, кто знает другой.
-- id: language-sylvan
-  name: "Сильван"
-- id: language-thieves-cant
-  name: "Воровской жаргон"
-- id: language-undercommon
-  name: "Подземный"
 - id: school-of-magic-abjuration
   name: "Ограждение"
   description: |-

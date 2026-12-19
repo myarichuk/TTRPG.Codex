@@ -1,7 +1,0 @@
-id: language-common
-type: rule
-name: Common
-tags:
-- language
-properties:
-  category: Language

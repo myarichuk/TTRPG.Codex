@@ -1,0 +1,5 @@
+id: orc
+type: language
+name: Orc
+properties:
+  kind: Standard

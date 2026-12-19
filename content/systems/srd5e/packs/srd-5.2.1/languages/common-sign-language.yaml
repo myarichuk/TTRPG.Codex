@@ -1,0 +1,5 @@
+id: common-sign-language
+type: language
+name: Common Sign Language
+properties:
+  kind: Standard

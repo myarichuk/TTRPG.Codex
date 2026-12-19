@@ -41,6 +41,10 @@ actorFields:
     label: Черта происхождения
     category: Общее
     description: Ваша предыстория даёт определённую черту происхождения.
+  languages:
+    label: Языки
+    category: Общее
+    description: Языки, которые знает ваш персонаж. Выберите их из списка.
   armorClass: { label: Класс Брони, abbreviation: КБ, category: Бой }
   armorClassMisc:
     label: Прочие бонусы к Классу Брони
@@ -362,6 +366,17 @@ entityTypes:
     pluralLabel: Глоссарий правил
     fields:
       category: { label: Категория }
+
+  language:
+    label: Язык
+    pluralLabel: Языки
+    fields:
+      kind:
+        label: Вид
+        description: Входит ли язык в стандартные языки SRD или в редкие.
+        options:
+          Standard: Стандартный
+          Rare: Редкий
 
   lore:
     label: Предания

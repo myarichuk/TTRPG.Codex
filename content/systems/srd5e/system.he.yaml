@@ -41,6 +41,10 @@ actorFields:
     label: כשרון מוצא
     category: כללי
     description: הרקע שלך מעניק כשרון מוצא מסוים.
+  languages:
+    label: שפות
+    category: כללי
+    description: השפות שהדמות יודעת. בחרו אותן מהרשימה.
   armorClass: { label: דרגת שריון, category: קרב }
   armorClassMisc:
     label: בונוסים אחרים לדרגת שריון
@@ -362,6 +366,17 @@ entityTypes:
     pluralLabel: מילון חוקים
     fields:
       category: { label: קטגוריה }
+
+  language:
+    label: שפה
+    pluralLabel: שפות
+    fields:
+      kind:
+        label: סוג
+        description: האם השפה נמנית עם השפות הרגילות של ה-SRD או עם הנדירות.
+        options:
+          Standard: רגילה
+          Rare: נדירה
 
   lore:
     label: אגדות עולם
