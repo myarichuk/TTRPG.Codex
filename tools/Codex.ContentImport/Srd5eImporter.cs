@@ -51,6 +51,7 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
         entries.AddRange(Equipment());
         entries.AddRange(MagicItems());
         entries.AddRange(Rules());
+        entries.AddRange(Languages());
 
         foreach (var entry in entries)
         {
@@ -1107,13 +1108,17 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
                 yield return entry;
             }
         }
+    }
 
+    /// <summary>One entry per language of the Languages file: its name, its note when the source has one, and whether the source lists it as rare.</summary>
+    private IEnumerable<ContentEntry> Languages()
+    {
         foreach (var language in All("Languages"))
         {
-            var entry = Entry("rule", language, language.Str("note") ?? (language.Bool("is_rare") == true ? "A rare language." : "A standard language."));
-            entry.Id = "language-" + entry.Id;
-            entry.Properties["category"] = "Language";
-            entry.Tags.Add("language");
+            var entry = Entry("language", language, language.Str("note"));
+            // The 2024 file carries the flag; the 2014 file has a different shape and gets no kind.
+            // The 5e-bits file flags Druidic as standard, but SRD 5.2.1's Rare Languages table (Character Creation, step 2) lists it.
+            if (language.Bool("is_rare") is { } isRare) entry.Properties["kind"] = isRare || entry.Id == "druidic" ? "Rare" : "Standard";
             yield return entry;
         }
     }

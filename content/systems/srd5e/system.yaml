@@ -48,6 +48,7 @@ actorFields:
     category: General
     options: [Lawful Good, Neutral Good, Chaotic Good, Lawful Neutral, Neutral, Chaotic Neutral, Lawful Evil, Neutral Evil, Chaotic Evil, Unaligned]
   - { key: originFeat,       label: Origin Feat,        type: EntityReference, targetEntityType: feat,       category: General, description: "Your background grants a specific origin feat." }
+  - { key: languages,        label: Languages,          type: EntityReference, targetEntityType: language, multiple: true, category: General, description: "The languages your character knows. Pick them from the list." }
   - { key: armorClass,       label: Armor Class,        abbreviation: AC, type: Number,  defaultValue: 10, category: Combat }
   - { key: armorClassMisc,   label: Other Armor Class Bonuses, type: Number, defaultValue: 0, category: Combat, description: "Magic or spell effects that are not an item you carry." }
   - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your species when you choose it; change it here for features that alter it." }
@@ -784,6 +785,16 @@ entityTypes:
     filterFields: [category]
     fields:
       - { key: category, label: Category, type: Text }
+
+  # A language a character may know. The sheet's Languages field is a pick list of these.
+  - type: language
+    label: Language
+    pluralLabel: Languages
+    folder: languages
+    summaryFields: [kind]
+    filterFields: [kind]
+    fields:
+      - { key: kind, label: Kind, type: Dropdown, options: [Standard, Rare], description: "Whether the SRD lists it among the standard languages or the rare ones." }
 
   # World-building types for setting and homebrew packs. The SRD pack carries none of these.
   - type: lore

@@ -1,0 +1,5 @@
+id: goblin
+type: language
+name: Goblin
+properties:
+  kind: Standard

@@ -1,0 +1,40 @@
+- id: abyssal
+  name: "תהומית"
+- id: celestial
+  name: "שמימית"
+- id: common
+  name: "שפה משותפת"
+- id: common-sign-language
+  name: "שפת סימנים משותפת"
+- id: deep-speech
+  name: "דיבור עמוק"
+- id: draconic
+  name: "דרקונית"
+- id: druidic
+  name: "דרואידית"
+- id: dwarvish
+  name: "גמדית"
+- id: elvish
+  name: "אלפית"
+- id: giant
+  name: "ענקית"
+- id: gnomish
+  name: "ננסית"
+- id: goblin
+  name: "גובלינית"
+- id: halfling
+  name: "זוטונית"
+- id: infernal
+  name: "תופתית"
+- id: orc
+  name: "אורקית"
+- id: primordial
+  name: "קדמונית"
+  description: |-
+    השפה הקדמונית כוללת את הניבים אקוואנית, אוראנית, איגנאנית וטראנית. יצורים היודעים אחד מהניבים האלה יכולים לתקשר עם יצורים היודעים ניב אחר.
+- id: sylvan
+  name: "סילוואנית"
+- id: thieves-cant
+  name: "שפת הגנבים"
+- id: undercommon
+  name: "משותפת תחתית"

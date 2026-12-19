@@ -57,6 +57,22 @@ public class SrdPackSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public void SrdPack_HasItsNineteenLanguages_AsTheirOwnType()
+    {
+        // The SRD lists ten standard and nine rare languages; none of them is a glossary rule any more.
+        var languages = _registry.GetEntries("srd5e", "language", new HashSet<string> { "srd-5.2.1" }).ToList();
+        Assert.Equal(19, languages.Count);
+        Assert.All(languages, l => Assert.Contains((string)l.Properties["kind"]!, new[] { "Standard", "Rare" }));
+        Assert.Equal("Standard", languages.Single(l => l.Id == "common").Properties["kind"]);
+        Assert.Equal("Rare", languages.Single(l => l.Id == "abyssal").Properties["kind"]);
+        // SRD 5.2.1 lists 10 standard and 9 rare languages; Druidic is rare there although the source data flags it standard.
+        Assert.Equal("Rare", languages.Single(l => l.Id == "druidic").Properties["kind"]);
+        Assert.Equal(10, languages.Count(l => (string)l.Properties["kind"]! == "Standard"));
+        Assert.Contains("Aquan", languages.Single(l => l.Id == "primordial").Description);
+        Assert.DoesNotContain(_registry.GetEntries("srd5e", "rule", new HashSet<string> { "srd-5.2.1" }), r => r.Id.StartsWith("language-", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void SrdPack_CarriesTheVerbatimAttribution()
     {
         var pack = _registry.GetPack("srd-5.2.1");

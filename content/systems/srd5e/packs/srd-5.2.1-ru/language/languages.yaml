@@ -1,0 +1,40 @@
+- id: abyssal
+  name: "Бездны"
+- id: celestial
+  name: "Небесный"
+- id: common
+  name: "Общий"
+- id: common-sign-language
+  name: "Общий язык жестов"
+- id: deep-speech
+  name: "Глубинная речь"
+- id: draconic
+  name: "Драконий"
+- id: druidic
+  name: "Друидический"
+- id: dwarvish
+  name: "Дварфский"
+- id: elvish
+  name: "Эльфийский"
+- id: giant
+  name: "Великаний"
+- id: gnomish
+  name: "Гномий"
+- id: goblin
+  name: "Гоблинский"
+- id: halfling
+  name: "Полуросликов"
+- id: infernal
+  name: "Инфернальный"
+- id: orc
+  name: "Оркский"
+- id: primordial
+  name: "Первичный"
+  description: |-
+    Первичный включает диалекты Аквана, Ауран, Игнан и Терран. Существа, знающие один из этих диалектов, могут общаться с теми, кто знает другой.
+- id: sylvan
+  name: "Сильван"
+- id: thieves-cant
+  name: "Воровской жаргон"
+- id: undercommon
+  name: "Подземный"

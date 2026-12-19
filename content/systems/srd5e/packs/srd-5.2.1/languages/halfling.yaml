@@ -1,0 +1,5 @@
+id: halfling
+type: language
+name: Halfling
+properties:
+  kind: Standard

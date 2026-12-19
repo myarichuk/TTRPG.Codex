@@ -1,0 +1,5 @@
+id: elvish
+type: language
+name: Elvish
+properties:
+  kind: Standard

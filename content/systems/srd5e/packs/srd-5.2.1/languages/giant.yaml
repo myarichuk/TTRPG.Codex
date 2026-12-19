@@ -1,0 +1,5 @@
+id: giant
+type: language
+name: Giant
+properties:
+  kind: Standard

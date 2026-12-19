@@ -114,46 +114,6 @@
   name: "רעם"
   description: |-
     קול מזעזע
-- id: language-abyssal
-  name: "תהומית"
-- id: language-celestial
-  name: "שמימית"
-- id: language-common
-  name: "שפה משותפת"
-- id: language-common-sign-language
-  name: "שפת סימנים משותפת"
-- id: language-deep-speech
-  name: "דיבור עמוק"
-- id: language-draconic
-  name: "דרקונית"
-- id: language-druidic
-  name: "דרואידית"
-- id: language-dwarvish
-  name: "גמדית"
-- id: language-elvish
-  name: "אלפית"
-- id: language-giant
-  name: "ענקית"
-- id: language-gnomish
-  name: "ננסית"
-- id: language-goblin
-  name: "גובלינית"
-- id: language-halfling
-  name: "זוטונית"
-- id: language-infernal
-  name: "תופתית"
-- id: language-orc
-  name: "אורקית"
-- id: language-primordial
-  name: "קדמונית"
-  description: |-
-    השפה הקדמונית כוללת את הניבים אקוואנית, אוראנית, איגנאנית וטראנית. יצורים היודעים אחד מהניבים האלה יכולים לתקשר עם יצורים היודעים ניב אחר.
-- id: language-sylvan
-  name: "סילוואנית"
-- id: language-thieves-cant
-  name: "שפת הגנבים"
-- id: language-undercommon
-  name: "משותפת תחתית"
 - id: school-of-magic-abjuration
   name: "מגננה"
   description: |-
