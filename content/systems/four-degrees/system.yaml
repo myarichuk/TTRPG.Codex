@@ -4,8 +4,9 @@
 # A d20 system whose checks come out in four degrees of success, whose proficiency ranks are worth the character's level plus a
 # step, whose bonuses are typed (the highest of a type counts, untyped ones add up), whose conditions carry a value and bring other
 # conditions with them, and whose attack penalty grows with each attack of a turn. Its rules are an adaptation of ORC-licensed
-# rules, written in this project's own words and released under the ORC (see LEGAL.md). Nothing is copied from any book; the pack's
-# names, descriptions and creatures are written for this project.
+# rules, released under the ORC (see LEGAL.md). This file restates the rules in this project's own modelling, and it names the book's
+# conditions and skills. The pack `rules-core` holds ORC Licensed Material from the player book; the pack `homebrew-core` is this
+# project's own invented material.
 id: four-degrees
 name: Four Degrees
 version: 0.1.0
@@ -23,9 +24,9 @@ license:
   notices:
     - "ORC Notice: This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067 and available online at various locations including paizo.com/orclicense, azoralaw.com/orclicense, and others. All warranties are disclaimed as set forth therein."
     - "If you use our Licensed Material in your own published works, please credit us as follows: Four Degrees, © 2026 Michael Yarichuk, the TTRPG.Codex project."
-    - "Reserved Material: Reserved Material elements in this product include, but may not be limited to: the name Four Degrees and every name invented for it (ancestries, backgrounds, classes, creatures, items, runes, hazards and places), with their descriptive and flavour text, and all elements designated as Reserved Material under the ORC License. The rules and numbers are not reserved."
+    - "Reserved Material: Reserved Material elements in this product include, but may not be limited to: the name Four Degrees, and all elements designated as Reserved Material under the ORC License. The names invented for the homebrew pack are reserved by that pack's own notice. The rules and numbers are not reserved."
     - "Expressly Designated Licensed Material: This product contains no Expressly Designated Licensed Material."
-    - "Modified from the upstream rules: restated as data in this project's own words, with invented names and content."
+    - "Modified from the upstream rules: the rules are restated as data in this project's own words and modelling. The text of the rules-core pack is the book's Licensed Material with flavor, names and cross references removed or reworded; the homebrew-core pack is invented content."
 
 attributes:
   # An attribute IS its modifier (`modifier: value`): it starts at +0, a boost adds 1, a flaw takes 1. Typed in by hand it runs -5 to +10.

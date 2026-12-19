@@ -144,7 +144,7 @@ public class SheetRuleValidationTests
     [Fact]
     public void AFourRankSystem_NeedsNoBonusKey_WhenEveryListNamesItsRanks_ButADefaultListDoes()
     {
-        // The design's Pathfinder-like yaml: each rank carries its own value, so there is no bonus to name.
+        // The design's four-degrees-like yaml: each rank carries its own value, so there is no bonus to name.
         Assert.Equal(string.Empty, Errors("""
             skills:
               list:

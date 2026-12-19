@@ -85,6 +85,99 @@ public class DegreesSystemSmokeTests : IAsyncLifetime
         Assert.Empty(hits);
     }
 
+    /// <summary>The upstream game's trademark: its name, and and its short form followed by anything (so the short form inside an identifier counts). Written in two
+    /// halves so this file does not carry the words itself.</summary>
+    internal const string TrademarkPattern = "path" + "finder|pf" + "2";
+
+    private static readonly string[] ScannedExtensions =
+    {
+        ".cs", ".razor", ".cshtml", ".csproj", ".props", ".yaml", ".yml", ".json", ".md", ".resx", ".txt", ".js", ".ts", ".css", ".html", ".sh", ".ps1",
+    };
+
+    /// <summary>Folders that hold build output, packages or the gitignored local book import, never source.</summary>
+    private static readonly string[] SkippedFolders = { "bin", "obj", "node_modules", ".git", ".vs", ".idea", ".degrees-work", "RavenServer", "RavenData" };
+
+    /// <summary>The one thing that may name the trademark: the credit the ORC asks for, copied from the book's own notice. Three shapes, nothing wider:
+    /// a line whose key is <c>attribution:</c> (the licence block of a system or pack manifest), a notice line that starts with the ORC's
+    /// "This product is based on the following Licensed Material:", and an entry of the <c>credit:</c> list in <c>degrees-books.yaml</c> (a quoted line with the
+    /// copyright sign). A mention in a comment, a description, a test or a sentence of LEGAL.md that merely contains such a word is not exempt.</summary>
+    internal static bool IsCreditLine(string fileName, string text)
+    {
+        var line = text.Trim();
+        if (line.StartsWith("attribution:", StringComparison.Ordinal)) return true;
+        if (line.TrimStart('-', ' ', '"').StartsWith("This product is based on the following Licensed Material:", StringComparison.Ordinal)) return true;
+        return fileName == "degrees-books.yaml" && line.StartsWith("- \"", StringComparison.Ordinal) && line.Contains(" © ", StringComparison.Ordinal);
+    }
+
+    /// <summary>The guard's own pattern line (the older denied-name regex above) has to name the words to catch them.</summary>
+    private static bool IsGuardPatternLine(string fileName, string text) =>
+        fileName == "DegreesSystemSmokeTests.cs" && text.Contains("const string DeniedPattern", StringComparison.Ordinal);
+
+    internal static List<string> TrademarkMentions(string fileName, IEnumerable<string> lines)
+    {
+        var trademark = new Regex(TrademarkPattern, RegexOptions.IgnoreCase);
+        return lines
+            .Select((text, i) => (Text: text, Line: i + 1))
+            .Where(l => trademark.IsMatch(l.Text) && !IsCreditLine(fileName, l.Text) && !IsGuardPatternLine(fileName, l.Text))
+            .Select(l => $"{fileName}:{l.Line}: {l.Text.Trim()}")
+            .ToList();
+    }
+
+    private static IEnumerable<string> ScannedFiles(string path)
+    {
+        if (File.Exists(path)) return new[] { path };
+        return Directory.EnumerateFiles(path, "*.*", SearchOption.AllDirectories)
+            .Where(f => ScannedExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+            .Where(f => !f.EndsWith(".actual.txt", StringComparison.Ordinal) && Path.GetFileName(f) != "package-lock.json")
+            .Where(f => !Path.GetRelativePath(path, f).Split(Path.DirectorySeparatorChar).Any(s => SkippedFolders.Contains(s)));
+    }
+
+    [Fact]
+    public void TheUpstreamGamesTrademarkIsInNoCodeTestDocsForUsersOrData_ExceptTheCreditLines()
+    {
+        // Code, tests, tools, content (every system and pack), the generated schema and reference, LEGAL.md and the resx files (they live under src and tests).
+        // docs/ otherwise holds planning notes, which are out of scope.
+        var roots = new[] { "src", "tests", "tools", "content", Path.Combine("docs", "schema"), Path.Combine("docs", "SYSTEM_YAML_REFERENCE.md"), "LEGAL.md" };
+        var scanned = 0;
+        var hits = new List<string>();
+        foreach (var root in roots)
+        {
+            foreach (var file in ScannedFiles(Path.Combine(TestPaths.RepoRoot, root)))
+            {
+                scanned++;
+                hits.AddRange(TrademarkMentions(Path.GetFileName(file), File.ReadLines(file)).Select(h => $"{Path.GetRelativePath(TestPaths.RepoRoot, file)} {h}"));
+            }
+        }
+
+        Assert.True(scanned > 200, $"the walk found only {scanned} files; the guard is not looking where it should");
+        Assert.Empty(hits);
+    }
+
+    [Fact]
+    public void TheTrademarkGuard_FailsOnANewMentionInCode_ButNotOnACreditLine()
+    {
+        var name = "Path" + "finder";
+        var short2 = "pf" + "2e";
+
+        // A mention in a comment, a description, a test name or an identifier is caught, whatever the case.
+        Assert.Single(TrademarkMentions("X.cs", new[] { "var a = 1;", $"/// a rule of {name}'s" }));
+        Assert.Single(TrademarkMentions("X.cs", new[] { $"var x = \"{short2.ToUpperInvariant()}\";" }));
+        Assert.Single(TrademarkMentions("X.cs", new[] { "class " + short2.Replace("e", "") + "Helper {}" }));
+        Assert.Single(TrademarkMentions("system.yaml", new[] { $"description: a {name.ToLowerInvariant()} system" }));
+        Assert.Single(TrademarkMentions("LEGAL.md", new[] { $"The system is based on {name}." }));
+
+        // The credit lines the ORC asks for pass: an `attribution:` key, a notice that opens with the ORC's own words, and a credit entry of degrees-books.yaml.
+        var credit = $"This product is based on the following Licensed Material: {name} Player Core © 2023 Paizo Inc.";
+        Assert.Empty(TrademarkMentions("system.yaml", new[] { $"  attribution: \"{credit}\"" }));
+        Assert.Empty(TrademarkMentions("manifest.yaml", new[] { $"  - \"{credit}\"" }));
+        Assert.Empty(TrademarkMentions("degrees-books.yaml", new[] { $"      - \"{name} Monster Core © 2024 Paizo Inc., Authors: Someone\"" }));
+
+        // The exemption is exact: the same text elsewhere, or a key that only appears later in the line, is not exempt.
+        Assert.Single(TrademarkMentions("other.yaml", new[] { $"      - \"{name} Monster Core © 2024 Paizo Inc., Authors: Someone\"" }));
+        Assert.Single(TrademarkMentions("system.yaml", new[] { $"description: {name} (see attribution: below)" }));
+        Assert.Single(TrademarkMentions("degrees-books.yaml", new[] { $"# {name} is named in the credit only" }));
+    }
+
     [Fact]
     public void TheManifestsCarryTheOrcLicenceBlock_AsAnAdaptation()
     {

@@ -479,7 +479,7 @@ public class HazardCommandTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
     [Fact]
     public async Task AnAttack_RollsAgainstArmorClass_AMissDealsNothing_AndAPrintedTargetsNumberIsAskedFor_Async()
     {
-        // srd5e's traps have no attack; a system whose hazards do (Pathfinder's) names the field in its hazard block, which this stands in for.
+        // srd5e's traps have no attack; a system whose hazards do (the four-degrees system's) names the field in its hazard block, which this stands in for.
         var effect = HazardType.Hazard!.Effect!;
         effect.Attack = "attackBonus";
         try
