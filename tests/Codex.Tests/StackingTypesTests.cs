@@ -95,7 +95,7 @@ public class StackingTypesTests : IAsyncLifetime
     [Fact]
     public void AHighestBonusType_AddsItsBestBonus_ToAStartThatIsNotZero()
     {
-        // Pathfinder's status bonus: +1 and +2 status keep the +2, which adds to the +1 untyped and to the start.
+        // The four-degrees system's status bonus: +1 and +2 status keep the +2, which adds to the +1 untyped and to the start.
         var (engine, sheet, system) = Character(Modifier("proficiencyBonus", 1, "status"), Modifier("proficiencyBonus", 2, "status"), Modifier("proficiencyBonus", 1, null));
         system.ModifierTypes.Types["status"] = "highest";
 

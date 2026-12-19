@@ -345,7 +345,7 @@ public sealed class ModifierTypesDefinition
     /// <summary>The rule for the penalties (negative amounts) of a type <c>penaltyTypes</c> does not name: <c>sum</c> (the default),
     /// <c>highest</c> (only the worst counts) or <c>lowest</c>. Not for a value type (<c>max</c>, <c>min</c>, <c>best</c>).</summary>
     public string Penalties { get; set; } = "sum";
-    /// <summary>Modifier type -> the rule for that type's penalties, over <c>penalties</c>. Pathfinder 2e: <c>penalties: highest</c>
+    /// <summary>Modifier type -> the rule for that type's penalties, over <c>penalties</c>. The four-degrees system: <c>penalties: highest</c>
     /// (a typed type keeps only its worst penalty) and <c>penaltyTypes: { untyped: sum }</c> (untyped penalties all count).
     /// A type it does not name uses <c>penalties</c>, so a system that writes none behaves as before. Ignored for a value type
     /// (<c>max</c>, <c>min</c>, <c>best</c>), whose penalties are not a group of their own.</summary>
