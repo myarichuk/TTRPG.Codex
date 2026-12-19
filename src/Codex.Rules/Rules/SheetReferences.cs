@@ -22,6 +22,16 @@ public sealed record SheetReference(string FieldKey, IReadOnlyList<string> Types
 /// </summary>
 public static class SheetReferences
 {
+    /// <summary>The values of a list reference field with the id each stands for (null for free text). The id is read by <see cref="ReferenceValues"/>:
+    /// exact first, then in any case of letters by id or name. Without a resolver nothing can be told from free text, so every value stands for itself.</summary>
+    private static List<(string Raw, string? Id)> Held(FieldDefinition field, object? value, IEntryResolver? resolver)
+    {
+        var raws = ReferenceValues.Split(value);
+        if (resolver == null) return raws.Select(r => (r, (string?)r)).ToList();
+        var options = ReferenceValues.OptionsOf(resolver, field.TargetEntityType!);
+        return raws.Select(r => (r, resolver.Resolve(field.TargetEntityType!, r) != null ? r : ReferenceValues.Match(r, options))).ToList();
+    }
+
     /// <summary><paramref name="resolver"/> finds the entries whose features hold the sheet's choices (a feat, a class), so the entries it
     /// picks through them (a spell of Magic Initiate) are read too, as <c>choice__</c> keys; without one, only the sheet's own fields and lists are.</summary>
     public static IReadOnlyList<SheetReference> Of(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, IEntryResolver? resolver = null)
@@ -29,7 +39,17 @@ public static class SheetReferences
         var found = new List<SheetReference>();
         foreach (var field in system.ActorFields.Where(f => f.Type == FieldType.EntityReference && !string.IsNullOrEmpty(f.TargetEntityType)))
         {
-            if (YamlValues.GetString(sheet, field.Key) is { Length: > 0 } id) found.Add(new SheetReference(field.Key, new[] { field.TargetEntityType! }, id));
+            if (!field.Multiple)
+            {
+                if (YamlValues.GetString(sheet, field.Key) is { Length: > 0 } id) found.Add(new SheetReference(field.Key, new[] { field.TargetEntityType! }, id));
+                continue;
+            }
+
+            // A list field: each value that stands for an entry is a reference, by its id; text that matches none is free text and is never one.
+            foreach (var (_, id) in Held(field, sheet.GetValueOrDefault(field.Key), resolver))
+            {
+                if (id != null) found.Add(new SheetReference(field.Key, new[] { field.TargetEntityType! }, id));
+            }
         }
 
         var rules = system.SheetRules;
@@ -78,8 +98,9 @@ public static class SheetReferences
         Of(system, sheet, readWith ?? resolver).Where(r => !r.Types.Any(type => resolver.Resolve(type, r.Id) != null)).ToList();
 
     /// <summary>A copy of <paramref name="sheet"/> without <paramref name="drop"/>: an entry field is cleared, a list loses the
-    /// picks or items, another class goes, and a subclass goes from its class.</summary>
-    public static Dictionary<string, object> Without(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, IEnumerable<SheetReference> drop)
+    /// picks or items, another class goes, and a subclass goes from its class. A list field loses the values that stand for a dropped entry (read as
+    /// <see cref="ReferenceValues"/> reads them, with <paramref name="resolver"/> when given) and keeps free text.</summary>
+    public static Dictionary<string, object> Without(SystemDefinition system, IReadOnlyDictionary<string, object> sheet, IEnumerable<SheetReference> drop, IEntryResolver? resolver = null)
     {
         var copy = new Dictionary<string, object>(sheet);
         var dropping = drop.ToList();
@@ -88,7 +109,16 @@ public static class SheetReferences
 
         foreach (var field in system.ActorFields.Where(f => f.Type == FieldType.EntityReference))
         {
-            if (YamlValues.GetString(copy, field.Key) is { Length: > 0 } id && Dropped(field.Key, id)) copy.Remove(field.Key);
+            if (field.Multiple)
+            {
+                // Free text (no id) stays; a value that stands for a dropped entry goes, whatever the case of its letters.
+                var items = Held(field, copy.GetValueOrDefault(field.Key), resolver);
+                var keep = items.Where(i => i.Id == null || !dropping.Any(d => d.FieldKey == field.Key && string.Equals(d.Id, i.Id, StringComparison.OrdinalIgnoreCase))).Select(i => i.Raw).ToList();
+                if (keep.Count == items.Count) continue;
+                if (keep.Count == 0) copy.Remove(field.Key);
+                else copy[field.Key] = keep.Cast<object>().ToList();
+            }
+            else if (YamlValues.GetString(copy, field.Key) is { Length: > 0 } id && Dropped(field.Key, id)) copy.Remove(field.Key);
         }
 
         var rules = system.SheetRules;
@@ -131,7 +161,14 @@ public static class SheetReferences
 
         foreach (var field in system.ActorFields.Where(f => f.Type == FieldType.EntityReference && OfType(f.TargetEntityType)))
         {
-            if (YamlValues.GetString(copy, field.Key) is { Length: > 0 } id && Same(id)) copy[field.Key] = toId;
+            if (field.Multiple)
+            {
+                var items = Held(field, copy.GetValueOrDefault(field.Key), resolver);
+                var has = items.Any(i => i.Id != null && string.Equals(i.Id, toId, StringComparison.OrdinalIgnoreCase));
+                if (!items.Any(i => i.Id != null && Same(i.Id))) continue;
+                copy[field.Key] = items.Where(i => !(has && i.Id != null && Same(i.Id))).Select(i => i.Id != null && Same(i.Id) ? toId : i.Raw).Distinct(StringComparer.Ordinal).Cast<object>().ToList();
+            }
+            else if (YamlValues.GetString(copy, field.Key) is { Length: > 0 } id && Same(id)) copy[field.Key] = toId;
         }
 
         var rules = system.SheetRules;

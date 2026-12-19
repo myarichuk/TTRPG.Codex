@@ -97,12 +97,13 @@ public sealed class VaultService(
         if (catalog.GetDefinition(campaign.SystemId) is not { } system || !SameSystem(character, campaign)) return null;
         var missing = await MissingAsync(character, campaign, access);
         var dropped = missing.Where(m => leaveOut.Contains(m.Reference.Key)).ToList();
+        var inVault = dropped.Count == 0 ? null : await ResolverAsync(character, system);
         return await vault.AskAsync(access, new CharacterRequestDocument
         {
             VaultActorId = character.Id,
             ReplacesActorId = replacesActorId,
             Name = character.Name,
-            Sheet = SheetReferences.Without(system, character.Sheet, dropped.Select(m => m.Reference)),
+            Sheet = SheetReferences.Without(system, character.Sheet, dropped.Select(m => m.Reference), inVault),
             Biography = character.Biography,
             LeftOut = dropped.Select(m => m.Name).ToList(),
             AskedFor = missing.Except(dropped).Where(m => m.Carried == null).Select(m => m.Name).ToList(),
@@ -193,7 +194,7 @@ public sealed class VaultService(
             switch (choice?.Kind ?? BringKind.Add)
             {
                 case BringKind.LeaveOut:
-                    sheet = SheetReferences.Without(system, sheet, SheetReferences.Of(system, sheet, resolver).Where(r => r.Types.Any(t => carried.Is(t, r.Id))));
+                    sheet = SheetReferences.Without(system, sheet, SheetReferences.Of(system, sheet, resolver).Where(r => r.Types.Any(t => carried.Is(t, r.Id))), resolver);
                     notes.Add(new JoinNote(JoinNote.LeftOut, carried.Name, Type: carried.Type, Id: carried.EntryId));
                     break;
                 case BringKind.UseOther when !string.IsNullOrWhiteSpace(choice!.UseId):

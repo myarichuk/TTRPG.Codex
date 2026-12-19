@@ -2484,3 +2484,12 @@ traditions
 animals
 terms
 preperation
+# Leftovers batch 3 (the language entries): the kept languages' names are ancestry names or the generic kind of a creature (common, draconic, gnomish, orcish: ordinary adjectives; the other names of the nine are words
+# the list holds already), `speakers` is the label of the table's second column and the kinds of creature (dwarves, elves) are ordinary plurals of ancestry names. None names a person, place, faith or people.
+speakers
+common
+draconic
+dwarves
+elves
+gnomish
+orcish

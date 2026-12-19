@@ -578,7 +578,8 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
                 case FieldType.Text or FieldType.Number or FieldType.Boolean or FieldType.Dropdown:
                     yield return new FieldSpec(field.Key, field.Label, FieldKind.Scalar, field.Description, Field: field);
                     break;
-                case FieldType.EntityReference when !string.IsNullOrEmpty(field.TargetEntityType):
+                // A field that holds a list of entries (languages) is not offered: a change names one value, and would replace the list.
+                case FieldType.EntityReference when !string.IsNullOrEmpty(field.TargetEntityType) && !field.Multiple:
                     yield return new FieldSpec(field.Key, field.Label, FieldKind.Scalar, field.Description, Field: field);
                     break;
                 case FieldType.LongText:

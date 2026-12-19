@@ -274,6 +274,11 @@ public static partial class EntriesStage
                 entries.AddRange(TraitsOfRule(range, made[0], book, compounds, entries));
             }
 
+            if (range.Row.TailLanguages)
+            {
+                entries.AddRange(ParseLanguages(range, blocks, book, compounds));
+            }
+
             if (range.Row.Sidebars.Count > 0 && range.PathNumber == 1)
             {
                 entries.AddRange(ParseSidebars(range, blocks, spine ?? throw new DegreesException("A row that takes a sidebar needs the book's bookmarks."), book, compounds));

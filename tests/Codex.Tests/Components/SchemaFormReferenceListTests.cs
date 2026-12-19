@@ -69,6 +69,32 @@ public class SchemaFormReferenceListTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.False(values.ContainsKey("skillFeat")), Wait); // nothing left: no empty list is kept
     }
 
+    private static readonly IReadOnlyDictionary<string, IReadOnlyList<(string Id, string Name)>> LanguageOptions = new Dictionary<string, IReadOnlyList<(string Id, string Name)>>
+    {
+        ["language"] = new List<(string, string)> { ("common", "Common"), ("dwarven", "Dwarven"), ("fey-language", "Fey") }
+    };
+
+    /// <summary>The sheet's Chosen languages was a tag list of typed names and is a pick list of language entries now: a stored name that spells a language's id or name in any letter case reads as that language, and a name that matches none is kept and shown as typed.</summary>
+    [Fact]
+    public void ChosenLanguages_ReadsOldTypedNames_AsTheLanguages_AndKeepsAnUnmatchedOneAsTyped()
+    {
+        var schema = new UISchema("character", PreferredEditor.Form, new List<FieldDefinition>
+        {
+            new("chosenLanguages", "Chosen languages", FieldType.EntityReference, targetEntityType: "language") { Multiple = true }
+        });
+        var values = new Dictionary<string, object> { ["chosenLanguages"] = new List<object> { "dwarven", "DWARVEN", "fey", "Fey", "hand signs of the docks" } };
+        var cut = Render<SchemaForm>(p => p.Add(x => x.Schema, schema).Add(x => x.Values, values).Add(x => x.ReferenceOptions, LanguageOptions));
+
+        // "dwarven" and "DWARVEN" are one language, "fey" and "Fey" are one (matched by the name, as its id is another), and the text that matches none stays as typed.
+        cut.WaitForAssertion(() => Assert.Equal(new[] { "Dwarven", "Fey", "hand signs of the docks" }, cut.FindAll(Id("reference-chosenLanguages")).Select(li => li.QuerySelector("span")!.TextContent)), Wait);
+        Assert.Empty(cut.FindAll("select option[value='dwarven']")); // already chosen: not offered again
+        Assert.NotEmpty(cut.FindAll("select option[value='common']"));
+
+        // Adding one stores ids: the old names that matched are ids now, the unmatched one is kept.
+        cut.Find("select[id$='-add']").Change("common");
+        cut.WaitForAssertion(() => Assert.Equal(new[] { "dwarven", "fey-language", "hand signs of the docks", "common" }, ((IEnumerable<object>)values["chosenLanguages"]).Select(o => o.ToString())), Wait);
+    }
+
     [Fact]
     public void AReadOnlyList_HasNoButtonsAndNoSelect_AndASingleFieldKeepsItsSelect()
     {

@@ -2203,7 +2203,7 @@ else
             // What the sheet already holds stays listed by its own name when its pack is off: only the offers are narrowed to the
             // active packs, never what a character already has.
             var heldIds = schema.Fields.Where(f => f.Type == FieldType.EntityReference && string.Equals(f.TargetEntityType, target, StringComparison.OrdinalIgnoreCase))
-                .Select(f => YamlValues.GetString(editSheet, f.Key));
+                .SelectMany(f => f.Multiple ? ReferenceValues.Split(editSheet.GetValueOrDefault(f.Key)).Select(v => (string?)v) : new[] { YamlValues.GetString(editSheet, f.Key) });
             referenceOptions[target] = await Library.WithHeldAsync(campaign, access, target, referenceOptions[target], heldIds, L.Culture.Name);
         }
     }
@@ -2214,10 +2214,15 @@ else
         if (campaign == null || access == null || schema == null) return;
         foreach (var field in schema.Fields.Where(f => f.Type == FieldType.EntityReference && f.TargetEntityType != null))
         {
-            var id = YamlValues.GetString(editSheet, field.Key);
-            if (string.IsNullOrEmpty(id)) continue;
-            var item = await Library.GetAsync(campaign, access, field.TargetEntityType!, id, L.Culture.Name);
-            if (item != null) linkedEntries.Add((field.Label, item));
+            // A list field's values are read by the shared reader: an old typed name that stands for an entry links to it, free text links to nothing.
+            var held = field.Multiple
+                ? ReferenceValues.Resolve(editSheet.GetValueOrDefault(field.Key), referenceOptions.GetValueOrDefault(field.TargetEntityType!) ?? Array.Empty<(string Id, string Name)>()).Select(i => i.Id ?? i.Raw).ToList()
+                : YamlValues.GetStrings(editSheet, field.Key);
+            foreach (var id in held)
+            {
+                var item = await Library.GetAsync(campaign, access, field.TargetEntityType!, id, L.Culture.Name);
+                if (item != null) linkedEntries.Add((field.Label, item));
+            }
         }
     }
 

@@ -205,7 +205,8 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
         var result = options.ToList();
         foreach (var held in heldIds.Where(h => !string.IsNullOrEmpty(h)).Distinct())
         {
-            if (result.Any(o => o.Id == held)) continue;
+            // Already offered, by id or name in any case of letters (a list field may hold an old typed name): nothing to add.
+            if (ReferenceValues.Match(held!, result) != null) continue;
             if (await GetAsync(campaign, access, type, held!, culture) is { } item) result.Add((item.Entry.Id, item.Entry.Name));
         }
 

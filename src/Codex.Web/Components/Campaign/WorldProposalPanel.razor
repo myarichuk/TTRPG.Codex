@@ -773,7 +773,29 @@
                     <tr>
                         <th scope="row">@key</th>
                         <td><del>@SheetProposal.Display(d.BeforeSheet?.GetValueOrDefault(key))</del></td>
-                        <td>@(d.SheetSet.TryGetValue(key, out var after) ? SheetProposal.Display(after) : L["WorldChat.Proposal.SheetCleared"])</td>
+                        <td>
+                            @if (!d.SheetSet.TryGetValue(key, out var after))
+                            {
+                                @L["WorldChat.Proposal.SheetCleared"]
+                            }
+                            else
+                            {
+                                @SheetProposal.Display(after)
+                                // A list is also shown by what the change adds and what it takes away, so a removal is never missed.
+                                if (SheetProposal.Difference(d.BeforeSheet?.GetValueOrDefault(key), after) is { } change)
+                                {
+                                    if (change.Added.Count > 0)
+                                    {
+                                        <div data-testid="sheet-added"><ins>+ @string.Join(", ", change.Added)</ins></div>
+                                    }
+
+                                    if (change.Removed.Count > 0)
+                                    {
+                                        <div data-testid="sheet-removed"><del>&minus; @string.Join(", ", change.Removed)</del></div>
+                                    }
+                                }
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

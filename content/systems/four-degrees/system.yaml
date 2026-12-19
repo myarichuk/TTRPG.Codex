@@ -55,14 +55,15 @@ actorFields:
   - { key: armorClass,  label: Armor Class, type: Number,          defaultValue: 10, category: Combat }
   - { key: ancestrySpeed, label: Ancestry speed, type: Number,     defaultValue: 0, category: Combat, description: "Copied from your ancestry when you choose it, in feet; 0 when the ancestry gives none (the speed is then 25)." }
   # What the ancestry's box prints besides its numbers (rules entry `ancestry-entries`: Size, Languages), copied once when the ancestry is chosen (sheetRules.inherits). The size feeds the Bulk rules (sheetRules.inventory.sizes); the rest is shown.
-  # The picks of languages beyond the fixed ones are free text: the sheet has no list of the book's languages (the pack holds none), so it shows how many may be chosen (the derived value `languagesToChoose`) and checks neither the names nor the count.
+  # The picks of languages beyond the fixed ones are a pick list of `language` entries (the pack holds the generic ones, a table may add its own). The sheet shows how many may be chosen (the derived value `languagesToChoose`) and does not check the count.
+  # A sheet that stored typed names (the field was a tag list) still reads: a name that spells a language's id or name in any letter case is shown as that language, and one that matches none stays as it was typed.
   # The size is a dropdown so it is shown by name in the reader's language (the translation files word each option). The ancestry's own number of extra languages is a field only because the formula of `languagesToChoose` reads it
   # (a formula reads fields); the number to read is `languagesToChoose` (the ancestry's extra languages and a positive Intelligence modifier). The fixed languages are a tag list of the pack's own words (lowercase, as the pack writes them): a tag
   # list is one text box, which has no label per word, so they are not translated.
   - { key: ancestrySize,  label: Size, type: Dropdown, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], category: General, description: "Copied from your ancestry when you choose it. It changes how much you can carry (see Gear): larger sizes carry more, Tiny less." }
   - { key: ancestryLanguages, label: Languages, type: TagList, category: General, description: "The languages every member of your ancestry speaks, copied when you choose it." }
   - { key: ancestryExtraLanguages, label: Ancestry's extra languages, type: Number, defaultValue: 0, category: General, description: "Copied from your ancestry when you choose it: the languages it lets you choose, before your Intelligence modifier. It is part of Languages to choose, which is the number to read." }
-  - { key: chosenLanguages, label: Chosen languages, type: TagList, category: General, description: "The languages you chose beyond your ancestry's. Typed in: the sheet shows how many you may choose (Languages to choose) and checks neither the names nor how many you typed." }
+  - { key: chosenLanguages, label: Chosen languages, type: EntityReference, targetEntityType: language, multiple: true, category: General, description: "The languages you chose beyond your ancestry's. Pick them from the list; the sheet shows how many you may choose (Languages to choose) but does not stop you picking more or fewer." }
   # The coins carried (sheetRules.inventory.coins adds up their Bulk). The sheet's inventory is a tab of its own, not a category, so these sit in a "Gear" group of the fields tab, named as the inventory is.
   - { key: cp, label: Copper,   type: Number, defaultValue: 0, min: 0, category: Gear }
   - { key: sp, label: Silver,   type: Number, defaultValue: 0, min: 0, category: Gear }
@@ -201,6 +202,15 @@ entityTypes:
       - { key: favoredWeapon, label: Favored weapon,  type: EntityReference, targetEntityType: weapon, description: "The weapon a cleric of the faith is trained in. The Strike with it takes the rank the cleric's class and doctrine rows give for the deity's favored weapon, when that is higher than its category's." }
       - { key: domains,       label: Domains,         type: TagList, description: "The domains a cleric of the faith may take, as words." }
       - { key: features,      label: Features,        type: Collection, description: "One row per benefit: name, level (1 when none), description, and grants (adds), such as the trained skill the faith gives a cleric." }
+  # A language a character may speak and read. The sheet's Chosen languages field is a pick list of these; the entry's description says who speaks it.
+  - type: language
+    label: Language
+    pluralLabel: Languages
+    folder: languages
+    summaryFields: [rarity]
+    filterFields: [rarity]
+    fields:
+      - { key: rarity, label: Rarity, type: Dropdown, options: [common, uncommon], description: "How often the language is met: a common language is heard even among those who are not native speakers; an uncommon one mostly from native speakers and scholars." }
   - type: feat
     label: Feat
     pluralLabel: Feats

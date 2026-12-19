@@ -187,6 +187,12 @@ public static class DegreesCommand
             output.WriteLine($"taken sidebars: {blocks.TakenSidebars?.Count ?? 0} kept apart, with {sidebars.Labels} degree labels at line starts = {sidebars.Degrees} degree sections of their entries");
         }
 
+        foreach (var range in result.Ranges.Where(r => r.Row.TailLanguages))
+        {
+            var (languages, notes, continuations) = EntriesStage.ScanLanguages(blocks.Blocks.Skip(range.End).Take(range.TailEnd - range.End).ToList());
+            output.WriteLine($"languages: {languages.Count} read in the section's tables ({string.Join(", ", languages.GroupBy(l => l.Rarity).Select(g => $"{g.Count()} {g.Key}"))}); {notes} note(s) read past, {continuations} line(s) that ended the last row's second column joined to it");
+        }
+
         if (result.Ranges.Any(r => r.Row.SidebarTraits.Count > 0))
         {
             var traits = ImportPipeline.CheckSidebarTraits(blocks, spine, result.Ranges, result.Parsed);

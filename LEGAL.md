@@ -171,7 +171,7 @@ An adaptation of ORC-licensed rules (the data structure restates their mechanics
 `homebrew-core` pack is written in this project's own words with invented names, text and creatures; no text, table or stat block from any
 book is copied into it. The `rules-core` pack holds ORC Licensed Material from the player book of the upstream game. It now takes every chapter of that
 book: the introduction's rules parts (the basics of play, the format of rules, character creation, attribute boosts and flaws, and
-leveling up), the ancestries with their heritages, feats and the versatile heritages, the backgrounds, the languages, the classes with
+leveling up), the ancestries with their heritages, feats and the versatile heritages, the backgrounds, the languages (the rules about them, and one entry for each plainly generic language: those named after an ancestry or a generic kind of creature; the rest are left out), the classes with
 their features, feats, subclasses and spell tables, animal companions, familiars and the multiclass archetypes, the skills and their
 actions, the general and skill feats, the equipment (coins, bulk, armor, shields, weapons and gear, with the statistics of the book's
 tables), the spells chapter (the spellcasting rules and the spells, cantrips, focus spells and rituals), the rules of play, and the

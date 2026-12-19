@@ -31,7 +31,7 @@ actorFields:
   ancestrySize: { label: גודל, category: כללי, options: { Tiny: זעיר, Small: קטן, Medium: בינוני, Large: גדול, Huge: ענק, Gargantuan: אדיר }, description: "מועתק מהמוצא בעת הבחירה. הוא קובע כמה אפשר לשאת (ראו «ציוד»): גדלים גדולים נושאים יותר, זעיר פחות." }
   ancestryExtraLanguages: { label: שפות נוספות של המוצא, category: כללי, description: "מועתק מהמוצא בעת הבחירה: כמה שפות הוא מאפשר לבחור, לפני המתאם של התבונה. זה חלק מ«שפות לבחירה», והמספר ההוא הוא שנקרא." }
   ancestryLanguages: { label: שפות, category: כללי, description: "השפות שכל בני המוצא מדברים, מועתקות מהמוצא בעת הבחירה." }
-  chosenLanguages: { label: שפות שנבחרו, category: כללי, description: "שפות שנבחרו מעבר לשפות המוצא. מוקלדות ידנית. הדף מציג כמה שפות אפשר לבחור (שפות לבחירה) ואינו בודק את השמות או את הכמות." }
+  chosenLanguages: { label: שפות שנבחרו, category: כללי, description: "שפות שנבחרו מעבר לשפות המוצא. נבחרות מתוך רשימה. הדף מציג כמה שפות אפשר לבחור (שפות לבחירה) אך אינו מונע לבחור יותר או פחות." }
   cp: { label: מטבעות נחושת, category: ציוד }
   sp: { label: מטבעות כסף, category: ציוד }
   gp: { label: מטבעות זהב, category: ציוד }
@@ -202,6 +202,11 @@ entityTypes:
       favoredWeapon: { label: נשק מועדף }
       domains: { label: תחומים }
       features: { label: יכולות }
+  language:
+    label: שפה
+    pluralLabel: שפות
+    fields:
+      rarity: { label: שכיחות, options: { common: נפוצה, uncommon: לא שכיחה }, description: "באיזו תדירות פוגשים את השפה: שפה נפוצה נשמעת גם מאלה שאינם דובריה המקוריים; שפה לא שכיחה נשמעת בעיקר מדוברים מקוריים ומלומדים." }
   feat:
     label: כשרון
     pluralLabel: כשרונות
