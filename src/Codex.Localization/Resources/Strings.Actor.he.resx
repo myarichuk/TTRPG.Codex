@@ -182,6 +182,10 @@
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>הסרת {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>להסיר את השורה?</value></data>
   <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>מה שכתוב בה יאבד ברגע שהדף יישמר.</value></data>
+  <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>עדיין לא נבחר דבר.</value></data>
+  <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>הסרת {0}</value></data>
+  <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>הוספה אל {0}</value></data>
+  <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>להוסיף…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>מה זה עושה, למשל: התקפת קרב מגע +5, טווח 5 רגל. פגיעה: 8 (1d10 + 3) נזק דוקר.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>הוספת {0}</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (לא מותר)</value></data>

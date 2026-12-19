@@ -268,14 +268,26 @@ public sealed class HomebrewChecks : IConsistencyCheck
             if (s.System.FindType(entry.Type) is not { } type) continue;
             foreach (var field in type.Fields.Where(f => f.Type == FieldType.EntityReference && !string.IsNullOrEmpty(f.TargetEntityType)).OrderBy(f => f.Key, StringComparer.Ordinal))
             {
-                if (!entry.Properties.TryGetValue(field.Key, out var raw) || Convert.ToString(raw, System.Globalization.CultureInfo.InvariantCulture)?.Trim() is not { Length: > 0 } id) continue;
+                if (!entry.Properties.TryGetValue(field.Key, out var raw)) continue;
+                foreach (var id in ReferencedIds(raw))
+                {
                 if (s.Library.Resolve(field.TargetEntityType!, id) != null) continue;
                 yield return Make.Issue(CheckNames.HomebrewReference, IssueSeverity.Warning, "homebrew", entry.Key, field.Key, id, "Consistency.HomebrewReference",
                     new[] { entry.Name, field.Label, id, field.TargetEntityType! },
                     $"The homebrew entry \"{Make.Quote(entry.Name)}\" names \"{Make.Quote(id)}\" as its {field.Label}, which is not a {field.TargetEntityType} in the Library.",
                     "Ask the DM which entry is meant, or clear the field with an edit of the entry's properties. Do not invent an id.", FixVia.Homebrew);
+                }
             }
         }
+    }
+
+    /// <summary>The ids a reference field holds: one id as text, a list of ids, or ids joined by <c>|</c> (a background whose skill decides its feat). An empty item is no id.</summary>
+    internal static IEnumerable<string> ReferencedIds(object? raw)
+    {
+        var items = raw is null ? Array.Empty<object?>() : raw is string or System.Text.Json.JsonElement { ValueKind: not System.Text.Json.JsonValueKind.Array } ? new[] { raw } : raw is System.Text.Json.JsonElement array ? array.EnumerateArray().Cast<object?>() : raw is System.Collections.IEnumerable list ? list.Cast<object?>() : new[] { raw };
+        return items.Select(i => Convert.ToString(i, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty)
+            .SelectMany(t => t.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Where(id => id.Length > 0).Distinct(StringComparer.Ordinal);
     }
 }
 

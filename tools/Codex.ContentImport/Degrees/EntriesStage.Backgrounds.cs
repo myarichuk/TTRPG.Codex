@@ -175,11 +175,11 @@ public static partial class EntriesStage
             string? feat = null;
             if (Regex.Match(rules, @"\bskill feat: (?<a>[A-Z][A-Za-z' -]+?) if [^.]*? or (?<b>[A-Z][A-Za-z' -]+?) if ", RegexOptions.CultureInvariant) is { Success: true } two)
             {
-                feat = Slug(two.Groups["a"].Value) + "|" + Slug(two.Groups["b"].Value);
+                feat = "[@feat(" + two.Groups["a"].Value + "), @feat(" + two.Groups["b"].Value + ")]";
             }
             else if (Regex.Match(rules, @"\bgain the (?<f>[A-Z][A-Za-z' -]*?) (?:skill )?feat\b", RegexOptions.CultureInvariant) is { Success: true } one)
             {
-                feat = Slug(one.Groups["f"].Value);
+                feat = "[@feat(" + one.Groups["f"].Value + ")]";
             }
 
             if (feat == null)
@@ -198,7 +198,8 @@ public static partial class EntriesStage
                 entry.Extracted.Add(new LabelledText("lore", lore));
             }
 
-            entry.Extracted.Add(new LabelledText("skillFeat", feat));
+            // The feat is named by the book's own words until every id is final; `ResolveBackgroundFeats` turns the names into the ids of the feats (a reference list), and fails on a name that is no feat.
+            entry.Raw.Add(new LabelledText("skillFeat", feat));
             result.Add(entry);
         }
 

@@ -182,6 +182,10 @@
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>Удалить: {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>Удалить эту строку?</value></data>
   <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>Всё, что в ней написано, пропадёт после сохранения листа.</value></data>
+  <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>Пока ничего не выбрано.</value></data>
+  <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>Убрать: {0}</value></data>
+  <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>Добавить в поле «{0}»</value></data>
+  <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>Добавить…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>Что это делает, например: рукопашная атака +5, досягаемость 5 фт. Попадание: 8 (1d10 + 3) колющего урона.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>Добавить: {0}</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (не разрешено)</value></data>

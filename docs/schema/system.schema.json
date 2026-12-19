@@ -462,6 +462,10 @@
           ],
           "description": "For EntityReference: the content type the field points at."
         },
+        "multiple": {
+          "type": "boolean",
+          "description": "For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one."
+        },
         "category": {
           "type": [
             "string",
@@ -4058,7 +4062,7 @@
       "additionalProperties": false
     },
     "BackgroundFeatRule": {
-      "description": "A feat a background grants beside its skills (BackgroundFeat): the background entry's Property holds the feat's id, or two ids written `a|b` when the skill the player picks decides which (the n-th id goes with the n-th option of the background's `a|b` skill word). The feat goes into List as a grant, which takes no slot.",
+      "description": "A feat a background grants beside its skills (BackgroundFeat): the background entry's Property is a list of feat ids (a reference list): one id, or two when the skill the player picks decides which (the n-th id goes with the n-th option of the background's `a|b` skill word). A single id as text, or two joined by `|`, is read the same way. The feat goes into List as a grant, which takes no slot.",
       "type": "object",
       "properties": {
         "property": {
@@ -4067,7 +4071,7 @@
             "number",
             "boolean"
           ],
-          "description": "Required: the background entry's property holding the feat id (or `a|b`)."
+          "description": "Required: the background entry's property holding the feat ids (a list, one id, or ids joined by `|`)."
         },
         "list": {
           "type": [

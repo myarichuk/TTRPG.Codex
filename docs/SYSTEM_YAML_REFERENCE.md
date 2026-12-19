@@ -108,6 +108,7 @@ One field of a schema-driven form. A plain class (not a positional record) so it
 | `defaultValue` | any | The value the form shows until one is set; for an actor field, also the value a new character starts with. |
 | `isRequired` | true or false | Marks the field as required in the form. Only a mark: nothing refuses an empty value. |
 | `targetEntityType` | text (a number is text too) | For EntityReference: the content type the field points at. |
+| `multiple` | true or false | For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one. |
 | `category` | text (a number is text too) | Grouping heading in the rendered form. |
 | `min` | number | Lower bound for Number. |
 | `max` | number | Upper bound for Number. |
@@ -1008,11 +1009,11 @@ An open-ended skill (Open): the family a subject belongs to. Its subjects are wr
 
 ## BackgroundFeatRule
 
-A feat a background grants beside its skills (BackgroundFeat): the background entry's Property holds the feat's id, or two ids written `a|b` when the skill the player picks decides which (the n-th id goes with the n-th option of the background's `a|b` skill word). The feat goes into List as a grant, which takes no slot.
+A feat a background grants beside its skills (BackgroundFeat): the background entry's Property is a list of feat ids (a reference list): one id, or two when the skill the player picks decides which (the n-th id goes with the n-th option of the background's `a|b` skill word). A single id as text, or two joined by `|`, is read the same way. The feat goes into List as a grant, which takes no slot.
 
 | Key | Type | What it is |
 |---|---|---|
-| `property` | text (a number is text too) | Required: the background entry's property holding the feat id (or `a\|b`). |
+| `property` | text (a number is text too) | Required: the background entry's property holding the feat ids (a list, one id, or ids joined by `\|`). |
 | `list` | text (a number is text too) | Required: the key of the list the feat is put in; one of `sheetRules.lists`. |
 
 ## SkillDefinition

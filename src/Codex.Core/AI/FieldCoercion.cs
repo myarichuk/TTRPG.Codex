@@ -62,12 +62,22 @@ internal static class FieldCoercion
                     _ => null
                 };
                 return tags?.Select(t => t.Trim()).Where(t => t.Length > 0).Select(t => (object)canonical(t)).ToList();
+            case "EntityReference" when spec.Multiple:
+                // A list of references: an array of ids (or one text, the ids joined by a bar); each is an offered option or an id the Library has, and what is neither is dropped.
+                IEnumerable<string>? wanted = value.ValueKind switch
+                {
+                    JsonValueKind.Array => value.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!),
+                    JsonValueKind.String => value.GetString()!.Split('|', StringSplitOptions.RemoveEmptyEntries),
+                    _ => null
+                };
+                var matched = wanted?.Select(w => Reference(w.Trim(), spec, canonical)).Where(id => id != null).Select(id => id!).Distinct(StringComparer.Ordinal).Select(id => (object)id).ToList();
+                return matched is { Count: > 0 } ? matched : null;
             case "Dropdown":
             case "EntityReference":
                 if (value.ValueKind != JsonValueKind.String) return null;
                 var chosen = value.GetString()!.Trim();
                 if (spec.Options == null || spec.Options.Count == 0) return canonical(chosen);
-                return MatchOption(chosen, spec.Options) ?? MatchOption(canonical(chosen), spec.Options);
+                return Reference(chosen, spec, canonical);
             case "Collection":
                 return value.ValueKind == JsonValueKind.Array ? Rows(value, spec.RowsNeedName) : null;
             case "Structured":
@@ -94,6 +104,14 @@ internal static class FieldCoercion
                     _ => null
                 };
         }
+    }
+
+    /// <summary>An offered option, or else an id that exists (the options are only the first of a long list, so a model that names another entry of the type is not wrong).</summary>
+    private static string? Reference(string chosen, FieldSpec spec, Func<string, string>? canonical)
+    {
+        canonical ??= v => v;
+        var matched = spec.Options is { Count: > 0 } options ? MatchOption(chosen, options) ?? MatchOption(canonical(chosen), options) : canonical(chosen);
+        return matched ?? (spec.Type == "EntityReference" ? spec.ExistingId?.Invoke(chosen) : null);
     }
 
     public static bool TryNumber(JsonElement value, out double number)

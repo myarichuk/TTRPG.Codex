@@ -75,6 +75,9 @@ public class FieldDefinition
     /// <summary>For <see cref="FieldType.EntityReference"/>: the content type the field points at.</summary>
     public string? TargetEntityType { get; set; }
 
+    /// <summary>For <see cref="FieldType.EntityReference"/>: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one.</summary>
+    public bool Multiple { get; set; }
+
     /// <summary>Grouping heading in the rendered form.</summary>
     public string? Category { get; set; } = "General";
 

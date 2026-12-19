@@ -154,7 +154,7 @@ public class DegreesVersatileTests
         new(1, "Trades", new[] { "Chapter 9: Folk", "Trades" }, 1, 1, false),
     };
 
-    private static PipelineOutput RunTrades(string bakerBoosts = "One must be to Strength or Dexterity, and one is a free attribute boost.")
+    private static PipelineOutput RunTrades(string bakerBoosts = "One must be to Strength or Dexterity, and one is a free attribute boost.", bool leaveFeatNames = true)
     {
         var blocks = Book(
             Plain("section", 800, "TRADES"),
@@ -169,7 +169,14 @@ public class DegreesVersatileTests
             rows:
               - { chapter: trades, book: pc, parser: backgrounds, target: background, category: Backgrounds, approved: true, columns: 1, countsDiffer: "No printed list.", paths: [["Chapter 9: Folk", "Trades"]] }
             """).Rows;
-        return ImportPipeline.Run(blocks, TradeSpine, rows, RedactionTable.Parse("normalization: 2\nrows: []\n"), "pc");
+        return ImportPipeline.Run(blocks, TradeSpine, rows, RedactionTable.Parse("normalization: 2\nrows: []\n"), "pc", leaveBackgroundFeatNames: leaveFeatNames);
+    }
+
+    [Fact]
+    public void ABackgroundWhoseFeatNamesNoFeat_FailsTheRun_UnlessTheTestOptsOut()
+    {
+        var ex = Assert.Throws<DegreesException>(() => RunTrades(leaveFeatNames: false));
+        Assert.Contains("skill feat", ex.Message);
     }
 
     private static string Raw(FinalEntry e, string label) => e.Raw.SingleOrDefault(r => r.Label == label)?.Text ?? string.Empty;
@@ -185,7 +192,7 @@ public class DegreesVersatileTests
         Assert.Equal("[\"str|dex\", \"free\"]", Raw(baker, "boosts"));
         Assert.Equal("[\"crafting\"]", Raw(baker, "skills"));
         Assert.Equal("Baking", Extracted(baker, "lore"));
-        Assert.Equal("oven-mastery", Extracted(baker, "skillFeat"));
+        Assert.Equal("[@feat(Oven Mastery)]", Raw(baker, "skillFeat")); // the feat is named; a whole run turns the name into the feat's id
         Assert.StartsWith("Choose two attribute", baker.Description);
         Assert.DoesNotContain("baked bread", baker.Description); // the story is read past
 
@@ -194,13 +201,13 @@ public class DegreesVersatileTests
         Assert.Equal("[\"wis|cha\", \"free\"]", Raw(wanderer, "boosts"));
         Assert.Equal("[\"nature|survival\"]", Raw(wanderer, "skills"));
         Assert.StartsWith("related to", Extracted(wanderer, "lore"));
-        Assert.Equal("fast-walk|far-reach", Extracted(wanderer, "skillFeat"));
+        Assert.Equal("[@feat(Fast Walk), @feat(Far Reach)]", Raw(wanderer, "skillFeat"));
 
         // An attribute that another entry names: two free boosts, no skills of its own.
         var priest = run.Final.Single(e => e.Id == "priest");
         Assert.Equal("[\"free\", \"free\"]", Raw(priest, "boosts"));
         Assert.Equal(string.Empty, Raw(priest, "skills"));
-        Assert.Equal("oven-mastery", Extracted(priest, "skillFeat"));
+        Assert.Equal("[@feat(Oven Mastery)]", Raw(priest, "skillFeat"));
 
         var intro = run.Final.Single(e => e.Type == "rule");
         Assert.Equal("trades", intro.Id);

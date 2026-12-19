@@ -179,6 +179,14 @@ public sealed class TakeRow
     public bool TableRows { get; set; }
 
     /// <summary>
+    /// For a <c>rules</c> or <c>actions</c> row: the tables of its entries that are written as markdown tables (a header row, a separator and one row to a line, in the book's columns). The key is the id the
+    /// entry has when it is parsed (the slug of its name); the value says how many lines the table's header has (<see cref="TableSpec.Lines"/>: a header set in two lines, one above the other, is read as one row of
+    /// cells) and how many of them come before the first line that has more than one cell (<see cref="TableSpec.Before"/>). The table starts there, and a line that starts with an asterisk is a note and ends it.
+    /// An entry that is named and has no such table, or a table that does not fit its columns, fails the run.
+    /// </summary>
+    public Dictionary<string, TableSpec> TableHeaders { get; set; } = new();
+
+    /// <summary>
     /// For an <c>entries</c> row with a level word whose section has child sections that group its entries (the focus spells of a class, a domain, an order, a school): a heading in the
     /// section font or the entry-header font is the name of a group, and each entry that follows it says that group in its <c>focusGroup</c> field. The row's range starts at the first
     /// group heading, and the section's bookmark descendants are counted against these headings.
@@ -683,6 +691,11 @@ public sealed partial class TakeList
             if ((r.LeadName != null && r.Parser != "actions") || (r.TailFromHeader && r.Parser != "rules") || (r.TableRows && r.Parser == "glossary"))
             {
                 throw new DegreesException($"Take-list row {n}: leadName belongs to the actions parser, tailFromHeader to the rules parser, and tableRows to a parser that reads blocks into paragraphs.");
+            }
+
+            if (r.TableHeaders.Count > 0 && (r.Parser is not ("rules" or "actions") || r.TableHeaders.Any(t => string.IsNullOrWhiteSpace(t.Key) || t.Value.Lines < 1 || t.Value.Before < 0 || t.Value.Before > t.Value.Lines)))
+            {
+                throw new DegreesException($"Take-list row {n}: tableHeaders belongs to the rules and actions parsers, each key being an entry id and each value a number of header lines of one or more with no more of them before the first row of cells than the table has.");
             }
 
             foreach (var path in r.Own)

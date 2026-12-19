@@ -43,12 +43,14 @@ public sealed partial class SheetRuleEngine
     {
         if (Rules?.Skills is not { BackgroundFeat: { } rule } skills) return null;
         if (ReferencedEntry(skills.BackgroundField, sheet) is not { } background) return null;
-        var text = background.Properties.GetValueOrDefault(rule.Property)?.ToString()?.Trim();
-        if (string.IsNullOrEmpty(text)) return null;
-        if (!text.Contains('|', StringComparison.Ordinal)) return new BackgroundFeatGrant(rule.List, background, text);
+        // The feat is one id, a list of ids (a reference list) or, as hand-written entries have it, ids joined by `|`.
+        var stored = background.Properties.GetValueOrDefault(rule.Property);
+        var feats = (stored is string or null ? new[] { stored?.ToString() ?? string.Empty } : stored is IEnumerable<object> storedList ? storedList.Select(o => o?.ToString() ?? string.Empty) : new[] { stored.ToString() ?? string.Empty })
+            .SelectMany(s => s.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToArray();
+        if (feats.Length == 0) return null;
+        if (feats.Length == 1) return new BackgroundFeatGrant(rule.List, background, feats[0]);
 
-        // "cat-fall|quick-jump": the n-th feat goes with the n-th skill of the background's `a|b` skill word, whichever the player picked.
-        var feats = text.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // Two feats (a list, or "cat-fall|quick-jump"): the n-th feat goes with the n-th skill of the background's `a|b` skill word, whichever the player picked.
         var listed = background.Properties.GetValueOrDefault(skills.BackgroundProperty);
         var words = (listed is not string and IEnumerable<object> many ? many.Select(o => o?.ToString() ?? string.Empty) : new[] { listed?.ToString() ?? string.Empty })
             .Where(w => w.Contains('|', StringComparison.Ordinal)).Select(w => w.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).FirstOrDefault();

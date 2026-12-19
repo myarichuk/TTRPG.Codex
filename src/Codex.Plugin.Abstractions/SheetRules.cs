@@ -1232,11 +1232,12 @@ public class OpenSkillDefinition
     }
 }
 
-/// <summary>A feat a background grants beside its skills (<see cref="SkillRules.BackgroundFeat"/>): the background entry's <see cref="Property"/> holds the feat's id, or two ids written
-/// <c>a|b</c> when the skill the player picks decides which (the n-th id goes with the n-th option of the background's <c>a|b</c> skill word). The feat goes into <see cref="List"/> as a grant, which takes no slot.</summary>
+/// <summary>A feat a background grants beside its skills (<see cref="SkillRules.BackgroundFeat"/>): the background entry's <see cref="Property"/> is a list of feat ids (a reference list): one id, or two when
+/// the skill the player picks decides which (the n-th id goes with the n-th option of the background's <c>a|b</c> skill word). A single id as text, or two joined by <c>|</c>, is read the same way.
+/// The feat goes into <see cref="List"/> as a grant, which takes no slot.</summary>
 public class BackgroundFeatRule
 {
-    /// <summary>Required: the background entry's property holding the feat id (or <c>a|b</c>).</summary>
+    /// <summary>Required: the background entry's property holding the feat ids (a list, one id, or ids joined by <c>|</c>).</summary>
     public string Property { get; set; } = string.Empty;
 
     /// <summary>Required: the key of the list the feat is put in; one of <c>sheetRules.lists</c>.</summary>

@@ -995,6 +995,7 @@ public class SystemDefinition
             DefaultValue = f.DefaultValue,
             IsRequired = f.IsRequired,
             TargetEntityType = f.TargetEntityType,
+            Multiple = f.Multiple,
             Category = x?.Category ?? (f.Category != null && t.Categories.TryGetValue(f.Category, out var group) ? group : f.Category),
             Min = f.Min,
             Max = f.Max,

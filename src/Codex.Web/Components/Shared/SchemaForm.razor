@@ -184,6 +184,8 @@ else
             }
         </select>,
 
+        FieldType.EntityReference when field.Multiple => RenderReferenceList(field, controlId),
+
         FieldType.EntityReference => @<select id="@controlId" class="field-select" disabled="@ReadOnly"
                                                aria-describedby="@Describe(field, controlId)"
                                                value="@(GetValue(field)?.ToString() ?? string.Empty)"
@@ -218,6 +220,71 @@ else
                       value="@(GetValue(field)?.ToString() ?? string.Empty)"
                       @onchange="@(e => SetValueAsync(field, e.Value?.ToString()))" />
     };
+
+    // ---- A list of references: the field says `multiple: true` in system.yaml (the stored shape is not what decides it, so a new entry can hold two) ----
+
+    private RenderFragment RenderReferenceList(FieldDefinition field, string controlId) => @<div id="@controlId" class="reference-list" role="group" aria-label="@field.Label"
+                                                                                               aria-describedby="@Describe(field, controlId)">
+        @{
+            var chosen = ChosenIds(field);
+            var options = OptionsFor(field);
+            var open = options.Where(o => !chosen.Contains(o.Id, StringComparer.Ordinal)).ToList();
+        }
+        @if (chosen.Count == 0)
+        {
+            <p class="small-muted mb-1" data-testid="@("reference-none-" + field.Key)">@L["Actor.Form.ReferenceNone"]</p>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-1">
+                @foreach (var id in chosen)
+                {
+                    var name = options.FirstOrDefault(o => o.Id == id).Name ?? id;
+                    <li class="d-flex align-items-center gap-2" data-testid="@("reference-" + field.Key)">
+                        <span>@name</span>
+                        @if (!ReadOnly)
+                        {
+                            <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Form.ReferenceRemove", name]" OnClick="() => RemoveReferenceAsync(field, id)" />
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (!ReadOnly && open.Count > 0)
+        {
+            <select id="@(controlId)-add" class="field-select" aria-label="@L["Actor.Form.ReferenceAdd", field.Label]" value=""
+                    @onchange="@(e => AddReferenceAsync(field, e.Value?.ToString()))">
+                <option value="">@L["Actor.Form.ReferenceAddOption"]</option>
+                @foreach (var option in open)
+                {
+                    <option value="@option.Id">@option.Name</option>
+                }
+            </select>
+        }
+    </div>;
+
+    /// <summary>The ids a list field holds: a list, or one text (ids joined by a bar, as older entries have it).</summary>
+    private List<string> ChosenIds(FieldDefinition field)
+    {
+        var raw = GetValue(field);
+        var items = raw is null ? Array.Empty<string>() : raw is string text ? new[] { text } : raw is System.Collections.IEnumerable list ? list.Cast<object?>().Select(o => o?.ToString() ?? string.Empty).ToArray() : new[] { raw.ToString() ?? string.Empty };
+        return items.SelectMany(t => t.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    private async Task AddReferenceAsync(FieldDefinition field, string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        var chosen = ChosenIds(field);
+        if (!chosen.Contains(id, StringComparer.Ordinal)) chosen.Add(id);
+        await SetValueAsync(field, chosen.Cast<object>().ToList());
+    }
+
+    private async Task RemoveReferenceAsync(FieldDefinition field, string id)
+    {
+        var chosen = ChosenIds(field);
+        chosen.Remove(id);
+        await SetValueAsync(field, chosen.Count == 0 ? null : chosen.Cast<object>().ToList());
+    }
 
     // ---- Collection rows: a list of {name, description, level?} maps ----
 

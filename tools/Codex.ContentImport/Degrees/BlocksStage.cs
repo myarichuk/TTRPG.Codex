@@ -4,10 +4,11 @@ namespace Codex.ContentImport.Degrees;
 
 /// <summary>Where one line of a block sits, and the bold run it starts with (a field label such as a degree name), or empty.</summary>
 /// <param name="Bold">The bold runs of the line after its leading label, in order (a field label in the middle of a line, such as the second label of a line of the shape "Label value; Label value"). Null when there are none.</param>
-public sealed record LineInfo(double Left, double Right, string Label, List<LineCell>? Cells = null, List<string>? Bold = null);
+/// <param name="Words">The words of a line that has more than one cell, or of any line in the body font, each with where it starts and ends (the header of a table that the gap rule cuts too coarsely is fitted to its columns by them). Null for any other line.</param>
+public sealed record LineInfo(double Left, double Right, string Label, List<LineCell>? Cells = null, List<string>? Bold = null, List<LineCell>? Words = null);
 
-/// <summary>One cell of a line that has more than one: the words between two gaps wider than a word space, and where the cell starts.</summary>
-public sealed record LineCell(double Left, string Text);
+/// <summary>One cell of a line that has more than one (the words between two gaps wider than a word space, and where the cell starts and ends), or one word of such a line.</summary>
+public sealed record LineCell(double Left, string Text, double Right = 0);
 
 /// <summary>
 /// A run of lines of one role inside one column of one page. A <c>table</c> block has <see cref="Rows"/> (the first row is the header) and its
@@ -658,7 +659,8 @@ public static class BlocksStage
             }
 
             var lineCells = Cells(line.Words);
-            var info = new LineInfo(line.Left, line.Right, line.Label, lineCells.Count >= 2 ? lineCells.Select(c => new LineCell(c.Left, c.Text)).ToList() : null, line.Bold);
+            var info = new LineInfo(line.Left, line.Right, line.Label, lineCells.Count >= 2 ? lineCells.Select(c => new LineCell(c.Left, c.Text, c.Right)).ToList() : null, line.Bold,
+                lineCells.Count >= 2 || line.Role == "body" ? line.Words.Select(w => new LineCell(w.Left, w.Text, w.Right)).ToList() : null);
             if (open != null && open.Role == line.Role && open.Bottom - line.Top <= BlockGap)
             {
                 open.Lines.Add(line.Text);

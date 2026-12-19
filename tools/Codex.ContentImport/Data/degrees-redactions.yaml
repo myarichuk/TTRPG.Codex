@@ -922,10 +922,10 @@ rows:
   - book: pc
     entry: services
     field: description
-    span: { sha256: "53ff6f4d92fc8cb25d57d3166808be282aa33eff3601c84a35d6965d32707a2a", length: 17 }
+    span: { sha256: "cf3855d5bb42063b4f98fd4c572effd42beebf632e05ad5b86f14b463dfc92ef", length: 27 }
     action: replace
-    text: "Ship 6 cp"
-    reason: "A table row whose first word a redacted sentence elsewhere also says, so the word cannot be waived; the price is kept and the row is named in plain words."
+    text: "| Ship | 6 cp | | |"
+    reason: "A table row whose first word a redacted sentence elsewhere also says, so the word cannot be waived; the price is kept and the row is named in plain words (the row is a line of the services table, which is a markdown table now)."
   - book: pc
     entry: gear-statistics
     field: description

@@ -182,6 +182,10 @@
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>Remove {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>Remove this row?</value></data>
   <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>What is written in it is lost once the sheet is saved.</value></data>
+  <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>Nothing chosen yet.</value></data>
+  <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>Add to {0}</value></data>
+  <data name="Actor.Form.ReferenceAddOption" xml:space="preserve"><value>Add one…</value></data>
   <data name="Actor.Form.RowDescribePlaceholder" xml:space="preserve"><value>What it does, e.g. Melee Attack Roll: +5, reach 5 ft. Hit: 8 (1d10 + 3) Piercing damage.</value></data>
   <data name="Actor.Form.AddRow" xml:space="preserve"><value>Add {0}</value></data>
   <data name="Actor.Form.NotAllowed" xml:space="preserve"><value>{0} (not allowed)</value></data>
