@@ -289,7 +289,7 @@ relies on engine settings an older app doesn't know.
 | B8 | Languages | **New entry type** `language`, with a take-list row over the language table. Languages named after a place: **drop** (clearly Reserved). Coined planar and subterranean names: **user's decision** (survey 4.5). Then `chosenLanguages` becomes a pick list | system.yaml type plus labels, take-list row, a sheet field change | M | Sonnet, local; Opus reviews; Haiku labels |
 | B9 | `skillFeat` as a link | **Take-list/parser change**: emit `@feat()` markers and make the field a reference list | | S | Sonnet, local; Opus reviews (chapter-run review, design section 6) |
 | B10 | Alchemical items' statistics, animals' statistics | **Drop**: another book | — | — | none (nothing changes) |
-| B11 | Regenerate the denylist | `degrees denylist --fresh` after B1 to B9, with the review of new waivers | Last in group B | S | Sonnet, local; Opus reviews the waivers |
+| B11 | Regenerate the denylist | `degrees denylist --fresh` after B1 to B9, with the review of new waivers. **Done:** the fresh run passed every gate with no new waiver or allowlist line; it adds 30 word hashes and removes none, the other three files are unchanged (see "Built (B11)" in the import design) | Last in group B | S | Sonnet, local; Opus reviews the waivers |
 
 ### C. Rules not modelled, in order
 
