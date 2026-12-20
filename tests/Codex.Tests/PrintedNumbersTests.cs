@@ -153,6 +153,46 @@ public class PrintedNumbersTests
     }
 
     [Fact]
+    public void AListOfSkills_ReadsEachRowAsThatSkillsCheck_AndTheStrikeListIsUnchanged()
+    {
+        var system = System(rules => rules.Printed.Add(new PrintedNumberDefinition { List = "printedSkills", Bonus = "bonus", Skill = "skill" }));
+        var skills = new List<object>
+        {
+            new Dictionary<string, object> { ["skill"] = "stealth", ["bonus"] = 6L },
+            new Dictionary<string, object> { ["skill"] = "athletics" },
+            new Dictionary<string, object> { ["bonus"] = 4L }
+        };
+
+        var plain = Read(system, Creature(("printedSkills", skills)));
+        var stealth = Assert.Single(plain, n => n.Key == "printedSkills.0");
+        Assert.Equal("check.skill.stealth", stealth.Target);
+        Assert.Equal(6, stealth.Total);
+        // A row without a bonus or without a skill gives no number.
+        Assert.DoesNotContain(plain, n => n.Key is "printedSkills.1" or "printedSkills.2");
+
+        var lowered = Read(system, Creature((Frightened, 1L), ("printedSkills", skills)));
+        Assert.Equal(5, lowered.Single(n => n.Key == "printedSkills.0").Total);
+        // The Strikes still read as attacks.
+        Assert.Equal("attack", lowered.Single(n => n.Label == "Longbow").Target);
+    }
+
+    [Fact]
+    public void TheLoader_RefusesASkillListWithStrikeKeys_AndAcceptsAPlainOne()
+    {
+        var yaml = File.ReadAllText(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+        string Printed(string printed) => yaml.Replace("\nsheetRules:\n", "\nsheetRules:\n  printed:\n" + printed + "\n");
+
+        var errors = SystemDefinitionLoader.ErrorsOf(Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(Printed("    - { list: printedSkills, bonus: bonus, skill: skill, range: reach }"))));
+        Assert.Contains(errors, e => e.Contains("sheetRules.printed[0]") && e.Contains("list of skills"));
+        Assert.Contains(SystemDefinitionLoader.ErrorsOf(Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(Printed("    - { list: printedSkills, skill: skill }")))),
+            e => e.Contains("sheetRules.printed[0]") && e.Contains("'bonus'"));
+        // A 'from' number with a 'skill' is refused, not read with the skill ignored.
+        Assert.Contains(SystemDefinitionLoader.ErrorsOf(Assert.Throws<InvalidDataException>(() => SystemDefinitionLoader.Parse(Printed("    - { from: x, target: armorClass, skill: skill }")))),
+            e => e.Contains("sheetRules.printed[0]") && e.Contains("'skill'"));
+        SystemDefinitionLoader.Parse(Printed("    - { list: printedSkills, bonus: bonus, skill: skill }"));
+    }
+
+    [Fact]
     public void AKindsTarget_IsNotAPrintedTarget_OnAHybrid()
     {
         var yaml = File.ReadAllText(Path.Combine(Codex.Tests.Reference.ReferenceFixtures.Root, "degrees", "system.yaml"));

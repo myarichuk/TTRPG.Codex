@@ -2631,7 +2631,7 @@
       "additionalProperties": false
     },
     "PrintedNumberDefinition": {
-      "description": "One printed number of a printed creature (`sheetRules.printed`): either `{ from, target }`, a sheet key holding the printed number and the target the condition modifiers aim at it by, or `{ list, bonus, range, name }`, a list of Strikes on the sheet.",
+      "description": "One printed number of a printed creature (`sheetRules.printed`): either `{ from, target }`, a sheet key holding the printed number and the target the condition modifiers aim at it by, `{ list, bonus, range, name }`, a list of Strikes on the sheet, or `{ list, bonus, skill }`, a list of printed skill bonuses, each aimed at its skill's check.",
       "type": "object",
       "properties": {
         "from": {
@@ -2656,7 +2656,7 @@
             "number",
             "boolean"
           ],
-          "description": "The sheet list of Strikes, each row an attack: read by Bonus, Range and Name."
+          "description": "The sheet list of Strikes, each row an attack: read by Bonus, Range and Name. With Skill, a list of skills instead."
         },
         "bonus": {
           "type": [
@@ -2664,7 +2664,7 @@
             "number",
             "boolean"
           ],
-          "description": "For a list of Strikes: the key of each row's attack bonus. Required."
+          "description": "For a list: the key of each row's printed bonus. Required."
         },
         "range": {
           "type": [
@@ -2681,6 +2681,14 @@
             "boolean"
           ],
           "description": "For a list of Strikes: the key of each row's name."
+        },
+        "skill": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Makes the list a list of skills, not Strikes: the key of each row's skill, a skill key of `sheetRules.skills` or an open subject (`lore:<subject>`). Each row's bonus then answers to `check.skill.<key>`. None: the list is Strikes."
         }
       },
       "additionalProperties": false

@@ -152,6 +152,39 @@
   <data name="Actor.Card.Concentration" xml:space="preserve"><value>ריכוז</value></data>
   <data name="Actor.Card.Ritual" xml:space="preserve"><value>טקס</value></data>
   <data name="Actor.Card.DamageTag" xml:space="preserve"><value>נזק {0}</value></data>
+  <data name="Actor.Creature.Title" xml:space="preserve"><value>גוש נתונים: {0}</value></data>
+  <data name="Actor.Creature.Traits" xml:space="preserve"><value>מאפיינים</value></data>
+  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(מודפס: {0})</value></data>
+  <data name="Actor.Creature.Level" xml:space="preserve"><value>רמה {0}</value></data>
+  <data name="Actor.Creature.Items" xml:space="preserve"><value>חפצים</value></data>
+  <data name="Actor.Creature.Modifiers" xml:space="preserve"><value>מתאמי תכונות</value></data>
+  <data name="Actor.Creature.Immunities" xml:space="preserve"><value>חסינויות</value></data>
+  <data name="Actor.Creature.Weaknesses" xml:space="preserve"><value>חולשות</value></data>
+  <data name="Actor.Creature.Resistances" xml:space="preserve"><value>עמידויות</value></data>
+  <data name="Actor.Creature.Feet" xml:space="preserve"><value>{0} רגל</value></data>
+  <data name="Actor.Creature.Except" xml:space="preserve"><value>למעט {0}</value></data>
+  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>יכולות: אינטראקציה</value></data>
+  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>יכולות: הגנה</value></data>
+  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>יכולות: התקפה</value></data>
+  <data name="Actor.Creature.Strikes" xml:space="preserve"><value>מכות</value></data>
+  <data name="Actor.Creature.Melee" xml:space="preserve"><value>תגרה</value></data>
+  <data name="Actor.Creature.Ranged" xml:space="preserve"><value>מטווח</value></data>
+  <data name="Actor.Creature.Plus" xml:space="preserve"><value>ועוד</value></data>
+  <data name="Actor.Creature.Spellcasting" xml:space="preserve"><value>הטלת לחשים</value></data>
+  <data name="Actor.Creature.SpellEntry" xml:space="preserve"><value>לחשים: {0}, {1}</value></data>
+  <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>דרגת קושי {0}</value></data>
+  <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>תקיפה {0}</value></data>
+  <data name="Actor.Creature.Rank" xml:space="preserve"><value>דרגה {0}</value></data>
+  <data name="Actor.Creature.CantripsRank" xml:space="preserve"><value>לחשונים (דרגה {0})</value></data>
+  <data name="Actor.Creature.ConstantRank" xml:space="preserve"><value>קבועים (דרגה {0})</value></data>
+  <data name="Actor.Creature.Uses" xml:space="preserve"><value>×{0}</value></data>
+  <data name="Actor.Creature.ActionOne" xml:space="preserve"><value>פעולה אחת</value></data>
+  <data name="Actor.Creature.ActionTwo" xml:space="preserve"><value>שתי פעולות</value></data>
+  <data name="Actor.Creature.ActionThree" xml:space="preserve"><value>שלוש פעולות</value></data>
+  <data name="Actor.Creature.ActionReaction" xml:space="preserve"><value>תגובה</value></data>
+  <data name="Actor.Creature.ActionFree" xml:space="preserve"><value>פעולה חופשית</value></data>
+  <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>{0} עד {1} פעולות</value></data>
+  <data name="Actor.Creature.Printed" xml:space="preserve"><value>מודפס: {0}; השתנה בגלל מצבים</value></data>
   <data name="Actor.Art.Label" xml:space="preserve"><value>איור</value></data>
   <data name="Actor.Art.Drop" xml:space="preserve"><value>גררו תמונה לכאן</value></data>
   <data name="Actor.Art.DropTitle" xml:space="preserve"><value>גררו תמונה או לחצו לבחירה</value></data>

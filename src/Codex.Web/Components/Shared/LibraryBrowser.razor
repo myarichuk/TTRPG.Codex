@@ -103,7 +103,7 @@
             <SheetBar Title="@selected.Entry.Name" CloseHref="@CloseHref" CloseLabel="@L["Library.Browser.CloseDetail"]" />
             <div class="panel" id="@detailId" tabindex="-1" data-testid="library-detail">
                 <EntryDetail Item="selected" Type="@TypeDefinition(selected.Entry.Type)" ForDm="@(Access is { IsDm: true })" Art="@(DetailArt?.Invoke(selected))"
-                             ConditionSystem="conditionSystem" LeftOut="leftOut">
+                             ConditionSystem="conditionSystem" LeftOut="leftOut" LibraryPath="@BasePath">
                     <Actions>
                         @if (DetailActions != null)
                         {

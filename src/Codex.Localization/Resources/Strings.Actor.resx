@@ -152,6 +152,39 @@
   <data name="Actor.Card.Concentration" xml:space="preserve"><value>Concentration</value></data>
   <data name="Actor.Card.Ritual" xml:space="preserve"><value>Ritual</value></data>
   <data name="Actor.Card.DamageTag" xml:space="preserve"><value>{0} damage</value></data>
+  <data name="Actor.Creature.Title" xml:space="preserve"><value>Stat block: {0}</value></data>
+  <data name="Actor.Creature.Traits" xml:space="preserve"><value>Traits</value></data>
+  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(printed {0})</value></data>
+  <data name="Actor.Creature.Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Actor.Creature.Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Actor.Creature.Modifiers" xml:space="preserve"><value>Attribute modifiers</value></data>
+  <data name="Actor.Creature.Immunities" xml:space="preserve"><value>Immunities</value></data>
+  <data name="Actor.Creature.Weaknesses" xml:space="preserve"><value>Weaknesses</value></data>
+  <data name="Actor.Creature.Resistances" xml:space="preserve"><value>Resistances</value></data>
+  <data name="Actor.Creature.Feet" xml:space="preserve"><value>{0} feet</value></data>
+  <data name="Actor.Creature.Except" xml:space="preserve"><value>except {0}</value></data>
+  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>Interaction abilities</value></data>
+  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>Defensive abilities</value></data>
+  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>Offensive abilities</value></data>
+  <data name="Actor.Creature.Strikes" xml:space="preserve"><value>Strikes</value></data>
+  <data name="Actor.Creature.Melee" xml:space="preserve"><value>Melee</value></data>
+  <data name="Actor.Creature.Ranged" xml:space="preserve"><value>Ranged</value></data>
+  <data name="Actor.Creature.Plus" xml:space="preserve"><value>plus</value></data>
+  <data name="Actor.Creature.Spellcasting" xml:space="preserve"><value>Spellcasting</value></data>
+  <data name="Actor.Creature.SpellEntry" xml:space="preserve"><value>{0} {1} spells</value></data>
+  <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>DC {0}</value></data>
+  <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>attack {0}</value></data>
+  <data name="Actor.Creature.Rank" xml:space="preserve"><value>Rank {0}</value></data>
+  <data name="Actor.Creature.CantripsRank" xml:space="preserve"><value>Cantrips (rank {0})</value></data>
+  <data name="Actor.Creature.ConstantRank" xml:space="preserve"><value>Constant (rank {0})</value></data>
+  <data name="Actor.Creature.Uses" xml:space="preserve"><value>×{0}</value></data>
+  <data name="Actor.Creature.ActionOne" xml:space="preserve"><value>One action</value></data>
+  <data name="Actor.Creature.ActionTwo" xml:space="preserve"><value>Two actions</value></data>
+  <data name="Actor.Creature.ActionThree" xml:space="preserve"><value>Three actions</value></data>
+  <data name="Actor.Creature.ActionReaction" xml:space="preserve"><value>Reaction</value></data>
+  <data name="Actor.Creature.ActionFree" xml:space="preserve"><value>Free action</value></data>
+  <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>{0} to {1} actions</value></data>
+  <data name="Actor.Creature.Printed" xml:space="preserve"><value>Printed {0}; changed by conditions</value></data>
   <data name="Actor.Art.Label" xml:space="preserve"><value>Art</value></data>
   <data name="Actor.Art.Drop" xml:space="preserve"><value>Drop an image here</value></data>
   <data name="Actor.Art.DropTitle" xml:space="preserve"><value>Drop an image, or click to choose one</value></data>

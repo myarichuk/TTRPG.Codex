@@ -152,6 +152,39 @@
   <data name="Actor.Card.Concentration" xml:space="preserve"><value>Концентрация</value></data>
   <data name="Actor.Card.Ritual" xml:space="preserve"><value>Ритуал</value></data>
   <data name="Actor.Card.DamageTag" xml:space="preserve"><value>Урон: {0}</value></data>
+  <data name="Actor.Creature.Title" xml:space="preserve"><value>Блок характеристик: {0}</value></data>
+  <data name="Actor.Creature.Traits" xml:space="preserve"><value>Свойства</value></data>
+  <data name="Actor.Creature.PrintedHidden" xml:space="preserve"><value>(напечатано: {0})</value></data>
+  <data name="Actor.Creature.Level" xml:space="preserve"><value>Уровень {0}</value></data>
+  <data name="Actor.Creature.Items" xml:space="preserve"><value>Предметы</value></data>
+  <data name="Actor.Creature.Modifiers" xml:space="preserve"><value>Модификаторы характеристик</value></data>
+  <data name="Actor.Creature.Immunities" xml:space="preserve"><value>Иммунитеты</value></data>
+  <data name="Actor.Creature.Weaknesses" xml:space="preserve"><value>Слабости</value></data>
+  <data name="Actor.Creature.Resistances" xml:space="preserve"><value>Сопротивления</value></data>
+  <data name="Actor.Creature.Feet" xml:space="preserve"><value>{0} фт.</value></data>
+  <data name="Actor.Creature.Except" xml:space="preserve"><value>кроме: {0}</value></data>
+  <data name="Actor.Creature.BandInteraction" xml:space="preserve"><value>Способности: взаимодействие</value></data>
+  <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>Способности: защита</value></data>
+  <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>Способности: нападение</value></data>
+  <data name="Actor.Creature.Strikes" xml:space="preserve"><value>Удары</value></data>
+  <data name="Actor.Creature.Melee" xml:space="preserve"><value>Ближний бой</value></data>
+  <data name="Actor.Creature.Ranged" xml:space="preserve"><value>Дальний бой</value></data>
+  <data name="Actor.Creature.Plus" xml:space="preserve"><value>и</value></data>
+  <data name="Actor.Creature.Spellcasting" xml:space="preserve"><value>Заклинания</value></data>
+  <data name="Actor.Creature.SpellEntry" xml:space="preserve"><value>Заклинания: {0}, {1}</value></data>
+  <data name="Actor.Creature.SpellDc" xml:space="preserve"><value>СЛ {0}</value></data>
+  <data name="Actor.Creature.SpellAttack" xml:space="preserve"><value>атака {0}</value></data>
+  <data name="Actor.Creature.Rank" xml:space="preserve"><value>Ранг {0}</value></data>
+  <data name="Actor.Creature.CantripsRank" xml:space="preserve"><value>Заговоры (ранг {0})</value></data>
+  <data name="Actor.Creature.ConstantRank" xml:space="preserve"><value>Постоянные (ранг {0})</value></data>
+  <data name="Actor.Creature.Uses" xml:space="preserve"><value>×{0}</value></data>
+  <data name="Actor.Creature.ActionOne" xml:space="preserve"><value>Одно действие</value></data>
+  <data name="Actor.Creature.ActionTwo" xml:space="preserve"><value>Два действия</value></data>
+  <data name="Actor.Creature.ActionThree" xml:space="preserve"><value>Три действия</value></data>
+  <data name="Actor.Creature.ActionReaction" xml:space="preserve"><value>Реакция</value></data>
+  <data name="Actor.Creature.ActionFree" xml:space="preserve"><value>Свободное действие</value></data>
+  <data name="Actor.Creature.ActionRange" xml:space="preserve"><value>От {0} до {1} действий</value></data>
+  <data name="Actor.Creature.Printed" xml:space="preserve"><value>Напечатано: {0}; изменено состояниями</value></data>
   <data name="Actor.Art.Label" xml:space="preserve"><value>Иллюстрация</value></data>
   <data name="Actor.Art.Drop" xml:space="preserve"><value>Перетащите изображение сюда</value></data>
   <data name="Actor.Art.DropTitle" xml:space="preserve"><value>Перетащите изображение или нажмите, чтобы выбрать</value></data>

@@ -1426,7 +1426,7 @@ All rows go in `degrees-chapters.yaml` with `book: mc`. Their paths hold game te
 - `traits` (TagList), plus `size` and `rarity` taken from them, for filters;
 - `senses` (text);
 - `languages`, a list of references to `language` (`multiple: true`);
-- `skills` (a collection: skill key or `lore:` subject, bonus, note);
+- `skills` (a collection: skill key or `lore:` subject, bonus, note; its field key is `printedSkills`);
 - `items` (text, linked to rules-core gear, weapons and armor where a name matches);
 - `saveNote`;
 - `immunities`, `weaknesses` and `resistances` (collections: type, value, exception);
@@ -1438,7 +1438,7 @@ All rows go in `degrees-chapters.yaml` with `book: mc`. Their paths hold game te
 `printed` gains the skills. Three fields work differently for imported creatures:
 - **Family** is the family bookmark's title. A family title that is Reserved is renamed by the same rule as a creature's name.
 - **The special DC** stays for the homebrew creatures. The book prints no single DC, so the importer leaves it empty.
-- **Description** is empty, because no lore ships and no entry text is written. The card is the stat block alone.
+- **Description** is the creature's own short paragraph above its stat block, through the normal redaction and review (Q9). Family lore pages and sidebars stay out. A creature whose paragraph is mostly setting text gets no description, and its card is the stat block alone.
 
 The imported creatures also differ from the homebrew ones in tags and source. The homebrew creatures keep their `homebrew` tag and their shape. An imported creature has no `homebrew` tag; it carries `source: mc > Monsters > <letter>`, built from the letter and never from the family title.
 
@@ -1459,6 +1459,22 @@ The imported creatures also differ from the homebrew ones in tags and source. Th
   11. spellcasting by rank, with spell links.
 - **Accessibility and languages.** Labels exist in en, ru and he. Each icon has a text equivalent, and each band is a heading.
 - **At the table.** The table's creature card (`TableCard`, which shows the blueprint) uses the same component. It shows the numbers after conditions (through `printed`) and after the elite or weak adjustment.
+
+**Built (MC-1).**
+- The `creature` type gained the fields above; no key was removed or renamed. Each Collection's row keys are in its field description. Abilities carry `band`, and a row with no band is shown as offense.
+- The skills field's key is `printedSkills` (its label is still Skills): the sheet keeps `skills` for the skills it works out.
+- `printed` gained a skills list, `{ list: printedSkills, bonus: bonus, skill: skill }`. A `from` number with a `skill` is a loader error. The new `skill` key on a printed list makes each row a printed skill bonus aimed at `check.skill.<key>`; a Lore subject works too. Without it, a list is still Strikes.
+- `CreatureCard` follows the order above and leaves out any part the entry lacks.
+  - Numbers are signed and there are no scores.
+  - Each band, the Strikes and the spellcasting has its own heading. The heading level is a parameter.
+  - Action icons are hidden from screen readers, with the cost said in words beside them.
+  - Languages, spells and traits link to their entries when the pack has them, and otherwise show as text.
+  - The Library shows the description above the card. MonsterCard is first in both hosts, so srd5e is unchanged.
+  - Descriptions and items go through the secret-block rendering, so a player never sees a GM block and the GM gets its controls.
+  - A trait with no trait entry reads in words (`reach-10` as "reach 10"). A number the conditions changed says the printed one as small visible text.
+  - Links follow the Library the card sits in: the campaign's or the global one.
+- At the table, the card shows the live sheet's Strikes and printed skills, the same rows the engine numbers, so a GM's edit to the creature never pairs a row with another row's total. The table card's stats line leaves out the printed skills when the creature card is there; the stat block lists them in the reader's language. The elite and weak adjustment is not built; it waits for MC-2.
+- The three homebrew creatures show on the card unchanged. Their entries state no values for the new fields, so none were added. The card also shows their special DC (with the defenses) and their family (on the level line).
 
 ### Elite and weak
 
@@ -1531,13 +1547,24 @@ The imported creatures also differ from the homebrew ones in tags and source. Th
 ### Questions for the user
 
 1. **Elite and weak.** A generic `sheetRules.adjustments` setting in `system.yaml` (recommended), with `rules.js` only for the hit point bands if they cannot be data? Or all of it in `rules.js`?
+   - **Answer (2026-12-20):** data only, in `sheetRules.adjustments`. `rules.js` computes only the hit point bands, and only if they cannot be written as data.
 2. **Unique beings with personal names (3, plus 1 personification).** Drop them (recommended), or keep each as a generic creature under a new name of ours?
+   - **Answer (2026-12-20):** drop them.
 3. **The family named after an organization (4 creatures).** Drop it, or rename it to a plain description?
+   - **Answer (2026-12-20):** drop it.
 4. **Coined name with a plain description.** When the gate flags the coined name, should the creature ship under the plain description (recommended), or be dropped?
+   - **Answer (2026-12-20):** ship it under the plain description.
 5. **The languages line.** Keep only shipped language links and drop the rest silently (recommended), or also note "and N other languages" on the card?
+   - **Answer (2026-12-20):** keep only the shipped languages. The card has no "N others" note.
 6. **The template sections (8) and ability lists.** Take them as `rule` entries, so a GM can build a creature from them (recommended)? And the 5 item, hazard and poison sections: take them as items or hazards, or drop them?
+   - **Answer (2026-12-20):** the templates and the ability lists become `rule` entries. Each item, hazard or poison section becomes an item or a hazard where a type fits; any other is dropped.
 7. **Universal abilities.** A new `creature-ability` type (links from stat blocks, a Library filter), or `rule` entries?
+   - **Answer (2026-12-20):** a new `creature-ability` type.
 8. **Rituals.** Take only those not already in rules-core?
+   - **Answer (2026-12-20):** yes, only the rituals that rules-core does not hold.
 9. **Descriptions.** Imported creatures have no description, because lore is dropped. Is that right?
+   - **Answer (2026-12-20):** no. Each creature's own short paragraph above its stat block ships as its description, through the normal redaction and review. Family lore pages and sidebars stay out. A creature whose paragraph is mostly setting text gets no description.
 10. **Visibility.** Should `rules-creatures` be active by default? Should the three homebrew creatures stay visible beside it?
+    - **Answer (2026-12-20):** `rules-creatures` is on by default, and the homebrew creatures stay visible.
 11. **Gate code.** Approve per-book hash files and leaving shipped names off the denylist (MC-2)?
+    - **Answer (2026-12-20):** approved.

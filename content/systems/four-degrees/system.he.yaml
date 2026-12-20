@@ -327,8 +327,21 @@ entityTypes:
       saveWis: { label: הצלת חוכמה }
       perceptionBonus: { label: תפיסה }
       classDcValue: { label: דרגת קושי מיוחדת }
-      strikes: { label: מכות }
-      abilities: { label: יכולות }
+      strikes: { label: מכות, description: "שורה לכל מכה: שם, בונוס, טווח (melee או ranged), נזק, מאפיינים (רשימת מפתחות של מאפיינים; טווח והישג נכתבים שם) ותוספות (רשימה של מה שהפגיעה מוסיפה מעבר לנזק)." }
+      abilities: { label: יכולות, description: "שורה לכל יכולת: שם, תיאור, פעולות (one, two, three, reaction, free או טווח כמו one-three), מאפיינים (רשימת מפתחות של מאפיינים) ופס (interaction, defense או offense; ריק: offense)." }
+      traits: { label: מאפיינים, description: "מפתחות המאפיינים כפי ששורת המאפיינים של גוש הנתונים נותנת אותם: נדירות, גודל ושאר המאפיינים." }
+      size: { label: גודל, options: { tiny: זעיר, small: קטן, medium: בינוני, large: גדול, huge: ענק, gargantuan: עצום }, description: "תכונת הגודל, שחוזרת כאן לצורך הסינון בספרייה." }
+      rarity: { label: נדירות, options: { common: נפוץ, uncommon: לא שכיח, rare: נדיר, unique: ייחודי }, description: "תכונת הנדירות, שחוזרת כאן לצורך הסינון בספרייה. ריק: נפוץ." }
+      senses: { label: חושים, description: "החושים שאחרי התפיסה, כטקסט." }
+      languages: { label: שפות, description: "השפות שהיצור דובר, לבחירה מתוך השפות שבספרייה." }
+      printedSkills: { label: מיומנויות, description: "שורה לכל מיומנות: מיומנות (מפתח מיומנות או lore:<נושא>), בונוס (כפי שמודפס) והערה." }
+      items: { label: חפצים, description: "מה שהיצור נושא, כטקסט." }
+      saveNote: { label: הערה להצלות, description: "הערה שחלה על כל ההצלות." }
+      immunities: { label: חסינויות, description: "שורה לכל חסינות: סוג, וחריג אם יש." }
+      weaknesses: { label: חולשות, description: "שורה לכל חולשה: סוג, ערך וחריג." }
+      resistances: { label: עמידויות, description: "שורה לכל עמידות: סוג, ערך וחריג." }
+      speeds: { label: מהירויות, description: "שורה לכל מהירות: סוג (land, burrow, climb, fly או swim), ערך ברגל, והערה." }
+      spellcasting: { label: הטלת לחשים, description: "שורה לכל מקור לחשים: מסורת, סוג (prepared, spontaneous, innate, focus או ritual), דרגת קושי, תקיפה ודרגות. בכל שורת דרגה: דרגה, cantrips (true ללחשונים שמוטלים בדרגה הזו), constant (true ללחשים קבועים), ולבסוף spells: רשימת מפתחות של לחשים, כל אחד מפתח פשוט או שורה של spell, uses ו-note. שם שאינו תואם אף לחש נשאר כפי שנכתב ומוצג כטקסט." }
 
 values:
   Trained skills: מיומנויות מאומנות

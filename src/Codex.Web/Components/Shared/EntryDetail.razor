@@ -47,6 +47,15 @@
     {
         <MonsterCard Entry="Item.Entry" />
     }
+    else if (CreatureSystem is { } creatureSystem)
+    {
+        @* The creature's own short description above its stat block, when it has one. *@
+        @if (!string.IsNullOrWhiteSpace(Item.Entry.Description))
+        {
+            <div class="rules-text mb-2" data-testid="creature-description">@((MarkupString)SecretRender.Html(Item.Entry.Description, TextFormatting.ToHtml, DmLabels))</div>
+        }
+        <CreatureCard Entry="Item.Entry" Definition="creatureSystem" ShowName="false" Link="@CreatureLink" Dm="DmLabels" />
+    }
     else if (SpellCard.CanShow(Item.Entry))
     {
         <SpellCard Entry="Item.Entry" />
@@ -238,6 +247,18 @@
     private string? Flavor => Item.Entry.Properties.TryGetValue("flavor", out var value) && !string.IsNullOrWhiteSpace(value?.ToString()) ? value.ToString() : null;
 
     private string TypeLabel => Type?.Label ?? CampaignLibrary.Humanize(Item.Entry.Type);
+
+    /// <summary>The Library page this detail sits in (the global <c>/library/{system}</c> or a campaign's <c>/campaigns/{id}/library</c>), so the creature card's links
+    /// to spells, languages and traits stay in it. None: the card links into the global Library.</summary>
+    [Parameter] public string? LibraryPath { get; set; }
+
+    private Func<string, string, string>? CreatureLink => string.IsNullOrEmpty(LibraryPath)
+        ? null
+        : (type, entryId) => $"{LibraryPath.TrimEnd('/')}/{Uri.EscapeDataString(type)}/{Uri.EscapeDataString(entryId)}";
+
+    /// <summary>The entry's system when the creature card shows the entry (a creature of a system whose attributes are modifiers), else null.</summary>
+    private SystemDefinition? CreatureSystem =>
+        Catalog.GetDefinition(Item.Entry.SystemId) is { } system && CreatureCard.CanShow(Item.Entry, system) ? system : null;
 
     /// <summary>Scalar properties worth a definition list: declared summary fields first, then
     /// every other scalar (strings, numbers, booleans, tag lists) that isn't a collection.</summary>
