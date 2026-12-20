@@ -3,7 +3,7 @@ using Codex.Plugin.Abstractions;
 namespace Codex.Rules.Systems;
 
 /// <summary>The problems with <c>sheetRules.printed</c> (docs/CONDITION_IMPLIES_DESIGN.md, part b): an entry has a <c>from</c> and a <c>target</c>, or a <c>list</c> and
-/// a <c>bonus</c>, never both; a target is the armor class key, a derived value, a Number field, <c>save.&lt;attribute&gt;</c> or <c>check.skill.&lt;key&gt;</c>; and not one a
+/// a <c>bonus</c> (a list of skills also a <c>skill</c>, and no Strike keys), never both; a target is the armor class key, a derived value, a Number field, <c>save.&lt;attribute&gt;</c> or <c>check.skill.&lt;key&gt;</c>; and not one a
 /// sheet kind claims (a printed number belongs to the sheet-rules side).</summary>
 internal static class PrintedChecks
 {
@@ -19,10 +19,16 @@ internal static class PrintedChecks
             var hasFrom = !string.IsNullOrWhiteSpace(entry.From);
             var hasList = !string.IsNullOrWhiteSpace(entry.List);
             if (hasFrom && hasList) { yield return $"{where}: has both 'from' and 'list'; a number is one or the other."; continue; }
-            if (!hasFrom && !hasList) { yield return $"{where}: needs a 'from' and a 'target', or a 'list' of Strikes."; continue; }
+            if (hasFrom && !string.IsNullOrWhiteSpace(entry.Skill)) { yield return $"{where}: 'skill' belongs to a 'list' of skills, not to a 'from' number; aim a single skill with target: check.skill.<key>."; continue; }
+            if (!hasFrom && !hasList) { yield return $"{where}: needs a 'from' and a 'target', or a 'list' of Strikes or skills."; continue; }
             if (hasList)
             {
-                if (string.IsNullOrWhiteSpace(entry.Bonus)) yield return $"{where}: a list of Strikes needs 'bonus', the key of each row's attack bonus.";
+                var isSkills = !string.IsNullOrWhiteSpace(entry.Skill);
+                if (string.IsNullOrWhiteSpace(entry.Bonus))
+                    yield return isSkills ? $"{where}: a list of skills needs 'bonus', the key of each row's skill bonus." : $"{where}: a list of Strikes needs 'bonus', the key of each row's attack bonus.";
+                if (isSkills && (!string.IsNullOrWhiteSpace(entry.Range) || !string.IsNullOrWhiteSpace(entry.Name)))
+                    yield return $"{where}: a list of skills has no 'range' or 'name'; those are a Strike list's.";
+                if (isSkills && rules.Skills is not { List.Count: > 0 }) yield return $"{where}: a list of skills needs sheetRules.skills, which names the skills.";
                 continue;
             }
 

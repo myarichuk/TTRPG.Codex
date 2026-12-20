@@ -2250,7 +2250,8 @@ public class CountRule
 }
 
 /// <summary>One printed number of a printed creature (<c>sheetRules.printed</c>): either <c>{ from, target }</c>, a sheet key holding the printed number and the
-/// target the condition modifiers aim at it by, or <c>{ list, bonus, range, name }</c>, a list of Strikes on the sheet.</summary>
+/// target the condition modifiers aim at it by, <c>{ list, bonus, range, name }</c>, a list of Strikes on the sheet, or <c>{ list, bonus, skill }</c>, a list of
+/// printed skill bonuses, each aimed at its skill's check.</summary>
 public sealed class PrintedNumberDefinition
 {
     /// <summary>The sheet key that holds the printed number (the armor class key, a derived value, a Number field).</summary>
@@ -2259,10 +2260,11 @@ public sealed class PrintedNumberDefinition
     /// <summary>What the number answers to: the armor class key, a derived value, a Number field, <c>save.&lt;attribute&gt;</c> or <c>check.skill.&lt;key&gt;</c>.</summary>
     public string? Target { get; set; }
 
-    /// <summary>The sheet list of Strikes, each row an attack: read by <see cref="Bonus"/>, <see cref="Range"/> and <see cref="Name"/>.</summary>
+    /// <summary>The sheet list of Strikes, each row an attack: read by <see cref="Bonus"/>, <see cref="Range"/> and <see cref="Name"/>. With <see cref="Skill"/>, a list of
+    /// skills instead.</summary>
     public string? List { get; set; }
 
-    /// <summary>For a list of Strikes: the key of each row's attack bonus. Required.</summary>
+    /// <summary>For a list: the key of each row's printed bonus. Required.</summary>
     public string? Bonus { get; set; }
 
     /// <summary>For a list of Strikes: the key of each row's range, <c>melee</c> or <c>ranged</c>. A row without one is a melee Strike.</summary>
@@ -2270,4 +2272,8 @@ public sealed class PrintedNumberDefinition
 
     /// <summary>For a list of Strikes: the key of each row's name.</summary>
     public string? Name { get; set; }
+
+    /// <summary>Makes the list a list of skills, not Strikes: the key of each row's skill, a skill key of <c>sheetRules.skills</c> or an open subject
+    /// (<c>lore:&lt;subject&gt;</c>). Each row's bonus then answers to <c>check.skill.&lt;key&gt;</c>. None: the list is Strikes.</summary>
+    public string? Skill { get; set; }
 }

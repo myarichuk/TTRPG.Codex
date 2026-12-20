@@ -430,10 +430,25 @@ entityTypes:
     hitPointsProperty: hitPoints
     playerFacing: false
     summaryFields: [level, family]
-    filterFields: [family]
+    filterFields: [family, size, rarity]
+    # The stat block's shape (docs/DEGREES_IMPORT_DESIGN.md, "The creature entry type"): the homebrew keys first, then the parts the book's stat block adds. Every key is
+    # optional; the creature card (CreatureCard) shows only the parts an entry has. A Collection's row keys are written in its description.
     fields:
       - { key: level,           label: Level,          type: Number, category: Profile }
       - { key: family,          label: Family,         type: Text,   category: Profile }
+      - { key: traits,          label: Traits,         type: TagList, category: Profile, description: "Trait keys, as the stat block's trait line gives them: the rarity, the size and the other traits." }
+      - { key: size,            label: Size,           type: Dropdown, options: [tiny, small, medium, large, huge, gargantuan], category: Profile, description: "The size trait, repeated here for the Library's filter." }
+      - { key: rarity,          label: Rarity,         type: Dropdown, options: [common, uncommon, rare, unique], category: Profile, description: "The rarity trait, repeated here for the Library's filter. Empty: common." }
+      - { key: senses,          label: Senses,         type: Text,   category: Senses, description: "The senses after Perception, as text." }
+      - { key: languages,       label: Languages,      type: EntityReference, targetEntityType: language, multiple: true, category: Senses, description: "The languages the creature speaks, picked from the Library's languages." }
+      - { key: printedSkills,   label: Skills,         type: Collection, category: Senses, description: "One row per skill: skill (a skill key, or lore:<subject>), bonus (the printed bonus) and note." }
+      - { key: items,           label: Items,          type: Text,   category: Profile, description: "What the creature carries, as text." }
+      - { key: saveNote,        label: Save note,      type: Text,   category: Defenses, description: "A note that applies to all saves." }
+      - { key: immunities,      label: Immunities,     type: Collection, category: Defenses, description: "One row per immunity: type, and exception when there is one." }
+      - { key: weaknesses,      label: Weaknesses,     type: Collection, category: Defenses, description: "One row per weakness: type, value and exception." }
+      - { key: resistances,     label: Resistances,    type: Collection, category: Defenses, description: "One row per resistance: type, value and exception." }
+      - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per speed: type (land, burrow, climb, fly or swim), value in feet, and note." }
+      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per spellcasting entry: tradition, kind (prepared, spontaneous, innate, focus or ritual), dc, attack, and ranks. Each rank row has rank, cantrips (true for cantrips cast at that rank), constant (true for constant spells) and spells: a list of spell ids, each a plain id or a row of spell, uses and note. A spell name that matches no spell entry stays as written and is shown as text." }
       - { key: armorClass,      label: Armor Class,    type: Number, category: Defenses }
       - { key: hitPoints,       label: Hit Points,     type: Number, category: Defenses }
       - { key: saveCon,         label: Con save,       type: Number, category: Defenses }
@@ -447,8 +462,8 @@ entityTypes:
       - { key: int, label: Intelligence, type: Number, category: Attribute modifiers }
       - { key: wis, label: Wisdom,       type: Number, category: Attribute modifiers }
       - { key: cha, label: Charisma,     type: Number, category: Attribute modifiers }
-      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike: name, bonus, range (melee or ranged) and damage." }
-      - { key: abilities,       label: Abilities,      type: Collection, category: Actions }
+      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike: name, bonus, range (melee or ranged), damage, traits (a list of trait keys; range and reach are written there) and riders (a list of what the hit adds besides its damage)." }
+      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability: name, description, actions (one, two, three, reaction, free, or a range such as one-three), traits (a list of trait keys) and band (interaction, defense or offense; empty: offense)." }
     attributeProperties: { str: str, dex: dex, con: con, int: int, wis: wis, cha: cha }
 
 # Spending a hero point to roll a check again (hero-points): the second result must be used (keep: new), and the rule counts it as a fortune effect,
@@ -1244,7 +1259,8 @@ sheetRules:
           rogue-class: { from: 2, every: 1 }
         firstLevel: { property: extraSkills, attribute: int, plusByClass: { fighter-class: 1, cleric-class: 1 }, plusBySubclass: { mastermind: 1 } }
 
-  # The numbers a printed creature carries as its stat block prints them. A condition's modifiers reach each by its target.
+  # The numbers a printed creature carries as its stat block prints them. A condition's modifiers reach each by its target. The skills list is the creature's
+  # `printedSkills` rows (not `skills`, which the sheet keeps for its worked-out skills): each row's skill is a check of that skill (check.skill.<key>, a Lore subject too).
   printed:
     - { from: armorClass,      target: armorClass }
     - { from: saveCon,         target: save.con }
@@ -1253,6 +1269,7 @@ sheetRules:
     - { from: perceptionBonus, target: perception }
     - { from: classDcValue,    target: classDc }
     - { list: strikes, bonus: bonus, range: range, name: name }
+    - { list: printedSkills, bonus: bonus, skill: skill }
 
   # Archetypes (rules entries `archetypes`, `dedication-details`, `multiclass-dedications`). A feat's `archetype` field names its archetype (57 feats; each archetype has one dedication feat, with the `dedication` trait,
   # and the other feats of the archetype carry only `archetype`). "You gain an archetype by selecting archetype feats instead of your normal feats ... select that archetype's dedication feat, using one of your class feat

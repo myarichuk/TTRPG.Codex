@@ -1,0 +1,520 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Web.Services
+@inject IContentRegistry Registry
+
+@* A creature of a system whose attributes are modifiers (docs/DEGREES_IMPORT_DESIGN.md, "The creature card"), as a stat block: the name and level, the
+   trait chips, Perception with senses, languages and skills, the six signed modifiers (no score), items, armor class and saves, hit points with
+   immunities, weaknesses and resistances, speeds, the abilities in their three bands, the Strikes and the spellcasting. A part the entry does not have
+   is not shown. At the table the numbers come from the printed numbers with the conditions applied (Printed), when the host passes them. *@
+
+<section class="ref-card creature-card" data-testid="creature-card" aria-label="@L["Actor.Creature.Title", Entry.Name]">
+    <div class="ref-typeline" data-testid="creature-level">
+        @if (ShowName)
+        {
+            <strong>@Entry.Name</strong>
+            <span aria-hidden="true"> · </span>
+        }
+        @if (RefCard.Int(Entry, "level") is { } level)
+        {
+            <span>@L["Actor.Creature.Level", level]</span>
+        }
+        @if (RefCard.Text(Entry, "family") is { } family)
+        {
+            <span data-testid="creature-family"><span aria-hidden="true"> · </span>@family</span>
+        }
+    </div>
+
+    @if (Chips.Count > 0)
+    {
+        <ul class="list-unstyled d-flex flex-wrap gap-1 mb-1" data-testid="creature-traits" aria-label="@L["Actor.Creature.Traits"]">
+            @foreach (var (key, name) in Chips)
+            {
+                <li class="pill" data-trait="@key">@if (Linked("trait", key)) { <a href="@Href("trait", key)">@name</a> } else { @name }</li>
+            }
+        </ul>
+    }
+    <div class="ref-rule" aria-hidden="true"></div>
+
+    @if (HasFacts)
+    {
+        <dl class="ref-facts">
+            @if (RefCard.Int(Entry, "perceptionBonus") != null || RefCard.Text(Entry, "senses") != null)
+            {
+                <dt>@FieldLabel("perceptionBonus")</dt>
+                <dd data-testid="creature-perception">
+                    @if (RefCard.Int(Entry, "perceptionBonus") is { } perception)
+                    {
+                        @Number("perceptionBonus", perception, true)
+                    }
+                    @if (RefCard.Text(Entry, "senses") is { } senses)
+                    {
+                        <span>@(RefCard.Int(Entry, "perceptionBonus") != null ? "; " : "")@senses</span>
+                    }
+                </dd>
+            }
+            @if (Languages.Count > 0)
+            {
+                <dt>@L["Actor.Card.Languages"]</dt>
+                <dd data-testid="creature-languages">
+                    @for (var i = 0; i < Languages.Count; i++)
+                    {
+                        var (id, name) = Languages[i];
+                        @if (i > 0) { <text>, </text> }
+                        @if (Linked("language", id)) { <a href="@Href("language", id)">@name</a> } else { @name }
+                    }
+                </dd>
+            }
+            @if (Skills.Count > 0)
+            {
+                <dt>@L["Actor.Card.Skills"]</dt>
+                <dd data-testid="creature-skills">
+                    @for (var i = 0; i < Skills.Count; i++)
+                    {
+                        var skill = Skills[i];
+                        @if (i > 0) { <text>, </text> }
+                        <span>@skill.Label @Number(skill.Key, skill.Bonus, true)@(skill.Note is { } note ? $" ({note})" : "")</span>
+                    }
+                </dd>
+            }
+        </dl>
+    }
+
+    @if (Modifiers.Count > 0)
+    {
+        <table class="ref-scores" data-testid="creature-modifiers" aria-label="@L["Actor.Creature.Modifiers"]">
+            <thead>
+                <tr>@foreach (var modifier in Modifiers) {<th scope="col"><abbr title="@modifier.Name">@modifier.Short</abbr></th>}</tr>
+            </thead>
+            <tbody>
+                <tr>@foreach (var modifier in Modifiers) {<td><bdi>@(modifier.Value is { } v ? Signed(v) : "-")</bdi></td>}</tr>
+            </tbody>
+        </table>
+    }
+
+    @if (RefCard.Text(Entry, "items") is { } items)
+    {
+        <div class="ref-row mb-1" data-testid="creature-items"><strong>@L["Actor.Creature.Items"]</strong>@(" ")@((MarkupString)SecretRender.Html(items, TextFormatting.Inline, Dm))</div>
+    }
+
+    @if (Defenses.Count > 0 || RefCard.Text(Entry, "saveNote") != null)
+    {
+        <div class="ref-rule" aria-hidden="true"></div>
+        <dl class="ref-vitals" data-testid="creature-defenses">
+            @foreach (var (key, raw) in Defenses)
+            {
+                <div><dt>@FieldLabel(key)</dt><dd data-testid="@($"creature-{key}")">@Number(key, raw, key is not ("armorClass" or "classDcValue"))</dd></div>
+            }
+        </dl>
+        @if (RefCard.Text(Entry, "saveNote") is { } saveNote)
+        {
+            <p class="small mb-1" data-testid="creature-save-note">@saveNote</p>
+        }
+    }
+
+    @if (RefCard.Int(Entry, "hitPoints") is { } hitPoints)
+    {
+        <dl class="ref-facts">
+            <dt>@FieldLabel("hitPoints")</dt>
+            <dd data-testid="creature-hp"><bdi>@hitPoints</bdi></dd>
+            @foreach (var (key, label) in new[] { ("immunities", L["Actor.Creature.Immunities"]), ("weaknesses", L["Actor.Creature.Weaknesses"]), ("resistances", L["Actor.Creature.Resistances"]) })
+            {
+                var said = Defense(key);
+                @if (said.Length > 0)
+                {
+                    <dt>@label</dt>
+                    <dd data-testid="@($"creature-{key}")">@said</dd>
+                }
+            }
+        </dl>
+    }
+
+    @if (Speeds.Length > 0)
+    {
+        <dl class="ref-facts">
+            <dt>@L["Actor.Card.Speed"]</dt>
+            <dd data-testid="creature-speeds">@Speeds</dd>
+        </dl>
+    }
+
+    @foreach (var band in Bands)
+    {
+        var rows = AbilitiesIn(band);
+        @if (rows.Count > 0)
+        {
+            var headingId = $"{id}-{band}";
+            <section class="ref-band" aria-labelledby="@headingId" data-testid="@($"creature-band-{band}")">
+                @Heading(headingId, BandLabel(band))
+                @foreach (var row in rows)
+                {
+                    <div class="ref-row" data-testid="creature-ability">
+                        <strong>@RefCard.Cell(row, "name")</strong>
+                        @if (ActionWords(RefCard.Cell(row, "actions")) != null)
+                        {
+                            <span>@(" ")@ActionGlyph(RefCard.Cell(row, "actions"))</span>
+                        }
+                        @if (TraitsOf(row) is { Length: > 0 } abilityTraits)
+                        {
+                            <span> (@abilityTraits)</span>
+                        }
+                        @if (RefCard.Cell(row, "description") is { } abilityText)
+                        {
+                            @(" ")<div class="rules-text">@((MarkupString)SecretRender.Html(abilityText, TextFormatting.ToHtml, Dm))</div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    }
+
+    @if (Strikes.Count > 0)
+    {
+        var strikesId = $"{id}-strikes";
+        <section class="ref-band" aria-labelledby="@strikesId" data-testid="creature-strikes">
+            @Heading(strikesId, L["Actor.Creature.Strikes"])
+            @for (var i = 0; i < Strikes.Count; i++)
+            {
+                var row = Strikes[i];
+                var ranged = string.Equals(RefCard.Cell(row, "range"), "ranged", StringComparison.OrdinalIgnoreCase);
+                var damage = RefCard.Cell(row, "damage");
+                var riders = Words(row, "riders");
+                var damageText = string.Join(" " + L["Actor.Creature.Plus"] + " ", new[] { damage }.Concat(riders).Where(p => !string.IsNullOrWhiteSpace(p)));
+                <div class="ref-row" data-testid="creature-strike">
+                    <span class="action-glyph" aria-hidden="true">@(ranged ? "➶" : "⚔") </span>
+                    <strong>@(ranged ? L["Actor.Creature.Ranged"] : L["Actor.Creature.Melee"])</strong>
+                    <span> @RefCard.Cell(row, "name")</span>
+                    @if (YamlValues.ToNumber(row.GetValueOrDefault("bonus")) is { } bonus)
+                    {
+                        <span>@(" ")@Number($"strikes.{i}", (int)bonus, true)</span>
+                    }
+                    @if (TraitsOf(row) is { Length: > 0 } strikeTraits)
+                    {
+                        <span> (@strikeTraits)</span>
+                    }
+                    @if (damageText.Length > 0)
+                    {
+                        <span data-testid="creature-strike-damage">, @L["Actor.Card.Damage"] @damageText</span>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    @if (Spellcasting.Count > 0)
+    {
+        var castingId = $"{id}-spells";
+        <section class="ref-band" aria-labelledby="@castingId" data-testid="creature-spellcasting">
+            @Heading(castingId, L["Actor.Creature.Spellcasting"])
+            @foreach (var casting in Spellcasting)
+            {
+                <div class="ref-row" data-testid="creature-spell-entry">
+                    <strong>@L["Actor.Creature.SpellEntry", Word(RefCard.Cell(casting, "tradition")), Word(RefCard.Cell(casting, "kind"))]</strong>
+                    @SpellNumbers(casting)
+                    <ul class="list-unstyled mb-1">
+                        @foreach (var rank in Maps(casting.GetValueOrDefault("ranks")).OrderByDescending(r => YamlValues.ToNumber(r.GetValueOrDefault("rank")) ?? 0))
+                        {
+                            var spells = Spells(rank);
+                            <li data-testid="creature-spell-rank">
+                                <em>@RankLabel(rank)</em>
+                                @for (var s = 0; s < spells.Count; s++)
+                                {
+                                    var spell = spells[s];
+                                    @(s > 0 ? ", " : " ")
+                                    @if (Linked("spell", spell.Id)) { <a href="@Href("spell", spell.Id)" data-testid="creature-spell-link">@EntryName("spell", spell.Id)</a> } else { <span data-testid="creature-spell-text">@spell.Id</span> }
+                                    @(spell.Uses is { } uses ? " " + L["Actor.Creature.Uses", uses] : "")@(spell.Note is { } spellNote ? $" ({spellNote})" : "")
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </section>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
+
+    /// <summary>The creature's system; the card reads its attribute names, skill names and field labels in the reader's language.</summary>
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+
+    /// <summary>The numbers of a creature at the table, with the conditions that hold applied (<see cref="SheetRuleEngine.Printed"/>). Null in the Library: the
+    /// card then shows the numbers as printed.</summary>
+    [Parameter] public IReadOnlyList<PrintedNumber>? Printed { get; set; }
+
+    /// <summary>The live sheet <see cref="Printed"/> was worked out from. Given, the card's Strikes and printed skills are its rows (a list number is keyed by its
+    /// row on that sheet), not the Library entry's.</summary>
+    [Parameter] public IReadOnlyDictionary<string, object>? Sheet { get; set; }
+
+    /// <summary>The GM's view of secret blocks in the creature's text (an ability's description, its items): given, they are drawn as what they are, with their
+    /// controls; null (a player), they are left out.</summary>
+    [Parameter] public DmView? Dm { get; set; }
+
+    /// <summary>Whether the card prints the creature's name above its level. A host that already shows the name as its title passes false.</summary>
+    [Parameter] public bool ShowName { get; set; } = true;
+
+    /// <summary>The level of the card's own headings (the bands, the Strikes and the spellcasting): one below the host's title.</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    /// <summary>Where a linked entry (a language, a spell, a trait) leads, by its type and id. None: the system's Library page.</summary>
+    [Parameter] public Func<string, string, string>? Link { get; set; }
+
+    private readonly string id = "creature-" + Guid.NewGuid().ToString("N")[..8];
+
+    private static readonly string[] Bands = { "interaction", "defense", "offense" };
+
+    /// <summary>True when the card can show <paramref name="entry"/>: a <c>creature</c> of a system whose attributes are modifiers (<c>modifier: value</c>), with its
+    /// level, armor class and hit points. The srd5e monster keeps <see cref="MonsterCard"/>.</summary>
+    public static bool CanShow(ContentEntry? entry, SystemDefinition? system) =>
+        entry != null && system is { Attributes.Count: > 0 }
+        && entry.Type.Equals("creature", StringComparison.OrdinalIgnoreCase)
+        && system.Attributes.All(a => string.Equals(a.Modifier, AttributeDefinition.ValueRule, StringComparison.OrdinalIgnoreCase))
+        && RefCard.Int(entry, "level") != null && RefCard.Int(entry, "armorClass") != null && RefCard.Int(entry, "hitPoints") != null;
+
+    private SystemDefinition Shown => Definition.Localize(L.Culture.Name);
+
+    private ContentTypeDefinition? Type => Shown.EntityTypes.FirstOrDefault(t => string.Equals(t.Type, Entry.Type, StringComparison.OrdinalIgnoreCase));
+
+    private string FieldLabel(string key) => Type?.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key;
+
+    private string Href(string type, string entryId) =>
+        Link?.Invoke(type, entryId) ?? $"/library/{Uri.EscapeDataString(Entry.SystemId)}/{Uri.EscapeDataString(type)}/{Uri.EscapeDataString(entryId)}";
+
+    private bool Linked(string type, string entryId) => !string.IsNullOrWhiteSpace(Entry.SystemId) && Registry.GetEntry(Entry.SystemId, type, entryId) != null;
+
+    private string? EntryName(string type, string entryId) =>
+        string.IsNullOrWhiteSpace(Entry.SystemId) || Registry.GetEntry(Entry.SystemId, type, entryId) is not { } found ? null : Registry.Name(found, L.Culture.Name);
+
+    /// <summary>A system word (a damage type, a tradition) in the reader's language; the word as written when the system has no translation of it.</summary>
+    private string Word(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : Shown.DisplayValue(value);
+
+    private static string Signed(double value) =>
+        (value < 0 ? "−" : "+") + Math.Abs(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>A number as the card prints it: at the table the total after conditions (with what was printed as its title), else as printed.</summary>
+    private RenderFragment Number(string key, int raw, bool signed)
+    {
+        var printed = Printed?.FirstOrDefault(p => p.Key == key);
+        var value = printed?.Total ?? raw;
+        var text = signed ? Signed(value) : value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (printed == null || printed.Total == printed.Printed) return @<bdi>@text</bdi>;
+        // A number the conditions changed says what was printed, in words anyone reads (a phone has no hover), and as the title for a pointer.
+        var was = signed ? Signed(printed.Printed) : printed.Printed.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return @<span><bdi data-printed="changed" title="@L["Actor.Creature.Printed", was]">@text</bdi><span class="small-muted" data-testid="creature-printed-was">@(" ")@L["Actor.Creature.PrintedHidden", was]</span></span>;
+    }
+
+    private RenderFragment Heading(string headingId, string text)
+    {
+        if (HeadingLevel <= 3) return @<h3 id="@headingId" class="ref-band-title">@text</h3>;
+        if (HeadingLevel == 4) return @<h4 id="@headingId" class="ref-band-title">@text</h4>;
+        if (HeadingLevel == 5) return @<h5 id="@headingId" class="ref-band-title">@text</h5>;
+        return @<h6 id="@headingId" class="ref-band-title">@text</h6>;
+    }
+
+    /// <summary>An ability's action cost as an icon with its text beside it for a screen reader: one, two or three actions, a reaction, a free action, or a range
+    /// (one-three). Nothing for an empty or unknown cost.</summary>
+    private RenderFragment ActionGlyph(string? actions)
+    {
+        if (ActionWords(actions) is not { } cost) return @<text></text>;
+        return @<span><span class="action-glyph" aria-hidden="true" title="@cost.Text">@cost.Glyph</span><span class="visually-hidden">@cost.Text</span></span>;
+    }
+
+    private (string Glyph, string Text)? ActionWords(string? actions)
+    {
+        var value = actions?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(value)) return null;
+        switch (value)
+        {
+            case "one": return ("◆", L["Actor.Creature.ActionOne"]);
+            case "two": return ("◆◆", L["Actor.Creature.ActionTwo"]);
+            case "three": return ("◆◆◆", L["Actor.Creature.ActionThree"]);
+            case "reaction": return ("⟲", L["Actor.Creature.ActionReaction"]);
+            case "free": return ("◇", L["Actor.Creature.ActionFree"]);
+        }
+
+        var parts = value.Split(new[] { "-", " to " }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length != 2 || Count(parts[0]) is not { } from || Count(parts[1]) is not { } to) return null;
+        return ($"{new string('◆', from)}–{new string('◆', to)}", L["Actor.Creature.ActionRange", from, to]);
+    }
+
+    private static int? Count(string word) => word switch { "one" => 1, "two" => 2, "three" => 3, _ => null };
+
+    /// <summary>The trait chips: the rarity (when not common) and the size, unless the trait line already has them, then the traits, each by its name.</summary>
+    private List<(string Key, string Name)> Chips
+    {
+        get
+        {
+            var keys = new List<string>();
+            var traits = RefCard.List(Entry, "traits");
+            if (RefCard.Text(Entry, "rarity") is { } rarity && !rarity.Equals("common", StringComparison.OrdinalIgnoreCase)) keys.Add(rarity);
+            if (RefCard.Text(Entry, "size") is { } size) keys.Add(size);
+            keys.AddRange(traits);
+            return keys.Distinct(StringComparer.OrdinalIgnoreCase).Select(k => (k, TraitName(k))).ToList();
+        }
+    }
+
+    private string TraitName(string key) =>
+        EntryName("trait", key) ?? (Type?.Fields.FirstOrDefault(f => f.Key is "size" or "rarity" && f.Options != null && f.Options.Contains(key, StringComparer.OrdinalIgnoreCase)) is { } field ? field.Display(key) : Readable(key));
+
+    /// <summary>A trait key with no trait entry, in words: the system's word for it when it has one, else the key with its hyphens as spaces ("reach 10").</summary>
+    private string Readable(string key) => Word(key) is var shown && !string.Equals(shown, key, StringComparison.Ordinal) ? shown : key.Replace('-', ' ');
+
+    private string TraitsOf(IReadOnlyDictionary<string, object> row) => string.Join(", ", Words(row, "traits").Select(TraitName));
+
+    /// <summary>A row's list of words (traits, riders); a single text counts as one.</summary>
+    private static List<string> Words(IReadOnlyDictionary<string, object> row, string key) => row.GetValueOrDefault(key) switch
+    {
+        string one => string.IsNullOrWhiteSpace(one) ? new List<string>() : new List<string> { one.Trim() },
+        IEnumerable<object> list => list.Select(o => o?.ToString()?.Trim()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!).ToList(),
+        IConvertible scalar => new List<string> { scalar.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+        _ => new List<string>()
+    };
+
+    /// <summary>The maps of a list value (Collection rows, a spellcasting entry's ranks), whatever shape the loader gave them.</summary>
+    private static List<Dictionary<string, object>> Maps(object? value)
+    {
+        var rows = new List<Dictionary<string, object>>();
+        if (YamlValues.Normalize(value) is not IEnumerable<object> items || value is string) return rows;
+        foreach (var item in items)
+        {
+            if (YamlValues.Normalize(item) is IDictionary<string, object> map) rows.Add(new Dictionary<string, object>(map, StringComparer.Ordinal));
+        }
+
+        return rows;
+    }
+
+    private List<Dictionary<string, object>> Rows(string key) => Maps(Entry.Properties.GetValueOrDefault(key));
+
+    /// <summary>The rows of a printed list (the Strikes, the printed skills). At the table they are the live sheet's own, the same rows the engine numbered, so
+    /// each row meets its own printed number even after the GM edited the creature; in the Library, the entry's.</summary>
+    private List<Dictionary<string, object>> PrintedRows(string key) => Sheet != null ? Maps(Sheet.GetValueOrDefault(key)) : Rows(key);
+
+    private List<(string Id, string Name)> Languages =>
+        RefCard.List(Entry, "languages").Select(l => (l, EntryName("language", l) ?? l)).ToList();
+
+    private List<(string Key, string Label, int Bonus, string? Note)> Skills
+    {
+        get
+        {
+            var skills = new List<(string, string, int, string?)>();
+            var rows = PrintedRows(PrintedSkillsKey);
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (RefCard.Cell(rows[i], "skill") is not { } skill || YamlValues.ToNumber(rows[i].GetValueOrDefault("bonus")) is not { } bonus) continue;
+                skills.Add(($"{PrintedSkillsKey}.{i}", SkillLabel(skill), (int)bonus, RefCard.Cell(rows[i], "note")));
+            }
+
+            return skills;
+        }
+    }
+
+    private string SkillLabel(string skill)
+    {
+        if (Shown.SheetRules?.Skills is not { } rules) return skill;
+        if (rules.List.FirstOrDefault(s => s.Key.Equals(skill, StringComparison.OrdinalIgnoreCase)) is { } found) return string.IsNullOrEmpty(found.Label) ? found.Key : found.Label;
+        return rules.OpenOf(skill) is { } open ? $"{(string.IsNullOrEmpty(open.Skill.Label) ? open.Skill.Key : open.Skill.Label)} ({open.Subject.Replace('-', ' ')})" : skill;
+    }
+
+    private bool HasFacts => RefCard.Int(Entry, "perceptionBonus") != null || RefCard.Text(Entry, "senses") != null || Languages.Count > 0 || Skills.Count > 0;
+
+    /// <summary>The six modifiers, in the order the type's attribute properties give them, each named by the system's abbreviation.</summary>
+    private List<(string Short, string Name, int? Value)> Modifiers
+    {
+        get
+        {
+            var shown = new List<(string, string, int?)>();
+            if (Type?.AttributeProperties is not { Count: > 0 } properties) return shown;
+            foreach (var (property, attributeKey) in properties)
+            {
+                var attribute = Shown.Attributes.FirstOrDefault(a => a.Key.Equals(attributeKey, StringComparison.OrdinalIgnoreCase));
+                var value = RefCard.Int(Entry, property);
+                if (value == null) continue;
+                shown.Add((attribute?.Abbreviation ?? attribute?.Label ?? attributeKey, attribute?.Label ?? attributeKey, value));
+            }
+
+            return shown;
+        }
+    }
+
+    /// <summary>Armor class, the three saves and a homebrew creature's special DC, those the entry has.</summary>
+    private List<(string Key, int Raw)> Defenses =>
+        new[] { "armorClass", "saveCon", "saveDex", "saveWis", "classDcValue" }.Select(k => (Key: k, Raw: RefCard.Int(Entry, k))).Where(p => p.Raw != null).Select(p => (p.Key, p.Raw!.Value)).ToList();
+
+    /// <summary>Immunities, weaknesses or resistances as one line: "fire 5 (except cold iron), cold 5".</summary>
+    private string Defense(string key) => string.Join(", ", Rows(key).Select(row =>
+    {
+        var type = Word(RefCard.Cell(row, "type"));
+        var value = RefCard.Cell(row, "value");
+        var text = value == null ? type : $"{type} {value}";
+        return RefCard.Cell(row, "exception") is { } exception ? $"{text} ({L["Actor.Creature.Except", exception]})" : text;
+    }).Where(t => !string.IsNullOrWhiteSpace(t)));
+
+    /// <summary>The speeds as one line: the land speed first by its number alone, then each other speed by its type.</summary>
+    private string Speeds => string.Join(", ", Rows("speeds").Select(row =>
+    {
+        var type = RefCard.Cell(row, "type");
+        var value = RefCard.Cell(row, "value");
+        var distance = value == null ? string.Empty : L["Actor.Creature.Feet", value];
+        var text = string.IsNullOrEmpty(type) || type.Equals("land", StringComparison.OrdinalIgnoreCase) ? distance : $"{Word(type)} {distance}".Trim();
+        return RefCard.Cell(row, "note") is { } note ? $"{text} ({note})" : text;
+    }).Where(t => !string.IsNullOrWhiteSpace(t)));
+
+    private string BandLabel(string band) => band switch
+    {
+        "interaction" => L["Actor.Creature.BandInteraction"],
+        "defense" => L["Actor.Creature.BandDefense"],
+        _ => L["Actor.Creature.BandOffense"]
+    };
+
+    /// <summary>The abilities of one band. A row with no band (or one the card does not know) is an offensive ability, where the stat block puts everything after speed.</summary>
+    private List<Dictionary<string, object>> AbilitiesIn(string band) =>
+        Rows("abilities").Where(r => (Bands.Contains(RefCard.Cell(r, "band")?.Trim().ToLowerInvariant()) ? RefCard.Cell(r, "band")!.Trim().ToLowerInvariant() : "offense") == band).ToList();
+
+    private List<Dictionary<string, object>> Strikes => PrintedRows("strikes");
+
+    /// <summary>The creature field of printed skill bonuses. Not <c>skills</c>: the sheet keeps that key for the skills it works out.</summary>
+    private const string PrintedSkillsKey = "printedSkills";
+
+    private List<Dictionary<string, object>> Spellcasting => Rows("spellcasting");
+
+    private RenderFragment SpellNumbers(IReadOnlyDictionary<string, object> casting)
+    {
+        var parts = new List<string>();
+        if (YamlValues.ToNumber(casting.GetValueOrDefault("dc")) is { } dc) parts.Add(L["Actor.Creature.SpellDc", dc]);
+        if (YamlValues.ToNumber(casting.GetValueOrDefault("attack")) is { } attack) parts.Add(L["Actor.Creature.SpellAttack", Signed(attack)]);
+        return parts.Count == 0 ? @<text></text> : @<span>@(" ")<bdi>@string.Join(", ", parts)</bdi></span>;
+    }
+
+    private string RankLabel(IReadOnlyDictionary<string, object> rank)
+    {
+        var number = YamlValues.ToNumber(rank.GetValueOrDefault("rank")) is { } n ? (int)n : 0;
+        if (IsTrue(rank, "cantrips")) return L["Actor.Creature.CantripsRank", number];
+        if (IsTrue(rank, "constant")) return L["Actor.Creature.ConstantRank", number];
+        return L["Actor.Creature.Rank", number];
+    }
+
+    private static bool IsTrue(IReadOnlyDictionary<string, object> row, string key) =>
+        row.GetValueOrDefault(key) is true || string.Equals(row.GetValueOrDefault(key)?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The spells of one rank: each a spell id (or a name that matched none) as written, with its uses and note when the row gives them.</summary>
+    private static List<(string Id, string? Uses, string? Note)> Spells(IReadOnlyDictionary<string, object> rank)
+    {
+        var spells = new List<(string, string?, string?)>();
+        if (YamlValues.Normalize(rank.GetValueOrDefault("spells")) is not IEnumerable<object> items || rank.GetValueOrDefault("spells") is string) return spells;
+        foreach (var item in items)
+        {
+            switch (YamlValues.Normalize(item))
+            {
+                case IDictionary<string, object> map when map.TryGetValue("spell", out var spell) && !string.IsNullOrWhiteSpace(spell?.ToString()):
+                    var row = new Dictionary<string, object>(map, StringComparer.Ordinal);
+                    spells.Add((spell!.ToString()!.Trim(), RefCard.Cell(row, "uses"), RefCard.Cell(row, "note")));
+                    break;
+                case IConvertible plain when !string.IsNullOrWhiteSpace(plain.ToString()):
+                    spells.Add((plain.ToString()!.Trim(), null, null));
+                    break;
+            }
+        }
+
+        return spells;
+    }
+}

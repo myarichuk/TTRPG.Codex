@@ -670,16 +670,17 @@ One key of a RankedListRule.
 
 ## PrintedNumberDefinition
 
-One printed number of a printed creature (`sheetRules.printed`): either `{ from, target }`, a sheet key holding the printed number and the target the condition modifiers aim at it by, or `{ list, bonus, range, name }`, a list of Strikes on the sheet.
+One printed number of a printed creature (`sheetRules.printed`): either `{ from, target }`, a sheet key holding the printed number and the target the condition modifiers aim at it by, `{ list, bonus, range, name }`, a list of Strikes on the sheet, or `{ list, bonus, skill }`, a list of printed skill bonuses, each aimed at its skill's check.
 
 | Key | Type | What it is |
 |---|---|---|
 | `from` | text (a number is text too) | The sheet key that holds the printed number (the armor class key, a derived value, a Number field). |
 | `target` | text (a number is text too) | What the number answers to: the armor class key, a derived value, a Number field, `save.<attribute>` or `check.skill.<key>`. |
-| `list` | text (a number is text too) | The sheet list of Strikes, each row an attack: read by Bonus, Range and Name. |
-| `bonus` | text (a number is text too) | For a list of Strikes: the key of each row's attack bonus. Required. |
+| `list` | text (a number is text too) | The sheet list of Strikes, each row an attack: read by Bonus, Range and Name. With Skill, a list of skills instead. |
+| `bonus` | text (a number is text too) | For a list: the key of each row's printed bonus. Required. |
 | `range` | text (a number is text too) | For a list of Strikes: the key of each row's range, `melee` or `ranged`. A row without one is a melee Strike. |
 | `name` | text (a number is text too) | For a list of Strikes: the key of each row's name. |
+| `skill` | text (a number is text too) | Makes the list a list of skills, not Strikes: the key of each row's skill, a skill key of `sheetRules.skills` or an open subject (`lore:<subject>`). Each row's bonus then answers to `check.skill.<key>`. None: the list is Strikes. |
 
 ## MulticlassRules
 

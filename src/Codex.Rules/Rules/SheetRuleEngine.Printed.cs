@@ -35,6 +35,15 @@ public sealed partial class SheetRuleEngine
                 for (var i = 0; i < rows.Count; i++)
                 {
                     if (YamlValues.ToNumber(rows[i].GetValueOrDefault(entry.Bonus ?? "bonus")) is not { } bonus) continue;
+                    if (!string.IsNullOrWhiteSpace(entry.Skill))
+                    {
+                        // A printed skill: its check, by the skill's key (an open subject by its normalized key, as the skill site names it).
+                        if (rows[i].GetValueOrDefault(entry.Skill)?.ToString()?.Trim() is not { Length: > 0 } skill) continue;
+                        var skillSite = SkillSite(skill);
+                        found.Add(Number($"{entry.List}.{i}", SkillLabel(skill), skillSite.Targets[^1], (int)bonus, skillSite, features, derived));
+                        continue;
+                    }
+
                     var name = entry.Name != null ? rows[i].GetValueOrDefault(entry.Name)?.ToString() : null;
                     var ranged = entry.Range != null && string.Equals(rows[i].GetValueOrDefault(entry.Range)?.ToString()?.Trim(), RollSiteTargets.Ranged, StringComparison.OrdinalIgnoreCase);
                     var site = StrikeSite(ranged ? RollSiteTargets.Ranged : RollSiteTargets.Melee);
@@ -89,6 +98,15 @@ public sealed partial class SheetRuleEngine
         var field = system.ActorFields.FirstOrDefault(f => f.Key == entry.From);
         if (field != null) return field.Label;
         return Rules?.Derived.FirstOrDefault(d => d.Key == entry.From)?.Label ?? entry.From ?? string.Empty;
+    }
+
+    /// <summary>A printed skill's name: the skill's label, an open subject as its family's label and the subject in words ("Lore (river trade)"), else the key as written.
+    /// In the engine's system's language; the creature card names the skills in the reader's language itself.</summary>
+    private string SkillLabel(string skill)
+    {
+        if (Rules?.Skills is not { } skills) return skill;
+        if (skills.List.FirstOrDefault(s => s.Key.Equals(skill, StringComparison.OrdinalIgnoreCase)) is { } found) return string.IsNullOrEmpty(found.Label) ? found.Key : found.Label;
+        return skills.OpenOf(skill) is { } open ? $"{(string.IsNullOrEmpty(open.Skill.Label) ? open.Skill.Key : open.Skill.Label)} ({open.Subject.Replace('-', ' ')})" : skill;
     }
 
     /// <summary>The rows of a list on the sheet that are maps (a creature's printed Strikes), read as text-keyed maps.</summary>

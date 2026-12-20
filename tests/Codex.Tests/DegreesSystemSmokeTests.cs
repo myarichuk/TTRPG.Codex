@@ -479,6 +479,31 @@ public class DegreesSystemSmokeTests : IAsyncLifetime
     }
 
     [Fact]
+    public void APrintedCreaturesSkills_ReadTheirChecks_ALoreSubjectToo_AndFrightenedLowersThem()
+    {
+        var engine = new SheetRuleEngine(_system, new PackResolver(_registry));
+        var hound = Entries("creature").Single(e => e.Id == "mire-hound");
+        var sheet = new Dictionary<string, object>(hound.Properties)
+        {
+            [SheetRuleEngine.MethodKey] = SheetRuleEngine.PrintedMethod,
+            ["printedSkills"] = new List<object>
+            {
+                new Dictionary<string, object> { ["skill"] = "athletics", ["bonus"] = 7L },
+                new Dictionary<string, object> { ["skill"] = "lore:river trade", ["bonus"] = 5L, ["note"] = "only by day" }
+            }
+        };
+
+        var plain = engine.Printed(sheet);
+        Assert.Equal(("check.skill.athletics", "Athletics", 7), plain.Where(n => n.Key == "printedSkills.0").Select(n => (n.Target, n.Label, n.Total)).Single());
+        Assert.Equal(("check.skill.lore:river-trade", "Lore (river trade)", 5), plain.Where(n => n.Key == "printedSkills.1").Select(n => (n.Target, n.Label, n.Total)).Single());
+
+        sheet["condition_frightened"] = 1L;
+        var lowered = engine.Printed(sheet);
+        Assert.Equal(6, lowered.Single(n => n.Key == "printedSkills.0").Total);
+        Assert.Equal(4, lowered.Single(n => n.Key == "printedSkills.1").Total);
+    }
+
+    [Fact]
     public void Drained_LowersTheConstitutionSaveAndTheMaximumHitPoints_ByItsValueTimesTheLevel()
     {
         var engine = new SheetRuleEngine(_system, new PackResolver(_registry));
