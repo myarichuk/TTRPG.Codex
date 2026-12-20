@@ -5,7 +5,8 @@ namespace Codex.ContentImport.Degrees;
 /// <summary>Where one line of a block sits, and the bold run it starts with (a field label such as a degree name), or empty.</summary>
 /// <param name="Bold">The bold runs of the line after its leading label, in order (a field label in the middle of a line, such as the second label of a line of the shape "Label value; Label value"). Null when there are none.</param>
 /// <param name="Words">The words of a line that has more than one cell, or of any line in the body font, each with where it starts and ends (the header of a table that the gap rule cuts too coarsely is fitted to its columns by them). Null for any other line.</param>
-public sealed record LineInfo(double Left, double Right, string Label, List<LineCell>? Cells = null, List<string>? Bold = null, List<LineCell>? Words = null);
+/// <param name="AllBold">The whole line is set in the bold face of the text (a term of several names that fills its line, which <see cref="Label"/> leaves out when it is long).</param>
+public sealed record LineInfo(double Left, double Right, string Label, List<LineCell>? Cells = null, List<string>? Bold = null, List<LineCell>? Words = null, bool AllBold = false);
 
 /// <summary>One cell of a line that has more than one (the words between two gaps wider than a word space, and where the cell starts and ends), or one word of such a line.</summary>
 public sealed record LineCell(double Left, string Text, double Right = 0);
@@ -48,6 +49,12 @@ public sealed class BlocksOptions
 
     /// <summary>Pages covered by a "Sidebar" bookmark. Only there is a block-header run split out as a sidebar and dropped.</summary>
     public IReadOnlySet<int> SidebarPages { get; init; } = new HashSet<int>();
+
+    /// <summary>
+    /// Pages whose sidebar title is set in the section font (the monster book's key of sidebar icons): there a section-font block that is a sidebar's whole title starts that sidebar, which runs to the
+    /// column's end. Only on the pages a row names (<see cref="TakeRow.SectionTitledSidebars"/>), since elsewhere a section heading may share a sidebar's title.
+    /// </summary>
+    public IReadOnlySet<int> SectionTitledSidebarPages { get; init; } = new HashSet<int>();
 
     /// <summary>How many "Sidebar" bookmarks start on each page. A sidebar page that yields fewer sidebars than that is reported in <see cref="BlocksResult.SidebarProblems"/>.</summary>
     public IReadOnlyDictionary<int, int> SidebarStarts { get; init; } = new Dictionary<int, int>();
@@ -341,7 +348,7 @@ public static class BlocksStage
                 var endedInside = false;
                 foreach (var found in pageColumns)
                 {
-                    var split = SplitSidebars(found, endedInside && !options.SidebarFillsColumn.Contains(page.Number), by, options.TakenSidebarKeys.GetValueOrDefault(page.Number), takenHere);
+                    var split = SplitSidebars(found, endedInside && !options.SidebarFillsColumn.Contains(page.Number), by, options.TakenSidebarKeys.GetValueOrDefault(page.Number), takenHere, options.SectionTitledSidebarPages.Contains(page.Number));
                     endedInside = split.EndsInside;
                     gone.AddRange(split.Dropped);
                     runs += split.Runs;
@@ -660,7 +667,8 @@ public static class BlocksStage
 
             var lineCells = Cells(line.Words);
             var info = new LineInfo(line.Left, line.Right, line.Label, lineCells.Count >= 2 ? lineCells.Select(c => new LineCell(c.Left, c.Text, c.Right)).ToList() : null, line.Bold,
-                lineCells.Count >= 2 || line.Role == "body" ? line.Words.Select(w => new LineCell(w.Left, w.Text, w.Right)).ToList() : null);
+                lineCells.Count >= 2 || line.Role == "body" ? line.Words.Select(w => new LineCell(w.Left, w.Text, w.Right)).ToList() : null,
+                AllBold: line.Words.Count > 0 && line.Words.All(w => w.Role is "rules" or "body" && w.Font.Contains("Bold", StringComparison.OrdinalIgnoreCase)));
             if (open != null && open.Role == line.Role && open.Bottom - line.Top <= BlockGap)
             {
                 open.Lines.Add(line.Text);
@@ -793,7 +801,7 @@ public static class BlocksStage
     /// It is only looked for on pages a "Sidebar" bookmark covers.
     /// </summary>
     private static (List<Block> Kept, List<Block> Dropped, int Runs, bool BodyAfter, bool EndsInside) SplitSidebars(List<Block> blocks, bool previousColumnEndedInside, SidebarTitleSet? titles,
-        IReadOnlySet<string>? takenKeys = null, List<(string Key, Block Block)>? taken = null)
+        IReadOnlySet<string>? takenKeys = null, List<(string Key, Block Block)>? taken = null, bool sectionTitles = false)
     {
         var kept = new List<Block>();
         var gone = new List<Block>();
@@ -802,6 +810,7 @@ public static class BlocksStage
 
         var inside = false;
         var afterEntryTitle = false;
+        var sectionTitled = false;
 
         // A sidebar the take-list takes (see TakeRow.Sidebars) is not dropped: its blocks, its title among them, are kept apart under the title's key.
         string? takingKey = null;
@@ -845,6 +854,23 @@ public static class BlocksStage
             // With the sidebars' titles known, a heading is a sidebar's only when it matches one of them. Any other heading in the block-header font is the page's own: an action's
             // (an action icon in the line, or a trait line right below), a table's or a subsection's. A sidebar's own subheadings are not title matches but sit inside it.
             var next = i + 1 < blocks.Count ? blocks[i + 1].Role : string.Empty;
+            if (sectionTitled)
+            {
+                Drop(b); // the rest of the column under a sidebar title in the section font
+                continue;
+            }
+
+            if (sectionTitles && b.Role == "section" && titles.MatchWhole(b))
+            {
+                // A box whose title is set in the section font (the monster book's key of sidebar icons, its labels in the entry-header font): it runs to the column's end.
+                sectionTitled = true;
+                inside = true;
+                var key = SidebarTitleSet.Key(string.Join(' ', b.Lines));
+                takingKey = takenKeys != null && takenKeys.Contains(key) ? key : null;
+                Drop(b);
+                continue;
+            }
+
             if (b.Role == "entry-header" && titles.MatchWhole(b))
             {
                 // A sidebar whose title is set in the entry-header font (the sample characters of a class's pages): it starts at the heading that is its whole title.
@@ -956,7 +982,8 @@ public static class BlocksStage
             kept.Add(b);
         }
 
-        return (kept, gone, runs, bodyAfter, inside);
+        // A box titled in the section font runs to its column's end and no further: it does not go on into the next column.
+        return (kept, gone, runs, bodyAfter, inside && !sectionTitled);
     }
 
     /// <summary>

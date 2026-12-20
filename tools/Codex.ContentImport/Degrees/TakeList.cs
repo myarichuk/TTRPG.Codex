@@ -34,6 +34,18 @@ public sealed class TakeRow
     public Dictionary<int, double> GutterAt { get; set; } = new();
 
     /// <summary>
+    /// The x of the one gutter on every page of the row, as <c>[odd page, even page]</c> (the monster book sets a wide column and a narrow sidebar column, mirrored on facing pages). The search for the
+    /// widest empty band otherwise finds one inside a short sidebar, whose lines are ragged, and moves the sidebar's right-hand words into the stat block beside it. A page <see cref="GutterAt"/> pins keeps that x.
+    /// </summary>
+    public List<double> PageGutters { get; set; } = new();
+
+    /// <summary>The index into <see cref="PageGutters"/> for a page: 0 on an odd page, 1 on an even one. The narrow sidebar column is also this index's column: left (0) on an odd page, right (1) on an even.</summary>
+    public static int PageSide(int page) => page % 2 == 1 ? 0 : 1;
+
+    /// <summary>(statblocks rows) the number of book references the row's stat blocks lose (a title and a page in parentheses): pinned, so a change in what the pattern takes fails the run.</summary>
+    public int BookRefs { get; set; }
+
+    /// <summary>
     /// For a <c>rules</c> row: a page of the row (its number) that is set in one column with strips of two columns between its full-width paragraphs (a list of attributes set in pairs), as the strips' y ranges and the
     /// x of the gutter in each: <c>[top, bottom, x]</c>, in points from the foot of the page, the top the larger. The words of a strip are cut into two columns at that x (the left column read first), and the words
     /// above, between and below the strips are read as one column, so the blocks come out in reading order. A page of a row that gives none is cut as before. Not for a page a sidebar bookmark covers.
@@ -341,6 +353,19 @@ public sealed class TakeRow
     public List<int> SidebarFillsColumn { get; set; } = new();
 
     /// <summary>
+    /// Pages of the row whose sidebar's title is set in the section font, not the block-header font (the monster book's key of sidebar icons): there a section-font block that is a sidebar bookmark's whole title
+    /// starts the sidebar, which runs to the end of its column and is split out (see <see cref="BlocksOptions.SectionTitledSidebarPages"/>).
+    /// </summary>
+    public List<int> SectionTitledSidebars { get; set; } = new();
+
+    /// <summary>
+    /// For a <c>terms</c> row of traits from the monster book: how many of its definitions are of a trait the player book's pack already holds, worded otherwise (that pack's text was redacted, or the
+    /// books say it differently). The pack's own trait stays and the definition is read past; a trait worded the same is read past too. The run counts both and fails when this number is not the count found.
+    /// A count, not a list, as some of the trait names are ones this file must not hold.
+    /// </summary>
+    public int? DifferingWords { get; set; }
+
+    /// <summary>
     /// For a <c>classes</c> row: the title of the class feature whose children (headings in the block-header font, with no action icon) are the class's subclasses. Each becomes a <c>subclass</c> entry.
     /// Left out, the class has none, and such a heading fails the run.
     /// </summary>
@@ -426,10 +451,10 @@ public sealed class PlannedRow
 
 public sealed partial class TakeList
 {
-    public static readonly string[] Parsers = { "entries", "statblocks", "table", "glossary", "rules", "actions", "spelllists", "items", "ancestries", "versatile", "backgrounds", "classes", "companions", "familiars", "archetypes" };
+    public static readonly string[] Parsers = { "entries", "statblocks", "table", "glossary", "rules", "actions", "spelllists", "items", "ancestries", "versatile", "backgrounds", "classes", "companions", "familiars", "archetypes", "terms" };
 
     /// <summary>The parsers that exist. Any other parser in the list fails the run, so a row cannot silently take nothing.</summary>
-    public static readonly string[] BuiltParsers = { "entries", "rules", "glossary", "actions", "spelllists", "items", "ancestries", "versatile", "backgrounds", "classes", "companions", "familiars", "archetypes" };
+    public static readonly string[] BuiltParsers = { "entries", "rules", "glossary", "actions", "spelllists", "items", "ancestries", "versatile", "backgrounds", "classes", "companions", "familiars", "archetypes", "terms", "statblocks" };
 
     public List<TakeRow> Rows { get; set; } = new();
 
@@ -608,9 +633,20 @@ public sealed partial class TakeList
                 throw new DegreesException($"Take-list row {n}: levelWord needs a headerRole.");
             }
 
-            if (r.Own.Count > 0 && r.Parser != "rules")
+            // A list of definitions may be a section's own text too (the monster book's shared abilities, before the glossary's first child).
+            if (r.Own.Count > 0 && r.Parser is not ("rules" or "terms"))
             {
-                throw new DegreesException($"Take-list row {n}: own-text paths belong to the rules parser.");
+                throw new DegreesException($"Take-list row {n}: own-text paths belong to the rules and terms parsers.");
+            }
+
+            if (r.Parser == "terms" && (r.Target is not ("creature-ability" or "trait") || r.HeaderRole != null || r.LevelWord != null || r.Subheadings || r.TableRows))
+            {
+                throw new DegreesException($"Take-list row {n}: the terms parser makes creature-ability or trait entries, from body text only (no headerRole, levelWord, subheadings or tableRows).");
+            }
+
+            if (r.DifferingWords != null && (r.Parser != "terms" || r.Target != "trait" || r.DifferingWords < 0))
+            {
+                throw new DegreesException($"Take-list row {n}: differingWords is a count, for a terms row of traits.");
             }
 
             // Without an ownName, an own-text entry is named by its path's last title; with several own-text paths that is the only way to name each one.
@@ -630,7 +666,7 @@ public sealed partial class TakeList
             }
 
             var itemRow = r.Parser == "items";
-            if ((r.ArtLabels && !itemRow && r.Parser != "rules") || ((r.ReadPast || r.FoldChildren || r.ProseBoxes || r.ReadPastChildren.Count > 0) && r.Parser != "rules") || (r.ReadPastChildren.Count > 0 && !r.FoldChildren))
+            if ((r.ArtLabels && !itemRow && r.Parser is not ("rules" or "terms")) || ((r.ReadPast || r.FoldChildren || r.ProseBoxes || r.ReadPastChildren.Count > 0) && r.Parser != "rules") || (r.ReadPastChildren.Count > 0 && !r.FoldChildren))
             {
                 throw new DegreesException($"Take-list row {n}: artLabels belong to the items and rules parsers, readPast and foldChildren to the rules parser, and readPastChildren to a foldChildren row.");
             }

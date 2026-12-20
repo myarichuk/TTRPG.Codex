@@ -2493,3 +2493,43 @@ dwarves
 elves
 gnomish
 orcish
+# MC-2b (the monster book's rules parts): the titles of its two sections of adjustments.
+adjustments
+# MC-2b: the words of the creature abilities' names and the labels their text capitalizes (Rupture is a stat block's label, Trampling the ability's action), the words of the
+# introduction's rules titles and list labels, the rituals' names, and two kept languages with their plurals (kinds of creature from folklore). None names a person, place, faith or people.
+adjusting
+angelic
+any
+around
+as
+at
+buck
+change
+constant
+cyclopes
+cyclops
+decrease
+demonic
+devil
+engulf
+frightful
+interaction
+knockdown
+lifesense
+low
+pact
+proactive
+pull
+rend
+roleplaying
+rupture
+scent
+sphinx
+sphinxes
+stench
+swallow
+trampling
+tremorsense
+wavesense
+weak
+whole

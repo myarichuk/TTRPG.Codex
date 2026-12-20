@@ -83,7 +83,7 @@ public sealed partial class RedactionTable
             throw new DegreesException($"The redaction table was written for text normalization {Normalization}; this tool is at {SpanText.Version}. Re-hash every row.");
         }
 
-        var seen = new HashSet<(string, string, string, int)>();
+        var seen = new HashSet<(string, string, string, string, int)>();
         for (var i = 0; i < Rows.Count; i++)
         {
             var row = Rows[i];
@@ -130,7 +130,8 @@ public sealed partial class RedactionTable
                 throw new DegreesException($"Redaction row {n}: only a replace row has text.");
             }
 
-            if (!seen.Add((row.EntryKey, row.Field, row.Span.Sha256, row.Span.Length)))
+            // A row applies to its own book only, so two books may each hold a row for the same span (an entry both print).
+            if (!seen.Add((row.Book, row.EntryKey, row.Field, row.Span.Sha256, row.Span.Length)))
             {
                 throw new DegreesException($"Redaction row {n}: another row already covers the same span.");
             }

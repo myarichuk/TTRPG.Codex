@@ -36,6 +36,8 @@ public static class TakeStage
         // The descriptions of the items: paragraphs that open with a name. The stat tables of their pages are the row's other half.
         ["items"] = new[] { "rules", "body", "tag", "icon", StatTables.Role },
         ["glossary"] = new[] { "body" },
+        // A list of definitions: the body text holds them; a heading and its lead sentence (entry-header, rules) are read past and counted.
+        ["terms"] = new[] { "body", "rules", "entry-header" },
         // The tradition lists: a heading per rank (entry-header) and the lines of names and summaries under it.
         ["spelllists"] = new[] { "entry-header", "body", "tag", "table" },
         // A skill's heading (section), a general action's or subsection's title (entry-header), an action's or table caption's heading (block-header) and its text.
@@ -52,6 +54,8 @@ public static class TakeStage
         ["companions"] = new[] { "section", "entry-header", "block-header", "rules", "body", "tag", "icon" },
         ["familiars"] = new[] { "section", "entry-header", "block-header", "rules", "body", "tag", "icon" },
         ["archetypes"] = new[] { "section", "entry-header", "block-header", "rules", "body", "tag", "icon" },
+        // The creatures of a letter: family headings (section), creature headings (entry-header), title lines and sidebar titles (block-header), lore and a creature's paragraph (rules), the stat lines (body) and trait lines (tag).
+        ["statblocks"] = new[] { "section", "entry-header", "block-header", "rules", "body", "tag", "icon" },
     };
 
     private static readonly string[] Claimable = { "entry-header", "rules", "body", "tag", "table" };
@@ -180,6 +184,27 @@ public static class TakeStage
     private static TakenRange RangeFromTitle(IReadOnlyList<SpineNode> spine, BlocksResult blocks, TakeRow row, int pathNumber, SpineNode node)
     {
         var where = $"Chapter {row.Chapter}, path {pathNumber}";
+        if (row.Parser == "statblocks")
+        {
+            // A letter of the monster book prints no title: its bookmark's pages are the range, and the next letter must start on a page of its own.
+            var next = spine.Skip(IndexOf(spine, node) + 1).FirstOrDefault(n => n.Depth <= node.Depth && !n.Sidebar);
+            if (next != null && next.PageStart <= node.PageEnd)
+            {
+                throw new DegreesException($"{where}: the next section starts on page {next.PageStart}, inside the range, so its end is unknown.");
+            }
+
+            var first = blocks.Blocks.FindIndex(b => b.Page >= node.PageStart);
+            if (first < 0 || blocks.Blocks[first].Page > node.PageEnd)
+            {
+                throw new DegreesException($"{where}: no block is on the bookmark's pages {node.PageStart} to {node.PageEnd}.");
+            }
+
+            // The range ends at the next section's first page, or after the bookmark's last page when no section follows.
+            var endPage = next?.PageStart ?? node.PageEnd + 1;
+            var last = blocks.Blocks.FindIndex(first, b => b.Page >= endPage);
+            return new TakenRange(row, pathNumber, node, first, last < 0 ? blocks.Blocks.Count : last);
+        }
+
         var title = FindTitle(blocks.Blocks, node, 0) ?? throw new DegreesException($"{where}: no block on page {node.PageStart} has the bookmark's title.");
         // An entry keeps its own header block; any other section (a rule's, an actions section's) starts after its title.
         var start = row.Parser == "entries" && blocks.Blocks[title].Role == (row.HeaderRole ?? "entry-header") ? title : title + 1;

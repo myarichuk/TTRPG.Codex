@@ -1,0 +1,3 @@
+# The hashed phrases of the local book importer: one lowercase hex SHA-256 of a whole name of more than one word that a redaction row removes, lowercased, with single spaces, no words.
+# The denylist test fails a pack that says a run of words that hashes to one of these. `degrees denylist --fresh` never drops one.
+f26bf82b2811283adb3b268ef7e105cc0c3347c756e49e130093b00ca127e029

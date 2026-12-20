@@ -196,6 +196,41 @@ public class DegreesChapterOneTests : IDisposable
     }
 
     [Fact]
+    public void ASidebarTitledInTheSectionFont_RunsToTheColumnsEnd_OnlyOnAPageTheRowNames()
+    {
+        var builder = new PdfDocumentBuilder();
+        var helBold = builder.AddStandard14Font(Standard14Font.HelveticaBold);
+        var hel = builder.AddStandard14Font(Standard14Font.Helvetica);
+        var times = builder.AddStandard14Font(Standard14Font.TimesRoman);
+        var page = builder.AddPage(603, 783);
+        page.AddText("Own Heading", 16, new PdfPoint(60, 720), helBold);
+        page.AddText("The page's own words.", 9, new PdfPoint(60, 706), times);
+        page.AddText("Key Box", 16, new PdfPoint(60, 670), helBold);
+        page.AddText("Words of the box.", 9, new PdfPoint(60, 656), hel);
+        page.AddText("More box words.", 9, new PdfPoint(60, 630), times);
+        using var doc = PdfDocument.Open(builder.Build());
+        var layout = LayoutStage.Run(doc, FontRoles.Parse(Roles));
+
+        BlocksResult Split(bool named) => BlocksStage.Run(layout.Pages, new BlocksOptions
+        {
+            SidebarPages = new HashSet<int> { 1 },
+            SidebarStarts = new Dictionary<int, int> { [1] = 1 },
+            SidebarTitles = new Dictionary<int, IReadOnlyList<string>> { [1] = new[] { "Key Box" } },
+            SectionTitledSidebarPages = named ? new HashSet<int> { 1 } : new HashSet<int>(),
+        });
+
+        // Named: the title in the section font starts the box, and everything under it in the column is the box's, whatever its font.
+        var named = Split(true);
+        Assert.Contains(named.Blocks, b => b.Lines.Any(l => l.Contains("own words")));
+        Assert.DoesNotContain(named.Blocks, b => b.Lines.Any(l => l.Contains("Key Box") || l.Contains("of the box") || l.Contains("box words")));
+
+        // Not named: a section heading that shares a sidebar's title is the page's own.
+        var plain = Split(false);
+        Assert.Contains(plain.Blocks, b => b.Role == "section" && b.Lines.Single() == "Key Box");
+        Assert.Contains(plain.Blocks, b => b.Lines.Any(l => l.Contains("box words")));
+    }
+
+    [Fact]
     public void Tables_AreRebuiltFromWordBoxes_ColumnsFromTheHeaderRow_AndAWrappedCellJoinsItsRow()
     {
         var (blocks, _, _) = Prepare(ChapterBook(), ChapterSpine());
@@ -265,7 +300,7 @@ public class DegreesChapterOneTests : IDisposable
         Assert.NotEmpty(list.Rows);
         Assert.All(list.Rows, r => Assert.Contains(r.Parser, TakeList.BuiltParsers));
         Assert.Equal("conditions", list.For("pc").First().FolderName);
-        Assert.Empty(list.For("mc"));
+        Assert.Equal("creature-rules", list.For("mc").First().Chapter);
     }
 
     [Fact]
@@ -430,7 +465,7 @@ public class DegreesChapterOneTests : IDisposable
 
         Assert.Contains("no bookmark has that path", Assert.Throws<DegreesException>(() => TakeStage.Resolve(TwoSections, blocks, new[] { RowFor("entries", "Root", "Nope") })).Message);
         Assert.Contains("has the bookmark's title", Assert.Throws<DegreesException>(() => TakeStage.Resolve(TwoSections, Result(new[] { Blk(1, 0, "rules", "x") }), new[] { RowFor("entries", "Root", "Sec A") })).Message);
-        Assert.Contains("not built yet", Assert.Throws<DegreesException>(() => TakeStage.Resolve(TwoSections, blocks, new[] { RowFor("statblocks", "Root", "Sec A") })).Message);
+        Assert.Contains("not built yet", Assert.Throws<DegreesException>(() => TakeStage.Resolve(TwoSections, blocks, new[] { RowFor("table", "Root", "Sec A") })).Message);
     }
 
     [Fact]

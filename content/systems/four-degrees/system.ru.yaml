@@ -214,6 +214,7 @@ entityTypes:
       archetype: { label: Архетип }
   condition: { label: Состояние, pluralLabel: Состояния }
   trait: { label: Свойство, pluralLabel: Свойства }
+  creature-ability: { label: Способность существа, pluralLabel: Способности существ }
   rule: { label: Правило, pluralLabel: Правила }
   action:
     label: Действие
