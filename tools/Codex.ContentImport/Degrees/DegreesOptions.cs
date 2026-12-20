@@ -16,10 +16,12 @@ public sealed record DegreesOptions(string Action, string Book, string Pdf, stri
           --work       directory for layout.json, spine.json, blocks.json, entries.json, redacted.json, import-report.yaml
                        (outside the git work tree; default: <temp>/codex-degrees/<book>)
           --out        run: the pack folder to write for the approved rows (it is wiped first, but its manifest.yaml is kept);
-                       denylist: the hash file to merge into (default: denylist.sha256 in the work folder)
+                       denylist: the book's denylist file to merge into, its pairs, common and phrases files beside it (pc: degrees-denylist.sha256;
+                       another book: degrees-denylist-<book>.sha256; default: that name in the work folder)
           --check      run, with --out: regenerate into a temp folder and fail on any byte difference from the pack folder; writes nothing there
           --pack       denylist: the pack folder whose ids have shipped, so an entry that shares a name with a shipped one is told apart as the run tells it
-          --fresh      denylist: write the hash files from this run alone, not merged with what they hold (a section the take-list has taken since leaves its hashes)
+          --fresh      denylist: write the book's hash files from this run alone, not merged with what they hold (a section the take-list has taken since leaves its hashes);
+                       another book's files are not touched
         """;
 
     public static readonly string[] Books = { "pc", "mc" };

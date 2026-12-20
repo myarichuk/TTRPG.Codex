@@ -46,19 +46,70 @@ public sealed partial class Denylist
         return new Denylist(hashes);
     }
 
-    public static Denylist Embedded() => Parse(BooksConfig.EmbeddedYaml("degrees-denylist.sha256"));
+    /// <summary>The four kinds of hash file each book has: the word denylist, the pairs, the common words and the phrases.</summary>
+    public static readonly string[] Kinds = { "denylist", "pairs", "common", "phrases" };
 
     /// <summary>
-    /// The book's common lowercase words as hashes (<c>Data/degrees-common.sha256</c>, the same file shape): every word the book writes in lowercase at least three times.
+    /// The file name of one kind of hash file of one book. The player book keeps the names it always had (<c>degrees-denylist.sha256</c>, <c>degrees-pairs.sha256</c>, ...); every other book puts its key after the kind
+    /// (<c>degrees-denylist-mc.sha256</c>, <c>degrees-pairs-mc.sha256</c>, ...). `denylist --fresh` writes only its own book's four files.
+    /// </summary>
+    public static string FileName(string kind, string book)
+    {
+        if (!Kinds.Contains(kind) || !DegreesOptions.Books.Contains(book))
+        {
+            throw new DegreesException("A hash file is named by one of the four kinds and one of the book keys.");
+        }
+
+        return book == "pc" ? $"degrees-{kind}.sha256" : $"degrees-{kind}-{book}.sha256";
+    }
+
+    /// <summary>
+    /// The union of every book's file of one kind, each read by <paramref name="read"/> (null for a book that has no such file yet). The player book's file must be there: a gate that read nothing would pass on nothing.
+    /// The packs are checked against the union, so a name one book's left-out text hashed is denied in every pack.
+    /// </summary>
+    public static Denylist Union(string kind, Func<string, string?> read)
+    {
+        var hashes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var book in DegreesOptions.Books)
+        {
+            var text = read(FileName(kind, book));
+            if (text == null)
+            {
+                if (book == "pc")
+                {
+                    throw new DegreesException($"The player book's {kind} hash file is missing.");
+                }
+
+                continue;
+            }
+
+            hashes.UnionWith(Parse(text)._hashes);
+        }
+
+        return new Denylist(hashes);
+    }
+
+    /// <summary>The union of every book's file of one kind in a folder (see <see cref="Union"/>).</summary>
+    public static Denylist FromFolder(string folder, string kind) => Union(kind, name =>
+    {
+        var path = Path.Combine(folder, name);
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    });
+
+    /// <summary>The word denylist: the union of every book's committed file (<c>Data/degrees-denylist.sha256</c> and <c>Data/degrees-denylist-&lt;book&gt;.sha256</c>).</summary>
+    public static Denylist Embedded() => Union("denylist", BooksConfig.EmbeddedTextOrNull);
+
+    /// <summary>
+    /// The books' common lowercase words as hashes (<c>Data/degrees-common.sha256</c> and each other book's, the same file shape): every word a book writes in lowercase at least three times.
     /// The allowlist gate lets a sentence's first word through when it is one of these, since ordinary words open sentences; a name is rarely written in lowercase.
     /// </summary>
-    public static Denylist EmbeddedCommon() => Parse(BooksConfig.EmbeddedYaml("degrees-common.sha256"));
+    public static Denylist EmbeddedCommon() => Union("common", BooksConfig.EmbeddedTextOrNull);
 
     /// <summary>
-    /// The hashed pairs of capitalized words (<c>Data/degrees-pairs.sha256</c>, the same file shape; each hash is of the two words, lowercased, with a space between): the two-word runs of the
+    /// The hashed pairs of capitalized words (<c>Data/degrees-pairs.sha256</c> and each other book's, the same file shape; each hash is of the two words, lowercased, with a space between): the two-word runs of the
     /// left-out text whose words the word gates would let through one by one (a name made of an ordinary word and a game term). A pack that says such a pair fails the denylist gate.
     /// </summary>
-    public static Denylist EmbeddedPairs() => Parse(BooksConfig.EmbeddedYaml("degrees-pairs.sha256"));
+    public static Denylist EmbeddedPairs() => Union("pairs", BooksConfig.EmbeddedTextOrNull);
 
     public static string PairHash(string first, string second) => Hash(first.ToLowerInvariant() + " " + second.ToLowerInvariant());
 
@@ -67,7 +118,7 @@ public sealed partial class Denylist
     /// feature the take-list says otherwise), lowercased with single spaces between its words. A name of ordinary words has no pair hash when its words are not adjacent capitals ("capital, small word, capital"),
     /// and a name whose words are all common cannot be denied word by word: the phrase is what a later chapter's entry that says the name again is caught by. `--fresh` never drops one.
     /// </summary>
-    public static Denylist EmbeddedPhrases() => Parse(BooksConfig.EmbeddedYaml("degrees-phrases.sha256"));
+    public static Denylist EmbeddedPhrases() => Union("phrases", BooksConfig.EmbeddedTextOrNull);
 
     /// <summary>The hash of a phrase: its words (letter runs, see <see cref="PackWordCheck.Words"/>) lowercased with single spaces.</summary>
     public static string PhraseHash(IEnumerable<string> words) => Hash(string.Join(' ', words.Select(w => w.ToLowerInvariant())));

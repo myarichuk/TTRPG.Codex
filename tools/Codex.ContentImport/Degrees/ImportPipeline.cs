@@ -1193,12 +1193,14 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// of the take-list (every `source:` line says it), or when the waiver file waives the pair. Being game text of a taken range is no reason to leave a pair off. The pairs of the spans the redaction
     /// rows take out (<see cref="RedactedPairs"/>) are candidates too: a redacted sentence is left-out text although it sits in a taken range.
     /// </summary>
-    public static List<string> DenylistPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords, IReadOnlySet<string>? waivers = null, IEnumerable<(string First, string Second)>? redactedPairs = null)
+    public static List<string> DenylistPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords, IReadOnlySet<string>? waivers = null, IEnumerable<(string First, string Second)>? redactedPairs = null,
+        IReadOnlySet<(string First, string Second)>? shippedPairs = null)
     {
         var leftOut = LeftOutLines(blocks, ranges, planned);
         // A pair is NOT left off because the taken text says it too: the day a setting's name reaches a taken range, a regeneration must not silently remove its pair. A game pair that the
-        // left-out text also capitalizes is waived by name in the waiver file, with its reason.
+        // left-out text also capitalizes is waived by name in the waiver file, with its reason. The pairs of a shipped entry's name are left off as the titles' are (see ShippedNameTerms).
         var game = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).ToHashSet();
+        game.UnionWith(shippedPairs ?? new HashSet<(string First, string Second)>());
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         return leftOut.SelectMany(PackWordCheck.CapitalPairs).Concat(redactedPairs ?? Enumerable.Empty<(string, string)>()).Distinct()
             .Where(p => !game.Contains(p) && !denied.Contains(p.First) && !denied.Contains(p.Second) && !(waivers?.Contains(p.First + " " + p.Second) ?? false)) // a waiver line of two words waives that pair
@@ -1248,12 +1250,14 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// The pair hashes a regeneration may drop without a waiver: the pairs in a take-list title (every `source:` line says them) and the pairs that have a word on the word denylist (the pair
     /// list leaves those off, since the word gate fires first).
     /// </summary>
-    public static HashSet<string> ExplainedPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords)
+    public static HashSet<string> ExplainedPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords,
+        IReadOnlySet<(string First, string Second)>? shippedPairs = null)
     {
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         // A sidebar the take-list takes as a rule (TakeRow.Sidebars) is taken text, which its entry reads, so its pairs are no longer left out: the reviewer reads the taken sidebar, as the titles are read.
         var taken = (blocks.TakenSidebars ?? new Dictionary<string, List<Block>>()).Values.SelectMany(b => b).SelectMany(b => b.Lines).SelectMany(PackWordCheck.CapitalPairs);
-        var titles = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).Concat(taken);
+        // A pair of a shipped entry's name is left off as a title's is (see ShippedNameTerms), so a regeneration may drop it.
+        var titles = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).Concat(taken).Concat(shippedPairs ?? Enumerable.Empty<(string First, string Second)>());
         var withDenied = LeftOutLines(blocks, ranges, planned).SelectMany(PackWordCheck.CapitalPairs).Where(p => denied.Contains(p.First) || denied.Contains(p.Second));
         return titles.Concat(withDenied).Select(p => Denylist.PairHash(p.First, p.Second)).ToHashSet(StringComparer.Ordinal);
     }
@@ -1264,7 +1268,8 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// of the others may go (see <see cref="ExplainedPairs"/>); any other pair that would vanish fails the run, so a regeneration never silently removes a pair because a range has since been taken.
     /// The rest are counted as left-out text that was taken (or became common) since.
     /// </summary>
-    public static FreshReview ReviewFresh(string file, IReadOnlySet<string> existing, IReadOnlyCollection<string> fresh, IReadOnlyCollection<string> lifted, IReadOnlySet<string> neverDropped, IReadOnlySet<string>? explained, IReadOnlyDictionary<string, string>? retired = null)
+    public static FreshReview ReviewFresh(string file, IReadOnlySet<string> existing, IReadOnlyCollection<string> fresh, IReadOnlyCollection<string> lifted, IReadOnlySet<string> neverDropped, IReadOnlySet<string>? explained, IReadOnlyDictionary<string, string>? retired = null,
+        IReadOnlySet<string>? shipped = null)
     {
         var next = fresh.ToHashSet(StringComparer.Ordinal);
         next.ExceptWith(lifted);
@@ -1283,16 +1288,26 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
             throw new DegreesException($"{file}: --fresh would drop {unexplained.Count} pair(s) that no waiver, take-list title or denied word explains; a pair is never removed because a range has since been taken ({string.Join(", ", unexplained)}).");
         }
 
-        return new FreshReview(file, next.Count, next.Count(existing.Contains), next.Count(h => !existing.Contains(h)), waived.Count, explained == null ? rest.Count : 0, explained == null ? 0 : rest.Count, retiredHere.Select(h => $"{h}: {retired![h]}").ToList());
+        return new FreshReview(file, next.Count, next.Count(existing.Contains), next.Count(h => !existing.Contains(h)), waived.Count, explained == null ? rest.Count : 0, explained == null ? 0 : rest.Count, retiredHere.Select(h => $"{h}: {retired![h]}").ToList())
+        {
+            Shipped = shipped == null ? 0 : gone.Count(shipped.Contains),
+        };
     }
 
-    /// <summary>--fresh writes the files from one book's run alone, so it refuses when the take-list has rows of another book too (that book's hashes would be dropped).</summary>
-    public static void RefuseFreshWithOtherBooks(IEnumerable<TakeRow> rows, string book)
+    /// <summary>
+    /// The words and the pairs of capitalized words of the names the book's run ships (the approved entries' final names, after the redaction rows renamed some): they are left off the word and the pair
+    /// denylists as the take-list's title words are, since the left-out text inside a taken range (a family's lore, say) says the names its entries ship under. Any book, any entry type. Three kinds stay hashed:
+    /// a word of <paramref name="reservedNames"/> (a name a drop-entry row removes, an old name a rename row takes out, a heading said in other words; see <see cref="RedactedWords"/>) with its plurals, a pair
+    /// that holds one, and the first word of a compound waiver (a word the book capitalizes in a name the pack must never say, allowed only before its second word).
+    /// </summary>
+    public static (HashSet<string> Words, HashSet<(string First, string Second)> Pairs) ShippedNameTerms(IEnumerable<string> names, IEnumerable<string> reservedNames, IEnumerable<(string Word, string Next)>? compounds = null)
     {
-        if (rows.Any(r => r.Book != book))
-        {
-            throw new DegreesException("--fresh would drop the hashes another book's run merged in: the take-list has rows of another book.");
-        }
+        var reserved = reservedNames.SelectMany(n => new[] { n, n + "s", n + "es" }).ToHashSet(StringComparer.Ordinal);
+        var compoundFirst = (compounds ?? Enumerable.Empty<(string Word, string Next)>()).Select(c => c.Word).ToHashSet(StringComparer.Ordinal);
+        var list = names.ToList();
+        var words = list.SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()).Where(w => w.Length > 1 && !reserved.Contains(w) && !compoundFirst.Contains(w)).ToHashSet(StringComparer.Ordinal);
+        var pairs = list.SelectMany(PackWordCheck.CapitalPairs).Where(p => !reserved.Contains(p.First) && !reserved.Contains(p.Second)).ToHashSet();
+        return (words, pairs);
     }
 
     /// <summary>
@@ -1345,15 +1360,17 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     }
 
     /// <summary>
-    /// The words the word denylist leaves off: waived game terms, common words, the book keys and the words of the take-list's titles. A word that is in a taken range is NOT left off: if the
-    /// packs say it and the book keeps it in a left-out section too, the gate must fire, and a person decides in the waiver file whether it is a game term.
+    /// The words the word denylist leaves off: waived game terms, common words, the book keys, the words of the take-list's titles and the words of the names the book's run ships
+    /// (<paramref name="shippedWords"/>, see <see cref="ShippedNameTerms"/>). A word that is in a taken range is NOT left off: if the packs say it and the book keeps it in a left-out section too,
+    /// the gate must fire, and a person decides in the waiver file whether it is a game term.
     /// </summary>
-    public static HashSet<string> DenylistExclusions(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3)
+    public static HashSet<string> DenylistExclusions(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3, IReadOnlySet<string>? shippedWords = null)
     {
         var exclude = new HashSet<string>(waivers, StringComparer.Ordinal);
         exclude.UnionWith(CommonWords(blocks, commonAfter));
         exclude.UnionWith(DegreesOptions.Books); // the book keys are in every `source:` line, and are not names
         exclude.UnionWith(TitleSegments(ranges).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()));
+        exclude.UnionWith(shippedWords ?? new HashSet<string>(StringComparer.Ordinal));
         return exclude;
     }
 
@@ -1369,10 +1386,10 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     }
 
     public static (List<string> Words, int Excluded) DenylistWords(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3, IReadOnlyList<(int Start, int End)>? planned = null,
-        (IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names)? redacted = null, string? packDir = null)
+        (IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names)? redacted = null, string? packDir = null, IReadOnlySet<string>? shippedWords = null)
     {
         var leftOut = TakeStage.LeftOut(blocks, ranges, planned).ToList();
-        var exclude = DenylistExclusions(blocks, ranges, waivers, commonAfter);
+        var exclude = DenylistExclusions(blocks, ranges, waivers, commonAfter, shippedWords);
 
         // A glossary range is taken only for its trait definitions: the rest of the list (the index, the other entries, the pointer-only trait lines) is left out.
         var glossaryLeftOut = ranges.Where(r => r.Row.Parser == "glossary").SelectMany(r => EntriesStage.ScanGlossary(r.BlocksIn(blocks), new HashSet<string>(StringComparer.Ordinal)).Dropped);

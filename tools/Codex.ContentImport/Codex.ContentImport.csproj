@@ -17,10 +17,8 @@
     <EmbeddedResource Include="Data\degrees-fonts.yaml" LogicalName="degrees-fonts.yaml" />
     <EmbeddedResource Include="Data\degrees-chapters.yaml" LogicalName="degrees-chapters.yaml" />
     <EmbeddedResource Include="Data\degrees-redactions.yaml" LogicalName="degrees-redactions.yaml" />
-    <EmbeddedResource Include="Data\degrees-denylist.sha256" LogicalName="degrees-denylist.sha256" />
-    <EmbeddedResource Include="Data\degrees-common.sha256" LogicalName="degrees-common.sha256" />
-    <EmbeddedResource Include="Data\degrees-pairs.sha256" LogicalName="degrees-pairs.sha256" />
-    <EmbeddedResource Include="Data\degrees-phrases.sha256" LogicalName="degrees-phrases.sha256" />
+    <!-- Every book's hash files (degrees-<kind>.sha256 for the player book, degrees-<kind>-<book>.sha256 for the others), read as one union by the gates. -->
+    <EmbeddedResource Include="Data\degrees-*.sha256" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Data\degrees-allowlist.txt" LogicalName="degrees-allowlist.txt" />
     <EmbeddedResource Include="Data\degrees-denylist-waivers.txt" LogicalName="degrees-denylist-waivers.txt" />
   </ItemGroup>

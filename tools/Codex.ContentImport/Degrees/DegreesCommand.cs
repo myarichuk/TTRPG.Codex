@@ -355,10 +355,15 @@ public static class DegreesCommand
         var blocks = BlocksStage.Run(layout.Pages, ImportPipeline.OptionsFor(spine, rows));
         var ranges = TakeStage.Resolve(spine, blocks, rows);
         var planned = TakeStage.PlannedRanges(spine, blocks, options.Book, take.Planned);
-        var redacted = ImportPipeline.RedactedWords(blocks, ranges, RedactionTable.Embedded(), options.Book, spine, StableIds(options.Pack), options.Pack);
-        var redactedPairs = ImportPipeline.RedactedPairs(blocks, ranges, RedactionTable.Embedded(), options.Book, spine, StableIds(options.Pack));
-        var (words, excluded) = ImportPipeline.DenylistWords(blocks, ranges, Waivers.Embedded(), 3, planned, redacted, options.Pack);
-        var path = options.Out ?? Path.Combine(options.Work, "denylist.sha256");
+        var redactions = RedactionTable.Embedded();
+        var stable = StableIds(options.Pack);
+        var redacted = ImportPipeline.RedactedWords(blocks, ranges, redactions, options.Book, spine, stable, options.Pack);
+        var redactedPairs = ImportPipeline.RedactedPairs(blocks, ranges, redactions, options.Book, spine, stable);
+        // The names this book's run ships (the approved entries, after the redaction rows renamed some) are left off the word and pair lists, as the titles are; a reserved name stays (ImportPipeline.ShippedNameTerms).
+        var shippedNames = ImportPipeline.Run(blocks, spine, rows, redactions, options.Book, stable).Final.Where(e => e.Approved).Select(e => e.Name).ToList();
+        var (shippedWords, shippedPairs) = ImportPipeline.ShippedNameTerms(shippedNames, redacted.Names, Waivers.EmbeddedCompounds());
+        var (words, excluded) = ImportPipeline.DenylistWords(blocks, ranges, Waivers.Embedded(), 3, planned, redacted, options.Pack, shippedWords);
+        var path = options.Out ?? Path.Combine(options.Work, Denylist.FileName("denylist", options.Book));
         if (options.Out == null)
         {
             PathGuard.EnsureOutsideGitTree(options.Work, "--work");
@@ -369,30 +374,93 @@ public static class DegreesCommand
         var withoutWaivers = ImportPipeline.DenylistWords(blocks, ranges, new HashSet<string>(StringComparer.Ordinal), 3, planned, redacted, options.Pack).Words;
         var liftedWords = ImportPipeline.LiftedWaivers(Waivers.Embedded(), redacted.Names, withoutWaivers);
         var liftedPairs = ImportPipeline.LiftedPairWaivers(Waivers.Embedded(), ImportPipeline.DenylistPairs(blocks, ranges, planned, words, new HashSet<string>(StringComparer.Ordinal), redactedPairs));
-        // A fresh review counts a gone pair as waived when a named pair waiver hashes to it, whether or not the left-out text still makes it (a pair that a taken range has since said is no longer made, and a person has named it).
-        var namedPairs = liftedPairs.Concat(Waivers.Embedded().Where(w => w.Contains(' ')).Select(Denylist.Hash)).Distinct(StringComparer.Ordinal).ToList();
-        var pairsFile = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "degrees-pairs.sha256");
-        var commonFile = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "degrees-common.sha256");
-        var phrasesFile = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "degrees-phrases.sha256");
-        var phraseHashes = ImportPipeline.RedactedPhrases(blocks, ranges, RedactionTable.Embedded(), options.Book, spine, StableIds(options.Pack)).Select(Denylist.PhraseHash)
+        var phraseHashes = ImportPipeline.RedactedPhrases(blocks, ranges, redactions, options.Book, spine, stable).Select(Denylist.PhraseHash)
             // The multi-word names a row takes out of a sentence are listed on the row as hashes (never words).
-            .Concat(RedactionTable.Embedded().Rows.Where(r => r.Book == null || r.Book == options.Book).SelectMany(r => r.Phrases))
+            .Concat(redactions.Rows.Where(r => r.Book == null || r.Book == options.Book).SelectMany(r => r.Phrases))
             .Distinct(StringComparer.Ordinal).OrderBy(h => h, StringComparer.Ordinal).ToList();
-        if (options.Fresh)
+        var pairs = ImportPipeline.DenylistPairs(blocks, ranges, planned, words, Waivers.Embedded(), redactedPairs, shippedPairs);
+        var common = ImportPipeline.CommonWords(blocks);
+        var openers = ImportPipeline.OpenerWords(blocks, ranges);
+        var hashes = new BookHashes(options.Book)
         {
-            // A regeneration from scratch is reviewed before anything is written: it never drops a hash of a dropped entry's name or of a redacted word that is not waived, common or a title word (ImportPipeline.NeverDropped), never drops a pair a waiver, a title or a
-            // denied word does not explain, and says what it removes and what is new.
-            ImportPipeline.RefuseFreshWithOtherBooks(take.Rows, options.Book);
-            var never = ImportPipeline.NeverDropped(redacted, ImportPipeline.DenylistExclusions(blocks, ranges, Waivers.Embedded()), options.Pack);
+            Words = words.Select(Denylist.Hash).ToList(),
+            LiftedWords = liftedWords,
+            NeverDropped = ImportPipeline.NeverDropped(redacted, ImportPipeline.DenylistExclusions(blocks, ranges, Waivers.Embedded(), 3, shippedWords), options.Pack),
+            Pairs = pairs,
+            LiftedPairs = liftedPairs,
+            // A fresh review counts a gone pair as waived when a named pair waiver hashes to it, whether or not the left-out text still makes it (a pair that a taken range has since said is no longer made, and a person has named it).
+            NamedPairs = liftedPairs.Concat(Waivers.Embedded().Where(w => w.Contains(' ')).Select(Denylist.Hash)).Distinct(StringComparer.Ordinal).ToList(),
+            ExplainedPairs = ImportPipeline.ExplainedPairs(blocks, ranges, planned, words, shippedPairs),
+            RetiredPairs = Waivers.EmbeddedRetired(),
+            Common = Denylist.Format(common.Concat(openers).Concat(Waivers.Embedded())).Split('\n', StringSplitOptions.RemoveEmptyEntries),
+            Phrases = phraseHashes,
+            Shipped = shippedWords.Select(Denylist.Hash).Concat(shippedPairs.Select(p => Denylist.PairHash(p.First, p.Second))).ToHashSet(StringComparer.Ordinal),
+        };
+
+        var totals = WriteBookHashes(path, hashes, options.Fresh, output);
+        string Added(int total, int before) => options.Fresh ? string.Empty : $" ({total - before} new)";
+        output.WriteLine($"denylist: {words.Count} word(s) hashed from the sections left out ({planned.Count} planned section(s) are not left out), {excluded} common, waived, book-key or shipped-name word(s) left off " +
+            $"({shippedWords.Count} word(s) and {shippedPairs.Count} pair(s) of the {shippedNames.Count} shipped names); the file now holds {totals.Words} hash(es){Added(totals.Words, totals.WordsBefore)}");
+        output.WriteLine($"pairs: {pairs.Count} pair(s) of capitalized words hashed from the sections left out; the file now holds {totals.Pairs} hash(es){Added(totals.Pairs, totals.PairsBefore)}");
+        output.WriteLine($"common words: {common.Count} lowercase word(s) and {openers.Count} sentence-opener word(s) of this book hashed; the file now holds {totals.Common} hash(es){Added(totals.Common, totals.CommonBefore)}");
+        output.WriteLine($"phrases: {phraseHashes.Count} name(s) of more than one word removed by a row hashed; the file now holds {totals.Phrases} hash(es){Added(totals.Phrases, totals.PhrasesBefore)}");
+        return 0;
+    }
+
+    /// <summary>What one book's denylist run made, all as hashes, for <see cref="WriteBookHashes"/>.</summary>
+    public sealed record BookHashes(string Book)
+    {
+        public IReadOnlyList<string> Words { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<string> LiftedWords { get; init; } = Array.Empty<string>();
+        public IReadOnlySet<string> NeverDropped { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+        public IReadOnlyList<string> Pairs { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<string> LiftedPairs { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<string> NamedPairs { get; init; } = Array.Empty<string>();
+        public IReadOnlySet<string> ExplainedPairs { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+        public IReadOnlyDictionary<string, string>? RetiredPairs { get; init; }
+        public IReadOnlyList<string> Common { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<string> Phrases { get; init; } = Array.Empty<string>();
+
+        /// <summary>The hashes of the words and pairs of the names the run ships, so the fresh review counts how many it removes for that reason.</summary>
+        public IReadOnlySet<string> Shipped { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+    }
+
+    /// <summary>How many hashes each of the book's four files holds after the write, and held before it.</summary>
+    public sealed record BookHashTotals(int Words, int WordsBefore, int Pairs, int PairsBefore, int Common, int CommonBefore, int Phrases, int PhrasesBefore);
+
+    /// <summary>The four hash file paths of a book, beside the denylist file <paramref name="denylistPath"/> (see <see cref="Denylist.FileName"/>).</summary>
+    public static (string Denylist, string Pairs, string Common, string Phrases) HashFilePaths(string denylistPath, string book)
+    {
+        var folder = Path.GetDirectoryName(Path.GetFullPath(denylistPath))!;
+        return (denylistPath, Path.Combine(folder, Denylist.FileName("pairs", book)), Path.Combine(folder, Denylist.FileName("common", book)), Path.Combine(folder, Denylist.FileName("phrases", book)));
+    }
+
+    /// <summary>
+    /// Writes one book's four hash files: the denylist at <paramref name="denylistPath"/> and its pairs, common and phrases files beside it, under the book's names. No other book's file is read or written, so
+    /// <c>--fresh</c> for one book leaves every other book's files as they are, whatever rows the take-list has. <paramref name="denylistPath"/> may not be a hash file name of another book or kind. With
+    /// <paramref name="fresh"/> the run is reviewed before anything is written (it never drops a hash of a dropped entry's name or of a redacted word that is not waived, common, a title word or a shipped name word,
+    /// never drops a pair a waiver, a title, a shipped name or a denied word does not explain), and the files hold this run's hashes alone; otherwise they are merged into what the files hold.
+    /// </summary>
+    public static BookHashTotals WriteBookHashes(string denylistPath, BookHashes hashes, bool fresh, TextWriter output)
+    {
+        var name = Path.GetFileName(denylistPath);
+        var own = Denylist.FileName("denylist", hashes.Book);
+        if (name != own && Denylist.Kinds.Any(k => DegreesOptions.Books.Any(b => Denylist.FileName(k, b) == name)))
+        {
+            throw new DegreesException($"--out names another book's or another kind's hash file; book {hashes.Book} writes its denylist to {own}.");
+        }
+
+        var (path, pairsFile, commonFile, phrasesFile) = HashFilePaths(denylistPath, hashes.Book);
+        if (fresh)
+        {
+            var empty = new HashSet<string>(StringComparer.Ordinal);
             var reviews = new[]
             {
-                ImportPipeline.ReviewFresh("denylist", ReadHashes(path), words.Select(Denylist.Hash).ToList(), liftedWords, never, null),
-                ImportPipeline.ReviewFresh("pairs", ReadHashes(pairsFile), ImportPipeline.DenylistPairs(blocks, ranges, planned, words, Waivers.Embedded(), redactedPairs), namedPairs, new HashSet<string>(StringComparer.Ordinal),
-                    ImportPipeline.ExplainedPairs(blocks, ranges, planned, words), Waivers.EmbeddedRetired()),
-                ImportPipeline.ReviewFresh("common", ReadHashes(commonFile), Denylist.Format(ImportPipeline.CommonWords(blocks).Concat(ImportPipeline.OpenerWords(blocks, ranges)).Concat(Waivers.Embedded())).Split('\n', StringSplitOptions.RemoveEmptyEntries), Array.Empty<string>(),
-                    new HashSet<string>(StringComparer.Ordinal), null),
+                ImportPipeline.ReviewFresh("denylist", ReadHashes(path), hashes.Words, hashes.LiftedWords, hashes.NeverDropped, null, shipped: hashes.Shipped),
+                ImportPipeline.ReviewFresh("pairs", ReadHashes(pairsFile), hashes.Pairs, hashes.NamedPairs, empty, hashes.ExplainedPairs, hashes.RetiredPairs, hashes.Shipped),
+                ImportPipeline.ReviewFresh("common", ReadHashes(commonFile), hashes.Common, Array.Empty<string>(), empty, null),
                 // A removed name's phrase is never dropped: the list only grows with the rows.
-                ImportPipeline.ReviewFresh("phrases", ReadHashes(phrasesFile), phraseHashes, Array.Empty<string>(), ReadHashes(phrasesFile), null),
+                ImportPipeline.ReviewFresh("phrases", ReadHashes(phrasesFile), hashes.Phrases, Array.Empty<string>(), ReadHashes(phrasesFile), null),
             };
             foreach (var r in reviews)
             {
@@ -401,30 +469,20 @@ public static class DegreesCommand
                     output.WriteLine($"fresh {r.File}: drops the retired pair {gone}");
                 }
 
-                output.WriteLine($"fresh {r.File}: writes {r.Written} (kept {r.Kept}, new {r.New}); removes {r.Waived + r.Taken + r.Titles}: {r.Waived} waived, {r.Taken} of left-out text since taken or common, {r.Titles} pair(s) of a title or of a denied word");
+                output.WriteLine($"fresh {r.File}: writes {r.Written} (kept {r.Kept}, new {r.New}); removes {r.Waived + r.Taken + r.Titles}: {r.Waived} waived, {r.Taken} of left-out text since taken or common, {r.Titles} pair(s) of a title, a shipped name or a denied word; " +
+                    $"{r.Shipped} of the removed are a word or pair of a shipped name");
             }
         }
 
-        var before = MergeDenylist(path, Denylist.Format(words), out var total, lifted: liftedWords, fresh: options.Fresh);
-        output.WriteLine($"denylist: {words.Count} word(s) hashed from the sections left out ({planned.Count} planned section(s) are not left out), {excluded} common, waived or book-key word(s) left off; the file now holds {total} hash(es){(options.Fresh ? string.Empty : $" ({total - before} new)")}");
-
+        string Lines(IEnumerable<string> list) => string.Concat(list.Select(h => h + "\n"));
+        var wordsBefore = MergeDenylist(path, Lines(hashes.Words), out var words, lifted: hashes.LiftedWords, fresh: fresh);
         // The pairs of capitalized words go beside it too: a name of two words that each pass the word gates (see ImportPipeline.DenylistPairs).
-        var pairsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "degrees-pairs.sha256");
-        var pairs = ImportPipeline.DenylistPairs(blocks, ranges, planned, words, Waivers.Embedded(), redactedPairs);
-        var pairsBefore = MergeDenylist(pairsPath, string.Concat(pairs.Select(h => h + "\n")), out var pairsTotal, PairsHeader,
-            ImportPipeline.LiftedPairWaivers(Waivers.Embedded(), ImportPipeline.DenylistPairs(blocks, ranges, planned, words, new HashSet<string>(StringComparer.Ordinal), redactedPairs)), options.Fresh);
-        output.WriteLine($"pairs: {pairs.Count} pair(s) of capitalized words hashed from the sections left out; the file now holds {pairsTotal} hash(es){(options.Fresh ? string.Empty : $" ({pairsTotal - pairsBefore} new)")}");
-
+        var pairsBefore = MergeDenylist(pairsFile, Lines(hashes.Pairs), out var pairs, PairsHeader, hashes.LiftedPairs, fresh);
         // The book's common lowercase words go beside it, as hashes too: the allowlist gate lets an ordinary word open a sentence.
-        var commonPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "degrees-common.sha256");
-        var common = ImportPipeline.CommonWords(blocks);
-        var openers = ImportPipeline.OpenerWords(blocks, ranges);
-        var commonBefore = MergeDenylist(commonPath, Denylist.Format(common.Concat(openers).Concat(Waivers.Embedded())), out var commonTotal, CommonHeader, fresh: options.Fresh);
-        output.WriteLine($"common words: {common.Count} lowercase word(s) and {openers.Count} sentence-opener word(s) of this book hashed; the file now holds {commonTotal} hash(es){(options.Fresh ? string.Empty : $" ({commonTotal - commonBefore} new)")}");
+        var commonBefore = MergeDenylist(commonFile, Lines(hashes.Common), out var common, CommonHeader, fresh: fresh);
         // The phrases of the names that the redaction rows remove (more than one word): the whole name, so a name of ordinary words is caught as a name.
-        var phrasesBefore = MergeDenylist(phrasesFile, string.Concat(phraseHashes.Select(h => h + "\n")), out var phrasesTotal, PhrasesHeader, fresh: options.Fresh);
-        output.WriteLine($"phrases: {phraseHashes.Count} name(s) of more than one word removed by a row hashed; the file now holds {phrasesTotal} hash(es){(options.Fresh ? string.Empty : $" ({phrasesTotal - phrasesBefore} new)")}");
-        return 0;
+        var phrasesBefore = MergeDenylist(phrasesFile, Lines(hashes.Phrases), out var phrases, PhrasesHeader, fresh: fresh);
+        return new BookHashTotals(words, wordsBefore, pairs, pairsBefore, common, commonBefore, phrases, phrasesBefore);
     }
 
     /// <summary>The hashes a hash file holds (its comment lines and blank lines left out); none when the file is not there.</summary>
