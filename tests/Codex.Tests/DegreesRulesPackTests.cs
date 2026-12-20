@@ -398,7 +398,7 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.All(languages, l => Assert.StartsWith("**Speakers.** ", l.Description));
 
         // The dropped languages: the hash of each id is in the redaction table (15 rows), still on the denylist, and the id of no kept language.
-        var dropped = RedactionTable.Embedded().Rows.Where(r => r.Action == RedactionRow.DropEntry && r.EntryHash != null && r.Reason.StartsWith("The language's name", StringComparison.Ordinal)).Select(r => r.EntryHash!).ToList();
+        var dropped = RedactionTable.Embedded().Rows.Where(r => r.Book == "pc" && r.Action == RedactionRow.DropEntry && r.EntryHash != null && r.Reason.StartsWith("The language's name", StringComparison.Ordinal)).Select(r => r.EntryHash!).ToList();
         Assert.Equal(15, dropped.Count);
         Assert.Equal(15, dropped.Distinct().Count());
         var deny = Denylist.Embedded();
@@ -1491,7 +1491,8 @@ public class DegreesRulesPackTests : IAsyncLifetime
         Assert.NotNull(license);
         Assert.Equal("ORC", license!.Name);
         Assert.True(license.Modified);
-        Assert.Equal(_system.License!.Attribution, license.Attribution); // copied from the system's, which is copied from the book's notice
+        // The player book's credit, copied from the book's notice: the system's line opens with it and goes on with the monster book's (DegreesCreaturesPackTests).
+        Assert.StartsWith(license.Attribution!, _system.License!.Attribution);
         Assert.StartsWith("This product is based on the following Licensed Material: ", license.Attribution);
         foreach (var prefix in new[] { "ORC Notice:", "Expressly Designated Licensed Material:" })
         {

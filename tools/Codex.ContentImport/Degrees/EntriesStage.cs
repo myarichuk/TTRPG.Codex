@@ -92,8 +92,12 @@ public sealed class ParsedEntry
     /// </summary>
     public List<LabelledText> Raw { get; set; } = new();
 
-    /// <summary>For a class or a subclass: its feature rows (a name, the level it applies from, its text and the grants to the sheet's ranked lists), in source order.</summary>
+    /// <summary>For a class or a subclass: its feature rows (a name, the level it applies from, its text and the grants to the sheet's ranked lists), in source order. For a creature: its abilities.</summary>
     public List<ClassFeature> Features { get; set; } = new();
+
+    /// <summary>For a creature: the parts that wait for the shipped entries (languages, spells) before they are written (see <see cref="ImportPipeline.ResolveCreatures"/>).</summary>
+    [JsonIgnore]
+    public CreatureParts? Creature { get; set; }
 
     public string Render() => RenderParts(Parts);
 
@@ -185,11 +189,20 @@ public sealed class ClassFeature
     /// <summary>When a row says the feature's heading in other words (<c>featureNames</c>): the book's own heading, whose words are reserved names (with their plurals) for the denylist.</summary>
     public string? BookName { get; set; }
 
+    /// <summary>For a creature's ability: its action cost in words (one, two, three, reaction, free, or a range such as one-three), or null.</summary>
+    public string? Actions { get; set; }
+
+    /// <summary>For a creature's ability: its trait keys.</summary>
+    public List<string> Traits { get; set; } = new();
+
+    /// <summary>For a creature's ability: interaction, defense or offense (where it stands in the stat block); null for a class feature.</summary>
+    public string? Band { get; set; }
+
     public string Render() => ParsedEntry.RenderParts(Parts);
 }
 
-/// <summary>A feature row after redaction: what the pack file holds.</summary>
-public sealed record FinalFeature(string Name, int Level, string Description, List<string> Adds, string? Uses = null);
+/// <summary>A feature row after redaction: what the pack file holds. A creature's ability also has its action cost, traits and band.</summary>
+public sealed record FinalFeature(string Name, int Level, string Description, List<string> Adds, string? Uses = null, string? Actions = null, List<string>? Traits = null, string? Band = null);
 
 /// <summary>
 /// Stage 4. Reads the blocks of each taken range into entries: the header by the entry-header font, then the trait line, labelled fields and degree sections.
@@ -263,6 +276,8 @@ public static partial class EntriesStage
                 "classes" => ParseClasses(range, slice, book, compounds),
                 "companions" => ParseCompanions(range, slice, book, compounds),
                 "familiars" => ParseFamiliars(range, slice, book, compounds),
+                "terms" => ParseTerms(range, slice, book, compounds),
+                "statblocks" => ParseStatBlocks(range, slice, book, compounds),
                 "archetypes" => ParseArchetypes(range, slice, book, compounds),
                 // The tradition lists make no entry: they are read past, and counted against the spells (ImportPipeline.CheckSpellCounts).
                 "spelllists" => new List<ParsedEntry>(),

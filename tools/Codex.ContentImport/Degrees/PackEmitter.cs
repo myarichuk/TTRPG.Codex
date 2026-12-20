@@ -99,7 +99,32 @@ public static class PackEmitter
                 }
 
                 // A class's or a subclass's feature rows: a name, the level it applies from, its text and the grants it makes to the sheet's ranked lists.
-                if (e.Features.Count > 0)
+                // A creature's abilities: a name, its text, its action cost and traits, and its band.
+                if (e.Features.Count > 0 && e.Type == "creature")
+                {
+                    properties.Append("    abilities:\n");
+                    foreach (var f in e.Features)
+                    {
+                        properties.Append("      - name: ").Append(Scalar(f.Name, 10)).Append('\n');
+                        if (f.Description.Length > 0)
+                        {
+                            properties.Append("        description: ").Append(Scalar(f.Description, 10)).Append('\n');
+                        }
+
+                        if (f.Actions != null)
+                        {
+                            properties.Append("        actions: ").Append(Scalar(f.Actions, 10)).Append('\n');
+                        }
+
+                        if (f.Traits is { Count: > 0 })
+                        {
+                            properties.Append("        traits: [").Append(string.Join(", ", f.Traits.Select(t => Scalar(t, 10)))).Append("]\n");
+                        }
+
+                        properties.Append("        band: ").Append(Scalar(f.Band ?? throw new DegreesException($"Creature {e.Id}: its ability {f.Name} has no band."), 10)).Append('\n');
+                    }
+                }
+                else if (e.Features.Count > 0)
                 {
                     properties.Append("    features:\n");
                     foreach (var f in e.Features)

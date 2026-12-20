@@ -3,6 +3,11 @@
 # become and whether the row is approved. A chapter may have several rows. Only an approved row reaches the pack; every row is parsed into
 # the work folder so a reviewer can look at it first.
 #   parser    entries (headers by font, one entry each), rules (the whole range is one entry), statblocks, table, glossary (one alphabetical list: only the trait definitions are kept)
+#   statblocks (parser) creature stat blocks: a range is a letter bookmark's pages (it prints no title). A section heading names the family, an entry-header the creature, the rules text under it is its
+#             description; a title line "NAME CREATURE n", one trait line and the labelled lines in the book's order make a `creature` entry. Sidebars of the narrow column, lore, sub-headings, picture
+#             labels and item or hazard stat blocks are read past (and hashed); any other shape fails the run
+#   bookRefs  (statblocks rows) the number of references to a book by title and page, "(Title Words 12)", the row's stat blocks lose (never a group with DC in it); pinned, a change fails the run
+#   pageGutters [odd, even] (two-column rows) the gutter's x for odd and even pages, for a layout of one wide column and one narrow sidebar column that swap sides on facing pages
 #   target    the entity type of the four-degrees system the entries become (its pack folder is the plural unless `folder` says otherwise)
 #   category  the entry's `category` field, in our own words, for a target type that has one
 #   columns   the most columns a page of the row has (two unless stated)
@@ -59,6 +64,12 @@
 #   bands / artRegions / bodyAsRules / leftOutSections (rules parser) bands: a page that is one column with strips of two (`page: [[top, bottom, x]]`, y in points from the foot): each strip is cut at its gutter x, and the blocks follow the page from the top;
 #             artRegions: rectangles (`page: [[left, top, right, bottom]]`) that a picture's own text fills (a character sheet shown whole): a block wholly inside one is skipped as text and hashed with the text left out; bodyAsRules: pages whose text is set in
 #             the sidebars' font though it is the page's own, read as rules text; leftOutSections: the sections below the taken ones that the row leaves out, so every bookmark below a taken section is counted as an entry's own, inside a taken path or left out
+#   terms     (parser) a list of definitions with no headings, each opening with a bold term at the left edge of the column (the monster book's glossary): every term is one entry of the target (creature-ability
+#             or trait); an ability's action icon and its "(traits)" go to its fields, and the labels of its text (Trigger, Requirements, Effect, the degrees) start parts. A heading or a lead block in the
+#             range is read past. The definitions found must equal the body lines at a block's edge that open with a bold run (the independent count); artLabels skips the labels under a picture
+#   differingWords (terms row of traits) the number of the row's traits that another pack of the system (rules-core) already holds in other words: such a trait is read once, from that pack, and the run
+#             compares this number with what it found; a trait held in the same words is read once too and is not counted here
+#   sectionTitledSidebars (rules rows) pages where a taken sidebar's title is set in the section font: the sidebar starts at that title and the rest of the column is its
 #   planned   (below the rows) sections a later chapter takes: not read, only not counted as "left out" by the denylist generator
 # Dropped material is never named here: the setting, religion, example-of-play and map sections are simply absent.
 # A path that names anything but a game term does not belong in this file.
@@ -1343,5 +1354,115 @@ rows:
     entryNames:
       Character Sheet: Character Sheet Notes
       "Optional: Voluntary Flaws": Voluntary Flaws
-# Nothing is planned any more: the rules parts of the introduction were the last, and they are taken above. Anything on neither list (the setting, map, religion and example-of-play sections, front matter, sheets) is left out and hashed.
-planned: []
+  # The monster book (MC-2b). m1: the introduction's two rules sections, each child a rule, and each section's own text before its first child. The book's own opening (before the first
+  # section) names other products and is left out; the content sidebar and the box of sidebar icons are read past (the box's title is set in the section font, so its page says so).
+  - chapter: creature-rules
+    book: mc
+    parser: rules
+    target: rule
+    category: Creatures
+    approved: true
+    own:
+      - [Introduction, Playing Creatures]
+      - [Introduction, Adjusting Creatures]
+      - [Introduction, Adjusting Creatures, Combat Power]
+  - chapter: creature-rules
+    book: mc
+    parser: rules
+    target: rule
+    category: Creatures
+    approved: true
+    tableRows: true
+    subheadings: true
+    sectionTitledSidebars: [8]
+    paths:
+      - [Introduction, Playing Creatures, Reading Creature Statistics]
+      - [Introduction, Playing Creatures, Roleplaying Creatures]
+      - [Introduction, Adjusting Creatures, Combat Power, Elite Adjustments]
+      - [Introduction, Adjusting Creatures, Combat Power, Weak Adjustments]
+      - [Introduction, Adjusting Creatures, Languages]
+      - [Introduction, Adjusting Creatures, Gear]
+      - [Introduction, Adjusting Creatures, "Skills, Perception, and Proficiency"]
+    # The sample stat block goes on over the page break, above the next title.
+    runsToTitle:
+      - [Introduction, Playing Creatures, Reading Creature Statistics]
+    # The introduction's last section ends with its page; the next chapter's first page opens with a picture's caption, not its title.
+    endsAtPage:
+      - [Introduction, Adjusting Creatures, "Skills, Perception, and Proficiency"]
+    # Rules-core has a rule named for languages; these two say what a creature's entry holds.
+    entryNames:
+      Languages: Creature Languages
+      Gear: Creature Gear
+  # m2: the shared abilities, the glossary's own text before its first child. The book sets them as paragraphs that open with the ability's name in bold (no headings, no bookmarks): the terms parser.
+  - chapter: creature-abilities
+    book: mc
+    parser: terms
+    target: creature-ability
+    approved: true
+    own:
+      - [Ability Glossary]
+  # m3: the creature traits, as the same kind of list under four headings (each heading's lead sentence is read past). A trait the player book's pack holds is read once (see differingWords).
+  - chapter: creature-traits
+    book: mc
+    parser: terms
+    target: trait
+    approved: true
+    artLabels: true
+    # Traits the player book's pack holds whose text there is worded otherwise (redacted there, or printed otherwise): that pack's trait stays, this book's definition is read past.
+    differingWords: 29
+    paths:
+      - [Ability Glossary, Creature Traits]
+    # The list of other traits goes on into the next page's first column, above the rituals' title.
+    runsToTitle:
+      - [Ability Glossary, Creature Traits]
+  # m4: the rituals, set as the player book's are (`NAME RITUAL n`, a trait line, the stat lines). The section's lead is read past. A ritual the player book's pack holds is not repeated.
+  - chapter: creature-rituals
+    book: mc
+    parser: entries
+    target: spell
+    category: Spells
+    approved: true
+    headerRole: block-header
+    levelWord: ritual
+    tableRows: true
+    paths:
+      - [Ability Glossary, Rituals]
+    # The last ritual's text goes on into the next page's first column, above the languages' title.
+    runsToTitle:
+      - [Ability Glossary, Rituals]
+  # m5: the languages, as the player book's languages section is set: a rule of the section's text, then a table of languages read past by the rule and made into language entries. The batch-3 rule applies
+  # (a coined planar or underground language, or one named for a place, is dropped by a redaction row), and a language the player book's pack holds is not repeated.
+  - chapter: creature-languages
+    book: mc
+    parser: rules
+    target: rule
+    category: Creatures
+    approved: true
+    tailFromHeader: true
+    tailLanguages: true
+    paths:
+      - [Ability Glossary, Languages]
+    entryNames:
+      Languages: Uncommon Languages
+  # m6: the creatures of letters A to D. Each stat block is a creature entry; the family's lore, the sidebars and the labels under the pictures are read past and hashed. The pages set a wide column and a narrow
+  # sidebar column, mirrored on facing pages, so the gutter is pinned for each.
+  - chapter: creatures-a-d
+    book: mc
+    parser: statblocks
+    target: creature
+    approved: false
+    pageGutters: [240, 371]
+    bookRefs: 13
+    paths:
+      - [Monsters, A]
+      - [Monsters, B]
+      - [Monsters, C]
+      - [Monsters, D]
+# Nothing of the player book is planned any more: the rules parts of the introduction were the last, and they are taken above. Anything on neither list (the setting, map, religion and example-of-play sections,
+# front matter, sheets) is left out and hashed. Of the monster book, the stat blocks and the two lists of creatures are taken by later batches (MC-2b phase 2 and after).
+planned:
+  - book: mc
+    paths:
+      - [Monsters]
+      - [Ability Glossary, Creatures by Type]
+      - [Creatures by Level]

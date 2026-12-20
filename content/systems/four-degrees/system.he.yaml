@@ -214,6 +214,7 @@ entityTypes:
       archetype: { label: ארכיטיפ }
   condition: { label: מצב, pluralLabel: מצבים }
   trait: { label: מאפיין, pluralLabel: מאפיינים }
+  creature-ability: { label: יכולת של יצור, pluralLabel: יכולות של יצורים }
   rule: { label: חוק, pluralLabel: חוקים }
   action:
     label: פעולה

@@ -103,6 +103,8 @@ public static class DegreesCommand
         PathGuard.EnsureOutsideGitTree(work, "--work");
         Directory.CreateDirectory(work);
         Write(work, "spine.json", spine);
+        // A reviewer's aid in the work folder only: one line per bookmark (depth, pages, sidebar mark, title), indented by depth.
+        WriteText(work, "spine.txt", string.Concat(spine.Select(n => $"{new string(' ', n.Depth * 2)}{n.Depth} p{n.PageStart}-{n.PageEnd}{(n.Sidebar ? " sidebar" : string.Empty)} | {n.Title}\n")));
         output.WriteLine($"spine: {spine.Count} bookmarks, {spine.Count(n => n.Sidebar)} sidebar bookmarks");
 
         var layout = LayoutStage.Run(doc, roles);
@@ -126,6 +128,8 @@ public static class DegreesCommand
         var rows = take?.For(book).ToList() ?? new List<TakeRow>();
         var blocks = BlocksStage.Run(layout.Pages, ImportPipeline.OptionsFor(spine, rows));
         Write(work, "blocks.json", blocks.Blocks);
+        // A reviewer's aid in the work folder only: one line per block (page, column, role, its lines), so a page can be read without the JSON.
+        WriteText(work, "blocks.txt", string.Concat(blocks.Blocks.Select(b => $"p{b.Page} c{b.Column} {b.Role} [{b.Left:0},{b.Top:0}] | {string.Join(" / ", b.Lines)}\n")));
         output.WriteLine($"blocks: {blocks.Blocks.Count} blocks ({string.Join(", ", blocks.BlocksByRole.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{k.Key} {k.Value}"))}); " +
             $"{blocks.TwoColumnPages} multi-column pages ({blocks.ThreeOrMoreColumnPages} with three or more), {blocks.OneColumnPages} one-column pages, " +
             $"{blocks.FurnitureWords} furniture or off-page words dropped, {blocks.OpenerWords} opener words and {blocks.SidebarBlocks} sidebar blocks split out; " +
@@ -164,16 +168,53 @@ public static class DegreesCommand
         }
 
         // The ids of the pack as committed: an id that has shipped keeps its entry when a later chapter brings another with the same name.
-        var result = ImportPipeline.Run(blocks, spine, rows, redactions ?? RedactionTable.Embedded(), book, StableIds(packDir));
+        // The monster book's pack sits beside the player book's: what that pack holds is not repeated (its folder beside --out, or the committed one).
+        var other = book == "mc" ? ImportPipeline.ReadOtherPack(packDir != null && Directory.Exists(Path.Combine(Path.GetFullPath(packDir), "..", "rules-core")) ? Path.Combine(Path.GetFullPath(packDir), "..", "rules-core") : PackEmitter.CommittedPackDir()) : null;
+        if (other is { Count: 0 })
+        {
+            throw new DegreesException("A run of the monster book needs the player book's pack beside it, and none was found.");
+        }
+
+        var result = ImportPipeline.Run(blocks, spine, rows, redactions ?? RedactionTable.Embedded(), book, StableIds(packDir), otherPack: other);
         Write(work, "entries.json", result.Parsed);
+        // A reviewer's aid in the work folder only: one line per parsed entry (chapter, type, id, action cost, traits, parts), so a row's output can be checked without the JSON.
+        WriteText(work, "entries.txt", string.Concat(result.Parsed.Select(e => $"{e.Chapter} | {e.Type} | {e.Id} | {e.Actions} | {string.Join(",", e.Traits)} | {e.Parts.Count} part(s): {string.Join(" / ", e.Parts.Select(p => p.Label.Length > 0 ? p.Label : "-"))}\n")));
         // A reviewer's aid in the work folder only (never in the pack): every piece a redaction row may name, with its hash and length, so a row is written from the real span.
         Write(work, "spans.json", result.Parsed.SelectMany(e => e.RedactionFields().SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value))
-            .Select((p, k) => new { entry = e.Id, field = f.Key, piece = k, sha256 = SpanText.Sha256(SpanText.Normalize(f.Value).Substring(p.Start, p.Length)), length = p.Length, text = SpanText.Normalize(f.Value).Substring(p.Start, p.Length) }))).ToList());
+            .Select((p, k) => new { entry = e.Id, entryHash = SpanText.Sha256(e.Id), field = f.Key, piece = k, sha256 = SpanText.Sha256(SpanText.Normalize(f.Value).Substring(p.Start, p.Length)), length = p.Length, text = SpanText.Normalize(f.Value).Substring(p.Start, p.Length) }))).ToList());
+        // The same pieces one to a line (entry, the hash of its id, field, piece, hash, length, text), so a reviewer can read them by line in the work folder.
+        WriteText(work, "spans.txt", string.Concat(result.Parsed.SelectMany(e => e.RedactionFields().SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value))
+            .Select((p, k) => $"{e.Id} | {SpanText.Sha256(e.Id)} | {f.Key} | {k} | {SpanText.Sha256(SpanText.Normalize(f.Value).Substring(p.Start, p.Length))} | {p.Length} | {SpanText.Normalize(f.Value).Substring(p.Start, p.Length)}\n")))));
         Write(work, "redacted.json", result.Final);
         var files = PackEmitter.Files(result.Final.Where(e => e.Approved), result.Report);
         WriteText(work, PackEmitter.ReportFile, files[PackEmitter.ReportFile]);
         output.WriteLine($"take-list: {result.Ranges.Count} range(s) in {rows.Count} row(s), {rows.Count(r => r.Approved)} approved; every block in them is claimed");
         output.WriteLine($"entries: {result.Parsed.Count} parsed, {result.Final.Count} after redaction ({result.Final.Count(e => e.Approved)} approved); " + result.Redaction);
+        if (result.OtherPack is { } cross)
+        {
+            output.WriteLine($"other pack: traits it holds read once ({cross.TraitsSame} in the same words, {cross.TraitsDiffering} worded otherwise there), {cross.RitualsHeld} ritual(s) and {cross.LanguagesHeld} language(s) it holds not repeated, {cross.Suffixed} id(s) it gives another type took their type as a suffix");
+        }
+
+        foreach (var range in result.Ranges.Where(r => r.Row.Parser == "terms").GroupBy(r => r.RowNumber))
+        {
+            var scans = range.Select(r => EntriesStage.ScanTerms(r.BlocksIn(blocks), r.Row.ArtLabels)).ToList();
+            output.WriteLine($"terms ({range.First().Row.Chapter}): {scans.Sum(s => s.Definitions.Count)} definitions = {range.Sum(r => EntriesStage.BoldLineStarts(r.BlocksIn(blocks), r.Row.ArtLabels))} bold line starts at a block's edge = {result.Parsed.Count(e => e.RowNumber == range.Key) + (range.First().Row.Target == "trait" ? (result.OtherPack?.TraitsSame ?? 0) + (result.OtherPack?.TraitsDiffering ?? 0) : 0)} entries (with those read once); {scans.Sum(s => s.KnownLabels)} labels of an ability's text at line starts; {scans.Sum(s => s.ReadPast)} heading or lead block(s) read past; {scans.Sum(s => s.ArtLabels)} art label(s) skipped");
+        }
+        foreach (var range in result.Ranges.Where(r => r.Row.Parser == "statblocks").GroupBy(r => r.RowNumber))
+        {
+            var scans = range.Select(r => EntriesStage.ScanStatBlocks(r.BlocksIn(blocks))).ToList();
+            var units = scans.SelectMany(s => s.Units).ToList();
+            output.WriteLine($"statblocks ({range.First().Row.Chapter}): {units.Count} title lines = {units.Count(u => u.Tags.Count == 1)} trait lines = {result.Parsed.Count(e => e.RowNumber == range.Key && e.Type == "creature")} creatures; " +
+                $"{scans.Sum(s => s.Families)} family heading(s), {scans.Sum(s => s.Headings)} creature heading(s), {units.Count(u => u.Heading != null && EntriesStage.StatBlockName(u) != EntriesStage.TitleCaseOf(u.TitleName))} named by the plain half of their heading; " +
+                $"read past: {scans.Sum(s => s.Sidebars)} sidebar(s), {scans.Sum(s => s.ArtLabels)} art label(s), {scans.Sum(s => s.Subheadings)} lore sub-heading(s), {scans.Sum(s => s.Others)} item or hazard stat block(s)");
+        }
+
+        if (result.Creatures is { } cc)
+        {
+            output.WriteLine($"creatures: {cc.StatBlocks} stat blocks; abilities {cc.Interaction} interaction, {cc.Defense} defense, {cc.Offense} offense; {cc.Strikes} Strikes; languages {cc.LanguagesKept} kept, {cc.LanguagesFiltered} filtered out, {cc.LanguageNotes} note(s) dropped; " +
+                $"spells {cc.SpellsLinked} linked, {cc.SpellsText} as text; {cc.WithDescription} with a description, {cc.WithoutDescription} without; {cc.UnapprovedMisses} trait or spell link(s) of unapproved creatures that a redaction row left pointing at nothing; {cc.BookRefs} book reference(s) taken out");
+        }
+
         if (result.Ranges.Any(r => r.Row.Parser == "actions"))
         {
             var counts = ImportPipeline.CheckActionCounts(spine, blocks, result.Ranges, result.Parsed);
@@ -396,6 +437,31 @@ public static class DegreesCommand
             Phrases = phraseHashes,
             Shipped = shippedWords.Select(Denylist.Hash).Concat(shippedPairs.Select(p => Denylist.PairHash(p.First, p.Second))).ToHashSet(StringComparer.Ordinal),
         };
+
+        // A reviewer's aid in the work folder only: the words of this list that a generated pack of the system already says (each is a game term to waive, a row to fix or a drop to reconsider).
+        var packsRoot = Path.GetDirectoryName(PackEmitter.CommittedPackDir());
+        if (packsRoot != null && Directory.Exists(packsRoot))
+        {
+            PathGuard.EnsureOutsideGitTree(options.Work, "--work");
+            Directory.CreateDirectory(options.Work);
+            var said = Directory.GetFiles(packsRoot, "*.yaml", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) is not ("manifest.yaml" or PackEmitter.ReportFile))
+                .SelectMany(f => PackWordCheck.Words(File.ReadAllText(f))).Select(w => w.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+            WriteText(options.Work, "denylist-pack-words.txt", string.Concat(words.Where(said.Contains).Select(w => w + "\n")));
+
+            // And the words and pairs of words the packs say that the committed lists of every book (as this build embeds them) hold, by file.
+            var deny = Denylist.Embedded();
+            var denyPairs = Denylist.EmbeddedPairs();
+            var hits = new List<string>();
+            foreach (var file in Directory.GetFiles(packsRoot, "*.yaml", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) is not ("manifest.yaml" or PackEmitter.ReportFile)).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                var fileWords = PackWordCheck.Words(File.ReadAllText(file)).Select(w => w.ToLowerInvariant()).ToList();
+                var name = Path.GetRelativePath(packsRoot, file);
+                hits.AddRange(fileWords.Distinct().Where(w => deny.Contains(Denylist.Hash(w))).Select(w => $"{name} | word | {w}"));
+                hits.AddRange(PackWordCheck.CapitalPairs(File.ReadAllText(file)).Distinct().Where(p => denyPairs.Contains(Denylist.PairHash(p.First, p.Second))).Select(p => $"{name} | pair | {p.First} {p.Second}"));
+            }
+
+            WriteText(options.Work, "denylist-pack-hits.txt", string.Concat(hits.Select(h => h + "\n")));
+        }
 
         var totals = WriteBookHashes(path, hashes, options.Fresh, output);
         string Added(int total, int before) => options.Fresh ? string.Empty : $" ({total - before} new)";

@@ -469,6 +469,8 @@ public class DegreesRedactionTests : IDisposable
         Assert.NotEmpty(titles);
         // Like the pack gate, only a title's first word may pass as a common word of the book; every other word must be an allowlisted game term.
         var flagged = titles.SelectMany(t => PackWordCheck.Words(t).Select((w, i) => (Word: w, First: i == 0))).Where(x => PackWordCheck.IsCapital(x.Word))
+            // A single letter (the monster book's A to Z bookmarks) names nothing.
+            .Where(x => x.Word.Length > 1)
             .Where(x => !terms.Contains(x.Word.ToLowerInvariant()) && !(x.First && common.Contains(Denylist.Hash(x.Word))))
             .Select(x => x.Word).Distinct().ToList();
         Assert.True(flagged.Count == 0, string.Join(", ", flagged));
@@ -631,7 +633,7 @@ public class DegreesRedactionTests : IDisposable
 
     /// <summary>The generated packs the CI gate must find, so it never passes on nothing; each chapter that adds a pack folder
     /// adds its name here, and a folder that is not listed fails the test.</summary>
-    private static readonly string[] ExpectedGeneratedPacks = { "rules-core" };
+    private static readonly string[] ExpectedGeneratedPacks = { "rules-core", "rules-creatures" };
 
     /// <summary>The CI gate over the generated packs: the shipped allowlist and the system's skill and condition keys and labels (trait keys join them when
     /// the system has a trait type) are the only capitalized words allowed, and no denylisted hash appears.</summary>

@@ -61,6 +61,12 @@ public sealed record PipelineOutput(List<TakenRange> Ranges, List<ParsedEntry> P
 
     /// <summary>The curriculum lines of the subclasses (a wizard's schools): how many subclasses have one and how many spell names they list, every one a spell of the pack (see <see cref="ImportPipeline.CheckCurriculum"/>).</summary>
     public (int Subclasses, int Names) Curriculum { get; init; } = (0, 0);
+
+    /// <summary>What the check against the other pack of the system did (see <see cref="ImportPipeline.CheckOtherPack"/>); null when the run had none.</summary>
+    public CrossPackCounts? OtherPack { get; init; }
+
+    /// <summary>What the creature resolution did (see <see cref="ImportPipeline.ResolveCreatures"/>); null when the run read no stat block.</summary>
+    public CreatureCounts? Creatures { get; init; }
 }
 
 /// <summary>The part of the run that needs no PDF: blocks in, entries and report rows out. The tests drive it with synthetic books.</summary>
@@ -91,6 +97,24 @@ public static partial class ImportPipeline
                 pinned[page] = x;
             }
 
+            if (row.PageGutters.Count > 0)
+            {
+                if (row.PageGutters.Count != 2 || row.PageGutters.Any(x => x <= 0) || row.Columns != 2)
+                {
+                    throw new DegreesException($"Take-list row for chapter {row.Chapter}: pageGutters is two x values (odd pages, even pages), for a row that has two columns.");
+                }
+
+                foreach (var page in pages.Where(p => !row.GutterAt.ContainsKey(p)))
+                {
+                    if (pinned.ContainsKey(page))
+                    {
+                        throw new DegreesException($"Take-list row for chapter {row.Chapter}: pageGutters covers page {page}, which another row pins already.");
+                    }
+
+                    pinned[page] = row.PageGutters[TakeRow.PageSide(page)];
+                }
+            }
+
             foreach (var (page, strips) in row.Bands)
             {
                 var ok = row.Parser == "rules" && pages.Contains(page) && !pinned.ContainsKey(page) && !bands.ContainsKey(page) && strips.Count > 0
@@ -116,6 +140,16 @@ public static partial class ImportPipeline
             if (row.BodyAsRules.Any(page => row.Parser != "rules" || !pages.Contains(page)))
             {
                 throw new DegreesException($"Take-list row for chapter {row.Chapter}: bodyAsRules names a page the row does not cover, or a row that is not a rules row.");
+            }
+
+            if (row.SectionTitledSidebars.Count > 0 && row.Parser != "rules")
+            {
+                throw new DegreesException($"Take-list row for chapter {row.Chapter}: sectionTitledSidebars is for a rules row.");
+            }
+
+            if (row.SectionTitledSidebars.Any(page => !pages.Contains(page) || !spine.Any(n => n.Sidebar && page >= n.PageStart && page <= n.PageEnd)))
+            {
+                throw new DegreesException($"Take-list row for chapter {row.Chapter}: sectionTitledSidebars names a page the row does not cover, or one no sidebar bookmark covers.");
             }
 
             foreach (var (page, regions) in row.ArtRegions)
@@ -195,6 +229,7 @@ public static partial class ImportPipeline
             Bands = bands,
             ArtRegions = art,
             SidebarFillsColumn = rows.SelectMany(r => r.SidebarFillsColumn).ToHashSet(),
+            SectionTitledSidebarPages = rows.SelectMany(r => r.SectionTitledSidebars).ToHashSet(),
             SidebarPages = sidebars,
             SidebarStarts = starts,
             SidebarTitles = titles,
@@ -241,7 +276,9 @@ public static partial class ImportPipeline
         return plural ? parts.Select(p => "=" + p) : parts;
     }
 
-    public static PipelineOutput Run(BlocksResult blocks, IReadOnlyList<SpineNode> spine, IReadOnlyList<TakeRow> rows, RedactionTable redactions, string book, IReadOnlyDictionary<string, string>? shippedIds = null, bool leaveBackgroundFeatNames = false)
+    /// <param name="otherPack">For a run whose pack sits beside another pack of the system (the monster book's, beside the player book's): that pack's entries by id, which the run does not repeat (see <see cref="CheckOtherPack"/>).</param>
+    public static PipelineOutput Run(BlocksResult blocks, IReadOnlyList<SpineNode> spine, IReadOnlyList<TakeRow> rows, RedactionTable redactions, string book, IReadOnlyDictionary<string, string>? shippedIds = null, bool leaveBackgroundFeatNames = false,
+        IReadOnlyDictionary<string, List<OtherPackEntry>>? otherPack = null)
     {
         var ranges = TakeStage.Resolve(spine, blocks, rows);
         CheckEntryCounts(spine, blocks, ranges);
@@ -268,6 +305,9 @@ public static partial class ImportPipeline
         CheckSpellCounts(blocks, ranges, parsed);
         CheckSpellDegrees(blocks, ranges, parsed);
         CheckRankLists(blocks, ranges, parsed);
+        CheckTermCounts(blocks, ranges, parsed);
+        var cross = otherPack != null ? CheckOtherPack(parsed, ranges, otherPack) : null;
+        var creatures = ResolveCreatures(parsed, otherPack);
 
         // Only this book's rows apply, so one book's rows are never "unmatched" in the other's run.
         var scoped = new RedactionTable { Normalization = redactions.Normalization, Rows = redactions.Rows.Where(r => r.Book == null || r.Book == book).ToList() };
@@ -302,7 +342,7 @@ public static partial class ImportPipeline
             Tags = e.Tags.ToList(),
             Raw = e.Raw.ToList(),
             // A subclass's own feature row is named like the subclass (a choice with one row): when a row has renamed the entry, the row takes the new name.
-            Features = e.Features.Select(f => new FinalFeature(e.Type == "subclass" && f.Name == e.Name ? kept[e.Id].Fields["name"] : f.Name, f.Level, kept[e.Id].Fields[ParsedEntry.FeatureField(f)], f.Adds.ToList(), f.Uses)).ToList(),
+            Features = e.Features.Select(f => new FinalFeature(e.Type == "subclass" && f.Name == e.Name ? kept[e.Id].Fields["name"] : f.Name, f.Level, kept[e.Id].Fields[ParsedEntry.FeatureField(f)], f.Adds.ToList(), f.Uses, f.Actions, f.Traits.ToList(), f.Band)).ToList(),
         }).ToList();
 
         // The traits a versatile heritage gives (a heritage that names no ancestry): the words of its "You gain the X trait" sentence, read from the description after redaction, so a renamed heritage says its new key.
@@ -321,6 +361,24 @@ public static partial class ImportPipeline
         if (final.GroupBy(e => e.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } repeated)
         {
             throw new DegreesException($"{repeated.Count()} entries share one id ({repeated.Key}) after a redaction row renamed one of them.");
+        }
+
+        // A redaction row that renamed an entry may have given it an id the other pack holds.
+        if (otherPack != null && final.FirstOrDefault(e => otherPack.ContainsKey(e.Id)) is { } held)
+        {
+            throw new DegreesException($"Entry {held.Id} has an id the other pack already holds, after a redaction row renamed it.");
+        }
+
+        // The links a creature's stat block makes were resolved before redaction; a row since may have dropped or renamed what they name.
+        var links = CheckCreatureLinks(parsed.Where(e => kept.ContainsKey(e.Id)).Zip(final), otherPack);
+        if (creatures != null)
+        {
+            creatures = creatures with
+            {
+                LanguagesKept = creatures.LanguagesKept - links.LanguagesFiltered,
+                LanguagesFiltered = creatures.LanguagesFiltered + links.LanguagesFiltered,
+                UnapprovedMisses = links.UnapprovedMisses,
+            };
         }
 
         // A subclass names its class the same way, and the same rows could rename the class since.
@@ -359,7 +417,7 @@ public static partial class ImportPipeline
         var named = ResolveGrantNames(final);
         ResolveBackgroundFeats(final, leaveBackgroundFeatNames);
         var curriculum = CheckCurriculum(final);
-        return new PipelineOutput(ranges, parsed, final, report, ReportRows(blocks, spine, rows, redactions, book, parsed, final, ranges)) { GrantsByName = named, Curriculum = curriculum };
+        return new PipelineOutput(ranges, parsed, final, report, ReportRows(blocks, spine, rows, redactions, book, parsed, final, ranges)) { GrantsByName = named, Curriculum = curriculum, OtherPack = cross, Creatures = creatures };
     }
 
     /// <summary>
@@ -469,9 +527,14 @@ public static partial class ImportPipeline
             }
 
             var role = node.Depth == 0 ? "section" : "entry-header";
-            // The children's titles are in the font of their own first heading (the equipment chapter sets a section's children in the section font under a chapter section, and in the entry-header font under a section).
+            // The children's titles are in the font of their own first heading (the equipment chapter sets a section's children in the section font under a chapter section, and in the entry-header font under a section;
+            // the monster book sets the two children of one section in the block-header font). The heading looked for is the block right after the own text, which is where the first child starts.
             var first = BlocksStage.SidebarTitleSet.Key(children[0].Title);
             var firstHeading = blocks.Blocks.Skip(range.End).TakeWhile(b => b.Page <= children[0].PageStart).FirstOrDefault(b => b.Page == children[0].PageStart && b.Role is "section" or "entry-header" && BlocksStage.SidebarTitleSet.Key(string.Join(' ', b.Lines)) == first);
+            if (firstHeading == null && range.End < blocks.Blocks.Count && blocks.Blocks[range.End] is { Role: "block-header" } next && BlocksStage.SidebarTitleSet.Key(string.Join(' ', next.Lines)) == first)
+            {
+                firstHeading = next;
+            }
             if (firstHeading != null)
             {
                 role = firstHeading.Role;
@@ -826,7 +889,8 @@ public static (int Labels, int Degrees) CheckSidebarDegrees(BlocksResult blocks,
 /// </summary>
 private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(BlocksResult blocks, IReadOnlyList<TakenRange> ranges)
 {
-    foreach (var range in ranges.Where(r => r.TailEnd >= 0))
+    // A languages section's tail holds tables of languages, never the overview of actions.
+    foreach (var range in ranges.Where(r => r.TailEnd >= 0 && !r.Row.TailLanguages))
     {
         for (var i = range.End; i < range.TailEnd; i++)
         {
@@ -1243,6 +1307,7 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         "backgrounds" => EntriesStage.BackgroundFlavor(range.BlocksIn(blocks)),
         "classes" => EntriesStage.ClassFlavor(range.BlocksIn(blocks), range.Row),
         "archetypes" => EntriesStage.ArchetypeFlavor(range.BlocksIn(blocks)),
+        "statblocks" => EntriesStage.StatBlockFlavor(range.BlocksIn(blocks)),
         _ => new List<Block>(),
     };
 

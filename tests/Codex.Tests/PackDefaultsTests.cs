@@ -166,9 +166,10 @@ public class PackDefaultsTests
         var degrees = registry.GetPacks("four-degrees").ToList();
         Assert.False(degrees.Single(p => p.Id == "four-degrees-core").ActiveByDefault);
         Assert.True(degrees.Single(p => p.Id == "four-degrees-rules").ActiveByDefault);
+        Assert.True(degrees.Single(p => p.Id == "four-degrees-creatures").ActiveByDefault);
 
-        // A campaign that never chose gets the imported pack and not the homebrew one; srd5e is unchanged: nothing narrowed.
-        Assert.Equal(new[] { "four-degrees-rules" }, PackSelection.Resolve(Choice(), degrees)!.Order());
+        // A campaign that never chose gets the imported packs and not the homebrew one; srd5e is unchanged: nothing narrowed.
+        Assert.Equal(new[] { "four-degrees-creatures", "four-degrees-rules" }, PackSelection.Resolve(Choice(), degrees)!.Order());
         Assert.All(registry.GetPacks("srd5e"), p => Assert.True(p.ActiveByDefault));
         Assert.Null(PackSelection.Resolve(Choice(), registry.GetPacks("srd5e").ToList()));
     }

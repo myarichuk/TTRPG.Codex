@@ -790,3 +790,42 @@ any strikes
 dc mental
 seeks interacts
 knowledge questions
+# MC-2b (the monster book): words the book's left-out sections capitalize that the generated packs of the system already say. Each is an ordinary word (a heading word, a credit
+# word, an animal), a game term of the player book (a subclass), or the plural of a kind the creatures pack ships as a trait or a language. None is a name.
+alphabetical
+appendix
+artist
+baseline
+brontosaurus
+cultural
+drastically
+engineering
+icons
+interior
+sphinxes
+strategy
+tengus
+vice
+warpriest
+writing
+# MC-2b pairs: the monster book's left-out sections capitalize these pairs, which names of rules-core entries already say (a feat, four heritages of the player book, four kinds of
+# the witch's patrons and two forms of a spell), and which rules-core's own gates passed. Each is an ordinary word and a kind; the rules-core entries that say them are unchanged.
+additional lore
+cuckoo hag
+iron hag
+sea hag
+sweet hag
+fungus leshy
+gourd leshy
+leaf leshy
+umbral gnome
+cave worm
+sea serpent
+# MC-2b, across books: kind words of four monster-book traits that the player book's left-out text capitalizes. Each passes the kind test (the monster book writes it in lowercase
+# mid-sentence three times or more: its hash is in the monster book's common words, and the book also capitalizes it mid-sentence, so it is not an opener word); the plurals pass the same test.
+aeon
+aeons
+astral
+hobgoblin
+psychopomp
+psychopomps
