@@ -6,7 +6,11 @@ namespace Codex.ContentImport.Degrees;
 public sealed record ItemCounts(string Chapter, string Kind, int TableRows, int Descriptions, int Excluded, int Entries, int Tables, int ArtLabels, int LeadLines, Dictionary<string, int> PerCategory);
 
 /// <summary>What a regeneration from scratch did to one hash file: how many it writes, keeps and adds, and why the others went (see <see cref="ImportPipeline.ReviewFresh"/>).</summary>
-public sealed record FreshReview(string File, int Written, int Kept, int New, int Waived, int Taken, int Titles, IReadOnlyList<string>? Retired = null);
+public sealed record FreshReview(string File, int Written, int Kept, int New, int Waived, int Taken, int Titles, IReadOnlyList<string>? Retired = null)
+{
+    /// <summary>How many of the removed hashes are of a word or a pair of a shipped entry's name (see <see cref="ImportPipeline.ShippedNameTerms"/>); counted, never listed. They are among the others' counts too.</summary>
+    public int Shipped { get; init; }
+}
 
 public static partial class ImportPipeline
 {

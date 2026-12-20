@@ -1506,6 +1506,19 @@ The imported creatures also differ from the homebrew ones in tags and source. Th
 - **Across books.** A word that the player book's left-out text hashed may be a creature name here. A waiver is added only when the monster book writes the word in lowercase (a kind), never for a name.
 - **The pack test.** `ExpectedGeneratedPacks` in `DegreesRedactionTests` gains `rules-creatures`.
 
+**Built (MC-2a).** The user approved both gate changes on 2026-12-20 (question 11).
+- **Per-book hash files.** The player book keeps its four files and names: `degrees-denylist.sha256`, `degrees-pairs.sha256`, `degrees-common.sha256` and `degrees-phrases.sha256`. Every other book puts its key after the kind: `degrees-denylist-mc.sha256`, `degrees-pairs-mc.sha256`, `degrees-common-mc.sha256` and `degrees-phrases-mc.sha256` (`Denylist.FileName`).
+- **`denylist --book X`** writes only book X's four files: its `--out` is X's denylist file, and the other three go beside it under X's names. An `--out` that names another book's or another kind's file is refused.
+- **`--fresh` and other books' rows.** `RefuseFreshWithOtherBooks` is gone. `--fresh` reviews and rewrites X's files alone, so the take-list may hold rows of any book.
+- **One union for every reader.** The build embeds every `Data/degrees-*.sha256`. `Denylist.Embedded`, `EmbeddedPairs`, `EmbeddedCommon` and `EmbeddedPhrases` read the union of all books' files that exist, and so does every test that checks a pack. The player book's file must be there, so a gate never passes on nothing.
+- **Shipped names off the denylist.** The final names of the approved entries of X's run (after renames) go through `ImportPipeline.ShippedNameTerms`. Their words are left off the word denylist and their pairs off the pair denylist, as title words and pairs are. Their pairs also count as explained, so `--fresh` may drop them. Some words stay hashed:
+  - a word of a name a redaction row reserves (`NeverDropped` keeps it), with its plurals, and any pair that holds one;
+  - the first word of a compound waiver.
+
+  Only the run's own book is read. Another book's shipped names are left off only through a waiver, as "Across books" says.
+- **Counts.** The fresh review prints how many removed hashes are a word or a pair of a shipped name. The denylist line prints how many name words and pairs were left off.
+- **Proof on the player book.** After both changes, `denylist --book pc --fresh` removed 0 hashes from each of the four files, and `git status` showed no hash file change. `run --check` passed.
+
 ### Proposed PR batches
 
 | Batch | Where it runs | What | Size |

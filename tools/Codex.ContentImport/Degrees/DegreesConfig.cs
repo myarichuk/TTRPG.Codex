@@ -29,10 +29,17 @@ public sealed class BooksConfig
         .IgnoreUnmatchedProperties()
         .Build();
 
-    internal static string EmbeddedYaml(string name)
+    internal static string EmbeddedYaml(string name) => EmbeddedTextOrNull(name) ?? throw new InvalidOperationException($"Embedded resource {name} is missing.");
+
+    /// <summary>The text of an embedded data file, or null when the build embeds none of that name (a book with no hash files yet).</summary>
+    internal static string? EmbeddedTextOrNull(string name)
     {
-        using var stream = typeof(BooksConfig).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException($"Embedded resource {name} is missing.");
+        using var stream = typeof(BooksConfig).Assembly.GetManifestResourceStream(name);
+        if (stream == null)
+        {
+            return null;
+        }
+
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

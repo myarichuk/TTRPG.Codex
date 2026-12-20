@@ -374,13 +374,165 @@ public class DegreesEquipmentTests
         Assert.Contains("1 pair(s)", ex.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void AFreshRegeneration_RefusesATakeListWithRowsOfAnotherBook_AndAMissingRedactionRowFailsInsteadOfDropping()
-    {
-        var rows = TakeList.Parse(ItemsYaml.Replace("rows:\n", "rows:\n  - { chapter: other, book: mc, parser: rules, target: rule, approved: true, paths: [[\"X\"]] }\n")).Rows;
-        Assert.Throws<DegreesException>(() => ImportPipeline.RefuseFreshWithOtherBooks(rows, "pc"));
-        ImportPipeline.RefuseFreshWithOtherBooks(rows.Where(r => r.Book == "pc"), "pc");
+    // --- one set of hash files per book, read as a union (MC-2a) ---
 
+    [Fact]
+    public void EachBookHasItsOwnHashFiles_AndTheGatesReadTheUnionOfEveryBooksFiles()
+    {
+        // The player book keeps its names; another book puts its key after the kind.
+        Assert.Equal(new[] { "degrees-denylist.sha256", "degrees-pairs.sha256", "degrees-common.sha256", "degrees-phrases.sha256" }, Denylist.Kinds.Select(k => Denylist.FileName(k, "pc")));
+        Assert.Equal(new[] { "degrees-denylist-mc.sha256", "degrees-pairs-mc.sha256", "degrees-common-mc.sha256", "degrees-phrases-mc.sha256" }, Denylist.Kinds.Select(k => Denylist.FileName(k, "mc")));
+        Assert.Throws<DegreesException>(() => Denylist.FileName("waivers", "pc"));
+
+        var folder = Path.Combine(Path.GetTempPath(), "degrees-union-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            // Only the player book's files: the union is that book's alone (a book with no files yet adds nothing).
+            File.WriteAllText(Path.Combine(folder, Denylist.FileName("denylist", "pc")), "# words\n" + Denylist.Format(new[] { "zorblax", "quen" }));
+            Assert.Equal(2, Denylist.FromFolder(folder, "denylist").Count);
+
+            File.WriteAllText(Path.Combine(folder, Denylist.FileName("denylist", "mc")), "# words\n" + Denylist.Format(new[] { "quen", "vorth" }));
+            var union = Denylist.FromFolder(folder, "denylist");
+            Assert.Equal(3, union.Count);
+            Assert.All(new[] { "zorblax", "quen", "vorth" }, w => Assert.True(union.Contains(Denylist.Hash(w)), w));
+
+            // Each kind is its own union; a folder without the player book's file fails, so a gate never passes on nothing.
+            File.WriteAllText(Path.Combine(folder, Denylist.FileName("pairs", "mc")), Denylist.PairHash("grey", "fox") + "\n");
+            Assert.Throws<DegreesException>(() => Denylist.FromFolder(folder, "pairs"));
+            File.WriteAllText(Path.Combine(folder, Denylist.FileName("pairs", "pc")), string.Empty);
+            Assert.True(Denylist.FromFolder(folder, "pairs").Contains(Denylist.PairHash("grey", "fox")));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
+    public void TheEmbeddedHashLists_AreTheUnionOfTheCommittedFiles()
+    {
+        // The build embeds every Data/degrees-*.sha256 file: a list the gates read is what the committed files hold, for each kind.
+        var data = Path.GetFullPath(Path.Combine(TestPaths.ContentRoot, "..", "tools", "Codex.ContentImport", "Data"));
+        var embedded = new Dictionary<string, Denylist> { ["denylist"] = Denylist.Embedded(), ["pairs"] = Denylist.EmbeddedPairs(), ["common"] = Denylist.EmbeddedCommon(), ["phrases"] = Denylist.EmbeddedPhrases() };
+        foreach (var kind in Denylist.Kinds)
+        {
+            var committed = Denylist.FromFolder(data, kind);
+            Assert.True(committed.Count > 0, kind);
+            Assert.Equal(committed.Count, embedded[kind].Count);
+        }
+    }
+
+    [Fact]
+    public void AFreshRunOfOneBook_LeavesAnotherBooksFilesByteIdentical_AndDoesNotRefuse()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "degrees-fresh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            DegreesCommand.BookHashes Hashes(string book, params string[] words) => new(book)
+            {
+                Words = words.Select(Denylist.Hash).ToList(),
+                Pairs = new[] { Denylist.PairHash(words[0], words[1]) },
+                Common = new[] { Denylist.Hash("the") },
+                Phrases = new[] { Denylist.PhraseHash(words.Take(2)) }, // a phrase is never dropped, so the regeneration below keeps it
+            };
+
+            var pcPath = Path.Combine(folder, Denylist.FileName("denylist", "pc"));
+            DegreesCommand.WriteBookHashes(pcPath, Hashes("pc", "zorblax", "quen"), false, TextWriter.Null);
+            var pcFiles = Denylist.Kinds.Select(k => Path.Combine(folder, Denylist.FileName(k, "pc"))).ToList();
+            var before = pcFiles.Select(File.ReadAllBytes).ToList();
+
+            // The other book's first run, then a regeneration from scratch that drops one of its own words: the player book's four files do not change by a byte, and nothing refuses.
+            var mcPath = Path.Combine(folder, Denylist.FileName("denylist", "mc"));
+            DegreesCommand.WriteBookHashes(mcPath, Hashes("mc", "vorth", "kelm", "dask"), false, TextWriter.Null);
+            var log = new StringWriter();
+            var totals = DegreesCommand.WriteBookHashes(mcPath, Hashes("mc", "vorth", "kelm"), true, log);
+
+            Assert.Equal(before, pcFiles.Select(File.ReadAllBytes));
+            Assert.Equal(2, totals.Words);
+            Assert.Contains("fresh denylist: writes 2 (kept 2, new 0)", log.ToString(), StringComparison.Ordinal);
+            Assert.All(Denylist.Kinds, k => Assert.True(File.Exists(Path.Combine(folder, Denylist.FileName(k, "mc"))), k));
+            var union = Denylist.FromFolder(folder, "denylist");
+            Assert.All(new[] { "zorblax", "quen", "vorth", "kelm" }, w => Assert.True(union.Contains(Denylist.Hash(w)), w));
+            Assert.False(union.Contains(Denylist.Hash("dask")));
+
+            // A run may not write its files under another book's name, or its denylist under another kind's.
+            Assert.Throws<DegreesException>(() => DegreesCommand.WriteBookHashes(pcPath, Hashes("mc", "vorth", "kelm"), true, TextWriter.Null));
+            Assert.Throws<DegreesException>(() => DegreesCommand.WriteBookHashes(Path.Combine(folder, Denylist.FileName("pairs", "mc")), Hashes("mc", "vorth", "kelm"), true, TextWriter.Null));
+            Assert.Equal(before, pcFiles.Select(File.ReadAllBytes));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    // --- shipped names are left off the denylist, except a reserved one (MC-2a) ---
+
+    /// <summary>A book of one left-out paragraph (no range takes it) that says a name twice, as a family's lore says its creatures' names.</summary>
+    private static BlocksResult Lore() => new(
+        new List<Block> { Text("body", 700, ("The Zorblax Fang hunts near Quen Moor, and the Zorblax Fang sleeps.", string.Empty)) },
+        0, 0, 0, new Dictionary<string, int>(), new List<int>(), new List<Block>(), new List<int>());
+
+    private static readonly HashSet<string> NoWaivers = new(StringComparer.Ordinal);
+
+    [Fact]
+    public void TheWordsAndPairsOfAShippedName_AreNotHashed_ButTheRestOfTheLeftOutTextIs()
+    {
+        var blocks = Lore();
+        var ranges = new List<TakenRange>();
+        var (words, pairs) = ImportPipeline.ShippedNameTerms(new[] { "Zorblax Fang" }, Array.Empty<string>());
+        Assert.Equal(new[] { "fang", "zorblax" }, words.Order());
+        Assert.Equal(new[] { ("zorblax", "fang") }, pairs);
+
+        // Without the shipped name both words and the pair are hashed; with it neither is, and the other name of the paragraph still is.
+        var plain = ImportPipeline.DenylistWords(blocks, ranges, NoWaivers).Words;
+        Assert.Contains("zorblax", plain);
+        Assert.Contains("fang", plain);
+        var shipped = ImportPipeline.DenylistWords(blocks, ranges, NoWaivers, shippedWords: words).Words;
+        Assert.DoesNotContain("zorblax", shipped);
+        Assert.DoesNotContain("fang", shipped);
+        Assert.Contains("quen", shipped);
+        Assert.Contains("moor", shipped);
+
+        // (Each word of the pair passes the word list now, so the pair list is what would catch it: the shipped pair is left off it too, and a regeneration may drop it.)
+        Assert.Contains(Denylist.PairHash("zorblax", "fang"), ImportPipeline.DenylistPairs(blocks, ranges, null, shipped));
+        Assert.DoesNotContain(Denylist.PairHash("zorblax", "fang"), ImportPipeline.DenylistPairs(blocks, ranges, null, shipped, null, null, pairs));
+        Assert.Contains(Denylist.PairHash("zorblax", "fang"), ImportPipeline.ExplainedPairs(blocks, ranges, null, shipped, pairs));
+        Assert.DoesNotContain(Denylist.PairHash("zorblax", "fang"), ImportPipeline.ExplainedPairs(blocks, ranges, null, shipped));
+    }
+
+    [Fact]
+    public void ANameADropRowReserves_StaysHashed_EvenWhenItIsAWordOfAShippedName()
+    {
+        var blocks = Lore();
+        var ranges = new List<TakenRange>();
+        // A drop-entry row removed an entry called "Fang": the word is reserved, so the shipped "Zorblax Fang" leaves only its other word off, and its pair stays.
+        var redacted = ((IReadOnlyList<string>)Array.Empty<string>(), (IReadOnlyList<string>)new[] { "fang" });
+        var (words, pairs) = ImportPipeline.ShippedNameTerms(new[] { "Zorblax Fang" }, redacted.Item2);
+        Assert.Equal(new[] { "zorblax" }, words);
+        Assert.Empty(pairs);
+
+        var list = ImportPipeline.DenylistWords(blocks, ranges, NoWaivers, redacted: redacted, shippedWords: words).Words;
+        Assert.DoesNotContain("zorblax", list);
+        Assert.Contains("fang", list);
+        Assert.Contains("fangs", list); // with the plural a trait is written in
+        Assert.Contains(Denylist.PairHash("zorblax", "fang"), ImportPipeline.DenylistPairs(blocks, ranges, null, new[] { "quen" }, null, null, pairs));
+
+        // Even a set that holds the reserved word itself cannot take it off: the reserved names are added after the exclusions, and a fresh run may never drop them.
+        var forced = new HashSet<string>(StringComparer.Ordinal) { "zorblax", "fang" };
+        Assert.Contains("fang", ImportPipeline.DenylistWords(blocks, ranges, NoWaivers, redacted: redacted, shippedWords: forced).Words);
+        var exclude = ImportPipeline.DenylistExclusions(blocks, ranges, NoWaivers, 3, forced);
+        Assert.Contains(Denylist.Hash("fang"), ImportPipeline.NeverDropped(redacted, exclude, null));
+
+        // The first word of a compound waiver (a word allowed only before its second word) stays hashed too.
+        Assert.Equal(new[] { "fang" }, ImportPipeline.ShippedNameTerms(new[] { "Zorblax Fang" }, Array.Empty<string>(), new[] { ("zorblax", "tooth") }).Words);
+    }
+
+    [Fact]
+    public void AMissingRedactionRowFailsInsteadOfDropping()
+    {
         var table = RedactionTable.Parse("normalization: 2\nrows:\n  - { book: pc, entry: here, field: description, span: { sha256: \"" + new string('a', 64) + "\", length: 3 }, action: cut, reason: \"r\" }\n  - { book: pc, entry: gone, field: description, span: { sha256: \"" + new string('b', 64) + "\", length: 3 }, action: cut, reason: \"r\" }\n");
         var entries = new[] { new RedactionEntry("here", new Dictionary<string, string> { ["description"] = "abc" }) };
         Assert.Equal("gone", Assert.Single(RedactionStage.RowsWithoutEntry(entries, table)).Entry);
