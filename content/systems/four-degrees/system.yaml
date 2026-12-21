@@ -26,7 +26,7 @@ license:
     - "If you use our Licensed Material in your own published works, please credit us as follows: Four Degrees, © 2026 Michael Yarichuk, the TTRPG.Codex project."
     - "Reserved Material: Reserved Material elements in this product include, but may not be limited to: the name Four Degrees, and all elements designated as Reserved Material under the ORC License. The names invented for the homebrew pack are reserved by that pack's own notice. The rules and numbers are not reserved."
     - "Expressly Designated Licensed Material: This product contains no Expressly Designated Licensed Material."
-    - "Modified from the upstream rules: the rules are restated as data in this project's own words and modelling. The text of the rules-core pack is the book's Licensed Material with flavor, names and cross references removed or reworded; the homebrew-core pack is invented content."
+    - "Modified from the upstream rules: the rules are restated as data in this project's own words and modelling. The text of the rules-core pack (the player book) and the rules-creatures pack (the monster book) is the books' Licensed Material with flavor, names and cross references removed or reworded; the homebrew-core pack is invented content."
 
 attributes:
   # An attribute IS its modifier (`modifier: value`): it starts at +0, a boost adds 1, a flaw takes 1. Typed in by hand it runs -5 to +10.
