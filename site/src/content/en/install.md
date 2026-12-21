@@ -120,6 +120,16 @@ Once a day, the server writes a backup into the Backups folder by itself, and ke
 
 To update, install the newer package over the old one. To uninstall, use *Apps & features* on Windows, delete the app from Applications on macOS, or run `sudo apt remove ttrpg-codex` on Linux. Your campaigns stay in the data folder until you delete it.
 
+## More game systems {#systems}
+
+The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. This release also carries Four Degrees, an ORC-licensed four-degrees d20 system with a player book and a monster book.
+
+1. Sign in as the server administrator. Open [[ui:Page.Systems.GetLink]], from the link under the game system list when you make a campaign, or from the [[ui:Page.About.Title]] page.
+2. The page lists the systems released for your version. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown under [[ui:Page.Systems.Review]] with what it will add.
+3. Press [[ui:Page.About.InstallConfirm]]. A campaign can use the system from then on.
+
+The list is read from the project's release page, so it needs an internet connection. With no connection, download the system's `system-<id>-<version>.zip` from the [release page](https://github.com/myarichuk/TTRPG.Codex/releases/latest) on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](../systems/).
+
 ## Run it from source {#source}
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).

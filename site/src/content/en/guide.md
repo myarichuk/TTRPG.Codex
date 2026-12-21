@@ -76,9 +76,15 @@ Below it, tabs hold the attributes and skills, the picks (feats, spells and so o
 
 **Rule checks.** Point buy, class spell lists, subclass and feat limits come from the system. Under [[ui:Page.Campaign.Section.Settings]] you set **[[ui:Campaign.Settings.Rules.Label]]** to *Strict* (players cannot save a sheet that breaks a rule), *Warn only*, or *Off*. The DM can always enter scores by hand. A character with several classes prepares spells against each class's own limit, so a wizard 5 / cleric 1 cannot spend the cleric's share on wizard spells. A homebrew class with no hit die, or with spell slots but no spellcasting ability, is named in a warning, and so are skills chosen beyond what the class offers.
 
-**Carried weight.** The inventory adds up what the character carries and shows it against what they can carry (for the SRD, Strength × 15 pounds). Carrying more is a warning, not a block. A system that counts Bulk instead of pounds adds it up in the same place and shows its limits. Past the first limit the sheet applies Encumbered by itself, with its penalties, and drops it when the load is back under.
+**Archetypes.** Where a system has archetypes, a class feat slot can take a feat of the character's class or of an archetype. The sheet warns, and still lets you save, when an archetype feat comes before its first feat (the dedication), when the archetype belongs to your own class, or when you start a new archetype before finishing the last one.
 
-**Attacks, spells and armor.** Where a system describes them, a weapon's strike rolls its attack and its damage, with Strength added as the rules say, and casting a spell rolls its attack or shows its save and spends a slot of the right rank. Armor class counts a shield only while it is raised, and worn armor's penalties apply, eased by enough Strength.
+**Languages.** Where a system has languages, the sheet picks them from the Library's list, as the SRD sheet does. A name typed on an older sheet still shows.
+
+**Carried weight.** The inventory adds up what the character carries and shows it against what they can carry (for the SRD, Strength × 15 pounds). Carrying more is a warning, not a block. A system that counts Bulk instead of pounds adds it up in the same place and shows its limits. If it counts coins, they add to the load, and a character's size can change what counts and what they can carry. Past the first limit the sheet applies Encumbered by itself, with its penalties, and drops it when the load is back under. The GM can switch this off for the whole campaign (see [Campaign settings](#settings)).
+
+**Attacks, spells and armor.** Where a system describes them, a weapon's strike rolls its attack and its damage, with Strength added as the rules say, and casting a spell rolls its attack or shows its save and spends a slot of the right rank. Damage that only sometimes applies, such as sneak attack dice, is a tick box on the damage roll. Armor class counts a shield only while it is raised, and worn armor's penalties apply, eased by enough Strength.
+
+**Spell slots.** A system can name its own word for the slot's level, such as rank. Where a caster prepares a spell into each slot, the sheet lists every slot with its spell: choose the spell from the list ([[ui:Actor.Slots.PreparedNone]] is the empty choice). A slot reads [[ui:Actor.Slots.PreparedReady]] or [[ui:Actor.Slots.PreparedSpent]], and [[ui:Actor.Slots.Use]] and [[ui:Actor.Slots.Regain]] change it. Casting offers only a prepared slot that is ready, at that slot's rank. A rest that refills slots makes them ready again and keeps the spells.
 
 **Levelling up.** The [[ui:Actor.Sheet.LevelUp]] panel explains what the next level brings from the Library's class entries and which choices it forces. With an AI model set up, it can also suggest picks that fit the character and the story.
 
@@ -171,18 +177,29 @@ To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] un
 
 ## The Library and homebrew {#library}
 
-[[ui:Page.Campaign.Section.Library]] is your rules reference: classes, subclasses, species, backgrounds, feats, spells, creatures, conditions, equipment, magic items and a rules glossary. Search by name, tag or text, and filter by type.
+[[ui:Page.Campaign.Section.Library]] is your rules reference: classes, subclasses, species, backgrounds, feats, spells, creatures, conditions, languages, equipment, magic items and a rules glossary. Search by name, tag or text, and filter by type.
 
 ![The Library showing creatures, with a creature's entry open on the right.](shot:library)
 
 The DM can extend it:
 
-- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own. Homebrew starts hidden from players.
+- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players.
 - [[ui:Campaign.Library.HomebrewCopy]] on any entry makes your own editable variant of it.
 - [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
 - [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another DM.
 
-To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md).
+To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](../install/#systems).
+
+### Campaign conditions {#conditions}
+
+A **campaign condition** is a condition you make up for your table: a curse, a haunting, the cold a ghost leaves behind. The SRD system and the four-degrees system allow them.
+
+- **Make one.** Press [[ui:Campaign.Library.NewHomebrew]] and choose the condition type. After the basics there are three steps: what it does, what it brings and how it ends. A condition can be text only. Only effects the character sheet can apply are offered, and a problem shows beside its field and stops you saving. A condition can also have a value that counts up and down and steps down by itself. While someone holds a condition, it cannot be renamed or deleted.
+- **Or ask the AI.** A chat in the [[ui:Page.Campaign.Section.Build]] can propose one. As always, you review it and nothing is saved until you apply it.
+- **Put it on a creature.** At the table, the condition list in a creature's panel shows campaign conditions after the book ones. [[ui:Combat.Lasts.Label]] says how long it stays: [[ui:Combat.Lasts.Rounds]], until that creature's next rest or moment (you can ask for it to come more than once), or [[ui:Combat.Lasts.UntilRemoved]]. It starts at the ending you wrote. A condition with a value has no such choice: it ends when its value reaches 0. [[ui:Combat.Reason.Label]] adds a few words that show on the condition and in the log. You can remove it early, as with any condition.
+- **Players see what it does.** Anyone who can see the creature can open its condition and read the name, the text, the effects and the ending. Nothing about an applied condition is hidden. The condition stays out of the players' Library until you publish it.
+- **Suggest it where it fits.** A place has a [[ui:Campaign.World.Conditions]] list, and a prepared encounter has [[ui:Encounters.Field.Conditions]]. While a fight is set at that place, or at a place inside it, or runs from that encounter, the table shows them first as buttons above the condition field, and one press adds the condition with its own ending. Nothing is added by itself, and players never see these lists.
+- **Text that is no condition.** A name that matches nothing is still added as a mark that changes nothing on the sheet. [[ui:Combat.FreeText.Make]] opens the form with that name filled in.
 
 ## Prepare encounters {#encounters}
 
@@ -240,14 +257,14 @@ This is the part you use at the table.
 1. Open [[ui:Page.Campaign.Section.Table]] and press [[ui:Combat.Console.StartTable]]. Every player's page attaches to the running table; until then they see “[[ui:Combat.Console.WaitingDm]]”. Players press [[ui:Campaign.Overview.JoinTable]].
 2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)).
 3. Press [[ui:Combat.NextTurn]] to move through the order ([[ui:Combat.Previous]] steps back). The active turn is highlighted, and the round counter advances.
-4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition with a round count: it counts down by itself and expires at the right moment. Death saves, hit dice, spell slots and exhaustion are tracked here as well. Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
+4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition and choose how long it lasts: a number of rounds that counts down by itself, until the creature's next rest, or until you remove it ([how that works](#conditions)). Death saves, hit dice, spell slots and exhaustion are tracked here as well. Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
 5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result.
 6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log.
 7. When the fight is over, press [[ui:Combat.EndEncounter]]. When the evening is over, press [[ui:Combat.EndTable]].
 
 ![The live table: initiative order, hit-point bars, condition badges and the dice tray.](shot:table)
 
-**Controls that come from the system.** A system can add controls to a creature's panel, and they appear only when they apply. A creature with a shield equipped can raise it on its own turn, and the shield counts for armor class until the start of its next turn. When a character's dying value rises and it has hero points, its owner and the DM are offered to spend them all to avoid death: that takes back the rise, not the damage. In a system with nonlethal damage, the damage box has a [[ui:Combat.Nonlethal]] tick, already ticked after a strike with a nonlethal weapon, so a character brought to 0 is unconscious instead of dying. A character knocked out on another creature's turn moves in the order to just before that creature. A condition that comes from what is carried, such as Encumbered, says so and has no remove button, because it goes when the load does.
+**Controls that come from the system.** A system can add controls to a creature's panel, and they appear only when they apply. A creature with a shield equipped can raise it on its own turn, and the shield counts for armor class until the start of its next turn. A hero point can be spent to roll a check again, and the second roll must be used. A companion or familiar spends its owner's hero point, and the table says who paid. When a character's dying value rises and it has hero points, its owner and the DM are offered to spend them all to avoid death: that takes back the rise, not the damage. In a system with nonlethal damage, the damage box has a [[ui:Combat.Nonlethal]] tick, already ticked after a strike with a nonlethal weapon, so a character brought to 0 is unconscious instead of dying. A character knocked out on another creature's turn moves in the order to just before that creature. A condition that comes from what is carried, such as Encumbered, says so and has no remove button, because it goes when the load does. The DM can [[ui:Combat.Waive]] such a condition for one character, with a reason if they like, and [[ui:Combat.WaiveLift]] later. While it is waived it stays in view, struck through, and changes nothing.
 
 ### What players see {#players-view}
 
@@ -386,7 +403,7 @@ AI is off until you set it up, and it never runs by itself. Click your name in t
 
 The person running the server can also give the whole server a model and key in its settings file. Anyone without models of their own then uses those, within a daily allowance per account (200 requests and 20 pictures unless the server sets other numbers). AI settings says when this is so and how much you have used today; the server's admin sees everyone's use.
 
-What it can do: draft session recaps, write or rewrite a character's history or the DM's notes on an NPC, give level-up advice, build a character from a concept, expand rough wiki notes, and, in the [[ui:Page.Campaign.Section.Build]], hold named chats that read your campaign and Library and propose places, people, factions, quests, secrets, spells, items, creatures and [prepared encounters](#encounters-ai) (it can also change or delete the encounters you have). Each proposal is reviewed entry by entry, and **nothing is saved until you apply it**; everything starts hidden. Every tool call the model makes can be opened, down to the raw JSON.
+What it can do: draft session recaps, write or rewrite a character's history or the DM's notes on an NPC, give level-up advice, build a character from a concept, expand rough wiki notes, and, in the [[ui:Page.Campaign.Section.Build]], hold named chats that read your campaign and Library and propose places, people, factions, quests, secrets, spells, items, creatures, [campaign conditions](#conditions) and [prepared encounters](#encounters-ai) (it can also change or delete the encounters you have). Each proposal is reviewed entry by entry, and **nothing is saved until you apply it**; everything starts hidden. Every tool call the model makes can be opened, down to the raw JSON.
 
 > [!NOTE]
 > The world builder needs a model that supports tool calls. Nothing is sent to any model until someone clicks an AI button, and the AI writes in the reader's language.
@@ -396,6 +413,7 @@ What it can do: draft session recaps, write or rewrite a character's history or 
 [[ui:Page.Campaign.Section.Settings]] is for the DM and holds:
 
 - **Details:** name, tagline, description, cover art and the sheet-check rule.
+- **Carried weight:** where the system tracks what characters carry, untick [[ui:Campaign.Settings.CarriedWeight.Label]] to have no total, no limits and no Encumbered at this table. Where it also counts coins, untick [[ui:Campaign.Settings.CoinBulk.Label]] to make coins weigh nothing. Each switch shows only when the system has that rule.
 - **[[ui:Campaign.Settings.Packs.Title]]:** untick a pack to keep it out of this campaign's Library.
 - **[[ui:Campaign.Settings.Members]]:** give each person a role of [[ui:Campaign.Settings.Role.DM]], [[ui:Campaign.Settings.Role.Player]] or [[ui:Campaign.Settings.Role.Observer]], or remove them. Removed players lose access; their characters stay in the cast.
 - **Invite link:** copy it, or make a new one that lasts until replaced, for a week, for a day, or for one player.
