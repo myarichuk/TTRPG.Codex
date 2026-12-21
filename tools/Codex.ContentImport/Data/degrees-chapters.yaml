@@ -6,7 +6,8 @@
 #   statblocks (parser) creature stat blocks: a range is a letter bookmark's pages (it prints no title). A section heading names the family, an entry-header the creature, the rules text under it is its
 #             description; a title line "NAME CREATURE n", one trait line and the labelled lines in the book's order make a `creature` entry. Sidebars of the narrow column, lore, sub-headings, picture
 #             labels and item or hazard stat blocks are read past (and hashed); any other shape fails the run
-#   bookRefs  (statblocks rows) the number of references to a book by title and page, "(Title Words 12)", the row's stat blocks lose (never a group with DC in it); pinned, a change fails the run
+#   bookRefs  (statblocks rows) the number of references the row's stat blocks lose: to a book by title and page, "(Title Words 12)" (never a group with DC in it), and to a page or a sidebar of
+#             this book, "(page 12)", "(see sidebar)", "(...; page 12)"; pinned, a change fails the run
 #   pageGutters [odd, even] (two-column rows) the gutter's x for odd and even pages, for a layout of one wide column and one narrow sidebar column that swap sides on facing pages
 #   target    the entity type of the four-degrees system the entries become (its pack folder is the plural unless `folder` says otherwise)
 #   category  the entry's `category` field, in our own words, for a target type that has one
@@ -1450,9 +1451,28 @@ rows:
     book: mc
     parser: statblocks
     target: creature
-    approved: false
+    approved: true
     pageGutters: [240, 371]
-    bookRefs: 13
+    bookRefs: 213
+    # Abilities whose name has a word the setting coined (or a place's name) are said in other words: the term is cut, or, where the name is only the term, a plain word the ability's own
+    # traits or text give. The key is the lowercase hex SHA-256 of the book's lowercase ability name, so this file never holds the coined word.
+    featureNames:
+      "02cb957b3f2c9842fa73be284f072bd57b5a5e42d246e458d2cf09024c62d88b": Disease
+      "22371c04ce599a36e565d685b6b7ca2919b707d5ff89571d6368e898513daae1": Charge
+      "42230f3aa5fc56424f9188f922d620818b39cbdf3f9b3af3de219325bfa81741": Trident
+      "029ab33388b152417d19f7a53bcf1eba58af8f5d448c3367eb0dddb1f7efdb9e": Guardian
+      "0425930c66163a1f7f77709b93461bbdb1eda7840da0cc4077bcf6daa4ba3d41": Plague Sense
+      "abcd97b61c57084c531d630db2b58ed457619f1ef3638b26f0ae5c36b4d87df3": Stare
+      # Ability names the allowlist now checks like prose: a coined word or the creature's own coined or animal name is said plainly.
+      "f07d63f2aa4ae5bfa5800bf275c831e3932e407413ad083647d4c8a1705ceec5": Fever
+      "1c3ac47dd8a1bd7df01dd07dc28087a9cb0c96f2ac6b76bde381f91f8a784327": Sense Thoughts
+      "103a0c20ddaf24ffad6214a9fe2c08a78c2ff1b58caa7b9ff037d14d298c67a3": Venom
+      "ca71842181899c9d7cbe8076c9fe7bbc72d66c3f2ca4c49577258c6799b05175": Venom
+      "9b04bbb830db9953fe11c4019d9b7cec172c296866521765eb37ba33e58b1432": Charge
+      "5c661d7f2b7035a80700d20ced25acf45dfff8b27324ba00192d30fc22f221d3": Mind Warping
+      "c282aba81b76629c27fd57ad47876fdf3ac061e16fd43d3a84f72e99b94ce6e6": Fiendish Pestilence
+      "947fc4cde93c96b61c6cce7b40ffa7745045536944e39bac9b88cfd1a89d5c1a": Mind Lance
+      "e154f2a54a2485906e17b86468dc7a320060b973433e4d022f5ab61bd9256b31": Venom
     paths:
       - [Monsters, A]
       - [Monsters, B]

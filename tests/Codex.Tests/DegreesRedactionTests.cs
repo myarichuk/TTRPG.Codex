@@ -445,6 +445,38 @@ public class DegreesRedactionTests : IDisposable
     }
 
     [Fact]
+    public void APacksOwnNameWord_ThatTheBookWritesInLowercase_Passes_ButNotInProse_NotWhenDenylisted_AndNotInAnotherPack()
+    {
+        var common = new Denylist(new[] { Denylist.Hash("glimmer"), Denylist.Hash("moth"), Denylist.Hash("burst"), Denylist.Hash("kin"), Denylist.Hash("wing") });
+        const string named = "- id: glimmer-moth\n  name: Glimmer Moth\n  properties:\n    family: Moth Kin\n    abilities:\n      - { name: Glimmer Burst, description: Roll twice and the Glimmer fades. }\n"
+            + "    strikes:\n      - { name: Wing, bonus: 3 }\n";
+
+        // Without the book's own common list every name word is flagged; with it the entry name and family pass, but an ability or Strike name and prose do not.
+        Assert.Equal(new[] { "Glimmer", "Moth", "Kin", "Burst", "Wing" }, Details(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, NoDenylist)));
+        Assert.Equal(new[] { "Glimmer", "Burst", "Wing" }, Details(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, NoDenylist, ownBookCommon: common)));
+        Assert.Contains(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, NoDenylist, ownBookCommon: common), f => f.Path == "properties.abilities[0].name" && f.Detail == "Glimmer");
+
+        // The opener list (every book's common words) gives a name word no help: only the pack's own book's list does.
+        Assert.Equal(new[] { "Glimmer", "Moth", "Kin", "Burst", "Wing" }, Details(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, NoDenylist, common)));
+        Assert.Equal(new[] { "Glimmer", "Moth", "Kin", "Burst", "Wing" }, Details(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, NoDenylist, common, new Denylist(Array.Empty<string>()))));
+
+        // A denylisted name word still fails, even though the book writes it in lowercase.
+        var deny = new Denylist(new[] { Denylist.Hash("moth") });
+        Assert.Contains(PackWordCheck.CheckAllowlist(FixturePack(named), Terms, deny, ownBookCommon: common), f => f.Path == "name" && f.Detail.Contains("denylisted", StringComparison.Ordinal));
+
+        // Another pack that only says the word in its prose gets no help from the first pack's names.
+        Assert.Equal(new[] { "Moth" }, Details(PackWordCheck.CheckAllowlist(FixturePack("- id: one\n  name: Plain Stone\n  text: Roll twice and the Moth flies.\n"), Terms, NoDenylist, ownBookCommon: common)));
+    }
+
+    [Fact]
+    public void EachGeneratedPackIsMadeFromItsOwnBook()
+    {
+        Assert.Equal("pc", Denylist.BookOfPack(Path.Combine("packs", "rules-core")));
+        Assert.Equal("mc", Denylist.BookOfPack(Path.Combine("packs", "rules-creatures") + Path.DirectorySeparatorChar));
+        Assert.Null(Denylist.BookOfPack(Path.Combine("packs", "homebrew")));
+    }
+
+    [Fact]
     public void ACapitalAfterAnOpeningQuoteIsASentenceStart_ButAfterAClosingQuoteOrAWordItIsNot()
     {
         // One fixture folder is reused, so each text is checked before the next is written.
@@ -665,7 +697,7 @@ public class DegreesRedactionTests : IDisposable
         {
             var pack = Path.Combine(packsRoot, name);
             // Joined, so a failure lists every finding (xunit shortens a collection to five).
-            var flagged = string.Join("; ", PackWordCheck.CheckAllowlist(pack, terms, deny, Denylist.EmbeddedCommon()).Select(f => f.ToString()).Distinct().Order());
+            var flagged = string.Join("; ", PackWordCheck.CheckAllowlist(pack, terms, deny, Denylist.EmbeddedCommon(), Denylist.EmbeddedCommon(Denylist.BookOfPack(pack)!)).Select(f => f.ToString()).Distinct().Order());
             Assert.True(flagged.Length == 0, flagged);
             var denied = string.Join("; ", PackWordCheck.CheckDenylist(pack, deny, Denylist.EmbeddedPairs(), Waivers.EmbeddedCompounds(), Denylist.EmbeddedPhrases()).Select(f => f.ToString()));
             Assert.True(denied.Length == 0, denied);

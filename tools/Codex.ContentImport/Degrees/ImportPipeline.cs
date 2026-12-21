@@ -67,6 +67,12 @@ public sealed record PipelineOutput(List<TakenRange> Ranges, List<ParsedEntry> P
 
     /// <summary>What the creature resolution did (see <see cref="ImportPipeline.ResolveCreatures"/>); null when the run read no stat block.</summary>
     public CreatureCounts? Creatures { get; init; }
+
+    /// <summary>
+    /// The creature text the run read and then dropped: the setting sentences and descriptions the Q9 rule takes off, and the whole text of the creatures a row drops, as the book prints them.
+    /// That is where the setting's proper nouns are, so the denylist command treats it as left-out text (<see cref="ImportPipeline.DenylistWords"/>, <see cref="ImportPipeline.DenylistPairs"/>).
+    /// </summary>
+    public List<string> DroppedText { get; init; } = new();
 }
 
 /// <summary>The part of the run that needs no PDF: blocks in, entries and report rows out. The tests drive it with synthetic books.</summary>
@@ -307,13 +313,26 @@ public static partial class ImportPipeline
         CheckRankLists(blocks, ranges, parsed);
         CheckTermCounts(blocks, ranges, parsed);
         var cross = otherPack != null ? CheckOtherPack(parsed, ranges, otherPack) : null;
+        // A creature's own paragraph that is mostly setting text goes before redaction (Q9); the level table checks each stat block's level.
+        var lowercase = parsed.Any(e => e.Type == "creature") ? LowercaseCounts(blocks) : null;
+        var denylist = lowercase != null ? Denylist.Embedded() : null;
+        var pairs = lowercase != null ? Denylist.EmbeddedPairs() : null;
+        // The creatures' text as the book prints it, before any rule below changes it: a creature a row drops is read and dropped, so its text counts as left out (PipelineOutput.DroppedText).
+        var creatureText = parsed.Where(e => e.Type == "creature").ToDictionary(e => e.Id, e => e.RedactionFields().Values.ToList(), StringComparer.Ordinal);
+        var droppedText = new List<string>();
+        var setting = lowercase != null
+            ? DropSettingDescriptions(parsed.Where(e => e.Type == "creature"), lowercase, w => denylist!.Contains(Denylist.Hash(w)), (a, b) => pairs!.Contains(Denylist.PairHash(a, b)), droppedText)
+            : (0, 0);
+        LastOwnNamesSaid = lowercase != null ? SayOwnCoinedNamesPlainly(parsed.Where(e => e.Type == "creature")) : 0;
         var creatures = ResolveCreatures(parsed, otherPack);
+        var table = creatures != null ? CheckLevelTable(spine, blocks, parsed) : (0, 0);
 
         // Only this book's rows apply, so one book's rows are never "unmatched" in the other's run.
         var scoped = new RedactionTable { Normalization = redactions.Normalization, Rows = redactions.Rows.Where(r => r.Book == null || r.Book == book).ToList() };
         var redactable = parsed.Select(e => new RedactionEntry(e.Id, e.RedactionFields())).ToList();
         var report = RedactionStage.Run(redactable, scoped);
         var kept = redactable.ToDictionary(e => e.Id, StringComparer.Ordinal);
+        droppedText.AddRange(creatureText.Where(c => !kept.ContainsKey(c.Key)).SelectMany(c => c.Value));
         // A redaction row that replaces an entry's whole name (a name the setting coined, said in plain words) gives the entry the id of its new name: an id is a slug of the name, and the old one would
         // carry the word the row takes out. Rows name an entry by its parsed id, so this only happens here, after them.
         string FinalId(ParsedEntry e) => kept[e.Id].Fields["name"] == e.Name ? e.Id : EntriesStage.Slug(kept[e.Id].Fields["name"]);
@@ -342,7 +361,7 @@ public static partial class ImportPipeline
             Tags = e.Tags.ToList(),
             Raw = e.Raw.ToList(),
             // A subclass's own feature row is named like the subclass (a choice with one row): when a row has renamed the entry, the row takes the new name.
-            Features = e.Features.Select(f => new FinalFeature(e.Type == "subclass" && f.Name == e.Name ? kept[e.Id].Fields["name"] : f.Name, f.Level, kept[e.Id].Fields[ParsedEntry.FeatureField(f)], f.Adds.ToList(), f.Uses, f.Actions, f.Traits.ToList(), f.Band)).ToList(),
+            Features = e.Features.Select(f => new FinalFeature(e.Type == "subclass" && f.Name == e.Name ? kept[e.Id].Fields["name"] : f.Name, f.Level, kept[e.Id].Fields[ParsedEntry.FeatureField(f)], f.Adds.ToList(), f.Uses, f.Actions, f.Traits.ToList(), f.Band, f.Ability)).ToList(),
         }).ToList();
 
         // The traits a versatile heritage gives (a heritage that names no ancestry): the words of its "You gain the X trait" sentence, read from the description after redaction, so a renamed heritage says its new key.
@@ -370,7 +389,8 @@ public static partial class ImportPipeline
         }
 
         // The links a creature's stat block makes were resolved before redaction; a row since may have dropped or renamed what they name.
-        var links = CheckCreatureLinks(parsed.Where(e => kept.ContainsKey(e.Id)).Zip(final), otherPack);
+        var links = CheckCreatureLinks(parsed.Where(e => kept.ContainsKey(e.Id)).Zip(final), otherPack,
+            parsed.Where(e => e.Type == "trait" && !kept.ContainsKey(e.Id)).Select(e => e.Id).ToHashSet(StringComparer.Ordinal));
         if (creatures != null)
         {
             creatures = creatures with
@@ -378,6 +398,12 @@ public static partial class ImportPipeline
                 LanguagesKept = creatures.LanguagesKept - links.LanguagesFiltered,
                 LanguagesFiltered = creatures.LanguagesFiltered + links.LanguagesFiltered,
                 UnapprovedMisses = links.UnapprovedMisses,
+                TraitsStripped = links.TraitsStripped,
+                SettingDescriptions = setting.Item1,
+                SettingSentencesCut = setting.Item2,
+                TableVerified = table.Item1,
+                TableUnverified = table.Item2,
+                Names = CheckCreatureNames(lowercase!, MidSentenceCapitals(blocks), final),
             };
         }
 
@@ -417,7 +443,7 @@ public static partial class ImportPipeline
         var named = ResolveGrantNames(final);
         ResolveBackgroundFeats(final, leaveBackgroundFeatNames);
         var curriculum = CheckCurriculum(final);
-        return new PipelineOutput(ranges, parsed, final, report, ReportRows(blocks, spine, rows, redactions, book, parsed, final, ranges)) { GrantsByName = named, Curriculum = curriculum, OtherPack = cross, Creatures = creatures };
+        return new PipelineOutput(ranges, parsed, final, report, ReportRows(blocks, spine, rows, redactions, book, parsed, final, ranges)) { GrantsByName = named, Curriculum = curriculum, OtherPack = cross, Creatures = creatures, DroppedText = droppedText };
     }
 
     /// <summary>
@@ -1133,14 +1159,19 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
             // The ordinary words among them (the book writes them in lowercase at least three times) are left off the denylist with the other common words.
             .Concat(spans.SelectMany(s => RemovedWords(s.Row, s.Text)))
             .Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal).ToList();
+        var droppedIds = spans.Where(s => s.Row.Action == RedactionRow.DropEntry).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        var keptNameWords = parsed.Where(e => !droppedIds.Contains(e.Id)).SelectMany(e => PackWordCheck.Words(e.Name)).Select(w => w.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
         var names = spans.Where(s => s.Row.Action == RedactionRow.DropEntry)
             .SelectMany(s => PackWordCheck.Words(parsed.First(e => e.Id == s.Id).Name))
             // The name a replace row takes out of an entry's name field is as reserved as a dropped entry's: the words of the old name that the new one does not say, with their plurals.
             // A word the committed pack already says (an ordinary word of an earlier chapter's renamed name) is no coined word: the pack's own word gate would stop it.
             .Concat(spans.Where(s => s.Row.Action == RedactionRow.Replace && s.Row.Field == "name").SelectMany(s => RemovedWords(s.Row, s.Text)).Where(w => !PackSays(w, packDir)))
             // The letter after an apostrophe ("Smith's Hammer", the name of a dropped entry) is no word of the name: its hash would sit on the denylist and stop every possessive in the packs.
-            // The book's own heading of a class feature that a row says in other words (a coined word) is a reserved name too, with its plurals.
-            .Concat(parsed.SelectMany(e => e.Features).Where(f => f.BookName != null).SelectMany(f => PackWordCheck.Words(f.BookName!)))
+            // The book's own heading of a class feature that a row says in other words (a coined word) is a reserved name too, with its plurals: the words of it that the new name does
+            // not say and that no kept entry's name says (a creature's own name in its ability's heading, "Name Venom" said as "Venom", is shipped, not reserved).
+            .Concat(parsed.SelectMany(e => e.Features).Where(f => f.BookName != null)
+                .SelectMany(f => PackWordCheck.Words(f.BookName!).Where(w => !PackWordCheck.Words(f.Name).Contains(w, StringComparer.OrdinalIgnoreCase)))
+                .Where(w => !keptNameWords.Contains(w.ToLowerInvariant())))
             .Select(w => w.ToLowerInvariant()).Where(w => w != "s").Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal).ToList();
         return (spanWords, names);
     }
@@ -1203,6 +1234,50 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         return words.Contains(word) || words.Contains(word + "s") || words.Contains(word + "es");
     }
 
+    /// <summary>The folder names of the packs the four-degrees importer generates, in book order: the player book's first.</summary>
+    public static readonly string[] GeneratedPacks = { "rules-core", "rules-creatures" };
+
+    /// <summary>
+    /// The words that the packs generated from EARLIER books say, beside the pack folder given (for the monster book's pack, rules-core's words; for rules-core, none).
+    /// An earlier book's pack is already gated by that book's own hash files, and the pack gate checks every generated pack against every book's files, so a word
+    /// that pack ships (an action's or a condition's name, say, which a later book's lore capitalizes) may not go on the later book's denylist. The pack given is never
+    /// read here: its own words must stay checkable, or a name it leaked would pass.
+    /// </summary>
+    public static IReadOnlySet<string> EarlierPackWords(string? packDir) =>
+        EarlierPackTexts(packDir).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The pairs of capitalized words that the packs generated from EARLIER books say, for the same reason as <see cref="EarlierPackWords"/>: a pair of game words that the
+    /// player book's pack says (a rule's name, say) is gated by that book's own files and may not go on a later book's pair list. The pack given is never read here.
+    /// </summary>
+    public static IReadOnlySet<(string First, string Second)> EarlierPackPairs(string? packDir) =>
+        EarlierPackTexts(packDir).SelectMany(PackWordCheck.CapitalPairs).ToHashSet();
+
+    /// <summary>
+    /// The text of every entry file of the generated packs that come before the pack folder given (none for the first, or for a folder that is no generated pack).
+    /// The manifest and the import report are not entry files: the manifest's credit lines say names the gates must keep hashed, so they are never read here.
+    /// </summary>
+    private static IEnumerable<string> EarlierPackTexts(string? packDir)
+    {
+        if (packDir == null)
+        {
+            return Enumerable.Empty<string>();
+        }
+
+        var full = Path.GetFullPath(packDir).TrimEnd(Path.DirectorySeparatorChar);
+        var index = Array.IndexOf(GeneratedPacks, Path.GetFileName(full));
+        var parent = Path.GetDirectoryName(full);
+        if (index <= 0 || parent == null)
+        {
+            return Enumerable.Empty<string>();
+        }
+
+        return GeneratedPacks.Take(index).Select(p => Path.Combine(parent, p)).Where(Directory.Exists)
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.yaml", SearchOption.AllDirectories))
+            .Where(f => Path.GetFileName(f) is not (PackEmitter.ManifestFile or PackEmitter.ReportFile))
+            .Select(File.ReadAllText).ToList();
+    }
+
     /// <summary>Whether the pack says the lowercase word itself (not a plural or a singular of it).</summary>
     internal static bool PackSaysExactly(string word, string? packDir)
     {
@@ -1258,13 +1333,16 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// rows take out (<see cref="RedactedPairs"/>) are candidates too: a redacted sentence is left-out text although it sits in a taken range.
     /// </summary>
     public static List<string> DenylistPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords, IReadOnlySet<string>? waivers = null, IEnumerable<(string First, string Second)>? redactedPairs = null,
-        IReadOnlySet<(string First, string Second)>? shippedPairs = null)
+        IReadOnlySet<(string First, string Second)>? shippedPairs = null, string? packDir = null, IEnumerable<string>? droppedText = null)
     {
-        var leftOut = LeftOutLines(blocks, ranges, planned);
+        // The text the run reads and then drops (PipelineOutput.DroppedText) is left-out text too.
+        var leftOut = LeftOutLines(blocks, ranges, planned).Concat(droppedText ?? Enumerable.Empty<string>());
         // A pair is NOT left off because the taken text says it too: the day a setting's name reaches a taken range, a regeneration must not silently remove its pair. A game pair that the
         // left-out text also capitalizes is waived by name in the waiver file, with its reason. The pairs of a shipped entry's name are left off as the titles' are (see ShippedNameTerms).
         var game = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).ToHashSet();
         game.UnionWith(shippedPairs ?? new HashSet<(string First, string Second)>());
+        // A pair an earlier book's generated pack says is gated by that book's own files (EarlierPackPairs); the pack given still has its own pairs checked.
+        game.UnionWith(EarlierPackPairs(packDir));
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         return leftOut.SelectMany(PackWordCheck.CapitalPairs).Concat(redactedPairs ?? Enumerable.Empty<(string, string)>()).Distinct()
             .Where(p => !game.Contains(p) && !denied.Contains(p.First) && !denied.Contains(p.Second) && !(waivers?.Contains(p.First + " " + p.Second) ?? false)) // a waiver line of two words waives that pair
@@ -1282,7 +1360,7 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         return (blocks.LegacyDropped ?? new List<Block>()).Where(b => !takenPages.Contains(b.Page)).SelectMany(b => b.Lines);
     }
 
-    private static IEnumerable<string> LeftOutLines(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned) =>
+    internal static IEnumerable<string> LeftOutLines(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned) =>
         TakeStage.LeftOut(blocks, ranges, planned).SelectMany(b => b.Lines).Concat(LegacyLines(blocks, ranges))
             .Concat(ranges.Where(r => r.Row.Parser == "glossary").SelectMany(r => EntriesStage.ScanGlossary(r.BlocksIn(blocks), new HashSet<string>(StringComparer.Ordinal)).Dropped))
             .Concat(ranges.Where(r => r.Row.Parser == "actions").SelectMany(r => EntriesStage.ExampleBoxes(r.BlocksIn(blocks))).SelectMany(b => b.Lines))
@@ -1316,14 +1394,16 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// list leaves those off, since the word gate fires first).
     /// </summary>
     public static HashSet<string> ExplainedPairs(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlyList<(int Start, int End)>? planned, IReadOnlyCollection<string> deniedWords,
-        IReadOnlySet<(string First, string Second)>? shippedPairs = null)
+        IReadOnlySet<(string First, string Second)>? shippedPairs = null, string? packDir = null, IEnumerable<string>? droppedText = null)
     {
         var denied = deniedWords.ToHashSet(StringComparer.Ordinal);
         // A sidebar the take-list takes as a rule (TakeRow.Sidebars) is taken text, which its entry reads, so its pairs are no longer left out: the reviewer reads the taken sidebar, as the titles are read.
         var taken = (blocks.TakenSidebars ?? new Dictionary<string, List<Block>>()).Values.SelectMany(b => b).SelectMany(b => b.Lines).SelectMany(PackWordCheck.CapitalPairs);
         // A pair of a shipped entry's name is left off as a title's is (see ShippedNameTerms), so a regeneration may drop it.
         var titles = TitleSegments(ranges).SelectMany(PackWordCheck.CapitalPairs).Concat(taken).Concat(shippedPairs ?? Enumerable.Empty<(string First, string Second)>());
-        var withDenied = LeftOutLines(blocks, ranges, planned).SelectMany(PackWordCheck.CapitalPairs).Where(p => denied.Contains(p.First) || denied.Contains(p.Second));
+        // A pair an earlier book's generated pack says is left off as DenylistPairs leaves it off (EarlierPackPairs): that book's own files gate it, so a regeneration may drop it here.
+        titles = titles.Concat(EarlierPackPairs(packDir));
+        var withDenied = LeftOutLines(blocks, ranges, planned).Concat(droppedText ?? Enumerable.Empty<string>()).SelectMany(PackWordCheck.CapitalPairs).Where(p => denied.Contains(p.First) || denied.Contains(p.Second));
         return titles.Concat(withDenied).Select(p => Denylist.PairHash(p.First, p.Second)).ToHashSet(StringComparer.Ordinal);
     }
 
@@ -1365,15 +1445,27 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// a word of <paramref name="reservedNames"/> (a name a drop-entry row removes, an old name a rename row takes out, a heading said in other words; see <see cref="RedactedWords"/>) with its plurals, a pair
     /// that holds one, and the first word of a compound waiver (a word the book capitalizes in a name the pack must never say, allowed only before its second word).
     /// </summary>
-    public static (HashSet<string> Words, HashSet<(string First, string Second)> Pairs) ShippedNameTerms(IEnumerable<string> names, IEnumerable<string> reservedNames, IEnumerable<(string Word, string Next)>? compounds = null)
+    public static (HashSet<string> Words, HashSet<(string First, string Second)> Pairs) ShippedNameTerms(IEnumerable<string> names, IEnumerable<string> reservedNames, IEnumerable<(string Word, string Next)>? compounds = null,
+        bool withForms = false, IEnumerable<string>? reservedForms = null)
     {
-        var reserved = reservedNames.SelectMany(n => new[] { n, n + "s", n + "es" }).ToHashSet(StringComparer.Ordinal);
+        // The reserved forms as the word list reserves them (ReservedForms: less a form the book's common list holds or an earlier pack ships), when the caller has them; else every form.
+        var reserved = (reservedForms ?? reservedNames.SelectMany(n => new[] { n, n + "s", n + "es" })).ToHashSet(StringComparer.Ordinal);
         var compoundFirst = (compounds ?? Enumerable.Empty<(string Word, string Next)>()).Select(c => c.Word).ToHashSet(StringComparer.Ordinal);
         var list = names.ToList();
         var words = list.SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant()).Where(w => w.Length > 1 && !reserved.Contains(w) && !compoundFirst.Contains(w)).ToHashSet(StringComparer.Ordinal);
+        if (withForms)
+        {
+            // A later book's prose says a shipped creature's name in the other number (its plural): that form is the same name word, not a proper noun. A reserved form stays.
+            words.UnionWith(words.SelectMany(WordForms).Where(w => !reserved.Contains(w) && !compoundFirst.Contains(w)).ToList());
+        }
+
         var pairs = list.SelectMany(PackWordCheck.CapitalPairs).Where(p => !reserved.Contains(p.First) && !reserved.Contains(p.Second)).ToHashSet();
         return (words, pairs);
     }
+
+    /// <summary>The capitalized words of whole sentences that are not a sentence's first word (a sentence's first word is capitalized whatever it is).</summary>
+    internal static IEnumerable<string> MidSentenceCapitalWords(string text) =>
+        SpanText.Sentences(text).SelectMany(s => PackWordCheck.Words(text.Substring(s.Start, s.Length)).Skip(1)).Where(w => w.Length > 1 && char.IsUpper(w[0]));
 
     /// <summary>
     /// The hashes a waiver lifts from the committed hash file: the waived single words that this book's own left-out text would hash without the waivers (<paramref name="bookWords"/>), so a
@@ -1443,15 +1535,25 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
     /// The word hashes a regeneration from scratch may never drop: the names of the entries a drop-entry row removes (with their plurals), and the words a row takes out of a sentence in both numbers,
     /// as <see cref="DenylistWords"/> lists them. A span word that is waived, common or a title word is not on the list, nor are its other forms, so a reviewed waiver may lift it.
     /// </summary>
-    public static HashSet<string> NeverDropped((IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names) redacted, IReadOnlySet<string> exclude, string? packDir)
+    public static HashSet<string> NeverDropped((IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names) redacted, IReadOnlySet<string> exclude, string? packDir, IReadOnlySet<string>? common = null)
     {
         var spans = redacted.SpanWords.Where(w => !exclude.Contains(w)).ToList();
-        var forms = spans.SelectMany(WordForms).Where(w => !exclude.Contains(w) && (!PackSaysExactly(w, packDir) || spans.Contains(w)));
-        return forms.Concat(redacted.Names.SelectMany(n => new[] { n, n + "s", n + "es" })).Select(Denylist.Hash).ToHashSet(StringComparer.Ordinal);
+        // A form an earlier book's generated pack ships is left off the list (see DenylistWords), so a fresh run may drop it: that book's own files still hold it.
+        var earlier = EarlierPackWords(packDir);
+        var forms = spans.SelectMany(WordForms).Where(w => !exclude.Contains(w) && !earlier.Contains(w) && (!PackSaysExactly(w, packDir) || spans.Contains(w)));
+        return forms.Concat(ReservedForms(redacted.Names, earlier, common)).Select(Denylist.Hash).ToHashSet(StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// The words of the names a drop row reserves, each with its plurals, less the forms an earlier book's generated pack ships (see <see cref="EarlierPackWords"/>) and the forms this book's
+    /// own common-word list holds (<paramref name="common"/>: the book writes the form in lowercase often, so it passes the kind test and is an ordinary word, not a name). A name's coined
+    /// words are never common, so they stay reserved.
+    /// </summary>
+    public static List<string> ReservedForms(IEnumerable<string> names, IReadOnlySet<string> earlier, IReadOnlySet<string>? common = null) =>
+        names.SelectMany(n => new[] { n, n + "s", n + "es" }).Where(w => !earlier.Contains(w) && common?.Contains(w) != true).ToList();
+
     public static (List<string> Words, int Excluded) DenylistWords(BlocksResult blocks, IReadOnlyList<TakenRange> ranges, IReadOnlySet<string> waivers, int commonAfter = 3, IReadOnlyList<(int Start, int End)>? planned = null,
-        (IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names)? redacted = null, string? packDir = null, IReadOnlySet<string>? shippedWords = null)
+        (IReadOnlyList<string> SpanWords, IReadOnlyList<string> Names)? redacted = null, string? packDir = null, IReadOnlySet<string>? shippedWords = null, IEnumerable<string>? droppedText = null)
     {
         var leftOut = TakeStage.LeftOut(blocks, ranges, planned).ToList();
         var exclude = DenylistExclusions(blocks, ranges, waivers, commonAfter, shippedWords);
@@ -1466,15 +1568,23 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
             // An ancestry's lore is read past inside a taken range, and so is the list of languages its box offers: both are left-out text.
             .Concat(ranges.SelectMany(r => FlavorBlocks(r, blocks).Concat(TailBlocks(r, blocks))).SelectMany(b => b.Lines));
         var candidates = leftOut.SelectMany(b => b.Lines).Concat(glossaryLeftOut).Concat(boxes).SelectMany(PackWordCheck.Words).Where(w => w.Length > 1 && char.IsUpper(w[0]))
+            // The creature text the run reads and then drops (PipelineOutput.DroppedText: setting descriptions, dropped creatures) is left-out text: the setting's names are there.
+            // Its sentences are whole, so only the words capitalized mid-sentence are read (a sentence's first word is capitalized whatever it is).
+            .Concat((droppedText ?? Enumerable.Empty<string>()).SelectMany(MidSentenceCapitalWords))
             .Select(w => w.ToLowerInvariant()).Concat(redacted?.SpanWords ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal).ToList();
-        var words = candidates.Where(w => !exclude.Contains(w)).ToList();
+        // A word an earlier book's generated pack ships is left off (EarlierPackWords), and so are its other forms and reserved forms below.
+        var earlier = EarlierPackWords(packDir);
+        var words = candidates.Where(w => !exclude.Contains(w) && !earlier.Contains(w)).ToList();
 
         // The names of the entries a drop-entry row removes are reserved: they go on the list whatever their case or how often the book writes them in lowercase, with the plural
-        // a trait is written in, so neither gate can pass one that a person once decided to drop.
-        var reserved = (redacted?.Names ?? Array.Empty<string>()).SelectMany(n => new[] { n, n + "s", n + "es" }).ToList();
+        // a trait is written in, so neither gate can pass one that a person once decided to drop. A word of such a name that an earlier book's pack ships (an ordinary word of a
+        // dropped creature's name that the player book's pack says) is no name of the later book: it is left off, and the name's other words stay reserved.
+        // For a later book (one with an earlier pack), a form this book's common-word list holds is an ordinary word of the book (the kind test), not a name: it is not reserved
+        // either. The first book keeps every removed name reserved, however often it writes it in lowercase.
+        var reserved = ReservedForms(redacted?.Names ?? Array.Empty<string>(), earlier, earlier.Count > 0 ? CommonWords(blocks, commonAfter).ToHashSet(StringComparer.Ordinal) : null);
         // The words a row takes out of a sentence are guarded in their other number too (a coined plural may turn up where its singular was cut), unless the book writes the form in lowercase often.
         // A form that an entry of the pack already says (an earlier chapter's) is not added: the word gate would stop that entry, and no entry may change for a form.
-        var forms = (redacted?.SpanWords ?? Array.Empty<string>()).Where(w => !exclude.Contains(w)).SelectMany(WordForms).Where(w => !exclude.Contains(w) && !PackSaysExactly(w, packDir));
+        var forms = (redacted?.SpanWords ?? Array.Empty<string>()).Where(w => !exclude.Contains(w)).SelectMany(WordForms).Where(w => !exclude.Contains(w) && !earlier.Contains(w) && !PackSaysExactly(w, packDir));
         words = words.Concat(reserved).Concat(forms).Distinct(StringComparer.Ordinal).OrderBy(w => w, StringComparer.Ordinal).ToList();
         return (words, candidates.Count - candidates.Count(w => words.Contains(w)));
     }

@@ -198,11 +198,14 @@ public sealed class ClassFeature
     /// <summary>For a creature's ability: interaction, defense or offense (where it stands in the stat block); null for a class feature.</summary>
     public string? Band { get; set; }
 
+    /// <summary>For a creature's ability that is a universal ability: the id of its <c>creature-ability</c> entry, or null.</summary>
+    public string? Ability { get; set; }
+
     public string Render() => ParsedEntry.RenderParts(Parts);
 }
 
-/// <summary>A feature row after redaction: what the pack file holds. A creature's ability also has its action cost, traits and band.</summary>
-public sealed record FinalFeature(string Name, int Level, string Description, List<string> Adds, string? Uses = null, string? Actions = null, List<string>? Traits = null, string? Band = null);
+/// <summary>A feature row after redaction: what the pack file holds. A creature's ability also has its action cost, traits, band and the universal ability it names.</summary>
+public sealed record FinalFeature(string Name, int Level, string Description, List<string> Adds, string? Uses = null, string? Actions = null, List<string>? Traits = null, string? Band = null, string? Ability = null);
 
 /// <summary>
 /// Stage 4. Reads the blocks of each taken range into entries: the header by the entry-header font, then the trait line, labelled fields and degree sections.

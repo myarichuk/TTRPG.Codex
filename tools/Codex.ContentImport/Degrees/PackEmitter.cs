@@ -86,7 +86,8 @@ public static class PackEmitter
                     properties.Append("    proficiency: ").Append(Scalar(e.Proficiency, 6)).Append('\n');
                 }
 
-                foreach (var x in e.Extracted)
+                // A field a row cut whole (a creature's family title, say) is left out, not written empty: the pack gates read no empty string.
+                foreach (var x in e.Extracted.Where(x => !string.IsNullOrWhiteSpace(x.Text)))
                 {
                     properties.Append("    ").Append(x.Label).Append(": ").Append(Scalar(x.Text, 6)).Append('\n');
                 }
@@ -122,6 +123,10 @@ public static class PackEmitter
                         }
 
                         properties.Append("        band: ").Append(Scalar(f.Band ?? throw new DegreesException($"Creature {e.Id}: its ability {f.Name} has no band."), 10)).Append('\n');
+                        if (f.Ability != null)
+                        {
+                            properties.Append("        ability: ").Append(Scalar(f.Ability, 10)).Append('\n');
+                        }
                     }
                 }
                 else if (e.Features.Count > 0)

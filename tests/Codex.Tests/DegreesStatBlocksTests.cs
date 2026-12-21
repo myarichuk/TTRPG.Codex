@@ -115,6 +115,60 @@ public class DegreesStatBlocksTests
         Assert.Equal(4, scan.ReadPast.Count);
     }
 
+    /// <summary>
+    /// The repairs of lines the page set otherwise: an ability whose icon is text and has no bold name, an affliction whose labels are bold runs and wrap to the next line (kept as labelled
+    /// parts of its ability, never new abilities), and a running page header at a line's end (taken off).
+    /// </summary>
+    [Fact]
+    public void AGlyphHeader_AnAffliction_AndARunningHeader_AreRepaired()
+    {
+        EntriesStage.TakeRepairs();
+        var lines = StatLines().ToList();
+        lines[10] = L("Speed 20 feet, fly 40 feet GLIMMERKIN", "Speed");
+        lines.Add(L("Zap Dash [1 action] The wisp darts 10 feet."));
+        lines.Add(L("Ember Pox (disease) Saving Throw DC 18 Fortitude; Onset 1 day; Stage 1 sickened 1 (1 day);", "Ember Pox", new List<string> { "Saving Throw", "Onset", "Stage 1" }));
+        lines.Add(L("Stage 2 sickened 2 (1 day)", "Stage 2", new List<string> { "Stage 2" }));
+
+        var wisp = Assert.Single(Run(Book(lines.ToArray())).Parsed);
+        var repairs = EntriesStage.TakeRepairs();
+
+        Assert.Equal(new[] { "Warm Glow", "Flicker", "Burst", "Zap Dash", "Ember Pox" }, wisp.Features.Select(f => f.Name));
+        Assert.Equal("one", wisp.Features[3].Actions);
+        var pox = wisp.Features[4];
+        Assert.Equal(new[] { "disease" }, pox.Traits);
+        Assert.Equal(new[] { "Saving Throw", "Onset", "Stage 1", "Stage 2" }, pox.Parts.Select(p => p.Label));
+        Assert.Equal("sickened 2 (1 day)", pox.Parts[3].Text);
+        Assert.Contains("{ type: fly, value: 40 }", Raw(wisp, "speeds"));
+        Assert.Equal(1, repairs.GetValueOrDefault("running page header taken off a stat line"));
+        Assert.Equal(1, repairs.GetValueOrDefault("ability header with its icon as text"));
+    }
+
+    /// <summary>An affliction run together in one unlabelled part is cut into its labelled parts; a lead label and a trait list the bold runs missed are read too.</summary>
+    [Fact]
+    public void AbilityParts_CutAnAffliction_AndReadALeadLabelAndATraitList()
+    {
+        var traits = new List<string>();
+        var parts = EntriesStage.AbilityParts(new List<LabelledText> { new("", "Saving Throw DC 18 Fortitude; Maximum Duration 4 rounds; Stage 1 2d6 fire damage (1 round); Stage 2 3d6 fire damage (1 round)") }, traits);
+        Assert.Equal(new[] { ("Saving Throw", "DC 18 Fortitude"), ("Maximum Duration", "4 rounds"), ("Stage 1", "2d6 fire damage (1 round)"), ("Stage 2", "3d6 fire damage (1 round)") },
+            parts.Select(p => (p.Label, p.Text)).ToArray());
+
+        var lead = EntriesStage.AbilityParts(new List<LabelledText> { new("", "(fire, mental) Trigger A foe glows") }, traits);
+        Assert.Equal(new[] { "fire", "mental" }, traits);
+        Assert.Equal(("Trigger", "A foe glows"), (lead[0].Label, lead[0].Text));
+
+        // A text that only mentions a stage, with no saving throw, stays one part.
+        Assert.Single(EntriesStage.AbilityParts(new List<LabelledText> { new("", "The wisp moves to stage 2 of its glow.") }, new List<string>()));
+    }
+
+    /// <summary>A pointer to a page or a sidebar of the book goes, as a whole parenthetical or as one part of it; each is counted for the row's pin.</summary>
+    [Theory]
+    [InlineData("The wisp glows (page 12).", "The wisp glows.")]
+    [InlineData("The wisp glows (see sidebar on page 12).", "The wisp glows.")]
+    [InlineData("The wisp glows (see sidebar).", "The wisp glows.")]
+    [InlineData("A lantern (6 doses, page 12) hangs.", "A lantern (6 doses) hangs.")]
+    [InlineData("A lantern (page 12; lit by fire) hangs.", "A lantern (lit by fire) hangs.")]
+    public void APagePointer_IsTakenOut(string text, string expected) => Assert.Equal(expected, EntriesStage.DropBookRefs(text));
+
     [Fact]
     public void FiveModifiers_FailTheRun()
     {
@@ -156,6 +210,7 @@ public class DegreesStatBlocksTests
             ["small"] = new() { new("traits", "") },
             ["elemental"] = new() { new("traits", "") },
             ["fire"] = new() { new("traits", "") },
+            ["grab"] = new() { new("creature-abilities", "") },
         };
 
         var counts = ImportPipeline.ResolveCreatures(parsed, other)!;
@@ -184,9 +239,10 @@ public class DegreesStatBlocksTests
     }
 
     [Fact]
-    public void ADropRowOnATraitACreatureUses_FailsTheRunAfterRedaction()
+    public void ADropRowOnATraitACreatureUses_TakesTheTraitOffTheCreatureAfterRedaction()
     {
-        // The trait comes from a glossary row of the same run; a drop row takes it out after the creature was resolved against it.
+        // The trait comes from a glossary row of the same run; a drop row takes it out after the creature was resolved against it. MC-2d: the creature keeps its stat block
+        // and loses the key (the drop rule: a trait that does not ship is no link), and the run counts it.
         var spine = new List<SpineNode>
         {
             new(0, "Book", new[] { "Book" }, 1, 2, false), new(1, "A", new[] { "Book", "A" }, 1, 1, false), new(1, "Traits", new[] { "Book", "Traits" }, 2, 2, false),
@@ -201,9 +257,10 @@ public class DegreesStatBlocksTests
         var none = RedactionTable.Parse("normalization: 2\nrows: []\n");
         var drop = RedactionTable.Parse($"normalization: 2\nrows:\n  - {{ book: mc, entry: elemental, field: name, span: {{ sha256: \"{SpanText.Sha256("Elemental")}\", length: 9 }}, action: drop-entry, reason: \"A test.\" }}\n");
 
-        Assert.Contains(ImportPipeline.Run(book, spine, rows, none, "mc", otherPack: other).Final, e => e.Type == "creature");
-        var ex = Assert.Throws<DegreesException>(() => ImportPipeline.Run(book, spine, rows, drop, "mc", otherPack: other));
-        Assert.Contains("trait elemental", ex.Message);
+        Assert.Contains("elemental", ImportPipeline.Run(book, spine, rows, none, "mc", otherPack: other).Final.Single(e => e.Type == "creature").Traits);
+        var dropped = ImportPipeline.Run(book, spine, rows, drop, "mc", otherPack: other);
+        Assert.DoesNotContain("elemental", dropped.Final.Single(e => e.Type == "creature").Traits);
+        Assert.Equal(1, dropped.Creatures!.TraitsStripped);
     }
 
     [Fact]
@@ -294,13 +351,55 @@ public class DegreesStatBlocksTests
         Assert.Throws<DegreesException>(() => ImportPipeline.OptionsFor(spine, TakeList.Parse(string.Format(LetterRow, "pageGutters: [240, 371], columns: 1, ")).Rows));
     }
 
-    private static Dictionary<string, List<OtherPackEntry>> Traits(params string[] keys) => keys.ToDictionary(k => k, _ => new List<OtherPackEntry> { new("traits", "") });
+    // The other pack also holds the universal ability the invented Strike's rider names (an approved creature's rider must resolve).
+    private static Dictionary<string, List<OtherPackEntry>> Traits(params string[] keys)
+    {
+        var other = keys.ToDictionary(k => k, _ => new List<OtherPackEntry> { new("traits", "") });
+        other["grab"] = new List<OtherPackEntry> { new("creature-abilities", "") };
+        return other;
+    }
+
+    /// <summary>A lowercase Strike rider that is the creature's own ability resolves as a capitalized one does; one that names no ability stays text; a capitalized one that names no ability fails.</summary>
+    [Theory]
+    [InlineData("burst", 1, false)]
+    [InlineData("lantern oil", 0, false)]
+    [InlineData("Zap", 1, true)]
+    public void AStrikeRider_ResolvesInEitherCase_OrStaysText_OrFails(string rider, int named, bool fails)
+    {
+        var lines = StatLines();
+        lines[11] = L($"Melee [one-action] spark +12 (agile, reach 10 feet), Damage 1d8+3 fire plus {rider}", "Melee");
+        var (parsed, _, _) = Run(Book(lines));
+        var other = Traits("small", "elemental", "fire");
+
+        if (fails)
+        {
+            Assert.Contains("rider", Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(parsed, other)).Message);
+            return;
+        }
+
+        Assert.Equal(named, ImportPipeline.ResolveCreatures(parsed, other)!.RidersNamed);
+    }
+
+    /// <summary>A trait a drop row removed leaves the creature's trait line; a trait that ships nowhere and no row removed fails an approved creature.</summary>
+    [Fact]
+    public void ATraitADropRowRemoved_IsTakenOff_AndAnyOtherUnresolvedTraitFails()
+    {
+        (ParsedEntry, FinalEntry) Pair() => (new ParsedEntry { Id = "ember-wisp", Type = "creature", Name = "Ember Wisp", Creature = new CreatureParts() },
+            new FinalEntry { Id = "ember-wisp", Type = "creature", Name = "Ember Wisp", Approved = true, Traits = new List<string> { "fire", "zorvane" } });
+        var other = Traits("fire");
+
+        var kept = Pair();
+        Assert.Equal(1, ImportPipeline.CheckCreatureLinks(new[] { kept }, other, new HashSet<string>(StringComparer.Ordinal) { "zorvane" }).TraitsStripped);
+        Assert.Equal(new[] { "fire" }, kept.Item2.Traits);
+
+        Assert.Contains("zorvane", Assert.Throws<DegreesException>(() => ImportPipeline.CheckCreatureLinks(new[] { Pair() }, other)).Message);
+    }
 
     [Fact]
     public void ATraitNoPackHolds_FailsTheResolution()
     {
         var (parsed, _, _) = Run(Book(StatLines()));
-        var other = new Dictionary<string, List<OtherPackEntry>> { ["small"] = new() { new("traits", "") } };
+        var other = new Dictionary<string, List<OtherPackEntry>> { ["small"] = new() { new("traits", "") }, ["grab"] = new() { new("creature-abilities", "") } };
         var ex = Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(parsed, other));
         Assert.Contains("trait", ex.Message);
     }

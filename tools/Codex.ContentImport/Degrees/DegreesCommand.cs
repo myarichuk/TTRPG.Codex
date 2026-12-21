@@ -206,13 +206,50 @@ public static class DegreesCommand
             var units = scans.SelectMany(s => s.Units).ToList();
             output.WriteLine($"statblocks ({range.First().Row.Chapter}): {units.Count} title lines = {units.Count(u => u.Tags.Count == 1)} trait lines = {result.Parsed.Count(e => e.RowNumber == range.Key && e.Type == "creature")} creatures; " +
                 $"{scans.Sum(s => s.Families)} family heading(s), {scans.Sum(s => s.Headings)} creature heading(s), {units.Count(u => u.Heading != null && EntriesStage.StatBlockName(u) != EntriesStage.TitleCaseOf(u.TitleName))} named by the plain half of their heading; " +
-                $"read past: {scans.Sum(s => s.Sidebars)} sidebar(s), {scans.Sum(s => s.ArtLabels)} art label(s), {scans.Sum(s => s.Subheadings)} lore sub-heading(s), {scans.Sum(s => s.Others)} item or hazard stat block(s)");
+                $"read past: {scans.Sum(s => s.Sidebars)} sidebar(s), {scans.Sum(s => s.ArtLabels)} art label(s), {scans.Sum(s => s.Subheadings)} lore sub-heading(s), {scans.Sum(s => s.Others)} item or hazard stat block(s), {scans.Sum(s => s.Orphans)} heading(s) with no stat block");
         }
 
         if (result.Creatures is { } cc)
         {
-            output.WriteLine($"creatures: {cc.StatBlocks} stat blocks; abilities {cc.Interaction} interaction, {cc.Defense} defense, {cc.Offense} offense; {cc.Strikes} Strikes; languages {cc.LanguagesKept} kept, {cc.LanguagesFiltered} filtered out, {cc.LanguageNotes} note(s) dropped; " +
-                $"spells {cc.SpellsLinked} linked, {cc.SpellsText} as text; {cc.WithDescription} with a description, {cc.WithoutDescription} without; {cc.UnapprovedMisses} trait or spell link(s) of unapproved creatures that a redaction row left pointing at nothing; {cc.BookRefs} book reference(s) taken out");
+            output.WriteLine($"creatures: {cc.StatBlocks} stat blocks; abilities {cc.Interaction} interaction, {cc.Defense} defense, {cc.Offense} offense ({cc.AbilitiesLinked} linked to a universal ability); {cc.Strikes} Strikes ({cc.RidersNamed} rider(s) naming an ability, {cc.RidersUnresolved} of unapproved creatures unresolved); languages {cc.LanguagesKept} kept, {cc.LanguagesFiltered} filtered out, {cc.LanguageNotes} note(s) dropped; " +
+                $"spells {cc.SpellsLinked} linked, {cc.SpellsText} as text; {cc.WithDescription} with a description, {cc.WithoutDescription} without ({cc.SettingDescriptions} of them taken off as mostly setting text; {cc.SettingSentencesCut} setting sentence(s) taken out of the others); {cc.UnapprovedMisses} spell link(s) of unapproved creatures that a redaction row left pointing at nothing; {cc.TraitsStripped} trait key(s) a row dropped taken off; {ImportPipeline.LastRespelled} spell link(s) moved to a renamed spell's id; {result.Parsed.Where(e => e.Creature != null).Sum(e => e.Creature!.PictureLabels)} picture label line(s) left out of stat lines; {cc.BookRefs} book reference(s) taken out; {ImportPipeline.LastOwnNamesSaid} coined name word(s) of ability text said by the shipped name; {result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Features).Count(f => f.BookName != null)} ability name(s) the row says in other words");
+            var loreDropped = EntriesStage.TakeLoreSkillsDropped();
+            // A reviewer's aid in the work folder only: the subjects of the Lore skills dropped because a denylist holds them.
+            WriteText(work, "lore-skills-dropped.txt", string.Concat(loreDropped.Select(s => s + "\n")));
+            output.WriteLine($"creature parts left out: {EntriesStage.TakePagePointersDropped()} page pointer(s) read as an ability's trait taken out; {loreDropped.Count} lore skill(s) of {loreDropped.Distinct(StringComparer.Ordinal).Count()} subject(s) whose subject a denylist holds dropped; {EntriesStage.TakeSensesDropped()} sense(s) whose name a denylist holds dropped");
+            var repairs = EntriesStage.TakeRepairs();
+            output.WriteLine("stat block repairs: " + (repairs.Count == 0 ? "none" : string.Join("; ", repairs.OrderBy(r => r.Key, StringComparer.Ordinal).Select(r => $"{r.Value} {r.Key}")))
+                + $"; {ImportPipeline.LastKindWordsSwallowed} kind word(s) after a coined name not said twice");
+            output.WriteLine($"level table: {cc.TableVerified} stat block(s) found under their own level, {cc.TableUnverified} not found under a level");
+            // Reviewer's aids in the work folder only: the stat blocks the level table did not confirm, and the links of unapproved creatures that point at nothing.
+            WriteText(work, "level-table-unverified.txt", string.Concat((ImportPipeline.LastUnverified ?? new List<string>()).Select(id => id + "\n")));
+            WriteText(work, "creature-misses.txt", string.Concat(ImportPipeline.LastMisses.Concat(ImportPipeline.LastRiders).Select(m => m + "\n")));
+            if (cc.Names is { } names)
+            {
+                output.WriteLine($"creature names: {names.Words} name word(s); {names.Kinds} written in lowercase {ImportPipeline.KindAfter} times or more, {names.Rare} fewer times, {names.Never} only in headings or at a sentence's start, {names.Failures.Count} only ever capitalized mid-sentence (review list); {names.FamiliesDropped} family title(s) left off ({names.FamilyWordsFailed} word(s) that are no kind)");
+                // A reviewer's aid in the work folder only: the creatures whose name has a word that is no kind, by id and the hash of the id, for the rename and drop rows.
+                WriteText(work, "creature-names-review.txt", string.Concat(names.Failures.Select(f => $"{f.EntryId} | {SpanText.Sha256(f.EntryId)} | {f.Word}\n")));
+            }
+
+            // A reviewer's aid in the work folder only: each creature ability's name with the hash a `featureNames` key of the statblocks row takes (so the take-list never holds the word).
+            // Every name is listed: an ability name is checked against the allowlist like prose, so any of its words may need a row.
+            WriteText(work, "creature-ability-names.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Features.Select(f => f.BookName ?? f.Name))
+                .Distinct(StringComparer.Ordinal)
+                .Select(n => $"{n} | {Denylist.Hash(n.ToLowerInvariant())}\n")));
+            // A reviewer's aid in the work folder only: the pieces of the creatures' ability texts (as spans.txt has them) that say a word a committed denylist holds, or a coined heading
+            // word of any creature of the run (a word of its title line or heading that its shipped name does not say), so the rows for them are written from the real span.
+            var deniedWords = Denylist.Embedded();
+            var creatureList = result.Parsed.Where(e => e.Type == "creature").ToList();
+            var coinedHeadingWords = creatureList.SelectMany(c => (c.Creature?.TableKeys ?? new List<string>()).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant())
+                .Where(w => w.Length > 1 && !PackWordCheck.Words(c.Name).Any(n => n.Equals(w, StringComparison.OrdinalIgnoreCase)))).ToHashSet(StringComparer.Ordinal);
+            WriteText(work, "creature-ability-flags.txt", string.Concat(creatureList.SelectMany(e => e.RedactionFields().Where(f => f.Key.StartsWith("feature:", StringComparison.Ordinal))
+                .SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value)).Select(p => (f.Key, Text: SpanText.Normalize(f.Value).Substring(p.Start, p.Length))))
+                .Select(x => (x.Key, x.Text, Hits: PackWordCheck.Words(x.Text).Select(w => w.ToLowerInvariant().TrimEnd('\'', '’')).Where(w => deniedWords.Contains(Denylist.Hash(w)) || coinedHeadingWords.Contains(w) || (w.EndsWith('s') && coinedHeadingWords.Contains(w[..^1]))).Distinct().ToList()))
+                .Where(x => x.Hits.Count > 0)
+                .Select(x => $"{e.Id} | {SpanText.Sha256(e.Id)} | {x.Key} | {SpanText.Sha256(x.Text)} | {x.Text.Length} | {string.Join(",", x.Hits)} | {x.Text}\n"))));
+            // A reviewer's aid in the work folder only: the name, family and description pieces of the creatures, as spans.txt has them.
+            WriteText(work, "creature-descriptions.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.RedactionFields().Where(f => f.Key is "name" or "family" or "description").SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value))
+                .Select((p, k) => $"{e.Id} | {SpanText.Sha256(e.Id)} | {f.Key} | {k} | {SpanText.Sha256(SpanText.Normalize(f.Value).Substring(p.Start, p.Length))} | {p.Length} | {SpanText.Normalize(f.Value).Substring(p.Start, p.Length)}\n")))));
         }
 
         if (result.Ranges.Any(r => r.Row.Parser == "actions"))
@@ -401,9 +438,17 @@ public static class DegreesCommand
         var redacted = ImportPipeline.RedactedWords(blocks, ranges, redactions, options.Book, spine, stable, options.Pack);
         var redactedPairs = ImportPipeline.RedactedPairs(blocks, ranges, redactions, options.Book, spine, stable);
         // The names this book's run ships (the approved entries, after the redaction rows renamed some) are left off the word and pair lists, as the titles are; a reserved name stays (ImportPipeline.ShippedNameTerms).
-        var shippedNames = ImportPipeline.Run(blocks, spine, rows, redactions, options.Book, stable).Final.Where(e => e.Approved).Select(e => e.Name).ToList();
-        var (shippedWords, shippedPairs) = ImportPipeline.ShippedNameTerms(shippedNames, redacted.Names, Waivers.EmbeddedCompounds());
-        var (words, excluded) = ImportPipeline.DenylistWords(blocks, ranges, Waivers.Embedded(), 3, planned, redacted, options.Pack, shippedWords);
+        // A monster book run resolves its creatures against the player book's pack, as `run` does.
+        var otherPack = options.Book == "mc" ? ImportPipeline.ReadOtherPack(options.Pack != null && Directory.Exists(Path.Combine(Path.GetFullPath(options.Pack), "..", "rules-core")) ? Path.Combine(Path.GetFullPath(options.Pack), "..", "rules-core") : PackEmitter.CommittedPackDir()) : null;
+        var run = ImportPipeline.Run(blocks, spine, rows, redactions, options.Book, stable, otherPack: otherPack);
+        // Only entry names count as shipped names: a creature's ability names passed no name gate, so they may not certify their own words (a coined term there stays on the lists).
+        var shippedNames = run.Final.Where(e => e.Approved).Select(e => e.Name).ToList();
+        // The creature text the run reads and then drops (setting descriptions, dropped creatures) is left-out text for both lists: the setting's names live there.
+        var dropped = run.DroppedText;
+        var (shippedWords, shippedPairs) = ImportPipeline.ShippedNameTerms(shippedNames, redacted.Names, Waivers.EmbeddedCompounds(), withForms: options.Book != "pc",
+            // A later book's shipped name keeps its pairs off the list unless a word of the pair is still reserved there (an ordinary word of a dropped name the book writes in lowercase often is not).
+            reservedForms: options.Book != "pc" ? ImportPipeline.ReservedForms(redacted.Names, ImportPipeline.EarlierPackWords(options.Pack), ImportPipeline.CommonWords(blocks).ToHashSet(StringComparer.Ordinal)) : null);
+        var (words, excluded) = ImportPipeline.DenylistWords(blocks, ranges, Waivers.Embedded(), 3, planned, redacted, options.Pack, shippedWords, dropped);
         var path = options.Out ?? Path.Combine(options.Work, Denylist.FileName("denylist", options.Book));
         if (options.Out == null)
         {
@@ -412,26 +457,28 @@ public static class DegreesCommand
         }
 
         // A waiver lifts a hash only when this book's own left-out text would hash the word without it, and never a reserved name (see ImportPipeline.LiftedWaivers).
-        var withoutWaivers = ImportPipeline.DenylistWords(blocks, ranges, new HashSet<string>(StringComparer.Ordinal), 3, planned, redacted, options.Pack).Words;
+        var withoutWaivers = ImportPipeline.DenylistWords(blocks, ranges, new HashSet<string>(StringComparer.Ordinal), 3, planned, redacted, options.Pack, droppedText: dropped).Words;
         var liftedWords = ImportPipeline.LiftedWaivers(Waivers.Embedded(), redacted.Names, withoutWaivers);
-        var liftedPairs = ImportPipeline.LiftedPairWaivers(Waivers.Embedded(), ImportPipeline.DenylistPairs(blocks, ranges, planned, words, new HashSet<string>(StringComparer.Ordinal), redactedPairs));
+        var liftedPairs = ImportPipeline.LiftedPairWaivers(Waivers.Embedded(), ImportPipeline.DenylistPairs(blocks, ranges, planned, words, new HashSet<string>(StringComparer.Ordinal), redactedPairs, packDir: options.Pack, droppedText: dropped));
         var phraseHashes = ImportPipeline.RedactedPhrases(blocks, ranges, redactions, options.Book, spine, stable).Select(Denylist.PhraseHash)
             // The multi-word names a row takes out of a sentence are listed on the row as hashes (never words).
             .Concat(redactions.Rows.Where(r => r.Book == null || r.Book == options.Book).SelectMany(r => r.Phrases))
             .Distinct(StringComparer.Ordinal).OrderBy(h => h, StringComparer.Ordinal).ToList();
-        var pairs = ImportPipeline.DenylistPairs(blocks, ranges, planned, words, Waivers.Embedded(), redactedPairs, shippedPairs);
+        var pairs = ImportPipeline.DenylistPairs(blocks, ranges, planned, words, Waivers.Embedded(), redactedPairs, shippedPairs, options.Pack, dropped);
         var common = ImportPipeline.CommonWords(blocks);
         var openers = ImportPipeline.OpenerWords(blocks, ranges);
         var hashes = new BookHashes(options.Book)
         {
             Words = words.Select(Denylist.Hash).ToList(),
             LiftedWords = liftedWords,
-            NeverDropped = ImportPipeline.NeverDropped(redacted, ImportPipeline.DenylistExclusions(blocks, ranges, Waivers.Embedded(), 3, shippedWords), options.Pack),
+            NeverDropped = ImportPipeline.NeverDropped(redacted, ImportPipeline.DenylistExclusions(blocks, ranges, Waivers.Embedded(), 3, shippedWords), options.Pack,
+                // The common-word filter on reserved names is a later book's rule (as in DenylistWords); the player book keeps every removed name reserved.
+                options.Book != "pc" ? ImportPipeline.CommonWords(blocks).ToHashSet(StringComparer.Ordinal) : null),
             Pairs = pairs,
             LiftedPairs = liftedPairs,
             // A fresh review counts a gone pair as waived when a named pair waiver hashes to it, whether or not the left-out text still makes it (a pair that a taken range has since said is no longer made, and a person has named it).
             NamedPairs = liftedPairs.Concat(Waivers.Embedded().Where(w => w.Contains(' ')).Select(Denylist.Hash)).Distinct(StringComparer.Ordinal).ToList(),
-            ExplainedPairs = ImportPipeline.ExplainedPairs(blocks, ranges, planned, words, shippedPairs),
+            ExplainedPairs = ImportPipeline.ExplainedPairs(blocks, ranges, planned, words, shippedPairs, options.Pack, dropped),
             RetiredPairs = Waivers.EmbeddedRetired(),
             Common = Denylist.Format(common.Concat(openers).Concat(Waivers.Embedded())).Split('\n', StringSplitOptions.RemoveEmptyEntries),
             Phrases = phraseHashes,
@@ -452,15 +499,48 @@ public static class DegreesCommand
             var deny = Denylist.Embedded();
             var denyPairs = Denylist.EmbeddedPairs();
             var hits = new List<string>();
+            // Which committed file (beside the list this run writes) holds each hit, so a reviewer knows whose list it is.
+            var dataFolder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+            var byFile = Directory.GetFiles(dataFolder, "degrees-*.sha256").Where(f => Path.GetFileName(f).StartsWith("degrees-denylist", StringComparison.Ordinal) || Path.GetFileName(f).StartsWith("degrees-pairs", StringComparison.Ordinal)
+                    // The common lists too: a hit whose book writes it in lowercase often passes the kind test.
+                    || Path.GetFileName(f).StartsWith("degrees-common", StringComparison.Ordinal))
+                .OrderBy(f => f, StringComparer.Ordinal).Select(f => (Name: Path.GetFileName(f), Hashes: ReadHashes(f))).ToList();
+            string Holders(string hash) => string.Join(",", byFile.Where(f => f.Hashes.Contains(hash)).Select(f => f.Name));
             foreach (var file in Directory.GetFiles(packsRoot, "*.yaml", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) is not ("manifest.yaml" or PackEmitter.ReportFile)).OrderBy(f => f, StringComparer.Ordinal))
             {
                 var fileWords = PackWordCheck.Words(File.ReadAllText(file)).Select(w => w.ToLowerInvariant()).ToList();
                 var name = Path.GetRelativePath(packsRoot, file);
-                hits.AddRange(fileWords.Distinct().Where(w => deny.Contains(Denylist.Hash(w))).Select(w => $"{name} | word | {w}"));
-                hits.AddRange(PackWordCheck.CapitalPairs(File.ReadAllText(file)).Distinct().Where(p => denyPairs.Contains(Denylist.PairHash(p.First, p.Second))).Select(p => $"{name} | pair | {p.First} {p.Second}"));
+                hits.AddRange(fileWords.Distinct().Where(w => deny.Contains(Denylist.Hash(w))).Select(w => $"{name} | word | {w} | {Holders(Denylist.Hash(w))} | {Denylist.Hash(w)[..8]}"));
+                hits.AddRange(PackWordCheck.CapitalPairs(File.ReadAllText(file)).Distinct().Where(p => denyPairs.Contains(Denylist.PairHash(p.First, p.Second)))
+                    .Select(p => $"{name} | pair | {p.First} {p.Second} | {Holders(Denylist.PairHash(p.First, p.Second))} | {Denylist.PairHash(p.First, p.Second)[..8]}"));
             }
 
             WriteText(options.Work, "denylist-pack-hits.txt", string.Concat(hits.Select(h => h + "\n")));
+        }
+
+        if (options.Fresh)
+        {
+            // The reviewer sees, by hash only, which pairs a fresh run drops because an earlier book's pack says them (that book's own files still gate them).
+            var earlierPairs = ImportPipeline.EarlierPackPairs(options.Pack).Select(p => Denylist.PairHash(p.First, p.Second)).ToHashSet(StringComparer.Ordinal);
+            var next = pairs.ToHashSet(StringComparer.Ordinal);
+            var goneEarlier = ReadHashes(HashFilePaths(path, options.Book).Pairs).Where(h => !next.Contains(h) && earlierPairs.Contains(h)).OrderBy(h => h, StringComparer.Ordinal).ToList();
+            output.WriteLine($"fresh pairs: {goneEarlier.Count} pair(s) an earlier book's pack says would be dropped ({string.Join(", ", goneEarlier.Select(h => h[..8]))})");
+
+            // A reviewer's aid in the work folder only: each gone pair that nothing explains, with the places the book writes it (whether those lines are left out, and in a row's redacted pairs).
+            var unexplained = ReadHashes(HashFilePaths(path, options.Book).Pairs).Where(h => !next.Contains(h) && !hashes.ExplainedPairs.Contains(h) && !hashes.NamedPairs.Contains(h)).ToHashSet(StringComparer.Ordinal);
+            if (unexplained.Count > 0)
+            {
+                PathGuard.EnsureOutsideGitTree(options.Work, "--work");
+                Directory.CreateDirectory(options.Work);
+                var leftOutLines = ImportPipeline.LeftOutLines(blocks, ranges, planned).ToHashSet(StringComparer.Ordinal);
+                var rowPairs = redactedPairs.Select(p => Denylist.PairHash(p.First, p.Second)).ToHashSet(StringComparer.Ordinal);
+                var found = blocks.Blocks.SelectMany(b => b.Lines.Select(l => (b.Page, Line: l)))
+                    .SelectMany(x => PackWordCheck.CapitalPairs(x.Line).Select(p => (x.Page, x.Line, Hash: Denylist.PairHash(p.First, p.Second), Pair: p.First + " " + p.Second)))
+                    .Where(x => unexplained.Contains(x.Hash))
+                    .Select(x => $"{x.Hash[..8]} | {x.Pair} | page {x.Page} | left out: {leftOutLines.Contains(x.Line)} | row pair: {rowPairs.Contains(x.Hash)} | {x.Line}\n");
+                WriteText(options.Work, "fresh-unexplained-pairs.txt", string.Concat(found) + string.Concat(unexplained.Select(h => $"{h[..8]} | row pair: {rowPairs.Contains(h)}\n")));
+                output.WriteLine($"fresh pairs: {unexplained.Count} pair(s) nothing explains; see fresh-unexplained-pairs.txt in {options.Work}");
+            }
         }
 
         var totals = WriteBookHashes(path, hashes, options.Fresh, output);

@@ -475,7 +475,7 @@ entityTypes:
       - { key: wis, label: Wisdom,       type: Number, category: Attribute modifiers }
       - { key: cha, label: Charisma,     type: Number, category: Attribute modifiers }
       - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike: name, bonus, range (melee or ranged), damage, traits (a list of trait keys; range and reach are written there) and riders (a list of what the hit adds besides its damage)." }
-      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability: name, description, actions (one, two, three, reaction, free, or a range such as one-three), traits (a list of trait keys) and band (interaction, defense or offense; empty: offense)." }
+      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability: name, description, actions (one, two, three, reaction, free, or a range such as one-three), traits (a list of trait keys), band (interaction, defense or offense; empty: offense) and ability (the id of the creature-ability entry a universal ability names; empty: none)." }
     attributeProperties: { str: str, dex: dex, con: con, int: int, wis: wis, cha: cha }
 
 # Spending a hero point to roll a check again (hero-points): the second result must be used (keep: new), and the rule counts it as a fortune effect,
