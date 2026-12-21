@@ -5,6 +5,18 @@
   description: "Sometimes you might need to customize a creature based on the needs of your story or the narrative circumstances as your story unfolds. This section guides you through some basic strategies you can use to adjust creatures. It includes quick adjustments you can make to a creature to alter its level. You might also need to adjust a creature's languages or gear, or know its proficiency ranks in skills or Perception."
   properties:
     category: "Creatures"
+- id: "bulwark-variants"
+  name: "Bulwark Variants"
+  source: "mc > Monsters > S"
+  description: |-
+    Immense stone bulwarks reside in some ancient ruins, survivors from timelost civilizations bent on carrying out orders from long-gone masters. These bulwarks are level 15 or higher, and most are Gargantuan. Because their size is so great and the structures they dwell in so dilapidated, the awakening of such stone bulwarks can cause surrounding structures to collapse, ancient foundations to buckle, and ceilings to come crashing down. They can attack with wide, sweeping strikes capable of knocking down multiple targets at once. Snake- or hydra-shaped bulwarks are variants first created by serpentfolk artisans. They have Gas Breath, but lack binding stone and Inexorable March.
+    **Gas Breath.** [2 actions] (earth, incapacitation, primal) The bulwark breathes a 60-foot cone of green gas. Each creature in the area must attempt a DC 34 Fortitude save. The bulwark can't use Gas Breath again for 1d4 rounds.
+    **Critical Success.** The creature is unaffected.
+    **Success.** The creature's body hardens, causing it to become slowed 1 for 1 round.
+    **Failure.** The creature becomes petrified for 1 minute. It can attempt a new save at the end of each of its turns.
+    **Critical Failure.** The creature becomes petrified permanently.
+  properties:
+    category: "Creatures"
 - id: "combat-power"
   name: "Combat Power"
   source: "mc > Introduction > Adjusting Creatures > Combat Power"
@@ -87,10 +99,48 @@
     **Siphon Life.** A lich's form draws forth life from those who come into contact with it. When the lich damages a living creature with an unarmed attack, the lich gains 5 temporary Hit Points and the creature must succeed at a Fortitude save against the lich's spell DC - 2 or become drained 1. If the lich is grabbed or restrained at the start of its turn, each creature grabbing or restraining it must succeed at a Fortitude save or become drained 1. If the lich siphons a creature's life again, the drained value increase by 1, to a maximum of drained 4.
     Alternate Abilities
     You can create a more unusual lich by substituting any one of the following abilities for frightful presence, siphon life, or Drain Soul Cage.
-    **Blasphemous Utterances.** (arcane, aura, mental) 10 feet. The lich is accompanied by a constant echo of blasphemous murmurs and tainted whispers. A creature in the aura takes a -2 circumstance penalty to saves against mental effects and can't take actions that have the concentrate trait unless they succeed at a DC 10 flat check. On a failure, the action is disrupted.
+    **Blasphemous Utterances.** (arcane, aura, mental) 10 feet. The lich is accompanied by a constant echo of tainted whispers. A creature in the aura takes a -2 circumstance penalty to saves against mental effects and can't take actions that have the concentrate trait unless they succeed at a DC 10 flat check. On a failure, the action is disrupted.
     **Cold Beyond Cold.** The lich's hand Strike deals cold damage instead of void and the target is slowed 2. A successful Fortitude save reduces this to slowed 1 (or negates it on a critical success).
     **Dark Deliverance.** The lich has resistance equal to their level to vitality.
     **Void Shroud.** (aura, death) 30 feet. The lich is surrounded by an aura of death, drawing forth souls to be consumed by the lich's constant hunger. Living creatures in the emanation take a -2 status penalty to saves against fear and death effects. In addition, any creature that starts its turn in the area gains the doomed 1 condition unless it succeeds at a Will save against the lich's spell DC - 4.
+  properties:
+    category: "Creatures"
+- id: "creating-a-vampire"
+  name: "Creating a Vampire"
+  source: "mc > Monsters > V"
+  description: |-
+    You can turn an existing living creature into a vampire using the following steps. Increase the creature's level by 1 and change its statistics as follows.
+    • It gains the undead and vampire traits, and usually the unholy trait.
+    • Increase AC, attack bonuses, DCs, saving throws, and skill modifiers by 1.
+    • Increase its damage with Strikes and other offensive abilities by 1. If an ability can be used only a limited or infrequent number of times (such as a dragon's breath), increase the damage by 2 instead.
+    • Reduce its HP.
+    • The vampire gains fast healing and resistance to physical damage (except silver). These abilities are the reason the vampire has fewer Hit Points.
+    Basic Vampire Abilities
+    All vampires gain the following abilities. If the base creature has any abilities that specifically come from it being a living creature, it loses them. It also loses any traits that represented its life as a living creature, such as human and humanoid. You might also need to adjust abilities that conflict with the vampire's theme, such as powers that rely on sunlight or which assume the presence of vitality.
+    **Darkvision.**
+    **Void Healing.**
+    **Immunities.** death effects, disease, paralyzed, poison, sleep
+    **Coffin Restoration.** (divine, void) Unlike other undead, a vampire isn't destroyed at 0 HP. Instead, they fall unconscious. If their body rests in their coffin for 1 hour, the vampire gains 1 HP, after which their fast healing begins to function normally.
+    **Vampire Vulnerabilities.** All vampires possess the following vulnerabilities.
+    - **Compulsions.** Vampires are creatures with strange and unknowable compulsions. A typical vampire can't voluntarily cross running water unless they're transported while they hide within their coffin, nor can they enter a private dwelling unless invited in by someone with the authority to do so. At your discretion, vampires might have different compulsions—a pirate vampire might not be able to set foot on solid ground without being invited, for example. The vampire can still be forced to do these things and might be able to overcome their compulsion just as they do their revulsion (see below).
+    - **Revulsion.** A vampire can't voluntarily come within 10 feet of brandished garlic or a brandished religious symbol of a deity with a holy sanctification option. To brandish garlic or a religious symbol, a creature must Interact to do so, and it remains brandished for 1 round (similar to Raising a Shield). If the vampire involuntarily comes within 10 feet of an object of their revulsion, they gain the fleeing condition, running from the object of their revulsion until they end an action beyond 10 feet. After 1 round of being exposed to the subject of their revulsion, a vampire can attempt a DC 25 Will save as a single action, which has the concentrate trait. On a success, they overcome their revulsions for 1d6 rounds (or 1 hour on a critical success).
+    - **Stake.** A wooden stake driven through a vampire's heart drops the vampire to 0 HP and prevents them from healing above 0 HP, even in their coffin. Staking a vampire requires 3 actions and works only if the vampire is unconscious. If the stake is removed, the vampire can heal above 0 HP again, and if they're in their coffin, the 1-hour rest period begins once the stake is removed. If the vampire's head is severed and anointed with holy water while the stake is in place, the vampire is destroyed.
+    - **Sunlight.** If exposed to direct sunlight, a vampire immediately becomes slowed 1. The slowed value increases by 1 each time the vampire ends their turn in sunlight, and the condition ends when they're no longer in sunlight. If the vampire loses all their actions in this way, they're destroyed. Due to their supernatural aversion to light, vampires don't cast shadows or show a reflection in mirrors.
+    **Climb Speed.** Vampires gain a climb Speed equal to their land Speed.
+    **Claws.** If the creature had hands, their fingernails thicken and grow, granting them an unarmed claw Strike that deals slashing damage and has the agile trait. If the monster had any agile attacks, the damage dealt by their claws should be roughly the same as the damage dealt by those attacks. If they had only non-agile attacks, their claws should deal three-quarters that damage.
+    **Drink Blood.** [1 action] (divine) Requirements A grabbed, paralyzed, restrained, unconscious, or willing creature is within the vampire's reach; Effect The vampire sinks their fangs into that creature to drink their blood. This requires an Athletics check against the victim's Fortitude DC if the victim is grabbed and is automatic for any of the other conditions. The victim is drained 1 and the vampire regains HP equal to 10% of their maximum HP, gaining any excess HP as temporary HP. Drinking Blood from a creature that's already drained doesn't restore any HP to the vampire but increases the victim's drained value by 1, killing the victim when it reaches drained 5. A vampire can also consume blood that's been emptied into a vessel for sustenance, but they gain no HP from doing so. A victim's drained condition decreases by 1 per week. A blood transfusion, which requires a DC 20 Medicine check and sufficient blood or a blood donor, reduces the drain by 1 after 10 minutes.
+    **Grab.** The creature's claw attacks (or equivalent unarmed attacks) gain Grab.
+    True Vampire Abilities
+    Powerful vampires that can create and control vampires from their victims gain additional vampire abilities, as detailed below. A creature below level 5 is not a significant enough creature to become a true vampire—you should instead simply make such a creature into a regular vampire servitor or rebuild the creature so that it's at least level 5 before becoming a true vampire.
+    **Resistances.** The vampire resists all physical damage except magical silver.
+    **Create Servitor.** (divine, downtime) If a creature dies after being reduced to 0 HP by Drink Blood, the vampire can turn this victim into a vampire servitor by donating some of their own blood to the victim and burying the victim in earth for 3 nights. A vampiric servitor is compelled to obey its creator, but if a vampire controls too many vampiric servitors at once (as determined by the GM), or if the servitor is a higher level than the vampire that created it, strong-willed servitors can free themselves by succeeding at a Will saving throw against the vampire's Will DC.
+    **Mist Escape.** [free action] Trigger The vampire is reduced to 0 HP; Effect The vampire uses Turn to Mist. They can take move actions to move toward their coffin even though they're at 0 HP. While at 0 HP in this form, the vampire is unaffected by further damage. They automatically return to their corporeal form, unconscious, if they reach their coffin or after 2 hours, whichever comes first.
+    **Change Shape.** [1 action] (concentrate, divine, polymorph) The vampire transforms into one of their animal forms or back into their normal form. Most vampires can turn into a bat, but some can turn into a different creature, such as a rat or a wolf. Use the options in the aerial form and animal form spells as guidelines.
+    - **Bat.** The vampire changes into a bat swarm or giant bat. They gain echolocation 40 feet, a land Speed of 20 feet and a fly Speed of 30 feet, and a fangs Strike with the same attack bonus as their highest melee attack. These fangs deal the same amount of damage as the vampire's claws but deal piercing damage rather than slashing damage.
+    **Children of the Night.** (divine, mental) The vampire's presence brings forth creatures of the night to do the master's bidding. These typically include rat swarms, bat swarms, and wolves but can include other creatures. The vampire can give telepathic orders to these creatures as long as they're within 100 feet, but they can't communicate back.
+    **Dominate.** [2 actions] (divine, incapacitation, mental, visual) The vampire can cast dominate at will as a divine innate spell. Casting it requires staring into the target's eyes, giving the spell the visual trait. The save DC uses the high spell DC of the vampire's level, and a creature that succeeds is temporarily immune to that vampire's Dominate for 24 hours. Fully destroying the vampire ends the domination, but merely reducing the vampire to 0 HP is insufficient to break the spell.
+    **Drink Blood.** As a typical vampire, but the victim is drained 2 instead of 1.
+    **Turn to Mist.** [1 action] (air, concentrate, divine, polymorph) The vampire turns into a cloud of vapor, as the vapor form spell, or back to their normal form. The vampire loses fast healing while turned to mist. The vampire can remain in this form indefinitely.
   properties:
     category: "Creatures"
 - id: "creating-ghouls"
@@ -114,6 +164,29 @@
     **Forbidden Cravings.** (curse) Saving Throw Will, using the high spell DC for the ghoul's level; Stage 1 carrier with no ill effects (1 day); Stage 2 2d6 void damage and the target is sickened 1 until it consumes raw meat (1 day); Stage 3 as stage 2; Stage 4 as stage 2 unless the target has consumed raw meat in the past 24 hours, then it takes 4d6 void damage and is sickened 2 until it consumes raw meat; Stage 5 if the creature has eaten raw meat in the past 24 hours, it dies and rises as a ghoul, if not, it returns to stage 4
     **Grave Knowledge.** (occult) Frequency once per hour; Effect The ghoul calls upon knowledge it retains from one creature it has consumed in the past 7 days. The ghoul attempts a skill check using a skill in which the consumed creature was trained (if it's unclear whether the creature was trained, the GM decides). The ghoul is treated as trained and uses the high skill modifier for the ghoul's level. This takes the same amount of actions or time as usual for the check. The ghoul can instead automatically learn something specific known by a creature it consumed in the last 7 days, like the location of a hidden treasure or the name of a loved one. The ghoul can do this only once for a given creature, no matter how much of its flesh the ghoul consumed.
     **Swift Leap.** [1 action] (move) The ghoul jumps up to half its Speed. This movement doesn't trigger reactions.
+  properties:
+    category: "Creatures"
+- id: "creating-werecreatures"
+  name: "Creating Werecreatures"
+  source: "mc > Monsters > W"
+  description: |-
+    You can either create a werecreature using the creature-building rules, or you can turn an existing, living humanoid into a werecreature by completing the following steps. The latter is an excellent choice for a recurring NPC who becomes a werecreature during a campaign. These changes reflect a werecreature in its hybrid form. Increase the creature's level by 1 and change its statistics as follows.
+    • It gains the beast and werecreature traits.
+    • Increase its size by one category if the animal is a larger size than the base humanoid.
+    • Increase its AC, attack bonuses, DCs, saving throws, and skill modifiers by 1.
+    • Increase its damage with Strikes and other offensive abilities by 1. If the werecreature is limited in how often it can use an ability (such as magical breath), increase the damage by 2 instead.
+    • Increase its HP. This HP increase is more than typical in order to compensate for the creature's weakness to silver.
+    • The creature gains weakness to silver.
+    Werecreature Abilities
+    All werecreatures gain the following abilities, some of which match an ability of the animal the werecreature transforms into. You might also need to adjust some abilities that conflict with the theme of the werecreature.
+    **Senses.** The werecreature gains all the senses of the animal.
+    **Animal Empathy.** The werecreature can ask questions of, receive answers from, and use the Diplomacy skill with animals of its general kind.
+    **Claws.** The werecreature gains a claw Strike (an agile unarmed attack that deals slashing damage). If it had any agile attacks, the damage dealt by its claws should be roughly the same as the damage dealt by those attacks. If it had only non-agile attacks, its claws should deal three-quarters that damage.
+    **Jaws.** The creature gains a jaws Strike (an unarmed attack that deals piercing damage) that inflicts its curse of the werecreature. If it had any non-agile attacks, the damage dealt by its jaws should be roughly the same as the damage dealt by those attacks. If it had only agile attacks, its jaws should deal one-third more damage.
+    **Change Shape.** [1 action] (concentrate, polymorph, primal) The werecreature changes into its humanoid, hybrid, or animal shape. Each shape has a specific, persistent appearance. A true werecreature's natural form is its hybrid shape. In humanoid shape, the werecreature uses its original humanoid size, loses its jaws and claws Strikes, and gains a melee fist Strike that deals bludgeoning damage equal to the slashing damage dealt by its claw. In animal shape, its Speed and size change to that of the animal, it gains any special Strike effects of the animal that it didn't already have (such as Grab), and it loses its weapon Strikes.
+    **Curse of the Werecreature.** (curse, primal) This curse affects only humanoids.
+    **Saving Throw.** Fortitude DC is the moderate spell DC for the werecreature's new level. On each full moon, the cursed creature must succeed at another Fortitude save or turn into the same kind of werecreature until dawn. The creature is under the GM's control and goes on a rampage for half the night before falling unconscious until dawn.
+    **Moon Frenzy.** (polymorph, primal) When a full moon appears in the night sky, the werecreature must enter hybrid form, can't Change Shape thereafter, becomes one size larger, increases its reach by 5 feet, and increases the damage of its jaws by 2. When the moon sets or the sun rises, the werecreature returns to humanoid form and is fatigued for 2d4 hours.
   properties:
     category: "Creatures"
 - id: "creature-gear"
@@ -205,6 +278,52 @@
   description: "Whether it's an adversary or a potential ally, a creature might have a very different worldview than the PCs. When roleplaying creatures, think about how they experience the world differently due to their senses, physiology, and habitat. Each creature entry in this book gives you some context about the creature's worldview, motivations, ecology, and societies. Many sections have sidebars that provide relevant facts about creatures. You can use the information in each creature entry as cues on how to roleplay the creature in and out of combat. These cues can be as simple as a difference in idioms (perhaps saying \"in the other tentacle\" rather than \"on the other hand\") and as complex as determining the motivations, hopes, and dreams for an individual creature. Understanding a creature you're playing also informs what tactics it uses, as well as whether it's willing to surrender or flee when losing a fight."
   properties:
     category: "Creatures"
+- id: "sinspawn-sins"
+  name: "Sinspawn Sins"
+  source: "mc > Monsters > S"
+  description: |-
+    At a sinspawn's creation, it becomes associated with one of the seven primary sins: envy, gluttony, greed, lust, pride, sloth, or wrath. A sinspawn's sin cannot be changed. Each sin grants the sinspawn associated with it additional benefits and abilities beyond those described by the sinspawn stat block, as detailed below.
+    Envy variant
+    An envy variant has Deception +7 and typically carries a halberd. They tend to be shorter and thinner than other sinspawn.
+    **Melee.** [1 action] halberd +10 (reach 10 feet, versatile S), Damage 1d10+4 piercing
+    **Sinful Bite.** Creatures that critically fail their saves against an envy variant's sinful bite are enfeebled 2 for 1 minute.
+    Gluttony variant
+    A gluttony variant has Survival +10 and usually carries a scythe. They are corpulent, hardy, and strong.
+    **Melee.** [1 action] scythe +10 (deadly d10, trip), Damage 1d10+4 slashing
+    **Sinful Bite.** Creatures that critically fail their saves against a gluttony variant's sinful bite are drained 1.
+    Greed variant
+    A greed variant has Thievery +9 and typically wields a glaive. They are the tallest of sinspawn, often 7 feet in height, and with gold-tinged veins.
+    **Melee.** [1 action] glaive +10 (deadly d8, forceful, reach 10 feet), Damage 1d8+4 slashing
+    **Sinful Bite.** Creatures that critically fail their saves against a greed variant's sinful bite are clumsy 2 for 1 minute.
+    Lust variant
+    A lust variant has Diplomacy +7 and usually carries a guisarme. They move gracefully, but have hideous faces.
+    **Melee.** [1 action] guisarme +10 (reach 10 feet, trip), Damage 1d10+4 slashing
+    **Sinful Bite.** Creatures that critically fail their saves against a lust variant's sinful bite are stupefied 2 for 1 minute.
+    Pride variant
+    A pride variant has Intimidation +7 and often wields a maul. They are nearly skeletal in their gauntness, and often seek out fine clothes or jewelry to wear, taking pleasure in appearing elegant and regal.
+    **Melee.** [1 action] maul +10 (shove), Damage 1d12+4 bludgeoning
+    **Sinful Bite.** Creatures that critically fail their saves against a pride variant's sinful bite are clumsy 1 and enfeebled 1 for 1 minute.
+    Sloth variant
+    A sloth variant has Society +6 and usually carries a longspear. Thick rolls of excess skin drape the sloth variant's hunched frame.
+    **Melee.** [1 action] longspear +10 (reach 10 feet), Damage 1d8+4 piercing
+    **Sinful Bite.** Creatures that critically fail their saves against a sloth variant's sinful bite take a -10-foot status penalty to their Speeds for 1 minute.
+    Wrath variant
+    The most commonly encountered of the sinspawn, a wrath variant has Athletics +12 and typically wields a ranseur. These sinspawn are the most muscular of their kind.
+    **Melee.** [1 action] ranseur +10 (disarm, reach 10 feet), Damage 1d10+4 piercing
+    **Sinful Bite.** Creatures that critically fail their saves against a wrath variant's sinful bite are drained 1 as well as enfeebled 1 for 1 minute.
+  properties:
+    category: "Creatures"
+- id: "skeleton-abilities"
+  name: "Skeleton Abilities"
+  source: "mc > Monsters > S"
+  description: |-
+    Most skeletons have one of these abilities. If you give a skeleton more, you might want to increase its level and adjust its statistics.
+    **Bloody.** A coating of blood gives the skeleton fast healing equal to its level.
+    **Collapse.** [reaction] Trigger The skeleton is critically hit; Effect The skeleton collapses into a pile of bones and the attack deals only normal damage. The skeleton can re-form in a standing position as an action, but until it does, it is immobilized and off-guard.
+    **Explosive Death.** When the skeleton is destroyed, its bones shatter and explode. Adjacent creatures take 1d6 slashing damage per 2 levels (minimum 1d6) with a basic Reflex save against the moderate spell DC for the skeleton's level.
+    **Screaming Skull.** [2 actions] (auditory, emotion, fear, mental) The skeleton removes its skull and throws it, making a jaws attack with a range of 20 feet. It then attempts to Demoralize each foe within 10 feet of the target. The head bounces, rolls, or even flies back, returning to the skeleton at the start of its next turn. The skeleton is blind until then.
+  properties:
+    category: "Creatures"
 - id: "skills-perception-and-proficiency"
   name: "Skills, Perception, and Proficiency"
   source: "mc > Introduction > Adjusting Creatures > Skills, Perception, and Proficiency"
@@ -233,5 +352,17 @@
     3-5 -15
     6-20 -20
     21+ -30
+  properties:
+    category: "Creatures"
+- id: "zombie-abilities"
+  name: "Zombie Abilities"
+  source: "mc > Monsters > Z"
+  description: |-
+    You can modify zombies with the following zombie abilities. Most zombies have one of these abilities; if you give a zombie more, you might want to increase its level and adjust its statistics.
+    **Disgusting Pustules.** (disease) The zombie is covered in pustules that rupture when it takes any piercing damage or any critical hit. Adjacent creatures are hit with vile fluid, causing them to become sickened 1 unless they succeed at a Fortitude save against the moderate spell DC for the zombie's level.
+    **Feast.** [2 actions] (manipulate) If the zombie is adjacent to a restrained or unconscious creature, or a corpse that died in the past hour, the zombie can feast upon its flesh. This restores an amount of Hit Points equal to the zombie's level. If the creature is alive, the zombie deals damage equal to its jaws, fist, or claw damage.
+    **Plague-Ridden.** (disease) The zombie carries a plague that can create more of its own kind. This functions as the plague zombie's zombie rot, except at stage 5, the victim rises as another of the zombie's type, rather than a plague zombie. Use the high spell DC for the zombie's level.
+    **Rotting Aura.** (aura, disease, void) The zombie emits an aura of rot and disease that causes wounds to fester. Any living creature that starts its turn within 10 feet of the zombie and is not at full Hit Points takes 1d6 void damage. This damage increases by 1d6 for every 6 levels the zombie has.
+    **Unkillable.** This zombie is nigh unkillable. The zombie loses its weakness to slashing and gains resistance against all damage equal to its level (minimum 3), and it gains weakness equal to twice its level (minimum 6) to critical hits. Increase the zombie's level by 1 if you give it this ability.
   properties:
     category: "Creatures"

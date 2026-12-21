@@ -202,7 +202,7 @@ public static class DegreesCommand
         }
         foreach (var range in result.Ranges.Where(r => r.Row.Parser == "statblocks").GroupBy(r => r.RowNumber))
         {
-            var scans = range.Select(r => EntriesStage.ScanStatBlocks(r.BlocksIn(blocks))).ToList();
+            var scans = range.Select(r => EntriesStage.ScanStatBlocks(r.BlocksIn(blocks), r.Row.TemplateHeadings)).ToList();
             var units = scans.SelectMany(s => s.Units).ToList();
             output.WriteLine($"statblocks ({range.First().Row.Chapter}): {units.Count} title lines = {units.Count(u => u.Tags.Count == 1)} trait lines = {result.Parsed.Count(e => e.RowNumber == range.Key && e.Type == "creature")} creatures; " +
                 $"{scans.Sum(s => s.Families)} family heading(s), {scans.Sum(s => s.Headings)} creature heading(s), {units.Count(u => u.Heading != null && EntriesStage.StatBlockName(u) != EntriesStage.TitleCaseOf(u.TitleName))} named by the plain half of their heading; " +
@@ -213,7 +213,7 @@ public static class DegreesCommand
         if (result.Creatures is { } cc)
         {
             output.WriteLine($"creatures: {cc.StatBlocks} stat blocks; abilities {cc.Interaction} interaction, {cc.Defense} defense, {cc.Offense} offense ({cc.AbilitiesLinked} linked to a universal ability); {cc.Strikes} Strikes ({cc.RidersNamed} rider(s) naming an ability, {cc.RidersUnresolved} of unapproved creatures unresolved); languages {cc.LanguagesKept} kept, {cc.LanguagesFiltered} filtered out, {cc.LanguageNotes} note(s) dropped; " +
-                $"spells {cc.SpellsLinked} linked, {cc.SpellsText} as text; {cc.WithDescription} with a description, {cc.WithoutDescription} without ({cc.SettingDescriptions} of them taken off as mostly setting text; {cc.SettingSentencesCut} setting sentence(s) taken out of the others); {cc.UnapprovedMisses} spell link(s) of unapproved creatures that a redaction row left pointing at nothing; {cc.TraitsStripped} trait key(s) a row dropped taken off; {cc.TemplateTraitsStripped} trait key(s) no glossary defines that a template of the row grants taken off; {ImportPipeline.LastRespelled} spell link(s) moved to a renamed spell's id; {result.Parsed.Where(e => e.Creature != null).Sum(e => e.Creature!.PictureLabels)} picture label line(s) left out of stat lines; {cc.BookRefs} book reference(s) taken out; {ImportPipeline.LastOwnNamesSaid} coined name word(s) of ability text said by the shipped name; {result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Features).Count(f => f.BookName != null)} ability name(s) the row says in other words");
+                $"spells {cc.SpellsLinked} linked, {cc.SpellsText} as text; {cc.WithDescription} with a description, {cc.WithoutDescription} without ({cc.SettingDescriptions} of them taken off as mostly setting text; {cc.SettingSentencesCut} setting sentence(s) taken out of the others); {cc.UnapprovedMisses} spell link(s) of unapproved creatures that a redaction row left pointing at nothing; {cc.TraitsStripped} trait key(s) a row dropped taken off; {ImportPipeline.LastUnknownTraitsDropped} stat block(s) with a trait no glossary defines dropped by a row; {cc.TemplateTraitsStripped} trait key(s) no glossary defines that a template of the row grants taken off; {ImportPipeline.LastRespelled} spell link(s) moved to a renamed spell's id; {result.Parsed.Where(e => e.Creature != null).Sum(e => e.Creature!.PictureLabels)} picture label line(s) left out of stat lines; {cc.BookRefs} book reference(s) taken out; {ImportPipeline.LastOwnNamesSaid} coined name word(s) of ability text said by the shipped name; {result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Features).Count(f => f.BookName != null)} ability name(s) the row says in other words");
             var loreDropped = EntriesStage.TakeLoreSkillsDropped();
             // A reviewer's aid in the work folder only: the subjects of the Lore skills dropped because a denylist holds them.
             WriteText(work, "lore-skills-dropped.txt", string.Concat(loreDropped.Select(s => s + "\n")));
@@ -237,10 +237,15 @@ public static class DegreesCommand
             WriteText(work, "creature-ability-names.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Features.Select(f => f.BookName ?? f.Name))
                 .Distinct(StringComparer.Ordinal)
                 .Select(n => $"{n} | {Denylist.Hash(n.ToLowerInvariant())}\n")));
+            // The same for each Strike's name (a `featureNames` key renames a Strike named for a coined weapon too).
+            WriteText(work, "creature-strike-names.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.Raw.Where(r => r.Label == "strikes"))
+                .SelectMany(r => System.Text.RegularExpressions.Regex.Matches(r.Text, @"\{ name: ""(?<name>[^""]+)""").Select(m => m.Groups["name"].Value))
+                .Distinct(StringComparer.Ordinal)
+                .Select(n => $"{n} | {Denylist.Hash(n.ToLowerInvariant())}\n")));
             // A reviewer's aid in the work folder only: the pieces of the creatures' ability texts (as spans.txt has them) that say a word a committed denylist holds, or a coined heading
             // word of any creature of the run (a word of its title line or heading that its shipped name does not say), so the rows for them are written from the real span.
             var deniedWords = Denylist.Embedded();
-            var creatureList = result.Parsed.Where(e => e.Type == "creature").ToList();
+            var creatureList = result.Parsed.Where(e => e.Type == "creature").OrderBy(e => e.Chapter, StringComparer.Ordinal).ToList();
             var coinedHeadingWords = creatureList.SelectMany(c => (c.Creature?.TableKeys ?? new List<string>()).SelectMany(PackWordCheck.Words).Select(w => w.ToLowerInvariant())
                 .Where(w => w.Length > 1 && !PackWordCheck.Words(c.Name).Any(n => n.Equals(w, StringComparison.OrdinalIgnoreCase)))).ToHashSet(StringComparer.Ordinal);
             WriteText(work, "creature-ability-flags.txt", string.Concat(creatureList.SelectMany(e => e.RedactionFields().Where(f => f.Key.StartsWith("feature:", StringComparison.Ordinal))
@@ -249,7 +254,8 @@ public static class DegreesCommand
                 .Where(x => x.Hits.Count > 0)
                 .Select(x => $"{e.Id} | {SpanText.Sha256(e.Id)} | {x.Key} | {SpanText.Sha256(x.Text)} | {x.Text.Length} | {string.Join(",", x.Hits)} | {x.Text}\n"))));
             // A reviewer's aid in the work folder only: the name, family, description, spell-note and Lore-subject pieces of the creatures, as spans.txt has them.
-            WriteText(work, "creature-descriptions.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").SelectMany(e => e.RedactionFields().Where(f => f.Key is "name" or "family" or "description" || f.Key.StartsWith("spell-note:", StringComparison.Ordinal) || f.Key.StartsWith("lore-skill:", StringComparison.Ordinal)).SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value))
+            // Ordered by row (chapter), so one batch's creatures can be read together.
+            WriteText(work, "creature-descriptions.txt", string.Concat(result.Parsed.Where(e => e.Type == "creature").OrderBy(e => e.Chapter, StringComparer.Ordinal).SelectMany(e => e.RedactionFields().Where(f => f.Key is "name" or "family" or "description" || f.Key.StartsWith("spell-note:", StringComparison.Ordinal) || f.Key.StartsWith("lore-skill:", StringComparison.Ordinal)).SelectMany(f => RedactionStage.Pieces(SpanText.Normalize(f.Value))
                 .Select((p, k) => $"{e.Id} | {SpanText.Sha256(e.Id)} | {f.Key} | {k} | {SpanText.Sha256(SpanText.Normalize(f.Value).Substring(p.Start, p.Length))} | {p.Length} | {SpanText.Normalize(f.Value).Substring(p.Start, p.Length)}\n")))));
         }
 
