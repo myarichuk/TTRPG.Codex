@@ -24,7 +24,7 @@ public sealed class StatBlockUnit
 }
 
 /// <summary>What the <c>statblocks</c> scan read in one range: the stat blocks, the blocks read past (family lore, sidebars, picture labels) and the counts the run compares.</summary>
-public sealed record StatBlockScan(List<StatBlockUnit> Units, List<Block> ReadPast, int Families, int Headings, int Sidebars, int ArtLabels, int Subheadings, int Others);
+public sealed record StatBlockScan(List<StatBlockUnit> Units, List<Block> ReadPast, int Families, int Headings, int Sidebars, int ArtLabels, int Subheadings, int Others, int Orphans = 0);
 
 /// <summary>The parts of a creature that need the shipped entries to resolve (languages, trait keys, spells): kept beside the entry until <see cref="ImportPipeline.ResolveCreatures"/> writes them.</summary>
 public sealed class CreatureParts
@@ -44,6 +44,18 @@ public sealed class CreatureParts
 
     /// <summary>The number of book references the stat block's row pins (<see cref="TakeRow.BookRefs"/>).</summary>
     public int RowBookRefs { get; set; }
+
+    /// <summary>The riders of the creature's Strikes, as printed (a rider that names an ability must resolve, see <see cref="ImportPipeline.ResolveCreatures"/>).</summary>
+    public List<string> Riders { get; } = new();
+
+    /// <summary>The names the level table may list the stat block under, in lowercase: its title line, its heading and each half of an "A (B)" heading. Held in memory only.</summary>
+    public List<string> TableKeys { get; } = new();
+
+    /// <summary>Lines of a picture's label inside the stat block's lines, left out.</summary>
+    public int PictureLabels { get; set; }
+
+    /// <summary>The level its title line prints.</summary>
+    public int Level { get; set; }
 }
 
 public sealed record CreatureSpell(string Name, int? Uses, string? Note);
@@ -80,6 +92,9 @@ public static partial class EntriesStage
         _ => -1,
     };
 
+    /// <summary>A line of capital letters alone (no digit, no lowercase letter): a picture's label set into a stat block's lines.</summary>
+    private static readonly Regex PictureLabelLine = new(@"^[A-Z][A-Z’' -]{2,}$", RegexOptions.CultureInvariant);
+
     private static readonly HashSet<string> HitPointParts = new(StringComparer.Ordinal) { "Immunities", "Weaknesses", "Resistances" };
 
 
@@ -93,12 +108,155 @@ public static partial class EntriesStage
     [ThreadStatic]
     private static int bookRefsDropped;
 
-    /// <summary>The text without its book references (see <see cref="BookRef"/>), each counted.</summary>
-    public static string DropBookRefs(string text) => BookRef.Replace(text, _ =>
+    private static readonly Lazy<Func<string, bool>> DeniedWords = new(() => Denylist.Embedded().Contains);
+    private static readonly Lazy<Func<string, bool>> DeniedPairs = new(() => Denylist.EmbeddedPairs().Contains);
+
+    [ThreadStatic]
+    private static List<string>? loreSkillsDropped;
+
+    [ThreadStatic]
+    private static int sensesDropped;
+
+    /// <summary>How many senses were taken out because a denylist holds their name, since the counter was last read; reading it resets it.</summary>
+    public static int TakeSensesDropped()
     {
-        bookRefsDropped++;
-        return string.Empty;
-    });
+        var n = sensesDropped;
+        sensesDropped = 0;
+        return n;
+    }
+
+    /// <summary>The subjects of the Lore skill rows dropped because a denylist holds them, since the list was last read; reading it resets it.</summary>
+    public static List<string> TakeLoreSkillsDropped()
+    {
+        var list = loreSkillsDropped ?? new List<string>();
+        loreSkillsDropped = null;
+        return list;
+    }
+
+    /// <summary>Whether a Lore's subject (the words before "Lore") has a word or a pair of capitalized words that a denylist holds: such a subject is a name the pack may not say.</summary>
+    public static bool IsDeniedLoreSubject(string subject, Func<string, bool> deniedWord, Func<string, string, bool> deniedPair) =>
+        PackWordCheck.Words(subject).Any(w => deniedWord(w.ToLowerInvariant())) || PackWordCheck.CapitalPairs(subject).Any(p => deniedPair(p.First, p.Second));
+
+    /// <summary>A stat block's senses (comma-separated, as printed) less those <paramref name="denied"/> holds, with how many it took out.</summary>
+    public static (string Kept, int Dropped) WithoutDeniedSenses(string senses, Func<string, bool> denied)
+    {
+        var list = SplitTop(senses, ", ").ToList();
+        var kept = list.Where(s => !denied(s)).ToList();
+        return (string.Join(", ", kept), list.Count - kept.Count);
+    }
+
+    /// <summary>
+    /// Rewrites the Strike riders (quoted in the strikes YAML as a slug or as printed, in lowercase) that name an ability a featureNames key said in plain words, so the rider
+    /// says the plain name too; the creature's rider list (which the rider check reads) is rewritten the same way.
+    /// </summary>
+    public static void RenameRiders(StringBuilder strikes, IEnumerable<ClassFeature> abilities, List<string>? riders = null)
+    {
+        foreach (var renamed in abilities.Where(a => a.BookName != null))
+        {
+            strikes.Replace("\"" + Slug(renamed.BookName!) + "\"", "\"" + Slug(renamed.Name) + "\"");
+            strikes.Replace("\"" + renamed.BookName!.ToLowerInvariant() + "\"", "\"" + renamed.Name.ToLowerInvariant() + "\"");
+            if (riders == null)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < riders.Count; i++)
+            {
+                if (Slug(riders[i]) == Slug(renamed.BookName!))
+                {
+                    riders[i] = char.IsUpper(riders[i][0]) ? renamed.Name : renamed.Name.ToLowerInvariant();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A line that opens an ability whose action icon the page sets as text ("Name [1 action] ..."), so the line's bold label may be missing or be a later word (a "Frequency"):
+    /// the words before the icon are the ability's name. The icon text is said as the icon key the ability reader knows.
+    /// </summary>
+    private static readonly Regex GlyphHeader = new(@"^(?<name>[A-Z][A-Za-z'’-]*(?: [A-Za-z'’-]+){0,4}) (?<glyph>\[(?:1 action|2 actions|3 actions|reaction|free action|one-action|two-actions|three-actions|free-action)\])", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The labels of an affliction's parts (its saving throw, onset, maximum duration and stages), and their halves where a label wraps from one line to the next. Inside an ability they
+    /// are the ability's text, never a new ability.
+    /// </summary>
+    private static readonly Regex AfflictionLabel = new(@"^(?:Saving Throw|Onset|Maximum Duration|Stage \d+)$", RegexOptions.CultureInvariant);
+
+    /// <summary>An affliction's labels in its joined text: where each labelled part starts (at the text's start or after a semicolon).</summary>
+    private static readonly Regex AfflictionPart = new(@"(?:^|(?<=[;.])\s+)(?<label>Saving Throw|Onset|Maximum Duration|Stage \d+)\.?\s+", RegexOptions.CultureInvariant);
+
+    /// <summary>A lead label at an ability's text start that the line's bold runs did not mark ("Trigger ...", "Requirement ..."): it opens a labelled part all the same.</summary>
+    private static readonly Regex LeadLabel = new(@"^(?<label>Trigger|Requirements?|Frequency|Effect)\s+(?=\S)", RegexOptions.CultureInvariant);
+
+    /// <summary>The counts of the stat-block reader's repairs since they were last read (ability headers set with an icon as text, affliction labels kept in their ability, ...).</summary>
+    [ThreadStatic]
+    private static Dictionary<string, int>? repairs;
+
+    private static void Repaired(string what) => (repairs ??= new Dictionary<string, int>(StringComparer.Ordinal))[what] = repairs.GetValueOrDefault(what) + 1;
+
+    /// <summary>The stat-block reader's repair counts since they were last read; reading them resets them.</summary>
+    public static Dictionary<string, int> TakeRepairs()
+    {
+        var r = repairs ?? new Dictionary<string, int>(StringComparer.Ordinal);
+        repairs = null;
+        return r;
+    }
+
+    /// <summary>The running headers a stat block's page may print: its family's, heading's and title line's names in capitals (three letters or more).</summary>
+    private static IEnumerable<string> RunningHeaders(StatBlockUnit unit) =>
+        new[] { unit.Family, unit.Heading, unit.TitleName }.Where(n => n is { Length: >= 3 }).Select(n => n!.ToUpperInvariant()).Distinct(StringComparer.Ordinal);
+
+    private static readonly Regex PagePointer = new(@"^page \d+$", RegexOptions.CultureInvariant);
+
+    /// <summary>The ability parentheticals that were a pointer to a page of the book ("page 12", where a universal ability's rules are), not traits: taken out, and counted per run.</summary>
+    [ThreadStatic]
+    private static int pagePointersDropped;
+
+    /// <summary>How many page pointers <see cref="AbilityTraitKeys"/> has taken out since the counter was last read; reading it resets it.</summary>
+    public static int TakePagePointersDropped()
+    {
+        var n = pagePointersDropped;
+        pagePointersDropped = 0;
+        return n;
+    }
+
+    /// <summary>The trait keys of an ability's parenthetical (its comma-separated list), less a pointer to a page of the book, which is no trait (each one counted).</summary>
+    public static List<string> AbilityTraitKeys(string inner)
+    {
+        var parts = inner.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var pages = parts.Count(p => PagePointer.IsMatch(p));
+        pagePointersDropped += pages;
+        return parts.Where(p => !PagePointer.IsMatch(p)).Select(StatTraitKey).ToList();
+    }
+
+    /// <summary>
+    /// A pointer to a page or a sidebar of this book ("(page 12)", "(see sidebar on page 12)", "(see sidebar)"), as a whole parenthetical: the pack has no pages, so it goes.
+    /// </summary>
+    private static readonly Regex WholePagePointer = new(@"\s*\((?:see )?(?:(?:the )?sidebar(?: on page \d+)?|page \d+)\)", RegexOptions.CultureInvariant);
+
+    /// <summary>The same pointer as the last part of a parenthetical ("(Medium, 2d12; page 12)", "(6 doses, page 12)"): it goes with the separator before it.</summary>
+    private static readonly Regex TrailingPagePointer = new(@"[;,]\s*(?:see )?(?:(?:the )?sidebar(?: on page \d+)?|page \d+)(?=\))", RegexOptions.CultureInvariant);
+
+    /// <summary>The same pointer as the first part of a parenthetical ("(page 12; deactivated by fire)"): it goes with the separator after it.</summary>
+    private static readonly Regex LeadingPagePointer = new(@"(?<=\()(?:see )?(?:(?:the )?sidebar(?: on page \d+)?|page \d+)[;,]\s*", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The text without its book references (see <see cref="BookRef"/>) and its pointers to a page or a sidebar of this book (see <see cref="WholePagePointer"/>), each counted: the row
+    /// pins the total, so a change in what the patterns take fails the run.
+    /// </summary>
+    public static string DropBookRefs(string text)
+    {
+        string Count(Match _)
+        {
+            bookRefsDropped++;
+            return string.Empty;
+        }
+
+        text = BookRef.Replace(text, Count);
+        text = WholePagePointer.Replace(text, Count);
+        text = TrailingPagePointer.Replace(text, Count);
+        return LeadingPagePointer.Replace(text, Count);
+    }
 
     private static readonly Regex StrikeLine = new(@"^(?:\[one-action\] )?(?<name>[^(+–\-\d][^(]*?)(?: \((?<t1>[^)]*)\))? (?<bonus>[+–-]\d+)(?: \((?<t2>[^)]*)\))?[,;]? (?:Damage (?<damage>.+)|Effect (?<effect>.+))$", RegexOptions.CultureInvariant);
 
@@ -131,12 +289,28 @@ public static partial class EntriesStage
         var units = new List<StatBlockUnit>();
         var readPast = new List<Block>();
         var sidebarColumns = new HashSet<(int Page, int Column)>();
-        int families = 0, headings = 0, sidebars = 0, art = 0, subheadings = 0, others = 0;
+        int families = 0, headings = 0, sidebars = 0, art = 0, subheadings = 0, others = 0, orphans = 0;
         var inOther = false;
         string? family = null;
         string? heading = null;
+        Block? headingBlock = null;
         List<Block>? description = null;
         StatBlockUnit? open = null;
+
+        // A heading in the entry-header font that no title line follows (a section on the family's spellcasting, its eggs, a poison's lore) names no creature: it and the text under it are read past.
+        void EndOrphan()
+        {
+            if (heading != null && headingBlock != null)
+            {
+                orphans++;
+                readPast.Add(headingBlock);
+                readPast.AddRange(description ?? new List<Block>());
+            }
+
+            heading = null;
+            headingBlock = null;
+        }
+
         foreach (var b in slice)
         {
             if (sidebarColumns.Contains((b.Page, b.Column)) && StatTitleOf(b) == null && b.Role is not ("section" or "entry-header"))
@@ -152,6 +326,15 @@ public static partial class EntriesStage
                 continue;
             }
 
+            // A sidebar that runs on from the page before has no title on this page: its first line says it is continued. It and the rest of its column are read past.
+            if (b.Role == "body" && IsSidebarColumn(b) && b.Lines.Count > 0 && SpanText.Normalize(b.Lines[0]).TrimStart().StartsWith("(cont", StringComparison.Ordinal))
+            {
+                sidebars++;
+                sidebarColumns.Add((b.Page, b.Column));
+                readPast.Add(b);
+                continue;
+            }
+
             if (b.Role is "section" or "entry-header" || StatTitleOf(b) != null)
             {
                 inOther = false;
@@ -160,14 +343,16 @@ public static partial class EntriesStage
             switch (b.Role)
             {
                 case "section":
+                    EndOrphan();
                     family = HeadingName(b);
                     families++;
-                    heading = null;
                     description = null;
                     open = null;
                     continue;
                 case "entry-header":
+                    EndOrphan();
                     heading = Clean(string.Join(' ', b.Lines));
+                    headingBlock = b;
                     headings++;
                     description = new List<Block>();
                     open = null;
@@ -177,10 +362,12 @@ public static partial class EntriesStage
                     open.Description.AddRange(description ?? new List<Block>());
                     units.Add(open);
                     heading = null;
+                    headingBlock = null;
                     description = null;
                     continue;
                 case "block-header" when OtherTitle.IsMatch(SpanText.Normalize(string.Join(' ', b.Lines)).Trim()):
-                    // An item's or a hazard's stat block in a family's pages (Q6): not built yet, so it and its lines are read past and counted.
+                    // An item's, a poison's or a hazard's stat block in a family's pages (Q6): its heading and the text under it are read past with it, and counted.
+                    EndOrphan();
                     others++;
                     readPast.Add(b);
                     open = null;
@@ -200,6 +387,7 @@ public static partial class EntriesStage
                     // stat block, so a body block after it fails as outside one.
                     subheadings++;
                     readPast.Add(b);
+                    readPast.AddRange(description ?? new List<Block>());
                     description = null;
                     open = null;
                     continue;
@@ -220,7 +408,8 @@ public static partial class EntriesStage
             }
         }
 
-        return new StatBlockScan(units, readPast, families, headings, sidebars, art, subheadings, others);
+        EndOrphan();
+        return new StatBlockScan(units, readPast, families, headings, sidebars, art, subheadings, others, orphans);
     }
 
     /// <summary>The narrow sidebar column of the monster book's pages: the left one on an odd page, the right one on an even page (the row pins the gutter between them, see <see cref="TakeRow.PageGutters"/>).</summary>
@@ -312,8 +501,14 @@ public static partial class EntriesStage
         var entry = NewEntry(range, book, name, compounds, "creature", "creatures");
         entry.Category = null;
         entry.Level = unit.Level;
-        var parts = new CreatureParts { RowBookRefs = range.Row.BookRefs };
+        var parts = new CreatureParts { RowBookRefs = range.Row.BookRefs, Level = unit.Level };
         entry.Creature = parts;
+        parts.TableKeys.Add(unit.TitleName.ToLowerInvariant());
+        if (unit.Heading != null)
+        {
+            parts.TableKeys.Add(unit.Heading.ToLowerInvariant());
+            parts.TableKeys.AddRange(unit.Heading.Split('(', ')').Select(h => h.Trim().ToLowerInvariant()).Where(h => h.Length > 0));
+        }
         var refsBefore = bookRefsDropped;
         if (unit.Family != null)
         {
@@ -336,6 +531,20 @@ public static partial class EntriesStage
             {
                 var info = block.Info?[i] ?? new LineInfo(block.Left, block.Right, string.Empty);
                 var text = DropBookRefs(SpanText.Normalize(block.Lines[i]).Trim());
+                // A line of capitals alone inside a stat line is the label under a picture that the page set beside it: it is no part of the stat block.
+                if (PictureLabelLine.IsMatch(text))
+                {
+                    parts.PictureLabels++;
+                    continue;
+                }
+
+                // The page's running header (the family's name in capitals) set on the same baseline as a stat line's end is no part of it.
+                if (RunningHeaders(unit).FirstOrDefault(h => text.EndsWith(" " + h, StringComparison.Ordinal)) is { } header)
+                {
+                    text = text[..^(header.Length + 1)].TrimEnd();
+                    Repaired("running page header taken off a stat line");
+                }
+
                 var label = SpanText.Normalize(info.Label).Trim().TrimEnd(';', ',').Trim();
                 // A bold run may take in what follows a label with no space before it (a minus sign): the label is the word.
                 if (StatOrder.Concat(new[] { "Melee", "Ranged", "Rituals" }).FirstOrDefault(k => label.Length > k.Length && label.StartsWith(k, StringComparison.Ordinal) && !char.IsLetter(label[k.Length])) is { } known)
@@ -343,13 +552,35 @@ public static partial class EntriesStage
                     label = known;
                 }
 
+                // An ability whose action icon the page set as text: the words before the icon are its name, whatever the line's bold label says.
+                if (GlyphHeader.Match(text) is { Success: true } glyph && glyph.Groups["name"].Value is var glyphName
+                    && !StatOrder.Contains(glyphName) && glyphName is not ("Melee" or "Ranged" or "Rituals") && !KnownLabels.Contains(glyphName.ToLowerInvariant()) && !SpellHeading.IsMatch(glyphName))
+                {
+                    if (label != glyphName)
+                    {
+                        Repaired("ability header with its icon as text");
+                    }
+
+                    label = glyphName;
+                    var icon = glyph.Groups["glyph"].Value;
+                    text = glyphName + " " + (Icons.ContainsKey(icon) ? icon : Icons.First(i => i.Value.Text == icon).Key) + text[glyph.Length..];
+                }
+
                 var current = lines.Count > 0 ? lines[^1].Label : null;
                 var inAbility = current != null && !StatOrder.Contains(current) && current is not ("Melee" or "Ranged") && !SpellHeading.IsMatch(current) && current != "Rituals";
+                // An affliction's labelled parts (its saving throw, maximum duration, stages) are its ability's text, also where a label wraps ("Saving" ending one line, "Throw" opening the next).
+                var afflictionPart = inAbility && (AfflictionLabel.IsMatch(label)
+                    || (label == "Throw" && lines[^1].Raw[^1].Line.TrimEnd().EndsWith(" Saving", StringComparison.Ordinal))
+                    || (label == "Duration" && lines[^1].Raw[^1].Line.TrimEnd().EndsWith(" Maximum", StringComparison.Ordinal)));
+                if (afflictionPart && !KnownLabels.Contains(label.ToLowerInvariant()))
+                {
+                    Repaired("affliction label kept in its ability");
+                }
                 var lastStat = lines.Select(l => StatRank(l.Label)).DefaultIfEmpty(-1).Max();
                 // Inside an ability (a list of forms it takes, say), a stat label that the block has passed already, or a Strike label with no action icon after it, is the ability's text.
                 var inner = inAbility && ((StatOrder.Contains(label) && StatRank(label) <= lastStat)
                     || (label is "Melee" or "Ranged" && !text[label.Length..].TrimStart().StartsWith("[one-action]", StringComparison.Ordinal)));
-                var goesOn = label.Length == 0 || inner || (current is "Melee" or "Ranged" && label is "Damage" or "Effect") || (current == "AC" && label is "Fort" or "Ref" or "Will") || (current == "Str" && ModifierKeys.Any(k => label.StartsWith(k, StringComparison.Ordinal))) || text.StartsWith("•", StringComparison.Ordinal)
+                var goesOn = label.Length == 0 || inner || afflictionPart || (current is "Melee" or "Ranged" && label is "Damage" or "Effect") || (current == "AC" && label is "Fort" or "Ref" or "Will") || (current == "Str" && ModifierKeys.Any(k => label.StartsWith(k, StringComparison.Ordinal))) || text.StartsWith("•", StringComparison.Ordinal)
                     || (current == "HP" && HitPointParts.Contains(label))
                     || (current != null && SpellHeading.IsMatch(current) && RankLabel.IsMatch(label))
                     || (current == "Rituals" && RankLabel.IsMatch(label))
@@ -404,7 +635,8 @@ public static partial class EntriesStage
         var abilities = new List<ClassFeature>();
         foreach (var (label, sb, raw) in lines)
         {
-            var value = Clean(sb.ToString()).TrimEnd(';', ' ');
+            // A book reference may wrap from one line to the next, so it is looked for again in the joined line.
+            var value = Clean(DropBookRefs(sb.ToString())).TrimEnd(';', ' ');
             switch (label)
             {
                 case "Perception":
@@ -437,7 +669,7 @@ public static partial class EntriesStage
                     band = "offense";
                     break;
                 case "Melee" or "Ranged":
-                    strikes.Append(ReadStrike(unit, label, value));
+                    strikes.Append(ReadStrike(unit, label, value, parts.Riders));
                     break;
                 case "Rituals":
                     parts.Spellcasting.Add(ReadSpellcasting(unit, "ritual", "ritual", value));
@@ -454,10 +686,13 @@ public static partial class EntriesStage
                         throw new DegreesException($"Stat block on page {unit.Title.Page}: an ability sits between its AC and HP lines.");
                     }
 
-                    abilities.Add(ReadAbility(unit, label, raw, band, compounds));
+                    abilities.Add(RenamedAbility(ReadAbility(unit, label, raw, band, compounds), range.Row.FeatureNames));
                     break;
             }
         }
+
+        // A Strike rider names its creature's ability by the ability's book name: when a featureNames key said the ability in plain words, the rider says the plain name too.
+        RenameRiders(strikes, abilities, parts.Riders);
 
         if (strikes.Length > 0)
         {
@@ -500,7 +735,12 @@ public static partial class EntriesStage
         }
 
         entry.Raw.Add(new LabelledText("perceptionBonus", Signed(m.Groups["bonus"].Value, "Perception", unit).ToString(CultureInfo.InvariantCulture)));
-        var senses = string.Join("; ", new[] { m.Groups["note"].Success ? "(" + m.Groups["note"].Value + ")" : null, m.Groups["senses"].Success ? m.Groups["senses"].Value.Trim() : null }.Where(s => !string.IsNullOrEmpty(s)));
+        // A sense whose name a committed denylist holds (a sense the setting coined) is not shipped: it is taken out of the list and counted.
+        var (kept, droppedSenses) = m.Groups["senses"].Success
+            ? WithoutDeniedSenses(m.Groups["senses"].Value.Trim(), s => IsDeniedLoreSubject(s, w => DeniedWords.Value(Denylist.Hash(w)), (a, b) => DeniedPairs.Value(Denylist.PairHash(a, b))))
+            : (string.Empty, 0);
+        sensesDropped += droppedSenses;
+        var senses = string.Join("; ", new[] { m.Groups["note"].Success ? "(" + m.Groups["note"].Value + ")" : null, kept.Length > 0 ? kept : null }.Where(s => !string.IsNullOrEmpty(s)));
         if (senses.Length > 0)
         {
             entry.Extracted.Add(new LabelledText("senses", senses));
@@ -533,6 +773,13 @@ public static partial class EntriesStage
             }
             else if (skillName.EndsWith(" Lore", StringComparison.Ordinal))
             {
+                // A Lore whose subject a committed denylist holds (a plane's or a place's name) is not shipped: the row is dropped and counted.
+                if (IsDeniedLoreSubject(skillName[..^5], w => DeniedWords.Value(Denylist.Hash(w)), (a, b) => DeniedPairs.Value(Denylist.PairHash(a, b))))
+                {
+                    (loreSkillsDropped ??= new List<string>()).Add(skillName[..^5]);
+                    continue;
+                }
+
                 key = "lore:" + Slug(skillName[..^5]);
             }
             else if (SkillNames.Contains(skillName, StringComparer.Ordinal) && !m.Groups["pre"].Success)
@@ -710,7 +957,7 @@ public static partial class EntriesStage
         return string.Concat(rows.Select(r => "\n      - " + r + " }"));
     }
 
-    private static string ReadStrike(StatBlockUnit unit, string label, string value)
+    private static string ReadStrike(StatBlockUnit unit, string label, string value, List<string> allRiders)
     {
         var raw = value.Replace("[1 action]", "[one-action]", StringComparison.Ordinal);
         var m = StrikeLine.Match(raw);
@@ -735,8 +982,10 @@ public static partial class EntriesStage
             damage = damage[..plus];
         }
 
+        allRiders.AddRange(riders);
         return "\n      - { name: " + YamlString(m.Groups["name"].Value.Trim()) + ", bonus: " + Signed(m.Groups["bonus"].Value, "attack bonus", unit).ToString(CultureInfo.InvariantCulture)
-            + ", range: " + label.ToLowerInvariant() + ", damage: " + YamlString(damage) + ", traits: " + FlowStrings(traits) + ", riders: " + FlowStrings(riders) + " }";
+            // A Strike that deals no damage has no damage key: the pack gates read no empty string.
+            + ", range: " + label.ToLowerInvariant() + (damage.Length > 0 ? ", damage: " + YamlString(damage) : string.Empty) + ", traits: " + FlowStrings(traits) + ", riders: " + FlowStrings(riders) + " }";
     }
 
     /// <summary>
@@ -830,6 +1079,22 @@ public static partial class EntriesStage
     }
 
     /// <summary>An ability: its bold name, then an optional action icon and trait list in either order, then its text (read as a glossary term's: a label of an ability's text opens a part).</summary>
+    /// <summary>
+    /// An ability whose name the row says in other words (<c>featureNames</c>, keyed by the hash of the book's name in lowercase, so the take-list never holds a coined word): it takes the plain
+    /// name, and the book's own name is kept as <see cref="ClassFeature.BookName"/>, whose words are reserved names for the denylist as a class feature's are.
+    /// </summary>
+    internal static ClassFeature RenamedAbility(ClassFeature ability, IReadOnlyDictionary<string, string> featureNames)
+    {
+        if (featureNames.Count == 0 || MappedName(featureNames, ability.Name) is not { } plain)
+        {
+            return ability;
+        }
+
+        ability.BookName = ability.Name;
+        ability.Name = plain;
+        return ability;
+    }
+
     private static ClassFeature ReadAbility(StatBlockUnit unit, string name, List<(string Line, LineInfo Info, Block Block)> raw, string band, HashSet<string> compounds)
     {
         var feature = new ClassFeature { Name = Clean(name), Band = band };
@@ -845,7 +1110,7 @@ public static partial class EntriesStage
 
             if (feature.Traits.Count == 0 && AbilityTraits.Match(rest) is { Success: true } traits)
             {
-                feature.Traits.AddRange(traits.Groups["traits"].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(StatTraitKey));
+                feature.Traits.AddRange(AbilityTraitKeys(traits.Groups["traits"].Value));
                 rest = rest[traits.Length..];
             }
         }
@@ -865,9 +1130,71 @@ public static partial class EntriesStage
             ReadTermText(holder, blocks, compounds);
         }
 
-        feature.Parts.AddRange(holder.Parts);
+        // A book reference may wrap from one line to the next, so it is looked for again in the joined text.
+        feature.Parts.AddRange(AbilityParts(holder.Parts.Select(p => p with { Text = DropBookRefs(p.Text) }).ToList(), feature.Traits));
         return feature;
 
         static string Words(string actions) => actions switch { "1" => "one", "2" => "two", "3" => "three", var other => other };
+    }
+
+    /// <summary>
+    /// An ability's parts, repaired where the page's bold runs did not mark them: a trait list that wrapped to the text's first line is the ability's traits; a lead label ("Trigger",
+    /// "Requirement") at the text's start opens a labelled part; and an affliction (a saving throw and stages) is cut into its labelled parts (Saving Throw, Onset, Maximum Duration,
+    /// Stage N) from the part it starts in, also where a label wrapped from one line to the next. Each repair is counted.
+    /// </summary>
+    public static List<LabelledText> AbilityParts(List<LabelledText> parts, List<string> traits)
+    {
+        if (parts.Count == 0)
+        {
+            return parts;
+        }
+
+        if (traits.Count == 0 && parts[0].Label.Length == 0 && AbilityTraits.Match(parts[0].Text) is { Success: true } listed
+            && (listed.Length == parts[0].Text.Length || char.IsUpper(parts[0].Text[listed.Length])))
+        {
+            traits.AddRange(AbilityTraitKeys(listed.Groups["traits"].Value));
+            parts[0] = parts[0] with { Text = parts[0].Text[listed.Length..] };
+            Repaired("ability trait list read from its text's first line");
+            if (parts[0].Text.Length == 0)
+            {
+                parts.RemoveAt(0);
+            }
+        }
+
+        if (parts.Count > 0 && parts[0].Label.Length == 0 && LeadLabel.Match(parts[0].Text) is { Success: true } lead)
+        {
+            parts[0] = new LabelledText(lead.Groups["label"].Value, parts[0].Text[lead.Length..]);
+            Repaired("lead label of an ability's text marked");
+        }
+
+        // The affliction starts in the first part that is its saving throw or says it after a stop or a semicolon.
+        var start = parts.FindIndex(p => p.Label == "Saving Throw" || AfflictionPart.Matches(p.Text).Any(m => m.Groups["label"].Value == "Saving Throw"));
+        if (start < 0)
+        {
+            return parts;
+        }
+
+        var joined = string.Join(" ", parts.Skip(start).Select(p => p.Label.Length > 0 ? p.Label + " " + p.Text : p.Text));
+        var labels = AfflictionPart.Matches(joined);
+        if (!labels.Any(m => m.Groups["label"].Value == "Stage 1"))
+        {
+            return parts;
+        }
+
+        var result = parts.Take(start).ToList();
+        if (joined[..labels[0].Index].Trim() is { Length: > 0 } before)
+        {
+            result.Add(new LabelledText(string.Empty, before));
+        }
+
+        for (var i = 0; i < labels.Count; i++)
+        {
+            var from = labels[i].Index + labels[i].Length;
+            var to = i + 1 < labels.Count ? labels[i + 1].Index : joined.Length;
+            result.Add(new LabelledText(labels[i].Groups["label"].Value, joined[from..to].Trim().TrimEnd(';').Trim()));
+        }
+
+        Repaired("affliction cut into its labelled parts");
+        return result;
     }
 }

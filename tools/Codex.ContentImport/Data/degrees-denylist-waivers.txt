@@ -829,3 +829,46 @@ astral
 hobgoblin
 psychopomp
 psychopomps
+# MC-2d, across books: ordinary words of shipped creature names (kinds of dragons and two kinds of a people's members) that the player book's left-out text capitalizes. Each passes the
+# kind test as above: the monster book writes it in lowercase mid-sentence three times or more, and it is no coined word. A coined word or a place never gets a waiver: it is renamed or dropped.
+conspirator
+dancer
+empyreal
+horned
+regent
+# MC-2d, the creatures' prose: ordinary words a list holds (the player book's or this book's left-out text capitalizes them) that the shipped descriptions and abilities say in
+# lowercase. Each passes the kind test (the monster book's common-word list holds it) and is no coined word, place or name.
+alligators
+archons
+assassins
+chase
+lean
+lions
+lurking
+masters
+mistake
+multiverse
+preferring
+regents
+volcanoes
+# MC-2d: plain English words the shipped prose says in lowercase; capitalized in the book only inside names, whose pairs stay hashed.
+behemoths
+ecology
+magnets
+midnight
+operations
+performs
+procedures
+sailing
+seas
+spheres
+tan
+# MC-2d pairs: game terms of the creatures' affliction and save lines (a DC and a save, a save and the affliction's next field) that the monster book's left-out text capitalizes side by side.
+dc will
+fortitude maximum
+fortitude stage
+# MC-2d, ability names (no longer left off the denylists as shipped names): a plain English word of a shipped ability name that the monster book's left-out text capitalizes,
+# and two game pairs, the names of the dragons' universal-style abilities (an ordinary adjective and a plain noun), that the left-out text capitalizes side by side. No coined word.
+brutality
+draconic frenzy
+draconic momentum

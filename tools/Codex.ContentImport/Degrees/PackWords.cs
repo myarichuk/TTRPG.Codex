@@ -105,6 +105,19 @@ public sealed partial class Denylist
     /// </summary>
     public static Denylist EmbeddedCommon() => Union("common", BooksConfig.EmbeddedTextOrNull);
 
+    /// <summary>One book's own common lowercase words (its committed <c>common</c> file only; empty when the book has none yet).</summary>
+    public static Denylist EmbeddedCommon(string book) => Parse(BooksConfig.EmbeddedTextOrNull(FileName("common", book)) ?? string.Empty);
+
+    /// <summary>
+    /// The book a generated pack is made from: the packs of <see cref="ImportPipeline.GeneratedPacks"/> are in book order, so the pack at index i is the book at
+    /// index i of <see cref="DegreesOptions.Books"/>. Null for a folder that is no generated pack.
+    /// </summary>
+    public static string? BookOfPack(string packDir)
+    {
+        var index = Array.IndexOf(ImportPipeline.GeneratedPacks, Path.GetFileName(Path.GetFullPath(packDir).TrimEnd(Path.DirectorySeparatorChar)));
+        return index < 0 || index >= DegreesOptions.Books.Length ? null : DegreesOptions.Books[index];
+    }
+
     /// <summary>
     /// The hashed pairs of capitalized words (<c>Data/degrees-pairs.sha256</c> and each other book's, the same file shape; each hash is of the two words, lowercased, with a space between): the two-word runs of the
     /// left-out text whose words the word gates would let through one by one (a name made of an ordinary word and a game term). A pack that says such a pair fails the denylist gate.
@@ -176,7 +189,10 @@ public static partial class PackWordCheck
     private sealed record PackFile(string Name, List<EntryItems> Entries);
 
     /// <param name="common">The words a sentence may open with: the book's common lowercase words, and the words it capitalizes only at the start of a sentence (see <see cref="ImportPipeline.OpenerWords"/>).</param>
-    public static List<PackFinding> CheckAllowlist(string packDir, IReadOnlySet<string> gameTerms, Denylist denylist, Denylist? common = null)
+    /// <param name="ownBookCommon">The common lowercase words of the ONE book the pack is made from (see <see cref="Denylist.EmbeddedCommon(string)"/>): an entry's own
+    /// name word passes when this list holds it (see <see cref="IsOwnNameWord"/>). Never the union of every book's lists: another book writing a word in lowercase says
+    /// nothing about this book's names. Null: no name word gets that help.</param>
+    public static List<PackFinding> CheckAllowlist(string packDir, IReadOnlySet<string> gameTerms, Denylist denylist, Denylist? common = null, Denylist? ownBookCommon = null)
     {
         var files = Load(packDir, denylist);
         var lowerUsed = new HashSet<string>(gameTerms, StringComparer.Ordinal);
@@ -199,7 +215,7 @@ public static partial class PackWordCheck
                     foreach (var word in CapitalsToCheck(item, lowerUsed, common, denylist))
                     {
                         var key = word.ToLowerInvariant();
-                        if (!IsTerm(key, gameTerms) && seen.Add(key))
+                        if (!IsTerm(key, gameTerms) && !IsOwnNameWord(item.Path, word, ownBookCommon, denylist) && seen.Add(key))
                         {
                             findings.Add(new PackFinding(file.Name, entry.Number, item.Path, "capitalized word not in the allowlist", Safe(word, denylist)));
                         }
@@ -210,6 +226,20 @@ public static partial class PackWordCheck
 
         return findings;
     }
+
+    /// <summary>
+    /// The name fields of an entry that the proper-noun gate checks: its name and its family title. Ability and Strike names are not among them (the gate never
+    /// read them, so a coined term there must pass the allowlist like prose). Never prose.
+    /// </summary>
+    [GeneratedRegex(@"^(name|properties\.family)$", RegexOptions.CultureInvariant)]
+    private static partial Regex NameField();
+
+    /// <summary>
+    /// A capitalized word of the entry's own name or family title that the proper-noun gate passed: the book writes it in lowercase (its hash is in the common-word
+    /// list) and no denylist holds it. The same word in prose, an ability name or a Strike name gets no help.
+    /// </summary>
+    private static bool IsOwnNameWord(string path, string word, Denylist? common, Denylist denylist) =>
+        common != null && NameField().IsMatch(path) && common.Contains(Denylist.Hash(word)) && !denylist.Contains(Denylist.Hash(word));
 
     /// <summary>A game term, or the plural of one (a trait or a basic action written in the plural): the word, or the word without a final "s" or "es", is a term.</summary>
     private static bool IsTerm(string lowerWord, IReadOnlySet<string> gameTerms) =>

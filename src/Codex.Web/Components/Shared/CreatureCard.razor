@@ -148,7 +148,14 @@
                 @foreach (var row in rows)
                 {
                     <div class="ref-row" data-testid="creature-ability">
-                        <strong>@RefCard.Cell(row, "name")</strong>
+                        @if (RefCard.Cell(row, "ability") is { } abilityId && Linked("creature-ability", abilityId))
+                        {
+                            <strong><a href="@Href("creature-ability", abilityId)" data-testid="creature-ability-link">@RefCard.Cell(row, "name")</a></strong>
+                        }
+                        else
+                        {
+                            <strong>@RefCard.Cell(row, "name")</strong>
+                        }
                         @if (ActionWords(RefCard.Cell(row, "actions")) != null)
                         {
                             <span>@(" ")@ActionGlyph(RefCard.Cell(row, "actions"))</span>

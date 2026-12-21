@@ -317,6 +317,51 @@ public class CreatureCardTests : ComponentTestBase
         }
     }
 
+    /// <summary>
+    /// MC-2d: a creature the importer wrote to the rules-creatures pack (the first whose abilities link a universal ability), loaded from the pack, renders on the card with its stat block; its abilities that name a universal ability link to
+    /// that creature-ability entry. Nothing of the book's text is asserted, only the id and what the entry itself holds.
+    /// </summary>
+    [Fact]
+    public async Task AnImportedCreature_LoadedByIdFromThePack_RendersOnTheCard_AndItsUniversalAbilitiesLink()
+    {
+        var packs = new ContentRegistry();
+        var loader = new YamlContentPackLoader(packs);
+        await loader.LoadPackAsync(Path.Combine(TestPaths.ContentRoot, "systems", SystemId, "packs", "rules-creatures"), Degrees);
+        var creature = packs.GetEntries(SystemId, "creature").First(e => RefCard.Rows(e, "abilities").Any(r => RefCard.Cell(r, "ability") != null));
+        foreach (var ability in packs.GetEntries(SystemId, "creature-ability"))
+        {
+            registry.RegisterEntry(ability, 0);
+        }
+
+        Assert.True(CreatureCard.CanShow(creature, Degrees));
+        var cut = Card(creature);
+        cut.WaitForAssertion(() => Assert.Equal(RefCard.Int(creature, "armorClass")!.Value.ToString(), Text(cut.Find(Id("creature-armorClass")))), Wait);
+        Assert.Equal(RefCard.Int(creature, "hitPoints")!.Value.ToString(), Text(cut.Find(Id("creature-hp"))));
+        Assert.Equal(6, cut.FindAll($"{Id("creature-modifiers")} td").Count);
+        Assert.Equal(RefCard.Rows(creature, "strikes").Count, cut.FindAll(Id("creature-strike")).Count);
+        var linked = RefCard.Rows(creature, "abilities").Select(r => RefCard.Cell(r, "ability")).OfType<string>().ToList();
+        Assert.NotEmpty(linked);
+        Assert.Equal(linked.Select(id => $"/library/{SystemId}/creature-ability/{id}"), cut.FindAll(Id("creature-ability-link")).Select(a => a.GetAttribute("href")));
+    }
+
+    [Fact]
+    public void AnAbilityThatNamesAUniversalAbility_LinksToIt_AndOneThePacksLackStaysText()
+    {
+        Register("creature-ability", "test-universal", "Test universal");
+        var cut = Card(Creature("""
+            level: 1
+            armorClass: 15
+            hitPoints: 12
+            abilities:
+              - { name: Test universal, band: offense, ability: test-universal, description: It does the universal thing. }
+              - { name: Test missing, band: offense, ability: test-unshipped, description: It does another thing. }
+            """));
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(Id("creature-ability-link"))), Wait);
+        Assert.Equal("/library/four-degrees/creature-ability/test-universal", cut.Find(Id("creature-ability-link")).GetAttribute("href"));
+        Assert.Equal("Test universal", cut.Find(Id("creature-ability-link")).TextContent.Trim());
+    }
+
     [Fact]
     public void TheLibrary_ShowsAFourDegreesCreatureOnTheCreatureCard_WithItsDescription_AndAnSrdMonsterOnTheMonsterCard()
     {

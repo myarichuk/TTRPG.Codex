@@ -8,7 +8,30 @@ namespace Codex.ContentImport.Degrees;
 /// languages line's semicolon that were dropped; the spell names that became an id and those that stayed text; and the creatures with and without their own paragraph.
 /// </summary>
 public sealed record CreatureCounts(int StatBlocks, int Interaction, int Defense, int Offense, int Strikes, int LanguagesKept, int LanguagesFiltered, int LanguageNotes, int SpellsLinked, int SpellsText,
-    int WithDescription, int WithoutDescription, int UnapprovedMisses = 0, int BookRefs = 0);
+    int WithDescription, int WithoutDescription, int UnapprovedMisses = 0, int BookRefs = 0)
+{
+    /// <summary>Abilities that name a universal ability and link its <c>creature-ability</c> entry.</summary>
+    public int AbilitiesLinked { get; init; }
+
+    /// <summary>Strike riders that name an ability (capitalized or not), all resolved: to a universal ability or to the creature's own ability.</summary>
+    public int RidersNamed { get; init; }
+
+    /// <summary>Riders of unapproved creatures that resolve to nothing (an approved creature with one fails the run).</summary>
+    public int RidersUnresolved { get; init; }
+
+    /// <summary>Trait keys taken off a creature because a redaction row dropped that trait (a coined kind name).</summary>
+    public int TraitsStripped { get; init; }
+
+    /// <summary>Paragraphs taken off because they are mostly setting text (see <see cref="ImportPipeline.DropSettingDescriptions"/>).</summary>
+    public int SettingDescriptions { get; init; }
+
+    /// <summary>Setting sentences taken out of the paragraphs that keep a description.</summary>
+    public int SettingSentencesCut { get; init; }
+
+    public int TableVerified { get; init; }
+    public int TableUnverified { get; init; }
+    public CreatureNameGate? Names { get; init; }
+}
 
 public static partial class ImportPipeline
 {
@@ -23,14 +46,19 @@ public static partial class ImportPipeline
 
     /// <summary>
     /// After redaction, against the entries the pack ships (approved, or the creature is not approved either) and those the other pack holds. A language a row dropped is no longer shipped, so by Q5 it
-    /// leaves the creature's languages (counted as filtered). A trait key or a spell id a row dropped or renamed is a link to nothing: an approved creature fails the run, and one not approved yet is
-    /// counted, for the review before it is approved. Returns (languages filtered here, links of unapproved creatures that point at nothing).
+    /// leaves the creature's languages (counted as filtered). A trait a drop row removed (one of <paramref name="droppedTraits"/>) is taken off the creature and counted. Any other trait key, or a
+    /// spell id, that a row dropped or renamed is a link to nothing: an approved creature fails the run, and one not approved yet is counted, for the review before it is approved. Returns
+    /// (languages filtered here, links of unapproved creatures that point at nothing, traits taken off).
     /// </summary>
-    public static (int LanguagesFiltered, int UnapprovedMisses) CheckCreatureLinks(IEnumerable<(ParsedEntry Parsed, FinalEntry Final)> kept, IReadOnlyDictionary<string, List<OtherPackEntry>>? other)
+    /// <param name="droppedTraits">The ids of the run's trait entries that a drop row left out.</param>
+    public static (int LanguagesFiltered, int UnapprovedMisses, int TraitsStripped) CheckCreatureLinks(IEnumerable<(ParsedEntry Parsed, FinalEntry Final)> kept, IReadOnlyDictionary<string, List<OtherPackEntry>>? other,
+        IReadOnlySet<string>? droppedTraits = null)
     {
         var pairs = kept.ToList();
+        LastMisses.Clear();
         var finalById = pairs.Select(p => p.Final).ToDictionary(e => e.Id, StringComparer.Ordinal);
-        int filtered = 0, unapproved = 0;
+        int filtered = 0, unapproved = 0, stripped = 0, respelled = 0;
+        var renamed = pairs.Where(p => p.Parsed.Type == "spell" && p.Parsed.Id != p.Final.Id).ToDictionary(p => p.Parsed.Id, p => p.Final.Id, StringComparer.Ordinal);
         foreach (var (source, creature) in pairs.Where(p => p.Final.Type == "creature" && p.Parsed.Creature != null))
         {
             bool Ships(string id, string type, string folder) =>
@@ -47,19 +75,44 @@ public static partial class ImportPipeline
                 }
             }
 
-            var missing = creature.Traits.Where(t => !Ships(t, "trait", "traits")).Select(t => "trait " + t)
-                .Concat(source.Creature.LinkedSpells.Where(s => !Ships(s, "spell", "spells")).Select(s => "spell " + s))
-                .ToList();
+            // A trait a drop row removed (a kind the setting coined, whose name a row reserves) leaves the creature's trait line and is counted. The creature stays: if the kind is its identity, its name or
+            // family says the reserved word, and the pack gate stops it until a row drops the creature. Any other trait that ships nowhere is a link to nothing: an approved creature fails the run.
+            var unresolvedTraits = creature.Traits.Where(t => !Ships(t, "trait", "traits") && droppedTraits?.Contains(t) != true).ToList();
+            if (unresolvedTraits.Count > 0 && creature.Approved)
+            {
+                throw new DegreesException($"Creature {creature.Id} has the trait {unresolvedTraits[0]}, which no shipped entry has after redaction and no drop row removed.");
+            }
+
+            unapproved += unresolvedTraits.Count;
+            LastMisses.AddRange(unresolvedTraits.Select(t => creature.Id + " | trait " + t));
+            stripped += creature.Traits.RemoveAll(t => !Ships(t, "trait", "traits") && droppedTraits?.Contains(t) == true);
+
+            // A spell a row renamed (its id is the slug of its new name) is linked by its new id.
+            foreach (var old in source.Creature.LinkedSpells.Where(s => renamed.ContainsKey(s)).Distinct(StringComparer.Ordinal).ToList())
+            {
+                var at = creature.Raw.FindIndex(r => r.Label == "spellcasting");
+                creature.Raw[at] = new LabelledText("spellcasting", System.Text.RegularExpressions.Regex.Replace(creature.Raw[at].Text, @"(?<=[\[ ])" + old + @"(?=[,\] ])", renamed[old]));
+                source.Creature.LinkedSpells.RemoveAll(s => s == old);
+                source.Creature.LinkedSpells.Add(renamed[old]);
+                respelled++;
+            }
+
+            var missing = source.Creature.LinkedSpells.Where(s => !Ships(s, "spell", "spells")).Select(s => "spell " + s).ToList();
             if (missing.Count > 0 && creature.Approved)
             {
                 throw new DegreesException($"Creature {creature.Id} names {missing[0]}, which no shipped entry has after redaction (a row dropped or renamed it).");
             }
 
             unapproved += missing.Count;
+            LastMisses.AddRange(missing.Select(m => creature.Id + " | " + m));
         }
 
-        return (filtered, unapproved);
+        LastRespelled = respelled;
+        return (filtered, unapproved, stripped);
     }
+
+    /// <summary>Spell links the last <see cref="CheckCreatureLinks"/> moved to a renamed spell's new id.</summary>
+    public static int LastRespelled { get; private set; }
 
     /// <summary>
     /// Writes the parts of each creature that need the shipped entries: every trait of its trait line must be a trait key of this run or of the other pack (else the run fails), and its size and rarity are
@@ -170,6 +223,48 @@ public static partial class ImportPipeline
             }
         }
 
+        // Universal abilities: an ability whose name is a creature-ability entry's links it. A Strike rider, capitalized or not, that names an ability names the creature's own or a universal one; it must resolve.
+        var abilityIds = Ids("creature-ability", "creature-abilities");
+        LastRiders.Clear();
+        int abilityLinks = 0, ridersNamed = 0, ridersUnresolved = 0;
+        var abilityNames = creatures.SelectMany(c => c.Features).Select(f => EntriesStage.Slug(f.Name)).ToHashSet(StringComparer.Ordinal);
+        foreach (var c in creatures)
+        {
+            foreach (var f in c.Features)
+            {
+                f.Ability = AbilityId(abilityIds, f.Name);
+                abilityLinks += f.Ability != null ? 1 : 0;
+            }
+
+            var own = c.Features.Select(f => EntriesStage.Slug(f.Name)).ToHashSet(StringComparer.Ordinal);
+            foreach (var rider in c.Creature!.Riders.Where(r => r.Length > 0))
+            {
+                // A rider may give the ability's number after its name (a distance it pushes, say).
+                var bare = System.Text.RegularExpressions.Regex.Replace(rider, @"\s+\d+(?:\s+feet)?$", string.Empty);
+                if (own.Contains(EntriesStage.Slug(bare)) || AbilityId(abilityIds, bare) != null)
+                {
+                    ridersNamed++;
+                    continue;
+                }
+
+                // A lowercase rider that names no ability of any creature (an item the creature carries, a condition, extra damage) stays text. A capitalized rider, or a lowercase one that is
+                // some creature's ability name, names an ability: it must resolve to this creature's own or a universal one.
+                if (!char.IsUpper(rider[0]) && !abilityNames.Contains(EntriesStage.Slug(bare)))
+                {
+                    continue;
+                }
+
+                ridersNamed++;
+                if (c.Approved)
+                {
+                    throw new DegreesException($"Creature {c.Id}: a Strike rider names an ability that is neither its own nor a universal ability.");
+                }
+
+                ridersUnresolved++;
+                LastRiders.Add(c.Id + " | rider " + rider);
+            }
+        }
+
         if (unknownTraits.Count > 0)
         {
             throw new DegreesException($"{unknownTraits.Count} stat block(s) have a trait that is neither a trait of this run nor of the other pack (the first: {unknownTraits.First()}).");
@@ -190,6 +285,36 @@ public static partial class ImportPipeline
         var strikes = creatures.Sum(c => c.Raw.Where(r => r.Label == "strikes").Sum(r => r.Text.Split("\n      - ", StringSplitOptions.RemoveEmptyEntries).Length));
         var described = creatures.Count(c => c.Paragraphs.Count > 0);
         return new CreatureCounts(creatures.Count, abilities.Count(a => a.Band == "interaction"), abilities.Count(a => a.Band == "defense"), abilities.Count(a => a.Band == "offense"), strikes,
-            kept, filtered, notes, linked, text, described, creatures.Count - described, BookRefs: creatures.Sum(c => c.Creature!.BookRefs));
+            kept, filtered, notes, linked, text, described, creatures.Count - described, BookRefs: creatures.Sum(c => c.Creature!.BookRefs))
+        {
+            AbilitiesLinked = abilityLinks,
+            RidersNamed = ridersNamed,
+            RidersUnresolved = ridersUnresolved,
+        };
+    }
+
+    /// <summary>The links of unapproved creatures the last <see cref="CheckCreatureLinks"/> and <see cref="ResolveCreatures"/> found pointing at nothing (for the work-folder aid).</summary>
+    public static readonly List<string> LastMisses = new();
+
+    /// <summary>The riders of unapproved creatures the last <see cref="ResolveCreatures"/> could not resolve (for the work-folder aid).</summary>
+    public static readonly List<string> LastRiders = new();
+
+    /// <summary>The suffix a creature ability's id takes when its name's slug is the id of an entry of another type.</summary>
+    public const string CreatureAbilityIdSuffix = "-creature-ability";
+
+    /// <summary>
+    /// The <c>creature-ability</c> id an ability's name or a rider names: its slug (or the slug with the type's suffix), else the one entry whose heading lists several forms ("A, B or C") with this one
+    /// among them; else null.
+    /// </summary>
+    public static string? AbilityId(HashSet<string> abilityIds, string name)
+    {
+        var slug = EntriesStage.Slug(name);
+        if (IdOf(abilityIds, slug, CreatureAbilityIdSuffix) is { } id)
+        {
+            return id;
+        }
+
+        var forms = abilityIds.Where(a => a.Contains("-or-", StringComparison.Ordinal) && ("-" + a + "-").Contains("-" + slug + "-", StringComparison.Ordinal)).ToList();
+        return forms.Count == 1 && slug.Contains('-', StringComparison.Ordinal) ? forms[0] : null;
     }
 }
