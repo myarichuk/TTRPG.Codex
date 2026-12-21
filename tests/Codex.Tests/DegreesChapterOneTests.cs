@@ -1125,7 +1125,7 @@ public class DegreesChapterOneTests : IDisposable
         var helBold = b.AddStandard14Font(Standard14Font.HelveticaBold);
         var page = b.AddPage(603, 783);
         page.AddText("Wolf", 11, new PdfPoint(60, 700), helBold);
-        page.AddText("CREATURE 3", 11, new PdfPoint(200, 700), helBold);
+        page.AddText("LEVEL 3", 11, new PdfPoint(200, 700), helBold);
         page.AddText("This prose line runs a long way across the column and well past the second heading cell.", 9, new PdfPoint(60, 688), hel);
 
         using var doc = PdfDocument.Open(b.Build());
@@ -1133,6 +1133,27 @@ public class DegreesChapterOneTests : IDisposable
 
         Assert.Equal(0, blocks.Tables);
         Assert.Equal(1, blocks.RejectedTableHeaders);
+        Assert.Contains(blocks.Blocks, blk => blk.Role == "block-header");
+    }
+
+    /// <summary>A creature's title line (a name, then the kind word and its level in a cell of their own) is never a table's header row, even over a line of two cells that line up with it.</summary>
+    [Fact]
+    public void ACreatureTitleLine_IsNeverATablesHeaderRow()
+    {
+        var b = new PdfDocumentBuilder();
+        var hel = b.AddStandard14Font(Standard14Font.Helvetica);
+        var helBold = b.AddStandard14Font(Standard14Font.HelveticaBold);
+        var page = b.AddPage(603, 783);
+        page.AddText("Wolf", 11, new PdfPoint(60, 700), helBold);
+        page.AddText("CREATURE 3", 11, new PdfPoint(200, 700), helBold);
+        page.AddText("Uncommon", 9, new PdfPoint(60, 688), hel);
+        page.AddText("Medium", 9, new PdfPoint(200, 688), hel);
+
+        using var doc = PdfDocument.Open(b.Build());
+        var blocks = BlocksStage.Run(LayoutStage.Run(doc, FontRoles.Parse(Roles)).Pages);
+
+        Assert.Equal(0, blocks.Tables);
+        Assert.Equal(0, blocks.RejectedTableHeaders);
         Assert.Contains(blocks.Blocks, blk => blk.Role == "block-header");
     }
 

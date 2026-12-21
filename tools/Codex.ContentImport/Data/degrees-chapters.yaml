@@ -1454,6 +1454,8 @@ rows:
     approved: true
     pageGutters: [240, 371]
     bookRefs: 213
+    # The universal abilities a renamed ability may link (the rename says that ability: its traits or text are the ability's); a rename landing on any other fails the run.
+    renamedLinks: [disease-creature-ability]
     # Abilities whose name has a word the setting coined (or a place's name) are said in other words: the term is cut, or, where the name is only the term, a plain word the ability's own
     # traits or text give. The key is the lowercase hex SHA-256 of the book's lowercase ability name, so this file never holds the coined word.
     featureNames:
@@ -1473,11 +1475,64 @@ rows:
       "c282aba81b76629c27fd57ad47876fdf3ac061e16fd43d3a84f72e99b94ce6e6": Fiendish Pestilence
       "947fc4cde93c96b61c6cce7b40ffa7745045536944e39bac9b88cfd1a89d5c1a": Mind Lance
       "e154f2a54a2485906e17b86468dc7a320060b973433e4d022f5ab61bd9256b31": Venom
+      # MC-3: an ordinary word of an ability name that the E to N run put on a denylist and that fails the kind test: said with words the ability's own text gives (as m7's key for the same word).
+      "6c9b787848abf7b7b53a910052aba4cc72da4a062f9d781b78248f2f2fb1b006": Bring Along
     paths:
       - [Monsters, A]
       - [Monsters, B]
       - [Monsters, C]
       - [Monsters, D]
+  # m7: the creatures of letters E to N, read as m6 reads A to D. A template section (how to build a creature of a kind) or an ability list is a rule entry of the category below (Q6).
+  - chapter: creatures-e-n
+    book: mc
+    parser: statblocks
+    target: creature
+    category: Creatures
+    approved: true
+    pageGutters: [240, 371]
+    bookRefs: 160
+    listlessSections: 2
+    templateTraits: 1
+    spellGroupsJoined: 1
+    # As m6. A disease or a poison (its trait says so) under its plain name links the universal ability; the regeneration a creature's kind name opened is the universal one.
+    renamedLinks: [disease-creature-ability, poison-creature-ability, regeneration]
+    # As m6: an ability name with the creature's own kind name, a coined word or a run-together compound is said plainly, with a word the ability's own text gives. The key is
+    # the lowercase hex SHA-256 of the book's lowercase ability name, or of the name as it reads once the creature's coined name is said by its shipped name (as the aid lists it).
+    featureNames:
+      "93849753e29680106e79dc463a176728d9306345fd4b56608775229caf60e18a": Venom
+      "8dffb696cda34edfc8ff0a2c7f9b3ca71a8c276347096119477be5bc54d0bb6e": Venom
+      "4899e30a152bffc1b93ddda6f64b2bb882ce16cf40144062e0290351f05ca1a4": Cloud Sight
+      "a77a80420faa342bc4b24f82e20e97e7f24b15728e2a7df134c27e89e677a468": Water Bound
+      "8b6d491182234c015345ab28411c5d934fdd8b345f9d03711bd358c34e88aa99": Hunger Sense
+      "bedaf6869267fefd53431dbb28b57dd8defe8cff1260f694287164a48ef0db6e": Curse
+      "dd0a10e27a5fe37e1893d3b2cfcda5a26d276451a68615acf9c84217043c3a8d": Flying Strikes
+      "230cad90b42dbeaf6f6a50ab49089652f2d283bee82ba02bc95c55f759bdbeea": Poison
+      "77c084b154f5bb02a09c5aa74f8f971f7a920cf21ca62dcb240f7730e53416db": Crunching Bite
+      "02539376196da70019c90efe06c1f960fdb3e51faceee93bda1d9f0b543eee6c": Regeneration
+      "411c9338d7e4391b8f8094d0de7c33a971e7b9d145ea6c72720fa5f7ea283b21": Freezing Breath
+      "623c321ceec9438286ae43835412d0bbf3d9eca29b8d9bc4246c2f090c2f01a6": Venom
+      "400948eb3649bba6a3620b47ad42df0f977abda641a03475d98714de1740830b": Wish
+      "8231292881f90fa42a62dde365e90a1724ec5427f6e9aafbff3c55d614f34aa4": Ink
+      "8fe2d2e911a43f6b0f4452a35440714169247f45785315627d86b8bbf733542e": Caress
+      "b1136467b89824875d6acdafdac75764f41ad7bb4ba97054f8694e27da2f12ae": Disease
+      "12f4a7a444dd1f476357153158518d4297d9d14e7d1f73c07ac5f63611eff914": Shadow Cloak
+      "93db1f0b305000cf2960a9f47675de6a3d294cf9c61fc60ebeed361b5c3b99ff": Venom
+      "96808de3f0b2c467c17baf70b7bcfa2f16af877934fe0174b9a58cf18e4269b2": Venom
+      "353f61a98a618e015f99f6630bfd27308c2a974c596e5461ced6582640d6fcb8": Venom
+      "9a0d3c41ccc52879ecc1ab4b234ac3395b020a9fda036e7ef20869ccff34bcdc": Venom
+      "187ecbe76ba12fdad2862210032c0cb13a5b4777ebd095b1f5e92e1698c92b61": Caress
+      # An ordinary word of an ability name that a denylist holds and that fails the kind test: said with words the ability's own text gives.
+      "3eb95cbef2662002788a3718fc4449dee594459c6e964ff68ee34435bd69461a": Adjacent Allies
+    paths:
+      - [Monsters, E]
+      - [Monsters, F]
+      - [Monsters, G]
+      - [Monsters, H]
+      - [Monsters, I]
+      - [Monsters, K]
+      - [Monsters, L]
+      - [Monsters, M]
+      - [Monsters, N]
 # Nothing of the player book is planned any more: the rules parts of the introduction were the last, and they are taken above. Anything on neither list (the setting, map, religion and example-of-play sections,
 # front matter, sheets) is left out and hashed. Of the monster book, the stat blocks and the two lists of creatures are taken by later batches (MC-2b phase 2 and after).
 planned:

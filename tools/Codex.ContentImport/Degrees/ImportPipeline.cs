@@ -324,6 +324,7 @@ public static partial class ImportPipeline
             ? DropSettingDescriptions(parsed.Where(e => e.Type == "creature"), lowercase, w => denylist!.Contains(Denylist.Hash(w)), (a, b) => pairs!.Contains(Denylist.PairHash(a, b)), droppedText)
             : (0, 0);
         LastOwnNamesSaid = lowercase != null ? SayOwnCoinedNamesPlainly(parsed.Where(e => e.Type == "creature")) : 0;
+        RenameSaidAbilities(parsed, rows);
         var creatures = ResolveCreatures(parsed, otherPack);
         var table = creatures != null ? CheckLevelTable(spine, blocks, parsed) : (0, 0);
 
@@ -363,6 +364,13 @@ public static partial class ImportPipeline
             // A subclass's own feature row is named like the subclass (a choice with one row): when a row has renamed the entry, the row takes the new name.
             Features = e.Features.Select(f => new FinalFeature(e.Type == "subclass" && f.Name == e.Name ? kept[e.Id].Fields["name"] : f.Name, f.Level, kept[e.Id].Fields[ParsedEntry.FeatureField(f)], f.Adds.ToList(), f.Uses, f.Actions, f.Traits.ToList(), f.Band, f.Ability)).ToList(),
         }).ToList();
+
+        // A row that changed a creature's spell note: the spellcasting rows (written before redaction) say the new note, or no note when a row cut it.
+        foreach (var (source, entry) in parsed.Where(e => kept.ContainsKey(e.Id)).Zip(final))
+        {
+            RewriteSpellNotes(source, entry, kept[source.Id].Fields);
+            RewriteLoreSkills(source, entry, kept[source.Id].Fields);
+        }
 
         // The traits a versatile heritage gives (a heritage that names no ancestry): the words of its "You gain the X trait" sentence, read from the description after redaction, so a renamed heritage says its new key.
         foreach (var heritage in final.Where(e => e.Type == "heritage" && e.Raw.All(r => r.Label != "ancestry")))

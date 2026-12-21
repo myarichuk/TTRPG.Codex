@@ -185,8 +185,8 @@ The `rules-creatures` pack holds ORC Licensed Material from the monster book of 
 same way and active by default. So far it takes the rules parts of that book's introduction (reading and adjusting creatures), and from
 its glossary the abilities many creatures share, the creature traits the player book does not define, the rituals the player book does
 not hold and, of the languages the player book does not have, only those named for an ancestry or a kind of creature. Of the stat blocks,
-those of the creatures under the letters A to D are imported, each with its own paragraph only where that is not mostly setting text; the
-other letters are not imported yet.
+those of the creatures under the letters A to N are imported, each with its own paragraph only where that is not mostly setting text, with
+the sections under those letters that build a creature from a template or list a kind's abilities; the other letters are not imported yet.
 Family lore, sidebars of setting, unique beings and names the setting coined are left out. Its manifest carries the monster book's credit,
 and the system's attribution line names both books.
 

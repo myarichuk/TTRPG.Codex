@@ -49,7 +49,8 @@
                     }
                     @if (RefCard.Text(Entry, "senses") is { } senses)
                     {
-                        <span>@(RefCard.Int(Entry, "perceptionBonus") != null ? "; " : "")@senses</span>
+                        @* A Perception note in parentheses ("(+2 to find traps)") opens the text and belongs to the bonus, so it follows the number with a space, not as a sense after a semicolon. *@
+                        <span>@(RefCard.Int(Entry, "perceptionBonus") == null ? "" : senses.StartsWith('(') ? " " : "; ")@senses</span>
                     }
                 </dd>
             }

@@ -864,11 +864,47 @@ seas
 spheres
 tan
 # MC-2d pairs: game terms of the creatures' affliction and save lines (a DC and a save, a save and the affliction's next field) that the monster book's left-out text capitalizes side by side.
+# MC-3 adds the same kind of pair from the E to N stat blocks: a bold label and the next word (`strike effect`, `escape this`), and a save and a template's next field
+# (`throw will`). Each is a game term and a label or an ordinary word; none names a person, place, faith or people. (Two more such pairs are on the player book's pair list,
+# whose merge would add pairs, so mc rows say those sentences instead.)
 dc will
 fortitude maximum
 fortitude stage
+strike effect
+escape this
+throw will
 # MC-2d, ability names (no longer left off the denylists as shipped names): a plain English word of a shipped ability name that the monster book's left-out text capitalizes,
 # and two game pairs, the names of the dragons' universal-style abilities (an ordinary adjective and a plain noun), that the left-out text capitalizes side by side. No coined word.
 brutality
 draconic frenzy
 draconic momentum
+# MC-3, the creatures of letters E to N: plain English words of shipped creature names and their prose (a kind of dragon of folklore, an animal, a smell) that a list
+# holds because a left-out text capitalizes them. Each passes the kind test (the monster book writes it in lowercase mid-sentence three times or more). No coined word, place or name.
+fetid
+linnorm
+mammoth
+# MC-3, the creatures' prose and a template's text: ordinary words a list holds (the player book's or this book's left-out text capitalizes them) that the shipped descriptions
+# and abilities say in lowercase (a verb, a noun, an adjective, the plural of a real animal's name, a kind of nymph of old myth). Each passes the kind test (the monster book's
+# common-word list holds it) and is no coined word, place or name; a name these words stand in stays hashed as a pair.
+artists
+claiming
+deinosuchuses
+excess
+horror
+lampads
+military
+rifts
+test
+useless
+visit
+volcano
+# MC-3: one word stays on the denylist, because the player book also capitalizes it in a multi-word name of a place; it is allowed only before the one word that follows it in one
+# shipped ability's name (a compound line, as chapter 8a's).
+compound dread gaze
+# MC-3 pairs: a family title's kind and element, the names of two abilities, and two template headings (a kind's name and the word Abilities). Each is a pair of ordinary
+# words or a kind and a game word; none names a person, place, faith or people.
+elemental water
+soul cage
+hunted fear
+graveknight abilities
+lich abilities
