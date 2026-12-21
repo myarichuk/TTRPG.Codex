@@ -95,7 +95,7 @@
 
     const pick = {
         'win-setup': (n) => /-setup\.exe$/i.test(n),
-        'win-zip': (n) => /\.zip$/i.test(n),
+        'win-zip': (n) => /\.zip$/i.test(n) && !/^system-/i.test(n),
         'mac-pkg': (n) => /\.pkg$/i.test(n),
         'mac-tgz': (n) => /\.tar\.gz$/i.test(n) && /osx|macos|mac/i.test(n),
         'linux-deb': (n) => /\.deb$/i.test(n),

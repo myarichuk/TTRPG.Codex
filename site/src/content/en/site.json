@@ -20,7 +20,7 @@
   "hero": {
     "eyebrow": "Self-hosted · Free for personal and noncommercial use",
     "title": "Run your whole table from one browser tab",
-    "lead": "TTRPG.Codex is a companion for running tabletop role-playing campaigns. One GM, any number of players: a live table with initiative, hit points and conditions; campaign prep and a world wiki; and a rules Library you can extend with homebrew. It ships with the Fifth Edition SRD 5.2.1, and other systems can be added as data.",
+    "lead": "TTRPG.Codex is a companion for running tabletop role-playing campaigns. One GM, any number of players: a live table with initiative, hit points and conditions; campaign prep and a world wiki; and a rules Library you can extend with homebrew. It ships with the Fifth Edition SRD 5.2.1, and other systems can be installed from the app or added as data.",
     "primary": "Download",
     "secondary": "Read the guide",
     "note": "Windows, macOS and Linux · English, Русский, עברית",
@@ -28,7 +28,7 @@
   },
   "strip": [
     { "icon": "lock", "text": "Your data stays on your computer" },
-    { "icon": "wifi-off", "text": "Nothing fetched from the internet while it runs" },
+    { "icon": "wifi-off", "text": "Nothing fetched from the internet unless you ask" },
     { "icon": "users", "text": "Players need only a browser" },
     { "icon": "globe", "text": "English, Russian and Hebrew (right-to-left)" }
   ],
@@ -151,7 +151,7 @@
       },
       {
         "title": "Built to take other systems",
-        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the bundled d6 example, is one short file and a few entry files. Rules that need real logic can be a small sandboxed script, or a compiled plugin. Other publishers' content is not included.",
+        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the Forged in the Dark SRD system, is one short file and a few entry files. Rules that need real logic can be a small sandboxed script, or a compiled plugin. Other systems are released beside the app and installed from it. Four Degrees is one: an ORC-licensed four-degrees d20 system with a player book and a monster book of 410 creatures.",
         "link": { "href": "https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md", "label": "Read the content pack format" }
       },
       {

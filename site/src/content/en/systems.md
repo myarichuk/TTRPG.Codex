@@ -25,7 +25,7 @@ The repository has three systems you can read while you work. They are the best 
 - the Forged in the Dark SRD system: `content/systems/fitd-srd/system.yaml`
 - the Four Degrees system: `content/systems/four-degrees/system.yaml`, with a small sandboxed script, `rules.js`, for the rules data cannot say
 
-The app's own release includes the first one; a GM installs the others from a zip (see [Load it in the app](#load)).
+The app's own release includes the first one. The other two are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
 
 The snippets below come from them where they fit, and from a small made-up game called **Lantern Run** that we build together.
 
@@ -75,7 +75,7 @@ entityTypes:
 conditions: [Shaken, Lost]
 ```
 
-`folder` is where entries of that type live inside a pack. `playerFacing: true` lets players see them in their pickers. `conditions` fills the condition picker at the live table.
+`folder` is where entries of that type live inside a pack. `playerFacing: true` lets players see them in their pickers. `conditions` fills the condition picker at the live table. One type may also say `campaignConditions: true`. A GM's homebrew entries of that type then become conditions of their campaign, shown in the same picker (the SRD system and Four Degrees do this for their condition type).
 
 The Forged in the Dark SRD system does the same, with extra fields on some types:
 
