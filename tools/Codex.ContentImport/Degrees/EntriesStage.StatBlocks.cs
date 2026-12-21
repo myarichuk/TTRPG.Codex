@@ -24,7 +24,24 @@ public sealed class StatBlockUnit
 }
 
 /// <summary>What the <c>statblocks</c> scan read in one range: the stat blocks, the blocks read past (family lore, sidebars, picture labels) and the counts the run compares.</summary>
-public sealed record StatBlockScan(List<StatBlockUnit> Units, List<Block> ReadPast, int Families, int Headings, int Sidebars, int ArtLabels, int Subheadings, int Others, int Orphans = 0);
+public sealed record StatBlockScan(List<StatBlockUnit> Units, List<Block> ReadPast, int Families, int Headings, int Sidebars, int ArtLabels, int Subheadings, int Others, int Orphans = 0,
+    List<StatBlockTemplate>? Templates = null, int ListlessSections = 0);
+
+/// <summary>
+/// A section of a family's pages that tells the GM how to build a creature of the kind (a template) or lists abilities to pick from: a heading in the entry-header font with no title line under it, whose
+/// text holds an ability list (body lines) besides its rules text and its sub-headings. It becomes one <c>rule</c> entry (Q6).
+/// </summary>
+public sealed class StatBlockTemplate
+{
+    public string Heading { get; set; } = string.Empty;
+    public Block HeadingBlock { get; set; } = null!;
+
+    /// <summary>The family heading the section stands under (null before the first one): only that family's creatures take the traits it grants.</summary>
+    public string? Family { get; set; }
+
+    /// <summary>Its rules text, its sub-headings (block-header) and its ability lists (body), in the page's order.</summary>
+    public List<Block> Blocks { get; } = new();
+}
 
 /// <summary>The parts of a creature that need the shipped entries to resolve (languages, trait keys, spells): kept beside the entry until <see cref="ImportPipeline.ResolveCreatures"/> writes them.</summary>
 public sealed class CreatureParts
@@ -39,11 +56,37 @@ public sealed class CreatureParts
     /// <summary>The spell ids the resolution linked (checked again after redaction).</summary>
     public List<string> LinkedSpells { get; } = new();
 
+    /// <summary>The subjects of the creature's named Lore skills, as printed: each a field a redaction row may name (<see cref="ParsedEntry.LoreField"/>).</summary>
+    public List<string> LoreSubjects { get; } = new();
+
+    /// <summary>What the resolution wrote for each spell's name (its id, or its quoted name when it links none), so a row's change to one spell's note finds that spell's own item.</summary>
+    public Dictionary<string, string> SpellValues { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The book references reading this stat block took out (see <see cref="EntriesStage.DropBookRefs"/>).</summary>
     public int BookRefs { get; set; }
 
     /// <summary>The number of book references the stat block's row pins (<see cref="TakeRow.BookRefs"/>).</summary>
     public int RowBookRefs { get; set; }
+
+    /// <summary>The number of template-granted trait keys the stat block's row pins (<see cref="TakeRow.TemplateTraits"/>).</summary>
+    public int RowTemplateTraits { get; set; }
+
+    /// <summary>The trait keys a template of the row granted that the resolution took off this creature.</summary>
+    public int TemplateTraits { get; set; }
+
+    /// <summary>The spell groups with no rank reading this stat block joined to the group before (see <see cref="TakeRow.SpellGroupsJoined"/>).</summary>
+    public int SpellGroupsJoined { get; set; }
+
+    /// <summary>On a range's first stat block: the sections with no ability list its range read past (see <see cref="TakeRow.ListlessSections"/>).</summary>
+    public int ListlessSections { get; set; }
+
+    /// <summary>The row's pins of <see cref="SpellGroupsJoined"/> and <see cref="ListlessSections"/>.</summary>
+    public int RowSpellGroupsJoined { get; set; }
+
+    public int RowListlessSections { get; set; }
+
+    /// <summary>The universal abilities the row lets a renamed ability link (<see cref="TakeRow.RenamedLinks"/>).</summary>
+    public List<string> RowRenamedLinks { get; set; } = new();
 
     /// <summary>The riders of the creature's Strikes, as printed (a rider that names an ability must resolve, see <see cref="ImportPipeline.ResolveCreatures"/>).</summary>
     public List<string> Riders { get; } = new();
@@ -72,7 +115,8 @@ public static partial class EntriesStage
     /// <summary>The title line of an item's or a hazard's stat block among the creatures (Q6).</summary>
     private static readonly Regex OtherTitle = new(@"^[A-Z][A-Z0-9'’ ,()-]*?\s+(?:ITEM|HAZARD)\s+\d+\+?$", RegexOptions.CultureInvariant);
 
-    private static readonly Regex SpellHeading = new(@"^(?<tradition>Arcane|Divine|Occult|Primal) (?<kind>Innate|Prepared|Spontaneous|Focus) Spells$", RegexOptions.CultureInvariant);
+    // A heading that sets "Innate" before the tradition (a misprint in some stat blocks) is read as meant.
+    private static readonly Regex SpellHeading = new(@"^(?:(?<tradition>Arcane|Divine|Occult|Primal) (?<kind>Innate|Prepared|Spontaneous|Focus)|(?<kind>Innate) (?<tradition>Arcane|Divine|Occult|Primal)) Spells$", RegexOptions.CultureInvariant);
 
     private static readonly Regex RankLabel = new(@"^(?:\d+(?:st|nd|rd|th)\b|Cantrips\b|Constant\b|\()", RegexOptions.CultureInvariant);
 
@@ -183,7 +227,8 @@ public static partial class EntriesStage
     private static readonly Regex AfflictionLabel = new(@"^(?:Saving Throw|Onset|Maximum Duration|Stage \d+)$", RegexOptions.CultureInvariant);
 
     /// <summary>An affliction's labels in its joined text: where each labelled part starts (at the text's start or after a semicolon).</summary>
-    private static readonly Regex AfflictionPart = new(@"(?:^|(?<=[;.])\s+)(?<label>Saving Throw|Onset|Maximum Duration|Stage \d+)\.?\s+", RegexOptions.CultureInvariant);
+    // A stage may also follow a comma (a misprint for the semicolon).
+    private static readonly Regex AfflictionPart = new(@"(?:^|(?<=[;.])\s+|(?<=,)\s+(?=Stage \d))(?<label>Saving Throw|Onset|Maximum Duration|Stage \d+)\.?\s+", RegexOptions.CultureInvariant);
 
     /// <summary>A lead label at an ability's text start that the line's bold runs did not mark ("Trigger ...", "Requirement ..."): it opens a labelled part all the same.</summary>
     private static readonly Regex LeadLabel = new(@"^(?<label>Trigger|Requirements?|Frequency|Effect)\s+(?=\S)", RegexOptions.CultureInvariant);
@@ -221,13 +266,24 @@ public static partial class EntriesStage
     }
 
     /// <summary>The trait keys of an ability's parenthetical (its comma-separated list), less a pointer to a page of the book, which is no trait (each one counted).</summary>
-    public static List<string> AbilityTraitKeys(string inner)
+    public static List<string> AbilityTraitKeys(string inner) => AbilityTraitKeys(inner, out _);
+
+    /// <summary>
+    /// The trait keys of an ability's parenthetical, less its page pointers; a part that points the reader at another ability (<c>and see ...</c>, <c>see ...</c>) is no trait either: it comes
+    /// back in <paramref name="seeAlso"/> (as "(see ...)", the "and" that joined it to a page pointer gone) for the ability's text to keep.
+    /// </summary>
+    public static List<string> AbilityTraitKeys(string inner, out string? seeAlso)
     {
         var parts = inner.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         var pages = parts.Count(p => PagePointer.IsMatch(p));
         pagePointersDropped += pages;
-        return parts.Where(p => !PagePointer.IsMatch(p)).Select(StatTraitKey).ToList();
+        var see = parts.Where(p => SeeAlsoPart.IsMatch(p)).Select(p => SeeAlsoPart.Replace(p, "see ")).ToList();
+        seeAlso = see.Count > 0 ? "(" + string.Join(", ", see) + ")" : null;
+        return parts.Where(p => !PagePointer.IsMatch(p) && !SeeAlsoPart.IsMatch(p)).Select(StatTraitKey).ToList();
     }
+
+    /// <summary>A part of an ability's parenthetical that sends the reader to another ability: no trait.</summary>
+    private static readonly Regex SeeAlsoPart = new(@"^(?:and )?see (?=\S)", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// A pointer to a page or a sidebar of this book ("(page 12)", "(see sidebar on page 12)", "(see sidebar)"), as a whole parenthetical: the pack has no pages, so it goes.
@@ -258,7 +314,7 @@ public static partial class EntriesStage
         return LeadingPagePointer.Replace(text, Count);
     }
 
-    private static readonly Regex StrikeLine = new(@"^(?:\[one-action\] )?(?<name>[^(+–\-\d][^(]*?)(?: \((?<t1>[^)]*)\))? (?<bonus>[+–-]\d+)(?: \((?<t2>[^)]*)\))?[,;]? (?:Damage (?<damage>.+)|Effect (?<effect>.+))$", RegexOptions.CultureInvariant);
+    private static readonly Regex StrikeLine = new(@"^(?:\[one-action\] )?(?<name>[^(+–\-\d][^(]*?)(?: \((?<t1>[^)]*)\))? (?<bonus>[+–-] ?\d+)(?: \((?<t2>[^)]*)\))?[,;]? (?:Damage (?<damage>.+)|Effect (?<effect>.+))$", RegexOptions.CultureInvariant);
 
     private static readonly Regex AbilityIcon = new(@"^(?<icon>\[(?:one-action|two-actions|three-actions|reaction|free-action)\])(?: to (?<to>\[(?:one-action|two-actions|three-actions)\]))?\s*", RegexOptions.CultureInvariant);
 
@@ -287,15 +343,19 @@ public static partial class EntriesStage
     public static StatBlockScan ScanStatBlocks(IReadOnlyList<Block> slice)
     {
         var units = new List<StatBlockUnit>();
+        var templates = new List<StatBlockTemplate>();
         var readPast = new List<Block>();
         var sidebarColumns = new HashSet<(int Page, int Column)>();
-        int families = 0, headings = 0, sidebars = 0, art = 0, subheadings = 0, others = 0, orphans = 0;
+        int families = 0, headings = 0, sidebars = 0, art = 0, subheadings = 0, others = 0, orphans = 0, listless = 0;
         var inOther = false;
         string? family = null;
         string? heading = null;
         Block? headingBlock = null;
         List<Block>? description = null;
         StatBlockUnit? open = null;
+        // The blocks in the wide column after the last creature heading (its paragraph, sub-headings, lore), so a heading that turns out to be a template takes them back.
+        var sinceHeading = new List<Block>();
+        StatBlockTemplate? template = null;
 
         // A heading in the entry-header font that no title line follows (a section on the family's spellcasting, its eggs, a poison's lore) names no creature: it and the text under it are read past.
         void EndOrphan()
@@ -338,6 +398,20 @@ public static partial class EntriesStage
             if (b.Role is "section" or "entry-header" || StatTitleOf(b) != null)
             {
                 inOther = false;
+                template = null;
+            }
+
+            // An open template takes its text, sub-headings and ability lists in the wide column, up to the next heading, title line or other stat block.
+            if (template != null && b.Role is "rules" or "body" or "block-header" && !IsSidebarColumn(b) && !(b.Role == "block-header" && (OtherTitle.IsMatch(SpanText.Normalize(string.Join(' ', b.Lines)).Trim()))))
+            {
+                template.Blocks.Add(b);
+                continue;
+            }
+
+            // A sidebar's title in the narrow column does not end the template: its text goes on in the wide column after it.
+            if (!(b.Role == "block-header" && IsSidebarColumn(b)))
+            {
+                template = null;
             }
 
             switch (b.Role)
@@ -355,9 +429,22 @@ public static partial class EntriesStage
                     headingBlock = b;
                     headings++;
                     description = new List<Block>();
+                    sinceHeading = new List<Block>();
                     open = null;
                     continue;
                 case "block-header" when StatTitleOf(b) is { } title:
+                    if (headingBlock != null && IsLoreHeading(heading, family, title.Name))
+                    {
+                        // A family whose one creature is named as the family needs no creature heading: a heading over its title line that says no word of that name is a section of the
+                        // family's lore, read past with its text (it names no creature, so no word of it is the creature's coined name).
+                        subheadings++;
+                        readPast.Add(headingBlock);
+                        readPast.AddRange(description ?? new List<Block>());
+                        heading = null;
+                        headingBlock = null;
+                        description = null;
+                    }
+
                     open = new StatBlockUnit { Family = family, Heading = heading, Title = b, TitleName = title.Name, Level = title.Level };
                     open.Description.AddRange(description ?? new List<Block>());
                     units.Add(open);
@@ -384,10 +471,16 @@ public static partial class EntriesStage
                     continue;
                 case "block-header":
                     // A heading in the wide column that is no title line (a note on adjusting the creature, a section of lore): it and the rules text under it are read past. It ends any open
-                    // stat block, so a body block after it fails as outside one.
+                    // stat block, so a body block after it fails as outside one, unless the creature heading above it is a template's (see below).
                     subheadings++;
                     readPast.Add(b);
                     readPast.AddRange(description ?? new List<Block>());
+                    if (headingBlock != null)
+                    {
+                        sinceHeading.AddRange(description ?? new List<Block>());
+                        sinceHeading.Add(b);
+                    }
+
                     description = null;
                     open = null;
                     continue;
@@ -397,11 +490,40 @@ public static partial class EntriesStage
                 case "body" when open != null:
                     open.Body.Add(b);
                     continue;
+                case "body" when headingBlock != null && heading != null && !sinceHeading.Any(x => x.Role == "block-header"):
+                    // A heading with no title line and no sub-heading of an ability list before its first body block: an item's curse or a religion's benefits, not a template (Q6). No item or
+                    // hazard type fits such a section, so it and the text under it are read past with the text since the heading, and counted.
+                    listless++;
+                    readPast.Add(headingBlock);
+                    readPast.AddRange(description ?? new List<Block>());
+                    readPast.Add(b);
+                    heading = null;
+                    headingBlock = null;
+                    description = null;
+                    inOther = true;
+                    continue;
+                case "body" when headingBlock != null && heading != null:
+                    // An ability list under a heading that no title line has followed, after the sub-heading of the list: the heading is a template's (or an ability list's). It takes back the
+                    // text read past since the heading, and the blocks after it, up to the next heading or title line (Q6: a rule entry).
+                    template = new StatBlockTemplate { Heading = heading, HeadingBlock = headingBlock, Family = family };
+                    template.Blocks.AddRange(sinceHeading.Concat(description ?? new List<Block>()));
+                    readPast.RemoveAll(template.Blocks.Contains);
+                    template.Blocks.Add(b);
+                    templates.Add(template);
+                    heading = null;
+                    headingBlock = null;
+                    description = null;
+                    continue;
                 case "rules" when description != null:
                     description.Add(b);
                     continue;
                 case "rules":
                     readPast.Add(b); // the family's lore
+                    if (headingBlock != null)
+                    {
+                        sinceHeading.Add(b);
+                    }
+
                     continue;
                 default:
                     throw new DegreesException($"Stat blocks: a {b.Role} block on page {b.Page}, column {b.Column} is outside any stat block, heading or sidebar, a shape the parser does not know.");
@@ -409,7 +531,22 @@ public static partial class EntriesStage
         }
 
         EndOrphan();
-        return new StatBlockScan(units, readPast, families, headings, sidebars, art, subheadings, others, orphans);
+        return new StatBlockScan(units, readPast, families, headings, sidebars, art, subheadings, others, orphans, templates, listless);
+    }
+
+    /// <summary>
+    /// Whether the heading over a title line is a section of the family's lore rather than the creature's own heading: the title names the creature as the family does, and the heading says no
+    /// word of that name.
+    /// </summary>
+    public static bool IsLoreHeading(string? heading, string? family, string titleName)
+    {
+        if (heading == null || family == null || !string.Equals(family.Trim(), titleName.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var nameWords = PackWordCheck.Words(titleName).Select(w => w.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+        return !PackWordCheck.Words(heading).Any(w => nameWords.Contains(w.ToLowerInvariant()));
     }
 
     /// <summary>The narrow sidebar column of the monster book's pages: the left one on an odd page, the right one on an even page (the row pins the gutter between them, see <see cref="TakeRow.PageGutters"/>).</summary>
@@ -419,8 +556,72 @@ public static partial class EntriesStage
     public static List<Block> StatBlockFlavor(List<Block> slice) => ScanStatBlocks(slice).ReadPast;
 
     /// <summary>The <c>statblocks</c> parser: one <c>creature</c> entry per stat block (see <see cref="ScanStatBlocks"/> and <see cref="ReadStatBlock"/>).</summary>
-    private static List<ParsedEntry> ParseStatBlocks(TakenRange range, List<Block> slice, string book, HashSet<string> compounds) =>
-        ScanStatBlocks(slice).Units.Select(u => ReadStatBlock(range, book, u, compounds)).ToList();
+    private static List<ParsedEntry> ParseStatBlocks(TakenRange range, List<Block> slice, string book, HashSet<string> compounds)
+    {
+        var scan = ScanStatBlocks(slice);
+        var creatures = scan.Units.Select(u => ReadStatBlock(range, book, u, compounds)).ToList();
+        // The range's sections read past with no ability list are counted on its first stat block, so the row's total can be checked with its other pins (see ImportPipeline.ResolveCreatures).
+        if (creatures.FirstOrDefault()?.Creature is { } first)
+        {
+            first.ListlessSections = scan.ListlessSections;
+        }
+        else if (scan.ListlessSections > 0)
+        {
+            throw new DegreesException($"Stat blocks ({range.Row.Chapter}): a range with no stat block has {scan.ListlessSections} heading(s) with text but no ability list.");
+        }
+
+        return creatures.Concat((scan.Templates ?? new List<StatBlockTemplate>()).Select(t => ReadTemplate(range, book, t, compounds))).ToList();
+    }
+
+    /// <summary>
+    /// A template or ability-list section (Q6) as one <c>rule</c> entry of the row's category, named by its heading: its rules text, its sub-headings as paragraphs in title case and its ability lists
+    /// (each ability's bold name a label), read as a rules section's body is. Book references are taken out (counted with the run's, not with the row's stat blocks).
+    /// </summary>
+    private static ParsedEntry ReadTemplate(TakenRange range, string book, StatBlockTemplate template, HashSet<string> compounds)
+    {
+        // The heading in title case, small words in lowercase, as the other headings' names are (the book sets one with a capital article).
+        var rule = NewEntry(range, book, TitleCase(template.Heading), compounds, "rule", "rules", range.Row.Category);
+        rule.Template = true;
+        rule.TemplateFamily = template.Family;
+        var parts = new List<(string Label, StringBuilder Text)>();
+        var open = false; // whether the last part takes the next line
+        foreach (var block in template.Blocks)
+        {
+            if (block.Role == "block-header")
+            {
+                parts.Add((string.Empty, new StringBuilder(TitleCase(Clean(string.Join(' ', block.Lines))))));
+                open = false;
+                continue;
+            }
+
+            for (var i = 0; i < block.Lines.Count; i++)
+            {
+                var text = SpanText.Normalize(block.Lines[i]).Trim();
+                var label = SpanText.Normalize(block.Info?[i].Label ?? string.Empty).Trim().TrimEnd(';', ',', '.').Trim();
+                // An affliction's label at a line's start (a stage) goes on the open ability's text, as in a stat block.
+                if (block.Role == "body" && label.Length > 0 && text.StartsWith(label, StringComparison.Ordinal) && !(open && AfflictionLabel.IsMatch(label)))
+                {
+                    // An ability of the list: its bold name opens a labelled part, as a stat block's ability does; its icon and traits stay in its text.
+                    parts.Add((label, new StringBuilder(text[label.Length..].TrimStart())));
+                    open = true;
+                }
+                else if (!open || text.StartsWith('•') || (block.Role == "rules" && i == 0))
+                {
+                    parts.Add((string.Empty, new StringBuilder(text)));
+                    open = true;
+                }
+                else
+                {
+                    JoinLine(parts[^1].Text, text, compounds);
+                }
+            }
+        }
+
+        rule.Parts = parts.Select(p => new LabelledText(p.Label, Clean(DropBookRefs(p.Text.ToString()))))
+            .Where(p => p.Label.Length > 0 || p.Text.Length > 0).ToList();
+        rule.Paragraphs = rule.Parts.Where(p => p.Label.Length == 0).Select(p => p.Text).ToList();
+        return rule;
+    }
 
     /// <summary>
     /// The name a stat block ships under. A heading of the shape "A (B)" names the creature twice, once with the word its title line uses and once in plain words: the creature takes the other half (Q4),
@@ -501,7 +702,12 @@ public static partial class EntriesStage
         var entry = NewEntry(range, book, name, compounds, "creature", "creatures");
         entry.Category = null;
         entry.Level = unit.Level;
-        var parts = new CreatureParts { RowBookRefs = range.Row.BookRefs, Level = unit.Level };
+        var parts = new CreatureParts
+        {
+            RowBookRefs = range.Row.BookRefs, RowTemplateTraits = range.Row.TemplateTraits, RowSpellGroupsJoined = range.Row.SpellGroupsJoined, RowListlessSections = range.Row.ListlessSections,
+            RowRenamedLinks = range.Row.RenamedLinks, Level = unit.Level,
+        };
+        var joinedBefore = spellGroupsJoined;
         entry.Creature = parts;
         parts.TableKeys.Add(unit.TitleName.ToLowerInvariant());
         if (unit.Heading != null)
@@ -545,6 +751,13 @@ public static partial class EntriesStage
                     Repaired("running page header taken off a stat line");
                 }
 
+                // So is a cell of capitals alone that ends a stat line, set apart from the line's words by a gap: a word of a picture's label on the same baseline.
+                if (info.Cells is { Count: >= 2 } cells && PictureLabelLine.IsMatch(cells[^1].Text.Trim()) && text.EndsWith(" " + cells[^1].Text.Trim(), StringComparison.Ordinal))
+                {
+                    text = text[..^(cells[^1].Text.Trim().Length + 1)].TrimEnd();
+                    Repaired("picture label word taken off a stat line's end");
+                }
+
                 var label = SpanText.Normalize(info.Label).Trim().TrimEnd(';', ',').Trim();
                 // A bold run may take in what follows a label with no space before it (a minus sign): the label is the word.
                 if (StatOrder.Concat(new[] { "Melee", "Ranged", "Rituals" }).FirstOrDefault(k => label.Length > k.Length && label.StartsWith(k, StringComparison.Ordinal) && !char.IsLetter(label[k.Length])) is { } known)
@@ -582,9 +795,27 @@ public static partial class EntriesStage
                     || (label is "Melee" or "Ranged" && !text[label.Length..].TrimStart().StartsWith("[one-action]", StringComparison.Ordinal)));
                 var goesOn = label.Length == 0 || inner || afflictionPart || (current is "Melee" or "Ranged" && label is "Damage" or "Effect") || (current == "AC" && label is "Fort" or "Ref" or "Will") || (current == "Str" && ModifierKeys.Any(k => label.StartsWith(k, StringComparison.Ordinal))) || text.StartsWith("•", StringComparison.Ordinal)
                     || (current == "HP" && HitPointParts.Contains(label))
+                    // The HP line of a creature's next part ("HP (head) 15") goes on the first part's line (see ReadHitPoints).
+                    || (current == "HP" && label == "HP" && text.StartsWith("HP (", StringComparison.Ordinal) && lines[^1].Raw[0].Line.StartsWith("HP (", StringComparison.Ordinal))
                     || (current != null && SpellHeading.IsMatch(current) && RankLabel.IsMatch(label))
                     || (current == "Rituals" && RankLabel.IsMatch(label))
                     || (current != null && !StatOrder.Contains(current) && current is not ("Melee" or "Ranged") && !SpellHeading.IsMatch(current) && current != "Rituals" && KnownLabels.Contains(label.ToLowerInvariant()));
+                // A bold number at a line's start inside an ability is an item of a numbered list in its text (a roll's results, "5 poison damage"), no ability's name: the line goes on the
+                // ability's text with no label, after the list's separator (a semicolon) where the line before ends with none.
+                if (!goesOn && inAbility && NumberedItem.IsMatch(label) && text.StartsWith(label + " ", StringComparison.Ordinal))
+                {
+                    var (prevLine, prevInfo, prevBlock) = lines[^1].Raw[^1];
+                    if (!Regex.IsMatch(prevLine.TrimEnd(), @"[;:.,]$", RegexOptions.CultureInvariant))
+                    {
+                        lines[^1].Raw[^1] = (prevLine.TrimEnd() + ";", prevInfo, prevBlock);
+                        lines[^1].Text.Append(';');
+                    }
+
+                    info = info with { Label = string.Empty };
+                    goesOn = true;
+                    Repaired("numbered list item kept in its ability's text");
+                }
+
                 if (goesOn)
                 {
                     if (lines.Count == 0)
@@ -648,7 +879,7 @@ public static partial class EntriesStage
                     parts.LanguageNotes += langs.Count - 1;
                     break;
                 case "Skills":
-                    entry.Raw.Add(new LabelledText("printedSkills", ReadSkills(unit, value)));
+                    entry.Raw.Add(new LabelledText("printedSkills", ReadSkills(unit, value, parts.LoreSubjects)));
                     break;
                 case "Str":
                     ReadModifiers(entry, unit, label + " " + value);
@@ -712,10 +943,17 @@ public static partial class EntriesStage
             var text = new StringBuilder();
             foreach (var line in unit.Description.SelectMany(b => b.Lines))
             {
+                // A picture's label set among the paragraph's lines is no part of it, as in the stat lines.
+                if (PictureLabelLine.IsMatch(SpanText.Normalize(line).Trim()))
+                {
+                    parts.PictureLabels++;
+                    continue;
+                }
+
                 JoinLine(text, SpanText.Normalize(line).Trim(), compounds);
             }
 
-            if (Clean(DropBookRefs(text.ToString())) is { Length: > 0 } paragraph)
+            if (Clean(DropBookRefs(WithoutPictureLabelWords(text.ToString(), () => parts.PictureLabels++))) is { Length: > 0 } paragraph)
             {
                 entry.Paragraphs.Add(paragraph);
                 entry.Parts.Add(new LabelledText(string.Empty, paragraph));
@@ -723,12 +961,15 @@ public static partial class EntriesStage
         }
 
         parts.BookRefs = bookRefsDropped - refsBefore;
+        parts.SpellGroupsJoined = spellGroupsJoined - joinedBefore;
         return entry;
     }
 
     private static void ReadPerception(ParsedEntry entry, StatBlockUnit unit, string value)
     {
-        var m = Regex.Match(value, @"^(?<bonus>[+–-]\d+)(?: \((?<note>[^)]*)\))?(?:;\s*(?<senses>.*))?$", RegexOptions.CultureInvariant);
+        // A comma for the semicolon before the senses (a misprint in some stat blocks) is read as the semicolon, only before a sense's lowercase name: anything else after a comma is no
+        // sense list and fails. A note in parentheses after the bonus is the Perception's note, not a sense: it is kept as text, first, before the senses.
+        var m = Regex.Match(value, @"^(?<bonus>[+–-]\d+)(?: \((?<note>[^)]*)\))?(?:(?:;\s*|,\s*(?=[a-z]))(?<senses>.*))?$", RegexOptions.CultureInvariant);
         if (!m.Success)
         {
             throw new DegreesException($"Stat block on page {unit.Title.Page}: its Perception line has a shape the parser does not know.");
@@ -747,7 +988,7 @@ public static partial class EntriesStage
         }
     }
 
-    private static string ReadSkills(StatBlockUnit unit, string value)
+    private static string ReadSkills(StatBlockUnit unit, string value, List<string> loreSubjects)
     {
         var rows = new StringBuilder();
         foreach (var part in SplitTop(value, ", "))
@@ -781,6 +1022,7 @@ public static partial class EntriesStage
                 }
 
                 key = "lore:" + Slug(skillName[..^5]);
+                loreSubjects.Add(skillName[..^5]); // a redaction row may name it (ParsedEntry.LoreField)
             }
             else if (SkillNames.Contains(skillName, StringComparer.Ordinal) && !m.Groups["pre"].Success)
             {
@@ -809,7 +1051,8 @@ public static partial class EntriesStage
 
     private static void ReadModifiers(ParsedEntry entry, StatBlockUnit unit, string value)
     {
-        var modifiers = SplitTop(value, ", ");
+        // A missing comma before a modifier (a misprint in some stat blocks) is read as the comma.
+        var modifiers = SplitTop(Regex.Replace(value, @"(\d) (?=(?:Dex|Con|Int|Wis|Cha) [+–-])", "$1, ", RegexOptions.CultureInvariant), ", ");
         if (modifiers.Count != ModifierKeys.Length)
         {
             throw new DegreesException($"Stat block on page {unit.Title.Page}: {modifiers.Count} attribute modifiers, not six.");
@@ -831,7 +1074,9 @@ public static partial class EntriesStage
     private static void ReadDefenses(ParsedEntry entry, StatBlockUnit unit, string value, List<string> notes)
     {
         // A comma for the semicolon before the saves (a misprint in some stat blocks) is read as the semicolon.
-        var parts = SplitTop(Regex.Replace(value, @"^(\d+), Fort ", "$1; Fort ", RegexOptions.CultureInvariant), "; ");
+        // So is a comma for the semicolon after the Will save, before the note for all saves.
+        var parts = SplitTop(Regex.Replace(Regex.Replace(value, @"^(\d+), Fort ", "$1; Fort ", RegexOptions.CultureInvariant),
+            @"(Will [+–-] ?\d+(?: \([^)]*\))?), ", "$1; ", RegexOptions.CultureInvariant), "; ");
         var ac = Regex.Match(parts[0], @"^(?<ac>\d+)(?<note>.*)$", RegexOptions.CultureInvariant);
         var savesAt = parts.FindIndex(p => p.StartsWith("Fort ", StringComparison.Ordinal));
         if (!ac.Success || savesAt < 0)
@@ -875,7 +1120,9 @@ public static partial class EntriesStage
     /// <summary>The HP line: the hit points, then parts set apart by semicolons. Immunities, weaknesses and resistances become rows; any other part (hardness, regeneration, a note) goes to the save note.</summary>
     private static void ReadHitPoints(ParsedEntry entry, StatBlockUnit unit, string value, List<string> notes)
     {
-        var m = Regex.Match(value, @"^(?<hp>\d+)(?<rest>.*)$", RegexOptions.CultureInvariant);
+        // A creature of several parts prints an HP line for each, the part in parentheses first ("(body) 90"; the next part's line joined after it): the first part's number is its hit points,
+        // and the part's name and the other parts' lines are notes.
+        var m = Regex.Match(value, @"^(?:\((?<part>[^)]+)\) )?(?<hp>\d+)(?<rest>.*)$", RegexOptions.CultureInvariant);
         if (!m.Success)
         {
             throw new DegreesException($"Stat block on page {unit.Title.Page}: its HP line has no number.");
@@ -883,7 +1130,14 @@ public static partial class EntriesStage
 
         entry.Raw.Add(new LabelledText("hitPoints", m.Groups["hp"].Value));
         var other = new List<string>();
-        foreach (var part in SplitTop(m.Groups["rest"].Value.Trim().TrimStart(',', ';').Trim(), "; "))
+        var rest = m.Groups["rest"].Value;
+        if (m.Groups["part"].Success)
+        {
+            other.Add("(" + m.Groups["part"].Value + ")");
+            rest = Regex.Replace(rest, @" HP (?=\()", "; HP ", RegexOptions.CultureInvariant);
+        }
+
+        foreach (var part in SplitTop(rest.Trim().TrimStart(',', ';').Trim(), "; "))
         {
             var word = part.Split(' ', 2)[0];
             if (!HitPointParts.Contains(word) || part.Length <= word.Length)
@@ -903,10 +1157,25 @@ public static partial class EntriesStage
                     throw new DegreesException($"Stat block on page {unit.Title.Page}: a {key} item of a shape the parser does not know.");
                 }
 
-                rows.Append("\n      - { type: ").Append(YamlString(r.Groups["type"].Value.Trim()));
-                if (r.Groups["v"].Success)
+                var type = r.Groups["type"].Value.Trim();
+                var amount = r.Groups["v"].Success ? r.Groups["v"].Value : null;
+                // A resistance printed as a bare number with an exception that names a material (a misprint that left out its damage type) is the physical resistance that material
+                // overcomes. Any other item with no type (a number alone) fails.
+                if (Regex.IsMatch(type, @"^\d+$", RegexOptions.CultureInvariant))
                 {
-                    rows.Append(", value: ").Append(r.Groups["v"].Value);
+                    if (key != "resistances" || amount != null || !r.Groups["ex"].Success || !PhysicalMaterialException.IsMatch(r.Groups["ex"].Value))
+                    {
+                        throw new DegreesException($"Stat block on page {unit.Title.Page}: a {key} item with a number and no type.");
+                    }
+
+                    (type, amount) = ("physical", type);
+                    Repaired("resistance with no damage type read as physical");
+                }
+
+                rows.Append("\n      - { type: ").Append(YamlString(type));
+                if (amount != null)
+                {
+                    rows.Append(", value: ").Append(amount);
                 }
 
                 if (r.Groups["ex"].Success)
@@ -995,7 +1264,8 @@ public static partial class EntriesStage
     private static CreatureSpellcasting ReadSpellcasting(StatBlockUnit unit, string tradition, string kind, string value)
     {
         // A rank right after a note's closing parenthesis, with no semicolon before it (a misprint in some stat blocks), starts a group all the same.
-        var parts = SplitTop(Regex.Replace(value, @"\) (?=(?:\d+(?:st|nd|rd|th)|Cantrips|Constant) )", "); ", RegexOptions.CultureInvariant), "; ");
+        // A comma before a cantrip or constant group (another misprint) is read as the semicolon.
+        var parts = SplitTop(CommaBeforeGroupAsSemicolon(Regex.Replace(value, @"\) (?=(?:\d+(?:st|nd|rd|th)|Cantrips|Constant) )", "); ", RegexOptions.CultureInvariant)), "; ");
         var head = Regex.Match(parts[0], @"^(?:(?<fp>\d+) Focus Points?, )?DC (?<dc>\d+)(?:, attack (?<atk>[+–-]\d+))?$", RegexOptions.CultureInvariant);
         if (!head.Success)
         {
@@ -1009,11 +1279,13 @@ public static partial class EntriesStage
             var m = Regex.Match(part, @"^(?:(?<kind>Cantrips|Constant) )?\((?<rank>\d+)(?:st|nd|rd|th)\) (?<spells>.+)$|^(?<rank>\d+)(?:st|nd|rd|th),? (?<spells>.+)$|^(?<kind>Constant) (?<spells>[^(].+)$", RegexOptions.CultureInvariant);
             if (kind == "ritual")
             {
-                foreach (var ritual in SplitTop(part, ", "))
+                // A ritual group may give its rank first, as a spell group does ("5th a, b"): each ritual of it takes that rank.
+                var group = Regex.Match(part, @"^(?<rank>\d+)(?:st|nd|rd|th) (?<list>[^(].*)$", RegexOptions.CultureInvariant);
+                foreach (var ritual in SplitTop(group.Success ? group.Groups["list"].Value : part, ", "))
                 {
-                    var r = Regex.Match(ritual, @"^(?<name>.+?) \((?<rank>\d+)(?:st|nd|rd|th)\)$", RegexOptions.CultureInvariant);
+                    var r = group.Success ? group : Regex.Match(ritual, @"^(?<name>.+?) \((?<rank>\d+)(?:st|nd|rd|th)\)$", RegexOptions.CultureInvariant);
                     var rank = r.Success ? int.Parse(r.Groups["rank"].Value, CultureInfo.InvariantCulture) : 0;
-                    var spell = new CreatureSpell(r.Success ? r.Groups["name"].Value : ritual, null, null);
+                    var spell = new CreatureSpell(group.Success ? ritual.Trim() : r.Success ? r.Groups["name"].Value : ritual, null, null);
                     if (ranks.FindIndex(x => x.Rank == rank) is var at && at >= 0)
                     {
                         ranks[at].Spells.Add(spell);
@@ -1024,6 +1296,16 @@ public static partial class EntriesStage
                     }
                 }
 
+                continue;
+            }
+
+            // A group with no rank after another group (a semicolon for a comma, a misprint) goes on the group before it, only in the shape seen: a plain list of lowercase spell names, each with
+            // an optional note. Each one is counted and the row pins the count (TakeRow.SpellGroupsJoined); any other shape fails below.
+            if (!m.Success && ranks.Count > 0 && NoRankGroup.IsMatch(part))
+            {
+                ranks[^1].Spells.AddRange(SpellItems(part));
+                Repaired("spell group with no rank read as the group before it");
+                spellGroupsJoined++;
                 continue;
             }
 
@@ -1041,7 +1323,6 @@ public static partial class EntriesStage
                 throw new DegreesException($"Stat block on page {unit.Title.Page}: a spell group with a bare rank comes first.");
             }
 
-            var spells = new List<CreatureSpell>();
             var list = m.Groups["spells"].Value;
             int? slots = null;
             if (Regex.Match(list, @"^\((?<n>\d+) slots?\) ", RegexOptions.CultureInvariant) is { Success: true } slotCount)
@@ -1050,7 +1331,15 @@ public static partial class EntriesStage
                 list = list[slotCount.Length..];
             }
 
-            foreach (var item in SplitTop(list, ", "))
+            var spells = SpellItems(list);
+            ranks.Add(new CreatureRank(m.Groups["rank"].Success ? int.Parse(m.Groups["rank"].Value, CultureInfo.InvariantCulture) : 0, cantrips, constant, spells, slots));
+        }
+
+        List<CreatureSpell> SpellItems(string list)
+        {
+            var spells = new List<CreatureSpell>();
+            // An empty item (a stray comma before a semicolon, a misprint) is no spell.
+            foreach (var item in SplitTop(list.Trim().TrimEnd(','), ", ").Where(i => i.Trim().Length > 0))
             {
                 var s = Regex.Match(item, @"^(?<name>[^()]+?)(?: \((?<note>[^)]*)\))?$", RegexOptions.CultureInvariant);
                 if (!s.Success)
@@ -1071,12 +1360,65 @@ public static partial class EntriesStage
                 spells.Add(new CreatureSpell(s.Groups["name"].Value.Trim(), uses, note));
             }
 
-            ranks.Add(new CreatureRank(m.Groups["rank"].Success ? int.Parse(m.Groups["rank"].Value, CultureInfo.InvariantCulture) : 0, cantrips, constant, spells, slots));
+            return spells;
         }
 
         return new CreatureSpellcasting(tradition, kind, int.Parse(head.Groups["dc"].Value, CultureInfo.InvariantCulture),
             head.Groups["atk"].Success ? Signed(head.Groups["atk"].Value, "spell attack", unit) : null, ranks, head.Groups["fp"].Success ? int.Parse(head.Groups["fp"].Value, CultureInfo.InvariantCulture) : null);
     }
+
+    /// <summary>The exception of a physical resistance: the materials that overcome it.</summary>
+    private static readonly Regex PhysicalMaterialException = new(@"^except (?:adamantine|cold iron|silver|orichalcum)(?:(?:,| or| and) (?:adamantine|cold iron|silver|orichalcum))*$", RegexOptions.CultureInvariant);
+
+    /// <summary>A semicolon or a closing parenthesis, then the text's first capital: a mark the trait list left behind.</summary>
+    private static readonly Regex LeadingFragment = new(@"^[;)]\s*(?=[A-Z])", RegexOptions.CultureInvariant);
+
+    /// <summary>A text that opens a sentence with a lowercase article (a misprint): "the x does y."</summary>
+    private static readonly Regex LowercaseOpening = new(@"^(?:the|a|an) [a-z][^.]*\.", RegexOptions.CultureInvariant);
+
+    /// <summary>A bold label that is a number alone: an item of a numbered list inside an ability's text.</summary>
+    private static readonly Regex NumberedItem = new(@"^\d+$", RegexOptions.CultureInvariant);
+
+    /// <summary>The one shape of a spell group with no rank that may join the group before it: lowercase spell names, each with an optional note, set apart by commas.</summary>
+    private static readonly Regex NoRankGroup = new(@"^[a-z][a-z'’ -]*(?: \([^()]*\))?(?:, [a-z][a-z'’ -]*(?: \([^()]*\))?)*,?$", RegexOptions.CultureInvariant);
+
+    [ThreadStatic]
+    private static int spellGroupsJoined;
+
+    /// <summary>
+    /// A comma before a cantrip, constant or rank group (a misprint for the semicolon) read as the semicolon, only outside parentheses: a note that lists a rank ("(x, 3rd ...)") stays whole.
+    /// </summary>
+    public static string CommaBeforeGroupAsSemicolon(string value)
+    {
+        var text = new StringBuilder(value.Length);
+        var depth = 0;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var ch = value[i];
+            depth += ch == '(' ? 1 : ch == ')' && depth > 0 ? -1 : 0;
+            if (depth == 0 && ch == ',' && i + 1 < value.Length && value[i + 1] == ' '
+                && Regex.IsMatch(value[(i + 2)..], @"^(?:(?:Cantrips|Constant) \(\d+(?:st|nd|rd|th)\)|\d+(?:st|nd|rd|th)) ", RegexOptions.CultureInvariant))
+            {
+                text.Append(';');
+                continue;
+            }
+
+            text.Append(ch);
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>A run of words in capitals (three letters or more each) between two lowercase words of a sentence: a picture's label the page set on the paragraph's baseline.</summary>
+    private static readonly Regex PictureLabelWords = new(@"(?<=\b[a-z][a-z’',;]* )[A-Z][A-Z’'-]{2,}(?: [A-Z][A-Z’'-]{2,})* (?=[a-z])", RegexOptions.CultureInvariant);
+
+    /// <summary>A creature's paragraph without a picture's label run into one of its sentences (see <see cref="PictureLabelWords"/>); each one taken out is counted.</summary>
+    public static string WithoutPictureLabelWords(string text, Action counted) => PictureLabelWords.Replace(text, _ =>
+    {
+        counted();
+        Repaired("picture label words taken out of a creature's paragraph");
+        return string.Empty;
+    });
 
     /// <summary>An ability: its bold name, then an optional action icon and trait list in either order, then its text (read as a glossary term's: a label of an ability's text opens a part).</summary>
     /// <summary>
@@ -1099,6 +1441,7 @@ public static partial class EntriesStage
     {
         var feature = new ClassFeature { Name = Clean(name), Band = band };
         var rest = raw[0].Line[name.Length..].TrimStart();
+        string? seeAlso = null;
         for (var pass = 0; pass < 2; pass++)
         {
             if (feature.Actions == null && AbilityIcon.Match(rest) is { Success: true } icon)
@@ -1110,9 +1453,16 @@ public static partial class EntriesStage
 
             if (feature.Traits.Count == 0 && AbilityTraits.Match(rest) is { Success: true } traits)
             {
-                feature.Traits.AddRange(AbilityTraitKeys(traits.Groups["traits"].Value));
+                feature.Traits.AddRange(AbilityTraitKeys(traits.Groups["traits"].Value, out seeAlso));
                 rest = rest[traits.Length..];
             }
+        }
+
+        // A pointer to another ability in the trait parenthetical stays in the ability's text.
+        if (seeAlso != null)
+        {
+            rest = (seeAlso + " " + rest).TrimEnd();
+            Repaired("pointer to another ability kept as text, not a trait");
         }
 
         var holder = new ParsedEntry();
@@ -1150,14 +1500,32 @@ public static partial class EntriesStage
         }
 
         if (traits.Count == 0 && parts[0].Label.Length == 0 && AbilityTraits.Match(parts[0].Text) is { Success: true } listed
-            && (listed.Length == parts[0].Text.Length || char.IsUpper(parts[0].Text[listed.Length])))
+            // ... or by an aura's range ("60 feet."), a number.
+            && (listed.Length == parts[0].Text.Length || char.IsUpper(parts[0].Text[listed.Length]) || char.IsDigit(parts[0].Text[listed.Length])))
         {
-            traits.AddRange(AbilityTraitKeys(listed.Groups["traits"].Value));
-            parts[0] = parts[0] with { Text = parts[0].Text[listed.Length..] };
+            traits.AddRange(AbilityTraitKeys(listed.Groups["traits"].Value, out var seeAlso));
+            parts[0] = parts[0] with { Text = seeAlso != null ? (seeAlso + " " + parts[0].Text[listed.Length..]).TrimEnd() : parts[0].Text[listed.Length..] };
             Repaired("ability trait list read from its text's first line");
             if (parts[0].Text.Length == 0)
             {
                 parts.RemoveAt(0);
+            }
+        }
+
+        // A stray mark the trait list left at the text's start (a semicolon after it, a doubled closing parenthesis) is no part of the text.
+        if (parts.Count > 0 && parts[0].Label.Length == 0 && LeadingFragment.Match(parts[0].Text) is { Success: true } fragment)
+        {
+            parts[0] = parts[0] with { Text = parts[0].Text[fragment.Length..] };
+            Repaired("stray mark at an ability text's start taken off");
+        }
+
+        // A sentence of the text the book opens with a lowercase article (a misprint) opens with a capital.
+        for (var i = 0; i < parts.Count; i++)
+        {
+            if (LowercaseOpening.IsMatch(parts[i].Text))
+            {
+                parts[i] = parts[i] with { Text = char.ToUpperInvariant(parts[i].Text[0]) + parts[i].Text[1..] };
+                Repaired("ability text's lowercase opening article capitalized");
             }
         }
 
@@ -1191,7 +1559,7 @@ public static partial class EntriesStage
         {
             var from = labels[i].Index + labels[i].Length;
             var to = i + 1 < labels.Count ? labels[i + 1].Index : joined.Length;
-            result.Add(new LabelledText(labels[i].Groups["label"].Value, joined[from..to].Trim().TrimEnd(';').Trim()));
+            result.Add(new LabelledText(labels[i].Groups["label"].Value, joined[from..to].Trim().TrimEnd(';', ',').Trim()));
         }
 
         Repaired("affliction cut into its labelled parts");

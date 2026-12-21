@@ -270,6 +270,36 @@ public class DegreesCreatureGatesTests
     }
 
     [Fact]
+    public void AKeyNamingAnAbilityAsTheShippedNameSaysIt_RenamesItAfterThatStep_AndItsRider()
+    {
+        var row = new TakeRow { Chapter = "beasts" };
+        row.FeatureNames[Denylist.Hash("glow moth venom")] = "Venom";
+        var moth = new ParsedEntry { Id = "glow-moth", Type = "creature", Chapter = "beasts", Name = "Glow Moth", Creature = new CreatureParts() };
+        moth.Features.Add(new ClassFeature { Name = "Glow Moth Venom" });
+        moth.Features.Add(new ClassFeature { Name = "Wing Buffet" });
+        moth.Raw.Add(new LabelledText("strikes", "\n      - { name: \"jaws\", riders: [\"glow moth venom\"] }"));
+        moth.Creature.Riders.Add("glow moth venom");
+        var other = new ParsedEntry { Id = "glow-wisp", Type = "creature", Chapter = "spirits", Name = "Glow Wisp" };
+        other.Features.Add(new ClassFeature { Name = "Glow Moth Venom" });
+
+        ImportPipeline.RenameSaidAbilities(new[] { moth, other }, new[] { row });
+
+        Assert.Equal(("Venom", "Glow Moth Venom"), (moth.Features[0].Name, moth.Features[0].BookName));
+        Assert.Null(moth.Features[1].BookName);
+        Assert.Equal("\n      - { name: \"jaws\", riders: [\"venom\"] }", moth.Raw[0].Text);
+        Assert.Equal(new[] { "venom" }, moth.Creature.Riders);
+        Assert.Equal("Glow Moth Venom", other.Features[0].Name); // another row's creature keeps its name
+    }
+
+    [Theory]
+    [InlineData("Glowing Roosts", "Glow Moth", "Glow Moth", true)]   // the family's one creature: a heading with no word of its name is lore
+    [InlineData("Glow Moth", "Glow Moth", "Glow Moth", false)]       // the creature's own heading
+    [InlineData("Ember Roosts", "Moth", "Glow Moth", false)]          // a family of several creatures: the heading may be the creature's own
+    [InlineData(null, "Glow Moth", "Glow Moth", false)]
+    public void AHeadingOverTheFamilysOneCreature_ThatSaysNoWordOfItsName_IsLore(string? heading, string family, string title, bool lore) =>
+        Assert.Equal(lore, EntriesStage.IsLoreHeading(heading, family, title));
+
+    [Fact]
     public void NeverDropped_LeavesOffAReservedNamesCommonForm()
     {
         var redacted = ((IReadOnlyList<string>)Array.Empty<string>(), (IReadOnlyList<string>)new[] { "zorvane", "wheel" });

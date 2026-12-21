@@ -13,6 +13,109 @@
     Elite and weak adjustments work best with creatures that focus on physical combat. These adjustments overstate the normal numerical gains the creature would make from increasing its level to make up for the lack of new special abilities. Creatures that cast spells or rely on noncombat abilities typically need specific adjustments to those spells or abilities. These adjustments have a greater effect on the power level of low-level creatures, as noted. Applying the adjustments more than once to a creature should be avoided.
   properties:
     category: "Creatures"
+- id: "creating-a-ghost"
+  name: "Creating a Ghost"
+  source: "mc > Monsters > G"
+  description: |-
+    You can also use the following guidelines to turn living creatures into ghosts. Increase the creature's level by 2 and change its statistics as follows.
+    • Increase AC, saves, Perception, DCs, and skill modifiers by 2. Increase the most appropriate melee attack modifier by 4 to become ghostly hand (described below), and increase all other attack modifiers by 2.
+    • A ghost has a Strength modifier of -5 and a Constitution modifier of +0.
+    • Do not modify the ghost's Hit Points due to its new level.
+    Ghost Abilities
+    A ghost gains the ghost, incorporeal, spirit, and undead traits. Many become unholy. The base creature loses any traits that represented its life as a living creature, such as human and humanoid, and any abilities or traits that rely on it being a living, corporeal creature. You might also need to adjust some abilities that conflict with the theme of a ghost. All ghosts gain the following abilities.
+    **Darkvision.**
+    **Site Bound.** A typical ghost can stray only a short distance from where it was killed or the place it haunts. A typical limit is 120 feet. Some ghosts are instead bound to a room, building, item, or creature that was special to it rather than a location.
+    **Rejuvenation.** (divine) When a ghost is destroyed, it re-forms after 2d4 days within the location it's bound to, fully healed. A ghost can be permanently destroyed only if someone sets right whatever prevents the spirit from resting.
+    **Void Healing.**
+    **Immunities.** bleed, death effects, disease, paralyzed, poison, precision, unconscious
+    **Resistances.** all damage 5 (except force, ghost touch, spirit, or vitality; double resistance to non-magical). This resistance increases to 10 at 9th level and 15 at 16th level.
+    **Fly Speed.** equal to its Speed
+    **Ghostly Hand.** All ghosts have a ghostly hand unarmed attack that deals void damage. It typically has the agile, finesse, and magical traits. Some ghosts wield ghostly memories of weapons they held in life, but the effect is the same.
+    Special Abilities
+    Select one or two of the following abilities, or potentially three if the ghost is 9th level or higher. These should relate to the ghost's death or its history. You can also create new abilities or adapt those from monsters or classes. For DCs, use the high spell DC of the ghost's level.
+    **Corrupting Gaze.** [2 actions] The ghost stares at a creature it can see within 30 feet. The target takes 1d6 void damage plus 1d6 for every 2 levels the ghost has with a basic Will save. A creature that fails its save is also stupefied 1 for 1 minute.
+    **Draining Touch.** [2 actions] With a touch, the ghost attempts to drain a living creature's life force. It makes a ghostly hand Strike but deals no damage on a hit. Instead, the target becomes drained 1 for 1 day, and the ghost regains HP equal to half its own level.
+    **Frightful Moan.** [1 action] (auditory, divine, emotion, fear, mental) The ghost laments its fate, forcing each living creature within 30 feet to attempt a Will save. On a failure, a creature becomes frightened 2 (or frightened 3 on a critical failure). On a success, a creature is temporarily immune to this ghost's frightful moan for 1 minute.
+    **Inhabit Object.** [1 action] The ghost possesses an object of size Large or smaller within 20 feet, making it an animated object. This animated object's level can be no higher than the ghost's level - 2. If the target object is being held by a creature, the bearer can attempt a Will save to prevent the possession. This possession ends when the object is destroyed or the ghost leaves it. At this point, the ghost reappears in the object's square and can't Inhabit an Object again for 1d4 rounds.
+    **Malevolent Possession.** [2 actions] The ghost attempts to possess an adjacent corporeal creature. This has the same effect as the possession spell, except since the ghost doesn't have a physical body, it is unaffected by that restriction of the spell.
+    **Telekinetic Assault.** [2 actions] (divine) The ghost cries out in pain and anguish as small objects and debris fly about in a 30-foot emanation. Creatures in this area take 1d6 bludgeoning damage + 1d6 per 2 levels the ghost has, with a basic Reflex save.
+  properties:
+    category: "Creatures"
+- id: "creating-a-graveknight"
+  name: "Creating a Graveknight"
+  source: "mc > Monsters > G"
+  description: |-
+    You can turn an existing, living creature into a graveknight by completing the following steps. It's best to build a graveknight from scratch. A creature should be at least level 5 before being converted to a graveknight.
+    • Increase the creature's level by 1.
+    • Increase its attack rolls, AC, saving throws, Perception, and skills by 1, its HP by 5, and its Strike damage by 1.
+    Graveknight Abilities
+    A graveknight gains the graveknight, undead, and unholy traits. They lose any abilities that come from being a living creature and any traits that represent their life, such as human and humanoid.
+    **Darkvision.**
+    **Void Healing.**
+    **Rejuvenation.** (divine) When a graveknight is destroyed, their armor rebuilds their body over the course of 1d10 days—or more quickly if the armor is worn by a living host. If the body is destroyed before then, the process restarts. A graveknight can only be permanently destroyed by obliterating their armor (such as with disintegrate) or throwing it into the heart of a volcano.
+    **Immunities.** bleed, death effects, disease, paralyzed, poison, unconscious, plus one energy type (same type as ruinous weapons).
+    **Sacrilegious Aura.** (aura, divine, void) 30 feet. When a creature in the aura uses a vitality spell or ability, the graveknight automatically attempts to counteract it, with the listed counteract modifier.
+    **Devastating Blast.** [2 actions] (arcane) The graveknight unleashes a 30-foot cone of energy. Creatures in the area take limited use area damage for a creature of the graveknight's level with a basic Reflex save based on a high DC of the graveknight's level. The graveknight can use this ability once every 1d4 rounds. This energy damage is of the same type as that of their ruinous weapons, and Devastating Blast gains the associated trait.
+    **Phantom Mount.** [3 actions] (arcane, summon) The graveknight summons a supernatural mount, as marvelous mount heightened to a rank equal to half the graveknight's level. Unlike marvelous mount, the steed's AC and saving throw bonuses are all 4 lower than the graveknight's, and the steed has one-third the graveknight's Hit Points (rounded down). If the steed is destroyed, the graveknight must wait 1 hour before using this ability again.
+    **Ruinous Weapons.** When created, a graveknight chooses one of the following energy types that was relevant to their life or death: acid, cold, electricity, or fire. Any weapon the graveknight wields or unarmed attack the graveknight uses gains the effects of the caustic, frost, shock, or flaming weapon rune, respectively, in addition to a +1 striking weapon rune. If the graveknight is 14th level or higher, their weapons instead gain the effects of the greater versions of both of these runes.
+    **Weapon Master.** The graveknight has access to the critical specialization effects of any weapons they wield.
+    Alternate Abilities
+    Although the abilities listed above are standard for a graveknight, you can create a more unusual graveknight by substituting one of the aforementioned abilities (except for darkvision, void healing, rejuvenation, or immunities) with one of the following.
+    **Betrayed Revivification.** The graveknight died after being deeply betrayed. Instead of being immune to a type of energy damage, they're immune to mental damage, their weapons deal 1d6 additional mental damage, and their Devastating Blast deals mental damage with a Will saving throw instead of Reflex.
+    **Create Grave Squire.** The graveknight can gift a piece of their armor to another creature, which becomes their grave squire. The graveknight can communicate telepathically with their squire at any distance, see through the squire's senses, and cast suggestion as a divine innate spell through the telepathic link at will; the squire treats their degree of success as one step worse. If the graveknight's main armor is destroyed, the squire's piece expands to cover the squire's body over 1d10 days, after which point it becomes the graveknight's new body. The graveknight can have only one squire at a time and must recover the armor piece to create a new squire.
+    **Dark Deliverance.** The graveknight has vitality resistance equal to their level.
+  properties:
+    category: "Creatures"
+- id: "creating-a-lich"
+  name: "Creating a Lich"
+  source: "mc > Monsters > L"
+  description: |-
+    A lich can be any type of spellcaster as long as they have the ability to perform a ritual of undeath as the primary caster (which can usually be performed only by a spellcaster capable of casting 6th-rank spells). To create a lich, increase the spellcaster's level by 1 and change their statistics as follows.
+    • It gains the undead trait and usually becomes unholy.
+    • It increases spell DCs and spell attack modifier by 2.
+    Lich Abilities
+    Liches lose all abilities that come from being a living creature. They also lose any traits that represented their life as a living creature, such as human and humanoid. A lich gains the following abilities.
+    **Darkvision.**
+    **Saving Throws.** +1 status bonus to all saves vs. vitality
+    **Void Healing.**
+    **Rejuvenation.** (arcane) When a lich is destroyed, their soul immediately transfers to their soul cage. A lich can be permanently destroyed only if their soul cage is found and destroyed.
+    **Immunities.** bleed, death effects, disease, paralyzed, poison, unconscious
+    **Resistances.** cold 10, physical 10 (except magical bludgeoning)
+    **Frightful Presence.** (aura, emotion, fear, mental) 60 feet, DC 30
+    **Lich Hand.** All liches have a hand unarmed attack that deals 1d8 void damage for every 3 levels the lich has. This attack has the finesse trait.
+    **Drain Soul Cage.** [free action] Frequency once per day; Effect The lich taps into their soul cage's power to cast any arcane spell up to the highest rank the lich can cast, even if the spell being cast is not one of the lich's prepared spells. The lich's soul cage doesn't need to be present for the lich to use this ability.
+    **Siphon Life.** A lich's form draws forth life from those who come into contact with it. When the lich damages a living creature with an unarmed attack, the lich gains 5 temporary Hit Points and the creature must succeed at a Fortitude save against the lich's spell DC - 2 or become drained 1. If the lich is grabbed or restrained at the start of its turn, each creature grabbing or restraining it must succeed at a Fortitude save or become drained 1. If the lich siphons a creature's life again, the drained value increase by 1, to a maximum of drained 4.
+    Alternate Abilities
+    You can create a more unusual lich by substituting any one of the following abilities for frightful presence, siphon life, or Drain Soul Cage.
+    **Blasphemous Utterances.** (arcane, aura, mental) 10 feet. The lich is accompanied by a constant echo of blasphemous murmurs and tainted whispers. A creature in the aura takes a -2 circumstance penalty to saves against mental effects and can't take actions that have the concentrate trait unless they succeed at a DC 10 flat check. On a failure, the action is disrupted.
+    **Cold Beyond Cold.** The lich's hand Strike deals cold damage instead of void and the target is slowed 2. A successful Fortitude save reduces this to slowed 1 (or negates it on a critical success).
+    **Dark Deliverance.** The lich has resistance equal to their level to vitality.
+    **Void Shroud.** (aura, death) 30 feet. The lich is surrounded by an aura of death, drawing forth souls to be consumed by the lich's constant hunger. Living creatures in the emanation take a -2 status penalty to saves against fear and death effects. In addition, any creature that starts its turn in the area gains the doomed 1 condition unless it succeeds at a Will save against the lich's spell DC - 4.
+  properties:
+    category: "Creatures"
+- id: "creating-ghouls"
+  name: "Creating Ghouls"
+  source: "mc > Monsters > G"
+  description: |-
+    The monsters in this section are built from the ground up. Custom-building ghouls is recommended if you have time, using the special abilities listed here but creating the other statistics to match what you want the ghoul to be. You can also turn a living creature into a ghoul by completing the following steps. First, increase the creature's level by 1 and change its statistics as follows.
+    • Increase its AC, attack bonuses, DCs, saving throws, Perception, and skill modifiers by 1.
+    • Increase its damage with Strikes and other offensive abilities by 1. If the creature is limited in how often it can use an ability (such as dragon breath), increase that ability's damage by 2 instead.
+    Ghoul Abilities
+    A ghoul gains the undead and ghoul traits, and it usually becomes unholy. If the base creature has any abilities that come from it being a living creature, it loses them. It also loses any traits that represent its life as a living creature, such as human and humanoid. You might also need to adjust abilities that conflict with the theme of a ghoul. All ghouls gain the following abilities. The save DC for all abilities uses the high spell DC of the ghoul's level.
+    **Darkvision.**
+    **Void Healing.**
+    **Immunities.** bleed, death effects, disease, paralyzed, poison, unconscious
+    **Stench.** (aura, olfactory) 10 feet. Use the moderate spell DC for the ghoul's level.
+    **Burrow.** The ghoul gains a burrow speed of 5 feet.
+    **Claws.** If the creature had hands, it gains a claw Strike (an agile unarmed attack that deals slashing damage plus Grab). If it had any agile attacks, the damage dealt by its claws should be roughly the same as the damage dealt by those attacks. If it had only non-agile attacks, its claws should deal three-quarters that damage.
+    **Jaws.** If the creature had a mouth, it gains a jaws Strike (an unarmed attack that deals slashing damage). The damage amount should be the same as the creature's non-agile attacks.
+    **Consume Flesh.** [1 action] (manipulate); Requirements The ghoul is adjacent to the corpse of a creature that died within the last hour; Effect The ghoul devours a chunk of the corpse and regains 1d6 Hit Points plus 1d6 for every 2 levels the ghoul has. It can regain Hit Points from any given corpse only once.
+    **Ghoul Whispers.** [1 action] (auditory, linguistic, occult); Requirement A grabbed, paralyzed, restrained, or unconscious creature is within the ghoul's reach; Effect The ghoul whispers dark thoughts and vile cravings into the creature's ears. The creature must save against the forbidden cravings curse.
+    **Forbidden Cravings.** (curse) Saving Throw Will, using the high spell DC for the ghoul's level; Stage 1 carrier with no ill effects (1 day); Stage 2 2d6 void damage and the target is sickened 1 until it consumes raw meat (1 day); Stage 3 as stage 2; Stage 4 as stage 2 unless the target has consumed raw meat in the past 24 hours, then it takes 4d6 void damage and is sickened 2 until it consumes raw meat; Stage 5 if the creature has eaten raw meat in the past 24 hours, it dies and rises as a ghoul, if not, it returns to stage 4
+    **Grave Knowledge.** (occult) Frequency once per hour; Effect The ghoul calls upon knowledge it retains from one creature it has consumed in the past 7 days. The ghoul attempts a skill check using a skill in which the consumed creature was trained (if it's unclear whether the creature was trained, the GM decides). The ghoul is treated as trained and uses the high skill modifier for the ghoul's level. This takes the same amount of actions or time as usual for the check. The ghoul can instead automatically learn something specific known by a creature it consumed in the last 7 days, like the location of a hidden treasure or the name of a loved one. The ghoul can do this only once for a given creature, no matter how much of its flesh the ghoul consumed.
+    **Swift Leap.** [1 action] (move) The ghoul jumps up to half its Speed. This movement doesn't trigger reactions.
+  properties:
+    category: "Creatures"
 - id: "creature-gear"
   name: "Creature Gear"
   source: "mc > Introduction > Adjusting Creatures > Gear"
@@ -44,6 +147,20 @@
     2-4 15
     5-19 20
     20+ 30
+  properties:
+    category: "Creatures"
+- id: "nymph-queens"
+  name: "Nymph Queens"
+  source: "mc > Monsters > N"
+  description: |-
+    Nymph queens are powerful nymphs who rule over entire regions of untouched wilderness, not just single trees or ponds. Every variety of nymph can have a queen. Naiad queens are among the most prominent, and more often interact with nearby mortals. Thus, some scholars refer to naiad queens as simply "nymphs."
+    Nymph Queen Abilities
+    A nymph queen is 6 to 10 levels higher than an ordinary nymph of the same type, with enhanced numerical statistics and improved Strikes to match. A nymph queen's ward is a significant region, and she strengthens and vivifies this territory with her presence. Nymph queens are not dependent on their wards and lose the corresponding ability (such as a dryad's tree dependent ability); instead, they gain the tied to the land ability, as described below. A nymph queen also gains the nymph's beauty aura and the Focus Beauty action, which have varying effects based on the queen's original type. She gains the Inspiration ability, allowing her to bestow a gift of inspiration on those who catch her fancy, and the Change Shape ability to change her form. Finally, she gains primal prepared spells as a druid of her level.
+    **Tied to the Land.** A nymph queen is intrinsically tied to a specific region. As long as the queen is healthy, the environment is exceptionally resilient, allowing the nymph queen to automatically attempt to counteract any spell that would harm the environment (such as the blight ritual), using her spell DC with a counteract rank equal to the highest-rank druid spell she can cast. When the nymph queen becomes physically or psychologically unhealthy, however, her warded region eventually becomes twisted or unhealthy as well. In that case, restoring the nymph queen swiftly heals the entire region.
+    **Nymph's Beauty.** (aura, emotion, mental, primal, visual) 30 feet. Creatures that start their turn in the aura must succeed at a Will save or suffer an effect described in the nymph queen's entry.
+    **Change Shape.** [1 action] (polymorph, primal) Nymph queens can transform between their original form, which looks much like a typical nymph of their kind, and any Small or Medium humanoid form, typically choosing a more humanoid-looking version of their natural form.
+    **Focus Beauty.** [1 action] (emotion, mental, primal, visual) The nymph queen focuses her beauty upon a target, who must attempt a save against her nymph's beauty aura. If the creature fails and was already affected by the aura, it takes a greater effect described in the nymph queen's entry. A nymph queen can Focus Beauty on a given creature only once per turn.
+    **Inspiration.** [3 actions] (emotion, mental, primal) The nymph queen inspires a single intelligent creature by giving that creature a token of her favor, typically a lock of her hair, though it can be some other significant object as well. As long as the creature carries her token and remains in good standing with her, the creature gains a +1 status bonus to all Crafting checks, Performance checks, and Will saves. If the nymph grants her token to a bard, and she's the bard's muse, the queen chooses one additional benefit granted by her token: a +1 status bonus to all Lore checks, a +2 status bonus to Performance checks when determining the effects of compositions, a +4 status bonus to untrained skill checks, or a +2 status bonus to Will saves against fey.
   properties:
     category: "Creatures"
 - id: "playing-creatures"

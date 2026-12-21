@@ -24,6 +24,12 @@ public sealed class ParsedEntry
     public int RowNumber { get; set; }
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Whether a stat-block row read this rule entry from a template section (how to make a creature of a kind).</summary>
+    public bool Template { get; set; }
+
+    /// <summary>For a template's rule entry: the family heading it stands under (see <see cref="StatBlockTemplate.Family"/>).</summary>
+    public string? TemplateFamily { get; set; }
+
     /// <summary>The action icon in the header: 1, 2, 3, reaction or free. Null when the header has none.</summary>
     public string? Actions { get; set; }
 
@@ -111,7 +117,19 @@ public sealed class ParsedEntry
     /// <summary>The key of a redaction field that names one feature row's text (<c>feature:</c> and the slug of its name).</summary>
     public static string FeatureField(ClassFeature feature) => "feature:" + EntriesStage.Slug(feature.Name);
 
-    /// <summary>The text fields the redaction rows may name: the name and description, any extracted field (its key is the field name), and each feature row's text (<see cref="FeatureField"/>).</summary>
+    /// <summary>The key of a redaction field that names the note of a creature's spell (<c>spell-note:</c> and the slug of the spell's name as printed).</summary>
+    public static string SpellNoteField(string spellName) => "spell-note:" + EntriesStage.Slug(spellName);
+
+    /// <summary>
+    /// The key of a redaction field that names the subject of a creature's named Lore skill: <c>lore-skill:</c> and its place among them (0 first), so a row's key never says the subject (which
+    /// may be a coined name).
+    /// </summary>
+    public static string LoreField(int index) => "lore-skill:" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The text fields the redaction rows may name: the name and description, any extracted field (its key is the field name), each feature row's text (<see cref="FeatureField"/>), and each note
+    /// of a creature's spell (<see cref="SpellNoteField"/>; one spell printed twice with the same note is one field).
+    /// </summary>
     public Dictionary<string, string> RedactionFields()
     {
         var fields = new Dictionary<string, string> { ["name"] = Name, ["description"] = Render() };
@@ -126,6 +144,19 @@ public sealed class ParsedEntry
             {
                 throw new DegreesException("Two feature rows of one entry share a name, so a redaction row could not tell them apart.");
             }
+        }
+
+        foreach (var spell in Creature?.Spellcasting.SelectMany(s => s.Ranks).SelectMany(r => r.Spells).Where(s => s.Note != null) ?? Enumerable.Empty<CreatureSpell>())
+        {
+            if (!fields.TryAdd(SpellNoteField(spell.Name), spell.Note!) && fields[SpellNoteField(spell.Name)] != spell.Note)
+            {
+                throw new DegreesException("Two notes of one creature's spell differ, so a redaction row could not tell them apart.");
+            }
+        }
+
+        for (var i = 0; i < (Creature?.LoreSubjects.Count ?? 0); i++)
+        {
+            fields.Add(LoreField(i), Creature!.LoreSubjects[i]);
         }
 
         return fields;

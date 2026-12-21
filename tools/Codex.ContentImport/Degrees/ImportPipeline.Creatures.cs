@@ -22,6 +22,9 @@ public sealed record CreatureCounts(int StatBlocks, int Interaction, int Defense
     /// <summary>Trait keys taken off a creature because a redaction row dropped that trait (a coined kind name).</summary>
     public int TraitsStripped { get; init; }
 
+    /// <summary>Trait keys no glossary of either book defines that a template section of the creature's own row grants: taken off the creature.</summary>
+    public int TemplateTraitsStripped { get; init; }
+
     /// <summary>Paragraphs taken off because they are mostly setting text (see <see cref="ImportPipeline.DropSettingDescriptions"/>).</summary>
     public int SettingDescriptions { get; init; }
 
@@ -134,8 +137,14 @@ public static partial class ImportPipeline
         var spells = Ids("spell", "spells");
         int kept = 0, filtered = 0, notes = 0, linked = 0, text = 0;
         var unknownTraits = new SortedSet<string>(StringComparer.Ordinal);
+        var templateStripped = 0;
         foreach (var c in creatures)
         {
+            // A trait no glossary of either book defines, that a template section of the creature's own row and family grants by name ("gains the ... trait"), is the template's mark, not a trait the pack can link: it is taken
+            // off and counted. Any other unknown trait still fails the run.
+            var stripped = c.Traits.RemoveAll(t => !traits.Contains(t) && TemplateGrants(parsed, c, t));
+            c.Creature!.TemplateTraits = stripped;
+            templateStripped += stripped;
             unknownTraits.UnionWith(c.Traits.Where(t => !traits.Contains(t)).Select(_ => c.Id));
             if (c.Traits.FirstOrDefault(Sizes.Contains) is { } size)
             {
@@ -212,6 +221,7 @@ public static partial class ImportPipeline
                             }
 
                             var value = id ?? EntriesStage.Quote(sp.Name);
+                            c.Creature.SpellValues[sp.Name] = value;
                             return sp.Uses == null && sp.Note == null ? value
                                 : "{ spell: " + value + (sp.Uses != null ? ", uses: " + sp.Uses.Value.ToString(CultureInfo.InvariantCulture) : string.Empty) + (sp.Note != null ? ", note: " + EntriesStage.Quote(sp.Note) : string.Empty) + " }";
                         })) + "]");
@@ -234,10 +244,16 @@ public static partial class ImportPipeline
             {
                 f.Ability = AbilityId(abilityIds, f.Name);
                 abilityLinks += f.Ability != null ? 1 : 0;
+                // A name a featureNames key gave that is a universal ability's links it only where the row lists that ability (renamedLinks): a rename that lands on one by chance fails.
+                if (f.BookName != null && f.Ability != null && !c.Creature!.RowRenamedLinks.Contains(f.Ability))
+                {
+                    throw new DegreesException($"Creature {c.Id}: an ability a featureNames key renamed links the universal ability {f.Ability}, which the row's renamedLinks does not list: check the ability is that one, then list it (or rename it otherwise).");
+                }
             }
 
             var own = c.Features.Select(f => EntriesStage.Slug(f.Name)).ToHashSet(StringComparer.Ordinal);
-            foreach (var rider in c.Creature!.Riders.Where(r => r.Length > 0))
+            // A rider that gives two abilities as alternatives ("A or B") is two riders: each must resolve on its own.
+            foreach (var rider in c.Creature!.Riders.Where(r => r.Length > 0).SelectMany(r => r.Split(" or ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
             {
                 // A rider may give the ability's number after its name (a distance it pushes, say).
                 var bare = System.Text.RegularExpressions.Regex.Replace(rider, @"\s+\d+(?:\s+feet)?$", string.Empty);
@@ -279,6 +295,26 @@ public static partial class ImportPipeline
             {
                 throw new DegreesException($"The stat blocks of row {row.Key} lost {refs} book reference(s), and the row's bookRefs is {pinned}: review what the pattern takes, then pin the new number.");
             }
+
+            // So must the trait keys its templates grant and its creatures lose.
+            var granted = row.Sum(c => c.Creature!.TemplateTraits);
+            if (granted != row.First().Creature!.RowTemplateTraits)
+            {
+                throw new DegreesException($"The stat blocks of row {row.Key} lost {granted} trait key(s) a template grants, and the row's templateTraits is {row.First().Creature!.RowTemplateTraits}: review them, then pin the new number.");
+            }
+
+            // And the spell groups with no rank its stat blocks joined to the group before, and the sections with no ability list its ranges read past.
+            var joined = row.Sum(c => c.Creature!.SpellGroupsJoined);
+            if (joined != row.First().Creature!.RowSpellGroupsJoined)
+            {
+                throw new DegreesException($"The stat blocks of row {row.Key} joined {joined} spell group(s) with no rank to the group before, and the row's spellGroupsJoined is {row.First().Creature!.RowSpellGroupsJoined}: review them, then pin the new number.");
+            }
+
+            var listless = row.Sum(c => c.Creature!.ListlessSections);
+            if (listless != row.First().Creature!.RowListlessSections)
+            {
+                throw new DegreesException($"The ranges of row {row.Key} read past {listless} heading(s) with text but no title line and no ability list, and the row's listlessSections is {row.First().Creature!.RowListlessSections}: review them, then pin the new number.");
+            }
         }
 
         var abilities = creatures.SelectMany(c => c.Features).ToList();
@@ -290,7 +326,134 @@ public static partial class ImportPipeline
             AbilitiesLinked = abilityLinks,
             RidersNamed = ridersNamed,
             RidersUnresolved = ridersUnresolved,
+            TemplateTraitsStripped = templateStripped,
         };
+    }
+
+    /// <summary>
+    /// Whether a template section of the row (a rule entry a stat-block row read from one) grants the trait: within one sentence its text says the creature gains it, alone or in a list
+    /// ("gains the ... trait", "gains the ..., ... and ... traits").
+    /// </summary>
+    private static bool TemplateGrants(List<ParsedEntry> parsed, ParsedEntry creature, string trait)
+    {
+        var family = creature.Extracted.FirstOrDefault(x => x.Label == "family")?.Text;
+        return family != null && parsed.Any(e => e.Template && e.RowNumber == creature.RowNumber && string.Equals(e.TemplateFamily?.Trim(), family.Trim(), StringComparison.OrdinalIgnoreCase)
+            && GrantedTraits(e.Render()).Contains(trait));
+    }
+
+    /// <summary>
+    /// The trait keys a template's text grants: the words of each "gains the X trait" / "gains the X, Y and Z traits" list, the list right after "the" and nothing else of the sentence.
+    /// </summary>
+    public static HashSet<string> GrantedTraits(string text) =>
+        System.Text.RegularExpressions.Regex.Matches(text, @"\bgains?\s+the\s+(?<list>[a-z][a-z-]*(?:(?:,\s*(?:and\s+)?|\s+and\s+)[a-z][a-z-]*)*)\s+traits?\b",
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant)
+            .SelectMany(m => System.Text.RegularExpressions.Regex.Split(m.Groups["list"].Value, @",\s*(?:and\s+)?|\s+and\s+"))
+            .Select(w => w.Trim()).Where(w => w.Length > 0).ToHashSet(StringComparer.Ordinal);
+
+
+    /// <summary>
+    /// A <c>featureNames</c> key may name an ability as it reads once the creature's coined name is said by its shipped name (see <see cref="SayOwnCoinedNamesPlainly"/>), which is the name
+    /// the reviewer's aid lists: such an ability is renamed here, after that step, and the Strike riders that name it with it.
+    /// </summary>
+    public static void RenameSaidAbilities(IEnumerable<ParsedEntry> parsed, IEnumerable<TakeRow> rows)
+    {
+        var names = rows.Where(r => r.FeatureNames.Count > 0).GroupBy(r => r.Chapter, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().FeatureNames, StringComparer.Ordinal);
+        foreach (var entry in parsed.Where(e => e.Type == "creature" && names.ContainsKey(e.Chapter)))
+        {
+            var renamed = entry.Features.Where(f => f.BookName == null).Select(f => EntriesStage.RenamedAbility(f, names[entry.Chapter])).Where(f => f.BookName != null).ToList();
+            if (renamed.Count == 0)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < entry.Raw.Count; i++)
+            {
+                if (entry.Raw[i].Label == "strikes")
+                {
+                    var strikes = new System.Text.StringBuilder(entry.Raw[i].Text);
+                    EntriesStage.RenameRiders(strikes, renamed, entry.Creature?.Riders);
+                    entry.Raw[i] = entry.Raw[i] with { Text = strikes.ToString() };
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes a redaction row's change to a creature's spell note (<see cref="ParsedEntry.SpellNoteField"/>) into its spellcasting rows, which were written before redaction: the note says the row's
+    /// text, or the spell has no note when a row cut all of it.
+    /// </summary>
+    internal static void RewriteSpellNotes(ParsedEntry source, FinalEntry entry, IReadOnlyDictionary<string, string> fields)
+    {
+        var at = entry.Raw.FindIndex(r => r.Label == "spellcasting");
+        if (at < 0 || source.Creature == null)
+        {
+            return;
+        }
+
+        var text = entry.Raw[at].Text;
+        foreach (var spell in source.Creature.Spellcasting.SelectMany(s => s.Ranks).SelectMany(r => r.Spells).Where(s => s.Note != null).DistinctBy(s => s.Name))
+        {
+            var now = fields[ParsedEntry.SpellNoteField(spell.Name)];
+            if (now == SpanText.Normalize(spell.Note!))
+            {
+                continue;
+            }
+
+            // Only the named spell's own items change: another spell with the same note keeps it.
+            var value = source.Creature.SpellValues.GetValueOrDefault(spell.Name) ?? EntriesStage.Quote(spell.Name);
+            var item = new System.Text.RegularExpressions.Regex(@"\{ spell: " + System.Text.RegularExpressions.Regex.Escape(value) + @"(?<uses>, uses: \d+)?, note: "
+                + System.Text.RegularExpressions.Regex.Escape(EntriesStage.Quote(spell.Note!)) + @" \}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (!item.IsMatch(text))
+            {
+                throw new DegreesException($"Creature {source.Id}: a redaction row changed a spell's note that its spellcasting rows do not say.");
+            }
+
+            text = item.Replace(text, m => now.Length == 0 && !m.Groups["uses"].Success ? value
+                : "{ spell: " + value + m.Groups["uses"].Value + (now.Length == 0 ? string.Empty : ", note: " + EntriesStage.Quote(now)) + " }");
+        }
+
+        entry.Raw[at] = new LabelledText("spellcasting", text);
+    }
+
+    /// <summary>
+    /// Writes a redaction row's change to the subject of a creature's Lore skill (<see cref="ParsedEntry.LoreField"/>) into its skill rows, which were written before redaction: the skill's key says the
+    /// row's subject, or the skill is left out when a row cut all of it (a setting's coined name, say).
+    /// </summary>
+    internal static void RewriteLoreSkills(ParsedEntry source, FinalEntry entry, IReadOnlyDictionary<string, string> fields)
+    {
+        var at = entry.Raw.FindIndex(r => r.Label == "printedSkills");
+        if (at < 0 || source.Creature == null)
+        {
+            return;
+        }
+
+        var text = entry.Raw[at].Text;
+        for (var i = 0; i < source.Creature.LoreSubjects.Count; i++)
+        {
+            var subject = source.Creature.LoreSubjects[i];
+            var now = fields[ParsedEntry.LoreField(i)];
+            if (now == SpanText.Normalize(subject))
+            {
+                continue;
+            }
+
+            var row = new System.Text.RegularExpressions.Regex(@"\n      - \{ skill: " + System.Text.RegularExpressions.Regex.Escape(EntriesStage.Quote("lore:" + EntriesStage.Slug(subject))) + @"(?<rest>[^\n]*) \}",
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (!row.IsMatch(text))
+            {
+                throw new DegreesException($"Creature {source.Id}: a redaction row changed a Lore skill's subject that its skill rows do not say.");
+            }
+
+            text = row.Replace(text, m => now.Length == 0 ? string.Empty : "\n      - { skill: " + EntriesStage.Quote("lore:" + EntriesStage.Slug(now)) + m.Groups["rest"].Value + " }");
+        }
+
+        if (text.Length == 0)
+        {
+            entry.Raw.RemoveAt(at);
+            return;
+        }
+
+        entry.Raw[at] = new LabelledText("printedSkills", text);
     }
 
     /// <summary>The links of unapproved creatures the last <see cref="CheckCreatureLinks"/> and <see cref="ResolveCreatures"/> found pointing at nothing (for the work-folder aid).</summary>

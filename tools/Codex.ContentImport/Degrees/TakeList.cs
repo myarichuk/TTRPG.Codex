@@ -45,6 +45,21 @@ public sealed class TakeRow
     /// <summary>(statblocks rows) the number of book references the row's stat blocks lose (a title and a page in parentheses): pinned, so a change in what the pattern takes fails the run.</summary>
     public int BookRefs { get; set; }
 
+    /// <summary>(statblocks rows) the number of trait keys no glossary defines that the row's templates grant and its creatures lose: pinned, so a new one fails the run.</summary>
+    public int TemplateTraits { get; set; }
+
+    /// <summary>(statblocks rows) the number of spell groups with no rank (a semicolon misprinted for a comma) the row's stat blocks join to the group before: pinned, so a new one fails the run.</summary>
+    public int SpellGroupsJoined { get; set; }
+
+    /// <summary>(statblocks rows) the number of headings with text but no title line and no ability list (an item's curse, a religion's benefits) the row reads past: pinned, so a new one fails the run.</summary>
+    public int ListlessSections { get; set; }
+
+    /// <summary>
+    /// (statblocks rows) the universal abilities (creature-ability ids) an ability a <c>featureNames</c> key renamed may link: the rename was chosen to say that ability. A rename that lands on
+    /// any other universal ability's name fails the run.
+    /// </summary>
+    public List<string> RenamedLinks { get; set; } = new();
+
     /// <summary>
     /// For a <c>rules</c> row: a page of the row (its number) that is set in one column with strips of two columns between its full-width paragraphs (a list of attributes set in pairs), as the strips' y ranges and the
     /// x of the gutter in each: <c>[top, bottom, x]</c>, in points from the foot of the page, the top the larger. The words of a strip are cut into two columns at that x (the left column read first), and the words
@@ -553,7 +568,8 @@ public sealed partial class TakeList
 
             // The ancestries parser also writes the heritages and the ancestry feats of the ancestries it reads.
             // The versatile parser writes heritages, their feats and the introduction of a section of several as a rule; the backgrounds parser writes backgrounds and the introduction as a rule.
-            if (Rows[i].Parser is "ancestries" or "versatile" or "backgrounds" or "classes" or "companions" or "familiars" or "archetypes")
+            // The statblocks parser writes its template and ability-list sections as rule entries (Q6).
+            if (Rows[i].Parser is "ancestries" or "versatile" or "backgrounds" or "classes" or "companions" or "familiars" or "archetypes" or "statblocks")
             {
                 var needed = Rows[i].Parser switch
                 {

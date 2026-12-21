@@ -634,8 +634,11 @@ public static class BlocksStage
         }).ToList();
     }
 
-    /// <summary>The last cell of an entry header: the word the header sets before its rank (spell, cantrip, focus spell, ritual, feat) and the rank.</summary>
-    private static readonly Regex EntryHeaderCell = new(@"^(?:SPELL|CANTRIP|FOCUS|RITUAL|FEAT)\s+\d+$", RegexOptions.CultureInvariant);
+    /// <summary>
+    /// The last cell of an entry header: the word the header sets before its rank (spell, cantrip, focus spell, ritual, feat) and the rank. A creature's title line (its name,
+    /// then the kind word and its level) is the same shape: a picture's label set level with a stat line under it must not make the stat block a table.
+    /// </summary>
+    private static readonly Regex EntryHeaderCell = new(@"^(?:SPELL|CANTRIP|FOCUS|RITUAL|FEAT|CREATURE)\s+\d+$", RegexOptions.CultureInvariant);
 
     private static IEnumerable<Block> ColumnBlocks(int page, int column, List<LayoutWord> words, int[] rejected)
     {

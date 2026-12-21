@@ -42,7 +42,7 @@ public class DegreesCreaturesPackTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("rule", 11)]             // m1: 10 rules of the introduction (own paths and sections); m5: the languages section's own text (1)
+    [InlineData("rule", 16)]             // m1: 10 rules of the introduction (own paths and sections); m5: the languages section's own text (1); m7: 5 template or ability-list sections of E to N
     [InlineData("creature-ability", 39)] // m2: 39 definitions = 39 bold line starts at a block's edge in the ability glossary
     [InlineData("trait", 57)]            // m3: 114 definitions = 114 bold line starts; 52 are rules-core's (read once from there); 5 dropped by rows (a proper noun, 4 coined kind names)
     [InlineData("spell", 3)]             // m4: 3 rituals (header, trait line and level marker each); rules-core holds none of them
@@ -61,7 +61,8 @@ public class DegreesCreaturesPackTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// m6, letters A to D: 160 stat blocks; 4 dropped as the family named after an organization (question 3) and 3 whose name a player book row reserves (with the batch's other drop rows, 1 of them a name derived from a real deity's). A creature may have no description
+    /// m6, letters A to D: 160 stat blocks; 4 dropped as the family named after an organization (question 3) and 3 whose name a player book row reserves (with the batch's other drop rows, 1 of them a name derived from a real deity's).
+    /// m7, letters E to N: 147 stat blocks; 16 dropped (names of a people, of a setting's group or place, coined kind names, and one whose name word a player book row reserves). A creature may have no description
     /// (the description rule takes a paragraph that is mostly setting text off), so only its stat block is required: a level, an AC, Hit Points and the six attribute modifiers.
     /// </summary>
     [Fact]
@@ -69,7 +70,7 @@ public class DegreesCreaturesPackTests : IAsyncLifetime
     {
         var creatures = Entries("creature", PackId).ToList();
 
-        Assert.Equal(147, creatures.Count); // 160 stat blocks less 13 drop-entry rows (the 13th: a name derived from a real deity's)
+        Assert.Equal(278, creatures.Count); // A to D: 160 stat blocks less 13 drop-entry rows (the 13th: a name derived from a real deity's); E to N: 147 less 16
         Assert.All(creatures, c =>
         {
             Assert.False(string.IsNullOrWhiteSpace(c.Name), c.Id);
@@ -108,7 +109,7 @@ public class DegreesCreaturesPackTests : IAsyncLifetime
         }
 
         Assert.Empty(missing);
-        Assert.Equal(58, linkedAbilities); // 70 linked before the rows; the 13 dropped creatures held the other 12
+        Assert.Equal(137, linkedAbilities); // A to D: 58 (70 linked before the rows; the 13 dropped creatures held the other 12); E to N: 79
     }
 
     /// <summary>No value of a creature says where in the book something is: a page pointer ("page 12", "see page 12") or a sidebar pointer is taken out of every text.</summary>
