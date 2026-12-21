@@ -382,6 +382,85 @@ public class DegreesStatBlocksTests
         Assert.Equal(named, ImportPipeline.ResolveCreatures(parsed, other)!.RidersNamed);
     }
 
+    /// <summary>
+    /// Misprints the reader takes as meant (each counted): a comma before a defense label, a semicolon before the other speeds, "and" for "plus" before a rider, a Melee label on a Strike with a
+    /// range trait, a Strike name before its action icon, a class's focus spell heading, and an affliction's lead sentence that runs into its first label.
+    /// </summary>
+    [Theory]
+    [InlineData(8, "HP 40, Immunities fire; Weaknesses cold 5", "HP", "immunities", "{ type: \"fire\" }")]
+    [InlineData(10, "Speed 20 feet; fly 40 feet", "Speed", "speeds", "{ type: fly, value: 40 }")]
+    [InlineData(11, "Melee [one-action] spark +12 (agile), Damage 1d8+3 fire and burst", "Melee", "strikes", "riders: [\"burst\"]")]
+    [InlineData(11, "Melee [one-action] spark +12 (agile, range 30 feet), Damage 1d8+3 fire", "Melee", "strikes", "range: ranged")]
+    [InlineData(11, "Melee spark [one-action] +12 (agile), Damage 1d8+3 fire", "Melee", "strikes", "{ name: \"spark\"")]
+    public void AMisprintTheReaderKnows_IsReadAsMeant(int line, string text, string label, string key, string expected)
+    {
+        var lines = StatLines();
+        lines[line] = L(text, label);
+
+        var (parsed, _, _) = Run(Book(lines));
+
+        Assert.Contains(expected, Raw(Assert.Single(parsed), key));
+    }
+
+    [Fact]
+    public void AClassFocusSpellHeading_IsReadAsFocusSpells_OfTheClassTradition()
+    {
+        var lines = StatLines();
+        lines[12] = L("Cleric Domain Spells 1 Focus Point, DC 20; 2nd glow touch", "Cleric Domain Spells");
+        lines[13] = L("Druid Order Spells (2 Focus Points), DC 20; 2nd leaf touch", "Druid Order Spells");
+
+        var (parsed, _, _) = Run(Book(lines));
+
+        var wisp = Assert.Single(parsed);
+        Assert.DoesNotContain(wisp.Features, f => f.Name.Contains("Spells", StringComparison.Ordinal));
+        ImportPipeline.ResolveCreatures(parsed, Traits("small", "elemental", "fire"));
+        var spells = Raw(wisp, "spellcasting");
+        Assert.Contains("tradition: divine", spells);
+        Assert.Contains("tradition: primal", spells);
+        Assert.Contains("kind: focus", spells);
+    }
+
+    [Fact]
+    public void AnAfflictionLeadSentence_EndsWithAPeriod()
+    {
+        var lines = StatLines();
+        lines[14] = L("Glow Rot (disease) Stones are immune; Saving Throw DC 18 Fortitude; Stage 1 dazzled (1 day); Stage 2 blinded (1 day)", "Glow Rot",
+            new List<string> { "Saving Throw", "Stage 1", "Stage 2" });
+
+        var (parsed, _, _) = Run(Book(lines));
+
+        var rot = Assert.Single(Assert.Single(parsed).Features, f => f.Name == "Glow Rot");
+        Assert.Contains(rot.Parts, p => p.Label.Length == 0 && p.Text == "Stones are immune.");
+    }
+
+    /// <summary>A Strike named for a coined weapon is said by the row's featureNames key for its name, in lowercase.</summary>
+    [Fact]
+    public void AStrikeName_TheRowRenames_IsSaidByTheRowsName()
+    {
+        var (parsed, _, _) = Run(Book(StatLines()), $"featureNames: {{ \"{Denylist.Hash("spark")}\": Ember Lash }}, ");
+
+        Assert.Contains("{ name: \"ember lash\"", Raw(Assert.Single(parsed), "strikes"));
+    }
+
+    /// <summary>A missing comma between two skills is put back, but never inside a skill's parenthesized note.</summary>
+    [Theory]
+    [InlineData("Acrobatics +10 Stealth +8", "Acrobatics +10, Stealth +8")]
+    [InlineData("Athletics +7 (+9 Climb +2), Stealth +8", "Athletics +7 (+9 Climb +2), Stealth +8")]
+    public void AMissingSkillComma_IsPutBack_OutsideParentheses(string value, string expected)
+    {
+        Assert.Equal(expected, EntriesStage.SkillCommas(value));
+    }
+
+    /// <summary>A row that pins stat blocks with a trait no glossary defines, and drops none, fails as a wrong count does.</summary>
+    [Fact]
+    public void ARowPinningUnknownTraits_ThatDropsNone_Fails()
+    {
+        ImportPipeline.LastUnknownTraits = new List<ParsedEntry>();
+
+        Assert.Equal(0, ImportPipeline.CheckUnknownTraits(Array.Empty<string>(), new[] { new TakeRow() }));
+        Assert.Contains("unknownTraitsDropped", Assert.Throws<DegreesException>(() => ImportPipeline.CheckUnknownTraits(Array.Empty<string>(), new[] { new TakeRow { UnknownTraitsDropped = 1 } })).Message);
+    }
+
     /// <summary>A trait a drop row removed leaves the creature's trait line; a trait that ships nowhere and no row removed fails an approved creature.</summary>
     [Fact]
     public void ATraitADropRowRemoved_IsTakenOff_AndAnyOtherUnresolvedTraitFails()
@@ -402,8 +481,40 @@ public class DegreesStatBlocksTests
     {
         var (parsed, _, _) = Run(Book(StatLines()));
         var other = new Dictionary<string, List<OtherPackEntry>> { ["small"] = new() { new("traits", "") }, ["grab"] = new() { new("creature-abilities", "") } };
-        var ex = Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(parsed, other));
-        Assert.Contains("trait", ex.Message);
+        // The resolution only records the stat block; the run fails once the redaction rows have run and it still ships (CheckUnknownTraits).
+        ImportPipeline.ResolveCreatures(parsed, other);
+        var ex = Assert.Throws<DegreesException>(() => ImportPipeline.CheckUnknownTraits(parsed.Select(e => e.Id).ToList()));
+        Assert.Contains("neither a trait", ex.Message);
+    }
+
+    /// <summary>
+    /// A stat block with a trait no pack holds may only leave the run through a drop-entry row of its own take-list row, and that row must pin how many it drops (unknownTraitsDropped):
+    /// dropped and pinned it is counted; shipped, or dropped with a pin that differs, it fails the run.
+    /// </summary>
+    [Theory]
+    [InlineData(false, 1, null)]
+    [InlineData(true, 1, "neither a trait")]
+    [InlineData(false, 0, "unknownTraitsDropped")]
+    [InlineData(false, 2, "unknownTraitsDropped")]
+    public void AStatBlockWithAnUnknownTrait_IsCountedOnlyWhenARowDropsIt_AndTheRowPinsIt(bool shipped, int pin, string? fails)
+    {
+        var (parsed, _, _) = Run(Book(StatLines()));
+        foreach (var e in parsed.Where(e => e.Creature != null))
+        {
+            e.Creature!.RowUnknownTraitsDropped = pin;
+        }
+
+        var other = new Dictionary<string, List<OtherPackEntry>> { ["small"] = new() { new("traits", "") }, ["grab"] = new() { new("creature-abilities", "") } };
+        ImportPipeline.ResolveCreatures(parsed, other);
+        var kept = parsed.Select(e => e.Id).Where(id => shipped || !ImportPipeline.LastUnknownTraits!.Any(c => c.Id == id)).ToList();
+
+        if (fails != null)
+        {
+            Assert.Contains(fails, Assert.Throws<DegreesException>(() => ImportPipeline.CheckUnknownTraits(kept)).Message);
+            return;
+        }
+
+        Assert.Equal(1, ImportPipeline.CheckUnknownTraits(kept));
     }
 
     /// <summary>
@@ -419,8 +530,8 @@ public class DegreesStatBlocksTests
     [InlineData(0, "Glimmerkin", "A glimmerkin loses the elemental trait and gains the bright trait.", true)]
     public void ATraitOnlyASameRowTemplateGrants_IsTakenOff_AndAnyOtherStillFails(int rowOffset, string family, string templateText, bool fails)
     {
-        // The row pins one stripped key in every case: a case that fails must fail on the unknown trait, never on a strip it should not have made.
-        var (parsed, _, _) = Run(Book(StatLines()), "templateTraits: 1, ");
+        // A case that takes the key off pins one stripped key; a case that fails pins none, so a strip it should not have made fails on templateTraits before the unknown trait is checked.
+        var (parsed, _, _) = Run(Book(StatLines()), fails ? string.Empty : "templateTraits: 1, ");
         parsed.Add(new ParsedEntry { Id = "making-glimmerkin", Type = "rule", Folder = "rules", Name = "Making Glimmerkin", Template = true, TemplateFamily = family, RowNumber = parsed[0].RowNumber + rowOffset, Paragraphs = new() { templateText }, Parts = new() { new LabelledText(string.Empty, templateText) } });
         var other = new Dictionary<string, List<OtherPackEntry>>
         {
@@ -431,7 +542,9 @@ public class DegreesStatBlocksTests
 
         if (fails)
         {
-            var message = Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(parsed, other)).Message;
+            // Not taken off, so the stat block is recorded as one with an unknown trait and fails the run once it still ships after the rows.
+            ImportPipeline.ResolveCreatures(parsed, other);
+            var message = Assert.Throws<DegreesException>(() => ImportPipeline.CheckUnknownTraits(parsed.Select(e => e.Id).ToList())).Message;
             Assert.Contains("neither a trait", message);
             return;
         }
@@ -609,6 +722,107 @@ public class DegreesStatBlocksTests
         Assert.Contains("listlessSections", Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(unpinned, other)).Message);
     }
 
+    /// <summary>
+    /// A heading the row lists by hash (templateHeadings) is a template even when an ability opens its text before the sub-heading of its list: a rule entry, not a section read past. Every listed
+    /// hash must name such a heading of the row's ranges, or the run fails.
+    /// </summary>
+    [Fact]
+    public void AHeadingTheRowListsByHash_IsATemplate_AndEveryListedHashMustNameOne()
+    {
+        var blocks = Book(StatLines());
+        blocks.InsertRange(4, new[]
+        {
+            Plain("entry-header", 660, 1, "Glimmer Lantern"),
+            Plain("rules", 655, 1, "Wearing the lantern is risky."),
+            B("body", 650, 1, L("Glimmer Curse (curse) The wearer glows.", "Glimmer Curse")),
+            Plain("block-header", 640, 1, "Lantern Lore"),
+            B("body", 635, 1, L("Glow The lantern glows.", "Glow")),
+        });
+        var other = Traits("small", "elemental", "fire");
+
+        var (parsed, all, ranges) = Run(blocks, $"category: Creatures, templateHeadings: [{Denylist.Hash("glimmer lantern")}], ");
+
+        Assert.Single(parsed, e => e.Type == "rule");
+        Assert.Single(parsed, e => e.Type == "creature");
+        var scan = EntriesStage.ScanStatBlocks(ranges[0].BlocksIn(new BlocksResult(all, 0, 0, 0, new Dictionary<string, int>(), new List<int>())), new[] { Denylist.Hash("glimmer lantern") });
+        Assert.Equal(0, scan.ListlessSections);
+        Assert.Equal(1, scan.TemplateHeadingsUsed);
+        Assert.NotNull(ImportPipeline.ResolveCreatures(parsed, other));
+
+        var (stray, _, _) = Run(blocks, $"category: Creatures, listlessSections: 1, templateHeadings: [{Denylist.Hash("lantern of nothing")}], ");
+        Assert.Contains("templateHeadings", Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(stray, other)).Message);
+
+        // Two headings under one listed hash, with another listed hash naming none: the count matches, but a hash must name exactly one heading. (Two such headings of one range
+        // share an id and fail before; the pin holds across a row's ranges all the same.)
+        var (doubled, _, _) = Run(blocks, $"category: Creatures, templateHeadings: [{Denylist.Hash("glimmer lantern")}, {Denylist.Hash("lantern of nothing")}], ");
+        var first = Assert.Single(doubled, e => e.Type == "creature").Creature!;
+        first.TemplateHeadingsUsed = 2;
+        first.TemplateHashesUsed = new List<string> { Denylist.Hash("glimmer lantern"), Denylist.Hash("glimmer lantern") };
+        Assert.Contains("templateHeadings", Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(doubled, other)).Message);
+    }
+
+    /// <summary>
+    /// Skill-line misprints of the O to Z stat blocks: a skill printed by its verb ("Intimidate") is read as the skill, and a missing comma between two skills parts them all the same (counted).
+    /// Any other unknown skill name still fails.
+    /// </summary>
+    [Fact]
+    public void AShortSkillName_AndAMissingCommaBetweenSkills_AreRead()
+    {
+        EntriesStage.TakeRepairs();
+        var lines = StatLines().ToList();
+        lines[2] = L("Skills Acrobatics +10 Intimidate +8, Craft +4, Ember Lore +6", "Skills");
+
+        var skills = Raw(Assert.Single(Run(Book(lines.ToArray())).Parsed), "printedSkills");
+
+        Assert.Contains("{ skill: \"acrobatics\", bonus: 10 }", skills);
+        Assert.Contains("{ skill: \"intimidation\", bonus: 8 }", skills);
+        Assert.Contains("{ skill: \"crafting\", bonus: 4 }", skills);
+        Assert.Contains("{ skill: \"lore:ember\", bonus: 6 }", skills);
+        Assert.Equal(1, EntriesStage.TakeRepairs().GetValueOrDefault("missing comma between two skills"));
+
+        lines[2] = L("Skills Acrobatics +10, Sneaky +8", "Skills");
+        Assert.Throws<DegreesException>(() => Run(Book(lines.ToArray())));
+    }
+
+    /// <summary>
+    /// Spell-line misprints of the O to Z stat blocks: a rank group right after the DC part with no semicolon starts a group, and a missing comma after a spell's note before a lowercase spell
+    /// name parts the two spells; both are counted.
+    /// </summary>
+    [Fact]
+    public void AMissingSemicolonAfterTheDc_AndAMissingCommaAfterASpellsNote_AreRead()
+    {
+        EntriesStage.TakeRepairs();
+        var lines = StatLines().ToList();
+        lines[12] = L("Arcane Innate Spells DC 20, attack +12 2nd zap bolt (×2) glow; Cantrips", "Arcane Innate Spells");
+
+        var casting = Assert.Single(Assert.Single(Run(Book(lines.ToArray())).Parsed).Creature!.Spellcasting);
+
+        Assert.Equal(20, casting.Dc);
+        Assert.Equal(2, casting.Ranks[0].Rank);
+        Assert.Equal(new[] { "zap bolt", "glow" }, casting.Ranks[0].Spells.Select(s => s.Name));
+        var repairs = EntriesStage.TakeRepairs();
+        Assert.Equal(1, repairs.GetValueOrDefault("missing semicolon after a spellcasting DC"));
+        Assert.Equal(1, repairs.GetValueOrDefault("missing comma between two spells"));
+    }
+
+    /// <summary>A first spell group printed with no rank, in the plain shape, is a group of its own with no rank (rank 0), counted in the row's spellGroupsJoined pin.</summary>
+    [Fact]
+    public void AFirstSpellGroupWithNoRank_IsAGroupWithNoRank_AndTheRowPinsIt()
+    {
+        var lines = StatLines().ToList();
+        lines[12] = L("Arcane Innate Spells DC 20, attack +12; glow, dim (at will); 2nd zap bolt (×2); Cantrips", "Arcane Innate Spells");
+        var other = Traits("small", "elemental", "fire");
+
+        var (pinned, _, _) = Run(Book(lines.ToArray()), "spellGroupsJoined: 1, ");
+        var first = pinned.Single().Creature!.Spellcasting.Single().Ranks[0];
+        Assert.Equal(0, first.Rank);
+        Assert.Equal(new[] { "glow", "dim" }, first.Spells.Select(s => s.Name));
+        Assert.NotNull(ImportPipeline.ResolveCreatures(pinned, other));
+
+        var (unpinned, _, _) = Run(Book(lines.ToArray()));
+        Assert.Contains("spellGroupsJoined", Assert.Throws<DegreesException>(() => ImportPipeline.ResolveCreatures(unpinned, other)).Message);
+    }
+
     /// <summary>A spell group with no rank joins the group before it only in the plain shape (lowercase names, optional notes); the row pins how many; any other shape fails.</summary>
     [Fact]
     public void ASpellGroupWithNoRank_JoinsOnlyInThePlainShape_AndTheRowPinsHowMany()
@@ -633,6 +847,7 @@ public class DegreesStatBlocksTests
     [InlineData("2nd zap bolt, 1st glow", "2nd zap bolt; 1st glow")]
     [InlineData("2nd zap bolt (glow, 3rd only), 1st dim", "2nd zap bolt (glow, 3rd only); 1st dim")]
     [InlineData("2nd zap bolt, Cantrips (1st) twinkle", "2nd zap bolt; Cantrips (1st) twinkle")]
+    [InlineData("2nd zap bolt, (1st) twinkle", "2nd zap bolt; (1st) twinkle")]
     public void ACommaBeforeARankGroup_IsTheSemicolonOnlyOutsideParentheses(string value, string expected) =>
         Assert.Equal(expected, EntriesStage.CommaBeforeGroupAsSemicolon(value));
 

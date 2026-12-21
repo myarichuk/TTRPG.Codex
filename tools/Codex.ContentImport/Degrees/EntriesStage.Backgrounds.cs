@@ -21,6 +21,13 @@ public static partial class EntriesStage
         "Acrobatics", "Arcana", "Athletics", "Crafting", "Deception", "Diplomacy", "Intimidation", "Medicine", "Nature", "Occultism", "Performance", "Religion", "Society", "Stealth", "Survival", "Thievery",
     };
 
+    /// <summary>A skill a stat block prints short (the verb for the skill): read as the skill it means. Any other unknown name still fails the run.</summary>
+    private static readonly Dictionary<string, string> ShortSkillNames = new(StringComparer.Ordinal)
+    {
+        ["Craft"] = "crafting",
+        ["Intimidate"] = "intimidation",
+    };
+
     /// <summary>Sorts a backgrounds range (after its title block): the blocks before the first header are the section's introduction, each header in capitals that ends in the word is a background and its blocks are its text.</summary>
     public static (List<Block> Intro, List<BackgroundScan> Entries) ScanBackgrounds(List<Block> slice)
     {

@@ -908,3 +908,30 @@ soul cage
 hunted fear
 graveknight abilities
 lich abilities
+# MC-4, the creatures of letters O to Z: plain English words of shipped creature names (where a kind lives, what it is made of, a mounted warrior) that a list
+# holds because a left-out text capitalizes them. Each passes the kind test (the monster book writes it in lowercase mid-sentence three times or more). None is a coined name,
+# a person, a place, a faith or an organization.
+island
+knight
+tar
+# MC-4 pair: a lore skill (a game term: the word Lore after a plain subject) that two shipped abilities say.
+sailing lore
+# MC-4, after the fresh monster-book list: ordinary English words the shipped creatures and abilities say that a list holds because a
+# left-out text capitalizes them. Each passes the kind test (the monster book writes it in lowercase mid-sentence three times or more).
+champions
+dread
+oozing
+passionate
+prospective
+pulling
+royal
+stubbornness
+temperamental
+# MC-4 pairs: an ability named for a real animal's venom, an ability's plain two-word name, and the headings of the elite and weak
+# adjustment tables (game terms).
+scorpion venom
+drink blood
+starting level
+level hp
+hp increase
+hp decrease

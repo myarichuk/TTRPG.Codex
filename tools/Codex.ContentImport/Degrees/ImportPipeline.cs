@@ -334,6 +334,7 @@ public static partial class ImportPipeline
         var report = RedactionStage.Run(redactable, scoped);
         var kept = redactable.ToDictionary(e => e.Id, StringComparer.Ordinal);
         droppedText.AddRange(creatureText.Where(c => !kept.ContainsKey(c.Key)).SelectMany(c => c.Value));
+        LastUnknownTraitsDropped = creatures != null ? CheckUnknownTraits(kept.Keys, rows) : 0;
         // A redaction row that replaces an entry's whole name (a name the setting coined, said in plain words) gives the entry the id of its new name: an id is a slug of the name, and the old one would
         // carry the word the row takes out. Rows name an entry by its parsed id, so this only happens here, after them.
         string FinalId(ParsedEntry e) => kept[e.Id].Fields["name"] == e.Name ? e.Id : EntriesStage.Slug(kept[e.Id].Fields["name"]);
@@ -1393,7 +1394,7 @@ private static HashSet<(string Name, string Proficiency)>? OverviewTableActions(
         "backgrounds" => EntriesStage.BackgroundFlavor(range.BlocksIn(blocks)),
         "classes" => EntriesStage.ClassFlavor(range.BlocksIn(blocks), range.Row),
         "archetypes" => EntriesStage.ArchetypeFlavor(range.BlocksIn(blocks)),
-        "statblocks" => EntriesStage.StatBlockFlavor(range.BlocksIn(blocks)),
+        "statblocks" => EntriesStage.StatBlockFlavor(range.BlocksIn(blocks), range.Row),
         _ => new List<Block>(),
     };
 

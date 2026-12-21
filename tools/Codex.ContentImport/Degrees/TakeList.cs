@@ -48,11 +48,23 @@ public sealed class TakeRow
     /// <summary>(statblocks rows) the number of trait keys no glossary defines that the row's templates grant and its creatures lose: pinned, so a new one fails the run.</summary>
     public int TemplateTraits { get; set; }
 
-    /// <summary>(statblocks rows) the number of spell groups with no rank (a semicolon misprinted for a comma) the row's stat blocks join to the group before: pinned, so a new one fails the run.</summary>
+    /// <summary>(statblocks rows) the number of spell groups with no rank (a semicolon misprinted for a comma) the row's stat blocks join to the group before, or keep as a first group with no rank: pinned, so a new one fails the run.</summary>
     public int SpellGroupsJoined { get; set; }
 
     /// <summary>(statblocks rows) the number of headings with text but no title line and no ability list (an item's curse, a religion's benefits) the row reads past: pinned, so a new one fails the run.</summary>
     public int ListlessSections { get; set; }
+
+    /// <summary>
+    /// (statblocks rows) headings with no title line whose text opens with an ability list or a table before any sub-heading, that are a template or an ability list all the same (Q6: a rule entry),
+    /// as the lowercase hex SHA-256 of the lowercase heading, so the take-list holds no heading. Every hash must name a heading of the row's ranges, or the run fails.
+    /// </summary>
+    public List<string> TemplateHeadings { get; set; } = new();
+
+    /// <summary>
+    /// (statblocks rows) the number of stat blocks with a trait no glossary of either book defines that a drop-entry row takes out (a coined people's creature): they never ship, so the trait is never
+    /// linked. Pinned, so a new one fails the run; such a stat block that ships fails it whatever this says.
+    /// </summary>
+    public int UnknownTraitsDropped { get; set; }
 
     /// <summary>
     /// (statblocks rows) the universal abilities (creature-ability ids) an ability a <c>featureNames</c> key renamed may link: the rename was chosen to say that ability. A rename that lands on

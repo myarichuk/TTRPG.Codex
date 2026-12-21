@@ -134,7 +134,7 @@
 - id: "protean"
   name: "Protean"
   source: "mc > Ability Glossary > Creature Traits"
-  description: "A family of monitors, these creatures are guardians of disorder. They typically have darkvision, an amorphous anatomy, and abilities that create magical warpwaves."
+  description: "A family of monitors, these creatures are guardians of disorder. They typically have darkvision, an amorphous anatomy, and abilities that create magical waves."
 - id: "psychopomp"
   name: "Psychopomp"
   source: "mc > Ability Glossary > Creature Traits"

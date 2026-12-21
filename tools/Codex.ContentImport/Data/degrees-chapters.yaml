@@ -1453,7 +1453,8 @@ rows:
     target: creature
     approved: true
     pageGutters: [240, 371]
-    bookRefs: 213
+    # 212 since the focus spell lines are read as spellcasting: a reference that wrapped in one of them was counted twice when the line was read as an ability.
+    bookRefs: 212
     # The universal abilities a renamed ability may link (the rename says that ability: its traits or text are the ability's); a rename landing on any other fails the run.
     renamedLinks: [disease-creature-ability]
     # Abilities whose name has a word the setting coined (or a place's name) are said in other words: the term is cut, or, where the name is only the term, a plain word the ability's own
@@ -1533,6 +1534,74 @@ rows:
       - [Monsters, L]
       - [Monsters, M]
       - [Monsters, N]
+  # m8: the creatures of letters O to Z, read as m6 and m7 read theirs. With it every letter of the book is taken.
+  - chapter: creatures-o-z
+    book: mc
+    parser: statblocks
+    target: creature
+    category: Creatures
+    approved: true
+    pageGutters: [240, 371]
+    bookRefs: 217
+    # A first spell group the book prints with no rank is kept with no rank (counted with the joined groups).
+    spellGroupsJoined: 1
+    # A section of random planar effects (a d8 table): no item or hazard type fits it, so it is read past.
+    listlessSections: 1
+    # Two templates and three ability lists whose text opens with a table or the list itself, before any sub-heading: rule entries all the same (Q6). Keys: the hash of the lowercase heading.
+    templateHeadings:
+      - fa73fddc8760e78f8d81c4095c8ded95269d9785a20e1bc387f2910ced49e257
+      - 1c9a622b0c9fc28090c0c726172ff4504a4b06a1a2f9af33fae5968a134d283c
+      - 5896ec53163780d30e4ac9757cda69738904f0b4cd1956b8f981c326f52ea524
+      - 5a9d3da565b3d32f116332fd087a6dd391a9890b9977eddb059a10c08c60f17d
+      - 21a9df90ac7928857b39830511c614658ae1e8198c02b5fce7015d0b7b652da1
+    # A stat block of a coined people whose trait no glossary defines; its drop-entry row takes it out, so the trait is never linked.
+    unknownTraitsDropped: 1
+    # As m6 and m7: an ability name with the creature's own kind name, a coined word or a run-together compound is said plainly, with a word the ability's own text or traits give.
+    # The key is the lowercase hex SHA-256 of the book's lowercase ability name, so this file never holds the coined word.
+    featureNames:
+      "2335a7e6df4e4b2a7143727241b6fbf9db9fb01cd89726509754c3e6dc3d17a8": Magical Dust
+      # A Strike named for a coined weapon the book says works as an ordinary one: said as that weapon (the items row says it too).
+      "0a795a5d25e24512f115dc970102ec95eb7e1a50c1709908d8838108df217970": Scimitar
+      "07ff4d3b620adc9ec58d3238257c3d74c3e6e8b6e8033c75e9db664b756c8325": Sprinkle Dust
+      "d134b89de26d7c71361c33c9bcccfdb20e1ec93eeaabc06e303cca69a3beb984": Venom
+      "9165ba8118126b53150687b721874480fe70f9bbbbe5058aa97ab9d193565e1b": Venom
+      "4a460b24f73f0af439b11730c0da0ba6866234861389f6b8e097f849359e006a": Venom
+      "c2fe28eec629042e82824c965501ad7bc5e1c5311a09be861e6b8b1f327c86c2": Venom
+      "a83e6893ed6533cad0c2201c61094152e88a046a8a39a5017cac1e0295b1a0ee": Venom
+      "7e066f5530b223bd7ca7056ca6c07e84c7651af94d53b4135f67cc394956f975": Saliva
+      "e8a2f6473c95c674aa6286c1500199546307a5cd067dc143ad2907df083c701b": Larvae
+      "0e950b2c3e59247d04e7aa9bc4aa26903320f30785eadd18ade53afedd3fce3d": Curse
+      "7ab62c7d6c09ac3bafa8979fd7ecb6301a61b53c099dfd2fb2845236fb222012": Curse
+      "5f98280892e6d1c628985f107c6f548678363606cf5834faee6c554e09ceb4a9": Curse
+      "9abaf160593d1519d5775ef1e2a7145159b15a716879e10c8e7bb4e615300a3a": Curse
+      "bb1a1feb78165e861ceab3afdd2e2d4b5a0b420f38794109c933944f34eeae12": Polymorph Strike
+      "aa2dedf76435e46eaf7ee1e9a397f8e000ad2ff2b85470be25d557fc5ba0b29c": Draw Bones
+      "e03dd20e8a87af4d3fb5ac72a32c1e2b94f269ea42bb9ca4024265a43a747062": Bleeding Curse
+      "0cb4946a7926fad8f693b893f677b911284e6e4885d6d41d832fa5f823acbf8a": Devour Heart
+      "bcabccd88cc3ed163c5c773c9191abd6301d359a80bc69bc40f42fe5aaf43b8d": Hide in Snow
+      "6974249927db5927d63a9dcbb5066cf13f845b80ad887e68491b7e5d82488b54": Feather Fan
+      # An ordinary word of an ability name that a denylist holds and that fails the kind test: said with words the ability's own text gives (as m6's and m7's keys).
+      "1fe75231d376f8ef77efa622274b7f5148c238e6a026f7a07043de27334abfef": Coiled Reach
+      "dd0a10e27a5fe37e1893d3b2cfcda5a26d276451a68615acf9c84217043c3a8d": Flying Strikes
+      "e143288e0d5fb0a01844a5a74a21cf2a8b5a216fcd289751a9cbd8955ec159b0": Flaming Strikes
+      "85c382464ec0429043d2fa11668441be336d2cf320288823f91ac7b19af37692": Transfer Spell
+      "cf992f49f56fa60599b4f5ab217ab03846eb12f7d257697288db28af59b5a5db": Areas of Darkness
+      "c4e87c1cb35ac4a0e851e1ac08031bd586b7d5156d8ff9e2b84f2fe5451e730c": Slippery Grease
+      "a72a51cb604bc59a7cd1b5e812c634f92ec4314181cce10cee372e3f556e7509": Protoplasm Arc
+      "1fabea64b301a313f1b01fd5da88371aff595f47bcfb3fddfc3f04f460e2fb10": Wrapping Robes
+    paths:
+      - [Monsters, O]
+      - [Monsters, P]
+      - [Monsters, Q]
+      - [Monsters, R]
+      - [Monsters, S]
+      - [Monsters, T]
+      - [Monsters, U]
+      - [Monsters, V]
+      - [Monsters, W]
+      - [Monsters, X]
+      - [Monsters, Y]
+      - [Monsters, Z]
 # Nothing of the player book is planned any more: the rules parts of the introduction were the last, and they are taken above. Anything on neither list (the setting, map, religion and example-of-play sections,
 # front matter, sheets) is left out and hashed. Of the monster book, the stat blocks and the two lists of creatures are taken by later batches (MC-2b phase 2 and after).
 planned:

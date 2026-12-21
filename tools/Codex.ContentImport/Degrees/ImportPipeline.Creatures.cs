@@ -114,8 +114,49 @@ public static partial class ImportPipeline
         return (filtered, unapproved, stripped);
     }
 
+    /// <summary>The ids of the stat blocks the last <see cref="ResolveCreatures"/> found with a trait that is neither a trait of the run nor of the other pack.</summary>
+    [ThreadStatic]
+    public static List<ParsedEntry>? LastUnknownTraits;
+
+    /// <summary>
+    /// After the redaction rows: a stat block with a trait no glossary of either book defines fails the run unless a drop-entry row took it out (it then never ships), and each row's number of such
+    /// stat blocks must be the one it pins (<see cref="TakeRow.UnknownTraitsDropped"/>). Returns how many were dropped so.
+    /// </summary>
+    public static int CheckUnknownTraits(IReadOnlyCollection<string> keptIds, IEnumerable<TakeRow>? rows = null)
+    {
+        var unknown = LastUnknownTraits ?? new List<ParsedEntry>();
+        if (unknown.FirstOrDefault(c => keptIds.Contains(c.Id)) is { } shipped)
+        {
+            throw new DegreesException($"{unknown.Count(c => keptIds.Contains(c.Id))} stat block(s) have a trait that is neither a trait of this run nor of the other pack (the first: {shipped.Id}).");
+        }
+
+        foreach (var row in unknown.GroupBy(c => c.RowNumber))
+        {
+            if (row.Count() != row.First().Creature!.RowUnknownTraitsDropped)
+            {
+                throw new DegreesException($"Row {row.Key} drops {row.Count()} stat block(s) with a trait no glossary defines, and its unknownTraitsDropped is {row.First().Creature!.RowUnknownTraitsDropped}: review them, then pin the new number.");
+            }
+        }
+
+        // A row that pins such stat blocks but drops none fails too (its rows are numbered from 1, as the take stage numbers them).
+        var list = rows?.ToList() ?? new List<TakeRow>();
+        for (var r = 0; r < list.Count; r++)
+        {
+            if (list[r].UnknownTraitsDropped > 0 && !unknown.Any(c => c.RowNumber == r + 1))
+            {
+                throw new DegreesException($"Row {r + 1} drops no stat block with a trait no glossary defines, and its unknownTraitsDropped is {list[r].UnknownTraitsDropped}: review them, then pin the new number.");
+            }
+        }
+
+        return unknown.Count;
+    }
+
     /// <summary>Spell links the last <see cref="CheckCreatureLinks"/> moved to a renamed spell's new id.</summary>
     public static int LastRespelled { get; private set; }
+
+    /// <summary>Stat blocks with a trait no glossary defines that the last run's drop-entry rows took out (<see cref="CheckUnknownTraits"/>; printed by the run).</summary>
+    [ThreadStatic]
+    public static int LastUnknownTraitsDropped;
 
     /// <summary>
     /// Writes the parts of each creature that need the shipped entries: every trait of its trait line must be a trait key of this run or of the other pack (else the run fails), and its size and rarity are
@@ -281,10 +322,9 @@ public static partial class ImportPipeline
             }
         }
 
-        if (unknownTraits.Count > 0)
-        {
-            throw new DegreesException($"{unknownTraits.Count} stat block(s) have a trait that is neither a trait of this run nor of the other pack (the first: {unknownTraits.First()}).");
-        }
+        // The stat blocks with such a trait fail the run once the redaction rows have run (CheckUnknownTraits): only a creature a drop-entry row takes out (a coined people's creature whose trait no
+        // glossary defines) never ships, so its trait is never linked.
+        LastUnknownTraits = creatures.Where(c => unknownTraits.Contains(c.Id)).ToList();
 
         // The book references each row's stat blocks lost must be the number the row pins (see EntriesStage.BookRef).
         foreach (var row in creatures.GroupBy(c => c.RowNumber))
@@ -307,7 +347,15 @@ public static partial class ImportPipeline
             var joined = row.Sum(c => c.Creature!.SpellGroupsJoined);
             if (joined != row.First().Creature!.RowSpellGroupsJoined)
             {
-                throw new DegreesException($"The stat blocks of row {row.Key} joined {joined} spell group(s) with no rank to the group before, and the row's spellGroupsJoined is {row.First().Creature!.RowSpellGroupsJoined}: review them, then pin the new number.");
+                throw new DegreesException($"The stat blocks of row {row.Key} read {joined} spell group(s) with no rank as meant (joined to the group before, or a first group kept with no rank), and the row's spellGroupsJoined is {row.First().Creature!.RowSpellGroupsJoined}: review them, then pin the new number.");
+            }
+
+            // Each listed hash must name exactly one heading: two headings that share a listed hash, with another listed hash naming none, fail all the same.
+            var hashes = row.SelectMany(c => c.Creature!.TemplateHashesUsed).ToList();
+            var listed = hashes.Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            if (listed != row.First().Creature!.RowTemplateHeadings || hashes.Count != listed)
+            {
+                throw new DegreesException($"The ranges of row {row.Key} read {listed} heading(s) of its templateHeadings as templates, and the row lists {row.First().Creature!.RowTemplateHeadings}: each listed hash must name a heading whose text opens with an ability list.");
             }
 
             var listless = row.Sum(c => c.Creature!.ListlessSections);
