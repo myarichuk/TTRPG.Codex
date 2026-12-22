@@ -22,7 +22,9 @@ public class RavenUserRepository(RavenDbService dbService) : IUserRepository
     public async Task<UserDocument?> GetUserByExternalLoginAsync(string provider, string providerKey)
     {
         using var session = dbService.Store.OpenAsyncSession();
-        return await session.Query<UserDocument>().FirstOrDefaultAsync(u => u.ExternalLogins.Any(e => e.Provider == provider && e.ProviderKey == providerKey));
+        // By the key alone, the service compared here: the database refuses a query on two fields of one list entry.
+        var withKey = await session.Query<UserDocument>().Where(u => u.ExternalLogins.Any(e => e.ProviderKey == providerKey)).ToListAsync();
+        return withKey.FirstOrDefault(u => u.ExternalLogins.Any(e => e.Provider == provider && e.ProviderKey == providerKey));
     }
 
     public async Task<UserDocument?> GetUserByIdAsync(string id)
