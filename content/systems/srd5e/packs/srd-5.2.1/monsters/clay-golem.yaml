@@ -56,7 +56,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Hasten.** The golem takes the Dash and Disengage actions.
+  **Hasten (Recharge 5–6).** The golem takes the Dash and Disengage actions.
 tags:
 - construct
 - large
@@ -77,6 +77,7 @@ properties:
   charisma: 1
   challengeRating: 9
   xp: 5000
+  proficiencyBonus: 4
   senses: darkvision 60 ft., passive perception 9
   languages: Common plus one other language
   resistances:
@@ -108,5 +109,5 @@ properties:
   - name: Slam
     description: 'Melee Attack Roll: +9, reach 5 ft. Hit: 10 (1d10 + 5) Bludgeoning damage plus 6 (1d12) Acid damage, and the target’s Hit Point maximum decreases by an amount equal to the Acid damage taken.'
   bonusActions:
-  - name: Hasten
+  - name: Hasten (Recharge 5–6)
     description: The golem takes the Dash and Disengage actions.

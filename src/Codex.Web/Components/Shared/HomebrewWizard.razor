@@ -156,6 +156,10 @@
                         }
                         else if (StepSchema(CurrentStep) is { } stepSchema)
                         {
+                            @if (StepFields(CurrentStep).Any(f => f.Key == "actions") && ActionBuilder.Fits(TypeDef))
+                            {
+                                <div class="mb-3"><CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="wand" OnClick="() => actionBuilder!.OpenAsync()" data-testid="build-action">@L["Actor.Build.Open"]</CodexButton></div>
+                            }
                             <SchemaForm Schema="stepSchema" Values="draft.Properties" ReferenceOptions="referenceOptions" ShowGroupHeadings="false" ValuesChanged="OnValuesChanged"
                                         FeatureGrants="grants" FeatureRowKeys="grantRows" FeatureWholeEntry="@(grantWhole && IsGrantStep(CurrentStep))" />
                         }
@@ -275,6 +279,11 @@
     }
 </dialog>
 
+@if (draft != null && Ctx.System != null && ActionBuilder.Fits(TypeDef))
+{
+    <ActionBuilder @ref="actionBuilder" Definition="Ctx.System" Type="TypeDef!" Values="draft.Properties" CreatureName="@draft.Name" Campaign="Ctx.Campaign" Access="Ctx.Access" UserId="@Ctx.UserId" Changed="OnValuesChanged" />
+}
+
 <ConfirmDialog @ref="confirm" />
 
 @code {
@@ -334,6 +343,8 @@
     }
 
     private ContentTypeDefinition? TypeDef => draft == null ? null : types.FirstOrDefault(t => string.Equals(t.Type, draft.Type, StringComparison.OrdinalIgnoreCase));
+    private ActionBuilder? actionBuilder;
+
     private bool IsCreature => TypeDef?.ActorBlueprint == true;
     private bool IsHazard => TypeDef?.Hazard != null;
 

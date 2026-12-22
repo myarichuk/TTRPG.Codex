@@ -285,19 +285,19 @@ else
     }
 
     @* Where the columns stack the side column is a tab, Vitals, and the first one: CSS shows it there or the open tab, never both. *@
-    <div class="row g-3 sheet-columns @(HasVitals ? vitalsOpen ? "on-vitals" : "off-vitals" : null)">
+    <div class="row g-3 sheet-columns @(HasVitals ? VitalsOpen ? "on-vitals" : "off-vitals" : null)">
         <div class="col-lg-8 sheet-main">
             <nav class="sheet-tabs" aria-label="@L["Actor.Sheet.Sections"]" data-testid="sheet-tabs">
                 @if (HasVitals)
                 {
-                    <button type="button" class="sheet-tab tab-vitals" @ref="vitalsTab" aria-current="@(vitalsOpen ? "page" : null)" data-testid="tab-vitals" @onclick="() => vitalsOpen = true">
+                    <button type="button" class="sheet-tab tab-vitals" @ref="vitalsTab" aria-current="@(VitalsOpen ? "page" : null)" data-testid="tab-vitals" @onclick="() => vitalsPicked = true">
                         <LucideIcon IconName="heart" Size="18" /> @L["Actor.Sheet.Vitals"]
                     </button>
                 }
                 @foreach (var tab in Tabs)
                 {
                     var problems = ProblemsOn(tab.Key);
-                    <button type="button" class="sheet-tab" aria-current="@(ActiveTab == tab.Key && !(stacked && HasVitals && vitalsOpen) ? "page" : null)" data-testid="@("tab-" + tab.Key)" @onclick="() => OpenTab(tab.Key)">
+                    <button type="button" class="sheet-tab" aria-current="@(ActiveTab == tab.Key && !(stacked && HasVitals && VitalsOpen) ? "page" : null)" data-testid="@("tab-" + tab.Key)" @onclick="() => OpenTab(tab.Key)">
                         <LucideIcon IconName="@tab.Icon" Size="18" /> @tab.Label
                         @if (problems > 0)
                         {
@@ -336,6 +336,11 @@ else
                     @FieldsPanel
                 }
                 @Section(section)
+            }
+
+            @if (ActiveTab == "stat-block" && Creature is { } creatureType)
+            {
+                <CreatureStatBlock OnRoll="RollActionAsync" Campaign="campaign" Access="access" UserId="@currentUserId" Definition="system!" Type="creatureType" Name="@editName" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
             }
 
             @if (ActiveTab == "history")
@@ -591,9 +596,9 @@ else
         "attributes" => system != null && system.Attributes.Count > 0 && (system.SheetKinds.Count == 0 || Rules != null),
         "skills" => Rules?.Skills != null && evaluation is { Skills.Count: > 0 },
         "fields" => true,
-        "classes" => Rules?.Multiclass != null && evaluation != null,
+        "classes" => Creature == null && Rules?.Multiclass != null && evaluation != null,
         "library" => linkedEntries.Count > 0 || actor is { Carried.Count: > 0 },
-        "picks" => Rules != null && Rules.Lists.Count > 0,
+        "picks" => Rules != null && Rules.Lists.Count > 0 && (Creature == null || Rules.Lists.Any(l => YamlValues.GetStrings(editSheet, l.Key).Count > 0)),
         "inventory" => Rules?.Inventory != null,
         "hit-points" => system?.PrimaryResource != null,
         "armor-class" => Rules?.ArmorClass != null,
@@ -951,8 +956,11 @@ else
 
     private string activeTab = "";
 
-    // The side column as a tab, where the columns stack. Open until another tab is chosen; a wide sheet shows the column beside any tab.
-    private bool vitalsOpen = true;
+    // The side column as a tab, where the columns stack: open until another tab is chosen, except on a creature's sheet, which opens on its
+    // stat block for the GM. A wide sheet shows the column beside any tab.
+    private bool? vitalsPicked;
+    private bool VitalsOpen => vitalsPicked ?? !ShowsStatBlock;
+    private bool ShowsStatBlock => Creature != null && access?.IsDm == true;
     private bool HasVitals => Layout.Any(s => s.Aside && Shows(s));
 
     // Whether the columns are stacked, as the page's CSS decides it (codex.watchShown): only the tabs' aria-current needs to know here.
@@ -971,14 +979,14 @@ else
     private void OpenTab(string tab)
     {
         activeTab = tab;
-        vitalsOpen = false;
+        vitalsPicked = false;
     }
 
     /// <summary>Opens the tab that holds a widget, or the side column when only that does.</summary>
     private void OpenTabWith(Func<LayoutWidget, bool> match, string otherwise)
     {
         var tab = SectionWith(match);
-        if (tab == null && Layout.Any(s => s.Aside && s.Widgets.Any(match))) vitalsOpen = true;
+        if (tab == null && Layout.Any(s => s.Aside && s.Widgets.Any(match))) vitalsPicked = true;
         else OpenTab(tab ?? otherwise);
     }
 
@@ -990,6 +998,8 @@ else
         get
         {
             var tabs = Layout.Where(s => !s.Aside && Shows(s)).Select(s => (s.Section, SectionLabel(s), s.Icon ?? "file-text")).ToList();
+            // The GM's: players who know a creature do not read its stat block.
+            if (ShowsStatBlock) tabs.Insert(0, ("stat-block", L["Actor.Sheet.StatBlock"], "skull"));
             tabs.Add(("history", L["Actor.Sheet.History"], "feather"));
             if (said.Count > 0) tabs.Add(("said", L["Actor.Sheet.Said"], "message-square-quote"));
             if (MentionCount > 0) tabs.Add(("mentioned", L["Actor.Sheet.InNotes"], "notebook-pen"));
@@ -1037,6 +1047,11 @@ else
         {
             yield return L["Actor.Sheet.Level", CurrentLevel];
         }
+        else if (Creature is { } creature && creature.SummaryFields.FirstOrDefault() is { } summary && creature.Fields.FirstOrDefault(f => f.Key == summary) is { } field
+                 && YamlValues.GetString(editSheet, summary) is { Length: > 0 } said)
+        {
+            yield return $"{field.Label} {said}";
+        }
     }
 
     /// <summary>The derived numbers (initiative, proficiency bonus) and speed, for the plate's stat strip.</summary>
@@ -1067,8 +1082,19 @@ else
     }
 
     /// <summary>Hidden fields, plus maximum hit points while the rules work them out (typing there would be overwritten).</summary>
-    private IReadOnlySet<string> HiddenNow =>
-        Rules?.HitPoints is { } hp && evaluation?.HitPoints is { Active: true } ? new HashSet<string>(hiddenKeys, StringComparer.OrdinalIgnoreCase) { hp.Key } : hiddenKeys;
+    private IReadOnlySet<string> HiddenNow
+    {
+        get
+        {
+            // A creature has no class, background or level: its own fields are in its stat block, and what is left here is its name, hit points and notes.
+            var hidden = Creature == null ? hiddenKeys
+                : hiddenKeys.Concat(system!.ActorFields.Where(f => f.Type != FieldType.LongText).Select(f => f.Key)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return Rules?.HitPoints is { } hp && evaluation?.HitPoints is { Active: true } ? new HashSet<string>(hidden, StringComparer.OrdinalIgnoreCase) { hp.Key } : hidden;
+        }
+    }
+
+    /// <summary>The creature type this sheet is a stat block of (a creature from the Library, named or not); null for a character's.</summary>
+    private ContentTypeDefinition? Creature => actor is { Hazard: null } ? CreatureSheets.TypeOf(system, editSheet) : null;
 
     private ConfirmDialog leaveConfirm = null!;
 
@@ -1094,7 +1120,7 @@ else
     private static string FormatSigned(object value) => Bidi.Ltr(value is long l && l >= 0 ? "+" + l : value.ToString() ?? string.Empty);
     // The field the system says holds the character's level (FieldRoles); without one there is no level up.
     private string? LevelField => system?.FieldRoles.Level;
-    private bool HasLevel => LevelField != null && schema?.Fields.Any(f => f.Key == LevelField) == true;
+    private bool HasLevel => Creature == null && LevelField != null && schema?.Fields.Any(f => f.Key == LevelField) == true;
     private int CurrentLevel => LevelField == null ? 1 : YamlValues.GetInt(editSheet, LevelField) ?? 1;
 
     // The system's top level (the level field's max, 20 in the SRD): past it the tables have no row, so there is no level up (R7).

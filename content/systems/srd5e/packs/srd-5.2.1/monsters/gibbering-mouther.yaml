@@ -42,7 +42,7 @@ description: >-
   **Bite.** Melee Attack Roll: +2, reach 5 ft. Hit: 7 (2d6) Piercing damage. If the target is a Medium or smaller creature, it has the Prone condition. The target dies if it is reduced to 0 Hit Points by this attack. Its body is then absorbed into the mouther, leaving only equipment behind.
 
 
-  **Blinding Spittle.** Dexterity Saving Throw: DC 10, each creature in a 10-foot-radius Sphere centered on a point within 30 feet. Failure: 7 (2d6) Radiant damage, and the target has the Blinded condition until the end of the mouther’s next turn.
+  **Blinding Spittle (Recharge 5–6).** Dexterity Saving Throw: DC 10, each creature in a 10-foot-radius Sphere centered on a point within 30 feet. Failure: 7 (2d6) Radiant damage, and the target has the Blinded condition until the end of the mouther’s next turn.
 tags:
 - aberration
 - medium
@@ -63,6 +63,7 @@ properties:
   charisma: 6
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 10
   languages: None
   immunities:
@@ -75,5 +76,5 @@ properties:
   actions:
   - name: Bite
     description: 'Melee Attack Roll: +2, reach 5 ft. Hit: 7 (2d6) Piercing damage. If the target is a Medium or smaller creature, it has the Prone condition. The target dies if it is reduced to 0 Hit Points by this attack. Its body is then absorbed into the mouther, leaving only equipment behind.'
-  - name: Blinding Spittle
+  - name: Blinding Spittle (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 10, each creature in a 10-foot-radius Sphere centered on a point within 30 feet. Failure: 7 (2d6) Radiant damage, and the target has the Blinded condition until the end of the mouther’s next turn.'

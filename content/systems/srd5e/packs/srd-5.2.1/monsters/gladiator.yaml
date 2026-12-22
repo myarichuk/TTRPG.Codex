@@ -67,6 +67,7 @@ properties:
   charisma: 15
   challengeRating: 5
   xp: 1800
+  proficiencyBonus: 3
   senses: passive perception 11
   languages: Common
   skills: Athletics +10, Performance +5

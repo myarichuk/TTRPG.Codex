@@ -90,6 +90,7 @@ properties:
   charisma: 16
   challengeRating: 12
   xp: 8000
+  proficiencyBonus: 4
   senses: passive perception 16
   languages: Common plus five other languages
   skills: Arcana +13, History +9, Perception +6

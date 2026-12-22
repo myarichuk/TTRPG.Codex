@@ -64,6 +64,8 @@ Use [[ui:Campaign.Cast.Stranger]], [[ui:Campaign.Cast.Reveal]] and [[ui:Campaign
 
 ![The cast: player characters on the left, NPCs and monsters on the right, with Reveal and Hide controls.](shot:cast)
 
+To turn a Library creature into someone the story can remember, open it in the [[ui:Page.Campaign.Section.Library]] and press [[ui:Campaign.Library.AddNamed]]. Type a name, and you get a hidden NPC with that creature's stat block and a sheet of their own. The Library entry never changes.
+
 The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures you expect to need, each with a note and a count. When the fight starts, add them to the cast in one click.
 
 ## The character sheet {#sheet}
@@ -75,6 +77,10 @@ Click any character to open their sheet. It is drawn from the game system's defi
 Below it, tabs hold the attributes and skills, the picks (feats, spells and so on), the inventory, the history and, for the DM only, private notes about the character. Press [[ui:Actor.Sheet.SaveChanges]] when you are done; a counter next to it shows how many edits are unsaved. Ctrl+S (Cmd+S on a Mac) saves too, here and in every other editor; on a phone, Save stays at the bottom of the screen while you write.
 
 **On a phone or in a narrow window.** The sheet opens on [[ui:Actor.Sheet.Vitals]]: hit points, armor class, actions and features, the things you reach for in play. On a wider screen the same panels stand beside the tabs.
+
+A creature's sheet opens on its [[ui:Actor.Sheet.StatBlock]] instead: traits, actions and reactions as printed, with the printed proficiency bonus, saving throws and skills used for its rolls. Press [[ui:Actor.Sheet.StatBlock.Edit]] to change, add or remove an action for this creature only. Only the DM sees the stat block, here and on the creature's card at the table. At the table and on this tab, each action has a button for every roll it prints: the attack, the damage and the recharge. The buttons read the action's own text, so one you write yourself rolls too when it is worded like a stat block (`+7 to hit`, `15 (2d10 + 4) piercing damage`).
+
+To add an action, press [[ui:Actor.Build.Open]], here or in the homebrew editor. Three steps ask what it does (an attack, a saving throw, a spell from the Library or plain text), its numbers, and its name and how often it can be used. The attack bonus and the save DC are worked out from the creature's scores, and you can type over them. If you have set up an AI service, describe the action in your own words and [[ui:Actor.Build.Write]] fills in the steps for you to check.
 
 **The status line.** Under the numbers, one line gathers what needs your eye: how many rules are broken, how many warnings do not block saving, the conditions that hold, and how your next roll is made (normal, with advantage or with disadvantage). Press a count to open its list, and [[ui:Actor.Sheet.ShowRule]] to go to the place that fixes it. Away from a live table the DM adds a condition there with [[ui:Combat.AddCondition]]. Your latest roll appears under the line. The camera on the portrait opens a menu to upload a picture, draw one with AI or remove it.
 

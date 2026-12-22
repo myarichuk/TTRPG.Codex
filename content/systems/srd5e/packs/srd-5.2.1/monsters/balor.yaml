@@ -84,6 +84,7 @@ properties:
   charisma: 22
   challengeRating: 19
   xp: 22000
+  proficiencyBonus: 6
   senses: truesight 120 ft., passive perception 19
   languages: Abyssal; telepathy 120 ft.
   skills: Perception +9

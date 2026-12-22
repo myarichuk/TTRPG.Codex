@@ -49,7 +49,7 @@ description: >-
   **Rend.** Melee Attack Roll: +15, reach 15 ft. Hit: 17 (2d8 + 8) Slashing damage plus 10 (3d6) Poison damage.
 
 
-  **Poison Breath.** Constitution Saving Throw: DC 22, each creature in a 90-foot Cone. Failure: 77 (22d6) Poison damage. Success: Half damage.
+  **Poison Breath (Recharge 5–6).** Constitution Saving Throw: DC 22, each creature in a 90-foot Cone. Failure: 77 (22d6) Poison damage. Success: Half damage.
 
 
   **Spellcasting.** The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):
@@ -91,6 +91,7 @@ properties:
   charisma: 22
   challengeRating: 22
   xp: 41000
+  proficiencyBonus: 7
   senses: darkvision 120 ft., blindsight 60 ft., passive perception 27
   languages: Common, Draconic
   skills: Deception +13, Perception +17, Persuasion +13, Stealth +8
@@ -108,7 +109,7 @@ properties:
     description: The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Mind Spike (level 5 version).
   - name: Rend
     description: 'Melee Attack Roll: +15, reach 15 ft. Hit: 17 (2d8 + 8) Slashing damage plus 10 (3d6) Poison damage.'
-  - name: Poison Breath
+  - name: Poison Breath (Recharge 5–6)
     description: 'Constitution Saving Throw: DC 22, each creature in a 90-foot Cone. Failure: 77 (22d6) Poison damage. Success: Half damage.'
   - name: Spellcasting
     description: >-

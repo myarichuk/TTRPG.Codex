@@ -74,6 +74,7 @@ properties:
   charisma: 16
   challengeRating: 9
   xp: 5000
+  proficiencyBonus: 4
   senses: passive perception 21
   languages: Common, Giant
   skills: Insight +7, Perception +11

@@ -65,6 +65,7 @@ properties:
   charisma: 8
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   senses: passive perception 12
   languages: Common (can’t speak in boar form)
   skills: Perception +2

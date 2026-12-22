@@ -49,6 +49,7 @@ properties:
   charisma: 6
   challengeRating: 1/4
   xp: 50
+  proficiencyBonus: 2
   senses: blindsight 120 ft., passive perception 11
   languages: None
   actions:

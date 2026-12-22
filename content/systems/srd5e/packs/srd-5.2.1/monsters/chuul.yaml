@@ -68,6 +68,7 @@ properties:
   charisma: 5
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 14
   languages: Understands Deep Speech but can’t speak
   skills: Perception +4

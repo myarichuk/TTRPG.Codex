@@ -54,6 +54,7 @@ properties:
   charisma: 7
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 8
   languages: Common, Giant
   gear: Greatclub, Javelins (3)

@@ -73,6 +73,7 @@ properties:
   charisma: 13
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: passive perception 12
   languages: Common
   skills: Deception +3, Persuasion +3, Religion +2

@@ -719,6 +719,7 @@ entityTypes:
       - { key: charisma,        label: Charisma,         type: Number, category: Ability scores }
       - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
       - { key: xp,              label: XP,               type: Number, category: Profile }
+      - { key: proficiencyBonus, label: Proficiency Bonus, type: Number, category: Profile, description: "As the stat block prints it; the creature's sheet uses it instead of a level's." }
       - { key: senses,          label: Senses,           type: Text, category: Senses and skills }
       - { key: languages,       label: Languages,        type: Text, category: Senses and skills }
       - { key: skills,          label: Skills,           type: Text, category: Senses and skills }

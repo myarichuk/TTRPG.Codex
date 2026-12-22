@@ -46,7 +46,7 @@ description: >-
   **Rend.** Melee Attack Roll: +13, reach 10 ft. Hit: 17 (2d8 + 8) Slashing damage plus 4 (1d8) Cold damage.
 
 
-  **Cold Breath.** Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. Failure: 54 (12d8) Cold damage. Success: Half damage.
+  **Cold Breath (Recharge 5–6).** Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. Failure: 54 (12d8) Cold damage. Success: Half damage.
 
 
   **Paralyzing Breath.** Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. First Failure: The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure: The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.
@@ -91,6 +91,7 @@ properties:
   charisma: 22
   challengeRating: 16
   xp: 15000
+  proficiencyBonus: 5
   senses: darkvision 120 ft., blindsight 60 ft., passive perception 21
   languages: Common, Draconic
   skills: History +8, Perception +11, Stealth +5
@@ -105,7 +106,7 @@ properties:
     description: The dragon makes three Rend attacks. It can replace one attack with a use of (A) Paralyzing Breath or (B) Spellcasting to cast Ice Knife.
   - name: Rend
     description: 'Melee Attack Roll: +13, reach 10 ft. Hit: 17 (2d8 + 8) Slashing damage plus 4 (1d8) Cold damage.'
-  - name: Cold Breath
+  - name: Cold Breath (Recharge 5–6)
     description: 'Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. Failure: 54 (12d8) Cold damage. Success: Half damage.'
   - name: Paralyzing Breath
     description: 'Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. First Failure: The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure: The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.'

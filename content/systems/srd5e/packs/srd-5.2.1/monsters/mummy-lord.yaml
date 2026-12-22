@@ -105,6 +105,7 @@ properties:
   charisma: 16
   challengeRating: 15
   xp: 13000
+  proficiencyBonus: 5
   senses: truesight 60 ft., passive perception 19
   languages: Common plus three other languages
   skills: History +5, Perception +9, Religion +5
