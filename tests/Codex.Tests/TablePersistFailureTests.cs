@@ -168,6 +168,26 @@ public class TablePersistFailureTests
         Assert.Equal(1, told);
     }
 
+    [Fact]
+    public async Task AnUnsavedSheetEdit_SurvivesTheDocumentBeingReadAgain()
+    {
+        var goblin = Actor("goblin");
+        await using var runtime = Table(goblin);
+        _store.BeforeActorWrite = Once();
+        var edited = InMemoryTableStore.Clone(goblin);
+        edited.Sheet["notes"] = "Hates fire";
+        await Assert.ThrowsAsync<TableNotSavedException>(() =>
+            runtime.EnqueueAsync(new ReplaceActorCommand(edited, goblin.Sheet, new CampaignAccess("c", "dm", CampaignRole.DM), null)));
+
+        // The GM shows the goblin to the players: the table takes the stored document, which does not have the edit yet.
+        _store.Actors["goblin"].Visibility = ActorVisibility.Known;
+        await runtime.EnqueueAsync(new RefreshActorCommand(InMemoryTableStore.Clone(_store.Actors["goblin"]), ActorVisibility.Known));
+        await runtime.EnqueueAsync(new ApplyDamageCommand("goblin", "HP", 1, "dm"));
+
+        Assert.Equal("Hates fire", _store.Actors["goblin"].Sheet["notes"]);
+        Assert.Equal(ActorVisibility.Known, _store.Actors["goblin"].Visibility);
+    }
+
     private sealed record Writes(Action<CampaignRuntime> Change) : IRuntimeCommand
     {
         public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { "goblin" };

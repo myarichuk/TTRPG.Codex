@@ -432,8 +432,23 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>Takes a new copy of an actor's document (its visibility changed, say) without touching its live state.</summary>
     internal void RefreshDocument(ActorDocument actor)
     {
-        if (_actorDocs.ContainsKey(actor.Id))
+        if (_actorDocs.TryGetValue(actor.Id, out var held))
         {
+            // What the store has not taken yet (a failed write) is not in the document just read: it is carried over, for the next persist to write.
+            // Who may see the actor is the document's news and stays.
+            if (_pendingSheetWrites.TryGetValue(actor.Id, out var byDm))
+            {
+                var visibility = actor.Visibility;
+                ActorFieldCopy.CopyEditableFields(actor, held, byDm, merged: true);
+                actor.Visibility = visibility;
+            }
+
+            foreach (var key in _pendingSheetKeys.GetValueOrDefault(actor.Id) ?? Enumerable.Empty<string>())
+            {
+                if (held.Sheet.TryGetValue(key, out var value)) actor.Sheet[key] = value;
+                else actor.Sheet.Remove(key);
+            }
+
             _actorDocs[actor.Id] = actor;
             // The stored sheet may not have the counters this table added yet.
             SeedNewCounters(actor);
