@@ -54,9 +54,9 @@ public class SheetShapesP11cTests
     {
         var system = System();
 
-        Assert.Equal("members", Assert.Single(SheetLayout.For(system, Sheet("hero"))).Widgets[^1].Widget);
-        Assert.DoesNotContain(Assert.Single(SheetLayout.For(system, Sheet("pet"))).Widgets, w => w.Widget == "members"); // nothing links to a pet
-        Assert.DoesNotContain(Assert.Single(SheetLayout.For(system, Sheet("rock"))).Widgets, w => w.Widget == "members");
+        Assert.Equal("members", Assert.Single(SheetLayout.For(system, Sheet("hero")), s => s.Section == SheetLayout.GenericSection).Widgets[^1].Widget);
+        Assert.DoesNotContain(Assert.Single(SheetLayout.For(system, Sheet("pet")), s => s.Section == SheetLayout.GenericSection).Widgets, w => w.Widget == "members"); // nothing links to a pet
+        Assert.DoesNotContain(Assert.Single(SheetLayout.For(system, Sheet("rock")), s => s.Section == SheetLayout.GenericSection).Widgets, w => w.Widget == "members");
         Assert.Empty(SheetLayout.Problems(system));
     }
 
@@ -64,8 +64,8 @@ public class SheetShapesP11cTests
     public void WithoutALinkAnywhere_TheGenericSheetIsAsItWasAndTheKindOnlyOverloadStillWorks()
     {
         var unlinked = System(Text.Replace("kind: hero, label: Owner", "kind: rock, label: Owner"));
-        Assert.DoesNotContain(Assert.Single(SheetLayout.For(unlinked, Sheet("hero"))).Widgets, w => w.Widget == "members");
-        Assert.Contains(Assert.Single(SheetLayout.For(unlinked, Sheet("rock"))).Widgets, w => w.Widget == "members"); // the kind that is linked to now
+        Assert.DoesNotContain(Assert.Single(SheetLayout.For(unlinked, Sheet("hero")), s => s.Section == SheetLayout.GenericSection).Widgets, w => w.Widget == "members");
+        Assert.Contains(Assert.Single(SheetLayout.For(unlinked, Sheet("rock")), s => s.Section == SheetLayout.GenericSection).Widgets, w => w.Widget == "members"); // the kind that is linked to now
 
         // The old one-argument call is the sheet of the kind alone.
         Assert.DoesNotContain(Assert.Single(SheetLayout.Generic(System().SheetKinds[0])).Widgets, w => w.Widget == "members");
