@@ -239,7 +239,7 @@ public static class AccountEndpoints
 
             if (user.Status == AccountStatus.Pending && Codex.Web.ExposurePolicy.InviteCodeFrom(returnUrl) == null) return Results.Redirect(Codex.Web.ServerAccess.WaitingPath);
             if (firstAdmin) return Results.Redirect("/setup/server");
-            return Results.Redirect(returnUrl ?? "/");
+            return Results.LocalRedirect(returnUrl ?? "/");
         }).AllowAnonymous();
     }
 }
