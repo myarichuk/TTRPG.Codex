@@ -319,6 +319,7 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         using var session = db.Store.OpenAsyncSession();
         var users = await session.Query<UserDocument>().Customize(x => x.WaitForNonStaleResults()).ToListAsync();
         session.Advanced.Clear();
+        foreach (var user in users) user.PasswordReset = null;
         foreach (var provider in users.SelectMany(u => u.AiProviders.Concat(u.ImageProviders)))
         {
             provider.ProtectedApiKey = string.Empty;

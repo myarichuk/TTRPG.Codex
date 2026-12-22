@@ -30,6 +30,13 @@
         </div>
     }
 
+    @if (QueryReset == "1" && string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="status status-success" role="status" data-testid="login-password-reset">
+            <LucideIcon IconName="check" Size="18" /><span>@L["Page.Login.PasswordReset"]</span>
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(ErrorMessage))
     {
         <div class="status status-error" role="alert">
@@ -54,6 +61,7 @@
 
             <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Class="w-100">@L["Page.Auth.SignIn"]</CodexButton>
         </EditForm>
+        <p class="text-center small-muted mt-4 mb-0" data-testid="login-forgot">@L[OnThisComputer ? "Page.Login.ForgotHere" : "Page.Login.Forgot"]</p>
     }
 
     @if (EnableLocalLogin && ExternalSchemes.Any())
@@ -95,6 +103,10 @@
     [SupplyParameterFromQuery(Name = "deleted")]
     public string? QueryDeleted { get; set; }
 
+    // Set by a used password reset link; only "1" says anything.
+    [SupplyParameterFromQuery(Name = "reset")]
+    public string? QueryReset { get; set; }
+
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }
 
@@ -102,6 +114,9 @@
 
     /// <summary>Always true at home; on a server open to the internet only for someone holding a real invite.</summary>
     private bool CanSignUp { get; set; } = true;
+
+    /// <summary>Most likely whoever runs the server, who has no admin to ask. Only a hint: nothing is allowed because of it.</summary>
+    private bool OnThisComputer => !ExposurePolicy.IsExposed(Configuration) && HttpContext?.Connection.RemoteIpAddress is { } ip && System.Net.IPAddress.IsLoopback(ip);
 
     // Carry the return address across, so a new player lands back on their invite after signing up.
     private string RegisterHref => string.IsNullOrEmpty(ReturnUrl) ? "/register" : "/register?returnUrl=" + Uri.EscapeDataString(ReturnUrl);

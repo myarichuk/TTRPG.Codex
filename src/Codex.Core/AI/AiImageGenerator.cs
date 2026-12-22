@@ -81,9 +81,17 @@ public static class AiImageGenerator
 
         var endpoint = Endpoint(config)!;
         var key = string.IsNullOrWhiteSpace(config.ApiKey) ? "none" : config.ApiKey.Trim();
-        return IsOpenRouter(config.Provider, endpoint)
-            ? await ViaOpenRouterAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, ct)
-            : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, links, ct);
+        var guard = new AiKeyGuard(config);
+        try
+        {
+            return IsOpenRouter(config.Provider, endpoint)
+                ? await ViaOpenRouterAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, guard, ct)
+                : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, links, ct);
+        }
+        catch (Exception ex) when (guard.Leaks(ex))
+        {
+            throw guard.Safe(ex);
+        }
     }
 
     /// <summary>OpenRouter by preset, or by address: a model saved under another service but pointed at openrouter.ai
@@ -163,7 +171,7 @@ public static class AiImageGenerator
         _ => "2:3"
     };
 
-    private static async Task<GeneratedImage> ViaOpenRouterAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, CancellationToken ct)
+    private static async Task<GeneratedImage> ViaOpenRouterAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, AiKeyGuard guard, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, OpenRouterImagesUri(endpoint));
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
@@ -176,7 +184,7 @@ public static class AiImageGenerator
         if (!response.IsSuccessStatusCode)
         {
             // The status rides along inside, so AiFailure can tell a refused key or spent credit from any other failure.
-            var message = $"The image service answered {(int)response.StatusCode}: {ErrorMessage(body)}";
+            var message = $"The image service answered {(int)response.StatusCode}: {ErrorMessage(body, guard.Clean)}";
             throw new InvalidOperationException(message, new HttpRequestException(message, null, response.StatusCode));
         }
 
@@ -216,7 +224,10 @@ public static class AiImageGenerator
     }
 
     /// <summary>The <c>error.message</c> of a JSON error reply, so the user reads the reason rather than the raw body.</summary>
-    public static string ErrorMessage(string body)
+    public static string ErrorMessage(string body) => ErrorMessage(body, t => t);
+
+    // Cleaned before it is cut short: a key cut in half would no longer be found.
+    private static string ErrorMessage(string body, Func<string, string> clean)
     {
         try
         {
@@ -224,14 +235,14 @@ public static class AiImageGenerator
             if (doc.RootElement.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object
                 && error.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String)
             {
-                return Trim(message.GetString()!);
+                return Trim(clean(message.GetString()!));
             }
         }
         catch (JsonException)
         {
         }
 
-        return Trim(body);
+        return Trim(clean(body));
     }
 
     /// <summary>The real image type from the first bytes, so a mislabelled reply still lands as an allowed type.</summary>

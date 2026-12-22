@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Codex.Launcher.ResetWindow"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#17120c">
+  <!-- All visible text is set from ResetWindow.axaml.cs (Localize). -->
+  <Grid RowDefinitions="Auto,Auto">
+    <StackPanel Grid.Row="0" Margin="26,22,26,16" Spacing="12">
+      <TextBlock x:Name="Heading" FontSize="22" FontWeight="Bold" Foreground="#e3bf63" TextWrapping="Wrap" />
+      <TextBlock x:Name="Intro" Foreground="#d4c8ae" FontSize="14" TextWrapping="Wrap" />
+      <ComboBox x:Name="AccountBox" HorizontalAlignment="Stretch" SelectionChanged="OnAccountChosen" />
+      <WrapPanel Orientation="Horizontal">
+        <Button x:Name="OpenButton" Classes="plaque" Margin="0,0,8,6" Click="OnOpen" />
+        <Button x:Name="CopyButton" Classes="etched" Margin="0,0,0,6" Click="OnCopy" />
+      </WrapPanel>
+      <TextBlock x:Name="Note" Foreground="#cbbfa5" FontSize="13" TextWrapping="Wrap" />
+    </StackPanel>
+    <Border Grid.Row="1" Background="#EC17120c" BorderBrush="#9a7c36" BorderThickness="0,1,0,0" Padding="22,12">
+      <Button x:Name="DoneButton" Classes="etched" MinWidth="100" HorizontalAlignment="Right" Click="OnClose" />
+    </Border>
+  </Grid>
+</Window>

@@ -69,7 +69,11 @@ public static class AIClientFactory
     public static string DetectKind(string? kind, string? endpoint, string? apiKey) =>
         IsAnthropic(kind, endpoint, apiKey) ? "anthropic" : kind?.Trim() ?? string.Empty;
 
-    public static IChatClient? CreateClient(AIConfiguration config)
+    /// <summary>The client for these settings, or null when they are incomplete. Its errors never hold the key.</summary>
+    public static IChatClient? CreateClient(AIConfiguration config) =>
+        CreateBareClient(config) is { } client ? new KeyGuardChatClient(client, new AiKeyGuard(config)) : null;
+
+    private static IChatClient? CreateBareClient(AIConfiguration config)
     {
         if (string.IsNullOrWhiteSpace(config.Provider) || string.IsNullOrWhiteSpace(config.ModelId))
         {

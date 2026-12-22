@@ -121,6 +121,39 @@ public static class AccountEndpoints
             }
         }).RequireAuthorization();
 
+        // Changing your own password (docs/SERVER_ACCESS_AND_VAULT.md 17): a form post, since only a request can give this browser the new
+        // cookie that keeps it signed in while every other session ends.
+        app.MapPost("/account/password", async (HttpContext ctx, Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery, IUserRepository users,
+            AccountCheck check, LoginAttempts attempts) =>
+        {
+            try
+            {
+                await antiforgery.ValidateRequestAsync(ctx);
+            }
+            catch (Microsoft.AspNetCore.Antiforgery.AntiforgeryValidationException)
+            {
+                return Results.BadRequest("Invalid antiforgery token.");
+            }
+
+            var userId = ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null || await users.GetUserByIdAsync(userId) is not { } user) return Results.Redirect("/login");
+            var form = await ctx.Request.ReadFormAsync();
+
+            // The same count as the sign-in page's: a borrowed open browser is no way round it.
+            var attempt = LoginAttempts.Key(user.Username, ExposurePolicy.ClientKey(ctx.Connection.RemoteIpAddress));
+            if (!attempts.Allows(attempt)) return Results.LocalRedirect("/vault?password=many");
+
+            var (result, changed) = await OwnPassword.ChangeAsync(users, user, form["current"], form["new"], form["repeat"]);
+            if (result == OwnPassword.Wrong) attempts.Failed(attempt);
+            if (changed != null)
+            {
+                check.Forget(userId);
+                await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserPrincipal.For(changed));
+            }
+
+            return Results.LocalRedirect("/vault?password=" + result);
+        }).RequireAuthorization();
+
         app.MapGet("/set-culture", async (string culture, string? returnUrl, HttpContext ctx, IUserRepository users) =>
         {
             var tag = Codex.Localization.SupportedCultures.Normalize(culture);
@@ -274,6 +307,55 @@ public static class AccountEndpoints
             return Results.LocalRedirect(returnUrl ?? "/");
         }).AllowAnonymous();
     }
+}
+
+/// <summary>Changing your own password while signed in (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
+public static class OwnPassword
+{
+    public const string Changed = "changed";
+    public const string Wrong = "wrong";
+
+    /// <summary>Stores the new password when <paramref name="current"/> is the account's and the new one will do, ending every session
+    /// signed in before and any unused reset link. Returns the code the page explains (<see cref="MessageKey"/>), and the stored
+    /// account when it changed.</summary>
+    public static async Task<(string Result, UserDocument? User)> ChangeAsync(IUserRepository users, UserDocument user, string? current, string? password, string? repeat)
+    {
+        // An account that signs in only with another service has no password to say it is you.
+        if (!OwnDeletion.HasPassword(user) || !OwnDeletion.Confirms(user, current)) return (Wrong, null);
+        switch (PasswordRules.Problem(user.Username, password, repeat))
+        {
+            case null: break;
+            case "Page.Register.Mismatch": return ("mismatch", null);
+            case "Page.Register.TooShort": return ("short", null);
+            default: return ("weak", null);
+        }
+
+        var verified = user.PasswordHash;
+        var hash = new Microsoft.AspNetCore.Identity.PasswordHasher<UserDocument>().HashPassword(user, password!);
+        var done = false;
+        var stored = await users.UpdateUserAsync(user.Id, s =>
+        {
+            // Reset or changed since it was checked: the current password given is no longer the current one.
+            done = s.PasswordHash == verified;
+            if (!done) return;
+            s.PasswordHash = hash;
+            s.PasswordReset = null;
+            s.SignInStamp = Guid.NewGuid().ToString("N");
+        });
+        return done && stored != null ? (Changed, stored) : (Wrong, null);
+    }
+
+    /// <summary>What a result code says, or null for one this server never sends.</summary>
+    public static string? MessageKey(string? result) => result switch
+    {
+        Changed => "Vault.Password.Changed",
+        Wrong => "Vault.Password.Wrong",
+        "many" => "Page.Login.TooMany",
+        "mismatch" => "Page.Register.Mismatch",
+        "short" => "Page.Register.TooShort",
+        "weak" => "Page.Register.Weak",
+        _ => null
+    };
 }
 
 /// <summary>What deleting your own account asks (docs/SERVER_ACCESS_AND_VAULT.md 16).</summary>

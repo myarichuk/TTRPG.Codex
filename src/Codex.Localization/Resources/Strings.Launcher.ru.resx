@@ -134,4 +134,17 @@
   <data name="Launcher.Server.NoAnswer" xml:space="preserve"><value>Сервер не ответил вовремя. Подробности смотрите в логе.</value></data>
   <data name="Launcher.Server.Unexpected" xml:space="preserve"><value>Сервер неожиданно остановился. Возможно, порт занят другой программой. Подробности смотрите в логе.</value></data>
   <data name="Launcher.Server.StartupProblem" xml:space="preserve"><value>Сервер не смог запуститься: {0} Подробности смотрите в логе.</value></data>
+  <data name="Launcher.Reset" xml:space="preserve"><value>Сбросить пароль</value></data>
+  <data name="Launcher.Reset.Title" xml:space="preserve"><value>Сброс пароля</value></data>
+  <data name="Launcher.Reset.Intro" xml:space="preserve"><value>Выберите, чей пароль забыт. Вы получите ссылку, по которой можно задать новый: она сработает один раз и действует 24 часа.</value></data>
+  <data name="Launcher.Reset.Account" xml:space="preserve"><value>Учётная запись</value></data>
+  <data name="Launcher.Reset.Admin" xml:space="preserve"><value>{0} (администратор)</value></data>
+  <data name="Launcher.Reset.Off" xml:space="preserve"><value>{0} (отключена)</value></data>
+  <data name="Launcher.Reset.Open" xml:space="preserve"><value>Задать здесь</value></data>
+  <data name="Launcher.Reset.Loading" xml:space="preserve"><value>Запрашиваем у сервера…</value></data>
+  <data name="Launcher.Reset.Unchanged" xml:space="preserve"><value>Старый пароль работает, пока не задан новый.</value></data>
+  <data name="Launcher.Reset.Opened" xml:space="preserve"><value>Задайте новый пароль на странице, открывшейся в браузере.</value></data>
+  <data name="Launcher.Reset.Copied" xml:space="preserve"><value>Ссылка скопирована. Отправьте её лично: любой, кто её откроет, сможет задать пароль.</value></data>
+  <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>Нет учётных записей со входом по паролю.</value></data>
+  <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>Не получилось. Закройте это окно и попробуйте снова; подробности в логе.</value></data>
 </root>

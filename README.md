@@ -50,6 +50,16 @@ AI keys is the `Keys` folder beside `RavenData`: move or back up the two togethe
 again. On first start the server moves data an older build left under `bin/` or `src/Codex.Web/RavenData` into these
 folders. Nothing is fetched from the internet while the app runs.
 
+**Forgotten passwords.** In the launcher, press **Reset a password** while the server runs, choose the account, and set the new
+password in your browser or copy a link for the player. Without the launcher, the server admin makes a one-time link on the admin page (the lock beside the account) and sends it to
+the player. When it is the admin's own password, stop the server and start it once with the account's name:
+
+```sh
+dotnet run --project src/Codex.Web -- --Codex:ResetPassword=NAME
+```
+
+The log then has a link that sets a new password, once, within 24 hours. Setting it signs the account out everywhere.
+
 **Backups.** Every day (and a minute after start, when the last one is older) the server writes a folder under
 `<data>/Backups/`: each campaign as the same JSON **Export campaign** makes, with its images and the players'
 journals beside it, and the accounts with their AI settings but no API keys. It also
@@ -95,6 +105,7 @@ a program on that computer.
 | `Codex:Systems:Watch` | `true` reloads the systems by itself when a file under a content root changes. Default: on in Development, off otherwise. |
 | `Codex:Systems:Scripts` | `false` turns system scripts off (default on): a system that names one still loads, without its scripts, and the Game Master does those rules by hand. The admin page has the same switch, and its choice wins. |
 | `Codex:AdminUsername` | The account that is server admin, by name. Without it, the first account made on the server's own computer is. |
+| `Codex:ResetPassword` | The name of an account whose password is forgotten: the server writes a one-time link to set a new one in its log as it starts. See "Forgotten passwords". |
 | `Authentication:EnableLocalLogin` | `false` hides the name-and-password sign-in, leaving only the external providers configured under `Authentication:`. |
 | `Codex:DefaultCulture` | The language for a visitor who has not picked one (`en`, `he`, `ru`); without it the browser's language decides. *Launcher.* |
 | `Codex:PublicUrl` | The address in the invite link a GM copies, when the host knows a better one than the browser's. *Launcher.* |

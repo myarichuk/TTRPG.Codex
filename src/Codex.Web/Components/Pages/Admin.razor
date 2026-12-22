@@ -105,6 +105,23 @@
     }
 </dialog>
 
+@* A one-time password reset link, shown only here and only now: the account keeps its hash (docs/SERVER_ACCESS_AND_VAULT.md 17). *@
+<dialog id="account-reset-dialog" class="codex-dialog" aria-labelledby="account-reset-title" data-testid="account-reset-dialog">
+    @if (resetting is { } r)
+    {
+        <div class="dialog-body">
+            <h2 id="account-reset-title">@L["Admin.Accounts.Reset.Title", r.Username]</h2>
+            <p>@L["Admin.Accounts.Reset.Body", r.Username, PasswordResets.Lifetime.TotalHours]</p>
+            <label for="reset-link" class="field-label">@L["Admin.Accounts.Reset.Link"]</label>
+            <input id="reset-link" class="field-input" readonly dir="ltr" value="@resetLink" data-testid="reset-link" />
+        </div>
+        <div class="dialog-actions">
+            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseResetAsync">@L["Common.Close"]</CodexButton>
+            <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="CopyResetAsync" data-testid="reset-copy">@L[resetCopied ? "Admin.Accounts.Reset.Copied" : "Admin.Accounts.Reset.Copy"]</CodexButton>
+        </div>
+    }
+</dialog>
+
 @if (users == null || settings == null)
 {
     <LoadingSkeleton />
@@ -168,6 +185,11 @@ else
                                         case AccountStatus.Disabled:
                                             <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-sm" Disabled="@busy" OnClick="() => EnableAsync(u)" data-testid="account-enable">@L["Admin.Accounts.Enable"]</CodexButton>
                                             break;
+                                    }
+                                    @if (LocalLogin)
+                                    {
+                                        <CodexButton Variant="CodexButtonVariant.Rune" Icon="lock" Label="@L["Admin.Accounts.Reset.Label", u.Username]" title="@L["Admin.Accounts.Reset"]"
+                                                     Disabled="@busy" OnClick="() => ResetPasswordAsync(u)" data-testid="account-reset" />
                                     }
                                     @if (u.Status != AccountStatus.Pending && !isMe && !lastAdmin)
                                     {
@@ -287,6 +309,8 @@ else
         AdminAction.Deleted => "Admin.Log.Deleted",
         AdminAction.DeletedOwn => "Admin.Log.DeletedOwn",
         AdminAction.StorageLimitSet => "Admin.Log.StorageLimitSet",
+        AdminAction.PasswordResetLink => "Admin.Log.PasswordResetLink",
+        AdminAction.PasswordReset => "Admin.Log.PasswordReset",
         _ => "Admin.Log.SettingsChanged"
     };
 
@@ -400,6 +424,37 @@ else
             : used;
         if (u.StorageLimitMb == 0) shown = L["Admin.Accounts.StorageOf", used, L["Admin.Accounts.Limit.NoneShort"]];
         return u.StorageLimitMb == null ? shown : L["Admin.Accounts.StorageOwn", shown];
+    }
+
+    private UserDocument? resetting;
+    private string resetLink = string.Empty;
+    private bool resetCopied;
+
+    private bool LocalLogin => Configuration.GetValue("Authentication:EnableLocalLogin", true);
+
+    private async Task ResetPasswordAsync(UserDocument u)
+    {
+        string? code = null;
+        await RunAsync(async () =>
+        {
+            code = await PasswordResets.IssueAsync(Users, u.Id, DateTime.UtcNow);
+            if (code == null) return Flash.Error(L["Admin.Accounts.Gone"]);
+            await LogAsync(AdminAction.PasswordResetLink, u);
+            return null;
+        });
+        if (code == null) return;
+        (resetting, resetCopied) = (u, false);
+        resetLink = InviteLinks.BuildPasswordReset(Nav.BaseUri, Configuration["Codex:PublicUrl"], u.Id, code);
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.showModal", "account-reset-dialog");
+    }
+
+    private async Task CopyResetAsync() => resetCopied = await JS.InvokeAsync<bool>("codex.copyText", resetLink);
+
+    private async Task CloseResetAsync()
+    {
+        await JS.InvokeVoidAsync("codex.closeModal", "account-reset-dialog");
+        (resetting, resetLink) = (null, string.Empty);
     }
 
     private enum LimitKind { Server, None, Own }

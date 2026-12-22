@@ -5,6 +5,9 @@ using static Codex.Launcher.Strings;
 
 namespace Codex.Launcher;
 
+/// <summary>An account as the server lists it for the launcher.</summary>
+internal sealed record LauncherAccount(string Id, string Name, bool Admin, bool Off);
+
 internal enum ServerState { Stopped, Starting, Running, Stopping, Failed }
 
 /// <summary>Starts and stops the TTRPG.Codex web server as a child process on the bundled .NET runtime.
@@ -33,6 +36,14 @@ internal sealed class ServerController : IDisposable
 
     /// <summary>The server prints this prefix, then why it is stopping, when it cannot start (see Program.cs).</summary>
     internal const string StartupProblemPrefix = "CODEX_STARTUP_ERROR: ";
+
+    /// <summary>Requests to the server on its stdin and the start of each answer on its stdout (<c>LauncherCommands</c> in the server).</summary>
+    internal const string AnswerPrefix = "CODEX_ANSWER: ";
+    internal const string ListAccountsCommand = "list-accounts";
+    internal const string ResetPasswordCommand = "reset-password";
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(15);
+    private readonly ConcurrentDictionary<int, TaskCompletionSource<string>> asked = new();
+    private int lastRequest;
 
     public ServerController(string serverDir, string dataHome)
     {
@@ -198,6 +209,54 @@ internal sealed class ServerController : IDisposable
         }
     }
 
+    /// <summary>The accounts whose password can be reset, admins first; null when the server did not answer.</summary>
+    public async Task<IReadOnlyList<LauncherAccount>?> ListAccountsAsync()
+    {
+        if (await AskAsync(ListAccountsCommand) is not { } answer) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<LauncherAccount>>(answer); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>The local path of a new one-time link that sets the account's password; null when it cannot have one.</summary>
+    public async Task<string?> RequestPasswordResetAsync(string accountId) =>
+        await AskAsync($"{ResetPasswordCommand} {accountId}") is { } path && path.StartsWith("/reset-password?", StringComparison.Ordinal) ? path : null;
+
+    private async Task<string?> AskAsync(string request)
+    {
+        // The number matches an answer to its request, so one that comes after its time is up is not taken for the next.
+        var number = Interlocked.Increment(ref lastRequest);
+        var answer = asked[number] = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            lock (gate)
+            {
+                if (State != ServerState.Running || process == null) return null;
+                process.StandardInput.WriteLine($"{number} {request}");
+                process.StandardInput.Flush();
+            }
+
+            return await answer.Task.WaitAsync(AnswerTimeout);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException)
+        {
+            Note("the server did not answer: " + ex.Message);
+            return null;
+        }
+        finally
+        {
+            asked.TryRemove(number, out _);
+        }
+    }
+
+    // An answer never goes in the log: a reset link lets whoever reads it take the account, and people send the log to whoever helps them.
+    private bool TakeAnswer(string line)
+    {
+        if (!line.StartsWith(AnswerPrefix, StringComparison.Ordinal)) return false;
+        var parts = line[AnswerPrefix.Length..].Split(' ', 2);
+        if (int.TryParse(parts[0], out var number) && asked.TryGetValue(number, out var waiting)) waiting.TrySetResult(parts.Length > 1 ? parts[1] : "");
+        return true;
+    }
+
     private async Task WaitUntilReadyAsync(Process child, string localUrl)
     {
         var deadline = DateTime.UtcNow + StartTimeout;
@@ -331,7 +390,7 @@ internal sealed class ServerController : IDisposable
 
     private void Log(string? line)
     {
-        if (line == null) return;
+        if (line == null || TakeAnswer(line)) return;
         if (line.StartsWith(StartupProblemPrefix, StringComparison.Ordinal)) startupProblem = line[StartupProblemPrefix.Length..].Trim();
         recentLines.Enqueue(line);
         while (recentLines.Count > LogLinesKept && recentLines.TryDequeue(out _)) { }
