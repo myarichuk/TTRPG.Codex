@@ -88,7 +88,7 @@
     /// <summary>Idempotent, like the console's: the manager can report the same runtime more than once.</summary>
     private void Attach(CampaignRuntime? started)
     {
-        if (ReferenceEquals(runtime, started)) return;
+        if (disposed || ReferenceEquals(runtime, started)) return;
         if (runtime != null) runtime.StateChanged -= OnStateChanged;
         runtime = started;
         snapshot = runtime?.Snapshot ?? RuntimeSnapshot.Empty;
@@ -101,8 +101,12 @@
         StateHasChanged();
     });
 
+    // Set first when the page closes: what it queued for its dispatcher can still run after that, and an attach then would never be detached.
+    private bool disposed;
+
     public void Dispose()
     {
+        disposed = true;
         RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
         if (runtime != null) runtime.StateChanged -= OnStateChanged;
     }

@@ -441,7 +441,7 @@ else
     /// outlive DisposeAsync's single unsubscribe (F14).</summary>
     private void Attach(CampaignRuntime started)
     {
-        if (ReferenceEquals(runtime, started)) return;
+        if (disposed || ReferenceEquals(runtime, started)) return;
 
         Detach();
         runtime = started;
@@ -1072,8 +1072,12 @@ else
             ? TableVisibility.RollerName(entry.ActorId, KnownById, Access.IsDm, L["Combat.SomeoneUnseen"])
             : (entry.RollerUserId == CurrentUserId ? L["Combat.You"] : CampaignAccessResolver.RoleOf(Campaign, entry.RollerUserId) == CampaignRole.DM ? L["Combat.Dm"] : L["Combat.Player"]);
 
+    // Set first when the page closes: what it queued for its dispatcher can still run after that, and an attach then would never be detached.
+    private bool disposed;
+
     public async ValueTask DisposeAsync()
     {
+        disposed = true;
         Detach();
 
         if (subscribedToManager)
