@@ -15,7 +15,9 @@ internal static class RolledEvents
 {
     /// <summary>Raises the event for a graded roll, inside the actor's undoable change. <paramref name="passed"/> is null when the outcome does not say.</summary>
     /// <param name="kind">What was rolled: <c>attack</c>, <c>save</c>, <c>check</c>, <c>deathSave</c> or a named roll's key.</param>
-    public static IReadOnlyList<EventMessage> Raise(CampaignRuntime runtime, RollLogEntry entry, string kind, bool? passed, IDiceSource? dice = null, int? dc = null)
+    /// <param name="roll">For a named roll, the roll as the rules made it: the event carries its inputs.</param>
+    public static IReadOnlyList<EventMessage> Raise(CampaignRuntime runtime, RollLogEntry entry, string kind, bool? passed, IDiceSource? dice = null, int? dc = null,
+        SheetRollResult? roll = null)
     {
         if (entry is not { ActorId: { } actorId, IsSecret: false } || (passed == null && entry.Outcome == null) || !TableEvents.Handles(runtime, "rolled") || runtime.GetEntity(actorId) is not { } entity)
         {
@@ -25,7 +27,8 @@ internal static class RolledEvents
         entry.Turn ??= runtime.TurnStamp;
         int? natural = entry.CheckDieIndex is { } at && at >= 0 && at < entry.Kept.Count ? entry.Kept[at] : null;
         var ev = SheetEvent.Of("rolled", ("kind", kind), ("name", entry.Name ?? entry.Label), ("total", entry.Total), ("natural", natural), ("dc", dc ?? entry.Dc),
-            ("outcome", entry.Outcome), ("passed", passed), ("again", entry.RerollOf != null), ("changedThisTurn", runtime.ChangedThisTurn(entry)));
+            ("outcome", entry.Outcome), ("passed", passed), ("again", entry.RerollOf != null), ("changedThisTurn", runtime.ChangedThisTurn(entry)),
+            ("inputs", SheetEvent.InputsOf(roll)));
         var before = Pools(entity);
         var outcome = TableEvents.Raise(runtime, actorId, ev, dice);
         var after = Pools(entity);

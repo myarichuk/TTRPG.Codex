@@ -362,7 +362,7 @@ Left for later steps:
 **Result (step 5).** A failed attack or save gives Luck once per turn, 5 resets on a d4, and Touch of Luck and the two Fortitude
 talents change that. Luck is added to a roll point by point, or 3 of it rolls again. All of it can be undone.
 
-- *G1:* the `rolled` event has `kind`, `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` and `changedThisTurn`. It is
+- *G1:* the `rolled` event has `kind`, `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again`, `changedThisTurn` and, for a named roll, `inputs`. It is
   not raised for a secret roll or one that was not graded. What it changed is kept on the roll, so a spend on that roll takes it
   back first: the Luck a miss gave cannot pay for undoing that miss. *Once per turn* needs no marker, because it is worked out
   from the rolls of the turn. Without an encounter there are no turns, so every failure counts.

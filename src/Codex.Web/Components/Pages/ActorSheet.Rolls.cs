@@ -201,9 +201,23 @@ public partial class ActorSheet
         }
 
         var applied = SheetIntents.Apply(system, resolver, editSheet, sheetRoll.AllIntents(), linked: linkedSheets);
-        var left = applied.Left.Where(i => i.Kind != SheetEvents.AskKind).ToList();
+        var allLeft = applied.Left.ToList();
+        // The system hears of a roll with an outcome here as it does at the table (a desperate action marks experience).
+        if (sheetRoll.Outcome != null && SheetEvents.Handles(system, "rolled"))
+        {
+            try
+            {
+                allLeft.AddRange(SheetEvents.Raise(system, resolver, editSheet, SheetEvent.Rolled(system, sheetRoll), actor.Id, linked: linkedSheets).Applied.Left);
+            }
+            catch (SheetEventException ex)
+            {
+                flash = Flash.Error(L["Actor.Sheet.RollFailed", ex.Message]);
+            }
+        }
+
+        var left = allLeft.Where(i => i.Kind != SheetEvents.AskKind).ToList();
         if (left.Count > 0) sheetRollNote = L["Actor.Sheet.RollLeft", left.Count];
-        await SayLeft(applied.Left);
+        await SayLeft(allLeft);
         Reevaluate();
     }
 
