@@ -696,14 +696,21 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         var id = BookDraftWeb.IdFor(now.CampaignId, edition, language);
         var web = await session.LoadAsync<BookDraftWeb>(id);
         if (web == null || web.CampaignId != now.CampaignId) return new Codex.Core.Book.BookCssWeb();
+        return await CopiesAsync(web);
+    }
+
+    /// <summary>The copies a web document (a draft's or a campaign theme's) holds, in the order it lists them.</summary>
+    private async Task<Codex.Core.Book.BookCssWeb> CopiesAsync(BookDraftWeb web)
+    {
         var files = new List<Codex.Core.Book.BookCssWebFile>();
         foreach (var entry in web.Files)
         {
-            using var attachment = await session.Advanced.Attachments.GetAsync(id, entry.Name);
-            if (attachment == null) continue;
-            using var buffer = new MemoryStream();
-            await attachment.Stream.CopyToAsync(buffer);
-            files.Add(new Codex.Core.Book.BookCssWebFile(entry.Url, entry.Kind, entry.ContentType, buffer.ToArray()));
+            await AttachmentReader.ForEachAsync(dbService.Store, web.Id, [entry.Name], async (_, _, content) =>
+            {
+                using var buffer = new MemoryStream();
+                await content.CopyToAsync(buffer);
+                files.Add(new Codex.Core.Book.BookCssWebFile(entry.Url, entry.Kind, entry.ContentType, buffer.ToArray()));
+            });
         }
 
         return new Codex.Core.Book.BookCssWeb(files);

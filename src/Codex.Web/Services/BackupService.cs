@@ -61,8 +61,8 @@ public sealed class BackupService(JsonBackups backups, BackupStatus status, ILog
     }
 
     /// <summary>Writes a backup when the last one is a day old (an hour's grace, so the hourly check does not drift a day
-    /// late), and prunes old ones. Returns whether it wrote one.</summary>
-    internal async Task<bool> RunIfDueAsync(DateTime utcNow, CancellationToken ct = default)
+    /// late), and prunes old ones. Returns whether it wrote a whole one.</summary>
+    public async Task<bool> RunIfDueAsync(DateTime utcNow, CancellationToken ct = default)
     {
         if (status.LastWrittenAt is { } last && utcNow - last < Every - CheckEvery)
         {
@@ -73,6 +73,20 @@ public sealed class BackupService(JsonBackups backups, BackupStatus status, ILog
         {
             var result = await backups.WriteAsync(status.Folder, utcNow, ct);
             JsonBackups.Prune(status.Folder, status.Keep);
+            if (result.Failures.Count > 0)
+            {
+                foreach (var failure in result.Failures)
+                {
+                    logger.LogError(failure.Error, "Campaign {Campaign} ({CampaignId}) could not be backed up", failure.CampaignName, failure.CampaignId);
+                }
+
+                // Not a backup to count as the last one: it is tried again in an hour, and the campaigns that failed are named until one succeeds.
+                status.LastError = string.Join("; ", result.Failures.Select(f => $"{f.CampaignName}: {f.Error.Message}"));
+                logger.LogError("The daily backup to {Folder} is incomplete: {Failed} campaigns failed and {Campaigns} were written; it is tried again in an hour",
+                    result.Folder, result.Failures.Count, result.Campaigns);
+                return false;
+            }
+
             status.LastWrittenAt = utcNow;
             status.LastError = null;
             logger.LogInformation("Backed up {Campaigns} campaigns, {Images} images and {Users} accounts to {Folder}",
