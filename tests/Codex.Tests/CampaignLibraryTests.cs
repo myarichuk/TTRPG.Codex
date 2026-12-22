@@ -62,6 +62,21 @@ public class CampaignLibraryTests
     }
 
     [Fact]
+    public async Task APlayersSearch_ListsOnlyEntriesTheyCanOpen_AndHiddenOnesTakeNoPlaces()
+    {
+        var beast = new HomebrewEntryDocument { CampaignId = "c1", SystemId = "demo", Type = "monster", EntryId = "a-beast", Name = "A Beast" };
+        var charm = new HomebrewEntryDocument { CampaignId = "c1", SystemId = "demo", Type = "spell", EntryId = "charm", Name = "Charm" };
+        var library = Build(beast, charm);
+
+        var shown = (await library.SearchAsync(Campaign, Player, "", null)).Select(i => i.Entry.Id).Order();
+        Assert.Equal(["bolt", "charm"], shown);
+        Assert.Empty(await library.SearchAsync(Campaign, Player, "", "monster"));
+        Assert.Equal("bolt", Assert.Single(await Build().SearchAsync(Campaign, Player, "", null, limit: 1)).Entry.Id);
+
+        Assert.Equal(["a-beast", "bolt", "charm", "dragon"], (await library.SearchAsync(Campaign, Dm, "", null)).Select(i => i.Entry.Id).Order());
+    }
+
+    [Fact]
     public async Task APlayer_CanStillOpenPlayerFacingEntries()
     {
         var library = Build();

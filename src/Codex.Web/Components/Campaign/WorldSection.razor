@@ -80,7 +80,7 @@ else
                             </h3>
                             @if (Ctx.IsDm)
                             {
-                                <div class="d-flex gap-2">
+                                <div class="d-flex flex-wrap gap-2">
                                     @RegionMapButton(region)
                                     <label for="region-kind-@region.Id" class="visually-hidden">@L["Campaign.Regions.KindOf", region.Name]</label>
                                     <select id="region-kind-@region.Id" class="field-select field-sm" value="@region.Kind" @onchange="e => SetRegionKindAsync(region, e.Value)" data-testid="region-kind-select">

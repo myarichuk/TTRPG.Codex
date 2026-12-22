@@ -473,6 +473,30 @@ public class BookDraftPdfTests
         Assert.DoesNotContain(plain.Fills, f => f.Length == 7 && f[1..3] == f[3..5] && f[3..5] == f[5..7] && f is not "#FFFFFF" and not "#000000" and not "#1F1F1F");
     }
 
+    /// <summary>The Homebrewery layer writes a cover's words in white, for its picture; a theme with a white cover has to set its own colour, or the
+    /// book's title is not there to read. Ashen Vellum's cover is dark, with art or without, and its words are bone.</summary>
+    [ChromiumTheory]
+    [InlineData("plain", true, false)]
+    [InlineData("plain", false, false)]
+    [InlineData("homebrewery", true, false)]
+    [InlineData("ashen-vellum", true, true)]
+    public async Task ACoversWords_CanBeReadOnItsPaper(string themeId, bool homebrewery, bool lightOnDark)
+    {
+        const string brew = "{{frontCover}}\n\n# COVERTITLE\n\n## COVERSUB\n\n{{footnote COVERFOOT}}";
+        using var doc = PdfDocument.Open((await PrintAsync(brew, theme: BookDraftThemes.Find(themeId), homebrewery: homebrewery)).Pdf);
+
+        foreach (var word in new[] { "COVERTITLE", "COVERSUB", "COVERFOOT" })
+        {
+            // By letter: the covers' wide letter spacing makes a word of each one.
+            var letters = doc.GetPage(1).Letters;
+            var at = string.Concat(letters.Select(l => l.Value)).IndexOf(word, StringComparison.OrdinalIgnoreCase);
+            Assert.True(at >= 0, $"{themeId}: {word} is not on the first page: {string.Concat(letters.Select(l => l.Value))}");
+            var (r, g, b) = letters[at].Color!.ToRGBValues();
+            var light = 0.2126 * (double)r + 0.7152 * (double)g + 0.0722 * (double)b;
+            Assert.True(lightOnDark ? light > 0.6 : light < 0.5, $"{themeId}: {word} is printed at lightness {light:0.00}");
+        }
+    }
+
     /// <summary>A theme with faces of its own prints in them alone: the layer's faces are for a brew's CSS and the layout-only theme, and an
     /// element the theme forgot would otherwise come out in Homebrewery's.</summary>
     private static void OwnFacesOnly(PdfDocument doc, string themeId, string what)

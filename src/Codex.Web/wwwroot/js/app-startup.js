@@ -883,21 +883,24 @@ window.codex = {
         window.codexTemplates.insert(el, index, el.selectionStart, el.selectionEnd);
     },
     // A detail pane that is a full-screen sheet on a phone (.phone-sheet): move focus into it when it opens,
-    // so keyboards and screen readers follow. Beside the list on a wide screen it is left alone.
+    // so keyboards and screen readers follow. Beside the list on a wide screen focus is left alone, and an entry
+    // opened from the list (fromList) leaves the page where it was scrolled.
     // Opening and closing a Library entry are navigations, and Blazor scrolls to the top after each one;
     // sheetClosed puts the list back where it was when the entry was opened.
-    focusSheet: function (id) {
-        // Following a link inside an open entry (to another entry) keeps the list position of the first one.
-        if (sheetListScroll === null) sheetListScroll = lastLinkScroll;
+    focusSheet: function (id, fromList) {
         const el = document.getElementById(id);
         const sheet = el && el.closest(".phone-sheet");
-        if (!sheet || getComputedStyle(sheet).position !== "fixed") return;
-        sheet.scrollTop = 0;
+        if (sheet) sheet.scrollTop = 0;
+        if (!sheet || getComputedStyle(sheet).position !== "fixed") {
+            if (fromList) window.scrollTo({ top: lastClickScroll, behavior: "instant" });
+            return;
+        }
+        // Following a link inside an open entry (to another entry) keeps the list position of the first one.
+        if (sheetListScroll === null) sheetListScroll = lastLinkScroll;
         el.focus({ preventScroll: true });
     },
     sheetClosed: function () {
-        if (sheetListScroll === null) return;
-        window.scrollTo({ top: sheetListScroll, behavior: "instant" });
+        window.scrollTo({ top: sheetListScroll === null ? lastClickScroll : sheetListScroll, behavior: "instant" });
         sheetListScroll = null;
     },
     // A character sheet or a session opens as a window over the section it came from, which stays on the page, hidden
