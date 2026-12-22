@@ -221,5 +221,22 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         await Assertions.Expect(dm.GetByTestId("map-viewport")).ToHaveAttributeAsync("dir", "ltr");
         await Assertions.Expect(dm.GetByTestId("map-marker")).ToHaveCountAsync(2);
+
+        // Live: the player still has the map open, with no table running. The GM reveals the tower, and it appears on the player's map without a
+        // reload: the picture stays where they zoomed it, the place they had selected stays selected, and a message names the new one.
+        await player.GetByTestId("map-viewport").PressAsync("+");
+        var zoomed = await player.Locator(".map-stage").GetAttributeAsync("style");
+        Assert.DoesNotContain("Watchtower", await player.ContentAsync());
+        await dm.GetByTestId("map-on-row").Filter(new() { HasText = "Watchtower" }).GetByTestId("map-reveal").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("map-marker")).ToHaveCountAsync(2);
+        // The GM reads in Hebrew here and the player in English: the change must not bring the GM's language with it.
+        await Assertions.Expect(player.GetByText("New place: Watchtower.")).ToBeVisibleAsync();
+        await Assertions.Expect(player.GetByTestId("map-details")).ToContainTextAsync("Old Mill");
+        Assert.Equal(zoomed, await player.Locator(".map-stage").GetAttributeAsync("style"));
+
+        // Hidden from players again, the map goes from the page they have open.
+        await dm.GetByTestId("map-toggle-shown").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("map-not-found")).ToBeVisibleAsync();
+        await Assertions.Expect(player.GetByTestId("map-image")).ToHaveCountAsync(0);
     }
 }

@@ -21,6 +21,11 @@ public enum HazardPlacing
 
 public interface IRegionRepository
 {
+    /// <summary>A region, a place or a map of this campaign was saved or deleted, for pages that show them live (MAPS_DESIGN.md 3). It carries the
+    /// campaign's id and nothing else: a page reads again through its own access, so nothing hidden travels with it. Raised after the save, on the
+    /// saver's thread and possibly several times for one save, so a handler only schedules its work.</summary>
+    event Action<string>? PlacesChanged;
+
     /// <summary>
     /// Regions for <paramref name="access"/>'s campaign. For a non-DM, every returned region's
     /// <see cref="RegionDocument.Locations"/> is filtered down to what that player is allowed to

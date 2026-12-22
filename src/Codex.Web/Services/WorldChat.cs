@@ -114,7 +114,9 @@ public sealed partial class WorldChat
 
     /// <summary>Raised when the turn under way moves on (a step starts or ends, more text arrives) and when it ends. Raised on the
     /// turn's thread: a page marshals it onto its own.</summary>
-    public event Action? Changed;
+    public event Action? Changed { add => _changed.Add(value); remove => _changed.Remove(value); }
+
+    private readonly Codex.Localization.ReaderEvent<Action> _changed = new();
 
     // The proposal as the model wrote it, so add_entries can put more entries beside them without the model resending the rest.
     private ProposalInput? Held
@@ -279,7 +281,7 @@ public sealed partial class WorldChat
         }
     }
 
-    private void Raise() => Changed?.Invoke();
+    private void Raise() => _changed.Raise(handler => handler());
 
     /// <summary>Drops the model's reasoning from the history once the turn is over. Anthropic wants the thinking blocks of a tool
     /// loop sent back while the turn runs (the nudge retry resends them), signed against the conversation before them; the next

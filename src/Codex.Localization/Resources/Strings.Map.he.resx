@@ -110,4 +110,6 @@
   <data name="Map.Single.HiddenFromPlayers" xml:space="preserve"><value>המפה הזו מוסתרת מהשחקנים. כשתציגו אותה, הם יראו את כל התמונה.</value></data>
   <data name="Map.Single.Shown" xml:space="preserve"><value>השחקנים רואים עכשיו את המפה הזו.</value></data>
   <data name="Map.Single.Hidden" xml:space="preserve"><value>המפה הזו מוסתרת עכשיו מהשחקנים.</value></data>
+  <data name="Map.Live.Revealed" xml:space="preserve"><value>מקום חדש: {0}.</value></data>
+  <data name="Map.Live.RevealedMany" xml:space="preserve"><value>{0, plural, one{מקום חדש אחד} two{שני מקומות חדשים} other{# מקומות חדשים}}.</value></data>
 </root>
