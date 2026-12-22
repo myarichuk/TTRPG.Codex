@@ -1,7 +1,16 @@
 # Black Flag Reference Document: licence, source and gaps
 
-Written 2026-11-12, before any code. It answers two questions: may we ship the BFRD, and what does our system model
-lack to play it. Nothing here is built yet.
+Written 2026-11-12 and revised 2026-12-22 against `main` at `ad590fa9` (after 2.1.0). It says whether we may ship the BFRD,
+what our system model still lacks to play it, and in what order to build it. It also plans a website page where people can
+get every game system without going to GitHub. Nothing here is built yet.
+
+**Ground rules for this work** (decided 2026-12-22):
+- There are no known users, so breaking changes are fine: no aliases for renamed keys and no migration code. A PR that
+  breaks a format updates every system in the repo, the schema, the reference and the site guide in the same PR.
+- The one exception to watch is our own data: the development app shares its data folder with the installed app. Export any
+  campaign worth keeping before a PR that changes stored sheet keys, and say so in that PR.
+- When BFRD needs something the engine lacks, build it as a general feature that names no game, and use it in at least one
+  other system where that system's rules call for it.
 
 ## 1. Licence: clean, under CC BY 4.0
 
@@ -31,7 +40,10 @@ lack to play it. Nothing here is built yet.
   - We add a "not affiliated with or endorsed by Kobold Press" line.
   - We skip Kobold's compatibility-logo licence. It needs an application, does not list software, and rules out
     standalone systems.
-- **Fix needed elsewhere:** `docs/AUDIT_2026-10-18.md` calls the BFRD CC BY 4.0. That is true only from 1.0 on.
+- **Fix needed elsewhere:** `docs/AUDIT_2026-10-18.md` calls the BFRD CC BY 4.0. That is true only from 1.0 on. Correct it in
+  the first PR.
+- The Four Degrees packs are ORC, so ORC content as such is no longer ruled out in this repo. The CC edition is still the
+  right one here: it needs no redaction step and puts no licence on our adaptation.
 
 ## 2. Source: the PDF, read by an importer
 
@@ -50,79 +62,266 @@ lack to play it. Nothing here is built yet.
 - Magic, martial and technical talents.
 - Spells by source list (Arcane, Divine, Primordial, Wyrd) and rituals.
 - Equipment and about 35 pages of magic items, plus firearms, siege weapons and vehicles.
-- Gods, the play rules, and GM rules: Attitude, Dread, hazards, optional Doom.
-- At least 230 stat blocks (a header count; the exact number comes with the importer) and the conditions.
+- Gods, the play rules, and GM rules: Attitude, Dread, four environmental hazards, trap rules, optional Doom.
+- About 360 stat blocks (360 lines have the shape "name, CR n"; the exact number comes with the importer) and the
+  conditions.
 - It is a subset of the published books, not the whole Player's Guide or Monster Vault.
 
-**The importer.** We add a `bfrd` command to `tools/Codex.ContentImport`, beside `fitd`.
-- **Pinning.** Pin the PDF by URL **plus SHA-256**. Kobold can replace a file at the same URL, which a pinned git
-  commit cannot.
-- **Text extraction.** Read the text with a library whose licence is compatible; PdfPig (Apache-2.0) is the likely pick.
-- **Text fixes.** We need a fix-up pass. Extraction splits glyphs ("Y ou", "T alents", "T ongues") and runs the two
-  page columns together. This is the same kind of work `SpellTextFixes.cs` does.
-- **Progression tables.** These come out of the PDF as jumbled columns. Like `Data/srd521-class-tables.json`, they are
-  best kept as a hand-checked JSON file beside the importer.
-- **Shipping.** Release it as its own archive like fitd-srd, not in `bundled.txt`, unless you want it bundled.
+**Checked in the PDF on 2026-12-22:** the hash still matches
+(`6f7a7f8a087c6e0a81092e05ba0bb008a96a1f0c0fc1b60d79418fe0418c31b8`), and Kobold's page still links this edition. It has 414
+pages and 52 bookmarks on two levels: chapters, classes and sections. There are no bookmarks for single spells, talents,
+items or monsters, so the importer finds those by their heading fonts.
 
-## 3. What our system model already covers, and what it lacks
+**The importer.** We add a `bfrd` command to `tools/Codex.ContentImport`, beside `fitd` and `degrees`.
+- **Pinning.** Pin the PDF by URL **plus SHA-256**. Kobold can replace a file at the same URL, which a pinned git commit
+  cannot.
+- **Shared PDF layer.** The `degrees` importer already reads a rulebook PDF with PdfPig: words with fonts and boxes, the
+  bookmark tree, columns and rebuilt tables. Move the general parts of `LayoutStage`, `SpineStage`, `BlocksStage` and
+  `MarkdownTables` out of `Degrees/` into a `Pdf/` folder both importers use. The entry and stat block parsers stay with
+  their books.
+  - Leave `SpanText` alone. The redaction table is keyed by its hashes.
+  - CI has no Four Degrees books, so it cannot catch a mistake in this move. The merge gate is a local
+    `degrees --check` on both books that finds no byte of difference.
+- **Text fixes.** A generic reader splits glyphs ("Y ou", "T alents") and runs the columns together. The layout stage works
+  from word boxes, which should remove most of it. What is left goes in a small reviewed table, as in `SpellTextFixes.cs`.
+- **Progression tables.** Try the table stage first. Where a table still comes out wrong, keep a hand-checked JSON file beside
+  the importer, like `Data/srd521-class-tables.json`.
+- **No redaction step** and no local-only rule: the text is CC BY and the PDF is free, so CI can run this importer.
+- **CI check.** Regenerate the pack and fail on any difference, as for fitd. Keep the PDF in the Actions cache under its
+  SHA-256. If the cache is empty and Kobold's site is down or serves another file, print a warning and skip the check, so
+  that their site cannot block our PRs.
 
-I checked this against `docs/SYSTEM_YAML_REFERENCE.md` and the code (`RuleCondition` and `SlotCombineRule` in
-`src/Codex.Plugin.Abstractions/SheetRules.cs`, `SheetRuleEngine.Actions.cs`, `VitalsHandlers.cs`, `TableEvents.cs`).
-srd5e's `system.yaml` is the starting point. Most of the BFRD is a fifth-edition-shaped game and fits as data.
+## 3. What our system model covers, and what it lacks
 
-### Fits as data (a new `system.yaml`, no engine work)
+Checked against the code on `main`, not only the reference.
+
+BFRD takes the **four-degrees shape**: `sheetRules` for the build and a `sheetKinds` character for Luck. A plain copy of
+srd5e would not do, because `rerolls` can only spend a numeric track of a sheet kind.
+
+### What changed since November
+
+| Gap in the first version of this plan | Now |
+|---|---|
+| A candidate that is in a list on the class or background (talent lists, background menus, spells by source) | **Closed** by `containsPropertyOfField`. It also takes one word or an `id` on the candidate's side: `{ property: category, containsPropertyOfField: { field: class, property: talentLists } }` |
+| "+1 and a talent" at Improvement | **Should work as data, needs a test**; see the first proof below |
+| Luck | **Partly closed**: `rerolls`, tracks and scripts exist. The rest is G1 and G2 |
+| Hazards and traps "stay text" | **Closed**: hazards are an entry type with notice, disable, effect and complex routines |
+| Exhaustion effects "stay text" | **Partly closed**: `conditionEffects` can halve or stop speed. BFRD's other levels mostly give disadvantage (G3) |
+| Ability bonus tied to the method | Open: G4 |
+| Size Small or Medium | Open: G5 |
+| Stat blocks that print modifiers | Open: G6 |
+
+### Fits as data
 
 | BFRD rule | How |
 |---|---|
-| Ability scores: point buy with 32 points, 8 to 18 | `pointBuy` budget 32, max 18, costs 16→11, 17→13, 18→16 |
+| Point buy with 32 points, 8 to 18 | `pointBuy` budget 32, max 18, costs 16→11, 17→13, 18→16 |
 | Standard array 16/14/14/13/10/8 | `standardArray` |
-| Proficiency bonus, skills, saves, passives, spell DC and attack | as in srd5e |
-| Lineage plus heritage | Two reference fields and two `features` sources. `inherits` copies speed, size and darkvision from the lineage |
-| Human's extra talent from any list | `extraOriginFeats`-style `maxCount.fromField` |
-| Talents: magic, martial, technical | A `talent` entry type with `category`, listed under `lists` |
-| Class level-up Improvement (+2, +1/+1, or +1 and a talent) | `increases` with improvement entries; see the talent-count gap below |
+| Proficiency bonus, skills, saves, passives, spell DC and attack | As in srd5e |
+| Lineage plus heritage | Two reference fields and two `features` sources. `inherits` copies speed and darkvision from the lineage |
+| Talents: magic, martial, technical | A `talent` type with `category`; each class carries `talentLists` |
+| Background's talent menu (Soldier: Combat Casting, Combat Conditioning or Field Medic) | `{ property: id, containsPropertyOfField: { field: background, property: talents } }` |
+| Human's talent from any list | An entry choice on the trait row |
+| Improvement (+2, +1/+1, or +1 and a talent) | An `improvement` type read by `increases`; the third option also has an entry choice for a talent |
+| Spells by **source** | Each class names its `spellSource`; a spell lists its `sources`. A homebrew class then gets its spells too, which the old importer workaround did not allow |
 | Spell circles 0 to 9, schools | The `spell` type with `level` labelled "Circle" |
-| Slots, and multiclass slots (half casters round **down**) | `slotPools` + `combine` (`rounding: down` exists) |
-| Warlock: Wyrd slots as a half caster, refilled on a long rest, plus Pact Magic uses per rest | An ordinary slot pool, plus a feature row with `uses: { max, recoversOn: [Short Rest, Long Rest] }`. No `pact` pool |
-| Rituals: no slot, a count known, one source list | Their own list and an action with no `spends` (`Spends` is false without it) |
-| Multiclassing prerequisites and proficiencies | `multiclass`. The BFRD's table leaves out theurge, vanguard and witch; the importer fills them from each class |
-| Hit points, hit dice, short and long rest, death saves (1 counts two failures, 20 brings you back with 1 HP), massive damage, monsters die at 0 | `vitals` as in srd5e |
-| Exhaustion: 6 levels, −1 a long rest, death at 6 | `vitals.exhaustion` as in srd5e. Per-level effects stay text, as they do in srd5e |
-| Conditions, damage types, equipment, armor, weapons, magic items, rules glossary | Types as in srd5e |
+| Slots, and multiclass slots (half casters round **down**) | `slotPools` + `combine` (`rounding: down`) |
+| Warlock: Wyrd slots as a half caster, plus Pact Magic uses per rest | An ordinary slot pool, plus a feature row with `uses` refilled on both rests |
+| Rituals: no slot, a count known, one source list | Their own list, and an action with no `spends` |
+| Multiclassing | `multiclass`. The BFRD's table leaves out theurge, vanguard and witch; the importer fills them from each class |
+| Hit points, hit dice, rests, death saves, massive damage | `vitals` as in srd5e |
+| Exhaustion: 6 levels, −1 a long rest, death at 6 | `vitals.exhaustion`, with speed effects in `conditionEffects` |
+| Conditions that include others (Stunned includes Incapacitated) | `implies` |
+| The four hazards (extreme cold and heat, gale winds, torrential precipitation) | The `hazard` type. The document has rules for traps but no sample traps, so there is no trap list to import |
+| Languages | Entries and a pick list, as srd5e now has |
+| Equipment, armor, weapons, magic items, rules glossary | As in srd5e |
 | Book shape for the AI | `ai.bookShape` / `playerBookShape` written for this system, in its own voice, with no trademark |
 
-### Needs importer work only
+**Encounter difficulty.** I found no party budget table in the document. It gives XP by CR and one guideline: a party of four
+should beat a creature whose CR equals its level. Declare no `encounters:` block; do not borrow srd5e's numbers.
 
-| What | Why |
-|---|---|
-| Spells by **source**, not by class | Spells list Arcane, Divine, Primordial or Wyrd; classes cast from a source. Unless we add an engine condition (next table), the importer writes each spell's `classes` from its sources, so `containsNameOfField: class` keeps working. A homebrew class with a source would then not pick up its spells on its own |
-| Stat blocks print **ability modifiers**, not scores (`+1 +3 +1 …`), give no hit dice, list Perception and Stealth as numbers, and say "Resistant <condition>" | The `monster` type's `attributeProperties` and `vitals.hitDice` expect scores and dice. The cheapest route is for the importer to write score = 10 + 2 × mod (exact for the modifier, and the modifier is all the stat block uses). Condition resistances go in a tag list as text. This covers every stat block |
-| `use` data for spells and weapons | As `UseData.cs` does for the SRD, from the rules text |
-| Class progression tables | Hand-checked JSON (see section 2) |
+### Two things to prove first
 
-### Needs an engine feature
+These are combinations of features that exist but have not been used together. Each gets a check in `spec.yaml` before any
+content is imported.
 
-| Gap | What is missing | Effect without it |
+1. **"+1 and a talent".** One repeatable entry must raise a score *and* offer a talent choice.
+   - Granted talents go to their own `grantedTalents` list. An entry granted into a list with a `maxCount` counts against
+     that limit.
+   - The granted talent's own modifiers must reach the sheet. `ApplyGranted` collects the features before it adds the
+     granted entries, so a talent that changes a Number field such as speed may arrive one pass late.
+   - The choice must read the talent lists of the right class when the character has two.
+2. **Homebrew helpers.** `EntryRequirements` works out what a new homebrew entry needs to fit a list. For
+   `containsPropertyOfField` it always writes a list, which is wrong for a one-word field such as a talent's `category`.
+   Expect a small fix.
+
+### Engine features to build
+
+All of these are general, and none may name BFRD in code. G1 and G2 are needed before release. G3 is the largest and can come
+after.
+
+**G1. A `rolled` event.** Today a system's script hears about turns, rests, damage and healing, but not about rolls.
+- It is raised after an attack, save or check is graded, with: kind, name, total, natural die, DC, outcome, whether it is
+  secret, and whether it is a reroll.
+- Raise it from the commands that make rolls, not from `RecordRoll`. That method does nothing without a session, and it also
+  records hazard rolls and others.
+- `RollDiceCommand` makes attack rolls but cannot be undone and names no affected actor. It has to become undoable, so that
+  undoing a miss also takes back the Luck.
+- BFRD must declare `dice.checkRoll`, or nothing is graded. srd5e declares none today. It should get one as well: its rolls
+  would then say hit, miss or critical.
+- Cases to settle in the design:
+  - *No DC known:* nothing is raised. The player uses a "Gain Luck" button on the sheet.
+  - *Secret roll:* no automatic gain, since a Luck point appearing would give the result away.
+  - *A failure that is then rerolled or raised to a success:* the gain is taken back. The rules say Luck comes only once you
+    officially fail.
+  - *Once per turn:* the script needs a marker that clears on every creature's turn, not only its own. `turnStart` reaches
+    only the creature whose turn it is.
+
+**G2. Spending on a roll already made.** Replace `rerolls:` with one list, `rollSpends:`, whose items either roll again or add
+to the result.
+- For example: `{ key: luck, spend: { track: luck, by: ask }, add: spent }` beside
+  `{ key: luckReroll, spend: { track: luck, by: 3 }, effect: reroll }`.
+- Adding changes the logged total, grades the roll again and can be undone. A natural 1 stays a miss, and adding up to 20 is
+  not a critical hit, so the natural die is never changed.
+- The amount can be a number the player picks, or dice.
+- *Also useful for:* Four Degrees' hero points (moved to the new key in the same PR), and srd5e features that add a die to a
+  roll after seeing it.
+
+**G3. Advantage and disadvantage as data.** Modifiers can add numbers and dice, but nothing can say "roll twice". Most 5E-shaped
+conditions therefore stay text.
+- A modifier on a roll target may say `advantage` or `disadvantage`. Any number of both cancel to a normal roll. The roll panel
+  shows why, and the player or GM can override it.
+- Effects on rolls *against* a creature (attacks on someone Prone) need the target, so they are a second step.
+- *Also useful for:* srd5e's conditions, armor and species traits. BFRD gets exhaustion levels 1 and 3, its conditions, many
+  lineage and heritage traits, and Doom.
+- It is a feature in its own right: give it its own design document.
+
+**G4. Score bonuses by method, and rolled scores.**
+- `attributes.bonuses` becomes a list. Each item may say which `methods` it applies to, may leave out `fromField` (any
+  attribute), and may cap the result.
+- BFRD's rolled method gives +2 to one score of 16 or below and +1 to one of 17 or below, so a result never passes 18. Point
+  buy and the array give nothing.
+- Add a `rolled` method (`dice: 4d6 drop lowest`, six times) that the app rolls and logs, and the player assigns. srd5e can
+  offer it too; today only the GM can enter rolled scores.
+
+**G5. `inherits` with a choice.** A copied property may hold several values (`size: [Small, Medium]`), and the sheet then asks.
+Beastkin and humans need it here, and so may srd5e species.
+
+**G6. Creatures that print modifiers.** BFRD characters have scores, but its stat blocks print `+5 −1 +6`. Let a creature type say
+that its attribute properties are modifiers. This replaces the old idea of writing score = 10 + 2 × modifier, which would have
+shown made-up scores on every creature card. Stat blocks also give no hit dice, so `vitals.hitDice` must accept that.
+
+**G7. Lending a pool.** The Vanguard's banner stores Luck that allies in range can spend. `borrows` lends a pool to a linked sheet
+(a companion), not to allies. This stays text for the first release; note it when G2 is designed.
+
+### Luck, as the document has it
+
+Read from the 1.2 text ("Luck", pages 142 and 143):
+- Characters start with 0 and hold at most 5.
+- Once per turn, failing to hit with an attack roll or failing a save gives 1. The GM can also award it.
+- Gaining when you already have 5 means rolling a d4 and setting Luck to the result.
+- Luck adds to any check one for one. The document's example spends it after seeing the die.
+- Or, right after a check, 3 Luck rerolls a d20 used for it.
+- Luck cannot stop a critical miss on a 1 or make a critical hit. Luck gained from a failed roll cannot be spent on that roll.
+- Talents and features change these numbers: Touch of Luck gains 2 and resets to 1d4 + 1. The script must read them from the
+  sheet, not hard-code 1 and d4.
+
+**How it is built:** a `luck` track (0 to 5), the `rolled` event (G1), two `rollSpends` (G2), and a short `rules.js` for the gain,
+the once-per-turn limit and the d4 reset. A `gainLuck` button (a moment with `scope: actor`) covers rolls made without a DC. The
+GM awards Luck from the table.
+
+### Stays text
+
+- Doubling the proficiency bonus on particular checks, unless it fits a skill rank.
+- Weapon options, firearms, siege weapons and vehicles.
+- Dread and Attitude.
+- The Doom pool. It could later be a campaign table, once G3 exists.
+- Gods and pantheons.
+
+## 4. The website: a page for game systems
+
+**The problem.** Only the 5E system ships inside the app. Four Degrees and Forged in the Dark are released as separate archives,
+and BFRD will be too. The site's install guide mentions them in one section, names only Four Degrees, and sends anyone without a
+connection to GitHub Releases. That page is a list of ten files, mostly installers. It is a poor place to meet a game system.
+
+**What we have already.** The app has a "Get more game systems" page that installs a released system in a few clicks. It is the best
+route, and the website should lead to it. What is missing is a page that shows which systems exist and lets someone download one.
+
+### The page
+
+- **Address.** `/systems/` is taken by the "Make your own system" guide. Give the plain name to the page more people want:
+  `/systems/` becomes **Game systems**, and the guide moves to `/make-a-system/`. Old links may break. The menu gets both.
+- **One card per system:** name, one or two plain sentences, what is inside (classes, spells, creatures), languages, licence,
+  version and size.
+  - 5E: "Included with the app", with no download button.
+  - The others: a **Download** button that points straight at the zip file.
+- **How to install,** beside the cards:
+  1. *In the app (easiest):* open "Get more game systems" and press Install. Link to
+     `http://localhost:5080/systems/get`, labelled "if Codex is running on this computer".
+  2. *From a file:* download it here, then choose the file on that same page. Say to leave it zipped, since some browsers
+     unpack zip files by themselves.
+- **Credits.** Each card links the system's licence and shows its attribution. The BFRD card follows the naming rules in section 1.
+- **Home page and install guide.** The home page's systems section and the install guide's "More game systems" section link here
+  instead of GitHub Releases. The main app downloads already link straight to the files.
+- English, Russian and Hebrew, like every other page.
+
+### Where the data comes from
+
+- **Build time, from the latest release.** `build.mjs` reads that release's `systems.json`, the file the app's own list uses, and
+  writes the cards with links to `releases/download/<tag>/<file>`. The page then works without JavaScript, as the site promises,
+  and shows only systems that are really released.
+- **Not from the repo's `system.yaml`,** which can be ahead of the last release.
+- **Not from `systems.json` in the visitor's browser.** Release files are probably blocked for scripts on other sites. `site.js`
+  already asks GitHub's API for the newest release, so it can also refresh these links when the page is older than the release.
+- **More facts in `systems.json`.** Add optional fields: number of entries by type, languages, attribution and licence link.
+  `Codex.SystemCheck --pack` can write them all. The app's page can show them too.
+- **Words in three languages.** `systems.json` is English only. Short descriptions by system id go in each language's `site.json`.
+  A system with none falls back to the English one, so a new system never breaks the build.
+- **Offline or pull-request builds.** If the release cannot be read, use a small checked-in sample. The build that publishes the
+  site must fail instead of publishing the sample.
+
+### Keeping it current
+
+`pages.yml` runs when `site/` changes, not when a version is released, so the page would show old versions. Rebuild it on a release:
+- When a draft is published by hand, a `release: published` workflow starts `pages.yml` on `main`.
+- When a tag releases directly, the release is made with the workflow's own token, and GitHub does not start other workflows for
+  that. The last step of `release.yml` starts `pages.yml` on `main` itself.
+- Starting it on `main` also avoids the Pages environment refusing to deploy from a tag.
+
+### Should the small systems just ship in the app?
+
+The two archives are 0.4 and 0.9 MB beside installers of about 200 MB, so size is no reason to keep them apart. The reason is
+withdrawal: a system can be taken down without rebuilding every release (`content/systems/bundled.txt`). That still holds, so BFRD
+stays separate. With one-click install in the app and this page, separate costs people little.
+
+## 5. Order of work
+
+Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
+
+| # | Step | Done when |
 |---|---|---|
-| **"Candidate is in a list on the referenced entry"** | `RuleCondition` has `equalsPropertyOfField` (one value) and `containsNameOfField` (the referenced entry's name in the candidate's list), but nothing for the reverse: the candidate's `category`/`id` in a **list property** of the class or background | Three rules cannot be enforced: (1) a class's talent lists (martial; the rogue's and fighter's "martial or technical"; the bard's and the War cleric's expanded lists), (2) a background's three-talent menu (Soldier: Combat Casting, Combat Conditioning or Field Medic), (3) spells by source without the importer workaround. Proposed: `inPropertyOfField: { field, property }`, about 20 lines in `EntryRequirements.cs` and `SheetRuleEngine.cs`, plus the loader check |
-| **Talents from Improvement** | The "+1 and a talent" option should raise the talent list's limit by one. `CountRule` cannot count picks of one entry in another list | The talent list has no limit, or the GM checks it |
-| **Ability bonus tied to the method** | BFRD gives +2/+1 (to scores ≤16 and ≤17) only when rolling; point buy and the array get none. `BonusRules` is tied to a field (srd5e: background), not to a method, and has no "only up to N" cap | Rolled characters enter their bonus by hand under `manual` |
-| **Luck** | A pool of 0 to 5. You gain 1 on a failed attack or save, once a turn. Going over 5 resets it to a d4 roll. You spend 1 point for +1 to a check, or 3 for a reroll | A top-level `resources` entry (`Luck`, max 5) works now as a counter the player moves by hand. The automatic gain needs the console's d20 check to raise an event the system can answer. That check is a plain die plus bonus (`Dice.Check` in `CombatConsole.razor`), and the table raises only damage, heal, turn and roll events. The d4 reset needs a script or a new overflow `then`. Spending would be a button on the roll result. Every PC has Luck, so this is the BFRD's signature rule |
-| **Human size Small or Medium** | `inherits` copies one value | The player changes the size by hand (srd5e has the same gap) |
+| 1 | **Website page** for the two systems already released, the rebuild on release, and the extra `systems.json` fields | A visitor can download either system without seeing GitHub Releases, and publishing a release updates the page |
+| 2 | **BFRD skeleton:** `system.yaml`, `spec.yaml`, `LEGAL.md`, and a few hand-made entries for the two proofs in section 3. Fix the licence line in the audit | `Codex.SystemCheck` passes and both proofs hold, or their fixes are in |
+| 3 | **Shared PDF layer** | `degrees --check` finds no difference on both books |
+| 4 | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
+| 5 | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
+| 6 | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
+| 7 | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
+| 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
 
-### Stays text (as the same kinds of rule do in srd5e)
+**Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
+`unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a
+half-built system.
 
-Advantage from lineage and heritage traits. Doubling the proficiency bonus on specific checks (heritages, Arcanist).
-Weapon options. Firearms, siege weapons and vehicles. Dread, Attitude and hazards. The optional Doom pool, which could
-become a campaign table later. Gods and pantheons.
+**Entry text stays English** in the first release, as in Four Degrees. Translating the packs is separate work.
 
-## 4. Proposed order
+## 6. Decisions
 
-1. Write the `bfrd` system (`system.yaml` + `spec.yaml` for `Codex.SystemCheck`) using only what fits as data.
-2. Build the importer: pin and hash the PDF, extract the text, apply text fixes, add the JSON tables, write the pack
-   with attribution and LEGAL.md, and add a CI diff check as fitd has.
-3. Add the engine features, in order of payoff: `inPropertyOfField` first (it unlocks talents, backgrounds and spell
-   sources), then Luck, then the method bonus and the Improvement talent count.
+**Settled:**
+- System first, then content. The old question, whether to build the missing condition before importing, is gone: it exists.
+- BFRD is a separate download.
+- `rerolls:` is replaced, not kept beside `rollSpends:`.
 
-Open question: do steps 1 and 2 first and leave the gaps as text, or add `inPropertyOfField` first so the first import
-already enforces talents and spell lists?
+**Open, with the choice I would make:**
+- *Does BFRD wait for G3?* No. Release with those effects as text, as srd5e does today.
+- *Does `/systems/` change hands?* Yes. It is the address people will guess for "which systems can I play".

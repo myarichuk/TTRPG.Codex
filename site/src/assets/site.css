@@ -149,7 +149,7 @@ html[lang="he"] .eyebrow { letter-spacing: 0; font-variant-caps: normal; font-si
 :root[data-theme="light"] .theme-toggle .moon { display: block; }
 .menu-btn { display: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
     .menu-btn { display: inline-grid; }
     .nav { display: none; position: absolute; inset-inline: 0; inset-block-start: var(--header-h); flex-direction: column; align-items: stretch; background: var(--surface); border-block-end: 1px solid var(--border-strong); padding: 0.5rem var(--gutter) 1rem; box-shadow: var(--shadow-2); }
     .nav a { padding: 0.85rem 0.5rem; font-size: 1.15rem; }
@@ -255,6 +255,20 @@ html[lang="he"] .hero h1 { font-size: clamp(2.2rem, 4.8vw, 3.6rem); }
 .panel p { color: var(--text-2); margin-block: 0 0.9rem; }
 
 /* ---- download ------------------------------------------------------------------------------ */
+.systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.1rem; align-items: stretch; }
+.system { display: flex; flex-direction: column; }
+.system > p:last-child { margin-block: auto 0; }
+.system dl { margin: 0 0 1rem; display: grid; gap: 0.55rem; }
+.system dt { color: var(--text-3); font-size: 0.95rem; }
+.system dd { margin: 0; }
+.system dd ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.system details { margin-block-end: 1rem; }
+.system summary { cursor: pointer; }
+.system details p { font-size: 0.95rem; margin-block-start: 0.5rem; max-block-size: 14rem; overflow: auto; }
+.system .size { font-weight: 400; }
+.system .included { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 700; min-block-size: 44px; }
+.system-how ol { margin: 0 0 1rem; padding-inline-start: 1.4rem; }
+.system-how li { margin-block-end: 0.5rem; }
 .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.1rem; }
 .platform { position: relative; display: flex; flex-direction: column; gap: 0.35rem; background: var(--surface-2); border: 1px solid var(--border); box-shadow: inset 0 0 0 1px var(--frame-inner); border-radius: 4px; padding: 1.4rem; }
 .platform[data-recommended] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--frame-inner), 0 0 0 3px var(--accent-soft); }
