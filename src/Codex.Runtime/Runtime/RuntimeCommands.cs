@@ -642,23 +642,16 @@ public sealed record NextTurnCommand : IRuntimeCommand
         }
 
         var current = encounter.Participants[encounter.TurnIndex];
-        if (runtime.GetEntity(current.ActorId) != null)
-        {
-            _raised.AddRange(TableRules.StaysAfterExpiry(runtime, runtime.World.AdvanceTurn(current.ActorId, EffectExpiry.EndOfTurn)));
-            runtime.MarkAllHydratedActorsDirty();
-        }
+        // Everything here counts once a round for each creature, so a turn passed again after a step back, or handed back after someone acted in between, ends nothing twice.
+        _raised.AddRange(runtime.TickTurnEnd(current, encounter));
 
         // A system with sheet kinds hears the turn end and the next one start (a death save each turn while mortally wounded).
-        // The handler and the drop below are one change to the creature whose turn ends, so one Undo takes both back (a persistent damage check that ended
+        // The handler and the drop (frightened 2 -> 1) are one change to the creature whose turn ends, so one Undo takes both back (a persistent damage check that ended
         // the condition, and frightened going down).
         // When the turn comes round to the same creature (it is alone in the order), its start belongs in the same undo point, so one Undo takes back all of it.
-        var startedHere = false;
         runtime.ApplyUndoably(current.ActorId, "TurnAdvance", () =>
         {
-            if (TableEvents.Handles(runtime, "turnEnd")) _raised.AddRange(TableEvents.Raise(runtime, current.ActorId, new Codex.Rules.SheetEvent("turnEnd", new Dictionary<string, object?>()), Dice).Messages);
-
-            // Valued conditions that fall at the end of a turn (frightened 2 -> 1): on every system, with or without an events: handler.
-            _raised.AddRange(runtime.DecreaseConditionsUndoably(current.ActorId, "turnEnd"));
+            _raised.AddRange(runtime.TurnEndEvents(current, encounter, Dice));
 
             current.HasActed = true;
             runtime.MoveTurnOn(encounter, fromPointer: false);
@@ -666,23 +659,12 @@ public sealed record NextTurnCommand : IRuntimeCommand
 
             if (encounter.Participants.Count > 0 && encounter.Participants[encounter.TurnIndex].ActorId == current.ActorId)
             {
-                StartTurn(runtime, current.ActorId);
-                startedHere = true;
+                _raised.AddRange(runtime.TurnStartEvents(current, encounter, Dice));
             }
         });
 
-        if (!startedHere && encounter.Participants.Count > 0)
-        {
-            // Likewise for the creature whose turn begins: the handler (a dying creature's recovery check) and the drop are one undo point.
-            var next = encounter.Participants[encounter.TurnIndex].ActorId;
-            runtime.ApplyUndoably(next, "TurnAdvance", () => StartTurn(runtime, next));
-        }
-    }
-
-    private void StartTurn(CampaignRuntime runtime, string actorId)
-    {
-        if (TableEvents.Handles(runtime, "turnStart")) _raised.AddRange(TableEvents.Raise(runtime, actorId, new Codex.Rules.SheetEvent("turnStart", new Dictionary<string, object?>()), Dice).Messages);
-        _raised.AddRange(runtime.DecreaseConditionsUndoably(actorId, "turnStart"));
+        // Likewise for the creature whose turn begins: the handler (a dying creature's recovery check) and the drop are one undo point.
+        if (encounter.Participants.Count > 0) _raised.AddRange(runtime.RaiseTurnStart(encounter.Participants[encounter.TurnIndex].ActorId, Dice));
     }
 
     private readonly List<EventMessage> _raised = new();

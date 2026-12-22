@@ -438,7 +438,14 @@ public sealed class CampaignRuntime : IAsyncDisposable
     // Order: the initiative order as it was before and after the change, when the change moved someone in it (a knock-out takes its place before the turn it fell in), so
     // undoing the blow takes the move back too.
     // Lender: another creature whose pool the change paid from (a companion's reroll paid with its owner's hero point), as it was before and after, so undoing the change gives it back.
-    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null, (string ActorId, ActorState Before, ActorState After)? Lender = null);
+    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null, (string ActorId, ActorState Before, ActorState After)? Lender = null, TurnChange? Turn = null);
+
+    // The rounds in which the creature's turn last started and ended for its handlers and falling conditions, before and after the change: a turn boundary that is taken
+    // back has not happened, so passing the turn again raises it again.
+    private sealed record TurnChange((int Start, int End) Before, (int Start, int End) After);
+
+    private (int Start, int End)? TurnRaised(string actorId) =>
+        _activeEncounter?.Participants.FirstOrDefault(p => p.ActorId == actorId) is { } p ? (p.StartRaisedRound, p.EndRaisedRound) : null;
 
     /// <summary>One place in the initiative order as an undo point keeps it: who holds it, and the roll and tiebreak that put them there. Whether they have acted is not kept:
     /// the turns move on after a change, and taking it back must not take a turn back with it.</summary>
@@ -554,6 +561,12 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         OrderNotRestored = point.Order is { } moved && !RestoreOrder(moved);
+        if (point.Turn is { } turn && TurnRaised(actorId) == turn.After && _activeEncounter?.Participants.First(p => p.ActorId == actorId) is { } holder)
+        {
+            (holder.StartRaisedRound, holder.EndRaisedRound) = turn.Before;
+            MarkEncounterDirty();
+        }
+
         if (point.Lender is { } lender)
         {
             // Like the creature itself: its pools and conditions go back whole (the guard found them as the change left them), but of the sheet only the keys the change
@@ -754,6 +767,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var before = target is { } t ? ActorState.Of(t, GetActorDocument(actorId)) : null;
         var orderBefore = OrderNow();
         var flagsBefore = FlagsNow();
+        var raisedBefore = TurnRaised(actorId);
         _rerollInFlight = null;
         _lenderInFlight = null;
         _pendingOffers.Remove(actorId);
@@ -775,7 +789,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
             if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null || lent != null)
             {
-                var point = new UndoPoint(kind, before, after, moved, lent);
+                var turn = raisedBefore is { } was && TurnRaised(actorId) is { } now && now != was ? new TurnChange(was, now) : null;
+                var point = new UndoPoint(kind, before, after, moved, lent, turn);
                 _undo[actorId] = point;
                 if (rerolled is { } r && r.ActorId == actorId) _rerollPoints[actorId] = (point, r.Old);
                 else _rerollPoints.Remove(actorId);
@@ -1053,12 +1068,70 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         participant.TurnStarted = true;
+        // Started in this round already, before a step back into the round before it.
+        if (_activeEncounter is { } encounter)
+        {
+            if (participant.StartTickedRound >= encounter.Round) return;
+            participant.StartTickedRound = encounter.Round;
+        }
+
         participant.TurnStartedAt = DateTime.UtcNow;
         if (_actorEntities.ContainsKey(participant.ActorId))
         {
             TableRules.StaysAfterExpiry(this, World.AdvanceTurn(participant.ActorId, EffectExpiry.StartOfTurn));
             MarkAllHydratedActorsDirty();
         }
+    }
+
+    /// <summary>What a creature's turn starts with, once a round, besides the effects <see cref="BeginTurn"/> ticks: the system's <c>turnStart</c> event (a dying
+    /// creature's recovery check) and the conditions that fall then. One change to the creature, which its undo takes back. Every way of handing the turn on
+    /// calls it for whoever the turn lands on. Returns what to log.</summary>
+    internal List<EventMessage> RaiseTurnStart(string actorId, IDiceSource? dice = null)
+    {
+        var messages = new List<EventMessage>();
+        if (_activeEncounter is not { } encounter || encounter.Participants.FirstOrDefault(p => p.ActorId == actorId) is not { } participant
+            || participant.StartRaisedRound >= encounter.Round) return messages;
+        ApplyUndoably(actorId, "TurnAdvance", () => messages.AddRange(TurnStartEvents(participant, encounter, dice)));
+        return messages;
+    }
+
+    /// <summary>The work of <see cref="RaiseTurnStart"/>, for a caller that is already inside the creature's undoable change.</summary>
+    internal List<EventMessage> TurnStartEvents(EncounterParticipant participant, EncounterDocument encounter, IDiceSource? dice)
+    {
+        if (participant.StartRaisedRound >= encounter.Round) return new List<EventMessage>();
+        participant.StartRaisedRound = encounter.Round;
+        return TurnEvents(participant.ActorId, "turnStart", dice);
+    }
+
+    /// <summary>Ends the participant's turn for the timed effects counted on it, once a round. A turn that has ended has also started, so a creature that acts again
+    /// in the round does not start it anew. Returns what to log.</summary>
+    internal List<EventMessage> TickTurnEnd(EncounterParticipant participant, EncounterDocument encounter)
+    {
+        participant.StartTickedRound = Math.Max(participant.StartTickedRound, encounter.Round);
+        participant.StartRaisedRound = Math.Max(participant.StartRaisedRound, encounter.Round);
+        if (participant.EndTickedRound >= encounter.Round || !_actorEntities.ContainsKey(participant.ActorId)) return new List<EventMessage>();
+        participant.EndTickedRound = encounter.Round;
+        var messages = TableRules.StaysAfterExpiry(this, World.AdvanceTurn(participant.ActorId, EffectExpiry.EndOfTurn));
+        MarkAllHydratedActorsDirty();
+        return messages;
+    }
+
+    /// <summary>What a creature's turn ends with, once a round, besides the ticks: the system's <c>turnEnd</c> event and the conditions that fall then. Called from inside
+    /// the creature's undoable change.</summary>
+    internal List<EventMessage> TurnEndEvents(EncounterParticipant participant, EncounterDocument encounter, IDiceSource? dice)
+    {
+        if (participant.EndRaisedRound >= encounter.Round) return new List<EventMessage>();
+        participant.EndRaisedRound = encounter.Round;
+        return TurnEvents(participant.ActorId, "turnEnd", dice);
+    }
+
+    private List<EventMessage> TurnEvents(string actorId, string boundary, IDiceSource? dice)
+    {
+        var messages = new List<EventMessage>();
+        // A system with sheet kinds hears it; valued conditions fall on every system, with or without an events: handler.
+        if (TableEvents.Handles(this, boundary)) messages.AddRange(TableEvents.Raise(this, actorId, new SheetEvent(boundary, new Dictionary<string, object?>()), dice).Messages);
+        messages.AddRange(DecreaseConditionsUndoably(actorId, boundary));
+        return messages;
     }
 
     /// <summary>Deterministic initiative order: highest roll first, <see cref="EncounterParticipant.TieBreak"/>
