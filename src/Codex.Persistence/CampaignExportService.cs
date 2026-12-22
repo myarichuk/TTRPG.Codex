@@ -23,6 +23,10 @@ public class CampaignBundle
     public List<RegionDocument> Regions { get; set; } = new();
     public List<HomebrewEntryDocument> Homebrew { get; set; } = new();
 
+    /// <summary>The maps of places and regions, with their grids and markers (MAPS_DESIGN.md 9.8); empty in bundles from before they were kept.
+    /// Their pictures are attachments and stay out, as every other picture does: a restored map has none until the GM uploads it again.</summary>
+    public List<MapDocument> Maps { get; set; } = new();
+
     /// <summary>World wiki pages. Player journals are deliberately absent: they are private to each player.</summary>
     public List<WikiPageDocument> Wiki { get; set; } = new();
 
@@ -63,7 +67,8 @@ public class CampaignExportService(
     ITemplateRepository? templates = null,
     ICampaignObjectsRepository? objects = null,
     IConsistencyDismissalRepository? dismissals = null,
-    IPreparedEncounterRepository? preparedEncounters = null)
+    IPreparedEncounterRepository? preparedEncounters = null,
+    IMapRepository? maps = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -98,6 +103,7 @@ public class CampaignExportService(
             Notes = (await notes.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Regions = (await regions.GetVisibleForCampaignAsync(access)).ToList(),
             Homebrew = (await homebrew.GetAllForCampaignAsync(access.CampaignId)).ToList(),
+            Maps = maps == null ? new List<MapDocument>() : (await maps.ListForCampaignAsync(access)).ToList(),
             Wiki = wiki == null ? new List<WikiPageDocument>() : (await wiki.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Templates = templates == null ? null : await templates.GetDocumentAsync(access.CampaignId),
             Objects = objects == null ? null : await objects.GetDocumentAsync(access.CampaignId),
@@ -149,6 +155,7 @@ public class CampaignExportService(
             .Concat(bundle.Notes.Select(d => d.Id))
             .Concat(bundle.Regions.Select(d => d.Id))
             .Concat(bundle.Homebrew.Select(d => d.Id))
+            .Concat(bundle.Maps.Select(d => d.Id))
             .Concat(bundle.Wiki.Select(d => d.Id))
             .Concat(bundle.PreparedEncounters.Select(d => d.Id))
             .Where(id => !string.IsNullOrEmpty(id))
@@ -254,6 +261,15 @@ public class CampaignExportService(
         {
             region.Locations.ForEach(l => l.HasArt = false);
             await regions.SaveAsync(region, dmAccess);
+        }
+
+        // After the regions, which their places are in.
+        if (maps != null)
+        {
+            foreach (var map in bundle.Maps.Where(m => m.CampaignId == campaign.Id && guard.MayWrite<MapDocument>(m.Id)))
+            {
+                await maps.RestoreAsync(map, dmAccess);
+            }
         }
 
         foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id && guard.MayWrite<HomebrewEntryDocument>(h.Id)))

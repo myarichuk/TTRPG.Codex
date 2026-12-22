@@ -6,22 +6,33 @@ using Raven.Client.Documents.Session;
 
 namespace Codex.Persistence;
 
-/// <summary>What a backup wrote. <paramref name="Campaigns"/> counts the campaigns written whole; the others are in <paramref name="Failures"/>.</summary>
-public sealed record BackupResult(string Folder, int Campaigns, int Images, int Users, IReadOnlyList<BackupFailure> Failures);
+/// <summary>What a backup wrote. <paramref name="Campaigns"/> counts the campaigns written whole; the others are in <paramref name="Failures"/>
+/// or, when there was nothing to write, in <paramref name="Skipped"/>.</summary>
+public sealed record BackupResult(string Folder, int Campaigns, int Images, int Users, IReadOnlyList<BackupFailure> Failures, IReadOnlyList<BackupSkip> Skipped);
 
-/// <summary>A campaign a backup could not write, or only in part.</summary>
+/// <summary>A campaign a backup left out because the export has nothing to give for it, and why. Not a failure: trying again changes nothing.</summary>
+public sealed record BackupSkip(string CampaignId, string CampaignName, string Reason);
+
+/// <summary>A campaign (or, with no <paramref name="CampaignId"/>, the vaults named) a backup could not write, or only in part.</summary>
 public sealed record BackupFailure(string CampaignId, string CampaignName, Exception Error);
 
 /// <summary>
 /// The backup the app makes itself (D11). RavenDB's own periodic backup needs a licence the free one is not, so every day
 /// the server writes each campaign as the same bundle "Export campaign" makes (with its images beside it, and the players'
-/// journals, which an export leaves out), and the accounts, into <c>Backups/&lt;time&gt;/</c>:
+/// journals, which an export leaves out), the players' vaults, the server's settings and the accounts, into <c>Backups/&lt;time&gt;/</c>:
 /// <code>
-/// backup.json                              when, and what is in it
+/// backup.json                              when, what is in it and what is not
 /// users.json                               accounts and their AI settings; never an API key
+/// server-settings.json                     the admin's settings; they hold no secret
+/// vaults/&lt;user&gt;/vault.json                 a player's vault characters, for the Vault page's import (vault-2.json, ... past its limit)
+/// vaults/&lt;user&gt;/images/&lt;document&gt;/&lt;name&gt;.&lt;ext&gt;
 /// campaigns/&lt;id&gt;/campaign.json            restore with Settings → "restore it as a new campaign"
 /// campaigns/&lt;id&gt;/journals.json
 /// campaigns/&lt;id&gt;/book-drafts.json         the GM's edited book (drafts and chapters), which an export leaves out
+/// campaigns/&lt;id&gt;/book-art.json            which slot of the book each of its pictures is for; the pictures are under images/
+/// campaigns/&lt;id&gt;/book-themes.json
+/// campaigns/&lt;id&gt;/world-chats.json         each GM's own world-builder chats
+/// campaigns/&lt;id&gt;/character-requests.json  characters waiting for a GM to let them in
 /// campaigns/&lt;id&gt;/images/&lt;document&gt;/&lt;name&gt;.&lt;ext&gt;
 /// </code>
 /// A backup is written under a ".partial" name and renamed when complete, so a folder with the final name is whole. One campaign
@@ -34,6 +45,31 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
     private const string Partial = ".partial";
     private const string Incomplete = ".incomplete";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    // Written into backup.json, for whoever has only the folder.
+    private static readonly string[] Covers =
+    [
+        "campaigns: characters, sessions, encounters, lore, notes, places, maps, homebrew, wiki, templates, clocks and tables, prepared encounters, set-aside issues",
+        "their pictures: covers, portraits, places, maps, homebrew, wiki and book pictures",
+        "players' journals, book drafts, book themes, which slot each book picture is for, world-builder chats, waiting character requests",
+        "players' vault characters",
+        "accounts with their password hashes and AI settings, and the server's settings"
+    ];
+
+    private static readonly string[] NotCovered =
+    [
+        "AI keys (each account enters its own again) and the key ring they are encrypted with",
+        "copies of the web files a book or theme stylesheet names (fetched again from their addresses)",
+        "what the book's AI help has cost, and the admin log",
+        "campaigns named under Skipped or Failed"
+    ];
+
+    private static readonly string[] Notes =
+    [
+        "campaign.json: in any campaign's Settings, tick \"restore it as a new campaign\" and merge it. Its maps come back without their pictures.",
+        "vault.json: import it on the Vault page, signed in as its owner.",
+        "Nothing restores the other files or the pictures: they are here to copy from by hand."
+    ];
 
     public async Task<BackupResult> WriteAsync(string root, DateTime utcNow, CancellationToken ct = default)
     {
@@ -48,6 +84,7 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         Directory.CreateDirectory(working);
         int campaignCount = 0, imageCount = 0;
         var failures = new List<BackupFailure>();
+        var skipped = new List<BackupSkip>();
         foreach (var campaign in await campaigns.GetAllAsync())
         {
             ct.ThrowIfCancellationRequested();
@@ -55,6 +92,9 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
             {
                 if (await WriteCampaignAsync(campaign, working, ct) is not { } images)
                 {
+                    skipped.Add(new BackupSkip(campaign.Id, campaign.Name, await campaigns.GetAsync(campaign.Id) == null
+                        ? "It was deleted while the backup ran."
+                        : "It has no owner who is a GM of it, so there is no one to export it for."));
                     continue;
                 }
 
@@ -67,9 +107,15 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
             }
         }
 
+        var vaults = await WriteVaultsAsync(working, utcNow, failures, ct);
+        imageCount += vaults.Images;
+        if (await ServerSettingsAsync() is { } settings) await WriteJsonAsync(Path.Combine(working, "server-settings.json"), settings, ct);
+
         var users = await UsersAsync();
         await WriteJsonAsync(Path.Combine(working, "users.json"), users, ct);
         await WriteJsonAsync(Path.Combine(working, "backup.json"), new { WrittenAt = utcNow, Campaigns = campaignCount, Images = imageCount, Users = users.Count,
+            VaultCharacters = vaults.Characters, Covers, NotCovered, Notes,
+            Skipped = skipped,
             Failed = failures.Select(f => new { f.CampaignId, f.CampaignName, Error = f.Error.Message }) }, ct);
 
         if (failures.Count > 0)
@@ -78,7 +124,7 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         }
 
         Directory.Move(working, final);
-        return new BackupResult(final, campaignCount, imageCount, users.Count, failures);
+        return new BackupResult(final, campaignCount, imageCount, users.Count, failures, skipped);
     }
 
     /// <summary>Writes one campaign's folder; returns how many images it holds, or null when there is nothing to write.</summary>
@@ -95,11 +141,13 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         await File.WriteAllTextAsync(Path.Combine(folder, "campaign.json"), CampaignExportService.Serialize(bundle), ct);
         await WriteJsonAsync(Path.Combine(folder, "journals.json"), await JournalsAsync(campaign.Id), ct);
         await WriteJsonAsync(Path.Combine(folder, "book-drafts.json"), await BookDraftsAsync(campaign.Id), ct);
+        await WriteBookAndRequestsAsync(campaign.Id, folder, ct);
 
         var owners = new[] { campaign.Id }
             .Concat(bundle.Actors.Select(a => a.Id))
             .Concat(bundle.Homebrew.Select(h => h.Id))
             .Concat(bundle.Regions.Select(r => r.Id))
+            .Concat(bundle.Maps.Select(m => m.Id))
             .Concat(bundle.Wiki.Select(p => p.Id))
             // The GM's book pictures cost money to draw; the export leaves them out, the backup keeps them.
             .Append(BookArtDocument.IdFor(campaign.Id));
@@ -110,6 +158,83 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         }
 
         return images;
+    }
+
+    /// <summary>What a campaign holds that its export leaves out and no other file here has: the book's picture record and themes, the world-builder
+    /// chats and the characters waiting to join.</summary>
+    private async Task WriteBookAndRequestsAsync(string campaignId, string folder, CancellationToken ct)
+    {
+        using var session = db.Store.OpenAsyncSession();
+        if (await session.LoadAsync<BookArtDocument>(BookArtDocument.IdFor(campaignId), ct) is { } art) await WriteJsonAsync(Path.Combine(folder, "book-art.json"), art, ct);
+
+        // The documents holding a theme's web copies share its prefix; a theme's id ends in its key.
+        var themes = (await session.Advanced.LoadStartingWithAsync<BookThemeDocument>(BookThemeDocument.PrefixFor(campaignId), pageSize: 1024, token: ct))
+            .Where(t => BookThemeDocument.IsKey(t.Key)).ToList();
+        await WriteJsonAsync(Path.Combine(folder, "book-themes.json"), themes, ct);
+
+        var chats = await session.Query<WorldChatDocument, WorldChatsByOwnerIndex>()
+            .Customize(x => x.WaitForNonStaleResults())
+            .Where(c => c.CampaignId == campaignId)
+            .ToListAsync(ct);
+        await WriteJsonAsync(Path.Combine(folder, "world-chats.json"), chats, ct);
+
+        var requests = await session.Query<CharacterRequestDocument, CharacterRequestsByCampaignIndex>()
+            .Customize(x => x.WaitForNonStaleResults())
+            .Where(r => r.CampaignId == campaignId)
+            .ToListAsync(ct);
+        await WriteJsonAsync(Path.Combine(folder, "character-requests.json"), requests, ct);
+    }
+
+    /// <summary>Every player's vault, in the format the Vault page imports, in files no longer than one import takes. One that fails is named
+    /// among <paramref name="failures"/> and does not stop the others.</summary>
+    private async Task<(int Characters, int Images)> WriteVaultsAsync(string working, DateTime utcNow, List<BackupFailure> failures, CancellationToken ct)
+    {
+        int characterCount = 0, imageCount = 0;
+        try
+        {
+            List<ActorDocument> all;
+            using (var session = db.Store.OpenAsyncSession())
+            {
+                all = await session.Query<ActorDocument, ActorsByCampaignIndex>()
+                    .Customize(x => x.WaitForNonStaleResults())
+                    .Where(a => a.CampaignId == string.Empty)
+                    .ToListAsync(ct);
+            }
+
+            foreach (var vault in all.Where(a => !string.IsNullOrEmpty(a.OwnerUserId)).GroupBy(a => a.OwnerUserId!, StringComparer.Ordinal))
+            {
+                try
+                {
+                    var folder = Path.Combine(working, "vaults", Safe(vault.Key));
+                    Directory.CreateDirectory(folder);
+                    var file = 0;
+                    foreach (var characters in vault.OrderBy(a => a.CreatedAt).ThenBy(a => a.Id, StringComparer.Ordinal).Chunk(PersonalExport.MaxImported))
+                    {
+                        file++;
+                        await WriteJsonAsync(Path.Combine(folder, file == 1 ? "vault.json" : $"vault-{file}.json"),
+                            new VaultBundle { ExportedAt = utcNow, Characters = characters.ToList() }, ct);
+                        characterCount += characters.Length;
+                        foreach (var character in characters) imageCount += await WriteImagesAsync(character.Id, Path.Combine(folder, "images", Safe(character.Id)), ct);
+                    }
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested)
+                {
+                    failures.Add(new BackupFailure(string.Empty, "vault of " + vault.Key, ex));
+                }
+            }
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            failures.Add(new BackupFailure(string.Empty, "all vaults", ex));
+        }
+
+        return (characterCount, imageCount);
+    }
+
+    private async Task<ServerSettingsDocument?> ServerSettingsAsync()
+    {
+        using var session = db.Store.OpenAsyncSession();
+        return await session.LoadAsync<ServerSettingsDocument>(ServerSettingsDocument.DocumentId);
     }
 
     /// <summary>When the newest complete backup under <paramref name="root"/> was written; null when there is none.</summary>

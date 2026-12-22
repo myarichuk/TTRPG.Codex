@@ -96,6 +96,7 @@ public sealed class PersonalExport(RavenDbService db, ICampaignRepository campai
                 .Concat(bundle.Actors.Select(a => a.Id))
                 .Concat(bundle.Homebrew.Select(h => h.Id))
                 .Concat(bundle.Regions.Select(r => r.Id))
+                .Concat(bundle.Maps.Select(m => m.Id))
                 .Concat(bundle.Wiki.Select(p => p.Id));
             foreach (var owner in owners.Where(id => !string.IsNullOrEmpty(id)))
             {

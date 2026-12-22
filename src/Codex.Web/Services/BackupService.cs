@@ -73,6 +73,11 @@ public sealed class BackupService(JsonBackups backups, BackupStatus status, ILog
         {
             var result = await backups.WriteAsync(status.Folder, utcNow, ct);
             JsonBackups.Prune(status.Folder, status.Keep);
+            foreach (var skip in result.Skipped)
+            {
+                logger.LogWarning("Campaign {Campaign} ({CampaignId}) is not in the backup: {Reason}", skip.CampaignName, skip.CampaignId, skip.Reason);
+            }
+
             if (result.Failures.Count > 0)
             {
                 foreach (var failure in result.Failures)
