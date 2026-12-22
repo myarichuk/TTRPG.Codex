@@ -133,12 +133,19 @@ export async function open(host, frame, book, dotnet, labels) {
   state.assisting = assisting;
   state.direction = direction;
 
-  // The frame is sandboxed with no script; allow-same-origin only so this page can draw into it and measure what it drew.
-  frame.srcdoc = book.shell;
-  await new Promise(r => frame.addEventListener('load', r, { once: true }));
+  // The editor can be typed in from here on, so the server gets its id now and not once the pages are drawn: until then it had the id of the editor before
+  // this one, and what was typed meanwhile was not saved.
+  drawFirst(state, book).catch(e => console.error(e));
+  return id;
+}
+
+// The pages drawn for the first time: the shell in the frame, the edition's pictures, then the chapters.
+async function drawFirst(state, book) {
+  const { id, frame, dotnet } = state;
+  if (!await loadShell(frame, book.shell)) return;
   try {
     const answer = await fetch(book.artUrl, { credentials: 'same-origin', cache: 'no-store' });
-    if (answer.ok) {
+    if (answer.ok && editors.has(id)) {
       // The pictures by slot, and the ones the book leaves out (the Problems tab names them).
       const got = await answer.json();
       state.art = got.art || {};
@@ -147,11 +154,26 @@ export async function open(host, frame, book, dotnet, labels) {
   } catch {
     // No pictures in the preview; the book still draws, with empty boxes where they go.
   }
+  if (!editors.has(id)) return;
   listen(state);
+  // The Theme tab reads its sheet from the frame, which held the theme before until now.
+  if (state.mode === 'theme') load(state, text(state));
   for (const c of state.chapters) reportOutline(state, c.section);
   await preview(id);
-  scrollTo(state, state.current);
-  return id;
+  if (editors.has(id)) scrollTo(state, state.current);
+}
+
+let shells = 0;
+
+/** Puts the shell in the frame and waits until it is there: false when another was put in meanwhile. A "load" can be another page's: the empty one a new frame
+ * starts with (Firefox), or the shell put in just before this one. The frame is sandboxed with no script; allow-same-origin only so this page can draw into
+ * it and measure what it drew. */
+async function loadShell(frame, shell) {
+  const mark = frame.dataset.shell = String(++shells);
+  frame.srcdoc = shell.replace('id="brew"', `id="brew" data-shell="${mark}"`);
+  do await new Promise(r => frame.addEventListener('load', r, { once: true }));
+  while (frame.dataset.shell === mark && frame.contentDocument?.getElementById('brew')?.dataset.shell !== mark);
+  return frame.dataset.shell === mark;
 }
 
 // The chapters as the preview draws them: during a review, the chapter with only the changes accepted so far.
@@ -479,8 +501,7 @@ async function preview(id) {
  * The frame is sandboxed with no script, as the editor's is; this page draws into it.
  */
 export async function sample(frame, shell, markdown) {
-  frame.srcdoc = shell;
-  await new Promise(r => frame.addEventListener('load', r, { once: true }));
+  if (!await loadShell(frame, shell)) return 0;
   const doc = frame.contentDocument;
   const root = doc && doc.getElementById('brew');
   if (!root) return 0;

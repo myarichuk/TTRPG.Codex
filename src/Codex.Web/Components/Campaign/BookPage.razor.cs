@@ -267,7 +267,7 @@ public partial class BookPage : IAsyncDisposable
             module ??= await JS.InvokeAsync<IJSObjectReference>("import", "/" + Assets["lib/book/book-editor.js"]);
             self ??= DotNetObjectReference.Create(this);
             if (editorId != null) await module.InvokeVoidAsync("close", editorId);
-            // Opening waits for the preview to draw; another opening may start meanwhile (a theme picked twice quickly). Only the last one's
+            // The preview is drawn after this returns. Another opening may start meanwhile (a theme picked twice quickly). Only the last one's
             // editor is kept: the script closes an earlier one when the next starts, and an earlier one that ends last is not taken.
             var opening = ++openings;
             var asked = current;

@@ -99,6 +99,9 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
             new Codex.Web.TestSeedActor { Id = "bde-long-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Long", Biography = Story(130), Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await context.CloseAsync();
         await using var fresh = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        // Firefox may say "load" for the empty page a frame starts with, before the book's shell is in it. Here every engine does.
+        await fresh.AddInitScriptAsync(@"const shell = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
+            Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', { ...shell, set(value) { shell.set.call(this, value); queueMicrotask(() => this.dispatchEvent(new Event('load'))); } });");
         dm = await SignInAsync(fresh);
         await OpenAsync(dm, campaignId);
         preview = dm.FrameLocator("[data-testid=book-draft-preview]");
@@ -120,6 +123,8 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both).
         foreach (var theme in new[] { "ashen-vellum", "plain", "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        // From here on the pictures are slow, so the pages are drawn long after the editor is there: what is typed meanwhile is saved all the same.
+        await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
         await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
         await dm.WaitForTimeoutAsync(1500);
@@ -133,6 +138,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.Locator("[data-testid=book-draft-chapter][data-section=cast] .book-draft-badge-edited")).ToBeVisibleAsync();
         await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
+        await dm.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
         await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
