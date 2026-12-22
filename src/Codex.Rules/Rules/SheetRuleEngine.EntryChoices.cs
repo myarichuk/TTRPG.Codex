@@ -118,13 +118,23 @@ public sealed partial class SheetRuleEngine
         var held = choice.FromList == null
             ? null
             : RawList(sheet, choice.FromList).Select(raw => ParsePick(raw).Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var views = ChoiceViews(feature, sheet);
         return resolver.Candidates(list.TargetEntityType)
             .Where(c => held == null || held.Contains(c.Id))
-            .Where(c => (choice.Where ?? Array.Empty<RuleCondition>()).All(w => Holds(w, c, feature.View, picked)))
+            .Where(c => views.Any(view => (choice.Where ?? Array.Empty<RuleCondition>()).All(w => Holds(w, c, view, picked))))
             .DistinctBy(c => c.Id, StringComparer.OrdinalIgnoreCase)
             .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(c => new ChoiceOption(c.Id, c.Name, ShortText(c.Description)))
             .ToList();
+    }
+
+    /// <summary>The sheets a choice's conditions are judged on, any one of which is enough: a class's or subclass's own feature is that class's alone, while a
+    /// feature from elsewhere (a feat, a talent, a species) belongs to the character, so every class counts, as it does for the lists themselves.</summary>
+    private IReadOnlyList<IReadOnlyDictionary<string, object>> ChoiceViews(ActiveFeature feature, IReadOnlyDictionary<string, object> sheet)
+    {
+        if (Rules?.Multiclass is not { } multiclass) return new[] { feature.View };
+        bool Is(string? field) => field != null && system.ActorFields.FirstOrDefault(f => f.Key == field)?.TargetEntityType is { } type && type.Equals(feature.Source.Type, StringComparison.OrdinalIgnoreCase);
+        return Is(multiclass.ClassField) || Is(multiclass.SubclassField) ? new[] { feature.View } : ClassViews(sheet, new List<ClassLevel>());
     }
 
     /// <summary>The first line of an entry's text without its markdown, cut short: what an option says about itself in a long list.</summary>

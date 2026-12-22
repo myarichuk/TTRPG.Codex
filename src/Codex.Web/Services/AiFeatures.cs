@@ -555,7 +555,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
     /// <summary>Whether an entry can be written for a field or a list: its type is one the system describes, and every rule on it is
     /// one the writer can be made to meet (<see cref="EntryRequirements"/>).</summary>
     private static bool CanPropose(SystemDefinition system, IEntryResolver entries, string entityType, IReadOnlyList<RuleCondition> where, IReadOnlyDictionary<string, object> sheet) =>
-        system.FindType(entityType) != null && EntryRequirements.For(where, system, entries, new SheetRuleEngine(system, entries), sheet) != null;
+        system.FindType(entityType) != null && EntryRequirements.For(where, system, entries, new SheetRuleEngine(system, entries), sheet, entityType) != null;
 
     /// <summary>Whether the first class has reached the level a subclass is chosen at, for the field the rules call the subclass.</summary>
     private static bool SubclassDue(MulticlassRules? multiclass, string field, SheetEvaluation evaluation) =>
@@ -575,7 +575,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         var engine = new SheetRuleEngine(system, known);
         var sheet = SheetOf(draft, campaign, system, engine);
         var type = system.FindType(entityType);
-        if (type == null || EntryRequirements.For(where, system, known, engine, sheet) is not { } required) return false;
+        if (type == null || EntryRequirements.For(where, system, known, engine, sheet, entityType) is not { } required) return false;
 
         var settled = required.Properties;
         var specs = type.EditorFields()

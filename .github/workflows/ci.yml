@@ -67,6 +67,9 @@ jobs:
           if [ -n "$(git status --porcelain -- content/systems/fitd-srd/packs/srd-fitd-2017)" ]; then git status --short -- content/systems/fitd-srd/packs/srd-fitd-2017; echo "::error::content/systems/fitd-srd/packs/srd-fitd-2017 is out of date - rerun the importer and commit"; exit 1; fi
           dotnet run --project tools/Codex.SystemCheck -c Release --no-build -- content/systems/fitd-srd --quiet
 
+      - name: Check the Black Flag Reference Document system
+        run: dotnet run --project tools/Codex.SystemCheck -c Release --no-build -- content/systems/bfrd --quiet
+
       # WebKit (Safari's engine) and Firefox: the book editor's preview is drawn by the GM's own browser (BookDraftEnginesE2ETests).
       - name: Install Playwright browsers
         run: pwsh tests/Codex.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium webkit firefox

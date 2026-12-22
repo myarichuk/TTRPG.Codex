@@ -1,0 +1,11 @@
+id: polyglot
+type: talent
+name: Polyglot
+description: |-
+  You have studied language extensively. You can communicate in multiple languages and puzzle out critical information from languages you don’t know. When you select this talent, you gain these benefits:
+
+  - Learn three languages of your choice.
+  - When you converse with a creature in a language you both know (other than Common) you have advantage on a single CHA ability check made to influence or interact with that creature. Once you use this feature, you can’t do so again until you finish a long rest.
+  - When you make an ability check related to understanding the meaning of a verbal or written language you don’t know, you can add your PB to the result. If you have proficiency in a relevant skill or tool, double your PB for the roll.
+properties:
+  category: technical

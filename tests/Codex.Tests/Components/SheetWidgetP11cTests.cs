@@ -67,7 +67,7 @@ public class SheetWidgetP11cTests : ComponentTestBase
     [Fact]
     public void TheGenericMembersWidget_HasItsOwnHeading_AndDrawsNothingWhileNothingLinks()
     {
-        var generic = Assert.Single(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "hero" })).Widgets.Single(w => w.Widget == "members");
+        var generic = Assert.Single(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "hero" }), s => s.Section == SheetLayout.GenericSection).Widgets.Single(w => w.Widget == "members");
 
         var empty = Draw(generic, "hero", new[] { Actor("p3", "Elsewhere", new() { ["kind"] = "pet", ["link__owner"] = "hero-2" }) });
         Assert.Empty(empty.FindAll(Id("widget-members")));
@@ -92,7 +92,7 @@ public class SheetWidgetP11cTests : ComponentTestBase
     [Fact]
     public void TheGenericSheetsMembersWidget_ListsThePetsLinkedToTheHero()
     {
-        var generic = Assert.Single(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "hero" })).Widgets.Single(w => w.Widget == "members");
+        var generic = Assert.Single(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "hero" }), s => s.Section == SheetLayout.GenericSection).Widgets.Single(w => w.Widget == "members");
         var cut = Draw(generic, "hero", new[]
         {
             Actor("p2", "Zed", new() { ["kind"] = "pet", ["link__owner"] = "hero-1" }),
