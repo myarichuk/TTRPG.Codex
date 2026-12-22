@@ -212,6 +212,62 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
             "the tab bar is drawn over the open notes drawer");
     }
 
+    [Fact]
+    public async Task APlayersOwnCard_OnAPhone_ComesBeforeTheOrder_AndARowShowsHitPointsOnce()
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Player");
+        await using var _ = context;
+
+        const string password = "Correct-Horse-2";
+        var playerId = "phone-player-" + Guid.NewGuid();
+        await _app.SeedUserAsync(playerId, "p_" + playerId, password, "Player");
+        await using var playerContext = await _app.Browser.NewContextAsync(new()
+        {
+            BaseURL = _app.BaseUrl,
+            ViewportSize = new ViewportSize { Width = PhoneWidth, Height = PhoneHeight },
+        });
+        var player = await playerContext.NewPageAsync();
+        await E2EHelpers.LoginAsync(player, "p_" + playerId, password);
+        await E2EHelpers.JoinAsync(player, await E2EHelpers.ReadInviteLinkAsync(page, campaignId));
+
+        var ariaId = "phone-aria-" + Guid.NewGuid();
+        var orcId = "phone-orc-" + Guid.NewGuid();
+        await _app.SeedActorsAsync(new[]
+        {
+            new TestSeedActor { Id = ariaId, CampaignId = campaignId, Name = "Aria", Kind = ActorKind.PlayerCharacter, OwnerUserId = playerId, Visibility = ActorVisibility.Known, Hp = 8, HpMax = 12 },
+            new TestSeedActor { Id = orcId, CampaignId = campaignId, Name = "Orc", Kind = ActorKind.Monster, Visibility = ActorVisibility.Known, Hp = 15, HpMax = 15 }
+        });
+
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "table");
+        await page.GetByTestId("start-table").ClickAsync();
+        await page.GetByTestId("initiative-header").WaitForAsync();
+        await SetInitiativeAsync(page, "Orc", 15);
+        await SetInitiativeAsync(page, "Aria", 10);
+
+        await E2EHelpers.GoToSectionAsync(player, campaignId, "table");
+        var row = player.Locator($"[data-testid='participant-row'][data-actor-id='{ariaId}']");
+        await Assertions.Expect(row).ToBeVisibleAsync();
+        // One card, above the order and on the first screen; the orc's stays below the order.
+        var own = player.GetByTestId("own-cards").GetByTestId("table-card");
+        await Assertions.Expect(own).ToHaveCountAsync(1);
+        await Assertions.Expect(own).ToHaveAttributeAsync("data-actor-id", ariaId);
+        await Assertions.Expect(player.Locator($"[data-testid='table-card'][data-actor-id='{ariaId}']")).ToHaveCountAsync(1);
+        await Assertions.Expect(player.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveAttributeAsync("data-actor-id", orcId);
+        await AssertOnTopInViewAsync(own, "The player's own card");
+        await SettleAsync(player.GetByTestId("initiative-panel"));
+        var ownBox = await own.BoundingBoxAsync();
+        var orderBox = await player.GetByTestId("initiative-panel").BoundingBoxAsync();
+        Assert.True(ownBox!.Y + ownBox.Height <= orderBox!.Y, "the player's own card is not above the order");
+
+        // The numbers are on the badge; the bar has none of its own.
+        await Assertions.Expect(row.GetByTestId("hp-badge")).ToHaveTextAsync("8/12 HP");
+        await Assertions.Expect(row.GetByRole(AriaRole.Progressbar)).ToHaveTextAsync("");
+
+        // The GM's page opens on the order they run.
+        await Assertions.Expect(page.GetByTestId("own-cards")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveCountAsync(2);
+    }
+
     private static async Task SetInitiativeAsync(IPage dm, string actorName, int roll)
     {
         // Outside an encounter the order is a bar; the GM opens it to add the first creature.

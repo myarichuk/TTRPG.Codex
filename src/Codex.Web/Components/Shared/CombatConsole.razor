@@ -63,6 +63,19 @@ else
     <div class="row g-3">
         <div class="col-lg-8">
             @{
+                // A player's own characters come before the order: on a phone it is longer than the screen. The GM's page opens on the order they run.
+                var cards = CardActors(encounter);
+                var ownCards = Access.IsDm ? new List<ActorDocument>() : cards.Where(IsOwnCard).ToList();
+            }
+            @if (ownCards.Count > 0)
+            {
+                <section class="own-cards" aria-labelledby="own-cards-heading" data-testid="own-cards">
+                    <h3 id="own-cards-heading" class="visually-hidden">@L["Combat.Card.OwnHeading"]</h3>
+                    @CardGrid(ownCards)
+                </section>
+            }
+
+            @{
                 // Outside an encounter the order is one line: the cards below are the table. The GM opens it to start one.
                 var inEncounter = encounter is { Participants.Count: > 0 };
                 var orderOpen = inEncounter || startingEncounter;
@@ -161,24 +174,11 @@ else
                 }
             </section>
 
-            @{
-                var cards = CardActors(encounter);
-            }
-            @if (cards.Count > 0)
+            @if (cards.Count > ownCards.Count)
             {
                 <section aria-labelledby="table-cards-heading" data-testid="table-cards">
                     <h3 id="table-cards-heading" class="visually-hidden">@L["Combat.Card.Heading"]</h3>
-                    <div class="table-cards">
-                        @foreach (var actor in cards)
-                        {
-                            var actorId = actor.Id;
-                            var full = CanSeeExact(actorId);
-                            <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
-                                       Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
-                                       Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
-                                       CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
-                        }
-                    </div>
+                    @CardGrid(cards.Except(ownCards))
                 </section>
             }
         </div>
@@ -588,11 +588,28 @@ else
         var inOrder = encounter?.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
         return Actors
             .Where(a => !a.Retired && (a.Kind == ActorKind.PlayerCharacter || inOrder.Contains(a.Id)))
-            .OrderByDescending(a => a.Kind == ActorKind.PlayerCharacter && a.OwnerUserId == CurrentUserId)
+            .OrderByDescending(IsOwnCard)
             .ThenBy(a => a.Kind != ActorKind.PlayerCharacter)
             .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
+
+    private bool IsOwnCard(ActorDocument actor) => actor.Kind == ActorKind.PlayerCharacter && actor.OwnerUserId == CurrentUserId;
+
+    private RenderFragment CardGrid(IEnumerable<ActorDocument> actors) => __builder =>
+    {
+        <div class="table-cards">
+            @foreach (var actor in actors)
+            {
+                var actorId = actor.Id;
+                var full = CanSeeExact(actorId);
+                <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
+                           Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
+                           Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
+                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
+            }
+        </div>
+    };
 
     private bool IsCardOpen(ActorDocument actor) => (actor.Kind == ActorKind.PlayerCharacter) != toggledCards.Contains(actor.Id);
 

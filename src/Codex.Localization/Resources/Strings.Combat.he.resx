@@ -344,6 +344,7 @@
   <data name="Combat.StartEncounter" xml:space="preserve"><value>התחלת מפגש קרב</value></data>
   <data name="Combat.NoEncounterHint" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי להטיל יוזמה; הכרטיסים למטה פועלים בכל מקרה.</value></data>
   <data name="Combat.Card.Heading" xml:space="preserve"><value>דמויות ויצורים</value></data>
+  <data name="Combat.Card.OwnHeading" xml:space="preserve"><value>הדמויות שלכם</value></data>
   <data name="Combat.Card.Show" xml:space="preserve"><value>הצגת פרטים נוספים: {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>הסתרת פרטים: {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>בשימוש:</value></data>
