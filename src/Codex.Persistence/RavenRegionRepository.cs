@@ -93,18 +93,14 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        if (region == null || region.CampaignId != access.CampaignId)
+        return await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, async (session, region) =>
         {
-            return false;
-        }
-
-        region.Name = name.Trim();
-        region.UpdatedAt = DateTime.UtcNow;
-        await ForgetRemovedArtAsync(session, region);
-        await session.SaveChangesAsync();
-        return true;
+            if (region.CampaignId != access.CampaignId) return false;
+            region.Name = name.Trim();
+            region.UpdatedAt = DateTime.UtcNow;
+            await ForgetRemovedArtAsync(session, region);
+            return true;
+        });
     }
 
     public async Task<bool> SetKindAsync(string regionId, RegionKind kind, CampaignAccess access)
@@ -117,17 +113,13 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        if (region == null || region.CampaignId != access.CampaignId)
+        return await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, (_, region) =>
         {
-            return false;
-        }
-
-        region.Kind = kind;
-        region.UpdatedAt = DateTime.UtcNow;
-        await session.SaveChangesAsync();
-        return true;
+            if (region.CampaignId != access.CampaignId) return Task.FromResult(false);
+            region.Kind = kind;
+            region.UpdatedAt = DateTime.UtcNow;
+            return Task.FromResult(true);
+        });
     }
 
     public async Task<bool> UpsertLocationAsync(string regionId, LocationDocument location, CampaignAccess access)
@@ -140,27 +132,23 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        if (region == null || region.CampaignId != access.CampaignId)
+        return await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, async (session, region) =>
         {
-            return false;
-        }
+            if (region.CampaignId != access.CampaignId) return false;
+            var index = region.Locations.FindIndex(l => l.Id == location.Id);
+            if (index >= 0)
+            {
+                region.Locations[index] = location;
+            }
+            else
+            {
+                region.Locations.Add(location);
+            }
 
-        var index = region.Locations.FindIndex(l => l.Id == location.Id);
-        if (index >= 0)
-        {
-            region.Locations[index] = location;
-        }
-        else
-        {
-            region.Locations.Add(location);
-        }
-
-        region.UpdatedAt = DateTime.UtcNow;
-        await ForgetRemovedArtAsync(session, region);
-        await session.SaveChangesAsync();
-        return true;
+            region.UpdatedAt = DateTime.UtcNow;
+            await ForgetRemovedArtAsync(session, region);
+            return true;
+        });
     }
 
     public async Task<bool> PatchPlacedHazardAsync(string campaignId, string regionId, string locationId, Func<PlacedHazard, PlacedHazard?> change)
@@ -253,18 +241,14 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        var location = region?.Locations.FirstOrDefault(l => l.Id == locationId);
-        if (region == null || region.CampaignId != access.CampaignId || location == null)
+        return await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, (_, region) =>
         {
-            return false;
-        }
-
-        location.Visibility = visibility;
-        region.UpdatedAt = DateTime.UtcNow;
-        await session.SaveChangesAsync();
-        return true;
+            var location = region.Locations.FirstOrDefault(l => l.Id == locationId);
+            if (region.CampaignId != access.CampaignId || location == null) return Task.FromResult(false);
+            location.Visibility = visibility;
+            region.UpdatedAt = DateTime.UtcNow;
+            return Task.FromResult(true);
+        });
     }
 
     public async Task<RemovedLocation?> RemoveLocationAsync(string regionId, string locationId, CampaignAccess access)
@@ -277,27 +261,27 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return null;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        var location = region?.Locations.FirstOrDefault(l => l.Id == locationId);
-        if (region == null || region.CampaignId != access.CampaignId || location == null)
+        RemovedLocation? removed = null;
+        var saved = await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, async (session, region) =>
         {
-            return null;
-        }
+            var location = region.Locations.FirstOrDefault(l => l.Id == locationId);
+            if (region.CampaignId != access.CampaignId || location == null) return false;
 
-        var moved = new List<string>();
-        foreach (var child in region.Locations.Where(l => l.ParentId == locationId))
-        {
-            child.ParentId = location.ParentId;
-            moved.Add(child.Id);
-        }
+            var moved = new List<string>();
+            foreach (var child in region.Locations.Where(l => l.ParentId == locationId))
+            {
+                child.ParentId = location.ParentId;
+                moved.Add(child.Id);
+            }
 
-        region.Locations.Remove(location);
-        region.UpdatedAt = DateTime.UtcNow;
-        await ForgetRemovedArtAsync(session, region);
-        if (location.HasArt) region.RemovedArt[location.Id] = DateTime.UtcNow;
-        await session.SaveChangesAsync();
-        return new RemovedLocation(location, moved);
+            region.Locations.Remove(location);
+            region.UpdatedAt = DateTime.UtcNow;
+            await ForgetRemovedArtAsync(session, region);
+            if (location.HasArt) region.RemovedArt[location.Id] = DateTime.UtcNow;
+            removed = new RemovedLocation(location, moved);
+            return true;
+        });
+        return saved ? removed : null;
     }
 
     public async Task<bool> MoveLocationAsync(string fromRegionId, string toRegionId, string locationId, string? newParentId, CampaignAccess access)
@@ -391,29 +375,25 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var region = await session.LoadAsync<RegionDocument>(regionId);
-        if (region == null || region.CampaignId != access.CampaignId || region.Locations.Any(l => l.Id == removed.Location.Id))
+        return await RavenUpdate.RunAsync<RegionDocument>(dbService, regionId, (_, region) =>
         {
-            return false;
-        }
+            if (region.CampaignId != access.CampaignId || region.Locations.Any(l => l.Id == removed.Location.Id)) return Task.FromResult(false);
 
-        // Art dropped since (an undo can't come this late, but a stale copy of the toast's action could) is gone for good.
-        if (!region.RemovedArt.Remove(removed.Location.Id) && removed.Location.HasArt)
-        {
-            removed.Location.HasArt = false;
-        }
+            // Art dropped since (an undo can't come this late, but a stale copy of the toast's action could) is gone for good.
+            if (!region.RemovedArt.Remove(removed.Location.Id) && removed.Location.HasArt)
+            {
+                removed.Location.HasArt = false;
+            }
 
-        region.Locations.Add(removed.Location);
-        foreach (var child in region.Locations.Where(l => removed.MovedIds.Contains(l.Id) && l.ParentId == removed.Location.ParentId))
-        {
-            child.ParentId = removed.Location.Id;
-        }
+            region.Locations.Add(removed.Location);
+            foreach (var child in region.Locations.Where(l => removed.MovedIds.Contains(l.Id) && l.ParentId == removed.Location.ParentId))
+            {
+                child.ParentId = removed.Location.Id;
+            }
 
-
-        region.UpdatedAt = DateTime.UtcNow;
-        await session.SaveChangesAsync();
-        return true;
+            region.UpdatedAt = DateTime.UtcNow;
+            return Task.FromResult(true);
+        });
     }
 
     public async Task<bool> DeleteAsync(string regionId, CampaignAccess access)
