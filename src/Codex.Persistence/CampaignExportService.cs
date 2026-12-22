@@ -70,6 +70,10 @@ public class CampaignExportService(
     IPreparedEncounterRepository? preparedEncounters = null,
     IMapRepository? maps = null)
 {
+    /// <summary>The most documents one file brings in, all kinds together: each is a write of its own, so a file of tiny ones could keep the server
+    /// busy for hours. Far more than any campaign has.</summary>
+    public const int MaxDocuments = 20_000;
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public async Task<CampaignBundle?> ExportAsync(CampaignAccess access)
@@ -124,7 +128,7 @@ public class CampaignExportService(
     /// </summary>
     public async Task<string?> ImportAsNewAsync(CampaignBundle? bundle, string requestingUserId)
     {
-        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || !IsDm(bundle.Campaign, requestingUserId))
+        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || TooLarge(bundle) || !IsDm(bundle.Campaign, requestingUserId))
         {
             return null;
         }
@@ -145,6 +149,10 @@ public class CampaignExportService(
         campaign.InviteUsedBy = null;
         return await ImportAsync(copy, requestingUserId) ? campaign.Id : null;
     }
+
+    private static bool TooLarge(CampaignBundle bundle) =>
+        bundle.Actors.Count + bundle.Sessions.Count + bundle.Encounters.Count + bundle.Facts.Count + bundle.Notes.Count + bundle.Regions.Count
+        + bundle.Homebrew.Count + bundle.Maps.Count + bundle.Wiki.Count + bundle.PreparedEncounters.Count > MaxDocuments;
 
     private static IEnumerable<string> IdsIn(CampaignBundle bundle) =>
         new[] { bundle.Campaign!.Id }
@@ -182,7 +190,7 @@ public class CampaignExportService(
     /// </summary>
     public async Task<bool> ImportAsync(CampaignBundle? bundle, string requestingUserId)
     {
-        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat)
+        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || TooLarge(bundle))
         {
             return false;
         }
