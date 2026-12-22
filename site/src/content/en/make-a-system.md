@@ -322,7 +322,15 @@ export function onRolled(ev, sheet, ctx) {
 }
 ```
 
-The event comes only for a roll the app can grade, so the system needs a `dice.checkRoll`. A secret roll never raises it, because a new point would give the result away.
+For a roll of your own from `rolls`, `ev.kind` is its key and `ev.inputs` holds what was chosen for it, so a line in `system.yaml` is often enough. This one marks a point of experience for every desperate action:
+
+```yaml
+events:
+  rolled:
+    - { when: "ev.kind == 'action' && ev.inputs.position == 'desperate'", intents: [{ mark: { track: xp } }] }
+```
+
+The event comes only for a roll the app can grade: a check needs a `dice.checkRoll`, and a roll of your own needs `outcomes`. A secret roll never raises it, because a new point would give the result away.
 
 ## The pack's manifest {#manifest}
 
