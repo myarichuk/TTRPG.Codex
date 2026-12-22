@@ -1,0 +1,265 @@
+id: barbarian
+type: class
+name: Barbarian
+description: >-
+  **Hit Dice:** 1d12 per barbarian level
+
+
+  **Hit Points at 1st Level:** 12 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d12 (or 7) + your CON modifier per barbarian level after 1st
+
+
+  **Saves:** STR, CON
+
+
+  **Skills:** Choose two from Animal Handling, Athletics, Intimidation, Nature, Perception, and Survival
+
+
+  **Armor:** Light armor, medium armor, shields
+
+
+  **Weapons:** Simple weapons, martial weapons
+
+
+  **Tools:** Herbalist tools
+
+
+  **Barbarian Progression**
+
+
+  | Level | Rages | Rage Damage |
+
+  | --- | --- | --- |
+
+  | 1st | 2 | +2 |
+
+  | 2nd | 2 | +2 |
+
+  | 3rd | 3 | +2 |
+
+  | 4th | 3 | +2 |
+
+  | 5th | 3 | +2 |
+
+  | 6th | 4 | +2 |
+
+  | 7th | 4 | +2 |
+
+  | 8th | 4 | +2 |
+
+  | 9th | 4 | +3 |
+
+  | 10th | 4 | +3 |
+
+  | 11th | 4 | +3 |
+
+  | 12th | 5 | +3 |
+
+  | 13th | 5 | +3 |
+
+  | 14th | 5 | +3 |
+
+  | 15th | 5 | +3 |
+
+  | 16th | 5 | +4 |
+
+  | 17th | 6 | +4 |
+
+  | 18th | 6 | +4 |
+
+  | 19th | 6 | +4 |
+
+  | 20th | Unlimited | +5 |
+properties:
+  hitDie: d12
+  savingThrows:
+  - STR
+  - CON
+  armorProficiencies:
+  - Light armor
+  - Medium armor
+  - Shields
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons
+  skillChoices: Choose two from Animal Handling, Athletics, Intimidation, Nature, Perception, and Survival
+  startingEquipment: >-
+    - (a) a greataxe or (b) any martial melee weapon
+
+    - (a) two handaxes or (b) any simple weapon
+
+    - An explorer’s pack and four javelins
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 2
+    from:
+    - animal-handling
+    - athletics
+    - intimidation
+    - nature
+    - perception
+    - survival
+  features:
+  - name: Rage
+    level: 1
+    description: >-
+      In battle, you fight with primal ferocity. On your turn, you can rage as a bonus action.
+
+
+      While raging, you gain the following benefits if you aren’t wearing heavy armor:
+
+
+      - You have advantage on STR ability checks and saves.
+
+      - When you make a melee weapon attack using STR, you gain a bonus to the damage roll, which increases as you gain levels as a barbarian (as shown in the Rage Damage column of the **Barbarian Progression** table). The damage type of this extra damage matches that of the weapon used to deal it.
+
+      - You have resistance to bludgeoning, piercing, and slashing damage.
+
+
+      If you can cast spells, you can’t cast them or concentrate on them while raging.
+
+
+      Your rage lasts for 1 minute. It ends early if you are knocked unconscious or if your turn ends and you haven’t attacked a hostile creature or taken damage from a hostile creature since the start of your last turn. You can also end your rage early with a bonus action on your turn.
+
+
+      You can rage a number of times equal to the number listed in the **Barbarian Progression** table. You regain all expended uses of Rage when you finish a long rest.
+    uses:
+      key: rage
+      max: 'classLevel >= 20 ? 0 : classLevel >= 17 ? 6 : classLevel >= 12 ? 5 : classLevel >= 6 ? 4 : classLevel >= 3 ? 3 : 2'
+      recoversOn:
+      - Long Rest
+  - name: Unarmored Defense
+    level: 1
+    description: While you aren't wearing any armor, your AC equals 13 + your CON modifier. (DEX doesn't factor into your AC for this class feature.) You can use a shield and still gain this benefit.
+  - name: Danger Sense
+    level: 2
+    description: You gain an uncanny sense of impending danger, giving you an edge when avoiding harm. You have advantage on DEX saves while you aren't blinded, deafened, or incapacitated.
+  - name: Reckless Attack
+    level: 2
+    description: You can throw aside concern for defense in favor of ferocious attack. When you make an attack on your turn, you can decide to do it recklessly. Doing so gives you advantage on melee weapon attack rolls using STR during this turn, but attack rolls against you have advantage until the start of your next turn.
+  - name: Barbarian Subclass
+    level: 3
+    description: Choose a subclass that reflects the path you walk, either Berserker or Wild Fury (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the martial talents list.
+  - name: Fast Movement
+    level: 5
+    description: Your speed increases by 10 feet while you aren’t wearing heavy armor. In addition, when you roll initiative, you can immediately move up to half your speed.
+  - name: Multiattack (2/Attack Action)
+    level: 5
+    description: Your physical prowess has grown. On your turn, you can make two attacks when you take the Attack action.
+    modifiers:
+    - target: attacks
+      amount: 2
+      type: base
+  - name: Feral Instinct
+    level: 6
+    description: Your honed instincts give you advantage on initiative rolls. In addition, if you are surprised at the beginning of combat and aren’t incapacitated, you can act normally on your first turn, if you enter a rage before doing anything else on that turn.
+  - name: Brutal Critical (1 Die)
+    level: 9
+    description: >-
+      You score a critical hit on a d20 roll of 19 or 20 with melee weapons and unarmed strikes. You also roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack.
+
+
+      This extra damage increases to two additional dice at 13th level and three additional dice at 17th level.
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the barbarian’s path grants you a powerful ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Instant Rage
+      description: You can rage (no bonus action required) when you roll initiative and use your Fast Movement feature, if you have at least one use of Rage left to expend.
+    - name: Stubborn Rage
+      description: Your rage ends only when its duration expires, you fall unconscious, or you choose to end it.
+  - name: Brutal Critical (2 Dice)
+    level: 13
+    description: See Brutal Critical (1 Die).
+  - name: Relentless Rage
+    level: 14
+    description: >-
+      Your rage lets you shrug off even lethal wounds. While raging, if you are reduced to 0 hit points, you can make a DC 10 CON save. On a success, you don't fall unconscious until your current rage ends. You still make death saves and can be killed outright if you take damage from a single source equal to your hit point maximum. Even if you fail three death saves during your rage, you only die if you end your turn with 0 hit points.
+
+
+      Each time you use this feature after the first, the DC increases by 5. When you finish a short or long rest, the DC resets to 10.
+  - name: Brutal Critical (3 Dice)
+    level: 17
+    description: See Brutal Critical (1 Die).
+  - name: Unyielding Might
+    level: 18
+    description: >-
+      You have perfected the application of might and mettle. You gain the following benefits:
+
+
+      - When you make an ability check or save using STR or CON, treat any d20 roll of 9 or lower as a 10.
+
+      - Your melee weapon attacks deal additional damage, equal to your STR score, to objects and structures.
+  - name: Epic Boon
+    level: 20
+    description: >-
+      Your commitment to the barbarian’s path grants you a powerful new ability. You gain the following epic boon:
+
+
+      - **Primal Champion.** You embody untamed power. Your STR and CON scores each increase by 4. Your maximum for those scores is now 24.
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: none
+  talentLists:
+  - martial
+  multiclassPrerequisites:
+  - STR 13+
+  multiclassProficiencies: Shields, simple weapons, martial weapons
+  unarmoredDefense: 13 + mod(con)
+  unarmoredDefenseShield: true

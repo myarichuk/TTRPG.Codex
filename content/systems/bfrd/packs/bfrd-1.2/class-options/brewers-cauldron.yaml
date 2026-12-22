@@ -1,0 +1,26 @@
+id: brewers-cauldron
+type: class-option
+name: Brewer’s Cauldron
+description: >-
+  *Item Requirement: Handheld Cauldron, Kettle, or Other Portable Cooking Container*
+
+
+  You bind a spirit of vitality into a cauldron, kettle, or similar portable container.
+
+
+  **Secret of Vitality.** When you learn how to create this implement, your hit point maximum increases by 2 for each witch level you have. After this initial bonus, your hit point maximum increases by 2 each time you gain a new witch level.
+
+
+  **Brewed Concordance.** Over the course of 1 hour, which can be done as part of a short or long rest, you can use your cauldron to prepare a brew that fortifies the soul. This brew can be consumed by a number of creatures equal to your WIS modifier (minimum of 1). At the end of the hour, each creature that partook of the brew gains 1d8 temporary hit points, which last until expended or until the creature finishes its next long rest.
+
+
+  Once you reach 9th level in the witch class, the brew grants 1d12 temporary hit points to creatures that partook in the brew.
+
+
+  **Superior Focus.** While using the cauldron as a spellcasting focus, spells you cast that restore hit points or grant temporary hit points restore additional hit points or grant additional temporary hit points equal to twice your proficiency bonus. If a spell both restores hit points and grants temporary hit points, you decide whether the bonus from this implement goes to restoring additional hit points or granting additional temporary hit points.
+properties:
+  class: witch
+  kind: Witch Implement
+  modifiers:
+  - target: HP_Max
+    amount: 2 * classLevel

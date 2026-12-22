@@ -1,0 +1,23 @@
+id: oracles-aid
+type: class-option
+name: Oracle’s Aid
+description: >-
+  *Item Requirement: Deck of Cards, Runestones, or Crystal Ball*
+
+
+  You bind a spirit of prophecy into a deck of cards, set of runestones, crystal ball, or similar fortune-telling device.
+
+
+  **Secret of Prophecy.** When you first learn how to create this implement, you have advantage on initiative rolls, and you gain a bonus to AC equal to half your PB (rounded down). You lose this bonus to your AC while you are incapacitated.
+
+
+  **Make Prediction.** When you make an ability check, attack roll, or save, you can choose to store the number rolled on the d20 within your oracle’s aid. You then reroll the d20 and calculate the check result as normal, using that new roll. You can store up to a number of rolls equal to your WIS modifier in the oracle’s aid. When you make an ability check, attack roll, or save and the oracle’s aid has at least one result stored within it, you can choose to use a stored result instead of rolling the d20, removing that result from the oracle’s aid. You can’t use the stored rolls to modify the same check more than once. Any rolls you have stored in the oracle’s aid disappear when you finish a long rest.
+
+
+  **Spirit Consultation.** As an action, you can unleash the spirit within your oracle’s aid to investigate a problem and return to you with solutions. For 1 minute, the spirit can answer up to three questions you ask of it. These questions can be about current events or the most likely result of a specific course of action you plan to take within the next 30 minutes. The answer to each question is a truthful one-word answer or short phrase, such as “yes,” “no,” “maybe,” “positive outcome likely,” “disaster ahead,” “irrelevant,” or “unclear” (if the spirit doesn’t know the answer to the question). The spirit’s knowledge of current events is limited to what is common knowledge in the region where you are asking the question. Therefore, the spirit can confirm the name of the local lord’s lead advisor but not that the advisor is secretly a doppelganger. Once you use this feature, you can’t do so again until you finish a long rest.
+properties:
+  class: witch
+  kind: Witch Implement
+  modifiers:
+  - target: armorClass
+    amount: floor(proficiencyBonus / 2)

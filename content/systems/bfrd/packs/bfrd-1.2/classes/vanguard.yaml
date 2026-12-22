@@ -1,0 +1,368 @@
+id: vanguard
+type: class
+name: Vanguard
+description: >-
+  **Hit Dice:** 1d12 per vanguard level
+
+
+  **Hit Points at 1st Level:** 12 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d12 (or 7) + your CON modifier per vanguard level after 1st
+
+
+  **Saves:** CON, CHA
+
+
+  **Skills:** Choose two from Animal Handling, Athletics, History, Insight, Intimidation, Medicine, and Persuasion
+
+
+  **Armor:** All armor and shields
+
+
+  **Weapons:** Simple weapons, martial weapons
+
+
+  **Tools:** None
+
+
+  **Vanguard Progression**
+
+
+  | Level | Stratagems Known |
+
+  | --- | --- |
+
+  | 1st | — |
+
+  | 2nd | 2 |
+
+  | 3rd | 2 |
+
+  | 4th | 3 |
+
+  | 5th | 3 |
+
+  | 6th | 4 |
+
+  | 7th | 4 |
+
+  | 8th | 5 |
+
+  | 9th | 5 |
+
+  | 10th | 5 |
+
+  | 11th | 6 |
+
+  | 12th | 6 |
+
+  | 13th | 7 |
+
+  | 14th | 7 |
+
+  | 15th | 8 |
+
+  | 16th | 8 |
+
+  | 17th | 9 |
+
+  | 18th | 9 |
+
+  | 19th | 10 |
+
+  | 20th | 10 |
+properties:
+  hitDie: d12
+  savingThrows:
+  - CON
+  - CHA
+  armorProficiencies:
+  - All armor
+  - Shields
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons
+  skillChoices: Choose two from Animal Handling, Athletics, History, Insight, Intimidation, Medicine, and Persuasion
+  startingEquipment: >-
+    - (a) chain mail or (b) leather armor, longbow, and 20 arrows.
+
+    - (a) a martial weapon and a shield or (b) two martial weapons.
+
+    - (a) five javelins or (b) any simple melee weapon.
+
+    - (a) a diplomat’s pack or (b) an explorer’s pack.
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 2
+    from:
+    - animal-handling
+    - athletics
+    - history
+    - insight
+    - intimidation
+    - medicine
+    - persuasion
+  features:
+  - name: Born Leader
+    level: 1
+    description: Vanguards are natural leaders whose very presence inspires greatness in those around them. This inspiration can take many forms, but it is always tied to the values that drive a vanguard to fight and, by extension, to lead. Choose the quality that best represents your leadership with one of the following.
+    choose:
+      id: born-leader
+      count: 1
+    options:
+    - name: Authority
+      description: A friendly creature that starts its turn within 5 feet of you is inspired by your authority. Until the end of its turn, each time that creature hits with a weapon attack, the weapon deals extra damage of the weapon’s type equal to your PB. Creatures can benefit from this feature only while you are conscious. You also gain proficiency in the Intimidation skill. If you are already proficient, double your PB instead for checks made with that skill.
+      adds:
+      - to: skills
+        entries:
+        - intimidation
+        raise: 1
+    - name: Community
+      description: A friendly creature that ends its turn within 5 feet of you gains a bonus equal to your PB on the first save it makes before the start of its next turn. If a creature must make a save at the end of its turn from an ongoing effect, it can gain this bonus on that save if it ends its turn within 5 feet of you. Creatures can benefit from this feature only while you are conscious. You also gain proficiency in the Persuasion skill. If you are already proficient, double your PB instead for checks made with that skill.
+      adds:
+      - to: skills
+        entries:
+        - persuasion
+        raise: 1
+  - name: War Banner
+    level: 1
+    description: >-
+      When circumstances turn dire, you can conjure a mystical banner that enhances nearby allies or hinders encroaching enemies. You decide the exact appearance of the banner, but it typically resembles a battle standard emblazoned with your coat of arms or similar symbol that represents you in battle.
+
+
+      You start with two banner effects: Banner of Mercy and Black Flag. You gain a new effect at 6th level, and some vanguard subclasses grant additional effects (see **Vanguard Subclass**). Unless stated otherwise, creatures must be within 15 feet of the banner (15-foot-radius sphere) and able to see the banner to be affected by it.
+
+
+      As an action, while engaged in encounter gameplay (while in initiative order), you can plant a War Banner in an unoccupied space within 5 feet of you, choosing which banner effect you create when you do so. Once placed, the banner remains active for 1 minute. While active, the banner can’t be moved from its space, physically interacted with, or damaged by any means. Creatures can freely move through the banner’s space without impediment. The banner can’t be targeted by spells or effects, and it doesn’t count as any kind of item for the purposes of targeting.
+
+
+      The banner disappears and any of its active effects end early if you become incapacitated, use an action to place a new banner, move more than 120 feet away from the banner, or choose to end the effect (no action required).
+
+
+      You can use your War Banner feature to create a banner a number of times equal to your PB, regaining all expended uses when you finish a long rest. You can’t have more than one banner active at any one time. If you create a second banner while the first is still active, the first banner disappears.
+
+
+      **War Banner: Banner of Mercy**
+
+
+      You create a banner that shields your allies from harm. When you create this banner, it appears with a number of hit points equal to 10 × your vanguard level. When you or a friendly creature you can see within the banner’s range takes damage, you can cause the banner to take any amount of that damage instead of the target (no action required). You can’t cause the banner to take more damage than its current hit points. The banner can be used to reduce only damage from attacks that specifically target a creature, not area of effect attacks or spells, such as *fireball*.
+
+
+      If the banner is reduced to 0 HP, it is destroyed, and its effect immediately ends.
+
+
+      **War Banner: Black Flag**
+
+
+      You create a banner that spurs your allies to give no quarter. When you or a friendly creature miss with an attack made against a creature you can see within the banner’s range, the attacker can choose to reroll the attack. This feature can be used only to reroll attacks made during the attacker’s turn, and it can’t be used more than once on the same turn.
+
+
+      **War Banner: Lucky Colors**
+
+
+      Starting at 6th level, you gain this third War Banner option. When you create this banner, it appears with a number of Luck equal to your CHA modifier (minimum of 1). Each time a friendly creature within the banner’s range gains Luck, the banner gains the same amount of Luck, adding to its current total. The banner has no limit to the amount of Luck it can have at any one time.
+
+
+      If you choose to allow it, a friendly creature within the banner’s range can spend Luck from the banner to modify a roll as if that creature had that Luck (see Luck Rules in the *Player’s Guide*), which reduces the banner’s total by the amount spent. A creature can use any combination of Luck it has accumulated normally and Luck from the banner to modify a roll, but it can’t spend more than 5 Luck to modify the same roll. You must follow all other normal rules and restrictions when spending Luck from the banner.
+    uses:
+      key: war-banner
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Stratagems
+    level: 2
+    description: >-
+      Your leadership and strategic knowledge allow you and your allies to perform martial tactics called stratagems that can turn the tide of battle in your favor. When you gain this feature at 2nd level, you learn two stratagems of your choice. Stratagem options are detailed at the end of the vanguard class description (see **Stratagems**). At certain vanguard levels, you learn additional stratagems of your choice, as shown in the Stratagems Known column of the **Vanguard Progression** table.
+
+
+      In addition, when you gain a level in this class, you can choose one stratagem you know and replace it with another stratagem that you meet the prerequisites for.
+
+
+      Unless otherwise noted, you can use only one stratagem on your turn, and creatures must be able to hear or see you to be targeted by your stratagems. You can use this feature to issue a number of stratagems equal to your CHA modifier, and you regain all expended uses when you finish a long rest. This section lists the stratagems available for vanguards to learn. Each option lists the type of action required and provides a description for how the stratagem works, including any targets.
+    uses:
+      key: stratagems
+      max: max(0, mod(cha))
+      recovers:
+      - on: Long Rest
+      - on: Short Rest
+        when: classLevel >= 5
+  - name: Support Action
+    level: 2
+    description: Your honed situational awareness allows you to act quickly on the battlefield. As a bonus action, you can take the Disengage or Help action (see **Actions in Combat** in *Player’s Guide*) or perform a weapon option (see **Weapon Options** in *Player’s Guide*).
+  - name: Vanguard Subclass
+    level: 3
+    description: 'Choose a subclass that represents your leadership archetype: Bulwark, Herald, or Marshal (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.'
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the martial talents list (see *Player’s Guide*).
+  - name: Multiattack (2/Attack Action)
+    level: 5
+    description: Your physical prowess has grown. On your turn, you can make two attacks when you take the Attack action.
+    modifiers:
+    - target: attacks
+      amount: 2
+      type: base
+  - name: Superior Stratagems
+    level: 5
+    description: >-
+      You now regain all expended uses of your Stratagems feature when you finish a short or long rest.
+
+
+      In addition, you can now use your stratagems, specifically those that require an action to perform, when you take the Attack action. To do so, you must replace one of the attacks granted by your Multiattack with the use of an eligible stratagem.
+  - name: 'War Banner: Lucky Colors'
+    level: 6
+    description: See War Banner.
+  - name: Manifold Tactic
+    level: 9
+    description: You can now use up to two different stratagems on your turn.
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the vanguard’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Battle Standard
+      description: When initiative is rolled, you can use your War Banner feature to place a banner within 5 feet of your starting position without expending a use of the feature. You can’t use this ability if you are surprised.
+    - name: Combat Ingenuity
+      description: Learn two additional stratagems (see Stratagems feature) of your choice. These don’t count against your total stratagems known. When you gain a level in vanguard, you can choose to replace these stratagems as you would any other.
+    - name: Force of Personality
+      description: Whenever you make an ability check with a skill, tool, or vehicle that you are proficient with, you can use your CHA modifier to calculate the check result instead of whatever ability modifier would normally apply.
+    - name: Unwavering Resolve
+      description: When you roll an ability check or save to avoid becoming frightened or charmed, you can treat a roll of 9 or less as if you had rolled a 10 on the die. You gain the same benefit on checks made to end ongoing effects of the same types.
+  - name: Valiant Commander
+    level: 13
+    description: >-
+      Your leadership capabilities are unparalleled. Gain one of the following benefits based on the Born Leader feature choice you made at 1st level.
+
+
+      **Authority.** A friendly creature that starts its turn within 5 feet of you is empowered by your authority. Until the end of its turn, each time that creature hits with a weapon attack, the weapon now deals extra damage of the weapon’s type equal to your PB + your CHA modifier. In addition, whenever you make a check with the Intimidation skill, you can treat any roll of 9 or lower as if you had rolled a 10 on the die.
+
+
+      **Community.** A friendly creature that ends its turn within 5 feet of you now gains a bonus equal to your PB on all saves it makes before the start of its next turn. In addition, whenever you make a check with the Persuasion skill, you can treat any roll of 9 or lower as if you had rolled a 10 on the die.
+  - name: Battlefield Resolve
+    level: 14
+    description: >-
+      When you roll initiative and have no uses of your Stratagems feature remaining, you regain a number of uses equal to half your CHA modifier rounded down (minimum of 1).
+
+
+      In addition, when you roll a 20 on an attack roll or save, you regain 1 expended use of your Stratagem feature.
+  - name: Banner Improvements
+    level: 17
+    description: Banners you create with your War Banner feature can now affect creatures within 30 feet instead of 15 feet. Creatures within the banner’s range no longer have to see the banner to be affected by it.
+  - name: Stand Together
+    level: 18
+    description: Your true strength lies in fighting beside your companions. You and friendly creatures within 5 feet of you have a cumulative +1 bonus to attack rolls and saves for each space within 5 feet of you occupied by at least one friendly creature.
+  - name: Epic Boon
+    level: 20
+    description: 'Your commitment to the vanguard’s path grants you a powerful new ability. You gain one of the following epic boons:'
+    choose:
+      id: epic-boon
+      count: 1
+    options:
+    - name: Enduring Art
+      description: You can issue an unlimited number of stratagems (see Stratagems feature) on your turn, but you still must expend the necessary uses of the feature to do so.
+    - name: Strategist’s Art
+      description: If you start your turn with no uses of your Stratagems feature remaining, as either an action or a bonus action, you can recover a number of uses equal to your CHA modifier (minimum of 1). Once you use this feature, you can’t do so again until you finish a long rest.
+      uses:
+        key: strategists-art
+        max: 1
+        recoversOn:
+        - Long Rest
+    - name: Warlord’s Art
+      description: Whenever you or a friendly creature deal damage with an attack performed as part of a stratagem (see Stratagems feature), the attacker automatically deals the maximum possible damage. Damage dealt in this way ignores all damage resistances and immunities.
+  optionSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 2
+  - level: 3
+    slots: 2
+  - level: 4
+    slots: 3
+  - level: 5
+    slots: 3
+  - level: 6
+    slots: 4
+  - level: 7
+    slots: 4
+  - level: 8
+    slots: 5
+  - level: 9
+    slots: 5
+  - level: 10
+    slots: 5
+  - level: 11
+    slots: 6
+  - level: 12
+    slots: 6
+  - level: 13
+    slots: 7
+  - level: 14
+    slots: 7
+  - level: 15
+    slots: 8
+  - level: 16
+    slots: 8
+  - level: 17
+    slots: 9
+  - level: 18
+    slots: 9
+  - level: 19
+    slots: 10
+  - level: 20
+    slots: 10
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: none
+  talentLists:
+  - martial

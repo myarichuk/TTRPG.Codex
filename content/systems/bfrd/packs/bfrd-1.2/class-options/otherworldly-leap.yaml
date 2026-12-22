@@ -1,0 +1,17 @@
+id: otherworldly-leap
+type: class-option
+name: Otherworldly Leap
+description: >-
+  *Prerequisite: 9th Level*
+
+
+  You can cast the *longstrider* spell on yourself as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 9
+  adds:
+  - to: grantedSpells
+    entries:
+    - longstrider
+    free: atWill

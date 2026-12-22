@@ -500,6 +500,11 @@ else
     /// server's Library for its system, and nothing of a campaign's (lore, notes, the table, its AI and art).</summary>
     [Parameter] public bool Vault { get; set; }
 
+    /// <summary>A list that may hold nothing and does (a fighter's cantrips) is not shown: there is nothing to do with it.</summary>
+    private bool HasRoom(ListRule list) => evaluation!.ListLimits.GetValueOrDefault(list.Key) != 0
+        || evaluation.ListPicks.GetValueOrDefault(list.Key) is { Count: > 0 }
+        || evaluation.ListMissing.GetValueOrDefault(list.Key) is { Count: > 0 };
+
     private string LibraryPath => Vault ? $"/library/{Uri.EscapeDataString(campaign?.SystemId ?? "")}" : $"/campaigns/{CampaignId}/library";
     private string SystemName => SystemCatalog.GetLocalizedDefinition(campaign?.SystemId ?? "")?.Name ?? campaign?.SystemId ?? "";
 
@@ -768,7 +773,7 @@ else
                     {
                         <section class="panel" aria-labelledby="picks-heading">
                             <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
-                            @foreach (var list in Rules.Lists)
+                            @foreach (var list in Rules.Lists.Where(HasRoom))
                             {
                                 <div class="mb-3" data-rule-key="@list.Key">
                                     <EntryListPicker Rule="list"

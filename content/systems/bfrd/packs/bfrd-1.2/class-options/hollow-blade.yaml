@@ -1,0 +1,26 @@
+id: hollow-blade
+type: class-option
+name: Hollow Blade
+description: >-
+  *Item Requirement: Knife, Scissors, or Similar Cutting Implement*
+
+
+  You bind a spirit of sacrifice into a dagger, scissors, scalpel, or similar cutting instrument.
+
+
+  **Magic Weapon.** While a spirit is bound within the blade, it counts as a *+1 dagger* when you wield it. When you attack with the weapon, you can use your WIS modifier, instead of STR or DEX, for attack and damage rolls.
+
+
+  Once you reach 9th level in the witch class, the hollow blade counts as a *+2 dagger.* At 15th level, it becomes a *+3 dagger.*
+
+
+  **Pain Transference.** As a bonus action, you can touch the blade to a willing creature within 5 feet of you and end one of the following conditions currently affecting it: blinded, charmed, deafened, frightened, paralyzed, poisoned, or stunned. That condition is absorbed into the blade, where it remains until it is expelled or until you finish a short or long rest.
+
+
+  When you hit a creature with the dagger, you can choose to forgo any damage it would deal and instead expel a condition stored within the blade. Unless the creature is immune or resistant to the expelled condition, it is immediately inflicted with the condition for up to 1 minute. If the creature is immune, the dagger has no effect. If the creature is resistant, it suffers the condition only if it fails a WIS save against your spell save DC. A creature afflicted with a condition from the dagger can attempt a WIS save against your spell save DC at the end of each of its turns, ending the condition on itself on a success.
+
+
+  **Spell Breaker.** As an action, you can choose one creature, object, or magical effect within your reach. One spell of a circle equal to or less than the highest-circle spell you can cast (as per the Witch Progression table) on the target ends. If the spell you’re attempting to break is of a higher circle, make an ability check using your spellcasting ability. The DC equals 10 + the spell’s circle. On a successful check, the spell ends. Once you successfully end a spell with this implement, you can’t do so again until you finish a long rest.
+properties:
+  class: witch
+  kind: Witch Implement

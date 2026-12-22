@@ -1,0 +1,241 @@
+id: draconic
+type: subclass
+name: Draconic
+description: Through lineage, bargain, or unrequited gift, the origins of your magic lie in the preternatural power of dragons. These beings, monumental in their age, power, and size, possess unshakeable bearing, unstoppable might, and mastery over the elements of the natural world.
+properties:
+  class: sorcerer
+  features:
+  - name: Draconic Origin Spells
+    level: 3
+    description: >-
+      You gain origin spells at the sorcerer levels listed in the **Dragon Ancestor Damage Type and Spells** table. See the Sorcerer Subclass class feature for how these spells work.
+
+
+      Note that one of the spells you gain at each listed sorcerer level is determined by the type of dragon you select as your ancestor (see **Dragon Ancestor**).
+
+
+      **Dragon Ancestor Damage Type and Spells Draconic Origin Spells by Sorcerer Level**
+
+
+      | Dragon Type | Damage Type | 3rd Level | 5th Level | 7th Level | 9th Level | 11th Level |
+
+      |---|---|---|---|---|---|---|
+
+      | Black or Copper | Acid | grease | acid arrow | stinking cloud | stone shape | cloudkill |
+
+      | Blue or Bronze | Lightning | thunderwave | invisibility | lightning bolt | greater invisibility | conjure elemental (air) |
+
+      | Brass, Gold, or Red | Fire | burning hands | heat metal | fireball | wall of fire | flame strike |
+
+      | Green | Poison | entangle | barkskin | stinking cloud | blight | contagion |
+
+      | Silver or White | Cold | fog cloud | hold | sleet storm | ice storm | cone of cold |
+
+
+      **Draconic Origin Spells**
+
+
+      | Sorcerer Level | Spells |
+
+      |---|---|
+
+      | 3rd | elemental blade, dragon ancestor spell |
+
+      | 5th | fear, dragon ancestor spell |
+
+      | 7th | elemental shield, dragon ancestor spell |
+
+      | 9th | dominate, dragon ancestor spell |
+
+      | 11th | mass suggestion, dragon ancestor spell |
+    adds:
+    - to: grantedSpells
+      entries:
+      - elemental-blade
+      level: 3
+    - to: grantedSpells
+      entries:
+      - fear
+      level: 5
+    - to: grantedSpells
+      entries:
+      - elemental-shield
+      level: 7
+    - to: grantedSpells
+      entries:
+      - dominate
+      level: 9
+    - to: grantedSpells
+      entries:
+      - mass-suggestion
+      level: 11
+  - name: Draconic Resilience
+    level: 3
+    description: >-
+      As magic flows through your body, it causes physical traits of your dragon ancestors to emerge. Your hit point maximum increases immediately by 1 and by an additional 1 when you gain a level of sorcerer.
+
+
+      In addition, parts of your skin are covered by a thin sheen of dragon-like scales. When you aren’t wearing armor, your AC equals 13 + your DEX modifier.
+    modifiers:
+    - target: HP_Max
+      amount: classLevel - 2
+    - target: armorClass
+      amount: 13 + mod(dex)
+      type: base
+  - name: Dragon Ancestor
+    level: 3
+    description: >-
+      You begin to manifest traits of the type of dragon that instilled you with power. Choose that dragon’s type now. This choice also dictates some of your spells gained with your Draconic Origin Spells feature, and the damage type associated with each dragon is used by additional features you gain later.
+
+
+      You can now speak, read, and write Draconic. In addition, when you make an ability check when interacting with or recalling information about dragons, treat any d20 roll less than your sorcerer level as if you rolled a number equal to your sorcerer level.
+    choose:
+      id: dragon-ancestor
+      count: 1
+    options:
+    - name: Black or Copper
+      description: Your damage type is acid.
+      adds:
+      - to: grantedSpells
+        entries:
+        - grease
+        level: 3
+      - to: grantedSpells
+        entries:
+        - acid-arrow
+        level: 5
+      - to: grantedSpells
+        entries:
+        - stinking-cloud
+        level: 7
+      - to: grantedSpells
+        entries:
+        - stone-shape
+        level: 9
+      - to: grantedSpells
+        entries:
+        - cloudkill
+        level: 11
+    - name: Blue or Bronze
+      description: Your damage type is lightning.
+      adds:
+      - to: grantedSpells
+        entries:
+        - thunderwave
+        level: 3
+      - to: grantedSpells
+        entries:
+        - invisibility
+        level: 5
+      - to: grantedSpells
+        entries:
+        - lightning-bolt
+        level: 7
+      - to: grantedSpells
+        entries:
+        - greater-invisibility
+        level: 9
+      - to: grantedSpells
+        entries:
+        - conjure-elemental
+        level: 11
+    - name: Brass, Gold, or Red
+      description: Your damage type is fire.
+      adds:
+      - to: grantedSpells
+        entries:
+        - burning-hands
+        level: 3
+      - to: grantedSpells
+        entries:
+        - heat-metal
+        level: 5
+      - to: grantedSpells
+        entries:
+        - fireball
+        level: 7
+      - to: grantedSpells
+        entries:
+        - wall-of-fire
+        level: 9
+      - to: grantedSpells
+        entries:
+        - flame-strike
+        level: 11
+    - name: Green
+      description: Your damage type is poison.
+      adds:
+      - to: grantedSpells
+        entries:
+        - entangle
+        level: 3
+      - to: grantedSpells
+        entries:
+        - barkskin
+        level: 5
+      - to: grantedSpells
+        entries:
+        - stinking-cloud
+        level: 7
+      - to: grantedSpells
+        entries:
+        - blight
+        level: 9
+      - to: grantedSpells
+        entries:
+        - contagion
+        level: 11
+    - name: Silver or White
+      description: Your damage type is cold.
+      adds:
+      - to: grantedSpells
+        entries:
+        - fog-cloud
+        level: 3
+      - to: grantedSpells
+        entries:
+        - hold
+        level: 5
+      - to: grantedSpells
+        entries:
+        - sleet-storm
+        level: 7
+      - to: grantedSpells
+        entries:
+        - ice-storm
+        level: 9
+      - to: grantedSpells
+        entries:
+        - cone-of-cold
+        level: 11
+  - name: Elemental Affinity
+    level: 7
+    description: >-
+      When you cast a spell that deals damage of the type associated with your draconic ancestry (including spells with a damage type modified by features such as your Flexible Spell metamagic option), you can spend 1 sorcery point to gain one of the following benefits:
+
+
+      - Each target takes additional damage equal to your PB.
+
+      - You gain resistance to that damage type for 1 minute.
+    spends:
+      key: sorcery-points
+      amount: 1
+  - name: Imperious Wings
+    level: 11
+    description: >-
+      You gain the ability to sprout a pair of dragon wings from your back, gaining a fly speed equal to your walking speed. You can create these wings as a bonus action on your turn, and they last until you dismiss them (also as a bonus action on your turn). While the wings are manifested, creatures that can see you have disadvantage on checks and saves to avoid being frightened or intimidated by you.
+
+
+      You can’t manifest your wings while wearing armor.
+  - name: Draconian Vengeance
+    level: 15
+    description: >-
+      As an action, you can target one creature within 60 feet of you that you can see to brand it with your draconic element. The target must succeed on a CHA save against your spell save DC or become vulnerable to the damage type associated with your draconic ancestry until the end of your next turn. A target resistant to that damage type loses that resistance for the duration, but a target immune to the damage type is still immune to it, even if the target fails the save.
+
+
+      Once used, you can't use this feature again until you finish a long rest, unless you spend 4 sorcery points to do so.
+    uses:
+      key: draconian-vengeance
+      max: 1
+      recoversOn:
+      - Long Rest

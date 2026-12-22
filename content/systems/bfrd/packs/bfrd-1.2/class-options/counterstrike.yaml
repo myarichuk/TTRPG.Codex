@@ -1,0 +1,11 @@
+id: counterstrike
+type: class-option
+name: Counterstrike
+description: >-
+  *Reaction*
+
+
+  As a reaction when a hostile creature that you can see within 15 feet of you makes an attack against a friendly creature that you can see, you can move up to your speed toward the attacker and make a single melee weapon attack against it (if the target is within your reach).
+properties:
+  class: vanguard
+  kind: Stratagem

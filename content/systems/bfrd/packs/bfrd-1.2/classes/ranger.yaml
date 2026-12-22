@@ -1,0 +1,408 @@
+id: ranger
+type: class
+name: Ranger
+description: >-
+  **Hit Dice:** 1d10 per ranger level
+
+
+  **Hit Points at 1st Level:** 10 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d10 (or 6) + your CON modifier per ranger level after 1st
+
+
+  **Saves:** STR, DEX
+
+
+  **Skills:** Choose three from Animal Handling, Athletics, Insight, Investigation, Nature, Perception, Stealth, and Survival
+
+
+  **Armor:** Light armor, medium armor, and shields
+
+
+  **Weapons:** Simple weapons, martial weapons
+
+
+  **Tools:** Your choice of herbalist tools, navigator tools, or trapper tools
+
+
+  **Ranger Progression**
+
+
+  | Level | Spells Known |
+
+  | --- | --- |
+
+  | 1st | — |
+
+  | 2nd | 2 |
+
+  | 3rd | 3 |
+
+  | 4th | 3 |
+
+  | 5th | 4 |
+
+  | 6th | 4 |
+
+  | 7th | 5 |
+
+  | 8th | 5 |
+
+  | 9th | 6 |
+
+  | 10th | 6 |
+
+  | 11th | 7 |
+
+  | 12th | 7 |
+
+  | 13th | 8 |
+
+  | 14th | 8 |
+
+  | 15th | 9 |
+
+  | 16th | 9 |
+
+  | 17th | 10 |
+
+  | 18th | 10 |
+
+  | 19th | 11 |
+
+  | 20th | 11 |
+properties:
+  hitDie: d10
+  savingThrows:
+  - STR
+  - DEX
+  armorProficiencies:
+  - Light armor
+  - Medium armor
+  - Shields
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons
+  skillChoices: Choose three from Animal Handling, Athletics, Insight, Investigation, Nature, Perception, Stealth, and Survival
+  startingEquipment: >-
+    - (a) scale mail or (b) leather armor
+
+    - (a) two shortswords or (b) two simple weapons
+
+    - (a) a dungeoneer's pack or (b) an explorer's pack
+
+    - A longbow and quiver of 20 arrows
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 3
+    from:
+    - animal-handling
+    - athletics
+    - insight
+    - investigation
+    - nature
+    - perception
+    - stealth
+    - survival
+  features:
+  - name: Explorer
+    level: 1
+    description: >-
+      Your ability to deal with environmental challenges is unmatched. You gain the following benefits:
+
+
+      - You gain either a climbing speed or swimming speed equal to your base movement speed.
+
+      - You have advantage on checks to track a creature.
+
+      - Your speed isn’t halved when you move through nonmagical or magical difficult terrain. You suffer other penalties caused by moving through difficult terrain as normal.
+  - name: Mystic Mark
+    level: 1
+    description: >-
+      When you hit a creature with an attack roll, you can mystically mark it as your favored quarry. The creature remains marked for 1 minute, until you use this feature to mark a different creature, or until you become incapacitated.
+
+
+      While a creature is marked (including for the attack that triggered the mark), you deal an extra 1d4 damage to it (of the same damage type as the weapon) each time you successfully hit it with a weapon attack.
+
+
+      You can use this feature a number of times equal to your PB. You regain all uses when you finish a long rest.
+
+
+      This extra damage increases as you gain ranger levels, becoming 1d6 at 6th level, 1d8 at 13th, and 1d10 at 17th.
+    uses:
+      key: mystic-mark
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Martial Action
+    level: 2
+    description: >-
+      Your tactical expertise allows you to act quickly on the battlefield. You can take a bonus action on each of your turns in combat to perform a weapon option or one of the martial actions granted by this feature.
+
+
+      Choose one of the following martial actions that you know.
+
+
+      **Aim**
+
+
+      *Requires Wielding a Ranged or Thrown Weapon*
+
+
+      As a bonus action, you take the time to increase the effectiveness of your next ranged weapon attack. Select one target you can see. If you make a ranged weapon attack against that target before the end of your turn, double your PB for the first attack roll.
+
+
+      **Quick Strike**
+
+
+      *Requires Wielding Two Light Weapons*
+
+
+      After you take the Attack action on your turn and attack with a Light melee weapon that you’re holding in one hand, you can use a bonus action to make two attacks with a different Light melee weapon that you’re holding in the other hand—instead of the one attack typically granted by two-weapon fighting. Don’t add your ability modifier to the damage of these additional attacks unless the modifier is negative.
+  - name: Spellcasting
+    level: 2
+    description: >-
+      At 2nd level, you enhance your martial prowess with the ability to cast Primordial spells.
+
+
+      **Casting Spells**
+
+
+      You know a small number of spells and can cast any of them by using a Primordial spell slot of the spell’s circle or higher. You don't need to prepare spells ahead of time.
+
+
+      The **Ranger Progression** table shows how many spells you know and how many Primordial spell slots you have at a given level. For example, at 5th level, you have four 1st-circle slots and two 2nd-circle slots. If you know the 1st-circle spell *animal friendship* and have a 1st-circle and a 2nd-circle spell slot available, you can cast *animal friendship* using either slot. If you use a 1st-circle slot, you have three 1st-circle slots remaining.
+
+
+      You regain all used spell slots when you finish a long rest.
+
+
+      **Spells Known of 1st Circle and Higher**
+
+
+      At 2nd level, choose two 1st-circle spells from the Primordial spell list that you know.
+
+
+      The Spells Known column of the **Ranger Progression** table shows when you learn additional Primordial spells. Each spell you choose must be from a circle for which you have Primordial spell slots. For instance, when you reach 5th level as a ranger, you can learn one new Primordial spell from the 1st or 2nd circle.
+
+
+      In addition, when you gain a level of ranger, you can choose one Primordial spell you know and replace it with another spell of your choice from the Primordial spell list. The replacement spell must be of a circle for which you have Primordial spell slots.
+
+
+      **Spellcasting Ability**
+
+
+      Wisdom (WIS) is your spellcasting ability. Your WIS modifier determines the save DC or the attack modifier for certain spells you cast:
+
+
+      - **Spell save DC** = 8 + your proficiency bonus (PB) + your WIS modifier
+
+      - **Spell attack modifier** = your proficiency bonus (PB) + your WIS modifier
+
+
+      **Spellcasting Focus**
+
+
+      You can use a druidic focus as a spellcasting focus for your Primordial spells.
+  - name: Ranger Subclass
+    level: 3
+    description: >-
+      Choose a subclass that reflects your connection to the natural world, either Hunter or Pack Master (detailed at the end of this class). Your choice grants you spells and other features at 3rd, 7th, 11th, and 15th level.
+
+
+      **Calling Spells**
+
+
+      Each ranger subclass has a list of calling spells that you can access as soon as you can cast spells of that circle (as shown in the **Ranger Progression** table). Once you gain such a spell, it is always on your list of known spells, and it doesn’t count against the number of spells you know. However, casting a calling spell still expends a Primordial spell slot as normal.
+
+
+      If one of these spells isn’t on the Primordial spell list, it still counts as a Primordial spell for you. You can’t replace calling spells when you gain a level of ranger.
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from either the martial or the technical talents list.
+  - name: Multiattack (2/Attack Action)
+    level: 5
+    description: Your physical prowess has grown. On your turn, you can make two attacks when you take the Attack action.
+    modifiers:
+    - target: attacks
+      amount: 2
+      type: base
+  - name: Empowered Mark
+    level: 6
+    description: Your instincts have sharpened, granting you supernatural awareness of your quarry. While a creature marked by your Mystic Mark feature is within 60 feet of you, you know its exact location, and it can’t gain advantage on attacks against you as a result of being invisible or otherwise unseen. In addition, when you attack a marked creature within 60 feet of you, an inability to see it doesn’t impose disadvantage on your attack rolls against it.
+  - name: Mystic Mark (d6)
+    level: 6
+    description: See Mystic Mark.
+  - name: Stalker’s Step
+    level: 9
+    description: >-
+      While you are in dim light, darkness, or are lightly obscured or heavily obscured by foliage, mist, or some other natural phenomenon, you can use a bonus action to magically become invisible, along with any equipment you are wearing or carrying, until the start of your next turn. This invisibility ends early if you attack or cast a spell.
+
+
+      You can use this feature a number of times equal to your PB and regain all uses when you complete a long rest.
+    uses:
+      key: stalkers-step
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the ranger’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Path of the Predator
+      description: When you roll initiative, you can expend a use of Mystic Mark to automatically mark one creature you can see, no attack required. In addition, if a marked creature is reduced to 0 HP, you can use your reaction to transfer the mark to a different creature you can see within 60 feet of the original target.
+    - name: Path of the Sage
+      description: You learn two cantrips of your choice from the Primordial spell list. You also learn two ritual spells of your choice from the Primordial spell list. Both ritual spells must be from circles you have spell slots for, as shown on the **Ranger Progression** table. Ritual spells learned this way don't count against your total number of spells known. WIS is your spellcasting ability for cantrips and ritual spells learned in this way. When you gain a level of ranger, you can replace one of these cantrips and one of these rituals with another cantrip or ritual spell from the Primordial spell list, as long as the replacement ritual spell is still of a circle you have spell slots for.
+      adds:
+      - to: grantedSpells
+        choice: sage-cantrips
+        choose: 2
+        where:
+        - property: level
+          equals: 0
+        - property: sources
+          contains: Primordial
+  - name: Mystic Mark (d8)
+    level: 13
+    description: See Mystic Mark.
+  - name: Keensense
+    level: 14
+    description: You have keensense to a range of 10 feet. Your keensense ceases to function while you are deafened or otherwise deprived of hearing.
+  - name: Mystic Mark (d10)
+    level: 17
+    description: See Mystic Mark.
+  - name: Strider
+    level: 18
+    description: Your movement never provokes opportunity attacks, and you have advantage on any check made to resist an effect that would cause you to become grappled, restrained, or paralyzed or that would otherwise reduce your movement speed to 0 feet.
+  - name: Epic Boon
+    level: 20
+    description: >-
+      Your commitment to the ranger’s path grants you a powerful new ability. You gain the following epic boon:
+
+
+      - **Foe Slayer.** You can add your WIS modifier to either the attack roll or the damage roll of each attack you make against a creature marked by your Mystic Mark on your turn.
+  spellcasting:
+  - level: 1
+    maxSpellLevel: 0
+    slots: ''
+  - level: 2
+    maxSpellLevel: 1
+    slots: 2
+  - level: 3
+    maxSpellLevel: 1
+    slots: 3
+  - level: 4
+    maxSpellLevel: 1
+    slots: 3
+  - level: 5
+    maxSpellLevel: 2
+    slots: 4/2
+  - level: 6
+    maxSpellLevel: 2
+    slots: 4/2
+  - level: 7
+    maxSpellLevel: 2
+    slots: 4/3
+  - level: 8
+    maxSpellLevel: 2
+    slots: 4/3
+  - level: 9
+    maxSpellLevel: 3
+    slots: 4/3/2
+  - level: 10
+    maxSpellLevel: 3
+    slots: 4/3/2
+  - level: 11
+    maxSpellLevel: 3
+    slots: 4/3/3
+  - level: 12
+    maxSpellLevel: 3
+    slots: 4/3/3
+  - level: 13
+    maxSpellLevel: 4
+    slots: 4/3/3/1
+  - level: 14
+    maxSpellLevel: 4
+    slots: 4/3/3/1
+  - level: 15
+    maxSpellLevel: 4
+    slots: 4/3/3/2
+  - level: 16
+    maxSpellLevel: 4
+    slots: 4/3/3/2
+  - level: 17
+    maxSpellLevel: 5
+    slots: 4/3/3/3/1
+  - level: 18
+    maxSpellLevel: 5
+    slots: 4/3/3/3/1
+  - level: 19
+    maxSpellLevel: 5
+    slots: 4/3/3/3/2
+  - level: 20
+    maxSpellLevel: 5
+    slots: 4/3/3/3/2
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: half
+  spellcastingAbility: WIS
+  spellSource: Primordial
+  talentLists:
+  - martial
+  - technical
+  multiclassPrerequisites:
+  - STR 13+, WIS 13+
+  - DEX 13+, WIS 13+
+  multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons

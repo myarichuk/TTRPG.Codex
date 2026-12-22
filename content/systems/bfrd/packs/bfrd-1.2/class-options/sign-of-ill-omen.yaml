@@ -1,0 +1,20 @@
+id: sign-of-ill-omen
+type: class-option
+name: Sign of Ill Omen
+description: >-
+  *Prerequisite: 5th Level*
+
+
+  You can cast the *bestow curse* spell without expending a spell slot or material components. You can’t do so again until you finish a long rest.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 5
+  adds:
+  - to: grantedSpells
+    entries:
+    - bestow-curse
+    free:
+      max: 1
+      recoversOn:
+      - Long Rest

@@ -1,0 +1,16 @@
+id: spirit-translator
+type: class-option
+name: Spirit Translator
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast the *comprehend languages* spell on yourself as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - comprehend-languages
+    free: atWill

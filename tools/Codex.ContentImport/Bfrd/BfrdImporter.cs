@@ -20,8 +20,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
     public const string SystemId = "bfrd";
     public const string PackId = "bfrd-1.2";
 
-    /// <summary>The classes to write, with their pages and the subclasses to take.</summary>
-    private static readonly (string Name, int From, int To, string[] Subclasses)[] Classes = [("Fighter", 24, 27, ["Weapon Master"]), ("Wizard", 73, 77, ["Battle Mage"])];
+    private static readonly string[] Classes = ["Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Mechanist", "Monk", "Paladin", "Ranger", "Rogue", "Sorcerer", "Theurge", "Vanguard", "Warlock", "Witch", "Wizard"];
 
     private const string Attribution =
         "This work includes material taken from the Black Flag Reference Document 1.2 (“BFRD 1.2”) by Kobold Press and available at https://koboldpress.com/Black-Flag-Roleplaying. The BFRD 1.2 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. Black Flag Roleplaying Reference Document v1.2, © Open Design LLC d/b/a Kobold Press";
@@ -46,7 +45,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
         var skills = system.SheetRules!.Skills!.List.ToDictionary(s => s.Label, s => s.Key, StringComparer.OrdinalIgnoreCase);
 
         var entries = new List<ContentEntry>();
-        foreach (var (name, from, to, subclasses) in Classes) entries.AddRange(ReadClass(text, name, from, to, subclasses, skills));
+        entries.AddRange(Classes.SelectMany(name => ReadClass(text, name, skills)));
         entries.AddRange(ReadOrigins(text.Lines(78, 80), " LINEAGE TRAITS", "lineage"));
         entries.AddRange(ReadOrigins(text.Lines(78, 80), " HERITAGE", "heritage"));
         entries.AddRange(ReadBackgrounds(text.Lines(81, 81), skills));
@@ -97,7 +96,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
             foreach (var (key, value) in (Dictionary<string, object>)extra)
             {
                 // What the options of a row do; their words are in the document.
-                if (key == "options") OverlayRows((List<object>)row["options"], (Dictionary<string, object>)value, $"{at}, {name}");
+                if (key == "options" && value is Dictionary<string, object>) OverlayRows((List<object>)row["options"], (Dictionary<string, object>)value, $"{at}, {name}");
                 else row[key] = value;
             }
         }
@@ -133,19 +132,17 @@ public sealed partial class BfrdImporter(byte[] pdf)
     /// <summary>"Choose two from Arcana, History, or Religion." as a choice of skills on the sheet.</summary>
     private static List<object> SkillChoice(string text, string id, IReadOnlyDictionary<string, string> skills)
     {
-        var match = Regex.Match(text, @"^Choose (one|two|three|four) from (.+?)\.?$");
+        var match = Regex.Match(text, @"^(?:Choose (one|two|three|four) from (.+?)\.?|Any (one|two|three|four) skills of your choice)$");
         if (!match.Success) throw new PdfImportException($"\"{text}\" is no choice of skills.");
 
-        return
-        [
-            new Dictionary<string, object>
-            {
-                ["to"] = "skills",
-                ["choice"] = id,
-                ["choose"] = (long)(Array.IndexOf(new[] { "one", "two", "three", "four" }, match.Groups[1].Value) + 1),
-                ["from"] = Names(match.Groups[2].Value).Select(object (n) => skills.GetValueOrDefault(n) ?? throw new PdfImportException($"\"{n}\" is no skill of the system.")).ToList()
-            }
-        ];
+        var choice = new Dictionary<string, object>
+        {
+            ["to"] = "skills",
+            ["choice"] = id,
+            ["choose"] = (long)(Array.IndexOf(new[] { "one", "two", "three", "four" }, match.Groups[1].Value + match.Groups[3].Value) + 1)
+        };
+        if (match.Groups[2].Success) choice["from"] = Names(match.Groups[2].Value).Select(object (n) => skills.GetValueOrDefault(n) ?? throw new PdfImportException($"\"{n}\" is no skill of the system.")).ToList();
+        return [choice];
     }
 
     /// <summary>"Arcana, History, or Religion" as its three names.</summary>
@@ -173,7 +170,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
         Version = "1.2.0",
         SystemId = SystemId,
         Kind = "rules",
-        Description = "A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, every lineage and heritage, the backgrounds and talents, every spell and ritual, the conditions and every creature.",
+        Description = "A first part of the Black Flag Reference Document 1.2: every class and subclass, every lineage and heritage, the backgrounds and talents, every spell and ritual, the conditions and every creature.",
         Authors = { "Kobold Press (the reference document)", "TTRPG.Codex project (conversion)" },
         License = new LicenseInfo
         {

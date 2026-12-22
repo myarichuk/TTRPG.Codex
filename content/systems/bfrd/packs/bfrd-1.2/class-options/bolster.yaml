@@ -1,0 +1,11 @@
+id: bolster
+type: class-option
+name: Bolster
+description: >-
+  *Reaction*
+
+
+  As a reaction when a friendly creature that you can see within 30 feet of you fails a save, you can allow that creature to reroll the save and add your CHA modifier to the result. The target must take the result of the new roll.
+properties:
+  class: vanguard
+  kind: Stratagem

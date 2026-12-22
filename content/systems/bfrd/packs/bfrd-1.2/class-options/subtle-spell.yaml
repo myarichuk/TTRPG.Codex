@@ -1,0 +1,10 @@
+id: subtle-spell
+type: class-option
+name: Subtle Spell
+description: When you cast a spell, you can spend 1 sorcery point to cast it without any somatic or verbal components.
+properties:
+  class: sorcerer
+  kind: Metamagic
+  spends:
+    key: sorcery-points
+    amount: 1

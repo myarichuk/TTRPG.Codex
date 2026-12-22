@@ -1,0 +1,16 @@
+id: fiendish-vigor
+type: class-option
+name: Fiendish Vigor
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast the *false life* spell on yourself as often as you wish, without expending a spell slot or material components. You can cast it at the highest circle you have a Wyrd spell slot for (see **Warlock Progression** table).
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - false-life
+    free: atWill

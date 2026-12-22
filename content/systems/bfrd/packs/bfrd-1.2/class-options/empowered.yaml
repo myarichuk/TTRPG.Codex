@@ -1,0 +1,14 @@
+id: empowered
+type: class-option
+name: Empowered
+description: >-
+  *Item Requirement: Weapon*
+
+
+  You imbue a weapon with offensive power. The weapon gains a +1 bonus to attack and damage rolls. If it wasn’t already magical, it is now. If it was already magical, this bonus stacks with any existing bonuses.
+
+
+  **At Higher Levels.** Once you reach 9th level in the mechanist class, the attack and damage bonus increases to +2. At 15th level, it becomes +3.
+properties:
+  class: mechanist
+  kind: Augment Effect

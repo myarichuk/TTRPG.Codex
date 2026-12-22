@@ -1,0 +1,16 @@
+id: eldritch-sight
+type: class-option
+name: Eldritch Sight
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast the *detect magic* spell as often as you wish, without expending a spell slot.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - detect-magic
+    free: atWill

@@ -1,0 +1,320 @@
+id: monk
+type: class
+name: Monk
+description: >-
+  **Hit Dice:** 1d8 per monk level
+
+
+  **Hit Points at 1st Level:** 8 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d8 (or 5) + your CON modifier per monk level after 1st
+
+
+  **Saves:** STR, DEX
+
+
+  **Skills:** Choose two from Acrobatics, Athletics, History, Insight, Religion, and Stealth
+
+
+  **Armor:** None
+
+
+  **Weapons:** Simple weapons, shortswords
+
+
+  **Tools:** One of your choice
+
+
+  **Monk Progression**
+
+
+  | Level | Martial Arts | Technique Points | Unarmored Movement |
+
+  | --- | --- | --- | --- |
+
+  | 1st | 1d4 | — | — |
+
+  | 2nd | 1d4 | 3 | +10 ft |
+
+  | 3rd | 1d4 | 5 | +10 ft |
+
+  | 4th | 1d4 | 5 | +10 ft |
+
+  | 5th | 1d6 | 6 | +10 ft |
+
+  | 6th | 1d6 | 7 | +15 ft |
+
+  | 7th | 1d6 | 8 | +15 ft |
+
+  | 8th | 1d6 | 9 | +15 ft |
+
+  | 9th | 1d6 | 9 | +15 ft |
+
+  | 10th | 1d6 | 10 | +20 ft |
+
+  | 11th | 1d8 | 11 | +20 ft |
+
+  | 12th | 1d8 | 12 | +20 ft |
+
+  | 13th | 1d8 | 13 | +20 ft |
+
+  | 14th | 1d8 | 14 | +25 ft |
+
+  | 15th | 1d8 | 15 | +25 ft |
+
+  | 16th | 1d8 | 16 | +25 ft |
+
+  | 17th | 1d10 | 17 | +25 ft |
+
+  | 18th | 1d10 | 18 | +30 ft |
+
+  | 19th | 1d10 | 19 | +30 ft |
+
+  | 20th | 1d10 | 20 | +30 ft. |
+properties:
+  hitDie: d8
+  savingThrows:
+  - STR
+  - DEX
+  armorProficiencies: []
+  weaponProficiencies:
+  - Simple weapons
+  - Shortswords
+  skillChoices: Choose two from Acrobatics, Athletics, History, Insight, Religion, and Stealth
+  startingEquipment: >-
+    - (a) any simple weapon
+
+    - (a) a dungeoneer’s pack or (b) an explorer’s pack
+
+    - (a) 10 darts or (b) a sling
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 2
+    from:
+    - acrobatics
+    - athletics
+    - history
+    - insight
+    - religion
+    - stealth
+  features:
+  - name: Martial Arts
+    level: 1
+    description: >-
+      You have mastery of combat styles that use unarmed strikes and monk weapons, which are shortswords and any simple melee weapons that don’t have the Two-handed or Heavy property. You gain the following benefits while you are unarmed or wielding only monk weapons and you aren’t wearing armor or wielding a shield:
+
+
+      - You can roll a d4 in place of the normal damage of your unarmed strike or monk weapon. This die changes as you gain monk levels, as shown in the Martial Arts column of the **Monk Progression** table.
+
+      - You can use DEX instead of STR for attack and damage rolls of your unarmed strikes and monk weapons.
+
+      - When you are hit by a ranged weapon attack, you can use your reaction to reduce the damage you take from the attack by 1d10 + your DEX modifier + your monk level. If you reduce the damage to 0, you can catch the missile or thrown weapon if it is small enough for you to hold in one hand and you have at least one hand free. If you catch a missile in this way, you can make a ranged attack with the weapon or piece of ammunition you just caught, as part of the same reaction. You make this attack with proficiency, regardless of your weapon proficiencies, and the missile counts as a monk weapon for the attack, with a normal range of 20 feet and a long range of 60 feet.
+
+      - When you use the Attack action with an unarmed strike or a monk weapon on your turn, you can make one unarmed strike as a bonus action. For example, if you take the Attack action and attack with a quarterstaff, you can also make an unarmed strike as a bonus action, assuming you haven’t already taken a bonus action this turn.
+  - name: Unarmored Defense
+    level: 1
+    description: While you are wearing no armor and not wielding a shield, your AC equals 10 + your DEX modifier + your WIS modifier.
+  - name: Techniques
+    level: 2
+    description: >-
+      Your training gives you access to special techniques that allow you to amplify and manipulate the energy within yourself and the environment. Your ability to use this energy is represented by technique points. Your monk level determines the number of points you have, as shown in the Technique Points column of the **Monk Progression** table.
+
+
+      You can spend these points to fuel various techniques. You start knowing three techniques: Flurry of Blows, Patient Defense, and Step of the Wind. You learn more technique features as you gain levels in this class.
+
+
+      You recover expended technique points when you finish a short or long rest. You must spend at least 30 minutes of the rest meditating to regain your technique points.
+
+
+      Some of your techniques require your target to make a save to resist the technique’s effects. The save DC is calculated as follows:
+
+
+      - **Technique save DC** = 8 + your proficiency bonus (PB) + your WIS modifier
+
+
+      **Flurry of Blows**
+
+
+      Immediately after you use an action on your turn, you can spend 1 technique point to make two unarmed strikes or make one attack with a monk weapon as a bonus action.
+
+
+      **Patient Defense**
+
+
+      You can spend 1 technique point to take the Dodge action as a bonus action on your turn.
+
+
+      **Step of the Wind**
+
+
+      You can spend 1 technique point to take the Disengage or Dash action as a bonus action on your turn. When you do so, your jump distance is doubled until the start of your next turn.
+    uses:
+      key: technique-points
+      label: Technique Points
+      max: 'classLevel >= 9 ? classLevel : classLevel == 3 ? 5 : classLevel + 1'
+      recoversOn:
+      - Short Rest
+      - Long Rest
+    spends:
+      key: technique-points
+      amount: 1
+  - name: Unarmored Movement
+    level: 2
+    description: Your speed increases by 10 feet while you aren’t wearing armor or wielding a shield. This bonus increases when you reach certain monk levels, as shown in the **Monk Progression** table.
+  - name: Monk Subclass
+    level: 3
+    description: Choose a subclass that reflects your method for connecting with the energies of the universe, either Flickering Dark or Open Hand (detailed at the end of this class). Your subclass grants you features at 3rd, 7th, 11th, and 15th level.
+  - name: Improvement
+    level: 4
+    description: >-
+      - Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the martial talents list.
+  - name: Multiattack (2/Attack Action)
+    level: 5
+    description: Your physical prowess has grown. On your turn, you can make two attacks when you take the Attack action.
+    modifiers:
+    - target: attacks
+      amount: 2
+      type: base
+  - name: Stunning Strike
+    level: 5
+    description: You can interfere with the flow of energy in an opponent’s body. Once per turn, when you successfully hit another creature with an unarmed strike or monk weapon, you can spend 1 technique point to attempt to stun your foe. When you do so, the target takes damage from your attack as normal and then it must succeed on a CON save or be stunned until the end of your next turn. Each time a stunned target takes damage, it can repeat the save, ending the stunned effect on a success.
+    spends:
+      key: technique-points
+      amount: 1
+  - name: Empowered Strikes
+    level: 6
+    description: Your unarmed strikes count as magical for the purpose of overcoming resistance and immunity to nonmagical attacks and damage.
+  - name: Evasion
+    level: 6
+    description: You can dodge out of the way of certain area effects, such as a blue dragon’s lightning breath or a *fireball* spell. When you are subjected to an effect that allows you to make a DEX save to take only half damage, you instead take no damage if you succeed on the save and only half damage if you fail.
+  - name: Perfect Motion
+    level: 9
+    description: >-
+      While you aren’t wearing armor or wielding a shield, you gain the following benefits:
+
+
+      - When you fall, you can use your reaction to reduce any falling damage you would take by an amount equal to 5 × your monk level.
+
+      - You can move along vertical surfaces and across liquids on your turn without falling during the move. If you end your movement or if your movement is interrupted while you are standing on a vertical surface or on liquid, you fall as normal.
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the monk’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Purity of Body
+      description: Your mastery of the energy flowing through your body makes you immune to disease, poison damage, and the poisoned condition. In addition, when you are reduced to 0 HP but not killed outright, you can instantly reset your hit point total to your current number of technique points. You can’t recover hit points in this way again until you finish a long rest.
+      uses:
+        key: purity-of-body
+        max: 1
+        recoversOn:
+        - Long Rest
+      adds:
+      - to: immunities
+        entries:
+        - poison
+    - name: Purity of Mind
+      description: The clearness of your mind gives you advantage on Wisdom saves. As a bonus action, you can end one effect on yourself that is causing you to be charmed or frightened.
+  - name: Astral Teachings
+    level: 13
+    description: As an action, you can expend 2 technique points to become proficient in one language, skill, tool, or weapon of your choice until you are incapacitated or use this feature again.
+    spends:
+      key: technique-points
+      amount: 2
+  - name: Diamond Soul
+    level: 14
+    description: Your mastery of energy grants you proficiency in all saves. In addition, when you make a save and fail, you can spend 1 technique point to reroll it. You must take the second result.
+    adds:
+    - to: saves
+      entries:
+      - str
+      - dex
+      - con
+      - int
+      - wis
+      - cha
+    spends:
+      key: technique-points
+      amount: 1
+  - name: Timeless Self
+    level: 17
+    description: >-
+      Your spirit sustains you, body and mind. You gain the following benefits:
+
+
+      - You can’t be magically aged and suffer none of the frailty of old age. You can still die of old age, however.
+
+      - You no longer need food or water.
+
+      - Your ability scores and hit point maximum can’t be lowered or reduced by any means short of a *wish* spell.
+  - name: Empty Body
+    level: 18
+    description: You can use your action to spend 4 technique points to become invisible for 1 minute. During that time, you also have resistance to all damage but force damage. In addition, you can spend 8 technique points to cast the *astral projection* spell as an action (ignoring the standard casting time), without needing material components. When you do so, you can’t take any other creatures with you.
+    spends:
+      key: technique-points
+      amount: 4
+  - name: Epic Boon
+    level: 20
+    description: >-
+      Your commitment to the monk’s path grants you a powerful new ability. You gain the following epic boon:
+
+
+      - **Boundless Technique.** When you roll for initiative, you regain up to 4 expended technique points. If you start your turn with no technique points remaining, you regain 2 technique points.
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: none
+  talentLists:
+  - martial
+  multiclassPrerequisites:
+  - DEX 13+, WIS 13+
+  multiclassProficiencies: Simple weapons, shortswords
+  unarmoredDefense: 10 + mod(dex) + mod(wis)
+  unarmoredDefenseShield: false

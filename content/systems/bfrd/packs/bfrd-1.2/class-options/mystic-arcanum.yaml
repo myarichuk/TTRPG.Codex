@@ -1,0 +1,35 @@
+id: mystic-arcanum
+type: class-option
+name: Mystic Arcanum
+description: >-
+  *Prerequisite: 11th Level*
+
+
+  Your patron bestows a magical secret called an arcanum. Choose one non-ritual spell from the Wyrd spell list as this arcanum. The highest circle spell you can choose is determined by your current warlock level, as shown in the **Maximum Circle by Level** table.
+
+
+  You can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can cast it in this way again. Alternatively, if your arcanum is of a circle for which you have spell slots, you can expend a spell slot to cast it as you would a standard spell.
+
+
+  You can take this invocation multiple times, choosing a different spell each time.
+
+
+  **Maximum Circle by Level**
+
+
+  | Warlock Level | Maximum Spell Circle of Arcanum |
+
+  |---|---|
+
+  | 11th | 6th Circle |
+
+  | 13th | 7th Circle |
+
+  | 15th | 8th Circle |
+
+  | 17th | 9th Circle |
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 11
+  repeatable: true

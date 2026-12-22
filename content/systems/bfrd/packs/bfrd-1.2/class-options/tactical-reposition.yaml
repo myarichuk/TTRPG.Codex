@@ -1,0 +1,11 @@
+id: tactical-reposition
+type: class-option
+name: Tactical Reposition
+description: >-
+  *Bonus Action*
+
+
+  You switch positions with one willing creature that you can see within 10 feet of you. This movement doesn’t provoke opportunity attacks and doesn’t count against your available movement for the turn. To target a creature with this stratagem, neither you nor your target can be grappled, restrained, or otherwise unable to move.
+properties:
+  class: vanguard
+  kind: Stratagem

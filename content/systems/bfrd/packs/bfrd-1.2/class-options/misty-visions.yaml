@@ -1,0 +1,16 @@
+id: misty-visions
+type: class-option
+name: Misty Visions
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast the *silent image* spell as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - silent-image
+    free: atWill

@@ -1,0 +1,20 @@
+id: chains-of-carceri
+type: class-option
+name: Chains of Carceri
+description: >-
+  *Prerequisite: 15th Level*
+
+
+  You can cast the *greater hold* spell without expending a spell slot or material components. You can’t do so again until you finish a long rest.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 15
+  adds:
+  - to: grantedSpells
+    entries:
+    - greater-hold
+    free:
+      max: 1
+      recoversOn:
+      - Long Rest

@@ -1,0 +1,17 @@
+id: ascendant-step
+type: class-option
+name: Ascendant Step
+description: >-
+  *Prerequisite: 9th Level*
+
+
+  You can cast the *levitate* spell on yourself as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 9
+  adds:
+  - to: grantedSpells
+    entries:
+    - levitate
+    free: atWill

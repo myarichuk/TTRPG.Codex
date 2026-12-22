@@ -1,0 +1,11 @@
+id: raise-guard
+type: class-option
+name: Raise Guard
+description: >-
+  *Reaction*
+
+
+  As a reaction when a friendly creature that you can see within 30 feet of you would be hit by an attack from a creature that you can see, you can grant the friendly creature a bonus to its AC equal to your CHA modifier, potentially turning a hit into a miss. Whether the attack hits or misses, the target retains the AC bonus until the start of your next turn.
+properties:
+  class: vanguard
+  kind: Stratagem

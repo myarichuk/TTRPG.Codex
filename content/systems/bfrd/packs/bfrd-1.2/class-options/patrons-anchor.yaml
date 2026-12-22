@@ -1,0 +1,11 @@
+id: patrons-anchor
+type: class-option
+name: Patron’s Anchor
+description: >-
+  *Prerequisite: None*
+
+
+  When you make a CON save to maintain concentration on a Wyrd spell or a spell cast with an Eldritch Invocation, you can choose to make a CHA save instead. In addition, you have advantage on the first concentration save you make each round.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
