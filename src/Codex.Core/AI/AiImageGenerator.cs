@@ -9,6 +9,12 @@ namespace Codex.Core.AI;
 /// <summary>One generated picture, ready to store as an attachment.</summary>
 public sealed record GeneratedImage(byte[] Bytes, string ContentType);
 
+/// <summary>How a link named in a provider's reply is fetched when the provider is one a player set up: a link back to the
+/// provider's own scheme, host and port goes through <paramref name="Endpoint"/> (which must not follow redirects by
+/// itself), and everything else through <paramref name="PublicOnly"/>. A null <paramref name="Endpoint"/> means no link is
+/// trusted for being the provider's own.</summary>
+public sealed record ImageLinkGuard(HttpClient PublicOnly, HttpClient? Endpoint);
+
 /// <summary>The frame a picture is drawn for: a creature or entry (tall), a place (wide), or a character's avatar (square).</summary>
 public enum ArtShape
 {
@@ -50,7 +56,7 @@ public static class AiImageGenerator
         return null;
     }
 
-    public static async Task<GeneratedImage> GenerateAsync(AIConfiguration config, string prompt, ArtShape shape, HttpClient http, CancellationToken ct = default)
+    public static async Task<GeneratedImage> GenerateAsync(AIConfiguration config, string prompt, ArtShape shape, HttpClient http, CancellationToken ct = default, ImageLinkGuard? links = null)
     {
         if (Problem(config) is { } problem)
         {
@@ -61,7 +67,7 @@ public static class AiImageGenerator
         var key = string.IsNullOrWhiteSpace(config.ApiKey) ? "none" : config.ApiKey.Trim();
         return IsOpenRouter(config.Provider, endpoint)
             ? await ViaOpenRouterAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, ct)
-            : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, ct);
+            : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, links, ct);
     }
 
     /// <summary>OpenRouter by preset, or by address: a model saved under another service but pointed at openrouter.ai
@@ -78,7 +84,7 @@ public static class AiImageGenerator
     }
 
 #pragma warning disable MEAI001 // IImageGenerator is marked experimental; it is the adapter the OpenAI package ships.
-    private static async Task<GeneratedImage> ViaImagesApiAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, CancellationToken ct)
+    private static async Task<GeneratedImage> ViaImagesApiAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, ImageLinkGuard? links, CancellationToken ct)
     {
         var client = new OpenAIClient(new ApiKeyCredential(key), new OpenAIClientOptions { Endpoint = endpoint, Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(http) });
         var generator = client.GetImageClient(model).AsIImageGenerator();
@@ -95,9 +101,9 @@ public static class AiImageGenerator
             switch (content)
             {
                 case DataContent data when data.Data.Length > 0:
-                    return new GeneratedImage(data.Data.ToArray(), SniffContentType(data.Data.Span) ?? data.MediaType);
+                    return Picture(data.Data.ToArray());
                 case UriContent link:
-                    return await DownloadAsync(link.Uri, http, ct);
+                    return await DownloadAsync(link.Uri, endpoint, http, links, ct);
             }
         }
 
@@ -176,8 +182,8 @@ public static class AiImageGenerator
         return new Uri(root + "/images");
     }
 
-    /// <summary>The first picture in an OpenRouter <c>/images</c> reply: <c>data[0].b64_json</c>, typed by its bytes
-    /// (or its <c>media_type</c> when they aren't recognised). Null when there is none.</summary>
+    /// <summary>The first picture in an OpenRouter <c>/images</c> reply: <c>data[0].b64_json</c>, typed by its bytes,
+    /// whatever its <c>media_type</c> claims. Null when there is none.</summary>
     public static GeneratedImage? ParseImagesResponse(string json)
     {
         using var doc = JsonDocument.Parse(json);
@@ -185,9 +191,7 @@ public static class AiImageGenerator
         foreach (var item in data.EnumerateArray())
         {
             if (!item.TryGetProperty("b64_json", out var b64) || b64.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(b64.GetString())) continue;
-            var bytes = Convert.FromBase64String(b64.GetString()!);
-            var declared = item.TryGetProperty("media_type", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString() : null;
-            return new GeneratedImage(bytes, SniffContentType(bytes) ?? declared ?? "image/png");
+            return Picture(Convert.FromBase64String(b64.GetString()!));
         }
 
         return null;
@@ -219,13 +223,53 @@ public static class AiImageGenerator
         if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return "image/jpeg";
         if (bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8)) return "image/webp";
         if (bytes.Length >= 4 && bytes[..4].SequenceEqual("GIF8"u8)) return "image/gif";
+        if (IsAvif(bytes)) return "image/avif";
         return null;
     }
 
-    private static async Task<GeneratedImage> DownloadAsync(Uri uri, HttpClient http, CancellationToken ct)
+    // An ISO media file whose "ftyp" box names AVIF, as its major brand or among the compatible ones.
+    private static bool IsAvif(ReadOnlySpan<byte> bytes)
     {
-        var bytes = await http.GetByteArrayAsync(uri, ct);
-        return new GeneratedImage(bytes, SniffContentType(bytes) ?? "image/png");
+        if (bytes.Length < 12 || !bytes[4..8].SequenceEqual("ftyp"u8)) return false;
+        var end = (int)Math.Min(System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes), (uint)bytes.Length);
+        for (var at = 8; at + 4 <= end; at += 4)
+        {
+            // Offset 12 is the minor version, not a brand.
+            if (at != 12 && (bytes.Slice(at, 4).SequenceEqual("avif"u8) || bytes.Slice(at, 4).SequenceEqual("avis"u8))) return true;
+        }
+
+        return false;
+    }
+
+    // Only bytes that really are a picture are handed on to be stored and served: a label alone would let any reply through.
+    private static GeneratedImage Picture(byte[] bytes) =>
+        new(bytes, SniffContentType(bytes) ?? throw new InvalidOperationException("The image service sent something that is not a picture."));
+
+    private const int MaxRedirects = 5;
+
+    private static async Task<GeneratedImage> DownloadAsync(Uri uri, Uri endpoint, HttpClient http, ImageLinkGuard? links, CancellationToken ct)
+    {
+        for (var hop = 0; ; hop++)
+        {
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            {
+                throw new InvalidOperationException("The image service sent a link that is not a web address.");
+            }
+
+            var own = links?.Endpoint != null && Uri.Compare(uri, endpoint, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+            var client = links == null ? http : own ? links.Endpoint! : links.PublicOnly;
+            using var response = await client.GetAsync(uri, ct);
+
+            // The provider's own client does not follow redirects: each hop is judged by the same rule as the first link.
+            if (own && (int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } next && hop < MaxRedirects)
+            {
+                uri = new Uri(uri, next);
+                continue;
+            }
+
+            response.EnsureSuccessStatusCode();
+            return Picture(await response.Content.ReadAsByteArrayAsync(ct));
+        }
     }
 
     private static string Trim(string text) => text.Length > 200 ? text[..200] + "…" : text;

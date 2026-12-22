@@ -136,6 +136,13 @@ public static class ExposurePolicy
         Timeout = Timeout.InfiniteTimeSpan,
     };
 
+    /// <summary>For fetching a picture from a player's own provider on this computer or its network: redirects are not
+    /// followed, so the caller judges where each one leads.</summary>
+    public static readonly HttpClient NoRedirectClient = new(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+    {
+        Timeout = Timeout.InfiniteTimeSpan,
+    };
+
     /// <summary>Connects like a normal client, but only to public addresses, judged after the name is resolved so a
     /// public-looking name or a redirect cannot lead inside.</summary>
     public static async ValueTask<Stream> ConnectPublicOnlyAsync(SocketsHttpConnectionContext context, CancellationToken ct)
