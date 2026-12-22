@@ -248,6 +248,7 @@
   <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>{0} worth a look</value></data>
   <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>Bonuses</value></data>
   <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>Bonuses: {0}</value></data>
+  <data name="Actor.Sheet.Vitals" xml:space="preserve"><value>Vitals</value></data>
   <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>Portrait</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>Strict (you can override)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>Strict: fix before saving</value></data>

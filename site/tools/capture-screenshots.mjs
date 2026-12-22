@@ -274,7 +274,7 @@ async function captureLanguage(browser, lang) {
   await visit('cast', 'cast');
   await dm.setViewportSize({ width: 1100, height: 820 });
   await dm.setViewportSize({ width: 1100, height: 1250 });
-  await visit('sheet', `actors/aria-${run}`);
+  await visit('sheet', `actors/aria-${run}`, () => dm.getByTestId('tab-attributes').click());
   await dm.setViewportSize({ width: 1100, height: 820 });
   await visit('bestiary', 'bestiary');
   await visit('places', 'world');

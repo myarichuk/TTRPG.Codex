@@ -31,6 +31,13 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
 
         var block = gm.GetByTestId("sheet-stat-block");
         await Assertions.Expect(block).ToContainTextAsync("Lightning Breath");
+        // On a phone too the GM starts on the stat block; the Vitals tab is one tap away.
+        await gm.SetViewportSizeAsync(390, 844);
+        await E2EHelpers.GotoInteractiveAsync(gm, $"/campaigns/{campaignId}/actors/{actorId}");
+        await Assertions.Expect(block).ToBeVisibleAsync();
+        await Assertions.Expect(gm.GetByTestId("tab-vitals")).ToBeVisibleAsync();
+        await Assertions.Expect(gm.GetByTestId("sheet-side")).ToBeHiddenAsync();
+        await gm.SetViewportSizeAsync(1280, 720);
         await gm.GetByTestId("stat-block-edit").ClickAsync();
         var actions = block.Locator(".collection-row-head input[type=text]");
         await actions.First.WaitForAsync();

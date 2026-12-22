@@ -58,7 +58,9 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
         var bytes = new MemoryStream();
         using (var archive = new ZipArchive(bytes, ZipArchiveMode.Create, leaveOpen: true))
         {
-            using var writer = new StreamWriter(archive.CreateEntry("system.yaml").Open());
+            var entry = archive.CreateEntry("system.yaml");
+            entry.LastWriteTime = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero); // the clock's time would give two calls different checksums
+            using var writer = new StreamWriter(entry.Open());
             writer.Write(Yaml(id, version));
         }
 

@@ -72,9 +72,11 @@ The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures yo
 
 Click any character to open their sheet. It is drawn from the game system's definition, so a homebrew system gets its own sheet. At the top, a plate shows the portrait, name, class and level, and the numbers that matter: hit points, armor class, proficiency bonus, initiative and speed.
 
-![A character sheet with the stat plate, attribute scores and the level-up panel.](shot:sheet)
+![A character sheet with the stat plate, the status line and the attribute scores.](shot:sheet)
 
 Below it, tabs hold the attributes and skills, the picks (feats, spells and so on), the inventory, the history and, for the DM only, private notes about the character. Press [[ui:Actor.Sheet.SaveChanges]] when you are done; a counter next to it shows how many edits are unsaved. Ctrl+S (Cmd+S on a Mac) saves too, here and in every other editor; on a phone, Save stays at the bottom of the screen while you write.
+
+**On a phone or in a narrow window.** The sheet opens on [[ui:Actor.Sheet.Vitals]]: hit points, armor class, actions and features, the things you reach for in play. On a wider screen the same panels stand beside the tabs.
 
 A creature's sheet opens on its [[ui:Actor.Sheet.StatBlock]] instead: traits, actions and reactions as printed, with the printed proficiency bonus, saving throws and skills used for its rolls. Press [[ui:Actor.Sheet.StatBlock.Edit]] to change, add or remove an action for this creature only. Only the DM sees the stat block, here and on the creature's card at the table. At the table and on this tab, each action has a button for every roll it prints: the attack, the damage and the recharge. The buttons read the action's own text, so one you write yourself rolls too when it is worded like a stat block (`+7 to hit`, `15 (2d10 + 4) piercing damage`).
 
