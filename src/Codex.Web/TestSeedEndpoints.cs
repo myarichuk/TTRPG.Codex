@@ -22,6 +22,14 @@ public static class TestSeedEndpoints
 
     public static void MapTestSeeding(this WebApplication app)
     {
+        if (ExposurePolicy.IsExposed(app.Configuration))
+        {
+            app.Logger.LogWarning("Codex:EnableTestSeedEndpoint is on, but the server is open to the internet: the test seeding endpoints are not mapped.");
+            return;
+        }
+
+        app.Logger.LogWarning("Codex:EnableTestSeedEndpoint is on: anyone who can reach this server can write accounts and campaigns. It is for tests only.");
+
         // Whether the hosts of the campaign conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7) were handed the one service by the container, not the catalog fallback.
         app.MapGet("/test/diagnostics/condition-wiring", (Codex.Web.Services.CampaignLibrary library, Codex.Web.Services.ConsistencyService consistency,
             Codex.Web.Services.WorldBuilderService builder, Codex.Web.Services.CampaignConditionsService conditions, CampaignRuntimeManager runtimes) => Results.Ok(new
