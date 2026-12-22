@@ -350,6 +350,23 @@ if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
     });
 }
 
+// The database is the app: without it nothing works, and a half-alive server that answers every request
+// with a stack trace is worse than a clear failure. Check the folders and open the store now, before anything
+// below reads from it, and stop with a message in the log (the launcher shows it) when that fails.
+void StopIf((string? Problem, Exception? Error) failed)
+{
+    if (failed.Problem is not { } problem) return;
+    logger.LogCritical(failed.Error, "{Problem} Shutting down.", problem);
+    Console.Error.WriteLine(Codex.Web.StartupCheck.Line(problem));
+    Environment.Exit(1);
+}
+
+ServerSettingsDocument? storedSettings = null;
+StopIf(await Codex.Web.StartupCheck.RunAsync(
+    () => RavenDbService.CheckWritable(dataDir, dataFolders.Keys),
+    () => _ = app.Services.GetRequiredService<RavenDbService>().Store,
+    async () => storedSettings = await app.Services.GetRequiredService<IServerSettingsStore>().GetAsync()));
+
 // Load systems (compiled plugins and system.yaml files) and content packs once at startup.
 using (var scope = app.Services.CreateScope())
 {
@@ -361,13 +378,17 @@ using (var scope = app.Services.CreateScope())
     var roots = ContentRoots.Resolve(app.Configuration, env.ContentRootPath).Append(installer.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     logger.LogInformation("Loading systems and content packs from: {Roots}", string.Join(", ", roots));
-    loader.ScriptsAllowed = SystemInstaller.ScriptsOn(app.Configuration, await scope.ServiceProvider.GetRequiredService<IServerSettingsStore>().GetAsync());
+    loader.ScriptsAllowed = SystemInstaller.ScriptsOn(app.Configuration, storedSettings!);
     await loader.LoadAndInitializeAsync(roots);
     logger.LogInformation("Loaded systems: {Systems}", string.Join(", ", loader.LoadedSystemIds));
 
     // One-time upgrades of stored documents; some need the systems, so they run after loading them.
     var store = scope.ServiceProvider.GetRequiredService<RavenDbService>().Store;
-    foreach (var line in Codex.Persistence.DatabaseUpgrades.Run(store, loader.GetDefinition)) logger.LogWarning("{Upgrade}", line);
+    StopIf(await Codex.Web.StartupCheck.RunAsync(() => null, () => { }, () =>
+    {
+        foreach (var line in Codex.Persistence.DatabaseUpgrades.Run(store, loader.GetDefinition)) logger.LogWarning("{Upgrade}", line);
+        return Task.CompletedTask;
+    }));
 }
 
 if (Codex.Web.ExposurePolicy.IsExposed(app.Configuration))
@@ -425,33 +446,6 @@ Codex.Web.BookEndpoints.MapBooks(app);
 // so an update is never drawn with the previous styles or scripts (F28). Open to anyone: the sign-in page needs its styles.
 app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<Codex.Web.Components.App>().AddInteractiveServerRenderMode();
-
-// The database is the app: without it nothing works, and a half-alive server that answers every request
-// with a stack trace is worse than a clear failure. Check the folders, open the store now, and stop with
-// a message in the log (the launcher reports the stop) rather than failing on the first sign-in.
-{
-    var problem = RavenDbService.CheckWritable(dataDir, dataFolders.Keys);
-    if (problem == null)
-    {
-        try
-        {
-            _ = app.Services.GetRequiredService<RavenDbService>().Store;
-        }
-        catch (Exception ex)
-        {
-            problem = $"The database could not be started: {ex.GetBaseException().Message.Split('\n')[0]}";
-            app.Logger.LogError(ex, "RavenDB failed to start.");
-        }
-    }
-
-    if (problem != null)
-    {
-        app.Logger.LogCritical("{Problem} Shutting down.", problem);
-        // The launcher shows this line to the user (ServerController.StartupProblemPrefix).
-        Console.Error.WriteLine("CODEX_STARTUP_ERROR: " + problem);
-        Environment.Exit(1);
-    }
-}
 
 // A server made before approval and roles keeps its accounts approved and its campaign owners as Game Masters
 // (docs/SERVER_ACCESS_AND_VAULT.md 3). Once; a new server has no accounts yet and starts with the setup.

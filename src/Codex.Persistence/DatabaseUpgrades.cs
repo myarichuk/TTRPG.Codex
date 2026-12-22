@@ -6,10 +6,9 @@ using Raven.Client.Documents;
 namespace Codex.Persistence;
 
 /// <summary>
-/// One-time changes to stored documents, each run once per database. The start-up patches in <see cref="RavenDbService"/>
-/// are safe to repeat, because nothing a user does can bring back what they fix (a renamed field, an 8-character invite
-/// code). An upgrade here changes something a user may set back later on purpose, so running it on every start would undo
-/// them. The ids of the upgrades a database has had are kept in one document, <see cref="LedgerId"/>.
+/// One-time changes to stored documents, each run once per database: an upgrade may change something a user sets back later on
+/// purpose, and one that goes through every document would slow every start for good. They run after the database is open, not as
+/// part of opening it (<see cref="RavenDbService"/>). The ids of the upgrades a database has had are kept in one document, <see cref="LedgerId"/>.
 /// <para>
 /// An upgrade that could not finish (it needs a system that is not loaded) is not recorded, and runs again on the next
 /// start. Each upgrade must therefore be safe to run again on what it already changed.
@@ -26,6 +25,13 @@ public static class DatabaseUpgrades
     /// <summary>Campaigns stored before they recorded their system (overhaul step 10) record it as it is at this start, so a
     /// later change to the system is one the GM is told about.</summary>
     public const string SystemStamps = "2026-11-09.system-stamps";
+
+    /// <summary><c>CampaignDocument.System</c> was renamed to <see cref="CampaignDocument.SystemId"/> (1.1). A campaign stored before reads with no
+    /// system, so this runs first: the upgrades after it ask for a campaign's system.</summary>
+    public const string SystemIds = "1.1.system-ids";
+
+    /// <summary>F16: invite codes made before D14 were 8 hex characters, guessable in principle.</summary>
+    public const string LongInviteCodes = "D14.long-invite-codes";
 
     /// <summary>The upgrades a database has had.</summary>
     public sealed class Ledger
@@ -45,6 +51,13 @@ public static class DatabaseUpgrades
         }
 
         var applied = ledger.Applied.Count;
+        if (!ledger.Applied.Contains(SystemIds))
+        {
+            RenameSystem(store);
+            ledger.Applied.Add(SystemIds);
+        }
+
+        if (!ledger.Applied.Contains(LongInviteCodes) && ReplaceShortInviteCodes(store, log) != null) ledger.Applied.Add(LongInviteCodes);
         if (!ledger.Applied.Contains(PrintedStatBlocks) && PrintStatBlocks(store, systemFor, log)) ledger.Applied.Add(PrintedStatBlocks);
         if (!ledger.Applied.Contains(SystemStamps) && StampSystems(store, systemFor, log)) ledger.Applied.Add(SystemStamps);
 
@@ -56,6 +69,50 @@ public static class DatabaseUpgrades
         }
 
         return log;
+    }
+
+    /// <summary><see cref="SystemIds"/>. The query has no filter, so it runs over the collection itself and never waits for an index: a filter would make
+    /// one, and one still catching up (after an unclean stop, a large import) stopped the start.</summary>
+    internal static void RenameSystem(IDocumentStore store) =>
+        store.Operations.Send(new Raven.Client.Documents.Operations.PatchByQueryOperation(
+                "from CampaignDocuments as c update { if (c.SystemId == null && c.System != null) { c.SystemId = c.System; delete c.System; } }"))
+            .WaitForCompletion(TimeSpan.FromMinutes(5));
+
+    /// <summary>
+    /// <see cref="LongInviteCodes"/>: each short code left is replaced with a 128-bit one (its expiry and single-use rule kept), so a link handed out
+    /// before then stops working and the DM shares the new one. Returns how many, or null when it could not see every campaign and has to run again.
+    /// </summary>
+    internal static int? ReplaceShortInviteCodes(IDocumentStore store, List<string> log)
+    {
+        static bool Short(CampaignDocument campaign) => campaign.InviteCode is { Length: > 0 and < 26 };
+
+        var stale = new List<string>();
+        using (var session = store.OpenSession())
+        {
+            using var campaigns = session.Advanced.Stream(session.Query<CampaignDocument>(), out var stats);
+            if (!FromCollection(stats, log)) return null;
+            while (campaigns.MoveNext())
+            {
+                if (Short(campaigns.Current.Document)) stale.Add(campaigns.Current.Id);
+            }
+        }
+
+        var replaced = 0;
+        foreach (var batch in stale.Chunk(256))
+        {
+            using var session = store.OpenSession();
+            foreach (var campaign in session.Load<CampaignDocument>(batch).Values)
+            {
+                if (campaign == null || !Short(campaign)) continue;
+                campaign.InviteCode = InviteCodes.New();
+                replaced++;
+            }
+
+            session.SaveChanges();
+        }
+
+        if (replaced > 0) log.Add($"Invite codes: {replaced} short code(s) from an older version replaced; links shared with them no longer work, so share the new ones.");
+        return replaced;
     }
 
     /// <summary>

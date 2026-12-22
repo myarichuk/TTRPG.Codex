@@ -1111,8 +1111,8 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         await campaigns.SaveAsync(old);
         await campaigns.SaveAsync(current);
 
-        Assert.Equal(1, RavenDbService.ReplaceShortInviteCodes(db.Store));
-        Assert.Equal(0, RavenDbService.ReplaceShortInviteCodes(db.Store));
+        Assert.Equal(1, DatabaseUpgrades.ReplaceShortInviteCodes(db.Store, []));
+        Assert.Equal(0, DatabaseUpgrades.ReplaceShortInviteCodes(db.Store, []));
 
         var replaced = (await campaigns.GetAsync(old.Id))!;
         Assert.Matches("^[a-z2-7]{26}$", replaced.InviteCode);

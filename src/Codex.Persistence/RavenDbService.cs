@@ -77,53 +77,8 @@ public class RavenDbService : IDisposable
             new CharacterRequestsByCampaignIndex().Execute(store);
             new StorageByCampaignIndex().Execute(store);
 
-            // 1.1: CampaignDocument.System was renamed to SystemId. A document written under the
-            // old schema deserializes with SystemId empty and an ignored "System" field - patch
-            // it once so existing campaigns aren't silently orphaned from their rules system.
-            store.Operations.Send(new Raven.Client.Documents.Operations.PatchByQueryOperation(
-                new Raven.Client.Documents.Queries.IndexQuery
-                {
-                    Query = "from CampaignDocuments as c where c.SystemId = null and c.System != null " +
-                            "update { c.SystemId = c.System; delete c.System; }"
-                },
-                // Not AllowStale: the patch must see every campaign. A bulk operation on a stale index is refused
-                // outright, though, and a database that was only just opened has its first index still catching up
-                // (seen on a loaded CI runner), so wait for the index instead of failing the start.
-                new Raven.Client.Documents.Queries.QueryOperationOptions { AllowStale = false, StaleTimeout = TimeSpan.FromSeconds(30) }))
-                .WaitForCompletion(TimeSpan.FromSeconds(60));
-
-            ReplaceShortInviteCodes(store);
             return store;
         });
-    }
-
-    /// <summary>
-    /// F16: invite codes made before D14 were 8 hex characters, guessable in principle. Each one left is replaced once with a
-    /// 128-bit code (its expiry and single-use rule kept), so a link handed out before then stops working and the DM shares
-    /// the new one.
-    /// </summary>
-    internal static int ReplaceShortInviteCodes(Raven.Client.Documents.IDocumentStore store)
-    {
-        using var session = store.OpenSession();
-        var replaced = 0;
-        using var stream = session.Advanced.Stream(session.Query<CampaignDocument>());
-        var stale = new List<string>();
-        while (stream.MoveNext())
-        {
-            if (stream.Current.Document.InviteCode is { Length: > 0 and < 26 })
-            {
-                stale.Add(stream.Current.Id);
-            }
-        }
-
-        foreach (var id in stale)
-        {
-            session.Load<CampaignDocument>(id).InviteCode = InviteCodes.New();
-            replaced++;
-        }
-
-        session.SaveChanges();
-        return replaced;
     }
 
     /// <summary>
