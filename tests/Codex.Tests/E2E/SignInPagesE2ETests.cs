@@ -68,7 +68,7 @@ public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await E2EHelpers.LoginAsync(fresh, player, "New-Pass-1");
 
         await pip.GotoAsync("/");
-        await pip.WaitForURLAsync(url => url.Contains("/login"));
+        await pip.WaitForAddressAsync(url => url.Contains("/login"));
         await pip.GotoAsync(link);
         await Assertions.Expect(pip.GetByTestId("reset-invalid")).ToBeVisibleAsync();
     }
@@ -102,7 +102,7 @@ public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await here.GotoAsync("/vault");
         Assert.Contains("/vault", here.Url);
         await other.GotoAsync("/vault");
-        await other.WaitForURLAsync(url => url.Contains("/login"));
+        await other.WaitForAddressAsync(url => url.Contains("/login"));
         await E2EHelpers.LoginAsync(other, name, "New-Pass-1");
     }
 }

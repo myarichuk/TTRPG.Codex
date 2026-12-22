@@ -56,7 +56,7 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("settings-packs-save").ClickAsync();
         await Assertions.Expect(packsNote).ToHaveCountAsync(0);
         await page.GetByTestId("section-cast").ClickAsync();
-        await page.WaitForURLAsync(url => url.EndsWith("/cast"));
+        await page.WaitForAddressAsync(url => url.EndsWith("/cast"));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
         await E2EHelpers.GotoInteractiveAsync(page, "/settings/ai");
         await E2EHelpers.PickAiServiceAsync(page, "anthropic", "Anthropic");
         await home.ClickAsync();
-        await page.WaitForURLAsync(url => new Uri(url).AbsolutePath == "/");
+        await page.WaitForAddressAsync(url => new Uri(url).AbsolutePath == "/");
 
         // The model form: leaving asks, and so does opening another one in it.
         await E2EHelpers.GotoInteractiveAsync(page, "/settings/ai");
@@ -89,7 +89,7 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("ai-image-style-text").FillAsync("Ink and wash");
         await home.ClickAsync();
         await accept.ClickAsync();
-        await page.WaitForURLAsync(url => new Uri(url).AbsolutePath == "/");
+        await page.WaitForAddressAsync(url => new Uri(url).AbsolutePath == "/");
         await E2EHelpers.GotoInteractiveAsync(page, "/settings/ai");
         await Assertions.Expect(page.GetByTestId("ai-image-style-text")).ToHaveValueAsync("");
     }

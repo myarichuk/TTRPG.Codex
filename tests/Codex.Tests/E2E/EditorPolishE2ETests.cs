@@ -56,7 +56,7 @@ public class EditorPolishE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.GetByTestId("setup-checklist")).ToHaveCountAsync(0);
         // The DM's open campaign learns of the player without a reload: the overview reads who is in it as stored.
         await dm.GetByRole(AriaRole.Link, new() { Name = "Wiki", Exact = true }).First.ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki"));
         await dm.GetByRole(AriaRole.Link, new() { Name = "Overview", Exact = true }).First.ClickAsync();
         await Assertions.Expect(dm.GetByTestId("setup-Invite")).ToHaveAttributeAsync("data-done", "true");
 
@@ -72,7 +72,7 @@ public class EditorPolishE2ETests : IClassFixture<AppFixture>
         await body.FillAsync("Deep below the lighthouse.");
         await Assertions.Expect(dm.GetByTestId("wiki-save-bar-dirty")).ToBeVisibleAsync();
         await body.PressAsync("Control+s");
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/cult-lair"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/cult-lair"));
 
         // "[[" offers the pages; picking one writes the link.
         await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new?title=Saltmere");
@@ -83,14 +83,14 @@ public class EditorPolishE2ETests : IClassFixture<AppFixture>
         await body.FillAsync("A quiet village near [[Cult Lair]]. Ask @Vizier Mor about it.\n\n:::dm\nThe keeper runs the smugglers.\n:::");
         await dm.GetByTestId("wiki-visibility").SelectOptionAsync("Party");
         await dm.GetByTestId("wiki-save").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/saltmere"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/saltmere"));
 
         await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new?title=Mara");
         await dm.GetByTestId("wiki-kind-select").SelectOptionAsync("Person");
         await body.FillAsync("A fisher.");
         await dm.GetByTestId("wiki-visibility").SelectOptionAsync("Party");
         await dm.GetByTestId("wiki-save").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/mara"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/mara"));
 
         // The list by kind.
         await E2EHelpers.GoToSectionAsync(dm, campaignId, "wiki");
@@ -169,7 +169,7 @@ public class EditorPolishE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("create-character").ClickAsync();
         await dm.GetByTestId("create-character-name").FillAsync(name);
         await dm.GetByTestId("create-character-submit").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/actors/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/actors/"));
         var id = new Uri(dm.Url).AbsolutePath.Split('/').Last();
         await E2EHelpers.WaitForInteractiveAsync(dm);
         await dm.Locator("#actor-visibility").SelectOptionAsync(visibility);
