@@ -588,41 +588,44 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     /// opening a new one: what idle eviction wants, since a quiet table is not a finished evening.</param>
     private async Task<bool> EvictAsync(string campaignId, bool completeSession)
     {
-        // Waits for a start under way, so a campaign deleted mid-start does not get its table published afterwards.
+        // Waits for a start under way, so a campaign deleted mid-start does not get its table published afterwards. Held until the old table has written its last
+        // command and its session is closed: a start in between would read the store before that write, and run a session that is then completed under it.
+        // Nothing in here takes the gate again: the loop being drained never does.
         var gate = GateFor(campaignId);
         await gate.WaitAsync();
-        CampaignRuntime? runtime;
+        CampaignRuntime? runtime = null;
         try
         {
             if (!_runtimes.TryRemove(campaignId, out runtime))
             {
                 return false;
             }
+
+            await runtime.DisposeAsync();
+            // A system DLL replaced while this table ran may now have nothing left using its old load context.
+            Codex.Rules.Systems.FolderLoadContexts.Sweep();
+
+            completeSession &= runtime.ActiveEncounter is not { EndedAt: null, Participants.Count: > 0 };
+            var campaign = completeSession ? await campaignRepository.GetAsync(campaignId) : null;
+            if (campaign?.CurrentSessionId is { } sessionId)
+            {
+                await sessionRepository.UpdateAsync(sessionId, stored =>
+                {
+                    if (stored.Status == SessionStatus.Live)
+                    {
+                        stored.Status = SessionStatus.Completed;
+                    }
+                });
+            }
+
+            return completeSession;
         }
         finally
         {
             gate.Release();
+            // Also when the session could not be closed: the table is gone, and an open page would stay attached to it.
+            if (runtime != null) RuntimeChanged?.Invoke(campaignId);
         }
-
-        await runtime.DisposeAsync();
-        // A system DLL replaced while this table ran may now have nothing left using its old load context.
-        Codex.Rules.Systems.FolderLoadContexts.Sweep();
-
-        completeSession &= runtime.ActiveEncounter is not { EndedAt: null, Participants.Count: > 0 };
-        var campaign = completeSession ? await campaignRepository.GetAsync(campaignId) : null;
-        if (campaign?.CurrentSessionId is { } sessionId)
-        {
-            await sessionRepository.UpdateAsync(sessionId, stored =>
-            {
-                if (stored.Status == SessionStatus.Live)
-                {
-                    stored.Status = SessionStatus.Completed;
-                }
-            });
-        }
-
-        RuntimeChanged?.Invoke(campaignId);
-        return completeSession;
     }
 
     /// <summary>Evicts every runtime that has taken no command for <paramref name="idleFor"/> and that no open page is
