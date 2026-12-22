@@ -163,7 +163,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                 foreach (var entry in ParseEntries(await ReadTextAsync(file)))
                 {
                     var type = string.IsNullOrWhiteSpace(entry.Type) ? segments[0].ToLowerInvariant() : entry.Type;
-                    if (string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Name) || existing.Contains((type, entry.Id)))
+                    if (string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Name) || !IsTypeKey(type) || existing.Contains((type, entry.Id)))
                     {
                         skipped++;
                         continue;
@@ -203,6 +203,9 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
             return PackImportResult.Fail(PackImportError.NotAPack);
         }
     }
+
+    /// <summary>Whether a type read from a file is a plain key, as every declared type is (the system loader checks that). It names a folder when the pack is exported again.</summary>
+    private static bool IsTypeKey(string type) => type.All(c => char.IsLetterOrDigit(c) || c is '-' or '_');
 
     private static IEnumerable<ContentEntry> ParseEntries(string yaml)
     {
