@@ -205,7 +205,7 @@ else if (Slug != null)
                     }
                     <form class="mt-3" @onsubmit="AddNoteAsync" @onsubmit:preventDefault="true">
                         <label for="wiki-note" class="field-label">@L["Campaign.Wiki.AddNoteLabel"]</label>
-                        <textarea id="wiki-note" class="field-input mb-2" rows="2" @bind="newNote" @bind:event="oninput" data-mentions="@mentionsJson" aria-describedby="wiki-note-hint" data-md-secrets="@(Ctx.IsDm ? "" : null)" data-testid="wiki-note"></textarea>
+                        <textarea id="wiki-note" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input mb-2" rows="2" @bind="newNote" @bind:event="oninput" data-mentions="@mentionsJson" aria-describedby="wiki-note-hint" data-md-secrets="@(Ctx.IsDm ? "" : null)" data-testid="wiki-note"></textarea>
                         <p id="wiki-note-hint" class="field-hint">@L["Campaign.Wiki.MentionHint"]@(Ctx.IsDm ? " " + L["Common.Note.SecretHint"] : "")</p>
                         <div class="d-flex gap-2 flex-wrap align-items-center">
                             <label for="wiki-note-visibility" class="visually-hidden">@L["Campaign.Wiki.NoteVisibility"]</label>

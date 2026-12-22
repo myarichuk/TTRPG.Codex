@@ -19,7 +19,8 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // A page whose connection drops keeps its place on the server for half an hour, not the default three minutes: a phone
 // locked mid-entry comes back to the same page with what was typed, instead of a reload (D9).
 builder.Services.AddRazorComponents().AddInteractiveServerComponents(options =>
-    options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(30));
+    options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(30))
+    .AddHubOptions(Codex.Web.CircuitLimits.Apply);
 builder.Services.AddSingleton<Codex.Localization.Localizer>();
 builder.Services.AddCascadingAuthenticationState();
 

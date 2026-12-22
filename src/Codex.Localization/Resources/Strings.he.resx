@@ -42,6 +42,7 @@
   <data name="Common.Editor.FullScreen" xml:space="preserve"><value>מסך מלא</value></data>
   <data name="Common.Editor.ExitFullScreen" xml:space="preserve"><value>יציאה ממסך מלא (Esc)</value></data>
   <data name="Common.Editor.Nothing" xml:space="preserve"><value>אין עדיין מה להציג.</value></data>
+  <data name="Common.Editor.TooLong" xml:space="preserve"><value>הטקסט הגיע לאורך המרבי ({0} תווים). כל מה שמעבר לכך נחתך.</value></data>
   <data name="Common.Editor.Secret" xml:space="preserve"><value>קטע לשליט המבוך בלבד (Ctrl+Shift+H)</value></data>
   <data name="Common.Note.SecretHint" xml:space="preserve"><value>Ctrl+Shift+H מסתיר מהשחקנים את השורות שבחרתם.</value></data>
   <data name="Common.Secret.Some" xml:space="preserve"><value>נחשף ל{0}</value></data>

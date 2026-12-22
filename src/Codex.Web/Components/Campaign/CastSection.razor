@@ -170,7 +170,7 @@
             <p class="small-muted">@L["Campaign.Cast.Ai.Hint"]</p>
             <div class="mb-3">
                 <label for="ai-concept" class="field-label">@L["Campaign.Cast.Ai.Concept"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Campaign.Cast.Required"]</span></label>
-                <textarea id="ai-concept" class="field-input" rows="3" required readonly="@aiBusy" @bind="aiConcept" placeholder="@L["Campaign.Cast.Ai.Placeholder"]" data-testid="ai-concept"></textarea>
+                <textarea id="ai-concept" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" required readonly="@aiBusy" @bind="aiConcept" placeholder="@L["Campaign.Cast.Ai.Placeholder"]" data-testid="ai-concept"></textarea>
             </div>
             @if (Ctx.IsDm)
             {

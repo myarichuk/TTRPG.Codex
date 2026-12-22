@@ -401,7 +401,7 @@
     case "text":
         <div class="mb-2">
             <label for="@($"{id}-{Widget.Key}")" class="field-label">@(Widget.Label ?? Widget.Key)</label>
-            <textarea id="@($"{id}-{Widget.Key}")" class="field-input" rows="3" disabled="@(!CanEdit)" value="@TextOf(Widget.Key)"
+            <textarea id="@($"{id}-{Widget.Key}")" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" disabled="@(!CanEdit)" value="@TextOf(Widget.Key)"
                       @onchange="e => SetValueAsync(Widget.Key!, e.Value?.ToString(), true)" data-testid="@($"text-{Widget.Key}")"></textarea>
         </div>
         break;

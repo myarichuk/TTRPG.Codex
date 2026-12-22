@@ -191,7 +191,7 @@ else
                 }
                 <form class="mt-3" @onsubmit="AddNoteAsync" @onsubmit:preventDefault="true">
                     <label for="new-note" class="field-label">@L["Session.AddNoteLabel"]</label>
-                    <textarea id="new-note" class="field-input mb-2" rows="2" @bind="newNoteContent" @bind:event="oninput" data-mentions="@mentionsJson" data-md-secrets="@(access?.IsDm == true ? "" : null)" aria-describedby="@(access?.IsDm == true ? "new-note-hint" : null)" data-testid="new-note"></textarea>
+                    <textarea id="new-note" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input mb-2" rows="2" @bind="newNoteContent" @bind:event="oninput" data-mentions="@mentionsJson" data-md-secrets="@(access?.IsDm == true ? "" : null)" aria-describedby="@(access?.IsDm == true ? "new-note-hint" : null)" data-testid="new-note"></textarea>
                     @if (access?.IsDm == true)
                     {
                         <p id="new-note-hint" class="field-hint">@L["Common.Note.SecretHint"]</p>
