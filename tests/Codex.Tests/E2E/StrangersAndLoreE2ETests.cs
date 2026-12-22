@@ -39,7 +39,7 @@ public class StrangersAndLoreE2ETests : IClassFixture<AppFixture>
         await player.GetByTestId("create-character").ClickAsync();
         await player.GetByTestId("create-character-name").FillAsync("Aria");
         await player.GetByTestId("create-character-submit").ClickAsync();
-        await player.WaitForURLAsync(url => url.Contains("/actors/"));
+        await player.WaitForAddressAsync(url => url.Contains("/actors/"));
         var ariaUrl = new Uri(player.Url).AbsolutePath;
 
         // The DM makes an NPC and keeps them unidentified, with a name and a look for the players.
@@ -47,7 +47,7 @@ public class StrangersAndLoreE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("create-character").ClickAsync();
         await dm.GetByTestId("create-character-name").FillAsync("Vizier Mor");
         await dm.GetByTestId("create-character-submit").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/actors/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/actors/"));
         var morUrl = new Uri(dm.Url).AbsolutePath;
         var morId = morUrl.Split('/').Last();
         await E2EHelpers.WaitForInteractiveAsync(dm);
@@ -60,7 +60,7 @@ public class StrangersAndLoreE2ETests : IClassFixture<AppFixture>
 
         // A fact about them, written from their sheet, for the party.
         await dm.GetByTestId("actor-lore-add").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/lore?about="));
+        await dm.WaitForAddressAsync(url => url.Contains("/lore?about="));
         await E2EHelpers.WaitForInteractiveAsync(dm);
         await Assertions.Expect(dm.GetByTestId("new-fact-details")).ToHaveValueAsync(new Regex("^@Vizier Mor"));
         await dm.GetByTestId("new-fact-summary").FillAsync("The stranger owes the guild");
@@ -91,7 +91,7 @@ public class StrangersAndLoreE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("wiki-body").FillAsync("A quiet village.\n\n:::dm\nThe keeper runs the smugglers.\n:::");
         await dm.GetByTestId("wiki-visibility").SelectOptionAsync("Party");
         await dm.GetByTestId("wiki-save").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/saltmere"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/saltmere"));
         await E2EHelpers.WaitForInteractiveAsync(dm);
         // Written in a dialog with the secret quoted above the box.
         await dm.GetByTestId("wiki-secret-players-0").ClickAsync();

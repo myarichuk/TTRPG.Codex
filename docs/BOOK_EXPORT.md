@@ -2295,7 +2295,8 @@ and gazetteers, in the world's voice, no GM advice, no checks). A system without
   the whole word (לוורה; מירה whole), Hebrew points dropped, English possessives cut. A name of several words is in the passage when all its
   words are, kept when any is, added when all are there and none was before (around the passage counts). Capitalised new words are refused as
   before, except the game's own (ability, resource, condition and field labels). Figures: digits and dice (2d6, 2к6) none dropped and none
-  added; a figure written as a word (three, три, שלושה, ordinals) keeps it. Golden tests in `BookFactsTests`.
+  added; a figure written as a word (three, три, שלושה, ordinals) keeps it. The address of a link (`#e-…`) is an id: nothing in it is a figure or a
+  word. Golden tests in `BookFactsTests`.
 - A preset on a whole chapter goes entry by entry (`BookDraftAi.Parts`: the merge's units, parts a piece crosses joined into one), one budget
   for all of them, broken off on auth, rate limit, allowance, budget or a stop. A part whose reply fails keeps its text and is listed in the
   Problems tab with its heading; the rest is offered in one review. A chapter with an entry too long for one request is refused, as before.

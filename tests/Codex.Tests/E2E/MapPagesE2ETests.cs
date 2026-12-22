@@ -74,7 +74,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
 
         // Add map opens the new map, which asks for its picture.
         await dm.GetByTestId("add-region-map").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/world/map/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/world/map/"));
         var mapUrl = new Uri(dm.Url).PathAndQuery;
         await Assertions.Expect(dm.GetByTestId("map-no-picture")).ToBeVisibleAsync();
         await dm.GetByTestId("map-file").SetInputFilesAsync(new FilePayload { Name = "valley.png", MimeType = "image/png", Buffer = Picture() });
@@ -158,7 +158,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         // The player finds the map from the Places page and sees only the mill.
         await E2EHelpers.GoToSectionAsync(player, campaignId, "world");
         await player.GetByTestId("open-region-map").ClickAsync();
-        await player.WaitForURLAsync(url => url.Contains("/world/map/"));
+        await player.WaitForAddressAsync(url => url.Contains("/world/map/"));
         Assert.EndsWith(mapUrl, new Uri(player.Url).PathAndQuery);
         await Assertions.Expect(player.GetByTestId("map-image")).ToBeVisibleAsync();
         await Assertions.Expect(player.GetByTestId("map-marker")).ToHaveCountAsync(1);
@@ -176,7 +176,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("map-copy").ClickAsync();
         await dm.GetByTestId("map-copy-label").FillAsync("Winter");
         await dm.GetByTestId("map-copy-save").ClickAsync();
-        await dm.WaitForURLAsync(url => !url.EndsWith(mapUrl));
+        await dm.WaitForAddressAsync(url => !url.EndsWith(mapUrl));
         await Assertions.Expect(dm.GetByTestId("map-version")).ToHaveCountAsync(2);
         var winter = dm.GetByTestId("map-version").Filter(new() { HasText = "Winter" });
         await Assertions.Expect(winter).ToContainTextAsync("hidden from players");
@@ -188,7 +188,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("map-make-current")).ToHaveCountAsync(0);
         await dm.GetByTestId("map-delete").ClickAsync();
         await dm.GetByTestId("confirm-accept").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith(mapUrl));
+        await dm.WaitForAddressAsync(url => url.EndsWith(mapUrl));
         await Assertions.Expect(dm.GetByTestId("map-versions")).ToHaveCountAsync(0);
         await Assertions.Expect(dm.GetByTestId("map-marker")).ToHaveCountAsync(2);
 
@@ -202,7 +202,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         // A map of a place the party hasn't found, with its picture and shown to players, is still a 404 for the player.
         await dm.GetByTestId("map-on-row").Filter(new() { HasText = "Watchtower" }).Locator(".map-row-name").ClickAsync();
         await dm.GetByTestId("map-details").GetByRole(AriaRole.Button, new() { Name = "Add a map of Watchtower" }).ClickAsync();
-        await dm.WaitForURLAsync(url => !url.EndsWith(mapUrl) && url.Contains("/world/map/"));
+        await dm.WaitForAddressAsync(url => !url.EndsWith(mapUrl) && url.Contains("/world/map/"));
         // The address changes before the page does, and the map being left has a picture field too: wait for the new map's.
         await Assertions.Expect(dm.GetByTestId("map-no-picture")).ToBeVisibleAsync();
         await dm.GetByTestId("map-file").SetInputFilesAsync(new FilePayload { Name = "tower.png", MimeType = "image/png", Buffer = Picture() });

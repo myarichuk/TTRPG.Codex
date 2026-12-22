@@ -37,14 +37,14 @@ public class WikiSecretsE2ETests : IClassFixture<AppFixture>
         await player.GetByTestId("create-character").ClickAsync();
         await player.GetByTestId("create-character-name").FillAsync("Aria");
         await player.GetByTestId("create-character-submit").ClickAsync();
-        await player.WaitForURLAsync(url => url.Contains("/actors/"));
+        await player.WaitForAddressAsync(url => url.Contains("/actors/"));
 
         // A shared page with two secrets; the second names Aria by mention, as the editor stores it.
         await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new?title=Saltmere");
         await dm.GetByTestId("wiki-body").FillAsync("A quiet village.\n\n:::dm\nThe keeper is a cultist.\n:::\n\n:::dm\nThe keeper taught Aria.\n:::");
         await dm.GetByTestId("wiki-visibility").SelectOptionAsync("Party");
         await dm.GetByTestId("wiki-save").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/saltmere"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/saltmere"));
         await E2EHelpers.WaitForInteractiveAsync(dm);
         await Assertions.Expect(dm.GetByTestId("wiki-secrets")).ToBeVisibleAsync();
 
