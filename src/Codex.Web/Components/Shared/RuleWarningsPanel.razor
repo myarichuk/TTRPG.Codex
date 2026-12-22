@@ -1,23 +1,12 @@
 @using Codex.Rules
 
-@* The "worth a look" panel of the sheet: the rules' warnings, which do not block a save. Renders nothing when there are none. *@
-@if (Warnings.Count > 0)
-{
-    <section class="panel" aria-labelledby="warnings-heading" data-testid="rule-warnings">
-        <div class="panel-title">
-            <h2 id="warnings-heading" class="h5"><LucideIcon IconName="info" Size="18" Class="title-icon" /> @L["Actor.Sheet.WorthLook"]</h2>
-            <span class="pill">@L["Actor.Sheet.NotBlocking"]</span>
-        </div>
-        <ul class="mb-0 small">
-            @foreach (var warning in Warnings)
-            {
-                <li>@Describe(warning)</li>
-            }
-        </ul>
-    </section>
-}
+@* "Worth a look" on the sheet's plate: the rules' warnings, which do not block a save. Renders nothing when there are none. *@
+<RuleListMenu Items="Warnings" Describe="Describe" Label="@L["Actor.Sheet.WorthLookCount", Warnings.Count]" Note="@L["Actor.Sheet.NotBlocking"]" PillClass="pill-warning"
+              TestId="rule-warnings" ItemTestId="rule-warning" CanShow="CanShow" OnShow="OnShow" />
 
 @code {
     [Parameter] public IReadOnlyList<RuleViolation> Warnings { get; set; } = Array.Empty<RuleViolation>();
     [Parameter, EditorRequired] public Func<RuleViolation, string> Describe { get; set; } = null!;
+    [Parameter] public Func<RuleViolation, bool>? CanShow { get; set; }
+    [Parameter] public EventCallback<RuleViolation> OnShow { get; set; }
 }

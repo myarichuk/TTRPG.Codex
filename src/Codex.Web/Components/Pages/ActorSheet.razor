@@ -87,7 +87,8 @@ else
                     <ActorAvatar Actor="actor" DisplayName="@DisplayName" Size="lg" Alt="@L["Actor.Avatar.Portrait", DisplayName]" />
                     @if (CanEdit && !Vault)
                     {
-                        <PortraitUpload Actor="actor" Access="access" OnMessage="message => flash = message" />
+                        <PortraitMenu Actor="actor" Campaign="campaign" Access="access" CurrentUserId="@(currentUserId ?? "")" Definition="system" Draft="PortraitDraft" Confirm="leaveConfirm"
+                                      Busy="@(busy != null)" OnBusyChanged="SetDrawing" OnMessage="message => flash = message" />
                     }
                 </div>
                 <div class="min-w-0">
@@ -121,11 +122,6 @@ else
                         @foreach (var plaque in PlatePlaques())
                         {
                             <span class="pill pill-accent">@plaque</span>
-                        }
-                        @if (CanEdit && !Vault)
-                        {
-                            <PortraitActions Actor="actor" Campaign="campaign" Access="access" CurrentUserId="@(currentUserId ?? "")" Definition="system" Draft="PortraitDraft" Confirm="leaveConfirm"
-                                             Busy="@(busy != null)" OnBusyChanged="SetDrawing" OnMessage="message => flash = message" />
                         }
                     </div>
                 </div>
@@ -178,10 +174,87 @@ else
                 }
             </div>
         </div>
-        @if (lastRoll != null)
+        @{
+            var held = HeldConditions;
+            var hasConditions = system?.SheetRules != null && (held.Count > 0 || CanSetConditions);
+            var violations = evaluation != null && CanEdit ? evaluation.Violations : new List<RuleViolation>();
+        }
+        @if (violations.Count > 0 || evaluation is { Warnings.Count: > 0 } || hasConditions || ShowTray || lastRoll != null)
         {
-            <div class="plate-roll" data-testid="plate-roll">
-                <DiceResult Compact="true" Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
+            <div class="plate-more">
+                <div class="plate-status" data-testid="plate-status">
+                    @* Each one is also said beside its field, on its tab; the list is the way there. *@
+                    <RuleListMenu Id="rule-violations-menu" Items="violations" Describe="Describe" Label="@L["Actor.Sheet.RulesToFix", violations.Count]" Icon="alert-triangle"
+                                  Note="@(Enforcement == "strict" ? (access.IsDm ? L["Actor.Sheet.StrictOverride"] : L["Actor.Sheet.StrictFix"]) : L["Actor.Sheet.WarningsOnly"])"
+                                  PillClass="@(Enforcement == "strict" ? "pill-danger" : "pill-warning")" TestId="rule-violations" ItemTestId="rule-violation" OnShow="v => ShowRule(RuleTarget(v))" />
+                    @if (evaluation != null)
+                    {
+                        <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" CanShow="CanShowWarning" OnShow="ShowWarning" />
+                    }
+                    @if (hasConditions)
+                    {
+                        @* The conditions and spell effects that hold, with their values. At a live table they are the table's and read-only here; off the
+                           table only the GM sets them (the sheet's conditions key and the valued keys), and a player sees them read-only. *@
+                        <div class="plate-conditions" role="group" aria-label="@L["Actor.Sheet.Conditions"]" data-testid="sheet-conditions"
+                             title="@(CanSetConditions ? null : TableOfActor() != null ? L["Actor.Sheet.ConditionsAtTable"] : L["Actor.Sheet.ConditionsGmOnly"])">
+                            @if (held.Count > 0)
+                            {
+                                <SheetConditionList Definition="system!" Lines="held" CanSet="CanSetConditions" CanWaive="CanWaiveConditions" ActorName="@DisplayName" Endings="StatusEndings()"
+                                                    OnRemove="name => RemoveSheetCondition(name)" OnWaive="w => WaiveSheetConditionAsync(w.Condition, w.Reason)" OnLift="name => LiftSheetWaiveAsync(name)" />
+                            }
+                            @if (CanSetConditions)
+                            {
+                                <SheetConditionAdd Definition="system!" ActorName="@DisplayName" Values="SheetConditionValues()" Sheet="editSheet"
+                                                   OnAdjust="step => AdjustSheetCondition(step.Condition, step.Delta)" OnAdd="typed => AddSheetCondition(typed.Name, typed.Reason)" />
+                            }
+                        </div>
+                    }
+                    @if (ShowTray)
+                    {
+                        <div class="plate-dice" role="group" aria-label="@L["Actor.Sheet.Dice"]" data-testid="dice-tray">
+                            @if (bonusOffers.Count > 0)
+                            {
+                                var ticked = bonusOffers.Count(o => rollBonuses.IsTicked(o.Id));
+                                <details class="popover-menu plate-menu" data-testid="roll-bonus-menu">
+                                    <summary class="pill @(ticked > 0 ? "pill-accent" : null)">@(ticked > 0 ? L["Actor.Sheet.BonusesTicked", ticked] : L["Actor.Sheet.Bonuses"])</summary>
+                                    <div class="popover-panel plate-panel">
+                                        <RollBonusPanel Offers="bonusOffers" Tray="rollBonuses" Definition="system" Names="BonusNames" Changed="StateHasChanged"
+                                                        EntryName="@(entryId => evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? Nm(found.Entry) : null)" />
+                                    </div>
+                                </details>
+                            }
+                            @if (system?.Dice.CheckRoll != null)
+                            {
+                                <label for="check-against" class="field-label mb-0">@L["Actor.Actions.Against"]</label>
+                                <input id="check-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm" data-testid="check-against" @bind="checkAgainst" />
+                            }
+                            <label for="roll-mode" class="field-label mb-0">@L["Actor.Sheet.RollWith"]</label>
+                            <select id="roll-mode" class="field-select field-sm" @bind="rollMode" data-testid="roll-mode">
+                                <option value="1d20">@L["Actor.Sheet.RollNormal"]</option>
+                                <option value="adv">@L["Actor.Sheet.RollAdv"]</option>
+                                <option value="dis">@L["Actor.Sheet.RollDis"]</option>
+                            </select>
+                        </div>
+                    }
+                </div>
+                <div aria-live="polite">
+                    @if (lastRoll != null)
+                    {
+                        <div class="plate-roll" data-testid="plate-roll">
+                            <DiceResult Compact="@(lastRoll.CriticalEffect == null)" Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
+                            <div class="plate-roll-foot">
+                                <span class="field-hint" data-testid="roll-where">@(lastRollShared ? L["Actor.Sheet.RollShared"] : L["Actor.Sheet.RollPrivate"])</span>
+                                @foreach (var choice in RerollChoicesOf(lastRoll))
+                                {
+                                    var key = choice.Key;
+                                    var rolled = lastRoll;
+                                    <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
+                                                  OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-reroll-{key}")" />
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
         }
         @* Inside the sticky plate so a result is seen wherever the page is scrolled to. *@
@@ -213,127 +286,6 @@ else
 
     <div class="row g-3">
         <div class="col-lg-8">
-            @if (evaluation != null && evaluation.HasViolations && CanEdit)
-            {
-                <section class="panel panel-warn" aria-labelledby="rules-heading" data-testid="rule-violations">
-                    <div class="panel-title">
-                        <h2 id="rules-heading" class="h5"><LucideIcon IconName="alert-triangle" Size="18" Class="title-icon" /> @L["Actor.Sheet.Rules"]</h2>
-                        <span class="pill @(Enforcement == "strict" ? "pill-danger" : "pill-warning")">@(Enforcement == "strict" ? (access.IsDm ? L["Actor.Sheet.StrictOverride"] : L["Actor.Sheet.StrictFix"]) : L["Actor.Sheet.WarningsOnly"])</span>
-                    </div>
-                    <ul class="mb-0 small">
-                        @foreach (var violation in evaluation.Violations)
-                        {
-                            var shown = violation;
-                            @* Each one is also said beside its field, on its tab; this list is the way there. *@
-                            <li class="d-flex align-items-baseline gap-2" data-testid="rule-violation">
-                                <span class="flex-grow-1">@Describe(violation)</span>
-                                <button type="button" class="link-btn" data-testid="rule-show" @onclick="() => ShowRule(RuleTarget(shown))">@L["Actor.Sheet.ShowRule"]</button>
-                            </li>
-                        }
-                    </ul>
-                </section>
-            }
-
-            @if (evaluation != null)
-            {
-                <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" />
-            }
-
-            @if (ShowTray)
-            {
-                <section class="panel dice-tray" aria-labelledby="tray-heading" data-testid="dice-tray">
-                    <div class="panel-title"><h2 id="tray-heading" class="h5"><LucideIcon IconName="dices" Size="18" Class="title-icon" /> @L["Actor.Sheet.Dice"]</h2></div>
-                    <div class="tray-bar">
-                        <label for="roll-mode" class="field-label mb-0">@L["Actor.Sheet.RollWith"]</label>
-                        <select id="roll-mode" class="field-select field-sm" style="width:auto" @bind="rollMode" data-testid="roll-mode">
-                            <option value="1d20">@L["Actor.Sheet.RollNormal"]</option>
-                            <option value="adv">@L["Actor.Sheet.RollAdv"]</option>
-                            <option value="dis">@L["Actor.Sheet.RollDis"]</option>
-                        </select>
-                        <span class="small-muted">@L["Actor.Sheet.TrayHint"]</span>
-                        @if (system?.Dice.CheckRoll != null)
-                        {
-                            <label for="check-against" class="field-label mb-0">@L["Actor.Actions.Against"]</label>
-                            <input id="check-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm" style="width:5rem" data-testid="check-against" @bind="checkAgainst" />
-                        }
-                    </div>
-                    <RollBonusPanel Offers="bonusOffers" Tray="rollBonuses" Definition="system" Names="BonusNames"
-                                    EntryName="@(entryId => evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? Nm(found.Entry) : null)" />
-                    <div aria-live="polite">
-                        @if (lastRoll != null)
-                        {
-                            <DiceResult Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
-                            <p class="field-hint mb-0" data-testid="roll-where">@(lastRollShared ? L["Actor.Sheet.RollShared"] : L["Actor.Sheet.RollPrivate"])</p>
-                            @foreach (var choice in RerollChoicesOf(lastRoll))
-                            {
-                                var key = choice.Key;
-                                var rolled = lastRoll;
-                                <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
-                                              OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-reroll-{key}")" />
-                            }
-                        }
-                        else
-                        {
-                            <p class="small-muted tray-empty">@L["Actor.Sheet.NoRolls"]</p>
-                        }
-                    </div>
-                </section>
-            }
-
-            @{
-                var held = HeldConditions;
-                var canSetConditions = CanSetConditions;
-            }
-            @if (system?.SheetRules != null && (held.Count > 0 || canSetConditions))
-            {
-                @* The conditions and spell effects that hold, with their values. At a live table they are the table's and read-only here; off the
-                   table only the GM sets them (the sheet's conditions key and the valued keys), and a player sees them read-only. *@
-                <section class="panel" aria-labelledby="sheet-conditions-heading" data-testid="sheet-conditions">
-                    <div class="panel-title"><h2 id="sheet-conditions-heading" class="h5">@L["Actor.Sheet.Conditions"]</h2></div>
-                    @if (held.Count == 0)
-                    {
-                        <p class="small-muted mb-2" data-testid="sheet-conditions-none">@L["Actor.Sheet.ConditionsNone"]</p>
-                    }
-                    else
-                    {
-                        <SheetConditionList Definition="system" Lines="held" CanSet="canSetConditions" CanWaive="CanWaiveConditions" ActorName="@DisplayName" Endings="StatusEndings()"
-                                            OnRemove="name => RemoveSheetCondition(name)" OnWaive="w => WaiveSheetConditionAsync(w.Condition, w.Reason)" OnLift="name => LiftSheetWaiveAsync(name)" />
-                    }
-                    @if (canSetConditions)
-                    {
-                        <div class="console-row mt-0">
-                            <ConditionSteppers Definition="system" Name="@DisplayName" Values="SheetConditionValues()" Sheet="editSheet"
-                                               OnAdjust="step => AdjustSheetCondition(step.Condition, step.Delta)" />
-                            <div>
-                                <label for="sheet-condition-input" class="field-label">@L["Combat.Condition"]</label>
-                                <input id="sheet-condition-input" class="field-input field-sm w-8" list="sheet-conditions-list" data-testid="sheet-condition-input" @bind="newCondition" @bind:event="oninput" />
-                                <datalist id="sheet-conditions-list">
-                                    @foreach (var option in ConditionLines.Options(system, SheetConditionValues(), L["Combat.SpellEffects"], (name, level) => L["Combat.ConditionValue", name, level], L["Combat.CampaignCondition"]))
-                                    {
-                                        <option value="@option.Shown" label="@option.Value"></option>
-                                    }
-                                </datalist>
-                            </div>
-                            <div>
-                                <label for="sheet-condition-reason" class="field-label">@L["Combat.Reason.Label"]</label>
-                                <input id="sheet-condition-reason" class="field-input field-sm w-8" maxlength="@SheetConditions.MaxReasonLength" autocomplete="off" aria-describedby="sheet-condition-reason-hint"
-                                       data-testid="sheet-condition-reason" @bind="newConditionReason" @bind:event="oninput" />
-                                <div id="sheet-condition-reason-hint" class="field-hint">@L["Combat.Reason.Hint"]</div>
-                            </div>
-                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="sheet-condition-add" OnClick="AddSheetCondition">@L["Combat.AddCondition"]</CodexButton>
-                        </div>
-                    }
-                    else if (TableOfActor() != null)
-                    {
-                        <p class="field-hint mb-0">@L["Actor.Sheet.ConditionsAtTable"]</p>
-                    }
-                    else
-                    {
-                        <p class="field-hint mb-0">@L["Actor.Sheet.ConditionsGmOnly"]</p>
-                    }
-                </section>
-            }
-
             <nav class="sheet-tabs" aria-label="@L["Actor.Sheet.Sections"]" data-testid="sheet-tabs">
                 @foreach (var tab in Tabs)
                 {
@@ -1166,6 +1118,24 @@ else
             .ToDictionary(g => g.Key, g => string.Join(" ", g.Select(Describe)));
 
     private string? pendingRule;
+    // A refused save opens the list of what refused it.
+    private bool openViolations;
+
+    /// <summary>Whether the sheet can bring up the place a warning is about: a choice, a pick list, the inventory, an ability or a field of the form.</summary>
+    private bool CanShowWarning(RuleViolation warning) =>
+        CanEdit && (IsChoice(warning.FieldKey)
+            || Rules?.Lists.Any(l => l.Key == warning.FieldKey) == true
+            || warning.FieldKey == Rules?.Inventory?.Key
+            || system?.Attributes.Any(a => a.Key == warning.FieldKey) == true
+            || (schema?.Fields.Any(f => f.Key == warning.FieldKey) == true && !HiddenNow.Contains(warning.FieldKey)));
+
+    private bool IsChoice(string key) => evaluation != null && evaluation.PendingChoices.Concat(evaluation.MadeChoices).Any(c => c.Key == key);
+
+    private void ShowWarning(RuleViolation warning)
+    {
+        if (IsChoice(warning.FieldKey)) OpenChoice(warning.FieldKey);
+        else ShowRule(RuleTarget(warning));
+    }
 
     /// <summary>Opens the tab that fixes it and brings the place into view.</summary>
     private void ShowRule(string target)
@@ -1177,6 +1147,12 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         OpenChoiceFromAddress();
+        if (openViolations)
+        {
+            openViolations = false;
+            await JS.InvokeVoidAsync("codex.openMenu", "rule-violations-menu");
+        }
+
         if (pendingRule is { } target)
         {
             pendingRule = null;

@@ -27,8 +27,6 @@ public partial class ActorSheet
 
     // ---- Conditions and spell effects (docs/SHEET_CONDITIONS_DESIGN.md, "Sheet and table") ----
 
-    private string newCondition = string.Empty;
-
     /// <summary>The conditions and effects that hold, with their values: the table's while the actor is at a live table, else the sheet's own.</summary>
     private IReadOnlyList<ConditionLine> HeldConditions => system == null ? Array.Empty<ConditionLine>() : ConditionLines.Holding(system, RulesSheet(), StatusReasons());
 
@@ -65,15 +63,10 @@ public partial class ActorSheet
         Reevaluate();
     }
 
-    // What is typed beside the condition being added: why it was set (a few words, one line).
-    private string newConditionReason = string.Empty;
-
-    private void AddSheetCondition()
+    private void AddSheetCondition(string typed, string typedReason)
     {
-        var name = ConditionLines.Canonical(system, newCondition);
-        var reason = SheetConditions.CleanReason(newConditionReason);
-        newCondition = string.Empty;
-        newConditionReason = string.Empty;
+        var name = ConditionLines.Canonical(system, typed);
+        var reason = SheetConditions.CleanReason(typedReason);
         if (!CanSetConditions || name.Length == 0) return;
         if (ConditionLines.ValuedNamed(system, editSheet, name) is { } valued)
         {

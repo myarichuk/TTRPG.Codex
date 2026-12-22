@@ -131,12 +131,15 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         await Assertions.Expect(player.GetByTestId("list-spells-count")).ToHaveTextAsync("0 of 0");
         await Assertions.Expect(player.GetByTestId("list-cantrips-count")).ToHaveTextAsync("0 of 0");
 
-        // Out-of-range point-buy score: the rules panel explains, and a player can't save (strict).
+        // Out-of-range point-buy score: the plate's rules list explains, and a player can't save (strict).
         await player.GetByTestId("tab-attributes").ClickAsync();
         await player.GetByTestId("attr-str").CommitAsync("18");
         await Assertions.Expect(player.GetByTestId("rule-violations")).ToContainTextAsync("8 to 15");
         await player.GetByTestId("sheet-save").ClickAsync();
         await E2EHelpers.ExpectStatusAsync(player, "Not saved");
+        // The refused save opens the list, whose Show goes to the ability and closes it.
+        await player.GetByTestId("rule-show").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("rule-show")).ToBeHiddenAsync();
 
         // A legal spread: 15/14/13/12/10/8 is exactly 27 points.
         await player.GetByTestId("attr-str").CommitAsync("15");
