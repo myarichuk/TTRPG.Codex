@@ -109,13 +109,11 @@ public class YamlContentPackLoader : IContentPackLoader
             var yamlEntry = archive.GetEntry(ManifestYaml);
             if (yamlEntry != null)
             {
-                using var reader = new StreamReader(yamlEntry.Open());
-                return ParseManifestYaml(await reader.ReadToEndAsync(), packPath);
+                return ParseManifestYaml(await new ArchiveText().ReadAsync(yamlEntry), packPath);
             }
 
             var jsonEntry = archive.GetEntry(ManifestJson) ?? throw new FileNotFoundException("Manifest not found in archive.");
-            using var stream = jsonEntry.Open();
-            return await JsonSerializer.DeserializeAsync<PackManifest>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            return JsonSerializer.Deserialize<PackManifest>(await new ArchiveText().ReadAsync(jsonEntry), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
                    ?? throw new InvalidOperationException("Failed to deserialize manifest from archive.");
         }
 
@@ -134,6 +132,34 @@ public class YamlContentPackLoader : IContentPackLoader
                ?? throw new InvalidOperationException("Failed to deserialize manifest.");
     }
 
+    /// <summary>Reads the entries of one pack archive as text. An archive may come from anyone and is read on every start, so it is held to what an
+    /// uploaded system is (<see cref="SystemArchive.MaxEntryBytes"/>, <see cref="SystemArchive.MaxBytes"/>), counted as it unpacks: what an entry says
+    /// of its size is not believed, and a small file of deflated zeros stops at the limit.</summary>
+    private sealed class ArchiveText
+    {
+        private long _total;
+
+        /// <exception cref="InvalidDataException">The entry, or the entries read so far together, unpack to too much.</exception>
+        public async Task<string> ReadAsync(ZipArchiveEntry entry)
+        {
+            using var input = entry.Open();
+            using var unpacked = new MemoryStream();
+            var buffer = new byte[81920];
+            int read;
+            while ((read = await input.ReadAsync(buffer)) > 0)
+            {
+                _total += read;
+                if (unpacked.Length + read > SystemArchive.MaxEntryBytes) throw new InvalidDataException($"{entry.FullName} unpacks to more than {SystemArchive.MaxEntryBytes / (1024 * 1024)} MB.");
+                if (_total > SystemArchive.MaxBytes) throw new InvalidDataException($"it unpacks to more than {SystemArchive.MaxBytes / (1024 * 1024)} MB.");
+                unpacked.Write(buffer, 0, read);
+            }
+
+            unpacked.Position = 0;
+            using var reader = new StreamReader(unpacked);
+            return await reader.ReadToEndAsync();
+        }
+    }
+
     private PackManifest ParseManifestYaml(string yaml, string source)
     {
         var manifest = _yamlDeserializer.Deserialize<PackManifest>(YamlLimits.Read(yaml))
@@ -146,6 +172,8 @@ public class YamlContentPackLoader : IContentPackLoader
     public async Task LoadPackAsync(string packPath, SystemDefinition? system = null)
     {
         var manifest = await ReadManifestAsync(packPath);
+        // An archive is read whole before anything of it is registered, so one that is refused leaves nothing behind.
+        var zipped = IsArchive(packPath) && !manifest.IsTranslation ? await ReadZipAsync(packPath) : null;
         _registry.RegisterPack(manifest);
 
         if (manifest.IsTranslation)
@@ -154,9 +182,9 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        if (IsArchive(packPath))
+        if (zipped != null)
         {
-            await LoadFromZipAsync(packPath, manifest, system);
+            LoadFromZip(zipped, manifest, system);
             return;
         }
 
@@ -627,42 +655,50 @@ public class YamlContentPackLoader : IContentPackLoader
         return actor;
     }
 
-    private async Task LoadFromZipAsync(string zipPath, PackManifest manifest, SystemDefinition? system)
+    /// <summary>The YAML files in an archive's folders, by the path each has there.</summary>
+    private static async Task<List<(string FullName, string Yaml)>> ReadZipAsync(string zipPath)
     {
         using var archive = ZipFile.OpenRead(zipPath);
-
+        var text = new ArchiveText();
+        var files = new List<(string FullName, string Yaml)>();
         foreach (var entry in archive.Entries)
         {
             if (!entry.FullName.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)) continue;
+            if (PathInZip(entry.FullName).Length < 2) continue;
+            files.Add((entry.FullName, await text.ReadAsync(entry)));
+        }
 
-            var normalized = entry.FullName.Replace('\\', '/').TrimStart('/');
-            var segments = normalized.Split('/');
-            if (segments.Length < 2) continue;
+        return files;
+    }
+
+    private static string[] PathInZip(string fullName) => fullName.Replace('\\', '/').TrimStart('/').Split('/');
+
+    private void LoadFromZip(List<(string FullName, string Yaml)> files, PackManifest manifest, SystemDefinition? system)
+    {
+        foreach (var (fullName, yaml) in files)
+        {
+            var segments = PathInZip(fullName);
             var firstSegment = segments[0];
-
-            using var stream = entry.Open();
-            using var reader = new StreamReader(stream);
-            var yaml = await reader.ReadToEndAsync();
 
             switch (firstSegment.ToLowerInvariant())
             {
                 case FlavorFolder:
-                    if (segments.Length >= 3) ApplyFlavor(segments[1], yaml, manifest, system, entry.FullName);
+                    if (segments.Length >= 3) ApplyFlavor(segments[1], yaml, manifest, system, fullName);
                     break;
                 case "abilities":
-                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, RegisterAbility, entry.FullName);
+                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, RegisterAbility, fullName);
                     break;
                 case "actors":
-                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, RegisterActor, entry.FullName);
+                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, RegisterActor, fullName);
                     break;
                 case "locations":
-                    DeserializeAndRegister<LocationDefinition>(yaml, manifest, (item, prio) => _registry.RegisterLocation(item, prio), entry.FullName);
+                    DeserializeAndRegister<LocationDefinition>(yaml, manifest, (item, prio) => _registry.RegisterLocation(item, prio), fullName);
                     break;
                 default:
                 {
                     var type = system?.FindType(firstSegment);
                     var typeKey = type?.Type ?? firstSegment.ToLowerInvariant();
-                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => RegisterEntry(item, typeKey, type, system, prio), entry.FullName);
+                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => RegisterEntry(item, typeKey, type, system, prio), fullName);
                     break;
                 }
             }
