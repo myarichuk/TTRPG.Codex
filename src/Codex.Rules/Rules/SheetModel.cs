@@ -261,6 +261,8 @@ public sealed class SheetModel
         {
             _previous = _current;
             _current = model;
+            // The outermost: a working-out begins. A linked sheet's, or a formula's inside a formula, is part of the one it is in.
+            if (_previous == null) _steps = 0;
         }
 
         public void Dispose() => _current = _previous;
@@ -275,6 +277,28 @@ public sealed class SheetModel
     /// catches and rethrows at each call, so an exception coming out of them needs some 25 KB of stack for each, and a thread has 1.5 MB.</summary>
     internal const int MaxCalls = 16;
 
+    /// <summary>How many steps one working-out may take, from outside the model into it and back (a whole <see cref="Evaluate"/>, one formula of a roll): each
+    /// item a list function goes over, and each formula or named function run, is one for every <see cref="StepLength"/> characters of the formula it is in,
+    /// because a lambda is run for each item and may be as long as a formula is. An aggregate inside an aggregate multiplies, and the lists are as
+    /// long as the player makes them. The tests of the shipped and reference systems take some
+    /// 250 at most.</summary>
+    internal const int MaxSteps = 250_000;
+
+    private const int StepLength = 100;
+
+    /// <summary>The steps of the working-out on this thread, over every model in it (<see cref="Scope"/> starts it afresh).</summary>
+    [ThreadStatic] private static int _steps;
+
+    /// <summary>What each step costs in the formula that is running.</summary>
+    [ThreadStatic] private static int _stepCost;
+
+    /// <summary>Counts a step. Once the limit is passed every further one is refused too, so what is left of the sheet fails at once.</summary>
+    internal static void Step()
+    {
+        if (_steps >= MaxSteps) throw new FormulaException($"more than {MaxSteps} steps: its formulas go over their lists too many times");
+        _steps += Math.Max(1, _stepCost);
+    }
+
     private int _chain;
     private int _calls;
 
@@ -282,13 +306,17 @@ public sealed class SheetModel
     private object? Invoke(string formula, IReadOnlyList<(string Name, object Value)> arguments)
     {
         if (_calls >= MaxCalls) throw new FormulaException($"more than {MaxCalls} formulas call one another: one of them depends on itself, or they go too deep");
+        var outer = _stepCost;
+        _stepCost = 1 + formula.Length / StepLength;
         _calls++;
         try
         {
+            Step();
             return _formulas.Run(formula, arguments);
         }
         finally
         {
+            _stepCost = outer;
             _calls--;
         }
     }
@@ -540,6 +568,8 @@ public sealed class SheetModel
     /// <summary>Runs a formula, with <paramref name="item"/> bound to <paramref name="parameter"/> when it is a lambda.</summary>
     private object? Run(string formula, FormulaItem? item = null, string? parameter = null, IReadOnlyDictionary<string, object>? extra = null)
     {
+        // Entered before the names are bound: working out what they stand for is part of the same working-out.
+        using var _ = Enter();
         var arguments = new List<(string, object)>();
         if (_chain >= MaxChain) throw new FormulaException($"a chain of more than {MaxChain} formulas: one of them depends on itself, or it is too long");
         _chain++;
@@ -552,7 +582,6 @@ public sealed class SheetModel
             _chain--;
         }
 
-        using var _ = Enter();
         return Invoke(formula, arguments);
     }
 
@@ -888,6 +917,7 @@ public sealed class SheetModel
     /// whether the player ticked it (an opt-in) or it is always on. Stacking rules apply as they do to the pool.</summary>
     internal IReadOnlyList<RollBonus> Bonuses(IReadOnlyCollection<string> targets, List<object>? without = null)
     {
+        using var _ = Enter();
         var bonuses = new List<RollBonus>();
         var reached = Reached(targets, Left(without));
         foreach (var (modifier, _, amount, counts) in ModifierStacking.Stack(reached.Select(r => (r.Modifier.Type, r.Amount, r.Modifier)), _system.ModifierTypes))
@@ -904,6 +934,7 @@ public sealed class SheetModel
     /// <c>when</c> holds for the roll's inputs, ticked or not.</summary>
     internal IReadOnlyList<OptInModifier> OptIns(IReadOnlyCollection<string> targets)
     {
+        using var _ = Enter();
         var offered = new List<OptInModifier>();
         foreach (var modifier in Modifiers().Where(m => m.OptIn != null && targets.Contains(m.Target, StringComparer.Ordinal)))
         {
@@ -1287,6 +1318,7 @@ public sealed class SheetModel
         if (_system.Functions.TryGetValue(name, out var left) && left.Script != null && _system.ScriptsLeftOut.Contains(left.Script, StringComparer.Ordinal)) return 0;
         if (_system.Functions.TryGetValue(name, out var definition) && (definition.Type ?? definition.Script) is { } supplied)
         {
+            Step();
             var plain = arguments.Select(a => Plain(a) switch
             {
                 FormulaList => throw new FormulaException($"{name} is a {(definition.Type != null ? "compiled" : "script")} function, which takes numbers, text and flags, not a list"),
