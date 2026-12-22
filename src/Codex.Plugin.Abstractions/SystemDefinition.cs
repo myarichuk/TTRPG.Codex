@@ -878,12 +878,12 @@ public class SystemDefinition
     /// an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again.</summary>
     public List<RollSpendDefinition> RollSpends { get; set; } = new();
 
-    /// <summary>Event handlers by event name (<c>damage</c>, <c>turnStart</c>, <c>roll</c>): <c>{ builtin: name, ...options }</c>,
+    /// <summary>Event handlers by event name (<c>damage</c>, <c>turnStart</c>, <c>rolled</c>): <c>{ builtin: name, ...options }</c>,
     /// <c>{ script: file#export }</c>, or a list of <c>{ when, intents }</c> lines. <c>damaged</c> and <c>healed</c> are raised after the table's own
     /// damage and healing, with what the vitals rules did (<c>dealt</c>, <c>before</c>, <c>after</c>, <c>max</c>); <c>damage</c> and <c>heal</c> replace
     /// that built-in path. <c>rolled</c> is raised after an actor's attack, save, check or death save was graded, never for a secret roll: <c>kind</c> (<c>attack</c>, <c>save</c>,
     /// <c>check</c>, <c>deathSave</c>, or the key of a named roll), <c>name</c>, <c>total</c>, <c>natural</c>, <c>dc</c>, <c>outcome</c>, <c>passed</c>, <c>again</c> (the roll was made
-    /// again) and <c>changedThisTurn</c> (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and
+    /// again), <c>changedThisTurn</c> (an earlier roll of the same turn already changed this sheet this way) and <c>inputs</c> (a named roll's inputs by key, defaults included). Spending on the roll takes back what the event gave, and
     /// raises it for the new result. Read as YAML gives it, and parsed by
     /// Codex.Rules.SheetEvents, since a handler is written in either shape.</summary>
     public Dictionary<string, object> Events { get; set; } = new();

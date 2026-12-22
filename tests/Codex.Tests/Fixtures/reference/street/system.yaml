@@ -124,6 +124,6 @@ events:
   damage: { script: rules.js#onDamage }
   turnStart:
     - { when: "has('Bleeding out')", intents: [{ roll: { definition: lastStand } }] }
-  roll:
-    - { when: "ev.definition == 'lastStand'", intents: [{ adjust: { track: Fading, by: 1 } }] }
+  rolled:
+    - { when: "ev.kind == 'lastStand'", intents: [{ adjust: { track: Fading, by: 1 } }] }
   advance: { script: rules.js#onAdvance }

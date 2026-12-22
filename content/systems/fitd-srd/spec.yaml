@@ -152,7 +152,7 @@ expectations:
   - id: fitd.a-desperate-roll-marks-experience-in-its-attribute
     step: 5
     sheet: veteran
-    event: { type: roll, definition: action, inputs: { action: prowl, position: desperate }, outcome: partial }
+    event: { type: rolled, kind: action, inputs: { action: prowl, position: desperate }, outcome: partial }
     expect: { after: { tracks: { xp_prowess: 1 } } }
   - id: fitd.session-end-answers-mark-playbook-experience
     step: 5
