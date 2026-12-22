@@ -162,6 +162,9 @@ engine fixes came out of them, all general:
 - A choice on a feat, talent or species is judged against every class of the character, as the lists are. Before, only the first class counted.
 - `EntryRequirements` writes one word for a property that holds one value.
 
+A look in the app found a fifth: a character with both `sheetRules` and a sheet kind showed only the kind's own section, with no attributes, skills,
+picks or inventory. Four Degrees, already released, had the same fault. Such a kind now gets the built-in panels as well (`SheetLayout.For`).
+
 **Found on the way, still open:**
 - *Prepared spells have no limit.* The wizard prepares INT modifier + level, and `maxCount` reads only numbers and tables. A formula there would do.
 - *Conditions that halve.* A modifier cannot halve the number it changes, so exhaustion levels 2 and 4 stay text.
