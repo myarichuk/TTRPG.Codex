@@ -47,7 +47,8 @@ public class CampaignBundle
 /// contains DM secrets by design. Import restores every document under its stored id (upsert),
 /// so it doubles as the restore path for a deleted campaign; the caller must be the campaign's
 /// owner or a DM member of the stored campaign (the bundle's own membership counts only when no
-/// such campaign exists), and every document must belong to the bundled campaign.
+/// such campaign exists), every document must belong to the bundled campaign, and one whose id is another campaign's or
+/// another kind's document is left out (<see cref="ImportGuard"/>).
 /// </summary>
 public class CampaignExportService(
     ICampaignRepository campaigns,
@@ -182,6 +183,13 @@ public class CampaignExportService(
         NormalizeMaps(bundle);
         var campaign = bundle.Campaign;
 
+        // The ids are the file's claim as well: what is stored at them is read first, and an entry whose id is not this campaign's to write is left out.
+        var guard = await ImportGuard.ForAsync(campaigns, campaign.Id, IdsIn(bundle));
+        if (!guard.MayWriteCampaign())
+        {
+            return false;
+        }
+
         // Authorise against what is stored, never against what the file claims: otherwise a DM of
         // any campaign could craft a bundle naming someone else's campaign id and make themselves
         // its owner. Only when no such campaign exists (restoring a deleted one) is there nothing
@@ -199,6 +207,9 @@ public class CampaignExportService(
             campaign.OwnerId = stored.OwnerId;
             campaign.Members = stored.Members;
             campaign.InviteCode = stored.InviteCode;
+            campaign.InviteExpiresAt = stored.InviteExpiresAt;
+            campaign.InviteSingleUse = stored.InviteSingleUse;
+            campaign.InviteUsedBy = stored.InviteUsedBy;
             campaign.CurrentSessionId = stored.CurrentSessionId;
         }
         else if (!IsDm(campaign, requestingUserId))
@@ -213,39 +224,39 @@ public class CampaignExportService(
         campaign.HasCover = false;
         campaign.PackArt.Clear();
         await campaigns.SaveAsync(campaign);
-        foreach (var actor in bundle.Actors.Where(a => a.CampaignId == campaign.Id))
+        foreach (var actor in bundle.Actors.Where(a => a.CampaignId == campaign.Id && guard.MayWrite<ActorDocument>(a.Id)))
         {
             actor.HasPortrait = false;
             await actors.SaveAsync(actor);
         }
 
-        foreach (var session in bundle.Sessions.Where(s => s.CampaignId == campaign.Id))
+        foreach (var session in bundle.Sessions.Where(s => s.CampaignId == campaign.Id && guard.MayWrite<SessionDocument>(s.Id)))
         {
             await sessions.SaveAsync(session);
         }
 
-        foreach (var encounter in bundle.Encounters.Where(e => e.CampaignId == campaign.Id))
+        foreach (var encounter in bundle.Encounters.Where(e => e.CampaignId == campaign.Id && guard.MayWrite<EncounterDocument>(e.Id)))
         {
             await encounters.SaveAsync(encounter);
         }
 
-        foreach (var fact in bundle.Facts.Where(f => f.CampaignId == campaign.Id))
+        foreach (var fact in bundle.Facts.Where(f => f.CampaignId == campaign.Id && guard.MayWrite<FactDocument>(f.Id)))
         {
             await facts.RestoreAsync(fact);
         }
 
-        foreach (var note in bundle.Notes.Where(n => n.CampaignId == campaign.Id))
+        foreach (var note in bundle.Notes.Where(n => n.CampaignId == campaign.Id && guard.MayWrite<NoteDocument>(n.Id)))
         {
             await notes.CreateNoteAsync(note);
         }
 
-        foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id))
+        foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id && guard.MayWrite<RegionDocument>(r.Id)))
         {
             region.Locations.ForEach(l => l.HasArt = false);
             await regions.SaveAsync(region, dmAccess);
         }
 
-        foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id))
+        foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id && guard.MayWrite<HomebrewEntryDocument>(h.Id)))
         {
             entry.HasArt = false;
             await homebrew.SaveAsync(entry);
@@ -253,7 +264,7 @@ public class CampaignExportService(
 
         if (wiki != null)
         {
-            foreach (var page in bundle.Wiki.Where(p => p.CampaignId == campaign.Id))
+            foreach (var page in bundle.Wiki.Where(p => p.CampaignId == campaign.Id && guard.MayWrite<WikiPageDocument>(p.Id)))
             {
                 page.HasArt = false;
                 await wiki.SaveAsync(page);
