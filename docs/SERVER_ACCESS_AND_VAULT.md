@@ -263,6 +263,7 @@ Players already bring their own key; this widens what it is for, always built fr
     no rules check, no stale check, a search or a pick ignoring what players may open, any operation on any field, the sheet unfenced,
     an add replacing the list. Checked in the browser with a local fake model making tool calls: propose, untick one, take, save, and
     highlights.
+- **In the guided creation** the same reading tools serve `CreationAdvisor`, which only points and never proposes (CHARACTER_CREATION_DESIGN.md).
 - **Left**: highlights are not kept on the sheet; other classes are not offered for change; requests show no step-by-step progress.
 
 ## 15. Step 6 as built (2026-11-08)

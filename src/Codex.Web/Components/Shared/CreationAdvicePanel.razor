@@ -1,0 +1,178 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+@using Codex.Web.Services
+@implements IAsyncDisposable
+@inject CreationAdvisor Advisor
+@inject CharacterAssist Assist
+@inject AiFeatures Ai
+@inject AiProviderService Providers
+@inject IJSRuntime JS
+@inject ILogger<CreationAdvicePanel> Logger
+
+@* The AI's advice in the guided creation: it answers and points (CreationAdvisor), and the player picks. An answer's numbers are buttons that
+   go to what they mark; the same number is on the page there (codex.creationMarks). Not shown to someone with no model: the guide is whole without it. *@
+@if (ready)
+{
+    <details class="panel panel-ai guide-advice" open="@open" data-testid="guide-advice">
+        <summary><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Advice.Title"]</summary>
+        <p class="small-muted">@L["Actor.Advice.Intro"]</p>
+        <div class="guide-advice-ask">
+            <div>
+                <label for="advice-concept" class="field-label">@L["Actor.Advice.Concept"]</label>
+                <input id="advice-concept" class="field-input" maxlength="300" autocomplete="off" value="@Concept" @onchange="e => ConceptChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+                       placeholder="@L["Actor.Advice.ConceptPh"]" data-testid="advice-concept" />
+            </div>
+            <form @onsubmit="() => AskAsync(question)">
+                <label for="advice-question" class="field-label">@L["Actor.Advice.Question"]</label>
+                <input id="advice-question" class="field-input" maxlength="1000" autocomplete="off" readonly="@busy" @bind="question" placeholder="@L["Actor.Advice.QuestionPh"]" data-testid="advice-question" />
+                @if (!busy)
+                {
+                    <div class="d-flex gap-2 flex-wrap mt-2">
+                        <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" data-testid="advice-ask">@L["Actor.Advice.Ask"]</CodexButton>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="star" OnClick="() => AskAsync(null)" data-testid="advice-fits">@L["Actor.Advice.WhatFits"]</CodexButton>
+                    </div>
+                }
+            </form>
+        </div>
+        @if (busy)
+        {
+            <AiWorking Text="@L["Actor.Assist.Working"]" OnStop="call.Stop" Class="mt-2" TestId="advice-working" />
+        }
+        @if (message != null)
+        {
+            <p class="mt-2 mb-0 @(failed ? "text-danger" : "small-muted")" role="@(failed ? "alert" : "status")" data-testid="advice-message">@message</p>
+        }
+        <div role="status">
+            @if (answer is { } said && !busy)
+            {
+                <p class="guide-answer" data-testid="advice-answer">@foreach (var (text, mark) in CreationAdvisor.Pieces(said))
+                {@if (mark is { } at){<button type="button" class="guide-mark" aria-label="@L["Actor.Advice.GoTo", at.Number, at.Shown]" title="@at.Shown" @onclick="() => OnGo.InvokeAsync(at)">@at.Number</button>}else{@text}}</p>
+            }
+        </div>
+        @if (answer is { Marks.Count: > 0 } pointed && !busy)
+        {
+            <ul class="list-unstyled mb-2 guide-marks" aria-label="@L["Actor.Advice.Marks"]" data-testid="advice-marks">
+                @foreach (var mark in pointed.Marks)
+                {
+                    <li><CodexButton Variant="CodexButtonVariant.Link" OnClick="() => OnGo.InvokeAsync(mark)" data-testid="@("advice-mark-" + mark.Number)">@mark.Number. @mark.Shown</CodexButton> <span class="small-muted">@mark.Reason</span></li>
+                }
+            </ul>
+        }
+        @if (answer != null && !busy)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="ClearAsync" data-testid="advice-clear">@L["Actor.Advice.Clear"]</CodexButton>
+        }
+    </details>
+}
+
+@code {
+    /// <summary>The guide as it stands, read when asked.</summary>
+    [Parameter, EditorRequired] public Func<IReadOnlyList<GuideStep>> Steps { get; set; } = null!;
+
+    /// <summary>The open step, from 0.</summary>
+    [Parameter] public int Step { get; set; }
+    [Parameter, EditorRequired] public Func<ActorDocument> Character { get; set; } = null!;
+    [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignDocument Campaign { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+    [Parameter, EditorRequired] public string UserId { get; set; } = string.Empty;
+
+    /// <summary>Who the player wants the character to be. Kept while the guide is open, and used for the suggested history too.</summary>
+    [Parameter] public string Concept { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ConceptChanged { get; set; }
+
+    /// <summary>Goes to what a mark points at, opening its step.</summary>
+    [Parameter] public EventCallback<GuideMark> OnGo { get; set; }
+
+    private readonly AiCall call = new();
+    private readonly List<GuideTurn> earlier = new();
+    private string? checkedFor;
+    private bool ready;
+    private bool open;
+    private bool busy;
+    private string question = string.Empty;
+    private string? message;
+    private bool failed;
+    private GuideAnswer? answer;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (checkedFor == UserId) return;
+        checkedFor = UserId;
+        ready = UserId.Length > 0 && await Ai.IsConfiguredAsync(UserId);
+    }
+
+    /// <param name="asked">Null asks what fits in the open step.</param>
+    private async Task AskAsync(string? asked)
+    {
+        if (busy) return;
+        if (asked != null && string.IsNullOrWhiteSpace(asked))
+        {
+            (message, failed) = (L["Actor.Advice.NeedsText"], true);
+            return;
+        }
+
+        busy = open = true;
+        await ClearAsync();
+        var ct = call.Begin();
+        try
+        {
+            var steps = Steps();
+            var session = await Assist.StartAsync(Character(), Sheet, Campaign, Access, System) ?? throw new InvalidOperationException("The system is not loaded.");
+            var model = await Providers.ChatClientForAsync(UserId);
+            var said = await Advisor.AskAsync(session, steps, Step, model, Concept, asked, earlier, L.Culture.Name, ct);
+            ct.ThrowIfCancellationRequested();
+            if (said.Text.Length == 0)
+            {
+                message = L["Actor.Advice.Nothing"];
+                return;
+            }
+
+            answer = said;
+            earlier.Add(new GuideTurn(asked ?? $"What fits this character in the step {steps[Math.Min(Step, steps.Count - 1)].Name}?", said.Text));
+            question = string.Empty;
+            await JS.InvokeVoidAsync("codex.creationMarks.set", said.Marks.Select(m => new { m.Number, Step = StepKey(m.Step), m.Key, m.Option, m.Quote, m.Reason }));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            message = L["Common.Ai.Stopped"];
+        }
+        catch (AiNotConfiguredException)
+        {
+            (message, failed) = (L["Actor.Sheet.NoAiProvider"], true);
+        }
+        catch (Exception ex)
+        {
+            if (ex is not Codex.Localization.LocalizedException) Logger.LogError(ex, "Asking the AI about a character being created failed");
+            (message, failed) = (L["Actor.Assist.Failed", AiFailureText.For(L, ex)], true);
+        }
+        finally
+        {
+            call.End(ct);
+            busy = false;
+        }
+    }
+
+    /// <summary>A step's name on the page (its button's <c>data-rule-key</c>).</summary>
+    public static string StepKey(int step) => $"guide-step-{step + 1}";
+
+    private async Task ClearAsync()
+    {
+        (answer, message, failed) = (null, null, false);
+        await JS.InvokeVoidAsync("codex.creationMarks.set", new List<object>());
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        call.Dispose();
+        try
+        {
+            await JS.InvokeVoidAsync("codex.creationMarks.set", new List<object>());
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone, and its marks with it.
+        }
+    }
+}

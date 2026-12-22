@@ -1,0 +1,115 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* The guided creation of a character: the steps, the one that is open with what it still asks for, and the way on. What a step holds is the
+   sheet's own widgets, handed in as the content; the last step is the review, which this draws. Nothing here stops the player going on:
+   a gap is said, and listed again in the review. *@
+<div class="creation-guide" data-testid="creation-guide">
+    <nav aria-label="@L["Actor.Guide.Steps"]">
+        <ol class="guide-steps">
+            @for (var i = 0; i <= Steps.Count; i++)
+            {
+                var index = i;
+                var review = i == Steps.Count;
+                var done = !review && Steps[i].Done;
+                <li>
+                    <button type="button" class="guide-step @(done ? "is-done" : null)" aria-current="@(i == Current ? "step" : null)" data-rule-key="@CreationAdvicePanel.StepKey(i)" data-testid="@("guide-step-" + (i + 1))" @onclick="() => OnGo.InvokeAsync(index)">
+                        <span class="guide-dot" aria-hidden="true">@if (done) { <LucideIcon IconName="check" Size="14" /> } else { @(i + 1) }</span>
+                        <span class="guide-step-name">@(review ? L["Actor.Guide.Review"] : Steps[i].Name)</span>
+                        @if (done)
+                        {
+                            <span class="visually-hidden">@L["Actor.Guide.StepDone"]</span>
+                        }
+                    </button>
+                </li>
+            }
+        </ol>
+    </nav>
+
+    <header class="guide-head">
+        <div class="guide-head-line">
+            <span class="label-caps">@L["Actor.Guide.StepOf", Math.Min(Current, Steps.Count) + 1, Steps.Count + 1]</span>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="OnLeave" data-testid="guide-leave">@L["Actor.Guide.FullSheet"]</CodexButton>
+        </div>
+        <h2 id="@TitleId" tabindex="-1" data-testid="guide-title">
+            <LucideIcon IconName="@(InReview ? "scroll-text" : Steps[Current].Icon ?? "file-text")" Size="22" Class="title-icon" /> @(InReview ? L["Actor.Guide.Review"] : Steps[Current].Name)
+        </h2>
+        @if ((InReview ? L["Actor.Guide.ReviewHint"].ToString() : Steps[Current].Hint) is { Length: > 0 } hint)
+        {
+            <p class="guide-hint">@hint</p>
+        }
+    </header>
+
+    @Advice
+
+    @if (InReview)
+    {
+        <section class="panel" data-testid="guide-review">
+            <ul class="list-unstyled mb-0">
+                @for (var i = 0; i < Steps.Count; i++)
+                {
+                    var index = i;
+                    var step = Steps[i];
+                    <li class="list-row">
+                        <div class="row-main">
+                            <div class="row-title">@step.Name</div>
+                            <div class="row-sub @(step.Left.Count > 0 ? "guide-left" : null)">@(step.Left.Count > 0 ? string.Join(" · ", step.Left) : L["Actor.Guide.NothingLeft"])</div>
+                        </div>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnGo.InvokeAsync(index)" aria-label="@L["Actor.Guide.GoTo", step.Name]">@(step.Left.Count > 0 ? L["Actor.Guide.Complete"] : L["Actor.Guide.Change"])</CodexButton>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else
+    {
+        @ChildContent
+        <p class="guide-left-here" role="status" data-testid="guide-left">
+            @if (Steps[Current].Left.Count > 0)
+            {
+                <span><strong>@L["Actor.Guide.LeftHere"]</strong> @string.Join(" · ", Steps[Current].Left)</span>
+            }
+        </p>
+    }
+
+    <div class="guide-foot">
+        @if (Current > 0)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => OnGo.InvokeAsync(Current - 1)" data-testid="guide-back">@L["Actor.Guide.Back"]</CodexButton>
+        }
+        @if (InReview)
+        {
+            <CodexButton Variant="CodexButtonVariant.Plaque" Icon="check" OnClick="OnFinish" data-testid="guide-finish">@L["Actor.Guide.Finish"]</CodexButton>
+        }
+        else
+        {
+            <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="() => OnGo.InvokeAsync(Current + 1)" data-testid="guide-next">@L["Actor.Guide.Next", Current + 1 == Steps.Count ? L["Actor.Guide.Review"] : Steps[Current + 1].Name]</CodexButton>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>The id of the open step's title, which takes the focus when the step changes.</summary>
+    public const string TitleId = "guide-step-title";
+
+    /// <summary>A step as the reader sees it; <paramref name="Left"/> is what it still asks for, each said in full.</summary>
+    public sealed record StepView(string Name, string? Icon, string? Hint, IReadOnlyList<string> Left, bool Done);
+
+    [Parameter, EditorRequired] public IReadOnlyList<StepView> Steps { get; set; } = Array.Empty<StepView>();
+
+    /// <summary>The open step, from 0; the number of steps is the review.</summary>
+    [Parameter] public int Current { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The AI's advice, in every step alike: kept while the steps change, so an answer is still there in the step it sends the player to.</summary>
+    [Parameter] public RenderFragment? Advice { get; set; }
+    [Parameter] public EventCallback<int> OnGo { get; set; }
+
+    /// <summary>To the whole sheet, keeping what is typed.</summary>
+    [Parameter] public EventCallback OnLeave { get; set; }
+
+    /// <summary>Saves the character and opens the sheet.</summary>
+    [Parameter] public EventCallback OnFinish { get; set; }
+
+    private bool InReview => Current >= Steps.Count;
+}

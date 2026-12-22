@@ -70,6 +70,15 @@ public class SheetWidgetTests : ComponentTestBase, IClassFixture<FitdContent>
     }
 
     [Fact]
+    public void AnInputThePoolIndexesAListBy_IsPickedFromThatList_NotTyped()
+    {
+        var input = Draw(Roll("action"), Scoundrel()).Find(Id("roll-action-action"));
+
+        Assert.Equal("SELECT", input.TagName);
+        Assert.Contains(input.QuerySelectorAll("option"), o => o.GetAttribute("value") == "prowl" && o.TextContent == "Prowl");
+    }
+
+    [Fact]
     public void TheTickBox_IsDisabled_WhenTheReaderMayNotRoll()
     {
         var cut = Draw(Roll("action"), Scoundrel("ambush"), canRoll: false);

@@ -78,6 +78,50 @@ public class LocalizationE2ETests : IClassFixture<AppFixture>
         Assert.Equal("rtl", await AttributeAsync(fresh, "dir"));
     }
 
+    /// <summary>The words on the page itself, without the shell's language menu, which names every language in its own letters.</summary>
+    private static Task<bool> HasHebrewAsync(IPage page) =>
+        page.EvaluateAsync<bool>("() => /[\\u0590-\\u05FF]/.test(document.querySelector('main').innerText)");
+
+    [Fact]
+    public async Task AtOneTable_EachPageKeepsItsOwnLanguage_WhoeverMakesTheChange()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "lang-dm-" + Guid.NewGuid();
+        var playerId = "lang-p1-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await _app.SeedUserAsync(playerId, "p_" + playerId, password, "Player");
+        await using var dmContext = await _app.Browser.NewContextAsync(new() { BaseURL = _app.BaseUrl });
+        await using var playerContext = await _app.Browser.NewContextAsync(new() { BaseURL = _app.BaseUrl });
+        var dm = await dmContext.NewPageAsync();
+        var player = await playerContext.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        await E2EHelpers.LoginAsync(player, "p_" + playerId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Two languages");
+        await E2EHelpers.JoinAsync(player, await E2EHelpers.ReadInviteLinkAsync(dm, campaignId));
+        await _app.SeedActorsAsync(
+        [
+            new Codex.Web.TestSeedActor { Id = "lang-pc-" + playerId, CampaignId = campaignId, Name = "Aria", Kind = Codex.Runtime.ActorKind.PlayerCharacter, OwnerUserId = playerId, Hp = 12, HpMax = 12 }
+        ]);
+
+        // The player waits in English while a GM who reads Hebrew starts the table, then the fight: both changes redraw the player's page.
+        await E2EHelpers.GoToSectionAsync(player, campaignId, "table");
+        await Assertions.Expect(player.GetByText("Waiting for the GM")).ToBeVisibleAsync();
+        await dm.GotoAsync($"/set-culture?culture=he&returnUrl=/campaigns/{campaignId}/table");
+        await E2EHelpers.WaitForInteractiveAsync(dm);
+        await dm.GetByTestId("start-table").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("initiative-header")).ToBeVisibleAsync(new() { Timeout = 15_000 });
+        Assert.False(await HasHebrewAsync(player), "the player's page turned Hebrew when the GM started the table: " + await player.Locator("main").InnerTextAsync());
+
+        await dm.GetByTestId("start-encounter").ClickAsync();
+        await dm.GetByTestId("add-to-initiative-select").WaitForAsync();
+        await dm.GetByTestId("add-to-initiative-select").SelectOptionAsync(new SelectOptionValue { Label = "Aria" });
+        await dm.GetByTestId("manual-initiative-input").FillAsync("15");
+        await dm.GetByTestId("set-initiative-btn").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("participant-row")).ToHaveCountAsync(1);
+        Assert.False(await HasHebrewAsync(player), "the player's page turned Hebrew when the GM changed the table: " + await player.Locator("main").InnerTextAsync());
+        Assert.True(await HasHebrewAsync(dm));
+    }
+
     [Fact]
     public async Task RegisteringInHebrew_IsRememberedOnTheNextSignIn()
     {

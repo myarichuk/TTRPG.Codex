@@ -44,8 +44,7 @@ public static class TestSeedEndpoints
         app.MapGet("/test/diagnostics/rules-listeners", (CampaignRuntimeManager runtimes) =>
             Results.Ok(new
             {
-                count = typeof(CampaignRuntimeManager).GetField(nameof(CampaignRuntimeManager.RulesChanged), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                    .GetValue(runtimes) is Delegate listeners ? listeners.GetInvocationList().Length : 0
+                count = runtimes.RulesListeners
             })).AllowAnonymous();
 
         app.MapPost("/test/seed/users", async (List<Codex.Web.TestSeedUser> users, IUserRepository userRepository, IServerSettingsStore settings) =>

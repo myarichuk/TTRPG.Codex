@@ -164,7 +164,7 @@ expectations:
   - id: crew.a-desperate-roll-marks-experience-in-its-attribute
     step: 5
     sheet: cutter
-    event: { type: roll, definition: action, inputs: { action: prowl, position: desperate }, outcome: partial }
+    event: { type: rolled, kind: action, inputs: { action: prowl, position: desperate }, outcome: partial }
     expect: { after: { tracks: { xp_prowess: 1 } } }
   - id: crew.session-end-answers-mark-playbook-experience
     step: 5

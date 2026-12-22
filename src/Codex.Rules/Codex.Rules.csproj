@@ -22,7 +22,7 @@
     <PackageReference Include="DynamicExpresso.Core" Version="2.17.2" />
     <PackageReference Include="Jint" Version="4.17.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.7" />
-    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <!-- NuGet metadata. Packing is possible (dotnet pack); nothing publishes these. -->

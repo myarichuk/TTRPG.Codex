@@ -49,7 +49,7 @@ When a player opens the link they sign in or create an account and land in the c
 
 Open [[ui:Page.Campaign.Section.Cast]].
 
-- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
+- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. In the D&D SRD, [[ui:Campaign.Cast.CreateGuided]] walks through class, species, background, abilities, spells and equipment one step at a time, says what each step still needs, and ends with a list of anything left open. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. With an AI model set up, [[ui:Actor.Advice.Title]] answers questions about the step you are on and marks what it means on the page, such as a class card or a line of the rules. It never picks for you. The last step before the review can suggest a history, which you put in yourself. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
 - **The DM** presses [[ui:Campaign.Cast.NewDm]] for an NPC or monster, or [[ui:Campaign.Cast.CreateWithAi]] to turn a one-line concept into a draft sheet that uses only classes, species and backgrounds in your Library.
 
 Every NPC and monster has a visibility, and this is how you keep secrets:
@@ -155,7 +155,7 @@ On it they see only the pins and areas of places they know. A place you have not
 To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] under [[ui:Map.ViewAs]]. The players' view says why they cannot see a map yet.
 
 > [!NOTE]
-> Players do not get live updates yet. When you show a map or reveal a place, they see the change the next time they open the map.
+> Players do not need to reload. When you show a map, move a pin or reveal a place, their open Places page or map changes at once, and a message names the new place.
 
 ### The wiki {#wiki}
 

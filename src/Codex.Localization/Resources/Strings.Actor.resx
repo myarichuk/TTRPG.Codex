@@ -907,4 +907,42 @@
   <data name="Actor.JoinNotes.Edited" xml:space="preserve"><value>{0}: {1} became {2}</value></data>
   <data name="Actor.JoinNotes.EditedNew" xml:space="preserve"><value>{0}: now {1}</value></data>
   <data name="Actor.JoinNotes.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Actor.Guide.Steps" xml:space="preserve"><value>Steps</value></data>
+  <data name="Actor.Guide.StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(done)</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>What each step still asks for. You can finish now and make the open choices on the sheet later.</value></data>
+  <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Nothing left to choose</value></data>
+  <data name="Actor.Guide.Complete" xml:space="preserve"><value>Complete</value></data>
+  <data name="Actor.Guide.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Go to {0}</value></data>
+  <data name="Actor.Guide.LeftHere" xml:space="preserve"><value>Still to do here:</value></data>
+  <data name="Actor.Guide.Next" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="Actor.Guide.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Actor.Guide.FullSheet" xml:space="preserve"><value>Show the full sheet</value></data>
+  <data name="Actor.Guide.Finish" xml:space="preserve"><value>Save and finish</value></data>
+  <data name="Actor.Guide.GapEntry" xml:space="preserve"><value>{0}: not chosen</value></data>
+  <data name="Actor.Guide.GapMore" xml:space="preserve"><value>{0}: {1} to choose</value></data>
+  <data name="Actor.Guide.GapPoints" xml:space="preserve"><value>Points left to spend: {0}</value></data>
+  <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: not added yet</value></data>
+  <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>This character picks nothing here at this level.</value></data>
+  <data name="Actor.Guide.Offer" xml:space="preserve"><value>This character is not finished. Left to choose: {0}.</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>Continue step by step</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Open in the Library</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>Ask for advice</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>The AI answers and points at what it means. It never picks for you.</value></data>
+  <data name="Actor.Advice.Concept" xml:space="preserve"><value>Your idea for the character</value></data>
+  <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>An ex-smuggler turned priest</value></data>
+  <data name="Actor.Advice.Question" xml:space="preserve"><value>Your question</value></data>
+  <data name="Actor.Advice.QuestionPh" xml:space="preserve"><value>Which of these is easiest to play?</value></data>
+  <data name="Actor.Advice.Ask" xml:space="preserve"><value>Ask</value></data>
+  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>What fits here?</value></data>
+  <data name="Actor.Advice.NeedsText" xml:space="preserve"><value>Write a question first.</value></data>
+  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>The AI had no answer. Try asking in other words.</value></data>
+  <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: go to {1}</value></data>
+  <data name="Actor.Advice.Marks" xml:space="preserve"><value>What the answer points at</value></data>
+  <data name="Actor.Advice.Clear" xml:space="preserve"><value>Clear the marks</value></data>
+  <data name="Actor.Guide.UseText" xml:space="preserve"><value>Use this text</value></data>
+  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Replace my text with this</value></data>
+  <data name="Actor.Guide.DropText" xml:space="preserve"><value>Drop it</value></data>
 </root>

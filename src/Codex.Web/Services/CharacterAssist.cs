@@ -100,23 +100,29 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         };
     }
 
-    public IList<AITool> Tools(CharacterAssistSession session) => new List<AITool>
+    public IList<AITool> Tools(CharacterAssistSession session) => new List<AITool>(ReadingTools(session))
+    {
+        AIFunctionFactory.Create(() => Fields(session), "sheet_fields",
+            "Lists the fields a change may name, with what each takes and the operations it allows."),
+        AIFunctionFactory.Create(async (ChangesInput proposal) => await ProposeAsync(session, proposal), "propose_changes",
+            "Proposes changes to the sheet, for the person to review and take one by one. Saves nothing. Returns errors to fix (then call it again with the whole corrected list) or confirms the proposal is ready."),
+        AIFunctionFactory.Create(async (HighlightsInput highlights) => await HighlightAsync(session, highlights), "highlight",
+            "Marks what on the sheet or in the Library fits the character, with why, for the person to take or ignore. Changes nothing. Returns errors to fix or confirms.")
+    };
+
+    /// <summary>The tools that only read: the character, and the Library the caller may use. They are all the guided creation's advisor gets
+    /// (<see cref="CreationAdvisor"/>), besides its own to point.</summary>
+    public List<AITool> ReadingTools(CharacterAssistSession session) => new()
     {
         AIFunctionFactory.Create(() => WorldChat.Fenced(ReadSheet(session)), "read_sheet",
             "Reads the character: name, history, every field with its value, the attributes, the lists, the gear and the skills, and what the rules say about the sheet now."),
-        AIFunctionFactory.Create(() => Fields(session), "sheet_fields",
-            "Lists the fields a change may name, with what each takes and the operations it allows."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("Words to look for; empty lists the type's entries.")] string? query,
                 [System.ComponentModel.Description("The content type to search, as sheet_fields names it (\"spell\", \"feat\", \"equipment\"); empty searches them all.")] string? type) =>
                 WorldChat.Fenced(await SearchLibraryAsync(session, query, type)), "search_library",
             "Searches the Library the character may use. Each line gives an entry's type/id and name; a change names the id."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("The entry as search_library lists it: type/id.")] string entry) =>
                 WorldChat.Fenced(await EntryAsync(session, entry)), "get_entry",
-            "Reads one Library entry in full: its fields and its rules text."),
-        AIFunctionFactory.Create(async (ChangesInput proposal) => await ProposeAsync(session, proposal), "propose_changes",
-            "Proposes changes to the sheet, for the person to review and take one by one. Saves nothing. Returns errors to fix (then call it again with the whole corrected list) or confirms the proposal is ready."),
-        AIFunctionFactory.Create(async (HighlightsInput highlights) => await HighlightAsync(session, highlights), "highlight",
-            "Marks what on the sheet or in the Library fits the character, with why, for the person to take or ignore. Changes nothing. Returns errors to fix or confirms.")
+            "Reads one Library entry in full: its fields and its rules text.")
     };
 
     // ---- What the model reads ----

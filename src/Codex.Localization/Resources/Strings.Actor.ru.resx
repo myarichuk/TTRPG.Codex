@@ -907,4 +907,42 @@
   <data name="Actor.JoinNotes.Swapped" xml:space="preserve"><value>«{0}» заменено на «{1}»</value></data>
   <data name="Actor.JoinNotes.Edited" xml:space="preserve"><value>{0}: «{1}» заменено на «{2}»</value></data>
   <data name="Actor.JoinNotes.Dismiss" xml:space="preserve"><value>Скрыть</value></data>
+  <data name="Actor.Guide.Steps" xml:space="preserve"><value>Шаги</value></data>
+  <data name="Actor.Guide.StepOf" xml:space="preserve"><value>Шаг {0} из {1}</value></data>
+  <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(готово)</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>Что ещё осталось на каждом шаге. Можно закончить сейчас, а оставшееся выбрать позже в листе персонажа.</value></data>
+  <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Всё выбрано</value></data>
+  <data name="Actor.Guide.Complete" xml:space="preserve"><value>Завершить</value></data>
+  <data name="Actor.Guide.Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Перейти: {0}</value></data>
+  <data name="Actor.Guide.LeftHere" xml:space="preserve"><value>Здесь осталось:</value></data>
+  <data name="Actor.Guide.Next" xml:space="preserve"><value>Далее: {0}</value></data>
+  <data name="Actor.Guide.Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="Actor.Guide.FullSheet" xml:space="preserve"><value>Показать весь лист</value></data>
+  <data name="Actor.Guide.Finish" xml:space="preserve"><value>Сохранить и закончить</value></data>
+  <data name="Actor.Guide.GapEntry" xml:space="preserve"><value>{0}: не выбрано</value></data>
+  <data name="Actor.Guide.GapMore" xml:space="preserve"><value>{0}: осталось выбрать {1}</value></data>
+  <data name="Actor.Guide.GapPoints" xml:space="preserve"><value>Осталось распределить очков: {0}</value></data>
+  <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: ещё не добавлены</value></data>
+  <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>На этом уровне персонаж здесь ничего не выбирает.</value></data>
+  <data name="Actor.Guide.Offer" xml:space="preserve"><value>Персонаж ещё не готов. Осталось выбрать: {0}.</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>Продолжить по шагам</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Открыть в библиотеке</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>Спросить совета</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>ИИ отвечает и показывает, о чём речь. Выбираете всегда вы.</value></data>
+  <data name="Actor.Advice.Concept" xml:space="preserve"><value>Ваша задумка персонажа</value></data>
+  <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>Бывший контрабандист, ставший жрецом</value></data>
+  <data name="Actor.Advice.Question" xml:space="preserve"><value>Ваш вопрос</value></data>
+  <data name="Actor.Advice.QuestionPh" xml:space="preserve"><value>Кем из них проще играть?</value></data>
+  <data name="Actor.Advice.Ask" xml:space="preserve"><value>Спросить</value></data>
+  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>Что здесь подойдёт?</value></data>
+  <data name="Actor.Advice.NeedsText" xml:space="preserve"><value>Сначала напишите вопрос.</value></data>
+  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ИИ не нашёл ответа. Попробуйте спросить иначе.</value></data>
+  <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: перейти к «{1}»</value></data>
+  <data name="Actor.Advice.Marks" xml:space="preserve"><value>На что указывает ответ</value></data>
+  <data name="Actor.Advice.Clear" xml:space="preserve"><value>Убрать пометки</value></data>
+  <data name="Actor.Guide.UseText" xml:space="preserve"><value>Взять этот текст</value></data>
+  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Заменить мой текст этим</value></data>
+  <data name="Actor.Guide.DropText" xml:space="preserve"><value>Отбросить</value></data>
 </root>

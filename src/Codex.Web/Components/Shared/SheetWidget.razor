@@ -655,7 +655,7 @@
         }
 
         var definition = Definition.Rolls.First(r => r.Key == Widget.Roll);
-        var indexed = View.Kind?.KeyedLists.FirstOrDefault(l => definition.Add.Any(a => a.Contains($"{l.Key}[input.{input.Key}]", StringComparison.Ordinal)));
+        var indexed = View.Kind?.KeyedLists.FirstOrDefault(l => definition.Add.Append(definition.Pool ?? "").Any(a => a.Contains($"{l.Key}[input.{input.Key}]", StringComparison.Ordinal)));
         return indexed == null ? new List<(string, string)>()
             : View.Rows(new LayoutWidget { Widget = "table", Key = indexed.Key }).Select(r => (r.Id, Say(r.Label))).ToList();
     }
