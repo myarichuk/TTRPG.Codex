@@ -76,6 +76,42 @@ public class RavenSessionRepository(RavenDbService dbService) : ISessionReposito
     public Task<SessionDocument?> UpdateAsync(string sessionId, Action<SessionDocument> mutate) =>
         RavenUpdate.RunAsync(dbService, sessionId, mutate);
 
+    public async Task<bool> CreateAsync(SessionDocument sessionDocument, CampaignAccess access)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current) return false;
+        access = current;
+
+        using var session = dbService.Store.OpenAsyncSession();
+        if (string.IsNullOrEmpty(sessionDocument.Id))
+        {
+            sessionDocument.Id = Guid.NewGuid().ToString();
+        }
+        else if (await session.Advanced.ExistsAsync(sessionDocument.Id))
+        {
+            return false;
+        }
+
+        sessionDocument.CampaignId = access.CampaignId;
+        await session.StoreAsync(sessionDocument);
+        await session.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<SessionDocument?> UpdateAsync(string sessionId, CampaignAccess access, Action<SessionDocument> mutate)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { IsDm: true } current) return null;
+        access = current;
+
+        var allowed = false;
+        var updated = await RavenUpdate.RunVersionedAsync<SessionDocument>(dbService, sessionId, (stored, _) =>
+        {
+            allowed = stored.CampaignId == access.CampaignId;
+            if (allowed) mutate(stored);
+            return allowed;
+        });
+        return allowed ? updated?.Document : null;
+    }
+
     public async Task<bool> DeleteAsync(string sessionId, CampaignAccess access)
     {
         if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;

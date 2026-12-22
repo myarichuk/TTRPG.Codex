@@ -247,7 +247,7 @@ public class CampaignExportService(
 
         foreach (var note in bundle.Notes.Where(n => n.CampaignId == campaign.Id && guard.MayWrite<NoteDocument>(n.Id)))
         {
-            await notes.CreateNoteAsync(note);
+            await notes.RestoreAsync(note);
         }
 
         foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id && guard.MayWrite<RegionDocument>(r.Id)))

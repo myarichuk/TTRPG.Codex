@@ -3,7 +3,12 @@ namespace Codex.Persistence;
 
 public interface INoteRepository
 {
-    Task CreateNoteAsync(NoteDocument note);
+    /// <summary>Adds a note as <paramref name="access"/>'s user, whatever campaign, author and time it names, by their membership in the campaign as
+    /// stored now (F13). False, with nothing stored, when they are no longer in it, the id is taken or the text is longer than <see cref="TextLimits.MaxChars"/>.</summary>
+    Task<bool> CreateNoteAsync(NoteDocument note, CampaignAccess access);
+
+    /// <summary>Stores a note whole, its author and time included, replacing any with its id: restoring a campaign export only.</summary>
+    Task RestoreAsync(NoteDocument note);
 
     /// <summary>Deletes a note in <paramref name="access"/>'s campaign for its author or a DM, by their role in the campaign as
     /// stored now (D15). False when it is gone or the caller may not; nothing is deleted then.</summary>

@@ -472,14 +472,22 @@ else
             DateTime? date = editDate == null ? null : Clock.DayToUtc(editDate.Value);
             var recap = mentions.Encode(editRecap);
             var summary = mentions.Encode(editDmSummary);
-            session = await SessionRepo.UpdateAsync(session.Id, stored =>
+            var updated = await SessionRepo.UpdateAsync(session.Id, access, stored =>
             {
                 stored.Title = title;
                 stored.Status = status;
                 if (date != null) stored.Date = date.Value;
                 stored.Recap = recap;
                 stored.DmSummary = summary;
-            }) ?? session;
+            });
+            if (updated == null)
+            {
+                // What was typed stays in the boxes, to be copied from.
+                flash = Flash.Error(RefusedText);
+                return;
+            }
+
+            session = updated;
             editDate = null;
             editRecap = mentions.ForEditing(session.Recap ?? "");
             editDmSummary = mentions.ForEditing(session.DmSummary ?? "");
@@ -551,19 +559,34 @@ else
         return true;
     }
 
+    /// <summary>Why the store refused a write: it checks the caller's role as the campaign has it now, not as this page resolved it.</summary>
+    private string RefusedText => access is { SystemMissing: true } ? L["Campaign.SystemMissing", campaign!.SystemId] : L["Campaign.AccessChanged"];
+
     private async Task AddNoteAsync()
     {
         if (access == null || currentUserId == null || string.IsNullOrWhiteSpace(newNoteContent)) return;
 
-        await NoteRepo.CreateNoteAsync(new NoteDocument
+        var content = mentions.Encode(newNoteContent.Trim());
+        if (content.Length > TextLimits.MaxChars)
+        {
+            flash = Flash.Error(L["Common.Editor.TooLong", TextLimits.MaxChars.ToString("N0", L.Culture)]);
+            return;
+        }
+
+        if (!await NoteRepo.CreateNoteAsync(new NoteDocument
         {
             Id = Guid.NewGuid().ToString(),
             CampaignId = CampaignId,
             TargetId = NotesTargetId,
             AuthorId = currentUserId,
-            Content = mentions.Encode(newNoteContent.Trim()),
+            Content = content,
             Visibility = newNoteVisibility
-        });
+        }, access))
+        {
+            flash = Flash.Error(RefusedText);
+            return;
+        }
+
         newNoteContent = "";
         flash = Flash.Success(L["Session.Flash.NoteAdded"]);
         await ReloadAsync();

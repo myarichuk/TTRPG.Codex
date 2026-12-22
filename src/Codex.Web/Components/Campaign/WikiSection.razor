@@ -587,15 +587,29 @@ else
     private async Task AddNoteAsync()
     {
         if (current == null || string.IsNullOrWhiteSpace(newNote)) return;
-        await NoteRepo.CreateNoteAsync(new NoteDocument
+        var content = mentions.Encode(newNote.Trim());
+        if (content.Length > TextLimits.MaxChars)
+        {
+            Ctx.Notify(Flash.Error(L["Common.Editor.TooLong", TextLimits.MaxChars.ToString("N0", L.Culture)]));
+            return;
+        }
+
+        if (!await NoteRepo.CreateNoteAsync(new NoteDocument
         {
             Id = Guid.NewGuid().ToString(),
             CampaignId = Ctx.Campaign.Id,
             TargetId = NotesTarget(current),
             AuthorId = Ctx.UserId,
-            Content = mentions.Encode(newNote.Trim()),
+            Content = content,
             Visibility = newNoteVisibility
-        });
+        }, Ctx.Access))
+        {
+            // The store checks the role as the campaign has it now, not as this page resolved it: say which it was, and keep what was typed.
+            if (Ctx.SystemMissing) Ctx.Notify(Flash.Error(L["Campaign.SystemMissing", Ctx.Campaign.SystemId]));
+            else await Ctx.AccessChangedAsync();
+            return;
+        }
+
         newNote = string.Empty;
         Ctx.Notify(Flash.Success(L["Campaign.Wiki.NoteAdded"]));
         loadedKey = null;

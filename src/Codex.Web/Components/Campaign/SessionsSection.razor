@@ -136,7 +136,14 @@
             Date = Clock.DayToUtc(newDate),
             Status = SessionStatus.Planned
         };
-        await SessionRepo.SaveAsync(session);
+        if (!await SessionRepo.CreateAsync(session, Ctx.Access))
+        {
+            // The store checks the role as the campaign has it now, not as this page resolved it: say which it was, and keep what was typed.
+            if (Ctx.SystemMissing) Ctx.Notify(Flash.Error(L["Campaign.SystemMissing", Ctx.Campaign.SystemId]));
+            else await Ctx.AccessChangedAsync();
+            return;
+        }
+
         newTitle = string.Empty;
         Ctx.Notify(Flash.Success(L["Campaign.Sessions.Planned"]));
         await LoadAsync();
