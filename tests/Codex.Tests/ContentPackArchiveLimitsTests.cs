@@ -6,10 +6,19 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
 
+/// <summary>Test classes that count what the whole process allocates (the code they measure is async, so no one thread's count will do). They run
+/// with no other test beside them, whose allocations would be counted as theirs.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class MeasuresAllocations
+{
+    public const string Name = "Measures allocations";
+}
+
 /// <summary>
 /// A pack may be an archive, and every start reads each one under the content roots. A few kilobytes of deflated zeros stand for gigabytes, so what is
 /// read of an archive is limited as an uploaded system's is; and an uploaded system may not carry one at all, because the install check looks only into folders.
 /// </summary>
+[Collection(MeasuresAllocations.Name)]
 public sealed class ContentPackArchiveLimitsTests : IDisposable
 {
     private readonly string _scratch = Directory.CreateTempSubdirectory("codex-pack-limits-").FullName;
@@ -88,8 +97,8 @@ public sealed class ContentPackArchiveLimitsTests : IDisposable
 
         Assert.Contains("charms/b.yaml", refused.Message);
         Assert.Contains("16 MB", refused.Message);
-        // Read whole, it would have been a string of two bytes a character. Other tests allocate at the same time, hence the wide margin.
-        Assert.True(GC.GetTotalAllocatedBytes() - before < 2 * size, "It stopped at the limit.");
+        // Read whole, it would have been a string of two bytes a character.
+        Assert.True(GC.GetTotalAllocatedBytes() - before < 2 * size, "It did not stop at the limit.");
         Assert.Empty(registry.GetPacks());
         Assert.Null(registry.GetEntry("t", "charms", "a"));
     }

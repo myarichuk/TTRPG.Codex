@@ -51,17 +51,17 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         // ---- 2. Library: spells chip, search, detail with attribution. ----
         await E2EHelpers.GoToSectionAsync(dm, campaignId, "library");
         await dm.GetByTestId("library-type-spell").ClickAsync();
-        await dm.WaitForURLAsync(url => new Uri(url).AbsolutePath.EndsWith("/library/spell"));
+        await dm.WaitForAddressAsync(url => new Uri(url).AbsolutePath.EndsWith("/library/spell"));
         await dm.GetByTestId("library-search").FillAsync("Fireball");
         // The debounced search ends by writing ?q= to the address; once it has, nothing is left to overwrite the click's navigation.
-        await dm.WaitForURLAsync(url => new Uri(url).Query.Contains("q=Fireball"));
+        await dm.WaitForAddressAsync(url => new Uri(url).Query.Contains("q=Fireball"));
         // Exact name, not a substring: before the debounced search lands, the unfiltered list already
         // contains "Delayed Blast Fireball", and a contains-match would click that on a slow runner.
         var fireball = dm.GetByRole(AriaRole.Link, new() { Name = "Fireball", Exact = true });
         await fireball.WaitForAsync();
         await fireball.ClickAsync();
         // The search stays in the link (?q=Fireball), so only the path is compared.
-        await dm.WaitForURLAsync(url => new Uri(url).AbsolutePath.EndsWith("/library/spell/fireball"));
+        await dm.WaitForAddressAsync(url => new Uri(url).AbsolutePath.EndsWith("/library/spell/fireball"));
         var detail = dm.GetByTestId("library-detail");
         await Assertions.Expect(detail.GetByRole(AriaRole.Heading, new() { Name = "Fireball" })).ToBeVisibleAsync();
         await Assertions.Expect(detail).ToContainTextAsync("8d6");
@@ -84,7 +84,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         await dm.GetByLabel("School", new() { Exact = true }).SelectOptionAsync("Evocation");
         await dm.GetByTestId("homebrew-save").ClickAsync();
         await dm.GetByTestId("status-message").GetByText("Saved “Thunderous Yawn”.").WaitForAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/library/spell/thunderous-yawn"));
+        await dm.WaitForAddressAsync(url => url.Contains("/library/spell/thunderous-yawn"));
         await Assertions.Expect(dm.GetByTestId("library-detail")).ToContainTextAsync("Homebrew");
         await Assertions.Expect(dm.GetByTestId("library-detail").Locator("strong", new() { HasText = "very" })).ToBeVisibleAsync();
 
@@ -101,7 +101,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         await player.GetByTestId("create-character").ClickAsync();
         await player.GetByTestId("create-character-name").FillAsync("Aria Stonehelm");
         await player.GetByTestId("create-character-submit").ClickAsync();
-        await player.WaitForURLAsync(url => url.Contains("/actors/"));
+        await player.WaitForAddressAsync(url => url.Contains("/actors/"));
         await E2EHelpers.WaitForInteractiveAsync(player);
         await Assertions.Expect(player.GetByTestId("actor-name")).ToHaveTextAsync("Aria Stonehelm");
 
@@ -180,7 +180,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         await dm.GetByTestId("create-character").ClickAsync();
         await dm.GetByTestId("create-character-name").FillAsync("Mage of the Tower");
         await dm.GetByTestId("create-character-submit").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/actors/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/actors/"));
         await E2EHelpers.WaitForInteractiveAsync(dm);
         await dm.GetByLabel("Class", new() { Exact = true }).SelectOptionAsync(new SelectOptionValue { Label = "Wizard" });
         await dm.GetByLabel("Level", new() { Exact = true }).CommitAsync("1");
@@ -241,7 +241,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("new-campaign-name")).ToBeFocusedAsync();
         await dm.Keyboard.TypeAsync("Keyboard Campaign");
         await dm.Keyboard.PressAsync("Enter");
-        await dm.WaitForURLAsync(url => url.Contains("/campaigns/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/campaigns/"));
         await Assertions.Expect(dm.GetByTestId("campaign-title")).ToHaveTextAsync("Keyboard Campaign");
         var keyboardCampaignId = new Uri(dm.Url).Segments[2].TrimEnd('/');
 
@@ -253,7 +253,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
 
         await dm.GetByTestId("settings-delete").ClickAsync();
         await dm.GetByTestId("confirm-accept").ClickAsync();
-        await dm.WaitForURLAsync(url => new Uri(url).AbsolutePath == "/");
+        await dm.WaitForAddressAsync(url => new Uri(url).AbsolutePath == "/");
         await dm.GetByTestId("campaign-list").WaitForAsync();
         await Assertions.Expect(dm.GetByText("Renamed Campaign")).ToHaveCountAsync(0);
         await Assertions.Expect(dm.GetByText("Library Test Campaign")).ToBeVisibleAsync();

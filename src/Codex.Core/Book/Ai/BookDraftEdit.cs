@@ -220,7 +220,7 @@ public static partial class BookDraftEdits
 
     // A link inside the book: "](#anchor)".
     [GeneratedRegex(@"\]\(\s*#[^)\n]{0,200}\)", RegexOptions.CultureInvariant, 2000)]
-    private static partial Regex Anchor();
+    internal static partial Regex Anchor();
 
     [GeneratedRegex(@"\{\{\s*[^\s}]*\b(?:secret|entry|chapter|portrait|place|spot|chapter-art|cover-art|frontCover|toc)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 2000)]
     private static partial Regex KeptBlock();
