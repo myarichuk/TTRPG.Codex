@@ -74,6 +74,7 @@ properties:
   charisma: 9
   challengeRating: 1/2
   xp: 100
+  proficiencyBonus: 2
   senses: darkvision 120 ft., passive perception 15
   languages: Sahuagin
   skills: Perception +5

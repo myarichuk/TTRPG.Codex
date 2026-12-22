@@ -54,6 +54,7 @@ properties:
   charisma: 9
   challengeRating: 3
   xp: 700
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 17
   languages: Abyssal
   skills: Perception +7, Survival +7

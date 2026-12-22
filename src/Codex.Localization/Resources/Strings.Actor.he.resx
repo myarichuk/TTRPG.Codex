@@ -351,6 +351,10 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, נקודה {1} מתוך {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>בחירה…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>דף</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>נתוני משחק</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>עריכת נתוני משחק</value></data>
+  <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>סיום</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>השינויים חלים על היצור הזה בלבד; הרשומה בספרייה נשארת כפי שהיא. נקודות חיים, דרגת שריון וערכי תכונות נערכים בלוחות שלהם.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>שם</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>לא נרשמו תכונות, והמערכת "{0}" אינה מגדירה דף.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>מקצועות</value></data>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Rules;
 
@@ -685,6 +686,8 @@ public sealed partial class SheetRuleEngine
             return values[(list.Target, rank)] = worked;
         }
 
+        var creature = CreatureSheets.TypeOf(system, sheet);
+
         SkillScore ScoreOf(RankedList list, RankedKey key)
         {
             var rank = list.Now(key.Key);
@@ -694,10 +697,13 @@ public sealed partial class SheetRuleEngine
             var general = list.Target != SkillsTarget && list.Target != SavesTarget;
             // A general list has no roll site: its score is read where it is used, and the number is the list's base, the attribute and the rank.
             var site = general ? null : SiteBonus(result, list.Target == SkillsTarget ? SkillSite(key.Key) : SaveSite(key.Key));
+            // A creature's block prints the whole number (its proficiency is in it), and one it does not print is the bare modifier.
+            var printed = general || creature == null ? null : CreatureSheets.PrintedBonus(system, sheet, list.Target == SavesTarget, key.Key, key.Label);
             return new SkillScore(key.Key, key.Label, key.Attribute ?? string.Empty, rank >= 1, rank >= 2,
-                list.Base + ModifierOf(sheet, result, key.Attribute ?? string.Empty) + rankBonus + (site?.Number ?? 0), rank, label,
+                (printed ?? list.Base + ModifierOf(sheet, result, key.Attribute ?? string.Empty) + rankBonus) + (site?.Number ?? 0), rank, label,
                 list.Sources.TryGetValue(key.Key, out var sources) ? sources : Array.Empty<RankSource>(), list.Own.GetValueOrDefault(key.Key), rankBonus)
             {
+                Printed = printed != null,
                 Extra = site?.Number ?? 0,
                 Bonuses = site?.Bonuses ?? Array.Empty<RollBonus>()
             };

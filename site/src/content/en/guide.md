@@ -64,6 +64,8 @@ Use [[ui:Campaign.Cast.Stranger]], [[ui:Campaign.Cast.Reveal]] and [[ui:Campaign
 
 ![The cast: player characters on the left, NPCs and monsters on the right, with Reveal and Hide controls.](shot:cast)
 
+To turn a Library creature into someone the story can remember, open it in the [[ui:Page.Campaign.Section.Library]] and press [[ui:Campaign.Library.AddNamed]]. Type a name, and you get a hidden NPC with that creature's stat block and a sheet of their own. The Library entry never changes.
+
 The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures you expect to need, each with a note and a count. When the fight starts, add them to the cast in one click.
 
 ## The character sheet {#sheet}
@@ -73,6 +75,8 @@ Click any character to open their sheet. It is drawn from the game system's defi
 ![A character sheet with the stat plate, attribute scores and the level-up panel.](shot:sheet)
 
 Below it, tabs hold the attributes and skills, the picks (feats, spells and so on), the inventory, the history and, for the DM only, private notes about the character. Press [[ui:Actor.Sheet.SaveChanges]] when you are done; a counter next to it shows how many edits are unsaved. Ctrl+S (Cmd+S on a Mac) saves too, here and in every other editor; on a phone, Save stays at the bottom of the screen while you write.
+
+A creature's sheet opens on its [[ui:Actor.Sheet.StatBlock]] instead: traits, actions and reactions as printed, with the printed proficiency bonus, saving throws and skills used for its rolls. Press [[ui:Actor.Sheet.StatBlock.Edit]] to change, add or remove an action for this creature only. Only the DM sees the stat block, here and on the creature's card at the table.
 
 **Rule checks.** Point buy, class spell lists, subclass and feat limits come from the system. Under [[ui:Page.Campaign.Section.Settings]] you set **[[ui:Campaign.Settings.Rules.Label]]** to *Strict* (players cannot save a sheet that breaks a rule), *Warn only*, or *Off*. The DM can always enter scores by hand. A character with several classes prepares spells against each class's own limit, so a wizard 5 / cleric 1 cannot spend the cleric's share on wizard spells. A homebrew class with no hit die, or with spell slots but no spellcasting ability, is named in a warning, and so are skills chosen beyond what the class offers.
 

@@ -351,6 +351,10 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, point {1} of {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>Choose…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>Sheet</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Stat block</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Edit stat block</value></data>
+  <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>Changes apply to this creature only; the Library entry stays as it is. Hit points, armor class and scores are edited in their own panels.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>No attributes recorded, and the system “{0}” declares no sheet.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>Classes</value></data>

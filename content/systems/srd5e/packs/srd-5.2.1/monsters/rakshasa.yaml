@@ -79,6 +79,7 @@ properties:
   charisma: 20
   challengeRating: 13
   xp: 10000
+  proficiencyBonus: 5
   senses: truesight 60 ft., passive perception 18
   languages: Common, Infernal
   skills: Deception +10, Insight +8, Perception +8

@@ -81,6 +81,7 @@ properties:
   charisma: 18
   challengeRating: 13
   xp: 10000
+  proficiencyBonus: 5
   senses: darkvision 120 ft., truesight 30 ft., passive perception 20
   languages: Common, Giant
   skills: Arcana +8, Athletics +14, History +8, Perception +10

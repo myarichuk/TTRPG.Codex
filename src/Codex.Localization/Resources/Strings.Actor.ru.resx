@@ -351,6 +351,10 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, очко {1} из {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>Выбрать…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>Лист</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Параметры существа</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Изменить параметры</value></data>
+  <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>Готово</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>Изменения касаются только этого существа; запись в библиотеке остаётся прежней. Хиты, класс доспеха и характеристики меняются на своих панелях.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>Имя</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>Характеристики не записаны, а система «{0}» не описывает лист.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>Классы</value></data>

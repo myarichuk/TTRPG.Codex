@@ -765,6 +765,7 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
 
             entry.Properties["challengeRating"] = Json.FormatCr(cr);
             if (monster.Int("xp") is { } xp) entry.Properties["xp"] = (long)xp;
+            if (monster.Int("proficiency_bonus") is { } proficiency) entry.Properties["proficiencyBonus"] = (long)proficiency;
             entry.Properties["senses"] = senses;
             entry.Properties["languages"] = monster.Str("languages") ?? "";
             if (skills.Count > 0) entry.Properties["skills"] = string.Join(", ", skills);

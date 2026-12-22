@@ -54,6 +54,7 @@ properties:
   charisma: 10
   challengeRating: 1/8
   xp: 25
+  proficiencyBonus: 2
   senses: passive perception 10
   languages: Common, Thieves’ Cant
   gear: Leather Armor, Light Crossbow, Scimitar

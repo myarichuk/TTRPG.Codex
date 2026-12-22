@@ -77,10 +77,10 @@
     {
         "savingThrows" => L["Actor.Card.SavingThrows"],
         "skills" => L["Actor.Card.Skills"],
-        "damageVulnerabilities" => L["Actor.Card.DamageVulnerabilities"],
-        "damageResistances" => L["Actor.Card.DamageResistances"],
-        "damageImmunities" => L["Actor.Card.DamageImmunities"],
-        "conditionImmunities" => L["Actor.Card.ConditionImmunities"],
+        "vulnerabilities" => L["Actor.Card.DamageVulnerabilities"],
+        "resistances" => L["Actor.Card.DamageResistances"],
+        // Damage types and conditions in one list, as the pack has them.
+        "immunities" => L["Actor.Creature.Immunities"],
         "senses" => L["Actor.Card.Senses"],
         _ => L["Actor.Card.Languages"]
     };
@@ -105,9 +105,9 @@
     {
         get
         {
-            foreach (var key in new[] { "savingThrows", "skills", "damageVulnerabilities", "damageResistances", "damageImmunities", "conditionImmunities", "senses", "languages" })
+            foreach (var key in new[] { "savingThrows", "skills", "vulnerabilities", "resistances", "immunities", "senses", "languages" })
             {
-                if (RefCard.Text(Entry, key) is { } text) yield return (FactLabel(key), text);
+                if ((RefCard.Text(Entry, key) ?? string.Join(", ", RefCard.List(Entry, key))) is { Length: > 0 } text) yield return (FactLabel(key), text);
             }
 
             if (RefCard.Text(Entry, "challengeRating") is { } cr)

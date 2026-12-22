@@ -80,6 +80,7 @@ properties:
   charisma: 19
   challengeRating: 11
   xp: 7200
+  proficiencyBonus: 4
   senses: darkvision 120 ft., passive perception 12
   languages: Primordial (Ignan)
   savingThrows: WIS +6, CHA +8

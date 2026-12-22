@@ -67,6 +67,7 @@ properties:
   charisma: 13
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 11
   languages: Common, Giant, Primordial (Aquan)
   traits:

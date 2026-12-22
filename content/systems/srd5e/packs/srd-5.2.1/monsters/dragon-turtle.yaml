@@ -68,6 +68,7 @@ properties:
   charisma: 12
   challengeRating: 17
   xp: 18000
+  proficiencyBonus: 6
   senses: darkvision 120 ft., passive perception 11
   languages: Draconic, Primordial (Aquan)
   savingThrows: CON +11, WIS +7

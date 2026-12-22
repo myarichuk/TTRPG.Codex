@@ -53,6 +53,7 @@ properties:
   charisma: 13
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: passive perception 16
   languages: Understands Celestial, Common, Elvish, and Sylvan but can’t speak
   skills: Perception +6

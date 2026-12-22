@@ -63,6 +63,7 @@ properties:
   charisma: 5
   challengeRating: 11
   xp: 7200
+  proficiencyBonus: 4
   senses: darkvision 60 ft., tremorsense 60 ft., passive perception 10
   languages: None
   immunities:

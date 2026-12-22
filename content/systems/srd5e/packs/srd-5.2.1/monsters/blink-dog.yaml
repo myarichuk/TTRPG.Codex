@@ -57,6 +57,7 @@ properties:
   charisma: 11
   challengeRating: 1/4
   xp: 50
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 15
   languages: Blink Dog; understands Elvish and Sylvan but can’t speak them
   skills: Perception +5, Stealth +5

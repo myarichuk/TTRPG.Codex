@@ -68,6 +68,7 @@ properties:
   charisma: 15
   challengeRating: 6
   xp: 2300
+  proficiencyBonus: 3
   senses: darkvision 150 ft., passive perception 14
   languages: Common plus one other language
   skills: Deception +5, Perception +4, Stealth +6

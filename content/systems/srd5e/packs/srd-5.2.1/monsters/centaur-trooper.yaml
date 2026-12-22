@@ -65,6 +65,7 @@ properties:
   charisma: 11
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: passive perception 13
   languages: Elvish, Sylvan
   skills: Athletics +6, Perception +3

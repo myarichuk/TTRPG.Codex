@@ -62,6 +62,7 @@ properties:
   charisma: 16
   challengeRating: 1
   xp: 200
+  proficiencyBonus: 2
   senses: passive perception 16
   languages: Common plus one other language
   skills: Deception +5, Insight +4, Investigation +5, Perception +6, Sleight of Hand +4, Stealth +6

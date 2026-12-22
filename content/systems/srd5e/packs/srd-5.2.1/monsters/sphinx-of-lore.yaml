@@ -88,6 +88,7 @@ properties:
   charisma: 18
   challengeRating: 11
   xp: 7200
+  proficiencyBonus: 4
   senses: truesight 120 ft., passive perception 18
   languages: Celestial, Common
   skills: Arcana +12, History +12, Perception +8, Religion +12

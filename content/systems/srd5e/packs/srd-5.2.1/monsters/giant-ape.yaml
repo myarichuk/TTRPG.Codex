@@ -63,6 +63,7 @@ properties:
   charisma: 7
   challengeRating: 7
   xp: 2900
+  proficiencyBonus: 3
   senses: passive perception 14
   languages: None
   skills: Athletics +9, Perception +4, Survival +4

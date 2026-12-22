@@ -88,6 +88,7 @@ properties:
   charisma: 20
   challengeRating: 23
   xp: 50000
+  proficiencyBonus: 7
   senses: truesight 120 ft., passive perception 21
   languages: Understands Abyssal, Celestial, Infernal, and Primordial but can’t speak; telepathy 120 ft.
   skills: History +13, Perception +11
