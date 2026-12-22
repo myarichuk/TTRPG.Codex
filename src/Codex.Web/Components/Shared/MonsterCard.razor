@@ -41,7 +41,7 @@
     @foreach (var section in Sections)
     {
         <section class="ref-band" aria-labelledby="@("band-" + section.Key)">
-            <h3 id="@("band-" + section.Key)" class="ref-band-title">@section.Label</h3>
+            <h3 id="@("band-" + section.Key)" class="ref-band-title">@(section.Label)</h3>
             @foreach (var row in section.Rows)
             {
                 <div class="ref-row">
