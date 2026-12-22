@@ -68,14 +68,14 @@ public class StartupStoreTests(RavenDbFixture fixture) : IClassFixture<RavenDbFi
         StoreOld(db, "old");
         using (var session = db.Store.OpenSession())
         {
-            session.Store(new CampaignDocument { Id = "new", OwnerId = "gm", Name = "New", SystemId = "pf2e" });
+            session.Store(new CampaignDocument { Id = "new", OwnerId = "gm", Name = "New", SystemId = "four-degrees" });
             session.SaveChanges();
         }
 
         DatabaseUpgrades.Run(db.Store, _ => null);
 
         Assert.Equal("dnd5e", All(db)["old"].SystemId);
-        Assert.Equal("pf2e", All(db)["new"].SystemId);
+        Assert.Equal("four-degrees", All(db)["new"].SystemId);
         Assert.Contains(DatabaseUpgrades.SystemIds, Applied(db));
 
         // Recorded: a later start does not go through every campaign again.
