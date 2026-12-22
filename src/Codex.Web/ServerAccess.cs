@@ -61,8 +61,8 @@ public static class ServerAccess
 
     /// <summary>Whether the first-time setup may run for this visitor: nobody has an account yet, the server is not open to the
     /// internet, and the visitor is on this computer (the rule the first admin seat already follows).</summary>
-    public static async Task<bool> MaySetUpAsync(IUserRepository users, bool exposed, System.Net.IPAddress? client) =>
-        ExposurePolicy.MayClaimFirstAdmin(exposed, client) && !await users.AnyUsersExistAsync();
+    public static async Task<bool> MaySetUpAsync(IUserRepository users, bool exposed, HttpContext? context) =>
+        ExposurePolicy.MayClaimFirstAdmin(exposed, context) && !await users.AnyUsersExistAsync();
 }
 
 /// <summary>What changed between two copies of the settings, for the admin log: setting names and values as stored, not translated.</summary>

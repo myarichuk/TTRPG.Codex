@@ -103,7 +103,7 @@
         Model ??= new();
         if (ConfiguredAdmin == null && !await UserRepository.AnyUsersExistAsync())
         {
-            if (await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext?.Connection.RemoteIpAddress))
+            if (await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext))
             {
                 NavManager.NavigateTo("/setup");
                 return;
@@ -179,7 +179,7 @@
         var configuredAdmin = Configuration["Codex:AdminUsername"];
         var grantsServerAdmin = !Exposed && (!string.IsNullOrWhiteSpace(configuredAdmin)
             ? string.Equals(Model.Username, configuredAdmin, StringComparison.OrdinalIgnoreCase)
-            : Codex.Web.ExposurePolicy.MayClaimFirstAdmin(Exposed, HttpContext.Connection.RemoteIpAddress) && await UserRepository.TryClaimFirstAdminAsync(user.Id));
+            : Codex.Web.ExposurePolicy.MayClaimFirstAdmin(Exposed, HttpContext) && await UserRepository.TryClaimFirstAdminAsync(user.Id));
 
         if (grantsServerAdmin)
         {

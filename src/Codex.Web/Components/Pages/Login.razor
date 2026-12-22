@@ -112,7 +112,7 @@
         Model ??= new();
         // A server nobody has an account on yet starts with the setup, on its own computer.
         var exposed = Codex.Web.ExposurePolicy.IsExposed(Configuration);
-        if (string.IsNullOrWhiteSpace(Configuration["Codex:AdminUsername"]) && await ServerAccess.MaySetUpAsync(UserRepository, exposed, HttpContext?.Connection.RemoteIpAddress))
+        if (string.IsNullOrWhiteSpace(Configuration["Codex:AdminUsername"]) && await ServerAccess.MaySetUpAsync(UserRepository, exposed, HttpContext))
         {
             NavManager.NavigateTo("/setup");
             return;
@@ -162,7 +162,7 @@
             return;
         }
 
-        var attempt = LoginAttempts.Key(Model.Username, Codex.Web.ExposurePolicy.ClientKey(HttpContext.Connection.RemoteIpAddress));
+        var attempt = LoginAttempts.Key(Model.Username, Codex.Web.ExposurePolicy.ClientKey(HttpContext));
         if (!Attempts.Allows(attempt))
         {
             ErrorMessage = L["Page.Login.TooMany"];

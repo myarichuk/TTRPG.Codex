@@ -168,7 +168,7 @@ public static class AccountEndpoints
                 var noAccounts = !await userRepository.AnyUsersExistAsync();
                 var status = await Codex.Web.ServerAccess.NewAccountAsync(settingsStore, exposed, returnUrl, campaignRepository);
                 // The very first account, made on this computer, is the admin's, whatever the rule says.
-                var mayBeFirstAdmin = string.IsNullOrWhiteSpace(config["Codex:AdminUsername"]) && Codex.Web.ExposurePolicy.MayClaimFirstAdmin(exposed, context.Connection.RemoteIpAddress);
+                var mayBeFirstAdmin = string.IsNullOrWhiteSpace(config["Codex:AdminUsername"]) && Codex.Web.ExposurePolicy.MayClaimFirstAdmin(exposed, context);
                 // A server with no accounts takes only its admin's, from this computer; otherwise the rule decides.
                 if (noAccounts ? !mayBeFirstAdmin : status == null)
                 {

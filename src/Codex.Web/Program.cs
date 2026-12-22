@@ -105,14 +105,15 @@ builder.Services.AddHttpContextAccessor();
 // The pages that tell a visitor whether a password or an invite code is right get a ration per address. Always, not only
 // when open to the internet (R13): on a LAN server the sign-in form is plain HTTP, and anyone on the network can reach it.
 // This computer itself is not rationed; open to the internet, Funnel's visitors carry their own address (forwarded headers).
+// A proxy the server was not told about hides its visitors' addresses, so they share one ration (ExposurePolicy.GuessBucket).
 builder.Services.AddSingleton<LoginAttempts>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(context =>
-        Codex.Web.ExposurePolicy.IsGuessable(context.Request.Path) && context.Connection.RemoteIpAddress is { } address && !System.Net.IPAddress.IsLoopback(address)
+        Codex.Web.ExposurePolicy.IsGuessable(context.Request.Path) && Codex.Web.ExposurePolicy.GuessBucket(context) is { } bucket
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-                Codex.Web.ExposurePolicy.ClientKey(address),
+                bucket,
                 _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
                 {
                     PermitLimit = Codex.Web.ExposurePolicy.GuessesPerMinute,

@@ -80,7 +80,7 @@
     protected override async Task OnInitializedAsync()
     {
         Model ??= new();
-        Allowed = await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext?.Connection.RemoteIpAddress);
+        Allowed = await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext);
         if (!Allowed && await UserRepository.AnyUsersExistAsync())
         {
             NavManager.NavigateTo("/login");
@@ -89,7 +89,7 @@
 
     private async Task CreateAsync()
     {
-        if (HttpContext == null || Model == null || !await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext.Connection.RemoteIpAddress))
+        if (HttpContext == null || Model == null || !await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext))
         {
             Allowed = false;
             return;
