@@ -13,8 +13,8 @@ namespace Codex.ContentImport.Bfrd;
 /// Converts the Black Flag Reference Document into a content pack for the <c>bfrd</c> system. Text comes from the PDF; the rules that a sheet
 /// calculates with, and that the document only has as prose, come from the hand-reviewed <c>bfrd-overlay.yaml</c>.
 ///
-/// Only a first part is written so far (<see cref="Classes"/> and the lists under it), but every spell and every creature of the document is read
-/// on each run, so a page the reader cannot make sense of stops the import before that page is needed.
+/// Every spell, condition and creature of the document is written. Of the classes and origins it is only a first part so far (<see cref="Classes"/> and
+/// the lists under it).
 /// </summary>
 public sealed partial class BfrdImporter(byte[] pdf)
 {
@@ -26,12 +26,6 @@ public sealed partial class BfrdImporter(byte[] pdf)
 
     private static readonly string[] Lineages = ["Dwarf", "Human"];
     private static readonly string[] Heritages = ["Cosmopolitan", "Cottage"];
-
-    /// <summary>The source of magic of the classes above: no one else can cast the other spells yet.</summary>
-    private const string Source = "Arcane";
-
-    /// <summary>One of each kind a table meets early, and two that use every part of a stat block.</summary>
-    private static readonly string[] Creatures = ["Aboleth", "Bandit", "Ghost", "Goblin", "Mage", "Ogre", "Owlbear", "Skeleton", "Wolf", "Young Black Dragon"];
 
     private const string Attribution =
         "This work includes material taken from the Black Flag Reference Document 1.2 (“BFRD 1.2”) by Kobold Press and available at https://koboldpress.com/Black-Flag-Roleplaying. The BFRD 1.2 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. Black Flag Roleplaying Reference Document v1.2, © Open Design LLC d/b/a Kobold Press";
@@ -63,8 +57,8 @@ public sealed partial class BfrdImporter(byte[] pdf)
         entries.AddRange(ReadTalents(text.Lines(81, 86)));
         entries.AddRange(Improvements());
         entries.AddRange(ReadConditions(text.Lines(413, 414)));
-        entries.AddRange(ReadSpells(text.Lines(181, 257)).Where(s => ((List<object>)s.Properties["sources"]).Contains(Source)));
-        entries.AddRange(Take(ReadCreatures(text, 265, 412), Creatures));
+        entries.AddRange(ReadSpells(text));
+        entries.AddRange(ReadCreatures(text, 265, 412));
 
         if (new[] { "background", "talent", "condition", "spell" }.Except(entries.Select(e => e.Type)).ToList() is { Count: > 0 } missing) throw new PdfImportException($"Found no {string.Join(", ", missing)}.");
 
@@ -74,9 +68,6 @@ public sealed partial class BfrdImporter(byte[] pdf)
         var twice = entries.GroupBy(e => (e.Type, e.Id)).Where(g => g.Count() > 1).Select(g => $"{g.Key.Type}/{g.Key.Id}").ToList();
         return twice.Count == 0 ? entries : throw new PdfImportException($"Read more than once: {string.Join(", ", twice)}.");
     }
-
-    private static IEnumerable<ContentEntry> Take(List<ContentEntry> entries, string[] names) =>
-        names.Select(n => entries.SingleOrDefault(e => e.Name == n) ?? throw new PdfImportException($"The document has no \"{n}\"."));
 
     /// <summary>Puts the hand-reviewed rules on the entries they name.</summary>
     private static void Overlay(List<ContentEntry> entries)
@@ -178,7 +169,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
         Version = "1.2.0",
         SystemId = SystemId,
         Kind = "rules",
-        Description = "A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, two lineages, two heritages, the backgrounds and talents, the Arcane spells and rituals, the conditions and ten creatures.",
+        Description = "A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, two lineages, two heritages, the backgrounds and talents, every spell and ritual, the conditions and every creature.",
         Authors = { "Kobold Press (the reference document)", "TTRPG.Codex project (conversion)" },
         License = new LicenseInfo
         {

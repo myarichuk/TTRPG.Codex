@@ -1,0 +1,105 @@
+id: rug-of-smothering
+type: monster
+name: Rug of Smothering
+description: >-
+  *Large Construct*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 45  
+
+  **Speed** 10 ft., fly 15 ft. (hover)  
+
+  **Perception** 8 **Stealth** 14  
+
+  **Vulnerable** fire  
+
+  **Immune** blinded, deafened | Construct Resilience  
+
+  **Senses** keensense 60 ft. (can’t sense beyond this radius)  
+
+  **Languages** —  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +2 | +0 | -5 | -4 | -5 |
+
+
+  **Antimagic Susceptibility.** The rug is incapacitated while in the area of an *antimagic field.* If targeted by *dispel magic*, the rug must succeed on a CON save against the caster’s spell save DC or fall unconscious for 1 minute.
+
+
+  **Construct Nature.** The rug doesn’t require air, food, drink, or sleep.
+
+
+  **Construct Resilience.** The rug is immune to poison and psychic damage, and it is immune to exhaustion and the charmed, frightened, paralyzed, petrified, and poisoned conditions.
+
+
+  **Damage Transfer.** While it is grappling a creature, the rug takes only half the damage dealt to it (rounded down), and the creature grappled by the rug takes the other half.
+
+
+  **False Appearance.** While the rug remains motionless and isn’t flying, it is indistinguishable from a normal rug.
+
+
+  **Actions**
+
+
+  **Smother.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one Medium or smaller creature. *Hit:* 12 (2d8 + 3) bludgeoning damage, and the target is grappled (escape DC 13). Until this grapple ends, the target is restrained, blinded, and unable to breathe, and the rug can’t fly and can’t Smother another target.
+
+
+  **Squeeze Prey.** The rug of smothering tightens around a creature it is grappling. The target must make a DC 13 STR save, taking 18 (4d8) bludgeoning damage on a failed save, or half as much damage on a successful one. A breathing creature that fails this save by 5 or more has the remaining air squeezed from its lungs and begins suffocating.
+
+
+  **Bonus Actions**
+
+
+  **Rolling Charge (25 HP or Fewer).** If it isn’t grappling a creature, the rug curls up and rolls along the ground up to triple its speed straight toward a creature it can sense. If it stops within 5 feet of the target, it can make one Smother attack against the target.
+properties:
+  size: Large
+  creatureType: construct
+  armorClass: 12
+  hitPoints: 45
+  speed: 10 ft., fly 15 ft. (hover)
+  strength: 3
+  dexterity: 2
+  constitution: 0
+  intelligence: -5
+  wisdom: -4
+  charisma: -5
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 8
+  stealth: 14
+  skills: Perception -2, Stealth +4
+  senses: keensense 60 ft. (can’t sense beyond this radius)
+  vulnerabilities:
+  - fire
+  immunities:
+  - blinded
+  - deafened
+  - Construct Resilience
+  traits:
+  - name: Antimagic Susceptibility
+    description: The rug is incapacitated while in the area of an *antimagic field.* If targeted by *dispel magic*, the rug must succeed on a CON save against the caster’s spell save DC or fall unconscious for 1 minute.
+  - name: Construct Nature
+    description: The rug doesn’t require air, food, drink, or sleep.
+  - name: Construct Resilience
+    description: The rug is immune to poison and psychic damage, and it is immune to exhaustion and the charmed, frightened, paralyzed, petrified, and poisoned conditions.
+  - name: Damage Transfer
+    description: While it is grappling a creature, the rug takes only half the damage dealt to it (rounded down), and the creature grappled by the rug takes the other half.
+  - name: False Appearance
+    description: While the rug remains motionless and isn’t flying, it is indistinguishable from a normal rug.
+  actions:
+  - name: Smother
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one Medium or smaller creature. *Hit:* 12 (2d8 + 3) bludgeoning damage, and the target is grappled (escape DC 13). Until this grapple ends, the target is restrained, blinded, and unable to breathe, and the rug can’t fly and can’t Smother another target.'
+  - name: Squeeze Prey
+    description: The rug of smothering tightens around a creature it is grappling. The target must make a DC 13 STR save, taking 18 (4d8) bludgeoning damage on a failed save, or half as much damage on a successful one. A breathing creature that fails this save by 5 or more has the remaining air squeezed from its lungs and begins suffocating.
+  bonusActions:
+  - name: Rolling Charge (25 HP or Fewer)
+    description: If it isn’t grappling a creature, the rug curls up and rolls along the ground up to triple its speed straight toward a creature it can sense. If it stops within 5 feet of the target, it can make one Smother attack against the target.

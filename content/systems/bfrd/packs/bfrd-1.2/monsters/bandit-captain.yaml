@@ -1,0 +1,97 @@
+id: bandit-captain
+type: monster
+name: Bandit Captain
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 16 (studded leather)  
+
+  **Hit Points** 51  
+
+  **Speed** 30 ft.  
+
+  **Perception** 10 **Stealth** 16  
+
+  **Senses** —  
+
+  **Languages** any two languages  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +4 | +2 | +2 | +0 | +2 |
+
+
+  **Opportunist.** The bandit captain has advantage on opportunity attacks.
+
+
+  **Actions**
+
+
+  **Multiattack.** The bandit captain makes one Dagger attack and two Scimitar attacks, or it makes three Dagger attacks.
+
+
+  **Dagger.** *Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 6 (1d4 + 4) piercing damage.
+
+
+  **Scimitar.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Reposition Forces (Recharge 5–6).** Each friendly bandit and thug under the bandit captain’s command moves up to half its speed in a direction of the captain’s choice. This movement doesn’t provoke opportunity attacks.
+
+
+  **Steal Item.** The bandit captain steals an object from one creature it can see within 5 feet of it. The target must succeed on a DC 14 DEX save or lose one object it is wearing or carrying of the bandit captain’s choice. The object must weigh no more than 10 pounds, can’t be a weapon, and can’t be wrapped around or firmly attached to the target, such as a shirt or armor.
+
+
+  **Reactions**
+
+
+  **Parry.** The bandit captain adds 2 to its AC against one melee attack that would hit it. To do so, the captain must see the attacker and be wielding a melee weapon.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 16
+  armorNote: studded leather
+  hitPoints: 51
+  speed: 30 ft.
+  strength: 2
+  dexterity: 4
+  constitution: 2
+  intelligence: 2
+  wisdom: 0
+  charisma: 2
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 16
+  skills: Stealth +6
+  languages: any two languages
+  traits:
+  - name: Opportunist
+    description: The bandit captain has advantage on opportunity attacks.
+  actions:
+  - name: Multiattack
+    description: The bandit captain makes one Dagger attack and two Scimitar attacks, or it makes three Dagger attacks.
+  - name: Dagger
+    description: '*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 6 (1d4 + 4) piercing damage.'
+  - name: Scimitar
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) slashing damage.'
+  bonusActions:
+  - name: Reposition Forces (Recharge 5–6)
+    description: Each friendly bandit and thug under the bandit captain’s command moves up to half its speed in a direction of the captain’s choice. This movement doesn’t provoke opportunity attacks.
+  - name: Steal Item
+    description: The bandit captain steals an object from one creature it can see within 5 feet of it. The target must succeed on a DC 14 DEX save or lose one object it is wearing or carrying of the bandit captain’s choice. The object must weigh no more than 10 pounds, can’t be a weapon, and can’t be wrapped around or firmly attached to the target, such as a shirt or armor.
+  reactions:
+  - name: Parry
+    description: The bandit captain adds 2 to its AC against one melee attack that would hit it. To do so, the captain must see the attacker and be wielding a melee weapon.

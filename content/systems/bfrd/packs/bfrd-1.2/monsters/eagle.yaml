@@ -1,0 +1,69 @@
+id: eagle
+type: monster
+name: Eagle
+description: >-
+  *Small Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 8  
+
+  **Speed** 10 ft., fly 60 ft.  
+
+  **Perception** 14 **Stealth** 11  
+
+  **Vulnerable** blinded  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +1 | +0 | -4 | +2 | -2 |
+
+
+  **Heightened Sight.** The eagle’s Perception is 19 when perceiving by sight.
+
+
+  **Seabird.** The eagle can swim up to 30 feet on its turn, but it must start and end its movement either flying or on a solid surface, such as a ship or beach. If it is swimming at the end of its turn, it must succeed on a DC 10 CON save or it immediately begins to sink and suffocate. A suffocating eagle must succeed on a DC 8 STR check to fly out of the substance where it is sinking.
+
+
+  **Actions**
+
+
+  **Talons.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) slashing damage.
+properties:
+  size: Small
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 8
+  speed: 10 ft., fly 60 ft.
+  strength: -2
+  dexterity: 1
+  constitution: 0
+  intelligence: -4
+  wisdom: 2
+  charisma: -2
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 14
+  stealth: 11
+  skills: Perception +4
+  vulnerabilities:
+  - blinded
+  traits:
+  - name: Heightened Sight
+    description: The eagle’s Perception is 19 when perceiving by sight.
+  - name: Seabird
+    description: The eagle can swim up to 30 feet on its turn, but it must start and end its movement either flying or on a solid surface, such as a ship or beach. If it is swimming at the end of its turn, it must succeed on a DC 10 CON save or it immediately begins to sink and suffocate. A suffocating eagle must succeed on a DC 8 STR check to fly out of the substance where it is sinking.
+  actions:
+  - name: Talons
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) slashing damage.'

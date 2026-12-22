@@ -1,0 +1,67 @@
+id: guard
+type: monster
+name: Guard
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 14 (chain shirt)  
+
+  **Hit Points** 8  
+
+  **Speed** 30 ft.  
+
+  **Perception** 13 **Stealth** 11  
+
+  **Senses** —  
+
+  **Languages** any one language (usually Common)  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +1 | +1 | +0 | +1 | +0 |
+
+
+  **Actions**
+
+
+  **Spear.** *Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.
+
+
+  **Reactions**
+
+
+  **Protector’s Parry.** When a friendly creature the guard can see within 5 feet of it is the target of an attack, the guard can interpose its weapon between the creature and the attacker. The friendly creature adds 2 to its AC against that attack. To use this reaction, the guard must be able to see the attacker and be wielding a melee weapon.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 14
+  armorNote: chain shirt
+  hitPoints: 8
+  speed: 30 ft.
+  strength: 1
+  dexterity: 1
+  constitution: 1
+  intelligence: 0
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 11
+  skills: Perception +3
+  languages: any one language (usually Common)
+  actions:
+  - name: Spear
+    description: '*Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.'
+  reactions:
+  - name: Protector’s Parry
+    description: When a friendly creature the guard can see within 5 feet of it is the target of an attack, the guard can interpose its weapon between the creature and the attacker. The friendly creature adds 2 to its AC against that attack. To use this reaction, the guard must be able to see the attacker and be wielding a melee weapon.

@@ -1,0 +1,74 @@
+id: crocodile
+type: monster
+name: Crocodile
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 12 (natural armor)  
+
+  **Hit Points** 25  
+
+  **Speed** 20 ft., swim 30 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Resistant** charmed  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +0 | +1 | -4 | +0 | -3 |
+
+
+  **Hold Breath.** The crocodile can hold its breath for 15 minutes.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) piercing damage, and the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the crocodile can’t Bite another target.
+
+
+  **Bonus Actions**
+
+
+  **Death Roll.** One creature grappled by the crocodile must make a DC 12 STR save, taking 5 (2d4) slashing damage on a failed save, or half as much damage on a successful one.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 12
+  armorNote: natural armor
+  hitPoints: 25
+  speed: 20 ft., swim 30 ft.
+  strength: 2
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 12
+  skills: Stealth +2
+  resistances:
+  - charmed
+  traits:
+  - name: Hold Breath
+    description: The crocodile can hold its breath for 15 minutes.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) piercing damage, and the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the crocodile can’t Bite another target.'
+  bonusActions:
+  - name: Death Roll
+    description: One creature grappled by the crocodile must make a DC 12 STR save, taking 5 (2d4) slashing damage on a failed save, or half as much damage on a successful one.

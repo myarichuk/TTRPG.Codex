@@ -1,0 +1,23 @@
+id: aid
+type: spell
+name: Aid
+description: >-
+  Your spell bolsters your allies with toughness and resolve. Choose up to three creatures within range. Each target’s hit point maximum and current hit points increase by 5 for the duration.
+
+
+  **At Higher Circles.** When you cast this spell using a spell slot of 3rd circle or higher, a target’s hit points increase by an additional 5 for each slot above 2nd.
+properties:
+  level: 2
+  school: Abjuration
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  - S
+  - M
+  material: a tiny strip of white cloth
+  duration: 8 hours
+  concentration: false

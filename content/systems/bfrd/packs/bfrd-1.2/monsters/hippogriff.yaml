@@ -1,0 +1,90 @@
+id: hippogriff
+type: monster
+name: Hippogriff
+description: >-
+  *Large Monstrosity (Animal)*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 44  
+
+  **Speed** 40 ft., fly 60 ft.  
+
+  **Perception** 13 **Stealth** 10  
+
+  **Resistant** Monstrosity Resilience  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +1 | +1 | -4 | +3 | -1 |
+
+
+  **Heightened Sight.** The hippogriff’s Perception is 18 when perceiving by sight.
+
+
+  **Monstrosity Resilience.** The hippogriff is resistant to exhaustion and to the frightened condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The hippogriff makes one Beak attack and one Claws attack.
+
+
+  **Beak.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 8 (1d10 + 3) piercing damage.
+
+
+  **Claws.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Dive (Recharge 5–6).** While flying, the hippogriff dives onto a creature below it. The hippogriff moves at least 20 feet in a straight line toward a creature it can see. The target must succeed on a DC 13 STR save or take 7 (2d6) bludgeoning damage and be knocked prone.
+properties:
+  size: Large
+  creatureType: monstrosity
+  creatureTags:
+  - Animal
+  armorClass: 11
+  hitPoints: 44
+  speed: 40 ft., fly 60 ft.
+  strength: 3
+  dexterity: 1
+  constitution: 1
+  intelligence: -4
+  wisdom: 3
+  charisma: -1
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 10
+  skills: Stealth +0
+  resistances:
+  - Monstrosity Resilience
+  traits:
+  - name: Heightened Sight
+    description: The hippogriff’s Perception is 18 when perceiving by sight.
+  - name: Monstrosity Resilience
+    description: The hippogriff is resistant to exhaustion and to the frightened condition.
+  actions:
+  - name: Multiattack
+    description: The hippogriff makes one Beak attack and one Claws attack.
+  - name: Beak
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 8 (1d10 + 3) piercing damage.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.'
+  bonusActions:
+  - name: Dive (Recharge 5–6)
+    description: While flying, the hippogriff dives onto a creature below it. The hippogriff moves at least 20 feet in a straight line toward a creature it can see. The target must succeed on a DC 13 STR save or take 7 (2d6) bludgeoning damage and be knocked prone.

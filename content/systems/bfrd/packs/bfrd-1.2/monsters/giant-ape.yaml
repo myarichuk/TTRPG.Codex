@@ -1,0 +1,77 @@
+id: giant-ape
+type: monster
+name: Giant Ape
+description: >-
+  *Huge Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 176  
+
+  **Speed** 40 ft., climb 40 ft.  
+
+  **Perception** 14 **Stealth** 12  
+
+  **Resistant** stunned  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 7 (2,900 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +8 | +2 | +4 | -2 | +1 | -2 |
+
+
+  **Actions**
+
+
+  **Multiattack.** The ape makes two Fist or Rock attacks. If both Fist attacks hit one Large or smaller creature, the target is grappled (escape DC 16). The ape has two fists, each of which can grapple only one target.
+
+
+  **Fist.** *Melee Weapon Attack:* +8 to hit, reach 10 ft., one target. *Hit:* 27 (4d10 + 5) bludgeoning damage.
+
+
+  **Rock.** *Ranged Weapon Attack:* +8 to hit, range 50/100 ft., one target. *Hit:* 23 (4d8 + 5) bludgeoning damage.
+
+
+  **Bonus Actions**
+
+
+  **Throw.** One Large or smaller creature grappled by the ape is thrown up to 50 feet in a random direction and knocked prone. If a thrown target strikes a solid surface, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 16 DEX save or take the same damage and be knocked prone.
+properties:
+  size: Huge
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 176
+  speed: 40 ft., climb 40 ft.
+  strength: 8
+  dexterity: 2
+  constitution: 4
+  intelligence: -2
+  wisdom: 1
+  charisma: -2
+  challengeRating: 7
+  xp: 2900
+  proficiencyBonus: 3
+  perception: 14
+  stealth: 12
+  skills: Perception +4
+  resistances:
+  - stunned
+  actions:
+  - name: Multiattack
+    description: The ape makes two Fist or Rock attacks. If both Fist attacks hit one Large or smaller creature, the target is grappled (escape DC 16). The ape has two fists, each of which can grapple only one target.
+  - name: Fist
+    description: '*Melee Weapon Attack:* +8 to hit, reach 10 ft., one target. *Hit:* 27 (4d10 + 5) bludgeoning damage.'
+  - name: Rock
+    description: '*Ranged Weapon Attack:* +8 to hit, range 50/100 ft., one target. *Hit:* 23 (4d8 + 5) bludgeoning damage.'
+  bonusActions:
+  - name: Throw
+    description: One Large or smaller creature grappled by the ape is thrown up to 50 feet in a random direction and knocked prone. If a thrown target strikes a solid surface, the target takes 3 (1d6) bludgeoning damage for every 10 feet it was thrown. If the target is thrown at another creature, that creature must succeed on a DC 16 DEX save or take the same damage and be knocked prone.

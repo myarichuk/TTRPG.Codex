@@ -1,0 +1,92 @@
+id: bugbear-champion
+type: monster
+name: Bugbear Champion
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 17 (chain shirt, shield)  
+
+  **Hit Points** 85  
+
+  **Speed** 30 ft.  
+
+  **Perception** 11 **Stealth** 16  
+
+  **Resistant** charmed, frightened  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Goblin  
+
+  **Challenge** 4 (1,100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +6 | +2 | +2 | +1 | +1 | +0 |
+
+
+  **Brutal.** A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack).
+
+
+  **Actions**
+
+
+  **Multiattack.** The bugbear champion makes two Spiked Club attacks and one Shield Smash attack, or it makes three Javelin attacks.
+
+
+  **Spiked Club.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) piercing damage.
+
+
+  **Shield Smash.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) bludgeoning damage. If the target is a creature, it must succeed on a DC 14 STR save or be knocked prone.
+
+
+  **Javelin.** *Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage in melee or 7 (1d6 + 4) piercing damage at range.
+
+
+  **Reactions**
+
+
+  **Stubborn Attacker (Recharge 5–6).** When the champion misses with an attack, it can change that miss to a hit.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 17
+  armorNote: chain shirt, shield
+  hitPoints: 85
+  speed: 30 ft.
+  strength: 6
+  dexterity: 2
+  constitution: 2
+  intelligence: 1
+  wisdom: 1
+  charisma: 0
+  challengeRating: 4
+  xp: 1100
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 16
+  skills: Stealth +6
+  senses: darkvision 60 ft.
+  languages: Common, Goblin
+  resistances:
+  - charmed
+  - frightened
+  traits:
+  - name: Brutal
+    description: A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack).
+  actions:
+  - name: Multiattack
+    description: The bugbear champion makes two Spiked Club attacks and one Shield Smash attack, or it makes three Javelin attacks.
+  - name: Spiked Club
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) piercing damage.'
+  - name: Shield Smash
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) bludgeoning damage. If the target is a creature, it must succeed on a DC 14 STR save or be knocked prone.'
+  - name: Javelin
+    description: '*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage in melee or 7 (1d6 + 4) piercing damage at range.'
+  reactions:
+  - name: Stubborn Attacker (Recharge 5–6)
+    description: When the champion misses with an attack, it can change that miss to a hit.

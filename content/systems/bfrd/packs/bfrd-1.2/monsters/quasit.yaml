@@ -1,0 +1,100 @@
+id: quasit
+type: monster
+name: Quasit
+description: >-
+  *Tiny Fiend (Demon)*
+
+
+  **Armor Class** 13  
+
+  **Hit Points** 35  
+
+  **Speed** 40 ft.  
+
+  **Perception** 10 **Stealth** 15  
+
+  **Resistant** Demonic Resilience  
+
+  **Immune** Demonic Resilience  
+
+  **Senses** darkvision 120 ft.  
+
+  **Languages** Abyssal, Common  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +5 | +0 | -2 | +0 | +0 |
+
+
+  **Demonic Resilience.** The quasit is resistant to cold, fire, and lightning damage. In addition, it is immune to poison damage and to the poisoned condition.
+
+
+  **Magic Resistance.** The quasit has advantage on saving throws against spells and other magical effects.
+
+
+  **Actions**
+
+
+  **Claws (True Form Only).** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage, and the target must succeed on a DC 13 CON save or take 5 (2d4) poison damage and be poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Slam (Beast Form Only).** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) bludgeoning, piercing, or slashing damage (based on the type of damage dealt by the Beast form’s primary attack, such as Bite).
+
+
+  **Invisibility (True Form Only).** The quasit magically turns invisible until it attacks, uses Scare, or uses Change Shape, or until its concentration ends (as if concentrating on a spell). Any equipment the quasit wears or carries is invisible with it.
+
+
+  **Bonus Actions**
+
+
+  **Change Shape.** The quasit magically transforms into a Medium or smaller Beast that has a CR no higher than its own or back into its true form, which is a Fiend. Its statistics, other than its size and speed, are the same in each form. Any equipment it is wearing or carrying transforms with it. It reverts to its true form if it dies.
+
+
+  **Scare (1/Day; True Form Only).** One creature of the quasit’s choice within 20 feet of it must succeed on a DC 13 WIS save or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
+properties:
+  size: Tiny
+  creatureType: fiend
+  creatureTags:
+  - Demon
+  armorClass: 13
+  hitPoints: 35
+  speed: 40 ft.
+  strength: -3
+  dexterity: 5
+  constitution: 0
+  intelligence: -2
+  wisdom: 0
+  charisma: 0
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 15
+  senses: darkvision 120 ft.
+  languages: Abyssal, Common
+  resistances:
+  - Demonic Resilience
+  immunities:
+  - Demonic Resilience
+  traits:
+  - name: Demonic Resilience
+    description: The quasit is resistant to cold, fire, and lightning damage. In addition, it is immune to poison damage and to the poisoned condition.
+  - name: Magic Resistance
+    description: The quasit has advantage on saving throws against spells and other magical effects.
+  actions:
+  - name: Claws (True Form Only)
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage, and the target must succeed on a DC 13 CON save or take 5 (2d4) poison damage and be poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.'
+  - name: Slam (Beast Form Only)
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) bludgeoning, piercing, or slashing damage (based on the type of damage dealt by the Beast form’s primary attack, such as Bite).'
+  - name: Invisibility (True Form Only)
+    description: The quasit magically turns invisible until it attacks, uses Scare, or uses Change Shape, or until its concentration ends (as if concentrating on a spell). Any equipment the quasit wears or carries is invisible with it.
+  bonusActions:
+  - name: Change Shape
+    description: The quasit magically transforms into a Medium or smaller Beast that has a CR no higher than its own or back into its true form, which is a Fiend. Its statistics, other than its size and speed, are the same in each form. Any equipment it is wearing or carrying transforms with it. It reverts to its true form if it dies.
+  - name: Scare (1/Day; True Form Only)
+    description: One creature of the quasit’s choice within 20 feet of it must succeed on a DC 13 WIS save or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.

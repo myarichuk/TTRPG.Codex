@@ -1,0 +1,100 @@
+id: wood-herald
+type: monster
+name: Wood Herald
+description: >-
+  *Small Plant*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 27  
+
+  **Speed** 20 ft., climb 20 ft.  
+
+  **Perception** 11 **Stealth** 13  
+
+  **Vulnerable** fire  
+
+  **Resistant** Plant Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Sylvan  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +1 | +1 | +0 | +1 | +0 |
+
+
+  **Plant Camouflage.** The wood herald’s Stealth is 18 while in any terrain with ample, obscuring plant life.
+
+
+  **Plant Resilience.** The wood herald is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+
+
+  **Woodland Walk.** Difficult terrain composed of nonmagical plants doesn’t cost the wood herald extra movement. In addition, the herald can pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.
+
+
+  **Actions**
+
+
+  **Slam.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (2d4 + 2) bludgeoning damage.
+
+
+  **Wooden Greataxe.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 8 (1d12 + 2) slashing damage.
+
+
+  **Hurl Thorn.** *Ranged Weapon Attack:* +3 to hit, range 30/120 ft., one target. *Hit:* 6 (2d4 + 1) piercing damage.
+
+
+  **Reactions**
+
+
+  **Brambly Bark.** When a creature the wood herald can see hits it with a melee attack while within 5 feet of it, the herald can extend sharp brambles along its body, dealing 2 (1d4) piercing damage to the attacker.
+properties:
+  size: Small
+  creatureType: plant
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 27
+  speed: 20 ft., climb 20 ft.
+  strength: 2
+  dexterity: 1
+  constitution: 1
+  intelligence: 0
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 13
+  skills: Stealth +3
+  senses: darkvision 60 ft.
+  languages: Common, Sylvan
+  vulnerabilities:
+  - fire
+  resistances:
+  - Plant Resilience
+  traits:
+  - name: Plant Camouflage
+    description: The wood herald’s Stealth is 18 while in any terrain with ample, obscuring plant life.
+  - name: Plant Resilience
+    description: The wood herald is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+  - name: Woodland Walk
+    description: Difficult terrain composed of nonmagical plants doesn’t cost the wood herald extra movement. In addition, the herald can pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.
+  actions:
+  - name: Slam
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (2d4 + 2) bludgeoning damage.'
+  - name: Wooden Greataxe
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 8 (1d12 + 2) slashing damage.'
+  - name: Hurl Thorn
+    description: '*Ranged Weapon Attack:* +3 to hit, range 30/120 ft., one target. *Hit:* 6 (2d4 + 1) piercing damage.'
+  reactions:
+  - name: Brambly Bark
+    description: When a creature the wood herald can see hits it with a melee attack while within 5 feet of it, the herald can extend sharp brambles along its body, dealing 2 (1d4) piercing damage to the attacker.

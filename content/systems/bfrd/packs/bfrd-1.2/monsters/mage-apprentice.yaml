@@ -1,0 +1,91 @@
+id: mage-apprentice
+type: monster
+name: Mage Apprentice
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 10 (13 with *mage armor*)  
+
+  **Hit Points** 40  
+
+  **Speed** 30 ft.  
+
+  **Perception** 11 **Stealth** 11  
+
+  **Senses** —  
+
+  **Languages** any two languages  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -1 | +1 | +1 | +4 | +1 | +0 |
+
+
+  **Arcane Weapons.** The mage apprentice’s weapon attacks are magical. When the mage hits with any weapon, the weapon deals an extra 2d8 force damage (included in the attack).
+
+
+  **Reckless Show-Off.** If it can see a fellow apprentice or its magical teacher at the start of its turn, the mage apprentice has advantage on the first spell attack roll it makes during that turn, but attack rolls against it also have advantage until the start of its next turn.
+
+
+  **Actions**
+
+
+  **Dagger.** *Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 2 (1d4) piercing damage plus 9 (2d8) force damage.
+
+
+  **Arcane Bolt.** *Ranged Spell Attack:* +4 to hit, range 60 ft., one target. *Hit:* 11 (2d8 + 2) force damage.
+
+
+  **Spellcasting.** The mage apprentice casts one of the following spells, using INT as the spellcasting ability (spell save DC 12).
+
+
+  At will: *mage hand, minor illusion*
+
+
+  1/day each: *color spray*, *mage armor, sleep*
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 10
+  armorNote: 13 with mage armor
+  hitPoints: 40
+  speed: 30 ft.
+  strength: -1
+  dexterity: 1
+  constitution: 1
+  intelligence: 4
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 11
+  languages: any two languages
+  traits:
+  - name: Arcane Weapons
+    description: The mage apprentice’s weapon attacks are magical. When the mage hits with any weapon, the weapon deals an extra 2d8 force damage (included in the attack).
+  - name: Reckless Show-Off
+    description: If it can see a fellow apprentice or its magical teacher at the start of its turn, the mage apprentice has advantage on the first spell attack roll it makes during that turn, but attack rolls against it also have advantage until the start of its next turn.
+  actions:
+  - name: Dagger
+    description: '*Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 2 (1d4) piercing damage plus 9 (2d8) force damage.'
+  - name: Arcane Bolt
+    description: '*Ranged Spell Attack:* +4 to hit, range 60 ft., one target. *Hit:* 11 (2d8 + 2) force damage.'
+  - name: Spellcasting
+    description: >-
+      The mage apprentice casts one of the following spells, using INT as the spellcasting ability (spell save DC 12).
+
+
+      At will: *mage hand, minor illusion*
+
+
+      1/day each: *color spray*, *mage armor, sleep*

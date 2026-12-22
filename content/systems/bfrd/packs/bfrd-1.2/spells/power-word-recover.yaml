@@ -1,0 +1,16 @@
+id: power-word-recover
+type: spell
+name: Power Word Recover
+description: You utter a word of power that completely heals one creature you can see within range. The creature is restored to maximum hit points. In addition, any charmed, frightened, paralyzed, or stunned conditions affecting the target immediately end. This spell has no effect on Constructs or Undead.
+properties:
+  level: 9
+  school: Enchantment
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: 60 feet
+  components:
+  - V
+  duration: Instantaneous
+  concentration: false

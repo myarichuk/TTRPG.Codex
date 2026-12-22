@@ -1,0 +1,76 @@
+id: noble
+type: monster
+name: Noble
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 14 (Impenetrable Ego)  
+
+  **Hit Points** 7  
+
+  **Speed** 30 ft.  
+
+  **Perception** 12 **Stealth** 11  
+
+  **Resistant** Impenetrable Ego  
+
+  **Senses** —  
+
+  **Languages** any two languages  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +1 | +0 | +1 | +2 | +5 |
+
+
+  **Impenetrable Ego.** While the noble is conscious and wearing no armor and wielding no shield, it adds its CHA modifier to its AC (included above). In addition, it is resistant to the charmed and frightened conditions.
+
+
+  **Actions**
+
+
+  **Rapier.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 5 (1d8 + 1) piercing damage.
+
+
+  **Reactions**
+
+
+  **Parry.** The noble adds 2 to its AC against one melee attack that would hit it. To do so, the noble must see the attacker and be wielding a melee weapon.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 14
+  armorNote: Impenetrable Ego
+  hitPoints: 7
+  speed: 30 ft.
+  strength: 0
+  dexterity: 1
+  constitution: 0
+  intelligence: 1
+  wisdom: 2
+  charisma: 5
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 11
+  languages: any two languages
+  resistances:
+  - Impenetrable Ego
+  traits:
+  - name: Impenetrable Ego
+    description: While the noble is conscious and wearing no armor and wielding no shield, it adds its CHA modifier to its AC (included above). In addition, it is resistant to the charmed and frightened conditions.
+  actions:
+  - name: Rapier
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 5 (1d8 + 1) piercing damage.'
+  reactions:
+  - name: Parry
+    description: The noble adds 2 to its AC against one melee attack that would hit it. To do so, the noble must see the attacker and be wielding a melee weapon.

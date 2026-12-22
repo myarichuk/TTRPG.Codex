@@ -1,0 +1,105 @@
+id: orc-warlord
+type: monster
+name: Orc Warlord
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 17 (half plate)  
+
+  **Hit Points** 90  
+
+  **Speed** 30 ft.  
+
+  **Perception** 13 **Stealth** 7 (12 without armor)  
+
+  **Resistant** exhaustion  
+
+  **Immune** frightened  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Orc  
+
+  **Challenge** 4 (1,100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +2 | +4 | -1 | +1 | +1 |
+
+
+  **Martial Adept.** A melee or ranged weapon deals one extra die of its damage when the orc warlord hits with it (included in the attack).
+
+
+  **Stalwart.** As the orc.
+
+
+  **Actions**
+
+
+  **Multiattack.** The orc warlord makes two Longsword attacks and one Skull Club attack, or it makes three Longbow attacks.
+
+
+  **Longsword.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) slashing damage.
+
+
+  **Skull Club.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) piercing damage.
+
+
+  **Longbow.** *Ranged Weapon Attack:* +4 to hit, range 150/600 ft., one target. *Hit:* 11 (2d8 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Warrior’s Advance.** As the orc.
+
+
+  **Warlord’s Rally (Recharge 4–6).** The warlord yells a rallying cry to its allies. Each friendly creature within 30 feet of the warlord that can hear the warlord has advantage on the next attack roll it makes before the start of the warlord’s next turn.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 17
+  armorNote: half plate
+  hitPoints: 90
+  speed: 30 ft.
+  strength: 4
+  dexterity: 2
+  constitution: 4
+  intelligence: -1
+  wisdom: 1
+  charisma: 1
+  challengeRating: 4
+  xp: 1100
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 7
+  skills: Perception +3, Stealth -3
+  senses: darkvision 60 ft.
+  languages: Common, Orc
+  resistances:
+  - exhaustion
+  immunities:
+  - frightened
+  traits:
+  - name: Martial Adept
+    description: A melee or ranged weapon deals one extra die of its damage when the orc warlord hits with it (included in the attack).
+  - name: Stalwart
+    description: As the orc.
+  actions:
+  - name: Multiattack
+    description: The orc warlord makes two Longsword attacks and one Skull Club attack, or it makes three Longbow attacks.
+  - name: Longsword
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) slashing damage.'
+  - name: Skull Club
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) piercing damage.'
+  - name: Longbow
+    description: '*Ranged Weapon Attack:* +4 to hit, range 150/600 ft., one target. *Hit:* 11 (2d8 + 2) piercing damage.'
+  bonusActions:
+  - name: Warrior’s Advance
+    description: As the orc.
+  - name: Warlord’s Rally (Recharge 4–6)
+    description: The warlord yells a rallying cry to its allies. Each friendly creature within 30 feet of the warlord that can hear the warlord has advantage on the next attack roll it makes before the start of the warlord’s next turn.

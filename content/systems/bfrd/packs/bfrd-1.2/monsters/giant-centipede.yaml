@@ -1,0 +1,69 @@
+id: giant-centipede
+type: monster
+name: Giant Centipede
+description: >-
+  *Small Beast*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 14  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Resistant** prone  
+
+  **Senses** keensense 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +2 | +1 | -5 | -2 | -4 |
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 11 CON save or take 7 (2d6) poison damage. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.
+
+
+  **Bonus Actions**
+
+
+  **Swift Hunter.** The centipede moves up to its speed toward a hostile creature that it can see.
+properties:
+  size: Small
+  creatureType: beast
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 14
+  speed: 30 ft., climb 30 ft.
+  strength: -3
+  dexterity: 2
+  constitution: 1
+  intelligence: -5
+  wisdom: -2
+  charisma: -4
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 12
+  skills: Perception +0
+  senses: keensense 30 ft.
+  resistances:
+  - prone
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 11 CON save or take 7 (2d6) poison damage. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.'
+  bonusActions:
+  - name: Swift Hunter
+    description: The centipede moves up to its speed toward a hostile creature that it can see.

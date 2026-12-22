@@ -1,0 +1,79 @@
+id: dire-wolf
+type: monster
+name: Dire Wolf
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 14 (natural armor)  
+
+  **Hit Points** 40  
+
+  **Speed** 50 ft.  
+
+  **Perception** 13 **Stealth** 14  
+
+  **Resistant** frightened  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +2 | +2 | -4 | +1 | -2 |
+
+
+  **Heightened Hearing and Smell.** The wolf’s Perception is 18 when perceiving by hearing or smell.
+
+
+  **Pack Tactics.** The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. If the target is a creature, it must succeed on a DC 13 STR save or be knocked prone.
+
+
+  **Bonus Actions**
+
+
+  **Hungry Growl.** The wolf stares down and growls at one creature it can see within 30 feet of it. The target must succeed on a DC 13 WIS save or be frightened until the end of its next turn. The wolf has advantage on the next attack roll it makes against the frightened creature.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 14
+  armorNote: natural armor
+  hitPoints: 40
+  speed: 50 ft.
+  strength: 3
+  dexterity: 2
+  constitution: 2
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 14
+  skills: Perception +3, Stealth +4
+  resistances:
+  - frightened
+  traits:
+  - name: Heightened Hearing and Smell
+    description: The wolf’s Perception is 18 when perceiving by hearing or smell.
+  - name: Pack Tactics
+    description: The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. If the target is a creature, it must succeed on a DC 13 STR save or be knocked prone.'
+  bonusActions:
+  - name: Hungry Growl
+    description: The wolf stares down and growls at one creature it can see within 30 feet of it. The target must succeed on a DC 13 WIS save or be frightened until the end of its next turn. The wolf has advantage on the next attack roll it makes against the frightened creature.

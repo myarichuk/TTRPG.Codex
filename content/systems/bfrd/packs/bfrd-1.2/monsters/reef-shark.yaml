@@ -1,0 +1,86 @@
+id: reef-shark
+type: monster
+name: Reef Shark
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 12 (natural armor)  
+
+  **Hit Points** 27  
+
+  **Speed** 0 ft., swim 40 ft.  
+
+  **Perception** 12 **Stealth** 11  
+
+  **Senses** keensense 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +1 | +1 | -5 | +0 | -3 |
+
+
+  **Blood Sense.** The shark can pinpoint, by scent, the location of creatures that don’t have all of their HP within 60 feet of it and can sense the general direction of such creatures within 1 mile of it.
+
+
+  **Electrical Sensitivity.** Whenever the shark takes lightning damage, it must succeed on a DC 11 CON save or be incapacitated until the end of its next turn.
+
+
+  **Pack Tactics.** The shark has advantage on attack rolls against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+
+
+  **Water Breathing.** The shark can breathe only underwater.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Stealthy Hunter.** The shark takes the Hide action.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 12
+  armorNote: natural armor
+  hitPoints: 27
+  speed: 0 ft., swim 40 ft.
+  strength: 2
+  dexterity: 1
+  constitution: 1
+  intelligence: -5
+  wisdom: 0
+  charisma: -3
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 11
+  skills: Perception +2
+  senses: keensense 30 ft.
+  traits:
+  - name: Blood Sense
+    description: The shark can pinpoint, by scent, the location of creatures that don’t have all of their HP within 60 feet of it and can sense the general direction of such creatures within 1 mile of it.
+  - name: Electrical Sensitivity
+    description: Whenever the shark takes lightning damage, it must succeed on a DC 11 CON save or be incapacitated until the end of its next turn.
+  - name: Pack Tactics
+    description: The shark has advantage on attack rolls against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+  - name: Water Breathing
+    description: The shark can breathe only underwater.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) piercing damage.'
+  bonusActions:
+  - name: Stealthy Hunter
+    description: The shark takes the Hide action.

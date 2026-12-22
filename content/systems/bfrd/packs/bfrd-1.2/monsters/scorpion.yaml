@@ -1,0 +1,61 @@
+id: scorpion
+type: monster
+name: Scorpion
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11 (natural armor)  
+
+  **Hit Points** 8  
+
+  **Speed** 10 ft.  
+
+  **Perception** 9 **Stealth** 12  
+
+  **Resistant** poison | poisoned  
+
+  **Senses** keensense 10 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | -1 | -5 | -1 | -4 |
+
+
+  **Actions**
+
+
+  **Sting.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage, and the target must succeed on a DC 10 CON save or take 2 (1d4) poison damage.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  armorNote: natural armor
+  hitPoints: 8
+  speed: 10 ft.
+  strength: -4
+  dexterity: 0
+  constitution: -1
+  intelligence: -5
+  wisdom: -1
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 9
+  stealth: 12
+  skills: Stealth +2
+  senses: keensense 10 ft.
+  resistances:
+  - poison
+  - poisoned
+  actions:
+  - name: Sting
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage, and the target must succeed on a DC 10 CON save or take 2 (1d4) poison damage.'

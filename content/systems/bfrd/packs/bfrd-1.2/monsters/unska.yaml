@@ -1,0 +1,103 @@
+id: unska
+type: monster
+name: Unska
+description: >-
+  *Medium Fiend (Demon)*
+
+
+  **Armor Class** 17 (natural armor)  
+
+  **Hit Points** 88  
+
+  **Speed** 20 ft., climb 20 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Resistant** Demonic Resilience  
+
+  **Immune** charmed, frightened | Demonic Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Abyssal, Common  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +2 | +2 | -1 | +0 | +2 |
+
+
+  **Demonic Resilience.** The unska is resistant to cold, fire, and lightning damage. In addition, it is immune to poison damage and to the poisoned condition.
+
+
+  **Magic Resistance.** The unska has advantage on saves against spells and other magical effects.
+
+
+  **Actions**
+
+
+  **Multiattack.** The unska makes two Claw attacks and one Tongue attack, or it makes three Ink Blast attacks.
+
+
+  **Claw.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage plus 3 (1d6) poison damage, and the target must succeed on a DC 14 CON save or be poisoned for 1 minute. While poisoned, the target has disadvantage on saves against the unska’s Whirl of Ink. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Tongue.** *Melee Weapon Attack:* +6 to hit, reach 10 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. The target must succeed on a DC 14 CON save, or its HP maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if its HP maximum is reduced to 0.
+
+
+  **Ink Blast.** *Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 12 (3d6 + 2) poison damage, and the target must succeed on a DC 14 CON save or have disadvantage on the next save it makes against the unska’s Whirl of Ink before the start of the unska’s next turn.
+
+
+  **Bonus Actions**
+
+
+  **Whirl of Ink.** Tattoos leap off the unska’s body and latch onto a creature the unska can see within 30 feet of it. The target must succeed on a DC 14 WIS save or be charmed, disoriented, or frightened (the unska’s choice) until the end of its next turn. When a disoriented creature moves, it moves in a random direction.
+properties:
+  size: Medium
+  creatureType: fiend
+  creatureTags:
+  - Demon
+  armorClass: 17
+  armorNote: natural armor
+  hitPoints: 88
+  speed: 20 ft., climb 20 ft.
+  strength: 3
+  dexterity: 2
+  constitution: 2
+  intelligence: -1
+  wisdom: 0
+  charisma: 2
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 10
+  stealth: 12
+  senses: darkvision 60 ft.
+  languages: Abyssal, Common
+  resistances:
+  - Demonic Resilience
+  immunities:
+  - charmed
+  - frightened
+  - Demonic Resilience
+  traits:
+  - name: Demonic Resilience
+    description: The unska is resistant to cold, fire, and lightning damage. In addition, it is immune to poison damage and to the poisoned condition.
+  - name: Magic Resistance
+    description: The unska has advantage on saves against spells and other magical effects.
+  actions:
+  - name: Multiattack
+    description: The unska makes two Claw attacks and one Tongue attack, or it makes three Ink Blast attacks.
+  - name: Claw
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage plus 3 (1d6) poison damage, and the target must succeed on a DC 14 CON save or be poisoned for 1 minute. While poisoned, the target has disadvantage on saves against the unska’s Whirl of Ink. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.'
+  - name: Tongue
+    description: '*Melee Weapon Attack:* +6 to hit, reach 10 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. The target must succeed on a DC 14 CON save, or its HP maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if its HP maximum is reduced to 0.'
+  - name: Ink Blast
+    description: '*Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 12 (3d6 + 2) poison damage, and the target must succeed on a DC 14 CON save or have disadvantage on the next save it makes against the unska’s Whirl of Ink before the start of the unska’s next turn.'
+  bonusActions:
+  - name: Whirl of Ink
+    description: Tattoos leap off the unska’s body and latch onto a creature the unska can see within 30 feet of it. The target must succeed on a DC 14 WIS save or be charmed, disoriented, or frightened (the unska’s choice) until the end of its next turn. When a disoriented creature moves, it moves in a random direction.

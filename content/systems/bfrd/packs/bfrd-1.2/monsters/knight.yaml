@@ -1,0 +1,103 @@
+id: knight
+type: monster
+name: Knight
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 18 (plate)  
+
+  **Hit Points** 68  
+
+  **Speed** 30 ft.  
+
+  **Perception** 13 **Stealth** 5 (10 without armor)  
+
+  **Resistant** charmed, frightened  
+
+  **Senses** —  
+
+  **Languages** Common and one other language  
+
+  **Challenge** 3 (700 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +0 | +2 | +1 | +1 | +2 |
+
+
+  **Chivalrous Presence.** The knight exudes a powerful presence. At the start of each of the knight’s turns, it chooses one of the following presences, which lasts until the start of the knight’s next turn.
+
+
+  - **Empowering Presence.** Each friendly creature that starts its turn within 15 feet of the knight has advantage on the first attack roll it makes before this presence ends.
+
+  - **Protective Presence.** Hostile creatures have disadvantage on attack rolls against friendly creatures within 5 feet of the knight.
+
+  - **Unwavering Presence.** Each friendly creature within 15 feet of the knight is resistant to the charmed and frightened conditions.
+
+
+  **Actions**
+
+
+  **Multiattack.** The knight makes three Greatsword attacks, or it makes four Javelin attacks.
+
+
+  **Greatsword.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.
+
+
+  **Javelin.** *Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Champion’s Challenge.** The knight challenges one creature it can see within 30 feet of it. The target must succeed on a DC 13 CHA save or have disadvantage on attack rolls against creatures that aren’t the knight until the end of its next turn.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 18
+  armorNote: plate
+  hitPoints: 68
+  speed: 30 ft.
+  strength: 3
+  dexterity: 0
+  constitution: 2
+  intelligence: 1
+  wisdom: 1
+  charisma: 2
+  challengeRating: 3
+  xp: 700
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 5
+  skills: Perception +3, Stealth -5
+  languages: Common and one other language
+  resistances:
+  - charmed
+  - frightened
+  traits:
+  - name: Chivalrous Presence
+    description: >-
+      The knight exudes a powerful presence. At the start of each of the knight’s turns, it chooses one of the following presences, which lasts until the start of the knight’s next turn.
+
+
+      - **Empowering Presence.** Each friendly creature that starts its turn within 15 feet of the knight has advantage on the first attack roll it makes before this presence ends.
+
+      - **Protective Presence.** Hostile creatures have disadvantage on attack rolls against friendly creatures within 5 feet of the knight.
+
+      - **Unwavering Presence.** Each friendly creature within 15 feet of the knight is resistant to the charmed and frightened conditions.
+  actions:
+  - name: Multiattack
+    description: The knight makes three Greatsword attacks, or it makes four Javelin attacks.
+  - name: Greatsword
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.'
+  - name: Javelin
+    description: '*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage.'
+  bonusActions:
+  - name: Champion’s Challenge
+    description: The knight challenges one creature it can see within 30 feet of it. The target must succeed on a DC 13 CHA save or have disadvantage on attack rolls against creatures that aren’t the knight until the end of its next turn.

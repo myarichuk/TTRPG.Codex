@@ -1,0 +1,87 @@
+id: pseudodragon
+type: monster
+name: Pseudodragon
+description: >-
+  *Tiny Dragon*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 12  
+
+  **Speed** 15 ft., fly 60 ft.  
+
+  **Perception** 13 **Stealth** 12  
+
+  **Resistant** poison | poisoned  
+
+  **Senses** darkvision 60 ft., keensense 10 ft.  
+
+  **Languages** understands Common and Draconic but can’t speak  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +2 | +1 | +0 | +3 | +0 |
+
+
+  **Heightened Senses.** The pseudodragon’s Perception is 18 when perceiving by sight, hearing, or smell.
+
+
+  **Magic Resistance.** The pseudodragon has advantage on saves against spells and other magical effects.
+
+
+  **Limited Telepathy.** The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 feet of it that can understand a language.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.
+
+
+  **Sting.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 4 (1d4 + 2) piercing damage plus 2 (1d4) poison damage, and the target must succeed on a DC 11 CON save or be poisoned for 1 hour. If the creature fails the save by 5 or more, it falls unconscious while poisoned in this way, or until it takes damage or another creature uses an action to shake it awake.
+
+
+  **Puff of Smoke (1/Day).** The pseudodragon exhales a cloud of smoke in a 10-foot-radius sphere centered on itself. The sphere spreads around corners, and its area is heavily obscured. It lasts for 1 minute or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it.
+properties:
+  size: Tiny
+  creatureType: dragon
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 12
+  speed: 15 ft., fly 60 ft.
+  strength: -2
+  dexterity: 2
+  constitution: 1
+  intelligence: 0
+  wisdom: 3
+  charisma: 0
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 12
+  senses: darkvision 60 ft., keensense 10 ft.
+  languages: understands Common and Draconic but can’t speak
+  resistances:
+  - poison
+  - poisoned
+  traits:
+  - name: Heightened Senses
+    description: The pseudodragon’s Perception is 18 when perceiving by sight, hearing, or smell.
+  - name: Magic Resistance
+    description: The pseudodragon has advantage on saves against spells and other magical effects.
+  - name: Limited Telepathy
+    description: The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 feet of it that can understand a language.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.'
+  - name: Sting
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 4 (1d4 + 2) piercing damage plus 2 (1d4) poison damage, and the target must succeed on a DC 11 CON save or be poisoned for 1 hour. If the creature fails the save by 5 or more, it falls unconscious while poisoned in this way, or until it takes damage or another creature uses an action to shake it awake.'
+  - name: Puff of Smoke (1/Day)
+    description: The pseudodragon exhales a cloud of smoke in a 10-foot-radius sphere centered on itself. The sphere spreads around corners, and its area is heavily obscured. It lasts for 1 minute or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it.

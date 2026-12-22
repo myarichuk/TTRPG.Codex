@@ -1,0 +1,66 @@
+id: rat
+type: monster
+name: Rat
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 9  
+
+  **Speed** 20 ft., swim 20 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Senses** darkvision 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | -1 | -4 | +0 | -3 |
+
+
+  **Accustomed to Filth.** The rat has advantage on saves against contracting diseases.
+
+
+  **Heightened Smell.** The rat’s Perception is 15 when perceiving by smell.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) piercing damage.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 9
+  speed: 20 ft., swim 20 ft.
+  strength: -4
+  dexterity: 0
+  constitution: -1
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 12
+  skills: Stealth +2
+  senses: darkvision 30 ft.
+  traits:
+  - name: Accustomed to Filth
+    description: The rat has advantage on saves against contracting diseases.
+  - name: Heightened Smell
+    description: The rat’s Perception is 15 when perceiving by smell.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) piercing damage.'

@@ -156,6 +156,40 @@ public class BfrdPackTests : IAsyncLifetime
         Assert.Equal(new[] { "Detect", "Swim", "Slime Drain (Costs 2 Actions)" }, ((IEnumerable<object>)aboleth["legendaryActions"]).Select(a => ((IReadOnlyDictionary<string, object>)a)["name"]));
     }
 
+    [Fact]
+    public void EverySpellAndCreatureOfTheDocument_IsThere()
+    {
+        Assert.Equal(316, _registry.GetEntries("bfrd", "spell").Count());
+        Assert.Equal(360, _registry.GetEntries("bfrd", "monster").Count());
+
+        // The first spell stands higher on its page than the title, and was once read as the end of Acid Splash.
+        Assert.Equal("Abjuration", Entry("spell", "aid").Properties["school"]);
+        Assert.DoesNotContain("Casting Time", Entry("spell", "acid-splash").Description);
+    }
+
+    [Fact]
+    public void ACreature_HasTheNameItIsCalledBy_NotTheOneItIsSortedUnder()
+    {
+        var names = _registry.GetEntries("bfrd", "monster").Select(e => e.Name).ToHashSet();
+        Assert.Superset(new HashSet<string> { "Dire Wolf", "Giant Centipede", "Giant Wolf Spider", "Swarm of Bats", "War Horse" }, names);
+        Assert.DoesNotContain(names, n => n.Contains(','));
+    }
+
+    [Fact]
+    public void ACreature_HasTheProficiencyBonusOfItsChallengeRating()
+    {
+        Assert.Equal((2L, 4L, 9L), (Entry("monster", "goblin").Properties["proficiencyBonus"], Entry("monster", "aboleth").Properties["proficiencyBonus"], Entry("monster", "tarrasque").Properties["proficiencyBonus"]));
+    }
+
+    [Fact]
+    public void AResistanceToNonmagicalAttacks_IsNotOneToEveryAttack()
+    {
+        var ghost = ((IEnumerable<object>)Entry("monster", "ghost").Properties["resistances"]).Select(r => r.ToString()).ToList();
+        Assert.Contains("bludgeoning, piercing, and slashing from nonmagical attacks", ghost);
+        Assert.Contains("fire", ghost);
+        Assert.DoesNotContain("bludgeoning", ghost);
+    }
+
     private static int Uses(SheetEvaluation evaluation, string key) => evaluation.Counters.Single(c => c.Feature.Uses!.Key == key).Max;
 
     private static List<string> Features(SheetEvaluation evaluation) => evaluation.Features.Select(f => f.Name).ToList();

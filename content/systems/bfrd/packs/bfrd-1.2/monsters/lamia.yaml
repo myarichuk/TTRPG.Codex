@@ -1,0 +1,121 @@
+id: lamia
+type: monster
+name: Lamia
+description: >-
+  *Large Monstrosity*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 95  
+
+  **Speed** 30 ft.  
+
+  **Perception** 12 **Stealth** 13  
+
+  **Resistant** charmed | Monstrosity Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Abyssal, Common  
+
+  **Challenge** 4 (1,100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +1 | +2 | +2 | +2 | +5 |
+
+
+  **Badlands Strider.** Difficult terrain composed of sand, mud, or rock doesn’t cost the lamia extra movement. In addition, the lamia leaves no tracks or other traces of its passage when moving through sandy, muddy, or rocky terrain.
+
+
+  **Monstrosity Resilience.** The lamia is resistant to exhaustion and to the frightened condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The lamia makes two Hooves attacks and one Dagger attack, or it makes three Arcane Bolt attacks. It can replace one attack with a use of Spellcasting.
+
+
+  **Dagger.** *Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage.
+
+
+  **Hooves.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 14 (2d10 + 3) bludgeoning damage.
+
+
+  **Arcane Bolt.** *Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 12 (2d8 + 3) force damage.
+
+
+  **Spellcasting.** The lamia casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 13).
+
+
+  At will: *minor illusion*, *silent image*, *suggestion*
+
+
+  3/day each: *charm*, *command*, *major image*
+
+
+  1/day: *compulsion*
+
+
+  **Bonus Actions**
+
+
+  **Intoxicating Gaze.** The lamia gazes at one creature it can see within 30 feet of it. The target must succeed on a DC 13 CHA save or be charmed until the end of its next turn and cursed for 1 hour. While cursed, the target has disadvantage on WIS saves and on all ability checks.
+properties:
+  size: Large
+  creatureType: monstrosity
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 95
+  speed: 30 ft.
+  strength: 3
+  dexterity: 1
+  constitution: 2
+  intelligence: 2
+  wisdom: 2
+  charisma: 5
+  challengeRating: 4
+  xp: 1100
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 13
+  skills: Stealth +3
+  senses: darkvision 60 ft.
+  languages: Abyssal, Common
+  resistances:
+  - charmed
+  - Monstrosity Resilience
+  traits:
+  - name: Badlands Strider
+    description: Difficult terrain composed of sand, mud, or rock doesn’t cost the lamia extra movement. In addition, the lamia leaves no tracks or other traces of its passage when moving through sandy, muddy, or rocky terrain.
+  - name: Monstrosity Resilience
+    description: The lamia is resistant to exhaustion and to the frightened condition.
+  actions:
+  - name: Multiattack
+    description: The lamia makes two Hooves attacks and one Dagger attack, or it makes three Arcane Bolt attacks. It can replace one attack with a use of Spellcasting.
+  - name: Dagger
+    description: '*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage.'
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 14 (2d10 + 3) bludgeoning damage.'
+  - name: Arcane Bolt
+    description: '*Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 12 (2d8 + 3) force damage.'
+  - name: Spellcasting
+    description: >-
+      The lamia casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 13).
+
+
+      At will: *minor illusion*, *silent image*, *suggestion*
+
+
+      3/day each: *charm*, *command*, *major image*
+
+
+      1/day: *compulsion*
+  bonusActions:
+  - name: Intoxicating Gaze
+    description: The lamia gazes at one creature it can see within 30 feet of it. The target must succeed on a DC 13 CHA save or be charmed until the end of its next turn and cursed for 1 hour. While cursed, the target has disadvantage on WIS saves and on all ability checks.

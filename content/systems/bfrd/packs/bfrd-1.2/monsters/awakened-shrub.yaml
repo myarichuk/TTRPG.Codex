@@ -1,0 +1,79 @@
+id: awakened-shrub
+type: monster
+name: Awakened Shrub
+description: >-
+  *Small Plant*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 9  
+
+  **Speed** 20 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Vulnerable** fire  
+
+  **Resistant** piercing | Plant Resilience  
+
+  **Senses** —  
+
+  **Languages** one language known by its creator  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | +0 | +0 | +0 | -2 |
+
+
+  **False Appearance.** While the shrub remains motionless, it is indistinguishable from a normal shrub.
+
+
+  **Plant Resilience.** The shrub is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+
+
+  **Actions**
+
+
+  **Rake.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) slashing damage.
+
+
+  **Thorn.** *Ranged Weapon Attack:* +2 to hit, range 15/30 ft., one target. *Hit:* 2 (1d4) piercing damage.
+properties:
+  size: Small
+  creatureType: plant
+  armorClass: 10
+  hitPoints: 9
+  speed: 20 ft.
+  strength: -4
+  dexterity: 0
+  constitution: 0
+  intelligence: 0
+  wisdom: 0
+  charisma: -2
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  languages: one language known by its creator
+  vulnerabilities:
+  - fire
+  resistances:
+  - piercing
+  - Plant Resilience
+  traits:
+  - name: False Appearance
+    description: While the shrub remains motionless, it is indistinguishable from a normal shrub.
+  - name: Plant Resilience
+    description: The shrub is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+  actions:
+  - name: Rake
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) slashing damage.'
+  - name: Thorn
+    description: '*Ranged Weapon Attack:* +2 to hit, range 15/30 ft., one target. *Hit:* 2 (1d4) piercing damage.'

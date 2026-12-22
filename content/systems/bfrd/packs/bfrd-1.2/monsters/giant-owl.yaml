@@ -1,0 +1,81 @@
+id: giant-owl
+type: monster
+name: Giant Owl
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 15  
+
+  **Speed** 5 ft., fly 60 ft.  
+
+  **Perception** 15 **Stealth** 14  
+
+  **Senses** darkvision 120 ft.  
+
+  **Languages** Giant Owl, understands Common, Elvish, and Sylvan but can’t speak them  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +2 | +1 | -1 | +1 | +0 |
+
+
+  **Flyby.** The owl doesn’t provoke opportunity attacks when it flies out of an enemy’s reach.
+
+
+  **Heightened Hearing and Sight.** The owl’s Perception is 20 when perceiving by hearing or sight.
+
+
+  **Quiet Wings.** The owl’s Stealth is 19 while flying.
+
+
+  **Actions**
+
+
+  **Talons.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 6 (1d8 + 2) slashing damage.
+
+
+  **Reactions**
+
+
+  **Puffed Up Display.** When a creature the owl is aware of and that is within 30 feet of it attacks it, the owl can suddenly turn its piercing gaze on the creature, puff up its feathers, and release a quick hiss, startling the creature. The attacker has disadvantage on the attack roll.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 15
+  speed: 5 ft., fly 60 ft.
+  strength: 1
+  dexterity: 2
+  constitution: 1
+  intelligence: -1
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 15
+  stealth: 14
+  skills: Perception +5, Stealth +4
+  senses: darkvision 120 ft.
+  languages: Giant Owl, understands Common, Elvish, and Sylvan but can’t speak them
+  traits:
+  - name: Flyby
+    description: The owl doesn’t provoke opportunity attacks when it flies out of an enemy’s reach.
+  - name: Heightened Hearing and Sight
+    description: The owl’s Perception is 20 when perceiving by hearing or sight.
+  - name: Quiet Wings
+    description: The owl’s Stealth is 19 while flying.
+  actions:
+  - name: Talons
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 6 (1d8 + 2) slashing damage.'
+  reactions:
+  - name: Puffed Up Display
+    description: When a creature the owl is aware of and that is within 30 feet of it attacks it, the owl can suddenly turn its piercing gaze on the creature, puff up its feathers, and release a quick hiss, startling the creature. The attacker has disadvantage on the attack roll.

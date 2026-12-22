@@ -1,0 +1,21 @@
+id: holy-aura
+type: spell
+name: Holy Aura
+description: Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saves, and other creatures have disadvantage on attack rolls against them until the spell ends. In addition, when a Fiend or an Undead hits an affected creature with a melee attack, the aura flashes with brilliant light. The attacker must succeed on a CON save or be blinded until the spell ends.
+properties:
+  level: 8
+  school: Abjuration
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: Self
+  components:
+  - V
+  - S
+  - M
+  material: a tiny reliquary worth at least 1,000 gp containing a sacred relic, such as a scrap of cloth from a saint’s robe
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    save: con

@@ -1,0 +1,18 @@
+id: create-food-and-water
+type: spell
+name: Create Food and Water
+description: You create 45 pounds of food and 30 gallons of water on the ground or in containers within range, enough to sustain up to twenty Large or smaller creatures for 24 hours. The food is bland but nourishing but spoils if uneaten after 24 hours. The water is clean and doesn’t go bad.
+properties:
+  level: 3
+  school: Conjuration
+  sources:
+  - Divine
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false

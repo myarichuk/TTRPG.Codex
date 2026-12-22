@@ -1,0 +1,64 @@
+id: lizard
+type: monster
+name: Lizard
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 9  
+
+  **Speed** 20 ft., climb 20 ft.  
+
+  **Perception** 9 **Stealth** 12  
+
+  **Senses** darkvision 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | +0 | -5 | -1 | -4 |
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage.
+
+
+  **Reactions**
+
+
+  **Detach Tail (5 HP or Fewer, Recharges after a Short or Long Rest).** When the lizard takes damage, it can detach its tail, reducing the damage by 2 (1d4), and immediately move up to its speed without provoking opportunity attacks.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 9
+  speed: 20 ft., climb 20 ft.
+  strength: -4
+  dexterity: 0
+  constitution: 0
+  intelligence: -5
+  wisdom: -1
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 9
+  stealth: 12
+  skills: Stealth +2
+  senses: darkvision 30 ft.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage.'
+  reactions:
+  - name: Detach Tail (5 HP or Fewer, Recharges after a Short or Long Rest)
+    description: When the lizard takes damage, it can detach its tail, reducing the damage by 2 (1d4), and immediately move up to its speed without provoking opportunity attacks.

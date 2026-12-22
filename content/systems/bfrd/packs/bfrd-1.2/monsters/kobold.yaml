@@ -1,0 +1,80 @@
+id: kobold
+type: monster
+name: Kobold
+description: >-
+  *Small Humanoid*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 9  
+
+  **Speed** 30 ft.  
+
+  **Perception** 8 **Stealth** 14  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Draconic  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +4 | -1 | -1 | -2 | -1 |
+
+
+  **Pack Tactics.** The kobold has advantage on attack rolls against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+
+
+  **Sunlight Sensitivity.** While in sunlight, the kobold has disadvantage on attack rolls, and its Perception is 3 when perceiving by sight.
+
+
+  **Actions**
+
+
+  **Dagger.** *Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.
+
+
+  **Sling.** *Ranged Weapon Attack:* +4 to hit, range 30/120 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage.
+
+
+  **Bonus Actions**
+
+
+  **Scurry.** The kobold moves up to 15 feet without provoking opportunity attacks. If the kobold is aware of traps in the area, the kobold can choose if this movement triggers any of them.
+properties:
+  size: Small
+  creatureType: humanoid
+  armorClass: 12
+  hitPoints: 9
+  speed: 30 ft.
+  strength: -2
+  dexterity: 4
+  constitution: -1
+  intelligence: -1
+  wisdom: -2
+  charisma: -1
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 8
+  stealth: 14
+  senses: darkvision 60 ft.
+  languages: Common, Draconic
+  traits:
+  - name: Pack Tactics
+    description: The kobold has advantage on attack rolls against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+  - name: Sunlight Sensitivity
+    description: While in sunlight, the kobold has disadvantage on attack rolls, and its Perception is 3 when perceiving by sight.
+  actions:
+  - name: Dagger
+    description: '*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.'
+  - name: Sling
+    description: '*Ranged Weapon Attack:* +4 to hit, range 30/120 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage.'
+  bonusActions:
+  - name: Scurry
+    description: The kobold moves up to 15 feet without provoking opportunity attacks. If the kobold is aware of traps in the area, the kobold can choose if this movement triggers any of them.

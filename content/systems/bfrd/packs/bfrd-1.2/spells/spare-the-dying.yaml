@@ -1,0 +1,17 @@
+id: spare-the-dying
+type: spell
+name: Spare the Dying
+description: You touch a living creature that has 0 HP. The creature becomes stable. This spell has no effect on Constructs or Undead.
+properties:
+  level: 0
+  school: Necromancy
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: 10 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false

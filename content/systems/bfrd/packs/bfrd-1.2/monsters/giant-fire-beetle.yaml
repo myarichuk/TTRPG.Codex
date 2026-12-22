@@ -1,0 +1,66 @@
+id: giant-fire-beetle
+type: monster
+name: Giant Fire Beetle
+description: >-
+  *Small Beast*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 7  
+
+  **Speed** 30 ft.  
+
+  **Perception** 8 **Stealth** 10  
+
+  **Senses** keensense 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -1 | +0 | +1 | -5 | -2 | -4 |
+
+
+  **Illumination.** The beetle sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) slashing damage.
+
+
+  **Igniting Mucus.** *Ranged Weapon Attack:* +2 to hit, range 15/30 ft., one target. *Hit:* 2 (1d4) poison damage, and the target is covered in mucus that ignites after 1d4 rounds or if the target takes fire damage. An ignited creature takes 2 (1d4) fire damage at the start of each of its turns until a creature takes an action to douse the fire. A creature can remove the mucus before it ignites by taking an action.
+properties:
+  size: Small
+  creatureType: beast
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 7
+  speed: 30 ft.
+  strength: -1
+  dexterity: 0
+  constitution: 1
+  intelligence: -5
+  wisdom: -2
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 8
+  stealth: 10
+  senses: keensense 30 ft.
+  traits:
+  - name: Illumination
+    description: The beetle sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) slashing damage.'
+  - name: Igniting Mucus
+    description: '*Ranged Weapon Attack:* +2 to hit, range 15/30 ft., one target. *Hit:* 2 (1d4) poison damage, and the target is covered in mucus that ignites after 1d4 rounds or if the target takes fire damage. An ignited creature takes 2 (1d4) fire damage at the start of each of its turns until a creature takes an action to douse the fire. A creature can remove the mucus before it ignites by taking an action.'

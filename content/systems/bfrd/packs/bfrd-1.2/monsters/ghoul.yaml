@@ -1,0 +1,87 @@
+id: ghoul
+type: monster
+name: Ghoul
+description: >-
+  *Medium Undead*
+
+
+  **Armor Class** 13  
+
+  **Hit Points** 34  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 12 **Stealth** 14  
+
+  **Immune** charmed | Undead Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +3 | +0 | -2 | +2 | -2 |
+
+
+  **Hungry Dead Nature.** The ghoul doesn’t require air or sleep. In addition, it must consume at least 2 pounds of raw meat every 24 hours, or it loses its immunity to exhaustion and risks starvation until it does so. While it has any levels of exhaustion from starvation, the ghoul can’t remove levels of exhaustion until it consumes at least 4 pounds of raw meat.
+
+
+  **Spider Climb.** The ghoul can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+
+
+  **Undead Resilience.** The ghoul is immune to poison damage, to exhaustion, and to the poisoned condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The ghoul makes one Bite attack and one Claws attack. If both attacks hit a creature that isn’t a Construct or Undead, the target must succeed on a DC 13 CON save or contract *ghoul hunger* (see the Ghoul Hunger sidebar).
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 7 (1d8 + 3) piercing damage.
+
+
+  **Claws.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 8 (2d4 + 3) slashing damage. If the target is a creature that isn’t a Construct or Undead, it must succeed on a DC 13 CON save or be paralyzed for 1 minute. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+properties:
+  size: Medium
+  creatureType: undead
+  armorClass: 13
+  hitPoints: 34
+  speed: 30 ft., climb 30 ft.
+  strength: 0
+  dexterity: 3
+  constitution: 0
+  intelligence: -2
+  wisdom: 2
+  charisma: -2
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 14
+  skills: Stealth +4
+  senses: darkvision 60 ft.
+  languages: Common
+  immunities:
+  - charmed
+  - Undead Resilience
+  traits:
+  - name: Hungry Dead Nature
+    description: The ghoul doesn’t require air or sleep. In addition, it must consume at least 2 pounds of raw meat every 24 hours, or it loses its immunity to exhaustion and risks starvation until it does so. While it has any levels of exhaustion from starvation, the ghoul can’t remove levels of exhaustion until it consumes at least 4 pounds of raw meat.
+  - name: Spider Climb
+    description: The ghoul can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+  - name: Undead Resilience
+    description: The ghoul is immune to poison damage, to exhaustion, and to the poisoned condition.
+  actions:
+  - name: Multiattack
+    description: The ghoul makes one Bite attack and one Claws attack. If both attacks hit a creature that isn’t a Construct or Undead, the target must succeed on a DC 13 CON save or contract *ghoul hunger* (see the Ghoul Hunger sidebar).
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 7 (1d8 + 3) piercing damage.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 8 (2d4 + 3) slashing damage. If the target is a creature that isn’t a Construct or Undead, it must succeed on a DC 13 CON save or be paralyzed for 1 minute. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.'

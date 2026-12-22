@@ -1,0 +1,23 @@
+id: song-of-the-forest
+type: spell
+name: Song of the Forest
+description: >-
+  You attune your senses to the natural world so that you can detect every sound that occurs within 60 feet of you. You can clearly picture the source of each sound in your mind. While the spell is active, you have tremorsense to a range of 10 feet, darkvision to a range of 30 feet, and you have advantage on WIS (Perception) checks.
+
+
+  Once you cast this spell, you can’t do so again until you complete a long rest.
+properties:
+  level: 4
+  school: Transmutation
+  sources:
+  - Primordial
+  ritual: true
+  castingTime: 10 minutes
+  range: Self
+  components:
+  - V
+  - S
+  - M
+  material: a dried leaf, crumpled and released
+  duration: Concentration, up to 10 minutes
+  concentration: true

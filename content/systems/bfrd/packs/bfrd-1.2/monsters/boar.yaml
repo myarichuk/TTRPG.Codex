@@ -1,0 +1,65 @@
+id: boar
+type: monster
+name: Boar
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 11 (natural armor)  
+
+  **Hit Points** 15  
+
+  **Speed** 40 ft.  
+
+  **Perception** 9 **Stealth** 10  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +0 | +1 | -4 | -1 | -3 |
+
+
+  **Charge.** If the boar moves at least 20 feet straight toward a target and then hits it with a Tusk attack on the same turn, the target takes an extra 3 (1d6) slashing damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.
+
+
+  **Relentless (Recharges after a Short or Long Rest).** If the boar takes 4 damage or less that would reduce it to 0 HP, it is reduced to 1 HP instead.
+
+
+  **Actions**
+
+
+  **Tusk.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) slashing damage.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 11
+  armorNote: natural armor
+  hitPoints: 15
+  speed: 40 ft.
+  strength: 2
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: -1
+  charisma: -3
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 9
+  stealth: 10
+  traits:
+  - name: Charge
+    description: If the boar moves at least 20 feet straight toward a target and then hits it with a Tusk attack on the same turn, the target takes an extra 3 (1d6) slashing damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.
+  - name: Relentless (Recharges after a Short or Long Rest)
+    description: If the boar takes 4 damage or less that would reduce it to 0 HP, it is reduced to 1 HP instead.
+  actions:
+  - name: Tusk
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) slashing damage.'

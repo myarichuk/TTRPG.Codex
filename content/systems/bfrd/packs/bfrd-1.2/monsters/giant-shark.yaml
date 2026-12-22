@@ -1,0 +1,91 @@
+id: giant-shark
+type: monster
+name: Giant Shark
+description: >-
+  *Huge Beast*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 126  
+
+  **Speed** 0 ft., swim 50 ft.  
+
+  **Perception** 13 **Stealth** 10  
+
+  **Senses** keensense 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +6 | +0 | +5 | -5 | +0 | -3 |
+
+
+  **Blood Frenzy.** The shark has advantage on melee attack rolls against any creature that doesn’t have all its HP.
+
+
+  **Blood Sense.** The shark can pinpoint, by scent, the location of creatures that don’t have all of their HP within 120 feet of it and can sense the general direction of such creatures within 1 mile of it.
+
+
+  **Electrical Sensitivity.** Whenever the shark takes lightning damage, it must succeed on a DC 15 CON save or be incapacitated until the end of its next turn.
+
+
+  **Water Breathing.** The shark can breathe only underwater.
+
+
+  **Actions**
+
+
+  **Multiattack.** The shark makes two Bite attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +9 to hit, reach 5 ft., one target. *Hit:* 19 (3d8 + 6) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Swift Hunter.** The shark moves up to half its speed toward a hostile creature that it can see. This movement doesn’t provoke opportunity attacks.
+properties:
+  size: Huge
+  creatureType: beast
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 126
+  speed: 0 ft., swim 50 ft.
+  strength: 6
+  dexterity: 0
+  constitution: 5
+  intelligence: -5
+  wisdom: 0
+  charisma: -3
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 13
+  stealth: 10
+  skills: Perception +3
+  senses: keensense 60 ft.
+  traits:
+  - name: Blood Frenzy
+    description: The shark has advantage on melee attack rolls against any creature that doesn’t have all its HP.
+  - name: Blood Sense
+    description: The shark can pinpoint, by scent, the location of creatures that don’t have all of their HP within 120 feet of it and can sense the general direction of such creatures within 1 mile of it.
+  - name: Electrical Sensitivity
+    description: Whenever the shark takes lightning damage, it must succeed on a DC 15 CON save or be incapacitated until the end of its next turn.
+  - name: Water Breathing
+    description: The shark can breathe only underwater.
+  actions:
+  - name: Multiattack
+    description: The shark makes two Bite attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +9 to hit, reach 5 ft., one target. *Hit:* 19 (3d8 + 6) piercing damage.'
+  bonusActions:
+  - name: Swift Hunter
+    description: The shark moves up to half its speed toward a hostile creature that it can see. This movement doesn’t provoke opportunity attacks.

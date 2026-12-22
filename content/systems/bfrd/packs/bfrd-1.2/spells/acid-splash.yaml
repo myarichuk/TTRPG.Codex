@@ -5,10 +5,7 @@ description: >-
   Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a DEX save or take 1d6 acid damage.
 
 
-  This spell’s damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6). *2nd-Circle Divine (Abjuration)* **Casting Time:** 1 action **Range:** 30 feet **Components:** V, S, M (a tiny strip of white cloth) **Duration:** 8 hours Your spell bolsters your allies with toughness and resolve. Choose up to three creatures within range. Each target’s hit point maximum and current hit points increase by 5 for the duration.
-
-
-  **At Higher Circles.** When you cast this spell using a spell slot of 3rd circle or higher, a target’s hit points increase by an additional 5 for each slot above 2nd.
+  This spell’s damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6).
 properties:
   level: 0
   school: Conjuration

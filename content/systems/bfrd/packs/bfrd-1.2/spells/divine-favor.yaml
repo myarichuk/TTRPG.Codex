@@ -1,0 +1,20 @@
+id: divine-favor
+type: spell
+name: Divine Favor
+description: Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal an extra 1d4 radiant damage on a hit.
+properties:
+  level: 1
+  school: Evocation
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 bonus action
+  range: Self
+  components:
+  - V
+  - S
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    damage: 1d4
+    damageType: Radiant
