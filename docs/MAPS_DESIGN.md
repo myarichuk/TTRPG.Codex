@@ -3,12 +3,12 @@
 Status: design draft, 2026-11-15. Built so far: map pages (§9.10 steps 1 and 2) and live updates for players (step 6, except hints). The rest is
 not built. Open questions are in §11.
 
-Codex has places but no map pictures yet:
+What the maps build on:
 - a region's places form a tree (`RegionDocument`, `LocationDocument`, `PlaceTree`);
 - each place has a revealed or hidden state, a wiki page and art;
 - a feature place has DM notes on its lock, trap, hiding place and contents.
 
-This doc adds maps on top of those places:
+This doc designs maps on top of those places:
 - map pages;
 - imports from other map tools;
 - an editor the GM can drag and drop in;
