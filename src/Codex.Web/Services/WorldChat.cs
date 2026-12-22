@@ -29,6 +29,9 @@ public sealed partial class WorldChat
 
     /// <summary>Longest reply the model may write in one go; a proposal that runs past it gets the cut-off nudge.</summary>
     private const int MaxReplyTokens = 8_192;
+    // Far past anything MaxReplyTokens allows over every tool round; only a broken or hostile provider gets there.
+    private const int MaxTurnText = 2_000_000;
+    private const int MaxTurnPieces = 500_000;
 
     /// <summary>Tool results from before this many of the DM's messages back reach the model as a line saying what they were.</summary>
     private const int FreshMessages = 3;
@@ -383,8 +386,12 @@ public sealed partial class WorldChat
     private async Task<ChatResponse> StreamAsync(IChatClient client, ChatMessage system, ChatOptions options, Action<WorldChatDelta> stream, CancellationToken ct)
     {
         var updates = new List<ChatResponseUpdate>();
+        var written = 0L;
         await foreach (var update in client.GetStreamingResponseAsync(ForModel(system, history), options, ct))
         {
+            // The model is the player's to choose, and every piece is kept: a reply that never ends would fill the server's memory.
+            written += update.Contents.Sum(c => c is TextContent words ? words.Text.Length : c is TextReasoningContent thought ? thought.Text?.Length ?? 0 : 0);
+            if (written > MaxTurnText || updates.Count >= MaxTurnPieces) throw new InvalidOperationException("The model's reply was far too long, so it was stopped.");
             updates.Add(update);
             foreach (var content in update.Contents)
             {
