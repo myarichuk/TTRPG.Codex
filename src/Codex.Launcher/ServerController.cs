@@ -259,7 +259,7 @@ internal sealed class ServerController : IDisposable
         catch (InvalidOperationException) { }
 
         Log($"--- server exited ({SafeExitCode(child)}) ---");
-        logWriter?.Flush();
+        lock (gate) logWriter?.Flush();
         if (unexpected && State != ServerState.Failed)
         {
             Fail(startupProblem is { } why ? L["Launcher.Server.StartupProblem", why] : L["Launcher.Server.Unexpected"]);
@@ -307,11 +307,23 @@ internal sealed class ServerController : IDisposable
     // Under the gate: the current log becomes server.log.1 and a new one starts.
     private void RollLog()
     {
-        logWriter?.Dispose();
+        var previous = logWriter;
+        logWriter = null;
+        previous?.Dispose();
         var path = LogPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        if (File.Exists(path)) File.Move(path, path + ".1", overwrite: true);
-        logWriter = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+        var mode = FileMode.Create;
+        try
+        {
+            if (File.Exists(path)) File.Move(path, path + ".1", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Held by a viewer or antivirus: carry on in the same file and try again later.
+            mode = FileMode.Append;
+        }
+
+        logWriter = new StreamWriter(new FileStream(path, mode, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
     }
 
     /// <summary>Adds a launcher line to the log beside the server's own output.</summary>
@@ -330,7 +342,8 @@ internal sealed class ServerController : IDisposable
                 logWriter?.WriteLine(line);
                 if (logWriter?.BaseStream.Length > MaxLogBytes) RollLog();
             }
-            catch (IOException) { }
+            // Lines arrive on thread-pool threads: losing one is better than losing the launcher.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
         }
     }
 
