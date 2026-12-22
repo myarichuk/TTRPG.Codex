@@ -34,8 +34,13 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
     private const int MaxDetail = 240;
 
     /// <summary>Classifies a failure. Call it for errors only: a stop the user asked for is not one.</summary>
-    public static AiFailure From(Exception ex)
+    public static AiFailure From(Exception ex) => From(ex, null);
+
+    /// <summary><paramref name="clean"/> goes over the detail before it is cut short: a key cut in half would no longer be found.</summary>
+    internal static AiFailure From(Exception ex, Func<string, string>? clean)
     {
+        string DetailOf(List<Exception> errors) => Shorten(clean == null ? FullDetailOf(errors) : clean(FullDetailOf(errors)));
+
         var chain = Flatten(ex).ToList();
 
         var status = chain.Select(Status).FirstOrDefault(s => s != 0);
@@ -94,6 +99,10 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
         }
     }
 
+    /// <summary>Everything a log or a page can take from a failure: each error in the chain, and what the provider said beside it.</summary>
+    internal static IEnumerable<string> Texts(Exception ex) => Flatten(ex).SelectMany(e =>
+        e is AnthropicApiException { ResponseBody: { } body } ? new[] { e.ToString(), body, ProviderMessage(body) ?? string.Empty } : new[] { e.ToString() });
+
     /// <summary>The HTTP status the provider answered with, wherever it sits in the exception chain; 0 when none says.</summary>
     public static int StatusOf(Exception ex) => Flatten(ex).Select(Status).FirstOrDefault(s => s != 0);
 
@@ -106,17 +115,17 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
     };
 
     // Prefer what the provider said (its JSON error message) over the SDK's wrapping of it, and keep it to one short line.
-    private static string DetailOf(List<Exception> chain)
+    private static string FullDetailOf(List<Exception> chain)
     {
         foreach (var ex in chain)
         {
             var body = ex is AnthropicApiException a ? ProviderMessage(a.ResponseBody) : null;
-            if (!string.IsNullOrWhiteSpace(body)) return Shorten(body!);
+            if (!string.IsNullOrWhiteSpace(body)) return body!;
         }
 
         // The innermost message is the cause; the outer ones are "Retry failed after 4 tries" and the like.
         var message = chain.Where(e => e is not AggregateException).Select(e => e.Message).LastOrDefault(m => !string.IsNullOrWhiteSpace(m));
-        return Shorten(message ?? chain[0].GetType().Name);
+        return message ?? chain[0].GetType().Name;
     }
 
     private static string? ProviderMessage(string? body)

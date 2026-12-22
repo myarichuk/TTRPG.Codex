@@ -298,6 +298,7 @@ builder.Services.AddSingleton<PreparedEncounterService>();
 
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
+AiProviderService.AddImageClient(builder.Services);
 // The list of released systems: redirects are followed by SystemCatalog itself, and only to the hosts a release is served from.
 builder.Services.AddHttpClient(SystemCatalog.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
