@@ -1,0 +1,9 @@
+id: hourglass
+type: equipment
+name: Hourglass
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 25 gp
+  weight: 1

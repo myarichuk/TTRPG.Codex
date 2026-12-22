@@ -1,0 +1,10 @@
+id: arcane-focus
+type: equipment
+name: Arcane Focus
+description: This item can be used as a spellcasting focus to channel Arcane spells. Examples include an orb, a crystal, a rod, a specially made staff, or a wooden wand.
+tags:
+- spellcasting foci
+properties:
+  category: Spellcasting Foci
+  cost: 5 gp
+  weight: 2

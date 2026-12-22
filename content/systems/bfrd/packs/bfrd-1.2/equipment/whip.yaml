@@ -1,0 +1,32 @@
+id: whip
+type: equipment
+name: Whip
+description: >-
+  **Pull.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target is pulled up to 5 feet closer to you. If this movement would pull a creature into damaging terrain, such as lava or a pit, it can make a STR or DEX (target’s choice) save to avoid the pull on a success.
+
+
+  **Trip.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target must succeed on a STR or DEX save (target’s choice) or fall prone. If the target is mounted, it has advantage on the save.
+tags:
+- weapons
+- martial weapons
+- melee weapons
+- martial melee weapons
+- martial weapons with the finesse property
+properties:
+  category: Martial Melee Weapons
+  cost: 2 gp
+  weight: 3
+  damage: 1d4 slashing
+  properties:
+  - Finesse
+  - Reach
+  weaponOptions:
+  - Pull
+  - Trip
+  use:
+    attack: melee
+    abilities:
+    - str
+    - dex
+    damage: 1d4
+    damageType: Slashing

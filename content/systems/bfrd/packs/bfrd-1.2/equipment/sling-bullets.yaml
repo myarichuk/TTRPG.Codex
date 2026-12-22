@@ -1,0 +1,9 @@
+id: sling-bullets
+type: equipment
+name: Sling Bullets
+tags:
+- ammunition
+properties:
+  category: Ammunition
+  cost: 4 cp (20)
+  weight: 1.5

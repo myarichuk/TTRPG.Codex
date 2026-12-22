@@ -1,0 +1,23 @@
+id: dart
+type: equipment
+name: Dart
+tags:
+- weapons
+- simple weapons
+- ranged weapons
+- simple ranged weapons
+properties:
+  category: Simple Ranged Weapons
+  cost: 5 cp
+  weight: 0.25
+  damage: 1d4 piercing
+  properties:
+  - Finesse
+  - Thrown (range 20/60 ft.)
+  use:
+    attack: ranged
+    abilities:
+    - str
+    - dex
+    damage: 1d4
+    damageType: Piercing

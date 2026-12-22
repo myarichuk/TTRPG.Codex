@@ -1,0 +1,24 @@
+id: blunderbuss
+type: equipment
+name: Blunderbuss
+description: >-
+  This firearm features a flared muzzle. When you fire the weapon, it releases bullets in a 15-foot cone. Each creature in that area must make a DC 13 DEX save, taking 2d4 piercing damage on a failed save, or half as
+
+
+  much damage on a successful one. Each time you use the blunderbuss, it expends 5 pieces of ammunition, and, as with all firearms, the ammunition can’t be recovered at the end of battle. Firing a blunderbuss releases a thunderous boom that is audible out to 200 feet.
+tags:
+- weapons
+- martial weapons
+- ranged weapons
+- martial ranged weapons
+- firearms
+properties:
+  category: Martial Ranged Weapons
+  cost: 75 gp
+  weight: 12
+  damage: 2d4 piercing
+  properties:
+  - Ammunition (see Special Weapon entry)
+  - Gunpowder
+  - Loading
+  - Two-Handed

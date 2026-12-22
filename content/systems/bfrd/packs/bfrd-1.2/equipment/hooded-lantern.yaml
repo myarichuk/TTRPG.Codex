@@ -1,0 +1,10 @@
+id: hooded-lantern
+type: equipment
+name: Hooded Lantern
+description: While lit, a hooded lantern casts bright light in a 30-foot radius and dim light for an additional 30 feet. Once lit, it burns for 6 hours on a flask (1 pint) of oil. As an action, you can lower the hood, reducing the light to dim light in a 5-foot radius.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp
+  weight: 2

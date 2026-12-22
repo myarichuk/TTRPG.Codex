@@ -1,0 +1,14 @@
+id: shield
+type: equipment
+name: Shield
+description: This broad piece of wood and metal is held by a handle attached to one side.
+tags:
+- armor
+- shields
+properties:
+  category: Armor
+  cost: 10 gp
+  weight: 6
+  armorClass: +2
+  armorType: shield
+  armorClassBonus: 2

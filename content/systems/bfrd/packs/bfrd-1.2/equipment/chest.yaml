@@ -1,0 +1,10 @@
+id: chest
+type: equipment
+name: Chest
+description: '**Capacity:** 12 cubic feet, or 300 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 5 gp
+  weight: 25

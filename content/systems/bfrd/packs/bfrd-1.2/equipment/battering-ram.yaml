@@ -1,0 +1,22 @@
+id: battering-ram
+type: equipment
+name: Battering Ram
+description: >-
+  *Large Object*  
+
+  **Armor Class** 17 (damage threshold 10)  
+
+  **Hit Points** 100  
+
+  **Immune** Siege Weapon Resilience
+
+
+  Battering rams are oblong constructions of metal and wood used to break through doors, walls, and similar barriers. A battering ram can be fixed in place by suspending it from chains affixed to a ceiling or it can be made portable by affixing it to a wheeled wooden framework. Regardless of how it is supported, at least six Medium creatures or two Large or larger creatures must be within 5 feet of the battering ram and spend at least half their movement speed on their turn to operate the ram. Once the required number of creatures have spent their movement, one of the operators must spend an action to use the Ram attack. A battering ram can perform the Ram action only once per round.
+
+
+  **Ram.** *Melee Weapon Attack:* +8 hit, reach 10 ft., one target. *Hit:* 27 (5d10) bludgeoning damage.
+tags:
+- siege weapons
+properties:
+  category: Siege Weapons
+  cost: 60 gp (75 gp on wheeled frame)

@@ -1,0 +1,10 @@
+id: crowbar
+type: equipment
+name: Crowbar
+description: Using a crowbar grants advantage to STR checks where the crowbar’s leverage can be applied.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 gp
+  weight: 5

@@ -1,0 +1,18 @@
+id: artist-tools
+type: equipment
+name: Artist Tools
+description: >-
+  Artist tools are used to create illustrated art objects and ornamental documents, pen illuminated texts, and skillfully paint objects.
+
+
+  - **Associated Abilities:** DEX, CHA.
+
+  - **Components.** This tool kit includes brushes, spades, stirrers, inks, paints, a square and triangle, a canvas stretcher and an easel, and rolls of vellum, parchment, and canvas.
+
+  - **Craft Items.** Artist tools can be used to make art objects with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 10 gp
+  weight: 5

@@ -1,0 +1,10 @@
+id: cooking-pot
+type: equipment
+name: Cooking Pot
+description: '**Capacity:** 1 gallon, or 8 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 2 gp
+  weight: 10

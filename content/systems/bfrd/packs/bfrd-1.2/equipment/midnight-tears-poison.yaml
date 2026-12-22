@@ -1,0 +1,9 @@
+id: midnight-tears-poison
+type: equipment
+name: Midnight Tears Poison
+description: '*Ingested.* A creature who ingests this poison suffers no effect until the stroke of midnight. If the poison has not been neutralized before then, the creature must succeed on a DC 17 CON save, taking 31 (9d6) poison damage on a failure or half as much damage on a success.'
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 1,500 gp (vial)

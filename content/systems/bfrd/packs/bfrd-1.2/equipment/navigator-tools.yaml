@@ -1,0 +1,18 @@
+id: navigator-tools
+type: equipment
+name: Navigator Tools
+description: >-
+  Navigator tools are used to read and draw maps, find your path or prevent you from becoming lost, and determine likely locations on a map for secret doors or hidden features.
+
+
+  - **Associated Abilities:** INT, WIS.
+
+  - **Components.** This tool kit includes quills, ink, and parchment along with two compasses, calipers, and a ruler as well as a sextant or telescope.
+
+  - **Draw Map.** Navigator tools can be used to create accurate maps while traveling, which grant advantage on checks made to prevent becoming lost.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 25 gp
+  weight: 2

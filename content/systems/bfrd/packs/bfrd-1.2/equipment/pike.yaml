@@ -1,0 +1,26 @@
+id: pike
+type: equipment
+name: Pike
+description: '**Trip.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target must succeed on a STR or DEX save (target’s choice) or fall prone. If the target is mounted, it has advantage on the save.'
+tags:
+- weapons
+- martial weapons
+- melee weapons
+- martial melee weapons
+properties:
+  category: Martial Melee Weapons
+  cost: 5 gp
+  weight: 18
+  damage: 1d10 piercing
+  properties:
+  - Heavy
+  - Reach
+  - Two-handed
+  weaponOptions:
+  - Trip
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d10
+    damageType: Piercing

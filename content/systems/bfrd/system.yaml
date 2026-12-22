@@ -11,7 +11,7 @@ version: 1.2.0
 compatibility: 5E compatible
 description: >-
   The rules of the Black Flag Reference Document 1.2: classes, lineages and heritages, backgrounds, talents, circles of magic and Luck.
-  Work in progress: equipment, magic items and the rules text are still to come.
+  Work in progress: magic items and the rules text are still to come.
 license:
   name: CC-BY-4.0
   url: https://creativecommons.org/licenses/by/4.0/legalcode
@@ -641,6 +641,7 @@ entityTypes:
       - { key: weight,     label: Weight (lb),    type: Number }
       - { key: damage,     label: Damage,         type: Text }
       - { key: properties, label: Properties,     type: TagList }
+      - { key: weaponOptions, label: Weapon Options, type: TagList, description: "What you can do with it instead of dealing damage." }
       - { key: armorClass, label: Armor Class,    type: Text }
       - { key: armorType,  label: Armor Type,     type: Dropdown, options: [light, medium, heavy, shield] }
       - { key: armorBase,  label: Armor Base AC,  type: Number, description: "Armor class while wearing it, before Dexterity." }

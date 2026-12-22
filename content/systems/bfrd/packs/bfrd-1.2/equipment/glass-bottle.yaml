@@ -1,0 +1,10 @@
+id: glass-bottle
+type: equipment
+name: Glass Bottle
+description: '**Capacity:** 1 pint, or 1 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 2 gp
+  weight: 2

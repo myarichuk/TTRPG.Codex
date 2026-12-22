@@ -1,0 +1,18 @@
+id: ring-mail
+type: equipment
+name: Ring Mail
+description: This leather armor has heavy rings sewn into it. The rings help reinforce the armor against attacks.
+tags:
+- armor
+- heavy armor
+properties:
+  category: Armor
+  cost: 30 gp
+  weight: 40
+  armorClass: 15
+  armorType: heavy
+  armorBase: 15
+  armorDexCap: 0
+  properties:
+  - Noisy
+  stealth: true

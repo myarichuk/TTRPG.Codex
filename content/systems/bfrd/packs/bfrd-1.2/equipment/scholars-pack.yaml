@@ -1,0 +1,9 @@
+id: scholars-pack
+type: equipment
+name: Scholar’s Pack
+description: Backpack, book of lore, bottle of ink, ink pen, 10 sheets of parchment, little bag of sand, and a small knife.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 40 gp

@@ -1,0 +1,13 @@
+id: donkey-or-mule
+type: equipment
+name: Donkey or Mule
+description: >-
+  **Speed:** 40 ft.
+
+
+  **Carrying Capacity:** 420 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 8 gp

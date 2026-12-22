@@ -1,0 +1,33 @@
+id: arquebus
+type: equipment
+name: Arquebus
+description: >-
+  This very heavy barreled firearm fires solid metal balls and deals devastating damage at short range.
+
+
+  **Harmless Fusillade.** When you make an attack with this weapon, you can harmlessly discharge the weapon instead of dealing damage while aiming at a creature within the weapon’s normal range. On a successful hit, the target must succeed on a CON save or have disadvantage on the next concentration check it makes before the start of your next turn.
+tags:
+- weapons
+- martial weapons
+- ranged weapons
+- martial ranged weapons
+- firearms
+properties:
+  category: Martial Ranged Weapons
+  cost: 100 gp
+  weight: 20
+  damage: 2d6 piercing
+  properties:
+  - Ammunition (range 25/100)
+  - Gunpowder
+  - Heavy
+  - Loading
+  - Two-Handed
+  weaponOptions:
+  - Harmless Fusillade
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 2d6
+    damageType: Piercing

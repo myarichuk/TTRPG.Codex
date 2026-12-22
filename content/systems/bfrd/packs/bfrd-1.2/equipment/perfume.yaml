@@ -1,0 +1,8 @@
+id: perfume
+type: equipment
+name: Perfume
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 5 gp (vial)

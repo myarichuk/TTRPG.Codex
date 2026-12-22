@@ -1,0 +1,23 @@
+id: lance
+type: equipment
+name: Lance
+description: You have disadvantage when you use a lance to attack a target within 5 feet of you. Also, a lance requires two hands to wield when you aren’t mounted.
+tags:
+- weapons
+- martial weapons
+- melee weapons
+- martial melee weapons
+properties:
+  category: Martial Melee Weapons
+  cost: 10 gp
+  weight: 6
+  damage: 1d12 piercing
+  properties:
+  - Reach
+  - Special
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d12
+    damageType: Piercing

@@ -1,0 +1,10 @@
+id: tinderbox
+type: equipment
+name: Tinderbox
+description: This small container holds flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a torch—or anything else with abundant, exposed fuel—takes an action. Lighting any other fire takes 1 minute.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 sp
+  weight: 1

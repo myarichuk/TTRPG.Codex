@@ -1,0 +1,18 @@
+id: smithing-tools
+type: equipment
+name: Smithing Tools
+description: >-
+  Smithing tools are used to build and repair items primarily made of metal. The use of smithing tools typically requires a dedicated forge, furnace, or some other source of intense heat. A campfire is only suitable for the smallest tasks like spot repairs.
+
+
+  - **Associated Abilities:** DEX, CON.
+
+  - **Components.** This tool kit includes a small anvil, tongs, hammers, heat-resistant hide or cloth towels, calipers, and billows.
+
+  - **Craft Items.** Smithing tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 20 gp
+  weight: 8
