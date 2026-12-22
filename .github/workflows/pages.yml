@@ -17,7 +17,7 @@ on:
       - 'src/Codex.Localization/Resources/**'
       - 'src/Codex.Web/Components/Layout/LucideIcon.razor'
       - '.github/workflows/pages.yml'
-  workflow_dispatch:
+  workflow_dispatch: # also started after a release (release.yml, site-after-release.yml)
 
 permissions:
   contents: read
@@ -52,6 +52,9 @@ jobs:
         env:
           # The address the site is served from, so canonical links, the sitemap and social previews are right.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # What is published must list the newest release's game systems; a pull request may fall back to the sample.
+          SITE_RELEASE: ${{ github.event_name != 'pull_request' && 'required' || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node build.mjs
 
       - name: Check links, anchors and markup

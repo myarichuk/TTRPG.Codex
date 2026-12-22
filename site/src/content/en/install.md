@@ -122,13 +122,13 @@ To update, install the newer package over the old one. To uninstall, use *Apps &
 
 ## More game systems {#systems}
 
-The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. This release also carries Four Degrees, an ORC-licensed four-degrees d20 system with a player book and a monster book.
+The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. The [Game systems](../systems/) page shows what there is.
 
 1. Sign in as the server administrator. Open [[ui:Page.Systems.GetLink]], from the link under the game system list when you make a campaign, or from the [[ui:Page.About.Title]] page.
 2. The page lists the systems released for your version. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown under [[ui:Page.Systems.Review]] with what it will add.
 3. Press [[ui:Page.About.InstallConfirm]]. A campaign can use the system from then on.
 
-The list is read from the project's release page, so it needs an internet connection. With no connection, download the system's `system-<id>-<version>.zip` from the [release page](https://github.com/myarichuk/TTRPG.Codex/releases/latest) on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](../systems/).
+The list is read from the project's release page, so it needs an internet connection. With no connection, download the system from the [Game systems](../systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](../make-a-system/).
 
 ## Run it from source {#source}
 

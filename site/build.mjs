@@ -2,7 +2,8 @@
 // Builds the website into site/dist: a plain static site for GitHub Pages.
 //
 //   src/content/<lang>/site.json   chrome and the home page (every language has the same shape)
-//   src/content/<lang>/<page>.md   long-form pages (install, guide) with a small front matter
+//   src/content/<lang>/<page>.md   long-form pages (install, guide, make-a-system) with a small front matter
+//   the newest release              the cards of the game systems page (tools/release.mjs)
 //   src/assets/                    CSS, JS, fonts, screenshots (copied as they are)
 //
 // Markdown extras: `[[ui:Some.Key]]` prints a button or menu name exactly as the app shows it in that
@@ -16,6 +17,7 @@ import { Marked } from 'marked';
 import hljs from 'highlight.js/lib/core';
 import hljsYaml from 'highlight.js/lib/languages/yaml';
 import hljsBash from 'highlight.js/lib/languages/bash';
+import { loadRelease } from './tools/release.mjs';
 import { loadStrings } from './tools/resx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,7 +26,7 @@ const DIST = join(here, 'dist');
 const REPO = 'https://github.com/myarichuk/TTRPG.Codex';
 const SITE_URL = (process.env.SITE_URL || 'https://myarichuk.github.io/TTRPG.Codex/').replace(/\/?$/, '/');
 const LANGS = ['en', 'ru', 'he'];
-const DOCS = ['install', 'guide', 'systems'];
+const DOCS = ['install', 'guide', 'make-a-system'];
 // Code is coloured here, at build time (highlight.js, pinned in package.json); the page ships no script for it.
 hljs.registerLanguage('yaml', hljsYaml);
 hljs.registerLanguage('bash', hljsBash);
@@ -46,6 +48,7 @@ const icon = (name, cls = '') => {
   return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons.get(name)}</svg>`;
 };
 
+const release = await loadRelease();
 const shotSizes = await readJson('assets', 'shots', 'manifest.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -194,8 +197,9 @@ function shell({ lang, slug, title, description, body, jsonLd }) {
   const navItems = [
     ['', 'home', t.nav.home],
     ['install', 'install', t.nav.install],
-    ['guide', 'guide', t.nav.guide],
     ['systems', 'systems', t.nav.systems],
+    ['guide', 'guide', t.nav.guide],
+    ['make-a-system', 'make-a-system', t.nav['make-a-system']],
   ];
   const page = slug || 'home';
   const banners = LANGS.filter((l) => l !== lang).map((l) => {
@@ -273,8 +277,9 @@ function footer(lang, dir, slug) {
 </ul></div>
 <div><h2>${esc(t.footer.site)}</h2><ul>
 <li><a href="${link(dir, dirOf(lang, 'install'))}">${esc(t.nav.install)}</a></li>
-<li><a href="${link(dir, dirOf(lang, 'guide'))}">${esc(t.nav.guide)}</a></li>
 <li><a href="${link(dir, dirOf(lang, 'systems'))}">${esc(t.nav.systems)}</a></li>
+<li><a href="${link(dir, dirOf(lang, 'guide'))}">${esc(t.nav.guide)}</a></li>
+<li><a href="${link(dir, dirOf(lang, 'make-a-system'))}">${esc(t.nav['make-a-system'])}</a></li>
 ${LANGS.filter((l) => l !== lang).map((l) => `<li><a href="${link(dir, dirOf(l, slug))}" lang="${l}" hreflang="${l}">${langNames[l]}</a></li>`).join('\n')}
 </ul></div>
 </div>
@@ -363,6 +368,53 @@ ${shot('ai-settings', t.ai.alt)}
   return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, features, showcase, ai, tongues, steps, systems, download].join('\n') });
 }
 
+// ---- game systems -------------------------------------------------------------------------------
+// One card for the system inside the app and one for each the newest release offers as a download.
+function systemsPage(lang) {
+  const { t } = content[lang];
+  const g = t.gameSystems;
+  const dir = dirOf(lang, 'systems');
+  const list = new Intl.ListFormat(lang, { type: 'conjunction' });
+  const number = new Intl.NumberFormat(lang);
+  const legal = (s) => (/^https:\/\//.test(s.licenseUrl || '') ? `<a href="${esc(s.licenseUrl)}" rel="noopener">${esc(s.license)}</a>` : esc(s.license));
+  // The same rounding as sizeText in site.js, which refreshes it.
+  const size = (bytes) => new Intl.NumberFormat(lang, { style: 'unit', unit: bytes < 1e6 ? 'kilobyte' : 'megabyte', maximumFractionDigits: bytes < 1e6 ? 0 : 1 }).format(bytes / (bytes < 1e6 ? 1e3 : 1e6));
+  const facts = (s) => {
+    const counts = Object.entries(g.contentTypes).filter(([type]) => s.contents?.[type]).map(([type, label]) => `<li>${esc(label)}: <bdi>${number.format(s.contents[type])}</bdi></li>`);
+    const rows = [
+      s.version && [g.version, `<bdi data-system-version>${esc(s.version)}</bdi>`],
+      counts.length && [g.contents, `<ul>${counts.join('')}</ul>`],
+      s.languages?.length && [g.languages, esc(list.format(s.languages.map((l) => g.languageNames[l] ?? l)))],
+      s.license && [g.license, legal(s)],
+    ].filter(Boolean);
+    return `<dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  };
+  const credits = (s) => (s.attribution ? `<details><summary>${esc(g.credits)}</summary><p lang="en" dir="ltr">${esc(s.attribution)}</p></details>` : '');
+  const builtIn = { license: 'CC-BY-4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/legalcode', languages: LANGS };
+  const cards = [
+    `<article class="panel system"><h3>${esc(g.builtIn.name)}</h3><p>${esc(g.builtIn.text)}</p>${facts(builtIn)}<p class="included">${icon('check')}${esc(g.included)}</p></article>`,
+    ...release.systems.map((s) => `<article class="panel system" data-system="${esc(s.id)}"><h3><bdi>${esc(s.name)}</bdi></h3><p>${g.about[s.id] ? esc(g.about[s.id]) : `<span lang="en" dir="ltr">${esc(s.description ?? '')}</span>`}</p>${facts(s)}${credits(s)}<p><a class="btn btn-primary" href="${esc(s.href)}" data-system-file aria-label="${esc(g.download)}: ${esc(s.name)}">${icon('download')}${esc(g.download)}&nbsp;<span class="size">(<bdi data-system-size>${esc(size(s.size))}</bdi>)</span></a></p></article>`),
+  ];
+  const steps = (list) => `<ol>${list.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+  const { app, file } = g.install;
+  const body = `<div class="doc-head"><div class="wrap"><p class="eyebrow">${esc(t.nav.systems)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p></div></div>
+<section class="section" id="list" aria-label="${esc(g.listTitle)}" data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest"><div class="wrap">
+<div class="section-head"><h2>${esc(g.listTitle)}</h2></div>
+<div class="systems">${cards.join('\n')}</div>
+</div></section>
+<section class="section section-alt" id="install"><div class="wrap">
+<div class="section-head"><h2>${esc(g.install.title)}</h2></div>
+<div class="two-col">
+<div class="panel system-how"><h3>${esc(app.title)}</h3>${steps(app.steps)}<p><a href="http://localhost:5080/systems/get" rel="noopener">${esc(app.open)}</a><br><span class="muted">${esc(app.openNote)}</span></p></div>
+<div class="panel system-how"><h3>${esc(file.title)}</h3>${steps(file.steps)}</div>
+</div>
+<p class="muted" style="margin-block-start:1.5rem">${esc(g.install.note)}</p>
+</div></section>
+<section class="section" id="make"><div class="wrap"><div class="section-head"><h2>${esc(g.make.title)}</h2><p class="lead">${esc(g.make.text)}</p></div>
+<p><a class="btn" href="${link(dir, dirOf(lang, 'make-a-system'))}">${esc(g.make.link)}</a></p></div></section>`;
+  return shell({ lang, slug: 'systems', title: `${g.title} — TTRPG.Codex`, description: g.description, body });
+}
+
 // ---- documentation pages ------------------------------------------------------------------------
 function docPage(lang, slug) {
   const { t, docs } = content[lang];
@@ -395,9 +447,10 @@ const urls = [];
 for (const lang of LANGS) {
   await write(`${dirOf(lang, '')}index.html`, homePage(lang));
   urls.push('');
+  await write(`${dirOf(lang, 'systems')}index.html`, systemsPage(lang));
   for (const slug of DOCS) await write(`${dirOf(lang, slug)}index.html`, docPage(lang, slug));
 }
-const slugs = ['', ...DOCS];
+const slugs = ['', 'systems', ...DOCS];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${slugs.flatMap((s) => LANGS.map((l) => `<url><loc>${SITE_URL}${dirOf(l, s)}</loc>${LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${SITE_URL}${dirOf(a, s)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${dirOf('en', s)}"/></url>`)).join('\n')}
