@@ -11,4 +11,6 @@ public enum CodexButtonVariant
     Blood,
     /// <summary>An icon alone.</summary>
     Rune,
+    /// <summary>Reads as a link in running text or a dense row.</summary>
+    Link,
 }

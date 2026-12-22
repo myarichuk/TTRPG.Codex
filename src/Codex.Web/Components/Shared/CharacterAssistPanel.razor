@@ -50,12 +50,11 @@
                     {
                         var index = i;
                         var change = shown.Changes[i];
-                        <div class="form-check mb-2" data-testid="assist-change">
-                            <input id="assist-change-@i" type="checkbox" class="form-check-input" checked="@ticked.Contains(index)" @onchange="e => Tick(index, e.Value is true)" />
-                            <label for="assist-change-@i" class="form-check-label">
+                        <div class="mb-2" data-testid="assist-change">
+                            <CodexCheck Id="@($"assist-change-{index}")" Class="align-items-start" Checked="@ticked.Contains(index)" OnChange="e => Tick(index, e.Value is true)">
                                 <strong>@change.Label:</strong> @What(change)
                                 <span class="d-block small-muted">@change.Reason</span>
-                            </label>
+                            </CodexCheck>
                         </div>
                     }
                     @if (problems.Count > 0)

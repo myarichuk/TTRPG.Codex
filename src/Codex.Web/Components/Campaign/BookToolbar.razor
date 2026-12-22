@@ -20,7 +20,7 @@
     <div class="book-draft-tools" role="toolbar" aria-label="@L["Campaign.Book.Draft.Tools"]">
         <label class="book-draft-theme">
             <span>@L["Campaign.Book.Draft.Theme"]</span>
-            <select class="form-select form-select-sm" value="@view!.Theme" @onchange="ThemeAsync" disabled="@(working || state == BookPage.SaveState.Conflict)" data-testid="book-draft-theme">
+            <select class="field-select field-sm" value="@view!.Theme" @onchange="ThemeAsync" disabled="@(working || state == BookPage.SaveState.Conflict)" data-testid="book-draft-theme">
                 @foreach (var theme in BookDraftThemes.All)
                 {
                     @* A theme whose faces lack this language's letters cannot be picked (the language gate); the GM sees why. *@

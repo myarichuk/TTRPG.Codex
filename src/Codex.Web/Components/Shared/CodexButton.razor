@@ -4,6 +4,7 @@
      Plaque  the brass call to action (one per view where possible)
      Etched  the quiet default
      Blood   anything destructive
+     Link    text that reads as a link, inside a sentence or a dense row
      Rune    an icon alone (give it a Label; that becomes the accessible name)
    Busy swaps the icon for a spinner and turns the button off, for one that started work the AI is still doing.
    Anything else (data-testid, aria-*, form, title) passes through to the <button>. *@
@@ -51,6 +52,7 @@
             CodexButtonVariant.Plaque => "cx-plaque",
             CodexButtonVariant.Blood => "cx-blood",
             CodexButtonVariant.Rune => "cx-rune",
+            CodexButtonVariant.Link => "cx-link",
             _ => "cx-etched",
         },
         Small ? "cx-sm" : "",

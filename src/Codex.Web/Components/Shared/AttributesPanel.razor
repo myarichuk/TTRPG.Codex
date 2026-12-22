@@ -167,11 +167,7 @@
                                 @foreach (var option in source.TradeOptions)
                                 {
                                     var tradeId = $"boost-trade-{source.Key}-{option}";
-                                    <div class="form-check">
-                                        <input id="@tradeId" type="checkbox" class="form-check-input" checked="@source.Given.Contains(option)" data-testid="@tradeId"
-                                               @onchange="e => SetTrade(source, option, e.Value is true)" />
-                                        <label for="@tradeId" class="form-check-label">@L["Actor.Sheet.BoostTradeGive", AttributeLabel(option)]</label>
-                                    </div>
+                                    <CodexCheck Id="@tradeId" Checked="@source.Given.Contains(option)" OnChange="e => SetTrade(source, option, e.Value is true)" data-testid="@tradeId">@L["Actor.Sheet.BoostTradeGive", AttributeLabel(option)]</CodexCheck>
                                 }
                             </div>
                         </div>
@@ -184,7 +180,7 @@
                                 @foreach (var flawable in Definition.Attributes.Where(a => !source.Flaws.Contains(a.Key) || source.VolunteeredFlaws.Contains(a.Key)))
                                 {
                                     var taken = source.VolunteeredFlaws.Contains(flawable.Key);
-                                    <button type="button" class="btn btn-sm @(taken ? "btn-secondary" : "btn-outline-secondary")" aria-pressed="@(taken ? "true" : "false")"
+                                    <button type="button" class="chip" aria-pressed="@(taken ? "true" : "false")"
                                             data-testid="@($"boost-flaw-{source.Key}-{flawable.Key}")"
                                             @onclick="() => SetFlaw(source, flawable.Key, !taken)">@L["Actor.Sheet.BoostFlaw", flawable.Label]</button>
                                 }

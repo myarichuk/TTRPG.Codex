@@ -780,10 +780,8 @@ hr { border-color: var(--border); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------------------
-   Forms (Bootstrap overrides so inputs follow the theme)
+   Forms
    --------------------------------------------------------------------------- */
-:root[data-theme="light"] .form-check-input:checked[type="checkbox"] { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fbf4e0' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
-.input-group .form-control, .input-group .btn { border-radius: var(--radius-sm); }
 /* In a joined row the text box takes the room and the picker and button keep their natural width; the box never
    shrinks below a usable size, and the row wraps before it would. */
 .input-group > .field-input { flex: 1 1 8rem; width: 1%; min-width: 7rem; }
@@ -805,25 +803,6 @@ fieldset.field-group legend { margin-bottom: var(--space-5); float: none; width:
 .attr-box .attr-mod { font-size: var(--fs-2xl); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
 .attr-box .attr-score { font-size: var(--fs-md); color: var(--text-2); }
 .attr-box input { text-align: center; }
-
-.btn {
-    border-radius: var(--radius-sm); font-weight: 700; padding: var(--space-4) var(--space-8); letter-spacing: 0.02em;
-    transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-}
-.btn:active { transform: scale(0.97); }
-.btn .lucide-icon { vertical-align: -3px; }
-.btn-primary {
-    --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-color: var(--on-accent);
-    --bs-btn-hover-bg: var(--accent-hover); --bs-btn-hover-border-color: var(--accent-hover); --bs-btn-hover-color: var(--on-accent);
-    --bs-btn-active-bg: var(--accent-hover); --bs-btn-active-border-color: var(--accent-hover); --bs-btn-active-color: var(--on-accent);
-    --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent); --bs-btn-disabled-color: var(--on-accent);
-    box-shadow: inset 0 0 0 1px var(--frame-inner);
-}
-.btn-outline-secondary {
-    --bs-btn-color: var(--text); --bs-btn-border-color: var(--border-strong); --bs-btn-bg: var(--surface);
-    --bs-btn-hover-bg: var(--surface-2); --bs-btn-hover-color: var(--text); --bs-btn-hover-border-color: var(--border-strong);
-    --bs-btn-active-bg: var(--surface-3); --bs-btn-active-color: var(--text); --bs-btn-active-border-color: var(--border-strong);
-}
 
 /* ---------------------------------------------------------------------------
    Status messages & dialogs
@@ -964,7 +943,7 @@ dialog.codex-dialog::backdrop {
 .hp-text { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; }
 .stat-numeral { font-size: var(--fs-4xl); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
 .console-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-top: var(--space-6); }
-.console-row .form-control, .console-row .form-select, .console-row .field-input, .console-row .field-select { width: auto; }
+.console-row .field-input, .console-row .field-select { width: auto; }
 .w-5 { width: 5.5rem !important; }
 .w-8 { width: 9rem !important; }
 .log { max-height: 280px; overflow-y: auto; font-size: var(--fs-md); overscroll-behavior: contain; }
@@ -1517,7 +1496,7 @@ dialog.codex-dialog:modal { position: fixed; }
 .divider-orn > span { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
 
 /* ---------------------------------------------------------------------------
-   Owned controls (step 4): CodexButton, CodexField, CodexCheck.
+   Owned controls (step 4): CodexButton, CodexCheck and the field-* classes.
    --------------------------------------------------------------------------- */
 .cx-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
@@ -1540,8 +1519,14 @@ dialog.codex-dialog:modal { position: fixed; }
 .cx-rune.cx-sm { min-width: 38px; }
 .cx-rune:hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
 .cx-rune.cx-blood:hover { background: var(--danger-soft); color: var(--danger); }
+/* A link that acts: sits in a sentence or a dense row, so no box; 24px is the smallest target WCAG 2.2 AA allows. */
+.cx-link {
+    min-height: 24px; padding: 0; background: none; border-color: transparent; box-shadow: none; color: var(--accent);
+    font-size: var(--fs-md); font-weight: 400; letter-spacing: 0; text-align: start; text-decoration: underline; text-underline-offset: 0.2em;
+}
+.cx-link:hover { background: none; border-color: transparent; color: var(--accent-hover); }
+.cx-link.cx-blood, .cx-link.cx-blood:hover { color: var(--danger); }
 
-.field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .field-label { font-variant-caps: all-small-caps; font-weight: 700; font-size: var(--fs-base); letter-spacing: 0.06em; color: var(--text-2); }
 .field-hint { font-size: var(--fs-md); color: var(--text-3); }
 .field-error { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--fs-md); color: var(--danger); }
@@ -2853,12 +2838,9 @@ a.hover-card-title:hover { text-decoration: underline; }
 .book-draft-sep { width: 1px; align-self: stretch; margin: .15rem .15rem; background: var(--border); }
 .book-draft-theme { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; }
 .book-draft-theme select { width: auto; }
-.book-draft-homebrewery { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-size: .85rem; cursor: pointer; }
-.book-draft-homebrewery .form-check-input { margin: 0; }
 
 /* A check box and its label side by side, in the reading direction (Bootstrap's .form-check pads and floats on the left, which breaks in right-to-left). */
 .line-check { display: inline-flex; align-items: center; gap: 0.4rem; }
-.line-check .form-check-input { margin: 0; flex: none; }
 .book-draft-more { position: relative; }
 .book-draft-menu { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 5; min-width: 12rem; padding: .25rem; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 .book-draft-menu-item { display: flex; gap: .5rem; align-items: center; width: 100%; padding: .4rem .6rem; background: none; border: 0; border-radius: 3px; color: var(--text); text-align: start; font-size: .875rem; }

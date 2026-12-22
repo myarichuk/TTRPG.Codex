@@ -56,7 +56,7 @@
                                             <span class="small">@slotTag</span>
                                             @if (!ReadOnly && OnPrepare.HasDelegate)
                                             {
-                                                <select id="@field" class="form-select form-select-sm w-auto" aria-label="@slotName" data-testid="slot-spell-@slot.SpentKey" value="@(slot.Spell?.Id ?? string.Empty)"
+                                                <select id="@field" class="field-select field-sm" aria-label="@slotName" data-testid="slot-spell-@slot.SpentKey" value="@(slot.Spell?.Id ?? string.Empty)"
                                                         @onchange="e => OnPrepare.InvokeAsync((slot.SpellKey, string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString()))">
                                                     <option value="">@L["Actor.Slots.PreparedNone"]</option>
                                                     @foreach (var choice in slot.Choices.OrderBy(c => SpellName(c), StringComparer.CurrentCultureIgnoreCase))

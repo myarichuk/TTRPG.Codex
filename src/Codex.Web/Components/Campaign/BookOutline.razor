@@ -32,7 +32,7 @@
                                     </button>
                                     @if (P.renaming == chapter.Section)
                                     {
-                                        <input class="form-control form-control-sm book-tree-input" @bind="P.renameTitle" @bind:event="oninput" @onkeydown="P.RenameKeyAsync" maxlength="80"
+                                        <input class="field-input field-sm book-tree-input" @bind="P.renameTitle" @bind:event="oninput" @onkeydown="P.RenameKeyAsync" maxlength="80"
                                                aria-label="@L["Campaign.Book.Own.RenameLabel"]" data-testid="book-own-rename-input" />
                                     }
                                     else
@@ -92,15 +92,15 @@
                     <div class="book-tree-add">
                         @if (P.adding)
                         {
-                            <input class="form-control form-control-sm" @bind="P.newTitle" @bind:event="oninput" @onkeydown="P.AddKeyAsync" maxlength="80" placeholder="@L["Campaign.Book.Own.TitlePlaceholder"]"
+                            <input class="field-input field-sm w-100" @bind="P.newTitle" @bind:event="oninput" @onkeydown="P.AddKeyAsync" maxlength="80" placeholder="@L["Campaign.Book.Own.TitlePlaceholder"]"
                                    aria-label="@L["Campaign.Book.Own.TitleLabel"]" data-testid="book-add-input" />
                             <div class="small-muted">@L["Campaign.Book.Own.AddHint"]</div>
                         }
                         else
                         {
-                            <button type="button" class="btn btn-link btn-sm p-0" @onclick="P.StartAdding" disabled="@(AiBusy || working)" data-testid="book-add-chapter">
+                            <CodexButton Variant="CodexButtonVariant.Link" OnClick="P.StartAdding" Disabled="@(AiBusy || working)" data-testid="book-add-chapter">
                                 <LucideIcon IconName="plus" Size="14" /> @L["Campaign.Book.Own.Add"]
-                            </button>
+                            </CodexButton>
                         }
                     </div>
                 </div>
