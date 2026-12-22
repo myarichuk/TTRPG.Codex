@@ -80,7 +80,7 @@ else if (IsStranger)
 }
 else
 {
-    <div class="sheet-plate" data-testid="sheet-plate">
+    <div class="sheet-plate @(Creating ? "is-creating" : null)" data-testid="sheet-plate">
         <div class="plate-top">
             <div class="plate-id">
                 <div class="portrait-wrap">
@@ -186,10 +186,10 @@ else
                     @* Each one is also said beside its field, on its tab; the list is the way there. *@
                     <RuleListMenu Id="rule-violations-menu" Items="violations" Describe="Describe" Label="@L["Actor.Sheet.RulesToFix", violations.Count]" Icon="alert-triangle"
                                   Note="@(Enforcement == "strict" ? (access.IsDm ? L["Actor.Sheet.StrictOverride"] : L["Actor.Sheet.StrictFix"]) : L["Actor.Sheet.WarningsOnly"])"
-                                  PillClass="@(Enforcement == "strict" ? "pill-danger" : "pill-warning")" TestId="rule-violations" ItemTestId="rule-violation" OnShow="v => ShowRule(RuleTarget(v))" />
+                                  PillClass="@(Enforcement == "strict" ? "pill-danger" : "pill-warning")" TestId="rule-violations" ItemTestId="rule-violation" OnShow="ShowProblemAsync" />
                     @if (evaluation != null)
                     {
-                        <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" CanShow="CanShowWarning" OnShow="ShowWarning" />
+                        <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" CanShow="CanShowWarning" OnShow="ShowProblemAsync" />
                     }
                     @if (hasConditions)
                     {
@@ -284,6 +284,31 @@ else
         <p class="small-muted">@L["Actor.Sheet.ReadOnlyNote"]</p>
     }
 
+    @if (Creating)
+    {
+        var at = creationStep!.Value;
+        <CreationGuide Steps="CreationViews" Current="at" OnGo="GoToCreationStep" OnLeave="LeaveCreationAsync" OnFinish="FinishCreationAsync">
+            @if (at < CreationSteps.Count)
+            {
+                <div @key="at">
+                    @foreach (var widget in CreationSteps[at].Widgets.Where(Shows))
+                    {
+                        @Widget(widget)
+                    }
+                </div>
+            }
+        </CreationGuide>
+    }
+    else
+    {
+    @if (CreationLeft is > 0 and var toChoose)
+    {
+        <div class="status" data-testid="creation-offer">
+            <LucideIcon IconName="compass" Size="18" />
+            <span>@L["Actor.Guide.Offer", toChoose]</span>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="StartCreation" data-testid="creation-resume">@L["Actor.Guide.Resume"]</CodexButton>
+        </div>
+    }
     @* Where the columns stack the side column is a tab, Vitals, and the first one: CSS shows it there or the open tab, never both. *@
     <div class="row g-3 sheet-columns @(HasVitals ? VitalsOpen ? "on-vitals" : "off-vitals" : null)">
         <div class="col-lg-8 sheet-main">
@@ -486,6 +511,7 @@ else
             }
         </div>
     </div>
+    }
 }
 
 @* Leaving with unsaved edits asks first, whichever link was used (Back, the breadcrumb, the header). *@
@@ -608,6 +634,9 @@ else
             && (worked.Counters.Count > 0 || worked.Spenders.Count > 0 || worked.Granted.Count > 0 || worked.Features.Any(f => f.Adds.Count > 0 || (f.OnKind && f.Modifiers.Count > 0))),
         "moments" => system != null && sheetView != null && SystemMoments.Of(system).Any(m => m.Kind == MomentKind.Declared && SystemMoments.Offered(system, editSheet, m.Key)),
         "level-up" => CanEdit && HasLevel,
+        "choices" => evaluation != null,
+        "entry" => schema?.Fields.Any(f => f.Key == widget.Key) == true,
+        "entry-text" => EntryTexts(widget).Any(),
         // A vault character belongs to no campaign: there is no actor to link to, and nobody links to it.
         "link" => !Vault && sheetView?.Shows(widget) == true,
         // The generic sheet's own members widget is there only while something links to this actor, so a sheet with nobody linked has no such section.
@@ -629,6 +658,32 @@ else
     private string? SectionWith(Func<LayoutWidget, bool> match) => Layout.FirstOrDefault(s => !s.Aside && s.Widgets.Any(match))?.Section;
 
     private string FirstTab => Layout.FirstOrDefault(s => !s.Aside && Shows(s))?.Section ?? "history";
+
+    /// <summary>What an <c>entry-text</c> widget quotes: the picked entry's name and each property it has, by the property's label.</summary>
+    private IEnumerable<(string Entry, string Label, string Text)> EntryTexts(LayoutWidget widget)
+    {
+        var type = system?.FindType(system.ActorFields.FirstOrDefault(f => f.Key == widget.Key)?.TargetEntityType ?? "");
+        if (type == null || YamlValues.GetString(editSheet, widget.Key!) is not { Length: > 0 } picked || resolver?.Resolve(type.Type, picked) is not { } entry) yield break;
+        var shown = ContentRegistry.Show(entry, L.Culture.Name);
+        foreach (var key in widget.Columns)
+        {
+            if (EntryCards.ValueOf(shown, type, key) is { Length: > 0 } text) yield return (shown.Name, type.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key, text);
+        }
+    }
+
+    // The fields a step or a section names, without the sheet's name and its other fields.
+    private RenderFragment FieldsNamed(IReadOnlyCollection<string> keys) => __builder =>
+    {
+        <section class="panel">
+            <SchemaForm Schema="schema!" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" ShowGroupHeadings="false"
+                        HiddenKeys="HiddenNow.Concat(schema!.Fields.Select(f => f.Key).Except(keys)).ToHashSet(StringComparer.OrdinalIgnoreCase)"
+                        ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@(access?.IsDm == true)" Preview="PreviewMentions" Problems="FieldProblems">
+                <EmptyReference>
+                    <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
+                </EmptyReference>
+            </SchemaForm>
+        </section>
+    };
 
     private RenderFragment FieldsPanel => __builder =>
     {
@@ -720,7 +775,44 @@ else
 
                 break;
             case "fields":
-                @FieldsPanel
+                @if (widget.Keys.Count > 0 && schema != null)
+                {
+                    @FieldsNamed(widget.Keys)
+                }
+                else
+                {
+                    @FieldsPanel
+                }
+                break;
+            case "entry":
+                    @if (schema?.Fields.FirstOrDefault(f => f.Key == widget.Key) is { } entryField)
+                    {
+                        <EntryCards @key="entryField.Key" Field="entryField" Options="EntriesFor(entryField)" Type="system?.FindType(entryField.TargetEntityType!)" Picked="@YamlValues.GetString(editSheet, entryField.Key)"
+                                    Level="CurrentLevel" ReadOnly="@(!CanEdit)" Problem="@FieldProblems.GetValueOrDefault(entryField.Key)" LibraryPath="@LibraryPath" OnPick="id => PickEntryAsync(entryField.Key, id)">
+                            <Empty>
+                                <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@(entryField.TargetEntityType!)" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
+                            </Empty>
+                        </EntryCards>
+                    }
+
+                break;
+            case "entry-text":
+                    @foreach (var (entryName, label, text) in EntryTexts(widget))
+                    {
+                        <section class="panel" data-testid="@("entry-text-" + widget.Key)">
+                            <div class="label-caps">@entryName · @label</div>
+                            <p class="mb-0">@text</p>
+                        </section>
+                    }
+
+                break;
+            case "choices":
+                    @if (evaluation != null && system != null)
+                    {
+                        <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync" Filter="c => CharacterCreation.Asks(system, editSheet, widget, c)"
+                                      OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
+                    }
+
                 break;
             case "classes":
                     @if (Rules?.Multiclass is { } multiclass && evaluation != null)
@@ -766,9 +858,15 @@ else
             case "picks":
                     @if (Rules != null && Rules.Lists.Count > 0 && evaluation != null)
                     {
+                        @* Narrowed to some lists (a step of the guided creation), it shows only those this character may pick from. *@
+                        var lists = widget.Keys.Count == 0 ? Rules.Lists : CharacterCreation.ListsOf(system!, widget, evaluation).ToList();
                         <section class="panel" aria-labelledby="picks-heading">
                             <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
-                            @foreach (var list in Rules.Lists)
+                            @if (lists.Count == 0)
+                            {
+                                <p class="small-muted mb-0" data-testid="picks-none">@L["Actor.Guide.NoPicks"]</p>
+                            }
+                            @foreach (var list in lists)
                             {
                                 <div class="mb-3" data-rule-key="@list.Key">
                                     <EntryListPicker Rule="list"
@@ -1195,8 +1293,9 @@ else
 
     private bool IsChoice(string key) => evaluation != null && evaluation.PendingChoices.Concat(evaluation.MadeChoices).Any(c => c.Key == key);
 
-    private void ShowWarning(RuleViolation warning)
+    private async Task ShowProblemAsync(RuleViolation warning)
     {
+        if (await ShowInCreationAsync(warning)) return;
         if (IsChoice(warning.FieldKey)) OpenChoice(warning.FieldKey);
         else ShowRule(RuleTarget(warning));
     }
@@ -1211,6 +1310,13 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         OpenChoiceFromAddress();
+        OpenCreationFromAddress();
+        if (focusCreationStep)
+        {
+            focusCreationStep = false;
+            await JS.InvokeVoidAsync("codex.focus", CreationGuide.TitleId);
+        }
+
         if (vitalsTab.Id is { } tabId && tabId != watchedTab)
         {
             watchedTab = tabId;

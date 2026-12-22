@@ -38,6 +38,7 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `sheetRules` | [SheetRules](#sheetrules) | Character-sheet rules (attribute generation, pick constraints, lists, derived fields). Null means "no rules": any value goes, which is what a loose homebrew wants. |
 | `sheetKinds` | list of [SheetKindDefinition](#sheetkinddefinition) | The kinds of sheet the system has, each with its own values, modifiers, lists and keyed lists. Empty for a system that only has SheetRules. |
 | `layout` | list of [LayoutSection](#layoutsection) | The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout). |
+| `creation` | list of [LayoutSection](#layoutsection) | The steps that build a new player character, in order, for a system with no SheetKinds (each kind has its own). Each is a section with a `hint`, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the host adds the review at the end. Empty: no guided creation (Codex.Rules.CharacterCreation). |
 | `campaign` | [CampaignObjectsDefinition](#campaignobjectsdefinition) | State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Rules.CampaignObjects). |
 | `modifierTypes` | [ModifierTypesDefinition](#modifiertypesdefinition) | How bonuses of one type combine on one target. |
 | `progressions` | map of text (a number is text too) | Named per-level formulas (`bab.good: "level"`), read by `progression(name, level)`. |
@@ -1446,6 +1447,7 @@ A kind of sheet (`character`, `crew`): its values, modifiers, lists and keyed li
 | `tracks` | list of [TrackDefinition](#trackdefinition) | Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring. |
 | `actions` | list of [ActionSource](#actionsource) | What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them. |
 | `layout` | list of [LayoutSection](#layoutsection) | How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value, track, list and keyed list in turn). |
+| `creation` | list of [LayoutSection](#layoutsection) | The steps that build a new character of this kind, as Creation gives them for a system with no sheet kinds. Empty: this kind has no guided creation. |
 
 ## ValueDefinition
 
@@ -1652,6 +1654,7 @@ A section of a sheet's layout: a tab of its own, or with Aside a column shown be
 | `section` | text (a number is text too) | The section's name, also its key (`Actions`, `attributes`). |
 | `label` | text (a number is text too) | What the tab says; none is the host's word for a section it knows, else Section. |
 | `icon` | text (a number is text too) | A Lucide icon name for the tab. |
+| `hint` | text (a number is text too) | For a step of `creation`: a sentence under the step's title saying what is chosen in it. A layout's tab shows none. |
 | `aside` | true or false | Shown beside every tab rather than as a tab. |
 | `widgets` | list of [LayoutWidget](#layoutwidget) | The section's widgets, top to bottom; a section needs at least one. |
 
@@ -1662,9 +1665,9 @@ One widget in a section. Generic widgets: `values` (Keys), `track` (Key, which m
 | Key | Type | What it is |
 |---|---|---|
 | `widget` | text (a number is text too) | Required: the widget's name: a generic widget (listed with this type), a widget the host builds in, or one of the system's own `widgets`. |
-| `key` | text (a number is text too) | The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. |
-| `keys` | list of text (a number is text too) | The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). |
-| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. |
+| `key` | text (a number is text too) | The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. For `entry` and `entry-text`, the reference field whose entry is picked or quoted. |
+| `keys` | list of text (a number is text too) | The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). They narrow three built-in widgets: `fields` to these actor fields, `picks` to these lists, and `choices` to what the entries in these reference fields leave to the player (none: every choice no other step asks for). |
+| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes. |
 | `groupBy` | text (a number is text too) | For `list` and `table`: the property rows are grouped under headings by (`group`). None: no headings. |
 | `roll` | text (a number is text too) | For `roll`: the key of the roll in `rolls` its button makes. |
 | `target` | text (a number is text too) | For `modifiers`: the target whose modifiers it lists, each with whether it counted. |

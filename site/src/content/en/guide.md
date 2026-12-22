@@ -49,7 +49,7 @@ When a player opens the link they sign in or create an account and land in the c
 
 Open [[ui:Page.Campaign.Section.Cast]].
 
-- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
+- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. In the D&D SRD, [[ui:Campaign.Cast.CreateGuided]] walks through class, species, background, abilities, spells and equipment one step at a time, says what each step still needs, and ends with a list of anything left open. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
 - **The DM** presses [[ui:Campaign.Cast.NewDm]] for an NPC or monster, or [[ui:Campaign.Cast.CreateWithAi]] to turn a one-line concept into a draft sheet that uses only classes, species and backgrounds in your Library.
 
 Every NPC and monster has a visibility, and this is how you keep secrets:

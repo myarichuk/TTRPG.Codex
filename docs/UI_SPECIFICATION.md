@@ -93,7 +93,7 @@ rings and the HP bar's fill against its track need 3:1.
 |---|---|
 | `/` | The campaigns you own or play in, as cards with cover art. New campaign dialog (name, system, description). |
 | `/campaigns/{id}` | Overview: description, your characters (or the cast), table status, members, invite link. |
-| `/campaigns/{id}/cast` | Player characters, NPCs and monsters with portraits. Players create (by hand or from an AI concept), edit and retire their own character; the GM reveals/hides and deletes anything. |
+| `/campaigns/{id}/cast` | Player characters, NPCs and monsters with portraits. Players create (step by step where the system lists the steps, on a blank sheet, or from an AI concept), edit and retire their own character; the GM reveals/hides and deletes anything. |
 | `/campaigns/{id}/bestiary` | GM: a shortlist of Library creatures for upcoming encounters (note, count, "to cast"), plus monsters in play. Players: the creatures they have met. |
 | `/campaigns/{id}/world` | Regions (each with a type: realm, wilderness, city, dungeon, vessel, plane) and the places inside them, nested to any depth: area › settlement › district › site › section › room › feature. A feature (a chest, a safe behind a false wall, a mimic) carries GM-only notes on its lock, trap, hiding place, contents and creature. Reveal to party, add places from setting packs. |
 | `/campaigns/{id}/items` | Handing items over. GM: give from the Library to any character, or move items between any characters. Player: hand what their own character carries to another player's character. Only sheets change; the receiver gets the item unequipped. |
@@ -106,7 +106,7 @@ rings and the HP bar's fill against its track need 3:1.
 | `/campaigns/{id}/table` | The live table: initiative, hit points, conditions, dice, quick notes, quick-add creatures. |
 | `/campaigns/{id}/library[/{type}[/{entry}]]` | Reference content for the system plus homebrew; the GM authors homebrew, clones a pack entry as a variant, imports homebrew from other campaigns they run, and exports it as a pack, all of it or only what carries chosen tags. On a wide screen the open entry stays in view beside the list; opening or closing one changes neither the list's filter nor where it is scrolled. A player's list holds only entries they may open. An open creature offers the GM Add to cast (a generic copy) and Add as a named NPC, which asks for a name, adds a hidden NPC with the creature's stat block and opens its sheet. |
 | `/campaigns/{id}/settings` | Name, system, cover art, active packs, members and roles, invite link, backup, delete. |
-| `/campaigns/{id}/actors/{aid}` | The character sheet, rendered from the system's `system.yaml`; portrait, history (AI rewrite), GM notes (GM only, AI draft), level-up advice. |
+| `/campaigns/{id}/actors/{aid}` | The character sheet, rendered from the system's `system.yaml`; portrait, history (AI rewrite), GM notes (GM only, AI draft), level-up advice. `#create` opens a player character in the guided creation (docs/CHARACTER_CREATION_DESIGN.md). |
 | `/settings/ai` | The reader's AI providers: presets (OpenRouter first), key, model; test connection; which one is the default. |
 | `/library[/{system}[/{type}[/{entry}]]]` | Read-only browser across loaded systems. |
 | `/about` | Loaded systems and packs with their licence attribution; content load warnings. |

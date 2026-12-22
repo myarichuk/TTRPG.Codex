@@ -388,6 +388,21 @@ entityTypes:
         description: История, религия, фракция, легенда...
 
 values:
+  # The steps of the guided creation (system.yaml, creation) and what each says under its title.
+  "Class": "Класс"
+  "Species": "Вид"
+  "Background": "Предыстория"
+  "Abilities": "Характеристики"
+  "Spells and feats": "Заклинания и черты"
+  "Equipment": "Снаряжение"
+  "Details": "Подробности"
+  "What your character does best. It sets hit points, training and spells.": "Что персонаж умеет лучше всего. Класс определяет хиты, владения и заклинания."
+  "Who your character's people are. Speed, size and traits come with it.": "К какому народу принадлежит персонаж. Отсюда скорость, размер и особенности."
+  "What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.": "Чем персонаж занимался до приключений. Предыстория даёт два навыка и черту и определяет, какие характеристики можно повысить."
+  "Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.": "Задайте шесть значений, затем добавьте бонусы предыстории. Лучшее значение поставьте в основную характеристику класса."
+  "What your class and species let you pick at this level. Some classes pick nothing here.": "Что класс и вид позволяют выбрать на этом уровне. Некоторым классам здесь выбирать нечего."
+  "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "Класс и предыстория указывают, с чем вы начинаете. Добавьте это здесь и наденьте то, что носите и держите в руках."
+  "The languages your character speaks and what they believe in. You can write their story on the sheet later.": "На каких языках говорит персонаж и во что верит. Историю можно написать в листе позже."
   Guidance (the chosen skill): Указание (выбранный навык)
   # A hazard's severity (the words of hazards.scaling), as the guide's warnings name it.
   Nuisance: помеха
@@ -432,6 +447,11 @@ values:
   radiant: излучение
   slashing: рубящий
   thunder: звук
+  Skill Proficiencies: Владение навыками
+  Keen Senses: Острые чувства
+  Strength or Dexterity: Сила или Ловкость
+  Strength and Charisma: Сила и Харизма
+  Dexterity and Wisdom: Ловкость и Мудрость
   Strength: Сила
   Dexterity: Ловкость
   Constitution: Телосложение
