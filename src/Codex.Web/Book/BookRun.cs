@@ -54,7 +54,9 @@ public sealed class BookRun
     public Task Completion { get; internal set; } = Task.CompletedTask;
 
     /// <summary>Raised after every change. The page re-reads <see cref="Snapshot"/> on its own thread.</summary>
-    public event Action? Changed;
+    public event Action? Changed { add => _changed.Add(value); remove => _changed.Remove(value); }
+
+    private readonly Codex.Localization.ReaderEvent<Action> _changed = new();
 
     public bool Running { get { lock (_gate) return _status == BookRunStatus.Running; } }
 
@@ -77,13 +79,13 @@ public sealed class BookRun
             if (i >= 0) _rows[i] = _rows[i] with { Status = status, Reason = reason };
         }
 
-        Changed?.Invoke();
+        _changed.Raise(handler => handler());
     }
 
     internal void SaveFailed()
     {
         lock (_gate) _saveFailed = true;
-        Changed?.Invoke();
+        _changed.Raise(handler => handler());
     }
 
     internal void Finish(BookRunStatus status, string? failure)
@@ -95,6 +97,6 @@ public sealed class BookRun
             _final = _budget.Snapshot();
         }
 
-        Changed?.Invoke();
+        _changed.Raise(handler => handler());
     }
 }

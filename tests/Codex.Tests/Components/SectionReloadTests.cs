@@ -109,6 +109,19 @@ public class SectionReloadTests : ComponentTestBase
         Assert.Equal(2, Loads(section));
     }
 
+    [Fact]
+    public void PlacesFollowTheGmsChanges_ForAPlayerOfThatCampaignAlone()
+    {
+        Show(typeof(WorldSection), Context());
+        Assert.Equal(1, Loads(typeof(WorldSection)));
+
+        _regions.PlacesChanged += Raise.Event<Action<string>>("another campaign");
+        Assert.Equal(1, Loads(typeof(WorldSection)));
+
+        _regions.PlacesChanged += Raise.Event<Action<string>>("c1");
+        Assert.Equal(2, Loads(typeof(WorldSection)));
+    }
+
     [Theory]
     [InlineData(typeof(OverviewSection))]
     [InlineData(typeof(SessionsSection))]

@@ -1,13 +1,14 @@
 # Maps
 
-Status: design draft, 2026-11-15. Nothing is built. Open questions are in §11.
+Status: design draft, 2026-11-15. Built so far: map pages (§9.10 steps 1 and 2) and live updates for players (step 6, except hints). The rest is
+not built. Open questions are in §11.
 
-Codex has places but no map pictures yet:
+What the maps build on:
 - a region's places form a tree (`RegionDocument`, `LocationDocument`, `PlaceTree`);
 - each place has a revealed or hidden state, a wiki page and art;
 - a feature place has DM notes on its lock, trap, hiding place and contents.
 
-This doc adds maps on top of those places:
+This doc designs maps on top of those places:
 - map pages;
 - imports from other map tools;
 - an editor the GM can drag and drop in;
@@ -87,6 +88,9 @@ The same changes are:
 - What's missing is a way for one person's save to reach *other* people's pages. Today the only path is `CampaignRuntime`, the
   table's state, which exists only while a session is running. It raises `StateChanged` with the ids of the actors a command
   touched, and pages like the combat console (`CombatConsole.razor`) listen and redraw.
+- **Built 2026-12-22, for places and maps:** `IRegionRepository.PlacesChanged` says "places or maps of campaign X changed", in a session or not. A
+  player's open Places page or map reads again through its own access and names a newly revealed place. The GM's own page doesn't listen, since
+  it has edits under way. Each page redraws in its own reader's language (`ReaderEvent`), whoever made the change. The wiki and the cast don't listen yet.
 - So during a session, the table updates live for everyone. Outside a session, a GM revealing a place or editing a wiki page is seen
   by others only when they reload.
 
@@ -413,7 +417,7 @@ The place stays hidden, but the GM can let players know *something* is there.
   - The GM can switch the whole page to *Show as a player*, like the existing preview (`PreviewEndpoints`).
 - **Reveal from the map**: the same `SetLocationVisibilityAsync` as the list. The marker shows at once for the GM.
   - Players with the map open see the new pin, and the covered area clears, without reloading, in a session or not. That's the
-    campaign notifier (§3). Until it's built (step 6), players see a reveal the next time they open the map.
+    `PlacesChanged` event (§3). Covered areas come with step 3.
 - **Grid setup**: *Set grid* shows the picture with a grid laid over it.
   - The GM drags to match the cell size and offset, or clicks *Find grid* (§8). It fills both in, and the GM adjusts if needed.
   - Fields for the cell size in pixels and in game units allow exact typing.
@@ -472,8 +476,7 @@ The place stays hidden, but the GM can let players know *something* is there.
 3. Covered pictures and separate player pictures.
 4. Grid setup and *Find grid*.
 5. Nested maps and the breadcrumb. Wiki map links and *On the map*.
-6. The campaign notifier (§3): live reveal, version switches and hints for everyone with the map open, in a session or not. The
-   Places list uses it too.
+6. Live updates (§3). Done for players on the map and the Places list. Still open: moving players to a new current version by itself, and hints.
 7. Hints.
 8. Campaign export and deleting.
 

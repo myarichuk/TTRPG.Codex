@@ -110,4 +110,6 @@
   <data name="Map.Single.HiddenFromPlayers" xml:space="preserve"><value>Эта карта скрыта от игроков. Когда вы её покажете, они увидят всю картинку.</value></data>
   <data name="Map.Single.Shown" xml:space="preserve"><value>Теперь игроки видят эту карту.</value></data>
   <data name="Map.Single.Hidden" xml:space="preserve"><value>Теперь эта карта скрыта от игроков.</value></data>
+  <data name="Map.Live.Revealed" xml:space="preserve"><value>Новое место: «{0}».</value></data>
+  <data name="Map.Live.RevealedMany" xml:space="preserve"><value>{0, plural, one{# новое место} few{# новых места} many{# новых мест} other{# нового места}}.</value></data>
 </root>

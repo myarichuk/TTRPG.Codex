@@ -288,9 +288,9 @@ events:
   # Harm is written into a free slot of its level; the track pushes it up when the level is full.
   harm:
     - { intents: [{ mark: { track: harm, level: ev.level, text: ev.text } }] }
-  roll:
+  rolled:
     # A desperate action roll marks experience in the action's attribute.
-    - { when: "ev.definition == 'action' && ev.inputs.position == 'desperate'", intents: [{ mark: { track: "'xp_' + actions[ev.inputs.action].group" } }] }
+    - { when: "ev.kind == 'action' && ev.inputs.position == 'desperate'", intents: [{ mark: { track: "'xp_' + actions[ev.inputs.action].group" } }] }
   # "All of your armor is restored when you choose your load for the next score."
   loadChosen:
     - { intents: [{ set: { track: armor, to: 0 } }, { set: { track: heavy_armor, to: 0 } }, { set: { track: special_armor, to: 0 } }] }

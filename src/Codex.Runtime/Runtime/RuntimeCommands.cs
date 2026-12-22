@@ -1057,7 +1057,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
 
         Entry = entry;
         runtime.RecordRoll(entry);
-        _heard = RolledEvents.Raise(runtime, entry, roll.Definition, PassedOf(runtime.System, roll.Definition, roll.Outcome), Dice);
+        _heard = RolledEvents.Raise(runtime, entry, roll.Definition, PassedOf(runtime.System, roll.Definition, roll.Outcome), Dice, roll: roll);
     }
 
     private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();

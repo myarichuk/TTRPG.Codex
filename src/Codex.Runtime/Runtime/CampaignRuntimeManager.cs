@@ -54,7 +54,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     /// Fires with the campaign id when a table starts or stops, so a player's already-open table
     /// page can attach to the runtime without a reload (the gap the Phase 3 test worked around).
     /// </summary>
-    public event Action<string>? RuntimeChanged;
+    public event Action<string>? RuntimeChanged { add => _runtimeChanged.Add(value); remove => _runtimeChanged.Remove(value); }
+
+    private readonly Codex.Localization.ReaderEvent<Action<string>> _runtimeChanged = new();
 
     /// <summary>Loads the campaign's library for the rules a table runs (packs and homebrew), set by the host. The table reads
     /// it when it starts; an entry added while it runs is seen by the next table. None: the table knows no entries.</summary>
@@ -70,7 +72,12 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
 
     /// <summary>Fires with the campaign id and its switched-off rules (<c>CampaignDocument.RulesOff</c>) after the GM changed them, so a page that already loaded the campaign's
     /// rules (a sheet, the table console, the items page) takes the new set instead of working out the old rules until it is reloaded.</summary>
-    public event Action<string, IReadOnlyCollection<string>>? RulesChanged;
+    public event Action<string, IReadOnlyCollection<string>>? RulesChanged { add => _rulesChanged.Add(value); remove => _rulesChanged.Remove(value); }
+
+    private readonly Codex.Localization.ReaderEvent<Action<string, IReadOnlyCollection<string>>> _rulesChanged = new();
+
+    /// <summary>How many pages and components listen to <see cref="RulesChanged"/>, for the diagnostics that check a closed page let go.</summary>
+    public int RulesListeners => _rulesChanged.Count;
 
     /// <summary>Tells the running table, and every open page, that the campaign's switched-off rules changed. The table's rules were loaded when it started, so its resolver is
     /// built again from <paramref name="campaign"/> (the stored one, with the new set); a table started with no library has none to rebuild. Done before the actors are settled, so
@@ -82,7 +89,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             runtime.Resolver = await EntryResolvers(campaign, access, system);
         }
 
-        RulesChanged?.Invoke(campaign.Id, campaign.RulesOff.ToList());
+        _rulesChanged.Raise(handler => handler(campaign.Id, campaign.RulesOff.ToList()));
     }
 
     /// <summary>The campaign's own conditions changed (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.7): the running table, if any, takes the campaign's conditions as <see cref="CampaignDefinitions"/>
@@ -111,7 +118,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         }
         finally
         {
-            RulesChanged?.Invoke(campaign.Id, campaign.RulesOff.ToList());
+            _rulesChanged.Raise(handler => handler(campaign.Id, campaign.RulesOff.ToList()));
         }
     }
 
@@ -210,7 +217,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             }
 
             _runtimes[campaign.Id] = runtime;
-            RuntimeChanged?.Invoke(campaign.Id);
+            _runtimeChanged.Raise(handler => handler(campaign.Id));
             return runtime;
         }
         finally
@@ -624,7 +631,7 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         {
             gate.Release();
             // Also when the session could not be closed: the table is gone, and an open page would stay attached to it.
-            if (runtime != null) RuntimeChanged?.Invoke(campaignId);
+            if (runtime != null) _runtimeChanged.Raise(handler => handler(campaignId));
         }
     }
 
