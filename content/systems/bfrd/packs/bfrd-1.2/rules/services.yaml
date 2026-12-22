@@ -1,0 +1,36 @@
+id: services
+type: rule
+name: Services
+description: >-
+  **Skilled Hirelings.** Skilled hirelings come with a proficiency (armor, weapon, tool, vehicle, or skill). A mercenary, artisan, or scribe would be skilled. The pay shown is a minimum; true experts might require double or even triple pay.
+
+
+  **Untrained Hirelings.** Untrained hirelings are hired for physical work that doesn’t require specialized study. Examples include laborers, porters, or waiters.
+
+
+  **Common Services**
+
+
+  | Service | Pay |
+
+  |---|---|
+
+  | Coach cab |  |
+
+  | Between towns | 3 cp per mile |
+
+  | Within a city | 1 cp |
+
+  | Hireling |  |
+
+  | Skilled | 2 gp per day |
+
+  | Untrained | 2 sp per day |
+
+  | Messenger | 2 cp per mile |
+
+  | Road or gate toll | 1 cp |
+
+  | Ship’s passage | 1 sp per mile |
+properties:
+  category: Equipment

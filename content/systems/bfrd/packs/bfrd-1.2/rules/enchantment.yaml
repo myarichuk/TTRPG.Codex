@@ -1,0 +1,6 @@
+id: enchantment
+type: rule
+name: Enchantment
+description: Enchantment spells influence the minds of creatures, allowing a user to manipulate emotions or behavior. Such spells might compel a creature to behave erratically or convince a former enemy to perceive you as a trusted friend.
+properties:
+  category: Spellcasting

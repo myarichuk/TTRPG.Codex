@@ -1,0 +1,27 @@
+id: poison-needle
+type: hazard
+name: Poison Needle
+description: A spring-loaded, poisoned needle hides within a lock. This trap is most often found in locks protecting treasure chests, secret doors, or private wardrobes.
+properties:
+  kind: Trap (Mechanical)
+  trigger: When a creature attempts to open the lock without the proper key, the trap activates. A creature can recognize the lock is trapped with a successful DC 20 INT (Investigation) check.
+  effect: The needle springs 3 inches out from the lock, striking the creature that triggered the trap or the nearest creature within range. The target takes 1 piercing damage and 11 (2d10) poison damage, and it must succeed on a DC 15 CON save or be poisoned for 1 hour.
+  resolution: The trap can be disarmed with a successful DC 15 DEX (Thieves’ Tools) check, which removes the needle from the lock. If a creature fails a check to disarm the trap, it triggers.
+  detect:
+  - id: trap
+    name: Recognize the trapped lock
+    check: Investigation
+    dc: 20
+  disarm:
+  - id: disarm
+    name: Disarm the trap
+    check: Dexterity
+    dc: 15
+    needs: Thieves’ tools
+    triggersOn:
+    - failure
+  saveAttribute: Constitution
+  saveDc: 15
+  conditions:
+  - name: Poisoned
+    lasts: 1 hour

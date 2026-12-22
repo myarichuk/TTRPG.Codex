@@ -1,0 +1,9 @@
+id: falling-fortunes
+type: hazard
+name: Falling Fortunes
+description: A curse that punishes the self-serving and robs people of their fortunes—in fate if not in purse. It typically protects gold or other treasure in the possession of Fey, but powerful or influential individuals might hire or convince Fey to protect their treasure with the curse.
+properties:
+  kind: Curse
+  trigger: This curse takes effect when a creature steals the cursed gold pieces, trinkets, or other symbols of wealth.
+  effect: The creature cursed is plagued with bad luck for 24 hours. While cursed, the creature can’t use Luck points, can’t gain Luck points, and can’t add its PB to attack rolls or ability checks. If the cursed creature rolls a 20 on an attack roll or an ability check, the curse ends. If the cursed creature rolls a 1 on an attack roll or an ability check, the duration of the curse is extended for another 24 hours.
+  resolution: The curse can be lifted with a *remove curse* spell or similar magic. Alternatively, the curse can be ended by giving away all fortune gained within the last week to someone in honest need. This alternative resolution might be available only to creatures that discover it by succeeding on a DC 13 INT (History) check while using the researching downtime option.

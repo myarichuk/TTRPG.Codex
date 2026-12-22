@@ -1,0 +1,6 @@
+id: life-and-death
+type: rule
+name: Life and Death
+description: Injury and the risk of death are constant companions of a fantasy adventurer.
+properties:
+  category: Life and Death

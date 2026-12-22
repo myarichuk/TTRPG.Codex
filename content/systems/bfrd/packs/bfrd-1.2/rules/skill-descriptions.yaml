@@ -1,0 +1,6 @@
+id: skill-descriptions
+type: rule
+name: Skill Descriptions
+description: These descriptions include different ways you can use a skill.
+properties:
+  category: Playing the Game

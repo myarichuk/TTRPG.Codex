@@ -1,0 +1,10 @@
+id: medicine
+type: rule
+name: Medicine
+description: >-
+  **Associated Ability: Wisdom (WIS)**
+
+
+  A WIS (Medicine) check lets you try to stabilize an unconscious companion at 0 HP or diagnose an illness.
+properties:
+  category: Skills

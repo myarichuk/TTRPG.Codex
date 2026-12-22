@@ -1,0 +1,6 @@
+id: illusion
+type: rule
+name: Illusion
+description: Illusion spells deceive the senses, allowing a user to mask or alter the truth and create objects that seem real. Such spells might allow a caster to completely alter their appearance or torment enemies with nightmarish visions.
+properties:
+  category: Spellcasting

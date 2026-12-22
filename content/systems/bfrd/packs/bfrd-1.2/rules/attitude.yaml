@@ -1,0 +1,6 @@
+id: attitude
+type: rule
+name: Attitude
+description: The attitude mechanic presented here can guide any ability checks used to resolve any social interaction.
+properties:
+  category: Attitude

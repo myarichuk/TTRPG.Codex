@@ -1,0 +1,33 @@
+id: falling-net
+type: hazard
+name: Falling Net
+description: This trap uses a trip wire to release a net suspended from the ceiling. The trip wire is a few inches off the ground and stretches between two columns, trees, or similar anchor points. The net is typically hidden from view by natural covering, such as cobwebs or foliage, or by minor illusory magic.
+properties:
+  kind: Trap (Mechanical)
+  trigger: When a creature moves through the trap’s area or otherwise hits the trip wire, it activates the trap. A creature can notice the trap with a successful DC 10 WIS (Perception) check.
+  effect: When the trap is triggered, the net is released, covering a 10-foot-by-10-foot area. Those in the area are trapped under the net and restrained, and those that fail a DC 10 STR save are also knocked prone. A creature, including the restrained creature, can take its action to free the restrained creature by succeeding on a DC 10 STR check.
+  resolution: The net has 20 hit points and AC 10, and it is immune to poison and psychic damage. If the net is reduced to 0 hit points, it is destroyed, freeing any creatures trapped by it. A net can typically fall only once, permanently ending the trap once triggered, unless the trap includes a mechanism that pulls the net back into place. The trap can be disarmed with a successful DC 15 DEX (Thieves’ Tools) check. A creature without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool. If a creature fails a check to disarm the trap, it triggers.
+  detect:
+  - id: trap
+    name: Notice the trap
+    check: Perception
+    dc: 10
+  disarm:
+  - id: disarm
+    name: Disarm the trap
+    check: Dexterity
+    dc: 15
+    needs: Thieves’ tools
+    triggersOn:
+    - failure
+    text: 'Without thieves’ tools: disadvantage, with any edged weapon or edged tool.'
+  saveAttribute: Strength
+  saveDc: 10
+  conditions:
+  - name: Prone
+  area: 10 feet by 10 feet
+  armorClass: 10
+  hitPoints: 20
+  immunities:
+  - poison
+  - psychic

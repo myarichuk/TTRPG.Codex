@@ -1,0 +1,10 @@
+id: survival
+type: rule
+name: Survival
+description: >-
+  **Associated Ability: Wisdom (WIS)**
+
+
+  The GM might ask you to make a WIS (Survival) check to follow tracks, hunt wild game, guide your group through frozen wastelands, identify signs that owlbears live nearby, predict the weather, or avoid quicksand and other natural hazards.
+properties:
+  category: Skills

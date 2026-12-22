@@ -1,0 +1,6 @@
+id: conjuration
+type: rule
+name: Conjuration
+description: Conjuration spells restructure space, enabling objects, creatures, and other targets to be transported from place to place. Such spells might look like causing a lost key to appear in your hand or creating a portal that allows for instantaneous travel to another plane of existence.
+properties:
+  category: Spellcasting

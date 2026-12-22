@@ -1,0 +1,11 @@
+id: sewer-plague
+type: hazard
+name: Sewer Plague
+description: This disease is a catchall name for a swath of illnesses that incubate in sewers, refuse heaps, and stagnant waters. It can be also transmitted by creatures that dwell in those areas, such as rats and otyughs.
+properties:
+  kind: Disease
+  trigger: When a Humanoid comes into contact with filth or offal contaminated by sewer plague, it must succeed on a DC 11 CON save or become infected. Every hour a creature spends wading through or otherwise in contact with sewage, refuse, or stagnant water, it has a 50 percent chance of becoming infected, without requiring a save. At the GM’s discretion, creatures native to sewers or swamps might also transmit this disease through Bite or Claw attacks.
+  effect: Fatigue and muscle cramps manifest 1d4 days after infection. When the disease manifests, the infected creature suffers one level of exhaustion. After the disease manifests and until it is cured, the infected creature regains only half the normal number of hit points from spending Hit Dice and regains no hit points after finishing a long rest. After finishing a long rest, an infected creature must make a DC 11 CON save. On a failure, the creature suffers one level of exhaustion. On a success, its exhaustion decreases by one level.
+  resolution: If a successful save reduces an infected creature’s level of exhaustion to zero, it recovers from the disease. Alternatively, an infected creature can be cured by the *restoration* spell or similar magic.
+  saveAttribute: Constitution
+  saveDc: 11

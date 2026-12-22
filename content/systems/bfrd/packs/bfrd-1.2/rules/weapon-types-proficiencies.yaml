@@ -1,0 +1,31 @@
+id: weapon-types-proficiencies
+type: rule
+name: Weapon Types & Proficiencies
+description: >-
+  Any character can wield any weapon, but only a character with proficiency can add their PB to attack rolls with those weapons.
+
+
+  **Melee Weapons**
+
+
+  Melee weapons are used to attack nearby targets within reach. Unless the weapon has the Reach property, melee weapons have a reach of 5 feet.
+
+
+  **Ranged Weapons**
+
+
+  Ranged weapons are used to attack targets at a distance.
+
+
+  **Simple Weapons**
+
+
+  Simple weapons require little experience to use effectively.
+
+
+  **Martial Weapons**
+
+
+  Martial weapons, including swords, axes, and polearms, require training to use effectively.
+properties:
+  category: Equipment

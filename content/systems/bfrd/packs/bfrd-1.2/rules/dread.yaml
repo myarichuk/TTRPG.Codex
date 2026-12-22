@@ -1,0 +1,6 @@
+id: dread
+type: rule
+name: Dread
+description: When PCs witness terrors beyond mortal comprehension, they might be inflicted with dread.
+properties:
+  category: Dread

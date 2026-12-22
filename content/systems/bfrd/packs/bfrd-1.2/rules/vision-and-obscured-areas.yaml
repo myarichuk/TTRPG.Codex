@@ -1,0 +1,22 @@
+id: vision-and-obscured-areas
+type: rule
+name: Vision and Obscured Areas
+description: >-
+  Creatures primarily perceive the world by sight. This is called vision. Creatures usually have secondary senses of hearing, smell, and touch that also allow them to interact with the environment, but vision is considered the “standard” primary sense.
+
+
+  Darkness and other effects that obscure vision can prove a significant hindrance. Areas of darkness or other effects that interfere with vision are labeled as either lightly or heavily obscured.
+
+
+  **Lightly Obscured**
+
+
+  In a **lightly obscured** area, such as dim light, patchy fog, or moderate foliage, creatures have disadvantage on WIS (Perception) checks that rely on sight.
+
+
+  **Heavily Obscured**
+
+
+  In a **heavily obscured** area, such as darkness, opaque fog, or dense foliage, a creature effectively suffers from the blinded condition when trying to see something in that area. A blinded creature can’t see and automatically fails any ability check that requires sight. Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage.
+properties:
+  category: Adventuring

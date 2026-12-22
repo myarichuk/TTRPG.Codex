@@ -1,0 +1,28 @@
+id: working
+type: rule
+name: Working
+description: >-
+  **Time.** To work, a PC must spend at least one week of downtime.
+
+
+  **Resolution.** At the end of a week spent working, the PC makes a single ability check using a skill or tool that the PC and GM agree is most relevant to the type of work performed. The result of the check determines how much money the PC earned for the week, as shown on the **Working Resolution** table. Monetary values assume a standard economy in a typical fantasy setting, but the GM should feel free to adjust these values as suits the needs of the game.
+
+
+  **Working Resolution**
+
+
+  | Check Result | Resolution |
+
+  |---|---|
+
+  | 1–5 | You earn 10 sp for the week |
+
+  | 6–10 | You earn 5 gp for the week |
+
+  | 11–15 | You earn 10 gp for the week |
+
+  | 16–20 | You earn 20 gp for the week |
+
+  | 21+ | You earn 20 gp for the week + bonus gp equal to your PB × 5 |
+properties:
+  category: Between Adventures

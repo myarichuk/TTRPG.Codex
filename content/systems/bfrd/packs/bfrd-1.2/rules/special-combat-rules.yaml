@@ -1,0 +1,6 @@
+id: special-combat-rules
+type: rule
+name: Special Combat Rules
+description: This section covers rules for unusual combat situations.
+properties:
+  category: Encounter Gameplay

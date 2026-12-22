@@ -1,0 +1,6 @@
+id: search
+type: rule
+name: Search
+description: The Search action lets you devote your attention to finding something. Depending on the nature of your search, the GM might have you make a WIS (Perception) check or an INT (Investigation) check.
+properties:
+  category: Encounter Gameplay

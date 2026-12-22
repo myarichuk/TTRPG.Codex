@@ -1,0 +1,11 @@
+id: sight-rot
+type: hazard
+name: Sight Rot
+description: This painful infection causes bleeding from the eyes and eventually blinds the victim.
+properties:
+  kind: Disease
+  trigger: When a Beast or Humanoid drinks water contaminated with sight rot, it must succeed on a DC 15 CON save or become infected.
+  effect: One day after infection, the creature’s vision starts to become blurry. The creature takes a −1 penalty to attack rolls and ability checks that rely on sight. At the end of each long rest after the symptoms appear, the penalty worsens by 1. When it reaches −5, the victim is permanently blinded until its sight is restored.
+  resolution: An infected creature can be cured with an ointment made from the eyebright flower, which grows in swamps. Applied to the eyes before a long rest, one dose of the ointment prevents the disease from worsening after that rest. After three doses, the ointment cures the disease entirely. A creature that has proficiency with herbalist tools can turn one eyebright flower into one dose of ointment with 1 hour of work. A creature blinded by sight rot can have its sight restored by the *restoration* spell or similar magic.
+  saveAttribute: Constitution
+  saveDc: 15

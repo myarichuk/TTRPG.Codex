@@ -1,0 +1,10 @@
+id: actions-in-combat
+type: rule
+name: Actions in Combat
+description: >-
+  When you take your action on your turn, you can take one of the actions presented here or an action gained from your class or some other feature. Monsters have distinct actions listed in their stat blocks.
+
+
+  When you describe an action not detailed elsewhere in the rules, the GM tells you whether that action is possible and what kind of roll you need to make, if any, to determine success.
+properties:
+  category: Encounter Gameplay

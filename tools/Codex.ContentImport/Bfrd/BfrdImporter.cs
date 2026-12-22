@@ -53,6 +53,10 @@ public sealed partial class BfrdImporter(byte[] pdf)
         entries.AddRange(Improvements());
         entries.AddRange(ReadEquipment(text));
         entries.AddRange(ReadMagicItems(text));
+        entries.AddRange(ReadRules(text));
+        entries.AddRange(ReadHazards(text));
+        entries.AddRange(ReadPantheons(text));
+        entries.AddRange(Languages.Select(name => Entry("language", name, string.Empty)));
         entries.AddRange(ReadConditions(text.Lines(413, 414)));
         entries.AddRange(ReadSpells(text));
         entries.AddRange(ReadCreatures(text, 265, 412));
@@ -172,7 +176,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
         Version = "1.2.0",
         SystemId = SystemId,
         Kind = "rules",
-        Description = "A first part of the Black Flag Reference Document 1.2: every class and subclass, every lineage and heritage, the backgrounds and talents, the equipment and magic items, every spell and ritual, the conditions and every creature.",
+        Description = "The Black Flag Reference Document 1.2: every class and subclass, every lineage and heritage, the backgrounds and talents, the equipment and magic items, every spell and ritual, the conditions, every creature, the rules, and the curses, diseases, hazards and traps.",
         Authors = { "Kobold Press (the reference document)", "TTRPG.Codex project (conversion)" },
         License = new LicenseInfo
         {

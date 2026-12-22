@@ -1,0 +1,10 @@
+id: hazards
+type: rule
+name: Hazards
+description: >-
+  **Hazards** are location-based threats as opposed to threats presented by creatures (though creatures can create or affect a hazard). Weather conditions can impose hazards like extreme heat or cold, or alter an area’s light or obscurement. Ambient magic is also frequently responsible for bizarre and fantastical hazards.
+
+
+  Four of the most common hazards are included here.
+properties:
+  category: Encounter Gameplay

@@ -1,0 +1,128 @@
+id: challenge-rating-stat-block
+type: rule
+name: Challenge Rating (Stat Block)
+description: >-
+  A creature’s challenge rating (CR) tells you how great a threat the creature is. An appropriately equipped and well-rested party of four adventurers should be able to defeat a creature with a CR equal to its level without suffering any deaths. For example, a party of four 3rd-level characters should find a creature with a CR of 3 to be a worthy challenge, but not a deadly one.
+
+
+  Creatures that are significantly weaker than 1st-level characters have a challenge rating lower than 1. Creatures with a challenge rating of 0 are insignificant except in large numbers. Some creatures present a greater challenge than even a typical 20th-level party can handle. These creatures have a CR of 21 or higher and are specifically designed to test player skill.
+
+
+  A creature’s CR is used to determine several aspects of the creature, such as the experience points (XP) it provides when defeated and its proficiency bonus (PB).
+
+
+  **Experience Points (XP)**
+
+
+  The number of experience points a creature is worth is based on its CR, as detailed in the Experience Points by Challenging Rating table. Typically, XP is awarded for defeating a creature, although the GM may also award XP for creatively avoiding or neutralizing the threat posed by the creature.
+
+
+  **Experience Points by Challenge Rating**
+
+
+  | CR | XP |
+
+  |---|---|
+
+  | 0 | 10 |
+
+  | 1/8 | 25 |
+
+  | 1/4 | 50 |
+
+  | 1/2 | 100 |
+
+  | 1 | 200 |
+
+  | 2 | 450 |
+
+  | 3 | 700 |
+
+  | 4 | 1,100 |
+
+  | 5 | 1,800 |
+
+  | 6 | 2,300 |
+
+  | 7 | 2,900 |
+
+  | 8 | 3,900 |
+
+  | 9 | 5,000 |
+
+  | 10 | 5,900 |
+
+  | 11 | 7,200 |
+
+  | 12 | 8,400 |
+
+  | 13 | 10,000 |
+
+  | 14 | 11,500 |
+
+  | 15 | 13,000 |
+
+  | 16 | 15,000 |
+
+  | 17 | 18,000 |
+
+  | 18 | 20,000 |
+
+  | 19 | 22,000 |
+
+  | 20 | 25,000 |
+
+  | 21 | 33,000 |
+
+  | 22 | 41,000 |
+
+  | 23 | 50,000 |
+
+  | 24 | 62,000 |
+
+  | 25 | 75,000 |
+
+  | 26 | 90,000 |
+
+  | 27 | 105,000 |
+
+  | 28 | 120,000 |
+
+  | 29 | 135,000 |
+
+  | 30 | 155,000 |
+
+
+  **Proficiency Bonus (PB)**
+
+
+  Like PCs, creatures have a proficiency bonus (PB) based on their CR, as detailed in the Proficiency Bonus by Challenging Rating table. The PB is used to calculate many of the statistics within a creature's stat block, but the PB doesn’t actually appear in the stat block.
+
+
+  All statistics derived from a creature’s PB have the PB already included in the stat block. **You don’t need to add the PB to any number in a creature’s stat block.** You might need a creature’s PB for other things, however, such as when a creature casts a spell that requires an attack roll.
+
+
+  **Proficiency Bonus by Challenge Rating**
+
+
+  | CR | PB |
+
+  |---|---|
+
+  | 0–4 | +2 |
+
+  | 5–8 | +3 |
+
+  | 9–12 | +4 |
+
+  | 13–16 | +5 |
+
+  | 17–20 | +6 |
+
+  | 21–24 | +7 |
+
+  | 25–28 | +8 |
+
+  | 29+ | +9 |
+properties:
+  category: Elements of a Stat Block

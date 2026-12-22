@@ -320,6 +320,43 @@ public class BfrdPackTests : IAsyncLifetime
         Assert.Equal(18, Of("monk", 1, s => s["inventory"] = Of("cloak-of-protection|equipped:1", "ring-of-protection|equipped:1")).Evaluation.ArmorClass!.Total);
     }
 
+    [Fact]
+    public void Rules_AreCutWhereSomebodyWouldLookThemUp()
+    {
+        var rules = _registry.GetEntries("bfrd", "rule").ToList();
+        Assert.All(rules, r => Assert.False(string.IsNullOrWhiteSpace(r.Description), r.Id));
+        Assert.Equal(18, rules.Count(r => "Skills".Equals(r.Properties["category"])));
+
+        // A part of a spell, of a stat block and of an adventure can have one name.
+        Assert.Contains("Darkvision", Entry("rule", "senses-stat-block").Description);
+        Assert.NotEqual(Entry("rule", "senses").Description, Entry("rule", "senses-stat-block").Description);
+        Assert.Contains("5 feet of a hostile creature", Entry("rule", "description-spell").Description);
+
+        // A box goes on in the next column, and tables stand beside, above or below their text.
+        Assert.EndsWith("but not both", Entry("rule", "advantage-and-disadvantage").Description);
+        Assert.Contains("| Plate | 1,500 gp | 18 | 65 lb. |", Entry("rule", "armor-types-proficiencies").Description);
+        Assert.Contains("| 30 | 155,000 |", Entry("rule", "challenge-rating-stat-block").Description);
+        Assert.Contains("| 20 | The NPC does as asked, accepting major risk or sacrifice. |", Entry("rule", "make-the-check").Description);
+        Assert.Contains("| 96–100 | I’ve discovered", Entry("rule", "dread-effects").Description);
+        Assert.Contains("| Thor, god of thunder, strength, and war | Tempest, War | Hammer |", Entry("lore", "norse-pantheon").Description);
+        Assert.Contains(_registry.GetEntries("bfrd", "language"), l => l.Name == "Common");
+    }
+
+    [Fact]
+    public void Hazards_SayWhatSetsThemOff_AndRollTheirSaves()
+    {
+        var hazards = _registry.GetEntries("bfrd", "hazard").ToList();
+        Assert.Equal(18, hazards.Count);
+        Assert.All(hazards, h => Assert.All(["trigger", "effect", "resolution"], part => Assert.DoesNotMatch(@"[a-z]\n\n", (string)h.Properties[part])));
+
+        var system = _loader.GetDefinition("bfrd")!;
+        var type = system.EntityTypes.Single(t => t.Type == "hazard");
+        var roof = HazardNumbers.For(Entry("hazard", "collapsing-roof"), type, null);
+        Assert.Equal(("4d10", "bludgeoning"), HazardNumbers.Damage(roof, type.Hazard!).Select(d => (d.Dice, d.Type)).Single());
+        Assert.Equal("15", Convert.ToString(roof["saveDc"]));
+        Assert.Equal("18", Convert.ToString(HazardNumbers.GuideRow("12", system, "Deadly")!["saveDc"]));
+    }
+
     // ---- What the table reads ----
 
     [Fact]

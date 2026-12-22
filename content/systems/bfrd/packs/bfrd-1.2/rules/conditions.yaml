@@ -1,0 +1,10 @@
+id: conditions
+type: rule
+name: Conditions
+description: >-
+  Many monster attacks, spells, and other dangers impose **conditions** on PCs. A condition, such as blinded, charmed, or frightened, can hinder a creature without damaging it. Depending on its source, a condition can last for a few seconds or until a magical cure is found.
+
+
+  Pay special attention to exhaustion—that condition can outright kill a PC and is often inflicted by environmental hazards and other forms of harm.
+properties:
+  category: Life and Death

@@ -1,0 +1,16 @@
+id: ability-modifiers-stat-block
+type: rule
+name: Ability Modifiers (Stat Block)
+description: >-
+  Every creature has six ability modifiers: Strength (STR), Dexterity (DEX), Constitution (CON), Intelligence (INT), Wisdom (WIS), and Charisma (CHA). These modifiers are used to determine pre-calculated elements of a stat block, such as attack and damage. More importantly, the GM uses them whenever a creature must make:
+
+
+  - A save. The GM rolls a d20 and adds the relevant ability modifier.
+
+
+  - An ability check. The GM rolls a d20 and adds whichever ability modifier is most relevant.
+
+
+  If a creature is particularly good at checks and saves involving a certain ability, the creature’s proficiency bonus (PB) has already been added into the ability modifiers presented in the stat block. **You don’t need to add PB to any number in a stat block**—it is already included.
+properties:
+  category: Elements of a Stat Block

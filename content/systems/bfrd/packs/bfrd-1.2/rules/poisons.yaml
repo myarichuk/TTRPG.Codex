@@ -1,0 +1,6 @@
+id: poisons
+type: rule
+name: Poisons
+description: Poisons are tools used by PCs and monsters to cause harm or injury.
+properties:
+  category: Life and Death

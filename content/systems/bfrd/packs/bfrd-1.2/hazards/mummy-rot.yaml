@@ -1,0 +1,11 @@
+id: mummy-rot
+type: hazard
+name: Mummy Rot
+description: This disease-like curse slowly rots a victim’s flesh.
+properties:
+  kind: Curse
+  trigger: A creature has a 50 percent chance to become cursed with mummy rot for each minute it spends exposed to the remains of a mummy or to the remains of a creature that died while cursed by mummy rot. Alternatively, a creature can become cursed with mummy rot during a combat encounter with a mummy or mummy lord.
+  effect: The cursed creature’s flesh slowly deteriorates, rotting off in flakes at first, then whole chunks as the curse progresses. While cursed, the creature can’t regain hit points. At the end of each long rest, it must succeed on a DC 13 CON save or its hit point maximum is reduced by 7 (2d6). If the curse reduces the creature’s hit point maximum to 0, the creature dies, and its body turns to dust.
+  resolution: The curse lasts until removed by the *remove curse* spell or similar magic. A creature normally immune to disease is immune to mummy rot, but spells and effects that combat diseases, such as the *restoration* spell, have no effect on this curse.
+  saveAttribute: Constitution
+  saveDc: 13

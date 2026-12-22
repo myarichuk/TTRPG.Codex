@@ -1,0 +1,11 @@
+id: extreme-cold
+type: hazard
+name: Extreme Cold
+description: Exposure to temperatures below 0 degrees Fahrenheit threatens creatures not adapted to the cold. The hazard is generally continual.
+properties:
+  kind: Hazard
+  trigger: This hazard begins when a creature is exposed to extreme cold for at least 1 hour. A creature avoids exposure if it is resistant or immune to cold damage, if it has natural adaptation to cold climates, or it is wearing dry winter clothing such as a heavy coat and furs, gloves, and a hat.
+  effect: After the first hour, an exposed creature must succeed on a DC 10 CON save or gain one level of exhaustion. The creature must repeat this save at the end of each hour of continued exposure, increasing the DC by 1 for each hour of exposure beyond the first (DC 11 at 2 hours, DC 12 at 3 hours, etc.). Creatures have disadvantage on these saves if they are vulnerable to cold damage, wearing metal armor, wearing clothing not designed for winter conditions, or are wet.
+  resolution: If an exposed creature is removed from the affected area or otherwise avoids exposure for at least 1 hour, the CON save made against this hazard resets to DC 10. Otherwise, this hazard ends once a creature leaves the affected area or environmental conditions significantly change.
+  saveAttribute: Constitution
+  saveDc: 10

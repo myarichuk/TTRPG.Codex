@@ -1,0 +1,52 @@
+id: actions-stat-block
+type: rule
+name: Actions (Stat Block)
+description: >-
+  When a creature takes its action, it can choose from the options in the Actions section of its stat block or use one of the actions available to all creatures, such as the Dash or Hide action.
+
+
+  **Melee and Ranged Attacks**
+
+
+  The most common actions that a creature takes in combat are melee and ranged attacks. These can be spell attacks or weapon attacks, where the “weapon” might be a manufactured item or a natural weapon, such as a claw or tail spike.
+
+
+  **Creature vs. Target.** The target of a melee or ranged attack is usually either one creature or one target. The difference is that a “target” can be a creature, object, or structure. This designator on an attack reflects the creature’s natural inclination, but it doesn’t mean a tyrannosaurus rex can’t or won’t bite at a door to get to a creature it can smell on the other side. This designator helps reflect that a creature like a tyrannosaurus rex isn’t likely to strategically attack pillars of a building to make the building collapse on its prey or to otherwise attack an object or structure in a way that isn’t directly related to reaching its prey.
+
+
+  **Hit.** Any damage dealt and other effects that occur when an attack hits a target are described after the “Hit:” notation.
+
+
+  **Ammunition.** A creature carries enough ammunition to make its ranged attacks. A creature generally has 2d4 pieces of ammunition for a thrown weapon attack, and 2d10 pieces of ammunition for a projectile weapon, such as a bow or crossbow.
+
+
+  **Spell Attacks and Antimagic.** A creature in an *antimagic field* or in any location where magic doesn’t function can’t cast spells or make spell attacks. Similarly, targets in an *antimagic field* are immune to the damage and effects of spell attacks and spells from outside of the field.
+
+
+  **Multiattack**
+
+
+  A creature that can make multiple attacks on its turn has the Multiattack action. A creature can’t use Multiattack when making an opportunity attack, which must be a single melee attack.
+
+
+  **Spellcasting**
+
+
+  A creature with the Spellcasting action can cast spells through innate magical talent. Unless noted otherwise, a spell of 1st circle or higher is always cast at its lowest possible circle and can’t be cast at a higher circle. If a creature has a cantrip where its spellcaster level matters and no level is given, use the creature’s challenge rating.
+
+
+  A creature doesn’t adhere to the tenets, restrictions, or requirements of specific spellcasting classes, sources of magic, or similar spellcasting structures found among player characters, as a creature’s spellcasting is unique to the creature. A creature’s spells can’t be swapped out with other spells.
+
+
+  **Spell Save DCs and Spells with Attacks**
+
+
+  The Spellcasting action always lists the creature’s spellcasting ability and the spell save DC for its spells. When a spell listed in this action requires an attack roll, use the creature’s spellcasting ability modifier + the creature’s PB to determine the creature’s total attack bonus.
+
+
+  **Spell Components**
+
+
+  The Spellcasting action always notes if the creature doesn’t need to use a particular type of spell component, such as material components. If no exception is listed in the creature’s Spellcasting action, the creature must provide all necessary components to cast the spell. For the purposes of casting a spell, a creature needs free use of at least one limb to produce gestures for somatic components rather than specifically free use of one hand.
+properties:
+  category: Elements of a Stat Block

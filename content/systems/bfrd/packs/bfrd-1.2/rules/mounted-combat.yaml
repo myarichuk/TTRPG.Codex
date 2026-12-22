@@ -1,0 +1,34 @@
+id: mounted-combat
+type: rule
+name: Mounted Combat
+description: >-
+  A willing creature at least one size larger than you and that has an appropriate anatomy can serve as a mount, granting you use of their speed and mobility.
+
+
+  **Mounting and Dismounting**
+
+
+  Once during your move, you can mount a creature that is within 5 feet of you, or you can dismount. This costs an amount of movement equal to half your speed. For example, if your speed is 30 feet, you must spend 15 feet of movement to mount a horse. You can’t mount it if you don’t have 15 feet of movement left or if your speed is 0.
+
+
+  If an effect moves your mount against its will while you’re on it, you must succeed on a DC 10 DEX save or fall off the mount, landing prone in a space within 5 feet of it. If you’re knocked prone while mounted, you must make the same save with the same results.
+
+
+  If your mount is knocked prone, you can use your reaction to dismount and land on your feet as it falls. Otherwise, you are dismounted and fall prone in a space within 5 feet of it.
+
+
+  **Controlling a Mount**
+
+
+  While you’re mounted, you can either control the mount or allow it to act independently. Intelligent creatures, such as dragons, generally prefer to act independently.
+
+
+  You can control a mount only if it has been trained to accept a rider. Domesticated horses, donkeys, and similar creatures are assumed to have such training. The initiative of a controlled mount changes to match yours when you mount it. It moves as you direct it, and it has only three action options: Dash, Disengage, and Dodge. A controlled mount can move and act even on the turn that you mount it.
+
+
+  An independent mount retains its place in the initiative order. Bearing a rider puts no restrictions on the actions the mount can take, and it moves and acts as it wishes. It might flee from combat, rush to devour a downed foe, or otherwise act against your wishes.
+
+
+  In either case, if the mount provokes an opportunity attack while you’re on it, the attacker can target you or the mount.
+properties:
+  category: Encounter Gameplay

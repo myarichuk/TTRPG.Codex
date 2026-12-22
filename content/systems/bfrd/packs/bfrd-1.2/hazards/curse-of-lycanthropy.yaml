@@ -1,0 +1,13 @@
+id: curse-of-lycanthropy
+type: hazard
+name: Curse of Lycanthropy
+description: This curse permanently transforms a Humanoid into a werecreature of the same kind that turned it. The curse of lycanthropy can be spread only by those already changed by it.
+properties:
+  kind: Curse
+  trigger: When a creature with the Lycanthrope tag bites a Humanoid or otherwise passes its saliva into a Humanoid’s wound, it can spread the curse.
+  effect: >-
+    For the first 30 days after becoming infected, the Humanoid experiences dreams and nightmares related to the Beast associated with its curse, such as bear or wolf. After 30 days, the Humanoid undergoes its first transformation. While sleeping, it loses control of its body and acts as a member of its type of lycanthropy.
+
+
+    A newly cursed Humanoid continues transforming each night, remembering only fragments of these events. Every 7 days, it can repeat the save it made when it was first cursed. When it succeeds on this save three times, it gains full control of its transformation, retains its memories while transformed, and no longer has to make this save, becoming a true Lycanthrope.
+  resolution: For the first 30 days after becoming infected, the curse can be cured with the *remove curse* spell or similar magic. Once a creature’s first transformation occurs after these first 30 days, the creature can no longer be cured of lycanthropy, except by a *wish* spell or similar magic.

@@ -1,0 +1,6 @@
+id: curing-dread
+type: rule
+name: Curing Dread
+description: A *calm emotions* spell can suppress the effects of dread while a *restoration* spell can rid a creature of a short-term or long-term dread effect. Depending on the source of the dread, the *remove curse* spell might also prove effective. A *greater restoration* spell or more powerful magic is required to rid a character of an indefinite dread effect.
+properties:
+  category: Dread

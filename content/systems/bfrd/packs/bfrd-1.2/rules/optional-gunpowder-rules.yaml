@@ -1,0 +1,16 @@
+id: optional-gunpowder-rules
+type: rule
+name: Optional Gunpowder Rules
+description: >-
+  Here are some optional gunpowder rules:
+
+
+  **Misfire.** When you roll a 1 on the d20 for an attack roll with a weapon with the Gunpowder property, the weapon misfires. The attack misses, and you can’t use the weapon again until you spend an action to repair it. Repairing a firearm requires a successful DC 10 INT check using tinker tools. If the check fails, the weapon is jammed and can’t be used again until the jam is cleared. Clearing a jammed weapon takes 10 minutes of work, using tinker tools.
+
+
+  **Special Training.** A character can spend downtime pursuing the Training downtime activity to gain proficiency with martial firearms. Alternatively, training might result in the character becoming proficient with one or more specific firearms.
+
+
+  **Wet Ammunition.** A character with a firearm would need to keep paper cartridges in a waterproof container or risk losing the ammunition each time the PC is in the rain or goes for a swim.
+properties:
+  category: Firearms

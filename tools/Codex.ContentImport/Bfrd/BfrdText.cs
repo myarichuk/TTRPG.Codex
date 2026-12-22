@@ -61,7 +61,17 @@ public sealed class BfrdText(PdfDocument document)
     /// <summary>The rows of a table are further apart than this, and the lines of one row are closer.</summary>
     private const double RowStep = 12;
 
+    /// <summary>One table is set tighter: its rows are this far apart, and none of them wraps.</summary>
+    private const double TightRowStep = 10.4;
+
     private static readonly HashSet<string> SmallWords = new(StringComparer.Ordinal) { "a", "an", "and", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with" };
+
+    /// <summary>The columns of two tables whose own header is missing, or runs over several columns.</summary>
+    private static readonly Dictionary<string, string[]> Headers = new(StringComparer.Ordinal)
+    {
+        ["EXPERIENCE POINTS BY CHALLENGE RATING"] = ["CR", "XP", "CR", "XP", "CR", "XP"],
+        ["TRAVEL PACE"] = ["PACE", "PER MINUTE", "PER HOUR", "PER DAY", "EFFECT"],
+    };
 
     private readonly Dictionary<int, List<TextLine>> pages = new();
 
@@ -320,8 +330,8 @@ public sealed class BfrdText(PdfDocument document)
             return line.Indent < first.Indent + 2.5 || line.Indent > first.Indent + 8;
         }
 
-        // "Skills:" and what follows it hang too.
-        if (first.Words.TakeWhile(w => w.Marks == "**").LastOrDefault()?.Text.EndsWith(':') == true) return line.Indent < first.Indent + 2.5;
+        // "Skills:" and what follows it hang too. "Trigger:" starts like a paragraph, and goes on at the column's edge.
+        if (first.Words.TakeWhile(w => w.Marks == "**").LastOrDefault()?.Text.EndsWith(':') == true) return Math.Abs(line.Indent - first.Indent) < 2.5;
 
         // Text starts at the column's edge, or 10 points in when it is boxed. A paragraph's first line starts 4 or 5 points further.
         return Math.Abs(line.Indent - (Math.Round(line.Indent / 10) * 10)) > 2.5;
@@ -369,8 +379,9 @@ public sealed class BfrdText(PdfDocument document)
     {
         var header = lines.TakeWhile(l => l.IsTableHeader).ToList();
         var body = lines.Skip(header.Count).ToList();
-        var titled = header.Count > 1;
-        var rows = new List<List<string>> { Cells(header.Skip(titled ? 1 : 0).Select(Labels), ColumnEdges(body)) };
+        var columns = Headers.GetValueOrDefault(header[0].Text);
+        var titled = header.Count > 1 || columns != null;
+        var rows = new List<List<string>> { columns?.ToList() ?? Cells(header.Skip(titled ? 1 : 0).Select(Labels), ColumnEdges(body)) };
         rows.AddRange(Rows(body).Select(r => r.Cells));
         return (titled ? header[0].Text : string.Empty, rows);
     }
@@ -379,7 +390,10 @@ public sealed class BfrdText(PdfDocument document)
     public static List<(double Indent, List<string> Cells)> Rows(IReadOnlyList<TextLine> body)
     {
         var edges = ColumnEdges(body);
-        return PrintedRows(body).Select(r => (r[0].Indent, IsOneCell(r) ? [r[0].Text.Trim(), .. edges.Select(_ => string.Empty)] : Cells(r, edges))).ToList();
+        return PrintedRows(body).Select(r => (r[0].Indent, IsOneCell(r) ? OneCell(r[0]) : Cells(r, edges))).ToList();
+
+        // It may be longer than its column is wide, so where it starts tells which column that is.
+        List<string> OneCell(TextLine line) => Enumerable.Range(0, edges.Count + 1).Select(c => c == edges.Count(e => line.Words[0].Left > e) ? line.Text.Trim() : string.Empty).ToList();
     }
 
     /// <summary>The lines of each row: a long cell goes on in the next line.</summary>
@@ -388,7 +402,7 @@ public sealed class BfrdText(PdfDocument document)
         var rows = new List<List<TextLine>>();
         foreach (var line in body)
         {
-            if (rows.Count == 0 || rows[^1][^1].Y - line.Y > RowStep) rows.Add([]);
+            if (rows.Count == 0 || rows[^1][^1].Y - line.Y is var step && (step > RowStep || (step > TightRowStep && Math.Abs(line.Indent - body[0].Indent) < 1))) rows.Add([]);
             rows[^1].Add(line);
         }
 
@@ -442,11 +456,12 @@ public sealed class BfrdText(PdfDocument document)
 
         var (title, rows) = Table(lines);
 
-        // A long table of two columns is printed as two halves beside each other.
-        var half = rows[0].Count / 2;
-        if (rows[0].Count % 2 == 0 && rows[0].Take(half).SequenceEqual(rows[0].Skip(half)))
+        // A long and narrow table is printed as two or three parts beside each other.
+        var count = rows[0].Count;
+        var width = Enumerable.Range(2, count).First(n => n >= count || (count % n == 0 && rows[0].Chunk(n).All(c => c.SequenceEqual(rows[0].Take(n)))));
+        if (width < count)
         {
-            rows = rows.Select(r => r.Take(half).ToList()).Concat(rows.Skip(1).Select(r => r.Skip(half).ToList()).Where(r => r.Any(c => c.Length > 0))).ToList();
+            rows = [rows[0][..width], .. Enumerable.Range(0, count / width).SelectMany(part => rows.Skip(1).Select(r => r.GetRange(part * width, width))).Where(r => r.Any(c => c.Length > 0))];
         }
 
         rows[0] = rows[0].Select(TitleCase).ToList();
@@ -457,7 +472,8 @@ public sealed class BfrdText(PdfDocument document)
     /// <summary>A heading printed in capitals, as a title: "SPEAK WITH DEAD" is "Speak with Dead". The rules' abbreviations stay.</summary>
     public static string TitleCase(string text) => Regex.Replace(text, @"[A-Z][A-Z’']*", m =>
         m.Index > 0 && char.IsDigit(text[m.Index - 1]) ? m.Value.ToLowerInvariant()
-        : m.Value is "HP" or "DC" or "AC" or "CR" or "PB" or "STR" or "DEX" ? m.Value
+        : m.Value is "HP" or "DC" or "AC" or "CR" or "PB" or "STR" or "DEX" or "XP" or "PC" or "NPC" or "CP" or "SP" or "GP" or "PP" ? m.Value
+        : m.Value == "DCS" ? "DCs"
         : m.Index > 0 && SmallWords.Contains(m.Value.ToLowerInvariant()) ? m.Value.ToLowerInvariant()
         : m.Value[0] + m.Value[1..].ToLowerInvariant());
 }

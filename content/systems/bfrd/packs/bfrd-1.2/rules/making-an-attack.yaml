@@ -1,0 +1,142 @@
+id: making-an-attack
+type: rule
+name: Making an Attack
+description: >-
+  When you use the Attack action in combat to make an attack, you typically make an **attack roll** to hit your target. Your attack roll determines whether the attack hits or misses. To make an attack roll, roll a d20 and add the appropriate modifiers. If the check result equals or exceeds the target’s Armor Class (AC), the attack hits. If your attack roll is successful, you deal damage or achieve the goal of your attack.
+
+
+  Various rules factor into determining the success or failure of attack rolls and the effectiveness of damage. These rules are described in this section.
+
+
+  **1. Declare Attack Type & Target**
+
+
+  To make an attack, first choose the type of attack you intend to make: a melee attack or a ranged attack. You then choose a target (or targets) within reach or range of the kind of attack you want to make.
+
+
+  If you are using the Cast a Spell action, the spell’s description states if the spell is a melee or ranged attack.
+
+
+  **Melee Attack**
+
+
+  Used in hand-to-hand combat, a melee attack typically uses a handheld weapon such as a sword, warhammer, or axe. A typical monster makes a melee attack when it strikes with its claws, horns, or teeth.
+
+
+  **Reach.** You can make melee attacks only against targets within a specified reach. Most creatures have a 5-foot reach and can thus attack targets within 5 feet of them when making a melee attack. Certain creatures (typically those larger than Medium) have melee attacks with a greater reach than 5 feet, as noted in their descriptions.
+
+
+  **Ranged Attack**
+
+
+  When you make a ranged attack, you might fire a bow, hurl a handaxe, or send projectiles to strike at a distance. A monster might shoot spines from its tail. Many spells also involve making a ranged attack.
+
+
+  **Range.** You can make ranged attacks only against targets within a specified range. If a ranged attack, such as one made with a spell, has a single range, you can’t attack a target beyond this range.
+
+
+  **Long Range.** Some ranged attacks, such as those made with a longbow or a shortbow, have two ranges. The smaller number is the normal range, and the larger number is the long range. Your attack roll has disadvantage when your target is at long range, and you can’t attack a target beyond long range.
+
+
+  **Close Range.** Making a ranged attack is more difficult when a foe is next to you. When you make a ranged attack, you have disadvantage on the attack roll if you are within 5 feet of a hostile creature who can see you and who isn’t incapacitated.
+
+
+  **2. Determine Modifiers**
+
+
+  When a PC makes an attack roll, the two most common modifiers to the roll are an ability modifier and the character’s proficiency bonus (PB). When a monster makes an attack roll, it uses the modifier provided for the action in its stat block.
+
+
+  Other factors can help an attack roll succeed, such as those granted by various class features. Environmental factors, cover, or attempting to attack an invisible target make attack rolls more difficult.
+
+
+  **Ability Modifier**
+
+
+  The ability modifier for a melee weapon attack is STR, and the ability modifier for a ranged weapon attack is DEX. Weapons with the Finesse or Thrown property break this rule.
+
+
+  Some spells also require an attack roll. The ability modifier used for a spell attack depends on the spellcasting ability of the spellcaster.
+
+
+  **Proficiency Bonus**
+
+
+  Add your proficiency bonus (PB) to your attack roll when you attack using a weapon with which you have proficiency and any time you attack with a spell.
+
+
+  **Cover**
+
+
+  Walls, trees, creatures, and other obstacles can provide cover during combat, making a target more difficult to harm. A target benefits from cover only when an attack or other effect originates on the opposite side of the cover.
+
+
+  There are three degrees of cover. If a target is behind multiple sources of cover, only the most protective cover applies. For example, if a target is behind a creature that gives half cover and a tree trunk that gives three-quarters cover, the target has three-quarters cover.
+
+
+  A target with **half cover** has a +2 bonus to AC and DEX saves. A target has half cover if an obstacle blocks at least half of its body. The obstacle might be a low wall, a large piece of furniture, a narrow tree trunk, or a creature, friendly or hostile.
+
+
+  A target with **three-quarters cover** has a +5 bonus to AC and DEX saves. A target has three-quarters cover if three-quarters of it is covered by an obstacle. The obstacle might be a portcullis, an arrow slit, or a thick tree trunk.
+
+
+  A target with **total cover** can’t be targeted directly by an attack or a spell, although some spells can reach a target with total cover by including it in an area of effect. A target has total cover if it is completely concealed by an obstacle.
+
+
+  **Unseen Attackers and Targets**
+
+
+  Combatants can try to escape notice by hiding, casting the *invisibility* spell, or lurking in darkness.
+
+
+  When you attack a target you can’t see, you have disadvantage on the attack roll. This is true whether you’re guessing at the target’s location or targeting a creature you can hear but not see. If the target isn’t in the location you targeted, you automatically miss, though the GM might just say that you missed, not whether you guessed the target’s location correctly.
+
+
+  When a creature you can see can’t see you, you have advantage on attack rolls against it. If you are hidden—both unseen and unheard—when you make an attack, you give away your location when the attack hits or misses.
+
+
+  **3. Make an Attack Roll**
+
+
+  When you make an attack, your attack roll determines whether the attack hits or misses. To make an attack roll, roll a d20 and add the appropriate modifiers. If the check result equals or exceeds the target’s Armor Class (AC), the attack hits.
+
+
+  **Critical Miss or Critical Hit**
+
+
+  Sometimes fate blesses or curses a combatant, causing the novice to hit and the veteran to miss.
+
+
+  If the d20 roll for an attack is a 20, the attack hits regardless of any modifiers or the target’s AC. This is called a **critical hit**. Critical hits also allow you to deal extra damage.
+
+
+  If the d20 roll for an attack is a 1, the attack is a **critical miss**, and it misses regardless of any modifiers or the target’s AC.
+
+
+  **4. Resolve the Attack**
+
+
+  If your attack roll failed to hit the target, the attack is over and you play out the rest of your turn (or make your next attack if you have a class feature like Multiattack). If your attack roll was a success, you hit! Roll the damage listed in the attack unless the particular attack has rules that specify otherwise. Some attacks cause special effects in addition to or instead of damage.
+
+
+  **Damage Rolls and Modifiers**
+
+
+  If you successfully hit with an attack roll, you deal the attack’s damage. Each weapon, spell, and harmful monster ability specifies the damage it deals. You roll the damage die or dice, add any modifiers, and apply the damage to your target. Magic weapons, special abilities, and other factors can grant a bonus to damage. A penalty might cause you to deal 0 damage, but you never deal negative damage.
+
+
+  When attacking with a weapon, add your ability modifier (the same one used for the attack roll) to the damage. A spell tells you which dice to roll for damage and whether to add any modifiers.
+
+
+  If a spell or other effect deals damage to more than one target at the same time, roll damage once for all of them. For example, when a wizard casts *fireball,* the player rolls damage once for all creatures caught in the blast.
+
+
+  **Critical Hits**
+
+
+  When you score a critical hit (you roll a 20 on the attack roll die), you get to roll extra dice for the attack’s damage. Roll all of the attack’s damage dice twice and add them together. Then add any relevant modifiers as normal. To speed up play, you can roll all damage dice at once.
+
+
+  For example, if you score a critical hit with a dagger, roll 2d4 for the damage, rather than 1d4, and then add your ability modifier. If the attack involves other damage dice, such as from the rogue’s Sneak Attack feature, roll those dice twice as well.
+properties:
+  category: Encounter Gameplay

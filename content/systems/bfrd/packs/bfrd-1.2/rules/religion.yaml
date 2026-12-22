@@ -1,0 +1,10 @@
+id: religion
+type: rule
+name: Religion
+description: >-
+  **Associated Ability: Intelligence (INT)**
+
+
+  Your INT (Religion) check measures your ability to recall lore about matters such as deities, rites and prayers, religious hierarchies, holy symbols, and secret cults.
+properties:
+  category: Skills

@@ -1,0 +1,43 @@
+id: ranged-attacks
+type: rule
+name: Ranged Attacks
+description: >-
+  This section describes the rules and types of ranged attacks.
+
+
+  **Range**
+
+
+  You can make ranged attacks only against targets within a specified range. If a ranged attack, such as one made with a spell, has a single range, you can’t attack a target beyond this range.
+
+
+  **Long Range**
+
+
+  Some ranged attacks, such as those made with a longbow or a shortbow, have two ranges. The smaller number is the normal range, and the larger number is the long range. Your attack roll has disadvantage when your target is in long range, and you can’t attack a target beyond long range.
+
+
+  **Close Range**
+
+
+  Making a ranged attack is more difficult when a foe is next to you. When you make a ranged attack with a weapon, a spell, or some other means, you have disadvantage on the attack roll if you are within 5 feet of a hostile creature who can see you and who isn’t incapacitated.
+
+
+  **Ranged Weapon Attacks**
+
+
+  Many ranged attacks are **ranged weapon attacks**. A ranged attack typically uses a weapon that fires ammunition via the Ammunition property, such as a bow, sling, or crossbow. Weapons with the Thrown property can also be used for ranged weapon attacks.
+
+
+  **Ranged Spell Attacks**
+
+
+  The majority of spells that require a spellcaster to make an attack are **ranged spell attacks**. If a spell requires you to make a ranged spell attack, it is noted in the spell description.
+
+
+  **Weapon Options**
+
+
+  Weapon Options available for use with ranged weapons are considered special ranged attacks. When using the Attack action, you can use a weapon option as a special ranged attack. If you can make multiple attacks with the Attack action, this attack can replace one.
+properties:
+  category: Encounter Gameplay

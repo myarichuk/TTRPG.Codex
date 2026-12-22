@@ -1,0 +1,6 @@
+id: other-forms-of-harm
+type: rule
+name: Other Forms of Harm
+description: While damage is the most common form of harm, other effects can bring short-term or long-term harm to PCs.
+properties:
+  category: Life and Death

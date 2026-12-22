@@ -1,0 +1,6 @@
+id: name-stat-block
+type: rule
+name: Name (Stat Block)
+description: This is what most people call this kind of creature. Some creatures have alternate names, regional names, or even specific titles, all of which are included in its lore.
+properties:
+  category: Elements of a Stat Block

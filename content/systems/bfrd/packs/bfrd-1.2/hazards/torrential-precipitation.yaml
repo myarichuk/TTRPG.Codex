@@ -1,0 +1,9 @@
+id: torrential-precipitation
+type: hazard
+name: Torrential Precipitation
+description: Precipitation such as heavy rain or snowfall causes a variety of problems. It can last from minutes to days.
+properties:
+  kind: Hazard
+  trigger: This hazard begins when a creature enters an area affected by torrential precipitation.
+  effect: Everything within the area is considered lightly obscured. A creature that starts its turn within torrential precipitation has disadvantage on WIS (Perception) checks. If the torrential precipitation is heavy rain, it extinguishes open flame. If it is heavy snowfall, the ground is difficult terrain.
+  resolution: An affected creature must find shelter or leave the area.

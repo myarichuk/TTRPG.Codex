@@ -1,0 +1,10 @@
+id: intimidation
+type: rule
+name: Intimidation
+description: >-
+  **Associated Ability: Charisma (CHA)**
+
+
+  An attempt to influence someone through threats, hostility, and physical violence requires a CHA (Intimidation) check. Examples include prying information out of a prisoner, convincing street thugs to back down, or using a broken bottle to suggest that a sneering vizier reconsider.
+properties:
+  category: Skills
