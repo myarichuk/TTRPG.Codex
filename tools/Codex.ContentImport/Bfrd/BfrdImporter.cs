@@ -13,8 +13,7 @@ namespace Codex.ContentImport.Bfrd;
 /// Converts the Black Flag Reference Document into a content pack for the <c>bfrd</c> system. Text comes from the PDF; the rules that a sheet
 /// calculates with, and that the document only has as prose, come from the hand-reviewed <c>bfrd-overlay.yaml</c>.
 ///
-/// Every spell, condition and creature of the document is written. Of the classes and origins it is only a first part so far (<see cref="Classes"/> and
-/// the lists under it).
+/// Of the classes only a first part is written so far (<see cref="Classes"/>).
 /// </summary>
 public sealed partial class BfrdImporter(byte[] pdf)
 {
@@ -23,9 +22,6 @@ public sealed partial class BfrdImporter(byte[] pdf)
 
     /// <summary>The classes to write, with their pages and the subclasses to take.</summary>
     private static readonly (string Name, int From, int To, string[] Subclasses)[] Classes = [("Fighter", 24, 27, ["Weapon Master"]), ("Wizard", 73, 77, ["Battle Mage"])];
-
-    private static readonly string[] Lineages = ["Dwarf", "Human"];
-    private static readonly string[] Heritages = ["Cosmopolitan", "Cottage"];
 
     private const string Attribution =
         "This work includes material taken from the Black Flag Reference Document 1.2 (“BFRD 1.2”) by Kobold Press and available at https://koboldpress.com/Black-Flag-Roleplaying. The BFRD 1.2 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. Black Flag Roleplaying Reference Document v1.2, © Open Design LLC d/b/a Kobold Press";
@@ -51,8 +47,8 @@ public sealed partial class BfrdImporter(byte[] pdf)
 
         var entries = new List<ContentEntry>();
         foreach (var (name, from, to, subclasses) in Classes) entries.AddRange(ReadClass(text, name, from, to, subclasses, skills));
-        entries.AddRange(ReadOrigins(text.Lines(78, 80), " LINEAGE TRAITS", "lineage", Lineages));
-        entries.AddRange(ReadOrigins(text.Lines(78, 80), " HERITAGE", "heritage", Heritages));
+        entries.AddRange(ReadOrigins(text.Lines(78, 80), " LINEAGE TRAITS", "lineage"));
+        entries.AddRange(ReadOrigins(text.Lines(78, 80), " HERITAGE", "heritage"));
         entries.AddRange(ReadBackgrounds(text.Lines(81, 81), skills));
         entries.AddRange(ReadTalents(text.Lines(81, 86)));
         entries.AddRange(Improvements());
@@ -87,14 +83,22 @@ public sealed partial class BfrdImporter(byte[] pdf)
                         continue;
                     }
 
-                    var rows = (List<object>)(entry.Properties.GetValueOrDefault("features") ?? entry.Properties["traits"]);
-                    foreach (var (name, extra) in (Dictionary<string, object>)data)
-                    {
-                        var row = rows.Cast<Dictionary<string, object>>().SingleOrDefault(r => name.Equals(r["name"]))
-                            ?? throw new PdfImportException($"bfrd-overlay.yaml names \"{name}\" of {type}/{id}, which has no such row.");
-                        foreach (var (k, v) in (Dictionary<string, object>)extra) row[k] = v;
-                    }
+                    OverlayRows((List<object>)(entry.Properties.GetValueOrDefault("features") ?? entry.Properties["traits"]), (Dictionary<string, object>)data, $"{type}/{id}");
                 }
+            }
+        }
+    }
+
+    private static void OverlayRows(List<object> rows, Dictionary<string, object> data, string at)
+    {
+        foreach (var (name, extra) in data)
+        {
+            var row = rows.Cast<Dictionary<string, object>>().SingleOrDefault(r => name.Equals(r["name"])) ?? throw new PdfImportException($"bfrd-overlay.yaml names \"{name}\" of {at}, which has no such row.");
+            foreach (var (key, value) in (Dictionary<string, object>)extra)
+            {
+                // What the options of a row do; their words are in the document.
+                if (key == "options") OverlayRows((List<object>)row["options"], (Dictionary<string, object>)value, $"{at}, {name}");
+                else row[key] = value;
             }
         }
     }
@@ -119,10 +123,10 @@ public sealed partial class BfrdImporter(byte[] pdf)
         return sections;
     }
 
-    /// <summary>"**Range:** 60 feet" as its label and its text, or null for a paragraph without a label.</summary>
+    /// <summary>"**Range:** 60 feet" as its label and its text, or null for a paragraph without a label. The mark after the label is not always bold.</summary>
     private static (string Label, string Text)? Labelled(string block, char end = ':')
     {
-        var match = Regex.Match(block, $@"^(?:- )?\*\*([^*]+?){Regex.Escape(end.ToString())}\*\*\s*(.*)$", RegexOptions.Singleline);
+        var match = Regex.Match(block, $@"^(?:- )?\*\*([^*]+?)(?:{Regex.Escape(end.ToString())}\*\*|\*\*{Regex.Escape(end.ToString())})\s*(.*)$", RegexOptions.Singleline);
         return match.Success ? (match.Groups[1].Value, match.Groups[2].Value) : null;
     }
 
@@ -169,7 +173,7 @@ public sealed partial class BfrdImporter(byte[] pdf)
         Version = "1.2.0",
         SystemId = SystemId,
         Kind = "rules",
-        Description = "A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, two lineages, two heritages, the backgrounds and talents, every spell and ritual, the conditions and every creature.",
+        Description = "A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, every lineage and heritage, the backgrounds and talents, every spell and ritual, the conditions and every creature.",
         Authors = { "Kobold Press (the reference document)", "TTRPG.Codex project (conversion)" },
         License = new LicenseInfo
         {

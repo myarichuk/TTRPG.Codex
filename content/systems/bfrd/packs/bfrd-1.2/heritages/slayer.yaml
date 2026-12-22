@@ -1,0 +1,23 @@
+id: slayer
+type: heritage
+name: Slayer
+description: >-
+  **Natural Predator.** You have proficiency in the Intimidation skill. You have advantage on Intimidation checks to influence Beasts and creatures with the Animal tag.
+
+
+  **Tracker.** When you make a check to locate, spot, or track a creature, you can add your PB to the roll. If you have proficiency in the skill or tool being used, double your PB for the roll.
+
+
+  **Languages.** You know Common and one additional language of your choice. Typical slayer heritage characters choose Primordial or Sylvan.
+properties:
+  traits:
+  - name: Natural Predator
+    description: You have proficiency in the Intimidation skill. You have advantage on Intimidation checks to influence Beasts and creatures with the Animal tag.
+    adds:
+    - to: skills
+      entries:
+      - intimidation
+  - name: Tracker
+    description: When you make a check to locate, spot, or track a creature, you can add your PB to the roll. If you have proficiency in the skill or tool being used, double your PB for the roll.
+  - name: Languages
+    description: You know Common and one additional language of your choice. Typical slayer heritage characters choose Primordial or Sylvan.

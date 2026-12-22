@@ -157,6 +157,57 @@ public class BfrdPackTests : IAsyncLifetime
     }
 
     [Fact]
+    public void EveryLineageAndHeritage_BuildsACharacter_WithTheSkillsItGives()
+    {
+        Assert.Equal(["beastkin", "dwarf", "elf", "human", "orc", "smallfolk"], _registry.GetEntries("bfrd", "lineage").Select(e => e.Id).Order());
+        Assert.Equal(["cosmopolitan", "cottage", "diaspora", "grove", "nomadic", "slayer", "stone", "supplicant", "wildlands"], _registry.GetEntries("bfrd", "heritage").Select(e => e.Id).Order());
+
+        var given = new Dictionary<string, string?>
+        {
+            ["cosmopolitan"] = "history", ["cottage"] = "nature", ["diaspora"] = "history", ["grove"] = null, ["nomadic"] = "survival", ["slayer"] = "intimidation", ["stone"] = null, ["supplicant"] = "insight", ["wildlands"] = "animal-handling"
+        };
+        foreach (var (heritage, skill) in given)
+        {
+            var (_, evaluation) = Build(1, s =>
+            {
+                Fighter(s);
+                (s["lineage"], s["heritage"]) = ("elf", heritage);
+                foreach (var key in s.Keys.Where(k => k.StartsWith("choice__human", StringComparison.Ordinal) || k.StartsWith("choice__cottage", StringComparison.Ordinal)).ToList()) s.Remove(key);
+                s["choice__soldier__background-skills"] = Of("medicine", heritage == "nomadic" ? "athletics" : "survival");
+                s["choice__fighter__class-skills"] = Of("acrobatics", "perception");
+                if (heritage == "cottage") s["choice__cottage__homesteader"] = Of("nature");
+                if (heritage == "supplicant") s["choice__supplicant__supplicant"] = Of("insight");
+            });
+
+            AssertClean(evaluation);
+            if (skill != null) Assert.True(evaluation.Skills.Single(s => s.Key == skill).Proficient, heritage);
+        }
+    }
+
+    [Fact]
+    public void ANaturalAdaptation_IsChosen_AndCounts()
+    {
+        (Dictionary<string, object> Sheet, SheetEvaluation Evaluation) With(string lineage, string adaptation) => Build(1, s =>
+        {
+            Fighter(s);
+            s["lineage"] = lineage;
+            foreach (var key in s.Keys.Where(k => k.StartsWith("choice__human", StringComparison.Ordinal)).ToList()) s.Remove(key);
+            s["choice__beastkin__animal-instinct"] = Of("survival");
+            s["choice__soldier__background-skills"] = Of("medicine", "athletics");
+            s["choice__fighter__class-skills"] = Of("acrobatics", "perception");
+            s[$"choice__{lineage}__natural-adaptation"] = Of(adaptation);
+        });
+
+        var gnome = With("smallfolk", "Gnomish");
+        Assert.Contains("minor-illusion", ((IEnumerable<object>)gnome.Sheet["grantedSpells"]).Select(x => x.ToString()));
+        Assert.Equal(60, Convert.ToInt32(gnome.Evaluation.Derived.GetValueOrDefault("darkvision") ?? gnome.Sheet["darkvision"]));
+        Assert.Equal("Small", gnome.Sheet["size"]);
+        Assert.Equal(1, Uses(gnome.Evaluation, "grounded"));
+
+        Assert.Contains(With("beastkin", "Sturdy").Evaluation.Features, f => f.Name == "Natural Adaptation: Sturdy");
+    }
+
+    [Fact]
     public void EverySpellAndCreatureOfTheDocument_IsThere()
     {
         Assert.Equal(316, _registry.GetEntries("bfrd", "spell").Count());

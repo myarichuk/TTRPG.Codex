@@ -131,13 +131,13 @@ public sealed partial class BfrdImporter
 
     // ---- Lineages and heritages ----
 
-    private static IEnumerable<ContentEntry> ReadOrigins(IReadOnlyList<TextLine> lines, string suffix, string type, string[] names)
+    private static IEnumerable<ContentEntry> ReadOrigins(IReadOnlyList<TextLine> lines, string suffix, string type)
     {
-        var sections = Sections(lines, l => l.Is("SegoeUI-Semibold", 10.6) || l.Is("SegoeUI-Bold", 10.6));
-        foreach (var name in names)
+        // The chapter's title runs over the gutter, so its last letters stand on top of the second column.
+        var sections = Sections(lines.Where(l => !l.Font.StartsWith("ModestoCondensed", StringComparison.Ordinal)).ToList(), l => l.Is("SegoeUI-Semibold", 10.6) || l.Is("SegoeUI-Bold", 10.6));
+        foreach (var section in sections.Where(s => s.Heading.EndsWith(suffix, StringComparison.Ordinal)))
         {
-            var section = sections.SingleOrDefault(s => s.Heading == name.ToUpperInvariant() + suffix);
-            if (section.Lines == null) throw new PdfImportException($"No {type} \"{name}\".");
+            var name = BfrdText.TitleCase(section.Heading[..^suffix.Length]);
 
             // Paragraphs without a label go on with the trait above them.
             var traits = new List<(string Name, List<string> Text)>();
@@ -147,14 +147,23 @@ public sealed partial class BfrdImporter
                 else if (traits.Count > 0) traits[^1].Text.Add(block);
             }
 
-            string? Trait(string label) => traits.Where(t => t.Name == label).Select(t => BfrdText.Join(t.Text)).SingleOrDefault();
+            string? Fact(string label) => traits.Where(t => t.Name == label).Select(t => BfrdText.Join(t.Text)).SingleOrDefault();
             var properties = new Dictionary<string, object>();
-            if (Trait("Size") is { } size) properties["size"] = Regex.Match(size, @"^Your size is (\w+)").Groups[1].Value;
-            if (Trait("Speed") is { } speed) properties["speed"] = Number(Regex.Match(speed, @"(\d+) feet").Groups[1].Value);
-            if (Trait("Darkvision") is { } sight) properties["darkvision"] = Number(Regex.Match(sight, @"(\d+) feet").Groups[1].Value);
-            properties["traits"] = traits.Where(t => t.Name is not ("Age" or "Size" or "Speed" or "Darkvision")).Select(object (t) => Row(t.Name, BfrdText.Join(t.Text))).ToList();
+            if (Fact("Size") is { } size) properties["size"] = Regex.Match(size, @"^Your size is (\w+)").Groups[1].Value;
+            if (Fact("Speed") is { } speed) properties["speed"] = Number(Regex.Match(speed, @"(\d+) feet").Groups[1].Value);
+            if (Fact("Darkvision") is { } sight) properties["darkvision"] = Number(Regex.Match(sight, @"(\d+) feet").Groups[1].Value);
+            properties["traits"] = traits.Where(t => t.Name is not ("Age" or "Size" or "Speed" or "Darkvision")).Select(object (t) => Trait(t.Name, t.Text)).ToList();
             yield return Entry(type, name, string.Join("\n\n", traits.Select(t => $"**{t.Name}.** {BfrdText.Join(t.Text)}")), properties);
         }
+    }
+
+    /// <summary>A trait; "- **Avian.** …" under it is one of the traits it lets the player choose from.</summary>
+    private static Dictionary<string, object> Trait(string name, List<string> text)
+    {
+        var options = text.Where(t => t.StartsWith("- **", StringComparison.Ordinal)).Select(t => Labelled(t, '.') ?? throw new PdfImportException($"{name}: the option \"{t}\" has no name.")).Select(object (o) => Row(o.Label, o.Text)).ToList();
+        var row = Row(name, BfrdText.Join(options.Count == 0 ? text : text.Where(t => !t.StartsWith("- **", StringComparison.Ordinal)).ToList()));
+        if (options.Count > 0) row["options"] = options;
+        return row;
     }
 
     // ---- Backgrounds and talents ----

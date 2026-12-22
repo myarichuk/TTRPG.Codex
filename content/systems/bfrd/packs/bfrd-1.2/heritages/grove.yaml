@@ -1,0 +1,19 @@
+id: grove
+type: heritage
+name: Grove
+description: >-
+  **Canopy Walker.** You have a climbing speed equal to your walking speed.
+
+
+  **Nature’s Camouflage.** You have advantage on DEX (Stealth) checks made while you are lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena. While in such conditions, you can always attempt to take the Hide action, even if circumstances would not normally allow you to do so.
+
+
+  **Languages.** You know Common and one additional language of your choice. Typical grove heritage characters choose Elvish.
+properties:
+  traits:
+  - name: Canopy Walker
+    description: You have a climbing speed equal to your walking speed.
+  - name: Nature’s Camouflage
+    description: You have advantage on DEX (Stealth) checks made while you are lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena. While in such conditions, you can always attempt to take the Hide action, even if circumstances would not normally allow you to do so.
+  - name: Languages
+    description: You know Common and one additional language of your choice. Typical grove heritage characters choose Elvish.

@@ -42,6 +42,15 @@ subclass:
         uses: { key: tactical-caster, max: proficiencyBonus, recoversOn: [Long Rest] }
 
 lineage:
+  beastkin:
+    rows:
+      Animal Instinct:
+        adds: [{ to: skills, choice: animal-instinct, choose: 1, from: [perception, survival] }]
+      Natural Adaptation:
+        choose: { id: natural-adaptation, count: 1 }
+        options:
+          Sturdy:
+            modifiers: [{ target: armorClass, amount: "13 + mod(dex)", type: base }]
   dwarf:
     hitPointsPerLevel: 1
     rows:
@@ -53,6 +62,16 @@ lineage:
         adds:
           - { to: skills, choice: ambitious-skill, choose: 1 }
           - { to: grantedTalents, choice: ambitious-talent, choose: 1, where: [{ property: category, in: [magic, martial, technical] }] }
+  smallfolk:
+    rows:
+      Grounded:
+        uses: { key: grounded, max: 1, recovers: [{ on: dawn, amount: all }] }
+      Natural Adaptation:
+        choose: { id: natural-adaptation, count: 1 }
+        options:
+          Gnomish:
+            modifiers: [{ target: darkvision, amount: 60, type: base }]
+            adds: [{ to: grantedSpells, entries: [minor-illusion] }]
 
 heritage:
   cosmopolitan:
@@ -63,6 +82,28 @@ heritage:
     rows:
       Homesteader:
         adds: [{ to: skills, choice: homesteader, choose: 1, from: [animal-handling, nature] }]
+  diaspora:
+    rows:
+      Preserved Traditions:
+        adds: [{ to: skills, entries: [history] }]
+  nomadic:
+    rows:
+      Resilient:
+        uses: { key: resilient, max: 1, recoversOn: [Long Rest] }
+      Traveler:
+        adds: [{ to: skills, entries: [survival] }]
+  slayer:
+    rows:
+      Natural Predator:
+        adds: [{ to: skills, entries: [intimidation] }]
+  supplicant:
+    rows:
+      Supplicant:
+        adds: [{ to: skills, choice: supplicant, choose: 1, from: [insight, persuasion] }]
+  wildlands:
+    rows:
+      Shepherd’s Gift:
+        adds: [{ to: skills, entries: [animal-handling] }]
 
 talent:
   arcanist:

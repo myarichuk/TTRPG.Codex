@@ -375,7 +375,7 @@ Left out:
 - Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
 - srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
 
-**Result (step 6, so far).** All 316 spells and all 360 creatures are in.
+**Result (step 6, so far).** All 316 spells, all 360 creatures, the 6 lineages and the 9 heritages are in.
 
 - *The import checks itself.* Every spell is listed under each of its sources on pages 176 to 181, and those lists must agree with the spells read.
   Each creature must account for one row of abilities. The first check found that Aid, the very first spell, had been read as the end of Acid Splash.
@@ -383,7 +383,10 @@ Left out:
 - *Proficiency bonus* comes from the document's table by challenge rating, and the creature's sheet uses it.
 - *Resistances* to "bludgeoning, piercing, and slashing damage from nonmagical attacks" are one item. Cut at the commas, the first held for magic too.
 
-Still to come: the other 14 classes, the other lineages and heritages, equipment, magic items and the rules.
+- *Natural Adaptation* (beastkin and smallfolk) is a choice on the sheet, and Sturdy and Gnomish count. Climbing, swimming and flying speeds, tools and
+  weapon picks, and advantage on particular checks are text.
+
+Still to come: the other 14 classes, equipment, magic items and the rules.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a
