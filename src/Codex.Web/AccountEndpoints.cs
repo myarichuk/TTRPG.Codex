@@ -140,7 +140,7 @@ public static class AccountEndpoints
             var form = await ctx.Request.ReadFormAsync();
 
             // The same count as the sign-in page's: a borrowed open browser is no way round it.
-            var attempt = LoginAttempts.Key(user.Username, ExposurePolicy.ClientKey(ctx.Connection.RemoteIpAddress));
+            var attempt = LoginAttempts.Key(user.Username, ExposurePolicy.ClientKey(ctx));
             if (!attempts.Allows(attempt)) return Results.LocalRedirect("/vault?password=many");
 
             var (result, changed) = await OwnPassword.ChangeAsync(users, user, form["current"], form["new"], form["repeat"]);
