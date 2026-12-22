@@ -1,0 +1,22 @@
+id: ability-and-talent
+type: improvement
+name: Ability and talent
+description: Increase one ability score by 1 and select a talent from the talent list your class names. Ability scores can’t be raised above 20
+  with this feature.
+properties:
+  repeatable: true
+  abilityIncrease: 1
+  abilityIncreaseCap: 20
+  adds:
+  - to: grantedTalents
+    choice: improvement-talent
+    choose: 1
+    where:
+    - property: category
+      containsPropertyOfField:
+        field: class
+        property: talentLists
+        also:
+          field: subclass
+          property: talentLists
+      message: not on your class’s talent list.

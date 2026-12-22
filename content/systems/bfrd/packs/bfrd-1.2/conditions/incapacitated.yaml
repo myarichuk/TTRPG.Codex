@@ -1,0 +1,4 @@
+id: incapacitated
+type: condition
+name: Incapacitated
+description: '- An incapacitated creature can’t take actions, bonus actions, or reactions.'
