@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Reflection;
 using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text;
@@ -65,6 +66,11 @@ public sealed class AppFixture : IAsyncLifetime
         psi.ArgumentList.Add("--project");
         psi.ArgumentList.Add(Path.Combine(repoRoot, "src", "Codex.Web", "Codex.Web.csproj"));
         psi.ArgumentList.Add("--no-launch-profile");
+        // The build this suite was compiled with, as it is. Left to itself, "run" compiles Debug again (CI builds Release), or anything a
+        // commit made mid-run changed, inside the start-up wait below: on a slow runner the first test then failed.
+        psi.ArgumentList.Add("--no-build");
+        psi.ArgumentList.Add("--configuration");
+        psi.ArgumentList.Add(typeof(AppFixture).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration);
         psi.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         psi.Environment["ASPNETCORE_URLS"] = BaseUrl;
         // A folder inside the owned one, so its Keys and RavenServer siblings are swept with it.
