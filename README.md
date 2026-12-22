@@ -50,7 +50,8 @@ AI keys is the `Keys` folder beside `RavenData`: move or back up the two togethe
 again. On first start the server moves data an older build left under `bin/` or `src/Codex.Web/RavenData` into these
 folders. Nothing is fetched from the internet while the app runs.
 
-**Forgotten passwords.** The server admin makes a one-time link on the admin page (the lock beside the account) and sends it to
+**Forgotten passwords.** In the launcher, press **Reset a password** while the server runs, choose the account, and set the new
+password in your browser or copy a link for the player. Without the launcher, the server admin makes a one-time link on the admin page (the lock beside the account) and sends it to
 the player. When it is the admin's own password, stop the server and start it once with the account's name:
 
 ```sh

@@ -149,7 +149,7 @@ Players already bring their own key; this widens what it is for, always built fr
   `ServerSettingsStoreTests` (defaults, the move of an existing server and that it runs once, the list cleaned, the log order, a deleted
   name freed). Mutants caught: no cookie check; anyone creates; suffix match without the dot; the list checked at the first hop only; an
   invite ignored. The E2E fixture seeds an admin, which also makes the test server permissive (`/test/seed/settings` changes it).
-- **Not done**: the launcher's "reset the admin's password" (the server's side is in 17); the admin log shows setting changes in English; an open page shows a new role
+- **Not done**: the launcher's "reset the admin's password" (built in 17); the admin log shows setting changes in English; an open page shows a new role
   only after a reload; deleting an account that is in a campaign.
 
 ## 12. Step 2 as built (2026-11-07)
@@ -350,9 +350,14 @@ Players already bring their own key; this widens what it is for, always built fr
 - **Sessions end**: a reset changes `UserDocument.SignInStamp`, which the cookie carries (`codex:stamp`); `AccountCheck` signs out a
   cookie with another value, and an open page ends within 30 seconds or so. Accounts never reset have no stamp, so nobody is signed
   out by the update. The reset also forgets that address's wrong guesses for the account (`LoginAttempts`).
+- **In the launcher**: "Reset a password", enabled while the server runs, lists the accounts (admins first) and makes a link for the one
+  chosen, to open here or to copy for a player at the address they use. **Decided**: any account, not only the admin's; whoever runs
+  the launcher owns the computer and its database already. It asks over the server's stdin and reads the answer on stdout
+  (`LauncherCommands`), pipes only the launcher holds: no restart, so nobody is disconnected, and nothing new to reach over the
+  network. Answers are kept out of the log.
 - It does not approve or turn on an account, and the admin log has both the making and the use of a link.
 - **Fixed on the way**: the links between sign-in and sign-up seemed stuck until a refresh. Blazor's enhanced navigation merged the next
   page into the open one, which put the loading splash back over it and dropped the theme; `app-startup.js` turns that navigation off.
-- Tests: `PasswordResetTests` (one use, also of several at once; old, replaced and another account's links; sessions),
+- Tests: `LauncherResetTests` (the launcher against a server it starts), `PasswordResetTests` (one use, also of several at once; old, replaced and another account's links; sessions),
   `ServerAccessTests` (the cookie check), `SignInPagesE2ETests` (the links between the pages; a reset from the admin page to sign-in).
-- **Left**: a launcher button for it; changing your own password while signed in. The Russian and Hebrew text wants a reader of each.
+- **Left**: changing your own password while signed in. The Russian and Hebrew text wants a reader of each.

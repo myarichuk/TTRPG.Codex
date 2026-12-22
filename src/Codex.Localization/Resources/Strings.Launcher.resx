@@ -134,4 +134,17 @@
   <data name="Launcher.Server.NoAnswer" xml:space="preserve"><value>The server did not answer in time. See the log for details.</value></data>
   <data name="Launcher.Server.Unexpected" xml:space="preserve"><value>The server stopped unexpectedly. Another program may be using the port. See the log for details.</value></data>
   <data name="Launcher.Server.StartupProblem" xml:space="preserve"><value>The server could not start: {0} See the log for details.</value></data>
+  <data name="Launcher.Reset" xml:space="preserve"><value>Reset a password</value></data>
+  <data name="Launcher.Reset.Title" xml:space="preserve"><value>Reset a password</value></data>
+  <data name="Launcher.Reset.Intro" xml:space="preserve"><value>Choose whose password was forgotten. You get a link that sets a new one: it works once, for 24 hours.</value></data>
+  <data name="Launcher.Reset.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Launcher.Reset.Admin" xml:space="preserve"><value>{0} (admin)</value></data>
+  <data name="Launcher.Reset.Off" xml:space="preserve"><value>{0} (turned off)</value></data>
+  <data name="Launcher.Reset.Open" xml:space="preserve"><value>Set it here</value></data>
+  <data name="Launcher.Reset.Loading" xml:space="preserve"><value>Asking the server…</value></data>
+  <data name="Launcher.Reset.Unchanged" xml:space="preserve"><value>The old password works until a new one is set.</value></data>
+  <data name="Launcher.Reset.Opened" xml:space="preserve"><value>Set the new password on the page that opened in your browser.</value></data>
+  <data name="Launcher.Reset.Copied" xml:space="preserve"><value>Link copied. Send it privately: whoever opens it can set the password.</value></data>
+  <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>There is no account that signs in with a password.</value></data>
+  <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>That did not work. Close this window and try again; the log says more.</value></data>
 </root>

@@ -2,6 +2,7 @@ using Codex.Persistence;
 using Codex.Runtime;
 using Codex.Web;
 using Codex.Web.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace Codex.Tests;
 
@@ -69,6 +70,27 @@ public class PasswordResetTests(RavenDbFixture fixture) : IClassFixture<RavenDbF
         var after = (await PasswordResets.RedeemAsync(users, id, code, "new", Now))!;
         Assert.True(ServerAccess.IsStale(before, after));
         Assert.False(ServerAccess.IsStale(UserPrincipal.For(after), after));
+    }
+
+    [Fact]
+    public async Task TheLauncher_ListsTheAccounts_AndGetsALinkForTheOneItNames()
+    {
+        var memory = new Authentication.MockUserRepository();
+        Task<string?> Ask(string line, bool local = true) => LauncherCommands.AnswerAsync(line, memory,
+            new ConfigurationBuilder().AddInMemoryCollection([new("Authentication:EnableLocalLogin", local.ToString())]).Build());
+        await memory.CreateUserAsync(new UserDocument { Id = "p", Username = "аня", Roles = [UserRoles.Player], Status = AccountStatus.Disabled });
+        await memory.CreateUserAsync(new UserDocument { Id = "a", Username = "zed", Roles = [UserRoles.Player, UserRoles.ServerAdmin] });
+
+        var list = (await Ask("1 list-accounts"))!;
+        Assert.All(list, c => Assert.True(char.IsAscii(c)));
+        Assert.Equal([new("a", "zed", true, false), new("p", "аня", false, true)],
+            System.Text.Json.JsonSerializer.Deserialize<List<Codex.Launcher.LauncherAccount>>(list["CODEX_ANSWER: 1 ".Length..])!);
+
+        Assert.StartsWith("CODEX_ANSWER: 2 /reset-password?user=p&code=", await Ask("2 reset-password p"));
+        Assert.Equal("CODEX_ANSWER: 3 ", await Ask("3 reset-password nobody"));
+        Assert.Equal("CODEX_ANSWER: 4 []", await Ask("4 list-accounts", local: false));
+        Assert.Equal("CODEX_ANSWER: 5 ", await Ask("5 reset-password a", local: false));
+        foreach (var other in new[] { "", "reset-password a", "6 delete a", "7 reset-password" }) Assert.Null(await Ask(other));
     }
 
     [Fact]

@@ -329,14 +329,26 @@ app.Lifetime.ApplicationStarted.Register(() =>
 });
 
 // The tray launcher keeps this process's stdin open and closes it to ask for a clean stop (there is
-// no portable signal for that on Windows). It also stops the server if the launcher itself dies.
+// no portable signal for that on Windows); a line on it is a request (LauncherCommands). It also stops the server if the launcher itself dies.
 if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
 {
     _ = Task.Run(async () =>
     {
         try
         {
-            while (await Console.In.ReadLineAsync() != null) { }
+            while (await Console.In.ReadLineAsync() is { } line)
+            {
+                try
+                {
+                    var answer = await Codex.Web.LauncherCommands.AnswerAsync(line, app.Services.GetRequiredService<IUserRepository>(), app.Configuration);
+                    if (answer != null) Console.Out.WriteLine(answer);
+                }
+                catch (Exception ex)
+                {
+                    // Reading must go on whatever a request does: the end of stdin is what stops the server.
+                    logger.LogError(ex, "The launcher's request failed.");
+                }
+            }
         }
         catch (IOException)
         {
