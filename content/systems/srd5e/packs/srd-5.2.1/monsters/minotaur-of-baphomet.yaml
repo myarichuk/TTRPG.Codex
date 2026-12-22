@@ -33,7 +33,7 @@ description: >-
   **Abyssal Glaive.** Melee Attack Roll: +6, reach 10 ft. Hit: 10 (1d12 + 4) Slashing damage plus 10 (3d6) Necrotic damage.
 
 
-  **Gore.** Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.
+  **Gore (Recharge 5–6).** Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.
 tags:
 - monstrosity
 - large
@@ -54,11 +54,12 @@ properties:
   charisma: 9
   challengeRating: 3
   xp: 700
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 17
   languages: Abyssal
   skills: Perception +7, Survival +7
   actions:
   - name: Abyssal Glaive
     description: 'Melee Attack Roll: +6, reach 10 ft. Hit: 10 (1d12 + 4) Slashing damage plus 10 (3d6) Necrotic damage.'
-  - name: Gore
+  - name: Gore (Recharge 5–6)
     description: 'Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.'

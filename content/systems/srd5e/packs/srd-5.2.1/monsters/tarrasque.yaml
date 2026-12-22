@@ -63,7 +63,7 @@ description: >-
   **Tail.** Melee Attack Roll: +19, reach 30 ft. Hit: 23 (3d8 + 10) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition.
 
 
-  **Thunderous Bellow.** Constitution Saving Throw: DC 27, each creature and each object that isn’t being worn or carried in a 150-foot Cone. Failure: 78 (12d12) Thunder damage, and the target has the Deafened and Frightened conditions until the end of its next turn. Success: Half damage only.
+  **Thunderous Bellow (Recharge 5–6).** Constitution Saving Throw: DC 27, each creature and each object that isn’t being worn or carried in a 150-foot Cone. Failure: 78 (12d12) Thunder damage, and the target has the Deafened and Frightened conditions until the end of its next turn. Success: Half damage only.
 
 
 
@@ -99,6 +99,7 @@ properties:
   charisma: 11
   challengeRating: 30
   xp: 155000
+  proficiencyBonus: 9
   senses: blindsight 120 ft., passive perception 19
   languages: None
   skills: Perception +9
@@ -133,7 +134,7 @@ properties:
     description: 'Melee Attack Roll: +19, reach 15 ft. Hit: 28 (4d8 + 10) Slashing damage.'
   - name: Tail
     description: 'Melee Attack Roll: +19, reach 30 ft. Hit: 23 (3d8 + 10) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition.'
-  - name: Thunderous Bellow
+  - name: Thunderous Bellow (Recharge 5–6)
     description: 'Constitution Saving Throw: DC 27, each creature and each object that isn’t being worn or carried in a 150-foot Cone. Failure: 78 (12d12) Thunder damage, and the target has the Deafened and Frightened conditions until the end of its next turn. Success: Half damage only.'
   bonusActions:
   - name: Swallow

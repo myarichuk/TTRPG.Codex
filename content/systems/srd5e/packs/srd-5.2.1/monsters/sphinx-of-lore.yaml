@@ -49,7 +49,7 @@ description: >-
   **Claw.** Melee Attack Roll: +8, reach 5 ft. Hit: 14 (3d6 + 4) Slashing damage.
 
 
-  **Mind-Rending Roar.** Wisdom Saving Throw: DC 16, each enemy in a 300-foot Emanation originating from the sphinx. Failure: 35 (10d6) Psychic damage, and the target has the Incapacitated condition until the start of the sphinx’s next turn.
+  **Mind-Rending Roar (Recharge 5–6).** Wisdom Saving Throw: DC 16, each enemy in a 300-foot Emanation originating from the sphinx. Failure: 35 (10d6) Psychic damage, and the target has the Incapacitated condition until the start of the sphinx’s next turn.
 
 
   **Spellcasting.** The sphinx casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 16):
@@ -88,6 +88,7 @@ properties:
   charisma: 18
   challengeRating: 11
   xp: 7200
+  proficiencyBonus: 4
   senses: truesight 120 ft., passive perception 18
   languages: Celestial, Common
   skills: Arcana +12, History +12, Perception +8, Religion +12
@@ -108,7 +109,7 @@ properties:
     description: The sphinx makes three Claw attacks.
   - name: Claw
     description: 'Melee Attack Roll: +8, reach 5 ft. Hit: 14 (3d6 + 4) Slashing damage.'
-  - name: Mind-Rending Roar
+  - name: Mind-Rending Roar (Recharge 5–6)
     description: 'Wisdom Saving Throw: DC 16, each enemy in a 300-foot Emanation originating from the sphinx. Failure: 35 (10d6) Psychic damage, and the target has the Incapacitated condition until the start of the sphinx’s next turn.'
   - name: Spellcasting
     description: >-

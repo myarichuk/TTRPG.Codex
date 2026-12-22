@@ -36,7 +36,7 @@ description: >-
   **Fist.** Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage.
 
 
-  **Rock.** Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage.
+  **Rock (Recharge 6).** Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage.
 tags:
 - beast
 - medium
@@ -57,6 +57,7 @@ properties:
   charisma: 7
   challengeRating: 1/2
   xp: 100
+  proficiencyBonus: 2
   senses: passive perception 13
   languages: None
   skills: Athletics +5, Perception +3
@@ -65,5 +66,5 @@ properties:
     description: The ape makes two Fist attacks.
   - name: Fist
     description: 'Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage.'
-  - name: Rock
+  - name: Rock (Recharge 6)
     description: 'Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage.'

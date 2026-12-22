@@ -57,6 +57,7 @@ properties:
   charisma: 8
   challengeRating: 1/8
   xp: 25
+  proficiencyBonus: 2
   senses: passive perception 10
   languages: Common
   gear: Chain Shirt, Spear

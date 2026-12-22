@@ -74,6 +74,7 @@ properties:
   charisma: 11
   challengeRating: 5
   xp: 1800
+  proficiencyBonus: 3
   senses: darkvision 60 ft., tremorsense 60 ft., passive perception 16
   languages: Primordial (Terran)
   skills: Perception +6, Stealth +6

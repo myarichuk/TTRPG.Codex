@@ -119,6 +119,9 @@
   <data name="Actor.Card.Actions" xml:space="preserve"><value>פעולות</value></data>
   <data name="Actor.Card.BonusActions" xml:space="preserve"><value>פעולות נוספות</value></data>
   <data name="Actor.Card.Reactions" xml:space="preserve"><value>תגובות</value></data>
+  <data name="Actor.Card.RollsOf" xml:space="preserve"><value>הטלות של {0}</value></data>
+  <data name="Actor.Card.RollAttack" xml:space="preserve"><value>התקפה &#x200E;{0}&#x200E;</value></data>
+  <data name="Actor.Card.RollRecharge" xml:space="preserve"><value>טעינה מחדש &#x200E;{0}&#x200E;</value></data>
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>פעולות אגדיות</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>זריקות הצלה</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>מיומנויות</value></data>
@@ -350,6 +353,63 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, נקודה {1} מתוך {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>בחירה…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>דף</value></data>
+  <data name="Actor.Build.Open" xml:space="preserve"><value>בניית פעולה</value></data>
+  <data name="Actor.Build.Step" xml:space="preserve"><value>שלב {0} מתוך {1}</value></data>
+  <data name="Actor.Build.Title" xml:space="preserve"><value>מה הפעולה עושה?</value></data>
+  <data name="Actor.Build.Numbers" xml:space="preserve"><value>קביעת המספרים</value></data>
+  <data name="Actor.Build.Finish" xml:space="preserve"><value>בחירת שם</value></data>
+  <data name="Actor.Build.Kind" xml:space="preserve"><value>סוג הפעולה</value></data>
+  <data name="Actor.Build.Kind.Attack" xml:space="preserve"><value>התקפה</value></data>
+  <data name="Actor.Build.Kind.Attack.Hint" xml:space="preserve"><value>מטילים כדי לפגוע במטרה אחת.</value></data>
+  <data name="Actor.Build.Kind.Save" xml:space="preserve"><value>זריקת הצלה</value></data>
+  <data name="Actor.Build.Kind.Save.Hint" xml:space="preserve"><value>המטרות מטילות כדי להתחמק, למשל מנשיפה או ממבט.</value></data>
+  <data name="Actor.Build.Kind.Spell" xml:space="preserve"><value>לחש מהספרייה</value></data>
+  <data name="Actor.Build.Kind.Spell.Hint" xml:space="preserve"><value>ההטלה והנזק נלקחים מהלחש.</value></data>
+  <data name="Actor.Build.Kind.Other" xml:space="preserve"><value>משהו אחר</value></data>
+  <data name="Actor.Build.Kind.Other.Hint" xml:space="preserve"><value>טקסט בלבד, למשל התקפה מרובה או תכונה.</value></data>
+  <data name="Actor.Build.Idea" xml:space="preserve"><value>או תארו אותה, והבינה המלאכותית תמלא את השלבים</value></data>
+  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>הצלפת זנב שמפילה את כל מי שקרוב אל הגלים</value></data>
+  <data name="Actor.Build.Write" xml:space="preserve"><value>מילוי בבינה מלאכותית</value></data>
+  <data name="Actor.Build.Written" xml:space="preserve"><value>מולא בידי בינה מלאכותית. בדקו לפני שמוסיפים.</value></data>
+  <data name="Actor.Build.NothingWritten" xml:space="preserve"><value>הבינה המלאכותית לא החזירה משהו שאפשר להשתמש בו. נסו לתאר את הפעולה במילים אחרות.</value></data>
+  <data name="Actor.Build.Spell" xml:space="preserve"><value>לחש</value></data>
+  <data name="Actor.Build.SpellHint" xml:space="preserve"><value>בחרו לחש כדי למלא את ההטלה והנזק שלו. אפשר לשנות אותם למטה.</value></data>
+  <data name="Actor.Build.Ability" xml:space="preserve"><value>התכונה שבשימוש</value></data>
+  <data name="Actor.Build.Bonus" xml:space="preserve"><value>תוסף התקפה</value></data>
+  <data name="Actor.Build.Reach" xml:space="preserve"><value>קרב מגע או טווח</value></data>
+  <data name="Actor.Build.Melee" xml:space="preserve"><value>קרב מגע</value></data>
+  <data name="Actor.Build.Ranged" xml:space="preserve"><value>טווח</value></data>
+  <data name="Actor.Build.Distance" xml:space="preserve"><value>טווח הגעה או ירי (רגל)</value></data>
+  <data name="Actor.Build.Dc" xml:space="preserve"><value>דרגת קושי להצלה</value></data>
+  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>המטרה מצילה עם</value></data>
+  <data name="Actor.Build.Area" xml:space="preserve"><value>מי מציל</value></data>
+  <data name="Actor.Build.AreaPlaceholder" xml:space="preserve"><value>each creature in a 30-foot Cone</value></data>
+  <data name="Actor.Build.Worked" xml:space="preserve"><value>תוסף ההתקפה או דרגת הקושי מחושבים לפי התכונה ותוסף שליטה של &#x200E;{0}&#x200E;. אפשר להקליד ערך אחר.</value></data>
+  <data name="Actor.Build.Damage" xml:space="preserve"><value>קוביות נזק</value></data>
+  <data name="Actor.Build.DamageType" xml:space="preserve"><value>סוג נזק</value></data>
+  <data name="Actor.Build.Extra" xml:space="preserve"><value>נזק נוסף (לא חובה)</value></data>
+  <data name="Actor.Build.ExtraType" xml:space="preserve"><value>סוג הנזק הנוסף</value></data>
+  <data name="Actor.Build.Half" xml:space="preserve"><value>חצי נזק בהצלחה</value></data>
+  <data name="Actor.Build.Text" xml:space="preserve"><value>מה היא עושה</value></data>
+  <data name="Actor.Build.OnHit" xml:space="preserve"><value>מה עוד קורה בפגיעה</value></data>
+  <data name="Actor.Build.OnFailure" xml:space="preserve"><value>מה עוד קורה בכישלון</value></data>
+  <data name="Actor.Build.EffectPlaceholder" xml:space="preserve"><value>The target has the Prone condition.</value></data>
+  <data name="Actor.Build.Name" xml:space="preserve"><value>שם</value></data>
+  <data name="Actor.Build.Section" xml:space="preserve"><value>לאן להוסיף</value></data>
+  <data name="Actor.Build.Limit" xml:space="preserve"><value>תדירות</value></data>
+  <data name="Actor.Build.AnyTime" xml:space="preserve"><value>בכל עת</value></data>
+  <data name="Actor.Build.PerDay" xml:space="preserve"><value>{0} ביום</value></data>
+  <data name="Actor.Build.Preview" xml:space="preserve"><value>תצוגה מקדימה</value></data>
+  <data name="Actor.Build.Unnamed" xml:space="preserve"><value>פעולה ללא שם</value></data>
+  <data name="Actor.Build.Next" xml:space="preserve"><value>הבא</value></data>
+  <data name="Actor.Build.Add" xml:space="preserve"><value>הוספה לנתוני המשחק</value></data>
+  <data name="Actor.Build.NeedsName" xml:space="preserve"><value>תנו לפעולה שם.</value></data>
+  <data name="Actor.Build.NeedsSpell" xml:space="preserve"><value>בחרו לחש, או חזרו ובחרו סוג אחר.</value></data>
+  <data name="Actor.Build.BadDice" xml:space="preserve"><value>כתבו את הנזק כקוביות, למשל &#x200E;2d6&#x200E; או &#x200E;2d6 + 4&#x200E;.</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>נתוני משחק</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>עריכת נתוני משחק</value></data>
+  <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>סיום</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>השינויים חלים על היצור הזה בלבד; הרשומה בספרייה נשארת כפי שהיא. נקודות חיים, דרגת שריון וערכי תכונות נערכים בלוחות שלהם.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>שם</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>לא נרשמו תכונות, והמערכת "{0}" אינה מגדירה דף.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>מקצועות</value></data>

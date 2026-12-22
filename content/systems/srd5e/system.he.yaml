@@ -293,6 +293,7 @@ entityTypes:
       charisma: { label: כריזמה, category: ציוני תכונות }
       challengeRating: { label: דרגת אתגר, category: פרופיל }
       xp: { label: ניסיון, category: פרופיל }
+      proficiencyBonus: { label: תוסף שליטה, category: פרופיל }
       senses: { label: חושים, category: חושים ומיומנויות }
       languages: { label: שפות, category: חושים ומיומנויות }
       skills: { label: מיומנויות, category: חושים ומיומנויות }

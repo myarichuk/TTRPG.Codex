@@ -62,6 +62,7 @@ properties:
   charisma: 4
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   senses: passive perception 13
   languages: None
   skills: Perception +3

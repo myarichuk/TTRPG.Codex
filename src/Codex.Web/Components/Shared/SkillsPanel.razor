@@ -134,8 +134,8 @@
     // The engine's sum taken apart: what the rank is worth (the rank's own formula, under its name) and the rest, the attribute's modifier.
     private string ScoreSum(SkillScore score)
     {
-        var parts = $"{Abbreviation(score.Attribute)} {Signed(score.Bonus - score.RankBonus - score.Extra)}";
-        if (score.Rank != 0 && score.RankBonus != 0) parts = $"{parts} {score.RankLabel} {Signed(score.RankBonus)}";
+        var parts = score.Printed ? $"{L["Actor.Sheet.MethodPrinted"]} {Signed(score.Bonus - score.Extra)}" : $"{Abbreviation(score.Attribute)} {Signed(score.Bonus - score.RankBonus - score.Extra)}";
+        if (!score.Printed && score.Rank != 0 && score.RankBonus != 0) parts = $"{parts} {score.RankLabel} {Signed(score.RankBonus)}";
         // What features add through the roll targets is its own part, so the sum still adds up to the number beside it.
         return score.Extra == 0 ? parts : $"{parts} {L["Actor.Skills.SumFeatures"]} {Signed(score.Extra)}";
     }

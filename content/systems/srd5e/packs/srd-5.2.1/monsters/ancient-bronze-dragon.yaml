@@ -49,7 +49,7 @@ description: >-
   **Rend.** Melee Attack Roll: +16, reach 15 ft. Hit: 18 (2d8 + 9) Slashing damage plus 9 (2d8) Lightning damage.
 
 
-  **Lightning Breath.** Dexterity Saving Throw: DC 23, each creature in a 120-foot-long, 10-foot-wide Line. Failure: 82 (15d10) Lightning damage. Success: Half damage.
+  **Lightning Breath (Recharge 5–6).** Dexterity Saving Throw: DC 23, each creature in a 120-foot-long, 10-foot-wide Line. Failure: 82 (15d10) Lightning damage. Success: Half damage.
 
 
   **Repulsion Breath.** Strength Saving Throw: DC 23, each creature in a 30-foot Cone. Failure: The target is pushed up to 60 feet straight away from the dragon and has the Prone condition.
@@ -94,6 +94,7 @@ properties:
   charisma: 25
   challengeRating: 22
   xp: 41000
+  proficiencyBonus: 7
   senses: darkvision 120 ft., blindsight 60 ft., passive perception 27
   languages: Common, Draconic
   skills: Insight +10, Perception +17, Stealth +7
@@ -110,7 +111,7 @@ properties:
     description: The dragon makes three Rend attacks. It can replace one attack with a use of (A) Repulsion Breath or (B) Spellcasting to cast Guiding Bolt (level 2 version).
   - name: Rend
     description: 'Melee Attack Roll: +16, reach 15 ft. Hit: 18 (2d8 + 9) Slashing damage plus 9 (2d8) Lightning damage.'
-  - name: Lightning Breath
+  - name: Lightning Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 23, each creature in a 120-foot-long, 10-foot-wide Line. Failure: 82 (15d10) Lightning damage. Success: Half damage.'
   - name: Repulsion Breath
     description: 'Strength Saving Throw: DC 23, each creature in a 30-foot Cone. Failure: The target is pushed up to 60 feet straight away from the dragon and has the Prone condition.'

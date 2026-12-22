@@ -56,6 +56,7 @@ properties:
   charisma: 3
   challengeRating: 1/4
   xp: 50
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 9
   languages: Abyssal; telepathy 60 ft. (works only with creatures that understand Abyssal)
   resistances:

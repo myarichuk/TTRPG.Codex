@@ -331,6 +331,11 @@ else
                 @Section(section)
             }
 
+            @if (ActiveTab == "stat-block" && Creature is { } creatureType)
+            {
+                <CreatureStatBlock OnRoll="RollActionAsync" Campaign="campaign" Access="access" UserId="@currentUserId" Definition="system!" Type="creatureType" Name="@editName" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
+            }
+
             @if (ActiveTab == "history")
             {
             <section class="panel" aria-labelledby="bio-heading">
@@ -584,9 +589,9 @@ else
         "attributes" => system != null && system.Attributes.Count > 0 && (system.SheetKinds.Count == 0 || Rules != null),
         "skills" => Rules?.Skills != null && evaluation is { Skills.Count: > 0 },
         "fields" => true,
-        "classes" => Rules?.Multiclass != null && evaluation != null,
+        "classes" => Creature == null && Rules?.Multiclass != null && evaluation != null,
         "library" => linkedEntries.Count > 0 || actor is { Carried.Count: > 0 },
-        "picks" => Rules != null && Rules.Lists.Count > 0,
+        "picks" => Rules != null && Rules.Lists.Count > 0 && (Creature == null || Rules.Lists.Any(l => YamlValues.GetStrings(editSheet, l.Key).Count > 0)),
         "inventory" => Rules?.Inventory != null,
         "hit-points" => system?.PrimaryResource != null,
         "armor-class" => Rules?.ArmorClass != null,
@@ -952,6 +957,8 @@ else
         get
         {
             var tabs = Layout.Where(s => !s.Aside && Shows(s)).Select(s => (s.Section, SectionLabel(s), s.Icon ?? "file-text")).ToList();
+            // The GM's: players who know a creature do not read its stat block.
+            if (Creature != null && access?.IsDm == true) tabs.Insert(0, ("stat-block", L["Actor.Sheet.StatBlock"], "skull"));
             tabs.Add(("history", L["Actor.Sheet.History"], "feather"));
             if (said.Count > 0) tabs.Add(("said", L["Actor.Sheet.Said"], "message-square-quote"));
             if (MentionCount > 0) tabs.Add(("mentioned", L["Actor.Sheet.InNotes"], "notebook-pen"));
@@ -999,6 +1006,11 @@ else
         {
             yield return L["Actor.Sheet.Level", CurrentLevel];
         }
+        else if (Creature is { } creature && creature.SummaryFields.FirstOrDefault() is { } summary && creature.Fields.FirstOrDefault(f => f.Key == summary) is { } field
+                 && YamlValues.GetString(editSheet, summary) is { Length: > 0 } said)
+        {
+            yield return $"{field.Label} {said}";
+        }
     }
 
     /// <summary>The derived numbers (initiative, proficiency bonus) and speed, for the plate's stat strip.</summary>
@@ -1029,8 +1041,19 @@ else
     }
 
     /// <summary>Hidden fields, plus maximum hit points while the rules work them out (typing there would be overwritten).</summary>
-    private IReadOnlySet<string> HiddenNow =>
-        Rules?.HitPoints is { } hp && evaluation?.HitPoints is { Active: true } ? new HashSet<string>(hiddenKeys, StringComparer.OrdinalIgnoreCase) { hp.Key } : hiddenKeys;
+    private IReadOnlySet<string> HiddenNow
+    {
+        get
+        {
+            // A creature has no class, background or level: its own fields are in its stat block, and what is left here is its name, hit points and notes.
+            var hidden = Creature == null ? hiddenKeys
+                : hiddenKeys.Concat(system!.ActorFields.Where(f => f.Type != FieldType.LongText).Select(f => f.Key)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return Rules?.HitPoints is { } hp && evaluation?.HitPoints is { Active: true } ? new HashSet<string>(hidden, StringComparer.OrdinalIgnoreCase) { hp.Key } : hidden;
+        }
+    }
+
+    /// <summary>The creature type this sheet is a stat block of (a creature from the Library, named or not); null for a character's.</summary>
+    private ContentTypeDefinition? Creature => actor is { Hazard: null } ? CreatureSheets.TypeOf(system, editSheet) : null;
 
     private ConfirmDialog leaveConfirm = null!;
 
@@ -1056,7 +1079,7 @@ else
     private static string FormatSigned(object value) => Bidi.Ltr(value is long l && l >= 0 ? "+" + l : value.ToString() ?? string.Empty);
     // The field the system says holds the character's level (FieldRoles); without one there is no level up.
     private string? LevelField => system?.FieldRoles.Level;
-    private bool HasLevel => LevelField != null && schema?.Fields.Any(f => f.Key == LevelField) == true;
+    private bool HasLevel => Creature == null && LevelField != null && schema?.Fields.Any(f => f.Key == LevelField) == true;
     private int CurrentLevel => LevelField == null ? 1 : YamlValues.GetInt(editSheet, LevelField) ?? 1;
 
     // The system's top level (the level field's max, 20 in the SRD): past it the tables have no row, so there is no level up (R7).

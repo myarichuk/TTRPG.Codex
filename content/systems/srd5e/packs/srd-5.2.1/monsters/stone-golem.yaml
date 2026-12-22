@@ -51,7 +51,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Slow.** The golem casts the Slow spell, requiring no spell components and using Constitution as the spellcasting ability (spell save DC 17).
+  **Slow (Recharge 5–6).** The golem casts the Slow spell, requiring no spell components and using Constitution as the spellcasting ability (spell save DC 17).
 tags:
 - construct
 - large
@@ -72,6 +72,7 @@ properties:
   charisma: 1
   challengeRating: 10
   xp: 5900
+  proficiencyBonus: 4
   senses: darkvision 120 ft., passive perception 10
   languages: Understands Common plus two other languages but can’t speak
   immunities:
@@ -96,5 +97,5 @@ properties:
   - name: Force Bolt
     description: 'Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.'
   bonusActions:
-  - name: Slow
+  - name: Slow (Recharge 5–6)
     description: The golem casts the Slow spell, requiring no spell components and using Constitution as the spellcasting ability (spell save DC 17).

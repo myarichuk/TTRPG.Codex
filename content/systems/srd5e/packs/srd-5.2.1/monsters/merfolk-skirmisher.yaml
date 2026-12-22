@@ -55,6 +55,7 @@ properties:
   charisma: 12
   challengeRating: 1/8
   xp: 25
+  proficiencyBonus: 2
   senses: passive perception 12
   languages: Common, Primordial (Aquan)
   traits:

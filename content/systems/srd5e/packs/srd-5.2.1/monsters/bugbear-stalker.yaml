@@ -73,6 +73,7 @@ properties:
   charisma: 11
   challengeRating: 3
   xp: 700
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 11
   languages: Common, Goblin
   skills: Stealth +6, Survival +3

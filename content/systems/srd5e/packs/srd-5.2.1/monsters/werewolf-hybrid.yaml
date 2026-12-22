@@ -74,6 +74,7 @@ properties:
   charisma: 10
   challengeRating: 3
   xp: 700
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 14
   languages: Common (can’t speak in wolf form)
   skills: Perception +4, Stealth +4

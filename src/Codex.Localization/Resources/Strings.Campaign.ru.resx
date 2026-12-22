@@ -136,6 +136,9 @@
   <data name="Campaign.Library.CloneTitle" xml:space="preserve"><value>Начать собственный вариант с этими полями</value></data>
   <data name="Campaign.Library.HomebrewCopy" xml:space="preserve"><value>Копия среди собственных материалов</value></data>
   <data name="Campaign.Library.AddToCast" xml:space="preserve"><value>Добавить в состав</value></data>
+  <data name="Campaign.Library.AddNamed" xml:space="preserve"><value>Добавить как именного НПС</value></data>
+  <data name="Campaign.Library.AddNamed.Title" xml:space="preserve"><value>Создать уникального персонажа с характеристиками: {0}</value></data>
+  <data name="Campaign.Library.AddNamed.Hint" xml:space="preserve"><value>Играет как {0}, но это отдельный персонаж. Он попадёт в состав скрытым от игроков, затем откроется его лист.</value></data>
   <data name="Campaign.Library.InNotes" xml:space="preserve"><value>В заметках</value></data>
   <data name="Campaign.Library.Import.Title" xml:space="preserve"><value>Импорт собственного контента</value></data>
   <data name="Campaign.Library.Import.NoSource" xml:space="preserve"><value>Вы пока не ведёте другую кампанию по этой системе. Собственный контент можно импортировать из любой кампании, где вы мастер и система игры совпадает.</value></data>

@@ -40,7 +40,7 @@ description: >-
   **Rend.** Melee Attack Roll: +9, reach 10 ft. Hit: 12 (2d6 + 5) Slashing damage plus 5 (1d10) Lightning damage.
 
 
-  **Lightning Breath.** Dexterity Saving Throw: DC 16, each creature in a 60-foot-long, 5-footwide Line. Failure: 55 (10d10) Lightning damage. Success: Half damage.
+  **Lightning Breath (Recharge 5–6).** Dexterity Saving Throw: DC 16, each creature in a 60-foot-long, 5-footwide Line. Failure: 55 (10d10) Lightning damage. Success: Half damage.
 tags:
 - dragon
 - large
@@ -61,6 +61,7 @@ properties:
   charisma: 17
   challengeRating: 9
   xp: 5000
+  proficiencyBonus: 4
   senses: darkvision 120 ft., blindsight 30 ft., passive perception 19
   languages: Common, Draconic
   skills: Perception +9, Stealth +4
@@ -72,5 +73,5 @@ properties:
     description: The dragon makes three Rend attacks.
   - name: Rend
     description: 'Melee Attack Roll: +9, reach 10 ft. Hit: 12 (2d6 + 5) Slashing damage plus 5 (1d10) Lightning damage.'
-  - name: Lightning Breath
+  - name: Lightning Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 16, each creature in a 60-foot-long, 5-footwide Line. Failure: 55 (10d10) Lightning damage. Success: Half damage.'

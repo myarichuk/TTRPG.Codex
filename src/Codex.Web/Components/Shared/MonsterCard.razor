@@ -1,5 +1,7 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Rules.Components
+@using Codex.Rules.Systems
 
 @* A creature as a stat block: type line, a red rule, the three vitals, the six scores, then
    banded Traits / Actions / Reactions. Needs the structured properties; see CanShow. *@
@@ -47,6 +49,17 @@
                 <div class="ref-row">
                     <strong>@RefCard.Cell(row, "name").</strong>
                     @((MarkupString)TextFormatting.Inline(RefCard.Cell(row, "description") ?? string.Empty))
+                    @if (OnRoll.HasDelegate && PrintedRolls.Read(RefCard.Cell(row, "name"), RefCard.Cell(row, "description")) is { Count: > 0 } rolls)
+                    {
+                        var name = PrintedRolls.ShortName(RefCard.Cell(row, "name") ?? string.Empty);
+                        <div class="ref-rolls" role="group" aria-label="@L["Actor.Card.RollsOf", name]" data-testid="ref-rolls">
+                            @foreach (var roll in rolls)
+                            {
+                                var shown = Shown(roll);
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" aria-label="@($"{name}: {shown}")" OnClick="() => OnRoll.InvokeAsync(Ask(name, roll))">@shown</CodexButton>
+                            }
+                        </div>
+                    }
                 </div>
             }
         </section>
@@ -55,6 +68,23 @@
 
 @code {
     [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
+
+    /// <summary>Set where a roll has somewhere to go (the table, the sheet): each action then has a button for every roll its text prints.</summary>
+    [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
+
+    private string Shown(PrintedRoll roll) => roll.Kind switch
+    {
+        PrintedRollKind.Attack => L["Actor.Card.RollAttack", roll.Bonus!.Value.ToString("+0;-0;+0", System.Globalization.CultureInfo.InvariantCulture)],
+        PrintedRollKind.Recharge => L["Actor.Card.RollRecharge", roll.Detail!],
+        _ => roll.Detail == null ? roll.Dice! : $"{roll.Dice} {roll.Detail}"
+    };
+
+    private ActionRoll Ask(string name, PrintedRoll roll) => roll.Kind switch
+    {
+        PrintedRollKind.Attack => new ActionRoll(L["Actor.Actions.RollAttack", name], roll.Bonus, null, RollKind.WeaponAttack),
+        PrintedRollKind.Recharge => new ActionRoll($"{name}: {Shown(roll)}", null, roll.Dice),
+        _ => new ActionRoll(roll.Detail == null ? name : L["Actor.Actions.RollDamage", name, roll.Detail], null, roll.Dice, RollKind.Damage)
+    };
 
     private (string Label, string Key)[] Abilities => new[]
     {
@@ -77,10 +107,10 @@
     {
         "savingThrows" => L["Actor.Card.SavingThrows"],
         "skills" => L["Actor.Card.Skills"],
-        "damageVulnerabilities" => L["Actor.Card.DamageVulnerabilities"],
-        "damageResistances" => L["Actor.Card.DamageResistances"],
-        "damageImmunities" => L["Actor.Card.DamageImmunities"],
-        "conditionImmunities" => L["Actor.Card.ConditionImmunities"],
+        "vulnerabilities" => L["Actor.Card.DamageVulnerabilities"],
+        "resistances" => L["Actor.Card.DamageResistances"],
+        // Damage types and conditions in one list, as the pack has them.
+        "immunities" => L["Actor.Creature.Immunities"],
         "senses" => L["Actor.Card.Senses"],
         _ => L["Actor.Card.Languages"]
     };
@@ -105,9 +135,9 @@
     {
         get
         {
-            foreach (var key in new[] { "savingThrows", "skills", "damageVulnerabilities", "damageResistances", "damageImmunities", "conditionImmunities", "senses", "languages" })
+            foreach (var key in new[] { "savingThrows", "skills", "vulnerabilities", "resistances", "immunities", "senses", "languages" })
             {
-                if (RefCard.Text(Entry, key) is { } text) yield return (FactLabel(key), text);
+                if ((RefCard.Text(Entry, key) ?? string.Join(", ", RefCard.List(Entry, key))) is { Length: > 0 } text) yield return (FactLabel(key), text);
             }
 
             if (RefCard.Text(Entry, "challengeRating") is { } cr)

@@ -60,6 +60,7 @@ properties:
   charisma: 11
   challengeRating: 1/4
   xp: 50
+  proficiencyBonus: 2
   senses: passive perception 13
   languages: Common, Elvish, Sylvan
   skills: Perception +3, Stealth +8

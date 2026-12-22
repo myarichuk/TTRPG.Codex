@@ -63,6 +63,7 @@ properties:
   charisma: 10
   challengeRating: 1/4
   xp: 50
+  proficiencyBonus: 2
   senses: darkvision 60 ft., blindsight 10 ft., passive perception 15
   languages: Understands Common and Draconic but can’t speak
   skills: Perception +5, Stealth +4
