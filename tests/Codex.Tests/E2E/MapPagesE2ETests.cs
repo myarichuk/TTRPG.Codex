@@ -139,6 +139,8 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await viewport.DblClickAsync(new() { Position = new() { X = box.Width / 2, Y = box.Height / 2 + 50 } });
         await Assertions.Expect(dm.GetByTestId("map-placing")).ToHaveCountAsync(0);
         await Assertions.Expect(dm.GetByTestId("map-marker")).ToHaveCountAsync(2);
+        // The focus reaches the tower's row only once the move is saved and read back; revealing the mill before that would lose the focus to it.
+        await Assertions.Expect(towerName).ToBeFocusedAsync();
 
         // Reveal the mill from the map's own panel; its row keeps the focus.
         await dm.GetByTestId("map-on-row").Filter(new() { HasText = "Old Mill" }).GetByTestId("map-reveal").ClickAsync();
@@ -201,6 +203,8 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("map-on-row").Filter(new() { HasText = "Watchtower" }).Locator(".map-row-name").ClickAsync();
         await dm.GetByTestId("map-details").GetByRole(AriaRole.Button, new() { Name = "Add a map of Watchtower" }).ClickAsync();
         await dm.WaitForURLAsync(url => !url.EndsWith(mapUrl) && url.Contains("/world/map/"));
+        // The address changes before the page does, and the map being left has a picture field too: wait for the new map's.
+        await Assertions.Expect(dm.GetByTestId("map-no-picture")).ToBeVisibleAsync();
         await dm.GetByTestId("map-file").SetInputFilesAsync(new FilePayload { Name = "tower.png", MimeType = "image/png", Buffer = Picture() });
         await Assertions.Expect(dm.GetByTestId("map-image")).ToBeVisibleAsync();
         await dm.GetByTestId("map-toggle-shown").ClickAsync();

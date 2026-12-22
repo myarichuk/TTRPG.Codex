@@ -100,12 +100,12 @@ public class V2ThroughTheServiceTests
 
     /// <summary>The reviewer's pathological campaign: a 401-word title of alternating "Bo Ka", and 500 pages of 2000 alternating words, so the
     /// plain-text mention scan walks hundreds of trie steps at every position.</summary>
-    private static List<WikiPageDocument> Pathological()
+    private static List<WikiPageDocument> Pathological(int count = 500)
     {
         var title = string.Join(' ', Enumerable.Range(0, 400).Select(i => i % 2 == 0 ? "Bo" : "Ka")) + " End";
         var body = string.Join(' ', Enumerable.Range(0, 2000).Select(i => i % 2 == 0 ? "Bo" : "Ka"));
         var pages = new List<WikiPageDocument> { Page("wikipages/0-A", title, "x") };
-        for (var p = 1; p <= 500; p++) pages.Add(Page($"wikipages/{p}-A", "Page " + p, body));
+        for (var p = 1; p <= count; p++) pages.Add(Page($"wikipages/{p}-A", "Page " + p, body));
         return pages;
     }
 
@@ -114,11 +114,12 @@ public class V2ThroughTheServiceTests
     [Fact]
     public async Task ThePathologicalCampaign_StaysWithinTheBudget_ThenIsSkippedAtOnce_UntilTheBackoffEnds_WhileListIssuesStillRunsInFull()
     {
-        var pages = Pathological();
+        // Many times the budget's worth of scanning: the budget is a real timer, which a busy computer fires late, and 500 pages (some 60 ms) could be
+        // done before it did.
+        var pages = Pathological(10_000);
         var saving = WorldBuilderTests.ServiceWithPages(pages);
         var clock = new HandClock();
         saving.Service.Clock = clock;
-        // 20 ms: the scan is linear now (about 60 ms for this campaign in Release), so the budget must be well under it for the note to give up.
         saving.Service.IssueSummaryBudget = TimeSpan.FromMilliseconds(20);
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -172,7 +173,7 @@ public class V2ThroughTheServiceTests
     {
         // The full run of the campaign the note gave up on: it completes, however long the scan takes.
         var saving = WorldBuilderTests.ServiceWithPages(Pathological());
-        saving.Service.IssueSummaryBudget = TimeSpan.FromMilliseconds(1);
+        saving.Service.IssueSummaryBudget = TimeSpan.Zero;
         Assert.Null(await saving.Service.IssueSummaryAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm));
         Assert.NotNull(await saving.Service.OpenIssuesAsync(WorldBuilderTests.Campaign, WorldBuilderTests.Dm));
     }
