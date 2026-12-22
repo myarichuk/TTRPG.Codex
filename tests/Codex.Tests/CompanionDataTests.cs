@@ -558,7 +558,7 @@ public class CompanionDataTests : IAsyncLifetime
         // A character saved with no kind key is the system's first kind, so it gets the same sheet.
         foreach (var sheet in new[] { new Dictionary<string, object> { ["kind"] = "character" }, new Dictionary<string, object>() })
         {
-            var widgets = Assert.Single(SheetLayout.For(_system, sheet)).Widgets;
+            var widgets = Assert.Single(SheetLayout.For(_system, sheet), s => s.Section == SheetLayout.GenericSection).Widgets;
             Assert.Equal("members", widgets[^1].Widget);
             Assert.Equal(1, widgets.Count(w => w.Widget == "members"));
         }

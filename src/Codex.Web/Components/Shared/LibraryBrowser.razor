@@ -36,8 +36,8 @@
     }
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-5">
+<div class="row g-3 library-split">
+    <div class="col-lg-5 library-list-col">
         @if (loading)
         {
             <LoadingSkeleton />
@@ -147,6 +147,9 @@
     [Parameter] public string? RouteType { get; set; }
     [Parameter] public string? RouteId { get; set; }
 
+    /// <summary>The address names the campaign's own entry, not the pack's of the same id (<see cref="LibraryLinks.HomebrewFlag"/>).</summary>
+    [Parameter] public bool RouteHomebrew { get; set; }
+
     [Parameter] public RenderFragment<LibraryItem>? DetailActions { get; set; }
     /// <summary>When set, shown in the detail pane instead of the selected entry (the homebrew editor).</summary>
     /// <summary>The art slot for the selected entry (campaign Library only).</summary>
@@ -180,13 +183,19 @@
     private bool loading = true;
     private int lastVersion = -1;
     private string? lastRouteKey;
+    // What the list on screen was loaded for: opening or closing an entry leaves it as it is, with every row "Show more" added.
+    private string? listKey;
+    // The entry on show was opened from this list, which stays where it was scrolled (not a link from another page, which starts at the top).
+    private bool openedFromList;
     private CancellationTokenSource? debounce;
+
+    private string ListKey => $"{EffectiveSystemId}|{Version}|{selectedType}|{query}";
 
     private string EffectiveSystemId => Campaign?.SystemId ?? SystemId ?? string.Empty;
 
     protected override async Task OnParametersSetAsync()
     {
-        var routeKey = $"{EffectiveSystemId}|{RouteType}|{RouteId}|{Version}";
+        var routeKey = $"{EffectiveSystemId}|{RouteType}|{RouteId}|{RouteHomebrew}|{Version}";
         if (routeKey == lastRouteKey && Version == lastVersion)
         {
             return;
@@ -197,9 +206,16 @@
         // The search is in the address (U7), so Back, a reload or a shared link find the same list.
         query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue("q", out var q) ? q.ToString() : string.Empty;
 
-        types = await LoadTypesAsync();
-        selectedType = RouteType != null && types.Any(t => t.Type == RouteType) ? RouteType : (RouteType == null ? selectedType : null);
-        await SearchAsync();
+        openedFromList = RouteId != null && listKey != null;
+        if (!openedFromList || listKey != ListKey)
+        {
+            types = await LoadTypesAsync();
+            // The filter is the list's, not the open entry's: an entry opened from All, or from inside another entry, leaves the list alone.
+            // An address that opens the Library at an entry shows that entry's kind.
+            var filter = openedFromList ? selectedType : RouteType;
+            selectedType = types.Any(t => t.Type == filter) ? filter : null;
+            if (listKey != ListKey) await SearchAsync();
+        }
 
         selected = null;
         if (RouteType != null && RouteId != null)
@@ -242,7 +258,8 @@
         if (key == focusedKey) return;
         var closed = key == null;
         focusedKey = key;
-        await JS.InvokeVoidAsync(closed ? "codex.sheetClosed" : "codex.focusSheet", detailId);
+        if (closed) await JS.InvokeVoidAsync("codex.sheetClosed");
+        else await JS.InvokeVoidAsync("codex.focusSheet", detailId, openedFromList);
     }
 
     private async Task<List<ContentTypeDefinition>> LoadTypesAsync()
@@ -267,6 +284,7 @@
     {
         loading = true;
         shown = PageSize;
+        listKey = ListKey;
         try
         {
             if (Campaign != null && Access != null)
@@ -286,12 +304,6 @@
             {
                 results = results.Where(r => !r.Entry.Type.Equals("rule", StringComparison.OrdinalIgnoreCase)).ToList();
             }
-
-            if (Access is { IsDm: false })
-            {
-                var hidden = types.Where(t => !t.PlayerFacing).Select(t => t.Type).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                results = results.Where(r => !hidden.Contains(r.Entry.Type)).ToList();
-            }
         }
         finally
         {
@@ -303,7 +315,9 @@
     {
         if (Campaign != null && Access != null)
         {
-            return await Library.GetAsync(Campaign, Access, type, id, L.Culture.Name);
+            return RouteHomebrew
+                ? await Library.GetAsync(Campaign, Access, type, id, isHomebrew: true, L.Culture.Name)
+                : await Library.GetAsync(Campaign, Access, type, id, L.Culture.Name);
         }
 
         var entry = Registry.GetEntry(EffectiveSystemId, type, id);
@@ -333,7 +347,7 @@
             return;
         }
 
-        Nav.NavigateTo(WithQuery(startPath), replace: true);
+        Nav.NavigateTo(WithQuery(RouteHomebrew && RouteId != null ? $"{startPath}?{LibraryLinks.HomebrewFlag}=1" : startPath), replace: true);
         StateHasChanged();
     }
 
@@ -355,11 +369,11 @@
         Nav.NavigateTo(WithQuery(BasePath + (type != null ? "/" + type : string.Empty)), replace: true);
     }
 
-    private string WithQuery(string path) => string.IsNullOrWhiteSpace(query) ? path : $"{path}?q={Uri.EscapeDataString(query)}";
+    private string WithQuery(string path) => string.IsNullOrWhiteSpace(query) ? path : $"{path}{(path.Contains('?') ? '&' : '?')}q={Uri.EscapeDataString(query)}";
 
     private string CloseHref => WithQuery(BasePath + (selectedType != null ? "/" + selectedType : string.Empty));
 
-    private string LinkTo(LibraryItem item) => WithQuery($"{BasePath}/{item.Entry.Type}/{Uri.EscapeDataString(item.Entry.Id)}");
+    private string LinkTo(LibraryItem item) => WithQuery(LibraryLinks.To(BasePath, item.Entry.Type, item.Entry.Id, item.IsHomebrew));
 
     private ContentTypeDefinition? TypeDefinition(string type) =>
         types.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase));

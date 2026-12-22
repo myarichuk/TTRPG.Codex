@@ -85,15 +85,9 @@ public partial class ActorSheet
         var keys = editSheet.Keys.ToList();
         var atTable = actor == null ? null : live.Snapshot.Actor(actor.Id);
         var was = keys.ToDictionary(k => k, k => atTable?.Pool(k), StringComparer.Ordinal);
-        try
-        {
-            await live.EnqueueAsync(command);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)
-        {
-            flash = Flash.Error(L["Combat.CommandFailed"]);
-            return;
-        }
+        var (done, problem) = await live.TrySendAsync(command, L, Logger);
+        if (problem != null) flash = problem;
+        if (!done) return;
 
         if (actor != null && live.Snapshot.Actor(actor.Id) is { } state)
         {
@@ -107,7 +101,7 @@ public partial class ActorSheet
         }
 
         OfferChoicesAfter(moment);
-        SayMoment(moment, before);
+        if (problem == null) SayMoment(moment, before);
         Reevaluate();
     }
 

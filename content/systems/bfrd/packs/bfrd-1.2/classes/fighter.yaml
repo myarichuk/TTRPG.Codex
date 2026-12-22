@@ -1,0 +1,188 @@
+id: fighter
+type: class
+name: Fighter
+description: |-
+  **Hit Dice:** 1d10 per fighter level
+
+  **Saves:** STR, CON
+
+  **Skills:** Choose two from Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Perception, and Survival
+
+  **Armor:** All armor and shields
+
+  **Weapons:** Simple weapons, martial weapons
+properties:
+  hitDie: d10
+  savingThrows:
+  - STR
+  - CON
+  armorProficiencies:
+  - All armor
+  - Shields
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons
+  skillChoices: Choose two from Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Perception, and Survival
+  startingEquipment: |-
+    - (a) chain mail or (b) leather armor, longbow, and 20 arrows
+    - (a) a martial weapon and a shield or (b) two martial weapons
+    - (a) a light crossbow and 20 bolts or (b) two handaxes
+    - (a) a dungeoneer’s pack or (b) an explorer’s pack
+  multiclassPrerequisites:
+  - STR 13+
+  - DEX 13+
+  multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons
+  casterType: none
+  talentLists:
+  - martial
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 2
+    from:
+    - acrobatics
+    - animal-handling
+    - athletics
+    - history
+    - insight
+    - intimidation
+    - perception
+    - survival
+  features:
+  - name: Last Stand
+    level: 1
+    description: When you take damage that would reduce your hit points to less than half your hit point maximum (rounded down), you can use your
+      reaction to spend hit dice, up to a number equal to your PB. Immediately roll those hit dice. You regain hit points equal to the sum of
+      all dice rolled + your CON modifier.
+  - name: Martial Action
+    level: 1
+    description: |-
+      Your tactical expertise allows you to act quickly on the battlefield. You can take a bonus action on each of your turns in combat to perform a weapon option or one of the martial actions granted by this feature.
+
+      Choose one of the following martial actions that you know.
+
+      **Aim**
+
+      Requires Wielding a Ranged or Thrown Weapon As a bonus action, you take the time to increase the effectiveness of your next ranged weapon attack. Select one target you can see. If you make a ranged weapon attack against that target before the end of your turn, double your PB for the first attack roll.
+
+      **Guard**
+
+      **Requires Wielding a Shield**
+
+      As a bonus action, you raise your shield to intercept incoming attacks. Select one enemy creature within 5 feet of you. That creature has disadvantage on the first attack roll it makes against you or an ally within 5 feet of you before the start of your next turn.
+
+      **Quick Strike**
+
+      **Requires Wielding Two Light Weapons**
+
+      After you take the Attack action on your turn and attack with a Light melee weapon that you’re holding in one hand, you can use a bonus action to make two attacks with a different Light melee weapon that you’re holding in the other hand—instead of the one attack typically granted by two-weapon fighting. Don’t add your ability modifier to the damage of these additional attacks unless the modifier is negative.
+
+      **Wind Up**
+
+      Requires Wielding a Heavy or a Versatile Melee Weapon with Both Hands As a bonus action, you ready a powerful attack against a nearby target. Select one target you can see within 10 feet of you. If you hit that target with a melee weapon attack before the end of your turn, the first such attack deals extra damage equal to your PB (of the same damage type as the weapon).
+  - name: Action Surge
+    level: 2
+    description: |-
+      When the need is great, you push your body to its absolute limit. On your turn, you can activate this feature to gain another action—in addition to the action and possible bonus action you regularly get on your turn.
+
+      Once you use this feature, you must complete a short or long rest before you can use it again. Starting at 13th level, you can use it twice before a rest but only once on the same turn. At 18th level, you can use it three times before a rest but only once on the same turn
+    uses:
+      key: action-surge
+      max: 'classLevel >= 18 ? 3 : classLevel >= 13 ? 2 : 1'
+      recoversOn:
+      - Short Rest
+      - Long Rest
+  - name: Fighter Subclass
+    level: 3
+    description: Choose a subclass that reflects your role in battle, either Spell Blade or Weapon Master (detailed at the end of this class).
+      Your choice grants you features at 3rd, 7th, 11th, and 15th level.
+  - name: Improvement
+    level: 4
+    description: |-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+      - Increase a single ability score by 2.
+      - Increase two different ability scores by 1 each.
+      - Increase one ability score by 1 and select a talent from the martial talents list.
+  - name: Multiattack (2/Attack Action)
+    level: 5
+    description: Your physical prowess has grown. On your turn, you can make two attacks when you take the Attack action. Starting at 9th level,
+      you can make three attacks when you take the Attack action. At 17th level, you can make four.
+    modifiers:
+    - target: attacks
+      amount: 2
+      type: base
+  - name: Multiattack (3/Attack Action)
+    level: 9
+    description: See Multiattack (2/Attack Action).
+    modifiers:
+    - target: attacks
+      amount: 3
+      type: base
+  - name: Heroic Boon
+    level: 10
+    description: |-
+      Your commitment to the fighter’s path grants you a powerful new ability. Choose one of the following heroic boons:
+
+      - Defiant. When you fail a save, you can instead choose to succeed on the save. You can use this feature once and regain the use of it when you finish a long rest. You can use it twice before a long rest at 13th level, and three times at 17th.
+      - Unstoppable. When you start your turn, you can choose to end one of the following conditions affecting you: blinded, charmed, frightened, incapacitated, paralyzed, or stunned. You can use this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+  - name: Action Surge (2/Rest)
+    level: 13
+    description: See Action Surge.
+  - name: Multiattack (4/Attack Action)
+    level: 17
+    description: See Multiattack (2/Attack Action).
+    modifiers:
+    - target: attacks
+      amount: 4
+      type: base
+  - name: Action Surge (3/Rest)
+    level: 18
+    description: See Action Surge.
+  - name: Epic Boon
+    level: 20
+    description: |-
+      Your commitment to the fighter’s path grants you a powerful new ability. You gain the following epic boon:
+
+      - Turn the Tide. Once on each of your turns, when you hit a creature or object with a weapon attack on your turn, you can cause the attack to deal additional damage (of the same damage type as the weapon) equal to your STR or DEX score (your choice). The attack’s damage ignores resistance and immunity, and it can’t be reduced or avoided by any means.
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 2
+  - level: 7
+    slots: 2
+  - level: 8
+    slots: 3
+  - level: 9
+    slots: 3
+  - level: 10
+    slots: 3
+  - level: 11
+    slots: 3
+  - level: 12
+    slots: 4
+  - level: 13
+    slots: 4
+  - level: 14
+    slots: 5
+  - level: 15
+    slots: 5
+  - level: 16
+    slots: 6
+  - level: 17
+    slots: 6
+  - level: 18
+    slots: 6
+  - level: 19
+    slots: 7
+  - level: 20
+    slots: 7

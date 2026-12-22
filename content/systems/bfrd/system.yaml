@@ -1,0 +1,612 @@
+# yaml-language-server: $schema=../../../docs/schema/system.schema.json
+# Black Flag Reference Document (1.2) - a data-driven system definition for TTRPG.Codex.
+#
+# The rules are restated from the Black Flag Reference Document 1.2 by Kobold Press, CC BY 4.0 (see license below and LEGAL.md). The licence
+# grants no trademark rights: the system is named after the document, and no product, setting or brand name of the publisher is used.
+# A skeleton (docs/BFRD_IMPORT_PLAN.md, step 2): the rules are here, the content is a small hand-made seed. It stays in
+# content/systems/unreleased.txt until the document is imported.
+id: bfrd
+name: Black Flag Reference Document (1.2)
+version: 1.2.0
+compatibility: 5E compatible
+description: >-
+  The rules of the Black Flag Reference Document 1.2: classes, lineages and heritages, backgrounds, talents, circles of magic and Luck.
+  Work in progress, with only a small part of the document's content so far.
+license:
+  name: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/legalcode
+  sourceUrl: https://koboldpress.com/Black-Flag-Roleplaying
+  modified: true
+  attribution: >-
+    This work includes material taken from the Black Flag Reference Document 1.2 (“BFRD 1.2”) by Kobold Press and available at
+    https://koboldpress.com/Black-Flag-Roleplaying. The BFRD 1.2 is licensed under the Creative Commons Attribution 4.0 International
+    License available at https://creativecommons.org/licenses/by/4.0/legalcode. Black Flag Roleplaying Reference Document v1.2, © Open
+    Design LLC d/b/a Kobold Press
+  notices:
+  - >-
+    This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at
+    https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0
+    International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+  - "Modified from the original: the document's text is split into entries and its rules are restated as data. No rules were intentionally changed."
+  - Not affiliated with or endorsed by Kobold Press or Wizards of the Coast.
+
+attributes:
+  - { key: str, label: Strength,     abbreviation: STR, default: 10, min: 1, max: 30, modifier: half-minus-five }
+  - { key: dex, label: Dexterity,    abbreviation: DEX, default: 10, min: 1, max: 30, modifier: half-minus-five }
+  - { key: con, label: Constitution, abbreviation: CON, default: 10, min: 1, max: 30, modifier: half-minus-five }
+  - { key: int, label: Intelligence, abbreviation: INT, default: 10, min: 1, max: 30, modifier: half-minus-five }
+  - { key: wis, label: Wisdom,       abbreviation: WIS, default: 10, min: 1, max: 30, modifier: half-minus-five }
+  - { key: cha, label: Charisma,     abbreviation: CHA, default: 10, min: 1, max: 30, modifier: half-minus-five }
+
+resources:
+  - { key: HP,     label: Hit Points,           abbreviation: HP, maxKey: HP_Max, default: 10, isPrimary: true }
+  - { key: TempHP, label: Temporary Hit Points, default: 0 }
+
+actorFields:
+  - { key: level,            label: Level,              type: Number,          defaultValue: 1, min: 1, max: 20, category: General }
+  - { key: class,            label: Class,              type: EntityReference, targetEntityType: class,      category: General }
+  - { key: subclass,         label: Subclass,           type: EntityReference, targetEntityType: subclass,   category: General }
+  - { key: lineage,          label: Lineage,            type: EntityReference, targetEntityType: lineage,    category: General }
+  - { key: heritage,         label: Heritage,           type: EntityReference, targetEntityType: heritage,   category: General }
+  - { key: background,       label: Background,         type: EntityReference, targetEntityType: background, category: General }
+  - { key: backgroundTalent, label: Background Talent,  type: EntityReference, targetEntityType: talent,     category: General, description: "One of the talents your background offers." }
+  - { key: languages,        label: Languages,          type: EntityReference, targetEntityType: language, multiple: true, category: General, description: "The languages your character knows. Pick them from the list." }
+  - { key: armorClass,       label: Armor Class,        abbreviation: AC, type: Number,  defaultValue: 10, category: Combat }
+  - { key: armorClassMisc,   label: Other Armor Class Bonuses, type: Number, defaultValue: 0, category: Combat, description: "Magic or spell effects that are not an item you carry." }
+  - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your lineage when you choose it; change it here for features that alter it." }
+  - { key: size,             label: Size,               type: Dropdown, category: Combat, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], description: "Copied from your lineage when you choose it. A lineage that may be Small or Medium starts as Medium; change it here." }
+  - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your lineage when you choose it." }
+  - { key: notes,            label: Notes,              type: LongText, category: Notes }
+
+# What AI prompts call this system's things. Prompts carry no game's words of their own; they take them from here.
+ai:
+  creature: monster
+  creatureExamples: [a guard, a cultist, a scout, a bandit leader]
+  advancementChoices: [subclass, improvement, talents, spells, rituals]
+  advancementChanges: [hit points, proficiency bonus, new resources]
+  primaryResourceBasis: the level, class and constitution
+  # Shape and voice only, never a title, a sentence or a trademark of anyone's.
+  bookShape: >-
+    adventures and setting books for a heroic d20 fantasy game that likes its fantasy dark at the edges. A chapter opens with a short
+    summary of the situation: who wants what, and what goes wrong if nobody acts. It then goes place by place or scene by scene under
+    named headings. A place starts with a few sentences to read aloud, in the second person and the present tense, about what can be seen,
+    heard and smelled, never what the characters think or do. The GM's text follows in a direct, lively voice: who is here, what they
+    want, how they answer talk, stealth or steel, with checks and saves named by ability and DC. Give each important scene more than one
+    way through, and say what failure costs instead of stopping the story. Short titled sidebars hold rules notes, variants and advice.
+    Creatures appear by name where they are met. Non-player characters get a line or two of looks, wants and manner. Short paragraphs,
+    concrete details, lists where the GM looks things up at the table.
+  playerBookShape: >-
+    player's guides and gazetteers for a heroic d20 fantasy game. A chapter opens with a short overview of the land, the people or the
+    story so far, then goes place by place or person by person under named headings. The voice is in the world: what a traveller sees and
+    hears, what is told at the fire, what the party has learned, plainly and with a little colour. Nothing is addressed to the GM: no
+    advice, no "if the characters", no checks, saves or DCs. Rumours and folk tales sit in short titled sidebars. People get a line or two
+    of looks and reputation, as others see them. Short paragraphs, concrete details, lists of what a reader looks up again.
+
+conditions:
+  [Blinded, Charmed, Deafened, Exhaustion, Frightened, Grappled, Incapacitated, Invisible,
+   Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Surprised, Unconscious]
+
+# Spell effects the table can put on a creature beside the conditions, each with what it does in conditionEffects.
+effects: [Bless, Bane]
+
+# What a condition adds to the sheet while it holds. Most conditions give advantage or disadvantage, which this data has no word for yet
+# (docs/BFRD_IMPORT_PLAN.md, G3), so they stay text.
+conditionEffects:
+  # Levels 1 and 3 are disadvantage and stay text. So do 2 (speed halved) and 4 (hit point maximum halved): a modifier cannot halve the number
+  # it changes. Level 5 stops the creature; level 6 kills (vitals.exhaustion).
+  Exhaustion:
+    value: { decrease: { on: Long Rest, by: 1 } }
+    modifiers:
+      - { target: speed, amount: 0, type: lowest, when: "value >= 5" }
+  Grappled:
+    modifiers: [{ target: speed, amount: 0, type: lowest }]
+  Restrained:
+    modifiers: [{ target: speed, amount: 0, type: lowest }]
+  Paralyzed:
+    implies: [Incapacitated]
+  Petrified:
+    implies: [Incapacitated]
+  Stunned:
+    implies: [Incapacitated]
+  Unconscious:
+    implies: [Incapacitated, { condition: Prone, stays: true }]
+  Bless:
+    modifiers:
+      - { target: attack, amount: 1d4 }
+      - { target: save,   amount: 1d4 }
+  Bane:
+    modifiers:
+      - { target: attack, amount: -1d4 }
+      - { target: save,   amount: -1d4 }
+
+fieldRoles:
+  level: level
+  class: class
+  subclass: subclass
+  speed: speed
+  summary: [level, lineage, class]
+
+sheetRules:
+  enforcement: strict
+  kinds: [character]
+  attributes:
+    # The document's third method, rolled scores, is the manual one: the GM enters them. The +2 and +1 that go with rolled scores only are
+    # not modelled yet (docs/BFRD_IMPORT_PLAN.md, G4); point buy and the array have no bonus.
+    methods: [point-buy, standard-array]
+    default: point-buy
+    max: 20
+    pointBuy: { budget: 32, min: 8, max: 18, costs: { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9, 16: 11, 17: 13, 18: 16 } }
+    standardArray: [16, 14, 14, 13, 10, 8]
+    # The Improvement class feature: +2 to one score, +1 to two, or +1 and a talent. Each option is an entry of the improvements list.
+    increases:
+      label: Improvements
+      fromList: improvements
+      property: abilityIncrease
+      optionsProperty: abilityIncreaseOptions
+      capProperty: abilityIncreaseCap
+  derived:
+    - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
+    - { key: initiative,       label: Initiative,        formula: "mod(dex)",             category: Combat }
+    - { key: attacks,          label: Attacks,           formula: "1",                    category: Combat, signed: false }
+    - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false }
+  constraints:
+    - field: subclass
+      where:
+        - { property: class, equalsField: class, message: "that subclass belongs to another class." }
+    - field: backgroundTalent
+      where:
+        - { property: id, containsPropertyOfField: { field: background, property: talents }, message: "your background does not offer that talent." }
+  lists:
+    - key: cantrips
+      label: Cantrips
+      description: Cantrips known. Only from your class's source of magic, up to the number in your class table.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: level, equals: 0, message: "that is not a cantrip." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+      maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: cantrips } }
+    # No limit on the number: a wizard prepares INT modifier + wizard level spells, and a limit can only be read from a table.
+    - key: spells
+      label: Spells
+      description: Spells of the 1st circle and up that you know or have prepared, from your class's source of magic and no higher than your highest spell slot. Check the number against your class.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: level, gte: 1, message: "cantrips go in the cantrips list." }
+        - { property: ritual, equals: false, or: { property: ritual, present: false }, message: "rituals have their own list." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+        - { property: level, lteLookup: { field: class, table: spellcasting, byField: classLevel, column: maxSpellLevel }, message: "above the highest circle you can cast." }
+    - key: rituals
+      label: Rituals
+      description: Rituals known. They take no spell slot and don't count against your spells.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: ritual, equals: true, message: "that spell is not a ritual." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+        - { property: level, lteLookup: { field: class, table: spellcasting, byField: classLevel, column: maxSpellLevel }, message: "above the highest circle you can cast." }
+      maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: rituals } }
+    - key: grantedSpells
+      label: Granted spells
+      description: Spells a feature or a talent gives you outside your class's source. They don't count against your other lists.
+      targetEntityType: spell
+      category: Spellcasting
+    - key: improvements
+      label: Improvements
+      description: What you chose each time your class gave you the Improvement feature.
+      targetEntityType: improvement
+      category: Talents
+      maxCount: { lookup: { field: class, table: improvementSlots, byField: classLevel, column: slots } }
+      repeatableProperty: repeatable
+    # Talents a feature hands out: an improvement's, a human's. No limit here: the choice that gives the talent holds the limit.
+    - key: grantedTalents
+      label: Talents
+      description: Talents you gained from improvements, your lineage or the GM. The talent of your background has its own field.
+      targetEntityType: talent
+      category: Talents
+      repeatableProperty: repeatable
+
+  hitPoints:
+    key: HP_Max
+    currentKey: HP
+    attribute: con
+    dieProperty: hitDie
+    firstLevel: full-die
+    average: half-plus-one
+    modes: [average, rolled, manual]
+    default: average
+    perLevelBonus: { field: lineage, property: hitPointsPerLevel }
+
+  inherits:
+    - field: lineage
+      appliedKey: lineageApplied
+      copy: { speed: speed, size: size, darkvision: darkvision }
+
+  features:
+    - { field: class,    firstOnly: true, label: Skill Proficiencies }
+    - { field: class,    property: features, byField: classLevel }
+    - { field: subclass, property: features, byField: classLevel }
+    - { field: lineage,  property: traits, byField: level }
+    - { field: heritage, property: traits, byField: level }
+    - { field: background, label: Background Skills }
+    - { field: backgroundTalent }
+    - { list: improvements }
+    - { list: grantedTalents }
+
+  # Saving throws follow the first class, skills your picks. Expertise is a second tick
+  # on a skill you are proficient in.
+  skills:
+    label: Skills
+    bonusKey: proficiencyBonus
+    list:
+      - { key: acrobatics,      label: Acrobatics,      attribute: dex }
+      - { key: animal-handling, label: Animal Handling, attribute: wis }
+      - { key: arcana,          label: Arcana,          attribute: int }
+      - { key: athletics,       label: Athletics,       attribute: str }
+      - { key: deception,       label: Deception,       attribute: cha }
+      - { key: history,         label: History,         attribute: int }
+      - { key: insight,         label: Insight,         attribute: wis }
+      - { key: intimidation,    label: Intimidation,    attribute: cha }
+      - { key: investigation,   label: Investigation,   attribute: int }
+      - { key: medicine,        label: Medicine,        attribute: wis }
+      - { key: nature,          label: Nature,          attribute: int }
+      - { key: perception,      label: Perception,      attribute: wis }
+      - { key: performance,     label: Performance,     attribute: cha }
+      - { key: persuasion,      label: Persuasion,      attribute: cha }
+      - { key: religion,        label: Religion,        attribute: int }
+      - { key: sleight-of-hand, label: Sleight of Hand, attribute: dex }
+      - { key: stealth,         label: Stealth,         attribute: dex }
+      - { key: survival,        label: Survival,        attribute: wis }
+    passives:
+      - { key: passivePerception,    label: Passive Perception,    skill: perception }
+      - { key: passiveInsight,       label: Passive Insight,       skill: insight }
+      - { key: passiveInvestigation, label: Passive Investigation, skill: investigation }
+
+  # A class's spell DC and attack: 8 + proficiency bonus + the modifier of its spellcasting ability.
+  spellcasting:
+    bonusKey: proficiencyBonus
+    saveBase: 8
+
+  proficiencies:
+    strengthAttribute: str
+    armorTraining: { light: Light armor, medium: Medium armor, heavy: Heavy armor, shield: Shields }
+    allArmor: All armor
+    pluralSuffix: s
+
+  armorClass:
+    key: armorClass
+    unarmored: "10 + mod(dex)"
+    dexAttribute: dex
+
+  inventory:
+    key: inventory
+    label: Equipment
+    types: [equipment, magic-item]
+    weightUnit: lb
+    capacity: "str * 15"
+
+  actions:
+    - key: cast
+      label: Cast
+      lists: [cantrips, spells, grantedSpells]
+      levelProperty: level
+      spends: [slots]
+      attackBonus: castAttack
+      saveDc: castSave
+      abilityBonus: castMod
+    # A ritual takes no slot.
+    - key: ritual
+      label: Cast as a ritual
+      lists: [rituals]
+      levelProperty: level
+      attackBonus: castAttack
+      saveDc: castSave
+      abilityBonus: castMod
+    - key: attack
+      label: Attack
+      inventory: equipped
+      tag: weapons
+      attackBonus: abilityMod + trained * proficiencyBonus
+      damageBonus: abilityMod
+      count: attacks
+      critical: critFrom
+
+  multiclass:
+    key: multiclass
+    label: Additional classes
+    classField: class
+    levelField: level
+    classLevelKey: classLevel
+    prerequisitesProperty: multiclassPrerequisites
+    requireForFirstClass: true
+    subclassField: subclass
+    subclassLevel: 3
+
+  # Several spellcasting classes share one table: all levels in full casters plus half (rounded down) in half casters. A subclass that casts as
+  # a third caster (Spell Blade) comes with the import of the subclasses. The 20th row is as the document prints it, one 7th-circle slot fewer
+  # than a full caster of one class has.
+  slotPools:
+    - key: slots
+      label: Spell slots
+      unit: spell slot
+      field: class
+      byField: classLevel
+      table: spellcasting
+      column: slots
+      casterTypeProperty: casterType
+      excludeCasterTypes: [none]
+      recoversOn: [Long Rest]
+      combine:
+        weights: { full: 1, half: 0.5 }
+        rounding: down
+        table: ["2", "3", "4/2", "4/3", "4/3/2", "4/3/3", "4/3/3/1", "4/3/3/2", "4/3/3/3/1", "4/3/3/3/2",
+                "4/3/3/3/2/1", "4/3/3/3/2/1", "4/3/3/3/2/1/1", "4/3/3/3/2/1/1", "4/3/3/3/2/1/1/1", "4/3/3/3/2/1/1/1",
+                "4/3/3/3/2/1/1/1/1", "4/3/3/3/3/1/1/1/1", "4/3/3/3/3/2/1/1/1", "4/3/3/3/3/2/1/1/1"]
+
+modifierTypes:
+  types: { base: max, highest: max, lowest: min }
+
+# The play-time half. Luck: at most 5, none at the start. Gaining it on a failed attack or save and spending it on a roll already made come with
+# docs/BFRD_IMPORT_PLAN.md, G1 and G2; until then the player ticks the boxes.
+sheetKinds:
+  - kind: character
+    label: Character
+    role: player
+    tracks:
+      - { key: luck, label: Luck, max: 5, display: boxes }
+
+dice:
+  initiative: 1d20
+  check: 1d20
+  initiativeBonus: initiative
+  initiativeTieBreak: dex
+
+vitals:
+  temporaryResource: TempHP
+  down:
+    condition: Unconscious
+    deadCondition: Dead
+    stableCondition: Stable
+    instantDeathAtMax: true
+    nonPlayersDieAtZero: true
+  deathSaves: { die: 1d20, successOn: 10, successesToStabilize: 3, failuresToDie: 3, criticalSuccess: 20, criticalFailure: 1 }
+  damage:
+    types: [acid, bludgeoning, cold, fire, force, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder]
+    resistancesField: resistances
+    immunitiesField: immunities
+    vulnerabilitiesField: vulnerabilities
+  exhaustion: { key: Exhaustion, maxLevel: 6, condition: Exhaustion }
+  hitDice: { key: HitDice, levelField: level, classField: class, dieProperty: hitDie, creatureDiceProperty: hitDice, attribute: con }
+  # The document sets no highest difficulty, so the engine's default of 30 is lifted out of reach.
+  concentration: { condition: Concentrating, saveAttribute: con, minimumDc: 10, maximumDc: 9999 }
+  rests:
+    - { name: Short Rest, spendHitDice: true }
+    - { name: Long Rest, restores: [HP], clears: [TempHP], hitDiceRegain: half }   # also lowers Exhaustion by 1: see conditionEffects
+
+entityTypes:
+  - type: class
+    label: Class
+    pluralLabel: Classes
+    folder: classes
+    icon: swords
+    summaryFields: [hitDie, talentLists]
+    fields:
+      - { key: hitDie,              label: Hit Die,                 type: Text }
+      - { key: savingThrows,        label: Saves,                   type: TagList }
+      - { key: armorProficiencies,  label: Armor Proficiencies,     type: TagList }
+      - { key: weaponProficiencies, label: Weapon Proficiencies,    type: TagList }
+      - { key: skillChoices,        label: Skill Proficiencies,     type: Text }
+      - { key: startingEquipment,   label: Starting Equipment,      type: LongText }
+      - { key: multiclassPrerequisites, label: Multiclass Prerequisites, type: TagList, description: "Options like \"STR 13+\" or \"DEX 13+, WIS 13+\"; meeting any one is enough." }
+      - { key: multiclassProficiencies, label: Multiclass Proficiencies, type: Text, description: "What a character gains who takes this class later." }
+      - { key: talentLists,         label: Talent Lists,            type: TagList, description: "The lists an Improvement's talent may come from: magic, martial, technical." }
+      - { key: casterType,          label: Spellcasting,            type: Text, description: "full, half or none." }
+      - { key: spellcastingAbility, label: Spellcasting Ability,    type: Text }
+      - { key: spellSource,         label: Source of Magic,         type: Dropdown, options: [Arcane, Divine, Primordial, Wyrd] }
+      - { key: features,            label: Class Features,          type: Collection, description: "One row per feature: level, name, description." }
+      - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, rituals, maxSpellLevel, slots." }
+      - { key: improvementSlots,    label: Improvement Slots,       type: Collection, description: "One row per level: slots, how many improvements you have by then." }
+
+  - type: subclass
+    label: Subclass
+    pluralLabel: Subclasses
+    folder: subclasses
+    icon: swords
+    summaryFields: [class]
+    filterFields: [class]
+    fields:
+      - { key: class,       label: Class,        type: EntityReference, targetEntityType: class }
+      - { key: talentLists, label: Talent Lists, type: TagList, description: "Talent lists it adds to the class's own." }
+      - { key: features,    label: Features,     type: Collection }
+
+  - type: lineage
+    label: Lineage
+    pluralLabel: Lineages
+    folder: lineages
+    icon: users
+    summaryFields: [size, speed]
+    fields:
+      - { key: size,              label: Size,                 type: Text }
+      - { key: speed,             label: Speed,                type: Number }
+      - { key: darkvision,        label: Darkvision (feet),    type: Number }
+      - { key: hitPointsPerLevel, label: Hit Points per Level, type: Number }
+      - { key: traits,            label: Traits,               type: Collection }
+
+  - type: heritage
+    label: Heritage
+    pluralLabel: Heritages
+    folder: heritages
+    icon: users
+    summaryFields: []
+    fields:
+      - { key: traits, label: Traits, type: Collection }
+
+  - type: background
+    label: Background
+    pluralLabel: Backgrounds
+    folder: backgrounds
+    icon: scroll
+    summaryFields: [talents]
+    fields:
+      - { key: skillChoices,            label: Skill Proficiencies,      type: Text }
+      - { key: additionalProficiencies, label: Additional Proficiencies, type: LongText }
+      - { key: equipment,               label: Equipment,                type: LongText }
+      - { key: talents,                 label: Talents,                  type: TagList, description: "The ids of the talents it offers; the player takes one." }
+
+  - type: talent
+    label: Talent
+    pluralLabel: Talents
+    folder: talents
+    icon: sparkles
+    summaryFields: [category, prerequisites]
+    filterFields: [category]
+    fields:
+      - { key: category,      label: List,          type: Dropdown, options: [magic, martial, technical] }
+      - { key: prerequisites, label: Prerequisites, type: Text, description: "Shown, not checked." }
+      - { key: repeatable,    label: Repeatable,    type: Boolean }
+
+  - type: improvement
+    label: Improvement
+    pluralLabel: Improvements
+    folder: improvements
+    icon: trending-up
+    summaryFields: [abilityIncrease]
+    fields:
+      - { key: repeatable,             label: Repeatable,           type: Boolean }
+      - { key: abilityIncrease,        label: Ability Score Points, type: Number, description: "Points it adds to ability scores." }
+      - { key: abilityIncreaseOptions, label: Abilities It Can Raise, type: TagList, description: "Leave empty for any ability." }
+      - { key: abilityIncreaseCap,     label: Raises Scores Up To,  type: Number }
+
+  - type: spell
+    label: Spell
+    pluralLabel: Spells
+    folder: spells
+    icon: flame
+    summaryFields: [level, school, sources]
+    filterFields: [level, school, sources, ritual]
+    fields:
+      - { key: level,         label: Circle,        type: Number, valueLabels: { "0": { label: Cantrip, pluralLabel: Cantrips } } }
+      - { key: school,        label: School,        type: Dropdown, options: [Abjuration, Conjuration, Divination, Enchantment, Evocation, Illusion, Necromancy, Transmutation] }
+      - { key: sources,       label: Sources of Magic, type: TagList, description: "Arcane, Divine, Primordial, Wyrd." }
+      - { key: ritual,        label: Ritual,        type: Boolean }
+      - { key: castingTime,   label: Casting Time,  type: Text }
+      - { key: range,         label: Range,         type: Text }
+      - { key: components,    label: Components,    type: TagList }
+      - { key: material,      label: Material,      type: Text }
+      - { key: duration,      label: Duration,      type: Text }
+      - { key: concentration, label: Concentration, type: Boolean }
+
+  - type: monster
+    label: Creature
+    pluralLabel: Creatures
+    folder: monsters
+    icon: skull
+    actorBlueprint: true
+    hitPointsProperty: hitPoints
+    printedSkills: skills
+    printedSaves: savingThrows
+    attributeProperties: { strength: str, dexterity: dex, constitution: con, intelligence: int, wisdom: wis, charisma: cha }
+    summaryFields: [challengeRating, creatureType, size]
+    filterFields: [challengeRating, creatureType, size]
+    playerFacing: false
+    fields:
+      - { key: size,            label: Size,             type: Text, category: Profile }
+      - { key: creatureType,    label: Type,             type: Text, category: Profile }
+      - { key: alignment,       label: Alignment,        type: Text, category: Profile }
+      - { key: armorClass,      label: Armor Class,      type: Number, category: Defenses }
+      - { key: hitPoints,       label: Hit Points,       type: Number, category: Defenses }
+      - { key: hitDice,         label: Hit Dice,         type: Text, category: Defenses }
+      - { key: speed,           label: Speed,            type: Text, category: Defenses }
+      - { key: strength,        label: Strength,         type: Number, category: Ability scores }
+      - { key: dexterity,       label: Dexterity,        type: Number, category: Ability scores }
+      - { key: constitution,    label: Constitution,     type: Number, category: Ability scores }
+      - { key: intelligence,    label: Intelligence,     type: Number, category: Ability scores }
+      - { key: wisdom,          label: Wisdom,           type: Number, category: Ability scores }
+      - { key: charisma,        label: Charisma,         type: Number, category: Ability scores }
+      - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
+      - { key: xp,              label: XP,               type: Number, category: Profile }
+      - { key: senses,          label: Senses,           type: Text, category: Senses and skills }
+      - { key: languages,       label: Languages,        type: Text, category: Senses and skills }
+      - { key: skills,          label: Skills,           type: Text, category: Senses and skills }
+      - { key: savingThrows,    label: Saving Throws,    type: Text, category: Defenses }
+      - { key: resistances,     label: Resistances,      type: TagList, category: Defenses }
+      - { key: immunities,      label: Immunities,       type: TagList, category: Defenses }
+      - { key: vulnerabilities, label: Vulnerabilities,  type: TagList, category: Defenses }
+      - { key: gear,            label: Gear,             type: Text, category: Senses and skills }
+      - { key: traits,          label: Traits,           type: Collection, category: Traits and actions }
+      - { key: actions,         label: Actions,          type: Collection, category: Traits and actions }
+      - { key: bonusActions,    label: Bonus Actions,    type: Collection, category: Traits and actions }
+      - { key: reactions,       label: Reactions,        type: Collection, category: Traits and actions }
+      - { key: legendaryActions, label: Legendary Actions, type: Collection, category: Traits and actions }
+
+  - type: condition
+    label: Condition
+    pluralLabel: Conditions
+    folder: conditions
+    icon: skull
+    fields: []
+    campaignConditions: true   # a homebrew entry of this type is a condition of the campaign; a pack entry stays the book condition's text
+
+  - type: equipment
+    label: Equipment
+    pluralLabel: Equipment
+    folder: equipment
+    icon: layers
+    summaryFields: [category, cost]
+    filterFields: [category]
+    fields:
+      - { key: category,   label: Category,       type: Text }
+      - { key: cost,       label: Cost,           type: Text }
+      - { key: weight,     label: Weight (lb),    type: Number }
+      - { key: damage,     label: Damage,         type: Text }
+      - { key: properties, label: Properties,     type: TagList }
+      - { key: armorClass, label: Armor Class,    type: Text }
+      - { key: armorType,  label: Armor Type,     type: Dropdown, options: [light, medium, heavy, shield] }
+      - { key: armorBase,  label: Armor Base AC,  type: Number, description: "Armor class while wearing it, before Dexterity." }
+      - { key: armorDexCap, label: Dexterity Cap, type: Number, description: "Most Dexterity bonus it allows. 0: none. Empty: no limit." }
+      - { key: armorClassBonus, label: Armor Class Bonus, type: Number, description: "Added to armor class while equipped (a shield, a magic item)." }
+      - { key: strength,   label: Strength Minimum, type: Number }
+      - { key: stealth,    label: Stealth Disadvantage, type: Boolean }
+
+  - type: magic-item
+    label: Magic Item
+    pluralLabel: Magic Items
+    folder: magic-items
+    icon: gem
+    summaryFields: [rarity, category]
+    filterFields: [rarity, category]
+    fields:
+      - { key: category,   label: Category,            type: Text }
+      - { key: rarity,     label: Rarity,              type: Dropdown, options: [Common, Uncommon, Rare, Very Rare, Legendary, Artifact, Varies] }
+      - { key: attunement, label: Requires Attunement, type: Boolean }
+      - { key: armorClassBonus, label: Armor Class Bonus, type: Number, description: "Added to armor class while equipped." }
+
+  - type: rule
+    label: Rule
+    pluralLabel: Rules Glossary
+    folder: rules
+    icon: book-open
+    summaryFields: [category]
+    filterFields: [category]
+    fields:
+      - { key: category, label: Category, type: Text }
+
+  - type: language
+    label: Language
+    pluralLabel: Languages
+    folder: languages
+    summaryFields: [kind]
+    filterFields: [kind]
+    fields:
+      - { key: kind, label: Kind, type: Dropdown, options: [Standard, Rare], description: "How common it is." }
+
+  - type: lore
+    label: Lore
+    pluralLabel: Lore
+    folder: lore
+    icon: book-marked
+    summaryFields: [category]
+    filterFields: [category]
+    fields:
+      - { key: category, label: Category, type: Text, description: "History, religion, faction, legend..." }

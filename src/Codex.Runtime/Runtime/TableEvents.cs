@@ -184,6 +184,13 @@ internal static class TableEvents
     private static void Follow(CampaignRuntime runtime, SystemDefinition system, string? actorId, SheetIntentResult result, List<EventMessage> messages, List<string> touched,
         ILinkedSheets? linked = null)
     {
+        FollowAll(runtime, system, actorId, result, messages, touched, linked);
+        // Whoever else the handler changed is written with this command, not only the actor it names.
+        runtime.MarkActorsDirty(touched);
+    }
+
+    private static void FollowAll(CampaignRuntime runtime, SystemDefinition system, string? actorId, SheetIntentResult result, List<EventMessage> messages, List<string> touched, ILinkedSheets? linked)
+    {
         // `linked` is this actor's own; another actor's direct intent is worked out with that actor's links.
         foreach (var left in result.Left)
         {

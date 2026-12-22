@@ -1,3 +1,5 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
 /// <param name="Sidebars">The sidebars of definitions the rows take.</param>
@@ -40,7 +42,7 @@ public static partial class ImportPipeline
                 continue;
             }
 
-            var source = SpanText.Normalize(range.Row.Book + " > " + string.Join(" > ", path.Where(s => !SpineStage.IsHashSegment(s))));
+            var source = SpanText.Normalize(range.Row.Book + " > " + string.Join(" > ", path.Where(s => !SpinePaths.IsHashSegment(s))));
             var rule = parsed.FirstOrDefault(e => e.Type == "rule" && e.RowNumber == range.RowNumber && e.Source == source)
                 ?? throw new DegreesException($"Chapter {range.Row.Chapter}: a rule whose paragraphs define traits is not among the entries.");
             var scan = EntriesStage.ScanRuleDefinitions(rule, spec);
@@ -122,7 +124,7 @@ public static partial class ImportPipeline
                     var asRule = definition.AsRule || variant != null;
                     var type = asRule ? "rule" : "trait";
                     var id = EntriesStage.Slug(variant?.Name ?? definition.Name);
-                    var source = SpanText.Normalize(range.Row.Book + " > " + string.Join(" > ", path.Select(s => SpineStage.IsHashSegment(s) ? "Sidebar" : s)));
+                    var source = SpanText.Normalize(range.Row.Book + " > " + string.Join(" > ", path.Select(s => SpinePaths.IsHashSegment(s) ? "Sidebar" : s)));
                     if (parsed.Any(e => e.Id == id && e.Type == type && e.Source == source && e.RowNumber == range.RowNumber))
                     {
                         taken++;

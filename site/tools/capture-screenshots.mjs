@@ -220,6 +220,7 @@ async function captureLanguage(browser, lang) {
   await section(dm, 'table');
   await dm.getByTestId('start-table').click();
   await dm.getByTestId('initiative-header').waitFor();
+  await dm.getByTestId('start-encounter').click(); // outside a fight the order is one line; this opens it
   const sailor = (n) => `${d.monsters[0].name} ${n}`;
   const initiative = [[d.pcs.aria, 21], [sailor(1), 18], [d.pcs.bram, 17], [d.monsters[1].name, 15], [d.pcs.ione, 13], [sailor(2), 11], [d.pcs.veyra, 9], [sailor(3), 6]];
   for (const [name, roll] of initiative) {

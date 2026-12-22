@@ -360,6 +360,9 @@ NPC name lays out left to right; it needs an explicit `dir` per block from the b
 `BookHeading.Text` is plain decoded text and the TOC and outline code must escape it (to be covered by a test there).
 
 ### Theme decision (same review)
+**Changed 2026-12-22 (Michael):** a new book starts in **Ashen Vellum** (`BookDraftThemes.Default`), so that a book looks like one before
+anything is set. The language reason below went away when the theme got Russian and Hebrew faces (41.21). Plain is one pick away for a printer
+short of ink. A book made before the change keeps the theme it was saved with, and a campaign theme deleted since still falls back to Plain.
 Ship a **plain default**; "Ashen Vellum" is a **selectable** theme. Reasons: its fonts are Latin only so a Russian or Hebrew book
 would lose its look, dark pages cost ink and need contrast checked against the texture's worst spot, and the preview and the PDF
 both render as print, so the sheet's `@media print` ink-saver must become an explicit export toggle. Additions to the list in

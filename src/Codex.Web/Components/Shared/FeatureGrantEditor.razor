@@ -498,7 +498,7 @@
                         </div>
                         <div class="grants-cell">
                             <label for="@(id)-o@(n)-text" class="field-label">@L["Actor.Grants.OptionText", n]</label>
-                            <textarea id="@(id)-o@(n)-text" class="field-input field-sm" rows="2" disabled="@ReadOnly"
+                            <textarea id="@(id)-o@(n)-text" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input field-sm" rows="2" disabled="@ReadOnly"
                                       @onchange="@(e => EditOptionAsync(index, o => o.Description = e.Value?.ToString() ?? string.Empty))">@option.Description</textarea>
                         </div>
                         <FeatureGrantEditor Nested="true" Vocabulary="Vocabulary" Feature="option.ToFeature()" ReadOnly="ReadOnly"

@@ -36,7 +36,9 @@ for a short-lived JWT plus a refresh token stored on the `UserDocument`; externa
 standard OAuth code flow with PKCE from the app and finish at the same callback. Mobile WebViews
 can't share the browser's cookie jar reliably, and iOS requires HTTPS for app traffic, so the server
 needs a real certificate (reverse proxy with Let's Encrypt, or a Tailscale/Cloudflare tunnel for a
-home server). Document that in the README when this lands.
+home server). Document that in the README when this lands. When you front the server with a proxy or tunnel of
+your own, set `Codex:PublicExposure` (or `Codex__PublicExposure=true`). Without it the server does not know your
+visitors' addresses: they share one ration of password and invite-code guesses, and none of them may make the first account.
 
 ### 2. A thin read API
 Minimal-API endpoints under `/api`, returning DTOs rather than RavenDB documents, every one resolved

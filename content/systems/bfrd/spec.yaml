@@ -1,0 +1,16 @@
+# What the system must do, checked by `dotnet run --project tools/Codex.SystemCheck -- content/systems/bfrd`.
+# The character build (sheetRules, talents, improvements) is checked by tests/Codex.Tests/BfrdSkeletonTests.cs; this file covers the play-time half.
+system: bfrd
+
+sheets:
+  hero:
+    kind: character
+    tracks: { luck: 2 }
+
+expectations:
+  - id: bfrd.luck-stops-at-five
+    step: 1
+    sheet: hero
+    with: { tracks: { luck: 9 } }
+    expect: { violations: [{ field: luck, key: Actor.Rule.TrackRange }] }
+    why: "Playing the Game, Luck: a character has at most 5 Luck."

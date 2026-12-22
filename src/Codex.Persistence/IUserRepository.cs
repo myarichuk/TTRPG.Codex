@@ -23,7 +23,8 @@ public interface IUserRepository
     /// <summary>
     /// Atomically reserves a normalized (lower-cased) username for the given user id.
     /// Returns false if the username is already taken. Backed by a RavenDB compare-exchange
-    /// value in a cluster-wide transaction so two concurrent registrations can't both win (B12).
+    /// value so two concurrent registrations can't both win (B12). One held for an account that was never made
+    /// (the server stopped half way through a sign-up) is free.
     /// </summary>
     Task<bool> TryReserveUsernameAsync(string username, string userId);
 
@@ -35,6 +36,10 @@ public interface IUserRepository
     /// <c>ExposurePolicy.MayClaimFirstAdmin</c>).
     /// </summary>
     Task<bool> TryClaimFirstAdminAsync(string userId);
+
+    /// <summary>Gives back what a sign-up that made no account had claimed: the name, and the first admin's seat. Does nothing for a claim
+    /// someone else holds, or once <paramref name="userId"/>'s account exists. See <see cref="SignUpClaims"/>.</summary>
+    Task ReleaseSignUpAsync(string username, string userId);
 
     /// <summary>Every account, waiting ones first, then by name: the admin's list.</summary>
     Task<IReadOnlyList<UserDocument>> ListAsync();

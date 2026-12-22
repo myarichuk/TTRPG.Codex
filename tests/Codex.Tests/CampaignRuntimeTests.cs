@@ -288,7 +288,7 @@ public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
         await Task.WhenAll(queued).WaitAsync(TimeSpan.FromSeconds(30));
         var stored = await _actorRepository.GetVisibleAsync(actor.Id, new CampaignAccess(campaignId, "owner", CampaignRole.DM));
         Assert.Equal(15, _componentRegistry.Hydrate(stored!.State).OfType<ResourcePoolComponent>().Single().Get("HP"));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => runtime.EnqueueAsync(new ApplyDamageCommand(actor.Id, "HP", 1, "too late")));
+        await Assert.ThrowsAsync<TableClosedException>(() => runtime.EnqueueAsync(new ApplyDamageCommand(actor.Id, "HP", 1, "too late")));
     }
 
     /// <summary>R6: idle eviction counted only commands, so two hours of roleplay with four pages open on the table took the

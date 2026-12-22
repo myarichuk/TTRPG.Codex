@@ -53,7 +53,7 @@
                     }
                 </div>
                 <label for="quick-note" class="visually-hidden">@KindLabel(noteKind)</label>
-                <textarea id="quick-note" class="field-input field-sm mb-1" rows="3" @ref="noteInput" @oninput="e => noteText = e.Value as string ?? string.Empty"
+                <textarea id="quick-note" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input field-sm mb-1" rows="3" @ref="noteInput" @oninput="e => noteText = e.Value as string ?? string.Empty"
                           placeholder="@KindPrompt(noteKind)" aria-describedby="quick-note-hint" data-mentions="@mentionsJson" data-clear-on-submit-field data-submit-on-mod-enter data-md-secrets="@(Access.IsDm ? "" : null)" data-testid="quick-note"></textarea>
                 <p id="quick-note-hint" class="field-hint mb-2">@MentionHint @L["Combat.Notes.SubmitHint"]@(Access.IsDm ? " " + L["Common.Note.SecretHint"] : "")</p>
                 <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
@@ -194,7 +194,7 @@
                         {
                             <form @onsubmit="SaveEditAsync" @onsubmit:preventDefault="true">
                                 <label for="note-edit-text" class="visually-hidden">@L["Combat.Notes.CorrectedWords"]</label>
-                                <textarea id="note-edit-text" class="field-input field-sm mb-2" rows="2" @bind="editText" @bind:event="oninput" data-mentions="@mentionsJson" data-md-secrets="@(Access.IsDm ? "" : null)" data-testid="note-edit-text"></textarea>
+                                <textarea id="note-edit-text" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input field-sm mb-2" rows="2" @bind="editText" @bind:event="oninput" data-mentions="@mentionsJson" data-md-secrets="@(Access.IsDm ? "" : null)" data-testid="note-edit-text"></textarea>
                                 <div class="d-flex gap-2">
                                     <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true" data-testid="note-edit-save">@L["Common.Save"]</CodexButton>
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => editingId = null">@L["Common.Cancel"]</CodexButton>

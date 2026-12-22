@@ -47,7 +47,7 @@
         {
             <div class="mt-3">
                 <label for="fetch-sites" class="field-label">@L["Admin.Settings.Fetch.Sites"]</label>
-                <textarea id="fetch-sites" class="field-input" rows="8" spellcheck="false" dir="ltr" aria-describedby="fetch-sites-hint @(BadSites.Count > 0 ? "fetch-sites-bad" : "")"
+                <textarea id="fetch-sites" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="8" spellcheck="false" dir="ltr" aria-describedby="fetch-sites-hint @(BadSites.Count > 0 ? "fetch-sites-bad" : "")"
                           value="@sitesText" @onchange="SitesChanged" data-testid="fetch-sites"></textarea>
                 <div id="fetch-sites-hint" class="field-hint">@L["Admin.Settings.Fetch.SitesHint"]</div>
                 @if (BadSites.Count > 0)

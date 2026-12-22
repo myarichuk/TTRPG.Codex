@@ -629,7 +629,7 @@ else
     /// <summary>Whether a widget has anything to show here; a tab whose widgets show nothing is not offered.</summary>
     private bool Shows(LayoutWidget widget) => widget.Widget.ToLowerInvariant() switch
     {
-        "attributes" => system != null && system.Attributes.Count > 0 && system.SheetKinds.Count == 0,
+        "attributes" => system != null && system.Attributes.Count > 0 && (system.SheetKinds.Count == 0 || Rules != null),
         "skills" => Rules?.Skills != null && evaluation is { Skills.Count: > 0 },
         "fields" => true,
         "classes" => Rules?.Multiclass != null && evaluation != null,

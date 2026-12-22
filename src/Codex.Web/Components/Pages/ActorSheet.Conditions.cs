@@ -100,7 +100,9 @@ public partial class ActorSheet
         if (!CanWaiveConditions || actor == null) return;
         if (TableOfActor() is { } live)
         {
-            await live.EnqueueAsync(new WaiveConditionCommand(actor.Id, condition, reason, access!.UserId, AsGm: true));
+            var (done, problem) = await live.TrySendAsync(new WaiveConditionCommand(actor.Id, condition, reason, access!.UserId, AsGm: true), L, Logger);
+            if (problem != null) flash = problem;
+            if (!done) return;
             SyncWaivesFromTable(live);
             Reevaluate();
             return;
@@ -114,7 +116,9 @@ public partial class ActorSheet
         if (!CanWaiveConditions || actor == null) return;
         if (TableOfActor() is { } live)
         {
-            await live.EnqueueAsync(new LiftWaiveCommand(actor.Id, condition, access!.UserId, AsGm: true));
+            var (done, problem) = await live.TrySendAsync(new LiftWaiveCommand(actor.Id, condition, access!.UserId, AsGm: true), L, Logger);
+            if (problem != null) flash = problem;
+            if (!done) return;
             SyncWaivesFromTable(live);
             Reevaluate();
             return;

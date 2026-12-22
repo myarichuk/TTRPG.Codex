@@ -157,17 +157,7 @@ public partial class RavenBookDraftRepository
         var id = BookThemeDocument.WebIdFor(BookThemeDocument.IdFor(now.CampaignId, key));
         var web = await session.LoadAsync<BookDraftWeb>(id);
         if (web == null || web.CampaignId != now.CampaignId) return new Codex.Core.Book.BookCssWeb();
-        var files = new List<Codex.Core.Book.BookCssWebFile>();
-        foreach (var entry in web.Files)
-        {
-            using var attachment = await session.Advanced.Attachments.GetAsync(id, entry.Name);
-            if (attachment == null) continue;
-            using var buffer = new MemoryStream();
-            await attachment.Stream.CopyToAsync(buffer);
-            files.Add(new Codex.Core.Book.BookCssWebFile(entry.Url, entry.Kind, entry.ContentType, buffer.ToArray()));
-        }
-
-        return new Codex.Core.Book.BookCssWeb(files);
+        return await CopiesAsync(web);
     }
 
     public async Task<BookDraftSave> SaveThemeWebAsync(CampaignAccess dm, string key, IReadOnlyList<Codex.Core.Book.BookCssWebFile> added, IReadOnlySet<string> keep)

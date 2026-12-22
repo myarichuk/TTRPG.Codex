@@ -245,7 +245,7 @@ else
         "actor" => $"{Ctx.BasePath}/actors/{issue.EntityId}",
         "place" => $"{Ctx.BasePath}/world#place-{issue.EntityId}",
         "page" when slugs.TryGetValue(issue.EntityId, out var slug) => $"{Ctx.BasePath}/wiki/{slug}",
-        "homebrew" => $"{Ctx.BasePath}/library/{issue.EntityId}",
+        "homebrew" => $"{Ctx.BasePath}/library/{issue.EntityId}?{LibraryLinks.HomebrewFlag}=1",
         _ => null
     };
 }

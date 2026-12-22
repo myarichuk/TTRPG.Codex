@@ -237,6 +237,7 @@
   <data name="Combat.TableEndedKept" xml:space="preserve"><value>Стол завершён. Бой сохранён до следующего запуска стола.</value></data>
   <data name="Combat.TableClosed" xml:space="preserve"><value>Стол закрыт. Запустите его или присоединитесь снова, чтобы продолжить.</value></data>
   <data name="Combat.CommandFailed" xml:space="preserve"><value>Не получилось. Попробуйте ещё раз; если не выходит, перезагрузите страницу.</value></data>
+  <data name="Combat.NotSavedYet" xml:space="preserve"><value>За столом это сделано, но пока не сохранено. Сохранится со следующим изменением; не вводите это ещё раз.</value></data>
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>Завершить столкновение?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>Порядок инициативы очищается, а состояния с ограничением по раундам истекают. Состояния «пока не снято» остаются.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>Добавлять существ может только мастер.</value></data>
@@ -343,6 +344,7 @@
   <data name="Combat.StartEncounter" xml:space="preserve"><value>Начать столкновение</value></data>
   <data name="Combat.NoEncounterHint" xml:space="preserve"><value>Столкновение не идёт. Начните его, чтобы бросить инициативу; карточки ниже работают в любом случае.</value></data>
   <data name="Combat.Card.Heading" xml:space="preserve"><value>Персонажи и существа</value></data>
+  <data name="Combat.Card.OwnHeading" xml:space="preserve"><value>Ваши персонажи</value></data>
   <data name="Combat.Card.Show" xml:space="preserve"><value>Показать больше: {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>Показать меньше: {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>Надето и в руках:</value></data>

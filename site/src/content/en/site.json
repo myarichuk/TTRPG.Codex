@@ -105,7 +105,7 @@
     "title": "In every player's pocket",
     "text": "The app is installable on a phone. Players open the link, add it to the home screen, and follow the table full-screen.",
     "bullets": ["Layouts rebuilt for narrow screens, not just shrunk", "The GM's phone is a control panel too", "Needs a connection to the table; offline you get a plain notice, never stale data"],
-    "altTable": "A player's phone showing the initiative order.",
+    "altTable": "A player's phone showing their own character's card above the initiative order.",
     "altSheet": "A character sheet on a phone."
   },
   "ai": {

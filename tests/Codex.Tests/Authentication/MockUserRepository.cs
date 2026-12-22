@@ -91,6 +91,14 @@ public class MockUserRepository : IUserRepository
         return Task.FromResult(true);
     }
 
+    public Task ReleaseSignUpAsync(string username, string userId)
+    {
+        if (_usersById.ContainsKey(userId)) return Task.CompletedTask;
+        _reservedUsernames.Remove(username.Trim().ToLowerInvariant());
+        if (_firstAdmin == userId) _firstAdmin = null;
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<UserDocument>> ListAsync() =>
         Task.FromResult<IReadOnlyList<UserDocument>>(_usersById.Values.OrderBy(u => u.Status == AccountStatus.Pending ? 0 : 1).ThenBy(u => u.Username).ToList());
 

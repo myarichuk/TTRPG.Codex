@@ -63,4 +63,10 @@
   <data name="Vault.Delete.LastAdmin" xml:space="preserve"><value>You are the server's only admin. Make someone else an admin first. Nothing was deleted.</value></data>
   <data name="Vault.Delete.LastAdminFirst" xml:space="preserve"><value>You are the server's only admin, so your account stays. Make someone else an admin on the admin page first.</value></data>
   <data name="Vault.Delete.Meanwhile" xml:space="preserve"><value>A campaign of yours appeared while your account was being deleted, so the account stays. Pass that campaign on, then delete again.</value></data>
+  <data name="Vault.Password.Open" xml:space="preserve"><value>Change password</value></data>
+  <data name="Vault.Password.Body" xml:space="preserve"><value>Every other browser and device signed in to your account is signed out. This one stays.</value></data>
+  <data name="Vault.Password.Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Vault.Password.Changed" xml:space="preserve"><value>Your password is changed.</value></data>
+  <data name="Vault.Password.Wrong" xml:space="preserve"><value>That was not your current password. Nothing was changed.</value></data>
+  <data name="Vault.Password.None" xml:space="preserve"><value>Your account has no password: you sign in with another service, so change it there. To sign in here with a password too, ask the server's admin for a reset link.</value></data>
 </root>

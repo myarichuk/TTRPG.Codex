@@ -318,18 +318,45 @@
 
     private string InviteLabel => RemoteInviteLink is null ? L["Campaign.Settings.InviteLink"] : L["Campaign.Settings.InviteLinkNetwork"];
 
+    // The context the fields were last filled from, and what they were filled with.
+    private CampaignContext? loadedFor;
+    private Stored? loaded;
+    // The details were just stored: the next campaign read holds them, so it fills every field, edited or not.
+    private bool detailsSaved;
+
+    private sealed record Stored(string CampaignId, string Name, string Description, string Tagline, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
+
     protected override async Task OnParametersSetAsync()
     {
-        name = Ctx.Campaign.Name;
-        description = Ctx.Campaign.Description;
-        tagline = Ctx.Campaign.Tagline;
-        systemId = Ctx.Campaign.SystemId;
-        rulesEnforcement = string.IsNullOrWhiteSpace(Ctx.Campaign.RulesEnforcement) ? "inherit" : Ctx.Campaign.RulesEnforcement;
-        coinBulk = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase);
-        trackCarried = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase);
-        activePacks = PackSelection.Selected(Ctx.Campaign.Choice(), Registry.GetPacks(Ctx.Campaign.SystemId));
-
+        // The page renders for reasons of its own (a message going away, the table starting) and hands over the same context.
+        if (ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        FillFields();
         usernames = await MemberNames.LoadAsync(UserRepo, Ctx.Campaign);
+    }
+
+    /// <summary>Puts the stored campaign into the fields. When it is the same campaign read again (a new invite link, a changed role), a field the
+    /// GM has edited since keeps the edit.</summary>
+    private void FillFields()
+    {
+        var campaign = Ctx.Campaign;
+        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.Tagline, campaign.SystemId,
+            string.IsNullOrWhiteSpace(campaign.RulesEnforcement) ? "inherit" : campaign.RulesEnforcement,
+            !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase),
+            !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase),
+            PackSelection.Selected(campaign.Choice(), Registry.GetPacks(campaign.SystemId)));
+        var before = detailsSaved || loaded?.CampaignId != now.CampaignId ? null : loaded;
+        // The packs are saved on their own, so saving the details keeps a ticked pack; those of another system are other packs.
+        if (loaded == null || loaded.CampaignId != now.CampaignId || loaded.SystemId != now.SystemId || activePacks.SetEquals(loaded.ActivePacks)) activePacks = now.ActivePacks.ToHashSet();
+        if (before == null || name == before.Name) name = now.Name;
+        if (before == null || description == before.Description) description = now.Description;
+        if (before == null || tagline == before.Tagline) tagline = now.Tagline;
+        if (before == null || systemId == before.SystemId) systemId = now.SystemId;
+        if (before == null || rulesEnforcement == before.RulesEnforcement) rulesEnforcement = now.RulesEnforcement;
+        if (before == null || coinBulk == before.CoinBulk) coinBulk = now.CoinBulk;
+        if (before == null || trackCarried == before.TrackCarried) trackCarried = now.TrackCarried;
+        loaded = now;
+        detailsSaved = false;
     }
 
     private bool IsOwner => Ctx.Campaign.OwnerId == Ctx.UserId;
@@ -409,6 +436,7 @@
                 }
             }, L["Common.Saved"], async updated =>
             {
+                detailsSaved = true;
                 // A switched-off (or back on) rule changes what each sheet derives from its load, and the Encumbered condition is stored on the sheet: settle every actor now.
                 if (offBefore != null && updated.SystemId == systemBefore && !offBefore.SetEquals(updated.RulesOff))
                 {

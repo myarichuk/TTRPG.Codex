@@ -1,0 +1,52 @@
+id: battle-mage
+type: subclass
+name: Battle Mage
+description: Wizards who follow the Battle Mage tradition aren't interested in theoretical musings or tedious experiments. Instead, they pursue
+  new ways to enhance their power so that they can destroy their foes (and defend their allies) with ever-greater efficiency.
+properties:
+  class: wizard
+  talentLists:
+  - magic
+  - martial
+  features:
+  - name: Expanded Talent List
+    level: 3
+    description: When your gain a new talent, you can select it from either the magic or the martial talents list.
+  - name: Spell Ward
+    level: 3
+    description: |-
+      You can redirect a portion of your spellcasting energy into a defensive shield. When you cast an Arcane spell of 1st circle or higher, you can simultaneously weave a protective ward around yourself.
+
+      While the ward is active, you gain the following benefits if you aren’t wearing medium or heavy armor:
+
+      - You gain a bonus to your armor class (AC) equal to your PB.
+      - You have resistance to bludgeoning, piercing, and slashing damage.
+
+      The ward lasts for 1 minute, but ends early if you are knocked unconscious or if your turn ends and you haven’t cast an Arcane spell of 1st circle or higher since your last turn. You can also choose to dismiss your ward at any time (no action required by you).
+
+      You can use this feature a number of times equal to your PB, and you regain all uses of it when you finish a long rest.
+  - name: Tactical Caster
+    level: 3
+    description: When you cast an Arcane spell that causes damage, you can choose yourself and any number of allies you can see to be immune to
+      the damage caused by the spell. You can use this feature a number of times equal to your PB, and you regain all uses of it when you finish
+      a long rest.
+    uses:
+      key: tactical-caster
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Contingency Plan
+    level: 7
+    description: When you fail to hit a creature with a spell attack, you can use your reaction to redirect the spell toward a different target
+      within the spell’s range. You must make a new spell attack roll for the new target. If you miss the new target, you can’t redirect again
+      with the same spell attack.
+  - name: Blasting Power
+    level: 11
+    description: When you deal damage with an Arcane spell, you can reroll any 1s you roll on any number of the damage dice. You must take the
+      new result for any dice rerolled in this way (even if the new result is also a 1).
+  - name: Counterstrike
+    level: 15
+    description: When a creature succeeds on a save against an Arcane spell you cast and would take no damage or otherwise suffer no effects from
+      the spell, it instead takes force damage equal to a number of d6 dice equal to the spell’s circle + your INT modifier. For example, if you
+      have an INT modifier of +4 and a creature succeeds and takes no damage from your 4th-circle spell, the creature still takes 4d6 + 4 force
+      damage.

@@ -1,3 +1,5 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
 /// <summary>What <see cref="ImportPipeline.CheckBookmarkCoverage"/> counted below the sections a row takes.</summary>
@@ -30,7 +32,7 @@ public static partial class ImportPipeline
             var left = new List<SpineNode>();
             foreach (var path in row.LeftOutSections!)
             {
-                var node = SpineStage.FindUnique(spine, path) ?? throw new DegreesException($"Chapter {row.Chapter}: leftOutSections names a bookmark path that is not in the book.");
+                var node = SpinePaths.FindUnique(spine, path) ?? throw new DegreesException($"Chapter {row.Chapter}: leftOutSections names a bookmark path that is not in the book.");
                 if (!taken.Any(t => IsBelow(node, t)))
                 {
                     throw new DegreesException($"Chapter {row.Chapter}: leftOutSections names a section that lies below no section the row takes.");

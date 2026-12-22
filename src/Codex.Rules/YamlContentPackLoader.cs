@@ -109,13 +109,11 @@ public class YamlContentPackLoader : IContentPackLoader
             var yamlEntry = archive.GetEntry(ManifestYaml);
             if (yamlEntry != null)
             {
-                using var reader = new StreamReader(yamlEntry.Open());
-                return ParseManifestYaml(await reader.ReadToEndAsync(), packPath);
+                return ParseManifestYaml(await new ArchiveText().ReadAsync(yamlEntry), packPath);
             }
 
             var jsonEntry = archive.GetEntry(ManifestJson) ?? throw new FileNotFoundException("Manifest not found in archive.");
-            using var stream = jsonEntry.Open();
-            return await JsonSerializer.DeserializeAsync<PackManifest>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            return JsonSerializer.Deserialize<PackManifest>(await new ArchiveText().ReadAsync(jsonEntry), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
                    ?? throw new InvalidOperationException("Failed to deserialize manifest from archive.");
         }
 
@@ -134,9 +132,37 @@ public class YamlContentPackLoader : IContentPackLoader
                ?? throw new InvalidOperationException("Failed to deserialize manifest.");
     }
 
+    /// <summary>Reads the entries of one pack archive as text. An archive may come from anyone and is read on every start, so it is held to what an
+    /// uploaded system is (<see cref="SystemArchive.MaxEntryBytes"/>, <see cref="SystemArchive.MaxBytes"/>), counted as it unpacks: what an entry says
+    /// of its size is not believed, and a small file of deflated zeros stops at the limit.</summary>
+    private sealed class ArchiveText
+    {
+        private long _total;
+
+        /// <exception cref="InvalidDataException">The entry, or the entries read so far together, unpack to too much.</exception>
+        public async Task<string> ReadAsync(ZipArchiveEntry entry)
+        {
+            using var input = entry.Open();
+            using var unpacked = new MemoryStream();
+            var buffer = new byte[81920];
+            int read;
+            while ((read = await input.ReadAsync(buffer)) > 0)
+            {
+                _total += read;
+                if (unpacked.Length + read > SystemArchive.MaxEntryBytes) throw new InvalidDataException($"{entry.FullName} unpacks to more than {SystemArchive.MaxEntryBytes / (1024 * 1024)} MB.");
+                if (_total > SystemArchive.MaxBytes) throw new InvalidDataException($"it unpacks to more than {SystemArchive.MaxBytes / (1024 * 1024)} MB.");
+                unpacked.Write(buffer, 0, read);
+            }
+
+            unpacked.Position = 0;
+            using var reader = new StreamReader(unpacked);
+            return await reader.ReadToEndAsync();
+        }
+    }
+
     private PackManifest ParseManifestYaml(string yaml, string source)
     {
-        var manifest = _yamlDeserializer.Deserialize<PackManifest>(yaml)
+        var manifest = _yamlDeserializer.Deserialize<PackManifest>(YamlLimits.Read(yaml))
                        ?? throw new InvalidOperationException($"Failed to deserialize manifest at {source}.");
         if (string.IsNullOrWhiteSpace(manifest.Id)) throw new InvalidDataException($"Manifest at {source} has no id.");
         if (string.IsNullOrWhiteSpace(manifest.SystemId)) throw new InvalidDataException($"Manifest at {source} has no systemId.");
@@ -146,6 +172,8 @@ public class YamlContentPackLoader : IContentPackLoader
     public async Task LoadPackAsync(string packPath, SystemDefinition? system = null)
     {
         var manifest = await ReadManifestAsync(packPath);
+        // An archive is read whole before anything of it is registered, so one that is refused leaves nothing behind.
+        var zipped = IsArchive(packPath) && !manifest.IsTranslation ? await ReadZipAsync(packPath) : null;
         _registry.RegisterPack(manifest);
 
         if (manifest.IsTranslation)
@@ -154,17 +182,18 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        if (IsArchive(packPath))
+        if (zipped != null)
         {
-            await LoadFromZipAsync(packPath, manifest, system);
+            LoadFromZip(zipped, manifest, system);
             return;
         }
 
-        await LoadContentSubfolder<AbilityDefinition>(packPath, manifest, "abilities", RegisterAbility);
-        await LoadContentSubfolder<ActorDefinition>(packPath, manifest, "actors", RegisterActor);
+        var items = new PackItems();
+        await LoadContentSubfolder<AbilityDefinition>(packPath, manifest, "abilities", (item, prio) => AddAbility(items, item, prio));
+        await LoadContentSubfolder<ActorDefinition>(packPath, manifest, "actors", (item, prio) => AddActor(items, item, prio));
         await LoadContentSubfolder<LocationDefinition>(packPath, manifest, "locations", (item, prio) => _registry.RegisterLocation(item, prio));
 
-        foreach (var folder in Directory.GetDirectories(packPath))
+        foreach (var folder in InOrder(Directory.GetDirectories(packPath)))
         {
             var folderName = Path.GetFileName(folder);
             if (ReservedFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase) || folderName.StartsWith('.'))
@@ -174,22 +203,60 @@ public class YamlContentPackLoader : IContentPackLoader
 
             var type = system?.FindType(folderName);
             var typeKey = type?.Type ?? folderName.ToLowerInvariant();
-            foreach (var file in Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories))
+            foreach (var file in InOrder(Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories)))
             {
                 var yaml = await File.ReadAllTextAsync(file);
-                DeserializeAndRegister<ContentEntry>(yaml, manifest, (entry, prio) => RegisterEntry(entry, typeKey, type, system, prio), file);
+                DeserializeAndRegister<ContentEntry>(yaml, manifest, (entry, prio) => AddEntry(items, entry, typeKey, type, system, prio), file);
             }
         }
+
+        items.Register();
 
         var flavorPath = Path.Combine(packPath, FlavorFolder);
         if (Directory.Exists(flavorPath))
         {
-            foreach (var typeFolder in Directory.GetDirectories(flavorPath))
+            foreach (var typeFolder in InOrder(Directory.GetDirectories(flavorPath)))
             {
-                foreach (var file in Directory.GetFiles(typeFolder, "*.yaml", SearchOption.AllDirectories))
+                foreach (var file in InOrder(Directory.GetFiles(typeFolder, "*.yaml", SearchOption.AllDirectories)))
                 {
                     ApplyFlavor(Path.GetFileName(typeFolder), await File.ReadAllTextAsync(file), manifest, system, file);
                 }
+            }
+        }
+    }
+
+    /// <summary>Files or folders in the order of their names, the same on every machine: the order a disk lists them in is its own.</summary>
+    private static IEnumerable<string> InOrder(IEnumerable<string> paths) => paths.OrderBy(p => p.Replace('\\', '/'), StringComparer.Ordinal);
+
+    /// <summary>
+    /// What a pack's files hold, kept until all of them are read. An item may inherit from one in a later file, so each is registered after the one it
+    /// inherits from; apart from that they keep the order they were added in, and of two with one key the first is the pack's. A base that is not in the
+    /// pack, and an item's own id (it replaces another pack's), are the registry's to find.
+    /// </summary>
+    private sealed class PackItems
+    {
+        private sealed record Item(string? Base, Action Register);
+
+        private readonly List<Item> _items = new();
+        private readonly Dictionary<string, Item> _byKey = new(StringComparer.Ordinal);
+
+        public void Add(string key, string? baseKey, Action register)
+        {
+            var item = new Item(baseKey, register);
+            _items.Add(item);
+            _byKey.TryAdd(key, item);
+        }
+
+        public void Register()
+        {
+            var reached = new HashSet<Item>(ReferenceEqualityComparer.Instance);
+            foreach (var item in _items)
+            {
+                // Up the chain, then back down it. A loop because a chain has no greatest length; items that inherit from each other end it where they
+                // meet, and the one there finds no base.
+                var chain = new Stack<Item>();
+                for (var at = item; at != null && reached.Add(at); at = at.Base == null ? null : _byKey.GetValueOrDefault(at.Base)) chain.Push(at);
+                while (chain.TryPop(out var next)) next.Register();
             }
         }
     }
@@ -208,12 +275,12 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        foreach (var folder in Directory.GetDirectories(packPath))
+        foreach (var folder in InOrder(Directory.GetDirectories(packPath)))
         {
             var folderName = Path.GetFileName(folder);
             if (folderName.StartsWith('.')) continue;
 
-            foreach (var file in Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories))
+            foreach (var file in InOrder(Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories)))
             {
                 ApplyTranslation(folderName, await File.ReadAllTextAsync(file), manifest, system, file);
             }
@@ -225,7 +292,7 @@ public class YamlContentPackLoader : IContentPackLoader
         List<Dictionary<string, object>> items;
         try
         {
-            var parsed = _yamlDeserializer.Deserialize<object>(yaml);
+            var parsed = _yamlDeserializer.Deserialize<object>(YamlLimits.Read(yaml));
             items = parsed switch
             {
                 System.Collections.IList list => list.OfType<System.Collections.IDictionary>().Select(ToStringKeyed).ToList(),
@@ -412,7 +479,7 @@ public class YamlContentPackLoader : IContentPackLoader
         List<Dictionary<string, object>>? items;
         try
         {
-            items = _yamlDeserializer.Deserialize<List<Dictionary<string, object>>>(yaml);
+            items = _yamlDeserializer.Deserialize<List<Dictionary<string, object>>>(YamlLimits.Read(yaml));
         }
         catch (YamlDotNet.Core.YamlException ex)
         {
@@ -454,6 +521,9 @@ public class YamlContentPackLoader : IContentPackLoader
         }
     }
 
+    private void AddAbility(PackItems items, AbilityDefinition item, int prio) =>
+        items.Add($"ability:{item.SystemId}:{item.Id}", $"ability:{item.Inherits}", () => RegisterAbility(item, prio));
+
     private void RegisterAbility(AbilityDefinition item, int prio)
     {
         if (!string.IsNullOrEmpty(item.Inherits))
@@ -481,6 +551,9 @@ public class YamlContentPackLoader : IContentPackLoader
         _registry.RegisterAbility(item, prio);
     }
 
+    private void AddActor(PackItems items, ActorDefinition item, int prio) =>
+        items.Add($"actor:{item.SystemId}:{item.Id}", $"actor:{item.Inherits}", () => RegisterActor(item, prio));
+
     private void RegisterActor(ActorDefinition item, int prio)
     {
         if (!string.IsNullOrEmpty(item.Inherits))
@@ -505,6 +578,28 @@ public class YamlContentPackLoader : IContentPackLoader
     private static HashSet<string> TextKeys(ContentTypeDefinition? type) =>
         new(type?.Fields.Where(f => f.Type is FieldType.Text or FieldType.LongText).Select(f => f.Key) ?? Array.Empty<string>(), StringComparer.Ordinal);
 
+    private void AddEntry(PackItems items, ContentEntry entry, string typeKey, ContentTypeDefinition? type, SystemDefinition? system, int prio)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Type)) entry.Type = typeKey;
+        items.Add(Key((entry.SystemId, entry.Type, entry.Id)), BaseOf(entry) is { } inherited ? Key(inherited) : null, () => RegisterEntry(entry, typeKey, type, system, prio));
+
+        static string Key((string System, string Type, string Id) e) => $"{e.System}:{e.Type.ToLowerInvariant()}:{e.Id}";
+    }
+
+    /// <summary>The entry this one inherits from: <c>id</c> (of its own type), <c>type:id</c> or <c>system:type:id</c>.</summary>
+    private static (string System, string Type, string Id)? BaseOf(ContentEntry entry)
+    {
+        if (string.IsNullOrEmpty(entry.Inherits)) return null;
+        var parts = entry.Inherits.Split(':');
+        return parts.Length switch
+        {
+            3 => (parts[0], parts[1], parts[2]),
+            2 => (entry.SystemId, parts[0], parts[1]),
+            1 => (entry.SystemId, entry.Type, parts[0]),
+            _ => null
+        };
+    }
+
     private void RegisterEntry(ContentEntry entry, string typeKey, ContentTypeDefinition? type, SystemDefinition? system, int prio)
     {
         var primary = system?.PrimaryResource;
@@ -524,15 +619,7 @@ public class YamlContentPackLoader : IContentPackLoader
 
         if (!string.IsNullOrEmpty(entry.Inherits))
         {
-            var parts = entry.Inherits.Split(':');
-            var baseEntry = parts.Length switch
-            {
-                3 => _registry.GetEntry(parts[0], parts[1], parts[2]),
-                2 => _registry.GetEntry(entry.SystemId, parts[0], parts[1]),
-                1 => _registry.GetEntry(entry.SystemId, entry.Type, parts[0]),
-                _ => null
-            };
-
+            var baseEntry = BaseOf(entry) is { } inherited ? _registry.GetEntry(inherited.System, inherited.Type, inherited.Id) : null;
             if (baseEntry != null)
             {
                 entry.MergeFrom(baseEntry);
@@ -627,46 +714,57 @@ public class YamlContentPackLoader : IContentPackLoader
         return actor;
     }
 
-    private async Task LoadFromZipAsync(string zipPath, PackManifest manifest, SystemDefinition? system)
+    /// <summary>The YAML files in an archive's folders, by the path each has there.</summary>
+    private static async Task<List<(string FullName, string Yaml)>> ReadZipAsync(string zipPath)
     {
         using var archive = ZipFile.OpenRead(zipPath);
-
+        var text = new ArchiveText();
+        var files = new List<(string FullName, string Yaml)>();
         foreach (var entry in archive.Entries)
         {
             if (!entry.FullName.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)) continue;
+            if (PathInZip(entry.FullName).Length < 2) continue;
+            files.Add((entry.FullName, await text.ReadAsync(entry)));
+        }
 
-            var normalized = entry.FullName.Replace('\\', '/').TrimStart('/');
-            var segments = normalized.Split('/');
-            if (segments.Length < 2) continue;
+        return files;
+    }
+
+    private static string[] PathInZip(string fullName) => fullName.Replace('\\', '/').TrimStart('/').Split('/');
+
+    private void LoadFromZip(List<(string FullName, string Yaml)> files, PackManifest manifest, SystemDefinition? system)
+    {
+        // As a folder's: by name, and flavor once the entries it is for are registered.
+        var items = new PackItems();
+        var ordered = files.Select(f => (f.FullName, f.Yaml, Path: PathInZip(f.FullName))).OrderBy(f => string.Join('/', f.Path), StringComparer.Ordinal)
+            .ToLookup(f => f.Path[0].Equals(FlavorFolder, StringComparison.OrdinalIgnoreCase));
+        foreach (var (fullName, yaml, segments) in ordered[false])
+        {
             var firstSegment = segments[0];
-
-            using var stream = entry.Open();
-            using var reader = new StreamReader(stream);
-            var yaml = await reader.ReadToEndAsync();
 
             switch (firstSegment.ToLowerInvariant())
             {
-                case FlavorFolder:
-                    if (segments.Length >= 3) ApplyFlavor(segments[1], yaml, manifest, system, entry.FullName);
-                    break;
                 case "abilities":
-                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, RegisterAbility, entry.FullName);
+                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, (item, prio) => AddAbility(items, item, prio), fullName);
                     break;
                 case "actors":
-                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, RegisterActor, entry.FullName);
+                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, (item, prio) => AddActor(items, item, prio), fullName);
                     break;
                 case "locations":
-                    DeserializeAndRegister<LocationDefinition>(yaml, manifest, (item, prio) => _registry.RegisterLocation(item, prio), entry.FullName);
+                    DeserializeAndRegister<LocationDefinition>(yaml, manifest, (item, prio) => _registry.RegisterLocation(item, prio), fullName);
                     break;
                 default:
                 {
                     var type = system?.FindType(firstSegment);
                     var typeKey = type?.Type ?? firstSegment.ToLowerInvariant();
-                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => RegisterEntry(item, typeKey, type, system, prio), entry.FullName);
+                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => AddEntry(items, item, typeKey, type, system, prio), fullName);
                     break;
                 }
             }
         }
+
+        items.Register();
+        foreach (var (fullName, yaml, segments) in ordered[true].Where(f => f.Path.Length >= 3)) ApplyFlavor(segments[1], yaml, manifest, system, fullName);
     }
 
     private void DeserializeAndRegister<T>(string yaml, PackManifest manifest, Action<T, int> registerAction, string source) where T : class
@@ -674,7 +772,12 @@ public class YamlContentPackLoader : IContentPackLoader
         List<T>? loadedList = null;
         try
         {
-            loadedList = _yamlDeserializer.Deserialize<List<T>>(yaml);
+            loadedList = _yamlDeserializer.Deserialize<List<T>>(YamlLimits.Read(yaml));
+        }
+        catch (YamlLimitException ex)
+        {
+            Problem(ex, "Could not parse {Source} in pack {PackId}: {Message}", source, manifest.Id, ex.Message);
+            return;
         }
         catch (YamlDotNet.Core.YamlException)
         {
@@ -694,7 +797,7 @@ public class YamlContentPackLoader : IContentPackLoader
 
         try
         {
-            var loaded = _yamlDeserializer.Deserialize<T>(yaml);
+            var loaded = _yamlDeserializer.Deserialize<T>(YamlLimits.Read(yaml));
             if (loaded != null)
             {
                 ApplyMetadata(loaded, manifest);
@@ -712,7 +815,7 @@ public class YamlContentPackLoader : IContentPackLoader
         var contentPath = Path.Combine(packDirectoryPath, defaultSubfolder);
         if (!Directory.Exists(contentPath)) return;
 
-        foreach (var file in Directory.GetFiles(contentPath, "*.yaml", SearchOption.AllDirectories))
+        foreach (var file in InOrder(Directory.GetFiles(contentPath, "*.yaml", SearchOption.AllDirectories)))
         {
             var yaml = await File.ReadAllTextAsync(file);
             DeserializeAndRegister(yaml, manifest, registerAction, file);

@@ -356,9 +356,19 @@ public sealed partial class SheetFormulas
     private static IEnumerable<FormulaItem> Items(object? list) => list switch
     {
         null => Array.Empty<FormulaItem>(),
-        IEnumerable<FormulaItem> items => items,
+        IEnumerable<FormulaItem> items => Counted(items),
         _ => throw new FormulaException($"\"{list}\" is not a list")
     };
+
+    /// <summary>The items, each a step of the working-out as it is reached (<see cref="SheetModel.MaxSteps"/>).</summary>
+    private static IEnumerable<T> Counted<T>(IEnumerable<T> items)
+    {
+        foreach (var item in items)
+        {
+            SheetModel.Step();
+            yield return item;
+        }
+    }
 
     private static IEnumerable<double> Selected(IEnumerable<FormulaItem> list, Func<FormulaItem, double?> select) =>
         list.Select(select).Where(v => v.HasValue).Select(v => v!.Value);
@@ -403,8 +413,8 @@ public sealed partial class SheetFormulas
         return collection switch
         {
             null or string => false,
-            IEnumerable<FormulaItem> items => items.Any(i => string.Equals((i is FormulaText ? i : i.Get("id"))?.ToString(), wanted, StringComparison.OrdinalIgnoreCase)),
-            IEnumerable items => items.Cast<object?>().Any(i => string.Equals(i?.ToString(), wanted, StringComparison.OrdinalIgnoreCase)),
+            IEnumerable<FormulaItem> items => Counted(items).Any(i => string.Equals((i is FormulaText ? i : i.Get("id"))?.ToString(), wanted, StringComparison.OrdinalIgnoreCase)),
+            IEnumerable items => Counted(items.Cast<object?>()).Any(i => string.Equals(i?.ToString(), wanted, StringComparison.OrdinalIgnoreCase)),
             _ => false
         };
     }
@@ -428,7 +438,7 @@ public sealed partial class SheetFormulas
         if (rows is not IEnumerable list || rows is string) return 0;
         var level = Number(row);
         var key = Number(column).ToString(CultureInfo.InvariantCulture);
-        foreach (var candidate in list)
+        foreach (var candidate in Counted(list.Cast<object?>()))
         {
             if (candidate is not IDictionary map) continue;
             if (map["level"] is not { } at || Number(at) != level) continue;

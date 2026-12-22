@@ -1,0 +1,27 @@
+id: soldier
+type: background
+name: Soldier
+description: |-
+  - Skill Proficiencies: Choose two from Animal Handling, Athletics, Medicine, or Survival.
+  - Additional Proficiencies: Gain proficiency with a tool and a vehicle of your choice.
+  - Equipment: A symbol of rank (like a letter, badge, or identification tags), a mess kit, a pack of playing cards or a set of dice, a set of common clothes, and a pouch containing 10 gp.
+
+  **Talent.** You have received special training or honed natural capabilities that kept you safe during your service. Choose a talent from this list to represent your experience: Combat Casting, Combat Conditioning, or Field Medic.
+properties:
+  skillChoices: Choose two from Animal Handling, Athletics, Medicine, or Survival.
+  additionalProficiencies: Gain proficiency with a tool and a vehicle of your choice.
+  equipment: A symbol of rank (like a letter, badge, or identification tags), a mess kit, a pack of playing cards or a set of dice, a set of common
+    clothes, and a pouch containing 10 gp.
+  talents:
+  - combat-casting
+  - combat-conditioning
+  - field-medic
+  adds:
+  - to: skills
+    choice: background-skills
+    choose: 2
+    from:
+    - animal-handling
+    - athletics
+    - medicine
+    - survival

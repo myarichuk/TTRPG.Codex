@@ -342,14 +342,11 @@ public partial class ActorSheet
             await LogChoiceChangesAsync(choiceChanges);
             flash ??= Flash.Success(L["Common.Saved"]);
         }
-        else if (editsKept)
-        {
-            // Not reloaded: the player's text stays in the editor for them to copy.
-            return;
-        }
         else
         {
-            flash = Flash.Error(L["Actor.Sheet.NoPermission"]);
+            // Not reloaded, whatever the reason: the player's text stays in the editor for them to copy.
+            if (!editsKept) flash = Flash.Error(access.SystemMissing ? L["Campaign.SystemMissing", campaign.SystemId] : L["Actor.Sheet.NoPermission"]);
+            return;
         }
 
         await ReloadAsync();

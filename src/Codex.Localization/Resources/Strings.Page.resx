@@ -79,6 +79,7 @@
   <data name="Page.Register.Stale" xml:space="preserve"><value>The form must be submitted from a freshly loaded page. Reload and try again.</value></data>
   <data name="Page.Register.Mismatch" xml:space="preserve"><value>The two passwords do not match.</value></data>
   <data name="Page.Register.Required" xml:space="preserve"><value>A username and a password are required.</value></data>
+  <data name="Page.Register.BadName" xml:space="preserve"><value>The username may be at most 64 characters, with no tabs or line breaks.</value></data>
   <data name="Page.Register.TooShort" xml:space="preserve"><value>The password must be at least 8 characters long.</value></data>
   <data name="Page.Register.Weak" xml:space="preserve"><value>The password needs an upper-case letter, a lower-case letter and a number.</value></data>
   <data name="Page.Register.Taken" xml:space="preserve"><value>That username is already taken.</value></data>
@@ -356,4 +357,11 @@
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>Your account is deleted.</value></data>
   <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Book</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>Issues</value></data>
+  <data name="Page.Login.Forgot" xml:space="preserve"><value>Forgot your password? Ask the server's admin for a reset link.</value></data>
+  <data name="Page.Login.PasswordReset" xml:space="preserve"><value>Your new password is set. Sign in with it.</value></data>
+  <data name="Page.Reset.Title" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="Page.Reset.NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="Page.Reset.Save" xml:space="preserve"><value>Save password</value></data>
+  <data name="Page.Reset.Invalid" xml:space="preserve"><value>This reset link does not work: it was used already, replaced by a newer one, or is too old. Ask the server's admin for another.</value></data>
+  <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Forgot your password? If you run this server, use “Reset a password” in its launcher. Otherwise ask its admin for a reset link.</value></data>
 </root>

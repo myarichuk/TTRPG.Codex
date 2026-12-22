@@ -55,15 +55,9 @@ public partial class ActorSheet
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession == null) return;
         var command = new RerollCommand(actor.Id, roll.Id, key, currentUserId, access.IsDm);
-        try
-        {
-            await live.EnqueueAsync(command);
-        }
-        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or InvalidOperationException)
-        {
-            flash = Flash.Error(L["Actor.Sheet.RerollFailed"]);
-            return;
-        }
+        var (done, problem) = await live.TrySendAsync(command, L, Logger);
+        if (problem != null) flash = done ? problem : Flash.Error(L["Actor.Sheet.RerollFailed"]);
+        if (!done) return;
 
         if (command.Failed != RerollFailure.None || command.Standing is not { } standing)
         {
@@ -140,7 +134,9 @@ public partial class ActorSheet
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null)
         {
-            await live.EnqueueAsync(new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect));
+            var (done, problem) = await live.TrySendAsync(new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect), L, Logger);
+            if (problem != null) flash = problem;
+            if (!done) return;
             lastRoll = TableVisibility.OwnLast(live.Snapshot.RollLog, actor.Id, request.Label, currentUserId);
             lastRollShared = lastRoll != null;
         }
@@ -182,7 +178,9 @@ public partial class ActorSheet
             var weaponId = request.Inputs.GetValueOrDefault("weapon")?.ToString();
             var nonlethal = !string.IsNullOrEmpty(weaponId) && resolver.Resolve("weapon", weaponId) is { } weapon && system.Vitals?.Nonlethal?.Marks(weapon.Properties) == true;
             var command = new MakeRollCommand(actor.Id, currentUserId, request, Nonlethal: nonlethal);
-            await live.EnqueueAsync(command);
+            var (done, problem) = await live.TrySendAsync(command, L, Logger);
+            if (problem != null) flash = problem;
+            if (!done) return;
             sheetRoll = command.Rolled;
             sheetRollEntry = command.Entry;
             if (command.Failed != null) flash = Flash.Error(L["Actor.Sheet.RollFailed", command.Failed]);
@@ -218,9 +216,9 @@ public partial class ActorSheet
             {
                 await RollBonusLive.EndAtTableAsync(live, actor.Id, applied);
             }
-            catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)
+            catch (Exception ex)
             {
-                flash = Flash.Error(L["Combat.CommandFailed"]);
+                flash = TableSend.Problem(ex, L, Logger, nameof(RemoveStatusEffectCommand));
             }
 
             return;

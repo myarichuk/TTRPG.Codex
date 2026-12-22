@@ -1,0 +1,9 @@
+id: ability-improvement
+type: improvement
+name: Ability improvement
+description: Increase a single ability score by 2, or increase two different ability scores by 1 each. Ability scores can’t be raised above 20
+  with this feature.
+properties:
+  repeatable: true
+  abilityIncrease: 2
+  abilityIncreaseCap: 20

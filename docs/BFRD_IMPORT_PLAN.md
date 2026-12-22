@@ -82,6 +82,13 @@ items or monsters, so the importer finds those by their heading fonts.
   - Leave `SpanText` alone. The redaction table is keyed by its hashes.
   - CI has no Four Degrees books, so it cannot catch a mistake in this move. The merge gate is a local
     `degrees --check` on both books that finds no byte of difference.
+  - **Done (step 3).** `tools/Codex.ContentImport/Pdf/` has the word layout, font roles, bookmark tree, block reader and
+    markdown tables. Sidebars, take-lists and the gear and stat tables stay in `Degrees/`. Both packs and every other output of
+    a run came out the same.
+  - PdfPig does not always give a page's words in the same order: `layout.json` differed on one page between runs of one
+    build. Nothing after it changed, but the `bfrd` importer must not depend on that order.
+  - A first try on the BFRD PDF reads its two columns in order, with whole words. A class can start partway down a page
+    (wizard, page 73), so its text starts at its heading, not at its page.
 - **Text fixes.** A generic reader splits glyphs ("Y ou", "T alents") and runs the columns together. The layout stage works
   from word boxes, which should remove most of it. What is left goes in a small reviewed table, as in `SpellTextFixes.cs`.
 - **Progression tables.** Try the table stage first. Where a table still comes out wrong, keep a hand-checked JSON file beside
@@ -154,6 +161,30 @@ content is imported.
 2. **Homebrew helpers.** `EntryRequirements` works out what a new homebrew entry needs to fit a list. For
    `containsPropertyOfField` it always writes a list, which is wrong for a one-word field such as a talent's `category`.
    Expect a small fix.
+
+**Result (step 2).** The proofs are `tests/Codex.Tests/BfrdSkeletonTests.cs`; they run the character build, which `spec.yaml` cannot. Four
+engine fixes came out of them, all general:
+- An entry's own `where` ignored `containsPropertyOfField` and `equalsPropertyOfField`, so an improvement offered every talent. It reads them now.
+- What a granted entry gives (speed, more grants) arrives in the same recompute, and leaves in one.
+- A choice on a feat, talent or species is judged against every class of the character, as the lists are. Before, only the first class counted.
+- `EntryRequirements` writes one word for a property that holds one value.
+
+A look in the app found a fifth: a character with both `sheetRules` and a sheet kind showed only the kind's own section, with no attributes, skills,
+picks or inventory. Four Degrees, already released, had the same fault. Such a kind now gets the built-in panels as well (`SheetLayout.For`).
+
+**Found on the way, still open:**
+- *Prepared spells have no limit.* The wizard prepares INT modifier + level, and `maxCount` reads only numbers and tables. A formula there would do.
+- *Conditions that halve.* A modifier cannot halve the number it changes, so exhaustion levels 2 and 4 stay text.
+- *A stop that also cancels bonuses.* Grappled, Restrained and exhaustion level 5 set the speed to 0, but bonuses are added after that, so a
+  creature with a +10 bonus still shows 10. The document says it gets no bonus either.
+- *A talent taken twice through choices.* Two improvements that pick the same repeatable talent (School Specialization) put it on the sheet
+  once, and nothing warns when a talent that is not repeatable is picked twice.
+- *Whose improvement it is.* An improvement does not say which class gave it, so a fighter's may take a magic talent once the character has a
+  level of wizard.
+- *Quick* gives speed only out of medium and heavy armor, and no formula can read the armor worn. It stays text.
+- *One talent held twice.* A background talent and the same one from an improvement both count, since they sit in a field and a list.
+- *Bonuses to passive scores* (Scrutinous) have no modifier target.
+- *A third caster* (Spell Blade) needs an exact third in `slotPools.combine`: 0.333 of 3 levels rounds down to 0.
 
 ### Engine features to build
 
@@ -300,8 +331,8 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 
 | # | Step | Done when |
 |---|---|---|
-| 1 | **Website page** for the two systems already released, the rebuild on release, and the extra `systems.json` fields | A visitor can download either system without seeing GitHub Releases, and publishing a release updates the page |
-| 2 | **BFRD skeleton:** `system.yaml`, `spec.yaml`, `LEGAL.md`, and a few hand-made entries for the two proofs in section 3. Fix the licence line in the audit | `Codex.SystemCheck` passes and both proofs hold, or their fixes are in |
+| 1 (done) | **Website page** for the two systems already released, the rebuild on release, and the extra `systems.json` fields | A visitor can download either system without seeing GitHub Releases, and publishing a release updates the page |
+| 2 (done) | **BFRD skeleton:** `system.yaml`, `spec.yaml`, `LEGAL.md`, and a few hand-made entries for the two proofs in section 3. Fix the licence line in the audit | `Codex.SystemCheck` passes and both proofs hold, or their fixes are in |
 | 3 | **Shared PDF layer** | `degrees --check` finds no difference on both books |
 | 4 | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
 | 5 | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |

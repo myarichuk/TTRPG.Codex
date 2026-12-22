@@ -80,7 +80,7 @@ else
                             </h3>
                             @if (Ctx.IsDm)
                             {
-                                <div class="d-flex gap-2">
+                                <div class="d-flex flex-wrap gap-2">
                                     @RegionMapButton(region)
                                     <label for="region-kind-@region.Id" class="visually-hidden">@L["Campaign.Regions.KindOf", region.Name]</label>
                                     <select id="region-kind-@region.Id" class="field-select field-sm" value="@region.Kind" @onchange="e => SetRegionKindAsync(region, e.Value)" data-testid="region-kind-select">
@@ -513,7 +513,7 @@ else
 
     private string? HazardHrefOf(PlaceFeature feature) =>
         feature.Hazard is { EntryType.Length: > 0 } hazard && OptionOf(hazard) != null
-            ? $"{Ctx.BasePath}/library/{hazard.EntryType}/{Uri.EscapeDataString(hazard.EntryId)}"
+            ? LibraryLinks.To($"{Ctx.BasePath}/library", hazard.EntryType, hazard.EntryId, hazard.IsHomebrew)
             : null;
 
     private string LocationSnapshot() => editingLocation == null ? string.Empty : string.Join('\u0001', editingLocation.Name, editingLocation.Description, editingParentId, editingLocation.Kind,
@@ -546,7 +546,17 @@ else
     private IReadOnlyList<TextTemplate>? templates;
     private IReadOnlyDictionary<string, ActorDocument> noteActors = new Dictionary<string, ActorDocument>();
 
-    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private (CampaignContext?, SystemDefinition?, string?) loadedFor;
+
+    // A new context is the campaign read again; the page rendering for its own reasons (a message going away) hands over the same one. Read again
+    // too when a map opens or closes (it was just made, or its places were changed on it) and when the system's definition is replaced in place.
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = (Ctx, Ctx.System, MapId);
+        if (loadedFor == key) return;
+        loadedFor = key;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {

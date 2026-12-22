@@ -96,6 +96,7 @@ public sealed class PersonalExport(RavenDbService db, ICampaignRepository campai
                 .Concat(bundle.Actors.Select(a => a.Id))
                 .Concat(bundle.Homebrew.Select(h => h.Id))
                 .Concat(bundle.Regions.Select(r => r.Id))
+                .Concat(bundle.Maps.Select(m => m.Id))
                 .Concat(bundle.Wiki.Select(p => p.Id));
             foreach (var owner in owners.Where(id => !string.IsNullOrEmpty(id)))
             {
@@ -212,16 +213,12 @@ public sealed class PersonalExport(RavenDbService db, ICampaignRepository campai
 
     private async Task ImagesAsync(ZipArchive zip, string documentId, string folder, CancellationToken ct, string? only = null)
     {
-        using var session = db.Store.OpenAsyncSession();
-        if (await session.LoadAsync<object>(documentId) is not { } document) return;
-        foreach (var attachment in session.Advanced.Attachments.GetNames(document).Where(a => only == null || a.Name == only))
+        await AttachmentReader.ForEachAsync(db.Store, documentId, async (name, contentType, content) =>
         {
-            using var stored = await session.Advanced.Attachments.GetAsync(documentId, attachment.Name);
-            if (stored == null) continue;
-            var entry = zip.CreateEntry($"{folder}/{Safe(attachment.Name)}{Extension(attachment.ContentType)}", CompressionLevel.NoCompression);
+            var entry = zip.CreateEntry($"{folder}/{Safe(name)}{Extension(contentType)}", CompressionLevel.NoCompression);
             await using var to = entry.Open();
-            await stored.Stream.CopyToAsync(to, ct);
-        }
+            await content.CopyToAsync(to, ct);
+        }, name => only == null || name == only, ct);
     }
 
     private static string Folder(CampaignDocument campaign, HashSet<string> used)
