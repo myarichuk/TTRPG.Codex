@@ -17,8 +17,8 @@ internal sealed class ServerController : IDisposable
     /// <summary>How big the log grows before it rolls over to <c>server.log.1</c>, while the server runs as on each start:
     /// a server left up for weeks keeps at most twice this on disk.</summary>
     internal long MaxLogBytes { get; init; } = 10 * 1024 * 1024;
-    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(90);
-    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(20);
+    internal TimeSpan StartTimeout { get; init; } = TimeSpan.FromSeconds(90);
+    internal TimeSpan StopTimeout { get; init; } = TimeSpan.FromSeconds(20);
 
     private readonly string serverDir;
     private readonly string dataHome;
@@ -28,6 +28,7 @@ internal sealed class ServerController : IDisposable
     private Process? process;
     private StreamWriter? logWriter;
     private bool stopRequested;
+    private Process? timedOutChild; // its exit ends in Failed, not Stopped
     private string? startupProblem;
 
     /// <summary>The server prints this prefix, then why it is stopping, when it cannot start (see Program.cs).</summary>
@@ -175,23 +176,26 @@ internal sealed class ServerController : IDisposable
         }
 
         SetState(ServerState.Stopping);
-        return Task.Run(() =>
+        return Task.Run(() => End(child));
+    }
+
+    // Whatever State says: returns once the child is gone, asked first and then made to.
+    private void End(Process child)
+    {
+        try
         {
-            try
+            child.StandardInput.Close();
+            if (!child.WaitForExit(StopTimeout))
             {
-                child.StandardInput.Close();
-                if (!child.WaitForExit(StopTimeout))
-                {
-                    Log("--- did not stop in time, ending the process tree ---");
-                    child.Kill(entireProcessTree: true);
-                    child.WaitForExit(5000);
-                }
+                Log("--- did not stop in time, ending the process tree ---");
+                child.Kill(entireProcessTree: true);
+                child.WaitForExit(5000);
             }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException)
-            {
-                // Already gone.
-            }
-        });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException)
+        {
+            // Already gone.
+        }
     }
 
     private async Task WaitUntilReadyAsync(Process child, string localUrl)
@@ -224,20 +228,29 @@ internal sealed class ServerController : IDisposable
             await Task.Delay(500);
         }
 
-        if (!HasExited(child))
+        if (HasExited(child)) return;
+        lock (gate)
         {
-            Fail(L["Launcher.Server.NoAnswer"]);
-            await StopAsync();
+            if (!ReferenceEquals(process, child) || State != ServerState.Starting) return;
+            stopRequested = true;
+            timedOutChild = child;
         }
+
+        // Stopping until it has gone, so another server cannot be started beside this one.
+        Note(L["Launcher.Server.NoAnswer"]);
+        SetState(ServerState.Stopping);
+        End(child);
+        Fail(L["Launcher.Server.NoAnswer"]);
     }
 
     private void OnExited(Process child)
     {
-        bool unexpected;
+        bool unexpected, timedOut;
         lock (gate)
         {
             if (!ReferenceEquals(process, child)) return;
             unexpected = !stopRequested;
+            timedOut = ReferenceEquals(timedOutChild, child);
             process = null;
         }
 
@@ -251,7 +264,7 @@ internal sealed class ServerController : IDisposable
         {
             Fail(startupProblem is { } why ? L["Launcher.Server.StartupProblem", why] : L["Launcher.Server.Unexpected"]);
         }
-        else if (State != ServerState.Failed)
+        else if (State != ServerState.Failed && !timedOut)
         {
             SetState(ServerState.Stopped);
         }
@@ -325,7 +338,16 @@ internal sealed class ServerController : IDisposable
     {
         try { StopAsync().Wait(StopTimeout + TimeSpan.FromSeconds(10)); }
         catch (AggregateException) { }
+        // StopAsync leaves a stop already under way (or a failed start) to itself; quitting must not.
+        Process? left;
+        lock (gate)
+        {
+            left = process;
+            stopRequested = true;
+        }
+
+        if (left != null) End(left);
         http.Dispose();
-        lock (gate) logWriter?.Dispose();
+        lock (gate) { logWriter?.Dispose(); logWriter = null; }
     }
 }
