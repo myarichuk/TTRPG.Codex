@@ -63,6 +63,7 @@ properties:
   charisma: 13
   challengeRating: 3
   xp: 700
+  proficiencyBonus: 2
   senses: darkvision 60 ft., passive perception 10
   languages: Common, Goblin
   gear: Greatsword, Half Plate Armor, Longbow

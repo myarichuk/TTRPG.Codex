@@ -98,6 +98,7 @@ properties:
   charisma: 30
   challengeRating: 21
   xp: 33000
+  proficiencyBonus: 7
   senses: truesight 120 ft., passive perception 24
   languages: All; telepathy 120 ft.
   skills: Perception +14

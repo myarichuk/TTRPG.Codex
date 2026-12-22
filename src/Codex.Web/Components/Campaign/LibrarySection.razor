@@ -68,6 +68,7 @@
         @if (Ctx.IsDm && IsBlueprint(item))
         {
             <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => AddToCastAsync(item)" data-testid="add-to-cast" Busy="@addGate.IsBusy"><LucideIcon IconName="user-plus" Size="14" /> @L["Campaign.Library.AddToCast"]</CodexButton>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OpenNamedAsync(item)" title="@L["Campaign.Library.AddNamed.Title", item.Entry.Name]" data-testid="add-named"><LucideIcon IconName="crown" Size="14" /> @L["Campaign.Library.AddNamed"]</CodexButton>
         }
     </DetailActions>
     <DetailFooter Context="item">
@@ -86,6 +87,21 @@
 {
     <HomebrewWizard @ref="wizard" OnSaved="OnSavedAsync" OnDeleted="OnDeletedAsync" />
 }
+
+<dialog id="add-named-dialog" class="codex-dialog" aria-labelledby="add-named-title" data-testid="add-named-dialog">
+    <form @onsubmit="() => addGate.RunAsync(AddNamedAsync)" @onsubmit:preventDefault="true">
+        <div class="dialog-body">
+            <h2 id="add-named-title"><LucideIcon IconName="crown" Size="18" Class="title-icon" /> @L["Campaign.Library.AddNamed"]</h2>
+            <p class="small-muted">@L["Campaign.Library.AddNamed.Hint", namedFrom?.Entry.Name ?? string.Empty]</p>
+            <label for="add-named-name" class="field-label">@L["Campaign.Cast.Name"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Campaign.Cast.Required"]</span></label>
+            <input id="add-named-name" class="field-input" @bind="namedName" required maxlength="120" autocomplete="off" data-testid="add-named-name" />
+        </div>
+        <div class="dialog-actions">
+            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseNamedAsync">@L["Common.Cancel"]</CodexButton>
+            <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Busy="@addGate.IsBusy" data-testid="add-named-submit">@L["Campaign.Library.AddToCast"]</CodexButton>
+        </div>
+    </form>
+</dialog>
 
 @* Export by tag: the homebrew that carries any of the picked tags, or all of it, as a pack another campaign or table can import. *@
 <dialog id="export-homebrew-dialog" class="codex-dialog codex-dialog-wide" aria-labelledby="export-homebrew-title" data-testid="export-dialog">
@@ -322,6 +338,38 @@
 
         Ctx.Notify(Flash.Success(L["Campaign.Library.AddedToCast", created[0].Name]));
         await Ctx.ReloadAsync();
+    }
+
+    // ---- A unique, named NPC with a creature's stat block ----
+
+    private LibraryItem? namedFrom;
+    private string namedName = string.Empty;
+
+    private async Task OpenNamedAsync(LibraryItem item)
+    {
+        namedFrom = item;
+        namedName = string.Empty;
+        await JS.InvokeVoidAsync("codex.showModal", "add-named-dialog");
+        await JS.InvokeVoidAsync("codex.focus", "add-named-name");
+    }
+
+    private Task CloseNamedAsync() => JS.InvokeVoidAsync("codex.closeModal", "add-named-dialog").AsTask();
+
+    private async Task AddNamedAsync()
+    {
+        if (namedFrom is not { } item || string.IsNullOrWhiteSpace(namedName)) return;
+        var npc = await Cast.AddNpcAsync(new NewNpc(namedName) { Creature = item }, Ctx.Campaign, Ctx.System, Ctx.Access);
+        await CloseNamedAsync();
+        if (npc == null)
+        {
+            Ctx.Notify(Flash.Error(L["Campaign.Library.CannotCreate"]));
+            return;
+        }
+
+        Ctx.Notify(Flash.Success(L["Campaign.Wiki.Promote.Done", npc.Name]));
+        await Ctx.ReloadAsync();
+        // Their sheet is where the portrait, the history and the stat block's changes go.
+        Nav.NavigateTo($"{Ctx.BasePath}/actors/{npc.Id}");
     }
 
     private async Task OpenImportAsync()

@@ -46,7 +46,7 @@ description: >-
   **Claw.** Melee Attack Roll: +7, reach 10 ft. Hit: 6 (1d4 + 4) Slashing damage plus 7 (2d6) damage of the type chosen for the Draconic Origin trait.
 
 
-  **Dragon’s Breath.** Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 28 (8d6) damage of the type chosen for the Draconic Origin trait. Success: Half damage.
+  **Dragon’s Breath (Recharge 5–6).** Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 28 (8d6) damage of the type chosen for the Draconic Origin trait. Success: Half damage.
 
 
 
@@ -73,6 +73,7 @@ properties:
   charisma: 14
   challengeRating: 5
   xp: 1800
+  proficiencyBonus: 3
   senses: darkvision 60 ft., blindsight 10 ft., passive perception 15
   languages: Common, Draconic
   skills: Athletics +7, Perception +5, Stealth +5
@@ -87,7 +88,7 @@ properties:
     description: The half-dragon makes two Claw attacks.
   - name: Claw
     description: 'Melee Attack Roll: +7, reach 10 ft. Hit: 6 (1d4 + 4) Slashing damage plus 7 (2d6) damage of the type chosen for the Draconic Origin trait.'
-  - name: Dragon’s Breath
+  - name: Dragon’s Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 28 (8d6) damage of the type chosen for the Draconic Origin trait. Success: Half damage.'
   bonusActions:
   - name: Leap

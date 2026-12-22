@@ -70,6 +70,7 @@ properties:
   charisma: 11
   challengeRating: 6
   xp: 2300
+  proficiencyBonus: 3
   senses: darkvision 60 ft., passive perception 18
   languages: Common, Primordial (Auran)
   skills: Perception +8, Stealth +10

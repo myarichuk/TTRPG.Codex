@@ -1,6 +1,7 @@
 @using Codex.Persistence
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Rules.Systems
 @using Codex.Rules.Components
 @using Codex.Runtime
 @implements IAsyncDisposable
@@ -662,13 +663,9 @@ else
         return printedNumbers.GetValueOrDefault(actor.Id);
     }
 
-    /// <summary>The Library entry a creature was made from ("system:id"), for its stat block.</summary>
-    private ContentEntry? BlueprintOf(ActorDocument actor)
-    {
-        if (resolver == null || actor.BlueprintId is not { } blueprint || Definition?.Ai?.Creature is not { } type) return null;
-        var at = blueprint.IndexOf(':');
-        return resolver.Resolve(type, at < 0 ? blueprint : blueprint[(at + 1)..]);
-    }
+    /// <summary>A creature's stat block, read off its own sheet: a homebrew creature and one the GM changed show what they have. Null for a character and a hazard.</summary>
+    private ContentEntry? BlueprintOf(ActorDocument actor) =>
+        actor.Hazard == null && Definition is { } system && CreatureSheets.TypeOf(system, actor.Sheet) is { } type ? CreatureSheets.ToEntry(system, type, actor.Name, actor.Sheet) : null;
 
     private void ToggleSelected(string actorId)
     {

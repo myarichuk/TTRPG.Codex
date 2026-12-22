@@ -1,0 +1,95 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Rules.Systems
+
+@* The stat block of one creature on the cast, read off its own sheet, and the form that changes it. An edit here is this creature's alone: the Library's
+   entry, and other copies of it, stay as they are. *@
+
+<section class="panel" aria-labelledby="stat-block-heading" data-testid="sheet-stat-block">
+    <div class="panel-title">
+        <h2 id="stat-block-heading" class="h5"><LucideIcon IconName="skull" Size="18" Class="title-icon" /> @L["Actor.Sheet.StatBlock"]</h2>
+        @if (CanEdit && ActionBuilder.Fits(Type))
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="wand" OnClick="() => builder!.OpenAsync()" data-testid="build-action">@L["Actor.Build.Open"]</CodexButton>
+        }
+        @if (CanEdit && canShow)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="@(editing ? "check" : "edit-3")" OnClick="Toggle" data-testid="stat-block-edit">
+                @(editing ? L["Actor.Sheet.StatBlock.Done"] : L["Actor.Sheet.StatBlock.Edit"])
+            </CodexButton>
+        }
+    </div>
+    @if (canShow && !editing)
+    {
+        @if (MonsterCard.CanShow(entry))
+        {
+            <MonsterCard Entry="entry" Definition="Definition" OnRoll="OnRoll" />
+        }
+        else
+        {
+            <CreatureCard Entry="entry" Definition="Definition" ShowName="false" />
+        }
+    }
+    else
+    {
+        <p class="field-hint">@L["Actor.Sheet.StatBlock.Hint"]</p>
+        <SchemaForm Schema="Form" Values="Sheet" HiddenKeys="Hidden" ReadOnly="@(!CanEdit)" ValuesChanged="Changed" Secrets="true" />
+    }
+</section>
+@if (CanEdit && ActionBuilder.Fits(Type))
+{
+    <ActionBuilder @ref="builder" Definition="Definition" Type="Type" Values="Sheet" CreatureName="@Name" Campaign="Campaign" Access="Access" UserId="@UserId" Changed="AddedAsync" />
+}
+
+@code {
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    [Parameter, EditorRequired] public ContentTypeDefinition Type { get; set; } = null!;
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = null!;
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback<Dictionary<string, object>> Changed { get; set; }
+
+    /// <summary>A roll an action on the card asks for.</summary>
+    [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
+
+    /// <summary>For the action builder's spells and AI (<see cref="ActionBuilder.Campaign"/>).</summary>
+    [Parameter] public Codex.Runtime.CampaignDocument? Campaign { get; set; }
+    [Parameter] public Codex.Runtime.CampaignAccess? Access { get; set; }
+    [Parameter] public string? UserId { get; set; }
+
+    private ActionBuilder? builder;
+    private bool editing;
+    private bool canShow;
+    private ContentEntry entry = new();
+
+    protected override void OnParametersSet() => ReadSheet();
+
+    private void Toggle()
+    {
+        editing = !editing;
+        ReadSheet();
+    }
+
+    private Task AddedAsync(Dictionary<string, object> sheet)
+    {
+        ReadSheet();
+        return Changed.InvokeAsync(sheet);
+    }
+
+    private void ReadSheet()
+    {
+        entry = CreatureSheets.ToEntry(Definition, Type, Name, Sheet);
+        canShow = MonsterCard.CanShow(entry) || CreatureCard.CanShow(entry, Definition);
+    }
+
+    private UISchema Form => new(Type.Type, PreferredEditor.Form, Type.Fields, Intent: "Combat");
+
+    // The scores, hit points and armor class have panels of their own on the sheet. A list whose rows hold more than a name and a text (a printed Strike's
+    // bonus and dice) is left out: the form has no boxes for the rest, so an edit would leave the text and the numbers disagreeing.
+    private IReadOnlySet<string> Hidden => Type.AttributeProperties.Keys
+        .Concat(Definition.Attributes.Select(a => a.Key))
+        .Append(Type.HitPointsProperty ?? "hitPoints")
+        .Append(Definition.SheetRules?.ArmorClass?.Key ?? string.Empty)
+        .Concat(Type.Fields.Where(f => f.Type == FieldType.Collection && RefCard.Rows(entry, f.Key).Any(r => r.Keys.Any(k => k is not ("name" or "description")))).Select(f => f.Key))
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+}

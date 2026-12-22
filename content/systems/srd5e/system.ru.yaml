@@ -293,6 +293,7 @@ entityTypes:
       charisma: { label: Харизма, category: Характеристики }
       challengeRating: { label: Показатель опасности, category: Профиль }
       xp: { label: Опыт, category: Профиль }
+      proficiencyBonus: { label: Бонус мастерства, category: Профиль }
       senses: { label: Чувства, category: Чувства и навыки }
       languages: { label: Языки, category: Чувства и навыки }
       skills: { label: Навыки, category: Чувства и навыки }

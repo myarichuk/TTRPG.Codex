@@ -136,6 +136,9 @@
   <data name="Campaign.Library.CloneTitle" xml:space="preserve"><value>התחלת גרסה ביתית עם השדות האלה</value></data>
   <data name="Campaign.Library.HomebrewCopy" xml:space="preserve"><value>עותק ביתי</value></data>
   <data name="Campaign.Library.AddToCast" xml:space="preserve"><value>הוספה לצוות</value></data>
+  <data name="Campaign.Library.AddNamed" xml:space="preserve"><value>הוספה כדמות בעלת שם</value></data>
+  <data name="Campaign.Library.AddNamed.Title" xml:space="preserve"><value>יצירת דמות ייחודית עם הנתונים של {0}</value></data>
+  <data name="Campaign.Library.AddNamed.Hint" xml:space="preserve"><value>משחקים אותם כמו {0}, אבל הם דמות בפני עצמה. הם מצטרפים לצוות מוסתרים מהשחקנים, ואז נפתח הגיליון שלהם.</value></data>
   <data name="Campaign.Library.InNotes" xml:space="preserve"><value>בהערות</value></data>
   <data name="Campaign.Library.Import.Title" xml:space="preserve"><value>ייבוא תוכן ביתי</value></data>
   <data name="Campaign.Library.Import.NoSource" xml:space="preserve"><value>אתם עדיין לא מנהלים קמפיין נוסף במערכת הזו. אפשר לייבא תוכן ביתי מכל קמפיין שבו אתם מנהלי המשחק ושמערכת המשחק זהה.</value></data>

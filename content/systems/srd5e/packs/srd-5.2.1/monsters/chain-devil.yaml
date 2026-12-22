@@ -76,6 +76,7 @@ properties:
   charisma: 14
   challengeRating: 8
   xp: 3900
+  proficiencyBonus: 3
   senses: darkvision 120 ft. (unimpeded by magical darkness), passive perception 11
   languages: Infernal; telepathy 120 ft.
   savingThrows: CON +7, WIS +4

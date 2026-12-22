@@ -59,6 +59,7 @@ properties:
   charisma: 5
   challengeRating: 1/2
   xp: 100
+  proficiencyBonus: 2
   senses: passive perception 10
   languages: None
   skills: Stealth +2

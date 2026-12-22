@@ -104,6 +104,7 @@ properties:
   charisma: 16
   challengeRating: 21
   xp: 33000
+  proficiencyBonus: 7
   senses: truesight 120 ft., passive perception 19
   languages: All
   skills: Arcana +19, History +12, Insight +9, Perception +9

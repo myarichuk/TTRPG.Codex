@@ -46,7 +46,7 @@ description: >-
   **Rend.** Melee Attack Roll: +7, reach 10 ft. Hit: 9 (2d4 + 4) Slashing damage plus 3 (1d6) Acid damage.
 
 
-  **Acid Breath.** Dexterity Saving Throw: DC 14, each creature in a 30-foot-long, 5-footwide Line. Failure: 49 (14d6) Acid damage. Success: Half damage.
+  **Acid Breath (Recharge 5–6).** Dexterity Saving Throw: DC 14, each creature in a 30-foot-long, 5-footwide Line. Failure: 49 (14d6) Acid damage. Success: Half damage.
 tags:
 - dragon
 - large
@@ -67,6 +67,7 @@ properties:
   charisma: 15
   challengeRating: 7
   xp: 2900
+  proficiencyBonus: 3
   senses: darkvision 120 ft., blindsight 30 ft., passive perception 16
   languages: Common, Draconic
   skills: Perception +6, Stealth +5
@@ -81,5 +82,5 @@ properties:
     description: The dragon makes three Rend attacks.
   - name: Rend
     description: 'Melee Attack Roll: +7, reach 10 ft. Hit: 9 (2d4 + 4) Slashing damage plus 3 (1d6) Acid damage.'
-  - name: Acid Breath
+  - name: Acid Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 14, each creature in a 30-foot-long, 5-footwide Line. Failure: 49 (14d6) Acid damage. Success: Half damage.'

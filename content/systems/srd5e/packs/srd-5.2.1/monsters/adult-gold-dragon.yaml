@@ -49,7 +49,7 @@ description: >-
   **Rend.** Melee Attack Roll: +14, reach 10 ft. Hit: 17 (2d8 + 8) Slashing damage plus 4 (1d8) Fire damage.
 
 
-  **Fire Breath.** Dexterity Saving Throw: DC 21, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage.
+  **Fire Breath (Recharge 5–6).** Dexterity Saving Throw: DC 21, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage.
 
 
   **Spellcasting.** The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):
@@ -94,6 +94,7 @@ properties:
   charisma: 24
   challengeRating: 17
   xp: 18000
+  proficiencyBonus: 6
   senses: darkvision 120 ft., blindsight 60 ft., passive perception 24
   languages: Common, Draconic
   skills: Insight +8, Perception +14, Persuasion +13, Stealth +8
@@ -110,7 +111,7 @@ properties:
     description: The dragon makes three Rend attacks. It can replace one attack with a use of (A) Spellcasting to cast Guiding Bolt (level 2 version) or (B) Weakening Breath.
   - name: Rend
     description: 'Melee Attack Roll: +14, reach 10 ft. Hit: 17 (2d8 + 8) Slashing damage plus 4 (1d8) Fire damage.'
-  - name: Fire Breath
+  - name: Fire Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 21, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage.'
   - name: Spellcasting
     description: >-

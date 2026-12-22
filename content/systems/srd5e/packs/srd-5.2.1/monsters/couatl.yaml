@@ -79,6 +79,7 @@ properties:
   charisma: 18
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   senses: truesight 120 ft., passive perception 15
   languages: All; telepathy 120 ft.
   savingThrows: CON +5, WIS +7

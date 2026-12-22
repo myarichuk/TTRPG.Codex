@@ -51,6 +51,7 @@ properties:
   charisma: 7
   challengeRating: 1/2
   xp: 100
+  proficiencyBonus: 2
   senses: passive perception 11
   languages: None
   savingThrows: WIS +3

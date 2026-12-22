@@ -59,6 +59,7 @@ properties:
   charisma: 11
   challengeRating: 1/2
   xp: 100
+  proficiencyBonus: 2
   senses: passive perception 15
   languages: Common plus one other language
   skills: Nature +4, Perception +5, Stealth +6, Survival +5

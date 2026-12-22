@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
 
 namespace Codex.Rules;
 
@@ -94,6 +95,9 @@ public sealed record SkillScore(string Key, string Label, string Attribute, bool
     /// <summary>What features add to the check or the save through the roll targets (<c>check</c>, <c>check.{attribute}</c>, <c>check.skill.{key}</c>,
     /// <c>save</c>, <c>save.{attribute}</c>): already in <see cref="Bonus"/>, so the attribute's part of a sum is <c>Bonus - RankBonus - Extra</c>.</summary>
     public int Extra { get; init; }
+
+    /// <summary>The number is a creature's, as its stat block prints it: it has no ranks to take apart.</summary>
+    public bool Printed { get; init; }
 
     /// <summary>Who gave <see cref="Extra"/>, and how much each.</summary>
     public IReadOnlyList<RollBonus> Bonuses { get; init; } = Array.Empty<RollBonus>();
@@ -1339,11 +1343,14 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         if (Rules!.Derived.Count == 0) return;
 
         var values = FormulaContext(sheet);
+        var creature = CreatureSheets.TypeOf(system, sheet);
         foreach (var derived in Rules.Derived)
         {
             try
             {
-                var value = EvaluateFormula(sheet, values, derived.Formula);
+                // A creature's block may print the number (its proficiency bonus goes by its challenge, not by a level it does not have).
+                var printed = creature?.Fields.Any(f => f.Key == derived.Key) == true ? YamlValues.GetInt(sheet, derived.Key) : null;
+                var value = printed ?? EvaluateFormula(sheet, values, derived.Formula);
                 result.Derived[derived.Key] = value;
                 result.DerivedInputs[derived.Key] = SheetFormulas.For(system).Names(derived.Formula).Where(values.ContainsKey).ToDictionary(n => n, n => values[n]);
                 // A later formula may use an earlier one ("pb" in "passive_perception").

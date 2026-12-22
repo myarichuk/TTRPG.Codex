@@ -192,6 +192,14 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
             Language: Lang), ct));
     }
 
+    /// <summary>Fills in the action builder from the GM's idea. <paramref name="creature"/> is what the creature is and can do already. Null when the model named nothing.</summary>
+    public async Task<DraftEntry?> WriteActionAsync(string creature, string idea, IReadOnlyList<string> attributes, CampaignDocument campaign, string userId, CancellationToken ct = default)
+    {
+        var assistant = await providers.AssistantForAsync(userId);
+        return await assistant.WriteEntryAsync(new EntryRequest($"{creature}\nThe game master asks for: {idea.Trim()}", catalog.GetDisplayName(campaign.SystemId), "creature action",
+            ActionWriting.Fields(attributes), ActionWriting.Guide, null, Array.Empty<string>(), Lang), ct);
+    }
+
     /// <summary>Runs <paramref name="write"/> on the text as players read it and puts the stored secret blocks back on
     /// the reply. A Players-audience prompt is told to leave secrets out, so given the DM's blocks the model either dropped
     /// them (lost on save) or worked them into the visible prose; the box then took the reply as it came (S4).</summary>

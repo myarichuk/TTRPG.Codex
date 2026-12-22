@@ -120,6 +120,9 @@
   <data name="Actor.Card.Actions" xml:space="preserve"><value>Действия</value></data>
   <data name="Actor.Card.BonusActions" xml:space="preserve"><value>Бонусные действия</value></data>
   <data name="Actor.Card.Reactions" xml:space="preserve"><value>Реакции</value></data>
+  <data name="Actor.Card.RollsOf" xml:space="preserve"><value>Броски: {0}</value></data>
+  <data name="Actor.Card.RollAttack" xml:space="preserve"><value>Атака {0}</value></data>
+  <data name="Actor.Card.RollRecharge" xml:space="preserve"><value>Перезарядка {0}</value></data>
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>Легендарные действия</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>Спасброски</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>Навыки</value></data>
@@ -351,6 +354,63 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, очко {1} из {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>Выбрать…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>Лист</value></data>
+  <data name="Actor.Build.Open" xml:space="preserve"><value>Собрать действие</value></data>
+  <data name="Actor.Build.Step" xml:space="preserve"><value>Шаг {0} из {1}</value></data>
+  <data name="Actor.Build.Title" xml:space="preserve"><value>Что делает действие?</value></data>
+  <data name="Actor.Build.Numbers" xml:space="preserve"><value>Укажите числа</value></data>
+  <data name="Actor.Build.Finish" xml:space="preserve"><value>Дайте название</value></data>
+  <data name="Actor.Build.Kind" xml:space="preserve"><value>Вид действия</value></data>
+  <data name="Actor.Build.Kind.Attack" xml:space="preserve"><value>Атака</value></data>
+  <data name="Actor.Build.Kind.Attack.Hint" xml:space="preserve"><value>Бросок на попадание по одной цели.</value></data>
+  <data name="Actor.Build.Kind.Save" xml:space="preserve"><value>Спасбросок</value></data>
+  <data name="Actor.Build.Kind.Save.Hint" xml:space="preserve"><value>Цели бросают, чтобы избежать эффекта, например дыхания или взгляда.</value></data>
+  <data name="Actor.Build.Kind.Spell" xml:space="preserve"><value>Заклинание из Библиотеки</value></data>
+  <data name="Actor.Build.Kind.Spell.Hint" xml:space="preserve"><value>Бросок и урон берутся из заклинания.</value></data>
+  <data name="Actor.Build.Kind.Other" xml:space="preserve"><value>Что-то другое</value></data>
+  <data name="Actor.Build.Kind.Other.Hint" xml:space="preserve"><value>Только текст, например мультиатака или особенность.</value></data>
+  <data name="Actor.Build.Idea" xml:space="preserve"><value>Или опишите его, и ИИ заполнит шаги</value></data>
+  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>Взмах хвостом, сбивающий всех рядом в прибой</value></data>
+  <data name="Actor.Build.Write" xml:space="preserve"><value>Заполнить с ИИ</value></data>
+  <data name="Actor.Build.Written" xml:space="preserve"><value>Заполнено ИИ. Проверьте перед добавлением.</value></data>
+  <data name="Actor.Build.NothingWritten" xml:space="preserve"><value>ИИ не вернул ничего пригодного. Попробуйте описать действие другими словами.</value></data>
+  <data name="Actor.Build.Spell" xml:space="preserve"><value>Заклинание</value></data>
+  <data name="Actor.Build.SpellHint" xml:space="preserve"><value>Выберите заклинание, чтобы подставить его бросок и урон. Ниже их можно изменить.</value></data>
+  <data name="Actor.Build.Ability" xml:space="preserve"><value>Используемая характеристика</value></data>
+  <data name="Actor.Build.Bonus" xml:space="preserve"><value>Бонус атаки</value></data>
+  <data name="Actor.Build.Reach" xml:space="preserve"><value>Ближний или дальний бой</value></data>
+  <data name="Actor.Build.Melee" xml:space="preserve"><value>Ближний бой</value></data>
+  <data name="Actor.Build.Ranged" xml:space="preserve"><value>Дальний бой</value></data>
+  <data name="Actor.Build.Distance" xml:space="preserve"><value>Досягаемость или дистанция (фт.)</value></data>
+  <data name="Actor.Build.Dc" xml:space="preserve"><value>Сложность спасброска</value></data>
+  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>Цель спасается</value></data>
+  <data name="Actor.Build.Area" xml:space="preserve"><value>Кто спасается</value></data>
+  <data name="Actor.Build.AreaPlaceholder" xml:space="preserve"><value>each creature in a 30-foot Cone</value></data>
+  <data name="Actor.Build.Worked" xml:space="preserve"><value>Бонус атаки или сложность считаются по характеристике и бонусу мастерства {0}. Можно вписать другое число.</value></data>
+  <data name="Actor.Build.Damage" xml:space="preserve"><value>Кости урона</value></data>
+  <data name="Actor.Build.DamageType" xml:space="preserve"><value>Тип урона</value></data>
+  <data name="Actor.Build.Extra" xml:space="preserve"><value>Второй урон (необязательно)</value></data>
+  <data name="Actor.Build.ExtraType" xml:space="preserve"><value>Тип второго урона</value></data>
+  <data name="Actor.Build.Half" xml:space="preserve"><value>Половина урона при успехе</value></data>
+  <data name="Actor.Build.Text" xml:space="preserve"><value>Что оно делает</value></data>
+  <data name="Actor.Build.OnHit" xml:space="preserve"><value>Что ещё происходит при попадании</value></data>
+  <data name="Actor.Build.OnFailure" xml:space="preserve"><value>Что ещё происходит при провале</value></data>
+  <data name="Actor.Build.EffectPlaceholder" xml:space="preserve"><value>The target has the Prone condition.</value></data>
+  <data name="Actor.Build.Name" xml:space="preserve"><value>Название</value></data>
+  <data name="Actor.Build.Section" xml:space="preserve"><value>Куда добавить</value></data>
+  <data name="Actor.Build.Limit" xml:space="preserve"><value>Как часто</value></data>
+  <data name="Actor.Build.AnyTime" xml:space="preserve"><value>В любое время</value></data>
+  <data name="Actor.Build.PerDay" xml:space="preserve"><value>{0} в день</value></data>
+  <data name="Actor.Build.Preview" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="Actor.Build.Unnamed" xml:space="preserve"><value>Действие без названия</value></data>
+  <data name="Actor.Build.Next" xml:space="preserve"><value>Далее</value></data>
+  <data name="Actor.Build.Add" xml:space="preserve"><value>Добавить в параметры</value></data>
+  <data name="Actor.Build.NeedsName" xml:space="preserve"><value>Дайте действию название.</value></data>
+  <data name="Actor.Build.NeedsSpell" xml:space="preserve"><value>Выберите заклинание или вернитесь и укажите другой вид.</value></data>
+  <data name="Actor.Build.BadDice" xml:space="preserve"><value>Запишите урон костями, например 2d6 или 2d6 + 4.</value></data>
+  <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Параметры существа</value></data>
+  <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Изменить параметры</value></data>
+  <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>Готово</value></data>
+  <data name="Actor.Sheet.StatBlock.Hint" xml:space="preserve"><value>Изменения касаются только этого существа; запись в библиотеке остаётся прежней. Хиты, класс доспеха и характеристики меняются на своих панелях.</value></data>
   <data name="Actor.Sheet.Name" xml:space="preserve"><value>Имя</value></data>
   <data name="Actor.Sheet.NoSheet" xml:space="preserve"><value>Характеристики не записаны, а система «{0}» не описывает лист.</value></data>
   <data name="Actor.Sheet.Classes" xml:space="preserve"><value>Классы</value></data>

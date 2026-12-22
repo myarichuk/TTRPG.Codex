@@ -55,7 +55,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Horror Nimbus.** Wisdom Saving Throw: DC 15, each creature in a 15-foot Emanation originating from the nalfeshnee. Failure: 28 (8d6) Psychic damage, and the target has the Frightened condition for 1 minute, until it takes damage, or until it ends its turn with the nalfeshnee out of line of sight. Success: The target is immune to this nalfeshnee’s Horror Nimbus for 24 hours.
+  **Horror Nimbus (Recharge 5–6).** Wisdom Saving Throw: DC 15, each creature in a 15-foot Emanation originating from the nalfeshnee. Failure: 28 (8d6) Psychic damage, and the target has the Frightened condition for 1 minute, until it takes damage, or until it ends its turn with the nalfeshnee out of line of sight. Success: The target is immune to this nalfeshnee’s Horror Nimbus for 24 hours.
 
 
 
@@ -82,6 +82,7 @@ properties:
   charisma: 15
   challengeRating: 13
   xp: 10000
+  proficiencyBonus: 5
   senses: truesight 120 ft., passive perception 11
   languages: Abyssal; telepathy 120 ft.
   savingThrows: CON +11, INT +9, WIS +6, CHA +7
@@ -106,7 +107,7 @@ properties:
   - name: Teleport
     description: The nalfeshnee teleports up to 120 feet to an unoccupied space it can see.
   bonusActions:
-  - name: Horror Nimbus
+  - name: Horror Nimbus (Recharge 5–6)
     description: 'Wisdom Saving Throw: DC 15, each creature in a 15-foot Emanation originating from the nalfeshnee. Failure: 28 (8d6) Psychic damage, and the target has the Frightened condition for 1 minute, until it takes damage, or until it ends its turn with the nalfeshnee out of line of sight. Success: The target is immune to this nalfeshnee’s Horror Nimbus for 24 hours.'
   reactions:
   - name: Pursuit

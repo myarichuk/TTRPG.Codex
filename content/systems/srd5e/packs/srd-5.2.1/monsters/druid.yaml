@@ -71,6 +71,7 @@ properties:
   charisma: 11
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: passive perception 15
   languages: Common, Druidic, Sylvan
   skills: Medicine +5, Nature +3, Perception +5

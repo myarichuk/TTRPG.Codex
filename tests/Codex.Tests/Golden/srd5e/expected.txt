@@ -1346,30 +1346,30 @@ ac mode=manual active=false total=9
 ac line Unarmored: 9
 carried 0 of 315
 save str +5
-save dex -1
-save con +2
-save int +4
-save wis +2
+save dex +3
+save con +6
+save int +8
+save wis +6
 save cha +4
 skill acrobatics -1
 skill animal-handling +2
 skill arcana +4
 skill athletics +5
 skill deception +4
-skill history +4
+skill history +12
 skill insight +2
 skill intimidation +4
 skill investigation +4
 skill medicine +2
 skill nature +4
-skill perception +2
+skill perception +10
 skill performance +4
 skill persuasion +4
 skill religion +4
 skill sleight-of-hand -1
 skill stealth -1
 skill survival +2
-passive passivePerception 12
+passive passivePerception 20
 passive passiveInsight 12
 passive passiveInvestigation 14
 
@@ -1411,14 +1411,14 @@ skill intimidation -3
 skill investigation -4
 skill medicine +1
 skill nature -4
-skill perception +1
+skill perception +3
 skill performance -3
 skill persuasion -3
 skill religion -4
 skill sleight-of-hand +0
 skill stealth +0
 skill survival +1
-passive passivePerception 11
+passive passivePerception 13
 passive passiveInsight 11
 passive passiveInvestigation 6
 
@@ -1446,9 +1446,9 @@ ac line Unarmored: 15
 carried 0 of 240
 save str +3
 save dex +5
-save con +3
+save con +5
 save int +4
-save wis +5
+save wis +7
 save cha +4
 skill acrobatics +5
 skill animal-handling +5
@@ -1545,10 +1545,10 @@ ac mode=manual active=false total=12
 ac line Unarmored: 12
 carried 0 of 285
 save str +4
-save dex +2
+save dex +4
 save con +3
 save int +2
-save wis +0
+save wis +2
 save cha +3
 skill acrobatics +2
 skill animal-handling +0
@@ -1561,14 +1561,14 @@ skill intimidation +3
 skill investigation +2
 skill medicine +0
 skill nature +2
-skill perception +0
+skill perception +4
 skill performance +3
 skill persuasion +3
 skill religion +2
 skill sleight-of-hand +2
-skill stealth +2
+skill stealth +4
 skill survival +0
-passive passivePerception 10
+passive passivePerception 14
 passive passiveInsight 10
 passive passiveInvestigation 12
 
@@ -1604,9 +1604,9 @@ skill acrobatics +1
 skill animal-handling +2
 skill arcana +2
 skill athletics +3
-skill deception +3
+skill deception +7
 skill history +2
-skill insight +2
+skill insight +4
 skill intimidation +3
 skill investigation +2
 skill medicine +2
@@ -1616,10 +1616,10 @@ skill performance +3
 skill persuasion +3
 skill religion +2
 skill sleight-of-hand +1
-skill stealth +1
+skill stealth +5
 skill survival +2
 passive passivePerception 12
-passive passiveInsight 12
+passive passiveInsight 14
 passive passiveInvestigation 12
 
 ## creature-pit-fiend
@@ -1645,10 +1645,10 @@ ac mode=manual active=false total=12
 ac line Unarmored: 12
 carried 0 of 390
 save str +8
-save dex +2
+save dex +8
 save con +7
 save int +6
-save wis +4
+save wis +10
 save cha +7
 skill acrobatics +2
 skill animal-handling +4
@@ -1661,14 +1661,14 @@ skill intimidation +7
 skill investigation +6
 skill medicine +4
 skill nature +6
-skill perception +4
+skill perception +10
 skill performance +7
-skill persuasion +7
+skill persuasion +19
 skill religion +6
 skill sleight-of-hand +2
 skill stealth +2
 skill survival +4
-passive passivePerception 14
+passive passivePerception 20
 passive passiveInsight 14
 passive passiveInvestigation 16
 
@@ -1794,30 +1794,30 @@ ac mode=manual active=false total=11
 ac line Unarmored: 11
 carried 0 of 285
 save str +4
-save dex +1
+save dex +4
 save con +3
 save int +3
-save wis +1
+save wis +4
 save cha +2
 skill acrobatics +1
 skill animal-handling +1
 skill arcana +3
 skill athletics +4
-skill deception +2
+skill deception +5
 skill history +3
 skill insight +1
 skill intimidation +2
 skill investigation +3
 skill medicine +1
 skill nature +3
-skill perception +1
+skill perception +7
 skill performance +2
 skill persuasion +2
 skill religion +3
 skill sleight-of-hand +1
-skill stealth +1
+skill stealth +4
 skill survival +1
-passive passivePerception 11
+passive passivePerception 17
 passive passiveInsight 11
 passive passiveInvestigation 13
 

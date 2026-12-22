@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Runtime;
 
@@ -193,36 +194,8 @@ public static class ActorChecks
 
     /// <summary>The prefill for a printed creature: a "Label +N" match of the spec's key or label in the printed text field the system names
     /// (<see cref="ContentTypeDefinition.PrintedSkills"/>, <see cref="ContentTypeDefinition.PrintedSaves"/>). Never used without the GM.</summary>
-    public static int? Suggest(SystemDefinition system, ActorDocument actor, CheckSpec spec)
-    {
-        var names = new List<string?>();
-        string? field = null;
-        foreach (var type in system.EntityTypes.Where(t => t.ActorBlueprint))
-        {
-            field = spec.Kind switch { CheckKind.Skill => type.PrintedSkills, CheckKind.Save => type.PrintedSaves, _ => null };
-            if (!string.IsNullOrWhiteSpace(field)) break;
-        }
-
-        if (string.IsNullOrWhiteSpace(field) || YamlValues.GetString(actor.Sheet, field) is not { Length: > 0 } text) return null;
-        if (spec.Kind == CheckKind.Skill)
-        {
-            var skill = system.SheetRules?.Skills?.List.FirstOrDefault(s => Same(s.Key, spec.Key));
-            names.AddRange(new[] { spec.Key, spec.Label, skill?.CanonicalLabel });
-        }
-        else
-        {
-            var attribute = system.Attributes.FirstOrDefault(a => Same(a.Key, spec.Key));
-            names.AddRange(new[] { spec.Key, spec.Label, attribute?.Abbreviation, attribute?.CanonicalLabel, attribute?.CanonicalAbbreviation });
-        }
-
-        foreach (var name in names.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            var match = Regex.Match(text, @"(?<![\p{L}\p{N}])" + Regex.Escape(name!.Trim()) + @"\s*(?<n>[+-]\s*[0-9]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            if (match.Success) return int.Parse(match.Groups["n"].Value.Replace(" ", string.Empty), CultureInfo.InvariantCulture);
-        }
-
-        return null;
-    }
+    public static int? Suggest(SystemDefinition system, ActorDocument actor, CheckSpec spec) =>
+        spec.Kind is CheckKind.Skill or CheckKind.Save ? CreatureSheets.PrintedBonus(system, actor.Sheet, spec.Kind == CheckKind.Save, spec.Key, spec.Label) : null;
 
     /// <summary>The default grade: a total at or above the DC passes. Replaced by the named check roll when <c>dice.checkRoll</c> is set (P6);
     /// <paramref name="natural"/> is for that, and is not read here.</summary>

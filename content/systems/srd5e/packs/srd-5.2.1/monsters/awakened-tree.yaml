@@ -53,6 +53,7 @@ properties:
   charisma: 7
   challengeRating: 2
   xp: 450
+  proficiencyBonus: 2
   senses: passive perception 10
   languages: Common plus one other language
   resistances:

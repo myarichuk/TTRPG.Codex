@@ -47,7 +47,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Petrifying Gaze.** Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. If the medusa sees its reflection in the Cone, the medusa must make this save. First Failure: The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition instead of the Restrained condition.
+  **Petrifying Gaze (Recharge 5–6).** Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. If the medusa sees its reflection in the Cone, the medusa must make this save. First Failure: The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition instead of the Restrained condition.
 tags:
 - monstrosity
 - medium
@@ -68,6 +68,7 @@ properties:
   charisma: 15
   challengeRating: 6
   xp: 2300
+  proficiencyBonus: 3
   senses: darkvision 150 ft., passive perception 14
   languages: Common plus one other language
   skills: Deception +5, Perception +4, Stealth +6
@@ -82,5 +83,5 @@ properties:
   - name: Poison Ray
     description: 'Ranged Attack Roll: +5, range 150 ft. Hit: 11 (2d8 + 2) Poison damage.'
   bonusActions:
-  - name: Petrifying Gaze
+  - name: Petrifying Gaze (Recharge 5–6)
     description: 'Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. If the medusa sees its reflection in the Cone, the medusa must make this save. First Failure: The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition instead of the Restrained condition.'

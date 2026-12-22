@@ -40,7 +40,7 @@ description: >-
   **Rend.** Melee Attack Roll: +6, reach 5 ft. Hit: 9 (1d10 + 4) Slashing damage plus 3 (1d6) Fire damage.
 
 
-  **Fire Breath.** Dexterity Saving Throw: DC 13, each creature in a 15-foot Cone. Failure: 24 (7d6) Fire damage. Success: Half damage.
+  **Fire Breath (Recharge 5–6).** Dexterity Saving Throw: DC 13, each creature in a 15-foot Cone. Failure: 24 (7d6) Fire damage. Success: Half damage.
 tags:
 - dragon
 - medium
@@ -61,6 +61,7 @@ properties:
   charisma: 15
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   senses: darkvision 60 ft., blindsight 10 ft., passive perception 14
   languages: Draconic
   skills: Perception +4, Stealth +2
@@ -72,5 +73,5 @@ properties:
     description: The dragon makes two Rend attacks.
   - name: Rend
     description: 'Melee Attack Roll: +6, reach 5 ft. Hit: 9 (1d10 + 4) Slashing damage plus 3 (1d6) Fire damage.'
-  - name: Fire Breath
+  - name: Fire Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 13, each creature in a 15-foot Cone. Failure: 24 (7d6) Fire damage. Success: Half damage.'
