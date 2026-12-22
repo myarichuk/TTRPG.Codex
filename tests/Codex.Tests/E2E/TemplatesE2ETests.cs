@@ -89,7 +89,7 @@ public class TemplatesE2ETests : IClassFixture<AppFixture>
 
         // What Blazor holds is the mirrored text: it is what the page saves.
         await dm.GetByTestId("wiki-save").ClickAsync();
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/mara"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/mara"));
         await Assertions.Expect(dm.GetByTestId("wiki-body")).ToHaveTextAsync("Mara gives a coin; Mara smiles.");
 
         // Saved with Ctrl+S while a field still holds its name: the name never reaches the page.
@@ -98,7 +98,7 @@ public class TemplatesE2ETests : IClassFixture<AppFixture>
         await dm.Keyboard.PressAsync("Enter");
         await Assertions.Expect(body).ToHaveValueAsync("who gives a coin; who smiles.");
         await body.PressAsync("Control+s");
-        await dm.WaitForURLAsync(url => url.EndsWith("/wiki/olm"));
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/olm"));
         await Assertions.Expect(dm.GetByTestId("wiki-body")).ToContainTextAsync("gives a coin;");
         await Assertions.Expect(dm.GetByTestId("wiki-body")).Not.ToContainTextAsync("who");
     }
@@ -136,7 +136,7 @@ public class TemplatesE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("create-character").ClickAsync();
         await dm.GetByTestId("create-character-name").FillAsync("Olm");
         await dm.GetByTestId("create-character-submit").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/actors/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/actors/"));
         await E2EHelpers.WaitForInteractiveAsync(dm);
         await dm.GetByTestId("tab-history").ClickAsync();
         var history = dm.Locator("#actor-bio");

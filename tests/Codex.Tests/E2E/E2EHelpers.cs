@@ -12,7 +12,7 @@ public static class E2EHelpers
         await page.Locator("#username").FillAsync(username);
         await page.Locator("#password").FillAsync(password);
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
-        await page.WaitForURLAsync(url => !url.Contains("/login"));
+        await page.WaitForAddressAsync(url => !url.Contains("/login"));
     }
 
     /// <summary>Waits until the loading splash is gone. It covers the page until Blazor has started (or 8 s after the page's load),
@@ -60,6 +60,21 @@ public static class E2EHelpers
         await Assertions.Expect(page.GetByTestId(item)).ToBeVisibleAsync(new() { Timeout = 30_000 });
     }
 
+    /// <summary>Waits until the page's address is the one wanted, and the page has loaded. Use this, not Playwright's WaitForURLAsync: that one looks at
+    /// the address and only then starts to listen for a change, so a change in between is missed and it waits its 30 seconds out on the right page
+    /// (seen in CI; about 1 wait in 55 when the change comes at the worst moment).</summary>
+    public static async Task WaitForAddressAsync(this IPage page, Func<string, bool> wanted)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (!wanted(page.Url))
+        {
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"The page is still at {page.Url}.");
+            await Task.Delay(50);
+        }
+
+        await page.WaitForLoadStateAsync();
+    }
+
     /// <summary>Creates a campaign through the New campaign dialog and returns its id (from the URL).</summary>
     public static async Task<string> CreateCampaignAsync(IPage dm, string name, string? systemId = null)
     {
@@ -73,7 +88,7 @@ public static class E2EHelpers
         }
 
         await dm.GetByTestId("new-campaign-create").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/campaigns/") && !url.EndsWith("/campaigns/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/campaigns/") && !url.EndsWith("/campaigns/"));
         await dm.GetByTestId("campaign-title").WaitForAsync();
         return new Uri(dm.Url).Segments[2].TrimEnd('/');
     }

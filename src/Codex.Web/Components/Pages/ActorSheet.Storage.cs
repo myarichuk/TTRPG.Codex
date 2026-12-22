@@ -325,6 +325,7 @@ public partial class ActorSheet
             if (Enforcement == "strict" && !access.IsDm)
             {
                 flash = Flash.Error(L["Actor.Sheet.NotSavedStrict", evaluation.Violations.Count]);
+                openViolations = true;
                 return;
             }
 

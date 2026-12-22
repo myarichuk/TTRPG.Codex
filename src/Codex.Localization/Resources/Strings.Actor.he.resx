@@ -229,7 +229,6 @@
   <data name="Actor.Sheet.NotFoundBody" xml:space="preserve"><value>ייתכן שהיא אינה קיימת או שאין לכם גישה אליה.</value></data>
   <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>חזרה לקמפיינים</value></data>
   <data name="Actor.Sheet.UploadPortrait" xml:space="preserve"><value>העלאת דיוקן</value></data>
-  <data name="Actor.Sheet.UploadPortraitHidden" xml:space="preserve"><value>העלאת דיוקן (PNG, JPEG או WebP, עד 6 MB)</value></data>
   <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>שביל ניווט</value></data>
   <data name="Actor.Sheet.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
   <data name="Actor.Sheet.Cast" xml:space="preserve"><value>צוות דמויות</value></data>
@@ -242,15 +241,17 @@
   <data name="Actor.Sheet.KeyNumbers" xml:space="preserve"><value>מספרים עיקריים</value></data>
   <data name="Actor.Sheet.Missing" xml:space="preserve"><value>תוכן חסר: הדמות הזו נוצרה מ"{0}", שאינו בחבילה טעונה. הדף ממשיך לעבוד.</value></data>
   <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>רק הבעלים ושליט המבוך יכולים לערוך דף זה.</value></data>
-  <data name="Actor.Sheet.Rules" xml:space="preserve"><value>כללים</value></data>
+  <data name="Actor.Sheet.RulesToFix" xml:space="preserve"><value>{0, plural, one{כלל אחד לתיקון} two{שני כללים לתיקון} other{# כללים לתיקון}}</value></data>
+  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>שווה מבט: {0}</value></data>
+  <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>בונוסים</value></data>
+  <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>בונוסים: {0}</value></data>
+  <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>דיוקן</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>מחמיר (אפשר לעקוף)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>מחמיר: יש לתקן לפני השמירה</value></data>
   <data name="Actor.Sheet.WarningsOnly" xml:space="preserve"><value>אזהרות בלבד</value></data>
-  <data name="Actor.Sheet.WorthLook" xml:space="preserve"><value>שווה מבט</value></data>
   <data name="Actor.Sheet.NotBlocking" xml:space="preserve"><value>לא חוסם שמירה</value></data>
   <data name="Actor.Sheet.Dice" xml:space="preserve"><value>קוביות</value></data>
   <data name="Actor.Sheet.Conditions" xml:space="preserve"><value>מצבים</value></data>
-  <data name="Actor.Sheet.ConditionsNone" xml:space="preserve"><value>אין מצבים.</value></data>
   <data name="Actor.Sheet.ConditionsAtTable" xml:space="preserve"><value>בזמן המפגש, השולחן קובע אותם.</value></data>
   <data name="Actor.Sheet.ConditionsGmOnly" xml:space="preserve"><value>רק שליט המבוך קובע אותם.</value></data>
   <data name="Actor.Sheet.ConditionRemove" xml:space="preserve"><value>הסרת {0}</value></data>
@@ -258,10 +259,8 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>רגיל</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>יתרון</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>חיסרון</value></data>
-  <data name="Actor.Sheet.TrayHint" xml:space="preserve"><value>השתמשו בכפתורי הקוביות ליד בדיקה, הצלה או התקפה.</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>משותף עם השולחן.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>רק אתם רואים זאת: השולחן לא פעיל.</value></data>
-  <data name="Actor.Sheet.NoRolls" xml:space="preserve"><value>עדיין אין הטלות.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} לבדיקות</value></data>
   <data name="Actor.Skills.SumFeatures" xml:space="preserve"><value>יכולות</value></data>
   <data name="Actor.Bonus.Next" xml:space="preserve"><value>בונוסים להטלה הבאה</value></data>
@@ -438,7 +437,7 @@
   <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>ביטול ויציאה</value></data>
   <data name="Actor.Sheet.KeepEditing" xml:space="preserve"><value>המשך עריכה</value></data>
   <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0}: מה שהיא ממלאת חזר. שמרו שינויים כדי לשמור זאת.</value></data>
-  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>לא נשמר: יש לתקן קודם {0, plural, one{בעיית כללים אחת} two{# בעיות כללים} other{# בעיות כללים}} (ראו "כללים" למעלה). שליט המבוך יכול להקל על כך בהגדרות.</value></data>
+  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>לא נשמר: יש לתקן קודם {0, plural, one{בעיית כללים אחת} two{# בעיות כללים} other{# בעיות כללים}} (הרשימה מתחת לשם). שליט המבוך יכול להקל על כך בהגדרות.</value></data>
   <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>נשמר עם {0, plural, one{אזהרת כללים אחת} two{# אזהרות כללים} other{# אזהרות כללים}}.</value></data>
   <data name="Actor.Sheet.NoPermission" xml:space="preserve"><value>אין לכם הרשאה לערוך את הדף הזה.</value></data>
   <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>מנחה המשחק שינה את ההיסטוריה הזו בזמן שערכתם אותה, ולכן השינוי שלכם לא נשמר. הטקסט שלכם עדיין בתיבה: העתיקו אותו, טענו את הדף מחדש והוסיפו אותו שוב.</value></data>

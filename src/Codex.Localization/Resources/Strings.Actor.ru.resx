@@ -229,7 +229,6 @@
   <data name="Actor.Sheet.NotFoundBody" xml:space="preserve"><value>Возможно, его не существует или у вас нет к нему доступа.</value></data>
   <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>К кампаниям</value></data>
   <data name="Actor.Sheet.UploadPortrait" xml:space="preserve"><value>Загрузить портрет</value></data>
-  <data name="Actor.Sheet.UploadPortraitHidden" xml:space="preserve"><value>Загрузить портрет (PNG, JPEG или WebP, до 6 МБ)</value></data>
   <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>Навигационная цепочка</value></data>
   <data name="Actor.Sheet.Campaigns" xml:space="preserve"><value>Кампании</value></data>
   <data name="Actor.Sheet.Cast" xml:space="preserve"><value>Персонажи</value></data>
@@ -242,15 +241,17 @@
   <data name="Actor.Sheet.KeyNumbers" xml:space="preserve"><value>Ключевые показатели</value></data>
   <data name="Actor.Sheet.Missing" xml:space="preserve"><value>Отсутствует материал: этот персонаж создан из «{0}», которого нет в загруженных наборах. Лист по-прежнему работает.</value></data>
   <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>Редактировать этот лист могут только владелец и мастер.</value></data>
-  <data name="Actor.Sheet.Rules" xml:space="preserve"><value>Правила</value></data>
+  <data name="Actor.Sheet.RulesToFix" xml:space="preserve"><value>{0, plural, one{# нарушение правил} few{# нарушения правил} many{# нарушений правил} other{# нарушения правил}}</value></data>
+  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>Обратить внимание: {0}</value></data>
+  <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>Бонусы</value></data>
+  <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>Бонусы: {0}</value></data>
+  <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>Портрет</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>Строгий режим (вы можете обойти)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>Строгий режим: исправьте перед сохранением</value></data>
   <data name="Actor.Sheet.WarningsOnly" xml:space="preserve"><value>Только предупреждения</value></data>
-  <data name="Actor.Sheet.WorthLook" xml:space="preserve"><value>Стоит обратить внимание</value></data>
   <data name="Actor.Sheet.NotBlocking" xml:space="preserve"><value>Не мешает сохранению</value></data>
   <data name="Actor.Sheet.Dice" xml:space="preserve"><value>Кости</value></data>
   <data name="Actor.Sheet.Conditions" xml:space="preserve"><value>Состояния</value></data>
-  <data name="Actor.Sheet.ConditionsNone" xml:space="preserve"><value>Состояний нет.</value></data>
   <data name="Actor.Sheet.ConditionsAtTable" xml:space="preserve"><value>Пока идёт сессия, их задаёт стол.</value></data>
   <data name="Actor.Sheet.ConditionsGmOnly" xml:space="preserve"><value>Их задаёт только мастер.</value></data>
   <data name="Actor.Sheet.ConditionRemove" xml:space="preserve"><value>Убрать: {0}</value></data>
@@ -258,10 +259,8 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>Обычный</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>Преимущество</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>Помеха</value></data>
-  <data name="Actor.Sheet.TrayHint" xml:space="preserve"><value>Используйте кнопки костей рядом с проверкой, спасброском или атакой.</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>Виден всему столу.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Это видите только вы: стол не запущен.</value></data>
-  <data name="Actor.Sheet.NoRolls" xml:space="preserve"><value>Бросков пока нет.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} к проверкам</value></data>
   <data name="Actor.Skills.SumFeatures" xml:space="preserve"><value>особенности</value></data>
   <data name="Actor.Bonus.Next" xml:space="preserve"><value>Бонусы к следующему броску</value></data>
@@ -438,7 +437,7 @@
   <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>Отменить и уйти</value></data>
   <data name="Actor.Sheet.KeepEditing" xml:space="preserve"><value>Продолжить редактирование</value></data>
   <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0}: всё, что он восполняет, вернулось. Сохраните изменения, чтобы оставить так.</value></data>
-  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>Не сохранено: сначала нужно исправить {0, plural, one{# нарушение правил} few{# нарушения правил} many{# нарушений правил} other{# нарушения правил}} (см. «Правила» выше). Мастер может смягчить это в настройках.</value></data>
+  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>Не сохранено: сначала нужно исправить {0, plural, one{# нарушение правил} few{# нарушения правил} many{# нарушений правил} other{# нарушения правил}} (список под именем). Мастер может смягчить это в настройках.</value></data>
   <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>Сохранено с {0, plural, one{# предупреждением о правилах} few{# предупреждениями о правилах} many{# предупреждениями о правилах} other{# предупреждения о правилах}}.</value></data>
   <data name="Actor.Sheet.NoPermission" xml:space="preserve"><value>У вас нет прав редактировать этот лист.</value></data>
   <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>Ведущий изменил эту историю, пока вы её редактировали, поэтому ваше изменение не сохранено. Ваш текст остался в поле: скопируйте его, обновите страницу и добавьте снова.</value></data>

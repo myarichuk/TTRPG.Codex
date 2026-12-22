@@ -4,10 +4,10 @@
 @inject IActorRepository ActorRepo
 @inject ILogger<PortraitUpload> Logger
 
-@* The camera on a character's portrait: picks a picture and stores it as the portrait. Only the portrait is recorded
-   (D5), so the sheet's unsaved edits stay unsaved. *@
-<label class="portrait-upload" title="@L["Actor.Sheet.UploadPortrait"]">
-    <LucideIcon IconName="camera" Size="14" /><span class="visually-hidden">@L["Actor.Sheet.UploadPortraitHidden"]</span>
+@* Upload in the portrait's menu: picks a picture and stores it as the portrait. Only the portrait is recorded (D5), so the
+   sheet's unsaved edits stay unsaved. *@
+<label class="cx-btn cx-etched cx-sm portrait-upload">
+    <LucideIcon IconName="camera" Size="14" /> @L["Actor.Sheet.UploadPortrait"]
     <InputFile OnChange="UploadAsync" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" class="visually-hidden" />
 </label>
 

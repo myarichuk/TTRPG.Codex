@@ -1106,13 +1106,16 @@ a.user-chip:active { transform: scale(0.97); }
 .list-row-active { background: var(--accent-soft); }
 
 .portrait-wrap { position: relative; flex: 0 0 auto; }
-.portrait-upload {
+.portrait-camera {
     position: absolute; inset-inline-end: -6px; bottom: -6px; width: 36px; height: 36px; border-radius: 50%;
     background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2);
     display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-1);
     transition: color var(--transition), border-color var(--transition);
 }
-.portrait-upload:hover { color: var(--accent); border-color: var(--accent); }
+.portrait-camera:hover { color: var(--accent); border-color: var(--accent); }
+.portrait-camera:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.portrait-menu { position: static; }
+.portrait-menu > .popover-panel { inset-inline: 0 auto; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }
 .portrait-upload:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* The book tray's upload control is a link-styled label around a hidden file input: the ring goes on the label. */
 .book-art-file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -1632,6 +1635,19 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
    keeps each name close to its number instead of a long dotted gap across the page. */
 .skill-list { columns: 19rem; column-gap: var(--space-12); }
 .skill-list > li { break-inside: avoid; }
+/* The status line under the numbers: what the rules say, the conditions that hold and how the next roll is made. Each pill opens its list
+   over the page, so the tabs keep their place. */
+.plate-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.plate-conditions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
+.plate-conditions .cond-strip { margin: 0 !important; }
+.plate-dice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
+.plate-dice .field-select { width: auto; }
+.plate-dice .field-input { width: 5rem; }
+.plate-menu > summary.pill { min-height: 32px; }
+.plate-panel { inset-inline: 0 auto; width: max-content; max-width: min(34rem, calc(100vw - 2 * var(--gutter))); max-height: 60vh; overflow-y: auto; }
+.plate-dice .plate-panel { inset-inline: auto 0; }
+.plate-panel ul { display: grid; gap: var(--space-3); }
+.plate-roll-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .dirty-note { font-size: var(--fs-md); color: var(--warning); font-weight: 700; }
 .stat-strip { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
 .stat-cell {
@@ -1688,7 +1704,7 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     .sheet-plate { position: static; }
     .turn-banner { top: calc(var(--header-h) + 0.25rem); }
     .stat-cell { min-width: 4.4rem; }
-    .stat-hp { min-width: 7.5rem; flex: 1 1 7.5rem; }
+    .stat-hp { min-width: 7.5rem; }
     /* The plate fills less of the first screen: Back to cast replaces the breadcrumb, the tabs scroll
        sideways in one row instead of wrapping to four, and the six abilities are a 3x2 block. */
     .sheet-plate { margin-top: -0.5rem; padding: var(--space-5) var(--space-6) var(--space-6); }
@@ -1696,7 +1712,17 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     .plate-id { flex-basis: 100%; }
     .plate-save { width: 100%; }
     .plate-save .cx-btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-5); }
-    .stat-cell { flex: 1 1 4.4rem; }
+    /* The numbers are one row that scrolls sideways, hit points and AC first. */
+    .stat-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .stat-strip::-webkit-scrollbar { display: none; }
+    .stat-cell { flex: 0 0 auto; }
+    .stat-cell .stat-value { white-space: nowrap; }
+    /* A list opens across the plate, wherever its pill wrapped to. */
+    .plate-status, .plate-conditions, .plate-dice { position: relative; }
+    .plate-conditions, .plate-dice { position: static; }
+    .plate-status .plate-menu { position: static; }
+    .plate-menu > summary.pill { min-height: 40px; }
+    .plate-status .plate-panel { inset-inline: 0; width: auto; max-width: none; }
     /* With unsaved changes, Save stays under the thumb at the bottom of the screen. */
     .plate-save:has(.dirty-note) {
         position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-bottom-bar); justify-content: space-between;
@@ -1814,8 +1840,6 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .dice-total { margin-inline-start: auto; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-3xl); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .dice-compact .die { min-width: 1.6rem; height: 1.6rem; font-size: var(--fs-sm); }
 .dice-compact .dice-total { font-size: var(--fs-xl); }
-.dice-tray .tray-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-bottom: var(--space-4); }
-.dice-tray .tray-empty { margin: 0; }
 /* Bonuses the player chooses at the roll (ROLL_BONUSES_DESIGN.md): a fieldset of tick boxes, tight in a table card. */
 .roll-bonuses { border: 0; padding: 0; margin: var(--space-4) 0; min-inline-size: 0; }
 .roll-bonuses legend { float: none; width: auto; padding: 0; margin-bottom: var(--space-2); }
@@ -1828,7 +1852,7 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .attr-feature { font-size: var(--fs-xs); text-align: center; }
 .roll-btn { margin-inline-start: var(--space-4); vertical-align: middle; }
 .list-row .roll-end { display: inline-flex; align-items: center; gap: var(--space-2); }
-@media (prefers-reduced-motion: no-preference) { .dice-tray .dice-result { animation: rise var(--dur-slow) var(--ease-out) backwards; } }
+@media (prefers-reduced-motion: no-preference) { .plate-roll .dice-result { animation: rise var(--dur-slow) var(--ease-out) backwards; } }
 .sheet-plate .plate-roll { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .sheet-plate .plate-roll .dice-head { display: inline-flex; margin-inline-end: var(--space-6); }
 .sheet-plate .plate-roll .dice-result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
