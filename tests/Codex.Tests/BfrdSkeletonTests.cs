@@ -242,17 +242,55 @@ public class BfrdSkeletonTests : IAsyncLifetime
     }
 
     [Fact]
-    public void GrappledStopsTheCreature_AndSpeedComesBack()
+    public void GrappledAndExhaustionFive_StopACreatureWithNoSpeedBonus_AndSpeedComesBack()
     {
-        var engine = Engine(Fleet);
+        var engine = Engine();
         var sheet = Sheet(engine, "fighter", 4, "dwarf");
+        int? SpeedWith(string? condition, int exhaustion = 0)
+        {
+            sheet["conditions"] = condition == null ? new List<object>() : new List<object> { condition };
+            sheet["Exhaustion"] = (long)exhaustion;
+            engine.Recompute(sheet);
+            return YamlValues.GetInt(sheet, "speed");
+        }
+
+        Assert.Equal(0, SpeedWith("Grappled"));
+        Assert.Equal(0, SpeedWith("Restrained"));
+        Assert.Equal(30, SpeedWith(null));
+        Assert.Equal(30, SpeedWith("Exhaustion", 4));
+        Assert.Equal(0, SpeedWith("Exhaustion", 5));
+        Assert.Equal(30, SpeedWith(null));
+    }
+
+    [Fact]
+    public void AHomebrewSpellThatDoesNotSayWhetherItIsARitual_IsAnOrdinarySpell()
+    {
+        var spell = new ContentEntry { Type = "spell", Id = "spark", Name = "Spark", SystemId = "bfrd", PackId = "homebrew" };
+        spell.Properties["level"] = 1L;
+        spell.Properties["sources"] = new List<object> { "Arcane" };
+        var engine = Engine(spell);
+        var evaluation = engine.Recompute(Sheet(engine, "wizard", 1, "dwarf"));
+
+        Assert.Contains(evaluation.ListOptions["spells"], e => e.Id == "spark");
+        Assert.DoesNotContain(evaluation.ListOptions["rituals"], e => e.Id == "spark");
+    }
+
+    // The document's own example: a 4th-level ranger and 3rd-level wizard cast as a 5th-level character. At ranger 5 the half still rounds down.
+    [Theory]
+    [InlineData(7, "halfcaster:4")]
+    [InlineData(8, "halfcaster:5")]
+    public void HalfCasterLevels_AreRoundedDown_InTheMulticlassSlots(int level, string other)
+    {
+        var half = new ContentEntry { Type = "class", Id = "halfcaster", Name = "Half", SystemId = "bfrd", PackId = "homebrew" };
+        half.Properties["hitDie"] = "d10";
+        half.Properties["casterType"] = "half";
+        half.Properties["spellcasting"] = new List<object> { new Dictionary<string, object> { ["level"] = 1L, ["slots"] = "2" } };
+        var engine = Engine(half);
+        var sheet = Sheet(engine, "wizard", level, "dwarf");
+        sheet["multiclass"] = new List<object> { other };
         engine.Recompute(sheet);
-        sheet["conditions"] = new List<object> { "Grappled" };
-        engine.Recompute(sheet);
-        Assert.Equal(0, YamlValues.GetInt(sheet, "speed"));
-        sheet["conditions"] = new List<object>();
-        engine.Recompute(sheet);
-        Assert.Equal(30, YamlValues.GetInt(sheet, "speed"));
+
+        Assert.Equal(new int?[] { 4, 3, 2, null }, Enumerable.Range(1, 4).Select(n => YamlValues.GetInt(sheet, $"slots_{n}_Max")).Select(n => n == 0 ? null : n));
     }
 
     private sealed class WithHomebrew(ContentRegistry registry, params ContentEntry[] extra) : IEntryResolver

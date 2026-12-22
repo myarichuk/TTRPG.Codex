@@ -165,6 +165,12 @@ engine fixes came out of them, all general:
 **Found on the way, still open:**
 - *Prepared spells have no limit.* The wizard prepares INT modifier + level, and `maxCount` reads only numbers and tables. A formula there would do.
 - *Conditions that halve.* A modifier cannot halve the number it changes, so exhaustion levels 2 and 4 stay text.
+- *A stop that also cancels bonuses.* Grappled, Restrained and exhaustion level 5 set the speed to 0, but bonuses are added after that, so a
+  creature with a +10 bonus still shows 10. The document says it gets no bonus either.
+- *A talent taken twice through choices.* Two improvements that pick the same repeatable talent (School Specialization) put it on the sheet
+  once, and nothing warns when a talent that is not repeatable is picked twice.
+- *Whose improvement it is.* An improvement does not say which class gave it, so a fighter's may take a magic talent once the character has a
+  level of wizard.
 - *Quick* gives speed only out of medium and heavy armor, and no formula can read the armor worn. It stays text.
 - *One talent held twice.* A background talent and the same one from an improvement both count, since they sit in a field and a list.
 - *Bonuses to passive scores* (Scrutinous) have no modifier target.
