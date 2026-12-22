@@ -73,7 +73,7 @@
                                                @onchange="e => SetWholeAsync(index, key, e.Value?.ToString())" />
                                         break;
                                     case HazardColumnKind.Long:
-                                        <textarea id="@id" class="field-input" rows="2" value="@Text(row, key)" @onchange="e => SetAsync(index, key, e.Value?.ToString())"></textarea>
+                                        <textarea id="@id" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="2" value="@Text(row, key)" @onchange="e => SetAsync(index, key, e.Value?.ToString())"></textarea>
                                         break;
                                     case HazardColumnKind.Choice:
                                         var otherOn = column.OtherLabel != null && otherOpen.Contains((rowKeys[index], key));

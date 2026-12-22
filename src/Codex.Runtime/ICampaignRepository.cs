@@ -63,6 +63,10 @@ public interface ICampaignRepository
     /// <summary>Every campaign on the server. Administrative/export use only - never for a user-facing list.</summary>
     Task<IEnumerable<CampaignDocument>> GetAllAsync();
 
+    /// <summary>What is stored at each of <paramref name="ids"/>, of any kind and any campaign, by id (without regard to case, as the database compares
+    /// ids); an id nothing is stored at is absent. For the import to tell what a file would write over; never for showing to a user.</summary>
+    Task<IReadOnlyDictionary<string, StoredDocument>> FindStoredAsync(IReadOnlyCollection<string> ids);
+
     /// <summary>Records the campaign's system as it is loaded now, once the GM has seen what changed (overhaul step 10).</summary>
     Task<CampaignDocument?> AcceptSystemAsync(CampaignAccess access);
 
@@ -85,4 +89,31 @@ public interface ICampaignRepository
     /// <summary>Whether some campaign currently uses this invite code. Lets a server open to the internet
     /// accept a new account only from someone holding a real invite.</summary>
     Task<bool> InviteCodeExistsAsync(string inviteCode);
+}
+
+/// <summary>A stored region's place, by its picture only.</summary>
+public sealed class StoredPlaceArt
+{
+    public string? Id { get; set; }
+    public bool HasArt { get; set; }
+    public int ArtVersion { get; set; }
+}
+
+/// <summary>What is stored at an id: the collection of the document, and the campaign it says it belongs to (null when it has none).</summary>
+public sealed class StoredDocument
+{
+    public string Id { get; set; } = string.Empty;
+    public string? Collection { get; set; }
+    public string? CampaignId { get; set; }
+
+    // Which pictures the document has now, and their versions: for a campaign, an actor, a homebrew entry or wiki page, and a region.
+    public bool HasCover { get; set; }
+    public int CoverVersion { get; set; }
+    public Dictionary<string, int>? PackArt { get; set; }
+    public bool HasPortrait { get; set; }
+    public int PortraitVersion { get; set; }
+    public bool HasArt { get; set; }
+    public int ArtVersion { get; set; }
+    public List<StoredPlaceArt>? Places { get; set; }
+    public Dictionary<string, DateTime>? RemovedArt { get; set; }
 }

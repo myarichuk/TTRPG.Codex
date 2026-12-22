@@ -101,6 +101,7 @@
         'linux-deb': (n) => /\.deb$/i.test(n),
         'linux-tgz': (n) => /\.tar\.gz$/i.test(n) && /linux/i.test(n),
     };
+    const sizeText = (bytes) => new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit: bytes < 1e6 ? 'kilobyte' : 'megabyte', maximumFractionDigits: bytes < 1e6 ? 0 : 1 }).format(bytes / (bytes < 1e6 ? 1e3 : 1e6));
     const hosts = $$('[data-release]');
     if (hosts.length && 'fetch' in window) {
         fetch(hosts[0].dataset.release, { headers: { Accept: 'application/vnd.github+json' } })
@@ -113,6 +114,15 @@
                 $$('[data-asset]').forEach((a) => {
                     const asset = release.assets.find((x) => pick[a.dataset.asset]?.(x.name));
                     if (asset) { a.href = asset.browser_download_url; a.title = asset.name; }
+                });
+                // The cards were written when the site was built; a release made since may carry a newer version of a system.
+                $$('[data-system]').forEach((card) => {
+                    const start = `system-${card.dataset.system}-`;
+                    const asset = release.assets.find((x) => x.name.startsWith(start) && /^\d.*\.zip$/.test(x.name.slice(start.length)));
+                    if (!asset) return;
+                    $('[data-system-file]', card).href = asset.browser_download_url;
+                    $('[data-system-version]', card).textContent = asset.name.slice(start.length, -'.zip'.length);
+                    $('[data-system-size]', card).textContent = sizeText(asset.size);
                 });
             })
             .catch(() => { /* rate-limited or offline: the links already point at the releases page */ });

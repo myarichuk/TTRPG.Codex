@@ -50,7 +50,7 @@
 }
 
 <LibraryBrowser Campaign="Ctx.Campaign" Access="Ctx.Access" BasePath="@($"{Ctx.BasePath}/library")"
-                RouteType="@RouteType" RouteId="@RouteId" Version="version" OnNewHomebrew="NewHomebrew">
+                RouteType="@RouteType" RouteId="@RouteId" RouteHomebrew="@(RouteHomebrew == "1")" Version="version" OnNewHomebrew="NewHomebrew">
     <DetailArt Context="item">
         <ArtSlot ImageUrl="@ArtService.Url(Ctx.Campaign, item)" CanEdit="Ctx.IsDm" Landscape="@(!IsCreatureType(item.Entry.Type))"
                  Label="@(IsCreatureType(item.Entry.Type) ? L["Campaign.Library.Portrait"] : L["Campaign.Library.Art"])" Alt="@L["Campaign.Library.ArtFor", item.Entry.Name]" Class="entry-art" TestId="entry-art"
@@ -181,6 +181,9 @@
     [Parameter] public string? RouteType { get; set; }
     [Parameter] public string? RouteId { get; set; }
 
+    /// <summary>?homebrew=1 opens the campaign's own entry where a pack has one of the same id (<see cref="LibraryLinks"/>).</summary>
+    [SupplyParameterFromQuery(Name = LibraryLinks.HomebrewFlag)] public string? RouteHomebrew { get; set; }
+
     /// <summary>?new=1 opens the wizard on arrival (the Bestiary's "New homebrew creature" links here).</summary>
     [SupplyParameterFromQuery(Name = "new")] public string? OpenNew { get; set; }
 
@@ -260,7 +263,7 @@
     {
         Ctx.Notify(Flash.Success(L["Campaign.Library.Saved", saved.Name]));
         version++;
-        Nav.NavigateTo($"{Ctx.BasePath}/library/{saved.Type}/{Uri.EscapeDataString(saved.EntryId)}");
+        Nav.NavigateTo(LibraryLinks.To($"{Ctx.BasePath}/library", saved.Type, saved.EntryId, isHomebrew: true));
         return Task.CompletedTask;
     }
 

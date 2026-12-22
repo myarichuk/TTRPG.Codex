@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.ContentImport.Degrees;
 
@@ -400,7 +401,7 @@ public static partial class EntriesStage
     private static List<ParsedEntry> ParseRule(TakenRange range, List<Block> slice, string book, HashSet<string> compounds)
     {
         // A path named by a hash (a reserved title) takes the bookmark's own title as the entry's name until a redaction row renames it.
-        var last = SpineStage.IsHashSegment(range.Row.PathOf(range)[^1]) ? range.Node.Title : range.Row.PathOf(range)[^1];
+        var last = SpinePaths.IsHashSegment(range.Row.PathOf(range)[^1]) ? range.Node.Title : range.Row.PathOf(range)[^1];
         var name = range.Own ? range.Row.OwnName ?? last : last;
         if (range.Row.EntryNames.TryGetValue(range.Row.PathOf(range)[^1], out var renamed))
         {
@@ -1216,7 +1217,7 @@ public static partial class EntriesStage
             Folder = folder ?? range.Row.FolderName,
             Chapter = range.Row.Chapter,
             // A title the take-list names by its hash (a reserved name) is not in the source either.
-            Source = SpanText.Normalize(book + " > " + string.Join(" > ", range.Row.PathOf(range).Where(s => !SpineStage.IsHashSegment(s))) + (sourceTail == null ? string.Empty : " > " + sourceTail)),
+            Source = SpanText.Normalize(book + " > " + string.Join(" > ", range.Row.PathOf(range).Where(s => !SpinePaths.IsHashSegment(s))) + (sourceTail == null ? string.Empty : " > " + sourceTail)),
             // An actions row's or a spells row's category is for the rule entries it also writes (an action or a spell has no category field).
             Category = type != null ? category : range.Row.Parser == "actions" || range.Row.Boxes.Count > 0 ? null : range.Row.Category,
             Approved = range.Row.Approved,

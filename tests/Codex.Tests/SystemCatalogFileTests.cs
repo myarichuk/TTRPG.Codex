@@ -41,6 +41,30 @@ public sealed class SystemCatalogFileTests : IDisposable
     }
 
     [Fact]
+    public void TheCatalogEntryCommand_CarriesTheLicenceTheLanguagesAndTheEntryCounts()
+    {
+        var folder = Path.Combine(_scratch, "street");
+        Directory.CreateDirectory(Path.Combine(folder, "packs", "core", "callings"));
+        File.WriteAllText(Path.Combine(folder, "system.yaml"),
+            "id: street\nname: Street rules\nversion: 2.1.0\nlicense:\n  name: CC-BY-4.0\n  url: https://example.org/legal\n  attribution: Written by someone.\nentityTypes:\n  - { type: calling, label: Calling, folder: callings }\n");
+        File.WriteAllText(Path.Combine(folder, "system.ru.yaml"), "name: Улица\n");
+        File.WriteAllText(Path.Combine(folder, "packs", "core", "manifest.yaml"), "id: core\nname: Core\nversion: 1.0.0\nsystemId: street\n");
+        foreach (var id in new[] { "cook", "driver" })
+        {
+            File.WriteAllText(Path.Combine(folder, "packs", "core", "callings", id + ".yaml"), $"id: {id}\nname: {id}\n");
+        }
+
+        var line = Path.Combine(_scratch, "street.json");
+        var (exit, output) = RunCheck(folder, "--pack", Path.Combine(_scratch, "street.zip"), "--catalog-entry", line);
+
+        Assert.True(exit == 0, output);
+        var entry = System.Text.Json.JsonSerializer.Deserialize<SystemCatalogEntry>(File.ReadAllText(line), SystemCatalogFile.Json)!;
+        Assert.Equal(("https://example.org/legal", "Written by someone."), (entry.LicenseUrl, entry.Attribution));
+        Assert.Equal(new[] { "en", "ru" }, entry.Languages);
+        Assert.Equal(new Dictionary<string, int> { ["calling"] = 2 }, entry.Contents);
+    }
+
+    [Fact]
     public void TheCatalog_RoundTrips_AndNoSystemsIsAnEmptyList()
     {
         var entry = new SystemCatalogEntry("a", "A", "1.0.0", null, null, null, true, "system-a-1.0.0.zip", 10, new string('a', 64));
@@ -63,7 +87,10 @@ public sealed class SystemCatalogFileTests : IDisposable
 
     private static (int Exit, string Output) RunCheck(params string[] args)
     {
-        var dll = typeof(Codex.SystemCheck.SystemCheck).Assembly.Location;
+        // The tool's own output folder, not the copy beside the tests: that copy lacks the assemblies the tests take from the web framework instead
+        // (Microsoft.Extensions.Logging.Abstractions), and the tool run on its own does not have that framework.
+        var beside = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
+        var dll = Path.Combine(TestPaths.RepoRoot, "tools", "Codex.SystemCheck", "bin", beside.Parent!.Name, beside.Name, "Codex.SystemCheck.dll");
         var info = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true };
         info.ArgumentList.Add(dll);
         foreach (var arg in args) info.ArgumentList.Add(arg);

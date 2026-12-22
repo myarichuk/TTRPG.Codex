@@ -22,6 +22,10 @@ on:
     tags:
       - 'v*.*.*'
 
+# Only the job that publishes the release is given more.
+permissions:
+  contents: read
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -162,6 +166,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # to start the website build
     steps:
       - name: Download packages
         uses: actions/download-artifact@v8
@@ -206,3 +211,11 @@ jobs:
             before running them (on macOS, right-click the .pkg and choose Open).
           files: |
             dist/*
+
+      # The website's game systems page links this release's files. A draft is not public yet: site-after-release.yml does this
+      # when someone publishes it.
+      - name: Rebuild the website
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.draft) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

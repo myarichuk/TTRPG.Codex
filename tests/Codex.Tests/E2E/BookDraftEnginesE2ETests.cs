@@ -110,10 +110,10 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         // The first drawing is measured in the theme's own faces: drawn again, nothing moves (Safari's engine measured the first in fallback
         // faces, and broke pages early).
         var first = await dm.EvaluateAsync<string>(PageStarts);
-        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
-        await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
+        await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
         var again = "";
         for (var tries = 0; tries < 50 && (again = await dm.EvaluateAsync<string>(PageStarts)) != first; tries++) await dm.WaitForTimeoutAsync(100);
         Assert.Equal(first, again);

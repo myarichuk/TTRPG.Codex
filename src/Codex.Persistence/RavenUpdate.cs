@@ -1,3 +1,4 @@
+using Raven.Client.Documents.Session;
 using Raven.Client.Exceptions;
 
 namespace Codex.Persistence;
@@ -40,7 +41,34 @@ internal static class RavenUpdate
         }
     }
 
-    /// <summary>As <see cref="RunAsync{T}"/>, with the version (change vector) the document was loaded at passed to
+    /// <summary>As <see cref="RunAsync{T}(RavenDbService, string, Action{T})"/>, for a mutation that also needs the session (an attachment that goes with the change) or may refuse:
+    /// it returns false to leave the document unsaved. Returns whether it was saved; false when it does not exist.</summary>
+    public static async Task<bool> RunAsync<T>(RavenDbService dbService, string id, Func<IAsyncDocumentSession, T, Task<bool>> mutate) where T : class
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            using var session = dbService.Store.OpenAsyncSession();
+            session.Advanced.UseOptimisticConcurrency = true;
+
+            var document = await session.LoadAsync<T>(id);
+            if (document == null || !await mutate(session, document))
+            {
+                return false;
+            }
+
+            try
+            {
+                await session.SaveChangesAsync();
+                return true;
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts)
+            {
+                // Someone else saved this document between our load and our save: go again.
+            }
+        }
+    }
+
+    /// <summary>As <see cref="RunAsync{T}(RavenDbService, string, Action{T})"/>, with the version (change vector) the document was loaded at passed to
     /// <paramref name="mutate"/>, which returns false to leave it unsaved. Returns the document with the version it was saved
     /// (or, unsaved, loaded) at, or null when it does not exist.</summary>
     public static async Task<(T Document, string? Version)?> RunVersionedAsync<T>(RavenDbService dbService, string id, Func<T, string?, bool> mutate) where T : class

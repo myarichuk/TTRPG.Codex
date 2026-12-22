@@ -23,7 +23,7 @@
                 {
                     <AiWorking Text="@L["Campaign.Wiki.Writing"]" OnStop="call.Stop" TestId="wiki-secret-players-working" />
                 }
-                <textarea id="players-version-text" class="field-input" rows="8" value="@text" data-mentions="@Mentions" readonly="@busy" aria-describedby="players-version-hint"
+                <textarea id="players-version-text" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="8" value="@text" data-mentions="@Mentions" readonly="@busy" aria-describedby="players-version-hint"
                           @oninput="e => text = e.Value?.ToString() ?? string.Empty" data-testid="wiki-secret-draft-text"></textarea>
                 @if (draft != null)
                 {

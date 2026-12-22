@@ -71,7 +71,7 @@ else
                             <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="skull" Size="18" /></span>
                             <div class="row-main">
                                 <div class="row-title">
-                                    <a href="@Ctx.BasePath/library/@entry.EntryType/@Uri.EscapeDataString(entry.EntryId)">@entry.Name</a>
+                                    <a href="@LibraryLinks.To(Ctx.BasePath + "/library", entry.EntryType, entry.EntryId, entry.IsHomebrew)">@entry.Name</a>
                                     @if (entry.IsHomebrew)
                                     {
                                         <span class="pill pill-accent ms-2">@L["Campaign.Bestiary.Homebrew"]</span>
@@ -149,7 +149,7 @@ else
                             var shortlisted = Ctx.Campaign.Bestiary.Any(b => b.EntryType == item.Entry.Type && b.EntryId == item.Entry.Id && b.IsHomebrew == item.IsHomebrew);
                             <li class="list-row">
                                 <div class="row-main">
-                                    <div class="row-title"><a href="@Ctx.BasePath/library/@item.Entry.Type/@Uri.EscapeDataString(item.Entry.Id)">@item.Entry.Name</a>
+                                    <div class="row-title"><a href="@LibraryLinks.To(Ctx.BasePath + "/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew)">@item.Entry.Name</a>
                                         @if (item.IsHomebrew)
                                         {
                                             <span class="pill pill-accent ms-2">@L["Campaign.Bestiary.Homebrew"]</span>
@@ -270,7 +270,7 @@ else
 
     private async Task AddToCastAsync(BestiaryEntry entry)
     {
-        var item = await Library.GetAsync(Ctx.Campaign, Ctx.Access, entry.EntryType, entry.EntryId);
+        var item = await Library.GetAsync(Ctx.Campaign, Ctx.Access, entry.EntryType, entry.EntryId, entry.IsHomebrew);
         if (item == null)
         {
             Ctx.Notify(Flash.Error(L["Campaign.Bestiary.GoneFromLibrary", entry.Name]));

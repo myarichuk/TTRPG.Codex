@@ -64,6 +64,11 @@ public interface IMapRepository
     /// <summary>Deletes a map and its picture. When it was current, the oldest remaining version becomes current. GM only.</summary>
     Task<bool> DeleteAsync(string mapId, CampaignAccess access);
 
+    /// <summary>For the campaign import: writes <paramref name="map"/> over the stored one with its id, or as a new one. Its markers of places that
+    /// are not there are dropped, and when it is current no other version of its place stays so. Its picture is not in the file: a stored map keeps
+    /// the one it has, a new one has none. GM only; false when its region is not one of the campaign's.</summary>
+    Task<bool> RestoreAsync(MapDocument map, CampaignAccess access);
+
     /// <summary>Stores a map's picture: JPEG, PNG or WebP by its bytes (never what it was called), at most <see cref="MapImages.MaxBytes"/>
     /// and <see cref="MapImages.MaxPixels"/>, its metadata left out, and within the owner's storage limit (otherwise
     /// <c>Service.Storage.Full</c> is thrown). GM only.</summary>

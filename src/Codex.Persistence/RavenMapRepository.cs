@@ -248,6 +248,63 @@ public class RavenMapRepository(RavenDbService dbService, StorageQuota? quota = 
         return true;
     }
 
+    public async Task<bool> RestoreAsync(MapDocument map, CampaignAccess access)
+    {
+        if (await GmAsync(access) is not { } gm || map.CampaignId != gm.CampaignId) return false;
+        using var session = dbService.Store.OpenAsyncSession();
+        var region = string.IsNullOrEmpty(map.RegionId) ? null : await session.LoadAsync<RegionDocument>(map.RegionId);
+        if (region == null || region.CampaignId != gm.CampaignId) return false;
+
+        var stored = string.IsNullOrEmpty(map.Id) ? null : await session.LoadAsync<MapDocument>(map.Id);
+        if (stored != null && stored.CampaignId != gm.CampaignId) return false;
+        if (stored == null)
+        {
+            stored = new MapDocument { Id = string.IsNullOrEmpty(map.Id) ? Guid.NewGuid().ToString() : map.Id, CampaignId = gm.CampaignId, Version = map.Version };
+            await session.StoreAsync(stored);
+        }
+        else
+        {
+            stored.Version = Math.Max(stored.Version, map.Version) + 1;
+        }
+
+        var places = region.Locations.Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        stored.RegionId = region.Id;
+        stored.LocationId = map.LocationId;
+        stored.Name = Name(map.Name) ?? Name(region.Locations.FirstOrDefault(l => l.Id == map.LocationId)?.Name ?? region.Name) ?? string.Empty;
+        stored.Label = Label(map.Label);
+        stored.Current = map.Current;
+        stored.ShownToPlayers = map.ShownToPlayers;
+        stored.Grid = MapGrid.Tidy(map.Grid);
+        stored.CreatedAt = map.CreatedAt;
+        stored.UpdatedAt = DateTime.UtcNow;
+        stored.Markers = new List<MapMarker>();
+        foreach (var marker in (map.Markers ?? new List<MapMarker>()).Where(m => m?.Points != null && places.Contains(m.LocationId)).Take(MapDocument.MaxMarkers))
+        {
+            if (TidyShape(marker, stored.Image) is not { } points) continue;
+            stored.Markers.Add(new MapMarker
+            {
+                Id = string.IsNullOrEmpty(marker.Id) ? Guid.NewGuid().ToString() : marker.Id,
+                LocationId = marker.LocationId,
+                Kind = marker.Kind,
+                Points = points,
+                LabelAt = marker.LabelAt is { } at ? Clamp(at, stored.Image) : null
+            });
+        }
+
+        if (stored.Current)
+        {
+            foreach (var other in (await OfOwnerAsync(session, stored.RegionId, stored.LocationId)).Where(m => m.Current && m.Id != stored.Id))
+            {
+                other.Current = false;
+                other.Version++;
+                other.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+
+        await session.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<MapImageProblem> PutImageAsync(string mapId, Stream content, CampaignAccess access)
     {
         if (await GmAsync(access) is not { } gm) return MapImageProblem.NotAllowed;

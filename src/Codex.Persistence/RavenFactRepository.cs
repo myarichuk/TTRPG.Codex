@@ -131,15 +131,8 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var fact = await session.LoadAsync<FactDocument>(factId);
-        if (fact == null || fact.CampaignId != access.CampaignId || fact.KnownBy.RemoveAll(k => k.EntityId == entityId) == 0)
-        {
-            return false;
-        }
-
-        await session.SaveChangesAsync();
-        return true;
+        return await RavenUpdate.RunAsync<FactDocument>(dbService, factId, (_, fact) =>
+            Task.FromResult(fact.CampaignId == access.CampaignId && fact.KnownBy.RemoveAll(k => k.EntityId == entityId) > 0));
     }
 
     public async Task<bool> SetVisibilityAsync(string factId, FactVisibility visibility, CampaignAccess access)
@@ -152,16 +145,12 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var fact = await session.LoadAsync<FactDocument>(factId);
-        if (fact == null || fact.CampaignId != access.CampaignId)
+        return await RavenUpdate.RunAsync<FactDocument>(dbService, factId, (_, fact) =>
         {
-            return false;
-        }
-
-        fact.Visibility = visibility;
-        await session.SaveChangesAsync();
-        return true;
+            if (fact.CampaignId != access.CampaignId) return Task.FromResult(false);
+            fact.Visibility = visibility;
+            return Task.FromResult(true);
+        });
     }
 
     public async Task<bool> AddKnowerAsync(string factId, KnowerEntry knower, CampaignAccess access)
@@ -174,22 +163,18 @@ public class FactRepository(RavenDbService dbService) : IFactRepository
             return false;
         }
 
-        using var session = dbService.Store.OpenAsyncSession();
-        var fact = await session.LoadAsync<FactDocument>(factId);
-        if (fact == null || fact.CampaignId != access.CampaignId)
+        return await RavenUpdate.RunAsync<FactDocument>(dbService, factId, (_, fact) =>
         {
-            return false;
-        }
+            if (fact.CampaignId != access.CampaignId) return Task.FromResult(false);
+            fact.KnownBy.RemoveAll(k => k.EntityId == knower.EntityId);
+            fact.KnownBy.Add(knower);
+            if (fact.Visibility == FactVisibility.DmOnly)
+            {
+                fact.Visibility = FactVisibility.KnowersOnly;
+            }
 
-        fact.KnownBy.RemoveAll(k => k.EntityId == knower.EntityId);
-        fact.KnownBy.Add(knower);
-        if (fact.Visibility == FactVisibility.DmOnly)
-        {
-            fact.Visibility = FactVisibility.KnowersOnly;
-        }
-
-        await session.SaveChangesAsync();
-        return true;
+            return Task.FromResult(true);
+        });
     }
 
     public async Task DeleteAllForCampaignAsync(string campaignId)

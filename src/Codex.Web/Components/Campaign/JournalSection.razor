@@ -117,7 +117,15 @@ else
     private MentionDirectory mentions = MentionDirectory.Empty;
     private string mentionsJson = "[]";
 
-    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private CampaignContext? loadedFor;
+
+    // A new context is the campaign read again; the page rendering for its own reasons (a message going away) hands over the same one.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
@@ -125,7 +133,7 @@ else
         mentions = await MentionSources.DirectoryAsync(Ctx.Campaign, Ctx.Access, Ctx.AllActors);
         mentionsJson = MentionLinks.Json(mentions, Ctx.AllActors);
         sessionTitles.Clear();
-        foreach (var session in (await SessionRepo.GetAllForCampaignAsync(Ctx.Campaign.Id)).OrderByDescending(s => s.Date))
+        foreach (var session in (await SessionRepo.ListForCampaignAsync(Ctx.Campaign.Id)).OrderByDescending(s => s.Date))
         {
             sessionTitles[session.Id] = string.IsNullOrWhiteSpace(session.Title) ? Clock.Format(session.Date, "d MMM yyyy") : session.Title;
         }

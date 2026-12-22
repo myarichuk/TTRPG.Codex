@@ -76,7 +76,7 @@ else
                         var testId = "section-" + section.Key;
                         var label = section.Key == "bestiary" && !access.IsDm ? L["Page.Campaign.Section.Creatures"] : SectionLabel(section.Key);
                         <a href="@href" aria-current="@current" data-testid="@testId">
-                            <LucideIcon IconName="@section.Icon" Size="18" /><span>@label</span>
+                            <LucideIcon IconName="@(section.Icon)" Size="18" /><span>@label</span>
                             @if (section.Key == "table" && tableLive)
                             {
                                 <span class="pill pill-success nav-badge" title="@L["Page.Campaign.TableRunning"]"><span class="live-dot" aria-hidden="true"></span>@L["Page.Campaign.Live"]</span>
@@ -94,7 +94,7 @@ else
             {
                 var section = Sections.First(s => s.Key == key);
                 <a href="@(BasePath + "/" + key)" aria-current="@(CurrentSection == key ? "page" : null)" data-testid="@("tabbar-" + key)">
-                    <LucideIcon IconName="@section.Icon" Size="20" /><span>@SectionLabel(key)</span>
+                    <LucideIcon IconName="@(section.Icon)" Size="20" /><span>@SectionLabel(key)</span>
                     @if (key == "table" && tableLive)
                     {
                         <span class="live-dot tabbar-live" aria-hidden="true"></span><span class="visually-hidden">@L["Page.Campaign.TableRunning"]</span>
@@ -113,7 +113,7 @@ else
                         {
                             var href = section.Key == "overview" ? BasePath : BasePath + "/" + section.Key;
                             var label = section.Key == "bestiary" && !access.IsDm ? L["Page.Campaign.Section.Creatures"] : SectionLabel(section.Key);
-                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@section.Icon" Size="18" />@label</a>
+                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@(section.Icon)" Size="18" />@label</a>
                         }
                     }
                 </div>

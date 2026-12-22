@@ -23,10 +23,10 @@ public static class SrdDownloader
     public static string RawUrl(string edition, string file) =>
         $"https://raw.githubusercontent.com/5e-bits/5e-srd-api/{Commit}/packages/5e-database/src/{edition}/en/5e-SRD-{file}.json";
 
-    public static async Task DownloadAsync(string targetDirectory, string edition, TextWriter log)
+    public static async Task DownloadAsync(string targetDirectory, string edition, TextWriter log, HttpMessageHandler? handler = null)
     {
         Directory.CreateDirectory(targetDirectory);
-        using var http = new HttpClient();
+        using var http = handler == null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         http.DefaultRequestHeaders.UserAgent.ParseAdd("TTRPG.Codex-ContentImport/1.0");
 
         var files = Files.Concat(edition == "2024" ? Only2024 : Only2014);
@@ -36,12 +36,15 @@ public static class SrdDownloader
             var target = Path.Combine(targetDirectory, $"5e-SRD-{file}.json");
             log.WriteLine($"Downloading {file}...");
             using var response = await http.GetAsync(url);
-            if (!response.IsSuccessStatusCode)
+            // Not every edition has every file. Any other failure must not leave a section out of the pack.
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
-                log.WriteLine($"  skipped ({(int)response.StatusCode})");
+                log.WriteLine("  skipped (404)");
+                File.Delete(target); // one left by an earlier download would be read as this commit's
                 continue;
             }
 
+            response.EnsureSuccessStatusCode();
             await File.WriteAllBytesAsync(target, await response.Content.ReadAsByteArrayAsync());
         }
     }

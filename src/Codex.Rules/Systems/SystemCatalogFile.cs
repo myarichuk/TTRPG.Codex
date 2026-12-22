@@ -8,6 +8,10 @@ namespace Codex.Rules.Systems;
 /// <param name="File">The archive's file name, beside <c>systems.json</c> (<c>system-&lt;id&gt;-&lt;version&gt;.zip</c>).</param>
 /// <param name="Size">The archive's size in bytes.</param>
 /// <param name="Sha256">The archive's SHA-256, lower-case hex.</param>
+/// <param name="LicenseUrl">Link to the licence's legal text.</param>
+/// <param name="Attribution">The credit the licensor requires, word for word.</param>
+/// <param name="Languages">The languages the system's own labels come in, English first. The entries' text may have fewer.</param>
+/// <param name="Contents">How many Library entries of each type the archive holds, by type id.</param>
 public sealed record SystemCatalogEntry(
     string Id,
     string Name,
@@ -18,7 +22,11 @@ public sealed record SystemCatalogEntry(
     bool Scripts,
     string File,
     long Size,
-    string Sha256);
+    string Sha256,
+    string? LicenseUrl = null,
+    string? Attribution = null,
+    IReadOnlyList<string>? Languages = null,
+    IReadOnlyDictionary<string, int>? Contents = null);
 
 /// <summary>The list of separately released systems a release carries (<c>systems.json</c>): written by
 /// <c>Codex.SystemCheck</c> when the release is packed, read by the app's catalog.</summary>
@@ -46,18 +54,24 @@ public sealed record SystemCatalogFile(int Format, IReadOnlyList<SystemCatalogEn
     public static string ArchiveName(SystemDefinition system) => $"system-{system.Id}-{system.Version}.zip";
 
     /// <summary>The entry for a system and the archive written from it (which is released as <see cref="ArchiveName"/>).</summary>
-    public static SystemCatalogEntry EntryFor(SystemDefinition system, string archivePath, bool scripts)
+    public static SystemCatalogEntry EntryFor(SystemDefinition system, string archivePath, bool scripts, IReadOnlyDictionary<string, int>? contents = null)
     {
         var file = new FileInfo(archivePath);
         using var stream = file.OpenRead();
         var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant();
         return new SystemCatalogEntry(
             system.Id, system.Name, system.Version,
-            string.IsNullOrWhiteSpace(system.Description) ? null : system.Description.Trim(),
-            string.IsNullOrWhiteSpace(system.License?.Name) ? null : system.License!.Name,
-            string.IsNullOrWhiteSpace(system.Compatibility) ? null : system.Compatibility,
-            scripts, ArchiveName(system), file.Length, hash);
+            TextOrNull(system.Description),
+            TextOrNull(system.License?.Name),
+            TextOrNull(system.Compatibility),
+            scripts, ArchiveName(system), file.Length, hash,
+            TextOrNull(system.License?.Url),
+            TextOrNull(system.License?.Attribution),
+            system.Translations.Keys.Where(l => l != "en").Order(StringComparer.Ordinal).Prepend("en").ToList(),
+            contents is { Count: > 0 } ? contents : null);
     }
+
+    private static string? TextOrNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>The catalog's text.</summary>
     public static string Write(IEnumerable<SystemCatalogEntry> entries) =>

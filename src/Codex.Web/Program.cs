@@ -19,7 +19,8 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // A page whose connection drops keeps its place on the server for half an hour, not the default three minutes: a phone
 // locked mid-entry comes back to the same page with what was typed, instead of a reload (D9).
 builder.Services.AddRazorComponents().AddInteractiveServerComponents(options =>
-    options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(30));
+    options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(30))
+    .AddHubOptions(Codex.Web.CircuitLimits.Apply);
 builder.Services.AddSingleton<Codex.Localization.Localizer>();
 builder.Services.AddCascadingAuthenticationState();
 
@@ -105,14 +106,16 @@ builder.Services.AddHttpContextAccessor();
 // The pages that tell a visitor whether a password or an invite code is right get a ration per address. Always, not only
 // when open to the internet (R13): on a LAN server the sign-in form is plain HTTP, and anyone on the network can reach it.
 // This computer itself is not rationed; open to the internet, Funnel's visitors carry their own address (forwarded headers).
+// A proxy the server was not told about hides its visitors' addresses, so they share one ration (ExposurePolicy.GuessBucket).
 builder.Services.AddSingleton<LoginAttempts>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Identity.IPasswordHasher<Codex.Runtime.UserDocument>, Microsoft.AspNetCore.Identity.PasswordHasher<Codex.Runtime.UserDocument>>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(context =>
-        Codex.Web.ExposurePolicy.IsGuessable(context.Request.Path) && context.Connection.RemoteIpAddress is { } address && !System.Net.IPAddress.IsLoopback(address)
+        Codex.Web.ExposurePolicy.IsGuessable(context.Request.Path) && Codex.Web.ExposurePolicy.GuessBucket(context) is { } bucket
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
-                Codex.Web.ExposurePolicy.ClientKey(address),
+                bucket,
                 _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
                 {
                     PermitLimit = Codex.Web.ExposurePolicy.GuessesPerMinute,
@@ -228,7 +231,7 @@ builder.Services.AddSingleton<IContentPackLoader, YamlContentPackLoader>();
 builder.Services.AddSingleton<PluginLoader>();
 builder.Services.AddSingleton(sp => new SystemInstaller(sp.GetRequiredService<PluginLoader>(), sp.GetRequiredService<ICampaignRepository>(),
     builder.Configuration, sp.GetRequiredService<ILogger<SystemInstaller>>(),
-    SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath)));
+    SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath), sp.GetRequiredService<IUserRepository>()));
 builder.Services.AddSingleton<ContentPackExporter>();
 // It holds the (scoped) access resolver through a scope of its own, as BookGate's callers do: who holds a condition is asked of the campaign's owner, as its GM.
 builder.Services.AddSingleton(sp => new CampaignConditionsService(sp.GetRequiredService<ISystemCatalog>(), sp.GetRequiredService<IHomebrewRepository>(),
@@ -298,6 +301,7 @@ builder.Services.AddSingleton<PreparedEncounterService>();
 
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
+AiProviderService.AddImageClient(builder.Services);
 // The list of released systems: redirects are followed by SystemCatalog itself, and only to the hosts a release is served from.
 builder.Services.AddHttpClient(SystemCatalog.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
@@ -329,14 +333,26 @@ app.Lifetime.ApplicationStarted.Register(() =>
 });
 
 // The tray launcher keeps this process's stdin open and closes it to ask for a clean stop (there is
-// no portable signal for that on Windows). It also stops the server if the launcher itself dies.
+// no portable signal for that on Windows); a line on it is a request (LauncherCommands). It also stops the server if the launcher itself dies.
 if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
 {
     _ = Task.Run(async () =>
     {
         try
         {
-            while (await Console.In.ReadLineAsync() != null) { }
+            while (await Console.In.ReadLineAsync() is { } line)
+            {
+                try
+                {
+                    var answer = await Codex.Web.LauncherCommands.AnswerAsync(line, app.Services.GetRequiredService<IUserRepository>(), app.Configuration);
+                    if (answer != null) Console.Out.WriteLine(answer);
+                }
+                catch (Exception ex)
+                {
+                    // Reading must go on whatever a request does: the end of stdin is what stops the server.
+                    logger.LogError(ex, "The launcher's request failed.");
+                }
+            }
         }
         catch (IOException)
         {
@@ -346,6 +362,23 @@ if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
         app.Lifetime.StopApplication();
     });
 }
+
+// The database is the app: without it nothing works, and a half-alive server that answers every request
+// with a stack trace is worse than a clear failure. Check the folders and open the store now, before anything
+// below reads from it, and stop with a message in the log (the launcher shows it) when that fails.
+void StopIf((string? Problem, Exception? Error) failed)
+{
+    if (failed.Problem is not { } problem) return;
+    logger.LogCritical(failed.Error, "{Problem} Shutting down.", problem);
+    Console.Error.WriteLine(Codex.Web.StartupCheck.Line(problem));
+    Environment.Exit(1);
+}
+
+ServerSettingsDocument? storedSettings = null;
+StopIf(await Codex.Web.StartupCheck.RunAsync(
+    () => RavenDbService.CheckWritable(dataDir, dataFolders.Keys),
+    () => _ = app.Services.GetRequiredService<RavenDbService>().Store,
+    async () => storedSettings = await app.Services.GetRequiredService<IServerSettingsStore>().GetAsync()));
 
 // Load systems (compiled plugins and system.yaml files) and content packs once at startup.
 using (var scope = app.Services.CreateScope())
@@ -358,13 +391,17 @@ using (var scope = app.Services.CreateScope())
     var roots = ContentRoots.Resolve(app.Configuration, env.ContentRootPath).Append(installer.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     logger.LogInformation("Loading systems and content packs from: {Roots}", string.Join(", ", roots));
-    loader.ScriptsAllowed = SystemInstaller.ScriptsOn(app.Configuration, await scope.ServiceProvider.GetRequiredService<IServerSettingsStore>().GetAsync());
+    loader.ScriptsAllowed = SystemInstaller.ScriptsOn(app.Configuration, storedSettings!);
     await loader.LoadAndInitializeAsync(roots);
     logger.LogInformation("Loaded systems: {Systems}", string.Join(", ", loader.LoadedSystemIds));
 
     // One-time upgrades of stored documents; some need the systems, so they run after loading them.
     var store = scope.ServiceProvider.GetRequiredService<RavenDbService>().Store;
-    foreach (var line in Codex.Persistence.DatabaseUpgrades.Run(store, loader.GetDefinition)) logger.LogWarning("{Upgrade}", line);
+    StopIf(await Codex.Web.StartupCheck.RunAsync(() => null, () => { }, () =>
+    {
+        foreach (var line in Codex.Persistence.DatabaseUpgrades.Run(store, loader.GetDefinition)) logger.LogWarning("{Upgrade}", line);
+        return Task.CompletedTask;
+    }));
 }
 
 if (Codex.Web.ExposurePolicy.IsExposed(app.Configuration))
@@ -423,38 +460,36 @@ Codex.Web.BookEndpoints.MapBooks(app);
 app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<Codex.Web.Components.App>().AddInteractiveServerRenderMode();
 
-// The database is the app: without it nothing works, and a half-alive server that answers every request
-// with a stack trace is worse than a clear failure. Check the folders, open the store now, and stop with
-// a message in the log (the launcher reports the stop) rather than failing on the first sign-in.
-{
-    var problem = RavenDbService.CheckWritable(dataDir, dataFolders.Keys);
-    if (problem == null)
-    {
-        try
-        {
-            _ = app.Services.GetRequiredService<RavenDbService>().Store;
-        }
-        catch (Exception ex)
-        {
-            problem = $"The database could not be started: {ex.GetBaseException().Message.Split('\n')[0]}";
-            app.Logger.LogError(ex, "RavenDB failed to start.");
-        }
-    }
-
-    if (problem != null)
-    {
-        app.Logger.LogCritical("{Problem} Shutting down.", problem);
-        // The launcher shows this line to the user (ServerController.StartupProblemPrefix).
-        Console.Error.WriteLine("CODEX_STARTUP_ERROR: " + problem);
-        Environment.Exit(1);
-    }
-}
-
 // A server made before approval and roles keeps its accounts approved and its campaign owners as Game Masters
 // (docs/SERVER_ACCESS_AND_VAULT.md 3). Once; a new server has no accounts yet and starts with the setup.
 if (await app.Services.GetRequiredService<IServerSettingsStore>().MoveExistingServerAsync())
 {
     app.Logger.LogInformation("Existing accounts kept approved; campaign owners are Game Masters; sign-up now needs approval.");
+}
+
+// A forgotten password with no admin able to sign in (docs/SERVER_ACCESS_AND_VAULT.md 17): whoever can start the server with
+// Codex:ResetPassword=<name> gets a one-time link in its log. Never a page that trusts "this computer": a proxy on it, or a web site
+// open in its browser, can look the same.
+if (app.Configuration["Codex:ResetPassword"] is { } resetName && !string.IsNullOrWhiteSpace(resetName))
+{
+    var users = app.Services.GetRequiredService<IUserRepository>();
+    if (await users.GetUserByUsernameAsync(resetName.Trim()) is { } forgetful
+        && await PasswordResets.IssueAsync(users, forgetful.Id, DateTime.UtcNow) is { } resetCode)
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            // A wildcard address is no link; this computer reaches those as localhost.
+            var address = app.Urls.FirstOrDefault() is { } url ? BindingAddress.Parse(url) : null;
+            var host = address == null ? "http://localhost"
+                : $"{address.Scheme}://{(address.Host is "*" or "+" or "0.0.0.0" or "[::]" ? "localhost" : address.Host)}:{address.Port}";
+            app.Logger.LogWarning("Set a new password for {Username} here, once, within {Hours} hours: {Link}", forgetful.Username,
+                PasswordResets.Lifetime.TotalHours, InviteLinks.BuildPasswordReset(host, null, forgetful.Id, resetCode));
+        });
+    }
+    else
+    {
+        app.Logger.LogWarning("Codex:ResetPassword names {Username}, but there is no such account.", resetName);
+    }
 }
 
 // Daily RavenDB backup into the data dir, beside the server's own JSON backups (BackupService). Best-effort: a backup that

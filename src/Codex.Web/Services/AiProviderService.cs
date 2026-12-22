@@ -63,6 +63,11 @@ public sealed class AiProviderService(
     private static bool IsAdmin(UserDocument? user) => user?.Roles.Contains(ExposurePolicy.ServerAdminRole) == true;
 
     private readonly IDataProtector _protector = dataProtection.CreateProtector("Codex.AiProviderKeys.v1");
+    public const string ImageClient = "ai-images";
+
+    /// <summary>The client pictures are drawn with. It logs no requests: each line would name the address, and some services take the key in it.</summary>
+    public static IHttpClientBuilder AddImageClient(IServiceCollection services) => services.AddHttpClient(ImageClient).RemoveAllLoggers();
+
     private readonly Lazy<IChatClient?> _serverClient = new(() => AIClientFactory.CreateClient(serverConfig));
 
     // One client per provider setup, kept for the life of the server: a client learns things about its model (that it refuses a
@@ -375,7 +380,7 @@ public sealed class AiProviderService(
             throw new LocalizedException("Service.Ai.ServerAllowanceSpent", usage.LimitOf(ServerAiUsage.Kind.Image));
         }
 
-        return await DrawAsync(config, prompt, shape, ct);
+        return await DrawAsync(config, user, prompt, shape, ct);
     }
 
     public async Task<GeneratedImage> GenerateImageAsync(string userId, string prompt, ArtShape shape, CancellationToken ct = default)
@@ -387,16 +392,24 @@ public sealed class AiProviderService(
             usage.Take(userId, ServerAiUsage.Kind.Image, IsAdmin(user));
         }
 
-        return await DrawAsync(config, prompt, shape, ct);
+        return await DrawAsync(config, user, prompt, shape, ct);
     }
 
-    private async Task<GeneratedImage> DrawAsync(AIConfiguration config, string prompt, ArtShape shape, CancellationToken ct)
+    // A provider's reply may name a link to fetch. The server's own provider and the admin's are trusted with it; a player's
+    // is not, at home either, or their "picture" could be anything this computer can reach. Their provider's own address is
+    // trusted only when it is plainly on this computer or its network (Ollama, ComfyUI): a public name could be re-pointed
+    // inside after the first request, so links to it go through the client that checks where it really connects.
+    private ImageLinkGuard? LinkGuardFor(AIConfiguration config, UserDocument? user) =>
+        ReferenceEquals(config, serverImageConfig) || IsAdmin(user) ? null
+            : new ImageLinkGuard(ExposurePolicy.PublicOnlyClient, ExposurePolicy.IsInternalEndpoint(config.Endpoint?.Trim()) && !Confined(user) ? ExposurePolicy.NoRedirectClient : null);
+
+    private async Task<GeneratedImage> DrawAsync(AIConfiguration config, UserDocument? user, string prompt, ArtShape shape, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
-        var http = config.Http ?? httpClients.CreateClient("ai-images");
+        var http = config.Http ?? httpClients.CreateClient(ImageClient);
         if (config.Http == null) http.Timeout = TimeSpan.FromMinutes(2);
-        return await AiImageGenerator.GenerateAsync(config, prompt, shape, http, timeout.Token);
+        return await AiImageGenerator.GenerateAsync(config, prompt, shape, http, timeout.Token, LinkGuardFor(config, user));
     }
 
     /// <summary>Sends one tiny prompt so the settings page can confirm a key and model work.</summary>
@@ -404,7 +417,10 @@ public sealed class AiProviderService(
     public async Task<(bool Ok, LocalizedException Message)> TestAsync(AiProviderConfig provider, string? plainKey, UserDocument? user = null, CancellationToken ct = default)
     {
         if (Blocked(provider, user)) return (false, new LocalizedException("Service.Ai.PrivateBlocked"));
-        var client = AIClientFactory.CreateClient(ToConfiguration(provider, user, plainKey, Confined(user)));
+        // For a player, at home too, the failure detail of an address inside this network would say which ports answer, so
+        // they get one plain sentence there; a public address is tested through the client that cannot be redirected inside.
+        var inside = !IsAdmin(user) && await IsNotPublicAsync(provider.BaseUrl, ct);
+        var client = AIClientFactory.CreateClient(ToConfiguration(provider, user, plainKey, Confined(user) || (!IsAdmin(user) && !inside)));
         if (client == null)
         {
             return (false, new LocalizedException("Service.Ai.NeedsSetup"));
@@ -425,7 +441,22 @@ public sealed class AiProviderService(
         }
         catch (Exception ex)
         {
-            return (false, new LocalizedException("Service.Ai.Unreachable", ex.Message));
+            return (false, inside ? new LocalizedException("Common.Ai.Problem.Network") : new LocalizedException("Service.Ai.Unreachable", ex.Message));
+        }
+    }
+
+    // Judged by what the name resolves to, not only by how it looks. A name that does not resolve counts as not public.
+    private static async Task<bool> IsNotPublicAsync(string? url, CancellationToken ct)
+    {
+        if (ExposurePolicy.IsInternalEndpoint(url)) return true;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false; // no address: the provider's preset one
+        try
+        {
+            return (await System.Net.Dns.GetHostAddressesAsync(uri.Host.Trim('[', ']'), ct)).Any(ExposurePolicy.IsInternalAddress);
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            return true;
         }
     }
 

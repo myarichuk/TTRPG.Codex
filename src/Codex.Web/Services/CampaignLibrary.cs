@@ -74,11 +74,16 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
     /// False returns every pack's entries: for resolving something the campaign already holds.</param>
     public async Task<IReadOnlyList<LibraryItem>> SearchAsync(CampaignDocument campaign, CampaignAccess access, string query, string? type, int limit = 200, string? culture = null, bool onlyActivePacks = true)
     {
-        var packItems = registry.Search(campaign.SystemId, query, type, onlyActivePacks ? ActivePacks(campaign) : null, limit, culture)
+        // A player never gets an entry of a type they may not open (CanRead). Left out before the limit is applied, so hidden entries do not take
+        // the places of ones the player can see.
+        var packItems = registry.Search(campaign.SystemId, query, type, onlyActivePacks ? ActivePacks(campaign) : null, access.IsDm ? limit : int.MaxValue, culture)
+            .Where(e => CanRead(campaign, access, e.Type))
+            .Take(limit)
             .Select(e => new LibraryItem(e, registry.GetPack(e.PackId), null));
 
         var brews = (await homebrew.GetVisibleForCampaignAsync(access))
             .Where(h => type == null || string.Equals(h.Type, type, StringComparison.OrdinalIgnoreCase))
+            .Where(h => CanRead(campaign, access, h.Type))
             .ToList();
         var brewEntries = ContentRegistry.Rank(brews.Select(ToEntry), query).ToList();
         var brewItems = brewEntries.Select(e => new LibraryItem(e, null, brews.First(b => b.EntryId == e.Id && b.Type == e.Type)));
@@ -113,8 +118,8 @@ public sealed class CampaignLibrary(IContentRegistry registry, IHomebrewReposito
 
     /// <summary>
     /// Players may only open types the system marks <c>playerFacing</c>; the monster manual and
-    /// its kin stay DM-only. The browser already hides those types from its chips and results, so
-    /// the detail path (a typed-in or shared URL) has to apply the same rule.
+    /// its kin stay DM-only. Search and the detail path (a typed-in or shared URL) both ask here, so
+    /// a list never offers an entry that will not open.
     /// </summary>
     public bool CanRead(CampaignDocument campaign, CampaignAccess access, string type) =>
         access.IsDm

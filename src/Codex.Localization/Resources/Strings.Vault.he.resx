@@ -63,4 +63,10 @@
   <data name="Vault.Delete.LastAdmin" xml:space="preserve"><value>את/ה המנהל/ת היחיד/ה של השרת. קודם יש למנות מישהו אחר למנהל. דבר לא נמחק.</value></data>
   <data name="Vault.Delete.LastAdminFirst" xml:space="preserve"><value>את/ה המנהל/ת היחיד/ה של השרת, ולכן החשבון נשאר. קודם יש למנות מישהו אחר למנהל בעמוד הניהול.</value></data>
   <data name="Vault.Delete.Meanwhile" xml:space="preserve"><value>בזמן מחיקת החשבון הופיע קמפיין שלך, ולכן החשבון נשאר. יש להעביר את הקמפיין הזה ולמחוק שוב.</value></data>
+  <data name="Vault.Password.Open" xml:space="preserve"><value>שינוי סיסמה</value></data>
+  <data name="Vault.Password.Body" xml:space="preserve"><value>כל שאר הדפדפנים והמכשירים שמחוברים לחשבון שלך ינותקו. כאן תישארו מחוברים.</value></data>
+  <data name="Vault.Password.Current" xml:space="preserve"><value>הסיסמה הנוכחית</value></data>
+  <data name="Vault.Password.Changed" xml:space="preserve"><value>הסיסמה שונתה.</value></data>
+  <data name="Vault.Password.Wrong" xml:space="preserve"><value>זו לא הסיסמה הנוכחית שלך. דבר לא שונה.</value></data>
+  <data name="Vault.Password.None" xml:space="preserve"><value>לחשבון שלך אין סיסמה: הכניסה היא דרך שירות אחר, ושם משנים אותה. כדי להיכנס גם עם סיסמה, בקשו ממנהל השרת קישור לאיפוס.</value></data>
 </root>

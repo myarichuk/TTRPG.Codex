@@ -42,6 +42,7 @@
   <data name="Common.Editor.FullScreen" xml:space="preserve"><value>Full screen</value></data>
   <data name="Common.Editor.ExitFullScreen" xml:space="preserve"><value>Exit full screen (Esc)</value></data>
   <data name="Common.Editor.Nothing" xml:space="preserve"><value>Nothing to preview yet.</value></data>
+  <data name="Common.Editor.TooLong" xml:space="preserve"><value>This text is as long as it can be ({0} characters). Anything past that is cut off.</value></data>
   <data name="Common.Editor.Secret" xml:space="preserve"><value>DM-only block (Ctrl+Shift+H)</value></data>
   <data name="Common.Note.SecretHint" xml:space="preserve"><value>Ctrl+Shift+H keeps the lines you select from the players.</value></data>
   <data name="Common.Secret.Some" xml:space="preserve"><value>Revealed to {0}</value></data>

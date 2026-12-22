@@ -16,6 +16,7 @@
 @inject Codex.Web.Services.VaultService VaultService
 @inject ILogger<Vault> Logger
 @inject PersonalExport Export
+@inject IConfiguration Configuration
 @inject AccountDeletion Deletion
 @inject IUserRepository Users
 @implements IDisposable
@@ -105,10 +106,54 @@ else
         </div>
         <p id="vault-import-hint" class="field-hint mb-0 mt-2">@L["Vault.Data.ImportHint"]</p>
         @* Deleting your own account (docs/SERVER_ACCESS_AND_VAULT.md 16), beside the download that keeps a copy. *@
-        <div class="mt-3">
+        <div class="d-flex gap-2 flex-wrap mt-3">
+            @if (Configuration.GetValue("Authentication:EnableLocalLogin", true))
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-sm" Icon="lock" OnClick="OpenPasswordAsync" data-testid="own-password">@L["Vault.Password.Open"]</CodexButton>
+            }
             <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-sm cx-blood" Icon="trash-2" OnClick="OpenDeleteAsync" data-testid="own-delete">@L["Vault.Delete.Open"]</CodexButton>
         </div>
     </section>
+
+    @* Changing your own password (docs/SERVER_ACCESS_AND_VAULT.md 17). *@
+    <dialog id="own-password-dialog" class="codex-dialog" aria-labelledby="own-password-title" data-testid="own-password-dialog">
+        @* A plain post: only a request can give this browser the cookie that keeps it signed in. *@
+        <form method="post" action="/account/password">
+            <AntiforgeryToken />
+            <div class="dialog-body">
+                <h2 id="own-password-title">@L["Vault.Password.Open"]</h2>
+                @if (hasPassword)
+                {
+                    <p>@L["Vault.Password.Body"]</p>
+                    <input type="text" autocomplete="username" value="@myName" readonly hidden />
+                    <div class="mb-3">
+                        <label for="own-password-current" class="field-label">@L["Vault.Password.Current"]</label>
+                        <input id="own-password-current" name="current" type="password" autocomplete="current-password" class="field-input" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="own-password-new" class="field-label">@L["Page.Reset.NewPassword"]</label>
+                        <input id="own-password-new" name="new" type="password" autocomplete="new-password" minlength="8" class="field-input" required aria-describedby="own-password-help" />
+                        <div id="own-password-help" class="field-hint">@L["Page.Register.PasswordHelp"]</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="own-password-repeat" class="field-label">@L["Page.Register.Confirm"]</label>
+                        <input id="own-password-repeat" name="repeat" type="password" autocomplete="new-password" class="field-input" required />
+                    </div>
+                }
+                else
+                {
+                    <p data-testid="own-password-none">@L["Vault.Password.None"]</p>
+                }
+            </div>
+            <div class="dialog-actions">
+                <CodexButton Variant="CodexButtonVariant.Etched" OnClick="ClosePasswordAsync">@L[hasPassword ? "Common.Cancel" : "Common.Close"]</CodexButton>
+                @if (hasPassword)
+                {
+                    <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="own-password-submit">@L["Page.Reset.Save"]</CodexButton>
+                }
+            </div>
+        </form>
+    </dialog>
 
     <dialog id="own-delete-dialog" class="codex-dialog codex-dialog-wide" aria-labelledby="own-delete-title" data-testid="own-delete-dialog">
         @if (deletePlan is { } plan)
@@ -192,7 +237,7 @@ else
                 {
                     <div class="mb-3">
                         <label for="vn-concept-text" class="field-label">@L["Vault.Concept"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Vault.Required"]</span></label>
-                        <textarea id="vn-concept-text" class="field-input" rows="3" required readonly="@aiBusy" @bind="concept" placeholder="@L["Vault.ConceptPlaceholder"]" aria-describedby="vn-concept-hint" data-testid="vault-new-concept"></textarea>
+                        <textarea id="vn-concept-text" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" required readonly="@aiBusy" @bind="concept" placeholder="@L["Vault.ConceptPlaceholder"]" aria-describedby="vn-concept-hint" data-testid="vault-new-concept"></textarea>
                         <div id="vn-concept-hint" class="field-hint">@L["Vault.ConceptHint"]</div>
                     </div>
                     <fieldset class="mb-3">
@@ -247,6 +292,9 @@ else
     // Why deleting your own account was refused, from /account/delete; only its own codes say anything.
     [SupplyParameterFromQuery(Name = "delete")] public string? DeleteRefused { get; set; }
 
+    // What came of changing your own password, from /account/password; only its own codes say anything.
+    [SupplyParameterFromQuery(Name = "password")] public string? PasswordResult { get; set; }
+
     private AccountDeletionPlan? deletePlan;
     private Dictionary<string, string> names = new(StringComparer.Ordinal);
     private bool hasPassword;
@@ -290,7 +338,18 @@ else
             "meanwhile" => Flash.Error(L["Vault.Delete.Meanwhile"]),
             _ => flash
         };
+        if (OwnPassword.MessageKey(PasswordResult) is { } said) flash = PasswordResult == OwnPassword.Changed ? Flash.Success(L[said]) : Flash.Error(L[said]);
     }
+
+    private async Task OpenPasswordAsync()
+    {
+        if (userId == null || await Users.GetUserByIdAsync(userId) is not { } me) return;
+        (hasPassword, myName) = (OwnDeletion.HasPassword(me), me.Username);
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.showModal", "own-password-dialog");
+    }
+
+    private Task ClosePasswordAsync() => JS.InvokeVoidAsync("codex.closeModal", "own-password-dialog").AsTask();
 
     // The dialog says who takes each campaign you own (one of its co-GMs; one with none has to be passed on or deleted first) and what goes.
     private async Task OpenDeleteAsync()

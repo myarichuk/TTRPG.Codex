@@ -219,7 +219,7 @@
 
     private void Attach(CampaignRuntime? live)
     {
-        if (ReferenceEquals(runtime, live)) return;
+        if (disposed || ReferenceEquals(runtime, live)) return;
         if (runtime != null) runtime.StateChanged -= OnStateChanged;
         runtime = live;
         if (runtime != null) runtime.StateChanged += OnStateChanged;
@@ -325,9 +325,17 @@
             await change();
             if (runtime == null) await LoadAsync();
         }
+        catch (TableClosedException)
+        {
+            Ctx.Notify(Flash.Error(L["Combat.TableClosed"]));
+        }
         catch (Exception ex) when (ex is InvalidOperationException or Codex.Localization.LocalizedException)
         {
             Ctx.Notify(Flash.Error(L.Describe(ex)));
+        }
+        catch (TableNotSavedException)
+        {
+            Ctx.Notify(Flash.Error(L["Combat.NotSavedYet"]));
         }
         finally
         {
@@ -368,8 +376,12 @@
         return FormattableString.Invariant($"M {c} {c} L {c + r * Math.Cos(a0):0.###} {c + r * Math.Sin(a0):0.###} A {r} {r} 0 0 1 {c + r * Math.Cos(a1):0.###} {c + r * Math.Sin(a1):0.###} Z");
     }
 
+    // Set first when the page closes: what it queued for its dispatcher can still run after that, and an attach then would never be detached.
+    private bool disposed;
+
     public void Dispose()
     {
+        disposed = true;
         if (subscribed) RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
         if (runtime != null) runtime.StateChanged -= OnStateChanged;
     }

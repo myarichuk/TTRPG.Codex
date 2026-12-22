@@ -1,0 +1,23 @@
+id: bfrd-1.2
+name: Black Flag Reference Document 1.2
+version: 1.2.0
+systemId: bfrd
+minAppVersion: 0.0.0
+priority: 0
+description: 'A first, small part of the Black Flag Reference Document 1.2: two classes with one subclass each, two lineages, two heritages, the three backgrounds and their talents, the conditions and four spells.'
+authors:
+- Kobold Press (the reference document)
+- TTRPG.Codex project (conversion)
+license:
+  name: CC-BY-4.0
+  url: https://creativecommons.org/licenses/by/4.0/legalcode
+  sourceUrl: https://koboldpress.com/Black-Flag-Roleplaying
+  attribution: This work includes material taken from the Black Flag Reference Document 1.2 (“BFRD 1.2”) by Kobold Press and available at https://koboldpress.com/Black-Flag-Roleplaying. The BFRD 1.2 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. Black Flag Roleplaying Reference Document v1.2, © Open Design LLC d/b/a Kobold Press
+  modified: true
+  notices:
+  - This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+  - "Modified from the original: the text is split into entries, line breaks and page furniture are removed, and some rules are repeated as data beside their text. No rules were intentionally changed."
+  - Not affiliated with or endorsed by Kobold Press or Wizards of the Coast.
+kind: rules
+activeByDefault: true
+isTranslation: false

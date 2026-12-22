@@ -5,6 +5,9 @@ using static Codex.Launcher.Strings;
 
 namespace Codex.Launcher;
 
+/// <summary>An account as the server lists it for the launcher.</summary>
+internal sealed record LauncherAccount(string Id, string Name, bool Admin, bool Off);
+
 internal enum ServerState { Stopped, Starting, Running, Stopping, Failed }
 
 /// <summary>Starts and stops the TTRPG.Codex web server as a child process on the bundled .NET runtime.
@@ -17,8 +20,8 @@ internal sealed class ServerController : IDisposable
     /// <summary>How big the log grows before it rolls over to <c>server.log.1</c>, while the server runs as on each start:
     /// a server left up for weeks keeps at most twice this on disk.</summary>
     internal long MaxLogBytes { get; init; } = 10 * 1024 * 1024;
-    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(90);
-    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(20);
+    internal TimeSpan StartTimeout { get; init; } = TimeSpan.FromSeconds(90);
+    internal TimeSpan StopTimeout { get; init; } = TimeSpan.FromSeconds(20);
 
     private readonly string serverDir;
     private readonly string dataHome;
@@ -28,10 +31,19 @@ internal sealed class ServerController : IDisposable
     private Process? process;
     private StreamWriter? logWriter;
     private bool stopRequested;
+    private Process? timedOutChild; // its exit ends in Failed, not Stopped
     private string? startupProblem;
 
     /// <summary>The server prints this prefix, then why it is stopping, when it cannot start (see Program.cs).</summary>
     internal const string StartupProblemPrefix = "CODEX_STARTUP_ERROR: ";
+
+    /// <summary>Requests to the server on its stdin and the start of each answer on its stdout (<c>LauncherCommands</c> in the server).</summary>
+    internal const string AnswerPrefix = "CODEX_ANSWER: ";
+    internal const string ListAccountsCommand = "list-accounts";
+    internal const string ResetPasswordCommand = "reset-password";
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(15);
+    private readonly ConcurrentDictionary<int, TaskCompletionSource<string>> asked = new();
+    private int lastRequest;
 
     public ServerController(string serverDir, string dataHome)
     {
@@ -175,23 +187,74 @@ internal sealed class ServerController : IDisposable
         }
 
         SetState(ServerState.Stopping);
-        return Task.Run(() =>
+        return Task.Run(() => End(child));
+    }
+
+    // Whatever State says: returns once the child is gone, asked first and then made to.
+    private void End(Process child)
+    {
+        try
         {
-            try
+            child.StandardInput.Close();
+            if (!child.WaitForExit(StopTimeout))
             {
-                child.StandardInput.Close();
-                if (!child.WaitForExit(StopTimeout))
-                {
-                    Log("--- did not stop in time, ending the process tree ---");
-                    child.Kill(entireProcessTree: true);
-                    child.WaitForExit(5000);
-                }
+                Log("--- did not stop in time, ending the process tree ---");
+                child.Kill(entireProcessTree: true);
+                child.WaitForExit(5000);
             }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException)
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException)
+        {
+            // Already gone.
+        }
+    }
+
+    /// <summary>The accounts whose password can be reset, admins first; null when the server did not answer.</summary>
+    public async Task<IReadOnlyList<LauncherAccount>?> ListAccountsAsync()
+    {
+        if (await AskAsync(ListAccountsCommand) is not { } answer) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<LauncherAccount>>(answer); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>The local path of a new one-time link that sets the account's password; null when it cannot have one.</summary>
+    public async Task<string?> RequestPasswordResetAsync(string accountId) =>
+        await AskAsync($"{ResetPasswordCommand} {accountId}") is { } path && path.StartsWith("/reset-password?", StringComparison.Ordinal) ? path : null;
+
+    private async Task<string?> AskAsync(string request)
+    {
+        // The number matches an answer to its request, so one that comes after its time is up is not taken for the next.
+        var number = Interlocked.Increment(ref lastRequest);
+        var answer = asked[number] = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            lock (gate)
             {
-                // Already gone.
+                if (State != ServerState.Running || process == null) return null;
+                process.StandardInput.WriteLine($"{number} {request}");
+                process.StandardInput.Flush();
             }
-        });
+
+            return await answer.Task.WaitAsync(AnswerTimeout);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException)
+        {
+            Note("the server did not answer: " + ex.Message);
+            return null;
+        }
+        finally
+        {
+            asked.TryRemove(number, out _);
+        }
+    }
+
+    // An answer never goes in the log: a reset link lets whoever reads it take the account, and people send the log to whoever helps them.
+    private bool TakeAnswer(string line)
+    {
+        if (!line.StartsWith(AnswerPrefix, StringComparison.Ordinal)) return false;
+        var parts = line[AnswerPrefix.Length..].Split(' ', 2);
+        if (int.TryParse(parts[0], out var number) && asked.TryGetValue(number, out var waiting)) waiting.TrySetResult(parts.Length > 1 ? parts[1] : "");
+        return true;
     }
 
     private async Task WaitUntilReadyAsync(Process child, string localUrl)
@@ -224,20 +287,29 @@ internal sealed class ServerController : IDisposable
             await Task.Delay(500);
         }
 
-        if (!HasExited(child))
+        if (HasExited(child)) return;
+        lock (gate)
         {
-            Fail(L["Launcher.Server.NoAnswer"]);
-            await StopAsync();
+            if (!ReferenceEquals(process, child) || State != ServerState.Starting) return;
+            stopRequested = true;
+            timedOutChild = child;
         }
+
+        // Stopping until it has gone, so another server cannot be started beside this one.
+        Note(L["Launcher.Server.NoAnswer"]);
+        SetState(ServerState.Stopping);
+        End(child);
+        Fail(L["Launcher.Server.NoAnswer"]);
     }
 
     private void OnExited(Process child)
     {
-        bool unexpected;
+        bool unexpected, timedOut;
         lock (gate)
         {
             if (!ReferenceEquals(process, child)) return;
             unexpected = !stopRequested;
+            timedOut = ReferenceEquals(timedOutChild, child);
             process = null;
         }
 
@@ -246,12 +318,12 @@ internal sealed class ServerController : IDisposable
         catch (InvalidOperationException) { }
 
         Log($"--- server exited ({SafeExitCode(child)}) ---");
-        logWriter?.Flush();
+        lock (gate) logWriter?.Flush();
         if (unexpected && State != ServerState.Failed)
         {
             Fail(startupProblem is { } why ? L["Launcher.Server.StartupProblem", why] : L["Launcher.Server.Unexpected"]);
         }
-        else if (State != ServerState.Failed)
+        else if (State != ServerState.Failed && !timedOut)
         {
             SetState(ServerState.Stopped);
         }
@@ -294,11 +366,23 @@ internal sealed class ServerController : IDisposable
     // Under the gate: the current log becomes server.log.1 and a new one starts.
     private void RollLog()
     {
-        logWriter?.Dispose();
+        var previous = logWriter;
+        logWriter = null;
+        previous?.Dispose();
         var path = LogPath;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        if (File.Exists(path)) File.Move(path, path + ".1", overwrite: true);
-        logWriter = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+        var mode = FileMode.Create;
+        try
+        {
+            if (File.Exists(path)) File.Move(path, path + ".1", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Held by a viewer or antivirus: carry on in the same file and try again later.
+            mode = FileMode.Append;
+        }
+
+        logWriter = new StreamWriter(new FileStream(path, mode, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
     }
 
     /// <summary>Adds a launcher line to the log beside the server's own output.</summary>
@@ -306,7 +390,7 @@ internal sealed class ServerController : IDisposable
 
     private void Log(string? line)
     {
-        if (line == null) return;
+        if (line == null || TakeAnswer(line)) return;
         if (line.StartsWith(StartupProblemPrefix, StringComparison.Ordinal)) startupProblem = line[StartupProblemPrefix.Length..].Trim();
         recentLines.Enqueue(line);
         while (recentLines.Count > LogLinesKept && recentLines.TryDequeue(out _)) { }
@@ -317,7 +401,8 @@ internal sealed class ServerController : IDisposable
                 logWriter?.WriteLine(line);
                 if (logWriter?.BaseStream.Length > MaxLogBytes) RollLog();
             }
-            catch (IOException) { }
+            // Lines arrive on thread-pool threads: losing one is better than losing the launcher.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
         }
     }
 
@@ -325,7 +410,16 @@ internal sealed class ServerController : IDisposable
     {
         try { StopAsync().Wait(StopTimeout + TimeSpan.FromSeconds(10)); }
         catch (AggregateException) { }
+        // StopAsync leaves a stop already under way (or a failed start) to itself; quitting must not.
+        Process? left;
+        lock (gate)
+        {
+            left = process;
+            stopRequested = true;
+        }
+
+        if (left != null) End(left);
         http.Dispose();
-        lock (gate) logWriter?.Dispose();
+        lock (gate) { logWriter?.Dispose(); logWriter = null; }
     }
 }

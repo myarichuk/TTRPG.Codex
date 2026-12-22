@@ -138,7 +138,7 @@
                     <ul class="mb-1 ps-3">
                         @foreach (var (section, characters, more) in letters)
                         {
-                            <li data-testid="book-draft-letter" data-section="@section">
+                            <li data-testid="book-draft-letter" data-section="@(section)">
                                 <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(section)" Disabled="@AiBusy"><bdi>@TitleOf(section)</bdi></CodexButton>:
                                 <bdi class="text-break">@string.Join(" ", characters.EnumerateRunes())</bdi>@(more > 0 ? " " + L["Campaign.Book.Draft.Letters.More", more] : "")
                             </li>

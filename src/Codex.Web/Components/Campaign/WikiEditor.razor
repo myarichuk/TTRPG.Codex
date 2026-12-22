@@ -166,7 +166,7 @@
         <section class="panel">
             <div class="panel-title"><h3 class="h6"><LucideIcon IconName="sparkles" Size="14" Class="title-icon" /> @L["Campaign.Wiki.AiInstruction"]</h3></div>
             <label for="wiki-ai-instruction" class="visually-hidden">@L["Campaign.Wiki.AiInstructionLabel"]</label>
-            <textarea id="wiki-ai-instruction" class="field-input" rows="3" @bind="aiInstruction" placeholder="@L["Campaign.Wiki.AiInstructionPlaceholder"]"></textarea>
+            <textarea id="wiki-ai-instruction" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" @bind="aiInstruction" placeholder="@L["Campaign.Wiki.AiInstructionPlaceholder"]"></textarea>
             <p class="field-hint">@L["Campaign.Wiki.AiSees"]</p>
         </section>
     </div>

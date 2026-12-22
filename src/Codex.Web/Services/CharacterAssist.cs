@@ -186,9 +186,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
     {
         var wanted = string.IsNullOrWhiteSpace(type) ? null : type.Trim();
         if (wanted != null && !library.CanRead(s.Campaign, s.Access, wanted)) return $"There is no type \"{wanted}\" you can use.";
-        var found = (await library.SearchAsync(s.Campaign, s.Access, query?.Trim() ?? string.Empty, wanted, limit: 60))
-            .Where(i => library.CanRead(s.Campaign, s.Access, i.Entry.Type))
-            .Take(25)
+        var found = (await library.SearchAsync(s.Campaign, s.Access, query?.Trim() ?? string.Empty, wanted, limit: 25))
             .Select(i => $"{i.Entry.Type}/{i.Entry.Id}: {i.Entry.Name}{Summary(i.Entry)}")
             .ToList();
         return found.Count == 0 ? "No Library entry matches." : string.Join('\n', found);

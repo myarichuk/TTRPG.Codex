@@ -60,12 +60,16 @@ public static class SheetLayout
     public static IReadOnlyList<LayoutSection> Declared(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) =>
         system.SheetKinds.Count > 0 ? KindOf(system, sheet)?.Layout ?? new List<LayoutSection>() : system.Layout;
 
-    /// <summary>The layout the sheet is shown in: declared, or the generic or built-in one.</summary>
+    /// <summary>The layout the sheet is shown in: declared, or the generic or built-in one. A sheet kind the system's <c>sheetRules</c> apply to is a character
+    /// built by those rules with a kind's own keys beside them (a Luck track), so it gets both: the built-in panels, and the generic section after the first.</summary>
     public static IReadOnlyList<LayoutSection> For(SystemDefinition system, IReadOnlyDictionary<string, object> sheet)
     {
         var declared = Declared(system, sheet);
         if (declared.Count > 0) return declared;
-        return system.SheetKinds.Count > 0 ? Generic(KindOf(system, sheet)!, system) : Builtin;
+        if (system.SheetKinds.Count == 0) return Builtin;
+        var kind = KindOf(system, sheet)!;
+        var own = Generic(kind, system);
+        return SheetRuleEngine.AppliesTo(system, kind) ? Builtin.Take(1).Concat(own).Concat(Builtin.Skip(1)).ToList() : own;
     }
 
     /// <summary>Today's sheet as a layout of built-in widgets: what srd5e's <c>layout:</c> says, and what a system without one gets.</summary>
@@ -177,7 +181,7 @@ public static class SheetLayout
                     else if (system.SheetRules is { Actions.Count: 0 }) yield return "actions shows the system's sheetRules.actions for this kind, and the system declares none; it shows nothing.";
                 }
             }
-            else if (kind != null) yield return $"{name} is a built-in widget over {reads}, which a sheet kind does not have; it shows nothing.";
+            else if (kind != null && !SheetRuleEngine.AppliesTo(system, kind)) yield return $"{name} is a built-in widget over {reads}, which a sheet kind does not have; it shows nothing.";
             yield break;
         }
 

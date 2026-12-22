@@ -62,7 +62,7 @@
     </div>
     <div class="md-panes">
         <div class="md-write">
-            <textarea id="@Id" class="field-input md-input" rows="@Rows" placeholder="@Placeholder" value="@initial" @oninput="OnInput"
+            <textarea id="@Id" class="field-input md-input" rows="@Rows" placeholder="@Placeholder" value="@initial" @oninput="OnInput" maxlength="@Codex.Runtime.TextLimits.MaxChars"
                       readonly="@ReadOnlyNow" aria-busy="@(Busy ? "true" : "false")" aria-describedby="@DescribedBy" data-mentions="@Mentions" data-md="" data-md-secrets="@(Secrets ? "" : null)" data-testid="@TestId"
                       data-templates="@templatesJson" data-pages="@pagesJson" data-template-hint="@(Templates != null ? L["Common.Editor.TemplateHint"] : null)"
                       data-template-hint-touch="@(Templates != null ? L["Common.Editor.TemplateHintTouch"] : null)"
@@ -86,6 +86,10 @@
             </div>
         }
     </div>
+    @if (atLimit)
+    {
+        <p class="field-error mb-0" role="alert" data-testid="text-too-long">@L["Common.Editor.TooLong", Codex.Runtime.TextLimits.MaxChars.ToString("N0", L.Culture)]</p>
+    }
     @if (ChildContent != null)
     {
         <div class="md-foot">@ChildContent</div>
@@ -144,6 +148,7 @@
     private string initial = string.Empty;
     private string? seen;
     private bool changedOutside;
+    private bool atLimit;
     private bool showPreview;
     private bool fullscreen;
     private string? focusAfterRender;
@@ -165,7 +170,18 @@
 
     private Task OnInput(ChangeEventArgs e)
     {
-        Value = e.Value?.ToString() ?? string.Empty;
+        var text = e.Value?.ToString() ?? string.Empty;
+        // The browser stops at the box's maxlength without a word, and the toolbar and the templates can go past it: say so either way.
+        // A longer text from elsewhere (an import, the AI) is never cut at the end nobody touched: it may get shorter, not longer.
+        var limit = Math.Max(Codex.Runtime.TextLimits.MaxChars, seen?.Length ?? 0);
+        atLimit = text.Length >= limit;
+        if (text.Length > limit)
+        {
+            text = Codex.Runtime.TextLimits.Cut(text, limit);
+            changedOutside = true; // the box still shows the longer text: put in it what is kept
+        }
+
+        Value = text;
         seen = Value; // the owner handing this same text back is not a change from outside
         return ValueChanged.InvokeAsync(Value);
     }

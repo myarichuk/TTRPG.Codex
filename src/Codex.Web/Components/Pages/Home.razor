@@ -149,7 +149,7 @@ else
             </div>
             <div class="mb-1">
                 <label for="nc-desc" class="field-label">@L["Page.Home.Description"]</label>
-                <textarea id="nc-desc" class="field-input" rows="4" @bind="newDescription" placeholder="@L["Page.Home.DescriptionPlaceholder"]" aria-describedby="nc-desc-hint"></textarea>
+                <textarea id="nc-desc" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="4" @bind="newDescription" placeholder="@L["Page.Home.DescriptionPlaceholder"]" aria-describedby="nc-desc-hint"></textarea>
                 <div id="nc-desc-hint" class="field-hint">@L["Page.Home.DescriptionHint"]</div>
             </div>
             @if (createError != null)

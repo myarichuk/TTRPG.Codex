@@ -42,6 +42,7 @@
   <data name="Common.Editor.FullScreen" xml:space="preserve"><value>Во весь экран</value></data>
   <data name="Common.Editor.ExitFullScreen" xml:space="preserve"><value>Выйти из полноэкранного режима (Esc)</value></data>
   <data name="Common.Editor.Nothing" xml:space="preserve"><value>Пока нечего показать.</value></data>
+  <data name="Common.Editor.TooLong" xml:space="preserve"><value>Текст достиг предельной длины ({0} символов). Всё, что дальше, обрезается.</value></data>
   <data name="Common.Editor.Secret" xml:space="preserve"><value>Блок только для мастера (Ctrl+Shift+H)</value></data>
   <data name="Common.Note.SecretHint" xml:space="preserve"><value>Ctrl+Shift+H скрывает выделенные строки от игроков.</value></data>
   <data name="Common.Secret.Some" xml:space="preserve"><value>Открыто: {0}</value></data>

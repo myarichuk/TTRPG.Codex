@@ -104,7 +104,7 @@ rings and the HP bar's fill against its track need 3:1.
 | `/campaigns/{id}/sessions/{sid}` | Player recap and GM-only summary (both with AI drafts), table notes (private or party), the reader's private journal for the session, event log. |
 | `/campaigns/{id}/journal` | The reader's private notebook for the campaign: one entry per session plus free entries. Never visible to anyone else, the GM included. |
 | `/campaigns/{id}/table` | The live table: initiative, hit points, conditions, dice, quick notes, quick-add creatures. |
-| `/campaigns/{id}/library[/{type}[/{entry}]]` | Reference content for the system plus homebrew; the GM authors homebrew, clones a pack entry as a variant, imports homebrew from other campaigns they run, and exports it as a pack, all of it or only what carries chosen tags. |
+| `/campaigns/{id}/library[/{type}[/{entry}]]` | Reference content for the system plus homebrew; the GM authors homebrew, clones a pack entry as a variant, imports homebrew from other campaigns they run, and exports it as a pack, all of it or only what carries chosen tags. On a wide screen the open entry stays in view beside the list; opening or closing one changes neither the list's filter nor where it is scrolled. A player's list holds only entries they may open. |
 | `/campaigns/{id}/settings` | Name, system, cover art, active packs, members and roles, invite link, backup, delete. |
 | `/campaigns/{id}/actors/{aid}` | The character sheet, rendered from the system's `system.yaml`; portrait, history (AI rewrite), GM notes (GM only, AI draft), level-up advice. |
 | `/settings/ai` | The reader's AI providers: presets (OpenRouter first), key, model; test connection; which one is the default. |
@@ -132,7 +132,10 @@ Ability plates show the modifier large and the score in a medallion; with the po
 
 ## The table
 
-Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges, an HP bar with the numbers on it, and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
+A player's own characters come first, as full cards above the order, so on a phone their hit points and
+actions are on the first screen. The GM's page opens on the order; every other card sits below it.
+
+Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
 
 ## Dice
 
