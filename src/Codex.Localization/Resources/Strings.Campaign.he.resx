@@ -279,6 +279,7 @@
   <data name="Campaign.Settings.CoinBulk.Label" xml:space="preserve"><value>מטבעות נספרים במשקל הנישא</value></data>
   <data name="Campaign.Settings.CoinBulk.Hint" xml:space="preserve"><value>כבוי: בשולחן הזה למטבעות אין משקל. אין לכך השפעה כל עוד מעקב המשקל כבוי.</value></data>
   <data name="Campaign.Settings.SaveDetails" xml:space="preserve"><value>שמירת הפרטים</value></data>
+  <data name="Campaign.Settings.SaveDetailsHint" xml:space="preserve"><value>שומר רק את השדות בחלונית הזו. לחבילות התוכן יש כפתור שמירה משלהן, ותמונת השער והחברים נשמרים מיד עם השינוי.</value></data>
   <data name="Campaign.Settings.Cover.Title" xml:space="preserve"><value>תמונת שער</value></data>
   <data name="Campaign.Settings.Cover.Current" xml:space="preserve"><value>תמונת השער הנוכחית</value></data>
   <data name="Campaign.Settings.Cover.None" xml:space="preserve"><value>אין עדיין תמונת שער</value></data>
@@ -290,6 +291,7 @@
   <data name="Campaign.Settings.Packs.None" xml:space="preserve"><value>לא נטענו חבילות עבור המערכת הזו.</value></data>
   <data name="Campaign.Settings.Packs.Hint" xml:space="preserve"><value>סמנו את החבילות שהקמפיין משתמש בהן. חלק מהחבילות מתחילות בלי סימון ונשארות כבויות עד שתסמנו אותן; חבילות שיתווספו בהמשך פעילות עד שתבטלו את הסימון שלהן. בטלו סימון של חבילה כדי להוציא אותה מהספרייה של הקמפיין.</value></data>
   <data name="Campaign.Settings.Packs.Save" xml:space="preserve"><value>שמירת בחירת החבילות</value></data>
+  <data name="Campaign.Settings.Packs.SaveHint" xml:space="preserve"><value>שומר רק את הסימונים שלמעלה, לא את פרטי הקמפיין.</value></data>
   <data name="Campaign.Settings.Members" xml:space="preserve"><value>חברים</value></data>
   <data name="Campaign.Settings.Owner" xml:space="preserve"><value>(בעלים)</value></data>
   <data name="Campaign.Settings.RoleFor" xml:space="preserve"><value>תפקיד עבור {0}</value></data>

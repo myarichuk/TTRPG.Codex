@@ -397,7 +397,7 @@ AI is off until you set it up, and it never runs by itself. Click your name in t
 
 1. Add a **text model**. OpenRouter is pre-selected (one key, most current models), and there are presets for OpenAI, Groq, Mistral, a local Ollama or LM Studio, and any custom `/v1/chat/completions` endpoint.
 2. Paste your key. Keys are stored encrypted on your server and tied to your account, and settings are per user. If you set up AI in an older version, enter your keys once more: the page says which ones.
-3. Optionally add an **image model** to draw portraits and art.
+3. Optionally add an **image model** to draw portraits and art. Leaving with a half-filled form or an unsaved picture style asks first.
 
 ![AI settings: text and image models, with OpenRouter pre-selected.](shot:ai-settings)
 
@@ -416,6 +416,7 @@ What it can do: draft session recaps, write or rewrite a character's history or 
 - **Carried weight:** where the system tracks what characters carry, untick [[ui:Campaign.Settings.CarriedWeight.Label]] to have no total, no limits and no Encumbered at this table. Where it also counts coins, untick [[ui:Campaign.Settings.CoinBulk.Label]] to make coins weigh nothing. Each switch shows only when the system has that rule.
 - **[[ui:Campaign.Settings.Packs.Title]]:** untick a pack to keep it out of this campaign's Library.
 - **[[ui:Campaign.Settings.Members]]:** give each person a role of [[ui:Campaign.Settings.Role.DM]], [[ui:Campaign.Settings.Role.Player]] or [[ui:Campaign.Settings.Role.Observer]], or remove them. Removed players lose access; their characters stay in the cast.
+- **Two saves:** [[ui:Campaign.Settings.SaveDetails]] covers the details, [[ui:Campaign.Settings.Packs.Save]] covers the content packs. What is not saved yet is marked next to its button, and leaving the page with unsaved changes asks first.
 - **Invite link:** copy it, or make a new one that lasts until replaced, for a week, for a day, or for one player.
 - **Backup:** [[ui:Campaign.Settings.Export]] downloads the whole campaign as one file, and [[ui:Campaign.Settings.Import]] restores it, even as a new campaign. Export regularly.
 

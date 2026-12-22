@@ -24,6 +24,7 @@
 </div>
 
 <StatusMessage Message="flash" OnDismiss="() => flash = null" Toast="true" />
+<UnsavedChangesGuard @ref="guard" IsDirty="IsDirty" />
 
 @if (user == null)
 {
@@ -103,8 +104,8 @@ else
             <section class="panel" aria-labelledby="editor-heading" id="provider-editor">
                 <div class="panel-title"><h2 id="editor-heading" class="h5"><LucideIcon IconName="@(editingOriginalId != null ? "edit-3" : "plus")" Size="18" Class="title-icon" /> @(editingOriginalId != null ? (purpose == Purpose.Image ? L["Page.AiSettings.EditImage"] : L["Page.AiSettings.EditText"]) : (purpose == Purpose.Image ? L["Page.AiSettings.NewImage"] : L["Page.AiSettings.NewText"]))</h2></div>
                 <div class="segmented mb-3" role="group" aria-label="@L["Page.AiSettings.KindOfModel"]">
-                    <button type="button" class="chip" aria-pressed="@(purpose == Purpose.Text ? "true" : "false")" @onclick="() => StartNew(Purpose.Text)" disabled="@(editingOriginalId != null)" data-testid="ai-purpose-text"><LucideIcon IconName="feather" Size="14" /> @L["Page.AiSettings.Text"]</button>
-                    <button type="button" class="chip" aria-pressed="@(purpose == Purpose.Image ? "true" : "false")" @onclick="() => StartNew(Purpose.Image)" disabled="@(editingOriginalId != null)" data-testid="ai-purpose-image"><LucideIcon IconName="image" Size="14" /> @L["Page.AiSettings.Images"]</button>
+                    <button type="button" class="chip" aria-pressed="@(purpose == Purpose.Text ? "true" : "false")" @onclick="() => AskThenStartNewAsync(Purpose.Text)" disabled="@(editingOriginalId != null)" data-testid="ai-purpose-text"><LucideIcon IconName="feather" Size="14" /> @L["Page.AiSettings.Text"]</button>
+                    <button type="button" class="chip" aria-pressed="@(purpose == Purpose.Image ? "true" : "false")" @onclick="() => AskThenStartNewAsync(Purpose.Image)" disabled="@(editingOriginalId != null)" data-testid="ai-purpose-image"><LucideIcon IconName="image" Size="14" /> @L["Page.AiSettings.Images"]</button>
                 </div>
                 <form @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
                     <div class="mb-3">
@@ -212,7 +213,7 @@ else
                         }
                         @if (editingOriginalId != null)
                         {
-                            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => StartNew(purpose)">@L["Common.Cancel"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => AskThenStartNewAsync(purpose)">@L["Common.Cancel"]</CodexButton>
                         }
                     </div>
                     @if (purpose == Purpose.Image)
@@ -263,7 +264,7 @@ else
         <section class="panel" aria-labelledby="@key-heading" id="@key">
             <div class="panel-title">
                 <h2 id="@key-heading" class="h5"><LucideIcon IconName="@(listPurpose == Purpose.Image ? "image" : "bot")" Size="18" Class="title-icon" /> @(listPurpose == Purpose.Image ? L["Page.AiSettings.ImageModels"] : L["Page.AiSettings.TextModels"])</h2>
-                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => StartNew(listPurpose, focus: true)" data-testid="@(listPurpose == Purpose.Image ? "ai-add-image-provider" : "ai-add-provider")"><LucideIcon IconName="plus" Size="14" /> @L["Page.AiSettings.Add"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => AskThenStartNewAsync(listPurpose, focus: true)" data-testid="@(listPurpose == Purpose.Image ? "ai-add-image-provider" : "ai-add-provider")"><LucideIcon IconName="plus" Size="14" /> @L["Page.AiSettings.Add"]</CodexButton>
             </div>
             @if (list.Count == 0)
             {
@@ -302,7 +303,7 @@ else
                                 {
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => TestAsync(provider, null)" disabled="@testing">@L["Page.AiSettings.Test"]</CodexButton>
                                 }
-                                <CodexButton Variant="CodexButtonVariant.Rune" Icon="edit-3" Label="@L["Page.AiSettings.EditLabel", provider.Name]" OnClick="() => StartEdit(provider, listPurpose)" />
+                                <CodexButton Variant="CodexButtonVariant.Rune" Icon="edit-3" Label="@L["Page.AiSettings.EditLabel", provider.Name]" OnClick="() => AskThenStartEditAsync(provider, listPurpose)" />
                                 <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="trash-2" Label="@L["Page.AiSettings.RemoveLabel", provider.Name]" OnClick="() => RemoveAsync(provider, listPurpose)" />
                             </div>
                         </li>
@@ -357,6 +358,30 @@ else
         await StartNew(Purpose.Text);
     }
 
+    private UnsavedChangesGuard guard = null!;
+    // The model form as it was opened; the picture style is compared with what is stored.
+    private string formStart = string.Empty;
+
+    private bool FormDirty => FormSnapshot() != formStart;
+
+    private bool IsDirty() => user != null && (FormDirty || imageStyle != (user.ImageStyle ?? string.Empty));
+
+    private string FormSnapshot() => string.Join('\u0001', editing.Kind, editing.Name, editing.BaseUrl, editing.ModelId, editing.InputPricePerMTok, editing.OutputPricePerMTok,
+        editing.CachedInputPricePerMTok, editing.PricePerImage, editing.PriceLabel, plainKey);
+
+    // Opening another model in the form drops what is typed in it. The picture style is not touched, so it is no reason to ask.
+    private async Task<bool> MayDropFormAsync() => !FormDirty || await guard.ConfirmDiscardAsync();
+
+    private async Task AskThenStartNewAsync(Purpose p, bool focus = false)
+    {
+        if (await MayDropFormAsync()) await StartNew(p, focus);
+    }
+
+    private async Task AskThenStartEditAsync(AiProviderConfig provider, Purpose p)
+    {
+        if (await MayDropFormAsync()) StartEdit(provider, p);
+    }
+
     private async Task StartNew(Purpose p, bool focus = false)
     {
         purpose = p;
@@ -367,6 +392,7 @@ else
         editing = new AiProviderConfig();
         ForgetAutoFill();
         ApplyPreset(p == Purpose.Image ? "openai" : "openrouter");
+        formStart = FormSnapshot();
         EnsureOpenRouter();
         if (focus)
         {
@@ -396,15 +422,19 @@ else
             PriceLabel = provider.PriceLabel,
             CreatedAt = provider.CreatedAt
         };
+        formStart = FormSnapshot();
         ForgetAutoFill();
         EnsureOpenRouter();
     }
 
     private void OnPresetChanged(ChangeEventArgs e)
     {
+        // On a new model, looking through the services with nothing typed is not work to lose.
+        var untouched = editingOriginalId == null && !FormDirty;
         // Prices that came with an OpenRouter model belong to that model, not to the service about to replace it.
         DropAutoFilledPrices();
         ApplyPreset(e.Value?.ToString() ?? "custom");
+        if (untouched) formStart = FormSnapshot();
         EnsureOpenRouter();
     }
 

@@ -180,6 +180,9 @@ homebrew editor opens in the detail pane beside the list instead of above it.
 - Edit is always `edit-3`; Campaigns is `compass` and Places is `map`.
 - Edit and remove buttons are `CodexButton` runes (remove in `cx-blood`); a bare `icon-btn` is only for
   header chrome (theme, sign out, dismiss). Deleting anything asks first, including journal entries.
+- An editor that is saved with a button uses `UnsavedChangesGuard`, so leaving with unsaved changes asks first, and `SaveBar`, which
+  marks what is not saved yet. A page with several saves (campaign settings: details, content packs) gives each its own bar and says
+  under the fields what that save covers; saving one never drops what is unsaved in another.
 - Every search box is a `.search` wrapper with the magnifier, in a toolbar or on its own.
 
 ## Test ids
