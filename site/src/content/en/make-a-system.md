@@ -423,6 +423,7 @@ When you change the rules, raise `version`. The campaign's DM sees what changed 
 - **Changing the `id`.** Campaigns find their system by it. Change `name` as often as you like, never `id`.
 - **Forgetting to raise `version`.** Players and DMs cannot tell the rules changed.
 - **A modifier that nothing reads.** A feature's `target` has to be the key of a value, and a value only picks up modifiers when it names its own key in `modifiers`, as `packMax` does above. Without that line the talent loads fine and changes nothing.
+- **Creature modifiers read as scores.** If your game's characters have scores but its stat blocks print modifiers (`+5`), add `attributesAreModifiers: true` to the creature type. Without it, a printed +5 is treated as a score of 5.
 - **Declaring a moment but never using it, or using one you never declared.** `recovers: [{ on: camp }]` needs `camp` in `moments` (or a rest of that name).
 - **A layout section with no widgets.** Every section needs at least one.
 - **A `choice` that reads a later one.** Write the choice that others read first.

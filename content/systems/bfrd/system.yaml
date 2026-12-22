@@ -3,8 +3,8 @@
 #
 # The rules are restated from the Black Flag Reference Document 1.2 by Kobold Press, CC BY 4.0 (see license below and LEGAL.md). The licence
 # grants no trademark rights: the system is named after the document, and no product, setting or brand name of the publisher is used.
-# A skeleton (docs/BFRD_IMPORT_PLAN.md, step 2): the rules are here, the content is a small hand-made seed. It stays in
-# content/systems/unreleased.txt until the document is imported.
+# The pack is generated from the document's PDF by tools/Codex.ContentImport and holds only part of it so far
+# (docs/BFRD_IMPORT_PLAN.md, step 4). It stays in content/systems/unreleased.txt until the rest is imported.
 id: bfrd
 name: Black Flag Reference Document (1.2)
 version: 1.2.0

@@ -1,4 +1,4 @@
 # Systems under content/systems/ that packaging/pack-systems.sh leaves out of the release archives (one folder name per line).
 # Codex.SystemCheck --pack refuses a system whose licence still says PLACEHOLDER, so list such a system here until it is filled in.
-# The Black Flag Reference Document system is a skeleton until its content is imported (docs/BFRD_IMPORT_PLAN.md, step 7 removes this line).
+# The Black Flag Reference Document system is only partly imported (docs/BFRD_IMPORT_PLAN.md, step 7 removes this line).
 bfrd
