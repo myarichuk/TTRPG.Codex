@@ -22,7 +22,7 @@
             @foreach (var (original, entry) in Matching)
             {
                 var box = $"{id}-{original.Id}";
-                <label class="entry-card" for="@box">
+                <label class="entry-card" for="@box" data-option="@original.Id">
                     <input id="@box" type="radio" name="@id" class="field-box" checked="@IsPicked(original)" @onchange="() => OnPick.InvokeAsync(original.Id)" data-testid="@("entry-pick-" + original.Id)" />
                     <span class="entry-card-body">
                         <span class="fw-semibold">@entry.Name</span>
@@ -44,7 +44,7 @@
             {
                 <div class="rules-text">@((MarkupString)SecretRender.Html(picked.Description, TextFormatting.ToHtml, null))</div>
             }
-            @foreach (var (label, rows) in Rows(picked))
+            @foreach (var (label, rows) in Rows(picked, Type, Level))
             {
                 <h4 class="label-caps mt-3">@label</h4>
                 @foreach (var row in rows)
@@ -115,13 +115,19 @@
     private string? ReferenceName(ContentEntry entry, string key, string id) =>
         Type?.Fields.FirstOrDefault(f => f.Key == key)?.TargetEntityType is { } target && Registry.GetEntry(entry.SystemId, target, id) is { } found ? Registry.Name(found, L.Culture.Name) : null;
 
-    private IEnumerable<(string Label, List<IReadOnlyDictionary<string, object>> Rows)> Rows(ContentEntry entry)
+    /// <summary>What the panel says about a picked entry, as plain text: its description and its rows up to the level.</summary>
+    public static string PlainText(ContentEntry entry, ContentTypeDefinition? type, int level) =>
+        CreationAdvisor.PlainText(string.Join(' ', Rows(entry, type, level).SelectMany(r => r.Rows)
+            .Select(row => RefCard.Cell(row, "name") + ": " + SecretRender.Html(RefCard.Cell(row, "description") ?? string.Empty, TextFormatting.ToHtml, null))
+            .Prepend(SecretRender.Html(entry.Description ?? string.Empty, TextFormatting.ToHtml, null))));
+
+    private static IEnumerable<(string Label, List<IReadOnlyDictionary<string, object>> Rows)> Rows(ContentEntry entry, ContentTypeDefinition? type, int level)
     {
-        foreach (var field in Type?.Fields.Where(f => f.Type == FieldType.Collection) ?? Enumerable.Empty<FieldDefinition>())
+        foreach (var field in type?.Fields.Where(f => f.Type == FieldType.Collection) ?? Enumerable.Empty<FieldDefinition>())
         {
             if (!entry.Properties.TryGetValue(field.Key, out var raw) || raw is not IEnumerable<object> list) continue;
             var rows = list.OfType<IReadOnlyDictionary<string, object>>()
-                .Where(r => r.ContainsKey("name") && r.ContainsKey("description") && (!r.TryGetValue("level", out var at) || !int.TryParse(at?.ToString(), out var level) || level <= Level))
+                .Where(r => r.ContainsKey("name") && r.ContainsKey("description") && (!r.TryGetValue("level", out var at) || !int.TryParse(at?.ToString(), out var from) || from <= level))
                 .ToList();
             if (rows.Count > 0) yield return (field.Label, rows);
         }

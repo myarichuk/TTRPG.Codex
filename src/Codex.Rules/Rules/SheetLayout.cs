@@ -31,7 +31,8 @@ public static class SheetLayout
         ["level-up"] = "fieldRoles.level",
         ["entry"] = "actorFields",
         ["entry-text"] = "actorFields",
-        ["choices"] = "sheetRules.features"
+        ["choices"] = "sheetRules.features",
+        ["history"] = "the character's history"
     };
 
     /// <summary>The <c>key</c> of the members widget the generic layout adds. It marks that widget as the host's: the sheet gives it its own heading and shows
@@ -164,6 +165,13 @@ public static class SheetLayout
             if (section.Widgets.Count == 0) yield return $"{where}: the section has no widgets.";
             foreach (var widget in section.Widgets)
             {
+                // The sheet has its own History tab, so only a step of the guided creation places it.
+                if (widget.Widget.Equals("history", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!at.EndsWith("creation", StringComparison.Ordinal)) yield return $"{where}: history is for creation; the sheet always has a History tab.";
+                    continue;
+                }
+
                 foreach (var problem in WidgetProblems(system, kind, widget)) yield return $"{where}: {problem}";
             }
         }

@@ -37,8 +37,31 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("entry-pick-wizard").CheckAsync();
         await Assertions.Expect(left).ToContainTextAsync("Skill Proficiencies");
 
+        // Nobody here has an AI model: the guide has no advice to offer and is whole without it.
+        await Assertions.Expect(page.GetByTestId("guide-advice")).ToHaveCountAsync(0);
+
+        // What an answer points at is drawn by the page's own script: on an option, on a passage of the open text, and on the button of a step that is
+        // not open. It stays through a redraw, and going to it picks nothing.
+        await page.EvaluateAsync("""
+            () => codex.creationMarks.set([
+                { number: 1, step: "guide-step-1", key: "class", option: "fighter", reason: "Few rules." },
+                { number: 2, step: "guide-step-1", key: "class", quote: "Hit Point Die: D6", reason: "Frail." },
+                { number: 3, step: "guide-step-4", key: "int", reason: "Spells use it." }])
+            """);
+        var fighter = page.Locator("[data-option=fighter]");
+        await Assertions.Expect(fighter).ToHaveAttributeAsync("data-mark", "1");
+        await Assertions.Expect(page.GetByTestId("entry-pick-fighter")).ToHaveAttributeAsync("aria-description", "1: Few rules.");
+        await Assertions.Expect(page.GetByTestId("guide-step-4")).ToHaveAttributeAsync("data-mark", "3");
+        Assert.Equal("Hit Point Die: D6", await page.EvaluateAsync<string>("() => [...CSS.highlights.get('guide-quote')].join()"));
+        await page.EvaluateAsync("() => codex.creationMarks.go(1)");
+        await Assertions.Expect(page.GetByTestId("entry-pick-fighter")).ToBeFocusedAsync();
+        await Assertions.Expect(page.GetByTestId("entry-pick-wizard")).ToBeCheckedAsync();
+
         await next.ClickAsync();
         await Assertions.Expect(title).ToContainTextAsync("Species");
+        await Assertions.Expect(page.GetByTestId("guide-step-1")).ToHaveAttributeAsync("data-mark", "1, 2");
+        await page.EvaluateAsync("() => codex.creationMarks.set([])");
+        await Assertions.Expect(page.Locator("[data-mark]")).ToHaveCountAsync(0);
         await page.GetByTestId("entry-pick-dwarf").CheckAsync();
         await Assertions.Expect(left).ToHaveTextAsync(string.Empty);
 
@@ -60,6 +83,9 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(title).ToContainTextAsync("Abilities");
         await scores.Nth(3).CommitAsync("8");
         await Assertions.Expect(page.GetByTestId("rule-violations")).ToHaveCountAsync(0);
+        await page.GetByTestId("guide-step-7").ClickAsync();
+        await page.GetByTestId("sheet-biography").FillAsync("Ran lamp oil past the harbour watch.");
+
         await page.GetByTestId("guide-step-8").ClickAsync();
         await Assertions.Expect(page.GetByTestId("guide-review")).ToContainTextAsync("Magic Initiate");
         await page.GetByTestId("guide-finish").ClickAsync();

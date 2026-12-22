@@ -3,6 +3,7 @@ using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
 using Codex.Web.Components.Shared;
+using Codex.Web.Services;
 using Microsoft.JSInterop;
 
 namespace Codex.Web.Components.Pages;
@@ -19,6 +20,9 @@ public partial class ActorSheet
     private int creationReached;
     private bool creationFragmentRead;
     private bool focusCreationStep;
+    // Who the player wants the character to be: for the advice and the suggested history. Not stored.
+    private string creationConcept = string.Empty;
+    private int? pendingMark;
 
     private IReadOnlyList<LayoutSection> CreationSteps =>
         CanEdit && actor?.Kind == ActorKind.PlayerCharacter && evaluation != null ? CharacterCreation.StepsFor(system, editSheet) : Array.Empty<LayoutSection>();
@@ -32,6 +36,63 @@ public partial class ActorSheet
                 .Concat(Problems(v => StepOf(v) == index).Select(Describe)).ToList();
             return new CreationGuide.StepView(CreationText(step.Label ?? step.Section), step.Icon, step.Hint == null ? null : CreationText(step.Hint), left, left.Count == 0 && index < creationReached);
         }).ToList();
+
+    /// <summary>The guide as the advice reads it: what each step still asks for, and the places in it a mark can point at.</summary>
+    private IReadOnlyList<GuideStep> CreationPlaces() =>
+        CreationSteps.Zip(CreationViews, (step, view) => new GuideStep(view.Name, view.Hint, view.Left, step.Widgets.Where(Shows).SelectMany(PlacesOf).ToList()))
+            .Append(new GuideStep(L["Actor.Guide.Review"], L["Actor.Guide.ReviewHint"], Array.Empty<string>(), Array.Empty<GuidePlace>())).ToList();
+
+    private IEnumerable<GuidePlace> PlacesOf(LayoutWidget widget)
+    {
+        GuideOption Entry(ContentEntry entry) => new(entry.Id, ContentRegistry.Name(entry, L.Culture.Name));
+        switch (widget.Widget.ToLowerInvariant())
+        {
+            case "entry" or "fields":
+                foreach (var field in schema!.Fields.Where(f => f.Key == widget.Key || widget.Keys.Contains(f.Key)))
+                {
+                    var type = field.TargetEntityType is { } target ? system!.FindType(target) : null;
+                    var picked = Is(widget, "entry") && type != null && YamlValues.GetString(editSheet, field.Key) is { Length: > 0 } id ? resolver?.Resolve(type.Type, id) : null;
+                    yield return new GuidePlace(field.Key, field.Label, type == null ? Array.Empty<GuideOption>() : EntriesFor(field).Select(Entry).ToList(), type?.Type,
+                        picked == null ? null : EntryCards.PlainText(ContentRegistry.Show(picked, L.Culture.Name), type, CurrentLevel));
+                }
+
+                break;
+            case "picks":
+                foreach (var list in CharacterCreation.ListsOf(system!, widget, evaluation!))
+                {
+                    yield return new GuidePlace(list.Key, list.Label, (evaluation!.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()).Select(Entry).ToList(), list.TargetEntityType);
+                }
+
+                break;
+            case "choices":
+                foreach (var choice in evaluation!.PendingChoices.Concat(evaluation.MadeChoices).Where(c => CharacterCreation.Asks(system!, editSheet, widget, c)))
+                {
+                    yield return new GuidePlace(choice.Key, BonusNames.Source(choice.Label), choice.Options.Select(o => new GuideOption(o.Key, choice.IsRow ? ChoiceOptionText(choice, o).Name : BonusNames.Source(o.Label))).ToList());
+                }
+
+                break;
+            case "attributes":
+                yield return new GuidePlace("attributes", L["Actor.Sheet.Attributes"], Array.Empty<GuideOption>());
+                foreach (var attribute in system!.Attributes) yield return new GuidePlace(attribute.Key, attribute.Label, Array.Empty<GuideOption>());
+                break;
+            case "inventory":
+                yield return new GuidePlace(Rules!.Inventory!.Key, Rules.Inventory.Label, Array.Empty<GuideOption>());
+                break;
+            case "history":
+                yield return new GuidePlace("history", L["Actor.Sheet.History"], Array.Empty<GuideOption>());
+                break;
+        }
+    }
+
+    /// <summary>Goes to what the advice points at, opening its step. It is only shown: nothing is picked.</summary>
+    private void GoToMark(GuideMark mark)
+    {
+        if (creationStep != mark.Step) GoToCreationStep(mark.Step);
+        // A mark of a whole step is its title, which takes the focus as the step opens.
+        if (mark.Key == null) return;
+        focusCreationStep = false;
+        pendingMark = mark.Number;
+    }
 
     private string CreationText(string text) => system?.DisplayValue(text) ?? text;
 

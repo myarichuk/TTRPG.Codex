@@ -458,10 +458,10 @@ creation:
     icon: package
     hint: Your class and background each say what you start with. Add it here, and put on what you wear and wield.
     widgets: [{ widget: entry-text, key: class, columns: [startingEquipment] }, { widget: entry-text, key: background, columns: [equipment] }, { widget: inventory }]
-  - section: Details
+  - section: Story
     icon: feather
-    hint: The languages your character speaks and what they believe in. You can write their story on the sheet later.
-    widgets: [{ widget: fields, keys: [languages, alignment] }]
+    hint: Which languages your character speaks, what they believe in, and who they are.
+    widgets: [{ widget: fields, keys: [languages, alignment] }, { widget: history }]
 
 dice:
   initiative: 1d20
