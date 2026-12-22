@@ -1,0 +1,83 @@
+id: life-domain
+type: subclass
+name: Life Domain
+description: Gods of the Life domain celebrate natural cycles of life and death, exemplifying health and vitality. Devotees of this domain are encouraged to heal the wounded, care for the sick, and oppose the perversion of undeath.
+properties:
+  class: cleric
+  features:
+  - name: 'Channel Divinity: Preserve Life'
+    level: 3
+    description: >-
+      You gain the following Channel Divinity option.
+
+
+      **Channel Divinity: Preserve Life**
+
+
+      As an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to 5 × your cleric level.
+
+
+      Choose any creatures within 30 feet of you and divide those hit points among them. This feature can restore a creature to no more than half of its hit point maximum. This healing has no effect on Undead or Constructs.
+  - name: Disciple of Life
+    level: 3
+    description: Your healing spells are more effective. When you use a Divine spell of 1st circle or higher to restore hit points to a creature, the creature regains additional hit points equal to 2 + the spell’s circle.
+  - name: Life Domain Spells
+    level: 3
+    description: >-
+      You gain domain spells at the cleric levels listed in the **Life Domain Spells** table. See the Cleric Subclass class feature for how these spells work.
+
+
+      **Life Domain Spells**
+
+
+      | Cleric Level | Spells |
+
+      |---|---|
+
+      | 3rd | bless, cure wounds, gentle repose, restoration |
+
+      | 5th | mass healing word, revivify |
+
+      | 7th | death ward, guardian of faith |
+
+      | 9th | greater restoration, mass cure wounds |
+    adds:
+    - to: grantedSpells
+      entries:
+      - bless
+      - cure-wounds
+      - gentle-repose
+      - restoration
+      level: 3
+    - to: grantedSpells
+      entries:
+      - mass-healing-word
+      - revivify
+      level: 5
+    - to: grantedSpells
+      entries:
+      - death-ward
+      - guardian-of-faith
+      level: 7
+    - to: grantedSpells
+      entries:
+      - greater-restoration
+      - mass-cure-wounds
+      level: 9
+  - name: Blessed Healer
+    level: 7
+    description: Healing spells you cast on others heal you as well. When you cast a Divine spell of 1st circle or higher that restores hit points to a creature other than you, you regain hit points equal to 2 + the spell’s circle.
+  - name: Greater Preservation
+    level: 11
+    description: >-
+      The Preserve Life effect of your Channel Divinity feature can now affect any creatures within 60 feet of you. In addition, when you use Preserve Life, one target of your choice can also receive one of the following benefits:
+
+
+      - Cure all diseases affecting the target.
+
+      - End one of the following conditions affecting the target: blinded, deafened, paralyzed, or poisoned.
+
+      - Neutralize all poisons affecting the target.
+  - name: Perfect Healing
+    level: 15
+    description: When you cast a Divine spell of 1st circle or higher that restores hit points, you automatically restore the maximum possible number of hit points. For example, if a *cure wounds* spell heals 1d8 + 3 hit points, rather than rolling, the target heals 11 hit points.

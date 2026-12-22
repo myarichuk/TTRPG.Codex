@@ -1,0 +1,11 @@
+id: reinforced
+type: class-option
+name: Reinforced
+description: >-
+  *Item Requirement: Item with Hit Points*
+
+
+  You fortify an item. The target’s hit points and hit point maximum increase by an amount equal to 5 × your mechanist level. If the item is destroyed while this effect is active, the effect ends.
+properties:
+  class: mechanist
+  kind: Augment Effect

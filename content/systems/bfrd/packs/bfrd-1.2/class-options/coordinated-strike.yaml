@@ -1,0 +1,11 @@
+id: coordinated-strike
+type: class-option
+name: Coordinated Strike
+description: >-
+  Action
+
+
+  You make a single weapon attack against a target you can see, adding your CHA modifier as a bonus to the attack roll. If the attack hits, you can direct one willing creature within 15 feet of the target to use its reaction to move up to 15 feet toward the target and make a single attack against the target, adding your CHA modifier as a bonus to its attack roll.
+properties:
+  class: vanguard
+  kind: Stratagem

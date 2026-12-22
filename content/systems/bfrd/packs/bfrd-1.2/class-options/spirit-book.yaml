@@ -1,0 +1,33 @@
+id: spirit-book
+type: class-option
+name: Spirit Book
+description: >-
+  *Item Requirement: Book, Scroll, or Other Similar Item for Recording Information*
+
+
+  You bind a spirit of knowledge into a book, scroll, or other object suitable for recording information.
+
+
+  **Secret of Knowledge**. When you first learn how to create this implement, choose three cantrips from any source spell list (though the three needn’t be from the same list). If the chosen cantrips don’t appear on the Wyrd source list, they still count as Wyrd spells for you. You can cast these cantrips just like normal cantrips, but they don’t count against your number of cantrips known.
+
+
+  **Book of Knowledge**. Whenever you gain a new spell slot from gaining a level in this class, one additional spell of your choice from any source spell list appears in your spirit book in a cipher that only you can read. While the spirit book is on your person, you can expend spell slots to cast these spells like any other spell you know. Each of these spells counts as a Wyrd spell for you, but it doesn’t count against the number of spells you know.
+
+
+  When you first learn how to create this implement, choose one spell of your choice from any source spell list for each circle of Wyrd spell you can cast, and these spells then appear in the book. For example, if you learn to create this implement at 6th level, you choose one 1st-circle spell, one 2nd-circle spell, and one 3rd-circle spell of your choice from any source spell list. You can replace a spell in the spirit book when you gain a witch level, and that replacement spell can be from any source spell list. Your spirit book can never contain more than one spell of each circle you can cast, to a maximum of 9 spells at 17th level.
+
+
+  **Universal Language**. While holding the book, the spirit contained within it can translate languages for you, allowing you to read any written language and understand any language you hear.
+
+
+  Once you reach 9th level in the witch class, you can also speak and write in any language while holding the book.
+properties:
+  class: witch
+  kind: Witch Implement
+  adds:
+  - to: grantedSpells
+    choice: spirit-book-cantrips
+    choose: 3
+    where:
+    - property: level
+      equals: 0

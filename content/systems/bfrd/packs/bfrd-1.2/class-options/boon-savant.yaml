@@ -1,0 +1,12 @@
+id: boon-savant
+type: class-option
+name: Boon Savant
+description: >-
+  *Prerequisite: 7th-Level Warlock, Second Boon*
+
+
+  Your second Pact Boon becomes more powerful, gaining the benefits detailed in your Enhanced Boon feature.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 7

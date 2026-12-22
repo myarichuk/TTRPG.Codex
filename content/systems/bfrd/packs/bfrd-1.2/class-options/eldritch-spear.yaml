@@ -1,0 +1,11 @@
+id: eldritch-spear
+type: class-option
+name: Eldritch Spear
+description: >-
+  *Prerequisite: None*
+
+
+  When you use your Eldritch Blast feature, you can now target creatures within 300 feet of you.
+properties:
+  class: warlock
+  kind: Eldritch Invocation

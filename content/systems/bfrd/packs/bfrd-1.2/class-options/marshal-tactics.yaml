@@ -1,0 +1,11 @@
+id: marshal-tactics
+type: class-option
+name: Marshal Tactics
+description: >-
+  *Bonus Action*
+
+
+  You allow one friendly creature within 30 feet of you that can see or hear you to use its reaction to make a single weapon attack or cast a cantrip.
+properties:
+  class: vanguard
+  kind: Stratagem

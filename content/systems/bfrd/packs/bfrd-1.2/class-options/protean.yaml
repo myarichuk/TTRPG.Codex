@@ -1,0 +1,19 @@
+id: protean
+type: class-option
+name: Protean
+description: >-
+  *Item Requirement: Weapon*
+
+
+  You imbue a weapon with the ability to change its damage type. When you successfully deal damage with the augmented weapon, you can replace the weapon’s damage type with another type of your choice. Damage altered in this way is always considered magical for purposes of overcoming resistances and immunities.
+
+
+  You can use this augment effect a number of times equal to your PB and regain all expended uses when you finish a long rest.
+properties:
+  class: mechanist
+  kind: Augment Effect
+  uses:
+    key: protean
+    max: proficiencyBonus
+    recoversOn:
+    - Long Rest

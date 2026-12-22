@@ -1,0 +1,38 @@
+id: nightflyer
+type: class-option
+name: Nightflyer
+description: >-
+  *Item Requirement: Broom, Staff, or Similarly Sized Branch from a Plant*
+
+
+  You bind a spirit of motion into a broom, staff, or similarly shaped branch from a plant.
+
+
+  **Secret of Motion.** When you learn how to create this implement, your movement speed increases by 10 feet. In addition, as a bonus action, you can now take the Disengage or Dodge action on your turn.
+
+
+  **Night’s Journey.** As a bonus action while nightflyer is within 60 feet of you, you can animate it for up to 1 minute. You can also deactivate it as a bonus action. If you are ever more than 60 feet away from it, it deactivates. If it is flying when its duration expires, when you deactivate it, or when its magic is otherwise suppressed, it (and any passengers or cargo it is carrying) floats gently to the ground, descending at a rate of 60 feet per round until it lands.
+
+
+  While animated, nightflyer gains a flying speed of 40 feet, can hover, and can carry up to 1,000 pounds of weight. On your turn, you can mentally command it to move up to its movement speed (no action required by you). It can’t take other actions. You can spend half your movement to mount or dismount it while it is within 5 feet of you, and you can choose to allow other creatures within range to mount it, though only you can control its movement. Creatures mounted on it can’t be grappled and are immune to the restrained condition.
+
+
+  You can animate nightflyer a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+
+
+  Once you reach 9th level in the witch class, nightflyer can remain animate for up to 1 hour (all at once or in several shorter flights, each one using a minimum of 1 minute from the duration), and its flying speed increases to 50 feet.
+
+
+  **Swift Spell.** As a bonus action while you are holding or mounted on nightflyer, you can cast a spell that normally has a casting time of 1 action. You can’t use this feature to cast two 1st-circle or higher spells on the same turn. You can use this feature a number of times equal to half your PB (rounded down), and you regain all expended uses when you finish a long rest.
+properties:
+  class: witch
+  kind: Witch Implement
+  modifiers:
+  - target: speed
+    amount: 10
+  uses:
+    key: nights-journey
+    label: 'Nightflyer: Night’s Journey'
+    max: proficiencyBonus
+    recoversOn:
+    - Long Rest

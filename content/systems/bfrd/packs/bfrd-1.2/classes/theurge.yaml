@@ -1,0 +1,431 @@
+id: theurge
+type: class
+name: Theurge
+description: >-
+  **Hit Dice:** 1d6 per theurge level
+
+
+  **Hit Points at 1st Level:** 6 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d6 (or 4) + your CON modifier per theurge level after 1st
+
+
+  **Saves:** INT, WIS
+
+
+  **Skills:** Choose two from Arcana, History, Insight, Investigation, Medicine, and Religion
+
+
+  **Armor:** None
+
+
+  **Weapons:** Simple weapons
+
+
+  **Tools:** None
+properties:
+  hitDie: d6
+  savingThrows:
+  - INT
+  - WIS
+  armorProficiencies: []
+  weaponProficiencies:
+  - Simple weapons
+  skillChoices: Choose two from Arcana, History, Insight, Investigation, Medicine, and Religion
+  startingEquipment: >-
+    - (a) a quarterstaff or (b) a dagger.
+
+    - (a) a component pouch or (b) an arcane focus or holy symbol.
+
+    - (a) a scholar’s pack or (b) an explorer’s pack.
+
+    - a libram.
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 2
+    from:
+    - arcana
+    - history
+    - insight
+    - investigation
+    - medicine
+    - religion
+  features:
+  - name: Spell Nexus
+    level: 1
+    description: >-
+      As a bonus action while your libram is within 100 feet of you, you can open a magical conduit between you and it, allowing you to instantly replace one spell you currently have prepared with another spell of the same circle and same source transcribed within the libram. For example, if you’re a 3rd-level theurge, you could instantly replace one 1st-circle Arcane spell you currently have prepared with another 1st-circle Arcane spell transcribed in your libram.
+
+
+      You can use this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+    uses:
+      key: spell-nexus
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Spellcasting
+    level: 1
+    description: >-
+      As a student of Arcane and Divine magic, you have a theurgic libram containing spells that show the first glimmerings of your true power. See Spellcasting in the *Player’s Guide* for general rules of spellcasting and for the Arcane and Divine spell lists.
+
+
+      **Cantrips**
+
+
+      At 1st level, you know one cantrip of your choice from the Arcane spell list, one cantrip of your choice from the Divine spell list, and a third cantrip from either the Arcane or Divine spell list (your choice). You learn additional cantrips at higher levels that you can choose from either the Arcane or Divine lists, as shown in the Cantrips Known column of the **Theurge Progression** table.
+
+
+      **Libram**
+
+
+      You learn how to craft a libram, which is a Tiny magical object that contains your spells. However, a theurge’s libram is more than just a mere spellbook, it is a physical manifestation of a theurge’s power and a mystic reservoir of the esoteric knowledge unlocked over the course of their magical studies.
+
+
+      Creating a libram forges a bond between it and the theurge that transcends physical reality. The process stamps the theurge’s soul with a mystic symbol that forever tethers the libram to its creator. This symbol is typically invisible to those with normal sight, but it is visible upon the theurge’s skin when viewed with magical sight—or it might become visible when the theurge casts their spells. The exact appearance and placement of this mark is up to you, but traditionally, it appears as a golden third eye on the theurge’s brow.
+
+
+      **Libram’s Appearance.** Your libram is a unique vessel for recording spells and other information. Most resemble books stamped with a theurge’s personal symbol, but they can also take the form of scrolls, inscribed tablets, or similar objects that can be easily held. The exact appearance of a libram is a reflection of the theurge who created it, so the details are ultimately up to you.
+
+
+      **Libram Spells.** When you first create your libram at 1st level, it contains six 1st-circle spells. You can choose these spells from the Arcane or Divine spell lists, but at least two of these spells must be from the Arcane spell list and at least two must be from the Divine spell list. Your libram is the repository of all the Arcane and Divine spells you know—except for your cantrips, which are so simple and well-rehearsed that you don’t need to write them down. The theurgic wisdom contained within your libram is incomprehensible to anyone but you, and other creatures can’t read or copy any spells or text contained within it.
+
+
+      **Destroying the Libram.** A libram doesn’t have an AC, doesn’t have hit points, and it can’t be damaged or destroyed by conventional means. It can’t be used or activated by any creature other than the theurge that created it, but it otherwise follows the rules of a standard magic item. If you die, your libram disintegrates after 24 hours.
+
+
+      Replacing the Libram. If your libram is lost or destroyed, you can perform a 1-hour ceremony to create a replacement, which can be performed as part of a short or long rest. The contents of your replacement libram are identical to the contents of the previous one. If the previous libram still exists, it is destroyed the moment you complete the ceremony to create a replacement.
+
+
+      **Preparing Spells**
+
+
+      You must prepare spells in advance before you can cast them. You can prepare any spell in your libram for which you have spell slots. You determine which spell slots you can access by checking your level on the Theurge Progression table. You can choose a number of spells equal to your INT modifier + your theurge level (minimum of one spell). This is your list of prepared spells from which you can cast.
+
+
+      Preparing a new list of spells requires time studying your libram and re-memorizing incantations and gestures: at least 1 minute per spell circle for each spell you change. You can change your list of prepared spells as part of a long rest.
+
+
+      **Casting Spells**
+
+
+      You have prepared a number of spells and can cast any of them by using a spell slot of the spell’s circle or higher.
+
+
+      The Theurge Progression table shows how many spell slots you have at a given level. For example, at 3rd level, you have four 1st-circle and two 2nd-circle spell slots, and with a 16 INT, you can have six prepared spells of 1st or 2nd circle, in any combination. You only have two spell slots for 2nd-circle spells though, so if you prepare only 2nd-circle spells, you won’t be able to use your 1st-circle spell slots at all.
+
+
+      Casting a spell doesn’t remove it from your list of prepared spells, it just uses up a spell slot. You regain all used spell slots when you finish a long rest.
+
+
+      **Learning Spells of 1st Circle and Higher**
+
+
+      Each time you gain a theurge level, you can add two spells of your choice to your libram: one of these spells must be from the Arcane spell list and one must be from the Divine spell list. Each spell must be of a circle for which you have spell slots, as shown on the **Theurge Progression** table.
+
+
+      In addition, when you gain a level of theurge, you can choose one Arcane or Divine spell in your libram and replace it with another spell from the same source (Arcane or Divine). The replacement spell must be of a circle for which you have spell slots.
+
+
+      **Spellcasting Ability**
+
+
+      Intelligence (INT) is your spellcasting ability. Your INT modifier determines the save DC or the attack modifier for certain spells you cast:
+
+
+      - **Spell save DC** = 8 + your proficiency bonus (PB) + your INT modifier
+
+      - **Spell attack modifier** = your proficiency bonus (PB) + your INT modifier
+
+
+      **Rituals**
+
+
+      You can also cast a type of long-form spell called a ritual. Rituals don’t need to be prepared, and they don’t use up spell slots.
+
+
+      At 1st level, choose one ritual from the Arcane or Divine ritual list. You learn more rituals at higher levels, as shown in the Rituals Known column of the **Theurge Progression** table, but only from a circle for which you have spell slots. Rituals you learn don’t count against the number of spells you learn at each level.
+
+
+      Rituals are contained in your libram alongside your regular spells.
+
+
+      **Spellcasting Focus**
+
+
+      You can use an arcane focus, a holy symbol, or your libram as a spellcasting focus for your Arcane and Divine spells.
+  - name: Spellcraft (d6)
+    level: 2
+    description: >-
+      Your studies and experience using power from multiple magic sources gives you profound insight into the workings of magic. This insight is represented by a pool of Spellcraft dice. You have a number of spellcraft die equal to your INT modifier (minimum of 1), and these dice are d6s. You can’t spend more than one Spellcraft die to modify the same roll. Unless specified otherwise, once you spend a Spellcraft die, you immediately roll it and add the number rolled as instructed. The die is then expended. You regain expended Spellcraft dice when you finish a short or long rest.
+
+
+      You can spend your Spellcraft dice in the following ways:
+
+
+      - When you deal damage or restore hit points with a spell you cast, you can spend one Spellcraft die and deal additional damage of the type dealt by the spell or restore additional hit points equal to the result.
+
+      - When you make a CON save to maintain concentration, you can spend one Spellcraft die and add the number rolled to the check result.
+
+      - When you make an ability check to learn, decipher, or recall information about a spell, spellcaster, magic item, or magic effect, you can spend one Spellcraft die and add the number rolled to the check result.
+
+
+      The size of your Spellcraft die changes when you reach certain levels in this class. The die become a d8 at 9th level and a d10 at 17th.
+    uses:
+      key: spellcraft
+      max: max(1, mod(int))
+      recoversOn:
+      - Short Rest
+      - Long Rest
+  - name: Summon Libram
+    level: 2
+    description: >-
+      Your growing power deepens your mystic bond with your libram, allowing you to sense its location and summon it to your side.
+
+
+      While your libram is on the same plane of existence as you, you can sense its location and know the exact amount of distance between you and it. If the libram is on a different plane, you know which plane but not its precise location on that plane.
+
+
+      As a bonus action if the libram is on the same plane of existence as you, you can summon it, causing it to appear in your hand or in the nearest unoccupied space within 5 feet of you (if you don’t have a free hand).
+  - name: Theurge Subclass
+    level: 3
+    description: 'Choose a subclass that reflects your focused area of magical devotion: Conduit, Illuminary, or Source Spinner (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.'
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the magic talents list (see *Player’s Guide*).
+  - name: Spell Synthesis
+    level: 5
+    description: >-
+      Your profound understanding of magical duality allows you to tap into deep reserves of spellcasting power. You can expend a use of this feature to cast two prepared spells of 4th circle or lower on your turn as long as one spell is from the Arcane list and the other is from the Divine list and also either of the following circumstances are met:
+
+
+      - You can cast a spell with a casting time of 1 action with the Cast a Spell action and a second spell with a casting time of 1 bonus action as your bonus action.
+
+      - You can simultaneously cast two spells with a casting time of 1 action as part of the same Cast a Spell action.
+
+
+      Casting spells in this way expends spell slots for each spell as normal. You can’t cast a spell with a spell slot of 5th circle or higher with this feature, even if you could normally use a spell slot to cast the spell at a higher circle. Due to the intense effort simultaneous casting requires, you can’t take reactions until the start of your next turn after activating your Spell Synthesis feature.
+
+
+      Once you use this feature, you must finish a short or long rest before you can use it again. Starting at 13th level, you can use it twice, and at 18th level, you can use it three times before taking a rest. Regardless of whether you have multiple uses available, you can’t use this feature more than once on the same turn.
+    uses:
+      key: spell-synthesis
+      max: 'classLevel >= 18 ? 3 : classLevel >= 13 ? 2 : 1'
+      recoversOn:
+      - Short Rest
+      - Long Rest
+  - name: Superior Focus
+    level: 6
+    description: >-
+      You can simultaneously maintain two spells that require concentration. One spell must be from the Arcane spell list, and the other must be from the Divine spell list.
+
+
+      While concentrating on two spells in this way, you must make a CON save (DC 10 + the highest-circle spell cast) to maintain concentration on these spells at the start of each of your turns. If you fail this save, both spells immediately end.
+
+
+      In addition, while concentrating on two spells, you have disadvantage on CON saves to maintain concentration whenever you take damage or suffer another effect that would potentially break concentration (this disadvantage doesn’t apply to the CON saves you make at the start of each of your turns). Anything that causes you to lose concentration, including being incapacitated or killed, causes you to lose both spells.
+  - name: Spellcraft (d8)
+    level: 9
+    description: See Spellcraft (d6).
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the theurge’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Careful Craft
+      description: When you add one of your Spellcraft die (see Spellcraft feature) to an ability check or save and the roll still fails, the die isn’t expended.
+    - name: Persistent Craft
+      description: If a creature you can see succeeds on a save against one of your spells, you can expend a Spellcraft die (see Spellcraft feature) to force the creature to reroll the save, subtracting the number rolled on your Spellcraft die from the new check result.
+    - name: Precise Craft
+      description: If you roll a 1 on a Spellcraft die (see Spellcraft feature), you can reroll the die, and you must take the new result. In addition, if you roll the maximum result on a Spellcraft die (such as an 8 on a d8), you can roll the die again and add both numbers rolled to your check result.
+    - name: Vicious Craft
+      description: You gain an additional way to use your Spellcraft dice (see Spellcraft feature). When you cast a spell that requires you to make an attack roll, you can spend one Spellcraft die and add the number rolled to the check result.
+  - name: Spell Synthesis (2/Rest)
+    level: 13
+    description: See Spell Synthesis.
+  - name: Flawless Concentration
+    level: 14
+    description: >-
+      While maintaining concentration on one or more Arcane or Divine spells, you never have disadvantage on CON saves to maintain concentration, regardless of the damage you take, environmental phenomena, or any other features or effects.
+
+
+      In addition, if a creature deals damage to you with multiple attacks or effects on its turn, you no longer have to roll CON saves for each instance of damage it deals to maintain concentration. Instead, you need to make only one save against the instance with the highest DC to successfully maintain concentration.
+  - name: Spellcraft (d10)
+    level: 17
+    description: See Spellcraft (d6).
+  - name: Spell Synthesis (3/Rest)
+    level: 18
+    description: See Spell Synthesis.
+  - name: Epic Boon
+    level: 20
+    description: 'Your commitment to the theurge’s path grants you a powerful new ability. You gain one of the following epic boons:'
+    choose:
+      id: epic-boon
+      count: 1
+    options:
+    - name: Supreme Craft
+      description: You can now expend up to two Spellcraft dice (see Spellcraft feature) to modify the same roll. If you end your turn with no Spellcraft dice remaining, you automatically recover one expended Spellcraft die.
+    - name: Supreme Focus
+      description: When you make a CON save to maintain concentration, you can treat any d20 roll of 9 or lower as if you had rolled a 10 on the die. In addition, if you fail a CON save to maintain concentration while you are concentrating on two spells simultaneously, you lose concentration on only one spell instead of both (you choose which spell remains active).
+    - name: Supreme Unity
+      description: If you start your turn with no uses of your Spell Synthesis feature remaining, you can combine raw power from your Arcane and Divine magic sources to immediately restore all expended uses (no action required). You must finish a long rest before you can use this feature again.
+  spellcasting:
+  - level: 1
+    cantrips: 3
+    rituals: 1
+    maxSpellLevel: 1
+    slots: 2
+  - level: 2
+    cantrips: 3
+    rituals: 1
+    maxSpellLevel: 1
+    slots: 3
+  - level: 3
+    cantrips: 3
+    rituals: 2
+    maxSpellLevel: 2
+    slots: 4/2
+  - level: 4
+    cantrips: 4
+    rituals: 2
+    maxSpellLevel: 2
+    slots: 4/3
+  - level: 5
+    cantrips: 4
+    rituals: 3
+    maxSpellLevel: 3
+    slots: 4/3/2
+  - level: 6
+    cantrips: 4
+    rituals: 3
+    maxSpellLevel: 3
+    slots: 4/3/3
+  - level: 7
+    cantrips: 4
+    rituals: 4
+    maxSpellLevel: 4
+    slots: 4/3/3/1
+  - level: 8
+    cantrips: 4
+    rituals: 4
+    maxSpellLevel: 4
+    slots: 4/3/3/2
+  - level: 9
+    cantrips: 4
+    rituals: 5
+    maxSpellLevel: 5
+    slots: 4/3/3/3/1
+  - level: 10
+    cantrips: 5
+    rituals: 5
+    maxSpellLevel: 5
+    slots: 4/3/3/3/2
+  - level: 11
+    cantrips: 5
+    rituals: 6
+    maxSpellLevel: 6
+    slots: 4/3/3/3/2/1
+  - level: 12
+    cantrips: 5
+    rituals: 6
+    maxSpellLevel: 6
+    slots: 4/3/3/3/2/1
+  - level: 13
+    cantrips: 5
+    rituals: 7
+    maxSpellLevel: 7
+    slots: 4/3/3/3/2/1/1
+  - level: 14
+    cantrips: 5
+    rituals: 7
+    maxSpellLevel: 7
+    slots: 4/3/3/3/2/1/1
+  - level: 15
+    cantrips: 5
+    rituals: 8
+    maxSpellLevel: 8
+    slots: 4/3/3/3/2/1/1/1
+  - level: 16
+    cantrips: 5
+    rituals: 8
+    maxSpellLevel: 8
+    slots: 4/3/3/3/2/1/1/1
+  - level: 17
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/2/1/1/1/1
+  - level: 18
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/1/1/1/1
+  - level: 19
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/2/1/1/1
+  - level: 20
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/2/2/1/1
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: full
+  spellcastingAbility: INT
+  spellSource:
+  - Arcane
+  - Divine
+  talentLists:
+  - magic

@@ -194,13 +194,15 @@ properties:
     description: See Rote Spell (1st-Circle).
   - name: Heroic Boon
     level: 10
-    description: >-
-      Your commitment to the wizard’s path grants you a powerful new ability. Choose one of the following heroic boons:
-
-
-      - **Rite of the Ritualist.** When you learn a new ritual as part of gaining a level of wizard, you can choose it from any source of magic. In addition, you can now copy ritual spells from any source of magic into your spellbook. Any rituals gained in this way count as Arcane spells for you.
-
-      - **Rite of the Source Master.** Choose the Divine, Primordial, or Wyrd source of magic. When you add new non-ritual spells to your spellbook as part of gaining a level of wizard (including the level you gain this feature), you can choose spells from the Arcane spell list or spells from your chosen source. Each spell must be a of a circle for which you have spell slots. In addition, you can now copy spells of your chosen source into your spellbook. Any spells gained in this way count as Arcane spells for you.
+    description: 'Your commitment to the wizard’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Rite of the Ritualist
+      description: When you learn a new ritual as part of gaining a level of wizard, you can choose it from any source of magic. In addition, you can now copy ritual spells from any source of magic into your spellbook. Any rituals gained in this way count as Arcane spells for you.
+    - name: Rite of the Source Master
+      description: Choose the Divine, Primordial, or Wyrd source of magic. When you add new non-ritual spells to your spellbook as part of gaining a level of wizard (including the level you gain this feature), you can choose spells from the Arcane spell list or spells from your chosen source. Each spell must be a of a circle for which you have spell slots. In addition, you can now copy spells of your chosen source into your spellbook. Any spells gained in this way count as Arcane spells for you.
   - name: Rote Spell (3rd-Circle)
     level: 13
     description: See Rote Spell (1st-Circle).

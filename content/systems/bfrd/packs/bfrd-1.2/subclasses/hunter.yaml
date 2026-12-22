@@ -1,0 +1,90 @@
+id: hunter
+type: subclass
+name: Hunter
+description: Rangers who heed the calling of the Hunter are no mere trappers or furriers. They are the last line of defense between the natural and the supernatural world. Hunters seek, stalk, and slay monstrous predators like outsiders, fiends, and undead who devastate populations with their malign magic.
+properties:
+  class: ranger
+  features:
+  - name: Hunter Calling Spells
+    level: 3
+    description: >-
+      You gain calling spells at the ranger levels listed in the **Hunter Calling Spells** table. See the Ranger Subclass class feature for how these spells work.
+
+
+      **Hunter Calling Spells**
+
+
+      | Ranger Level | Spells |
+
+      |---|---|
+
+      | 3rd | protection from evil and good |
+
+      | 5th | misty step |
+
+      | 9th | nondetection |
+
+      | 13th | banishment |
+
+      | 17th | greater hold |
+    adds:
+    - to: grantedSpells
+      entries:
+      - protection-from-evil-and-good
+      level: 3
+    - to: grantedSpells
+      entries:
+      - misty-step
+      level: 5
+    - to: grantedSpells
+      entries:
+      - nondetection
+      level: 9
+    - to: grantedSpells
+      entries:
+      - banishment
+      level: 13
+    - to: grantedSpells
+      entries:
+      - greater-hold
+      level: 17
+  - name: Killer Instinct
+    level: 3
+    description: >-
+      As a bonus action, choose a creature within 60 feet of you that you can see. You immediately learn the creature’s immunities, resistances, and vulnerabilities, or you learn if it has none. This feature doesn’t function if the target is magically concealed by a *nondetection* spell or similar effect that counters divination magic.
+
+
+      You can use this feature a number of times equal to your PB and regain all uses of it when you finish a long rest.
+    uses:
+      key: killer-instinct
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Relentless Pursuit
+    level: 3
+    description: Your tenacity wears down even potent foes. When you hit a creature with a weapon attack, you deal extra damage if the target is below its hit point maximum. The extra damage is equal to the amount your Mystic Mark feature deals at your level and is of the same damage type as the weapon. You can deal this extra damage only once per turn.
+  - name: Favored Foe
+    level: 7
+    description: >-
+      As part of a long rest, you can spend time reviewing your research and preparing to face a specific type of monster.
+
+
+      Choose a type of enemy: Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Giant, Monstrosity, Ooze, Plant, or Undead. For 24 hours, creatures of that type have disadvantage on attack rolls against you. You also have advantage on saves against being charmed, frightened, or possessed by them.
+
+
+      At the end of your next long rest, you can choose the same type of creature or a different creature type as your Favored Foe.
+  - name: No Escape
+    level: 11
+    description: When a creature marked by your mystic mark attempts to move, you can use your reaction to magically teleport up to 30 feet. If you teleport to a space within your weapon’s reach of the target, you can immediately make an opportunity attack as part of the same reaction.
+  - name: Predator’s Shield
+    level: 15
+    description: >-
+      When you take damage from a creature you can see, you can use your reaction to supernaturally ward yourself against that creature for a short time. You have resistance to all damage dealt by the target for 1 minute, including resistance to the damage dealt by the triggering attack. This effect ends early if you become incapacitated.
+
+
+      Once used, this feature can’t be used again until you finish a long rest.
+    uses:
+      key: predators-shield
+      max: 1
+      recoversOn:
+      - Long Rest

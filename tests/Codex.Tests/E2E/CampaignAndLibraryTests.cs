@@ -126,10 +126,11 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         Assert.DoesNotContain("Circle of the Land", subclassOptions);
         await player.GetByLabel("Level", new() { Exact = true }).CommitAsync("1");
 
-        // A Fighter has no spell table: both spell lists are capped at zero.
+        // A Fighter has no spell table: there are no spell lists to pick from.
         await player.GetByTestId("tab-picks").ClickAsync();
-        await Assertions.Expect(player.GetByTestId("list-spells-count")).ToHaveTextAsync("0 of 0");
-        await Assertions.Expect(player.GetByTestId("list-cantrips-count")).ToHaveTextAsync("0 of 0");
+        await Assertions.Expect(player.GetByTestId("list-grantedSpells")).ToBeVisibleAsync();
+        await Assertions.Expect(player.GetByTestId("list-spells")).ToHaveCountAsync(0);
+        await Assertions.Expect(player.GetByTestId("list-cantrips")).ToHaveCountAsync(0);
 
         // Out-of-range point-buy score: the plate's rules list explains, and a player can't save (strict).
         await player.GetByTestId("tab-attributes").ClickAsync();

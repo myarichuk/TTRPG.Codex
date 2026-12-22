@@ -1,0 +1,11 @@
+id: inspiring-bellow
+type: class-option
+name: Inspiring Bellow
+description: >-
+  *Bonus Action*
+
+
+  You target one creature within 30 feet of you that can see or hear you. The target regains a number of hit points equal to your vanguard level + your CHA modifier.
+properties:
+  class: vanguard
+  kind: Stratagem

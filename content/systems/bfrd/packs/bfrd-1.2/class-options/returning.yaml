@@ -1,0 +1,14 @@
+id: returning
+type: class-option
+name: Returning
+description: >-
+  *Target: Equipment or Object that Can Fit in the Hand and Isn’t Being Worn or Held*
+
+
+  You imbue an item with the ability to return to your hand. While the augmented item is within 60 feet, you can cause it to instantly teleport into your hand (no action required). You must have at least one hand free for this ability to function.
+
+
+  **At Higher Levels.** Once you reach 9th level in the mechanist class, you can affect an item up to 120 feet away from you. At 15th level, you can affect an item anywhere on the same plane as you.
+properties:
+  class: mechanist
+  kind: Augment Effect

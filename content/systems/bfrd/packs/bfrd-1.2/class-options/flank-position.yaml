@@ -1,0 +1,11 @@
+id: flank-position
+type: class-option
+name: Flank Position
+description: >-
+  *Action*
+
+
+  You create an opening for one of your allies. When you do so, designate one hostile creature within 5 feet of you and one friendly creature that can see or hear you within 30 feet of you. Until the start of your next turn, that friendly creature has advantage on all attack rolls made against that hostile creature while you remain within 5 feet of the hostile creature.
+properties:
+  class: vanguard
+  kind: Stratagem
