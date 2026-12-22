@@ -181,7 +181,7 @@ else
         @if (lastRoll != null)
         {
             <div class="plate-roll" data-testid="plate-roll">
-                <DiceResult Compact="true" Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
+                <DiceResult Compact="true" Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" Added="lastRoll.Added" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
             </div>
         }
         @* Inside the sticky plate so a result is seen wherever the page is scrolled to. *@
@@ -262,14 +262,14 @@ else
                     <div aria-live="polite">
                         @if (lastRoll != null)
                         {
-                            <DiceResult Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
+                            <DiceResult Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" Added="lastRoll.Added" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
                             <p class="field-hint mb-0" data-testid="roll-where">@(lastRollShared ? L["Actor.Sheet.RollShared"] : L["Actor.Sheet.RollPrivate"])</p>
-                            @foreach (var choice in RerollChoicesOf(lastRoll))
+                            @foreach (var choice in SpendChoicesOf(lastRoll))
                             {
                                 var key = choice.Key;
                                 var rolled = lastRoll;
-                                <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
-                                              OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-reroll-{key}")" />
+                                <RollSpendButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held" Asks="choice.Asks" Suggested="choice.Suggested"
+                                              OnSpend="amount => SpendOnRollAsync(rolled, key, amount)" TestId="@($"sheet-reroll-{key}")" />
                             }
                         }
                         else
@@ -356,12 +356,12 @@ else
                     <p class="mb-1"><strong data-testid="sheet-roll-outcome">@(sheetRoll.Outcome is { } outcome ? system!.DisplayValue(outcome) : SheetView.Format(sheetRoll.Totals().FirstOrDefault()))</strong>
                         <span class="small-muted ms-2" data-testid="sheet-roll-dice"><bdi>@L["Actor.Sheet.RollDice", string.Join(" ", sheetRoll.Kept), SheetView.Format(sheetRoll.Totals().FirstOrDefault())]</bdi></span></p>
                     <RollBonusList Bonuses="sheetRoll.Bonuses" Caption="@L["Actor.Bonus.Counted"]" Pool="@(system?.Rolls.FirstOrDefault(r => r.Key == sheetRoll.Definition)?.Pool != null)" TestId="sheet-roll-bonuses" Names="BonusNames" />
-                    @foreach (var choice in RerollChoicesOf(sheetRollEntry))
+                    @foreach (var choice in SpendChoicesOf(sheetRollEntry))
                     {
                         var key = choice.Key;
                         var rolled = sheetRollEntry;
-                        <RerollButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held"
-                                      OnReroll="() => RerollAsync(rolled, key)" TestId="@($"sheet-roll-reroll-{key}")" />
+                        <RollSpendButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held" Asks="choice.Asks" Suggested="choice.Suggested"
+                                      OnSpend="amount => SpendOnRollAsync(rolled, key, amount)" TestId="@($"sheet-roll-reroll-{key}")" />
                     }
                     @if (sheetRollNote != null)
                     {

@@ -482,7 +482,7 @@ entityTypes:
 # so a check is rerolled at most once (fortune-and-misfortune), which the table's one reroll per roll already is. The table offers it on a roll made
 # with a check die, to the character's owner and the GM. A hero point can also be spent on a familiar's or companion's behalf: those kinds borrow the pool (`borrows`)
 # from their owner (below), so the reroll is offered on their rolls and takes the owner's point. Avoiding death with hero points is still the creature's own.
-rerolls:
+rollSpends:
   - { key: heroPoint, label: Hero Point reroll, spend: { track: heroPoints, by: 1 }, keep: new }
 
 # Times the table names, beside the rests. A feature counter refills on one with `recovers: [{ on: dailyPrep }]`.

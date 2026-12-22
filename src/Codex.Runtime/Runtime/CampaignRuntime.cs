@@ -464,8 +464,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     // Order: the initiative order as it was before and after the change, when the change moved someone in it (a knock-out takes its place before the turn it fell in), so
     // undoing the blow takes the move back too.
+    // Also: what else goes back with the change, outside the creature itself (the roll log's marks and totals).
     // Lender: another creature whose pool the change paid from (a companion's reroll paid with its owner's hero point), as it was before and after, so undoing the change gives it back.
-    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null, (string ActorId, ActorState Before, ActorState After)? Lender = null, TurnChange? Turn = null);
+    private sealed record UndoPoint(string Kind, ActorState Before, ActorState After, OrderChange? Order = null, (string ActorId, ActorState Before, ActorState After)? Lender = null, TurnChange? Turn = null, IReadOnlyList<Action>? Also = null);
 
     // The rounds in which the creature's turn last started and ended for its handlers and falling conditions, before and after the change: a turn boundary that is taken
     // back has not happened, so passing the turn again raises it again.
@@ -613,12 +614,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
             UndoneLenderId = lender.ActorId;
         }
 
-        // Taking a reroll back gives the roll its chance again: the first roll is no longer marked as rerolled. Both rolls stay in the log.
-        if (_rerollPoints.Remove(actorId, out var rerolled) && ReferenceEquals(rerolled.Point, point))
-        {
-            rerolled.Old.RerolledBy = null;
-            _pendingRerollMarks.Add((rerolled.Old.Id, null));
-        }
+        // Taking a spend on a roll back puts the roll as it was: no longer marked as rerolled (both rolls stay in the log), nothing added to it. The last done goes first.
+        foreach (var also in (point.Also ?? Array.Empty<Action>()).Reverse()) also();
 
         _undo.Remove(actorId);
         _offers.Remove(actorId);
@@ -795,12 +792,12 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var orderBefore = OrderNow();
         var flagsBefore = FlagsNow();
         var raisedBefore = TurnRaised(actorId);
-        _rerollInFlight = null;
+        _undoInFlight.Clear();
         _lenderInFlight = null;
         _pendingOffers.Remove(actorId);
         changes();
-        var rerolled = _rerollInFlight;
-        _rerollInFlight = null;
+        var also = _undoInFlight.ToArray();
+        _undoInFlight.Clear();
         var lent = _lenderInFlight;
         _lenderInFlight = null;
         if (target is { IsAlive: true } changed && before != null)
@@ -814,13 +811,11 @@ public sealed class CampaignRuntime : IAsyncDisposable
                     flagsBefore.Where(f => flagsAfter.TryGetValue(f.Key, out var now) && now != f.Value).ToDictionary(f => f.Key, f => f.Value, StringComparer.Ordinal));
             }
 
-            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null || lent != null)
+            if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0 || moved != null || lent != null || also.Length > 0)
             {
                 var turn = raisedBefore is { } was && TurnRaised(actorId) is { } now && now != was ? new TurnChange(was, now) : null;
-                var point = new UndoPoint(kind, before, after, moved, lent, turn);
+                var point = new UndoPoint(kind, before, after, moved, lent, turn, also);
                 _undo[actorId] = point;
-                if (rerolled is { } r && r.ActorId == actorId) _rerollPoints[actorId] = (point, r.Old);
-                else _rerollPoints.Remove(actorId);
                 // An offer the change's event made rides on the point that is the creature's last change: the outer one, not a turn drop's that came first.
                 if (_pendingOffers.Remove(actorId, out var offer)) _offers[actorId] = (point, offer);
                 else _offers.Remove(actorId);
@@ -1239,21 +1234,29 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>A roll of the live session's log by its id; null when there is none (or no session).</summary>
     internal RollLogEntry? FindRoll(string id) => _activeSession?.RollLog.FirstOrDefault(r => r.Id == id);
 
-    // Rolls already stored that a reroll has since marked (old id, the id of the roll that rerolled it), written onto the stored log with the next rows.
-    private readonly List<(string Id, string? RerolledBy)> _pendingRerollMarks = new();
+    // Rolls of the live log changed since they were made (rerolled, added to), written over their stored rows with the next ones.
+    private readonly List<RollLogEntry> _changedRolls = new();
 
-    // The reroll an undoable command is making (set from inside it), and, per actor, the roll whose mark the actor's last change set: undoing that change clears it.
-    private (string ActorId, RollLogEntry Old)? _rerollInFlight;
-    private readonly Dictionary<string, (object Point, RollLogEntry Old)> _rerollPoints = new();
-
-    internal void NoteReroll(string actorId, RollLogEntry old) => _rerollInFlight = (actorId, old);
-
-    /// <summary>Marks <paramref name="rolled"/> as rerolled by <paramref name="by"/>, in the live log and in the stored one.</summary>
-    internal void MarkRerolled(RollLogEntry rolled, RollLogEntry by)
+    /// <summary>A roll of the live log was changed in place, so its stored row is written again.</summary>
+    internal void RollChanged(RollLogEntry entry)
     {
-        rolled.RerolledBy = by.Id;
-        _pendingRerollMarks.Add((rolled.Id, by.Id));
+        if (!_changedRolls.Contains(entry)) _changedRolls.Add(entry);
     }
+
+    // What the undoable change now being made did outside its creature (to the roll log), kept with its undo point.
+    private readonly List<Action> _undoInFlight = new();
+
+    /// <summary>From inside an undoable change: what to do besides restoring the creature when the change is undone.</summary>
+    internal void NoteUndo(Action restore) => _undoInFlight.Add(restore);
+
+    /// <summary>The turn now: the encounter, its round and who is acting. Null when no encounter runs.</summary>
+    internal string? TurnStamp =>
+        _activeEncounter is { } e && e.TurnIndex >= 0 && e.TurnIndex < e.Participants.Count ? $"{e.Id}:{e.Round}:{e.Participants[e.TurnIndex].ActorId}" : null;
+
+    /// <summary>Whether another roll the actor made in the turn of <paramref name="entry"/> already changed the actor's sheet through the <c>rolled</c> event. Outside an
+    /// encounter there are no turns, so never.</summary>
+    internal bool ChangedThisTurn(RollLogEntry entry) =>
+        entry.Turn is { } turn && _activeSession?.RollLog.Any(r => r != entry && r.ActorId == entry.ActorId && r.Turn == turn && r.Changed is { Count: > 0 }) == true;
 
     /// <summary>Appends a quick note to the live session (3.7); a no-op when no session is
     /// attached, matching <see cref="LogToSession"/>'s guard.</summary>
@@ -1629,7 +1632,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (_sessionRepository == null || _activeSession == null)
         {
             _pendingRolls.Clear();
-            _pendingRerollMarks.Clear();
+            _changedRolls.Clear();
             _pendingNotes.Clear();
             _pendingNoteChanges.Clear();
             _pendingEncounterIds.Clear();
@@ -1678,7 +1681,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         // recap or title the DM saved from the session page in the meantime survives (F3).
         var events = _pendingEvents.ToArray();
         var rolls = _pendingRolls.ToArray();
-        var rerollMarks = _pendingRerollMarks.ToArray();
+        var changedRolls = _changedRolls.ToArray();
         var notes = _pendingNotes.ToArray();
         var noteChanges = _pendingNoteChanges.ToArray();
         var encounterIds = _pendingEncounterIds.ToArray();
@@ -1686,9 +1689,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
         {
             stored.Events.AddRange(events);
             stored.RollLog.AddRange(rolls);
-            foreach (var (id, by) in rerollMarks)
+            foreach (var changed in changedRolls)
             {
-                if (stored.RollLog.FirstOrDefault(r => r.Id == id) is { } marked) marked.RerolledBy = by;
+                if (stored.RollLog.FindIndex(r => r.Id == changed.Id) is >= 0 and var at) stored.RollLog[at] = changed;
             }
 
             stored.Notes.AddRange(notes);
@@ -1705,7 +1708,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
         _pendingEvents.Clear();
         _pendingRolls.Clear();
-        _pendingRerollMarks.Clear();
+        _changedRolls.Clear();
         _pendingNotes.Clear();
         _pendingNoteChanges.Clear();
         _pendingEncounterIds.Clear();

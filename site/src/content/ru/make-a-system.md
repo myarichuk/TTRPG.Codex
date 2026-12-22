@@ -297,6 +297,36 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## Потратьте запас на бросок {#roll-spends}
+
+В некоторых играх игрок может заплатить, чтобы изменить уже сделанный бросок. Если у вида листа есть шкала, например `luck`, то `rollSpends` в `system.yaml` добавит кнопки рядом с броском:
+
+```yaml
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+```
+
+Первая спрашивает, сколько очков потратить, и прибавляет их к результату. Вторая стоит 3 очка и повторяет бросок. С `keep: higher` остаётся лучший из двух бросков. Любую трату можно отменить, и очки вернутся.
+
+Чтобы давать очки за бросок, ответьте на событие `rolled` скриптом. В `system.yaml`:
+
+```yaml
+events:
+  rolled: { script: rules.js#onRolled }
+```
+
+А в файле `rules.js` рядом — очко за проваленный спасбросок, один раз за ход:
+
+```js
+export function onRolled(ev, sheet, ctx) {
+  if (ev.kind !== "save" || ev.passed !== false || ev.changedThisTurn) return [];
+  return [{ set: { track: "luck", to: sheet.tracks.luck + 1 } }];
+}
+```
+
+Событие приходит только для броска, исход которого приложение может определить, поэтому системе нужен `dice.checkRoll`. Тайный бросок его не вызывает: новое очко выдало бы результат.
+
 ## Манифест набора {#manifest}
 
 У каждого набора есть `manifest.yaml`, где сказано, для какой он системы:

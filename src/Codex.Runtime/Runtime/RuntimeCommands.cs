@@ -203,14 +203,16 @@ public sealed record RollDeathSaveCommand(string ActorId, string RollerUserId) :
             _outcome = TableRules.RollDeathSave(runtime, ActorId, e);
             if (_outcome.Roll is { } roll)
             {
-                runtime.RecordRoll(new RollLogEntry
+                var entry = new RollLogEntry
                 {
                     ActorId = ActorId,
                     RollerUserId = RollerUserId,
                     Expression = runtime.System?.Vitals?.DeathSaves?.Die ?? "1d20",
                     Result = $"Death save: {roll}",
                     Total = roll
-                });
+                };
+                runtime.RecordRoll(entry);
+                if (_outcome.Success is { } saved) RolledEvents.Raise(runtime, entry, CheckGrading.DeathSave, saved, dc: runtime.System?.Vitals?.DeathSaves?.SuccessOn);
             }
         }
     }
@@ -943,11 +945,17 @@ public sealed record RemoveActorCommand(string ActorId) : IRuntimeCommand
 /// Resolves and logs a dice roll (3.6) through whichever <see cref="IDiceRoller"/> the campaign's
 /// system plugin provides (<see cref="StandardDiceRoller"/> if it doesn't override one). Doesn't
 /// touch ECS state - the roll log lives on the live session, exactly like everything else 3.2
-/// already logs - so <see cref="AffectedActorIds"/> is empty.
+/// already logs - so <see cref="AffectedActorIds"/> is empty. What the system's <c>rolled</c> event then changes on the actor is a
+/// change of the actor's own, which its undo takes back.
 /// </summary>
+/// <param name="Kind">What is rolled (<see cref="CheckGrading.KindOf"/>); an ordinary check when null.</param>
+/// <param name="CriticalFrom">The lowest natural face that is a critical hit for this attack, when it is not the die's top face.</param>
 public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null, bool Nonlethal = false,
-    RollLogEffect? CriticalEffect = null) : IRuntimeCommand
+    RollLogEffect? CriticalEffect = null, string? Kind = null, int? CriticalFrom = null) : IRuntimeCommand
 {
+    /// <summary>Where a script handler's dice roll (null: at random); a test gives it a fixed sequence.</summary>
+    public IDiceSource? Dice { get; init; }
+
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
     // Populated by Apply, read back by Describe on the same command instance right after - a
@@ -974,15 +982,21 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
         };
         // Against a DC, the roll says its degree (the system's checkRoll); a system without one leaves the entry as it was.
         // On the sheet as the table has it, so a condition the table holds counts in the grade as it does in the bonus.
-        CheckGrading.Apply(entry, runtime.System, runtime.Resolver, ActorId != null && runtime.GetActorDocument(ActorId) is { } actor ? runtime.LiveSheetOf(actor) : null, Dc);
+        var passed = CheckGrading.Apply(entry, runtime.System, runtime.Resolver, ActorId != null && runtime.GetActorDocument(ActorId) is { } actor ? runtime.LiveSheetOf(actor) : null, Dc,
+            Kind, CriticalFrom);
         // A critical success of an attack whose weapon has an effect says it; any other degree does not.
         CheckGrading.AttachEffect(entry, CriticalEffect);
-        entry.Replay = new RollReplay { Kind = RollReplay.OfExpression, Dc = Dc, CriticalEffect = CriticalEffect };
+        entry.Replay = new RollReplay { Kind = RollReplay.OfExpression, Dc = Dc, CriticalEffect = CriticalEffect, RollKind = Kind, CriticalFrom = CriticalFrom };
         _entry = entry;
         runtime.RecordRoll(entry);
+        if (passed != null && ActorId != null && !IsSecret && TableEvents.Handles(runtime, "rolled"))
+        {
+            runtime.ApplyUndoably(ActorId, "DiceRoll", () => _heard = RolledEvents.Raise(runtime, entry, Kind ?? CheckGrading.Check, passed, Dice));
+        }
     }
 
     private RollLogEntry? _entry;
+    private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
@@ -994,7 +1008,7 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
             : Label != null
                 ? EventMessage.Of("Roll.Labeled", roller, Label, Expression, _result?.Total)
                 : EventMessage.Of("Roll.Plain", roller, Expression, _result?.Total);
-        return SessionEvent.From("DiceRoll", new[] { message }, ActorId != null ? new[] { ActorId } : null);
+        return SessionEvent.From("DiceRoll", _heard.Prepend(message), ActorId != null ? new[] { ActorId } : null);
     }
 }
 
@@ -1026,7 +1040,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
         entry.Nonlethal = Nonlethal;
         // What it takes to make the same roll again: left out when the roll did more than roll (a follow-up roll, or intents of its own), since a second
         // roll would stand beside what the first had already done.
-        if (Rerolls.CanReplay(runtime.System, roll.Definition))
+        if (RollSpends.CanReplay(runtime.System, roll.Definition))
         {
             entry.Replay = new RollReplay
             {
@@ -1040,7 +1054,14 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
 
         Entry = entry;
         runtime.RecordRoll(entry);
+        _heard = RolledEvents.Raise(runtime, entry, roll.Definition, PassedOf(runtime.System, roll.Definition, roll.Outcome), Dice);
     }
+
+    private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
+
+    /// <summary>Whether a named roll's outcome passes; null when it has none.</summary>
+    internal static bool? PassedOf(SystemDefinition? system, string? definition, string? named) =>
+        system?.Rolls.FirstOrDefault(r => r.Key == definition)?.Outcomes.FirstOrDefault(o => o.Name == named) is { } outcome ? Codex.Rules.SheetRolls.Passes(outcome) : null;
 
     /// <summary>Once applied: the roll as logged, null when it could not be made.</summary>
     public RollLogEntry? Entry { get; private set; }
@@ -1084,7 +1105,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
                     : EventMessage.Of("Roll.Labeled", roller, label, roll.Definition, roll.Total));
         }
 
-        if (!IsSecret) parts.AddRange(_outcome.Messages);
+        if (!IsSecret) parts.AddRange(_outcome.Messages.Concat(_heard));
         else if (_outcome.Failed != null) parts.AddRange(_outcome.Messages);
         return SessionEvent.From("DiceRoll", parts.Count > 0 ? parts : new[] { EventMessage.Of("Sheet.Nothing", roller, Request.Definition) },
             _outcome.Touched.Count > 0 ? _outcome.Touched.Distinct().ToArray() : new[] { ActorId });
@@ -1117,11 +1138,19 @@ public sealed record MakeCheckCommand(CheckRequest Request, string RollerUserId)
                 Kind = RollReplay.OfCheck, Check = Request.Check, CheckKind = Request.Kind?.ToString(), Dc = Request.Dc, Bonus = Request.Bonus, Dice = Request.Dice,
                 OptIns = Request.OptIns.ToList()
             };
+            if (_result.Outcome is { } outcome && !logged.IsSecret && TableEvents.Handles(runtime, "rolled"))
+            {
+                runtime.ApplyUndoably(Request.ActorId, "DiceRoll", () => _heard = RolledEvents.Raise(runtime, logged, KindOf(_result), outcome.Passed, dc: Request.Dc));
+            }
         }
     }
 
+    private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
+
+    internal static string KindOf(CheckResult result) => result.Spec?.Kind == CheckKind.Save ? CheckGrading.Save : CheckGrading.Check;
+
     public SessionEvent Describe(CampaignRuntime runtime) =>
-        SessionEvent.From("DiceRoll", new[] { CheckMessages.Of(runtime, Request, _result) }, new[] { Request.ActorId });
+        SessionEvent.From("DiceRoll", _heard.Prepend(CheckMessages.Of(runtime, Request, _result)), new[] { Request.ActorId });
 }
 
 /// <summary>What a check says in the log: the one sentence <see cref="MakeCheckCommand"/> writes, and the hazard commands write for each check they make.

@@ -308,7 +308,7 @@ public static class SystemDefinitionLoader
             yield return error;
         }
 
-        foreach (var error in ValidateRerolls(definition))
+        foreach (var error in ValidateRollSpends(definition))
         {
             yield return error;
         }
@@ -1245,39 +1245,41 @@ public static class SystemDefinitionLoader
         }
     }
 
-    /// <summary>The problems with the system's <c>rerolls</c>: a key that is unique, a <c>spend</c> naming a numeric track of a sheet kind (a slot track cannot be
-    /// spent from) and a whole amount of at least 1, and a <c>keep</c> of <c>new</c> or <c>higher</c>.</summary>
-    private static IEnumerable<string> ValidateRerolls(SystemDefinition definition)
+    /// <summary>The problems with the system's <c>rollSpends</c>: a key that is unique, a <c>spend</c> naming a numeric track of a sheet kind (a slot track cannot be
+    /// spent from) and a whole amount of at least 1 (or <c>ask</c>, when it adds), and a <c>keep</c> of <c>new</c> or <c>higher</c>.</summary>
+    private static IEnumerable<string> ValidateRollSpends(SystemDefinition definition)
     {
         var numeric = definition.SheetKinds.SelectMany(k => k.Tracks)
             .Where(t => !string.Equals(t.Display, "slots", StringComparison.OrdinalIgnoreCase) && t.Holds == null).Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
         var all = definition.SheetKinds.SelectMany(k => k.Tracks).Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
         var keys = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var reroll in definition.Rerolls)
+        foreach (var spend in definition.RollSpends)
         {
-            if (string.IsNullOrWhiteSpace(reroll.Key))
+            if (string.IsNullOrWhiteSpace(spend.Key))
             {
-                yield return "every reroll needs a key.";
+                yield return "every roll spend needs a key.";
                 continue;
             }
 
-            var where = $"rerolls ({reroll.Key})";
-            if (!keys.Add(reroll.Key)) yield return $"{where}: the key is used twice.";
-            if (reroll.Spend == null || string.IsNullOrWhiteSpace(reroll.Spend.Track))
+            var where = $"rollSpends ({spend.Key})";
+            if (!keys.Add(spend.Key)) yield return $"{where}: the key is used twice.";
+            if (spend.Spend == null || string.IsNullOrWhiteSpace(spend.Spend.Track))
             {
-                yield return $"{where}: a reroll needs a spend with the track it takes from.";
+                yield return $"{where}: a roll spend needs a spend with the track it takes from.";
             }
-            else if (!all.Contains(reroll.Spend.Track))
+            else if (!all.Contains(spend.Spend.Track))
             {
-                yield return $"{where}: spend.track '{reroll.Spend.Track}' is not a track of any sheet kind of the system.";
+                yield return $"{where}: spend.track '{spend.Spend.Track}' is not a track of any sheet kind of the system.";
             }
-            else if (!numeric.Contains(reroll.Spend.Track))
+            else if (!numeric.Contains(spend.Spend.Track))
             {
-                yield return $"{where}: spend.track '{reroll.Spend.Track}' is a slot track; a reroll spends from a numeric track.";
+                yield return $"{where}: spend.track '{spend.Spend.Track}' is a slot track; a roll spend takes from a numeric track.";
             }
 
-            if (reroll.Spend is { By: < 1 }) yield return $"{where}: spend.by must be a whole number of at least 1.";
-            if (!string.Equals(reroll.Keep, "new", StringComparison.OrdinalIgnoreCase) && !reroll.KeepsHigher) yield return $"{where}: keep '{reroll.Keep}' must be new or higher.";
+            if (spend.Spend is { Amount: < 1 }) yield return $"{where}: spend.by must be a whole number of at least 1, or ask.";
+            if (spend.Spend is { Asks: true } && !spend.Adds) yield return $"{where}: spend.by is ask only with add: spent.";
+            if (spend.Adds && !string.Equals(spend.Add, "spent", StringComparison.OrdinalIgnoreCase)) yield return $"{where}: add '{spend.Add}' must be spent.";
+            if (!string.Equals(spend.Keep, "new", StringComparison.OrdinalIgnoreCase) && !spend.KeepsHigher) yield return $"{where}: keep '{spend.Keep}' must be new or higher.";
         }
     }
 

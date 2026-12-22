@@ -297,6 +297,36 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## מוציאים ממאגר על הטלה {#roll-spends}
+
+בחלק מהמשחקים שחקן יכול לשלם כדי לשנות הטלה שכבר ראה. אם לסוג הדף יש מד כמו `luck`, אז `rollSpends` ב-`system.yaml` מוסיף את הכפתורים ליד ההטלה:
+
+```yaml
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+```
+
+הראשון שואל כמה נקודות להוציא ומוסיף אותן לתוצאה. השני עולה 3 נקודות ומטיל שוב. עם `keep: higher` נשארת הטובה מבין שתי ההטלות. אפשר לבטל כל אחד מהם, והנקודות חוזרות.
+
+כדי לתת נקודות על הטלה, ענו לאירוע `rolled` בסקריפט. ב-`system.yaml`:
+
+```yaml
+events:
+  rolled: { script: rules.js#onRolled }
+```
+
+וב-`rules.js` שלידו, נקודה על הטלת הצלה שנכשלה, פעם אחת בתור:
+
+```js
+export function onRolled(ev, sheet, ctx) {
+  if (ev.kind !== "save" || ev.passed !== false || ev.changedThisTurn) return [];
+  return [{ set: { track: "luck", to: sheet.tracks.luck + 1 } }];
+}
+```
+
+האירוע מגיע רק על הטלה שהאפליקציה יודעת לקבוע את תוצאתה, ולכן המערכת צריכה `dice.checkRoll`. הטלה סודית לא מפעילה אותו, כי נקודה חדשה הייתה מסגירה את התוצאה.
+
 ## המניפסט של החבילה {#manifest}
 
 לכל חבילה יש `manifest.yaml` שאומר לאיזו מערכת היא שייכת:

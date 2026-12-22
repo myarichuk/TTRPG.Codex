@@ -294,6 +294,36 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## Spend a pool on a roll {#roll-spends}
+
+Some games let a player pay to change a roll they have just seen. If a sheet kind has a track such as `luck`, `rollSpends` in `system.yaml` puts the buttons beside the roll:
+
+```yaml
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+```
+
+The first asks how many points to spend and adds them to the total. The second costs 3 and makes the roll again. Add `keep: higher` to keep the better of the two rolls. Either one can be undone, and the points come back.
+
+To give points for a roll, answer the `rolled` event with a script. In `system.yaml`:
+
+```yaml
+events:
+  rolled: { script: rules.js#onRolled }
+```
+
+And in `rules.js` beside it, a point for a failed save, once per turn:
+
+```js
+export function onRolled(ev, sheet, ctx) {
+  if (ev.kind !== "save" || ev.passed !== false || ev.changedThisTurn) return [];
+  return [{ set: { track: "luck", to: sheet.tracks.luck + 1 } }];
+}
+```
+
+The event comes only for a roll the app can grade, so the system needs a `dice.checkRoll`. A secret roll never raises it, because a new point would give the result away.
+
 ## The pack's manifest {#manifest}
 
 Every pack has a `manifest.yaml` that says which system it is for:

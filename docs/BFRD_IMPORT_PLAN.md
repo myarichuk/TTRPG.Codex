@@ -211,10 +211,10 @@ after.
 **G2. Spending on a roll already made.** Replace `rerolls:` with one list, `rollSpends:`, whose items either roll again or add
 to the result.
 - For example: `{ key: luck, spend: { track: luck, by: ask }, add: spent }` beside
-  `{ key: luckReroll, spend: { track: luck, by: 3 }, effect: reroll }`.
+  `{ key: luckReroll, spend: { track: luck, by: 3 } }`. Without `add`, the roll is made again.
 - Adding changes the logged total, grades the roll again and can be undone. A natural 1 stays a miss, and adding up to 20 is
   not a critical hit, so the natural die is never changed.
-- The amount can be a number the player picks, or dice.
+- The amount can be a number the player picks. Dice are left out until a system needs them.
 - *Also useful for:* Four Degrees' hero points (moved to the new key in the same PR), and srd5e features that add a die to a
   roll after seeing it.
 
@@ -337,7 +337,7 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 | 2 (done) | **BFRD skeleton:** `system.yaml`, `spec.yaml`, `LEGAL.md`, and a few hand-made entries for the two proofs in section 3. Fix the licence line in the audit | `Codex.SystemCheck` passes and both proofs hold, or their fixes are in |
 | 3 (done) | **Shared PDF layer** | `degrees --check` finds no difference on both books |
 | 4 (done) | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
-| 5 | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
+| 5 (done) | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
 | 6 | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
 | 7 | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
 | 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
@@ -358,6 +358,23 @@ Left for later steps:
 - Stat blocks print no proficiency bonus, yet the table card shows +2 for every creature.
 - The fighter's heroic boon is text, not a choice.
 - The spell card says "Level 3" where the document says "3rd circle".
+
+**Result (step 5).** A failed attack or save gives Luck once per turn, 5 resets on a d4, and Touch of Luck and the two Fortitude
+talents change that. Luck is added to a roll point by point, or 3 of it rolls again. All of it can be undone.
+
+- *G1:* the `rolled` event has `kind`, `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` and `changedThisTurn`. It is
+  not raised for a secret roll or one that was not graded. What it changed is kept on the roll, so a spend on that roll takes it
+  back first: the Luck a miss gave cannot pay for undoing that miss. *Once per turn* needs no marker, because it is worked out
+  from the rolls of the turn. Without an encounter there are no turns, so every failure counts.
+- *G2:* `rollSpends:` replaced `rerolls:`, and Four Degrees' hero points use it.
+- *Scripts* can read `sheet.features`, the ids of the entries whose features the sheet has.
+- *Creatures* are a sheet kind of their own, because a sheet with no kind counts as a character and would have gained Luck.
+
+Left out:
+- A roll made with advantage cannot be rolled again with Luck, because the app does not know which die would be rolled again. Luck
+  can still be added to it.
+- Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
+- srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a

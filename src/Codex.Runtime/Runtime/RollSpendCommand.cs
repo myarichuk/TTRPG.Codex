@@ -5,23 +5,26 @@ using Codex.Rules;
 
 namespace Codex.Runtime;
 
-/// <summary>What the system's <c>rerolls</c> offer on a roll: which rolls can be made again, and what the actor holds to pay with. Pure, so the table pages and the
+/// <summary>What the system's <c>rollSpends</c> offer on a roll: which rolls can be made again or added to, and what the actor holds to pay with. Pure, so the table pages and the
 /// command agree.</summary>
-public static class Rerolls
+public static class RollSpends
 {
     /// <summary>Whether a named roll can be made again by itself: it only rolls, with no follow-up roll or intents (<c>then</c>) and no group of participants, since
     /// what the first roll applied would otherwise stand beside the second.</summary>
     public static bool CanReplay(SystemDefinition? system, string definition) =>
         system?.Rolls.FirstOrDefault(r => r.Key == definition) is { } roll && roll.Then.Count == 0 && roll.Participants == null;
 
-    /// <summary>The system's rerolls that apply to this roll: none unless it was made for an actor with a check die, carries what it takes to make it again
-    /// (<see cref="RollLogEntry.Replay"/>), has not been rerolled and is not itself a reroll.</summary>
-    public static IReadOnlyList<SystemRerollDefinition> Offered(SystemDefinition? system, RollLogEntry entry, IReadOnlyDictionary<string, object>? actorSheet = null)
+    /// <summary>The system's spends that apply to this roll: none unless it was made for an actor with a check die, carries what it takes to make it again
+    /// (<see cref="RollLogEntry.Replay"/>) and has not been made again. One that makes it again is not offered on a second roll, nor once something was added to the roll
+    /// (which would be lost); one that adds is not offered on a named roll, whose outcome only that roll can work out. A fixed amount is added once, a picked one as often as
+    /// the actor can pay.</summary>
+    public static IReadOnlyList<RollSpendDefinition> Offered(SystemDefinition? system, RollLogEntry entry, IReadOnlyDictionary<string, object>? actorSheet = null)
     {
-        if (system == null || system.Rerolls.Count == 0 || entry.ActorId == null || entry.Replay is not { } replay) return Array.Empty<SystemRerollDefinition>();
-        if (entry.RerolledBy != null || entry.RerollOf != null) return Array.Empty<SystemRerollDefinition>();
-        // A roll already made twice and kept (advantage-style: some dice were dropped) is a fortune effect itself, and cannot take another.
-        if (entry.Dropped.Count > 0) return Array.Empty<SystemRerollDefinition>();
+        if (system == null || system.RollSpends.Count == 0 || entry.ActorId == null || entry.Replay is not { } replay) return Array.Empty<RollSpendDefinition>();
+        if (entry.RerolledBy != null) return Array.Empty<RollSpendDefinition>();
+        // A roll already made twice and kept (advantage-style: some dice were dropped) is a fortune effect itself, and cannot be made again; it can be added to.
+        var again = entry.RerollOf == null && entry.Dropped.Count == 0 && entry.Added == 0;
+        bool Fits(RollSpendDefinition r) => r.Adds ? replay.Kind != RollReplay.OfDefinition && (entry.Added == 0 || r.Spend?.Asks == true) : again;
         var hasCheckDie = replay.Kind switch
         {
             RollReplay.OfDefinition => CanReplay(system, replay.RollKey ?? string.Empty)
@@ -29,11 +32,11 @@ public static class Rerolls
             RollReplay.OfExpression or RollReplay.OfCheck => entry.CheckDieIndex != null,
             _ => false
         };
-        if (!hasCheckDie) return Array.Empty<SystemRerollDefinition>();
+        if (!hasCheckDie) return Array.Empty<RollSpendDefinition>();
         // Only what the actor's kind of sheet has to pay with: a monster has no hero points.
         // A pool the kind borrows through a link (a companion's owner's hero points) counts, once the sheet names who it is borrowed from.
         var tracks = actorSheet == null ? null : SheetLayout.KindOf(system, actorSheet)?.Tracks.Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
-        return system.Rerolls.Where(r => r.Spend != null && (tracks == null || tracks.Contains(r.Spend.Track) || (actorSheet != null && LenderOf(system, actorSheet, r.Spend.Track, entry.ActorId) != null))).ToList();
+        return system.RollSpends.Where(r => r.Spend != null && Fits(r) && (tracks == null || tracks.Contains(r.Spend.Track) || (actorSheet != null && LenderOf(system, actorSheet, r.Spend.Track, entry.ActorId) != null))).ToList();
     }
 
     /// <summary>The actor whose pool pays for <paramref name="track"/> on this sheet when the sheet's kind has no such track but borrows it (<c>borrows</c>): the id its link
@@ -54,7 +57,7 @@ public static class Rerolls
     /// keeps the higher and the first was higher; a reroll that was taken back (the first roll is no longer marked) does not.</summary>
     public static bool Counts(SystemDefinition? system, RollLogEntry entry, Func<string, RollLogEntry?> find)
     {
-        bool KeepsHigher(string? key) => system?.Rerolls.FirstOrDefault(r => r.Key == key)?.KeepsHigher == true;
+        bool KeepsHigher(string? key) => system?.RollSpends.FirstOrDefault(r => r.Key == key)?.KeepsHigher == true;
         if (entry.RerollOf is { } firstId)
         {
             var first = find(firstId);
@@ -73,13 +76,17 @@ public static class Rerolls
     /// <summary>What the sheet holds of a numeric track, laid out as the table has it (<see cref="ActorStateSnapshot.LiveView"/>); 0 when it holds none.</summary>
     public static int Held(IReadOnlyDictionary<string, object> liveSheet, string track) => YamlValues.GetInt(liveSheet, track) ?? 0;
 
-    /// <summary>Whether an actor can pay for the reroll, from the table's snapshot and the actor's stored sheet.</summary>
-    public static bool CanPay(SystemDefinition system, SystemRerollDefinition reroll, ActorStateSnapshot? state, IReadOnlyDictionary<string, object> sheet) =>
-        reroll.Spend is { } spend && Held(state?.LiveView(system, sheet) ?? sheet, spend.Track) >= spend.By;
+    /// <summary>What an actor can pay from <paramref name="track"/> on this roll, from the table's snapshot and the actor's stored sheet: what it holds, without what this very
+    /// roll gave it (<see cref="RollLogEntry.Changed"/>), which goes back when the roll is spent on.</summary>
+    public static int Payable(SystemDefinition system, RollLogEntry entry, string track, ActorStateSnapshot? state, IReadOnlyDictionary<string, object> sheet) =>
+        Payable(entry, track, state?.LiveView(system, sheet) ?? sheet);
+
+    internal static int Payable(RollLogEntry entry, string track, IReadOnlyDictionary<string, object> liveSheet) =>
+        Math.Max(0, Held(liveSheet, track) - (entry.Changed?.GetValueOrDefault(track) ?? 0));
 }
 
 /// <summary>Why a reroll was not made.</summary>
-public enum RerollFailure
+public enum RollSpendFailure
 {
     None,
 
@@ -97,7 +104,8 @@ public enum RerollFailure
 }
 
 /// <summary>
-/// Makes a roll again at the cost the system's <c>rerolls</c> declare (<see cref="SystemRerollDefinition"/>). The cost is taken from the actor's track as any intent takes it
+/// Spends on a roll already made what the system's <c>rollSpends</c> declare (<see cref="RollSpendDefinition"/>): adds to it, or makes it again. What the roll's own <c>rolled</c>
+/// event gave is taken back first, and the event is raised for the new result. The cost is taken from the actor's track as any intent takes it
 /// (so undoing the command gives it back), the roll is made again the way it was made the first time (a dice expression against the same DC, a named roll
 /// with the same inputs, a check), and both entries stay in the roll log: the first is marked <see cref="RollLogEntry.RerolledBy"/>, the new one
 /// <see cref="RollLogEntry.RerollOf"/>. A named roll costs nothing a second time, as what its bonuses spent was paid with the first. Refused, and changing nothing,
@@ -105,7 +113,8 @@ public enum RerollFailure
 /// </summary>
 /// <param name="ActorId">The actor who made the roll.</param>
 /// <param name="AsGm">Whether the one asking is the GM; otherwise only the actor's owner may, and never on a secret roll.</param>
-public sealed record RerollCommand(string ActorId, string EntryId, string RerollKey, string UserId, bool AsGm = false, IDiceSource? Dice = null) : IUndoableCommand
+/// <param name="Amount">How much to pay when the player picks it (<c>by: ask</c>); not read otherwise.</param>
+public sealed record RollSpendCommand(string ActorId, string EntryId, string RerollKey, string UserId, bool AsGm = false, IDiceSource? Dice = null, int? Amount = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds => _lenderId == null ? new[] { ActorId } : new[] { ActorId, _lenderId };
 
@@ -114,8 +123,8 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
     // Whose pool paid, when the actor has none of its own and borrows it through a link (<c>borrows</c>: a companion's owner's hero points); null when it paid itself.
     private string? _lenderId;
 
-    /// <summary>Why nothing was done; <see cref="RerollFailure.None"/> when the roll was made again.</summary>
-    public RerollFailure Failed { get; private set; }
+    /// <summary>Why nothing was done; <see cref="RollSpendFailure.None"/> when the roll was made again.</summary>
+    public RollSpendFailure Failed { get; private set; }
 
     /// <summary>Once applied: the new roll, as logged.</summary>
     public RollLogEntry? Made { get; private set; }
@@ -127,27 +136,30 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
     public SheetRollResult? Rolled { get; private set; }
 
     private RollLogEntry? _old;
-    private SystemRerollDefinition? _reroll;
+    private RollSpendDefinition? _reroll;
     private TableEvents.Outcome _spent = TableEvents.Outcome.None;
+    private int _paid;
+    private int _was;
+    private readonly List<EventMessage> _heard = new();
 
     public void Apply(CampaignRuntime runtime)
     {
         var system = runtime.System;
         _old = runtime.FindRoll(EntryId);
-        _reroll = system?.Rerolls.FirstOrDefault(r => r.Key == RerollKey);
+        _reroll = system?.RollSpends.FirstOrDefault(r => r.Key == RerollKey);
         var doc = runtime.GetActorDocument(ActorId);
-        if (system == null || _old == null || _reroll?.Spend is not { } spend || doc == null || _old.ActorId != ActorId || !Rerolls.Offered(system, _old, doc.Sheet).Contains(_reroll))
+        if (system == null || _old == null || _reroll?.Spend is not { } spend || doc == null || _old.ActorId != ActorId || !RollSpends.Offered(system, _old, doc.Sheet).Contains(_reroll))
         {
-            Failed = RerollFailure.NotOffered;
+            Failed = RollSpendFailure.NotOffered;
             return;
         }
 
         // The pool that pays: the actor's own, or the linked actor's when its kind borrows it. Whoever spends the lender's point must be able to edit the lender too.
-        var lenderId = Rerolls.LenderOf(system, doc.Sheet, spend.Track, ActorId, id => runtime.GetActorDocument(id) is { Retired: false } found ? found.Sheet : null);
-        if (lenderId == null && Rerolls.LenderOf(system, doc.Sheet, spend.Track, ActorId) != null)
+        var lenderId = RollSpends.LenderOf(system, doc.Sheet, spend.Track, ActorId, id => runtime.GetActorDocument(id) is { Retired: false } found ? found.Sheet : null);
+        if (lenderId == null && RollSpends.LenderOf(system, doc.Sheet, spend.Track, ActorId) != null)
         {
             // The link names an actor that is not on the table, or not of the kind the link declares.
-            Failed = RerollFailure.Short;
+            Failed = RollSpendFailure.Short;
             return;
         }
 
@@ -155,42 +167,107 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
         var payer = lenderId == null ? doc : runtime.GetActorDocument(lenderId);
         if (!AsGm && (_old.IsSecret || doc.OwnerUserId != UserId || (lenderId != null && payer?.OwnerUserId != UserId)))
         {
-            Failed = RerollFailure.NotAllowed;
+            Failed = RollSpendFailure.NotAllowed;
             return;
         }
 
         // A lender who is not on the table cannot pay.
-        if (payer == null || runtime.GetEntity(payerId) == null || Rerolls.Held(runtime.LiveSheetOf(payer), spend.Track) < spend.By)
+        _paid = spend.Asks ? Amount ?? 1 : spend.Amount;
+        if (payer == null || runtime.GetEntity(payerId) == null || _paid < 1
+            || (lenderId == null ? RollSpends.Payable(_old, spend.Track, runtime.LiveSheetOf(payer)) : RollSpends.Held(runtime.LiveSheetOf(payer), spend.Track)) < _paid)
         {
-            Failed = RerollFailure.Short;
+            Failed = RollSpendFailure.Short;
             return;
         }
 
         var payerBefore = lenderId == null ? null : runtime.StateOf(payerId);
-        _spent = TableEvents.Spend(runtime, payerId, spend.Track, spend.By);
-        var made = _spent.Failed == null ? Again(runtime, system, doc, _old) : null;
+        var gave = _old.Changed;
+        _heard.AddRange(RolledEvents.TakeBack(runtime, _old));
+        _spent = TableEvents.Spend(runtime, payerId, spend.Track, _paid);
+        _was = _old.Total;
+        bool? passed = null;
+        var made = _spent.Failed != null ? null : _reroll.Adds ? AddTo(runtime, system, doc, _old, out passed) : Again(runtime, system, doc, _old, out passed);
         if (made == null)
         {
             // Nothing was rolled, so nothing is kept: the cost goes back.
-            if (_spent.Failed == null) TableEvents.Spend(runtime, payerId, spend.Track, -spend.By);
+            if (_spent.Failed == null) TableEvents.Spend(runtime, payerId, spend.Track, -_paid);
+            RolledEvents.GiveAgain(runtime, _old, gave);
             _spent = TableEvents.Outcome.None;
-            Failed = RerollFailure.CouldNotRoll;
+            Failed = RollSpendFailure.CouldNotRoll;
             return;
         }
 
         _lenderId = lenderId;
         if (payerBefore != null) runtime.NoteLender(payerId, payerBefore);
 
-        made.RerollOf = _old.Id;
-        made.RerollKey = _reroll.Key;
-        runtime.MarkRerolled(_old, made);
-        runtime.NoteReroll(ActorId, _old);
-        Made = made;
-        Standing = _reroll.KeepsHigher && _old.Total > made.Total ? _old : made;
+        Made = Standing = made;
+        if (!_reroll.Adds)
+        {
+            made.RerollOf = _old.Id;
+            made.RerollKey = _reroll.Key;
+            made.Turn = _old.Turn;
+            _old.RerolledBy = made.Id;
+            runtime.RollChanged(_old);
+            var old = _old;
+            runtime.NoteUndo(() =>
+            {
+                old.RerolledBy = null;
+                runtime.RollChanged(old);
+            });
+            if (_reroll.KeepsHigher && _old.Total > made.Total)
+            {
+                Standing = _old;
+                passed = _old.Replay!.Kind == RollReplay.OfDefinition ? MakeRollCommand.PassedOf(system, _old.Replay.RollKey, _old.Outcome) : Grade(runtime, system, doc, _old);
+            }
+        }
+
+        // The result changed (or the same one stands again): the system hears of the roll that counts.
+        _heard.AddRange(RolledEvents.Raise(runtime, Standing, KindOf(system, _old.Replay!), passed, Dice, _old.Replay!.Dc));
     }
 
-    private RollLogEntry? Again(CampaignRuntime runtime, SystemDefinition system, ActorDocument doc, RollLogEntry old)
+    private static string KindOf(SystemDefinition system, RollReplay replay) => replay.Kind switch
     {
+        RollReplay.OfDefinition => replay.RollKey ?? string.Empty,
+        RollReplay.OfCheck => IsSave(system, replay) ? CheckGrading.Save : CheckGrading.Check,
+        _ => replay.RollKind ?? CheckGrading.Check
+    };
+
+    private static bool IsSave(SystemDefinition system, RollReplay replay) =>
+        ActorChecks.Resolve(system, replay.Check ?? string.Empty, Enum.TryParse<CheckKind>(replay.CheckKind, out var kind) ? kind : null)?.Kind == CheckKind.Save;
+
+    /// <summary>Adds what was paid to the roll and grades it again: the die stays as it fell.</summary>
+    private RollLogEntry AddTo(CampaignRuntime runtime, SystemDefinition system, ActorDocument doc, RollLogEntry old, out bool? passed)
+    {
+        var (total, added, outcome, mark, effect) = (old.Total, old.Added, old.Outcome, old.Mark, old.CriticalEffect);
+        runtime.NoteUndo(() =>
+        {
+            (old.Total, old.Added, old.Outcome, old.Mark, old.CriticalEffect) = (total, added, outcome, mark, effect);
+            runtime.RollChanged(old);
+        });
+        old.Total += _paid;
+        old.Added += _paid;
+        passed = Grade(runtime, system, doc, old);
+        CheckGrading.AttachEffect(old, old.Replay!.CriticalEffect);
+        runtime.RollChanged(old);
+        return old;
+    }
+
+    // Grades a dice expression or a check against the number it was made against, as when it was rolled.
+    private static bool? Grade(CampaignRuntime runtime, SystemDefinition system, ActorDocument doc, RollLogEntry entry)
+    {
+        var replay = entry.Replay!;
+        var sheet = runtime.LiveSheetOf(doc);
+        if (replay.Kind != RollReplay.OfCheck) return CheckGrading.Apply(entry, system, runtime.Resolver, sheet, replay.Dc, replay.RollKind, replay.CriticalFrom);
+        if (replay.Dc is not { } dc) return null;
+        int? natural = entry.CheckDieIndex is { } at && at >= 0 && at < entry.Kept.Count ? entry.Kept[at] : null;
+        var graded = ActorChecks.Grade(system, runtime.Resolver, sheet, entry.Total, natural, dc, KindOf(system, replay));
+        (entry.Outcome, entry.Mark) = (graded.Key, graded.Mark);
+        return graded.Passed;
+    }
+
+    private RollLogEntry? Again(CampaignRuntime runtime, SystemDefinition system, ActorDocument doc, RollLogEntry old, out bool? passed)
+    {
+        passed = null;
         var replay = old.Replay!;
         switch (replay.Kind)
         {
@@ -221,7 +298,8 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                     Nonlethal = old.Nonlethal
                 };
                 // Against the same number as the first roll, so its degree is worked out again.
-                CheckGrading.Apply(entry, system, runtime.Resolver, runtime.LiveSheetOf(doc), replay.Dc);
+                entry.Replay = replay;
+                passed = Grade(runtime, system, doc, entry);
                 // The weapon's effect goes with the new roll if that one is a critical success, whatever the first was.
                 CheckGrading.AttachEffect(entry, replay.CriticalEffect);
                 runtime.RecordRoll(entry);
@@ -240,6 +318,7 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                 Rolled = rolled;
                 var made = MakeRollCommand.EntryOf(runtime, ActorId, UserId, rolled, old.IsSecret);
                 runtime.RecordRoll(made);
+                passed = MakeRollCommand.PassedOf(system, rolled.Definition, rolled.Outcome);
                 return made;
             case RollReplay.OfCheck:
                 var check = runtime.Checks.Make(new CheckRequest
@@ -253,7 +332,10 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                     OptIns = replay.OptIns,
                     Secret = old.IsSecret
                 }, UserId);
-                return check.Failed == CheckFailure.None ? check.Logged : null;
+                if (check.Failed != CheckFailure.None || check.Logged is not { } logged) return null;
+                logged.Replay = replay;
+                passed = check.Outcome?.Passed;
+                return logged;
             default:
                 return null;
         }
@@ -266,20 +348,26 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
         var cost = new EventTerm(EventTerm.SystemKind, _reroll?.Label is { Length: > 0 } label ? label : RerollKey, system?.DisplayValue(_reroll?.Label is { Length: > 0 } l ? l : RerollKey) ?? RerollKey);
         EventMessage message;
         var parts = new List<EventMessage>();
-        if (Failed != RerollFailure.None)
+        if (Failed != RollSpendFailure.None)
         {
-            message = Failed == RerollFailure.Short ? EventMessage.Of("Roll.Reroll.Short", actor, cost) : EventMessage.Of("Roll.Reroll.Refused", actor);
+            message = Failed == RollSpendFailure.Short ? EventMessage.Of("Roll.Reroll.Short", actor, cost) : EventMessage.Of("Roll.Reroll.Refused", actor);
         }
         else if (Made!.IsSecret)
         {
-            message = EventMessage.Of("Roll.Reroll.Secret", actor);
+            message = EventMessage.Of(_reroll!.Adds ? "Roll.Added.Secret" : "Roll.Reroll.Secret", actor);
         }
         else
         {
             var what = _old!.Name ?? _old.Label ?? _old.Expression;
             var named = new EventTerm(EventTerm.SystemKind, what, system?.DisplayValue(what) ?? what);
             // When the point was the lender's (a companion's owner's), the line says whose.
-            if (_lenderId == null)
+            if (_reroll!.Adds)
+            {
+                message = Made.Outcome is { } outcome
+                    ? EventMessage.Of("Roll.AddedDegree", actor, cost, _paid, named, Made.Total, _was, Made.Dc != null ? EventTerm.Degree(outcome) : new EventTerm(EventTerm.SystemKind, outcome, system?.DisplayValue(outcome) ?? outcome))
+                    : EventMessage.Of("Roll.Added", actor, cost, _paid, named, Made.Total, _was);
+            }
+            else if (_lenderId == null)
             {
                 message = EventMessage.Of(_reroll!.KeepsHigher ? "Roll.RerolledHigher" : "Roll.Rerolled", actor, cost, named, Made.Total, _old.Total);
             }
@@ -289,10 +377,10 @@ public sealed record RerollCommand(string ActorId, string EntryId, string Reroll
                 var track = _reroll!.Spend!.Track;
                 var poolLabel = runtime.GetActorDocument(_lenderId) is { } lender && system != null && SheetLayout.KindOf(system, lender.Sheet)?.Tracks.FirstOrDefault(t => t.Key == track)?.Label is { Length: > 0 } named2 ? named2 : track;
                 var pool = new EventTerm(EventTerm.SystemKind, poolLabel, system?.DisplayValue(poolLabel) ?? poolLabel);
-                message = EventMessage.Of(_reroll.KeepsHigher ? "Roll.RerolledHigherFrom" : "Roll.RerolledFrom", actor, cost, named, Made.Total, _old.Total, runtime.ActorTerm(_lenderId), _reroll.Spend.By, pool);
+                message = EventMessage.Of(_reroll.KeepsHigher ? "Roll.RerolledHigherFrom" : "Roll.RerolledFrom", actor, cost, named, Made.Total, _old.Total, runtime.ActorTerm(_lenderId), _paid, pool);
             }
 
-            parts.AddRange(_spent.Messages);
+            parts.AddRange(_spent.Messages.Concat(_heard));
         }
 
         parts.Insert(0, message);

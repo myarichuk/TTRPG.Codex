@@ -89,7 +89,7 @@ public static class SheetLayout
         Widgets = widgets.Select(w => new LayoutWidget { Widget = w }).ToList()
     };
 
-    /// <summary>A kind's every value, then its tracks, lists and keyed lists, in one section. With the system given, a kind that other sheet
+    /// <summary>A kind's every value, then its tracks, lists and keyed lists, in one section. With the system given, the moments it declares come next, and a kind that other sheet
     /// kinds link to (a character with companions) ends with a <c>members</c> widget, so its sheet lists the actors that link to it.</summary>
     public static IReadOnlyList<LayoutSection> Generic(SheetKindDefinition kind, SystemDefinition? system = null)
     {
@@ -114,6 +114,9 @@ public static class SheetLayout
                 Columns = list.ItemFields.Select(f => f.Key).Concat(list.Derive.Keys.Where(k => k == "value")).ToList()
             });
         }
+
+        // The page leaves it out where no moment does anything to this sheet.
+        if (system is { Moments.Count: > 0 } && widgets.Count > 0) widgets.Add(new LayoutWidget { Widget = "moments" });
 
         if (system != null && system.SheetKinds.Any(k => k.Links.Any(l => string.Equals(l.Kind, kind.Kind, StringComparison.OrdinalIgnoreCase))))
         {

@@ -59,6 +59,7 @@
   <data name="Actor.Dice.Plus" xml:space="preserve"><value>plus {0}</value></data>
   <data name="Actor.Dice.Minus" xml:space="preserve"><value>minus {0}</value></data>
   <data name="Actor.Dice.Total" xml:space="preserve"><value>Total {0}</value></data>
+  <data name="Actor.Dice.Added" xml:space="preserve"><value>+ {0} spent</value></data>
   <data name="Actor.Skills.SpellSaveDc" xml:space="preserve"><value>Spell save DC</value></data>
   <data name="Actor.Skills.SpellSaveDcFor" xml:space="preserve"><value>Spell save DC ({0})</value></data>
   <data name="Actor.Skills.SpellAttackBonus" xml:space="preserve"><value>Spell attack bonus</value></data>

@@ -128,7 +128,7 @@ fieldRoles:
 
 sheetRules:
   enforcement: strict
-  kinds: [character]
+  kinds: [character, creature]
   attributes:
     # The document's third method, rolled scores, is the manual one: the GM enters them. The +2 and +1 that go with rolled scores only are
     # not modelled yet (docs/BFRD_IMPORT_PLAN.md, G4); point buy and the array have no bonus.
@@ -347,20 +347,55 @@ sheetRules:
 modifierTypes:
   types: { base: max, highest: max, lowest: min }
 
-# The play-time half. Luck: at most 5, none at the start. Gaining it on a failed attack or save and spending it on a roll already made come with
-# docs/BFRD_IMPORT_PLAN.md, G1 and G2; until then the player ticks the boxes.
+# The play-time half. Luck: at most 5, none at the start. A failed attack or save gives it (rules.js); rollSpends below spends it.
+# Creatures are a kind of their own because they have no Luck.
 sheetKinds:
   - kind: character
     label: Character
     role: player
     tracks:
       - { key: luck, label: Luck, max: 5, display: boxes }
+  - kind: creature
+    label: Creature
+    role: creature
 
 dice:
   initiative: 1d20
   check: 1d20
+  checkRoll: check
   initiativeBonus: initiative
   initiativeTieBreak: dex
+
+# A check against a number (Determining Success or Failure). Only an attack hits on a 20 and misses on a 1 whatever the total; a feature's critical
+# range (19 or 20) still has to hit.
+rolls:
+  - key: check
+    label: Check
+    dice: 1d20
+    add: ["bonus"]
+    inputs:
+      - { key: bonus, label: Bonus }
+      - { key: target, from: gm, label: DC }
+      - { key: kind, default: check }
+      - { key: criticalFrom, default: 20 }
+    outcomes:
+      - { name: criticalSuccess, when: "kind == 'attack' && (natural == 20 || natural >= criticalFrom && total >= target)", mark: critical }
+      - { name: criticalFailure, when: "kind == 'attack' && natural == 1", mark: fumble }
+      - { name: success, when: "total >= target" }
+      - { name: failure }
+
+# Spending Luck: 1 for 1 on a check already made, or 3 to roll its die again. What a failed roll gave cannot be spent on that roll.
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+
+moments:
+  - { key: gainLuck, label: Gain Luck, scope: actor, note: "For a failed attack or save rolled without a number, or a reward from the GM" }
+
+events:
+  rolled: { script: rules.js#onRolled }
+  turnStart: { script: rules.js#onTurnStart }
+  gainLuck: { script: rules.js#onGainLuck }
 
 vitals:
   temporaryResource: TempHP

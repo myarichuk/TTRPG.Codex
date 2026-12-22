@@ -76,6 +76,7 @@ public sealed class SheetModel
 
     private readonly SystemDefinition _system;
     private readonly IEntryResolver _resolver;
+    internal IEntryResolver Resolver => _resolver;
     private readonly IReadOnlyDictionary<string, object> _sheet;
     private readonly SheetFormulas _formulas;
     private readonly bool _checkPrerequisites;

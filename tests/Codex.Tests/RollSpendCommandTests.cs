@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// <summary>The generic reroll at the table, on an invented system (a luck track and three kinds of roll): each kind of roll made again with seeded dice,
 /// what is kept, what is refused, and undo.</summary>
 [Collection("RavenDb")]
-public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
+public class RollSpendCommandTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;
     private readonly ActorRepository _actors;
@@ -25,7 +25,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         id: reroll-table
         name: Reroll table
         dice: { check: 1d20, checkRoll: degreeCheck }
-        rerolls:
+        rollSpends:
           - { key: lucky, label: Lucky reroll, spend: { track: luck, by: 1 }, keep: {{keep}} }
         sheetKinds:
           - kind: hero
@@ -55,7 +55,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
             then: [{ intents: [{ adjust: { track: luck, by: -1 } }] }]
         """);
 
-    public RerollCommandTests(RavenDbFixture fixture)
+    public RollSpendCommandTests(RavenDbFixture fixture)
     {
         _dbService = fixture.Open("Reroll_" + Guid.NewGuid());
         _actors = new ActorRepository(_dbService);
@@ -115,17 +115,18 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var first = Assert.Single(runtime.Snapshot.RollLog);
         Assert.Equal("failure", first.Outcome);
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(1, Luck(runtime, hero.Id));
         Assert.Equal(2, runtime.Snapshot.RollLog.Count);
         var again = command.Made!;
         Assert.Equal((24, "success", 15, first.Id, "lucky"), (again.Total, again.Outcome, again.Dc, again.RerollOf, again.RerollKey));
         Assert.Equal(again.Id, first.RerolledBy);
         Assert.Same(again, command.Standing);
-        Assert.Null(again.Replay);
+        // It can be added to, where the system lets a pool do that, but not made a third time.
+        Assert.Empty(RollSpends.Offered(Invented(), again));
         var log = await LogAsync(session);
         Assert.Contains(log, l => l.Contains("Vex used Lucky reroll on Strike: 24, was 9.") && l.Contains("Vex: luck 2 → 1."));
         // The first roll's mark reaches the stored log too.
@@ -147,7 +148,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "player-1", false, "Strike", Dc: 15));
         var first = runtime.Snapshot.RollLog[0];
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
 
         Assert.Equal(8, command.Made!.Total);
@@ -163,7 +164,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var (runtime, _, hero) = await TableAsync(Invented(), 2, 16, 3);
         await using var _ = runtime;
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "player-1", false, "Strike", Dc: 15));
-        var command = new RerollCommand(hero.Id, runtime.Snapshot.RollLog[0].Id, "lucky", "player-1");
+        var command = new RollSpendCommand(hero.Id, runtime.Snapshot.RollLog[0].Id, "lucky", "player-1");
 
         await runtime.EnqueueAsync(command);
 
@@ -181,10 +182,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var first = runtime.Snapshot.RollLog[0];
         Assert.Equal(("failure", 8), (first.Outcome, first.Total));
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 18 }));
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 18 }));
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(("success", 21, first.Id), (command.Made!.Outcome, command.Made.Total, command.Made.RerollOf));
         Assert.Equal(1, Luck(runtime, hero.Id));
     }
@@ -199,10 +200,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var first = runtime.Snapshot.RollLog[0];
         Assert.Equal("failure", first.Outcome);
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal((18, "success"), (command.Made!.Total, command.Made.Outcome));
         Assert.Equal(0, Luck(runtime, hero.Id));
     }
@@ -214,18 +215,18 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         await using var _ = runtime;
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "player-1", false, "Strike", Dc: 15));
         var first = runtime.Snapshot.RollLog[0];
-        var second = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var second = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(second);
         var system = runtime.System;
 
-        Assert.Empty(Rerolls.Offered(system, first));
-        Assert.Empty(Rerolls.Offered(system, second.Made!));
-        var again = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
-        var ofReroll = new RerollCommand(hero.Id, second.Made!.Id, "lucky", "player-1");
+        Assert.Empty(RollSpends.Offered(system, first));
+        Assert.Empty(RollSpends.Offered(system, second.Made!));
+        var again = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
+        var ofReroll = new RollSpendCommand(hero.Id, second.Made!.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(again);
         await runtime.EnqueueAsync(ofReroll);
 
-        Assert.Equal((RerollFailure.NotOffered, RerollFailure.NotOffered), (again.Failed, ofReroll.Failed));
+        Assert.Equal((RollSpendFailure.NotOffered, RollSpendFailure.NotOffered), (again.Failed, ofReroll.Failed));
         Assert.Equal(2, runtime.Snapshot.RollLog.Count);
         Assert.Equal(2, Luck(runtime, hero.Id));
     }
@@ -238,10 +239,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "player-1", false, "Strike", Dc: 15));
         var first = runtime.Snapshot.RollLog[0];
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.Short, command.Failed);
+        Assert.Equal(RollSpendFailure.Short, command.Failed);
         Assert.Null(command.Made);
         Assert.Null(first.RerolledBy);
         Assert.Single(runtime.Snapshot.RollLog);
@@ -259,11 +260,11 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var older = new RollLogEntry { ActorId = hero.Id, Expression = "1d20+5", CheckDieIndex = 0 };
 
         Assert.Null(costly.Replay);
-        Assert.Empty(Rerolls.Offered(runtime.System, costly));
-        Assert.Empty(Rerolls.Offered(runtime.System, older));
-        var command = new RerollCommand(hero.Id, costly.Id, "lucky", "player-1");
+        Assert.Empty(RollSpends.Offered(runtime.System, costly));
+        Assert.Empty(RollSpends.Offered(runtime.System, older));
+        var command = new RollSpendCommand(hero.Id, costly.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
-        Assert.Equal(RerollFailure.NotOffered, command.Failed);
+        Assert.Equal(RollSpendFailure.NotOffered, command.Failed);
     }
 
     [Fact]
@@ -273,9 +274,9 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var damage = new RollLogEntry { ActorId = "a", Expression = "2d6+3", Replay = new RollReplay { Kind = RollReplay.OfExpression } };
         var check = new RollLogEntry { ActorId = "a", Expression = "1d20+3", CheckDieIndex = 0, Replay = new RollReplay { Kind = RollReplay.OfExpression } };
 
-        Assert.Empty(Rerolls.Offered(system, damage));
-        Assert.Single(Rerolls.Offered(system, check));
-        Assert.Empty(Rerolls.Offered(Invented().Also(s => s.Rerolls.Clear()), check));
+        Assert.Empty(RollSpends.Offered(system, damage));
+        Assert.Single(RollSpends.Offered(system, check));
+        Assert.Empty(RollSpends.Offered(Invented().Also(s => s.RollSpends.Clear()), check));
     }
 
     [Fact]
@@ -288,14 +289,14 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var secret = runtime.Snapshot.RollLog[0];
         var open = runtime.Snapshot.RollLog[1];
 
-        var byOwnerOnSecret = new RerollCommand(hero.Id, secret.Id, "lucky", "player-1");
-        var byStranger = new RerollCommand(hero.Id, open.Id, "lucky", "player-2");
-        var byGm = new RerollCommand(hero.Id, secret.Id, "lucky", "dm", AsGm: true);
+        var byOwnerOnSecret = new RollSpendCommand(hero.Id, secret.Id, "lucky", "player-1");
+        var byStranger = new RollSpendCommand(hero.Id, open.Id, "lucky", "player-2");
+        var byGm = new RollSpendCommand(hero.Id, secret.Id, "lucky", "dm", AsGm: true);
         await runtime.EnqueueAsync(byOwnerOnSecret);
         await runtime.EnqueueAsync(byStranger);
         await runtime.EnqueueAsync(byGm);
 
-        Assert.Equal((RerollFailure.NotAllowed, RerollFailure.NotAllowed, RerollFailure.None), (byOwnerOnSecret.Failed, byStranger.Failed, byGm.Failed));
+        Assert.Equal((RollSpendFailure.NotAllowed, RollSpendFailure.NotAllowed, RollSpendFailure.None), (byOwnerOnSecret.Failed, byStranger.Failed, byGm.Failed));
         Assert.True(byGm.Made!.IsSecret);
         Assert.Equal(2, Luck(runtime, hero.Id));
     }
@@ -307,7 +308,7 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         await using var _ = runtime;
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "player-1", false, "Strike", Dc: 15));
         var first = runtime.Snapshot.RollLog[0];
-        await runtime.EnqueueAsync(new RerollCommand(hero.Id, first.Id, "lucky", "player-1"));
+        await runtime.EnqueueAsync(new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1"));
         Assert.Equal(1, Luck(runtime, hero.Id));
 
         await runtime.EnqueueAsync(new UndoLastChangeCommand(hero.Id));
@@ -319,9 +320,9 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         // The first roll can be rerolled again, and the stored log says so too.
         Assert.Null(first.RerolledBy);
         Assert.Null((await _sessions.GetAsync(session.Id))!.RollLog.Single(r => r.Id == first.Id).RerolledBy);
-        var again = new RerollCommand(hero.Id, first.Id, "lucky", "player-1");
+        var again = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(again);
-        Assert.Equal(RerollFailure.None, again.Failed);
+        Assert.Equal(RollSpendFailure.None, again.Failed);
         Assert.Equal(3, runtime.Snapshot.RollLog.Count);
     }
 
@@ -333,10 +334,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var kept = new RollLogEntry { ActorId = hero.Id, Expression = "2d20kh1+5", CheckDieIndex = 0, Kept = { 15 }, Dropped = { 3 }, Replay = new RollReplay { Kind = RollReplay.OfExpression } };
         runtime.RecordRoll(kept);
 
-        Assert.Empty(Rerolls.Offered(runtime.System, kept, runtime.GetActorDocument(hero.Id)!.Sheet));
-        var command = new RerollCommand(hero.Id, kept.Id, "lucky", "player-1");
+        Assert.Empty(RollSpends.Offered(runtime.System, kept, runtime.GetActorDocument(hero.Id)!.Sheet));
+        var command = new RollSpendCommand(hero.Id, kept.Id, "lucky", "player-1");
         await runtime.EnqueueAsync(command);
-        Assert.Equal(RerollFailure.NotOffered, command.Failed);
+        Assert.Equal(RollSpendFailure.NotOffered, command.Failed);
     }
 
     [Fact]
@@ -348,11 +349,11 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+5", hero.Id, "dm", false, "Strike", Dc: 15));
         var entry = runtime.Snapshot.RollLog[0];
 
-        Assert.Empty(Rerolls.Offered(runtime.System, entry, runtime.GetActorDocument(hero.Id)!.Sheet));
-        Assert.Single(Rerolls.Offered(runtime.System, entry, new Dictionary<string, object> { ["kind"] = "hero" }));
-        var command = new RerollCommand(hero.Id, entry.Id, "lucky", "dm", AsGm: true);
+        Assert.Empty(RollSpends.Offered(runtime.System, entry, runtime.GetActorDocument(hero.Id)!.Sheet));
+        Assert.Single(RollSpends.Offered(runtime.System, entry, new Dictionary<string, object> { ["kind"] = "hero" }));
+        var command = new RollSpendCommand(hero.Id, entry.Id, "lucky", "dm", AsGm: true);
         await runtime.EnqueueAsync(command);
-        Assert.Equal(RerollFailure.NotOffered, command.Failed);
+        Assert.Equal(RollSpendFailure.NotOffered, command.Failed);
     }
 
     [Fact]
@@ -366,10 +367,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(5, first.Total);
         Assert.Equal(0, runtime.GetEntity(hero.Id)!.Value.Get<ResourcePoolComponent>().Get("uses_charm"));
 
-        var command = new RerollCommand(hero.Id, first.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 10 }));
+        var command = new RollSpendCommand(hero.Id, first.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 10 }));
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(11, command.Made!.Total);
         Assert.Equal(0, runtime.GetEntity(hero.Id)!.Value.Get<ResourcePoolComponent>().Get("uses_charm"));
         Assert.Equal(1, Luck(runtime, hero.Id));
@@ -384,10 +385,10 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var broken = new RollLogEntry { ActorId = hero.Id, Expression = "degreeCheck", Replay = new RollReplay { Kind = RollReplay.OfDefinition, RollKey = "degreeCheck" } };
         runtime.RecordRoll(broken);
 
-        var command = new RerollCommand(hero.Id, broken.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 10 }));
+        var command = new RollSpendCommand(hero.Id, broken.Id, "lucky", "player-1", Dice: new SequenceDiceSource(new[] { 10 }));
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.CouldNotRoll, command.Failed);
+        Assert.Equal(RollSpendFailure.CouldNotRoll, command.Failed);
         Assert.Null(command.Made);
         Assert.Null(broken.RerolledBy);
         Assert.Single(runtime.Snapshot.RollLog);
@@ -405,14 +406,14 @@ public class RerollCommandTests : IClassFixture<RavenDbFixture>, IDisposable
         var second = new RollLogEntry { Id = "b", Total = 8, RerollOf = "a", RerollKey = "lucky" };
         RollLogEntry? Find(string id) => id == "a" ? first : id == "b" ? second : null;
 
-        Assert.True(Rerolls.Counts(higher, first, Find));
-        Assert.False(Rerolls.Counts(higher, second, Find));
-        Assert.False(Rerolls.Counts(Invented(), first, Find));
-        Assert.True(Rerolls.Counts(Invented(), second, Find));
+        Assert.True(RollSpends.Counts(higher, first, Find));
+        Assert.False(RollSpends.Counts(higher, second, Find));
+        Assert.False(RollSpends.Counts(Invented(), first, Find));
+        Assert.True(RollSpends.Counts(Invented(), second, Find));
         // Taken back: the first roll is no longer marked, so it counts again and the second does not.
         first.RerolledBy = null;
-        Assert.True(Rerolls.Counts(Invented(), first, Find));
-        Assert.False(Rerolls.Counts(Invented(), second, Find));
+        Assert.True(RollSpends.Counts(Invented(), first, Find));
+        Assert.False(RollSpends.Counts(Invented(), second, Find));
     }
 }
 
