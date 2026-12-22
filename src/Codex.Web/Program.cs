@@ -228,7 +228,7 @@ builder.Services.AddSingleton<IContentPackLoader, YamlContentPackLoader>();
 builder.Services.AddSingleton<PluginLoader>();
 builder.Services.AddSingleton(sp => new SystemInstaller(sp.GetRequiredService<PluginLoader>(), sp.GetRequiredService<ICampaignRepository>(),
     builder.Configuration, sp.GetRequiredService<ILogger<SystemInstaller>>(),
-    SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath)));
+    SystemInstaller.ResolveRoot(builder.Configuration, dataFolders, builder.Environment.ContentRootPath), sp.GetRequiredService<IUserRepository>()));
 builder.Services.AddSingleton<ContentPackExporter>();
 // It holds the (scoped) access resolver through a scope of its own, as BookGate's callers do: who holds a condition is asked of the campaign's owner, as its GM.
 builder.Services.AddSingleton(sp => new CampaignConditionsService(sp.GetRequiredService<ISystemCatalog>(), sp.GetRequiredService<IHomebrewRepository>(),

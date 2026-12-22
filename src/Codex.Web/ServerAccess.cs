@@ -54,6 +54,11 @@ public static class ServerAccess
         return roles.SetEquals(user.Roles) && principal.FindFirst(ClaimTypes.Name)?.Value == user.Username;
     }
 
+    /// <summary>Whether the stored account runs the server now. Asked at the point of an admin's action: an open page keeps the roles
+    /// it started with until it is next revalidated.</summary>
+    public static async Task<bool> IsAdminAsync(IUserRepository users, string? userId) =>
+        userId != null && await users.GetUserByIdAsync(userId) is { Status: AccountStatus.Approved } user && user.Roles.Contains(UserRoles.ServerAdmin);
+
     /// <summary>Whether the first-time setup may run for this visitor: nobody has an account yet, the server is not open to the
     /// internet, and the visitor is on this computer (the rule the first admin seat already follows).</summary>
     public static async Task<bool> MaySetUpAsync(IUserRepository users, bool exposed, System.Net.IPAddress? client) =>

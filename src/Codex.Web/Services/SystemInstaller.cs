@@ -61,15 +61,17 @@ public sealed class SystemInstaller
     private readonly ICampaignRepository _campaigns;
     private readonly IConfiguration _configuration;
     private readonly ILogger<SystemInstaller> _logger;
+    private readonly IUserRepository? _users;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ConcurrentDictionary<string, (SystemInstallPlan Plan, string UserId, DateTime Expires)> _plans = new(StringComparer.Ordinal);
 
-    public SystemInstaller(PluginLoader loader, ICampaignRepository campaigns, IConfiguration configuration, ILogger<SystemInstaller> logger, string root)
+    public SystemInstaller(PluginLoader loader, ICampaignRepository campaigns, IConfiguration configuration, ILogger<SystemInstaller> logger, string root, IUserRepository? users = null)
     {
         _loader = loader;
         _campaigns = campaigns;
         _configuration = configuration;
         _logger = logger;
+        _users = users;
         Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
     }
 
@@ -99,13 +101,23 @@ public sealed class SystemInstaller
 
     public bool MayReload(ClaimsPrincipal user) => user.IsInRole(ExposurePolicy.ServerAdminRole);
 
+    // The rights of the account as stored, not as the open page that asks remembers them: every change is checked with this.
+    // Without a user store (tests of the install itself) there is only the principal to go by.
+    private async Task<ClaimsPrincipal> AsStoredAsync(ClaimsPrincipal user)
+    {
+        if (_users == null) return user;
+        return UserId(user) is { } id && await _users.GetUserByIdAsync(id) is { Status: AccountStatus.Approved } account
+            ? UserPrincipal.For(account)
+            : new ClaimsPrincipal(new ClaimsIdentity());
+    }
+
     /// <summary>Whether the loaded system came from <see cref="Root"/>, so the app may replace or remove it.</summary>
     public bool IsInstalled(string systemId) => _loader.GetSource(systemId) is { } source && IsUnderRoot(source);
 
     /// <summary>Unpacks and checks an upload, for the page to show before anything is installed.</summary>
     public async Task<SystemInstallPlan?> CheckAsync(Stream zip, ClaimsPrincipal user)
     {
-        if (!MayInstall(user) || UserId(user) is not { } userId) return null;
+        if (!MayInstall(await AsStoredAsync(user)) || UserId(user) is not { } userId) return null;
         Expire();
         var token = Guid.NewGuid().ToString("N");
         var staging = Path.Combine(Root, StagingFolder, token);
@@ -135,7 +147,7 @@ public sealed class SystemInstaller
     /// <summary>Installs a checked upload that the same person sent, replacing what is installed under its id.</summary>
     public async Task<SystemInstallResult> InstallAsync(string token, ClaimsPrincipal user)
     {
-        if (!MayInstall(user)) return SystemInstallResult.Fail("You may not install systems on this server.");
+        if (!MayInstall(await AsStoredAsync(user))) return SystemInstallResult.Fail("You may not install systems on this server.");
         if (!_plans.TryRemove(token, out var held) || held.UserId != UserId(user) || held.Expires < DateTime.UtcNow)
         {
             return SystemInstallResult.Fail("That upload has expired. Choose the file again.");
@@ -198,7 +210,7 @@ public sealed class SystemInstaller
     /// until it ends.</summary>
     public async Task<SystemInstallResult> RemoveAsync(string systemId, ClaimsPrincipal user)
     {
-        if (!MayInstall(user)) return SystemInstallResult.Fail("You may not remove systems on this server.");
+        if (!MayInstall(await AsStoredAsync(user))) return SystemInstallResult.Fail("You may not remove systems on this server.");
         await _gate.WaitAsync();
         try
         {
@@ -228,7 +240,7 @@ public sealed class SystemInstaller
     /// <summary>Reads every content root again: for a system the admin changed on the server's disk (a DLL replaced by hand).</summary>
     public async Task<SystemInstallResult> ReloadAsync(ClaimsPrincipal user)
     {
-        if (!MayReload(user)) return SystemInstallResult.Fail("Only the server's admin reloads its systems.");
+        if (!MayReload(await AsStoredAsync(user))) return SystemInstallResult.Fail("Only the server's admin reloads its systems.");
         await _gate.WaitAsync();
         try
         {
@@ -255,7 +267,7 @@ public sealed class SystemInstaller
     /// with no restart. The admin's alone, like any reload.</summary>
     public async Task<SystemInstallResult> ApplyScriptsSettingAsync(ServerSettingsDocument settings, ClaimsPrincipal user)
     {
-        if (!MayReload(user)) return SystemInstallResult.Fail("Only the server's admin changes whether systems run their scripts.");
+        if (!MayReload(await AsStoredAsync(user))) return SystemInstallResult.Fail("Only the server's admin changes whether systems run their scripts.");
         var on = ScriptsOn(_configuration, settings);
         // Under the gate with installs, removals and reloads, so none of them reads the flag half way through a load, and two saves cannot race.
         await _gate.WaitAsync();

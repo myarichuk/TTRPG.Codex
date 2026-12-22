@@ -7,6 +7,7 @@
 @inject NavigationManager Nav
 @inject IConfiguration Configuration
 @inject AuthenticationStateProvider Auth
+@inject IUserRepository Users
 
 @* The first-time setup after the admin's account (docs/SERVER_ACCESS_AND_VAULT.md 2): one choice a step, each already set to the safe
    default the account was made with. Leaving halfway keeps those; "Skip" finishes with them. *@
@@ -109,6 +110,14 @@
         error = null;
         try
         {
+            // The page's [Authorize] was for when it opened: the actor's role is asked again before anything changes.
+            var me = (await Auth.GetAuthenticationStateAsync()).User;
+            if (!await ServerAccess.IsAdminAsync(Users, me.FindFirst(ClaimTypes.NameIdentifier)?.Value))
+            {
+                Nav.NavigateTo("/", forceLoad: true);
+                return false;
+            }
+
             var chosen = value;
             var stored = await Settings.UpdateAsync(s =>
             {
@@ -121,7 +130,6 @@
             });
             if (SettingsChange.Describe(saved, stored) is { } change)
             {
-                var me = (await Auth.GetAuthenticationStateAsync()).User;
                 await Settings.LogAsync(new AdminLogDocument
                 {
                     ByUserId = me.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
