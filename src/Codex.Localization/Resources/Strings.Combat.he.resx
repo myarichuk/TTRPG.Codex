@@ -237,6 +237,7 @@
   <data name="Combat.TableEndedKept" xml:space="preserve"><value>השולחן הסתיים. הקרב נשמר לפעם הבאה שהשולחן יופעל.</value></data>
   <data name="Combat.TableClosed" xml:space="preserve"><value>השולחן נסגר. הפעילו או הצטרפו אליו שוב כדי להמשיך.</value></data>
   <data name="Combat.CommandFailed" xml:space="preserve"><value>הפעולה לא בוצעה. נסו שוב; אם זה חוזר, טענו את הדף מחדש.</value></data>
+  <data name="Combat.NotSavedYet" xml:space="preserve"><value>הפעולה בוצעה בשולחן, אך עדיין לא נשמרה. היא תישמר עם השינוי הבא; אל תזינו אותה שוב.</value></data>
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>לסיים את מפגש הקרב?</value></data>
   <data name="Combat.EndEncounterText" xml:space="preserve"><value>סדר היוזמה מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
   <data name="Combat.DmOnlyCreatures" xml:space="preserve"><value>רק שליט המבוך יכול להוסיף יצורים.</value></data>
@@ -343,6 +344,7 @@
   <data name="Combat.StartEncounter" xml:space="preserve"><value>התחלת מפגש קרב</value></data>
   <data name="Combat.NoEncounterHint" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי להטיל יוזמה; הכרטיסים למטה פועלים בכל מקרה.</value></data>
   <data name="Combat.Card.Heading" xml:space="preserve"><value>דמויות ויצורים</value></data>
+  <data name="Combat.Card.OwnHeading" xml:space="preserve"><value>הדמויות שלכם</value></data>
   <data name="Combat.Card.Show" xml:space="preserve"><value>הצגת פרטים נוספים: {0}</value></data>
   <data name="Combat.Card.Hide" xml:space="preserve"><value>הסתרת פרטים: {0}</value></data>
   <data name="Combat.Card.Equipped" xml:space="preserve"><value>בשימוש:</value></data>

@@ -1,6 +1,6 @@
 using Codex.Runtime;
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Codex.Persistence;
 
@@ -50,38 +50,79 @@ public static class InviteCodes
 
 /// <summary>
 /// Failed guesses per key in a sliding window: at <c>max</c> failures within <c>window</c>, <see cref="Allows"/> is false
-/// until the oldest ages out. In memory, so a restart forgets; that is a few more guesses, not a way round it.
+/// until the oldest ages out. In memory, so a restart forgets; that is a few more guesses, not a way round it. Keys can come
+/// from anonymous visitors, so at most <see cref="MaxKeys"/> are kept: a key goes when its failures age out, and over the
+/// cap the ones with the fewest and oldest failures go first. Forgetting a key only allows more guesses, never fewer.
 /// </summary>
 public class RecentFailures(int max, TimeSpan window, TimeProvider? clock = null)
 {
+    public const int MaxKeys = 10_000;
+
     private readonly TimeProvider clock = clock ?? TimeProvider.System;
-    private readonly ConcurrentDictionary<string, Queue<DateTime>> failures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Queue<DateTime>> failures = new(StringComparer.Ordinal);
+    private DateTime swept;
 
     public DateTime Now => clock.GetUtcNow().UtcDateTime;
 
     public bool Allows(string key)
     {
-        if (!failures.TryGetValue(key, out var queue)) return true;
-        lock (queue)
+        lock (failures)
         {
+            if (!failures.TryGetValue(key, out var queue)) return true;
             Prune(queue);
+            if (queue.Count == 0) failures.Remove(key);
             return queue.Count < max;
         }
     }
 
     public void Failed(string key)
     {
-        var queue = failures.GetOrAdd(key, _ => new Queue<DateTime>());
-        lock (queue)
+        lock (failures)
         {
+            if (Now - swept >= window) Sweep();
+            if (!failures.TryGetValue(key, out var queue))
+            {
+                if (failures.Count >= MaxKeys) MakeRoom();
+                failures[key] = queue = new Queue<DateTime>();
+            }
+
             Prune(queue);
             queue.Enqueue(Now);
+        }
+    }
+
+    public void Clear(string key)
+    {
+        lock (failures)
+        {
+            failures.Remove(key);
         }
     }
 
     private void Prune(Queue<DateTime> queue)
     {
         while (queue.Count > 0 && Now - queue.Peek() >= window) queue.Dequeue();
+    }
+
+    private void Sweep()
+    {
+        swept = Now;
+        foreach (var (key, queue) in failures)
+        {
+            Prune(queue);
+            if (queue.Count == 0) failures.Remove(key);
+        }
+    }
+
+    // A tenth at a time, so a flood of new keys does not pay for a sort on every one.
+    private void MakeRoom()
+    {
+        Sweep();
+        if (failures.Count < MaxKeys) return;
+        foreach (var key in failures.OrderBy(f => f.Value.Count).ThenBy(f => f.Value.Last()).Take(MaxKeys / 10).Select(f => f.Key).ToList())
+        {
+            failures.Remove(key);
+        }
     }
 }
 
@@ -107,5 +148,12 @@ public sealed class LoginAttempts(TimeProvider? clock = null) : RecentFailures(M
     public const int MaxFailures = 10;
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
 
-    public static string Key(string username, string client) => $"{username.Trim().ToLowerInvariant()}|{client}";
+    /// <summary>A name longer than any new account may have is kept as its hash, so a key stays short whatever is typed.</summary>
+    public static string Key(string username, string client)
+    {
+        var name = username.Trim().ToLowerInvariant();
+        // 65 characters with the mark: longer than a name kept as typed, so the two never meet.
+        if (name.Length > 64) name = "#" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(name)));
+        return $"{name}|{client}";
+    }
 }

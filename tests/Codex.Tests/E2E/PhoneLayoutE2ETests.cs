@@ -108,6 +108,27 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(signOut).ToBeHiddenAsync();
     }
 
+    /// <summary>A region with its map button, kind and delete, in the languages whose words are longer than English ones.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    [InlineData("he")]
+    public async Task PlacesWithARegion_AndTheBook_OnAPhone_DoNotScrollSideways(string language)
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Places");
+        await using var _ = context;
+        await page.GotoAsync($"/set-culture?culture={language}&returnUrl=/campaigns/{campaignId}/world");
+        await E2EHelpers.WaitForInteractiveAsync(page);
+        await page.GetByTestId("new-region-name").FillAsync("Greyharbour");
+        await page.GetByTestId("new-region-add").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("region-kind-select")).ToBeVisibleAsync();
+        Assert.True(await OverflowAsync(page) <= 0, $"Places with a region scrolls sideways on a phone in {language}");
+
+        await E2EHelpers.OpenBookAsync(page, campaignId, "party");
+        await Assertions.Expect(page.GetByTestId("book-page")).ToBeVisibleAsync();
+        Assert.True(await OverflowAsync(page) <= 0, $"The Book page scrolls sideways on a phone in {language}");
+    }
+
     [Fact]
     public async Task CampaignSections_OnAPhone_AreATabBar_AndDetailsOpenAsSheets()
     {
@@ -192,6 +213,8 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         var bar = await page.Locator(".ws-tabbar").BoundingBoxAsync();
         Assert.True(box!.Y + box.Height <= bar!.Y + 1, "the command sheet runs under the tab bar");
         await AssertOnTopInViewAsync(panel, "The command sheet");
+        // The notes drawer's tab hangs at the same edge: away while the sheet is open, so it covers none of its buttons.
+        await Assertions.Expect(page.GetByTestId("notes-toggle")).ToBeHiddenAsync();
 
         // +5 twice is 10 damage, without the number keyboard.
         await panel.GetByTestId("quick-amount-5").ClickAsync();
@@ -210,6 +233,62 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await SettleAsync(page.GetByTestId("notes-dock"));
         Assert.True(await page.EvaluateAsync<bool>("() => !!document.elementFromPoint(innerWidth / 2, innerHeight - 10)?.closest('.notes-drawer')"),
             "the tab bar is drawn over the open notes drawer");
+    }
+
+    [Fact]
+    public async Task APlayersOwnCard_OnAPhone_ComesBeforeTheOrder_AndARowShowsHitPointsOnce()
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Player");
+        await using var _ = context;
+
+        const string password = "Correct-Horse-2";
+        var playerId = "phone-player-" + Guid.NewGuid();
+        await _app.SeedUserAsync(playerId, "p_" + playerId, password, "Player");
+        await using var playerContext = await _app.Browser.NewContextAsync(new()
+        {
+            BaseURL = _app.BaseUrl,
+            ViewportSize = new ViewportSize { Width = PhoneWidth, Height = PhoneHeight },
+        });
+        var player = await playerContext.NewPageAsync();
+        await E2EHelpers.LoginAsync(player, "p_" + playerId, password);
+        await E2EHelpers.JoinAsync(player, await E2EHelpers.ReadInviteLinkAsync(page, campaignId));
+
+        var ariaId = "phone-aria-" + Guid.NewGuid();
+        var orcId = "phone-orc-" + Guid.NewGuid();
+        await _app.SeedActorsAsync(new[]
+        {
+            new TestSeedActor { Id = ariaId, CampaignId = campaignId, Name = "Aria", Kind = ActorKind.PlayerCharacter, OwnerUserId = playerId, Visibility = ActorVisibility.Known, Hp = 8, HpMax = 12 },
+            new TestSeedActor { Id = orcId, CampaignId = campaignId, Name = "Orc", Kind = ActorKind.Monster, Visibility = ActorVisibility.Known, Hp = 15, HpMax = 15 }
+        });
+
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "table");
+        await page.GetByTestId("start-table").ClickAsync();
+        await page.GetByTestId("initiative-header").WaitForAsync();
+        await SetInitiativeAsync(page, "Orc", 15);
+        await SetInitiativeAsync(page, "Aria", 10);
+
+        await E2EHelpers.GoToSectionAsync(player, campaignId, "table");
+        var row = player.Locator($"[data-testid='participant-row'][data-actor-id='{ariaId}']");
+        await Assertions.Expect(row).ToBeVisibleAsync();
+        // One card, above the order and on the first screen; the orc's stays below the order.
+        var own = player.GetByTestId("own-cards").GetByTestId("table-card");
+        await Assertions.Expect(own).ToHaveCountAsync(1);
+        await Assertions.Expect(own).ToHaveAttributeAsync("data-actor-id", ariaId);
+        await Assertions.Expect(player.Locator($"[data-testid='table-card'][data-actor-id='{ariaId}']")).ToHaveCountAsync(1);
+        await Assertions.Expect(player.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveAttributeAsync("data-actor-id", orcId);
+        await AssertOnTopInViewAsync(own, "The player's own card");
+        await SettleAsync(player.GetByTestId("initiative-panel"));
+        var ownBox = await own.BoundingBoxAsync();
+        var orderBox = await player.GetByTestId("initiative-panel").BoundingBoxAsync();
+        Assert.True(ownBox!.Y + ownBox.Height <= orderBox!.Y, "the player's own card is not above the order");
+
+        // The numbers are on the badge; the bar has none of its own.
+        await Assertions.Expect(row.GetByTestId("hp-badge")).ToHaveTextAsync("8/12 HP");
+        await Assertions.Expect(row.GetByRole(AriaRole.Progressbar)).ToHaveTextAsync("");
+
+        // The GM's page opens on the order they run.
+        await Assertions.Expect(page.GetByTestId("own-cards")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveCountAsync(2);
     }
 
     private static async Task SetInitiativeAsync(IPage dm, string actorName, int roll)

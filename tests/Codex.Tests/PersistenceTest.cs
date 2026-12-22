@@ -530,9 +530,9 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
             Content = "Publicly known fact",
             Visibility = CommentVisibility.Public
         };
-        await _noteRepository.CreateNoteAsync(privateFromOther);
-        await _noteRepository.CreateNoteAsync(ownPrivate);
-        await _noteRepository.CreateNoteAsync(publicNote);
+        await _noteRepository.RestoreAsync(privateFromOther);
+        await _noteRepository.RestoreAsync(ownPrivate);
+        await _noteRepository.RestoreAsync(publicNote);
 
         using (var session = _dbService.Store.OpenAsyncSession())
         {
@@ -558,8 +558,8 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         var campaignId = "camp-comment-secrets-" + Guid.NewGuid();
         var targetId = "wiki/" + Guid.NewGuid();
         const string pasted = "The keep stands.\n:::dm\nIts lord is a vampire.\n:::";
-        await _noteRepository.CreateNoteAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = targetId, AuthorId = "dm-user", Content = pasted, Visibility = CommentVisibility.Public });
-        await _noteRepository.CreateNoteAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = targetId, AuthorId = "player-1", Content = ":::dm\nmine\n:::", Visibility = CommentVisibility.Private });
+        await _noteRepository.RestoreAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = targetId, AuthorId = "dm-user", Content = pasted, Visibility = CommentVisibility.Public });
+        await _noteRepository.RestoreAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = targetId, AuthorId = "player-1", Content = ":::dm\nmine\n:::", Visibility = CommentVisibility.Private });
 
         var player = Access(campaignId, "player-1", CampaignRole.Player);
         var forPlayer = (await _noteRepository.GetNotesForTargetAsync(targetId, player)).ToList();
@@ -1111,8 +1111,8 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         await campaigns.SaveAsync(old);
         await campaigns.SaveAsync(current);
 
-        Assert.Equal(1, RavenDbService.ReplaceShortInviteCodes(db.Store));
-        Assert.Equal(0, RavenDbService.ReplaceShortInviteCodes(db.Store));
+        Assert.Equal(1, DatabaseUpgrades.ReplaceShortInviteCodes(db.Store, []));
+        Assert.Equal(0, DatabaseUpgrades.ReplaceShortInviteCodes(db.Store, []));
 
         var replaced = (await campaigns.GetAsync(old.Id))!;
         Assert.Matches("^[a-z2-7]{26}$", replaced.InviteCode);
@@ -1192,7 +1192,7 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         await _encounterRepository.SaveAsync(encounter);
         var fact = new FactDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Summary = "The bridge is trapped", Visibility = FactVisibility.KnowersOnly, KnownBy = new List<KnowerEntry> { new(actor.Id, KnowledgeLevel.Full) } };
         Assert.True(await _factRepository.SaveAsync(fact, dmAccess));
-        await _noteRepository.CreateNoteAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = $"session:{sessionDoc.Id}", AuthorId = "player-1", Content = "Don't trust the bridge", Visibility = CommentVisibility.Private });
+        await _noteRepository.RestoreAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = $"session:{sessionDoc.Id}", AuthorId = "player-1", Content = "Don't trust the bridge", Visibility = CommentVisibility.Private });
         var region = new RegionDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Name = "The North" };
         Assert.True(await _regionRepository.SaveAsync(region, dmAccess));
 
@@ -1467,7 +1467,7 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
             Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Summary = "Knows the way",
             KnownBy = new List<KnowerEntry> { new(actorId, KnowledgeLevel.Full) }, Metadata = new Dictionary<string, object> { ["blueprintId"] = "bp-1" }
         }, dm));
-        await _noteRepository.CreateNoteAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = $"session:{sessionId}", AuthorId = "owner", Content = "Good night" });
+        await _noteRepository.RestoreAsync(new NoteDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, TargetId = $"session:{sessionId}", AuthorId = "owner", Content = "Good night" });
         var region = new RegionDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Name = "North", Locations = { new LocationDocument { Id = "keep", Name = "Keep", Metadata = new Dictionary<string, object> { ["blueprintId"] = "castle" } } } };
         Assert.True(await _regionRepository.SaveAsync(region, dm));
         using (var session = _dbService.Store.OpenAsyncSession())
@@ -2328,7 +2328,7 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         Assert.True(coPage.IsDm);
 
         var note = new NoteDocument { Id = "note-" + Guid.NewGuid(), CampaignId = campaignId, TargetId = "wiki:x", AuthorId = "p1", Content = "Mine", Visibility = CommentVisibility.Public };
-        await _noteRepository.CreateNoteAsync(note);
+        await _noteRepository.RestoreAsync(note);
         var png = new byte[] { 0x89, 0x50, 0x4E, 0x47 };
 
         await _campaignRepository.UpdateAsync(campaignId, c => c.Members.Single(m => m.UserId == "co").Role = CampaignRole.Player);

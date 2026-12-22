@@ -1,7 +1,6 @@
 using Codex.Runtime;
 using Raven.Client.Documents;
-using Raven.Client.Documents.Session;
-using Raven.Client.Exceptions;
+using Raven.Client.Documents.Operations.CompareExchange;
 
 namespace Codex.Persistence;
 
@@ -22,7 +21,9 @@ public class RavenUserRepository(RavenDbService dbService) : IUserRepository
     public async Task<UserDocument?> GetUserByExternalLoginAsync(string provider, string providerKey)
     {
         using var session = dbService.Store.OpenAsyncSession();
-        return await session.Query<UserDocument>().FirstOrDefaultAsync(u => u.ExternalLogins.Any(e => e.Provider == provider && e.ProviderKey == providerKey));
+        // By the key alone, the service compared here: the database refuses a query on two fields of one list entry.
+        var withKey = await session.Query<UserDocument>().Where(u => u.ExternalLogins.Any(e => e.ProviderKey == providerKey)).ToListAsync();
+        return withKey.FirstOrDefault(u => u.ExternalLogins.Any(e => e.Provider == provider && e.ProviderKey == providerKey));
     }
 
     public async Task<UserDocument?> GetUserByIdAsync(string id)
@@ -36,6 +37,7 @@ public class RavenUserRepository(RavenDbService dbService) : IUserRepository
         using var session = dbService.Store.OpenAsyncSession();
         await session.StoreAsync(user);
         await session.SaveChangesAsync();
+        dbService.SigningUp.TryRemove(user.Id, out _);
     }
 
     public Task<UserDocument?> UpdateUserAsync(string userId, Action<UserDocument> mutate) =>
@@ -62,44 +64,63 @@ public class RavenUserRepository(RavenDbService dbService) : IUserRepository
             }
         }
 
-        using var session = dbService.Store.OpenAsyncSession(new SessionOptions
-        {
-            TransactionMode = TransactionMode.ClusterWide
-        });
-
-        session.Advanced.ClusterTransaction.CreateCompareExchangeValue("server/first-admin", userId);
-        try
-        {
-            await session.SaveChangesAsync();
-            return true;
-        }
-        catch (ConcurrencyException)
-        {
-            // Another sign-up claimed it first.
-            return false;
-        }
+        return await ClaimAsync(FirstAdminKey, userId);
     }
 
-    public async Task<bool> TryReserveUsernameAsync(string username, string userId)
+    public Task<bool> TryReserveUsernameAsync(string username, string userId) => ClaimAsync(UsernameKey(username), userId);
+
+    private const string FirstAdminKey = "server/first-admin";
+
+    private static string UsernameKey(string username) => $"usernames/{username.Trim().ToLowerInvariant()}";
+
+    // How long a sign-up may take between its first claim and its account. It takes moments; this only bounds what is remembered of one that never ended.
+    private static readonly TimeSpan SignUpTime = TimeSpan.FromMinutes(10);
+
+    /// <summary>Takes a compare-exchange key for an account about to be made. One someone holds is refused, unless its holder has no account and is not making
+    /// one now: a sign-up that a crash cut short. That one is replaced at the index it was read at, so of two who find it only one takes it.</summary>
+    private async Task<bool> ClaimAsync(string key, string userId)
     {
-        var normalized = username.Trim().ToLowerInvariant();
-
-        using var session = dbService.Store.OpenAsyncSession(new SessionOptions
+        // Remembered before the key is taken: whoever sees the key must see that its holder is still signing up. This server is the database's only client.
+        var now = DateTime.UtcNow;
+        foreach (var (id, since) in dbService.SigningUp)
         {
-            TransactionMode = TransactionMode.ClusterWide
-        });
-
-        session.Advanced.ClusterTransaction.CreateCompareExchangeValue($"usernames/{normalized}", userId);
-
-        try
-        {
-            await session.SaveChangesAsync();
-            return true;
+            if (now - since > SignUpTime) dbService.SigningUp.TryRemove(id, out _);
         }
-        catch (ConcurrencyException)
+
+        dbService.SigningUp[userId] = now;
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            // Someone else already holds the compare-exchange key for this username.
-            return false;
+            var held = await dbService.Store.Operations.SendAsync(new GetCompareExchangeValueOperation<string>(key));
+            if (held is { Value: { } holder } && await HasOrMakesAccountAsync(holder)) return false;
+            var put = await dbService.Store.Operations.SendAsync(new PutCompareExchangeValueOperation<string>(key, userId, held?.Index ?? 0));
+            if (put.Successful) return true;
+        }
+
+        return false;
+    }
+
+    // Asked in this order: an account is stored before its sign-up is forgotten, so one of the two always says so.
+    private async Task<bool> HasOrMakesAccountAsync(string userId) =>
+        dbService.SigningUp.ContainsKey(userId) || await GetUserByIdAsync(userId) != null;
+
+    public async Task ReleaseSignUpAsync(string username, string userId)
+    {
+        // A save that failed on its way back may still have stored the account: its name is then its own.
+        if (await GetUserByIdAsync(userId) == null)
+        {
+            await ReleaseAsync(UsernameKey(username), userId);
+            await ReleaseAsync(FirstAdminKey, userId);
+        }
+
+        dbService.SigningUp.TryRemove(userId, out _);
+    }
+
+    private async Task ReleaseAsync(string key, string userId)
+    {
+        var held = await dbService.Store.Operations.SendAsync(new GetCompareExchangeValueOperation<string>(key));
+        if (held != null && held.Value == userId)
+        {
+            await dbService.Store.Operations.SendAsync(new DeleteCompareExchangeValueOperation<string>(key, held.Index));
         }
     }
 
@@ -134,13 +155,7 @@ public class RavenUserRepository(RavenDbService dbService) : IUserRepository
         }
 
         // The name is held by a compare-exchange value (TryReserveUsernameAsync); without this it stays taken for good.
-        var key = $"usernames/{username.Trim().ToLowerInvariant()}";
-        var held = await dbService.Store.Operations.SendAsync(new Raven.Client.Documents.Operations.CompareExchange.GetCompareExchangeValueOperation<string>(key));
-        if (held != null && held.Value == userId)
-        {
-            await dbService.Store.Operations.SendAsync(new Raven.Client.Documents.Operations.CompareExchange.DeleteCompareExchangeValueOperation<string>(key, held.Index));
-        }
-
+        await ReleaseAsync(UsernameKey(username), userId);
         return true;
     }
 }

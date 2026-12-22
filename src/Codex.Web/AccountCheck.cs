@@ -12,8 +12,8 @@ namespace Codex.Web;
 /// <summary>
 /// Keeps a signed-in principal true to the stored account (docs/SERVER_ACCESS_AND_VAULT.md 3). The cookie carries the roles and
 /// status from sign-in; an admin who approves, disables or changes a role changes the account, and this makes every request see it:
-/// a disabled or deleted account is signed out, a changed one gets a new principal. An account is read at most every few seconds
-/// per person; the admin page forgets an account it changed so that takes effect at once.
+/// a disabled or deleted account, or one whose password was reset since, is signed out, a changed one gets a new principal. An
+/// account is read at most every few seconds per person; the admin page forgets an account it changed so that takes effect at once.
 /// </summary>
 public sealed class AccountCheck(IUserRepository users)
 {
@@ -37,7 +37,7 @@ public sealed class AccountCheck(IUserRepository users)
         if (id == null) return;
         var check = context.HttpContext.RequestServices.GetRequiredService<AccountCheck>();
         var user = await check.GetAsync(id);
-        if (user == null || user.Status == AccountStatus.Disabled)
+        if (user == null || user.Status == AccountStatus.Disabled || ServerAccess.IsStale(context.Principal!, user))
         {
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -52,8 +52,9 @@ public sealed class AccountCheck(IUserRepository users)
     }
 }
 
-/// <summary>An open page (a Blazor circuit) keeps the principal it started with; this ends it when the account is deleted, turned off
-/// or put back to waiting, so the page reloads into sign-in or the waiting page. A role change shows on the next page load.</summary>
+/// <summary>An open page (a Blazor circuit) keeps the principal it started with; this ends it when the account is deleted, turned off,
+/// given a new password by a reset, or put back to waiting, so the page reloads into sign-in or the waiting page. A changed role or
+/// name gives the open page a new principal, so it stays signed in with what the account may do now.</summary>
 public sealed class AccountRevalidation(ILoggerFactory logs, AccountCheck check) : RevalidatingServerAuthenticationStateProvider(logs)
 {
     protected override TimeSpan RevalidationInterval => TimeSpan.FromSeconds(30);
@@ -63,6 +64,9 @@ public sealed class AccountRevalidation(ILoggerFactory logs, AccountCheck check)
         var id = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (id == null) return true;
         var user = await check.GetAsync(id);
-        return user != null && user.Status != AccountStatus.Disabled && ServerAccess.IsWaiting(state.User) == (user.Status == AccountStatus.Pending);
+        if (user == null || user.Status == AccountStatus.Disabled || ServerAccess.IsStale(state.User, user)
+            || ServerAccess.IsWaiting(state.User) != (user.Status == AccountStatus.Pending)) return false;
+        if (!ServerAccess.Matches(state.User, user)) SetAuthenticationState(Task.FromResult(new AuthenticationState(UserPrincipal.For(user))));
+        return true;
     }
 }

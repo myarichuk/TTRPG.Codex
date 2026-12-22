@@ -109,6 +109,42 @@ public class TableCounterSeedTests : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task ACounterTheTableAdded_KeepsItsRefillRule_AfterTheActorIsWritten_AndAMomentRefillsIt()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var hero = await HeroAsync(campaignId);
+        var runtime = await TableAsync(campaignId, new Entries(Foresight), hero);
+        await using var _ = runtime;
+
+        // Spending writes the actor, and the table takes the stored sheet as its own: the rule must be on it.
+        await runtime.EnqueueAsync(new AdjustResourceCommand(hero.Id, "uses_foresight", -2, "Foresight"));
+        Assert.Equal(0, Pool(runtime, hero.Id, "uses_foresight"));
+        await runtime.EnqueueAsync(new MomentCommand(hero.Id, "downtime"));
+
+        Assert.Equal(2, Pool(runtime, hero.Id, "uses_foresight"));
+        var stored = (await _actors.GetVisibleAsync(hero.Id, new CampaignAccess(campaignId, "dm", CampaignRole.DM)))!;
+        Assert.Equal("Foresight", stored.Sheet["uses_foresight_Label"]);
+        Assert.True(stored.Sheet.ContainsKey("uses_foresight_Rest"));
+    }
+
+    [Fact]
+    public async Task ACounterTheTableAdded_KeepsItsRefillRule_WhenTheActorsDocumentIsReadAgain()
+    {
+        var campaignId = Guid.NewGuid().ToString();
+        var hero = await HeroAsync(campaignId);
+        var runtime = await TableAsync(campaignId, new Entries(Foresight), hero);
+        await using var _ = runtime;
+
+        // The GM shows the hero to the players before anything else happened: the table takes the stored document, which has no counters yet.
+        var dm = new CampaignAccess(campaignId, "dm", CampaignRole.DM);
+        await runtime.EnqueueAsync(new RefreshActorCommand((await _actors.GetVisibleAsync(hero.Id, dm))!, ActorVisibility.Known));
+        await runtime.EnqueueAsync(new AdjustResourceCommand(hero.Id, "uses_foresight", -2, "Foresight"));
+        await runtime.EnqueueAsync(new MomentCommand(hero.Id, "downtime"));
+
+        Assert.Equal(2, Pool(runtime, hero.Id, "uses_foresight"));
+    }
+
+    [Fact]
     public async Task ACounterAlreadySpent_IsLeftAsStored()
     {
         var campaignId = Guid.NewGuid().ToString();

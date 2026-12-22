@@ -242,5 +242,7 @@ public class Phase3ExitCriteriaTests : IClassFixture<AppFixture>
         await participantRow.GetByTestId("condition-input").FillAsync(effectId);
         await participantRow.GetByTestId("condition-rounds-input").FillAsync(rounds.ToString());
         await participantRow.GetByTestId("condition-add-btn").ClickAsync();
+        // Adding clears the form, rounds back to 1. Filled before that arrives, the next "1" is typed after the reset's own: 11 rounds.
+        await Assertions.Expect(participantRow.GetByTestId("condition-input")).ToHaveValueAsync("");
     }
 }

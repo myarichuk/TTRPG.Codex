@@ -66,10 +66,12 @@ public sealed class ServerAiUsage(IConfiguration configuration, ILogger<ServerAi
         private readonly ServerAiUsage _owner;
         private readonly string _userId;
         private readonly Kind _kind;
+        private readonly DateOnly _day;
         private int _left;
 
-        internal Reservation(ServerAiUsage owner, string userId, Kind kind, int count)
+        internal Reservation(ServerAiUsage owner, string userId, Kind kind, int count, DateOnly day)
         {
+            _day = day;
             _owner = owner;
             _userId = userId;
             _kind = kind;
@@ -91,6 +93,7 @@ public sealed class ServerAiUsage(IConfiguration configuration, ILogger<ServerAi
 
                 if (Interlocked.CompareExchange(ref _left, now - 1, now) == now)
                 {
+                    _owner.CountIfDayChanged(_userId, _kind, _day);
                     return true;
                 }
             }
@@ -102,7 +105,7 @@ public sealed class ServerAiUsage(IConfiguration configuration, ILogger<ServerAi
             var unused = Interlocked.Exchange(ref _left, 0);
             if (unused > 0)
             {
-                _owner.Refund(_userId, _kind, unused);
+                _owner.Refund(_userId, _kind, unused, _day);
             }
         }
     }
@@ -114,9 +117,11 @@ public sealed class ServerAiUsage(IConfiguration configuration, ILogger<ServerAi
         count = Math.Max(0, count);
         var limit = unlimited ? 0 : LimitOf(kind);
         var refused = false;
+        DateOnly day;
         lock (_gate)
         {
             StartTheDay();
+            day = _day;
             var used = _counts.GetValueOrDefault((userId, kind));
             // Compared in long: a huge count must not wrap around into "fits".
             if (limit == 0 || (long)used + count <= limit)
@@ -135,15 +140,26 @@ public sealed class ServerAiUsage(IConfiguration configuration, ILogger<ServerAi
             throw new LocalizedException("Service.Ai.ServerAllowanceSpent", limit);
         }
 
-        return new Reservation(this, userId, kind, count);
+        return new Reservation(this, userId, kind, count, day);
     }
 
-    private void Refund(string userId, Kind kind, int count)
+    // A request set aside on an earlier day was counted there; spent now, it is one of today's too.
+    private void CountIfDayChanged(string userId, Kind kind, DateOnly reserved)
     {
         lock (_gate)
         {
             StartTheDay();
-            if (_counts.TryGetValue((userId, kind), out var used))
+            if (_day != reserved) _counts[(userId, kind)] = _counts.GetValueOrDefault((userId, kind)) + 1;
+        }
+    }
+
+    // What was set aside on an earlier day went with that day's counts: there is nothing of today's to give back.
+    private void Refund(string userId, Kind kind, int count, DateOnly reserved)
+    {
+        lock (_gate)
+        {
+            StartTheDay();
+            if (_day == reserved && _counts.TryGetValue((userId, kind), out var used))
             {
                 _counts[(userId, kind)] = Math.Max(0, used - count);
             }

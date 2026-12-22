@@ -38,6 +38,27 @@ public class CampaignRepository(
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyDictionary<string, StoredDocument>> FindStoredAsync(IReadOnlyCollection<string> ids)
+    {
+        var found = new Dictionary<string, StoredDocument>(StringComparer.OrdinalIgnoreCase);
+        foreach (var some in ids.Chunk(512))
+        {
+            // Read by id from the documents themselves (no index, so never stale), and only these fields: a session or a map can be large.
+            using IAsyncDocumentSession session = dbService.Store.OpenAsyncSession();
+            var stored = await session.Advanced.AsyncRawQuery<StoredDocument>(
+                    "from @all_docs as d where id() in ($ids) select { Id: id(d), Collection: getMetadata(d)['@collection'], CampaignId: d.CampaignId, " +
+                    "HasCover: !!d.HasCover, CoverVersion: d.CoverVersion || 0, PackArt: d.PackArt, HasPortrait: !!d.HasPortrait, PortraitVersion: d.PortraitVersion || 0, " +
+                    "HasArt: !!d.HasArt, ArtVersion: d.ArtVersion || 0, RemovedArt: d.RemovedArt, " +
+                    "Places: (d.Locations || []).map(l => ({ Id: l.Id, HasArt: !!l.HasArt, ArtVersion: l.ArtVersion || 0 })) }")
+                .AddParameter("ids", some)
+                .NoTracking()
+                .ToListAsync();
+            foreach (var document in stored) found[document.Id] = document;
+        }
+
+        return found;
+    }
+
     public async Task<IEnumerable<CampaignDocument>> GetForUserAsync(string userId)
     {
         using IAsyncDocumentSession session = dbService.Store.OpenAsyncSession();

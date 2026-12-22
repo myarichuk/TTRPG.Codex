@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Codex.ContentImport.Degrees;
+using Codex.ContentImport.Pdf;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
@@ -211,7 +212,7 @@ public class DegreesImportBaseTests : IDisposable
             Assert.Contains("©", book.Credit[0]);
         }
 
-        var roles = FontRoles.Embedded();
+        var roles = BooksConfig.Fonts();
         Assert.Equal("rules", roles.Classify(FontRoles.Family("ABCDEF+SabonLTStd-Roman"), 9.01, 100));
         Assert.Equal("entry-header", roles.Classify("GoodOT-Bold", 13, 100));
         Assert.Equal("icon", roles.Classify("Some-Icons", 9, 100));

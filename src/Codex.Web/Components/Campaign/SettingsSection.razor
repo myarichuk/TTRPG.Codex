@@ -326,48 +326,54 @@
 
     private string InviteLabel => RemoteInviteLink is null ? L["Campaign.Settings.InviteLink"] : L["Campaign.Settings.InviteLinkNetwork"];
 
-    // What the two forms held when they were filled in or last saved; each is saved, and is unsaved, on its own.
-    private string savedDetails = string.Empty;
-    private HashSet<string> savedPacks = new();
-    private CampaignDocument? loadedFrom;
+    // The context the fields were last filled from, and what they were filled with.
+    private CampaignContext? loadedFor;
+    private Stored? loaded;
+    // The details were just stored: the next campaign read holds them, so it fills every field, edited or not.
+    private bool detailsSaved;
+
+    private sealed record Stored(string CampaignId, string Name, string Description, string Tagline, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
+
     // The user has confirmed something that ends their time here (delete, leave, step down): do not ask again on the way out.
     private bool leaving;
 
-    private bool DetailsDirty => DetailsSnapshot() != savedDetails;
-    private bool PacksDirty => !activePacks.SetEquals(savedPacks);
+    // The details and the packs are saved, and are unsaved, each on their own.
+    private bool DetailsDirty => loaded != null && (name != loaded.Name || description != loaded.Description || tagline != loaded.Tagline || systemId != loaded.SystemId
+        || rulesEnforcement != loaded.RulesEnforcement || coinBulk != loaded.CoinBulk || trackCarried != loaded.TrackCarried);
+    private bool PacksDirty => loaded != null && !activePacks.SetEquals(loaded.ActivePacks);
     private bool IsDirty() => !leaving && Ctx.IsDm && (DetailsDirty || PacksDirty);
-
-    private string DetailsSnapshot() => string.Join('\u0001', name, tagline, description, systemId, rulesEnforcement, coinBulk, trackCarried);
 
     protected override async Task OnParametersSetAsync()
     {
-        // The page draws again for many reasons (a message, the table starting): only a campaign read afresh fills the forms in,
-        // and never over what is typed and not saved, such as the packs when the details are saved.
-        if (ReferenceEquals(loadedFrom, Ctx.Campaign)) return;
-        var another = loadedFrom?.Id != Ctx.Campaign.Id;
-        // Ticks made for one system's packs mean nothing for another's.
-        var otherPacks = another || loadedFrom?.SystemId != Ctx.Campaign.SystemId;
-        loadedFrom = Ctx.Campaign;
-        if (another || !DetailsDirty) FillDetails();
-        if (otherPacks || !PacksDirty)
-        {
-            activePacks = PackSelection.Selected(Ctx.Campaign.Choice(), Registry.GetPacks(Ctx.Campaign.SystemId));
-            savedPacks = activePacks.ToHashSet();
-        }
-
+        // The page renders for reasons of its own (a message going away, the table starting) and hands over the same context.
+        if (ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        FillFields();
         usernames = await MemberNames.LoadAsync(UserRepo, Ctx.Campaign);
     }
 
-    private void FillDetails()
+    /// <summary>Puts the stored campaign into the fields. When it is the same campaign read again (a new invite link, a changed role), a field the
+    /// GM has edited since keeps the edit.</summary>
+    private void FillFields()
     {
-        name = Ctx.Campaign.Name;
-        description = Ctx.Campaign.Description;
-        tagline = Ctx.Campaign.Tagline;
-        systemId = Ctx.Campaign.SystemId;
-        rulesEnforcement = string.IsNullOrWhiteSpace(Ctx.Campaign.RulesEnforcement) ? "inherit" : Ctx.Campaign.RulesEnforcement;
-        coinBulk = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase);
-        trackCarried = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase);
-        savedDetails = DetailsSnapshot();
+        var campaign = Ctx.Campaign;
+        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.Tagline, campaign.SystemId,
+            string.IsNullOrWhiteSpace(campaign.RulesEnforcement) ? "inherit" : campaign.RulesEnforcement,
+            !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase),
+            !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase),
+            PackSelection.Selected(campaign.Choice(), Registry.GetPacks(campaign.SystemId)));
+        var before = detailsSaved || loaded?.CampaignId != now.CampaignId ? null : loaded;
+        // The packs are saved on their own, so saving the details keeps a ticked pack; those of another system are other packs.
+        if (loaded == null || loaded.CampaignId != now.CampaignId || loaded.SystemId != now.SystemId || activePacks.SetEquals(loaded.ActivePacks)) activePacks = now.ActivePacks.ToHashSet();
+        if (before == null || name == before.Name) name = now.Name;
+        if (before == null || description == before.Description) description = now.Description;
+        if (before == null || tagline == before.Tagline) tagline = now.Tagline;
+        if (before == null || systemId == before.SystemId) systemId = now.SystemId;
+        if (before == null || rulesEnforcement == before.RulesEnforcement) rulesEnforcement = now.RulesEnforcement;
+        if (before == null || coinBulk == before.CoinBulk) coinBulk = now.CoinBulk;
+        if (before == null || trackCarried == before.TrackCarried) trackCarried = now.TrackCarried;
+        loaded = now;
+        detailsSaved = false;
     }
 
     private bool IsOwner => Ctx.Campaign.OwnerId == Ctx.UserId;
@@ -409,7 +415,6 @@
             return;
         }
 
-        var saving = DetailsSnapshot();
         var newName = name.Trim();
         var newDescription = description.Trim();
         var newTagline = CampaignDocument.CleanTagline(tagline);
@@ -448,7 +453,7 @@
                 }
             }, L["Common.Saved"], async updated =>
             {
-                savedDetails = saving;
+                detailsSaved = true;
                 // A switched-off (or back on) rule changes what each sheet derives from its load, and the Encumbered condition is stored on the sheet: settle every actor now.
                 if (offBefore != null && updated.SystemId == systemBefore && !offBefore.SetEquals(updated.RulesOff))
                 {
@@ -540,9 +545,7 @@
     {
         // Stored as the difference from the defaults, and the older full list is cleared (PackSelection.FromSelection).
         var choice = PackSelection.FromSelection(activePacks, Registry.GetPacks(Ctx.Campaign.SystemId));
-        var saving = activePacks.ToHashSet();
-        return ChangeAsync(campaign => { campaign.ActivePacks = new(); campaign.PacksOn = choice.On.ToList(); campaign.PacksOff = choice.Off.ToList(); }, L["Campaign.Settings.PacksSaved"],
-            _ => { savedPacks = saving; return Task.CompletedTask; });
+        return ChangeAsync(campaign => { campaign.ActivePacks = new(); campaign.PacksOn = choice.On.ToList(); campaign.PacksOff = choice.Off.ToList(); }, L["Campaign.Settings.PacksSaved"]);
     }
 
     private int roleResets;

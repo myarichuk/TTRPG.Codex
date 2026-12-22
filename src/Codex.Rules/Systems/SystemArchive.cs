@@ -31,9 +31,10 @@ public sealed record SystemArchiveCheck(
 /// counted as they are written, so a zip that lies about its sizes stops there.</item>
 /// <item><b>No compiled code</b> (section 4, rule 7): a DLL or any other executable refuses the archive. A system with one is
 /// installed by copying its folder onto the server, by whoever runs it.</item>
+/// <item><b>No archive in the archive.</b> A pack the loader reads from a <c>.zip</c> or <c>.cdx</c> would be one this check never looked into.</item>
 /// <item><b>Loads as the server would load it.</b> <see cref="SystemDefinitionLoader.Load(string, ICollection{string})"/> on
 /// the unpacked folder: an error refuses it, a load problem is a warning. Scripts, when the server has them turned off,
-/// refuse it. Each pack must be for this system and is loaded to find its problems.</item>
+/// are left out unread, with a warning. Each pack must be for this system and is loaded to find its problems.</item>
 /// </list>
 /// </summary>
 public static class SystemArchive
@@ -51,6 +52,23 @@ public static class SystemArchive
         ".dll", ".exe", ".so", ".dylib", ".pdb", ".com", ".bat", ".cmd", ".ps1", ".sh", ".msi"
     };
 
+    /// <summary>What Windows drops from the end of a name as it writes the file: <c>Evil.dll.</c> lands as <c>Evil.dll</c>.</summary>
+    private static readonly char[] DroppedByWindows = { '.', ' ' };
+
+    /// <summary>Whether a file of this name is compiled code, on whichever system it lands.</summary>
+    internal static bool IsCompiled(string name) => CompiledExtensions.Contains(Path.GetExtension(name.TrimEnd(DroppedByWindows)));
+
+    /// <summary>Whether the pack loader would read a file of this name as a pack of its own.</summary>
+    private static bool IsPackArchive(string name) =>
+        Path.GetExtension(name.TrimEnd(DroppedByWindows)) is var extension && (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase) || extension.Equals(".cdx", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Whether Windows would write a file or folder of <paramref name="name"/> (<c>/</c> between its parts) under another name.</summary>
+    internal static bool IsRenamedByWindows(string name) => name.Split('/').Any(part => part.Length > 0 && part != "." && DroppedByWindows.Contains(part[^1]));
+
+    /// <summary>The compiled code that is in <paramref name="folder"/>, by the names the files have there.</summary>
+    internal static IReadOnlyList<string> CompiledIn(string folder) =>
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(IsCompiled).Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Order(StringComparer.Ordinal).ToList();
+
     /// <summary>Unpacks <paramref name="zip"/> into <paramref name="folder"/> (which must not exist yet) and checks the system it
     /// holds. Whatever the outcome, <paramref name="folder"/> is the caller's to move into place or delete.</summary>
     public static async Task<SystemArchiveCheck> CheckAsync(Stream zip, string folder, bool scriptsAllowed)
@@ -61,6 +79,8 @@ public static class SystemArchive
         {
             using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
             Unpack(archive, folder, errors);
+            // The names were checked before they were written; this is what the disk made of them, before anything loads from there.
+            if (errors.Count == 0) errors.AddRange(CompiledIn(folder).Select(CompiledMessage));
         }
         catch (InvalidDataException ex)
         {
@@ -94,6 +114,8 @@ public static class SystemArchive
         {
             // Installing is allowed: the system loads without its scripts, and the table does those rules by hand (PluginLoader.ScriptsLeftOutMessage).
             warnings.Add($"{ScriptsOffWarningStart}{string.Join(", ", scripts)}), and this server has scripts turned off, so it will load without them and those rules are done by hand.");
+            // As the server would load it: nothing below parses or runs a script the server has turned off.
+            Rules.SystemScripts.LeaveOut(definition);
         }
 
         if (unknownKeys.Count > 0) warnings.Add(PluginLoader.UnknownKeysMessage(unknownKeys));
@@ -128,6 +150,11 @@ public static class SystemArchive
 
         return new SystemArchiveCheck(folder, definition.Id, definition.Name, definition.Version, definition.Fingerprint, scripts.Count > 0, packs, errors, warnings);
     }
+
+    private static string CompiledMessage(string file) =>
+        $"{file} is compiled code. A system with compiled code is installed by copying its folder onto the server, not by upload.";
+
+    private static string PackArchiveMessage(string file) => $"{file} is an archive: a pack inside a system is a folder, not an archive.";
 
     private static SystemArchiveCheck Failed(string folder, IReadOnlyList<string> errors) =>
         new(folder, null, null, null, null, false, 0, errors, Array.Empty<string>());
@@ -171,9 +198,21 @@ public static class SystemArchive
                 continue;
             }
 
-            if (!IsFolder(entry) && CompiledExtensions.Contains(Path.GetExtension(name)))
+            if (!IsFolder(entry) && IsCompiled(name))
             {
-                errors.Add($"{entry.FullName} is compiled code. A system with compiled code is installed by copying its folder onto the server, not by upload.");
+                errors.Add(CompiledMessage(entry.FullName));
+                continue;
+            }
+
+            if (!IsFolder(entry) && IsPackArchive(name))
+            {
+                errors.Add(PackArchiveMessage(entry.FullName));
+                continue;
+            }
+
+            if (IsRenamedByWindows(name))
+            {
+                errors.Add($"{entry.FullName} has a file or folder name that ends in a dot or a space, which Windows would write under another name.");
                 continue;
             }
 
@@ -245,11 +284,14 @@ public static class SystemArchive
         folder = Path.GetFullPath(folder);
         if (!File.Exists(Path.Combine(folder, SystemDefinitionLoader.FileName))) return new[] { $"{folder} has no {SystemDefinitionLoader.FileName}." };
         var files = Files(folder).ToList();
-        var compiled = files.Where(f => CompiledExtensions.Contains(Path.GetExtension(f))).ToList();
+        var compiled = files.Where(IsCompiled).ToList();
         if (compiled.Count > 0)
         {
             return new[] { $"It holds compiled code ({string.Join(", ", compiled.Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')))}), which is installed by copying the folder onto the server, not as an archive." };
         }
+
+        var packed = files.Where(IsPackArchive).Order(StringComparer.Ordinal).ToList();
+        if (packed.Count > 0) return packed.Select(f => PackArchiveMessage(Path.GetRelativePath(folder, f).Replace('\\', '/'))).ToList();
 
         using var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
         foreach (var file in files.Order(StringComparer.Ordinal))

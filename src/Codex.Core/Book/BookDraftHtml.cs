@@ -86,6 +86,9 @@ public static class BookDraftThemes
 
     public static IReadOnlyList<BookTheme> All { get; } = [Plain, HomebreweryLayout, AshenVellum];
 
+    /// <summary>The theme a new book starts in. It prints every language the app has; a book already made keeps the theme it was saved with.</summary>
+    public static BookTheme Default => AshenVellum;
+
     public static BookTheme? Find(string? id) => All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Homebrewery's Blank layout, as built (MIT; its notice is in <c>wwwroot/lib/book/THIRD-PARTY-NOTICES.txt</c>).</summary>
@@ -223,6 +226,9 @@ public static class BookDraftThemes
             .page:has(.frontCover) .columnWrapper { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
             .page:has(.frontCover) h1 { border: 0; font-size: 30pt; margin-bottom: 4mm; text-transform: none; }
             .page:has(.frontCover) p { font-size: 12pt; font-style: italic; }
+            /* The layer writes a cover's words in white, over its picture; here the page is white and the art stands under the title. */
+            .page:has(.frontCover) :is(h1, h2) { color: var(--HB_Color_HeaderText); }
+            .page:has(.frontCover) :is(.banner, .footnote) { color: var(--HB_Color_Footnotes); }
             .block.cover-art { margin-top: 6mm; }
             .block.cover-art img, .block.cover-art .art-missing { display: block; width: 100%; max-height: 150mm; object-fit: cover; }
             .block.toc ul { list-style: none; padding: 0; margin: 0; }

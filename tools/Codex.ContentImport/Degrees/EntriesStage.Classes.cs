@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.ContentImport.Degrees;
 
@@ -1002,7 +1003,7 @@ public static partial class EntriesStage
                         feature.Adds.AddRange(NamedGrants(feature.Render()));
                     }
                 }
-                catch (DegreesException ex)
+                catch (PdfImportException ex)
                 {
                     throw new DegreesException($"{ex.Message} (class feature at page {f.Header.Page}, column {f.Header.Column})");
                 }

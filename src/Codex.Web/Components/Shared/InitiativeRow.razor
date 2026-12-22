@@ -69,10 +69,9 @@
     @if (CanSeeExact && Pool is { Max: > 0 } bar)
     {
         var pct = Math.Clamp(100.0 * bar.Current / bar.Max, 0, 100);
-        <div class="hp-bar hp-numbered @(pct < 25 ? "hp-low" : pct < 50 ? "hp-mid" : "hp-high")" role="progressbar" aria-label="@(Definition?.PrimaryResource?.Label ?? PrimaryKey)"
+        <div class="hp-bar @(pct < 25 ? "hp-low" : pct < 50 ? "hp-mid" : "hp-high")" role="progressbar" aria-label="@(Definition?.PrimaryResource?.Label ?? PrimaryKey)"
              aria-valuemin="0" aria-valuemax="@bar.Max" aria-valuenow="@bar.Current">
             <span style="width:@(pct.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span>
-            <span class="hp-over" aria-hidden="true">@bar.Current / @bar.Max</span>
         </div>
     }
 

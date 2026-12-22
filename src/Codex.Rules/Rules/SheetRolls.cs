@@ -108,6 +108,10 @@ public static partial class SheetRolls
     /// <summary>How deep follow-up rolls may go: a roll that rolls itself must stop.</summary>
     public const int MaxDepth = 8;
 
+    /// <summary>How many rolls one request may come to, its follow-ups and a group's participants counted: a roll that leads to ten, each to ten more, is
+    /// never too deep.</summary>
+    public const int MaxRolls = 200;
+
     /// <summary>How many dice a pool may have.</summary>
     public const int MaxPool = 100;
 
@@ -270,10 +274,13 @@ public static partial class SheetRolls
 
     private sealed class Roller(SystemDefinition system, IEntryResolver resolver, IReadOnlyList<RollParticipant> participants, IReadOnlySet<string> ticked, ILinkedSheets? linked, bool optInsPaid = false)
     {
+        private int _rolls;
+
         public SheetRollResult Make(RollDefinition definition, IReadOnlyDictionary<string, object> sheet, IReadOnlyDictionary<string, RollInput> supplied,
             IReadOnlyDictionary<string, RollInput>? parent, IDiceSource dice, int depth)
         {
             if (depth > MaxDepth) throw new RollException($"{Name(definition)}: rolls lead to rolls more than {MaxDepth} deep.");
+            if (++_rolls > MaxRolls) throw new RollException($"{Name(definition)}: one roll leads to more than {MaxRolls} rolls.");
 
             // The model reads its inputs through this dictionary, so an input worked out from the sheet (the weapon's threat
             // range) is in place before any formula runs.

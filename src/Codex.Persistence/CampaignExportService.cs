@@ -23,6 +23,10 @@ public class CampaignBundle
     public List<RegionDocument> Regions { get; set; } = new();
     public List<HomebrewEntryDocument> Homebrew { get; set; } = new();
 
+    /// <summary>The maps of places and regions, with their grids and markers (MAPS_DESIGN.md 9.8); empty in bundles from before they were kept.
+    /// Their pictures are attachments and stay out, as every other picture does: a restored map has none until the GM uploads it again.</summary>
+    public List<MapDocument> Maps { get; set; } = new();
+
     /// <summary>World wiki pages. Player journals are deliberately absent: they are private to each player.</summary>
     public List<WikiPageDocument> Wiki { get; set; } = new();
 
@@ -47,7 +51,8 @@ public class CampaignBundle
 /// contains DM secrets by design. Import restores every document under its stored id (upsert),
 /// so it doubles as the restore path for a deleted campaign; the caller must be the campaign's
 /// owner or a DM member of the stored campaign (the bundle's own membership counts only when no
-/// such campaign exists), and every document must belong to the bundled campaign.
+/// such campaign exists), every document must belong to the bundled campaign, and one whose id is another campaign's or
+/// another kind's document is left out (<see cref="ImportGuard"/>).
 /// </summary>
 public class CampaignExportService(
     ICampaignRepository campaigns,
@@ -62,8 +67,13 @@ public class CampaignExportService(
     ITemplateRepository? templates = null,
     ICampaignObjectsRepository? objects = null,
     IConsistencyDismissalRepository? dismissals = null,
-    IPreparedEncounterRepository? preparedEncounters = null)
+    IPreparedEncounterRepository? preparedEncounters = null,
+    IMapRepository? maps = null)
 {
+    /// <summary>The most documents one file brings in, all kinds together: each is a write of its own, so a file of tiny ones could keep the server
+    /// busy for hours. Far more than any campaign has.</summary>
+    public const int MaxDocuments = 20_000;
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public async Task<CampaignBundle?> ExportAsync(CampaignAccess access)
@@ -97,6 +107,7 @@ public class CampaignExportService(
             Notes = (await notes.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Regions = (await regions.GetVisibleForCampaignAsync(access)).ToList(),
             Homebrew = (await homebrew.GetAllForCampaignAsync(access.CampaignId)).ToList(),
+            Maps = maps == null ? new List<MapDocument>() : (await maps.ListForCampaignAsync(access)).ToList(),
             Wiki = wiki == null ? new List<WikiPageDocument>() : (await wiki.GetAllForCampaignAsync(access.CampaignId)).ToList(),
             Templates = templates == null ? null : await templates.GetDocumentAsync(access.CampaignId),
             Objects = objects == null ? null : await objects.GetDocumentAsync(access.CampaignId),
@@ -117,7 +128,7 @@ public class CampaignExportService(
     /// </summary>
     public async Task<string?> ImportAsNewAsync(CampaignBundle? bundle, string requestingUserId)
     {
-        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || !IsDm(bundle.Campaign, requestingUserId))
+        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || TooLarge(bundle) || !IsDm(bundle.Campaign, requestingUserId))
         {
             return null;
         }
@@ -139,6 +150,10 @@ public class CampaignExportService(
         return await ImportAsync(copy, requestingUserId) ? campaign.Id : null;
     }
 
+    private static bool TooLarge(CampaignBundle bundle) =>
+        bundle.Actors.Count + bundle.Sessions.Count + bundle.Encounters.Count + bundle.Facts.Count + bundle.Notes.Count + bundle.Regions.Count
+        + bundle.Homebrew.Count + bundle.Maps.Count + bundle.Wiki.Count + bundle.PreparedEncounters.Count > MaxDocuments;
+
     private static IEnumerable<string> IdsIn(CampaignBundle bundle) =>
         new[] { bundle.Campaign!.Id }
             .Concat(bundle.Actors.Select(d => d.Id))
@@ -148,6 +163,7 @@ public class CampaignExportService(
             .Concat(bundle.Notes.Select(d => d.Id))
             .Concat(bundle.Regions.Select(d => d.Id))
             .Concat(bundle.Homebrew.Select(d => d.Id))
+            .Concat(bundle.Maps.Select(d => d.Id))
             .Concat(bundle.Wiki.Select(d => d.Id))
             .Concat(bundle.PreparedEncounters.Select(d => d.Id))
             .Where(id => !string.IsNullOrEmpty(id))
@@ -174,13 +190,20 @@ public class CampaignExportService(
     /// </summary>
     public async Task<bool> ImportAsync(CampaignBundle? bundle, string requestingUserId)
     {
-        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat)
+        if (bundle?.Campaign == null || bundle.Format != CampaignBundle.CurrentFormat || TooLarge(bundle))
         {
             return false;
         }
 
         NormalizeMaps(bundle);
         var campaign = bundle.Campaign;
+
+        // The ids are the file's claim as well: what is stored at them is read first, and an entry whose id is not this campaign's to write is left out.
+        var guard = await ImportGuard.ForAsync(campaigns, campaign.Id, IdsIn(bundle));
+        if (!guard.MayWriteCampaign())
+        {
+            return false;
+        }
 
         // Authorise against what is stored, never against what the file claims: otherwise a DM of
         // any campaign could craft a bundle naming someone else's campaign id and make themselves
@@ -199,6 +222,9 @@ public class CampaignExportService(
             campaign.OwnerId = stored.OwnerId;
             campaign.Members = stored.Members;
             campaign.InviteCode = stored.InviteCode;
+            campaign.InviteExpiresAt = stored.InviteExpiresAt;
+            campaign.InviteSingleUse = stored.InviteSingleUse;
+            campaign.InviteUsedBy = stored.InviteUsedBy;
             campaign.CurrentSessionId = stored.CurrentSessionId;
         }
         else if (!IsDm(campaign, requestingUserId))
@@ -209,53 +235,71 @@ public class CampaignExportService(
         // Mint the DM access the guarded saves require from the verified check above.
         var dmAccess = new CampaignAccess(campaign.Id, requestingUserId, CampaignRole.DM);
 
-        // Images are attachments and don't travel in the bundle; flags claiming them would only show broken images.
-        campaign.HasCover = false;
-        campaign.PackArt.Clear();
+        // Images are attachments and don't travel in the bundle. A document that is stored keeps the ones it has, so its flags and versions stay as
+        // stored; on a new one, flags claiming them would only show broken images.
+        var campaignArt = guard.Stored(campaign.Id);
+        campaign.HasCover = campaignArt?.HasCover == true;
+        campaign.CoverVersion = campaignArt?.CoverVersion ?? campaign.CoverVersion;
+        campaign.PackArt = campaignArt?.PackArt ?? new Dictionary<string, int>();
         await campaigns.SaveAsync(campaign);
-        foreach (var actor in bundle.Actors.Where(a => a.CampaignId == campaign.Id))
+        foreach (var actor in bundle.Actors.Where(a => a.CampaignId == campaign.Id && guard.MayWrite<ActorDocument>(a.Id)))
         {
-            actor.HasPortrait = false;
+            var art = guard.Stored(actor.Id);
+            actor.HasPortrait = art?.HasPortrait == true;
+            actor.PortraitVersion = art?.PortraitVersion ?? actor.PortraitVersion;
             await actors.SaveAsync(actor);
         }
 
-        foreach (var session in bundle.Sessions.Where(s => s.CampaignId == campaign.Id))
+        foreach (var session in bundle.Sessions.Where(s => s.CampaignId == campaign.Id && guard.MayWrite<SessionDocument>(s.Id)))
         {
             await sessions.SaveAsync(session);
         }
 
-        foreach (var encounter in bundle.Encounters.Where(e => e.CampaignId == campaign.Id))
+        foreach (var encounter in bundle.Encounters.Where(e => e.CampaignId == campaign.Id && guard.MayWrite<EncounterDocument>(e.Id)))
         {
             await encounters.SaveAsync(encounter);
         }
 
-        foreach (var fact in bundle.Facts.Where(f => f.CampaignId == campaign.Id))
+        foreach (var fact in bundle.Facts.Where(f => f.CampaignId == campaign.Id && guard.MayWrite<FactDocument>(f.Id)))
         {
             await facts.RestoreAsync(fact);
         }
 
-        foreach (var note in bundle.Notes.Where(n => n.CampaignId == campaign.Id))
+        foreach (var note in bundle.Notes.Where(n => n.CampaignId == campaign.Id && guard.MayWrite<NoteDocument>(n.Id)))
         {
-            await notes.CreateNoteAsync(note);
+            await notes.RestoreAsync(note);
         }
 
-        foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id))
+        foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id && guard.MayWrite<RegionDocument>(r.Id)))
         {
-            region.Locations.ForEach(l => l.HasArt = false);
+            KeepStoredArt(region, guard.Stored(region.Id));
             await regions.SaveAsync(region, dmAccess);
         }
 
-        foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id))
+        // After the regions, which their places are in.
+        if (maps != null)
         {
-            entry.HasArt = false;
+            foreach (var map in bundle.Maps.Where(m => m.CampaignId == campaign.Id && guard.MayWrite<MapDocument>(m.Id)))
+            {
+                await maps.RestoreAsync(map, dmAccess);
+            }
+        }
+
+        foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id && guard.MayWrite<HomebrewEntryDocument>(h.Id)))
+        {
+            var art = guard.Stored(entry.Id);
+            entry.HasArt = art?.HasArt == true;
+            entry.ArtVersion = art?.ArtVersion ?? entry.ArtVersion;
             await homebrew.SaveAsync(entry);
         }
 
         if (wiki != null)
         {
-            foreach (var page in bundle.Wiki.Where(p => p.CampaignId == campaign.Id))
+            foreach (var page in bundle.Wiki.Where(p => p.CampaignId == campaign.Id && guard.MayWrite<WikiPageDocument>(p.Id)))
             {
-                page.HasArt = false;
+                var art = guard.Stored(page.Id);
+                page.HasArt = art?.HasArt == true;
+                page.ArtVersion = art?.ArtVersion ?? page.ArtVersion;
                 await wiki.SaveAsync(page);
             }
         }
@@ -286,6 +330,22 @@ public class CampaignExportService(
         }
 
         return true;
+    }
+
+    /// <summary>The places of <paramref name="region"/> keep the pictures the stored region has for them; it has none when the region is new. A picture
+    /// left without its place by the merge is swept as a deleted place's is (<see cref="RegionDocument.RemovedArt"/>), and one whose place comes back stays.</summary>
+    private static void KeepStoredArt(RegionDocument region, StoredDocument? stored)
+    {
+        var places = (stored?.Places ?? new List<StoredPlaceArt>()).Where(p => p.Id != null).GroupBy(p => p.Id!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var removed = stored?.RemovedArt ?? new Dictionary<string, DateTime>();
+        foreach (var location in region.Locations)
+        {
+            if (places.Remove(location.Id, out var art)) (location.HasArt, location.ArtVersion) = (art.HasArt, art.ArtVersion);
+            else location.HasArt = removed.Remove(location.Id);
+        }
+
+        foreach (var left in places.Values.Where(p => p.HasArt)) removed[left.Id!] = DateTime.UtcNow;
+        region.RemovedArt = removed;
     }
 
     private static bool IsDm(CampaignDocument campaign, string userId) =>

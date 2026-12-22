@@ -4,8 +4,9 @@ namespace Codex.Web.Services;
 /// Resolves where systems and content packs are loaded from. Two kinds of location are combined:
 /// <list type="bullet">
 /// <item><c>plugins/</c> and <c>content/</c> next to the published executable (what a release ships);</item>
-/// <item>the configured <c>Codex:ContentDirectories</c> (dev-time defaults point at the repo's
-/// <c>content/</c> folder, resolved against the content root).</item>
+/// <item>the configured <c>Codex:ContentDirectories</c>, resolved against the content root. The repo's
+/// <c>content/</c> and <c>plugins/</c> are named in <c>appsettings.Development.json</c> only: in a release
+/// those relative paths lead outside the app folder, where anyone could drop a plugin.</item>
 /// </list>
 /// Missing directories are skipped quietly; the loader logs what it actually found.
 /// </summary>

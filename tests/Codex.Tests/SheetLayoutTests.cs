@@ -66,6 +66,25 @@ public class SheetLayoutTests
     }
 
     [Fact]
+    public void AKindTheSheetRulesApplyTo_GetsTheBuiltinPanels_AndItsOwnSection_WhileAnotherKindGetsOnlyItsOwn()
+    {
+        var system = Kinds(topLevel: "sheetRules: { kinds: [hero], attributes: { methods: [manual], default: manual } }");
+
+        var hero = SheetLayout.For(system, new Dictionary<string, object> { ["kind"] = "hero" });
+        Assert.Equal(new[] { "attributes", SheetLayout.GenericSection, "picks", "inventory", "vitals" }, hero.Select(s => s.Section));
+        Assert.Contains(hero[1].Widgets, w => w.Key == "stress");
+        Assert.Equal(new[] { SheetLayout.GenericSection }, SheetLayout.For(system, new Dictionary<string, object> { ["kind"] = "gang" }).Select(s => s.Section));
+    }
+
+    [Fact]
+    public void ABuiltinPanel_MayBeDeclaredOnAKindTheRulesApplyTo_AndIsAProblemOnAnother()
+    {
+        const string layout = "[{ section: Build, widgets: [{ widget: attributes }] }]";
+        Assert.Empty(SheetLayout.Problems(Kinds(layout, "sheetRules: { kinds: [hero], attributes: { methods: [manual], default: manual } }")));
+        Assert.Contains(SheetLayout.Problems(Kinds(layout, "sheetRules: { kinds: [gang], attributes: { methods: [manual], default: manual } }")), p => p.Contains("attributes", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void KindsForARole_AreThoseOfThatRole_ThenThoseWithNone()
     {
         var system = Kinds();

@@ -1,0 +1,20 @@
+id: magic-missile
+type: spell
+name: Magic Missile
+description: |-
+  You create three darts that each hit a creature of your choice you can see within range. You can choose whether the darts hit the same creature or different creatures. Each dart deals 1d4 + 1 force damage to its target.
+
+  At Higher Circles. When you cast this spell using a spell slot of 2nd circle or higher, it creates one additional dart for each slot above 1st.
+properties:
+  level: 1
+  school: Evocation
+  sources:
+  - Arcane
+  ritual: false
+  castingTime: 1 action
+  range: 120 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false

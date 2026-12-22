@@ -135,7 +135,7 @@ public static class WorldChatView
         "actor" or "change-actor" or "change-sheet" => $"{basePath}/actors/{link.Id}",
         "place" or "change-place" => $"{basePath}/world#place-{link.Id}",
         "change-region" => $"{basePath}/world",
-        "homebrew" or "change-homebrew" => $"{basePath}/library/{link.Id}",
+        "homebrew" or "change-homebrew" => $"{basePath}/library/{link.Id}?{Codex.Web.Services.LibraryLinks.HomebrewFlag}=1",
         "bestiary" => $"{basePath}/bestiary",
         "encounter" or "change-encounter" => $"{basePath}/encounters/{link.Id}",
         "tags" => $"{basePath}/library",

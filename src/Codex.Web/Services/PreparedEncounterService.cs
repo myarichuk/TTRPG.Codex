@@ -939,7 +939,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
         var item = reads.Lookup(line.EntryType, line.EntryId, line.IsHomebrew);
         return item == null
             ? new EncounterLineView(line, line.Name, false, null)
-            : new EncounterLineView(line, item.Entry.Name, true, $"{basePath}/library/{Uri.EscapeDataString(item.Entry.Type)}/{Uri.EscapeDataString(item.Entry.Id)}");
+            : new EncounterLineView(line, item.Entry.Name, true, LibraryLinks.To($"{basePath}/library", item.Entry.Type, item.Entry.Id, item.IsHomebrew));
     }
 
     /// <summary>The region and place a plan names, and what to call them. <c>Gone</c> is true when it names a place that no longer exists.</summary>

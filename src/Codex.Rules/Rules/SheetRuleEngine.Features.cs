@@ -558,7 +558,7 @@ public sealed partial class SheetRuleEngine
     /// <summary>The choice an <c>adds</c> item leaves to the player (<c>choice</c> and/or <c>choose</c> in it), or null for a fixed item.
     /// A choice without an id gets <see cref="DefaultChoiceId"/>; one without a count chooses 1; a count below 1 is no choice.</summary>
     /// <summary>A condition as an entry's <c>adds[].where</c> writes it, the keys of a list's own <c>where</c>: <c>{ property, equals | in | gte | lte | equalsField |
-    /// containsNameOfField | contains | containsChoice | equalsChoice | lteField | gteField | lteLookup, message }</c>. Null when the item is no map or has no property.</summary>
+    /// containsNameOfField | equalsPropertyOfField | containsPropertyOfField | contains | containsChoice | equalsChoice | lteField | gteField | lteLookup, message }</c>. Null when the item is no map or has no property.</summary>
     internal static RuleCondition? ParseCondition(IDictionary<string, object> map)
     {
         var property = Text(map, "property");
@@ -574,6 +574,8 @@ public sealed partial class SheetRuleEngine
             EqualsField = Text(map, "equalsField"),
             OrEmpty = Cell(map, "orEmpty") is true or "true" or "True",
             ContainsNameOfField = Text(map, "containsNameOfField"),
+            EqualsPropertyOfField = ParseFieldProperty(Cell(map, "equalsPropertyOfField")),
+            ContainsPropertyOfField = ParseFieldProperty(Cell(map, "containsPropertyOfField")),
             Contains = Text(map, "contains"),
             ContainsChoice = Text(map, "containsChoice"),
             EqualsChoice = Text(map, "equalsChoice"),
@@ -592,6 +594,17 @@ public sealed partial class SheetRuleEngine
             Message = Text(map, "message")
         };
     }
+
+    /// <summary>The <c>{ field, property, or, also, except, stripSuffix }</c> of a condition that reads the entry a sheet field names; null when it is no map.</summary>
+    private static FieldProperty? ParseFieldProperty(object? raw) => raw is not IDictionary<string, object> map ? null : new FieldProperty
+    {
+        Field = Text(map, "field") ?? string.Empty,
+        Property = Text(map, "property") ?? string.Empty,
+        Or = ParseFieldProperty(Cell(map, "or")),
+        Also = ParseFieldProperty(Cell(map, "also")),
+        Except = Texts(Cell(map, "except")).ToList(),
+        StripSuffix = Text(map, "stripSuffix")
+    };
 
     private static FeatureChoice? ParseChoice(IDictionary<string, object> add, string featureName, int? level)
     {
@@ -957,8 +970,24 @@ public sealed partial class SheetRuleEngine
     {
         if (Rules == null || Apart(sheet) != null) return;
         CleanUpGrantedRanks(sheet);
-        var features = Rules.Features.Count == 0 ? Array.Empty<ActiveFeature>() : ActiveFeatures(sheet);
+        for (var pass = 1; ; pass++)
+        {
+            var features = Rules.Features.Count == 0 ? Array.Empty<ActiveFeature>() : ActiveFeatures(sheet);
+            ApplyGrantedFields(sheet, features);
+            // An entry put on a list (or taken off it) may have features of its own: a talent an improvement gives, with its speed. Its amounts and its own grants
+            // belong to this recompute, not the next, so the fields go back to the player's numbers and everything is granted again until the lists settle.
+            // Entries that give each other settle too; the bound is for data that never would.
+            if (!ApplyGrantedLists(sheet, features) || pass == MaxGrantPasses) return;
+            StripGranted(sheet);
+        }
+    }
 
+    /// <summary>How deep a chain of entries that grant entries is followed in one <see cref="ApplyGranted"/>.</summary>
+    private const int MaxGrantPasses = 8;
+
+    /// <summary>The amounts features and conditions add to the sheet's Number fields, remembered beside each field.</summary>
+    private void ApplyGrantedFields(Dictionary<string, object> sheet, IReadOnlyList<ActiveFeature> features)
+    {
         // Derived values (proficiency bonus...) come from the sheet as it is before any field is granted: one pass, no loop. A derived
         // value that itself reads a granted field is therefore worked out without the grant here, and with it in the evaluation.
         Dictionary<string, double>? derived = null;
@@ -977,7 +1006,12 @@ public sealed partial class SheetRuleEngine
             sheet[field.Key] = (long)total;
             sheet[GrantedPrefix + field.Key] = (long)(total - start);
         }
+    }
 
+    /// <summary>The entries features put on lists, remembered beside each list. True when a list that is itself a source of features changed.</summary>
+    private bool ApplyGrantedLists(Dictionary<string, object> sheet, IReadOnlyList<ActiveFeature> features)
+    {
+        var changed = false;
         // The feat the background grants beside its skills goes into its list as a grant, which takes no slot (it leaves with the background).
         var backgroundFeat = BackgroundFeatOf(sheet);
         var targets = features.SelectMany(f => f.Adds.Select(a => a.To))
@@ -1008,6 +1042,7 @@ public sealed partial class SheetRuleEngine
             granted = granted.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var before = RawList(sheet, GrantedPrefix + to);
             var held = RawList(sheet, to);
+            var heldBefore = held.ToList();
             string IdOf(string raw) => list == null ? raw : ParsePick(raw).Id;
             // Off: what was added before and is granted no more (one copy of a repeatable entry: the player's own copies stay). On: what is granted and not there yet
             // (a repeatable entry the player already holds is granted one more copy, once: it is in the remembered list from then on).
@@ -1035,7 +1070,10 @@ public sealed partial class SheetRuleEngine
             if (held.Count > 0 || sheet.ContainsKey(to)) sheet[to] = held.Cast<object>().ToList();
             if (added.Count > 0) sheet[GrantedPrefix + to] = added.Cast<object>().ToList();
             else sheet.Remove(GrantedPrefix + to);
+            changed |= !held.SequenceEqual(heldBefore, StringComparer.Ordinal) && Rules.Features.Any(f => f.List == to);
         }
+
+        return changed;
     }
 
     /// <summary>Evaluates a live view (<see cref="SheetConditions.LiveView"/>) the way the sheet page does its own: what the conditions that hold now grant the

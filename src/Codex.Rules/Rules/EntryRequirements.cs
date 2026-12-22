@@ -12,10 +12,16 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
     /// <summary>Turns <paramref name="where"/> (a list's or a field's conditions) into <see cref="EntryRequirements"/> for this sheet,
     /// or null when some condition cannot be written for (a value another entry names, an entry's id or name), so the slot is left
     /// alone. Equals, in (its first value), gte, lte, equalsField, containsNameOfField, lteField and gteField become properties;
-    /// lteLookup, and the lower bound beside it, become a hint. This is a head start: the engine has the last word.</summary>
-    public static EntryRequirements? For(IEnumerable<RuleCondition> where, SystemDefinition system, IEntryResolver entries, SheetRuleEngine engine, IReadOnlyDictionary<string, object> sheet)
+    /// lteLookup, and the lower bound beside it, become a hint. <paramref name="entityType"/> is the type of the entry, whose fields say whether a property
+    /// holds a list or one value. This is a head start: the engine has the last word.</summary>
+    public static EntryRequirements? For(IEnumerable<RuleCondition> where, SystemDefinition system, IEntryResolver entries, SheetRuleEngine engine, IReadOnlyDictionary<string, object> sheet,
+        string? entityType = null)
     {
         sheet = engine.FirstClassView(sheet);
+        var fields = entityType == null ? null : system.FindType(entityType)?.Fields;
+        // A list is written unless the type says the property holds one value (a talent's category, against a spell's classes).
+        bool HoldsOneValue(string property) =>
+            fields?.FirstOrDefault(f => f.Key.Equals(property, StringComparison.OrdinalIgnoreCase)) is { } field && !field.Multiple && field.Type is not (FieldType.TagList or FieldType.Collection);
         var properties = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         var lower = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var upper = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
@@ -73,7 +79,7 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
                 }
 
                 if (wanted == null) return null;
-                properties[condition.Property] = new List<object> { wanted };
+                properties[condition.Property] = HoldsOneValue(condition.Property) ? wanted : new List<object> { wanted };
             }
             else if (condition.Contains != null)
             {

@@ -255,7 +255,7 @@ else if (chat != null)
                         </StatusMessage>
                     }
                     <label for="world-chat-input" class="visually-hidden">@L["WorldChat.MessageLabel"]</label>
-                    <textarea id="world-chat-input" class="wb-input" rows="2" @bind="draft" @bind:event="oninput" readonly="@(live != null)"
+                    <textarea id="world-chat-input" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="wb-input" rows="2" @bind="draft" @bind:event="oninput" readonly="@(live != null)"
                               placeholder="@L["WorldChat.Placeholder"]" aria-describedby="world-chat-hint" data-testid="world-chat-input"
                               @onkeydown="OnKeyAsync"></textarea>
                     <div class="wb-composer-bar">

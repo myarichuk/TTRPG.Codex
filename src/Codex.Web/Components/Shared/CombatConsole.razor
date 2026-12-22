@@ -63,6 +63,19 @@ else
     <div class="row g-3">
         <div class="col-lg-8">
             @{
+                // A player's own characters come before the order: on a phone it is longer than the screen. The GM's page opens on the order they run.
+                var cards = CardActors(encounter);
+                var ownCards = Access.IsDm ? new List<ActorDocument>() : cards.Where(IsOwnCard).ToList();
+            }
+            @if (ownCards.Count > 0)
+            {
+                <section class="own-cards" aria-labelledby="own-cards-heading" data-testid="own-cards">
+                    <h3 id="own-cards-heading" class="visually-hidden">@L["Combat.Card.OwnHeading"]</h3>
+                    @CardGrid(ownCards)
+                </section>
+            }
+
+            @{
                 // Outside an encounter the order is one line: the cards below are the table. The GM opens it to start one.
                 var inEncounter = encounter is { Participants.Count: > 0 };
                 var orderOpen = inEncounter || startingEncounter;
@@ -161,24 +174,11 @@ else
                 }
             </section>
 
-            @{
-                var cards = CardActors(encounter);
-            }
-            @if (cards.Count > 0)
+            @if (cards.Count > ownCards.Count)
             {
                 <section aria-labelledby="table-cards-heading" data-testid="table-cards">
                     <h3 id="table-cards-heading" class="visually-hidden">@L["Combat.Card.Heading"]</h3>
-                    <div class="table-cards">
-                        @foreach (var actor in cards)
-                        {
-                            var actorId = actor.Id;
-                            var full = CanSeeExact(actorId);
-                            <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
-                                       Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
-                                       Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
-                                       CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
-                        }
-                    </div>
+                    @CardGrid(cards.Except(ownCards))
                 </section>
             }
         </div>
@@ -261,7 +261,7 @@ else
     private RuntimeSnapshot snapshot = RuntimeSnapshot.Empty;
     private string? selectedParticipantId;
     private string startSessionId = "";
-    private List<SessionDocument> openSessions = new();
+    private List<SessionSummary> openSessions = new();
     private bool sessionsLoadedFor;
     // The roster the page last loaded its list of actors for; a different one in the snapshot means someone joined, left or
     // was revealed, and the list is reloaded (R1).
@@ -343,14 +343,14 @@ else
     /// campaign's current session is preselected when it is one of them; otherwise the next planned one.</summary>
     private async Task LoadOpenSessionsAsync()
     {
-        openSessions = (await SessionRepo.GetAllForCampaignAsync(CampaignId))
+        openSessions = (await SessionRepo.ListForCampaignAsync(CampaignId))
             .Where(s => s.Status != SessionStatus.Completed)
             .OrderBy(s => s.Date)
             .ToList();
         startSessionId = openSessions.Any(s => s.Id == Campaign.CurrentSessionId) ? Campaign.CurrentSessionId! : openSessions.FirstOrDefault()?.Id ?? "";
     }
 
-    private string SessionLabel(SessionDocument session) =>
+    private string SessionLabel(SessionSummary session) =>
         L["Combat.Console.SessionOption", string.IsNullOrWhiteSpace(session.Title) ? ViewerTime.Format(session.Date, "d MMM yyyy") : session.Title, SessionStatusLabel(session.Status)];
 
     private string SessionStatusLabel(SessionStatus status) => status switch
@@ -441,7 +441,7 @@ else
     /// outlive DisposeAsync's single unsubscribe (F14).</summary>
     private void Attach(CampaignRuntime started)
     {
-        if (ReferenceEquals(runtime, started)) return;
+        if (disposed || ReferenceEquals(runtime, started)) return;
 
         Detach();
         runtime = started;
@@ -588,11 +588,28 @@ else
         var inOrder = encounter?.Participants.Select(p => p.ActorId).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
         return Actors
             .Where(a => !a.Retired && (a.Kind == ActorKind.PlayerCharacter || inOrder.Contains(a.Id)))
-            .OrderByDescending(a => a.Kind == ActorKind.PlayerCharacter && a.OwnerUserId == CurrentUserId)
+            .OrderByDescending(IsOwnCard)
             .ThenBy(a => a.Kind != ActorKind.PlayerCharacter)
             .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
+
+    private bool IsOwnCard(ActorDocument actor) => actor.Kind == ActorKind.PlayerCharacter && actor.OwnerUserId == CurrentUserId;
+
+    private RenderFragment CardGrid(IEnumerable<ActorDocument> actors) => __builder =>
+    {
+        <div class="table-cards">
+            @foreach (var actor in actors)
+            {
+                var actorId = actor.Id;
+                var full = CanSeeExact(actorId);
+                <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
+                           Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
+                           Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
+                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
+            }
+        </div>
+    };
 
     private bool IsCardOpen(ActorDocument actor) => (actor.Kind == ActorKind.PlayerCharacter) != toggledCards.Contains(actor.Id);
 
@@ -1004,35 +1021,10 @@ else
     private Task RerollAsync((RollLogEntry Roll, string Key) reroll) =>
         reroll.Roll.ActorId is { } actorId ? SendAsync(new RerollCommand(actorId, reroll.Roll.Id, reroll.Key, CurrentUserId, Access.IsDm)) : Task.CompletedTask;
 
-    /// <summary>How every button here reaches the runtime. The loop rethrows a command's failure into the caller, and an
-    /// exception escaping a Blazor handler ends the whole circuit: a typo in the dice box, a database hiccup while saving
-    /// a turn, or a table evicted between render and click would close the DM's page (D8). They become a message.</summary>
+    /// <summary>How every button here reaches the runtime: what goes wrong becomes a message (<see cref="TableSend"/>).</summary>
     private async Task SendAsync(IRuntimeCommand command)
     {
-        if (runtime is not { } live)
-        {
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.TableClosed"]));
-            return;
-        }
-
-        try
-        {
-            await live.EnqueueAsync(command);
-        }
-        catch (Exception ex) when (ex is FormatException or LocalizedException)
-        {
-            // The user's own input; nothing for the log.
-            await OnMessage.InvokeAsync(Flash.Error(L.Describe(ex)));
-        }
-        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
-        {
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.TableClosed"]));
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Runtime command {Command} failed for campaign {CampaignId}.", command.GetType().Name, CampaignId);
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.CommandFailed"]));
-        }
+        if ((await runtime.TrySendAsync(command, L, Logger)).Problem is { } problem) await OnMessage.InvokeAsync(problem);
     }
 
     // What a roll's line says in this viewer's language: the roll's name and the bonuses it counted (the stored English where there is no translation).
@@ -1067,8 +1059,12 @@ else
             ? TableVisibility.RollerName(entry.ActorId, KnownById, Access.IsDm, L["Combat.SomeoneUnseen"])
             : (entry.RollerUserId == CurrentUserId ? L["Combat.You"] : CampaignAccessResolver.RoleOf(Campaign, entry.RollerUserId) == CampaignRole.DM ? L["Combat.Dm"] : L["Combat.Player"]);
 
+    // Set first when the page closes: what it queued for its dispatcher can still run after that, and an attach then would never be detached.
+    private bool disposed;
+
     public async ValueTask DisposeAsync()
     {
+        disposed = true;
         Detach();
 
         if (subscribedToManager)

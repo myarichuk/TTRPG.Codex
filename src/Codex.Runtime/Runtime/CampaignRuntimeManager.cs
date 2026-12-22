@@ -325,6 +325,12 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             await runtime.EnqueueAsync(new ReplaceActorCommand(edited, baselineSheet, access, system));
             return true;
         }
+        catch (TableNotSavedException)
+        {
+            // The table has the edits and writes them with its next change. Said as a failed save they would be saved again, and what is merged by its
+            // difference (hit points, pools) counted twice.
+            return true;
+        }
         catch (UnauthorizedAccessException)
         {
             return false;
@@ -361,9 +367,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             {
                 await runtime.EnqueueAsync(new HydrateActorCommand(actor));
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
             {
-                // The table ended in between; the actor is saved and will be hydrated next start.
+                // The table ended in between; the actor is saved and will be hydrated next start. Or it has the actor and could not write its log.
             }
         }
 
@@ -385,9 +391,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             {
                 await runtime.EnqueueAsync(new RemoveActorCommand(actorId));
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
             {
-                // The table ended in between; nothing live is left to detach from.
+                // The table ended in between; nothing live is left to detach from. Or it is detached and the table could not write its log.
             }
         }
 
@@ -459,9 +465,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         {
             await runtime.EnqueueAsync(command);
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
         {
-            // The table ended in between; the stored actor is what the next start reads.
+            // The table ended in between; the stored actor is what the next start reads. Or the table took the change and could not write its log.
         }
     }
 
@@ -582,41 +588,44 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
     /// opening a new one: what idle eviction wants, since a quiet table is not a finished evening.</param>
     private async Task<bool> EvictAsync(string campaignId, bool completeSession)
     {
-        // Waits for a start under way, so a campaign deleted mid-start does not get its table published afterwards.
+        // Waits for a start under way, so a campaign deleted mid-start does not get its table published afterwards. Held until the old table has written its last
+        // command and its session is closed: a start in between would read the store before that write, and run a session that is then completed under it.
+        // Nothing in here takes the gate again: the loop being drained never does.
         var gate = GateFor(campaignId);
         await gate.WaitAsync();
-        CampaignRuntime? runtime;
+        CampaignRuntime? runtime = null;
         try
         {
             if (!_runtimes.TryRemove(campaignId, out runtime))
             {
                 return false;
             }
+
+            await runtime.DisposeAsync();
+            // A system DLL replaced while this table ran may now have nothing left using its old load context.
+            Codex.Rules.Systems.FolderLoadContexts.Sweep();
+
+            completeSession &= runtime.ActiveEncounter is not { EndedAt: null, Participants.Count: > 0 };
+            var campaign = completeSession ? await campaignRepository.GetAsync(campaignId) : null;
+            if (campaign?.CurrentSessionId is { } sessionId)
+            {
+                await sessionRepository.UpdateAsync(sessionId, stored =>
+                {
+                    if (stored.Status == SessionStatus.Live)
+                    {
+                        stored.Status = SessionStatus.Completed;
+                    }
+                });
+            }
+
+            return completeSession;
         }
         finally
         {
             gate.Release();
+            // Also when the session could not be closed: the table is gone, and an open page would stay attached to it.
+            if (runtime != null) RuntimeChanged?.Invoke(campaignId);
         }
-
-        await runtime.DisposeAsync();
-        // A system DLL replaced while this table ran may now have nothing left using its old load context.
-        Codex.Rules.Systems.FolderLoadContexts.Sweep();
-
-        completeSession &= runtime.ActiveEncounter is not { EndedAt: null, Participants.Count: > 0 };
-        var campaign = completeSession ? await campaignRepository.GetAsync(campaignId) : null;
-        if (campaign?.CurrentSessionId is { } sessionId)
-        {
-            await sessionRepository.UpdateAsync(sessionId, stored =>
-            {
-                if (stored.Status == SessionStatus.Live)
-                {
-                    stored.Status = SessionStatus.Completed;
-                }
-            });
-        }
-
-        RuntimeChanged?.Invoke(campaignId);
-        return completeSession;
     }
 
     /// <summary>Evicts every runtime that has taken no command for <paramref name="idleFor"/> and that no open page is

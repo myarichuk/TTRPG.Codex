@@ -21,6 +21,10 @@ public static class RollBonusLive
         {
             await live.EnqueueAsync(command);
         }
+        catch (TableNotSavedException)
+        {
+            // Spent at the table and stored with its next change: the sheet takes the table's number, or its next save would spend it again.
+        }
         catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)
         {
             return false;
@@ -57,7 +61,15 @@ public static class RollBonusLive
         var count = 0;
         foreach (var condition in ToEnd(applied, live.Snapshot.Actor(actorId)))
         {
-            await live.EnqueueAsync(new RemoveStatusEffectCommand(actorId, condition));
+            try
+            {
+                await live.EnqueueAsync(new RemoveStatusEffectCommand(actorId, condition));
+            }
+            catch (TableNotSavedException)
+            {
+                // Off at the table, and stored with its next change: the others still have to end.
+            }
+
             count++;
         }
 

@@ -18,7 +18,8 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 | Path | What |
 |---|---|
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
-| `src/content/<lang>/install.md`, `guide.md`, `systems.md` | The long pages, in Markdown with a small front matter. `systems.md` is the "Make your own system" guide. |
+| `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md` | The long pages, in Markdown with a small front matter. |
+| `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
 | `src/assets/` | CSS, JS, the app's own fonts and icon, and the screenshots. |
 | `tools/` | Screenshot capture, optimiser, preview server, checks. |
 | `build.mjs` | The generator. |
@@ -38,6 +39,17 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
   (`--hl-*`) and are at least 4.5:1 on the code background in both themes. Keep code blocks identical in every language.
 - Icons come from the app's own Lucide set (`LucideIcon.razor`).
 - Use the terms in `docs/i18n-glossary.md`. Prefer plural or neutral Hebrew, as the app does.
+
+## The game systems page
+
+`/systems/` has one card for the system inside the app and one for each system the newest release carries, read from its
+`systems.json` while the site is built (`tools/release.mjs`). So a system appears there once it is released, not before.
+
+- Describe a new system in `gameSystems.about.<id>` of every `site.json`. Without that, the card shows the English
+  description from `system.yaml`.
+- `gameSystems.contentTypes` names the entry types a card counts, in the order shown. A type not listed is left out.
+- A build with no connection uses `src/systems-sample.json` and says so. The build that publishes sets
+  `SITE_RELEASE=required`, and fails instead.
 
 ## Adding a language
 
@@ -75,5 +87,5 @@ taken before any run.
 ## Deployment
 
 `.github/workflows/pages.yml` builds, checks and deploys on every push to `main` that touches the site or the
-app's UI strings. In the repository settings, set **Pages > Source** to **GitHub Actions** once. Pull requests build
+app's UI strings, and after each release, so the game systems page offers the new files. In the repository settings, set **Pages > Source** to **GitHub Actions** once. Pull requests build
 and check the site without deploying it.

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Pdf;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -822,4 +823,12 @@ public sealed partial class TakeList
 
     [GeneratedRegex("^[a-z][a-z0-9-]*$")]
     private static partial Regex Key();
+}
+
+/// <summary>The shape of a table a take-list row writes as markdown (see <see cref="TakeRow.TableHeaders"/>): how many lines its header has, and how many of them come before the first line that has two or more cells.</summary>
+public sealed class TableSpec
+{
+    public int Lines { get; set; } = 1;
+
+    public int Before { get; set; }
 }

@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 // wrong.
 //
 // --catalog-entry <entry.json> (with --pack) also writes the system's line of the release's systems.json (id, name, version,
-// description, licence, scripts, the archive's file name, size and sha256); --catalog <systems.json> <entry.json>... merges those
+// description, licence and credit, languages, entry counts, scripts, the archive's file name, size and sha256); --catalog <systems.json> <entry.json>... merges those
 // lines into the catalog the release carries (none: an empty list). packaging/pack-systems.sh uses both.
 //
 // --schema writes system.schema.json (into <folder>/schema) and SYSTEM_YAML_REFERENCE.md (into <folder>), generated from the
@@ -107,7 +107,7 @@ if (catalogEntry != null)
         return 1;
     }
 
-    var entry = SystemCatalogFile.EntryFor(definition, pack, SystemScripts.FilesNamed(definition).Count > 0);
+    var entry = SystemCatalogFile.EntryFor(definition, pack, SystemScripts.FilesNamed(definition).Count > 0, SystemCheck.CountEntries(Path.GetFullPath(folder), definition.Id));
     File.WriteAllText(catalogEntry, System.Text.Json.JsonSerializer.Serialize(entry, SystemCatalogFile.Json));
     if (!quiet) Console.WriteLine($"WROTE   {Path.GetFullPath(catalogEntry)}");
 }
@@ -163,6 +163,17 @@ namespace Codex.SystemCheck
             var failing = results.Count(r => r.Status == CheckStatus.Fail);
             output.WriteLine($"{results.Count(r => r.Status == CheckStatus.Pass)} of {results.Count} expectations pass; {failing} fail.");
             return failing > 0 ? 1 : 0;
+        }
+
+        /// <summary>How many Library entries of each type the system under <paramref name="folder"/> loads with.</summary>
+        public static SortedDictionary<string, int> CountEntries(string folder, string systemId)
+        {
+            var content = new ContentRegistry();
+            new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(content))
+                .LoadAndInitializeAsync(folder).GetAwaiter().GetResult();
+            return new SortedDictionary<string, int>(
+                content.GetEntryTypes(systemId).ToDictionary(type => type, type => content.GetEntries(systemId, type).Count()),
+                StringComparer.Ordinal);
         }
 
         /// <summary>The folder of the system.yaml that declares <paramref name="id"/>.</summary>

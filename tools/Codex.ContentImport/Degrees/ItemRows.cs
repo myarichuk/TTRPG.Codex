@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.ContentImport.Degrees;
 
@@ -24,7 +25,7 @@ public static partial class ItemRows
 
     /// <summary>The pages the row's <see cref="TakeRow.Tables"/> sections cover.</summary>
     public static HashSet<int> PagesOf(IReadOnlyList<SpineNode> spine, TakeRow row) =>
-        row.Tables.SelectMany(p => SpineStage.FindUnique(spine, p) is { } n ? Enumerable.Range(n.PageStart, n.PageEnd - n.PageStart + 1) : Enumerable.Empty<int>()).ToHashSet();
+        row.Tables.SelectMany(p => SpinePaths.FindUnique(spine, p) is { } n ? Enumerable.Range(n.PageStart, n.PageEnd - n.PageStart + 1) : Enumerable.Empty<int>()).ToHashSet();
 
     /// <summary>The <c>stat-table</c> blocks of the row's pages whose header labels are one of the row's lists.</summary>
     public static List<Block> TablesOf(BlocksResult blocks, IReadOnlyList<SpineNode> spine, TakeRow row)

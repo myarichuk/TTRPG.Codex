@@ -261,9 +261,78 @@ public sealed class SheetModel
         {
             _previous = _current;
             _current = model;
+            // The outermost: a working-out begins. A linked sheet's, or a formula's inside a formula, is part of the one it is in.
+            if (_previous == null) _steps = 0;
         }
 
         public void Dispose() => _current = _previous;
+    }
+
+    /// <summary>How long a chain of formulas may be, each needing the next one's value before it can start (<c>a</c> reads <c>b</c> reads <c>c</c>). A value,
+    /// a keyed entry, a track's maximum and <c>modifiers(...)</c> know by name when they come back to themselves; this and <see cref="MaxCalls"/> stop a
+    /// chain that only goes on too long, and a function that calls itself. A stack overflow cannot be caught, and would take the server down.</summary>
+    internal const int MaxChain = 64;
+
+    /// <summary>How many formulas may be running one inside another (a function calls a function). Far fewer than <see cref="MaxChain"/>: the interpreter
+    /// catches and rethrows at each call, so an exception coming out of them needs some 25 KB of stack for each, and a thread has 1.5 MB.</summary>
+    internal const int MaxCalls = 16;
+
+    /// <summary>How many steps one working-out may take, from outside the model into it and back (a whole <see cref="Evaluate"/>, one formula of a roll): each
+    /// item a list function goes over, and each formula or named function run, is one for every <see cref="StepLength"/> characters of the formula it is in,
+    /// because a lambda is run for each item and may be as long as a formula is. An aggregate inside an aggregate multiplies, and the lists are as
+    /// long as the player makes them. The tests of the shipped and reference systems take some
+    /// 250 at most.</summary>
+    internal const int MaxSteps = 250_000;
+
+    private const int StepLength = 100;
+
+    /// <summary>The steps of the working-out on this thread, over every model in it (<see cref="Scope"/> starts it afresh).</summary>
+    [ThreadStatic] private static int _steps;
+
+    /// <summary>What each step costs in the formula that is running.</summary>
+    [ThreadStatic] private static int _stepCost;
+
+    /// <summary>Counts a step. Once the limit is passed every further one is refused too, so what is left of the sheet fails at once.</summary>
+    internal static void Step()
+    {
+        if (_steps >= MaxSteps) throw new FormulaException($"more than {MaxSteps} steps: its formulas go over their lists too many times");
+        _steps += Math.Max(1, _stepCost);
+    }
+
+    private int _chain;
+    private int _calls;
+
+    /// <summary>Runs a formula whose names are all bound, unless too many are running already.</summary>
+    private object? Invoke(string formula, IReadOnlyList<(string Name, object Value)> arguments)
+    {
+        if (_calls >= MaxCalls) throw new FormulaException($"more than {MaxCalls} formulas call one another: one of them depends on itself, or they go too deep");
+        var outer = _stepCost;
+        _stepCost = 1 + formula.Length / StepLength;
+        _calls++;
+        try
+        {
+            Step();
+            return _formulas.Run(formula, arguments);
+        }
+        finally
+        {
+            _stepCost = outer;
+            _calls--;
+        }
+    }
+
+    /// <summary>Runs <paramref name="evaluate"/> with <paramref name="key"/> marked as being worked out; coming back to it meanwhile is a formula problem.</summary>
+    private double Once(string key, string name, Func<double> evaluate)
+    {
+        if (!_working.Add(key)) throw new FormulaException($"\"{name}\" depends on itself");
+        try
+        {
+            return evaluate();
+        }
+        finally
+        {
+            _working.Remove(key);
+        }
     }
 
     /// <summary>What a name in a formula stands for: a value, a list, an attribute's score or a number on the sheet.</summary>
@@ -288,7 +357,7 @@ public sealed class SheetModel
         var arguments = _formulas.Names(formula)
             .Select(n => (n, numbers.TryGetValue(n, out var number) ? number : Resolve(n) ?? throw new FormulaException($"no number called \"{n}\"")))
             .ToList();
-        return _formulas.Run(formula, arguments);
+        return Invoke(formula, arguments);
     }
 
     /// <summary>Runs one formula on the sheet, <paramref name="names"/> read first (a roll's <c>natural</c>, <c>total</c>,
@@ -499,7 +568,25 @@ public sealed class SheetModel
     /// <summary>Runs a formula, with <paramref name="item"/> bound to <paramref name="parameter"/> when it is a lambda.</summary>
     private object? Run(string formula, FormulaItem? item = null, string? parameter = null, IReadOnlyDictionary<string, object>? extra = null)
     {
+        // Entered before the names are bound: working out what they stand for is part of the same working-out.
+        using var _ = Enter();
         var arguments = new List<(string, object)>();
+        if (_chain >= MaxChain) throw new FormulaException($"a chain of more than {MaxChain} formulas: one of them depends on itself, or it is too long");
+        _chain++;
+        try
+        {
+            BindNames(formula, item, parameter, extra, arguments);
+        }
+        finally
+        {
+            _chain--;
+        }
+
+        return Invoke(formula, arguments);
+    }
+
+    private void BindNames(string formula, FormulaItem? item, string? parameter, IReadOnlyDictionary<string, object>? extra, List<(string, object)> arguments)
+    {
         foreach (var name in _formulas.Names(formula))
         {
             if (name == parameter && item != null)
@@ -517,9 +604,6 @@ public sealed class SheetModel
             var value = Resolve(name) ?? throw new FormulaException($"nothing called \"{name}\"");
             arguments.Add((name, value));
         }
-
-        using var _ = Enter();
-        return _formulas.Run(formula, arguments);
     }
 
     /// <summary>Runs a lambda (<c>"s => s.points"</c>) on <paramref name="item"/>, or a plain formula.</summary>
@@ -833,6 +917,7 @@ public sealed class SheetModel
     /// whether the player ticked it (an opt-in) or it is always on. Stacking rules apply as they do to the pool.</summary>
     internal IReadOnlyList<RollBonus> Bonuses(IReadOnlyCollection<string> targets, List<object>? without = null)
     {
+        using var _ = Enter();
         var bonuses = new List<RollBonus>();
         var reached = Reached(targets, Left(without));
         foreach (var (modifier, _, amount, counts) in ModifierStacking.Stack(reached.Select(r => (r.Modifier.Type, r.Amount, r.Modifier)), _system.ModifierTypes))
@@ -849,6 +934,7 @@ public sealed class SheetModel
     /// <c>when</c> holds for the roll's inputs, ticked or not.</summary>
     internal IReadOnlyList<OptInModifier> OptIns(IReadOnlyCollection<string> targets)
     {
+        using var _ = Enter();
         var offered = new List<OptInModifier>();
         foreach (var modifier in Modifiers().Where(m => m.OptIn != null && targets.Contains(m.Target, StringComparer.Ordinal)))
         {
@@ -982,7 +1068,9 @@ public sealed class SheetModel
             m.Groups[2].Success ? (item.Get(m.Groups[2].Value)?.ToString() is { } text ? key ? text.ToLowerInvariant() : text : "")
             : level.ToString(CultureInfo.InvariantCulture));
 
-    private double TrackMax(Track track) => SheetFormulas.Number(Run(track.Definition.Max!, extra: track.Bindings));
+    // "track:" because the maximum may be read from a value of the same name (hp_Max), which is no loop.
+    private double TrackMax(Track track) =>
+        Once("track:" + track.Key, track.Key + MaxSuffix, () => SheetFormulas.Number(Run(track.Definition.Max!, extra: track.Bindings)));
 
     /// <summary>The conditions that hold: the sheet's own, and those the tracks' thresholds and bands bring.</summary>
     private List<string> Conditions()
@@ -1208,7 +1296,7 @@ public sealed class SheetModel
         var key = name?.ToString() ?? "";
         if (!_system.Progressions.TryGetValue(key, out var formula)) throw new FormulaException($"no progression called \"{key}\"");
         var levelValue = SheetFormulas.Number(level);
-        return SheetFormulas.Number(_formulas.Run(formula, _formulas.Names(formula).Select(n => (n, n == "level" ? (object)levelValue : Resolve(n) ?? throw new FormulaException($"nothing called \"{n}\""))).ToList()));
+        return SheetFormulas.Number(Invoke(formula, _formulas.Names(formula).Select(n => (n, n == "level" ? (object)levelValue : Resolve(n) ?? throw new FormulaException($"nothing called \"{n}\""))).ToList()));
     }
 
     /// <summary>A named function called from outside a formula (a script handler's <c>ctx.call</c>), with this sheet as the one
@@ -1230,6 +1318,7 @@ public sealed class SheetModel
         if (_system.Functions.TryGetValue(name, out var left) && left.Script != null && _system.ScriptsLeftOut.Contains(left.Script, StringComparer.Ordinal)) return 0;
         if (_system.Functions.TryGetValue(name, out var definition) && (definition.Type ?? definition.Script) is { } supplied)
         {
+            Step();
             var plain = arguments.Select(a => Plain(a) switch
             {
                 FormulaList => throw new FormulaException($"{name} is a {(definition.Type != null ? "compiled" : "script")} function, which takes numbers, text and flags, not a list"),
@@ -1251,10 +1340,17 @@ public sealed class SheetModel
             bound.Add((n, Resolve(n) ?? throw new FormulaException($"nothing called \"{n}\"")));
         }
 
-        return SheetFormulas.Number(_formulas.Run(function.Body, bound));
+        return SheetFormulas.Number(Invoke(function.Body, bound));
     }
 
-    internal double ModifierTotal(string target) => Stack("modifiers:" + target, new[] { target }, null);
+    internal double ModifierTotal(string target)
+    {
+        // Collected before the target is marked: working out which conditions hold may itself read modifiers(target) (a track's threshold), without
+        // the conditions' own effects (Modifiers), and that is no loop.
+        Modifiers();
+        var key = "modifiers:" + target;
+        return Once(key, $"modifiers('{target}')", () => Stack(key, new[] { target }, null));
+    }
 
     /// <summary>What the kind's modifiers add to a roll that reads <paramref name="targets"/> (an action's roll site), for a kind the sheet rules do not apply to, where the kind's model owns the conditions. The
     /// targets one of the kind's values already counts (<c>modifiers: attack</c>) are left out, so nothing counts twice. They stack together as one pool, apart from the values' own. 0 when they cannot be worked out.</summary>

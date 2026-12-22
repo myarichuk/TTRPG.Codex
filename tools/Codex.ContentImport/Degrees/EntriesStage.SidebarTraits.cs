@@ -1,3 +1,5 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
 /// <summary>One definition a glossary-style sidebar holds: its name, whether the row makes it a rule, and its parts (the paragraphs the reader found).</summary>
@@ -52,7 +54,7 @@ public static partial class EntriesStage
             taken = JoinAcrossGutter(taken);
         }
 
-        var asBody = row.BodySidebars.Any(s => SpineStage.SegmentIs(s, title));
+        var asBody = row.BodySidebars.Any(s => SpinePaths.SegmentIs(s, title));
         var groups = new List<(string? Heading, List<Block> Blocks)> { (null, new List<Block>()) };
         foreach (var block in taken)
         {
@@ -258,7 +260,7 @@ public static partial class EntriesStage
                 }
 
                 asRule |= variant != null;
-                entry.Source = SpanText.Normalize(book + " > " + string.Join(" > ", path.Select(s => SpineStage.IsHashSegment(s) ? "Sidebar" : s)));
+                entry.Source = SpanText.Normalize(book + " > " + string.Join(" > ", path.Select(s => SpinePaths.IsHashSegment(s) ? "Sidebar" : s)));
                 entry.FromDefinition = !asRule;
                 foreach (var part in definition.Parts)
                 {

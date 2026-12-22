@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.ContentImport.Degrees;
 
@@ -184,7 +185,7 @@ public static partial class ImportPipeline
             var target = row.ItemKind == "gear" ? gearTables : tables;
             foreach (var path in row.Tables)
             {
-                var node = SpineStage.FindUnique(spine, path) ?? throw new DegreesException("An items row names a bookmark path for its tables that is not in the book.");
+                var node = SpinePaths.FindUnique(spine, path) ?? throw new DegreesException("An items row names a bookmark path for its tables that is not in the book.");
                 for (var page = node.PageStart; page <= node.PageEnd; page++)
                 {
                     if (!target.TryGetValue(page, out var sets))
@@ -198,7 +199,7 @@ public static partial class ImportPipeline
 
             foreach (var path in row.TwoUp)
             {
-                var node = SpineStage.FindUnique(spine, path) ?? throw new DegreesException("An items row names a bookmark path for its two-panel table that is not in the book.");
+                var node = SpinePaths.FindUnique(spine, path) ?? throw new DegreesException("An items row names a bookmark path for its two-panel table that is not in the book.");
                 twoUp.UnionWith(Enumerable.Range(node.PageStart, node.PageEnd - node.PageStart + 1));
             }
         }
@@ -250,14 +251,14 @@ public static partial class ImportPipeline
     /// </summary>
     public static (SpineNode Node, string Title)? ResolveSidebar(IReadOnlyList<SpineNode> spine, IReadOnlyList<string> path)
     {
-        var node = SpineStage.FindUnique(spine, path);
+        var node = SpinePaths.FindUnique(spine, path);
         if (node is { Sidebar: true })
         {
             var named = SidebarTitles(node.Title).ToList();
             return named.Count == 1 ? (node, named[0]) : null;
         }
 
-        if (node == null && path.Count > 1 && SpineStage.FindUnique(spine, path.Take(path.Count - 1).ToList()) is { Sidebar: true } several)
+        if (node == null && path.Count > 1 && SpinePaths.FindUnique(spine, path.Take(path.Count - 1).ToList()) is { Sidebar: true } several)
         {
             var want = BlocksStage.SidebarTitleSet.Key(path[^1]);
             var hits = SidebarTitles(several.Title).Where(t => BlocksStage.SidebarTitleSet.Key(t) == want).ToList();

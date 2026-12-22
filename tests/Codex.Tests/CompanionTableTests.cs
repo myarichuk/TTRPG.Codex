@@ -170,7 +170,7 @@ public class CompanionTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
         Assert.Contains(visible, a => a.Id == stranger.Id);
 
         // The owner's sheet is the generic one, which ends with the members widget; what it lists is who links to the owner.
-        var widgets = Assert.Single(SheetLayout.For(System, party.Owner.Sheet)).Widgets;
+        var widgets = Assert.Single(SheetLayout.For(System, party.Owner.Sheet), s => s.Section == SheetLayout.GenericSection).Widgets;
         Assert.Equal("members", widgets[^1].Widget);
         var members = LinkWidgets.Members(visible, System, "character", party.Owner.Id, true);
         Assert.Equal(new[] { "Fang", "Wisp" }, members.Select(m => m.Name).ToArray());

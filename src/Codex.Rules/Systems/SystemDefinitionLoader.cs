@@ -105,7 +105,7 @@ public static class SystemDefinitionLoader
 
             try
             {
-                definition.Translations[locale] = Deserializer.Deserialize<SystemTranslation>(File.ReadAllText(file)) ?? new SystemTranslation();
+                definition.Translations[locale] = Deserializer.Deserialize<SystemTranslation>(YamlLimits.Read(File.ReadAllText(file))) ?? new SystemTranslation();
             }
             catch (Exception ex) when (ex is YamlDotNet.Core.YamlException or IOException)
             {
@@ -123,7 +123,7 @@ public static class SystemDefinitionLoader
         SystemDefinition? definition;
         try
         {
-            definition = Deserializer.Deserialize<SystemDefinition>(yaml);
+            definition = Deserializer.Deserialize<SystemDefinition>(YamlLimits.Read(yaml));
         }
         catch (Exception ex)
         {

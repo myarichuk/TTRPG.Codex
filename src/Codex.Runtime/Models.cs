@@ -272,12 +272,26 @@ public enum AccountStatus
     Disabled = 2
 }
 
+public class PasswordReset
+{
+    /// <summary>SHA-256 of the code in the link; the code itself is never stored.</summary>
+    public string CodeHash { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+}
+
 public class UserDocument
 {
     public string Id { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>The unused one-time link that sets a new password (docs/SERVER_ACCESS_AND_VAULT.md 17), or null.</summary>
+    public PasswordReset? PasswordReset { get; set; }
+
+    /// <summary>Changed when the password is reset: a session signed in with another value has ended. Null until the first reset.</summary>
+    public string? SignInStamp { get; set; }
+
     public List<string> Roles { get; set; } = new();
     public AccountStatus Status { get; set; } = AccountStatus.Approved;
 
@@ -662,6 +676,20 @@ public class EncounterParticipant
 
     /// <summary>When their turn last began (<see cref="TurnStarted"/> was last set); null before any turn of theirs has begun. The damage input reads only the rolls made since.</summary>
     public DateTime? TurnStartedAt { get; set; }
+
+    /// <summary>The last round in which the timed effects counted on the start of their turn ticked (0: none yet). A round is counted once however often the pointer
+    /// comes back to them in it, also after a step back into the round before, which <see cref="TurnStarted"/> alone would forget.</summary>
+    public int StartTickedRound { get; set; }
+
+    /// <summary>As <see cref="StartTickedRound"/>, for the end of their turn.</summary>
+    public int EndTickedRound { get; set; }
+
+    /// <summary>The last round in which the system's <c>turnStart</c> event was raised for them and their conditions that fall then fell. Apart from
+    /// <see cref="StartTickedRound"/> because undoing the creature's last change takes these back and not the ticks.</summary>
+    public int StartRaisedRound { get; set; }
+
+    /// <summary>As <see cref="StartRaisedRound"/>, for <c>turnEnd</c>.</summary>
+    public int EndRaisedRound { get; set; }
 
     public TurnState State { get; set; } = TurnState.Normal;
 }

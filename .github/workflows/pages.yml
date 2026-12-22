@@ -17,14 +17,10 @@ on:
       - 'src/Codex.Localization/Resources/**'
       - 'src/Codex.Web/Components/Layout/LucideIcon.razor'
       - '.github/workflows/pages.yml'
-  workflow_dispatch:
+  workflow_dispatch: # also started after a release (release.yml, site-after-release.yml)
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -52,6 +48,9 @@ jobs:
         env:
           # The address the site is served from, so canonical links, the sitemap and social previews are right.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # What is published must list the newest release's game systems; a pull request may fall back to the sample.
+          SITE_RELEASE: ${{ github.event_name != 'pull_request' && 'required' || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node build.mjs
 
       - name: Check links, anchors and markup
@@ -70,6 +69,10 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # On this job only: a group over the whole workflow lets a queued pull-request build replace a queued deploy.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

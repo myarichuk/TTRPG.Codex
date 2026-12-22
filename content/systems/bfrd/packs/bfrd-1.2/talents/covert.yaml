@@ -1,0 +1,13 @@
+id: covert
+type: talent
+name: Covert
+description: |-
+  You trained in the art of espionage. You gain these benefits:
+
+  - You can attempt to hide while in three-quarters cover or while lightly obscured.
+  - Creatures that rely on darkvision can’t see you while you remain motionless in dim light or darkness. This effect ends if you move, take an action or bonus action, or use a reaction while in the creature’s line of sight.
+  - You don’t have disadvantage on WIS (Perception) checks that rely on sight when perceiving in dim light.
+  - If you make a ranged attack against a creature or if a creature spots you while you are hidden, you can use your reaction to make a DEX (Stealth) check at disadvantage opposed by the creature’s Perception. On a success, you remain hidden and the creature is unaware of your position. Once used on a creature, the target can’t be affected by this feature again for 24 hours.
+properties:
+  category: technical
+  prerequisites: Proficiency with the Stealth Skill, DEX 13 or Higher
