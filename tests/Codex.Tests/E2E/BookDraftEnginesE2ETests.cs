@@ -120,7 +120,10 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         // Themes picked in quick succession leave one editor (an opening began while the last was still drawing; Firefox kept both).
         foreach (var theme in new[] { "ashen-vellum", "plain", "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
+        // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
+        await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
         await dm.WaitForTimeoutAsync(1500);
+        await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
