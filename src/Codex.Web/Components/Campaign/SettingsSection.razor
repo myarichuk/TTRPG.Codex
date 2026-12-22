@@ -17,6 +17,8 @@
 @inject CampaignRuntimeManager RuntimeManager
 @inject Microsoft.Extensions.Logging.ILogger<SettingsSection> Logger
 
+<UnsavedChangesGuard IsDirty="IsDirty" />
+
 <div class="page-header mb-3">
     <div>
         <h2 class="mb-0">@L["Campaign.Settings.Title"]</h2>
@@ -96,7 +98,10 @@
                             <div id="cs-coin-bulk-help" class="field-hint">@L["Campaign.Settings.CoinBulk.Hint"]</div>
                         </div>
                     }
-                    <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="settings-save" data-save-shortcut="" Busy="@saveGate.IsBusy">@L["Campaign.Settings.SaveDetails"]</CodexButton>
+                    <p id="cs-save-scope" class="field-hint" data-testid="settings-save-scope">@L["Campaign.Settings.SaveDetailsHint"]</p>
+                    <SaveBar Dirty="DetailsDirty" TestId="settings-save-bar">
+                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="settings-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]" aria-describedby="cs-save-scope" Busy="@saveGate.IsBusy">@L["Campaign.Settings.SaveDetails"]</CodexButton>
+                    </SaveBar>
                 </form>
             }
             else
@@ -157,7 +162,10 @@
                             <label for="pack-@pack.Id" >@pack.Name <span class="pill ms-2">@pack.Kind</span></label>
                         </div>
                     }
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="mt-2" OnClick="SavePacksAsync" Busy="@saveGate.IsBusy">@L["Campaign.Settings.Packs.Save"]</CodexButton>
+                    <p id="cs-packs-scope" class="field-hint mt-2" data-testid="settings-packs-scope">@L["Campaign.Settings.Packs.SaveHint"]</p>
+                    <SaveBar Dirty="PacksDirty" TestId="settings-packs-save-bar">
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="SavePacksAsync" data-testid="settings-packs-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]" aria-describedby="cs-packs-scope" Busy="@saveGate.IsBusy">@L["Campaign.Settings.Packs.Save"]</CodexButton>
+                    </SaveBar>
                 }
             </section>
         }
@@ -318,7 +326,39 @@
 
     private string InviteLabel => RemoteInviteLink is null ? L["Campaign.Settings.InviteLink"] : L["Campaign.Settings.InviteLinkNetwork"];
 
+    // What the two forms held when they were filled in or last saved; each is saved, and is unsaved, on its own.
+    private string savedDetails = string.Empty;
+    private HashSet<string> savedPacks = new();
+    private CampaignDocument? loadedFrom;
+    // The user has confirmed something that ends their time here (delete, leave, step down): do not ask again on the way out.
+    private bool leaving;
+
+    private bool DetailsDirty => DetailsSnapshot() != savedDetails;
+    private bool PacksDirty => !activePacks.SetEquals(savedPacks);
+    private bool IsDirty() => !leaving && Ctx.IsDm && (DetailsDirty || PacksDirty);
+
+    private string DetailsSnapshot() => string.Join('\u0001', name, tagline, description, systemId, rulesEnforcement, coinBulk, trackCarried);
+
     protected override async Task OnParametersSetAsync()
+    {
+        // The page draws again for many reasons (a message, the table starting): only a campaign read afresh fills the forms in,
+        // and never over what is typed and not saved, such as the packs when the details are saved.
+        if (ReferenceEquals(loadedFrom, Ctx.Campaign)) return;
+        var another = loadedFrom?.Id != Ctx.Campaign.Id;
+        // Ticks made for one system's packs mean nothing for another's.
+        var otherPacks = another || loadedFrom?.SystemId != Ctx.Campaign.SystemId;
+        loadedFrom = Ctx.Campaign;
+        if (another || !DetailsDirty) FillDetails();
+        if (otherPacks || !PacksDirty)
+        {
+            activePacks = PackSelection.Selected(Ctx.Campaign.Choice(), Registry.GetPacks(Ctx.Campaign.SystemId));
+            savedPacks = activePacks.ToHashSet();
+        }
+
+        usernames = await MemberNames.LoadAsync(UserRepo, Ctx.Campaign);
+    }
+
+    private void FillDetails()
     {
         name = Ctx.Campaign.Name;
         description = Ctx.Campaign.Description;
@@ -327,9 +367,7 @@
         rulesEnforcement = string.IsNullOrWhiteSpace(Ctx.Campaign.RulesEnforcement) ? "inherit" : Ctx.Campaign.RulesEnforcement;
         coinBulk = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase);
         trackCarried = !Ctx.Campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase);
-        activePacks = PackSelection.Selected(Ctx.Campaign.Choice(), Registry.GetPacks(Ctx.Campaign.SystemId));
-
-        usernames = await MemberNames.LoadAsync(UserRepo, Ctx.Campaign);
+        savedDetails = DetailsSnapshot();
     }
 
     private bool IsOwner => Ctx.Campaign.OwnerId == Ctx.UserId;
@@ -371,6 +409,7 @@
             return;
         }
 
+        var saving = DetailsSnapshot();
         var newName = name.Trim();
         var newDescription = description.Trim();
         var newTagline = CampaignDocument.CleanTagline(tagline);
@@ -409,6 +448,7 @@
                 }
             }, L["Common.Saved"], async updated =>
             {
+                savedDetails = saving;
                 // A switched-off (or back on) rule changes what each sheet derives from its load, and the Encumbered condition is stored on the sheet: settle every actor now.
                 if (offBefore != null && updated.SystemId == systemBefore && !offBefore.SetEquals(updated.RulesOff))
                 {
@@ -500,7 +540,9 @@
     {
         // Stored as the difference from the defaults, and the older full list is cleared (PackSelection.FromSelection).
         var choice = PackSelection.FromSelection(activePacks, Registry.GetPacks(Ctx.Campaign.SystemId));
-        return ChangeAsync(campaign => { campaign.ActivePacks = new(); campaign.PacksOn = choice.On.ToList(); campaign.PacksOff = choice.Off.ToList(); }, L["Campaign.Settings.PacksSaved"]);
+        var saving = activePacks.ToHashSet();
+        return ChangeAsync(campaign => { campaign.ActivePacks = new(); campaign.PacksOn = choice.On.ToList(); campaign.PacksOff = choice.Off.ToList(); }, L["Campaign.Settings.PacksSaved"],
+            _ => { savedPacks = saving; return Task.CompletedTask; });
     }
 
     private int roleResets;
@@ -546,7 +588,7 @@
                     if (campaign.OwnerId != Ctx.UserId && campaign.Members.FirstOrDefault(m => m.UserId == Ctx.UserId) is { } me) me.Role = CampaignRole.Player;
                 })))
             {
-                Nav.NavigateTo(Ctx.BasePath, forceLoad: true);
+                await GoAsync(Ctx.BasePath, reload: true);
             }
         }
         catch (LocalizedException ex) when (ex.Key == "Campaign.OwnerOnly")
@@ -554,6 +596,16 @@
             Ctx.Notify(Flash.Error(L["Campaign.OwnerOnly"]));
             await Ctx.ReloadAsync();
         }
+    }
+
+    /// <summary>Goes away for good after a confirmed action, without the unsaved-changes question.</summary>
+    private async Task GoAsync(string url, bool reload)
+    {
+        leaving = true;
+        StateHasChanged();
+        // One round trip, so the browser has drawn the above and dropped its own prompt before the page unloads.
+        await JS.InvokeVoidAsync("document.hasFocus");
+        Nav.NavigateTo(url, forceLoad: reload);
     }
 
     // Any member but the owner may leave; their characters stay in the cast, and a new invite brings them back.
@@ -564,7 +616,7 @@
         {
             case CampaignLeaveResult.Left:
             case CampaignLeaveResult.NotMember:
-                Nav.NavigateTo("/", forceLoad: true);
+                await GoAsync("/", reload: true);
                 break;
             default:
                 Ctx.Notify(Flash.Error(L["Campaign.Settings.Leave.OwnerHint"]));
@@ -757,7 +809,7 @@
         var result = await CampaignRepo.DeleteAsync(Ctx.Campaign.Id, Ctx.UserId);
         if (result == CampaignDeleteResult.Deleted)
         {
-            Nav.NavigateTo("/");
+            await GoAsync("/", reload: false);
         }
         else
         {

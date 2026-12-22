@@ -279,6 +279,7 @@
   <data name="Campaign.Settings.CoinBulk.Label" xml:space="preserve"><value>Учитывать вес монет</value></data>
   <data name="Campaign.Settings.CoinBulk.Hint" xml:space="preserve"><value>Выключено: за этим столом монеты ничего не весят. Не действует, пока учёт ноши выключен.</value></data>
   <data name="Campaign.Settings.SaveDetails" xml:space="preserve"><value>Сохранить сведения</value></data>
+  <data name="Campaign.Settings.SaveDetailsHint" xml:space="preserve"><value>Сохраняет только поля этой панели. У наборов материалов своя кнопка сохранения, а обложка и участники сохраняются сразу при изменении.</value></data>
   <data name="Campaign.Settings.Cover.Title" xml:space="preserve"><value>Обложка</value></data>
   <data name="Campaign.Settings.Cover.Current" xml:space="preserve"><value>Текущая обложка</value></data>
   <data name="Campaign.Settings.Cover.None" xml:space="preserve"><value>Обложки пока нет</value></data>
@@ -290,6 +291,7 @@
   <data name="Campaign.Settings.Packs.None" xml:space="preserve"><value>Для этой системы не загружено ни одного набора.</value></data>
   <data name="Campaign.Settings.Packs.Hint" xml:space="preserve"><value>Отметьте наборы, которые использует эта кампания. Некоторые наборы сначала без отметки и остаются выключенными, пока вы их не отметите; наборы, добавленные позже, включены, пока вы не снимете отметку. Снимите отметку с набора, чтобы исключить его из Библиотеки этой кампании.</value></data>
   <data name="Campaign.Settings.Packs.Save" xml:space="preserve"><value>Сохранить выбор наборов</value></data>
+  <data name="Campaign.Settings.Packs.SaveHint" xml:space="preserve"><value>Сохраняет только отметки выше, без сведений о кампании.</value></data>
   <data name="Campaign.Settings.Members" xml:space="preserve"><value>Участники</value></data>
   <data name="Campaign.Settings.Owner" xml:space="preserve"><value>(владелец)</value></data>
   <data name="Campaign.Settings.RoleFor" xml:space="preserve"><value>Роль: {0}</value></data>

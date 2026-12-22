@@ -2741,6 +2741,8 @@ dialog.wb-raw-dialog { width: min(880px, 96vw); }
     margin-inline: -0.5rem; padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
     background: var(--surface); border-top: 1px solid transparent;
 }
+/* In a campaign on a phone it stops above the section tab bar, not under it. */
+.workspace .save-bar { bottom: var(--tabbar-h, 0px); }
 .save-bar-dirty { border-top-color: var(--border-strong); box-shadow: var(--shadow-up); }
 .save-bar-note { font-size: var(--fs-md); }
 /* The note sits with Save; a button pushed to the far end (Delete) stays last. */
