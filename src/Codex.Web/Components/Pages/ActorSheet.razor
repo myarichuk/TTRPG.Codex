@@ -284,13 +284,20 @@ else
         <p class="small-muted">@L["Actor.Sheet.ReadOnlyNote"]</p>
     }
 
-    <div class="row g-3">
-        <div class="col-lg-8">
+    @* Where the columns stack the side column is a tab, Vitals, and the first one: CSS shows it there or the open tab, never both. *@
+    <div class="row g-3 sheet-columns @(HasVitals ? VitalsOpen ? "on-vitals" : "off-vitals" : null)">
+        <div class="col-lg-8 sheet-main">
             <nav class="sheet-tabs" aria-label="@L["Actor.Sheet.Sections"]" data-testid="sheet-tabs">
+                @if (HasVitals)
+                {
+                    <button type="button" class="sheet-tab tab-vitals" @ref="vitalsTab" aria-current="@(VitalsOpen ? "page" : null)" data-testid="tab-vitals" @onclick="() => vitalsPicked = true">
+                        <LucideIcon IconName="heart" Size="18" /> @L["Actor.Sheet.Vitals"]
+                    </button>
+                }
                 @foreach (var tab in Tabs)
                 {
                     var problems = ProblemsOn(tab.Key);
-                    <button type="button" class="sheet-tab" aria-current="@(ActiveTab == tab.Key ? "page" : null)" data-testid="@("tab-" + tab.Key)" @onclick="() => activeTab = tab.Key">
+                    <button type="button" class="sheet-tab" aria-current="@(ActiveTab == tab.Key && !(stacked && HasVitals && VitalsOpen) ? "page" : null)" data-testid="@("tab-" + tab.Key)" @onclick="() => OpenTab(tab.Key)">
                         <LucideIcon IconName="@tab.Icon" Size="18" /> @tab.Label
                         @if (problems > 0)
                         {
@@ -302,7 +309,7 @@ else
 
             @if (sheetRoll != null)
             {
-                <section class="panel" aria-live="polite" data-testid="sheet-roll-result">
+                <section class="panel sheet-roll" aria-live="polite" data-testid="sheet-roll-result">
                     <div class="panel-title"><h2 class="h5"><LucideIcon IconName="dices" Size="18" Class="title-icon" /> @(system?.DisplayValue(sheetRoll.Label ?? sheetRoll.Definition) ?? sheetRoll.Label ?? sheetRoll.Definition)</h2>
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => sheetRoll = null">@L["Actor.Sheet.Dismiss"]</CodexButton></div>
                     <p class="mb-1"><strong data-testid="sheet-roll-outcome">@(sheetRoll.Outcome is { } outcome ? system!.DisplayValue(outcome) : SheetView.Format(sheetRoll.Totals().FirstOrDefault()))</strong>
@@ -455,7 +462,7 @@ else
             }
         </div>
 
-        <div class="col-lg-4">
+        <div class="col-lg-4 sheet-side" data-testid="sheet-side">
             @foreach (var section in Layout.Where(s => s.Aside))
             {
                 @Section(section)
@@ -949,6 +956,40 @@ else
 
     private string activeTab = "";
 
+    // The side column as a tab, where the columns stack: open until another tab is chosen, except on a creature's sheet, which opens on its
+    // stat block for the GM. A wide sheet shows the column beside any tab.
+    private bool? vitalsPicked;
+    private bool VitalsOpen => vitalsPicked ?? !ShowsStatBlock;
+    private bool ShowsStatBlock => Creature != null && access?.IsDm == true;
+    private bool HasVitals => Layout.Any(s => s.Aside && Shows(s));
+
+    // Whether the columns are stacked, as the page's CSS decides it (codex.watchShown): only the tabs' aria-current needs to know here.
+    private bool stacked;
+    private ElementReference vitalsTab;
+    private string? watchedTab;
+    private DotNetObjectReference<ActorSheet>? self;
+
+    [JSInvokable]
+    public void OnVitalsTabShown(bool shown)
+    {
+        stacked = shown;
+        StateHasChanged();
+    }
+
+    private void OpenTab(string tab)
+    {
+        activeTab = tab;
+        vitalsPicked = false;
+    }
+
+    /// <summary>Opens the tab that holds a widget, or the side column when only that does.</summary>
+    private void OpenTabWith(Func<LayoutWidget, bool> match, string otherwise)
+    {
+        var tab = SectionWith(match);
+        if (tab == null && Layout.Any(s => s.Aside && s.Widgets.Any(match))) vitalsPicked = true;
+        else OpenTab(tab ?? otherwise);
+    }
+
     private string ActiveTab => Tabs.Any(t => t.Key == activeTab) ? activeTab : Tabs[0].Key;
 
     /// <summary>The sections the sheet offers; a tab appears only when it has something to show.</summary>
@@ -958,7 +999,7 @@ else
         {
             var tabs = Layout.Where(s => !s.Aside && Shows(s)).Select(s => (s.Section, SectionLabel(s), s.Icon ?? "file-text")).ToList();
             // The GM's: players who know a creature do not read its stat block.
-            if (Creature != null && access?.IsDm == true) tabs.Insert(0, ("stat-block", L["Actor.Sheet.StatBlock"], "skull"));
+            if (ShowsStatBlock) tabs.Insert(0, ("stat-block", L["Actor.Sheet.StatBlock"], "skull"));
             tabs.Add(("history", L["Actor.Sheet.History"], "feather"));
             if (said.Count > 0) tabs.Add(("said", L["Actor.Sheet.Said"], "message-square-quote"));
             if (MentionCount > 0) tabs.Add(("mentioned", L["Actor.Sheet.InNotes"], "notebook-pen"));
@@ -1163,13 +1204,19 @@ else
     /// <summary>Opens the tab that fixes it and brings the place into view.</summary>
     private void ShowRule(string target)
     {
-        activeTab = TabFor(target);
+        OpenTabWith(w => w.Key == target || w.Keys.Contains(target), TabFor(target));
         pendingRule = target;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         OpenChoiceFromAddress();
+        if (vitalsTab.Id is { } tabId && tabId != watchedTab)
+        {
+            watchedTab = tabId;
+            await JS.InvokeVoidAsync("codex.watchShown", vitalsTab, self ??= DotNetObjectReference.Create(this), nameof(OnVitalsTabShown));
+        }
+
         if (openViolations)
         {
             openViolations = false;
@@ -1433,6 +1480,7 @@ else
     {
         if (subscribedToRules) RuntimeManager.RulesChanged -= OnRulesChanged;
         aiCall.Dispose();
+        self?.Dispose();
     }
 
     /// <summary>The character as the AI reads it for a change: the sheet's edits so far, mentions as plain names.</summary>

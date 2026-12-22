@@ -928,6 +928,19 @@ window.codex = {
         return true;
     },
     // The place on a character sheet that fixes a rule problem (data-rule-key, ActorSheet U4): in view, its first control focused.
+    // Tells a component whether an element of its own is shown, now and whenever the stylesheet's answer changes with the space there is.
+    watchShown: function (el, component, method) {
+        if (!(el instanceof HTMLElement) || !el.parentElement) return;
+        let was = null;
+        const observer = new ResizeObserver(function () {
+            if (!el.isConnected) { observer.disconnect(); return; }
+            const shown = getComputedStyle(el).display !== "none";
+            if (shown === was) return;
+            was = shown;
+            component.invokeMethodAsync(method, shown).catch(function () { observer.disconnect(); });
+        });
+        observer.observe(el.parentElement);
+    },
     openMenu: function (id) {
         const menu = document.getElementById(id);
         if (menu instanceof HTMLDetailsElement) menu.open = true;
