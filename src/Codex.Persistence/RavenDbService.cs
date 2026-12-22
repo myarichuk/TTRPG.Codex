@@ -18,9 +18,9 @@ public class RavenDbService : IDisposable
 
     /// <summary>Behind <see cref="IRegionRepository.PlacesChanged"/>: every stored region and map raises it from the one hook below, whoever saves
     /// it. A delete has no such hook in the client, so the repositories raise it themselves.</summary>
-    internal event Action<string>? PlacesChanged;
+    internal Codex.Localization.ReaderEvent<Action<string>> PlacesChanged { get; } = new();
 
-    internal void RaisePlacesChanged(string campaignId) => PlacesChanged?.Invoke(campaignId);
+    internal void RaisePlacesChanged(string campaignId) => PlacesChanged.Raise(handler => handler(campaignId));
 
     /// <summary>The accounts being made right now, by id, and since when (<see cref="RavenUserRepository"/>): what they claimed is taken, though their account
     /// is not stored yet. Lost with the process, as they are.</summary>

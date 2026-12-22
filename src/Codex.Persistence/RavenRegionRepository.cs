@@ -8,8 +8,8 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
 {
     public event Action<string>? PlacesChanged
     {
-        add => dbService.PlacesChanged += value;
-        remove => dbService.PlacesChanged -= value;
+        add => dbService.PlacesChanged.Add(value);
+        remove => dbService.PlacesChanged.Remove(value);
     }
 
     public async Task<IEnumerable<RegionDocument>> GetVisibleForCampaignAsync(CampaignAccess access)

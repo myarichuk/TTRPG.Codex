@@ -145,8 +145,7 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
     {
         var t = await OpenAsync();
         var manager = Services.GetRequiredService<CampaignRuntimeManager>();
-        int Listeners() => typeof(CampaignRuntimeManager).GetField(nameof(CampaignRuntimeManager.RulesChanged), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-            .GetValue(manager) is Delegate d ? d.GetInvocationList().Length : 0;
+        int Listeners() => manager.RulesListeners;
         var before = Listeners();
 
         var cut = Draw(t, new[] { t.Pc }, new[] { t.Pc, t.Stone });

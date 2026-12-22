@@ -1318,10 +1318,12 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// for as long as the campaign stays live. The payload is the actor ids this command actually
     /// touched, so a subscriber can re-project only what changed instead of re-rendering blind.
     /// </summary>
-    public event Action<IReadOnlyCollection<string>>? StateChanged;
+    public event Action<IReadOnlyCollection<string>>? StateChanged { add => _stateChanged.Add(value); remove => _stateChanged.Remove(value); }
+
+    private readonly Codex.Localization.ReaderEvent<Action<IReadOnlyCollection<string>>> _stateChanged = new();
 
     /// <summary>Whether any page is subscribed to <see cref="StateChanged"/>: someone has the table (or the campaign) open.</summary>
-    internal bool IsWatched => StateChanged != null;
+    internal bool IsWatched => _stateChanged.Count > 0;
 
     /// <summary>Queues a command onto the single-writer loop and returns a task that completes once
     /// it has actually been applied and its dirty actors persisted - so a caller (the DM console)
@@ -1369,7 +1371,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                     // logged here instead of reaching the command-failure catch below.
                     try
                     {
-                        StateChanged?.Invoke(affectedActorIds);
+                        _stateChanged.Raise(handler => handler(affectedActorIds));
                     }
                     catch (Exception ex)
                     {

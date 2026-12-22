@@ -90,7 +90,7 @@ The same changes are:
   touched, and pages like the combat console (`CombatConsole.razor`) listen and redraw.
 - **Built 2026-12-22, for places and maps:** `IRegionRepository.PlacesChanged` says "places or maps of campaign X changed", in a session or not. A
   player's open Places page or map reads again through its own access and names a newly revealed place. The GM's own page doesn't listen, since
-  it has edits under way. The wiki and the cast don't listen yet.
+  it has edits under way. Each page redraws in its own reader's language (`ReaderEvent`), whoever made the change. The wiki and the cast don't listen yet.
 - So during a session, the table updates live for everyone. Outside a session, a GM revealing a place or editing a wiki page is seen
   by others only when they reload.
 

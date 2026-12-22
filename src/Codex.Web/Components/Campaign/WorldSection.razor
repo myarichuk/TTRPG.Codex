@@ -654,10 +654,6 @@ else
     private bool refreshing;
     private bool refreshAgain;
 
-    // This reader's language. The change arrives on the GM's own flow, which carries the GM's: without this, a GM in Hebrew turns an English page Hebrew.
-    private readonly System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentCulture;
-    private readonly System.Globalization.CultureInfo uiCulture = System.Globalization.CultureInfo.CurrentUICulture;
-
     // Players only: the GM's page has its own edits under way, and reads again after each of them.
     private void OnPlacesChanged(string campaignId)
     {
@@ -671,7 +667,6 @@ else
         refreshAgain = true;
         if (refreshing) return;
         refreshing = true;
-        (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture) = (culture, uiCulture);
         try
         {
             while (refreshAgain && !disposed)
