@@ -137,7 +137,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                 return PackImportResult.Fail(PackImportError.NotAPack);
             }
 
-            var manifest = Yaml.Deserialize<PackManifest>(await ReadTextAsync(manifestEntry));
+            var manifest = Yaml.Deserialize<PackManifest>(YamlLimits.Read(await ReadTextAsync(manifestEntry)));
             if (manifest == null || string.IsNullOrWhiteSpace(manifest.Id))
             {
                 return PackImportResult.Fail(PackImportError.NotAPack);
@@ -208,7 +208,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
     {
         try
         {
-            var list = Yaml.Deserialize<List<ContentEntry>>(yaml);
+            var list = Yaml.Deserialize<List<ContentEntry>>(YamlLimits.Read(yaml));
             if (list != null)
             {
                 return list;
@@ -221,7 +221,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
 
         try
         {
-            var one = Yaml.Deserialize<ContentEntry>(yaml);
+            var one = Yaml.Deserialize<ContentEntry>(YamlLimits.Read(yaml));
             return one == null ? Array.Empty<ContentEntry>() : new[] { one };
         }
         catch (YamlDotNet.Core.YamlException)

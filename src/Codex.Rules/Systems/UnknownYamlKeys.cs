@@ -19,8 +19,7 @@ public static class UnknownYamlKeys
         var stream = new YamlStream();
         try
         {
-            using var reader = new StringReader(yaml);
-            stream.Load(reader);
+            stream.Load(YamlLimits.Read(yaml));
         }
         catch (YamlDotNet.Core.YamlException)
         {

@@ -136,7 +136,7 @@ public class YamlContentPackLoader : IContentPackLoader
 
     private PackManifest ParseManifestYaml(string yaml, string source)
     {
-        var manifest = _yamlDeserializer.Deserialize<PackManifest>(yaml)
+        var manifest = _yamlDeserializer.Deserialize<PackManifest>(YamlLimits.Read(yaml))
                        ?? throw new InvalidOperationException($"Failed to deserialize manifest at {source}.");
         if (string.IsNullOrWhiteSpace(manifest.Id)) throw new InvalidDataException($"Manifest at {source} has no id.");
         if (string.IsNullOrWhiteSpace(manifest.SystemId)) throw new InvalidDataException($"Manifest at {source} has no systemId.");
@@ -225,7 +225,7 @@ public class YamlContentPackLoader : IContentPackLoader
         List<Dictionary<string, object>> items;
         try
         {
-            var parsed = _yamlDeserializer.Deserialize<object>(yaml);
+            var parsed = _yamlDeserializer.Deserialize<object>(YamlLimits.Read(yaml));
             items = parsed switch
             {
                 System.Collections.IList list => list.OfType<System.Collections.IDictionary>().Select(ToStringKeyed).ToList(),
@@ -412,7 +412,7 @@ public class YamlContentPackLoader : IContentPackLoader
         List<Dictionary<string, object>>? items;
         try
         {
-            items = _yamlDeserializer.Deserialize<List<Dictionary<string, object>>>(yaml);
+            items = _yamlDeserializer.Deserialize<List<Dictionary<string, object>>>(YamlLimits.Read(yaml));
         }
         catch (YamlDotNet.Core.YamlException ex)
         {
@@ -674,7 +674,12 @@ public class YamlContentPackLoader : IContentPackLoader
         List<T>? loadedList = null;
         try
         {
-            loadedList = _yamlDeserializer.Deserialize<List<T>>(yaml);
+            loadedList = _yamlDeserializer.Deserialize<List<T>>(YamlLimits.Read(yaml));
+        }
+        catch (YamlLimitException ex)
+        {
+            Problem(ex, "Could not parse {Source} in pack {PackId}: {Message}", source, manifest.Id, ex.Message);
+            return;
         }
         catch (YamlDotNet.Core.YamlException)
         {
@@ -694,7 +699,7 @@ public class YamlContentPackLoader : IContentPackLoader
 
         try
         {
-            var loaded = _yamlDeserializer.Deserialize<T>(yaml);
+            var loaded = _yamlDeserializer.Deserialize<T>(YamlLimits.Read(yaml));
             if (loaded != null)
             {
                 ApplyMetadata(loaded, manifest);
