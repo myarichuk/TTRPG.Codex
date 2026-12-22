@@ -32,6 +32,9 @@ public sealed class SheetModelResult
     /// <summary>The conditions that hold: the sheet's own, and those its tracks' thresholds and bands bring.</summary>
     public List<string> Conditions { get; } = new();
 
+    /// <summary>The conditions a track's number brings now (its thresholds and bands), each with the track's label: <c>Battered</c> from <c>Vigor</c>.</summary>
+    public Dictionary<string, string> TrackConditions { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Formulas that could not be worked out: the GM's to fix, never the player's.</summary>
     public List<RuleViolation> Warnings { get; } = new();
 
@@ -1087,10 +1090,10 @@ public sealed class SheetModel
                 if (YamlValues.ToNumber(_sheet.GetValueOrDefault(track.Key)) is not { } current) continue;
                 foreach (var threshold in track.Definition.Thresholds)
                 {
-                    if (threshold.Condition != null && Matches(track, threshold, current)) conditions.Add(threshold.Condition);
+                    if (threshold.Condition != null && Matches(track, threshold, current)) Bring(threshold.Condition, track);
                 }
 
-                if (track.Definition.Bands.FirstOrDefault(b => Matches(track, b, current)) is { Condition: { } band }) conditions.Add(band);
+                if (track.Definition.Bands.FirstOrDefault(b => Matches(track, b, current)) is { Condition: { } band }) Bring(band, track);
             }
 
             // Slots in levels (harm): each level with something in it brings its condition.
@@ -1115,6 +1118,12 @@ public sealed class SheetModel
         }
 
         return _allConditions = conditions.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        void Bring(string condition, Track track)
+        {
+            conditions.Add(condition);
+            _result.TrackConditions.TryAdd(condition, track.Label ?? track.Key);
+        }
     }
 
     /// <summary>Whether <paramref name="current"/> meets every comparison of <paramref name="threshold"/>; one that cannot be

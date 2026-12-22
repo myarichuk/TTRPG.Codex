@@ -27,8 +27,19 @@ public partial class ActorSheet
 
     // ---- Conditions and spell effects (docs/SHEET_CONDITIONS_DESIGN.md, "Sheet and table") ----
 
-    /// <summary>The conditions and effects that hold, with their values: the table's while the actor is at a live table, else the sheet's own.</summary>
-    private IReadOnlyList<ConditionLine> HeldConditions => system == null ? Array.Empty<ConditionLine>() : ConditionLines.Holding(system, RulesSheet(), StatusReasons());
+    /// <summary>The conditions and effects that hold, with their values: the table's while the actor is at a live table, else the sheet's own. Then the ones a track
+    /// brings (a wound state), which say which track and have no remove button: they end when the number changes.</summary>
+    private IReadOnlyList<ConditionLine> HeldConditions
+    {
+        get
+        {
+            if (system == null) return Array.Empty<ConditionLine>();
+            var held = ConditionLines.Holding(system, RulesSheet(), StatusReasons());
+            var brought = evaluation?.Model?.TrackConditions.Where(t => !held.Any(l => string.Equals(l.Name, t.Key, StringComparison.OrdinalIgnoreCase)))
+                .Select(t => new ConditionLine(t.Key, null, new[] { system.DisplayValue(t.Value) }, Listed: false)).ToList();
+            return brought is { Count: > 0 } ? held.Concat(brought).ToList() : held;
+        }
+    }
 
     /// <summary>The reasons the table's statuses were set for, by name (they are on the effects, not the sheet); empty off the table.</summary>
     private IReadOnlyDictionary<string, string>? StatusReasons() =>

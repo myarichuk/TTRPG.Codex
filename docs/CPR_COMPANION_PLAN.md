@@ -1,6 +1,6 @@
 # A companion system for use with Cyberpunk RED: licence, gaps and order of work
 
-Written 2026-12-22 against `main` at `71a616f`. Nothing here is built yet, except G1. A GM has asked for this system, so it comes before the
+Written 2026-12-22 against `main` at `71a616f`. Built so far: G1 and step 1 (`content/systems/street-sheet`). A GM has asked for this system, so it comes before the
 other candidates (Draw Steel, Starforged, Cairn, Basic Roleplaying).
 
 **This is not an import.** The game has no open licence. What we may ship is a sheet that does the arithmetic, with short summaries and
@@ -59,7 +59,10 @@ Read from the code on `main`. Each fix is general and names no game.
 |---|---|---|
 | **G1. The table never says where a hit landed.** | `ApplyDamageCommand.Apply` raises `damage` with amount, critical, source, damage type and nonlethal. The fixture's handler reads `ev.location`, which only its spec supplies | **Built:** `damageLocations` in `system.yaml`. The table's damage input offers them, and `damage` and `damaged` carry the choice as `ev.location`. A system that declares none sees no change |
 | **G2. Spending improvement points does nothing in the app.** | The fixture declares `events: advance`, but nothing in `src/` raises that event | A "raise" button on a keyed list's row that raises `advance`. Until then points and levels are edited by hand |
-| **G3. Luck added before the roll** | `then` intents can spend a track after a roll; not tried with an amount the roller types | Prove it in the spec first. Build only if it fails |
+| **G3. Luck added before the roll** | The roll takes the points as an input and its `then` line spends them | **Settled:** works as it is. `luck-is-added-and-spent` in the system's `spec.yaml` proves it |
+| **G4. A skill bought per subject has no way in.** | `parameter:` on a keyed entry works in the rules, but the sheet's table has no control that adds a row (`language.french`) | An "add" control under the table. Until then the sheet has one row for each such skill, and two for languages |
+| **G5. The table does not show a wound state.** | `Seriously Wounded` comes from a track's `bands`. The sheet page shows it and its penalty counts, but the table's rows and cards list only stored conditions | The table has no library to work an item-based maximum out with, so it needs the sheet's stored answer |
+| **G6. The `roll` event is never raised in the app.** | Only a spec raises it. The Forged in the Dark system's experience for a desperate action waits for it too | Raise it after a named roll. This system uses the roll's own `then` lines, which do run |
 
 **Stays manual in the first version:** netrunning, vehicles, autofire, critical injury tables and the Night Market generator. The first
 two are games of their own. The rest can follow once a group has played with it.
@@ -69,7 +72,8 @@ two are games of their own. The rest can follow once a group has played with it.
 Each step is one pull request that leaves `main` shippable.
 
 1. **Skeleton.** `content/systems/<id>/` with stats, skills, hit points, armor, humanity, wound states, checks and death saves, and a
-   `spec.yaml` with invented characters. Listed in `unreleased.txt`. This also settles G3.
+   `spec.yaml` with invented characters. Listed in `unreleased.txt`. This also settles G3. **Built** as `street-sheet`. Its
+   numbers were written from memory: each one to compare with the book is marked `CHECK` in `system.yaml`.
 2. **Hit locations at the table (G1),** used by the `street` fixture as well.
 3. **Gear.** Weapons, armor and cyberware with numbers, one-line summaries and page references. Needs the book.
 4. **Roles and the character form.** The ten roles, each with its ability as a rank and a summary.
@@ -82,5 +86,5 @@ Steps 1 and 2 need no text from the book, only its numbers checked.
 ## 5. Open questions
 
 - **Who has the rulebook?** Steps 3 and 4 are typed in from it by someone who owns it.
-- **Title.** Suggestion: "Street Sheet", described as "an unofficial character companion for use with Cyberpunk RED".
+- **Title.** Working title: "Street Sheet", described as "an unofficial character companion for use with Cyberpunk RED".
 - **What the GM does most at the table.** If it is netrunning, the order above is wrong.

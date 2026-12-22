@@ -44,6 +44,22 @@ public class SheetModelTests
 
     private static object? ValueOf(SheetModelResult result, string key) => result.Values.GetValueOrDefault(key);
 
+    /// <summary>The sheet says which track brought a condition, so a reader sees why it holds (and that it goes with the number).</summary>
+    [Theory]
+    [InlineData(3L, "Hurt")]
+    [InlineData(0L, "Dying")]
+    [InlineData(9L, null)]
+    public void AConditionATrackBrings_NamesTheTrack(long current, string? expected)
+    {
+        var result = Evaluate("""
+                tracks:
+                  - { key: HP, label: Hit points, max: 10, bands: [{ below: 1, condition: Dying }, { below: 5, condition: Hurt }, { atOrAbove: 5 }] }
+            """, new Dictionary<string, object> { ["HP"] = current, ["conditions"] = new List<object> { "Prone" } });
+
+        Assert.Equal(expected == null ? new Dictionary<string, string>() : new() { [expected] = "Hit points" }, result.TrackConditions);
+        Assert.Contains("Prone", result.Conditions);
+    }
+
     [Fact]
     public void ValuesMayBeListedInAnyOrder_EachIsWorkedOutWhenFirstRead()
     {

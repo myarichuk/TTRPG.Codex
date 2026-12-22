@@ -176,7 +176,7 @@ else
         </div>
         @{
             var held = HeldConditions;
-            var hasConditions = system?.SheetRules != null && (held.Count > 0 || CanSetConditions);
+            var hasConditions = held.Count > 0 || (system?.SheetRules != null && CanSetConditions);
             var violations = evaluation != null && CanEdit ? evaluation.Violations : new List<RuleViolation>();
         }
         @if (violations.Count > 0 || evaluation is { Warnings.Count: > 0 } || hasConditions || ShowTray || lastRoll != null)
