@@ -49,6 +49,18 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(page));
 
         await page.GetByTestId("guide-step-8").ClickAsync();
+        // A broken rule is fixed in its step: the way there from the list of problems opens that step, not a tab the guide hides.
+        await page.GetByTestId("guide-step-4").ClickAsync();
+        var scores = page.Locator(".creation-guide .attr-box input");
+        for (var i = 0; i < 4; i++) await scores.Nth(i).CommitAsync("15");
+        await Assertions.Expect(left).ToContainTextAsync("36 of 27");
+        await page.GetByTestId("guide-step-8").ClickAsync();
+        await page.GetByTestId("rule-violations").ClickAsync();
+        await page.GetByTestId("rule-show").First.ClickAsync();
+        await Assertions.Expect(title).ToContainTextAsync("Abilities");
+        await scores.Nth(3).CommitAsync("8");
+        await Assertions.Expect(page.GetByTestId("rule-violations")).ToHaveCountAsync(0);
+        await page.GetByTestId("guide-step-8").ClickAsync();
         await Assertions.Expect(page.GetByTestId("guide-review")).ToContainTextAsync("Magic Initiate");
         await page.GetByTestId("guide-finish").ClickAsync();
 
