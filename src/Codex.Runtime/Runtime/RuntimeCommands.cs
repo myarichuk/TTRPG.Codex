@@ -774,13 +774,16 @@ public sealed record ActNowCommand(string ActorId) : IRuntimeCommand
             CampaignRuntime.FixTieOrder(encounter, current.InitiativeRoll);
             encounter.TurnIndex = at;
             runtime.BeginTurn(participant);
+            _raised.AddRange(runtime.RaiseTurnStart(participant.ActorId));
         }
 
         runtime.MarkEncounterDirty();
     }
 
+    private readonly List<EventMessage> _raised = new();
+
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("TurnAdvance",
-        new[] { EventMessage.Of("Turn.ActsNow", runtime.ActorTerm(ActorId), runtime.ActiveEncounter?.Round ?? 1) },
+        new[] { EventMessage.Of("Turn.ActsNow", runtime.ActorTerm(ActorId), runtime.ActiveEncounter?.Round ?? 1) }.Concat(_raised),
         new[] { ActorId });
 }
 

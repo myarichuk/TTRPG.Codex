@@ -130,6 +130,20 @@ public class TurnBoundaryTests
     }
 
     [Fact]
+    public async Task ACreatureThatActsNow_BeforeItsTurnCame_StartsItsTurn_Once()
+    {
+        await using var runtime = await FightAsync("a", "b", "c");
+
+        // C readied before its turn came round, and acts during B's.
+        await DoAsync(runtime, new SetTurnStateCommand("c", TurnState.Readied), new NextTurnCommand(), new ActNowCommand("c"));
+        Assert.Equal((1, 0), Turns(runtime, "c"));
+
+        await DoAsync(runtime, new NextTurnCommand());
+        Assert.Equal((1, 1), Turns(runtime, "c"));
+        Assert.Equal((1, 0), Turns(runtime, "b"));
+    }
+
+    [Fact]
     public async Task AnUndoneTurnEnd_SteppedBackAndPassedAgain_CountsOnce()
     {
         await using var runtime = await FightAsync("a", "b", "c");
@@ -163,5 +177,46 @@ public class TurnBoundaryTests
         await DoAsync(runtime, new NextTurnCommand(), new NextTurnCommand());
 
         Assert.Equal((2, 2), Turns(runtime, "a"));
+    }
+
+    // ---- Who inherits the turn of one that leaves ----
+
+    [Fact]
+    public async Task RemovingTheOneActing_StartsTheNextOnesTurn_Once_AndSaysSo()
+    {
+        await using var runtime = await FightAsync("a", "b", "c");
+
+        await DoAsync(runtime, new NextTurnCommand(), new RemoveParticipantCommand("b"));
+
+        Assert.Equal("c", Acting(runtime));
+        Assert.Equal((1, 0), Turns(runtime, "c"));
+        var log = _store.Sessions["sessions/1"].Events;
+        Assert.Contains(log, e => e.Type == "TurnAdvance" && e.Description.Contains("c: Slowed drops to 4.", StringComparison.Ordinal));
+
+        await DoAsync(runtime, new NextTurnCommand());
+        Assert.Equal((1, 1), Turns(runtime, "c"));
+        Assert.Equal((1, 1), Turns(runtime, "a"));
+    }
+
+    [Fact]
+    public async Task TakingTheOneActingOffTheTable_StartsTheNextOnesTurn_Once()
+    {
+        await using var runtime = await FightAsync("a", "b", "c");
+
+        await DoAsync(runtime, new NextTurnCommand(), new RemoveActorCommand("b"));
+
+        Assert.Equal("c", Acting(runtime));
+        Assert.Equal((1, 0), Turns(runtime, "c"));
+    }
+
+    [Fact]
+    public async Task RemovingOneWhoJumpedIn_HandsTheTurnBack_WithoutStartingItAgain()
+    {
+        await using var runtime = await FightAsync("a", "b", "c");
+
+        await DoAsync(runtime, new SetTurnStateCommand("a", TurnState.Delayed), new NextTurnCommand(), new ActNowCommand("a"), new RemoveParticipantCommand("a"));
+
+        Assert.Equal("b", Acting(runtime));
+        Assert.Equal((1, 0), Turns(runtime, "b"));
     }
 }

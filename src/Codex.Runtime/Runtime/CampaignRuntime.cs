@@ -1019,6 +1019,13 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
         TableRules.ExpireTurnsOf(this, actorId);
         MarkEncounterDirty();
+        if (heldTheTurn && encounter.Participants.Count > 0)
+        {
+            // Whoever inherits the turn begins it as "Next turn" would have it, said as a turn event of its own.
+            var next = encounter.Participants[encounter.TurnIndex].ActorId;
+            Hazards.NoteTurnStart(next, RaiseTurnStart(next));
+        }
+
         return true;
     }
 
