@@ -306,9 +306,10 @@ else
 
     private bool JournalChanged => journalBody != mentions.ForEditing(journal?.Body ?? "");
 
-    private bool SessionChanged => session != null && access is { IsDm: true }
-        && (editTitle.Trim() != (session.Title ?? "").Trim() || editStatus != session.Status
-            || (editDate != null && editDate != Clock.ToViewer(session.Date).Date) || editRecap != mentions.ForEditing(session.Recap ?? "") || editDmSummary != mentions.ForEditing(session.DmSummary ?? ""));
+    private bool SessionChanged => session != null && access is { IsDm: true } && EditsOf(session).Any;
+
+    private SessionEdits EditsOf(SessionDocument loaded) => SessionEdits.Between(loaded, editTitle, editStatus,
+        editDate is { } day && day != Clock.ToViewer(loaded.Date).Date ? Clock.DayToUtc(day) : null, editRecap, editDmSummary, mentions);
 
     /// <summary>One note on the page. <see cref="Speaker"/> is set for a line of dialogue, already named for this viewer.</summary>
     private sealed record NoteRow(string AuthorId, string Text, DateTime When, string Label, bool AtTable, string? Speaker = null,
@@ -467,19 +468,8 @@ else
         if (session == null || access == null) return;
         if (SessionChanged)
         {
-            var title = editTitle.Trim();
-            var status = editStatus;
-            DateTime? date = editDate == null ? null : Clock.DayToUtc(editDate.Value);
-            var recap = mentions.Encode(editRecap);
-            var summary = mentions.Encode(editDmSummary);
-            var updated = await SessionRepo.UpdateAsync(session.Id, access, stored =>
-            {
-                stored.Title = title;
-                stored.Status = status;
-                if (date != null) stored.Date = date.Value;
-                stored.Recap = recap;
-                stored.DmSummary = summary;
-            });
+            // Only what was changed here: the table may have made the session Live, or a co-GM saved the recap, since this page loaded.
+            var updated = await SessionRepo.UpdateAsync(session.Id, access, EditsOf(session).ApplyTo);
             if (updated == null)
             {
                 // What was typed stays in the boxes, to be copied from.
@@ -488,6 +478,9 @@ else
             }
 
             session = updated;
+            // The stored values, theirs included, or the next save would take this page's old ones for changes.
+            editTitle = session.Title;
+            editStatus = session.Status;
             editDate = null;
             editRecap = mentions.ForEditing(session.Recap ?? "");
             editDmSummary = mentions.ForEditing(session.DmSummary ?? "");
