@@ -132,7 +132,10 @@ Ability plates show the modifier large and the score in a medallion; with the po
 
 ## The table
 
-Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges, an HP bar with the numbers on it, and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
+A player's own characters come first, as full cards above the order, so on a phone their hit points and
+actions are on the first screen. The GM's page opens on the order; every other card sits below it.
+
+Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
 
 ## Dice
 

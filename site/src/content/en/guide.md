@@ -268,9 +268,9 @@ This is the part you use at the table.
 
 ### What players see {#players-view}
 
-Players follow the same initiative order and see changes the moment you make them. They see exact numbers for their own characters, while creatures show only how they look ([[ui:Combat.Hp.Healthy]], [[ui:Combat.Hp.Bloodied]] and so on), and hidden NPCs do not appear in the order at all. While a hidden creature acts, the turn banner reads “[[ui:Combat.SomeoneUnseen]]”, as a DM pauses behind the screen; its name, rolls and place in the order stay hidden. On a phone the table is laid out for one hand.
+Players follow the same initiative order and see changes the moment you make them. A player's own character comes first on the page, as a full card above the order. They see exact numbers for their own characters, while creatures show only how they look ([[ui:Combat.Hp.Healthy]], [[ui:Combat.Hp.Bloodied]] and so on), and hidden NPCs do not appear in the order at all. While a hidden creature acts, the turn banner reads “[[ui:Combat.SomeoneUnseen]]”, as a DM pauses behind the screen; its name, rolls and place in the order stay hidden. On a phone the table is laid out for one hand.
 
-![A player's phone: the initiative order and a character sheet.](shot:phone-table)
+![A player's phone: their own character's card first, above the initiative order.](shot:phone-table)
 ![A player's phone: the initiative order and a character sheet.](shot:phone-sheet)
 
 ## After the session {#after}

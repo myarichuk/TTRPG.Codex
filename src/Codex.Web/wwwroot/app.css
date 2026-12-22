@@ -204,7 +204,6 @@
     --cover-shade: rgba(8, 8, 14, 0.86);
     --cover-shade-light: rgba(8, 8, 14, 0.3);
     --cover-pill: rgba(12, 10, 8, 0.72);
-    --die-shadow: #000;
     --brass: #b98a3e;
     --on-brass: #1a1208;
     --rarity-uncommon: #6fae5a;
@@ -1736,6 +1735,8 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 /* The table's cards: one per character, and per creature in the order. The top is always there; the rest opens. */
 .encounter-bar { padding-block: var(--space-5); }
 .table-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-5); align-items: start; }
+.own-cards { margin-bottom: var(--space-5); }
+.own-cards .table-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .table-card { border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-6) var(--space-7); background: var(--surface); box-shadow: var(--frame); min-width: 0; }
 .table-card.dead { opacity: 0.65; }
 .table-card.dead .table-card-name { text-decoration: line-through; }
@@ -1768,12 +1769,6 @@ a.table-name:hover { text-decoration-color: currentColor; }
     clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
 .participant.current .init-plaque { background: var(--accent); color: var(--on-accent); }
-.hp-bar.hp-numbered { position: relative; height: 22px; margin-top: var(--space-3); }
-.hp-bar.hp-numbered .hp-over {
-    /* not the fill: .hp-bar > span would otherwise paint this overlay full width in the band colour */
-    position: absolute; inset: 0; display: grid; place-items: center; background: none; font-size: var(--fs-md); font-weight: 700;
-    color: var(--text); text-shadow: 0 1px 2px var(--die-shadow); font-variant-numeric: lining-nums tabular-nums;
-}
 .cond-strip { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .cond-chip {
     display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; padding: 0 var(--space-2) 0 var(--space-4);
@@ -1794,7 +1789,7 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .cond-waive-form { font-weight: 400; }
 .turn-banner { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 5; }
 .avatar.token { width: 56px; height: 56px; font-size: var(--fs-lg); border-radius: 50%; border: 3px solid var(--kind, var(--border-strong)); box-shadow: var(--frame), var(--shadow-1); object-fit: cover; }
-.participant .hp-bar.hp-numbered { margin-top: var(--space-3); }
+.participant .hp-bar { margin-top: var(--space-3); }
 .field-lg { min-height: 52px; font-size: var(--fs-lg); }
 .cx-arcane { border-color: var(--arcane); }
 .cx-arcane .lucide-icon { color: var(--arcane); }
