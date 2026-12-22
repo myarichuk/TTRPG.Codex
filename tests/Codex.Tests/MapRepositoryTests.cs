@@ -56,6 +56,39 @@ public class MapRepositoryTests : IClassFixture<RavenDbFixture>, IDisposable
     private static MapMarker Pin(string locationId, double x = 10, double y = 20) =>
         new() { LocationId = locationId, Kind = MapMarkerKind.Pin, Points = [new MapPoint(x, y)] };
 
+    [Fact]
+    public async Task EveryChangeToAPlaceOrAMap_IsAnnounced_WithTheCampaignAlone()
+    {
+        var w = await WorldAsync();
+        var gm = Gm(w.CampaignId);
+        var map = await ShownMapAsync(w, null);
+        var heard = new List<string>();
+        void Listen(string campaignId) { lock (heard) heard.Add(campaignId); }
+        _regions.PlacesChanged += Listen;
+
+        async Task Announced(Func<Task> change)
+        {
+            lock (heard) heard.Clear();
+            await change();
+            lock (heard)
+            {
+                Assert.NotEmpty(heard);
+                Assert.All(heard, id => Assert.Equal(w.CampaignId, id));
+            }
+        }
+
+        await Announced(() => _regions.SetLocationVisibilityAsync(w.Region.Id, w.Crypt.Id, ActorVisibility.Known, gm));
+        await Announced(() => _maps.PlaceMarkerAsync(map.Id, Pin(w.Crypt.Id), gm));
+        await Announced(() => _maps.SetShownToPlayersAsync(map.Id, false, gm));
+        await Announced(() => _maps.DeleteAsync(map.Id, gm));
+        await Announced(() => _regions.DeleteAsync(w.Region.Id, gm));
+
+        _regions.PlacesChanged -= Listen;
+        heard.Clear();
+        await _regions.SaveAsync(new RegionDocument { Id = Guid.NewGuid().ToString(), CampaignId = w.CampaignId, Name = "Coast" }, gm);
+        Assert.Empty(heard);
+    }
+
     private static MapMarker Area(string locationId) =>
         new() { LocationId = locationId, Kind = MapMarkerKind.Area, Points = [new MapPoint(0, 0), new MapPoint(30, 0), new MapPoint(30, 30)] };
 

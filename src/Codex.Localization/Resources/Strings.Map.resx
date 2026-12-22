@@ -110,4 +110,6 @@
   <data name="Map.Single.HiddenFromPlayers" xml:space="preserve"><value>This map is hidden from players. Once you show it, they see the whole picture.</value></data>
   <data name="Map.Single.Shown" xml:space="preserve"><value>Players can see this map now.</value></data>
   <data name="Map.Single.Hidden" xml:space="preserve"><value>This map is hidden from players now.</value></data>
+  <data name="Map.Live.Revealed" xml:space="preserve"><value>New place: {0}.</value></data>
+  <data name="Map.Live.RevealedMany" xml:space="preserve"><value>{0, plural, one{# new place} other{# new places}}.</value></data>
 </root>
