@@ -65,9 +65,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
     private readonly List<string> _pendingEncounterIds = new();
     private volatile RuntimeSnapshot _snapshot = RuntimeSnapshot.Empty;
     private EncounterDocument? _activeEncounter;
-    // The encounter the next persist writes: the live one when a command changed it, or the one
+    // The encounters the next persist writes: the live one when a command changed it, and the one
     // just ended (which is no longer active but still has to be saved with its end time).
-    private EncounterDocument? _encounterToPersist;
+    private readonly List<EncounterDocument> _encountersToPersist = new();
     // Bounded: a page stuck in a loop, or a flood of clicks, fills this and is refused instead of growing the queue without
     // end. A table at play never has more than a few commands waiting.
     internal const int CommandQueueCapacity = 256;
@@ -901,7 +901,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
         return _activeEncounter;
     }
 
-    internal void MarkEncounterDirty() => _encounterToPersist = _activeEncounter;
+    internal void MarkEncounterDirty()
+    {
+        if (_activeEncounter is { } live && !_encountersToPersist.Contains(live)) _encountersToPersist.Add(live);
+    }
 
     /// <summary>Closes the live encounter: it is saved once more with its end time and stops being
     /// the active one, so the next initiative roll starts a fresh order. Returns the encounter
@@ -915,7 +918,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
         var ended = _activeEncounter;
         ended.EndedAt = DateTime.UtcNow;
-        _encounterToPersist = ended;
+        MarkEncounterDirty();
         _activeEncounter = null;
         Hazards.WriteBack(ended);
         // A complex hazard's actor lives only as long as its encounter (HAZARDS_DESIGN.md 3.3): it leaves the table now and is retired with the next persist, so the
@@ -1100,7 +1103,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     }
 
     /// <summary>Appends a roll to the live session's shared roll log (3.6); a no-op when no
-    /// session is attached, matching <see cref="AppendSessionEventAsync"/>'s guard.</summary>
+    /// session is attached, matching <see cref="LogToSession"/>'s guard.</summary>
     /// <summary>The index of the session's system stamp this table runs under (<see cref="SessionDocument.SystemStamps"/>), which
     /// each roll it records carries; null when the system has no fingerprint.</summary>
     public int? SystemStampIndex { get; internal set; }
@@ -1133,7 +1136,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
     }
 
     /// <summary>Appends a quick note to the live session (3.7); a no-op when no session is
-    /// attached, matching <see cref="AppendSessionEventAsync"/>'s guard.</summary>
+    /// attached, matching <see cref="LogToSession"/>'s guard.</summary>
     internal void AddSessionNote(SessionNote note)
     {
         if (_activeSession == null) return;
@@ -1187,7 +1190,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             : _activeSession.Notes.FindIndex(n => n.Id == noteId && SessionNotes.CanEdit(n, editorId, editorIsDm));
 
     /// <summary>
-    /// Fires after a command's dirty actors are persisted (3.3) - the runtime IS the "in-process
+    /// Fires after a command's dirty actors are persisted, or could not be (3.3) - the runtime IS the "in-process
     /// per-campaign hub" the plan describes, since <see cref="CampaignRuntimeManager"/> already
     /// caches exactly one instance per live campaign. A Blazor circuit subscribes on entry (having
     /// resolved its own <see cref="CampaignAccess"/> first) and MUST unsubscribe in its own
@@ -1202,7 +1205,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     /// <summary>Queues a command onto the single-writer loop and returns a task that completes once
     /// it has actually been applied and its dirty actors persisted - so a caller (the DM console)
-    /// can await a definite result instead of firing and hoping.</summary>
+    /// can await a definite result instead of firing and hoping. A <see cref="TableNotSavedException"/> means
+    /// it was applied and is not stored yet; any other failure is the command's own.</summary>
     public Task EnqueueAsync(IRuntimeCommand command)
     {
         Interlocked.Exchange(ref _lastActivityTicks, DateTime.UtcNow.Ticks);
@@ -1225,33 +1229,17 @@ public sealed class CampaignRuntime : IAsyncDisposable
             {
                 try
                 {
-                    // An undoable change keeps the creature's state from just before and just after it (R5).
-                    if (queued.Command is IUndoableCommand undoable) ApplyUndoably(undoable);
-                    else queued.Command.Apply(this);
+                    var failed = Apply(queued.Command);
 
-                    // A complex hazard that was disarmed or destroyed leaves the order, and comes back when that is taken back (HAZARDS_DESIGN.md 3.3).
-                    Hazards.SyncInitiative();
-
-                    foreach (var actorId in queued.Command.AffectedActorIds)
-                    {
-                        _dirtyActorIds.Add(actorId);
-                    }
-
-                    // Snapshot before PersistDirtyAsync clears it - this is exactly what this one
+                    // Snapshot before the persist clears it - this is exactly what this one
                     // command touched, which for AdvanceTurnCommand (MarkAllHydratedActorsDirty) is
                     // broader than its own AffectedActorIds.
                     // The actors whose sheets link to a changed actor are named too, so their cards re-evaluate.
                     var affectedActorIds = WithLinkers(_dirtyActorIds);
 
-                    await PersistDirtyAsync();
-                    await PersistCampaignObjectsAsync();
-                    var (leftOrReturned, inheritedTurn, inheritor) = Hazards.TakeSyncNotes();
-                    var hazardNotes = leftOrReturned.Concat(await Hazards.FlushAsync()).ToList();
-                    if (queued.Command is not ISilentCommand) await AppendSessionEventAsync(queued.Command);
-                    if (hazardNotes.Count > 0) await AppendSessionEventAsync(new HazardNoteCommand(hazardNotes));
-                    // The creature who inherited the turn begins it as "Next turn" would have it: a turn event of its own, which a player sees like any other.
-                    if (inheritedTurn.Count > 0) await AppendSessionEventAsync(new HazardNoteCommand(inheritedTurn, "TurnAdvance", inheritor));
-                    await PersistEncounterAsync();
+                    // A command that threw may have changed the table before it did. Nothing takes that back, so the consoles are shown it like any other
+                    // change; it is written with the next command, and the caller gets the command's own failure.
+                    if (failed == null && await PersistAsync(queued.Command) is { } unsaved) failed = new TableNotSavedException(unsaved);
                     PublishSnapshot();
 
                     // Raised before the caller's task completes, so an awaited EnqueueAsync means
@@ -1268,21 +1256,88 @@ public sealed class CampaignRuntime : IAsyncDisposable
                         _logger.LogError(ex, "A StateChanged subscriber failed in campaign runtime {CampaignId}", CampaignId);
                     }
 
-                    queued.Completion.TrySetResult();
+                    if (failed == null) queued.Completion.TrySetResult();
+                    else Fail(queued, failed);
                 }
                 catch (Exception ex)
                 {
-                    // A mistyped dice expression is the person's typo, which the page tells them; not a fault of the server.
-                    _logger.Log(ex is FormatException ? LogLevel.Information : LogLevel.Error, ex,
-                        "Command {Command} failed in campaign runtime {CampaignId}", queued.Command.GetType().Name, CampaignId);
-                    queued.Completion.TrySetException(ex);
+                    Fail(queued, ex);
                 }
             }
+
+            // The table is ending: what a failed write left behind has no next command to go with.
+            if (HasUnsaved) await PersistAsync(null);
         }
         catch (OperationCanceledException)
         {
             // Expected on DisposeAsync.
         }
+    }
+
+    private void Fail(QueuedCommand queued, Exception ex)
+    {
+        // A mistyped dice expression is the person's typo, which the page tells them; not a fault of the server.
+        _logger.Log(ex is FormatException ? LogLevel.Information : LogLevel.Error, ex,
+            "Command {Command} failed in campaign runtime {CampaignId}", queued.Command.GetType().Name, CampaignId);
+        queued.Completion.TrySetException(ex);
+    }
+
+    /// <summary>Applies a command to the table and marks the actors it touched; returns what it threw, or null.</summary>
+    private Exception? Apply(IRuntimeCommand command)
+    {
+        Exception? failed = null;
+        try
+        {
+            // An undoable change keeps the creature's state from just before and just after it (R5).
+            if (command is IUndoableCommand undoable) ApplyUndoably(undoable);
+            else command.Apply(this);
+
+            // A complex hazard that was disarmed or destroyed leaves the order, and comes back when that is taken back (HAZARDS_DESIGN.md 3.3).
+            Hazards.SyncInitiative();
+        }
+        catch (Exception ex)
+        {
+            failed = ex;
+        }
+
+        foreach (var actorId in command.AffectedActorIds)
+        {
+            _dirtyActorIds.Add(actorId);
+        }
+
+        return failed;
+    }
+
+    private bool HasUnsaved => _dirtyActorIds.Count > 0 || _retireOnPersist.Count > 0 || _pendingCampaignKeys.Count > 0 || _pendingEvents.Count > 0 || _encountersToPersist.Count > 0;
+
+    /// <summary>Writes what the table changed (and <paramref name="command"/>'s line in the log). Each part is written on its own and forgotten only once it is
+    /// stored, so one the store refuses does not hold the others back and goes with the next command. Returns the first failure, or null.</summary>
+    private async Task<Exception?> PersistAsync(IRuntimeCommand? command)
+    {
+        Exception? failed = null;
+        async Task TryWrite(Func<Task> write)
+        {
+            try
+            {
+                await write();
+            }
+            catch (Exception ex)
+            {
+                failed ??= ex;
+            }
+        }
+
+        await TryWrite(PersistDirtyAsync);
+        await TryWrite(PersistCampaignObjectsAsync);
+        var (leftOrReturned, inheritedTurn, inheritor) = Hazards.TakeSyncNotes();
+        var hazardNotes = leftOrReturned.Concat(await Hazards.FlushAsync()).ToList();
+        if (command is not (null or ISilentCommand)) LogToSession(command);
+        if (hazardNotes.Count > 0) LogToSession(new HazardNoteCommand(hazardNotes));
+        // The creature who inherited the turn begins it as "Next turn" would have it: a turn event of its own, which a player sees like any other.
+        if (inheritedTurn.Count > 0) LogToSession(new HazardNoteCommand(inheritedTurn, "TurnAdvance", inheritor));
+        if (_pendingEvents.Count > 0) await TryWrite(AppendSessionEventsAsync);
+        await TryWrite(PersistEncountersAsync);
+        return failed;
     }
 
     /// <summary>
@@ -1310,59 +1365,73 @@ public sealed class CampaignRuntime : IAsyncDisposable
             return;
         }
 
-        foreach (var actorId in _dirtyActorIds)
+        // An actor that cannot be written stays dirty, with its pending sheet keys, and does not keep the others from being written.
+        Exception? failed = null;
+        foreach (var actorId in _dirtyActorIds.ToList())
         {
-            if (!_actorEntities.TryGetValue(actorId, out var entity) || !_actorDocs.TryGetValue(actorId, out var cached))
+            try
             {
-                continue;
+                await PersistActorAsync(actorId);
+                _dirtyActorIds.Remove(actorId);
+                _pendingSheetWrites.Remove(actorId);
+                _pendingSheetKeys.Remove(actorId);
             }
-
-            var state = _componentRegistry.Snapshot(EntityComponentSync.SnapshotAll(entity, _componentRegistry.RegisteredComponents));
-            var sheetEdit = _pendingSheetWrites.TryGetValue(actorId, out var editedByDm) ? (IsDm: editedByDm, Source: cached) : default;
-            var sheetKeys = _pendingSheetKeys.TryGetValue(actorId, out var keys) ? keys.ToList() : new List<string>();
-            var sheetNow = cached.Sheet;
-            var now = DateTime.UtcNow;
-
-            var stored = await _actorRepository.UpdateAsync(actorId, doc =>
+            catch (Exception ex)
             {
-                if (sheetEdit.Source != null)
-                {
-                    // The table's copy already holds the player's history merged with the stored one (ReplaceActor).
-                    ActorFieldCopy.CopyEditableFields(doc, sheetEdit.Source, sheetEdit.IsDm, merged: true);
-                }
-
-                foreach (var key in sheetKeys)
-                {
-                    if (sheetNow.TryGetValue(key, out var value)) doc.Sheet[key] = value;
-                    else doc.Sheet.Remove(key);
-                }
-
-                doc.State = state;
-                doc.UpdatedAt = now;
-                var valuedBefore = ValuedConditionValues(doc.Sheet);
-                ActorSheetSync.ApplyStateToSheet(doc, null, _componentRegistry);
-                // A valued condition's value moved at the table (Exhaustion ended): what it granted the sheet's Number fields (speed -10, remembered
-                // in granted__speed) is taken off or put on now, not left until the sheet page is next saved.
-                if (ValuedConditionValues(doc.Sheet) != valuedBefore) SettleGranted(doc.Sheet);
-            });
-
-            if (stored != null)
-            {
-                _actorDocs[actorId] = stored;
+                failed ??= ex;
             }
         }
 
-        _dirtyActorIds.Clear();
-        _pendingSheetWrites.Clear();
-        _pendingSheetKeys.Clear();
+        if (failed != null) global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failed);
+    }
+
+    private async Task PersistActorAsync(string actorId)
+    {
+        if (!_actorEntities.TryGetValue(actorId, out var entity) || !_actorDocs.TryGetValue(actorId, out var cached))
+        {
+            return;
+        }
+
+        var state = _componentRegistry.Snapshot(EntityComponentSync.SnapshotAll(entity, _componentRegistry.RegisteredComponents));
+        var sheetEdit = _pendingSheetWrites.TryGetValue(actorId, out var editedByDm) ? (IsDm: editedByDm, Source: cached) : default;
+        var sheetKeys = _pendingSheetKeys.TryGetValue(actorId, out var keys) ? keys.ToList() : new List<string>();
+        var sheetNow = cached.Sheet;
+        var now = DateTime.UtcNow;
+
+        var stored = await _actorRepository.UpdateAsync(actorId, doc =>
+        {
+            if (sheetEdit.Source != null)
+            {
+                // The table's copy already holds the player's history merged with the stored one (ReplaceActor).
+                ActorFieldCopy.CopyEditableFields(doc, sheetEdit.Source, sheetEdit.IsDm, merged: true);
+            }
+
+            foreach (var key in sheetKeys)
+            {
+                if (sheetNow.TryGetValue(key, out var value)) doc.Sheet[key] = value;
+                else doc.Sheet.Remove(key);
+            }
+
+            doc.State = state;
+            doc.UpdatedAt = now;
+            var valuedBefore = ValuedConditionValues(doc.Sheet);
+            ActorSheetSync.ApplyStateToSheet(doc, null, _componentRegistry);
+            // A valued condition's value moved at the table (Exhaustion ended): what it granted the sheet's Number fields (speed -10, remembered
+            // in granted__speed) is taken off or put on now, not left until the sheet page is next saved.
+            if (ValuedConditionValues(doc.Sheet) != valuedBefore) SettleGranted(doc.Sheet);
+        });
+
+        if (stored != null)
+        {
+            _actorDocs[actorId] = stored;
+        }
     }
 
     private async Task PersistCampaignObjectsAsync()
     {
         if (_pendingCampaignKeys.Count == 0) return;
-        var keys = _pendingCampaignKeys.ToList();
+        if (CampaignObjectsStore != null) await CampaignObjectsStore.WriteKeysAsync(CampaignId, Codex.Rules.CampaignObjects.Copy(_campaignObjects), _pendingCampaignKeys.ToList());
         _pendingCampaignKeys.Clear();
-        if (CampaignObjectsStore != null) await CampaignObjectsStore.WriteKeysAsync(CampaignId, Codex.Rules.CampaignObjects.Copy(_campaignObjects), keys);
     }
 
     private static readonly HashSet<string> TableOwnedConditionKeys = new(StringComparer.Ordinal)
@@ -1433,8 +1502,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     /// <summary>The command log is the session log (3.2): every applied command's description
     /// becomes a <see cref="SessionEvent"/>, giving the recap raw material and an audit trail for
-    /// free rather than a bolted-on separate logging path a DM console could forget to call.</summary>
-    private async Task AppendSessionEventAsync(IRuntimeCommand command)
+    /// free rather than a bolted-on separate logging path a DM console could forget to call.
+    /// The row joins the live session at once and the stored one with <see cref="AppendSessionEventsAsync"/>.</summary>
+    private void LogToSession(IRuntimeCommand command)
     {
         if (_sessionRepository == null || _activeSession == null)
         {
@@ -1446,7 +1516,18 @@ public sealed class CampaignRuntime : IAsyncDisposable
             return;
         }
 
-        var logged = command.Describe(this);
+        SessionEvent logged;
+        try
+        {
+            logged = command.Describe(this);
+        }
+        catch (Exception ex)
+        {
+            // The table is changed already: failing the command for its line would have it done twice.
+            _logger.LogError(ex, "Command {Command} could not say what it did for the log", command.GetType().Name);
+            return;
+        }
+
         // The extra lines are worked out before anything is added, and a command that cannot say them loses only them: the command has already changed the table,
         // so its own line is still written, once, with the rest of the pending rows.
         IReadOnlyList<SessionEvent> followUps = Array.Empty<SessionEvent>();
@@ -1469,7 +1550,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
             _activeSession.Events.Add(after);
             _pendingEvents.Add(after);
         }
+    }
 
+    private async Task AppendSessionEventsAsync()
+    {
         // Append-only: the stored session gets these rows added to whatever it holds now, so a
         // recap or title the DM saved from the session page in the meantime survives (F3).
         var events = _pendingEvents.ToArray();
@@ -1478,7 +1562,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var notes = _pendingNotes.ToArray();
         var noteChanges = _pendingNoteChanges.ToArray();
         var encounterIds = _pendingEncounterIds.ToArray();
-        await _sessionRepository.UpdateAsync(_activeSession.Id, stored =>
+        await _sessionRepository!.UpdateAsync(_activeSession!.Id, stored =>
         {
             stored.Events.AddRange(events);
             stored.RollLog.AddRange(rolls);
@@ -1553,19 +1637,16 @@ public sealed class CampaignRuntime : IAsyncDisposable
     }
 
     /// <summary>Write-through for the initiative tracker (3.5), mirroring
-    /// <see cref="AppendSessionEventAsync"/>'s cheap-command-rate reasoning - only actually hits
+    /// <see cref="AppendSessionEventsAsync"/>'s cheap-command-rate reasoning - only actually hits
     /// Raven when a command marked the encounter dirty, so a pure-ECS command (damage, healing)
     /// doesn't pay for a save nothing changed.</summary>
-    private async Task PersistEncounterAsync()
+    private async Task PersistEncountersAsync()
     {
-        var encounter = _encounterToPersist;
-        _encounterToPersist = null;
-        if (_encounterRepository == null || encounter == null)
+        foreach (var encounter in _encountersToPersist.ToList())
         {
-            return;
+            if (_encounterRepository != null) await _encounterRepository.SaveAsync(encounter);
+            _encountersToPersist.Remove(encounter);
         }
-
-        await _encounterRepository.SaveAsync(encounter);
     }
 
     /// <summary>How long ending the table waits for commands already queued before it gives up on them.</summary>

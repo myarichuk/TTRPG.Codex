@@ -1028,6 +1028,11 @@ else
         {
             await OnMessage.InvokeAsync(Flash.Error(L["Combat.TableClosed"]));
         }
+        catch (TableNotSavedException)
+        {
+            // Done, and logged by the table with the store's error: asking for a retry would do it twice.
+            await OnMessage.InvokeAsync(Flash.Error(L["Combat.NotSavedYet"]));
+        }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Runtime command {Command} failed for campaign {CampaignId}.", command.GetType().Name, CampaignId);

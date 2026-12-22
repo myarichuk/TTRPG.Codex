@@ -325,6 +325,12 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             await runtime.EnqueueAsync(new ReplaceActorCommand(edited, baselineSheet, access, system));
             return true;
         }
+        catch (TableNotSavedException)
+        {
+            // The table has the edits and writes them with its next change. Said as a failed save they would be saved again, and what is merged by its
+            // difference (hit points, pools) counted twice.
+            return true;
+        }
         catch (UnauthorizedAccessException)
         {
             return false;
@@ -361,9 +367,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             {
                 await runtime.EnqueueAsync(new HydrateActorCommand(actor));
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
             {
-                // The table ended in between; the actor is saved and will be hydrated next start.
+                // The table ended in between; the actor is saved and will be hydrated next start. Or it has the actor and could not write its log.
             }
         }
 
@@ -385,9 +391,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
             {
                 await runtime.EnqueueAsync(new RemoveActorCommand(actorId));
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
             {
-                // The table ended in between; nothing live is left to detach from.
+                // The table ended in between; nothing live is left to detach from. Or it is detached and the table could not write its log.
             }
         }
 
@@ -459,9 +465,9 @@ public sealed class CampaignRuntimeManager : IAsyncDisposable
         {
             await runtime.EnqueueAsync(command);
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or TableNotSavedException)
         {
-            // The table ended in between; the stored actor is what the next start reads.
+            // The table ended in between; the stored actor is what the next start reads. Or the table took the change and could not write its log.
         }
     }
 

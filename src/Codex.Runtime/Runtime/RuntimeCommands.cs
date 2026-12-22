@@ -544,7 +544,7 @@ public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId) 
 public sealed record SetInitiativeCommand(string ActorId, int InitiativeRoll, int TieBreak = 0, string RollerUserId = "") : IRuntimeCommand
 {
     // Initiative order lives on the EncounterDocument, which the runtime persists separately (see
-    // CampaignRuntime.PersistEncounterAsync); only an actor whose counters refilled on entering it has changed state too.
+    // CampaignRuntime.PersistEncountersAsync); only an actor whose counters refilled on entering it has changed state too.
     public IReadOnlyCollection<string> AffectedActorIds => _refilled.Count > 0 ? new[] { ActorId } : Array.Empty<string>();
 
     // Set by Apply and read by Describe on the same instance.
