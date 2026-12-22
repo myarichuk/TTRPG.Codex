@@ -407,6 +407,7 @@ Left out:
   chapter is cut. A heading that means nothing alone says what it belongs to: "Range (Spell)", "Actions (Stat Block)".
 - *Hazards:* the 18 curses, diseases, hazards and traps have their checks, saves and damage as data where the table can roll them. The poison needle's damage
   is text, because a save does not change it. The document's severity table guides new ones (`hazards.scaling`).
+- *The Library page* showed no text over 160 characters and no check of a hazard, in every system. It does now.
 - *Languages:* the document has no list, so the 23 entries are the languages that its heritages, classes and creatures name.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
