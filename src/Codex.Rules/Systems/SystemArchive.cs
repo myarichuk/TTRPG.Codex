@@ -51,6 +51,19 @@ public static class SystemArchive
         ".dll", ".exe", ".so", ".dylib", ".pdb", ".com", ".bat", ".cmd", ".ps1", ".sh", ".msi"
     };
 
+    /// <summary>What Windows drops from the end of a name as it writes the file: <c>Evil.dll.</c> lands as <c>Evil.dll</c>.</summary>
+    private static readonly char[] DroppedByWindows = { '.', ' ' };
+
+    /// <summary>Whether a file of this name is compiled code, on whichever system it lands.</summary>
+    internal static bool IsCompiled(string name) => CompiledExtensions.Contains(Path.GetExtension(name.TrimEnd(DroppedByWindows)));
+
+    /// <summary>Whether Windows would write a file or folder of <paramref name="name"/> (<c>/</c> between its parts) under another name.</summary>
+    internal static bool IsRenamedByWindows(string name) => name.Split('/').Any(part => part.Length > 0 && part != "." && DroppedByWindows.Contains(part[^1]));
+
+    /// <summary>The compiled code that is in <paramref name="folder"/>, by the names the files have there.</summary>
+    internal static IReadOnlyList<string> CompiledIn(string folder) =>
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(IsCompiled).Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Order(StringComparer.Ordinal).ToList();
+
     /// <summary>Unpacks <paramref name="zip"/> into <paramref name="folder"/> (which must not exist yet) and checks the system it
     /// holds. Whatever the outcome, <paramref name="folder"/> is the caller's to move into place or delete.</summary>
     public static async Task<SystemArchiveCheck> CheckAsync(Stream zip, string folder, bool scriptsAllowed)
@@ -61,6 +74,8 @@ public static class SystemArchive
         {
             using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
             Unpack(archive, folder, errors);
+            // The names were checked before they were written; this is what the disk made of them, before anything loads from there.
+            if (errors.Count == 0) errors.AddRange(CompiledIn(folder).Select(CompiledMessage));
         }
         catch (InvalidDataException ex)
         {
@@ -129,6 +144,9 @@ public static class SystemArchive
         return new SystemArchiveCheck(folder, definition.Id, definition.Name, definition.Version, definition.Fingerprint, scripts.Count > 0, packs, errors, warnings);
     }
 
+    private static string CompiledMessage(string file) =>
+        $"{file} is compiled code. A system with compiled code is installed by copying its folder onto the server, not by upload.";
+
     private static SystemArchiveCheck Failed(string folder, IReadOnlyList<string> errors) =>
         new(folder, null, null, null, null, false, 0, errors, Array.Empty<string>());
 
@@ -171,9 +189,15 @@ public static class SystemArchive
                 continue;
             }
 
-            if (!IsFolder(entry) && CompiledExtensions.Contains(Path.GetExtension(name)))
+            if (!IsFolder(entry) && IsCompiled(name))
             {
-                errors.Add($"{entry.FullName} is compiled code. A system with compiled code is installed by copying its folder onto the server, not by upload.");
+                errors.Add(CompiledMessage(entry.FullName));
+                continue;
+            }
+
+            if (IsRenamedByWindows(name))
+            {
+                errors.Add($"{entry.FullName} has a file or folder name that ends in a dot or a space, which Windows would write under another name.");
                 continue;
             }
 
@@ -245,7 +269,7 @@ public static class SystemArchive
         folder = Path.GetFullPath(folder);
         if (!File.Exists(Path.Combine(folder, SystemDefinitionLoader.FileName))) return new[] { $"{folder} has no {SystemDefinitionLoader.FileName}." };
         var files = Files(folder).ToList();
-        var compiled = files.Where(f => CompiledExtensions.Contains(Path.GetExtension(f))).ToList();
+        var compiled = files.Where(IsCompiled).ToList();
         if (compiled.Count > 0)
         {
             return new[] { $"It holds compiled code ({string.Join(", ", compiled.Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')))}), which is installed by copying the folder onto the server, not as an archive." };
