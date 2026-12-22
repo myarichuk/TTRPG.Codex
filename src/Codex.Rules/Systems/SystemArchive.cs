@@ -34,7 +34,7 @@ public sealed record SystemArchiveCheck(
 /// <item><b>No archive in the archive.</b> A pack the loader reads from a <c>.zip</c> or <c>.cdx</c> would be one this check never looked into.</item>
 /// <item><b>Loads as the server would load it.</b> <see cref="SystemDefinitionLoader.Load(string, ICollection{string})"/> on
 /// the unpacked folder: an error refuses it, a load problem is a warning. Scripts, when the server has them turned off,
-/// refuse it. Each pack must be for this system and is loaded to find its problems.</item>
+/// are left out unread, with a warning. Each pack must be for this system and is loaded to find its problems.</item>
 /// </list>
 /// </summary>
 public static class SystemArchive
@@ -114,6 +114,8 @@ public static class SystemArchive
         {
             // Installing is allowed: the system loads without its scripts, and the table does those rules by hand (PluginLoader.ScriptsLeftOutMessage).
             warnings.Add($"{ScriptsOffWarningStart}{string.Join(", ", scripts)}), and this server has scripts turned off, so it will load without them and those rules are done by hand.");
+            // As the server would load it: nothing below parses or runs a script the server has turned off.
+            Rules.SystemScripts.LeaveOut(definition);
         }
 
         if (unknownKeys.Count > 0) warnings.Add(PluginLoader.UnknownKeysMessage(unknownKeys));
