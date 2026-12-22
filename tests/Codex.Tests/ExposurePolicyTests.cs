@@ -17,7 +17,7 @@ public class ExposurePolicyTests
     [InlineData("100.101.1.2", false, false)]
     [InlineData("127.0.0.1", true, false)]
     public void TheFirstAdminSeat_IsTakenOnlyFromThisComputer(string client, bool exposed, bool may) =>
-        Assert.Equal(may, ExposurePolicy.MayClaimFirstAdmin(exposed, System.Net.IPAddress.Parse(client)));
+        Assert.Equal(may, ExposurePolicy.MayClaimFirstAdmin(exposed, new Microsoft.AspNetCore.Http.DefaultHttpContext { Connection = { RemoteIpAddress = System.Net.IPAddress.Parse(client) } }));
 
     [Fact]
     public void WrongPasswords_AreCountedPerAccountAndAddress_SoAStrangerCannotLockTheDmOut()

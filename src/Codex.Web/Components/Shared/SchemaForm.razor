@@ -317,7 +317,7 @@ else
                         <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Form.RowRemove", field.Label, index + 1]" OnClick="() => RemoveRowAsync(field, index)" />
                     }
                 </div>
-                <textarea class="field-input" rows="2" placeholder="@L["Actor.Form.RowDescribePlaceholder"]" aria-label="@L["Actor.Form.RowDescription", field.Label, index + 1]" disabled="@ReadOnly"
+                <textarea maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="2" placeholder="@L["Actor.Form.RowDescribePlaceholder"]" aria-label="@L["Actor.Form.RowDescription", field.Label, index + 1]" disabled="@ReadOnly"
                           value="@(row.GetValueOrDefault("description")?.ToString())"
                           @onchange="@(e => UpdateRowAsync(field, index, "description", e.Value?.ToString()))"></textarea>
                 @if (FeatureGrants != null && FeatureRowKeys?.Contains(field.Key) == true)

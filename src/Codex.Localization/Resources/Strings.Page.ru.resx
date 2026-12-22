@@ -79,6 +79,7 @@
   <data name="Page.Register.Stale" xml:space="preserve"><value>Форму нужно отправлять с только что загруженной страницы. Перезагрузите страницу и попробуйте снова.</value></data>
   <data name="Page.Register.Mismatch" xml:space="preserve"><value>Пароли не совпадают.</value></data>
   <data name="Page.Register.Required" xml:space="preserve"><value>Нужны имя пользователя и пароль.</value></data>
+  <data name="Page.Register.BadName" xml:space="preserve"><value>Имя пользователя — не длиннее 64 символов, без табуляций и переносов строк.</value></data>
   <data name="Page.Register.TooShort" xml:space="preserve"><value>Пароль должен содержать не менее 8 символов.</value></data>
   <data name="Page.Register.Weak" xml:space="preserve"><value>В пароле нужны заглавная буква, строчная буква и цифра.</value></data>
   <data name="Page.Register.Taken" xml:space="preserve"><value>Это имя пользователя уже занято.</value></data>

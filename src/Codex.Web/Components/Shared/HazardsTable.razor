@@ -278,7 +278,7 @@
         placeId = id;
         if (Snapshot.Encounter == null) return;
         var label = places.FirstOrDefault(p => p.Id == id)?.Label ?? string.Empty;
-        await Runtime.EnqueueAsync(new SetEncounterPlaceCommand(id, label));
+        if ((await Runtime.TrySendAsync(new SetEncounterPlaceCommand(id, label), L, Logger)).Problem is { } problem) status = new[] { problem.Text };
     }
 
     // The placement as stored now. A hazard taken from the Library alone has no place to read.
@@ -292,18 +292,15 @@
         if (hazard.Site is not { } listed) return;
         var stored = await StoredAsync(listed);
         var command = new UndoHazardCommand(listed with { Stored = stored });
-        try
+        var (done, problem) = await Runtime.TrySendAsync(command, L, Logger);
+        if (!done)
         {
-            await Runtime.EnqueueAsync(command);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Taking back a hazard's last change failed");
-            status = new[] { L["Combat.CommandFailed"] };
+            status = new[] { problem!.Text };
             return;
         }
 
         status = StatusOf(hazard, command.Said?.Parts);
+        if (problem != null) status = status.Append(problem.Text).ToList();
         needNumber = Array.Empty<HazardNeed>();
         waiting = null;
         await LoadAsync();
@@ -319,19 +316,17 @@
         var actorIds = again ? waiting!.Ids : request.ActorIds;
         var command = new HazardCommand(listed with { Stored = stored }, request.Action, actorIds, CurrentUserId, request.Route, request.Routes, request.State, request.Bonuses,
             again ? waiting!.Rolled : null, request.Reach, again ? waiting!.Attacks : null, again ? waiting!.Critical : null);
-        try
+        // A command the store did not take yet has hit its targets: its outcome is shown as any other, or the game master would trigger it again.
+        var (done, problem) = await Runtime.TrySendAsync(command, L, Logger);
+        if (!done)
         {
-            await Runtime.EnqueueAsync(command);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "The hazard command {Action} failed", request.Action);
-            status = new[] { L["Combat.CommandFailed"] };
+            status = new[] { problem!.Text };
             return;
         }
 
         var names = Actors.ToDictionary(a => a.Id, a => a.Name);
         status = StatusOf(request.Hazard, command.Said?.Parts, request.Action);
+        if (problem != null) status = status.Append(problem.Text).ToList();
         needNumber = command.Asks.Select(a => new HazardNeed(a.Key, a.ActorId, names.GetValueOrDefault(a.ActorId, a.ActorId), a.Kind, a.Label)).ToList();
         askedFor = $"{request.Hazard.Id}|{request.Action}|{request.Route}";
         var suggestions = new Dictionary<string, int>();

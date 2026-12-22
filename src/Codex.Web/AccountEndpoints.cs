@@ -8,6 +8,55 @@ namespace Codex.Web;
 /// <summary>Signing in and out, and the reader's language: the endpoints the sign-in pages post and link to.</summary>
 public static class AccountEndpoints
 {
+    // Who has an export being built or sent: an archive of pictures is large, so one account gets one at a time.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Exporting = new(StringComparer.Ordinal);
+
+    // The temporary file, whose closing (after the response, or after a failure) frees the account's place.
+    private sealed class ExportFile(string userId) : FileStream(Path.GetTempFileName(), FileMode.Open, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous)
+    {
+        private bool freed;
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (!freed) Exporting.TryRemove(userId, out _);
+            freed = true;
+        }
+    }
+
+    /// <summary>The signed-in user's export, written by <paramref name="write"/> (user id, name, output).</summary>
+    public static async Task<IResult> ExportAsync(HttpContext ctx, Func<string, string, Stream, CancellationToken, Task> write)
+    {
+        var userId = ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Results.Unauthorized();
+        var username = ctx.User.Identity?.Name ?? "account";
+        if (!Exporting.TryAdd(userId, 0)) return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+        ExportFile file;
+        try
+        {
+            file = new ExportFile(userId);
+        }
+        catch
+        {
+            Exporting.TryRemove(userId, out _);
+            throw;
+        }
+
+        try
+        {
+            await write(userId, username, file, ctx.RequestAborted);
+            file.Position = 0;
+        }
+        catch
+        {
+            await file.DisposeAsync();
+            throw;
+        }
+
+        var name = string.Concat(username.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_'));
+        return Results.File(file, "application/zip", $"codex-{name}-{DateTime.UtcNow:yyyy-MM-dd}.zip");
+    }
+
     public static void MapAccounts(this WebApplication app)
     {
         // Sign-out is a POST with an antiforgery token so a cross-site <img> can't log a user out.
@@ -30,26 +79,8 @@ public static class AccountEndpoints
         // It sets the cookie, remembers the choice on the signed-in user, then returns to a local page.
         // Exporting your own data (docs/SERVER_ACCESS_AND_VAULT.md 15): built in a temporary file, since a zip of pictures can be large
         // and the response does not allow the zip writer's synchronous writes; the file goes when the response is done.
-        app.MapGet("/account/export", async (HttpContext ctx, PersonalExport export) =>
-        {
-            var userId = ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            if (userId == null) return Results.Unauthorized();
-            var username = ctx.User.Identity?.Name ?? "account";
-            var file = new FileStream(Path.GetTempFileName(), FileMode.Open, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
-            try
-            {
-                await export.WriteAsync(userId, username, file, ctx.RequestAborted);
-                file.Position = 0;
-            }
-            catch
-            {
-                await file.DisposeAsync();
-                throw;
-            }
-
-            var name = string.Concat(username.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_'));
-            return Results.File(file, "application/zip", $"codex-{name}-{DateTime.UtcNow:yyyy-MM-dd}.zip");
-        }).RequireAuthorization();
+        app.MapGet("/account/export", (HttpContext ctx, PersonalExport export) =>
+            ExportAsync(ctx, export.WriteAsync)).RequireAuthorization();
 
         // Deleting your own account (docs/SERVER_ACCESS_AND_VAULT.md 16): a form post, since only a request can clear the cookie. The
         // password says it is you (an account that signs in only elsewhere types its name), and every campaign you own goes to the
@@ -109,7 +140,7 @@ public static class AccountEndpoints
             var form = await ctx.Request.ReadFormAsync();
 
             // The same count as the sign-in page's: a borrowed open browser is no way round it.
-            var attempt = LoginAttempts.Key(user.Username, ExposurePolicy.ClientKey(ctx.Connection.RemoteIpAddress));
+            var attempt = LoginAttempts.Key(user.Username, ExposurePolicy.ClientKey(ctx));
             if (!attempts.Allows(attempt)) return Results.LocalRedirect("/vault?password=many");
 
             var (result, changed) = await OwnPassword.ChangeAsync(users, user, form["current"], form["new"], form["repeat"]);
@@ -201,7 +232,7 @@ public static class AccountEndpoints
                 var noAccounts = !await userRepository.AnyUsersExistAsync();
                 var status = await Codex.Web.ServerAccess.NewAccountAsync(settingsStore, exposed, returnUrl, campaignRepository);
                 // The very first account, made on this computer, is the admin's, whatever the rule says.
-                var mayBeFirstAdmin = string.IsNullOrWhiteSpace(config["Codex:AdminUsername"]) && Codex.Web.ExposurePolicy.MayClaimFirstAdmin(exposed, context.Connection.RemoteIpAddress);
+                var mayBeFirstAdmin = string.IsNullOrWhiteSpace(config["Codex:AdminUsername"]) && Codex.Web.ExposurePolicy.MayClaimFirstAdmin(exposed, context);
                 // A server with no accounts takes only its admin's, from this computer; otherwise the rule decides.
                 if (noAccounts ? !mayBeFirstAdmin : status == null)
                 {
@@ -222,6 +253,7 @@ public static class AccountEndpoints
                     ExternalLogins = new List<ExternalLogin> { new ExternalLogin { Provider = provider, ProviderKey = providerKey } }
                 };
 
+                await using var claims = new SignUpClaims(userRepository, user); // given back below if no account is made
                 var attempt = 0;
                 while (!await userRepository.TryReserveUsernameAsync(user.Username, user.Id))
                 {
@@ -272,7 +304,7 @@ public static class AccountEndpoints
 
             if (user.Status == AccountStatus.Pending && Codex.Web.ExposurePolicy.InviteCodeFrom(returnUrl) == null) return Results.Redirect(Codex.Web.ServerAccess.WaitingPath);
             if (firstAdmin) return Results.Redirect("/setup/server");
-            return Results.Redirect(returnUrl ?? "/");
+            return Results.LocalRedirect(returnUrl ?? "/");
         }).AllowAnonymous();
     }
 }

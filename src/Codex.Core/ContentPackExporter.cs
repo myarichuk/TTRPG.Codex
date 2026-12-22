@@ -82,7 +82,8 @@ public class ContentPackExporter
 
         foreach (var group in (entries ?? Array.Empty<ContentEntry>()).GroupBy(e => e.Type))
         {
-            var folder = system?.FindType(group.Key)?.FolderOrType ?? group.Key;
+            // An entry's type comes from whoever wrote the entry, so only a declared type's folder may be nested; anything else is one folder name.
+            var folder = system?.FindType(group.Key) is { } declared ? SafeFolder(declared.FolderOrType) : SafeFileName(group.Key);
             await WriteAllAsync(directory, folder, group.Select(ToPortable), e => e.Id);
         }
     }
@@ -118,7 +119,13 @@ public class ContentPackExporter
         var list = items.ToList();
         if (list.Count == 0) return;
 
-        var dir = Path.Combine(directory, folder);
+        var root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var dir = Path.GetFullPath(Path.Combine(directory, folder));
+        if (!dir.StartsWith(root, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"The folder '{folder}' would be written outside the pack.");
+        }
+
         Directory.CreateDirectory(dir);
         foreach (var item in list)
         {
@@ -127,10 +134,19 @@ public class ContentPackExporter
         }
     }
 
+    /// <summary>One path segment for <paramref name="id"/>: no separator of either platform (a pack zipped on Linux may be opened on Windows), and never "." or "..".</summary>
     public static string SafeFileName(string id)
     {
         var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(id.Select(c => invalid.Contains(c) || c == ':' ? '-' : c).ToArray());
-        return string.IsNullOrWhiteSpace(cleaned) ? "entry" : cleaned;
+        var cleaned = new string(id.Select(c => invalid.Contains(c) || c is ':' or '\\' ? '-' : c).ToArray());
+        if (string.IsNullOrWhiteSpace(cleaned)) return "entry";
+        // Windows drops trailing dots and spaces, so ".. " is ".." there.
+        return cleaned.TrimEnd('.', ' ').Length == 0 ? cleaned.Replace('.', '-') : cleaned;
+    }
+
+    private static string SafeFolder(string folder)
+    {
+        var segments = folder.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries).Select(SafeFileName).ToArray();
+        return segments.Length == 0 ? "entry" : Path.Combine(segments);
     }
 }

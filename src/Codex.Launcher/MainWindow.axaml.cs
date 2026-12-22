@@ -234,10 +234,15 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The window is the launcher's face but the tray is its home: closing it hides it. Where
-    /// there may be no tray (GNOME), it is minimised instead so it can always be found again.</summary>
+    /// there may be no tray (GNOME), it is minimised instead so it can always be found again. A logout or shutdown is
+    /// let through and quits the launcher.</summary>
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (!model.Quitting)
+        if (!model.Quitting && IsShutdown(e.CloseReason))
+        {
+            model.Quit();
+        }
+        else if (!model.Quitting)
         {
             e.Cancel = true;
             if (model.TrayLikely) Hide(); else WindowState = WindowState.Minimized;
@@ -245,4 +250,6 @@ public partial class MainWindow : Window
 
         base.OnClosing(e);
     }
+
+    internal static bool IsShutdown(WindowCloseReason reason) => reason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown;
 }

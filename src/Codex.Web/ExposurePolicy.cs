@@ -54,7 +54,32 @@ public static class ExposurePolicy
     /// <summary>Whether a new account may claim the server's first ServerAdmin seat: never while open to the internet, and only
     /// from this computer. The launcher's "Host" opens the server to the network before the DM has an account, and the first
     /// player to sign up from there must not run the server (R13). <c>Codex:AdminUsername</c> names an admin from anywhere.</summary>
-    public static bool MayClaimFirstAdmin(bool exposed, IPAddress? client) => !exposed && client != null && IPAddress.IsLoopback(client);
+    public static bool MayClaimFirstAdmin(bool exposed, HttpContext? context) => !exposed && IsThisComputer(context);
+
+    private static readonly string[] ProxyHeaders =
+        ["X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "Forwarded", "X-Real-IP", "CF-Connecting-IP", "X-Original-For"];
+
+    private const string ProxiedBucket = "proxy";
+
+    private static bool CameThroughProxy(HttpRequest request) =>
+        request.Headers.Keys.Any(name => ProxyHeaders.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith("Tailscale-", StringComparison.OrdinalIgnoreCase));
+
+    // A proxy on this machine that the server was not told about: the socket says loopback, the visitor is somewhere else.
+    private static bool IsUntrustedProxy(HttpContext context) =>
+        context.Connection.RemoteIpAddress is { } address && IPAddress.IsLoopback(address) && CameThroughProxy(context.Request);
+
+    /// <summary>Whether the request is from a browser on this computer: a loopback connection that no proxy passed on. The headers'
+    /// values are not believed, only that a browser here never sends them.</summary>
+    public static bool IsThisComputer(HttpContext? context) =>
+        context?.Connection.RemoteIpAddress is { } address && IPAddress.IsLoopback(address) && !CameThroughProxy(context.Request);
+
+    /// <summary>The bucket a request's guesses are rationed in, or null for this computer's own, which is not rationed.</summary>
+    public static string? GuessBucket(HttpContext context) =>
+        IsThisComputer(context) || context.Connection.RemoteIpAddress is null ? null : ClientKey(context);
+
+    /// <summary>Who the request is from, for counting failed passwords.</summary>
+    public static string ClientKey(HttpContext context) =>
+        IsUntrustedProxy(context) ? ProxiedBucket : ClientKey(context.Connection.RemoteIpAddress);
 
     /// <summary>Whether <paramref name="user"/> may fall back to the key in the server's own configuration. The admin's choice
     /// (<paramref name="rule"/>) stands whether or not the server is open to the internet, where every account is invited or
@@ -108,6 +133,13 @@ public static class ExposurePolicy
     /// addresses, redirects included, so no hostname or answer from their server can lead to this computer. Requests are
     /// timed by the AI clients themselves.</summary>
     public static readonly HttpClient PublicOnlyClient = new(new SocketsHttpHandler { ConnectCallback = ConnectPublicOnlyAsync, UseProxy = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+    {
+        Timeout = Timeout.InfiniteTimeSpan,
+    };
+
+    /// <summary>For fetching a picture from a player's own provider on this computer or its network: redirects are not
+    /// followed, so the caller judges where each one leads.</summary>
+    public static readonly HttpClient NoRedirectClient = new(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
     {
         Timeout = Timeout.InfiniteTimeSpan,
     };

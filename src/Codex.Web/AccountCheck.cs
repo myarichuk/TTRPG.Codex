@@ -53,8 +53,8 @@ public sealed class AccountCheck(IUserRepository users)
 }
 
 /// <summary>An open page (a Blazor circuit) keeps the principal it started with; this ends it when the account is deleted, turned off,
-/// given a new password by a reset, or put back to waiting, so the page reloads into sign-in or the waiting page. A role
-/// change shows on the next page load.</summary>
+/// given a new password by a reset, or put back to waiting, so the page reloads into sign-in or the waiting page. A changed role or
+/// name gives the open page a new principal, so it stays signed in with what the account may do now.</summary>
 public sealed class AccountRevalidation(ILoggerFactory logs, AccountCheck check) : RevalidatingServerAuthenticationStateProvider(logs)
 {
     protected override TimeSpan RevalidationInterval => TimeSpan.FromSeconds(30);
@@ -64,7 +64,9 @@ public sealed class AccountRevalidation(ILoggerFactory logs, AccountCheck check)
         var id = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (id == null) return true;
         var user = await check.GetAsync(id);
-        return user != null && user.Status != AccountStatus.Disabled && !ServerAccess.IsStale(state.User, user)
-            && ServerAccess.IsWaiting(state.User) == (user.Status == AccountStatus.Pending);
+        if (user == null || user.Status == AccountStatus.Disabled || ServerAccess.IsStale(state.User, user)
+            || ServerAccess.IsWaiting(state.User) != (user.Status == AccountStatus.Pending)) return false;
+        if (!ServerAccess.Matches(state.User, user)) SetAuthenticationState(Task.FromResult(new AuthenticationState(UserPrincipal.For(user))));
+        return true;
     }
 }

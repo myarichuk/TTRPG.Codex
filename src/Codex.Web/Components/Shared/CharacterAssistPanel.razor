@@ -17,7 +17,7 @@
         <div class="panel-title"><h2 id="assist-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Assist.Title"]</h2></div>
         <p class="small-muted">@L["Actor.Assist.Intro"]</p>
         <label for="assist-instruction" class="field-label">@L["Actor.Assist.Instruction"]</label>
-        <textarea id="assist-instruction" class="field-input" rows="2" readonly="@busy" @bind="instruction" placeholder="@L["Actor.Assist.Placeholder"]" aria-describedby="assist-hint" data-testid="assist-instruction"></textarea>
+        <textarea id="assist-instruction" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="2" readonly="@busy" @bind="instruction" placeholder="@L["Actor.Assist.Placeholder"]" aria-describedby="assist-hint" data-testid="assist-instruction"></textarea>
         <p id="assist-hint" class="field-hint">@L["Actor.Assist.Hint"]</p>
         @if (busy)
         {

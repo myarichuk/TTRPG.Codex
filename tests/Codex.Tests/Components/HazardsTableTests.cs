@@ -362,4 +362,17 @@ public class HazardsTableTests : ComponentTestBase
         cut.Render(p => p.Add(x => x.Snapshot, With("e1", "p1", "plan-1")));
         cut.WaitForAssertion(() => Assert.Equal("p2", Picked(cut)), Patience);
     }
+
+    [Fact]
+    public async Task APlacePickedAtATableThatHasJustEnded_SaysSo_AndDoesNotEndThePage()
+    {
+        var runtime = new CampaignRuntime("c", Substitute.For<IActorRepository>(), new ComponentRegistry(), NullLogger.Instance,
+            activeEncounter: new EncounterDocument { Id = "e1", CampaignId = "c", LocationId = "p1", PreparedEncounterId = "plan-1" });
+        var cut = DrawFollowing(With("e1", "p1", "plan-1"), runtime);
+        await runtime.DisposeAsync();
+
+        cut.Find("#hazard-place").Change("p2");
+
+        cut.WaitForAssertion(() => Assert.Contains("The table was closed.", cut.Markup), Patience);
+    }
 }

@@ -9,6 +9,15 @@ namespace Codex.Core.AI;
 /// <summary>One generated picture, ready to store as an attachment.</summary>
 public sealed record GeneratedImage(byte[] Bytes, string ContentType);
 
+/// <summary>A linked picture that is bigger than <see cref="AiImageGenerator.MaxImageBytes"/>.</summary>
+public sealed class ImageTooLargeException() : InvalidOperationException("The image service sent a picture that is too large.");
+
+/// <summary>How a link named in a provider's reply is fetched when the provider is one a player set up: a link back to the
+/// provider's own scheme, host and port goes through <paramref name="Endpoint"/> (which must not follow redirects by
+/// itself), and everything else through <paramref name="PublicOnly"/>. A null <paramref name="Endpoint"/> means no link is
+/// trusted for being the provider's own.</summary>
+public sealed record ImageLinkGuard(HttpClient PublicOnly, HttpClient? Endpoint);
+
 /// <summary>The frame a picture is drawn for: a creature or entry (tall), a place (wide), or a character's avatar (square).</summary>
 public enum ArtShape
 {
@@ -29,6 +38,19 @@ public sealed record AiImagePreset(string Kind, string Label, string DefaultEndp
 /// </summary>
 public static class AiImageGenerator
 {
+    /// <summary>The largest picture read from a provider: the media store's own limit (<c>RavenMediaStore.MaxBytes</c>).</summary>
+    public const int MaxImageBytes = 6 * 1024 * 1024;
+
+    // One picture is asked for; this much room is left for a server that sends several anyway.
+    private const int MaxImagesPerReply = 4;
+
+    /// <summary>The largest reply to a drawing request: its pictures in base64 (4 characters for 3 bytes) and 1 MB for the
+    /// JSON around them, 33 MB in all.</summary>
+    public const int MaxReplyBytes = MaxImageBytes / 3 * 4 * MaxImagesPerReply + 1024 * 1024;
+
+    // Only the first lines of an error are ever shown.
+    private const int MaxErrorBytes = 64 * 1024;
+
     public static readonly IReadOnlyList<AiImagePreset> Presets = new[]
     {
         new AiImagePreset("openai", "OpenAI Images", AIClientFactory.OpenAIEndpoint, "gpt-image-2.5-flare", true, false, "OpenAI's image models (gpt-image-2.5, gpt-image-2.6) with your own key."),
@@ -50,7 +72,7 @@ public static class AiImageGenerator
         return null;
     }
 
-    public static async Task<GeneratedImage> GenerateAsync(AIConfiguration config, string prompt, ArtShape shape, HttpClient http, CancellationToken ct = default)
+    public static async Task<GeneratedImage> GenerateAsync(AIConfiguration config, string prompt, ArtShape shape, HttpClient http, CancellationToken ct = default, ImageLinkGuard? links = null)
     {
         if (Problem(config) is { } problem)
         {
@@ -64,7 +86,7 @@ public static class AiImageGenerator
         {
             return IsOpenRouter(config.Provider, endpoint)
                 ? await ViaOpenRouterAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, guard, ct)
-                : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, ct);
+                : await ViaImagesApiAsync(endpoint, key, config.ModelId!.Trim(), prompt, shape, http, links, ct);
         }
         catch (Exception ex) when (guard.Leaks(ex))
         {
@@ -86,9 +108,11 @@ public static class AiImageGenerator
     }
 
 #pragma warning disable MEAI001 // IImageGenerator is marked experimental; it is the adapter the OpenAI package ships.
-    private static async Task<GeneratedImage> ViaImagesApiAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, CancellationToken ct)
+    private static async Task<GeneratedImage> ViaImagesApiAsync(Uri endpoint, string key, string model, string prompt, ArtShape shape, HttpClient http, ImageLinkGuard? links, CancellationToken ct)
     {
-        var client = new OpenAIClient(new ApiKeyCredential(key), new OpenAIClientOptions { Endpoint = endpoint, Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(http) });
+        // The SDK reads a whole reply into memory, so it is given a client that stops at the limit. Its requests are timed by ct.
+        using var capped = new HttpClient(new CappedReplies(http)) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        var client = new OpenAIClient(new ApiKeyCredential(key), new OpenAIClientOptions { Endpoint = endpoint, Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(capped) });
         var generator = client.GetImageClient(model).AsIImageGenerator();
         // No response format: gpt-image models reject it and always return base64; dall-e models
         // return a URL, which is downloaded below. Sizes differ per family; others get their default.
@@ -103,9 +127,9 @@ public static class AiImageGenerator
             switch (content)
             {
                 case DataContent data when data.Data.Length > 0:
-                    return new GeneratedImage(data.Data.ToArray(), SniffContentType(data.Data.Span) ?? data.MediaType);
+                    return Picture(data.Data.ToArray());
                 case UriContent link:
-                    return await DownloadAsync(link.Uri, http, ct);
+                    return await DownloadAsync(link.Uri, endpoint, http, links, ct);
             }
         }
 
@@ -155,8 +179,8 @@ public static class AiImageGenerator
         request.Headers.TryAddWithoutValidation("X-Title", "TTRPG.Codex");
         request.Content = JsonContent.Create(new { model, prompt, aspect_ratio = AspectRatio(shape) });
 
-        using var response = await http.SendAsync(request, ct);
-        var body = await response.Content.ReadAsStringAsync(ct);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        var body = System.Text.Encoding.UTF8.GetString(await ReadReplyAsync(response, ct));
         if (!response.IsSuccessStatusCode)
         {
             // The status rides along inside, so AiFailure can tell a refused key or spent credit from any other failure.
@@ -184,8 +208,8 @@ public static class AiImageGenerator
         return new Uri(root + "/images");
     }
 
-    /// <summary>The first picture in an OpenRouter <c>/images</c> reply: <c>data[0].b64_json</c>, typed by its bytes
-    /// (or its <c>media_type</c> when they aren't recognised). Null when there is none.</summary>
+    /// <summary>The first picture in an OpenRouter <c>/images</c> reply: <c>data[0].b64_json</c>, typed by its bytes,
+    /// whatever its <c>media_type</c> claims. Null when there is none.</summary>
     public static GeneratedImage? ParseImagesResponse(string json)
     {
         using var doc = JsonDocument.Parse(json);
@@ -193,9 +217,7 @@ public static class AiImageGenerator
         foreach (var item in data.EnumerateArray())
         {
             if (!item.TryGetProperty("b64_json", out var b64) || b64.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(b64.GetString())) continue;
-            var bytes = Convert.FromBase64String(b64.GetString()!);
-            var declared = item.TryGetProperty("media_type", out var type) && type.ValueKind == JsonValueKind.String ? type.GetString() : null;
-            return new GeneratedImage(bytes, SniffContentType(bytes) ?? declared ?? "image/png");
+            return Picture(Convert.FromBase64String(b64.GetString()!));
         }
 
         return null;
@@ -230,13 +252,103 @@ public static class AiImageGenerator
         if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return "image/jpeg";
         if (bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8)) return "image/webp";
         if (bytes.Length >= 4 && bytes[..4].SequenceEqual("GIF8"u8)) return "image/gif";
+        if (IsAvif(bytes)) return "image/avif";
         return null;
     }
 
-    private static async Task<GeneratedImage> DownloadAsync(Uri uri, HttpClient http, CancellationToken ct)
+    // An ISO media file whose "ftyp" box names AVIF, as its major brand or among the compatible ones.
+    private static bool IsAvif(ReadOnlySpan<byte> bytes)
     {
-        var bytes = await http.GetByteArrayAsync(uri, ct);
-        return new GeneratedImage(bytes, SniffContentType(bytes) ?? "image/png");
+        if (bytes.Length < 12 || !bytes[4..8].SequenceEqual("ftyp"u8)) return false;
+        var end = (int)Math.Min(System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes), (uint)bytes.Length);
+        for (var at = 8; at + 4 <= end; at += 4)
+        {
+            // Offset 12 is the minor version, not a brand.
+            if (at != 12 && (bytes.Slice(at, 4).SequenceEqual("avif"u8) || bytes.Slice(at, 4).SequenceEqual("avis"u8))) return true;
+        }
+
+        return false;
+    }
+
+    // Only bytes that really are a picture are handed on to be stored and served: a label alone would let any reply through.
+    private static GeneratedImage Picture(byte[] bytes) =>
+        new(bytes, SniffContentType(bytes) ?? throw new InvalidOperationException("The image service sent something that is not a picture."));
+
+    private const int MaxRedirects = 5;
+
+    private static async Task<GeneratedImage> DownloadAsync(Uri uri, Uri endpoint, HttpClient http, ImageLinkGuard? links, CancellationToken ct)
+    {
+        for (var hop = 0; ; hop++)
+        {
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            {
+                throw new InvalidOperationException("The image service sent a link that is not a web address.");
+            }
+
+            var own = links?.Endpoint != null && Uri.Compare(uri, endpoint, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+            var client = links == null ? http : own ? links.Endpoint! : links.PublicOnly;
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
+
+            // The provider's own client does not follow redirects: each hop is judged by the same rule as the first link.
+            if (own && (int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } next && hop < MaxRedirects)
+            {
+                uri = new Uri(uri, next);
+                continue;
+            }
+
+            response.EnsureSuccessStatusCode();
+            return Picture(await ReadCappedAsync(response.Content, MaxImageBytes, ct) ?? throw new ImageTooLargeException());
+        }
+    }
+
+    // A drawing reply or its error: an error is cut short, so that its status still gets through; a reply over the limit fails.
+    private static async Task<byte[]> ReadReplyAsync(HttpResponseMessage response, CancellationToken ct) =>
+        response.IsSuccessStatusCode
+            ? await ReadCappedAsync(response.Content, MaxReplyBytes, ct) ?? throw new InvalidOperationException("The image service sent a reply that is too large.")
+            : await ReadCappedAsync(response.Content, MaxErrorBytes, ct, cut: true) ?? [];
+
+    // Counted while reading, whatever length the server declares. Null past the limit, or with cut, the first bytes up to it.
+    private static async Task<byte[]?> ReadCappedAsync(HttpContent content, int limit, CancellationToken ct, bool cut = false)
+    {
+        if (!cut && content.Headers.ContentLength > limit) return null;
+        await using var stream = await content.ReadAsStreamAsync(ct);
+        using var read = new MemoryStream();
+        var buffer = new byte[81920];
+        int count;
+        while ((count = await stream.ReadAsync(buffer, ct)) > 0)
+        {
+            if (read.Length + count > limit)
+            {
+                if (!cut) return null;
+                read.Write(buffer, 0, limit - (int)read.Length);
+                break;
+            }
+
+            read.Write(buffer, 0, count);
+        }
+
+        return read.ToArray();
+    }
+
+    // Sends a copy of the SDK's request through the caller's client, taking headers first so the body is read under the limit.
+    private sealed class CappedReplies(HttpClient inner) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var copy = new HttpRequestMessage(request.Method, request.RequestUri) { Content = request.Content, Version = request.Version };
+            foreach (var header in request.Headers) copy.Headers.TryAddWithoutValidation(header.Key, header.Value);
+
+            using var response = await inner.SendAsync(copy, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            var reply = new HttpResponseMessage(response.StatusCode)
+            {
+                ReasonPhrase = response.ReasonPhrase,
+                RequestMessage = request,
+                Content = new ByteArrayContent(await ReadReplyAsync(response, cancellationToken))
+            };
+            foreach (var header in response.Headers) reply.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            if (response.Content.Headers.ContentType is { } type) reply.Content.Headers.ContentType = type;
+            return reply;
+        }
     }
 
     private static string Trim(string text) => text.Length > 200 ? text[..200] + "…" : text;

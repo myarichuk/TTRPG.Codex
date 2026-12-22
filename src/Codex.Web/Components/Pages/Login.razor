@@ -14,6 +14,7 @@
 @inject NavigationManager NavManager
 @inject IAuthenticationSchemeProvider SchemeProvider
 @inject LoginAttempts Attempts
+@inject IPasswordHasher<UserDocument> Hasher
 @inject IServerSettingsStore Settings
 
 <PageTitle>@L["Page.Auth.SignIn"] | TTRPG.Codex</PageTitle>
@@ -127,7 +128,7 @@
         Model ??= new();
         // A server nobody has an account on yet starts with the setup, on its own computer.
         var exposed = Codex.Web.ExposurePolicy.IsExposed(Configuration);
-        if (string.IsNullOrWhiteSpace(Configuration["Codex:AdminUsername"]) && await ServerAccess.MaySetUpAsync(UserRepository, exposed, HttpContext?.Connection.RemoteIpAddress))
+        if (string.IsNullOrWhiteSpace(Configuration["Codex:AdminUsername"]) && await ServerAccess.MaySetUpAsync(UserRepository, exposed, HttpContext))
         {
             NavManager.NavigateTo("/setup");
             return;
@@ -162,6 +163,8 @@
 
     public string? ErrorMessage { get; set; }
 
+    private static string? decoyHash;
+
     private async Task HandleLogin()
     {
         if (HttpContext == null || Model == null)
@@ -170,7 +173,14 @@
             return;
         }
 
-        var attempt = LoginAttempts.Key(Model.Username, Codex.Web.ExposurePolicy.ClientKey(HttpContext.Connection.RemoteIpAddress));
+        // No account has such a name: refused without a database query or a place in the throttle.
+        if (Model.Username.Length > PasswordRules.MaxSignInNameLength)
+        {
+            ErrorMessage = L["Page.Login.Invalid"];
+            return;
+        }
+
+        var attempt = LoginAttempts.Key(Model.Username, Codex.Web.ExposurePolicy.ClientKey(HttpContext));
         if (!Attempts.Allows(attempt))
         {
             ErrorMessage = L["Page.Login.TooMany"];
@@ -179,15 +189,19 @@
 
         var user = await UserRepository.GetUserByUsernameAsync(Model.Username);
 
-        if (user == null)
+        // A name nobody has, or an account with no password of its own, is checked against a hash of nothing, so the time taken
+        // does not say which names exist.
+        if (user == null || !OwnDeletion.HasPassword(user))
         {
+            var nobody = new UserDocument();
+            decoyHash ??= Hasher.HashPassword(nobody, Guid.NewGuid().ToString());
+            Hasher.VerifyHashedPassword(nobody, decoyHash, Model.Password);
             Attempts.Failed(attempt);
             ErrorMessage = L["Page.Login.Invalid"];
             return;
         }
 
-        var hasher = new PasswordHasher<UserDocument>();
-        var result = hasher.VerifyHashedPassword(user, user.PasswordHash, Model.Password);
+        var result = Hasher.VerifyHashedPassword(user, user.PasswordHash, Model.Password);
 
         if ((result == PasswordVerificationResult.Success || result == PasswordVerificationResult.SuccessRehashNeeded) && user.Status == AccountStatus.Disabled)
         {
@@ -200,7 +214,7 @@
         {
             if (result == PasswordVerificationResult.SuccessRehashNeeded)
             {
-                var rehashed = hasher.HashPassword(user, Model.Password);
+                var rehashed = Hasher.HashPassword(user, Model.Password);
                 await UserRepository.UpdateUserAsync(user.Id, stored => stored.PasswordHash = rehashed);
             }
 

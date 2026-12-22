@@ -237,7 +237,7 @@ else
                 {
                     <div class="mb-3">
                         <label for="vn-concept-text" class="field-label">@L["Vault.Concept"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Vault.Required"]</span></label>
-                        <textarea id="vn-concept-text" class="field-input" rows="3" required readonly="@aiBusy" @bind="concept" placeholder="@L["Vault.ConceptPlaceholder"]" aria-describedby="vn-concept-hint" data-testid="vault-new-concept"></textarea>
+                        <textarea id="vn-concept-text" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" required readonly="@aiBusy" @bind="concept" placeholder="@L["Vault.ConceptPlaceholder"]" aria-describedby="vn-concept-hint" data-testid="vault-new-concept"></textarea>
                         <div id="vn-concept-hint" class="field-hint">@L["Vault.ConceptHint"]</div>
                     </div>
                     <fieldset class="mb-3">

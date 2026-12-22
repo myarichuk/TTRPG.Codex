@@ -6,6 +6,7 @@
 @inject IUserRepository UserRepo
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
+@inject ILogger<AiKeyNotice> Logger
 @implements IDisposable
 
 @* A stored AI key that the key ring can no longer read hides every AI button, with nothing else to say why. One line
@@ -41,6 +42,11 @@
         catch (ObjectDisposedException)
         {
             // The circuit went away mid-check.
+        }
+        catch (Exception ex)
+        {
+            // Nothing awaits this, so an error let out would end the circuit. The line stays as it was, and the next page change looks again.
+            Logger.LogWarning(ex, "Could not check whether the user's AI key can be read");
         }
     }
 

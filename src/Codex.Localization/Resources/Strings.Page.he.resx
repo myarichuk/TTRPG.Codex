@@ -79,6 +79,7 @@
   <data name="Page.Register.Stale" xml:space="preserve"><value>יש לשלוח את הטופס מדף שנטען זה עתה. טענו מחדש ונסו שוב.</value></data>
   <data name="Page.Register.Mismatch" xml:space="preserve"><value>שתי הסיסמאות אינן תואמות.</value></data>
   <data name="Page.Register.Required" xml:space="preserve"><value>נדרשים שם משתמש וסיסמה.</value></data>
+  <data name="Page.Register.BadName" xml:space="preserve"><value>שם המשתמש יכול להכיל עד 64 תווים, ללא טאבים או מעברי שורה.</value></data>
   <data name="Page.Register.TooShort" xml:space="preserve"><value>הסיסמה חייבת להכיל לפחות 8 תווים.</value></data>
   <data name="Page.Register.Weak" xml:space="preserve"><value>הסיסמה חייבת לכלול אות גדולה, אות קטנה וספרה.</value></data>
   <data name="Page.Register.Taken" xml:space="preserve"><value>שם המשתמש הזה כבר תפוס.</value></data>

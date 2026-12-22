@@ -103,7 +103,7 @@
         Model ??= new();
         if (ConfiguredAdmin == null && !await UserRepository.AnyUsersExistAsync())
         {
-            if (await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext?.Connection.RemoteIpAddress))
+            if (await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext))
             {
                 NavManager.NavigateTo("/setup");
                 return;
@@ -167,6 +167,7 @@
         var hasher = new PasswordHasher<UserDocument>();
         user.PasswordHash = hasher.HashPassword(user, Model.Password);
 
+        await using var claims = new SignUpClaims(UserRepository, user); // given back below if no account is made
         if (!await UserRepository.TryReserveUsernameAsync(user.Username, user.Id))
         {
             ErrorMessage = L["Page.Register.Taken"];
@@ -179,7 +180,7 @@
         var configuredAdmin = Configuration["Codex:AdminUsername"];
         var grantsServerAdmin = !Exposed && (!string.IsNullOrWhiteSpace(configuredAdmin)
             ? string.Equals(Model.Username, configuredAdmin, StringComparison.OrdinalIgnoreCase)
-            : Codex.Web.ExposurePolicy.MayClaimFirstAdmin(Exposed, HttpContext.Connection.RemoteIpAddress) && await UserRepository.TryClaimFirstAdminAsync(user.Id));
+            : Codex.Web.ExposurePolicy.MayClaimFirstAdmin(Exposed, HttpContext) && await UserRepository.TryClaimFirstAdminAsync(user.Id));
 
         if (grantsServerAdmin)
         {

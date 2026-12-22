@@ -6,7 +6,35 @@ namespace Codex.Persistence;
 
 public class RavenNoteRepository(RavenDbService dbService) : INoteRepository
 {
-    public async Task CreateNoteAsync(NoteDocument note)
+    public async Task<bool> CreateNoteAsync(NoteDocument note, CampaignAccess access)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
+        access = current;
+
+        if (note.Content.Length > TextLimits.MaxChars)
+        {
+            return false;
+        }
+
+        using var session = dbService.Store.OpenAsyncSession();
+        if (string.IsNullOrEmpty(note.Id))
+        {
+            note.Id = Guid.NewGuid().ToString();
+        }
+        else if (await session.Advanced.ExistsAsync(note.Id))
+        {
+            return false;
+        }
+
+        note.CampaignId = access.CampaignId;
+        note.AuthorId = access.UserId;
+        note.CreatedAt = DateTime.UtcNow;
+        await session.StoreAsync(note);
+        await session.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task RestoreAsync(NoteDocument note)
     {
         using var session = dbService.Store.OpenAsyncSession();
         await session.StoreAsync(note);

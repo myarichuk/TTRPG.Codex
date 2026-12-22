@@ -15,17 +15,35 @@ public interface ISessionRepository
     /// <see cref="SessionEventRedactor"/>, and no secret rolls or rolls of actors they can't see. The copy can't be saved.
     /// </summary>
     Task<SessionDocument?> GetVisibleAsync(string sessionId, CampaignAccess access);
+
+    /// <summary>Stores a session whole, with no check of who asks: the live table and restoring a campaign export. A page creates one
+    /// through <see cref="CreateAsync"/>.</summary>
     Task SaveAsync(SessionDocument session);
+
+    /// <summary>Adds a session to <paramref name="access"/>'s campaign. DM only, by their role in the campaign as stored now (F13); false when the
+    /// caller may not or the id is taken.</summary>
+    Task<bool> CreateAsync(SessionDocument session, CampaignAccess access);
 
     /// <summary>
     /// Reload-then-mutate: loads the stored session, applies <paramref name="mutate"/> and saves under
     /// optimistic concurrency (retrying on a collision). Edit single fields (Recap, DmSummary, Title,
     /// Status) or append to the event, roll and note lists through this; never store a copy loaded
     /// earlier, which would drop whatever the live table appended since. Returns the stored
-    /// document, or null when the session does not exist.
+    /// document, or null when the session does not exist. This one does not check who asks: it is the live table's.
     /// </summary>
     Task<SessionDocument?> UpdateAsync(string sessionId, Action<SessionDocument> mutate);
+
+    /// <summary>The same for a page. DM only, by their role in the campaign as stored now (F13): null, with nothing stored, when the caller may not
+    /// or the session is not in <paramref name="access"/>'s campaign.</summary>
+    Task<SessionDocument?> UpdateAsync(string sessionId, CampaignAccess access, Action<SessionDocument> mutate);
+
+
+    /// <summary>Every session of a campaign whole, with its log, rolls and notes: an export, or a search through the notes. A list of
+    /// sessions reads <see cref="ListForCampaignAsync"/>.</summary>
     Task<IEnumerable<SessionDocument>> GetAllForCampaignAsync(string campaignId);
+
+    /// <summary>What a list of the campaign's sessions shows, the latest first. The database sends only that, however long the sessions' logs are.</summary>
+    Task<IReadOnlyList<SessionSummary>> ListForCampaignAsync(string campaignId);
 
     /// <summary>Deletes one session with its notes, log and rolls, and the encounters fought in it (U7). DM only; false for a
     /// session outside the campaign. The caller makes sure the table is not running it. Journal entries that named it keep

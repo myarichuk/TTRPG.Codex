@@ -441,8 +441,8 @@ public partial class BookSourceTests : IClassFixture<RavenDbFixture>
         });
 
         // Notes, homebrew and an encounter.
-        await _notes.CreateNoteAsync(new NoteDocument { Id = "note-private", CampaignId = id, TargetId = "wiki:docks", AuthorId = PlayerUser, Content = "CANARY_PRIVATE_NOTE", Visibility = CommentVisibility.Private });
-        await _notes.CreateNoteAsync(new NoteDocument { Id = "note-public", CampaignId = id, TargetId = "wiki:docks", AuthorId = PlayerUser, Content = "PUBLIC_NOTE", Visibility = CommentVisibility.Public });
+        await _notes.RestoreAsync(new NoteDocument { Id = "note-private", CampaignId = id, TargetId = "wiki:docks", AuthorId = PlayerUser, Content = "CANARY_PRIVATE_NOTE", Visibility = CommentVisibility.Private });
+        await _notes.RestoreAsync(new NoteDocument { Id = "note-public", CampaignId = id, TargetId = "wiki:docks", AuthorId = PlayerUser, Content = "PUBLIC_NOTE", Visibility = CommentVisibility.Public });
         await _homebrew.SaveAsync(new HomebrewEntryDocument { Id = "h-unpub", CampaignId = id, EntryId = "unpub", Type = "monster", Name = "CANARY_UNPUBLISHED", IsPublished = false, AuthorUserId = DmUser });
         await _homebrew.SaveAsync(new HomebrewEntryDocument { Id = "h-pub", CampaignId = id, EntryId = "beast", Type = "magic-item", Name = "PUBLIC_Homebrew Beast", IsPublished = true, AuthorUserId = DmUser });
         // Published, but of a type players may not open in the Library (the system's creatures): the GM's, as in the app.

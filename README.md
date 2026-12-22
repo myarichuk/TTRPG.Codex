@@ -62,7 +62,9 @@ The log then has a link that sets a new password, once, within 24 hours. Setting
 
 **Backups.** Every day (and a minute after start, when the last one is older) the server writes a folder under
 `<data>/Backups/`: each campaign as the same JSON **Export campaign** makes, with its images and the players'
-journals beside it, and the accounts with their AI settings but no API keys. It keeps the newest 7
+journals beside it, and the accounts with their AI settings but no API keys. It also
+holds the vaults, book art and themes, world-builder chats and server settings, and `backup.json` lists what is not
+covered (AI keys, for one). It keeps the newest 7
 (`Codex:Backups:Keep`; `Codex:Backups:Enabled` turns it off). To bring a campaign back, tick "restore it as a new
 campaign" in any campaign's Settings and merge its `campaign.json`; images and accounts are files to copy back by
 hand for now. `users.json` holds the accounts' password hashes, so keep the folder as private as the data folder.

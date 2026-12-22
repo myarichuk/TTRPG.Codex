@@ -137,7 +137,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                 return PackImportResult.Fail(PackImportError.NotAPack);
             }
 
-            var manifest = Yaml.Deserialize<PackManifest>(await ReadTextAsync(manifestEntry));
+            var manifest = Yaml.Deserialize<PackManifest>(YamlLimits.Read(await ReadTextAsync(manifestEntry)));
             if (manifest == null || string.IsNullOrWhiteSpace(manifest.Id))
             {
                 return PackImportResult.Fail(PackImportError.NotAPack);
@@ -163,7 +163,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
                 foreach (var entry in ParseEntries(await ReadTextAsync(file)))
                 {
                     var type = string.IsNullOrWhiteSpace(entry.Type) ? segments[0].ToLowerInvariant() : entry.Type;
-                    if (string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Name) || existing.Contains((type, entry.Id)))
+                    if (string.IsNullOrWhiteSpace(entry.Id) || string.IsNullOrWhiteSpace(entry.Name) || !IsTypeKey(type) || existing.Contains((type, entry.Id)))
                     {
                         skipped++;
                         continue;
@@ -204,11 +204,14 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
         }
     }
 
+    /// <summary>Whether a type read from a file is a plain key, as every declared type is (the system loader checks that). It names a folder when the pack is exported again.</summary>
+    private static bool IsTypeKey(string type) => type.All(c => char.IsLetterOrDigit(c) || c is '-' or '_');
+
     private static IEnumerable<ContentEntry> ParseEntries(string yaml)
     {
         try
         {
-            var list = Yaml.Deserialize<List<ContentEntry>>(yaml);
+            var list = Yaml.Deserialize<List<ContentEntry>>(YamlLimits.Read(yaml));
             if (list != null)
             {
                 return list;
@@ -221,7 +224,7 @@ public sealed class HomebrewImportService(IHomebrewRepository homebrew, ICampaig
 
         try
         {
-            var one = Yaml.Deserialize<ContentEntry>(yaml);
+            var one = Yaml.Deserialize<ContentEntry>(YamlLimits.Read(yaml));
             return one == null ? Array.Empty<ContentEntry>() : new[] { one };
         }
         catch (YamlDotNet.Core.YamlException)

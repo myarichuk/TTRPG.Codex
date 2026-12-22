@@ -14,6 +14,7 @@ public partial class App : Application
 {
     private LauncherViewModel? model;
     private MainWindow? window;
+    private QuitSignals? quitSignals;
     private NativeMenuItem? toggleItem;
     private NativeMenuItem? openItem;
     private NativeMenuItem? copyItem;
@@ -40,14 +41,8 @@ public partial class App : Application
             desktop.Exit += (_, _) => model.Controller.Dispose();
 
             // A logout, a shutdown or `kill` should stop the server cleanly, like Quit does.
-            foreach (var signal in new[] { PosixSignal.SIGTERM, PosixSignal.SIGINT, PosixSignal.SIGHUP })
-            {
-                PosixSignalRegistration.Create(signal, context =>
-                {
-                    context.Cancel = true;
-                    model.Quit();
-                });
-            }
+            quitSignals = new QuitSignals(model.Quit, PosixSignal.SIGTERM, PosixSignal.SIGINT, PosixSignal.SIGHUP);
+            desktop.Exit += (_, _) => quitSignals.Dispose();
 
             window.Show();
             var args = Environment.GetCommandLineArgs();

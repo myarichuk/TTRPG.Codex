@@ -328,6 +328,13 @@ else
         busy = true;
         try
         {
+            // The page's [Authorize] was for when it opened: the actor's role is asked again before anything changes.
+            if (!await ServerAccess.IsAdminAsync(Users, myId))
+            {
+                Nav.NavigateTo("/", forceLoad: true);
+                return;
+            }
+
             flash = await action();
         }
         finally
