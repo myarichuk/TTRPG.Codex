@@ -11,7 +11,7 @@ version: 1.2.0
 compatibility: 5E compatible
 description: >-
   The rules of the Black Flag Reference Document 1.2: classes, lineages and heritages, backgrounds, talents, circles of magic and Luck.
-  Work in progress: magic items and the rules text are still to come.
+  Work in progress: the rules text is still to come.
 license:
   name: CC-BY-4.0
   url: https://creativecommons.org/licenses/by/4.0/legalcode
@@ -660,6 +660,8 @@ entityTypes:
     fields:
       - { key: category,   label: Category,            type: Text }
       - { key: rarity,     label: Rarity,              type: Dropdown, options: [Common, Uncommon, Rare, Very Rare, Legendary, Artifact, Varies] }
+      - { key: cost,       label: Cost,                type: Text }
+      - { key: appliesTo,  label: Applies To,          type: Text, description: "The kind of weapon, armor or shield it may be." }
       - { key: attunement, label: Requires Attunement, type: Boolean }
       - { key: armorClassBonus, label: Armor Class Bonus, type: Number, description: "Added to armor class while equipped." }
 

@@ -1,0 +1,9 @@
+id: stone-of-good-luck-luckstone
+type: magic-item
+name: Stone of Good Luck (Luckstone)
+description: While carrying this polished agate, you gain a +1 bonus to ability checks and saves.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 2,000 gp
+  attunement: true

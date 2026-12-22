@@ -1,0 +1,9 @@
+id: boots-of-elvenkind
+type: magic-item
+name: Boots of Elvenkind
+description: While you wear these boots, your steps make no sound, regardless of the surface you are moving across. You also have advantage on DEX (Stealth) checks that rely on moving silently.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,000 gp
+  attunement: false

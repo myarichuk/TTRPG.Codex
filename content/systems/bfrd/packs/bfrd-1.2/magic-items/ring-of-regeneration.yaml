@@ -1,0 +1,9 @@
+id: ring-of-regeneration
+type: magic-item
+name: Ring of Regeneration
+description: While wearing this ring, you regain 1d6 HP every 10 minutes, provided that you have at least 1 HP. If you lose a body part, the ring causes the missing part to regrow and return to full functionality after 1d6 + 1 days if you have at least 1 HP the whole time.
+properties:
+  category: Ring
+  rarity: Very Rare
+  cost: 55,000 gp
+  attunement: true

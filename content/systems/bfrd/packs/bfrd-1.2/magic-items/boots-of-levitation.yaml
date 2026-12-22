@@ -1,0 +1,9 @@
+id: boots-of-levitation
+type: magic-item
+name: Boots of Levitation
+description: While you wear these boots, you can use an action to cast the *levitate* spell from them on yourself.
+properties:
+  category: Wondrous Item
+  rarity: Rare
+  cost: 4,000 gp
+  attunement: true

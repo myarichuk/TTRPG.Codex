@@ -1,0 +1,9 @@
+id: ring-of-warmth
+type: magic-item
+name: Ring of Warmth
+description: While wearing this ring, you are resistant to cold damage. In addition, you and your equipment are unharmed by temperatures as low as -50 degrees Fahrenheit.
+properties:
+  category: Ring
+  rarity: Uncommon
+  cost: 2,000 gp
+  attunement: true

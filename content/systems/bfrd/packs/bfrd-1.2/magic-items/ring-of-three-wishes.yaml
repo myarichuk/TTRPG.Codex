@@ -1,0 +1,9 @@
+id: ring-of-three-wishes
+type: magic-item
+name: Ring of Three Wishes
+description: This ring has 3 charges. While wearing it, you can use an action to expend 1 charge to cast the *wish* spell from it. The ring becomes nonmagical when you use the last charge.
+properties:
+  category: Ring
+  rarity: Legendary
+  cost: 130,000 gp
+  attunement: false

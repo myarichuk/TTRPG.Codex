@@ -595,3 +595,7 @@ talent:
     adds: [{ to: skills, entries: [athletics], rank: expert }]
   combat-conditioning:
     modifiers: [{ target: HP_Max, amount: 2 * level }]
+magic-item:
+  # The two that always help. The others help only in a case, or change a weapon or armor that the sheet does not know.
+  cloak-of-protection: { armorClassBonus: 1 }
+  ring-of-protection: { armorClassBonus: 1 }

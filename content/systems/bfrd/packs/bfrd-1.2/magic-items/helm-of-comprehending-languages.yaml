@@ -1,0 +1,9 @@
+id: helm-of-comprehending-languages
+type: magic-item
+name: Helm of Comprehending Languages
+description: While wearing this helm, you can use an action to cast the *comprehend languages* spell from it.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 2,500 gp
+  attunement: false

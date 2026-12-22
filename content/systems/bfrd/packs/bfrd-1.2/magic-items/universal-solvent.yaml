@@ -1,0 +1,9 @@
+id: universal-solvent
+type: magic-item
+name: Universal Solvent
+description: This tube holds milky liquid with a strong alcohol smell. You can use an action to pour its contents onto a surface within reach. The liquid instantly dissolves up to 1 square foot of adhesive it touches, including *sovereign glue*.
+properties:
+  category: Wondrous Item
+  rarity: Legendary
+  cost: 10,500 gp
+  attunement: false

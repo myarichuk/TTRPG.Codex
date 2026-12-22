@@ -1,0 +1,10 @@
+id: ring-of-protection
+type: magic-item
+name: Ring of Protection
+description: You gain a +1 bonus to AC and saves while wearing this ring.
+properties:
+  category: Ring
+  rarity: Rare
+  cost: 8,000 gp
+  attunement: true
+  armorClassBonus: 1

@@ -1,0 +1,25 @@
+id: ammunition-1-2-or-3
+type: magic-item
+name: Ammunition, +1, +2, or +3
+description: >-
+  You have a bonus to attack and damage rolls made with this piece of magic ammunition. The bonus is determined by the rarity of the ammunition. Once it successfully hits a target, the ammunition becomes a nonmagical piece of ammunition.
+
+
+  **Magic Ammunition Rarity**
+
+
+  | Bonus | Rarity | Cost |
+
+  |---|---|---|
+
+  | +1 | Uncommon | 50 gp (each) |
+
+  | +2 | Rare | 100 gp (each) |
+
+  | +3 | Very Rare | 350 gp (each) |
+properties:
+  category: Weapon
+  rarity: Varies
+  cost: Varies
+  attunement: false
+  appliesTo: Any Ammunition

@@ -1,0 +1,9 @@
+id: ring-of-telekinesis
+type: magic-item
+name: Ring of Telekinesis
+description: While wearing this ring, you can cast the *telekinesis* spell, but you can target only objects that aren’t being worn or carried.
+properties:
+  category: Ring
+  rarity: Very Rare
+  cost: 36,500 gp
+  attunement: true

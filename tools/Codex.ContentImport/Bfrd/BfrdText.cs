@@ -50,7 +50,7 @@ public sealed class BfrdText(PdfDocument document)
     private const double SidebarSize = 8.4;
 
     /// <summary>The wide tables whose columns happen to end where the page's do, so that no row shows how wide they are.</summary>
-    private static readonly string[] GapAtTheGutter = ["ANIMATED OBJECT STATISTICS", "DESTINATION ACCURACY", "DRAGON ANCESTOR DAMAGE TYPE AND SPELLS DRACONIC ORIGIN SPELLS BY SORCERER LEVEL"];
+    private static readonly string[] GapAtTheGutter = ["LEVERS ON THE APPARATUS", "ANIMATED OBJECT STATISTICS", "DESTINATION ACCURACY", "DRAGON ANCESTOR DAMAGE TYPE AND SPELLS DRACONIC ORIGIN SPELLS BY SORCERER LEVEL"];
 
     /// <summary>Letters further apart than this share of the font size have a space between them, where the document has none.</summary>
     private const double SpaceShare = 0.18;
@@ -165,7 +165,7 @@ public sealed class BfrdText(PdfDocument document)
     private static bool IsTableFont(Letter letter) => IsTableFont(FontRoles.Family(letter.FontName), letter.PointSize);
 
     public static bool IsTableFont(string font, double size) =>
-        (font.StartsWith("SegoeUI", StringComparison.Ordinal) && (Math.Abs(size - 8) < 0.05 || (font == "SegoeUI-Bold" && Math.Abs(size - 7.4) < 0.05))) || (font == "Verdana-Bold" && Math.Abs(size - 8) < 0.05);
+        (font.StartsWith("SegoeUI", StringComparison.Ordinal) && (Math.Abs(size - 8) < 0.05 || (font == "SegoeUI-Bold" && Math.Abs(size - 7.4) < 0.05))) || (font is "Verdana-Bold" or "VerdigrisMVBProText-Bd" && Math.Abs(size - 8) < 0.05);
 
     /// <summary>Some pages still hold, outside their edges, what was laid out on the page beside them.</summary>
     private List<Letter> Letters(int number)

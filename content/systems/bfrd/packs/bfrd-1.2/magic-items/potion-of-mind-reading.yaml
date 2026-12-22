@@ -1,0 +1,9 @@
+id: potion-of-mind-reading
+type: magic-item
+name: Potion of Mind Reading
+description: When you drink this potion, you gain the effect of the *detect thoughts* spell (save DC 13). The potion’s dense, purple liquid has an ovoid cloud of pink floating in it.
+properties:
+  category: Potion
+  rarity: Rare
+  cost: 100 gp
+  attunement: false

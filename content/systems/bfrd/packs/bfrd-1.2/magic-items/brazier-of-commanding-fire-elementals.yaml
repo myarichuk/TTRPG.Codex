@@ -1,0 +1,9 @@
+id: brazier-of-commanding-fire-elementals
+type: magic-item
+name: Brazier of Commanding Fire Elementals
+description: This brass brazier weighs 5 pounds. While a fire burns in it, you can use an action to speak the brazier’s command word and summon a **fire elemental**, as if you had cast the *conjure elemental* spell. The brazier can’t be used this way again until the next dawn.
+properties:
+  category: Wondrous Item
+  rarity: Rare
+  cost: 14,500 gp
+  attunement: false

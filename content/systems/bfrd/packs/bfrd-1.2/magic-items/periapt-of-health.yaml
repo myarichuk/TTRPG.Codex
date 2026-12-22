@@ -1,0 +1,9 @@
+id: periapt-of-health
+type: magic-item
+name: Periapt of Health
+description: You are immune to contracting any disease while you wear this pendant. If you are already infected with a disease, the effects are suppressed while you wear the pendant.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 500 gp
+  attunement: false

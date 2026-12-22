@@ -1,0 +1,9 @@
+id: goggles-of-night
+type: magic-item
+name: Goggles of Night
+description: While wearing these goggles, you have darkvision to a range of 60 feet. If you already have darkvision, wearing the goggles increases its range by 60 feet.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,000 gp
+  attunement: false

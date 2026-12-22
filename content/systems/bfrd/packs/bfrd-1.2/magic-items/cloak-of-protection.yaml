@@ -1,0 +1,10 @@
+id: cloak-of-protection
+type: magic-item
+name: Cloak of Protection
+description: You gain a +1 bonus to AC and saves while you wear this cloak.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 2,000 gp
+  attunement: true
+  armorClassBonus: 1

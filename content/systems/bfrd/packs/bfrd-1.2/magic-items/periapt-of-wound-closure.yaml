@@ -1,0 +1,9 @@
+id: periapt-of-wound-closure
+type: magic-item
+name: Periapt of Wound Closure
+description: While you wear this pendant, you stabilize whenever you are dying at the start of your turn. In addition, when you roll a hit die to regain hit points, double the number of hit points it restores.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 500 gp
+  attunement: true
