@@ -70,9 +70,11 @@ The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures yo
 
 Click any character to open their sheet. It is drawn from the game system's definition, so a homebrew system gets its own sheet. At the top, a plate shows the portrait, name, class and level, and the numbers that matter: hit points, armor class, proficiency bonus, initiative and speed.
 
-![A character sheet with the stat plate, attribute scores and the level-up panel.](shot:sheet)
+![A character sheet with the stat plate, the status line and the attribute scores.](shot:sheet)
 
 Below it, tabs hold the attributes and skills, the picks (feats, spells and so on), the inventory, the history and, for the DM only, private notes about the character. Press [[ui:Actor.Sheet.SaveChanges]] when you are done; a counter next to it shows how many edits are unsaved. Ctrl+S (Cmd+S on a Mac) saves too, here and in every other editor; on a phone, Save stays at the bottom of the screen while you write.
+
+**On a phone or in a narrow window.** The sheet opens on [[ui:Actor.Sheet.Vitals]]: hit points, armor class, actions and features, the things you reach for in play. On a wider screen the same panels stand beside the tabs.
 
 **The status line.** Under the numbers, one line gathers what needs your eye: how many rules are broken, how many warnings do not block saving, the conditions that hold, and how your next roll is made (normal, with advantage or with disadvantage). Press a count to open its list, and [[ui:Actor.Sheet.ShowRule]] to go to the place that fixes it. Away from a live table the DM adds a condition there with [[ui:Combat.AddCondition]]. Your latest roll appears under the line. The camera on the portrait opens a menu to upload a picture, draw one with AI or remove it.
 

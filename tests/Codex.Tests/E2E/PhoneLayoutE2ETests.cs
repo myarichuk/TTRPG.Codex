@@ -291,6 +291,38 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(page.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveCountAsync(2);
     }
 
+    [Fact]
+    public async Task ACharacterSheet_OnAPhone_OpensOnVitals_AndAWideOneShowsThemBesideTheTabs()
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Vitals");
+        await using var _ = context;
+        var actorId = "phone-sheet-" + Guid.NewGuid();
+        await _app.SeedActorsAsync(new[] { new TestSeedActor { Id = actorId, CampaignId = campaignId, Name = "Mira", Kind = ActorKind.PlayerCharacter, Visibility = ActorVisibility.Known, Hp = 12, HpMax = 20 } });
+
+        await E2EHelpers.GotoInteractiveAsync(page, $"/campaigns/{campaignId}/actors/{actorId}");
+        var (vitals, attributes) = (page.GetByTestId("tab-vitals"), page.GetByTestId("tab-attributes"));
+        var (side, name) = (page.GetByTestId("sheet-side"), page.GetByTestId("sheet-name"));
+        await Assertions.Expect(side).ToBeVisibleAsync();
+        await Assertions.Expect(name).ToBeHiddenAsync();
+        await Assertions.Expect(vitals).ToHaveAttributeAsync("aria-current", "page");
+        await Assertions.Expect(page.Locator(".sheet-tab[aria-current=page]")).ToHaveCountAsync(1);
+        Assert.True(await OverflowAsync(page) <= 0, "the sheet scrolls sideways on a phone");
+
+        await attributes.ClickAsync();
+        await Assertions.Expect(name).ToBeVisibleAsync();
+        await Assertions.Expect(side).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator(".sheet-tab[aria-current=page]")).ToHaveCountAsync(1);
+        await vitals.ClickAsync();
+        await Assertions.Expect(side).ToBeVisibleAsync();
+
+        // Turned to a wide window, the column stands beside the tabs again and its tab is gone.
+        await page.SetViewportSizeAsync(1440, 900);
+        await Assertions.Expect(vitals).ToBeHiddenAsync();
+        await Assertions.Expect(side).ToBeVisibleAsync();
+        await Assertions.Expect(name).ToBeVisibleAsync();
+        await Assertions.Expect(attributes).ToHaveAttributeAsync("aria-current", "page");
+    }
+
     private static async Task SetInitiativeAsync(IPage dm, string actorName, int roll)
     {
         // Outside an encounter the order is a bar; the GM opens it to add the first creature.

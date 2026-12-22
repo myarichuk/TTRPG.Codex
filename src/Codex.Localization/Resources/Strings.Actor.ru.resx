@@ -244,6 +244,7 @@
   <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>Обратить внимание: {0}</value></data>
   <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>Бонусы</value></data>
   <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>Бонусы: {0}</value></data>
+  <data name="Actor.Sheet.Vitals" xml:space="preserve"><value>Показатели</value></data>
   <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>Портрет</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>Строгий режим (вы можете обойти)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>Строгий режим: исправьте перед сохранением</value></data>

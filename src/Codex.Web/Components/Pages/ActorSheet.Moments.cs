@@ -130,9 +130,9 @@ public partial class ActorSheet
         openChoices.Add(key);
         // A pick list of the sheet's kind with a changesOn (a familiar's abilities) is shown by its own list widget, not by the choices' tab.
         var list = KindList(key);
-        activeTab = list != null
-            ? LinkWidgets.TabOfList(Layout, list.Key) ?? ActiveTab
-            : SectionWith(w => Is(w, Rules?.Skills != null ? "skills" : "features")) ?? ActiveTab;
+        if (list == null) OpenTabWith(w => Is(w, Rules?.Skills != null ? "skills" : "features"), ActiveTab);
+        else if (LinkWidgets.TabOfList(Layout, list.Key) is { } tab) OpenTab(tab);
+        else OpenTabWith(w => w.Key == list.Key, ActiveTab);
         pendingRule = key;
     }
 

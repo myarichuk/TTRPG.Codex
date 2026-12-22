@@ -1697,6 +1697,16 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     color: var(--text-2); background: transparent; border: 1px solid transparent; border-bottom: 0;
     border-radius: var(--radius-md) var(--radius-md) 0 0; cursor: pointer; margin-bottom: -1px;
 }
+/* Where the columns stack (the same two rules as the grid's: Bootstrap's lg and the main container) the side column is the Vitals tab. */
+.tab-vitals { display: none; }
+@media (max-width: 991.98px) {
+    .tab-vitals { display: inline-flex; }
+    .sheet-columns.off-vitals .sheet-side, .sheet-columns.on-vitals .sheet-main > :not(.sheet-tabs, .sheet-roll) { display: none; }
+}
+@container main (max-width: 50rem) {
+    .tab-vitals { display: inline-flex; }
+    .sheet-columns.off-vitals .sheet-side, .sheet-columns.on-vitals .sheet-main > :not(.sheet-tabs, .sheet-roll) { display: none; }
+}
 .sheet-tab:hover { color: var(--text); background: var(--surface-2); }
 .sheet-tab[aria-current="page"] { color: var(--text); background: var(--surface); border-color: var(--border-strong); box-shadow: inset 0 3px 0 var(--accent); }
 

@@ -130,6 +130,8 @@ A sticky plate sits under the header: portrait, name, kind, class-and-level and 
 
 Under the numbers the plate has one status line, shown only when it has something to say. Broken rules and warnings are each a pill with a count that opens the list over the page; a message has a Show link when the sheet can bring up the place that fixes it, and a refused strict save opens the list of broken rules by itself. Next come the condition chips and, for the GM off a live table, Add condition, which opens the form. The roll choice sits at the far end, and the latest roll under the line. The camera on the portrait opens a menu with upload, draw with AI and remove. A new thing that needs a word on every tab goes in this line as a pill, not as a panel above the tabs.
 
+The layout's aside sections (hit points, armor class, actions, features) are a column beside the tabs, with the AI change panel and the GM's visibility panel under them. Where the columns stack, that column is the Vitals tab instead: the first one, and open when the sheet opens. The stylesheet decides which (`.tab-vitals`), with the grid's own breakpoints; a system whose layout has nothing aside gets no such tab.
+
 Ability plates show the modifier large and the score in a medallion; with the point-buy or standard-array method the medallion is the input.
 
 ## The table

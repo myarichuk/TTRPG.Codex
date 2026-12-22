@@ -244,6 +244,7 @@
   <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>שווה מבט: {0}</value></data>
   <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>בונוסים</value></data>
   <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>בונוסים: {0}</value></data>
+  <data name="Actor.Sheet.Vitals" xml:space="preserve"><value>מדדים</value></data>
   <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>דיוקן</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>מחמיר (אפשר לעקוף)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>מחמיר: יש לתקן לפני השמירה</value></data>
