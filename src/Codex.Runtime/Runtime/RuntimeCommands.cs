@@ -10,7 +10,7 @@ namespace Codex.Runtime;
 /// hit points absorb first, and reaching zero knocks a character down (death saves begin) or kills
 /// a creature outright (<see cref="TableRules.ApplyDamage"/>).</summary>
 public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amount, string SourceId, string? DamageType = null, bool IsCritical = false, bool RaiseAfter = true,
-    bool Nonlethal = false) : IUndoableCommand
+    bool Nonlethal = false, string? Location = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -38,11 +38,14 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
     {
         // A nonlethal blow only counts where the system declares nonlethal damage (vitals.nonlethal); elsewhere the flag is ignored.
         var nonlethal = Nonlethal && runtime.System?.Vitals?.Nonlethal != null;
+        // Where the blow landed, for a system that declares damageLocations: the place named, else the first; elsewhere none.
+        var location = runtime.System?.DamageLocationOf(Location);
         if (TableEvents.Handles(runtime, "damage"))
         {
             var fields = new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = (double)Amount, ["critical"] = IsCritical, ["source"] = SourceId };
             if (nonlethal) fields["nonlethal"] = true;
             if (!string.IsNullOrWhiteSpace(DamageType)) fields["damageType"] = DamageType;
+            if (location != null) fields["location"] = location;
             _raised = TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("damage", fields));
             return;
         }
@@ -54,7 +57,7 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
             if (RaiseAfter)
             {
                 _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, null, SourceId, DamageType,
-                    _outcome.WentDown, _outcome.Died, nonlethal);
+                    _outcome.WentDown, _outcome.Died, nonlethal, location);
             }
         }
     }

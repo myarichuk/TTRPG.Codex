@@ -54,7 +54,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
           turnStart:
             - { when: "HP < 0", intents: [{ roll: { definition: deathSave } }] }
         rolls:
-          - { key: deathSave, dice: 1d10 }
+          - { key: deathSave, label: Death save, dice: 1d10 }
           - { key: lucky, dice: 1d6, add: ["modifiers('@lucky')"] }
           - key: push
             dice: 1d6
@@ -292,7 +292,7 @@ public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
         await runtime.EnqueueAsync(new SetInitiativeCommand(hero.Id, 10));
         await runtime.EnqueueAsync(new NextTurnCommand());
 
-        Assert.Contains(await LogAsync(session), l => l.Contains("Vex is to roll deathSave.", StringComparison.Ordinal));
+        Assert.Contains(await LogAsync(session), l => l.Contains("Vex is to roll Death save.", StringComparison.Ordinal));
     }
 
     [Fact]

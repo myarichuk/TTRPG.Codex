@@ -28,6 +28,9 @@ public class SystemTranslation
     /// <summary>Moment key (<c>downtime</c>) -> name to show.</summary>
     public Dictionary<string, string> Moments { get; set; } = new();
 
+    /// <summary>Damage location key (<c>head</c>) -> name to show.</summary>
+    public Dictionary<string, string> DamageLocations { get; set; } = new();
+
     /// <summary>Labels of the sheet rules (derived stats, pick lists, skills, slot pools...).</summary>
     public SheetRulesTranslation SheetRules { get; set; } = new();
 

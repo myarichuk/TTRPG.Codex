@@ -74,6 +74,9 @@ jobs:
       - name: Check the Black Flag Reference Document system
         run: dotnet run --project tools/Codex.SystemCheck -c Release --no-build -- content/systems/bfrd --quiet
 
+      - name: Check the Street Sheet system
+        run: dotnet run --project tools/Codex.SystemCheck -c Release --no-build -- content/systems/street-sheet --quiet
+
       # WebKit (Safari's engine) and Firefox: the book editor's preview is drawn by the GM's own browser (BookDraftEnginesE2ETests).
       - name: Install Playwright browsers
         run: pwsh tests/Codex.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium webkit firefox

@@ -294,6 +294,18 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## Say where a blow lands {#hit-locations}
+
+If armor or wounds in your game depend on where a blow lands, list the places in `system.yaml`:
+
+```yaml
+damageLocations:
+  - { key: torso, label: Torso }
+  - { key: head, label: Head }
+```
+
+The damage box at the table then has a [[ui:Combat.HitLocation]] list. The first place is the one used when nobody chooses. Your `damage` or `damaged` handler reads the choice as `ev.location`, so a head hit can wear down only the head armor. A system that lists no places never asks.
+
 ## Spend a pool on a roll {#roll-spends}
 
 Some games let a player pay to change a roll they have just seen. If a sheet kind has a track such as `luck`, `rollSpends` in `system.yaml` puts the buttons beside the roll:

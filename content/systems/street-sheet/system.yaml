@@ -1,0 +1,219 @@
+# yaml-language-server: $schema=../../../docs/schema/system.schema.json
+# Street Sheet - an unofficial character companion for use with Cyberpunk RED (docs/CPR_COMPANION_PLAN.md).
+#
+# The game has no open licence. This file ships under R. Talsorian Games' Homebrew Content Policy, so it holds only a sheet and its
+# arithmetic: no rulebook text, no stat blocks, none of the publisher's art or trade dress. The group needs the rulebook. The publisher may
+# ask for removal at any time, so it is never listed in bundled.txt, and no other system or test may depend on it.
+#
+# The numbers were written from memory and are NOT yet checked against the book. Each one to check carries "CHECK" beside it.
+id: street-sheet
+name: Street Sheet
+version: 0.1.0
+compatibility: For use with Cyberpunk RED
+description: >-
+  An unofficial character companion for use with Cyberpunk RED. It works out the numbers: stats and skills, checks with exploding tens,
+  armor for the head and the body, wound states, death saves, Humanity and Luck. It has none of the book's text, so you need the rulebook.
+license:
+  name: R. Talsorian Games Homebrew Content Policy
+  url: https://rtalsoriangames.com/homebrew-content-policy/
+  attribution: >-
+    Street Sheet is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by
+    RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
+
+attributes:
+  - { key: int, label: Intelligence, abbreviation: INT, default: 5, min: 0, max: 10 }
+  - { key: ref, label: Reflexes, abbreviation: REF, default: 5, min: 0, max: 10 }
+  - { key: dex, label: Dexterity, abbreviation: DEX, default: 5, min: 0, max: 10 }
+  - { key: tech, label: Technique, abbreviation: TECH, default: 5, min: 0, max: 10 }
+  - { key: cool, label: Cool, abbreviation: COOL, default: 5, min: 0, max: 10 }
+  - { key: will, label: Willpower, abbreviation: WILL, default: 5, min: 0, max: 10 }
+  - { key: luck, label: Luck, abbreviation: LUCK, default: 5, min: 0, max: 10 }
+  - { key: move, label: Movement, abbreviation: MOVE, default: 5, min: 0, max: 10 }
+  - { key: body, label: Body, abbreviation: BODY, default: 5, min: 0, max: 10 }
+  - { key: emp, label: Empathy, abbreviation: EMP, default: 5, min: 0, max: 10 }
+
+resources:
+  - { key: HP, label: Hit Points, abbreviation: HP, maxKey: HP_Max, default: 35, isPrimary: true }
+
+conditions: [Seriously Wounded, Mortally Wounded, Dead]
+
+conditionEffects:
+  Seriously Wounded:
+    modifiers: [{ target: '@checks', amount: -2, source: Seriously Wounded }]   # CHECK
+  Mortally Wounded:
+    modifiers: [{ target: '@checks', amount: -4, source: Mortally Wounded }]    # CHECK: in place of the -2, not on top of it
+
+# The first is where a blow lands when nobody says.
+damageLocations:
+  - { key: body, label: Body }
+  - { key: head, label: Head }
+
+dice:
+  initiative: 1d10
+  check: 1d10
+  initiativeBonus: initiative
+  initiativeTieBreak: ref
+
+moments:
+  - { key: newSession, label: New session }
+
+sheetKinds:
+  - kind: character
+    label: Character
+    role: player
+
+    keyedLists:
+      - key: skills
+        label: Skills
+        itemFields: [{ key: level, label: Level, type: Number, min: 0, max: 10 }]
+        # Skills on Empathy use what cyberware has left of it.
+        derive:
+          value: "s => (s.attribute == 'emp' ? empathy : score(s.attribute)) + s.level"
+        # One row each for the skills bought per subject (languages, sciences...): the sheet cannot add a row per subject yet (gap G4 of the plan).
+        keys:
+          - { key: concentration, label: Concentration, attribute: will, group: Awareness, groups: [checks] }
+          - { key: conceal_or_reveal_object, label: Conceal or reveal object, attribute: int, group: Awareness, groups: [checks] }
+          - { key: lip_reading, label: Lip reading, attribute: int, group: Awareness, groups: [checks] }
+          - { key: perception, label: Perception, attribute: int, group: Awareness, groups: [checks] }
+          - { key: tracking, label: Tracking, attribute: int, group: Awareness, groups: [checks] }
+          - { key: athletics, label: Athletics, attribute: dex, group: Body, groups: [checks] }
+          - { key: contortionist, label: Contortionist, attribute: dex, group: Body, groups: [checks] }
+          - { key: dance, label: Dance, attribute: dex, group: Body, groups: [checks] }
+          - { key: endurance, label: Endurance, attribute: will, group: Body, groups: [checks] }
+          - { key: resist_torture_or_drugs, label: Resist torture or drugs, attribute: will, group: Body, groups: [checks] }
+          - { key: stealth, label: Stealth, attribute: dex, group: Body, groups: [checks] }
+          - { key: drive_land_vehicle, label: Drive land vehicle, attribute: ref, group: Control, groups: [checks] }
+          - { key: pilot_air_vehicle, label: Pilot air vehicle, attribute: ref, group: Control, groups: [checks] }
+          - { key: pilot_sea_vehicle, label: Pilot sea vehicle, attribute: ref, group: Control, groups: [checks] }
+          - { key: riding, label: Riding, attribute: ref, group: Control, groups: [checks] }
+          - { key: accounting, label: Accounting, attribute: int, group: Education, groups: [checks] }
+          - { key: animal_handling, label: Animal handling, attribute: int, group: Education, groups: [checks] }
+          - { key: bureaucracy, label: Bureaucracy, attribute: int, group: Education, groups: [checks] }
+          - { key: business, label: Business, attribute: int, group: Education, groups: [checks] }
+          - { key: composition, label: Composition, attribute: int, group: Education, groups: [checks] }
+          - { key: criminology, label: Criminology, attribute: int, group: Education, groups: [checks] }
+          - { key: cryptography, label: Cryptography, attribute: int, group: Education, groups: [checks] }
+          - { key: deduction, label: Deduction, attribute: int, group: Education, groups: [checks] }
+          - { key: education, label: Education, attribute: int, group: Education, groups: [checks] }
+          - { key: gamble, label: Gamble, attribute: int, group: Education, groups: [checks] }
+          - { key: language_street, label: 'Language: street slang', attribute: int, group: Education, groups: [checks] }
+          - { key: language_other, label: 'Language: other', attribute: int, group: Education, groups: [checks] }
+          - { key: library_search, label: Library search, attribute: int, group: Education, groups: [checks] }
+          - { key: local_expert, label: Local expert, attribute: int, group: Education, groups: [checks] }
+          - { key: science, label: Science, attribute: int, group: Education, groups: [checks] }
+          - { key: tactics, label: Tactics, attribute: int, group: Education, groups: [checks] }
+          - { key: wilderness_survival, label: Wilderness survival, attribute: int, group: Education, groups: [checks] }
+          - { key: brawling, label: Brawling, attribute: dex, group: Fighting, groups: [checks] }
+          - { key: evasion, label: Evasion, attribute: dex, group: Fighting, groups: [checks] }
+          - { key: martial_arts, label: Martial arts, attribute: dex, group: Fighting, groups: [checks] }
+          - { key: melee_weapon, label: Melee weapon, attribute: dex, group: Fighting, groups: [checks] }
+          - { key: acting, label: Acting, attribute: cool, group: Performance, groups: [checks] }
+          - { key: play_instrument, label: Play instrument, attribute: tech, group: Performance, groups: [checks] }
+          - { key: archery, label: Archery, attribute: ref, group: Ranged weapons, groups: [checks] }
+          - { key: autofire, label: Autofire, attribute: ref, group: Ranged weapons, groups: [checks] }
+          - { key: handgun, label: Handgun, attribute: ref, group: Ranged weapons, groups: [checks] }
+          - { key: heavy_weapons, label: Heavy weapons, attribute: ref, group: Ranged weapons, groups: [checks] }
+          - { key: shoulder_arms, label: Shoulder arms, attribute: ref, group: Ranged weapons, groups: [checks] }
+          - { key: bribery, label: Bribery, attribute: cool, group: Social, groups: [checks] }
+          - { key: conversation, label: Conversation, attribute: emp, group: Social, groups: [checks] }
+          - { key: human_perception, label: Human perception, attribute: emp, group: Social, groups: [checks] }
+          - { key: interrogation, label: Interrogation, attribute: cool, group: Social, groups: [checks] }
+          - { key: personal_grooming, label: Personal grooming, attribute: cool, group: Social, groups: [checks] }
+          - { key: persuasion, label: Persuasion, attribute: cool, group: Social, groups: [checks] }
+          - { key: streetwise, label: Streetwise, attribute: cool, group: Social, groups: [checks] }
+          - { key: trading, label: Trading, attribute: cool, group: Social, groups: [checks] }
+          - { key: wardrobe_and_style, label: Wardrobe and style, attribute: cool, group: Social, groups: [checks] }
+          - { key: air_vehicle_tech, label: Air vehicle tech, attribute: tech, group: Technique, groups: [checks] }
+          - { key: basic_tech, label: Basic tech, attribute: tech, group: Technique, groups: [checks] }
+          - { key: cybertech, label: Cybertech, attribute: tech, group: Technique, groups: [checks] }
+          - { key: demolitions, label: Demolitions, attribute: tech, group: Technique, groups: [checks] }
+          - { key: electronics_and_security, label: Electronics and security, attribute: tech, group: Technique, groups: [checks] }
+          - { key: first_aid, label: First aid, attribute: tech, group: Technique, groups: [checks] }
+          - { key: forgery, label: Forgery, attribute: tech, group: Technique, groups: [checks] }
+          - { key: land_vehicle_tech, label: Land vehicle tech, attribute: tech, group: Technique, groups: [checks] }
+          - { key: paint_draw_or_sculpt, label: "Paint, draw or sculpt", attribute: tech, group: Technique, groups: [checks] }
+          - { key: paramedic, label: Paramedic, attribute: tech, group: Technique, groups: [checks] }
+          - { key: photography_and_film, label: Photography and film, attribute: tech, group: Technique, groups: [checks] }
+          - { key: pick_lock, label: Pick lock, attribute: tech, group: Technique, groups: [checks] }
+          - { key: pick_pocket, label: Pick pocket, attribute: tech, group: Technique, groups: [checks] }
+          - { key: sea_vehicle_tech, label: Sea vehicle tech, attribute: tech, group: Technique, groups: [checks] }
+          - { key: weaponstech, label: Weaponstech, attribute: tech, group: Technique, groups: [checks] }
+
+    values:
+      - { key: HP_Max, label: Maximum hit points, formula: "10 + 5 * ceil((body + will) / 2.0)" }   # CHECK
+      - { key: initiative, label: Initiative, formula: "ref" }
+      # The stopping power of what is worn, typed in until the sheet has gear (step 3 of the plan), and what the damage has left of it.
+      - { key: armorBody, label: Body armor SP, input: true, default: 0 }
+      - { key: armorHead, label: Head armor SP, input: true, default: 0 }
+      - { key: SP_body, label: Body SP now, formula: "max(0, armorBody - Wear_body)" }
+      - { key: SP_head, label: Head SP now, formula: "max(0, armorHead - Wear_head)" }
+      # Typed in, all of it: what cyberware cost, less what therapy gave back.
+      - { key: humanityLost, label: Humanity lost, input: true, default: 0 }
+      - { key: Humanity, label: Humanity, formula: "emp * 10 - humanityLost" }   # CHECK
+      - { key: IP, label: Improvement points, input: true, default: 0 }
+      - { key: empathy, label: Current Empathy, formula: "floor(Humanity / 10.0)" }   # CHECK
+
+    tracks:
+      - key: HP
+        label: Hit points
+        max: HP_Max
+        start: max
+        # One wound state at a time.
+        bands:
+          - { below: 1, condition: Mortally Wounded }
+          - { below: "ceil(HP_Max / 2.0)", condition: Seriously Wounded }   # CHECK: under half, rounded up
+          - { atOrAbove: 1 }
+      # How far each piece of armor has worn down: back to 0 when it is repaired or replaced.
+      - { key: Wear_body, label: Body armor wear, max: armorBody, start: 0 }
+      - { key: Wear_head, label: Head armor wear, max: armorHead, start: 0 }
+      - { key: DeathPenalty, label: Death save penalty, start: 0 }
+      - { key: LuckPoints, label: Luck points, max: luck, start: max }
+
+    layout:
+      - { section: Stats, icon: zap, widgets: [{ widget: values, keys: [int, ref, dex, tech, cool, will, luck, move, body, emp, empathy] }, { widget: track, key: LuckPoints }, { widget: moments }] }
+      - { section: Condition, icon: heart, widgets: [{ widget: track, key: HP }, { widget: roll, roll: deathSave }, { widget: track, key: DeathPenalty }, { widget: values, keys: [armorBody, SP_body, armorHead, SP_head] }, { widget: track, key: Wear_body }, { widget: track, key: Wear_head }] }
+      - { section: Skills, icon: book-open, widgets: [{ widget: roll, roll: check }, { widget: table, key: skills, groupBy: group, columns: [level, value] }] }
+      - { section: Humanity, icon: gem, widgets: [{ widget: values, keys: [humanityLost, Humanity, empathy] }] }
+      - { section: Advancement, icon: trending-up, widgets: [{ widget: values, keys: [IP] }] }
+
+rolls:
+  # Stat + skill + 1d10. A 10 adds a second die and a 1 takes one away, once. A wound's penalty is already in the skill's value.
+  - key: check
+    label: Skill check
+    dice: 1d10
+    explode: { on: 10, times: 1 }
+    implode: { on: 1, times: 1 }
+    add: ["skills[input.skill].value", "max(0, min(input.luck, LuckPoints))"]
+    inputs:
+      - { key: skill, from: roller, label: Skill }
+      - { key: luck, from: roller, label: Luck to spend, default: 0 }
+      - { key: difficulty, from: gm, label: Difficulty (DV) }
+    outcomes:
+      - { name: success, when: "total > difficulty" }   # CHECK: a tie fails
+      - { name: failure }
+    then:
+      - { when: "input.luck > 0", intents: [{ adjust: { track: LuckPoints, by: "0 - input.luck" } }] }
+  # Under Body with the penalty added; a 10 always fails. CHECK
+  - key: deathSave
+    label: Death save
+    dice: 1d10
+    add: [DeathPenalty]
+    outcomes:
+      - { name: failure, when: "natural == 10 || total >= body" }
+      - { name: success }
+    # Each save lived through makes the next one harder. The penalty goes back to 0 by hand, once the character is stabilized.
+    then:
+      - { when: "outcome == 'success'", intents: [{ adjust: { track: DeathPenalty, by: 1 } }] }
+      - { when: "outcome == 'failure'", intents: [{ condition: { add: Dead } }] }
+
+events:
+  # Armor stops up to its SP. What gets through is doubled at the head, and wears that armor down by one. CHECK
+  damage:
+    - when: "ev.amount > (ev.location == 'head' ? SP_head : SP_body)"
+      intents:
+        - { adjust: { track: HP, by: "0 - (ev.amount - (ev.location == 'head' ? SP_head : SP_body)) * (ev.location == 'head' ? 2 : 1)" } }
+        - { adjust: { track: "ev.location == 'head' ? 'Wear_head' : 'Wear_body'", by: 1 } }
+  turnStart:
+    - { when: "has('Mortally Wounded') && !has('Dead')", intents: [{ roll: { definition: deathSave } }] }
+  newSession:
+    - { intents: [{ set: { track: LuckPoints, to: luck } }] }
