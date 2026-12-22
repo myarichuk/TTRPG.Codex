@@ -219,8 +219,18 @@
 
     private string InviteLabel => RemoteInviteLink is null ? L["Campaign.Overview.InviteLink"] : L["Campaign.Overview.InviteLinkNetwork"];
 
+    private (CampaignContext?, string?) loadedFor;
+
+    /// <summary>The session the table is running, "" for a table with none, or null when no table runs.</summary>
+    private string? AtTable => RuntimeManager.TryGet(Ctx.Campaign.Id) is { } table ? table.ActiveSession?.Id ?? string.Empty : null;
+
+    // Read again for a new context (the campaign read again) and when the table starts or stops, which changes what is live;
+    // the page rendering for its own reasons (a message going away) changes neither.
     protected override async Task OnParametersSetAsync()
     {
+        var key = (Ctx, AtTable);
+        if (loadedFor == key) return;
+        loadedFor = key;
         var stored = await CampaignRepo.GetAsync(Ctx.Campaign.Id) ?? Ctx.Campaign;
         members = stored.Members;
         usernames = await MemberNames.LoadAsync(UserRepo, stored);

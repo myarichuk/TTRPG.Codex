@@ -74,7 +74,20 @@
     private string newTitle = string.Empty;
     private DateTime newDate = DateTime.UtcNow.Date;
 
-    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private (CampaignContext?, string?) loadedFor;
+
+    /// <summary>The session the table is running, "" for a table with none, or null when no table runs.</summary>
+    private string? AtTable => RuntimeManager.TryGet(Ctx.Campaign.Id) is { } table ? table.ActiveSession?.Id ?? string.Empty : null;
+
+    // Read again for a new context (the campaign read again) and when the table starts or stops, which changes what is live;
+    // the page rendering for its own reasons (a message going away) changes neither.
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = (Ctx, AtTable);
+        if (loadedFor == key) return;
+        loadedFor = key;
+        await LoadAsync();
+    }
 
     // The date box starts on the DM's today, not the server's (R10).
     protected override async Task OnAfterRenderAsync(bool firstRender)

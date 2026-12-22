@@ -117,7 +117,15 @@ else
     private MentionDirectory mentions = MentionDirectory.Empty;
     private string mentionsJson = "[]";
 
-    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private CampaignContext? loadedFor;
+
+    // A new context is the campaign read again; the page rendering for its own reasons (a message going away) hands over the same one.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {

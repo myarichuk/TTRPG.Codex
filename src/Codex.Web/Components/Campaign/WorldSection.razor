@@ -546,7 +546,17 @@ else
     private IReadOnlyList<TextTemplate>? templates;
     private IReadOnlyDictionary<string, ActorDocument> noteActors = new Dictionary<string, ActorDocument>();
 
-    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private (CampaignContext?, SystemDefinition?, string?) loadedFor;
+
+    // A new context is the campaign read again; the page rendering for its own reasons (a message going away) hands over the same one. Read again
+    // too when a map opens or closes (it was just made, or its places were changed on it) and when the system's definition is replaced in place.
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = (Ctx, Ctx.System, MapId);
+        if (loadedFor == key) return;
+        loadedFor = key;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
