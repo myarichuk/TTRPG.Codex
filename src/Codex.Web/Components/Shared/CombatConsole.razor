@@ -186,7 +186,7 @@ else
 
         <div class="col-lg-4">
             <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
-                            RerollsOf="RerollsOf" OnReroll="RerollAsync" Counts="RerollCounts" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
+                            SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 
 
             @if (Access.IsDm)
@@ -886,6 +886,7 @@ else
             Visibility = ActorVisibility.Unknown,
             PublicName = definition.Name
         };
+        CastService.ApplySheetKind(actor, Definition);
         ActorSheetSync.SeedFromBlueprint(actor, definition, Definition, Components);
 
         if (!await RuntimeManager.TryCreateActorAsync(actor, Access))
@@ -1004,19 +1005,19 @@ else
         SendAsync(new RollDiceCommand(roll.Expression, null, CurrentUserId, roll.Secret));
 
     /// <summary>The rerolls this viewer may press on a roll in the log: the GM's, and the owner's of their own actor's roll.</summary>
-    private IReadOnlyList<RerollChoice> RerollsOf(RollLogEntry entry) =>
+    private IReadOnlyList<RollSpendChoice> SpendsOf(RollLogEntry entry) =>
         entry.ActorId is { } actorId
-            ? TableVisibility.RerollsFor(Definition, entry, Access.IsDm, CanTrackSlots(actorId), snapshot.Actor(actorId), ActorsById.GetValueOrDefault(actorId), LenderOf)
-            : Array.Empty<RerollChoice>();
+            ? TableVisibility.SpendsFor(Definition, entry, Access.IsDm, CanTrackSlots(actorId), snapshot.Actor(actorId), ActorsById.GetValueOrDefault(actorId), LenderOf)
+            : Array.Empty<RollSpendChoice>();
 
     // Whose pool pays for a companion's reroll (its owner's): the actor as this viewer knows it, and whether they may edit it. None when the table does not show it to them.
-    private RerollLender? LenderOf(string actorId) =>
-        ActorsById.GetValueOrDefault(actorId) is { } lender && snapshot.Actor(actorId) is { } state ? new RerollLender(lender, state, CanTrackSlots(actorId)) : null;
+    private RollSpendLender? LenderOf(string actorId) =>
+        ActorsById.GetValueOrDefault(actorId) is { } lender && snapshot.Actor(actorId) is { } state ? new RollSpendLender(lender, state, CanTrackSlots(actorId)) : null;
 
-    private bool RerollCounts(RollLogEntry entry) => Rerolls.Counts(Definition, entry, id => snapshot.RollLog.FirstOrDefault(r => r.Id == id));
+    private bool RerollCounts(RollLogEntry entry) => RollSpends.Counts(Definition, entry, id => snapshot.RollLog.FirstOrDefault(r => r.Id == id));
 
-    private Task RerollAsync((RollLogEntry Roll, string Key) reroll) =>
-        reroll.Roll.ActorId is { } actorId ? SendAsync(new RerollCommand(actorId, reroll.Roll.Id, reroll.Key, CurrentUserId, Access.IsDm)) : Task.CompletedTask;
+    private Task SpendOnRollAsync((RollLogEntry Roll, string Key, int Amount) spend) =>
+        spend.Roll.ActorId is { } actorId ? SendAsync(new RollSpendCommand(actorId, spend.Roll.Id, spend.Key, CurrentUserId, Access.IsDm, Amount: spend.Amount)) : Task.CompletedTask;
 
     /// <summary>How every button here reaches the runtime: what goes wrong becomes a message (<see cref="TableSend"/>).</summary>
     private async Task SendAsync(IRuntimeCommand command)

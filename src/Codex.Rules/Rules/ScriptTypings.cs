@@ -84,6 +84,8 @@ public static class ScriptTypings
         w.AppendLine($"  readonly conditionValues: {{ readonly [key in {Union(SheetConditions.Valued(system).Select(v => v.Condition), "string")}]?: number }};");
         w.AppendLine("  /** Each of the system's resources and its maximum, by key, as numbers (0 when the sheet has none). */");
         w.AppendLine($"  readonly resources: {{ readonly [key in {Union(system.Resources.SelectMany(r => new[] { r.Key, system.MaxKeyOf(r.Key) }), "string")}]?: number }};");
+        w.AppendLine("  /** The ids of the entries whose features the sheet has (its class, talents and the like). */");
+        w.AppendLine("  readonly features: readonly string[];");
         w.AppendLine("}");
         w.AppendLine();
         w.AppendLine("/** An event's fields, as the table or the GM gave them: numbers, text, flags, and lists and maps of them. What");

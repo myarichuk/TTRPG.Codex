@@ -1,0 +1,12 @@
+id: opportunist
+type: talent
+name: Opportunist
+description: >-
+  You find openings in your targets’ defenses. You gain these benefits:
+
+
+  - When you make an opportunity attack, you have advantage on the attack roll.
+
+  - A creature within reach of your melee weapon provokes an opportunity attack from you when they stand up from being prone or take the Use an Object action.
+properties:
+  category: martial

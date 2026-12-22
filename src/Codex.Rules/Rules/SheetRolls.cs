@@ -129,7 +129,7 @@ public static partial class SheetRolls
     /// a definition and a roll the sheet makes (an attack, a skill check) agree because both read the same outcomes.</summary>
     /// <exception cref="RollException">The system's <c>checkRoll</c> is not a roll it defines.</exception>
     public static CheckGrade? Grade(SystemDefinition system, IEntryResolver resolver, IReadOnlyDictionary<string, object> sheet, double total, int? natural, double dc,
-        ILinkedSheets? linked = null)
+        ILinkedSheets? linked = null, string? kind = null, int? criticalFrom = null)
     {
         if (system.Dice.CheckRoll is not { Length: > 0 } key) return null;
         var definition = Definition(system, key);
@@ -141,11 +141,15 @@ public static partial class SheetRolls
             ["target"] = dc, ["bonus"] = total - face, ["natural"] = (double)face, ["kept"] = (double)face, ["total"] = total,
             ["dice"] = new FormulaList(new List<FormulaItem> { new FormulaNumber(face) }), ["zeroDice"] = false
         };
+        // What was rolled and the attack's critical face, for a check roll that declares those inputs (a natural 1 that misses only as an attack).
+        if (definition.Inputs.Any(i => i.Key == "kind")) names["kind"] = values["kind"] = kind ?? "check";
+        if (definition.Inputs.Any(i => i.Key == "criticalFrom")) names["criticalFrom"] = values["criticalFrom"] = (double)(criticalFrom ?? system.Dice.CheckTopFace() ?? 20);
         var outcome = Roller.Outcome(definition, model, names);
-        if (outcome == null) return null;
-        var passes = outcome.Passes ?? outcome.Name.ToLowerInvariant() is "success" or "criticalsuccess";
-        return new CheckGrade(outcome.Name, Roller.Mark(outcome), passes);
+        return outcome == null ? null : new CheckGrade(outcome.Name, Roller.Mark(outcome), Passes(outcome));
     }
+
+    /// <summary>Whether an outcome passes: its own <c>passes</c>, else whether it is called success or criticalSuccess.</summary>
+    public static bool Passes(RollOutcomeDefinition outcome) => outcome.Passes ?? outcome.Name.ToLowerInvariant() is "success" or "criticalsuccess";
 
     /// <summary>The tick boxes the named roll <paramref name="rollKey"/> offers on <paramref name="sheet"/> for the <paramref name="inputs"/> given so far:
     /// every opt-in modifier whose target the roll reads (<see cref="RollTargets.Of"/>) and whose <c>when</c> holds. Inputs not given take

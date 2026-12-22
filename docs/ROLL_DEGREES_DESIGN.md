@@ -58,7 +58,7 @@ condition modifiers. Nothing here changes a system that does not name the new ke
    It is said again on a graded roll's result only when the roll is a critical success: the panel sends the effect, in the roller's words, with a
    graded attack (`ActionRoll.CriticalEffect`, only when an "against" number is given), and `CheckGrading.AttachEffect` keeps it on the log entry
    (`RollLogEntry.CriticalEffect`) when the entry's mark is the system's `critical`, so no outcome name is read in C#. Any other degree, or a roll
-   with no number it was against, carries none. A roll made again (`RerollCommand`) is graded again and carries the effect only if the new roll is the
+   with no number it was against, carries none. A roll made again (`RollSpendCommand`) is graded again and carries the effect only if the new roll is the
    critical one (the effect is kept on the roll's replay). Nothing is applied to the sheet or the table. Four Degrees' weapon groups are the first
    user (docs/DEGREES_IMPORT_DESIGN.md, "Built later: critical specialization").
 

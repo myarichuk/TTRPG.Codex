@@ -130,7 +130,7 @@ same computer can reach it, which is fine for a desktop app, but anything runnin
 | `src/Codex.Persistence` | The RavenDB documents, repositories and indexes. References Codex.Runtime. |
 | `src/Codex.Web` | The Blazor Server UI. |
 | `src/Codex.Launcher` | The Avalonia tray app that starts and stops the server on a GM's computer. |
-| `tools/Codex.ContentImport` | Converts open rules data (5e-bits SRD JSON) into packs. |
+| `tools/Codex.ContentImport` | Converts open rules data (5e-bits SRD JSON, the Black Flag PDF and others) into packs. |
 | `content/` | Shipped systems and packs. |
 | `tests/Codex.Tests` | xUnit unit tests and Playwright end-to-end scenarios. |
 
@@ -203,6 +203,17 @@ Chromium; install the browser once with `pwsh tests/Codex.Tests/bin/Debug/net10.
 ```sh
 dotnet run --project tools/Codex.ContentImport -- srd5e --download --source /tmp/srd-json --out content/systems/srd5e/packs/srd-5.2.1
 ```
+
+## Regenerating the Black Flag pack
+
+The source is a PDF, pinned by its SHA-256. `--download` fetches it into the `--source` folder when it is not there yet.
+
+```sh
+dotnet run --project tools/Codex.ContentImport -- bfrd --download --source /tmp/bfrd --out content/systems/bfrd/packs/bfrd-1.2
+```
+
+What the text cannot say as data (uses, modifiers, choices) is in `tools/Codex.ContentImport/Data/bfrd-overlay.yaml`, which is
+written by hand. A key there that matches nothing in the document stops the import.
 
 ## Releases
 

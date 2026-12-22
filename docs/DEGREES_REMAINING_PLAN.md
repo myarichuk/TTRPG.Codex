@@ -46,7 +46,7 @@ Each one was checked in the code. "Used by" means which shipped `system.yaml` wr
 | `armorClass.shieldRaisedEffect` | `SheetRuleEngine.Vitals.cs`, `SheetModel.cs` | four-degrees only |
 | `multipleAttack.variants` (and `optIn`) | `SheetRuleEngine.AttackPenalties.cs`, `MultipleAttack.cs` | four-degrees; also the `reference/degrees` test fixture. srd5e's hit on "variants" is prose. |
 | `repeatableWhen` (and `limits`) | `SheetRuleEngine.RepeatLimits.cs` | four-degrees only |
-| `vitals.nonlethal` | `SystemDefinition.cs` (`NonlethalRules`), `RuntimeCommands.cs`, `RerollCommand.cs` | four-degrees only. d35's `nonlethal: { tag, track }` is a different block. |
+| `vitals.nonlethal` | `SystemDefinition.cs` (`NonlethalRules`), `RuntimeCommands.cs`, `RollSpendCommand.cs` | four-degrees only. d35's `nonlethal: { tag, track }` is a different block. |
 | `dice.criticalDamage` | `SheetRolls.cs`, `HazardCommand.cs` | four-degrees only |
 | `sheetRules.progression` (with `extraFrom`, `alsoLists`, `overrides`) | `SheetRuleEngine.Progression.cs`, `SheetRuleEngine.RepeatLimits.cs` | four-degrees only. d35's `progressions:` is a different key. |
 | `skills.backgroundFeat`, `backgroundChoices`, `warnRepeatedTraining`, `open` | `SheetRuleEngine.Progression.cs`, `SheetRuleEngine.Ranks.cs`, `SheetRuleEngine.Features.cs` | four-degrees only |

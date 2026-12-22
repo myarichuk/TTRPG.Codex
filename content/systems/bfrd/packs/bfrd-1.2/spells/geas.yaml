@@ -1,0 +1,34 @@
+id: geas
+type: spell
+name: Geas
+description: >-
+  You place a magical command on a creature that you can see within range, forcing it to carry out some service or refrain from some action or course of activity as you decide. If the creature can understand you, it must succeed on a WIS save or become charmed by you for the duration. While the creature is charmed by you, it takes 5d10 psychic damage each time it acts in a manner directly counter to your instructions, but no more than once each day. A creature that can’t understand you is unaffected by the spell.
+
+
+  You can issue any command you choose. However, should you issue a command that would result in certain death, the spell ends.
+
+
+  You can end the spell early by using an action to dismiss it. A *remove curse, greater restoration,* or *wish* spell also ends it.
+
+
+  *At Higher Circles*. As you unlock higher circles, this ritual grows in potency. Once you have access to 7th-circle spell slots, the duration of this spell is 1 year. Once you have access to 9th-circle spell slots, the spell lasts until it is ended by one of the spells mentioned above.
+properties:
+  level: 5
+  school: Enchantment
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: true
+  castingTime: 1 minute
+  range: 60 feet
+  components:
+  - V
+  - M
+  material: a set of silver manacles worth 50 gp, which the spell consumes
+  duration: 30 days
+  concentration: false
+  use:
+    save: wis
+    damage: 5d10
+    damageType: Psychic

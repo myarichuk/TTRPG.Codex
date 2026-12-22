@@ -1,0 +1,19 @@
+id: protection-from-energy
+type: spell
+name: Protection from Energy
+description: 'For the duration, one willing creature you touch has resistance to one damage type of your choice: acid, cold, fire, lightning, or thunder.'
+properties:
+  level: 3
+  school: Abjuration
+  sources:
+  - Arcane
+  - Divine
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  duration: Concentration, up to 1 hour
+  concentration: true

@@ -1,0 +1,80 @@
+# What the BFRD importer cannot read off the page: the rules of an entry as data, reviewed by hand against its text. Each block names an entry, by
+# type and id; what it holds goes into that entry's properties. Under "rows", the keys are the names of the entry's features or traits, and what
+# they hold goes into that row. A key that matches nothing in the document stops the import.
+
+class:
+  fighter:
+    casterType: none
+    talentLists: [martial]
+    multiclassPrerequisites: [STR 13+, DEX 13+]
+    multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons
+    rows:
+      Action Surge:
+        uses: { key: action-surge, max: "classLevel >= 18 ? 3 : classLevel >= 13 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Multiattack (3/Attack Action):
+        modifiers: [{ target: attacks, amount: 3, type: base }]
+      Multiattack (4/Attack Action):
+        modifiers: [{ target: attacks, amount: 4, type: base }]
+  wizard:
+    casterType: full
+    spellcastingAbility: INT
+    spellSource: Arcane
+    talentLists: [magic]
+    multiclassPrerequisites: [INT 13+]
+    multiclassProficiencies: None
+    rows:
+      Magic Sense:
+        uses: { key: magic-sense, max: proficiencyBonus + 1, recoversOn: [Long Rest] }
+
+subclass:
+  weapon-master:
+    rows:
+      Stunts:
+        uses: { key: stunts, max: proficiencyBonus + 1, recoversOn: [Short Rest, Long Rest] }
+  battle-mage:
+    talentLists: [magic, martial]
+    rows:
+      Spell Ward:
+        uses: { key: spell-ward, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Tactical Caster:
+        uses: { key: tactical-caster, max: proficiencyBonus, recoversOn: [Long Rest] }
+
+lineage:
+  dwarf:
+    hitPointsPerLevel: 1
+    rows:
+      Dwarven Resilience:
+        adds: [{ to: resistances, entries: [poison] }]
+  human:
+    rows:
+      Ambitious:
+        adds:
+          - { to: skills, choice: ambitious-skill, choose: 1 }
+          - { to: grantedTalents, choice: ambitious-talent, choose: 1, where: [{ property: category, in: [magic, martial, technical] }] }
+
+heritage:
+  cosmopolitan:
+    rows:
+      Worldly Wisdom:
+        adds: [{ to: skills, entries: [history] }]
+  cottage:
+    rows:
+      Homesteader:
+        adds: [{ to: skills, choice: homesteader, choose: 1, from: [animal-handling, nature] }]
+
+talent:
+  arcanist:
+    adds:
+      - { to: skills, entries: [arcana], rank: expert }
+      - to: grantedSpells
+        choice: arcanist-cantrip
+        choose: 1
+        where:
+          - { property: level, equals: 0 }
+          - { property: sources, containsPropertyOfField: { field: class, property: spellSource } }
+  athletic:
+    adds: [{ to: skills, entries: [athletics], rank: expert }]
+  combat-conditioning:
+    modifiers: [{ target: HP_Max, amount: 2 * level }]

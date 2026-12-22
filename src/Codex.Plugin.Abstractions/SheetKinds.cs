@@ -42,7 +42,7 @@ public sealed class SheetKindDefinition
     public List<SheetLinkDefinition> Links { get; set; } = new();
 
     /// <summary>Pools this kind has none of, that are paid from the sheet a link points to instead: <c>{ pool: heroPoints, link: owner }</c> (a companion spends its owner's
-    /// hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A <c>rerolls</c> entry that spends the pool is then offered
+    /// hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A <c>rollSpends</c> entry that spends the pool is then offered
     /// for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its
     /// own is unchanged.</summary>
     public List<SheetBorrowDefinition> Borrows { get; set; } = new();

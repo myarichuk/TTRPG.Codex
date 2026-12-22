@@ -1,0 +1,21 @@
+id: athletic
+type: talent
+name: Athletic
+description: >-
+  You focused on honing your athletic capabilities. You gain these benefits:
+
+
+  - Double your PB for any ability check you make that uses the Athletics skill.
+
+  - When factoring your carrying capacity, multiply your STR score by 18 instead of 15. When factoring the amount you can push, drag, or lift, multiply your STR score by 35 instead of 30.
+
+  - You can stand up from being prone on your turn by expending 5 feet of movement.
+
+  - The length of your running long jump increases by 10 feet. The height of your running high jump increases by 3 feet.
+properties:
+  category: martial
+  adds:
+  - to: skills
+    entries:
+    - athletics
+    rank: expert

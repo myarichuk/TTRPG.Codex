@@ -383,13 +383,14 @@ public class CreatureCardTests : ComponentTestBase
             Id = "test-monster", Name = "Test monster", Type = "monster", SystemId = "srd5e", PackId = "test-pack",
             Properties = new Dictionary<string, object>
             {
-                ["armorClass"] = 12L, ["hitPoints"] = 9L, ["strength"] = 10L, ["level"] = 1L,
+                ["armorClass"] = 12L, ["hitPoints"] = 9L, ["strength"] = 10L, ["level"] = 1L, ["immunities"] = new List<object> { "fire", "poison" },
                 ["actions"] = new List<object> { new Dictionary<string, object> { ["name"] = "Bite", ["description"] = "A bite." } }
             }
         };
         var srd = Render<EntryDetail>(p => p.Add(x => x.Item, new LibraryItem(monster, null, null)).Add(x => x.Type, Srd.EntityTypes.First(t => t.Type == "monster")));
         srd.WaitForAssertion(() => Assert.NotNull(srd.Find(Id("monster-card"))), Wait);
         Assert.Empty(srd.FindAll(Id("creature-card")));
+        Assert.Contains("fire, poison", srd.Find(Id("monster-card")).TextContent);
     }
 
     [Fact]

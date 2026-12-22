@@ -204,14 +204,14 @@ public static class ActorChecks
     /// <summary>The grade a check gets on this system: the roll <c>dice.checkRoll</c> names grades it (<see cref="SheetRolls.Grade"/>, the one place a degree is
     /// worked out, so a hazard's check and the Actions panel always agree); a system with none, or one whose check roll cannot be worked out, keeps pass or fail
     /// (<see cref="Grade(int, int, int)"/>). <paramref name="natural"/> is null for a passive score or an armor class (no die).</summary>
-    public static CheckOutcome Grade(SystemDefinition system, IEntryResolver resolver, IReadOnlyDictionary<string, object> sheet, int total, int? natural, int dc)
+    public static CheckOutcome Grade(SystemDefinition system, IEntryResolver resolver, IReadOnlyDictionary<string, object> sheet, int total, int? natural, int dc, string? kind = null)
     {
         if (system.Dice.CheckRoll != null)
         {
             try
             {
                 // A read with no die (a passive score, an armor class) shows the outcomes an ordinary middle face, never a 1 or a 20 (or a 0): only the margin decides.
-                if (SheetRolls.Grade(system, resolver, sheet, total, natural ?? NeutralFace, dc) is { } grade) return new CheckOutcome(grade.Outcome, grade.Passed, grade.Mark);
+                if (SheetRolls.Grade(system, resolver, sheet, total, natural ?? NeutralFace, dc, kind: kind) is { } grade) return new CheckOutcome(grade.Outcome, grade.Passed, grade.Mark);
             }
             catch (Exception ex) when (ex is RollException or FormulaException or InvalidOperationException)
             {
@@ -342,7 +342,7 @@ public sealed class CheckService(CampaignRuntime runtime)
         }
 
         int? natural = rolled.CheckDieIndex is { } at && at >= 0 && at < rolled.Kept.Count ? rolled.Kept[at] : null;
-        var graded = request.Dc is { } dc ? ActorChecks.Grade(system, runtime.Resolver, liveSheet ?? actor.Sheet, rolled.Total, natural, dc) : null;
+        var graded = request.Dc is { } dc ? ActorChecks.Grade(system, runtime.Resolver, liveSheet ?? actor.Sheet, rolled.Total, natural, dc, spec.Kind == CheckKind.Save ? CheckGrading.Save : CheckGrading.Check) : null;
         var label = ticked.Count == 0 ? spec.Label : RollBonusLabel.Of(spec.Label, ticked, false);
         var entry = new RollLogEntry
         {

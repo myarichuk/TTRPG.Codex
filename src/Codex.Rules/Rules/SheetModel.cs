@@ -76,6 +76,7 @@ public sealed class SheetModel
 
     private readonly SystemDefinition _system;
     private readonly IEntryResolver _resolver;
+    internal IEntryResolver Resolver => _resolver;
     private readonly IReadOnlyDictionary<string, object> _sheet;
     private readonly SheetFormulas _formulas;
     private readonly bool _checkPrerequisites;
@@ -1286,8 +1287,8 @@ public sealed class SheetModel
     internal double AttributeModifier(object? scoreOrKey)
     {
         var score = scoreOrKey is string ? Score(scoreOrKey) : SheetFormulas.Number(scoreOrKey);
-        // A system whose attributes are modifiers (modifier: value) has no score to turn into one; every attribute of a system shares the rule.
-        if (_system.Attributes.Any(a => a.IsModifier)) return Math.Floor(score);
+        // A system whose attributes are modifiers (modifier: value) has no score to turn into one; every attribute of a system shares the rule. Nor has a creature that prints modifiers.
+        if (_system.Attributes.Any(a => a.IsModifier) || SheetRuleEngine.PrintsModifiers(_sheet)) return Math.Floor(score);
         return AttributeDefinition.HalfMinusFive((int)Math.Floor(score));
     }
 

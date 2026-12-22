@@ -106,6 +106,9 @@
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}. The higher roll stands.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}. Paid by {5}: {7}, {6}.</value></data>
   <data name="Event.Roll.RerolledHigherFrom" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}. Paid by {5}: {7}, {6}. The higher roll stands.</value></data>
+  <data name="Event.Roll.Added" xml:space="preserve"><value>{0} spent {2} on {3} ({1}): {4}, was {5}.</value></data>
+  <data name="Event.Roll.AddedDegree" xml:space="preserve"><value>{0} spent {2} on {3} ({1}): {4}, was {5}. {6}.</value></data>
+  <data name="Event.Roll.Added.Secret" xml:space="preserve"><value>{0} spent on a secret roll.</value></data>
   <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: only the GM, or a player who owns both, can take this back.</value></data>
   <data name="Event.Undo.Returned" xml:space="preserve"><value>{1} has back what {0} paid.</value></data>
   <data name="Event.Roll.Reroll.Secret" xml:space="preserve"><value>{0} rolled a secret roll again.</value></data>

@@ -1,0 +1,25 @@
+id: true-seeing
+type: spell
+name: True Seeing
+description: >-
+  You touch a willing creature to grant it the ability to see things as they actually are. For the duration, that creature has truesight to a range of 120 feet.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 7th circle or higher, you can target one additional creature for each slot above 6th.
+properties:
+  level: 6
+  school: Divination
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: ointment made from powdered mushrooms and saffron worth 25 gp, which the spell consumes
+  duration: 1 hour
+  concentration: false

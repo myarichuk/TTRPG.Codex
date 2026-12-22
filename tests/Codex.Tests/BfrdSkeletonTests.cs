@@ -230,12 +230,17 @@ public class BfrdSkeletonTests : IAsyncLifetime
     [Fact]
     public void AWizardsCantripsSpellsAndRituals_ComeFromTheArcaneSource_AndEachHasItsOwnList()
     {
-        var evaluation = Engine() is var engine ? engine.Recompute(Sheet(engine, "wizard", 1, "dwarf")) : null!;
-        IEnumerable<string> Options(string list) => evaluation.ListOptions[list].Select(e => e.Id);
+        var divine = new ContentEntry { Type = "spell", Id = "halo", Name = "Halo", SystemId = "bfrd", PackId = "homebrew", Properties = { ["level"] = 0L, ["sources"] = new List<object> { "Divine" } } };
+        var engine = Engine(divine);
+        var evaluation = engine.Recompute(Sheet(engine, "wizard", 1, "dwarf"));
+        List<string> Options(string list) => evaluation.ListOptions[list].Select(e => e.Id).ToList();
 
-        Assert.Equal(new[] { "fire-bolt" }, Options("cantrips"));
-        Assert.Equal(new[] { "magic-missile" }, Options("spells"));
-        Assert.Equal(new[] { "alarm" }, Options("rituals"));
+        Assert.Contains("fire-bolt", Options("cantrips"));
+        Assert.DoesNotContain("halo", Options("cantrips"));
+        Assert.Contains("magic-missile", Options("spells"));
+        Assert.DoesNotContain("fireball", Options("spells")); // of the 3rd circle
+        Assert.Contains("alarm", Options("rituals"));
+        Assert.Equal(new[] { "cantrips", "spells", "rituals" }, new[] { "cantrips", "spells", "rituals" }.Where(l => !Options(l).Intersect(new[] { "cantrips", "spells", "rituals" }.Where(o => o != l).SelectMany(Options)).Any()));
         Assert.Equal(3, evaluation.ListLimits["cantrips"]);
         Assert.Equal(1, evaluation.ListLimits["rituals"]);
         Assert.Null(evaluation.ListLimits["spells"]);

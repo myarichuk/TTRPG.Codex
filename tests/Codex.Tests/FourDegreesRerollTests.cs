@@ -75,9 +75,9 @@ public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifet
     [Fact]
     public void TheSystemDeclaresOneReroll_ForOneHeroPoint_KeepingTheNewResult()
     {
-        var reroll = Assert.Single(System.Rerolls);
+        var reroll = Assert.Single(System.RollSpends);
 
-        Assert.Equal(("heroPoint", "heroPoints", 1, false), (reroll.Key, reroll.Spend!.Track, reroll.Spend.By, reroll.KeepsHigher));
+        Assert.Equal(("heroPoint", "heroPoints", 1, false), (reroll.Key, reroll.Spend!.Track, reroll.Spend.Amount, reroll.KeepsHigher));
     }
 
     [Fact]
@@ -88,19 +88,19 @@ public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifet
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+7", hero.Id, "player-brin", false, "Perception", Dc: 18));
         var first = Assert.Single(runtime.Snapshot.RollLog);
         Assert.Equal("failure", first.Outcome);
-        Assert.Single(Rerolls.Offered(System, first));
+        Assert.Single(RollSpends.Offered(System, first));
 
-        var command = new RerollCommand(hero.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(hero.Id, first.Id, "heroPoint", "player-brin");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(("success", 26, 18), (command.Made!.Outcome, command.Made.Total, command.Made.Dc));
         Assert.Same(command.Made, command.Standing);
         Assert.Equal(0, HeroPoints(runtime, hero.Id));
 
         // A check is rerolled once, and a reroll is never rerolled.
-        Assert.Empty(Rerolls.Offered(System, first));
-        Assert.Empty(Rerolls.Offered(System, command.Made));
+        Assert.Empty(RollSpends.Offered(System, first));
+        Assert.Empty(RollSpends.Offered(System, command.Made));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifet
         var first = runtime.Snapshot.RollLog[0];
         Assert.Equal("failure", first.Outcome);
 
-        var command = new RerollCommand(hero.Id, first.Id, "heroPoint", "player-brin", Dice: new SequenceDiceSource(new[] { 20 }));
+        var command = new RollSpendCommand(hero.Id, first.Id, "heroPoint", "player-brin", Dice: new SequenceDiceSource(new[] { 20 }));
         await runtime.EnqueueAsync(command);
 
         Assert.Equal(("criticalSuccess", "critical", 27), (command.Made!.Outcome, command.Made.Mark, command.Made.Total));
@@ -128,10 +128,10 @@ public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifet
         await runtime.EnqueueAsync(new RollDiceCommand("1d20+7", hero.Id, "player-brin", false, "Perception", Dc: 18));
         var first = runtime.Snapshot.RollLog[0];
 
-        var command = new RerollCommand(hero.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(hero.Id, first.Id, "heroPoint", "player-brin");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.Short, command.Failed);
+        Assert.Equal(RollSpendFailure.Short, command.Failed);
         Assert.Single(runtime.Snapshot.RollLog);
         Assert.Null(first.RerolledBy);
     }

@@ -1,10 +1,12 @@
 id: combat-conditioning
 type: talent
 name: Combat Conditioning
-description: |-
+description: >-
   You’ve endured extensive training to withstand the rigors of combat. You gain these benefits:
 
+
   - Your hit point maximum increases by 2 for each character level you have. Each time you gain a level after taking this talent, your hit point maximum increases by 2.
+
   - When you roll hit dice to recover hit points, treat any roll lower than your current PB as though it were equal to your PB.
 properties:
   category: martial

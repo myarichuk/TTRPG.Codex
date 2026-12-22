@@ -1,0 +1,15 @@
+id: armor-training
+type: talent
+name: Armor Training
+description: >-
+  You’ve trained to improve your use of armor. You gain these benefits:
+
+
+  - If you are proficient with light armor, you gain proficiency with medium armor. If you are proficient with medium armor, you gain proficiency with heavy armor and shields.
+
+  - If you are wearing armor that would normally impose disadvantage on DEX (Stealth) checks, you don’t have disadvantage on the check from wearing the armor, though you may still have disadvantage from other sources.
+
+  - You can add up to +3 (instead of +2) to your AC based on your DEX while wearing medium armor.
+properties:
+  category: martial
+  prerequisites: Proficiency with Light or Medium Armor

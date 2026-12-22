@@ -1,0 +1,24 @@
+id: invisibility
+type: spell
+name: Invisibility
+description: >-
+  A creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target’s person. The spell ends for a target that attacks or casts a spell.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 3rd circle or higher, you can target one additional creature for each slot above 2nd.
+properties:
+  level: 2
+  school: Illusion
+  sources:
+  - Arcane
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: an eyelash encased in tree sap
+  duration: Concentration, up to 1 hour
+  concentration: true

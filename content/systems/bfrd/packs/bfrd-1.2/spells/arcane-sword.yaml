@@ -1,0 +1,21 @@
+id: arcane-sword
+type: spell
+name: Arcane Sword
+description: When the sword appears, you make two melee spell attacks with the blade, each one against a target of your choice within 5 feet of the sword. On a hit, the target takes 3d10 + your spellcasting modifier force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 30 feet to an unoccupied spot you can see and repeat these attacks against targets within 5 feet of the blade.
+properties:
+  level: 7
+  school: Evocation
+  sources:
+  - Arcane
+  ritual: false
+  castingTime: 1 action
+  range: 60 feet
+  components:
+  - V
+  - S
+  - M
+  material: a miniature platinum sword with a grip and pommel of copper and zinc worth 250 gp
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    attack: melee

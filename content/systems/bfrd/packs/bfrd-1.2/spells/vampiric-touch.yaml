@@ -1,0 +1,28 @@
+id: vampiric-touch
+type: spell
+name: Vampiric Touch
+description: >-
+  The touch of your shadow-wreathed hand can siphon life force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 4th circle or higher, the damage increases by 1d6 for each slot above 3rd.
+properties:
+  level: 3
+  school: Necromancy
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Self
+  components:
+  - V
+  - S
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    attack: melee
+    damage: 3d6
+    damageType: Necrotic
+    perSlot: 1d6

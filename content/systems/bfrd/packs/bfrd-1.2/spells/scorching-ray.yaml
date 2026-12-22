@@ -1,0 +1,25 @@
+id: scorching-ray
+type: spell
+name: Scorching Ray
+description: >-
+  You create three rays of fire and hurl them at targets within range. You can hurl them at one target or several. Make a ranged spell attack for each ray. On a hit, the target takes 2d6 fire damage.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 3rd circle or higher, you create one additional ray for each slot above 2nd.
+properties:
+  level: 2
+  school: Evocation
+  sources:
+  - Arcane
+  ritual: false
+  castingTime: 1 action
+  range: 120 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false
+  use:
+    attack: ranged
+    damage: 2d6
+    damageType: Fire

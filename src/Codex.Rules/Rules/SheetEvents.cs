@@ -258,7 +258,8 @@ public static partial class SheetEvents
     /// current number, or for a slot track what its slots hold); <c>lists</c> (a keyed list as a map by key, each entry its fields
     /// and derived values; a list of picks as an array of its entries, each with its <c>id</c> and fields); and
     /// <c>conditions</c> (those that hold, thresholds' included); <c>conditionValues</c> (each valued condition's number by name, 0 when it
-    /// does not hold); and <c>resources</c> (each of the system's resources and its maximum, by key, as numbers).
+    /// does not hold); <c>resources</c> (each of the system's resources and its maximum, by key, as numbers); and <c>features</c> (the ids of the entries whose
+    /// features the sheet has: its class, talents and the like).
     /// </summary>
     internal static Dictionary<string, object?> ScriptView(SystemDefinition system, SheetModel model, IReadOnlyDictionary<string, object> sheet)
     {
@@ -336,7 +337,8 @@ public static partial class SheetEvents
             ["lists"] = lists,
             ["conditions"] = evaluated.Conditions.Cast<object?>().ToList(),
             ["conditionValues"] = conditionValues,
-            ["resources"] = resources
+            ["resources"] = resources,
+            ["features"] = new SheetRuleEngine(system, model.Resolver).ActiveFeatures(sheet).Select(f => f.Source.Id).Distinct(StringComparer.Ordinal).Cast<object?>().ToList()
         };
     }
 

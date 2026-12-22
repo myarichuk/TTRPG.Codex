@@ -45,7 +45,7 @@
 
     @if (MonsterCard.CanShow(Item.Entry))
     {
-        <MonsterCard Entry="Item.Entry" />
+        <MonsterCard Entry="Item.Entry" Definition="Catalog.GetDefinition(Item.Entry.SystemId)" />
     }
     else if (CreatureSystem is { } creatureSystem)
     {

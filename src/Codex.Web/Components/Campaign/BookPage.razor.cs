@@ -267,7 +267,7 @@ public partial class BookPage : IAsyncDisposable
             module ??= await JS.InvokeAsync<IJSObjectReference>("import", "/" + Assets["lib/book/book-editor.js"]);
             self ??= DotNetObjectReference.Create(this);
             if (editorId != null) await module.InvokeVoidAsync("close", editorId);
-            // Opening waits for the preview to draw; another opening may start meanwhile (a theme picked twice quickly). Only the last one's
+            // The preview is drawn after this returns. Another opening may start meanwhile (a theme picked twice quickly). Only the last one's
             // editor is kept: the script closes an earlier one when the next starts, and an earlier one that ends last is not taken.
             var opening = ++openings;
             var asked = current;
@@ -617,10 +617,33 @@ public partial class BookPage : IAsyncDisposable
 
     /// <summary>Another theme: what was typed is saved first, the theme is stored (the chapters are not touched), and the preview is drawn again
     /// in the new theme's page.</summary>
-    internal Task ThemeAsync(ChangeEventArgs e) =>
-        view == null || e.Value is not string chosen || chosen == view.Theme ? Task.CompletedTask
-        // A campaign theme brings its own choice of the layer; a built-in one keeps the draft's.
-        : SettingsAsync(chosen, customThemes.FirstOrDefault(t => BookCustomTheme.Prefix + t.Key == chosen)?.Homebrewery ?? view.Homebrewery);
+    internal async Task ThemeAsync(ChangeEventArgs e)
+    {
+        if (view == null || e.Value is not string chosen) return;
+        // The list is off while a theme is saved, but the browser hears of that a moment later: a theme picked in that moment comes next. Only the last one counts.
+        pickedTheme = chosen;
+        if (theming) return;
+        theming = true;
+        try
+        {
+            while (pickedTheme is { } next && view != null)
+            {
+                pickedTheme = null;
+                if (next == view.Theme) continue;
+                // A campaign theme brings its own choice of the layer; a built-in one keeps the draft's.
+                await SettingsAsync(next, customThemes.FirstOrDefault(t => BookCustomTheme.Prefix + t.Key == next)?.Homebrewery ?? view.Homebrewery);
+            }
+        }
+        finally
+        {
+            pickedTheme = null;
+            theming = false;
+        }
+    }
+
+    // The theme picked last and not yet saved, and whether one is being saved.
+    private string? pickedTheme;
+    private bool theming;
 
     /// <summary>The Homebrewery layout under the theme, on or off: saved as a theme is, and the preview drawn again.</summary>
     internal Task HomebreweryAsync(ChangeEventArgs e) =>

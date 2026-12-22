@@ -1,0 +1,23 @@
+id: irresistible-dance
+type: spell
+name: Irresistible Dance
+description: >-
+  Choose one creature that you can see within range. The target begins a comic dance in place: shuffling, tapping its feet, and capering for the duration. Creatures that can’t be charmed are immune to this spell.
+
+
+  A dancing creature must use all its movement to dance without leaving its space and has disadvantage on DEX saves and attack rolls. While the target is affected by this spell, other creatures have advantage on attack rolls against it. As an action, a dancing creature can make a WIS save to regain control of itself. On a successful save, the spell ends.
+properties:
+  level: 6
+  school: Enchantment
+  sources:
+  - Arcane
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    save: dex

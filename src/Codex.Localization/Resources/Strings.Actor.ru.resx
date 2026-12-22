@@ -59,6 +59,7 @@
   <data name="Actor.Dice.Plus" xml:space="preserve"><value>плюс {0}</value></data>
   <data name="Actor.Dice.Minus" xml:space="preserve"><value>минус {0}</value></data>
   <data name="Actor.Dice.Total" xml:space="preserve"><value>Итого {0}</value></data>
+  <data name="Actor.Dice.Added" xml:space="preserve"><value>+ {0} потрачено</value></data>
   <data name="Actor.Skills.SpellSaveDc" xml:space="preserve"><value>Сл спасброска от заклинаний</value></data>
   <data name="Actor.Skills.SpellSaveDcFor" xml:space="preserve"><value>Сл спасброска от заклинаний ({0})</value></data>
   <data name="Actor.Skills.SpellAttackBonus" xml:space="preserve"><value>Бонус атаки заклинанием</value></data>

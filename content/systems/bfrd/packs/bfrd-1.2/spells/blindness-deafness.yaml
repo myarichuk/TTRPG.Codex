@@ -1,0 +1,24 @@
+id: blindness-deafness
+type: spell
+name: Blindness/Deafness
+description: >-
+  You can blind or deafen a foe. Choose one creature that you can see within range to make a CON save. If it fails, the target is either blinded or deafened (your choice) for the duration. At the end of each of its turns, the target can make a CON save. On a success, it is no longer affected by the spell.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 3rd circle or higher, you can target one additional creature for each slot above 2nd.
+properties:
+  level: 2
+  school: Necromancy
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  duration: 1 minute
+  concentration: false
+  use:
+    save: con

@@ -1,0 +1,19 @@
+id: continual-flame
+type: spell
+name: Continual Flame
+description: A flame equivalent in brightness to a torch springs from an object that you touch. The effect looks like a regular flame, but it creates no heat and doesn’t use oxygen. The flame can be covered or hidden but not smothered or quenched.
+properties:
+  level: 2
+  school: Evocation
+  sources:
+  - Arcane
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: ruby dust worth 50 gp, which the spell consumes
+  duration: Until dispelled
+  concentration: false

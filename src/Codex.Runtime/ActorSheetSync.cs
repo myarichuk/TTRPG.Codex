@@ -186,6 +186,8 @@ public static class ActorSheetSync
     /// </summary>
     public static void SeedFromBlueprint(ActorDocument actor, IActorDefinition blueprint, SystemDefinition? system, ComponentRegistry registry)
     {
+        // The sheet may be another creature's until now, one that printed modifiers.
+        actor.Sheet.Remove(Codex.Rules.SheetRuleEngine.PrintedModifiersKey);
         foreach (var (key, value) in blueprint.Properties)
         {
             actor.Sheet[key] = value;
