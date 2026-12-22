@@ -275,6 +275,18 @@ A choice can also pick Library entries, and read an earlier choice. This is the 
 
 The first line has no `to`, so it adds nothing to the sheet: it is only a value other lines can read. Write it before the lines that depend on it.
 
+### Walk a new character through it {#creation}
+
+A new player character can be built one step at a time. List the steps in `creation`, beside `layout`. A step is a section, with a `hint` under its title:
+
+```yaml
+    creation:
+      - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
+      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+```
+
+The steps use the same widgets as the sheet, so the same rules limit each pick, and `features` still holds the choices that `adds` asks for. A system with `sheetRules`, such as D&D, has three more: `entry` shows a field's Library entries as cards, `entry-text` quotes the entry that was picked, and `choices` holds the choices of the entries in its `keys`. The app says what each step still needs and adds the review at the end. A system without `creation` opens the sheet as before.
+
 ## Add a moment {#moments}
 
 A **moment** is a named time when counters come back. Rests, `initiative` and `dawn` already exist. Declare your own in `system.yaml`:
@@ -334,7 +346,15 @@ export function onRolled(ev, sheet, ctx) {
 }
 ```
 
-The event comes only for a roll the app can grade, so the system needs a `dice.checkRoll`. A secret roll never raises it, because a new point would give the result away.
+For a roll of your own from `rolls`, `ev.kind` is its key and `ev.inputs` holds what was chosen for it, so a line in `system.yaml` is often enough. This one marks a point of experience for every desperate action:
+
+```yaml
+events:
+  rolled:
+    - { when: "ev.kind == 'action' && ev.inputs.position == 'desperate'", intents: [{ mark: { track: xp } }] }
+```
+
+The event comes only for a roll the app can grade: a check needs a `dice.checkRoll`, and a roll of your own needs `outcomes`. A secret roll never raises it, because a new point would give the result away.
 
 ## The pack's manifest {#manifest}
 

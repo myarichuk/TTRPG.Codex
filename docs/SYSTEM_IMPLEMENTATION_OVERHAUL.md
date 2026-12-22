@@ -200,7 +200,7 @@ rollSpends:
   first roll).
 
 ### Events → intents
-The table raises events: `damage`, `heal`, `damaged`, `healed` (after the built-in damage and healing), `rolled` (with outcome),
+The table raises events: `damage`, `heal`, `damaged`, `healed` (after the built-in damage and healing), `rolled` (with outcome and, for a named roll, its inputs),
 `turnStart`, `turnEnd`, `rest(name)`, `sessionStart`, `sessionEnd`, `advance`. A handler receives a read-only view of the event and returns **intents**. It
 never mutates anything.
 

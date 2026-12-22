@@ -222,7 +222,7 @@ public sealed record RollSpendCommand(string ActorId, string EntryId, string Rer
         }
 
         // The result changed (or the same one stands again): the system hears of the roll that counts.
-        _heard.AddRange(RolledEvents.Raise(runtime, Standing, KindOf(system, _old.Replay!), passed, Dice, _old.Replay!.Dc));
+        _heard.AddRange(RolledEvents.Raise(runtime, Standing, KindOf(system, _old.Replay!), passed, Dice, _old.Replay!.Dc, Rolled));
     }
 
     private static string KindOf(SystemDefinition system, RollReplay replay) => replay.Kind switch

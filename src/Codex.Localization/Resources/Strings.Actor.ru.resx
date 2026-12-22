@@ -907,4 +907,26 @@
   <data name="Actor.JoinNotes.Swapped" xml:space="preserve"><value>«{0}» заменено на «{1}»</value></data>
   <data name="Actor.JoinNotes.Edited" xml:space="preserve"><value>{0}: «{1}» заменено на «{2}»</value></data>
   <data name="Actor.JoinNotes.Dismiss" xml:space="preserve"><value>Скрыть</value></data>
+  <data name="Actor.Guide.Steps" xml:space="preserve"><value>Шаги</value></data>
+  <data name="Actor.Guide.StepOf" xml:space="preserve"><value>Шаг {0} из {1}</value></data>
+  <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(готово)</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>Проверка</value></data>
+  <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>Что ещё осталось на каждом шаге. Можно закончить сейчас, а оставшееся выбрать позже в листе персонажа.</value></data>
+  <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Всё выбрано</value></data>
+  <data name="Actor.Guide.Complete" xml:space="preserve"><value>Завершить</value></data>
+  <data name="Actor.Guide.Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Перейти: {0}</value></data>
+  <data name="Actor.Guide.LeftHere" xml:space="preserve"><value>Здесь осталось:</value></data>
+  <data name="Actor.Guide.Next" xml:space="preserve"><value>Далее: {0}</value></data>
+  <data name="Actor.Guide.Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="Actor.Guide.FullSheet" xml:space="preserve"><value>Показать весь лист</value></data>
+  <data name="Actor.Guide.Finish" xml:space="preserve"><value>Сохранить и закончить</value></data>
+  <data name="Actor.Guide.GapEntry" xml:space="preserve"><value>{0}: не выбрано</value></data>
+  <data name="Actor.Guide.GapMore" xml:space="preserve"><value>{0}: осталось выбрать {1}</value></data>
+  <data name="Actor.Guide.GapPoints" xml:space="preserve"><value>Осталось распределить очков: {0}</value></data>
+  <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: ещё не добавлены</value></data>
+  <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>На этом уровне персонаж здесь ничего не выбирает.</value></data>
+  <data name="Actor.Guide.Offer" xml:space="preserve"><value>Персонаж ещё не готов. Осталось выбрать: {0}.</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>Продолжить по шагам</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Открыть в библиотеке</value></data>
 </root>

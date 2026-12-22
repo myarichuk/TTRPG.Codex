@@ -8,7 +8,7 @@ export type ValueKey = "Vigor_Max" | "Composure_Max" | "rapport" | "Guard_head_M
 export type ConditionName = "Battered" | "Bleeding out";
 export type FunctionName = "vigor" | "advanceCost";
 export type RollKey = "check" | "lastStand";
-export type EventType = "damage" | "turnStart" | "roll" | "advance";
+export type EventType = "damage" | "turnStart" | "rolled" | "advance";
 export type Plain = number | string | boolean | null;
 
 /** One entry of the keyed list "skills" (Skills): its fields, and what derive works out. */

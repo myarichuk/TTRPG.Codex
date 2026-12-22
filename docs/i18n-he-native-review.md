@@ -412,13 +412,13 @@ The Sonnet agents coined or transliterated many of these (for example גלימן
 
 ## Map pages (`Strings.Map` he and ru; MAPS_DESIGN.md 9.5)
 
-All 106 `Map.*` keys in `Strings.Map.he.resx` and `Strings.Map.ru.resx` are machine-drafted and need a native read in both languages (there is no
+All 108 `Map.*` keys in `Strings.Map.he.resx` and `Strings.Map.ru.resx` are machine-drafted and need a native read in both languages (there is no
 separate Russian list). They show on the map page of a place or region and on the Places list's Map buttons.
 
 Added or reworded in the review pass (2026-11-22), so read these first: `Map.Viewport`, `Map.Selected`, `Map.Selected.Hidden`,
 `Map.Subtitle.NoPicture`, `Map.Single.ThisOne`, `Map.Single.Delete`, `Map.Single.HiddenFromPlayers`, `Map.Single.Shown`, `Map.Single.Hidden`
 (new); `Map.Subtitle.Shown`, `Map.Subtitle.HiddenFromPlayers`, `Map.Picture.Hint`, `Map.Party.Hidden`, `Map.Placing.AreaHelp`, `Map.KeysHint`
-(reworded). The point to keep in each: once a map is shown, players see the whole picture.
+(reworded). Added 2026-12-22: `Map.Live.Revealed`, `Map.Live.RevealedMany`. The point to keep in each: once a map is shown, players see the whole picture.
 
 | English | Hebrew | Russian |
 |---|---|---|

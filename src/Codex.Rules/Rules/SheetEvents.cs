@@ -6,11 +6,22 @@ using Codex.Plugin.Abstractions.Dice;
 namespace Codex.Rules;
 
 /// <summary>Something that happened at the table, to one sheet: <c>damage</c> with its <c>amount</c>, <c>turnStart</c>, a
-/// <c>roll</c> with its <c>definition</c>, <c>inputs</c> and <c>outcome</c>. Handlers read the fields as <c>ev.amount</c>.</summary>
+/// <c>rolled</c> with its <c>kind</c>, <c>inputs</c> and <c>outcome</c>. Handlers read the fields as <c>ev.amount</c>.</summary>
 public sealed record SheetEvent(string Type, IReadOnlyDictionary<string, object?> Fields)
 {
     public static SheetEvent Of(string type, params (string Key, object? Value)[] fields) =>
         new(type, fields.ToDictionary(f => f.Key, f => f.Value, StringComparer.Ordinal));
+
+    /// <summary>The <c>rolled</c> event for a roll made from the system's definitions on a sheet that is not at a table: no DC, turn or reroll there. (The table
+    /// raises its own, from the roll it logged.)</summary>
+    public static SheetEvent Rolled(SystemDefinition system, SheetRollResult roll) =>
+        Of("rolled", ("kind", roll.Definition), ("name", roll.Label ?? roll.Definition), ("total", roll.Total), ("natural", roll.Natural), ("dc", null), ("outcome", roll.Outcome),
+            ("passed", system.Rolls.FirstOrDefault(r => r.Key == roll.Definition)?.Outcomes.FirstOrDefault(o => o.Name == roll.Outcome) is { } outcome ? SheetRolls.Passes(outcome) : null),
+            ("again", false), ("changedThisTurn", false), ("inputs", InputsOf(roll)));
+
+    /// <summary>A roll's inputs as handlers read them (<c>ev.inputs.position</c>): the values the roll used, defaults included.</summary>
+    public static IReadOnlyDictionary<string, object?> InputsOf(SheetRollResult? roll) =>
+        roll?.Inputs.ToDictionary(i => i.Key, i => i.Value.Value, StringComparer.Ordinal) ?? new Dictionary<string, object?>();
 }
 
 /// <summary>What an event came to on the sheet.</summary>

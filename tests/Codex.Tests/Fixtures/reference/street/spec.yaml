@@ -125,7 +125,7 @@ expectations:
     step: 5
     sheet: vega
     with: { tracks: { Vigor: -2, Fading: 1 } }
-    event: { type: roll, definition: lastStand, outcome: success }
+    event: { type: rolled, kind: lastStand, outcome: success }
     expect: { after: { tracks: { Fading: 2 } } }
   - id: street.damage-through-armor-wears-it-down
     step: 8

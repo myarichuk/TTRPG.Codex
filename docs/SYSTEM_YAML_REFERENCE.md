@@ -38,6 +38,7 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `sheetRules` | [SheetRules](#sheetrules) | Character-sheet rules (attribute generation, pick constraints, lists, derived fields). Null means "no rules": any value goes, which is what a loose homebrew wants. |
 | `sheetKinds` | list of [SheetKindDefinition](#sheetkinddefinition) | The kinds of sheet the system has, each with its own values, modifiers, lists and keyed lists. Empty for a system that only has SheetRules. |
 | `layout` | list of [LayoutSection](#layoutsection) | The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout). |
+| `creation` | list of [LayoutSection](#layoutsection) | The steps that build a new player character, in order, for a system with no SheetKinds (each kind has its own). Each is a section with a `hint`, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the host adds the review at the end. Empty: no guided creation (Codex.Rules.CharacterCreation). |
 | `campaign` | [CampaignObjectsDefinition](#campaignobjectsdefinition) | State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Rules.CampaignObjects). |
 | `modifierTypes` | [ModifierTypesDefinition](#modifiertypesdefinition) | How bonuses of one type combine on one target. |
 | `progressions` | map of text (a number is text too) | Named per-level formulas (`bab.good: "level"`), read by `progression(name, level)`. |
@@ -51,7 +52,7 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `moments` | list of [MomentDefinition](#momentdefinition) | The system's own moments (`downtime`, `loadChosen`): named times at which counters refill and an `events:` handler of the same name runs. Rests (`vitals.rests`), `initiative` and `dawn` are moments too and need no declaring. |
 | `damageLocations` | list of [DamageLocationDefinition](#damagelocationdefinition) | Places a blow can land (`{ key: head, label: Head }`). The table's damage input offers them, and the `damage` and `damaged` events carry the one chosen as `ev.location`. The first is where a blow lands when nobody says. Empty: the table does not ask, and the events carry none. |
 | `rollSpends` | list of [RollSpendDefinition](#rollspenddefinition) | Ways to spend on a roll already made: `{ key, label, spend: { track, by }, add, keep }` adds to it, or makes it again. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again. |
-| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again) and `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
+| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `rolled`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again), `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way) and `inputs` (a named roll's inputs by key, defaults included). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
 
 ## LicenseInfo
 
@@ -1446,6 +1447,7 @@ A kind of sheet (`character`, `crew`): its values, modifiers, lists and keyed li
 | `tracks` | list of [TrackDefinition](#trackdefinition) | Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring. |
 | `actions` | list of [ActionSource](#actionsource) | What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them. |
 | `layout` | list of [LayoutSection](#layoutsection) | How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value, track, list and keyed list in turn). |
+| `creation` | list of [LayoutSection](#layoutsection) | The steps that build a new character of this kind, as Creation gives them for a system with no sheet kinds. Empty: this kind has no guided creation. |
 
 ## ValueDefinition
 
@@ -1652,6 +1654,7 @@ A section of a sheet's layout: a tab of its own, or with Aside a column shown be
 | `section` | text (a number is text too) | The section's name, also its key (`Actions`, `attributes`). |
 | `label` | text (a number is text too) | What the tab says; none is the host's word for a section it knows, else Section. |
 | `icon` | text (a number is text too) | A Lucide icon name for the tab. |
+| `hint` | text (a number is text too) | For a step of `creation`: a sentence under the step's title saying what is chosen in it. A layout's tab shows none. |
 | `aside` | true or false | Shown beside every tab rather than as a tab. |
 | `widgets` | list of [LayoutWidget](#layoutwidget) | The section's widgets, top to bottom; a section needs at least one. |
 
@@ -1662,9 +1665,9 @@ One widget in a section. Generic widgets: `values` (Keys), `track` (Key, which m
 | Key | Type | What it is |
 |---|---|---|
 | `widget` | text (a number is text too) | Required: the widget's name: a generic widget (listed with this type), a widget the host builds in, or one of the system's own `widgets`. |
-| `key` | text (a number is text too) | The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. |
-| `keys` | list of text (a number is text too) | The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). |
-| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. |
+| `key` | text (a number is text too) | The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. For `entry` and `entry-text`, the reference field whose entry is picked or quoted. |
+| `keys` | list of text (a number is text too) | The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). They narrow three built-in widgets: `fields` to these actor fields, `picks` to these lists, and `choices` to what the entries in these reference fields leave to the player (none: every choice no other step asks for). |
+| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes. |
 | `groupBy` | text (a number is text too) | For `list` and `table`: the property rows are grouped under headings by (`group`). None: no headings. |
 | `roll` | text (a number is text too) | For `roll`: the key of the roll in `rolls` its button makes. |
 | `target` | text (a number is text too) | For `modifiers`: the target whose modifiers it lists, each with whether it counted. |
