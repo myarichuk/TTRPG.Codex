@@ -40,6 +40,10 @@ public sealed class SystemScripts
     public const int MaxRecursion = 64;
     public const uint MaxArraySize = 10_000;
 
+    /// <summary>The limit on one match of a regular expression. A match is one statement, so <see cref="Timeout"/>, looked at between statements, does
+    /// not stop one that backtracks for ever.</summary>
+    public static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(100);
+
     /// <summary>How much plain data a script may return: values, entries and elements counted together.</summary>
     public const int MaxResultSize = 10_000;
 
@@ -65,7 +69,10 @@ public sealed class SystemScripts
         {
             try
             {
-                _prepared[file] = Engine.PrepareModule(source, file);
+                // Jint compiles a literal as it prepares the module, before there is an engine whose limit it could read.
+                var prepared = Engine.PrepareModule(source, file, new ModulePreparationOptions { ParsingOptions = new ModuleParsingOptions { RegexTimeout = RegexTimeout } });
+                LimitConstructedRegex(prepared.ParserOptions);
+                _prepared[file] = prepared;
             }
             catch (Exception ex)
             {
@@ -75,6 +82,21 @@ public sealed class SystemScripts
             }
         }
     }
+
+    /// <summary>
+    /// Sets the limit of the expressions a script makes as it runs (<c>new RegExp(...)</c>, <c>text.match('...')</c>, <c>split</c>). Jint 4.17 gives those
+    /// neither the engine's limit nor the module's, but the parser's own <see cref="Acornima.ParserOptions.RegexTimeout"/>, which it leaves at 5 seconds and
+    /// offers no way to set: hence the reflection. The options are this module's or engine's own copy. SystemScriptsRegexTests fails if a later Jint moves them.
+    /// </summary>
+    private static void LimitConstructedRegex(Acornima.ParserOptions? options)
+    {
+        if (options != null) ParserRegexTimeout?.SetValue(options, RegexTimeout);
+    }
+
+    private static readonly System.Reflection.PropertyInfo? ParserRegexTimeout = typeof(Acornima.ParserOptions).GetProperty("RegexTimeout");
+
+    /// <summary>The parser an engine takes its options from while a function is called from outside any module, as <see cref="Call"/> does.</summary>
+    private static readonly System.Reflection.FieldInfo? EngineParser = typeof(Engine).GetField("_defaultParser", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
 
     /// <summary>The script files a system names, from <c>functions</c> and <c>events</c>.</summary>
     public static IReadOnlyList<string> FilesNamed(SystemDefinition system) =>
@@ -355,8 +377,9 @@ public sealed class SystemScripts
                 options.LimitMemory(MaxMemoryBytes);
                 options.LimitRecursion(MaxRecursion);
                 options.Constraints.MaxArraySize = MaxArraySize;
-                options.Constraints.RegexTimeout = TimeSpan.FromMilliseconds(100);
+                options.Constraints.RegexTimeout = RegexTimeout;
             });
+            LimitConstructedRegex((EngineParser?.GetValue(Engine) as Acornima.Parser)?.Options);
             Engine.Execute("""
                 Object.defineProperty(Math, "random", { value: function () { throw new Error("Math.random is not for rules: return a roll intent, or roll with ctx.d(sides)"); } });
                 """);
@@ -385,6 +408,7 @@ public sealed class SystemScripts
 
     private static string Describe(Exception ex) => ex switch
     {
+        System.Text.RegularExpressions.RegexMatchTimeoutException => $"a regular expression ran longer than {RegexTimeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)} ms",
         TimeoutException => $"it ran longer than {Timeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)} ms",
         Jint.Runtime.StatementsCountOverflowException => $"it ran more than {MaxStatements} statements",
         Jint.Runtime.MemoryLimitExceededException => $"it used more than {MaxMemoryBytes / (1024 * 1024)} MB",
