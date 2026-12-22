@@ -5,7 +5,7 @@
     "description": "One GM, any number of players, one browser tab each: a live table with initiative and hit points, campaign prep, a rules Library with homebrew, and optional AI on your own key. Free for personal and noncommercial use. English, Russian and Hebrew."
   },
   "nav": {
-    "home": "Home", "install": "Install", "guide": "Guide", "systems": "Make a system", "github": "GitHub",
+    "home": "Home", "install": "Install", "guide": "Guide", "systems": "Game systems", "make-a-system": "Make a system", "github": "GitHub",
     "skip": "Skip to main content", "label": "Main", "language": "Language",
     "theme": "Switch between dark and parchment theme", "menu": "Menu"
   },
@@ -151,8 +151,8 @@
       },
       {
         "title": "Built to take other systems",
-        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the Forged in the Dark SRD system, is one short file and a few entry files. Rules that need real logic can be a small sandboxed script, or a compiled plugin. Other systems are released beside the app and installed from it. Four Degrees is one: an ORC-licensed four-degrees d20 system with a player book and a monster book of 410 creatures.",
-        "link": { "href": "https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md", "label": "Read the content pack format" }
+        "text": "A game system is data, not code: a YAML file for attributes, resources, sheet fields, content types and conditions, plus packs of entries. A small system, like the Forged in the Dark SRD system, is one short file and a few entry files. Rules that need real logic can be a small sandboxed script, or a compiled plugin. Other systems are released beside the app: install one from inside it, or download it from this site.",
+        "link": { "href": "systems/", "label": "See the game systems" }
       },
       {
         "title": "Free for personal and noncommercial use",
@@ -160,6 +160,74 @@
         "link": { "href": "https://github.com/myarichuk/TTRPG.Codex/blob/main/LEGAL.md", "label": "Read the legal notices" }
       }
     ]
+  },
+  "gameSystems": {
+    "title": "Game systems",
+    "lead": "One system comes with the app. The others are small, free downloads you add when you want them.",
+    "description": "The game systems you can play in TTRPG.Codex: the Fifth Edition SRD that comes with the app, and free add-on systems you can install from the app or download here.",
+    "listTitle": "Pick a system",
+    "included": "Included with the app",
+    "download": "Download",
+    "version": "Version",
+    "license": "Licence",
+    "languages": "Sheet and labels in",
+    "contents": "In the Library",
+    "credits": "Credits",
+    "languageNames": {
+      "en": "English",
+      "ru": "Russian",
+      "he": "Hebrew"
+    },
+    "contentTypes": {
+      "class": "Classes",
+      "ancestry": "Ancestries",
+      "lineage": "Lineages",
+      "heritage": "Heritages",
+      "background": "Backgrounds",
+      "talent": "Talents",
+      "feat": "Feats",
+      "spell": "Spells",
+      "creature": "Creatures",
+      "magic-item": "Magic items",
+      "special-ability": "Special abilities",
+      "crew-ability": "Crew abilities",
+      "crew-upgrade": "Crew upgrades"
+    },
+    "builtIn": {
+      "name": "Fifth Edition SRD (5.2.1)",
+      "text": "The familiar d20 fantasy game: twelve classes, nine species, 339 spells and 340 creatures. Nothing to install."
+    },
+    "about": {
+      "fitd-srd": "Daring scoundrels and the crew they run. Roll a handful of six-sided dice and read the highest, push your luck with stress, and grow the crew's name and trouble along the way. Rules only: bring your own setting.",
+      "four-degrees": "A tactical d20 fantasy game where every roll has four results, from critical failure to critical success. It has classes, feats and spells for building characters in detail, and a full book of monsters. The entries are in English."
+    },
+    "install": {
+      "title": "How to add a system",
+      "app": {
+        "title": "From the app (easiest)",
+        "steps": [
+          "Sign in as the server administrator and open “{{ui:Page.Systems.GetLink}}”. The link is on the “{{ui:Page.About.Title}}” page.",
+          "Press “{{ui:Page.Systems.Install}}” beside the system you want.",
+          "Check what it adds, then press “{{ui:Page.About.InstallConfirm}}”."
+        ],
+        "open": "Open that page in the app",
+        "openNote": "Works if TTRPG.Codex is running on this computer."
+      },
+      "file": {
+        "title": "From a file",
+        "steps": [
+          "Download a system above. Leave it zipped: the app takes the zip file as it is.",
+          "If your browser unpacked it by itself, download it again in another browser.",
+          "In the app, open “{{ui:Page.Systems.GetLink}}” and choose the file under “{{ui:Page.Systems.FileHeading}}”."
+        ]
+      },
+      "note": "Adding a system never changes your campaigns. You choose the system when you create a campaign."
+    },
+    "make": {
+      "title": "Is yours missing?",
+      "text": "A game system is a folder of plain text files, and you can write one without programming.",
+      "link": "Make your own system"
+    }
   },
   "download": {
     "eyebrow": "Download",

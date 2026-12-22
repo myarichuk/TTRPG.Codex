@@ -448,7 +448,8 @@ from *Get more game systems* (or from About with a downloaded file), so withdraw
 **Get more game systems.** The release also carries `systems.json`, the catalog of those archives (`pack-systems.sh` writes
 it with `Codex.SystemCheck --pack <zip> --catalog-entry <entry.json>` and `--catalog <systems.json> <entry.json>...`; with no
 separate systems it is an empty list). Each entry has `id`, `name`, `version`, `description`, `license`, `compatibility`,
-`scripts`, `file`, `size` and `sha256`. The page `/systems/get` (same rights as the install panel; linked from About and the
+`scripts`, `file`, `size` and `sha256`, and when known `licenseUrl`, `attribution`, `languages` (of the system's labels) and
+`contents` (entries by type). The website's game systems page is built from the same file. The page `/systems/get` (same rights as the install panel; linked from About and the
 new-campaign dialog) reads it and offers each system as Install, Update (the installed one is older), Installed, or Bundled
 with the app (the server has it from `content/`, so it is not the app's to change).
 
