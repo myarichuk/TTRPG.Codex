@@ -18,7 +18,7 @@ internal static class AfterDamageEvents
     /// <c>before</c> is the pool before the blow, <c>after</c> and <c>max</c> are read now. <paramref name="save"/> is the outcome key
     /// of the creature's own save when the damage came from one.</summary>
     public static TableEvents.Outcome? Damaged(CampaignRuntime runtime, string actorId, string pool, int before, int amount, int dealt, int absorbed,
-        bool critical, string? save, string source, string? damageType, bool wentDown, bool died, bool nonlethal = false)
+        bool critical, string? save, string source, string? damageType, bool wentDown, bool died, bool nonlethal = false, string? location = null)
     {
         if (dealt <= 0 || !TableEvents.Handles(runtime, "damaged")) return null;
         var fields = new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -40,6 +40,7 @@ internal static class AfterDamageEvents
         fields["player"] = runtime.GetActorDocument(actorId)?.Kind == ActorKind.PlayerCharacter;
         if (!string.IsNullOrWhiteSpace(save)) fields["save"] = save;
         if (!string.IsNullOrWhiteSpace(damageType)) fields["damageType"] = damageType;
+        if (location != null) fields["location"] = location;
         return TableEvents.Raise(runtime, actorId, new SheetEvent("damaged", fields));
     }
 

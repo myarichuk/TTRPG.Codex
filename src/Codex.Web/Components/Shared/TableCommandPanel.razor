@@ -41,6 +41,20 @@
                 </select>
             </div>
         }
+        @if (Definition?.DamageLocations is { Count: > 0 } locations)
+        {
+            <div>
+                <label for="dmg-location-@ActorId" class="field-label">@L["Combat.HitLocation"]</label>
+                <select id="dmg-location-@ActorId" class="field-select field-sm" data-testid="damage-location-select"
+                        value="@(Definition.DamageLocationOf(damageLocation))"
+                        @onchange="e => damageLocation = e.Value?.ToString()">
+                    @foreach (var place in locations)
+                    {
+                        <option value="@place.Key">@(string.IsNullOrWhiteSpace(place.Label) ? place.Key : place.Label)</option>
+                    }
+                </select>
+            </div>
+        }
         <div class="field-check pb-1">
             <input type="checkbox" class="field-box" id="crit-@ActorId" data-testid="critical-input"
                    checked="@critical"
@@ -327,6 +341,8 @@
     // What is typed in the panel. It belongs to this creature's panel and goes when the panel closes.
     private int damage;
     private string damageType = string.Empty;
+    // Where the next blow lands, by key (null: the system's first location). Spent with the blow, as the critical tick is.
+    private string? damageLocation;
     private bool critical;
     private bool nonlethal;
     private string? nonlethalSeen;
@@ -563,7 +579,9 @@
         var wasNonlethal = nonlethal && Vitals?.Nonlethal != null;
         critical = false;
         nonlethal = false;
-        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal);
+        var location = Definition?.DamageLocationOf(damageLocation);
+        damageLocation = null;
+        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal, Location: location);
         await Send(hit);
         if (hit.ConcentrationDc is { } dc)
         {

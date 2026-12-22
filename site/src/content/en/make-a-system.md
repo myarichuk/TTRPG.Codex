@@ -294,6 +294,18 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## Say where a blow lands {#hit-locations}
+
+If armor or wounds in your game depend on where a blow lands, list the places in `system.yaml`:
+
+```yaml
+damageLocations:
+  - { key: torso, label: Torso }
+  - { key: head, label: Head }
+```
+
+The damage box at the table then has a [[ui:Combat.HitLocation]] list. The first place is the one used when nobody chooses. Your `damage` or `damaged` handler reads the choice as `ev.location`, so a head hit can wear down only the head armor. A system that lists no places never asks.
+
 ## The pack's manifest {#manifest}
 
 Every pack has a `manifest.yaml` that says which system it is for:

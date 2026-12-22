@@ -302,6 +302,11 @@ public static class SystemDefinitionLoader
             yield return error;
         }
 
+        foreach (var error in ValidateDamageLocations(definition))
+        {
+            yield return error;
+        }
+
         foreach (var error in ValidateRerolls(definition))
         {
             yield return error;
@@ -1236,6 +1241,17 @@ public static class SystemDefinitionLoader
             {
                 yield return $"moment '{moment.Key}': onSet '{moment.OnSet}' is not an input value of any sheet kind.";
             }
+        }
+    }
+
+    /// <summary>The problems with the system's <c>damageLocations</c>: a location with no key, or two with one key.</summary>
+    private static IEnumerable<string> ValidateDamageLocations(SystemDefinition definition)
+    {
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var location in definition.DamageLocations)
+        {
+            if (string.IsNullOrWhiteSpace(location.Key)) yield return "every damage location needs a key.";
+            else if (!keys.Add(location.Key)) yield return $"damage location '{location.Key}' is defined twice.";
         }
     }
 

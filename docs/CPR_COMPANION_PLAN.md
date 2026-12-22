@@ -1,6 +1,6 @@
 # A companion system for use with Cyberpunk RED: licence, gaps and order of work
 
-Written 2026-12-22 against `main` at `71a616f`. Nothing here is built yet. A GM has asked for this system, so it comes before the
+Written 2026-12-22 against `main` at `71a616f`. Nothing here is built yet, except G1. A GM has asked for this system, so it comes before the
 other candidates (Draw Steel, Starforged, Cairn, Basic Roleplaying).
 
 **This is not an import.** The game has no open licence. What we may ship is a sheet that does the arithmetic, with short summaries and
@@ -57,7 +57,7 @@ Read from the code on `main`. Each fix is general and names no game.
 
 | Gap | Evidence | Fix |
 |---|---|---|
-| **G1. The table never says where a hit landed.** | `ApplyDamageCommand.Apply` raises `damage` with amount, critical, source, damage type and nonlethal. The fixture's handler reads `ev.location`, which only its spec supplies | A system declares hit locations, the table's damage input offers them, and the event carries the choice. A system that declares none sees no change |
+| **G1. The table never says where a hit landed.** | `ApplyDamageCommand.Apply` raises `damage` with amount, critical, source, damage type and nonlethal. The fixture's handler reads `ev.location`, which only its spec supplies | **Built:** `damageLocations` in `system.yaml`. The table's damage input offers them, and `damage` and `damaged` carry the choice as `ev.location`. A system that declares none sees no change |
 | **G2. Spending improvement points does nothing in the app.** | The fixture declares `events: advance`, but nothing in `src/` raises that event | A "raise" button on a keyed list's row that raises `advance`. Until then points and levels are edited by hand |
 | **G3. Luck added before the roll** | `then` intents can spend a track after a roll; not tried with an amount the roller types | Prove it in the spec first. Build only if it fails |
 
