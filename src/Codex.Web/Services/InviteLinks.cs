@@ -11,6 +11,11 @@ public static class InviteLinks
         return $"{root.TrimEnd('/')}/campaigns/join/{inviteCode}";
     }
 
+    /// <summary>The one-time link that sets an account's new password (docs/SERVER_ACCESS_AND_VAULT.md 17), at the same address as
+    /// <see cref="Build"/>.</summary>
+    public static string BuildPasswordReset(string baseUri, string? publicUrl, string userId, string code) =>
+        $"{(string.IsNullOrWhiteSpace(publicUrl) ? baseUri : publicUrl).TrimEnd('/')}/reset-password?user={Uri.EscapeDataString(userId)}&code={code}";
+
     /// <summary>The second link, for players who reach the host another way (<c>Codex:RemoteUrl</c>, the
     /// Tailscale address), or <c>null</c> when there is only one way in.</summary>
     public static string? BuildRemote(string? remoteUrl, string inviteCode) =>

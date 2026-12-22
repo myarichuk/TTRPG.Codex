@@ -356,4 +356,11 @@
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>Ваша учётная запись удалена.</value></data>
   <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Книга</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>Проблемы</value></data>
+  <data name="Page.Login.Forgot" xml:space="preserve"><value>Забыли пароль? Попросите у администратора сервера ссылку для сброса.</value></data>
+  <data name="Page.Login.PasswordReset" xml:space="preserve"><value>Новый пароль задан. Войдите с ним.</value></data>
+  <data name="Page.Reset.Title" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="Page.Reset.NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="Page.Reset.Save" xml:space="preserve"><value>Сохранить пароль</value></data>
+  <data name="Page.Reset.Invalid" xml:space="preserve"><value>Эта ссылка для сброса не работает: она уже использована, заменена новой или устарела. Попросите у администратора сервера другую.</value></data>
+  <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Забыли пароль? Если сервер запускаете вы, нажмите «Сбросить пароль» в его лаунчере. Иначе попросите у администратора ссылку для сброса.</value></data>
 </root>

@@ -64,6 +64,9 @@ internal sealed class LauncherViewModel
 
     public IReadOnlyList<LauncherLink> Links => Settings.Links(LanAddress.Best(), LanAddress.Tailnet(), InternetUrl);
 
+    /// <summary>The address players reach the server at, or null while only this computer can.</summary>
+    public string? PlayersUrl => InternetUrl ?? Settings.PlayerUrl(LanAddress.Best(), LanAddress.Tailnet());
+
     // ---- Open to the internet (Tailscale Funnel) ----
 
     private FunnelSession? funnel;

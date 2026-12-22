@@ -63,4 +63,10 @@
   <data name="Vault.Delete.LastAdmin" xml:space="preserve"><value>Вы единственный администратор сервера. Сначала назначьте администратором кого-то ещё. Ничего не удалено.</value></data>
   <data name="Vault.Delete.LastAdminFirst" xml:space="preserve"><value>Вы единственный администратор сервера, поэтому учётная запись остаётся. Сначала назначьте администратором кого-то ещё на странице администратора.</value></data>
   <data name="Vault.Delete.Meanwhile" xml:space="preserve"><value>Пока удалялась учётная запись, появилась ваша кампания, поэтому учётная запись остаётся. Передайте эту кампанию и удалите снова.</value></data>
+  <data name="Vault.Password.Open" xml:space="preserve"><value>Сменить пароль</value></data>
+  <data name="Vault.Password.Body" xml:space="preserve"><value>Во всех остальных браузерах и на других устройствах будет выполнен выход из вашей учётной записи. Здесь вы останетесь.</value></data>
+  <data name="Vault.Password.Current" xml:space="preserve"><value>Текущий пароль</value></data>
+  <data name="Vault.Password.Changed" xml:space="preserve"><value>Пароль изменён.</value></data>
+  <data name="Vault.Password.Wrong" xml:space="preserve"><value>Это не ваш текущий пароль. Ничего не изменено.</value></data>
+  <data name="Vault.Password.None" xml:space="preserve"><value>У вашей учётной записи нет пароля: вы входите через другой сервис, пароль меняется там. Чтобы входить и по паролю, попросите у администратора сервера ссылку для сброса.</value></data>
 </root>

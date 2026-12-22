@@ -14,6 +14,9 @@ public static class ServerAccess
     /// <summary>On the principal of an account that waits for approval; absent on every other.</summary>
     public const string StatusClaim = "codex:status";
 
+    /// <summary>The account's <see cref="UserDocument.SignInStamp"/> at sign-in; absent while it has none.</summary>
+    public const string StampClaim = "codex:stamp";
+
     /// <summary>The fallback authorization policy's name for "signed in and approved"; <see cref="SignedIn"/> lets a waiting account in too.</summary>
     public const string SignedIn = "codex:signed-in";
 
@@ -45,6 +48,9 @@ public static class ServerAccess
             || user.Roles.Contains(UserRoles.ServerAdmin));
 
     public static bool IsWaiting(ClaimsPrincipal? user) => user?.HasClaim(StatusClaim, nameof(AccountStatus.Pending)) == true;
+
+    /// <summary>Whether the principal signed in before the account's password was reset, so its session is over.</summary>
+    public static bool IsStale(ClaimsPrincipal principal, UserDocument user) => principal.FindFirst(StampClaim)?.Value != user.SignInStamp;
 
     /// <summary>Whether the principal still says what the stored account says: the same status and roles.</summary>
     public static bool Matches(ClaimsPrincipal principal, UserDocument user)

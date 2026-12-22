@@ -22,6 +22,7 @@ public static class UserPrincipal
 
         claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
         if (user.Status == AccountStatus.Pending) claims.Add(new Claim(ServerAccess.StatusClaim, nameof(AccountStatus.Pending)));
+        if (user.SignInStamp is { } stamp) claims.Add(new Claim(ServerAccess.StampClaim, stamp));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
 }

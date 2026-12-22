@@ -63,6 +63,11 @@ public sealed class AiProviderService(
     private static bool IsAdmin(UserDocument? user) => user?.Roles.Contains(ExposurePolicy.ServerAdminRole) == true;
 
     private readonly IDataProtector _protector = dataProtection.CreateProtector("Codex.AiProviderKeys.v1");
+    public const string ImageClient = "ai-images";
+
+    /// <summary>The client pictures are drawn with. It logs no requests: each line would name the address, and some services take the key in it.</summary>
+    public static IHttpClientBuilder AddImageClient(IServiceCollection services) => services.AddHttpClient(ImageClient).RemoveAllLoggers();
+
     private readonly Lazy<IChatClient?> _serverClient = new(() => AIClientFactory.CreateClient(serverConfig));
 
     // One client per provider setup, kept for the life of the server: a client learns things about its model (that it refuses a
@@ -394,7 +399,7 @@ public sealed class AiProviderService(
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
-        var http = config.Http ?? httpClients.CreateClient("ai-images");
+        var http = config.Http ?? httpClients.CreateClient(ImageClient);
         if (config.Http == null) http.Timeout = TimeSpan.FromMinutes(2);
         return await AiImageGenerator.GenerateAsync(config, prompt, shape, http, timeout.Token);
     }

@@ -298,6 +298,7 @@ builder.Services.AddSingleton<PreparedEncounterService>();
 
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
+AiProviderService.AddImageClient(builder.Services);
 // The list of released systems: redirects are followed by SystemCatalog itself, and only to the hosts a release is served from.
 builder.Services.AddHttpClient(SystemCatalog.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
@@ -329,14 +330,26 @@ app.Lifetime.ApplicationStarted.Register(() =>
 });
 
 // The tray launcher keeps this process's stdin open and closes it to ask for a clean stop (there is
-// no portable signal for that on Windows). It also stops the server if the launcher itself dies.
+// no portable signal for that on Windows); a line on it is a request (LauncherCommands). It also stops the server if the launcher itself dies.
 if (app.Configuration.GetValue<bool>("Codex:StopOnStdinClose"))
 {
     _ = Task.Run(async () =>
     {
         try
         {
-            while (await Console.In.ReadLineAsync() != null) { }
+            while (await Console.In.ReadLineAsync() is { } line)
+            {
+                try
+                {
+                    var answer = await Codex.Web.LauncherCommands.AnswerAsync(line, app.Services.GetRequiredService<IUserRepository>(), app.Configuration);
+                    if (answer != null) Console.Out.WriteLine(answer);
+                }
+                catch (Exception ex)
+                {
+                    // Reading must go on whatever a request does: the end of stdin is what stops the server.
+                    logger.LogError(ex, "The launcher's request failed.");
+                }
+            }
         }
         catch (IOException)
         {
@@ -455,6 +468,31 @@ app.MapRazorComponents<Codex.Web.Components.App>().AddInteractiveServerRenderMod
 if (await app.Services.GetRequiredService<IServerSettingsStore>().MoveExistingServerAsync())
 {
     app.Logger.LogInformation("Existing accounts kept approved; campaign owners are Game Masters; sign-up now needs approval.");
+}
+
+// A forgotten password with no admin able to sign in (docs/SERVER_ACCESS_AND_VAULT.md 17): whoever can start the server with
+// Codex:ResetPassword=<name> gets a one-time link in its log. Never a page that trusts "this computer": a proxy on it, or a web site
+// open in its browser, can look the same.
+if (app.Configuration["Codex:ResetPassword"] is { } resetName && !string.IsNullOrWhiteSpace(resetName))
+{
+    var users = app.Services.GetRequiredService<IUserRepository>();
+    if (await users.GetUserByUsernameAsync(resetName.Trim()) is { } forgetful
+        && await PasswordResets.IssueAsync(users, forgetful.Id, DateTime.UtcNow) is { } resetCode)
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            // A wildcard address is no link; this computer reaches those as localhost.
+            var address = app.Urls.FirstOrDefault() is { } url ? BindingAddress.Parse(url) : null;
+            var host = address == null ? "http://localhost"
+                : $"{address.Scheme}://{(address.Host is "*" or "+" or "0.0.0.0" or "[::]" ? "localhost" : address.Host)}:{address.Port}";
+            app.Logger.LogWarning("Set a new password for {Username} here, once, within {Hours} hours: {Link}", forgetful.Username,
+                PasswordResets.Lifetime.TotalHours, InviteLinks.BuildPasswordReset(host, null, forgetful.Id, resetCode));
+        });
+    }
+    else
+    {
+        app.Logger.LogWarning("Codex:ResetPassword names {Username}, but there is no such account.", resetName);
+    }
 }
 
 // Daily RavenDB backup into the data dir, beside the server's own JSON backups (BackupService). Best-effort: a backup that
