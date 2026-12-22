@@ -1,0 +1,18 @@
+id: expeditious-retreat
+type: spell
+name: Expeditious Retreat
+description: This spell allows you to move at an incredible pace. When you first cast this spell, and then as a bonus action on each of your turns until the spell ends, you can take the Dash action.
+properties:
+  level: 1
+  school: Transmutation
+  sources:
+  - Arcane
+  - Primordial
+  ritual: false
+  castingTime: 1 bonus action
+  range: Self
+  components:
+  - V
+  - S
+  duration: Concentration, up to 1 minute
+  concentration: true

@@ -1,0 +1,19 @@
+id: weapon-discipline
+type: talent
+name: Weapon Discipline
+description: >-
+  You seek perfection with a single weapon. Choose a simple or martial weapon (such as spear, heavy crossbow, or greataxe) you are proficient with. While wielding that weapon, you gain these benefits:
+
+
+  - You gain a +1 bonus to attack and damage rolls made with your chosen weapon.
+
+  - When you score a critical hit with your chosen weapon, you can roll one additional weapon damage die for damage.
+
+  - When you reduce a creature to 0 HP with your chosen weapon, you gain temporary hit points equal to your PB. These temporary hit points last for 1 minute or until expended.
+
+
+  You can select this talent multiple times, selecting a different weapon each time.
+properties:
+  category: martial
+  prerequisites: Proficiency with at Least One Martial Weapon
+  repeatable: true

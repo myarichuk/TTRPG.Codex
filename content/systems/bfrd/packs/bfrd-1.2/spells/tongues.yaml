@@ -1,0 +1,20 @@
+id: tongues
+type: spell
+name: Tongues
+description: This spell grants the creature you touch the ability to understand any spoken language it hears. Moreover, when the target speaks, any creature that knows at least one language and can hear the target understands what it says.
+properties:
+  level: 3
+  school: Divination
+  sources:
+  - Arcane
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: a small clay model of a ziggurat
+  duration: 1 hour
+  concentration: false

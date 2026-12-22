@@ -1,0 +1,14 @@
+id: aware
+type: talent
+name: Aware
+description: >-
+  You have exceptional situational awareness. When you select this talent, you gain these benefits:
+
+
+  - When you roll for initiative, treat any d20 roll of 9 or lower as though you rolled a 10.
+
+  - As long as you are conscious, you can’t be affected by the surprised condition.
+
+  - Hidden targets don’t have advantage on attack rolls made against you.
+properties:
+  category: technical

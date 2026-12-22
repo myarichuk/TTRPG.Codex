@@ -1,0 +1,21 @@
+id: see-invisibility
+type: spell
+name: See Invisibility
+description: For the duration, you see invisible creatures and objects as if they were visible, and you can see into the Ethereal Plane. Ethereal creatures and objects appear ghostly and translucent.
+properties:
+  level: 2
+  school: Divination
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Self
+  components:
+  - V
+  - S
+  - M
+  material: a pinch of talc and a small sprinkling of powdered silver
+  duration: 1 hour
+  concentration: false

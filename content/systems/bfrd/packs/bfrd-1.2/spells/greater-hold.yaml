@@ -1,0 +1,27 @@
+id: greater-hold
+type: spell
+name: Greater Hold
+description: >-
+  Choose any creature that you can see within range. The target must succeed on a WIS save or be paralyzed for the duration. At the end of each of its turns, an affected target can repeat the WIS save, ending the effect on itself on a success. This spell has no effect on Undead.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 6th circle or higher, you can target one additional creature for each slot above 5th. The creatures must be within 30 feet of each other when you target them.
+properties:
+  level: 5
+  school: Enchantment
+  sources:
+  - Arcane
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: 90 feet
+  components:
+  - V
+  - S
+  - M
+  material: a small, straight piece of iron
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    save: wis

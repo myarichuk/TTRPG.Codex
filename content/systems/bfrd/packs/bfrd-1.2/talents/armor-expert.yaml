@@ -1,0 +1,13 @@
+id: armor-expert
+type: talent
+name: Armor Expert
+description: >-
+  Your experience with armor allows you to weather mighty onslaughts. While you are wearing medium or heavy armor with which you are proficient, you gain these benefits:
+
+
+  - Your AC increases by 1.
+
+  - You have advantage on saves to avoid being pulled, shoved, or knocked prone.
+properties:
+  category: martial
+  prerequisites: STR 13 or Higher

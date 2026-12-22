@@ -1,0 +1,30 @@
+id: shocking-grasp
+type: spell
+name: Shocking Grasp
+description: >-
+  Lightning springs from your hand to deliver a shock to a creature you touch. Make a melee spell attack against the target. You have advantage on the attack roll if the target is wearing metal armor or armor that lacks the Natural Materials property. On a hit, the target takes 1d8 lightning damage, and it can’t take reactions until the start of its next turn.
+
+
+  The spell’s damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8).
+properties:
+  level: 0
+  school: Evocation
+  sources:
+  - Arcane
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false
+  use:
+    attack: melee
+    damage: 1d8
+    damageType: Lightning
+    atLevels:
+      5: 2d8
+      11: 3d8
+      17: 4d8

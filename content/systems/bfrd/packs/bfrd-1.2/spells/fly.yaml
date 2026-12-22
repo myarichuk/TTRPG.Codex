@@ -1,0 +1,24 @@
+id: fly
+type: spell
+name: Fly
+description: >-
+  You touch a willing creature. The target gains a flying speed of 60 feet for the duration. When the spell ends, the target falls if it is still aloft, unless it can stop the fall.
+
+
+  *At Higher Circles*. When you cast this spell using a 4th-circle spell slot or higher, you can target one additional creature for each slot above 3rd.
+properties:
+  level: 3
+  school: Transmutation
+  sources:
+  - Arcane
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: a wing feather from any bird
+  duration: Concentration, up to 10 minutes
+  concentration: true

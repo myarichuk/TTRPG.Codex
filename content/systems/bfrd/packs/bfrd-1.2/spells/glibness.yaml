@@ -1,0 +1,17 @@
+id: glibness
+type: spell
+name: Glibness
+description: Until the spell ends, when you make a CHA ability check or save, you can replace the number you roll with a 15. In addition, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful.
+properties:
+  level: 8
+  school: Transmutation
+  sources:
+  - Arcane
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: Self
+  components:
+  - V
+  duration: Concentration, up to 1 hour
+  concentration: true

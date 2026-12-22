@@ -1,0 +1,32 @@
+id: cone-of-cold
+type: spell
+name: Cone of Cold
+description: >-
+  A blast of cold air erupts from your hands. Each creature in a 60-foot cone must make a CON save. A creature takes 8d8 cold damage on a failed save, or half as much damage on a successful one.
+
+
+  A creature killed by this spell becomes a frozen statue until it thaws.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 6th circle or higher, the damage increases by 1d8 for each circle above 5th.
+properties:
+  level: 5
+  school: Evocation
+  sources:
+  - Arcane
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Self (60-foot cone)
+  components:
+  - V
+  - S
+  - M
+  material: a small crystal or glass cone
+  duration: Instantaneous
+  concentration: false
+  use:
+    save: con
+    damage: 8d8
+    damageType: Cold
+    perSlot: 1d8

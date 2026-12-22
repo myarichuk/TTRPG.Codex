@@ -17,6 +17,12 @@ public sealed class ImportOptions
           --source    the Forged in the Dark SRD Markdown file, or a directory holding it
           --out       pack directory to write (replaced if it exists)
           --download  fetch the Markdown from the pinned commit into --source first
+
+          bfrd --source <pdf or dir> --out <dir> [--download]
+
+          --source    the Black Flag Reference Document 1.2 (PDF), or a directory holding it
+          --out       pack directory to write (replaced if it exists)
+          --download  fetch the PDF from the publisher into --source first
         """;
 
     public string Command { get; private init; } = string.Empty;
@@ -27,7 +33,7 @@ public sealed class ImportOptions
 
     public static ImportOptions? Parse(string[] args)
     {
-        if (args.Length == 0 || args[0] is not ("srd5e" or "fitd"))
+        if (args.Length == 0 || args[0] is not ("srd5e" or "fitd" or "bfrd"))
         {
             return null;
         }
@@ -57,7 +63,7 @@ public sealed class ImportOptions
             }
         }
 
-        if (source == null || output == null || edition is not ("2024" or "2014") || (args[0] == "fitd" && editionGiven))
+        if (source == null || output == null || edition is not ("2024" or "2014") || (args[0] != "srd5e" && editionGiven))
         {
             return null;
         }

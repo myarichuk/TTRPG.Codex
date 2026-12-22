@@ -1,4 +1,5 @@
 using Codex.ContentImport;
+using Codex.ContentImport.Bfrd;
 
 // Usage:
 //   dotnet run --project tools/Codex.ContentImport -- srd5e --source <dir> --out <pack-dir> [--download] [--edition 2024|2014]
@@ -10,6 +11,10 @@ using Codex.ContentImport;
 //   dotnet run --project tools/Codex.ContentImport -- fitd --source <srd.md or dir> --out <pack-dir> [--download]
 //
 // fitd converts the Forged in the Dark SRD (Markdown transcription, pinned commit) the same way.
+//
+//   dotnet run --project tools/Codex.ContentImport -- bfrd --source <pdf or dir> --out <pack-dir> [--download]
+//
+// bfrd converts the Black Flag Reference Document, from the publisher's PDF (pinned by its hash).
 //
 // The tool only transforms. Licensing is handled by the manifest it writes: the verbatim SRD 5.2.1
 // attribution statement (CC-BY-4.0), a modification notice, and the 5e-bits MIT notice for the JSON
@@ -38,6 +43,15 @@ try
         }
 
         result = await new FitdSrdImporter(FitdSrdSource.FindFile(options.Source)).ImportAsync(options.Out, Console.Out);
+    }
+    else if (options.Command == "bfrd")
+    {
+        if (options.Download)
+        {
+            await BfrdSource.DownloadAsync(options.Source, Console.Out);
+        }
+
+        result = await new BfrdImporter(BfrdSource.Read(options.Source)).ImportAsync(options.Out);
     }
     else
     {

@@ -69,6 +69,12 @@
 
     private static readonly string[] SectionKeys = { "traits", "actions", "bonusActions", "reactions", "legendaryActions" };
 
+    private static readonly string[] FactKeys = { "savingThrows", "skills", "damageVulnerabilities", "damageResistances", "damageImmunities", "conditionImmunities", "senses", "languages" };
+
+    /// <summary>The fields with a place of their own on the card.</summary>
+    private static readonly HashSet<string> ShownElsewhere = new(
+        [.. SectionKeys, .. FactKeys, "size", "creatureType", "alignment", "armorClass", "hitPoints", "hitDice", "speed", "strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma", "challengeRating", "xp"], StringComparer.OrdinalIgnoreCase);
+
     private string SectionLabel(string key) => key switch
     {
         "traits" => L["Actor.Card.Traits"],
@@ -110,9 +116,16 @@
     {
         get
         {
-            foreach (var key in new[] { "savingThrows", "skills", "damageVulnerabilities", "damageResistances", "damageImmunities", "conditionImmunities", "senses", "languages" })
+            foreach (var key in FactKeys)
             {
                 if (RefCard.Text(Entry, key) is { } text) yield return (FactLabel(key), text);
+            }
+
+            // Whatever else the system's stat blocks hold, under the system's own labels.
+            foreach (var extra in Definition?.FindType(Entry.Type)?.Fields.Where(f => !ShownElsewhere.Contains(f.Key)) ?? [])
+            {
+                var value = RefCard.Text(Entry, extra.Key) ?? string.Join(", ", RefCard.List(Entry, extra.Key));
+                if (value.Length > 0) yield return (extra.Label, value);
             }
 
             if (RefCard.Text(Entry, "challengeRating") is { } cr)

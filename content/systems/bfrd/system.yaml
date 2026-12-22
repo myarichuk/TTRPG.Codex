@@ -515,8 +515,10 @@ entityTypes:
     fields:
       - { key: size,            label: Size,             type: Text, category: Profile }
       - { key: creatureType,    label: Type,             type: Text, category: Profile }
+      - { key: creatureTags,    label: Tags,             type: TagList, category: Profile, description: "The kinds in parentheses after the type, such as Demon or Shapechanger." }
       - { key: alignment,       label: Alignment,        type: Text, category: Profile }
       - { key: armorClass,      label: Armor Class,      type: Number, category: Defenses }
+      - { key: armorNote,       label: Armor,            type: Text, category: Defenses, description: "Where the Armor Class comes from, such as natural armor." }
       - { key: hitPoints,       label: Hit Points,       type: Number, category: Defenses }
       - { key: hitDice,         label: Hit Dice,         type: Text, category: Defenses }
       - { key: speed,           label: Speed,            type: Text, category: Defenses }
@@ -528,6 +530,8 @@ entityTypes:
       - { key: charisma,        label: Charisma,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
       - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
       - { key: xp,              label: XP,               type: Number, category: Profile }
+      - { key: perception,      label: Perception,       type: Number, category: Senses and skills, description: "The number a check to sneak past the creature has to reach." }
+      - { key: stealth,         label: Stealth,          type: Number, category: Senses and skills, description: "The number a check to notice the creature has to reach when it hides." }
       - { key: senses,          label: Senses,           type: Text, category: Senses and skills }
       - { key: languages,       label: Languages,        type: Text, category: Senses and skills }
       - { key: skills,          label: Skills,           type: Text, category: Senses and skills }

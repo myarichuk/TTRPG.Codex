@@ -1,0 +1,17 @@
+id: misty-step
+type: spell
+name: Misty Step
+description: Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see.
+properties:
+  level: 2
+  school: Conjuration
+  sources:
+  - Arcane
+  - Wyrd
+  ritual: false
+  castingTime: 1 bonus action
+  range: Self
+  components:
+  - V
+  duration: Instantaneous
+  concentration: false
