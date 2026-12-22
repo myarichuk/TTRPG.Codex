@@ -664,7 +664,7 @@ public class YamlContentPackLoader : IContentPackLoader
     /// <c>durability.hitPoints</c> field (not <c>HitPointsProperty</c>, which a hazard type does not set). The rest of the entry rides along in <c>Properties</c>, so its
     /// armor class, <c>initiative</c> and <c>routine</c> are on the sheet.</summary>
     public static ActorDefinition ToActorBlueprint(ContentEntry entry, ContentTypeDefinition type, HazardDefinition hazard, ResourceDefinition? primary = null) =>
-        BuildActor(entry, "hazard", hazard.Durability?.HitPoints ?? "hitPoints", type.AttributeProperties, primary);
+        BuildActor(entry, "hazard", hazard.Durability?.HitPoints ?? "hitPoints", type, primary);
 
     /// <summary>
     /// Projects a creature entry (a monster stat block) onto the <see cref="IActorDefinition"/> shape
@@ -674,9 +674,9 @@ public class YamlContentPackLoader : IContentPackLoader
     /// (<paramref name="primary"/>: "Wounds", say); without one it is the conventional "HP".
     /// </summary>
     public static ActorDefinition ToActorBlueprint(ContentEntry entry, ContentTypeDefinition type, ResourceDefinition? primary = null) =>
-        BuildActor(entry, type.Type, type.HitPointsProperty ?? "hitPoints", type.AttributeProperties, primary);
+        BuildActor(entry, type.Type, type.HitPointsProperty ?? "hitPoints", type, primary);
 
-    private static ActorDefinition BuildActor(ContentEntry entry, string typeTag, string hitPointsProperty, IReadOnlyDictionary<string, string> attributeProperties, ResourceDefinition? primary)
+    private static ActorDefinition BuildActor(ContentEntry entry, string typeTag, string hitPointsProperty, ContentTypeDefinition type, ResourceDefinition? primary)
     {
         var actor = new ActorDefinition
         {
@@ -701,7 +701,7 @@ public class YamlContentPackLoader : IContentPackLoader
             }
         }
 
-        foreach (var (property, attributeKey) in attributeProperties)
+        foreach (var (property, attributeKey) in type.AttributeProperties)
         {
             var value = YamlValues.GetInt(entry.Properties, property);
             if (value.HasValue)
@@ -710,6 +710,7 @@ public class YamlContentPackLoader : IContentPackLoader
             }
         }
 
+        if (type.AttributesAreModifiers) actor.Properties[SheetRuleEngine.PrintedModifiersKey] = true;
         actor.Metadata["entryType"] = typeTag;
         return actor;
     }

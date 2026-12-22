@@ -32,7 +32,7 @@ public class SystemInstallE2ETests : IClassFixture<AppFixture>
     private static async Task UploadAsync(IPage page, FilePayload archive)
     {
         await E2EHelpers.GotoInteractiveAsync(page, "/about");
-        await page.GetByTestId("install-system").Locator("input[type=file]").SetInputFilesAsync(archive);
+        await page.GetByTestId("install-system").Locator("input[type=file]").PickFileAsync(archive);
         await page.GetByTestId("install-plan").WaitForAsync();
     }
 

@@ -77,6 +77,13 @@ public class AttributeDefinition
     /// The one place the rule is worked out: the sheet, the table and the formulas' <c>mod()</c> all come here.</summary>
     public int? ModifierFor(int score) => Modifier switch { HalfMinusFiveRule => HalfMinusFive(score), ValueRule => score, _ => null };
 
+    /// <summary>This attribute as a creature that prints modifiers has it (<see cref="ContentTypeDefinition.AttributesAreModifiers"/>): the same
+    /// key and names on the <see cref="ValueRule"/> scale, with no range, since the attribute's own is for scores.</summary>
+    public AttributeDefinition AsModifier() => IsModifier || Modifier != HalfMinusFiveRule ? this : new AttributeDefinition
+    {
+        Key = Key, Label = Label, Abbreviation = Abbreviation, CanonicalLabel = CanonicalLabel, CanonicalAbbreviation = CanonicalAbbreviation, Default = 0, Modifier = ValueRule
+    };
+
     /// <summary>floor((score - 10) / 2): the d20 family's modifier.</summary>
     public static int HalfMinusFive(int score) => (int)Math.Floor((score - 10) / 2.0);
 }
@@ -174,6 +181,10 @@ public class ContentTypeDefinition
 
     /// <summary>For actor blueprints: property -> attribute key map (e.g. "strength" -> "str").</summary>
     public Dictionary<string, string> AttributeProperties { get; set; } = new();
+
+    /// <summary>For actor blueprints: the properties <see cref="AttributeProperties"/> names hold modifiers ("+5"), not scores, although the
+    /// system's characters have scores. The creature's sheet and card then show the modifier alone. Off: they hold what the attribute holds.</summary>
+    public bool AttributesAreModifiers { get; set; }
 
     /// <summary>True for types a player may pick on their own sheet (class, species, background...).</summary>
     public bool PlayerFacing { get; set; } = true;
@@ -678,35 +689,51 @@ public sealed class MomentDefinition
     public bool IsOffer => string.Equals(Scope, "offer", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>One way to roll again (<c>rerolls:</c>): what it is called, what it costs, and which of the two rolls counts. Names no game: a system says
-/// whether it is a point, a fate token or anything else its sheet tracks.</summary>
-public sealed class SystemRerollDefinition
+/// <summary>One way to spend on a roll already made (<c>rollSpends:</c>): what it is called and what it costs. With <c>add</c> it raises the roll's total and grades it
+/// again; without, the roll is made again. Names no game: a system says whether it is a point, a fate token or anything else its sheet tracks.</summary>
+public sealed class RollSpendDefinition
 {
-    /// <summary>Required, unique: the reroll's name, which a roll log entry keeps as the one that rerolled it.</summary>
+    /// <summary>Required, unique: the spend's name, which the roll log keeps for a roll made again by it.</summary>
     public string Key { get; set; } = string.Empty;
 
-    /// <summary>The reroll's name as the app shows it ("Hero Point reroll"), through the system's own translations; the key when empty.</summary>
+    /// <summary>The spend's name as the app shows it ("Hero Point reroll"), through the system's own translations; the key when empty.</summary>
     public string Label { get; set; } = string.Empty;
 
     /// <summary>What the actor pays. Required.</summary>
-    public RerollSpend? Spend { get; set; }
+    public RollSpendCost? Spend { get; set; }
 
-    /// <summary><c>new</c> (the default): the second roll stands, whatever it comes to. <c>higher</c>: the higher total of the two stands.</summary>
+    /// <summary><c>spent</c>: each point paid adds 1 to the roll's total. The natural die stays as it fell, so adding never makes a critical hit of a roll whose outcomes
+    /// read <c>natural</c>. Empty: the roll is made again instead.</summary>
+    public string? Add { get; set; }
+
+    /// <summary>For a roll made again: <c>new</c> (the default), the second roll stands, whatever it comes to; <c>higher</c>, the higher total of the two stands.</summary>
     public string Keep { get; set; } = "new";
 
     /// <summary>Whether the higher of the two rolls stands (<see cref="Keep"/> is <c>higher</c>).</summary>
     [NotInYaml]
     public bool KeepsHigher => string.Equals(Keep, "higher", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether it adds to the roll (<see cref="Add"/>) rather than making it again.</summary>
+    [NotInYaml]
+    public bool Adds => !string.IsNullOrWhiteSpace(Add);
 }
 
-/// <summary><c>{ track: heroPoints, by: 1 }</c>: a numeric track of a sheet kind, and how much of it a reroll takes. The reroll is refused when the track holds less.</summary>
-public sealed class RerollSpend
+/// <summary><c>{ track: heroPoints, by: 1 }</c>: a numeric track of a sheet kind, and how much of it is taken. Refused when the track holds less.</summary>
+public sealed class RollSpendCost
 {
     /// <summary>Required: the key of a numeric track on a sheet kind of the system.</summary>
     public string Track { get; set; } = string.Empty;
 
-    /// <summary>How much to take: a whole number of at least 1. Default 1.</summary>
-    public int By { get; set; } = 1;
+    /// <summary>How much to take: a whole number of at least 1 (the default), or <c>ask</c>: the player picks how much, with <c>add: spent</c>.</summary>
+    public string By { get; set; } = "1";
+
+    /// <summary>Whether the player picks the amount (<see cref="By"/> is <c>ask</c>).</summary>
+    [NotInYaml]
+    public bool Asks => string.Equals(By, "ask", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The amount taken; the least one can take when the player picks (1), and 0 when <see cref="By"/> is no whole number.</summary>
+    [NotInYaml]
+    public int Amount => Asks ? 1 : int.TryParse(By, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var by) ? by : 0;
 }
 
 /// <summary>
@@ -842,14 +869,17 @@ public class SystemDefinition
     public string? DamageLocationOf(string? named) =>
         (DamageLocations.Find(l => string.Equals(l.Key, named, StringComparison.OrdinalIgnoreCase)) ?? DamageLocations.FirstOrDefault())?.Key;
 
-    /// <summary>Ways a roll already made can be made again at a cost: <c>{ key, label, spend: { track, by }, keep }</c>. The table offers each on a roll
-    /// an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is rerolled once, and a reroll is never rerolled.</summary>
-    public List<SystemRerollDefinition> Rerolls { get; set; } = new();
+    /// <summary>Ways to spend on a roll already made: <c>{ key, label, spend: { track, by }, add, keep }</c> adds to it, or makes it again. The table offers each on a roll
+    /// an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again.</summary>
+    public List<RollSpendDefinition> RollSpends { get; set; } = new();
 
     /// <summary>Event handlers by event name (<c>damage</c>, <c>turnStart</c>, <c>roll</c>): <c>{ builtin: name, ...options }</c>,
     /// <c>{ script: file#export }</c>, or a list of <c>{ when, intents }</c> lines. <c>damaged</c> and <c>healed</c> are raised after the table's own
     /// damage and healing, with what the vitals rules did (<c>dealt</c>, <c>before</c>, <c>after</c>, <c>max</c>); <c>damage</c> and <c>heal</c> replace
-    /// that built-in path. Read as YAML gives it, and parsed by
+    /// that built-in path. <c>rolled</c> is raised after an actor's attack, save, check or death save was graded, never for a secret roll: <c>kind</c> (<c>attack</c>, <c>save</c>,
+    /// <c>check</c>, <c>deathSave</c>, or the key of a named roll), <c>name</c>, <c>total</c>, <c>natural</c>, <c>dc</c>, <c>outcome</c>, <c>passed</c>, <c>again</c> (the roll was made
+    /// again) and <c>changedThisTurn</c> (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and
+    /// raises it for the new result. Read as YAML gives it, and parsed by
     /// Codex.Rules.SheetEvents, since a handler is written in either shape.</summary>
     public Dictionary<string, object> Events { get; set; } = new();
 
@@ -1062,7 +1092,7 @@ public class SystemDefinition
                 Description = et?.Description ?? e.Description,
                 Fields = e.Fields.Select(f => Field(f, et == null ? null : Find(et.Fields, f.Key))).ToList(),
                 SummaryFields = e.SummaryFields, FilterFields = e.FilterFields, ActorBlueprint = e.ActorBlueprint,
-                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard,
+                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, AttributesAreModifiers = e.AttributesAreModifiers, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard,
                 CampaignConditions = e.CampaignConditions
             };
         }).ToList();

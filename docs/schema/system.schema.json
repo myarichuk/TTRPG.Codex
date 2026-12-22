@@ -213,17 +213,17 @@
       },
       "description": "Places a blow can land (`{ key: head, label: Head }`). The table's damage input offers them, and the `damage` and `damaged` events carry the one chosen as `ev.location`. The first is where a blow lands when nobody says. Empty: the table does not ask, and the events carry none."
     },
-    "rerolls": {
+    "rollSpends": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/SystemRerollDefinition"
+        "$ref": "#/$defs/RollSpendDefinition"
       },
-      "description": "Ways a roll already made can be made again at a cost: `{ key, label, spend: { track, by }, keep }`. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is rerolled once, and a reroll is never rerolled."
+      "description": "Ways to spend on a roll already made: `{ key, label, spend: { track, by }, add, keep }` adds to it, or makes it again. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again."
     },
     "events": {
       "type": "object",
       "additionalProperties": {},
-      "description": "Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape."
+      "description": "Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again) and `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape."
     }
   },
   "additionalProperties": false,
@@ -707,6 +707,10 @@
             ]
           },
           "description": "For actor blueprints: property -> attribute key map (e.g. \"strength\" -> \"str\")."
+        },
+        "attributesAreModifiers": {
+          "type": "boolean",
+          "description": "For actor blueprints: the properties AttributeProperties names hold modifiers (\"+5\"), not scores, although the system's characters have scores. The creature's sheet and card then show the modifier alone. Off: they hold what the attribute holds."
         },
         "playerFacing": {
           "type": "boolean",
@@ -5695,7 +5699,7 @@
           "items": {
             "$ref": "#/$defs/SheetBorrowDefinition"
           },
-          "description": "Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rerolls` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged."
+          "description": "Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rollSpends` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged."
         },
         "keyedLists": {
           "type": "array",
@@ -7574,8 +7578,8 @@
       },
       "additionalProperties": false
     },
-    "SystemRerollDefinition": {
-      "description": "One way to roll again (`rerolls:`): what it is called, what it costs, and which of the two rolls counts. Names no game: a system says whether it is a point, a fate token or anything else its sheet tracks.",
+    "RollSpendDefinition": {
+      "description": "One way to spend on a roll already made (`rollSpends:`): what it is called and what it costs. With `add` it raises the roll's total and grades it again; without, the roll is made again. Names no game: a system says whether it is a point, a fate token or anything else its sheet tracks.",
       "type": "object",
       "properties": {
         "key": {
@@ -7584,7 +7588,7 @@
             "number",
             "boolean"
           ],
-          "description": "Required, unique: the reroll's name, which a roll log entry keeps as the one that rerolled it."
+          "description": "Required, unique: the spend's name, which the roll log keeps for a roll made again by it."
         },
         "label": {
           "type": [
@@ -7592,11 +7596,19 @@
             "number",
             "boolean"
           ],
-          "description": "The reroll's name as the app shows it (\"Hero Point reroll\"), through the system's own translations; the key when empty."
+          "description": "The spend's name as the app shows it (\"Hero Point reroll\"), through the system's own translations; the key when empty."
         },
         "spend": {
-          "$ref": "#/$defs/RerollSpend",
+          "$ref": "#/$defs/RollSpendCost",
           "description": "What the actor pays. Required."
+        },
+        "add": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "`spent`: each point paid adds 1 to the roll's total. The natural die stays as it fell, so adding never makes a critical hit of a roll whose outcomes read `natural`. Empty: the roll is made again instead."
         },
         "keep": {
           "type": [
@@ -7604,13 +7616,13 @@
             "number",
             "boolean"
           ],
-          "description": "`new` (the default): the second roll stands, whatever it comes to. `higher`: the higher total of the two stands."
+          "description": "For a roll made again: `new` (the default), the second roll stands, whatever it comes to; `higher`, the higher total of the two stands."
         }
       },
       "additionalProperties": false
     },
-    "RerollSpend": {
-      "description": "`{ track: heroPoints, by: 1 }`: a numeric track of a sheet kind, and how much of it a reroll takes. The reroll is refused when the track holds less.",
+    "RollSpendCost": {
+      "description": "`{ track: heroPoints, by: 1 }`: a numeric track of a sheet kind, and how much of it is taken. Refused when the track holds less.",
       "type": "object",
       "properties": {
         "track": {
@@ -7622,8 +7634,12 @@
           "description": "Required: the key of a numeric track on a sheet kind of the system."
         },
         "by": {
-          "type": "integer",
-          "description": "How much to take: a whole number of at least 1. Default 1."
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "How much to take: a whole number of at least 1 (the default), or `ask`: the player picks how much, with `add: spent`."
         }
       },
       "additionalProperties": false

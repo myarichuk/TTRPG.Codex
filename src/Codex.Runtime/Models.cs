@@ -581,8 +581,17 @@ public class RollLogEntry
     /// <summary>The id of the entry that rerolled this one, once one has. A roll is rerolled once, by any reroll.</summary>
     public string? RerolledBy { get; set; }
 
-    /// <summary>The system's reroll (<see cref="SystemRerollDefinition.Key"/>) this roll is the result of; null for a roll that is not a reroll.</summary>
+    /// <summary>The system's reroll (<see cref="RollSpendDefinition.Key"/>) this roll is the result of; null for a roll that is not a reroll.</summary>
     public string? RerollKey { get; set; }
+
+    /// <summary>What was spent on the roll after it was made and added to <see cref="Total"/> (a <c>rollSpends</c> with <c>add</c>); 0 when nothing was.</summary>
+    public int Added { get; set; }
+
+    /// <summary>What the system's <c>rolled</c> event changed in the actor's pools for this roll, by key, so spending on the roll can take it back; null when nothing.</summary>
+    public Dictionary<string, int>? Changed { get; set; }
+
+    /// <summary>The turn the roll was made in (encounter, round and who was acting), set when the system hears of the roll; null outside an encounter.</summary>
+    public string? Turn { get; set; }
 
     /// <summary>Whether the roll is the attack or damage of a weapon with the system's nonlethal trait (<c>vitals.nonlethal.trait</c>). The table's damage input starts with
     /// its Nonlethal tick set after the acting creature's latest roll was one. False for every other roll, and for entries from before this existed.</summary>
@@ -604,6 +613,10 @@ public class RollReplay
 
     /// <summary>The number the roll was graded against, if the roller asked for a degree.</summary>
     public int? Dc { get; set; }
+
+    /// <summary>For a dice expression: what was rolled (<c>attack</c>, <c>save</c>, <c>check</c>), and the lowest face that is a critical hit when the attack has one.</summary>
+    public string? RollKind { get; set; }
+    public int? CriticalFrom { get; set; }
 
     /// <summary>For a dice expression made for an attack: the critical effect its weapon had, so a roll made again that is a critical success carries it (<see cref="CheckGrading.AttachEffect"/>).</summary>
     public RollLogEffect? CriticalEffect { get; set; }

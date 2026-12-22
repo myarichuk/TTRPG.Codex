@@ -106,6 +106,9 @@
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}. Остаётся больший результат.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}. Оплачивает {5}: {7}, {6}.</value></data>
   <data name="Event.Roll.RerolledHigherFrom" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}. Оплачивает {5}: {7}, {6}. Остаётся больший результат.</value></data>
+  <data name="Event.Roll.Added" xml:space="preserve"><value>{0} добавляет {2} к броску «{3}» ({1}): {4}, было {5}.</value></data>
+  <data name="Event.Roll.AddedDegree" xml:space="preserve"><value>{0} добавляет {2} к броску «{3}» ({1}): {4}, было {5}. {6}.</value></data>
+  <data name="Event.Roll.Added.Secret" xml:space="preserve"><value>{0} добавляет очки к тайному броску.</value></data>
   <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: отменить это может только ведущий или игрок, которому принадлежат оба персонажа.</value></data>
   <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: возвращено то, что оплатил {0}.</value></data>
   <data name="Event.Roll.Reroll.Secret" xml:space="preserve"><value>{0} перебрасывает тайный бросок.</value></data>

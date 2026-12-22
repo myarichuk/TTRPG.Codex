@@ -306,6 +306,36 @@ damageLocations:
 
 The damage box at the table then has a [[ui:Combat.HitLocation]] list. The first place is the one used when nobody chooses. Your `damage` or `damaged` handler reads the choice as `ev.location`, so a head hit can wear down only the head armor. A system that lists no places never asks.
 
+## Spend a pool on a roll {#roll-spends}
+
+Some games let a player pay to change a roll they have just seen. If a sheet kind has a track such as `luck`, `rollSpends` in `system.yaml` puts the buttons beside the roll:
+
+```yaml
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+```
+
+The first asks how many points to spend and adds them to the total. The second costs 3 and makes the roll again. Add `keep: higher` to keep the better of the two rolls. Either one can be undone, and the points come back.
+
+To give points for a roll, answer the `rolled` event with a script. In `system.yaml`:
+
+```yaml
+events:
+  rolled: { script: rules.js#onRolled }
+```
+
+And in `rules.js` beside it, a point for a failed save, once per turn:
+
+```js
+export function onRolled(ev, sheet, ctx) {
+  if (ev.kind !== "save" || ev.passed !== false || ev.changedThisTurn) return [];
+  return [{ set: { track: "luck", to: sheet.tracks.luck + 1 } }];
+}
+```
+
+The event comes only for a roll the app can grade, so the system needs a `dice.checkRoll`. A secret roll never raises it, because a new point would give the result away.
+
 ## The pack's manifest {#manifest}
 
 Every pack has a `manifest.yaml` that says which system it is for:
@@ -435,6 +465,7 @@ When you change the rules, raise `version`. The campaign's DM sees what changed 
 - **Changing the `id`.** Campaigns find their system by it. Change `name` as often as you like, never `id`.
 - **Forgetting to raise `version`.** Players and DMs cannot tell the rules changed.
 - **A modifier that nothing reads.** A feature's `target` has to be the key of a value, and a value only picks up modifiers when it names its own key in `modifiers`, as `packMax` does above. Without that line the talent loads fine and changes nothing.
+- **Creature modifiers read as scores.** If your game's characters have scores but its stat blocks print modifiers (`+5`), add `attributesAreModifiers: true` to the creature type. Without it, a printed +5 is treated as a score of 5.
 - **Declaring a moment but never using it, or using one you never declared.** `recovers: [{ on: camp }]` needs `camp` in `moments` (or a rest of that name).
 - **A layout section with no widgets.** Every section needs at least one.
 - **A `choice` that reads a later one.** Write the choice that others read first.

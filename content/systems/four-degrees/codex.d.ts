@@ -51,6 +51,8 @@ export interface Sheet {
   readonly conditionValues: { readonly [key in "Clumsy" | "Doomed" | "Drained" | "Dying" | "Enfeebled" | "Frightened" | "Sickened" | "Slowed" | "Stunned" | "Stupefied" | "Wounded"]?: number };
   /** Each of the system's resources and its maximum, by key, as numbers (0 when the sheet has none). */
   readonly resources: { readonly [key in "HP" | "HP_Max"]?: number };
+  /** The ids of the entries whose features the sheet has (its class, talents and the like). */
+  readonly features: readonly string[];
 }
 
 /** An event's fields, as the table or the GM gave them: numbers, text, flags, and lists and maps of them. What

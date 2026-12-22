@@ -1,0 +1,20 @@
+id: nondetection
+type: spell
+name: Nondetection
+description: For the duration, you hide a target that you touch from divination magic. The target can be a willing creature, place, or object no larger than 10 feet in any dimension. The target can’t be targeted by any divination magic or perceived through magical scrying sensors.
+properties:
+  level: 3
+  school: Abjuration
+  sources:
+  - Arcane
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: a pinch of diamond dust worth 25 gp sprinkled over the target, which the spell consumes
+  duration: 8 hours
+  concentration: false

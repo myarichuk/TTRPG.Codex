@@ -50,8 +50,8 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `rolls` | list of [RollDefinition](#rolldefinition) | Named rolls with inputs and outcomes (see Rolls.cs). |
 | `moments` | list of [MomentDefinition](#momentdefinition) | The system's own moments (`downtime`, `loadChosen`): named times at which counters refill and an `events:` handler of the same name runs. Rests (`vitals.rests`), `initiative` and `dawn` are moments too and need no declaring. |
 | `damageLocations` | list of [DamageLocationDefinition](#damagelocationdefinition) | Places a blow can land (`{ key: head, label: Head }`). The table's damage input offers them, and the `damage` and `damaged` events carry the one chosen as `ev.location`. The first is where a blow lands when nobody says. Empty: the table does not ask, and the events carry none. |
-| `rerolls` | list of [SystemRerollDefinition](#systemrerolldefinition) | Ways a roll already made can be made again at a cost: `{ key, label, spend: { track, by }, keep }`. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is rerolled once, and a reroll is never rerolled. |
-| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
+| `rollSpends` | list of [RollSpendDefinition](#rollspenddefinition) | Ways to spend on a roll already made: `{ key, label, spend: { track, by }, add, keep }` adds to it, or makes it again. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again. |
+| `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again) and `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
 
 ## LicenseInfo
 
@@ -158,6 +158,7 @@ One kind of content a system's packs can carry (class, feat, spell, monster, ite
 | `printedSkills` | text (a number is text too) | For actor blueprints: the Text field printing the creature's skill bonuses ("History +12, Perception +10"). The table reads a check's bonus off it only as a suggestion the GM confirms. Left out, none is offered. |
 | `printedSaves` | text (a number is text too) | For actor blueprints: the Text field printing the creature's saving throw bonuses ("DEX +3, WIS +2"); read as PrintedSkills is. |
 | `attributeProperties` | map of text (a number is text too) | For actor blueprints: property -> attribute key map (e.g. "strength" -> "str"). |
+| `attributesAreModifiers` | true or false | For actor blueprints: the properties AttributeProperties names hold modifiers ("+5"), not scores, although the system's characters have scores. The creature's sheet and card then show the modifier alone. Off: they hold what the attribute holds. |
 | `playerFacing` | true or false | True for types a player may pick on their own sheet (class, species, background...). |
 | `hazard` | [HazardDefinition](#hazarddefinition) | Makes this type a hazard (a trap, an environmental danger, a haunt): says which of its fields hold each part of a hazard. A hazard type may not also be an actor blueprint. None: entries of this type are not hazards. |
 | `campaignConditions` | true or false | Makes a campaign's own entries of this type its conditions (docs/CAMPAIGN_CONDITIONS_DESIGN.md): a homebrew entry of this type is a condition of the campaign, with its `modifiers`, `value`, `implies` and `ends` read from the entry's properties, so those four keys may not be fields of the type. A pack entry of the type stays the book condition's text. At most one type has it, and it is neither an actor blueprint nor a hazard. Off: a campaign of this system has no conditions of its own. |
@@ -1440,7 +1441,7 @@ A kind of sheet (`character`, `crew`): its values, modifiers, lists and keyed li
 | `lists` | list of [PickListDefinition](#picklistdefinition) | Lists of picks (classes, feats, items), each with fields of its own per pick. |
 | `features` | list of [FeatureSource](#featuresource) | Where the kind's sheets get features (special abilities, upgrades) from, as `sheetRules.features` does for a system with sheet rules; on a sheet kind a source names a `list` of the kind's `lists` (no `field`, no `byField`), or with `link` a list of the linked kind, whose picks on the linked sheet it reads (see Link). Each pick's own properties carry the grants: `modifiers` (targets are the kind's values, keyed entries or groups), `uses` and `spends` (counters), `options` with `choose`, and `adds` with a `choice` over a keyed list. A list that is a source may not also have `modifiersFrom`, or its modifiers would count twice. |
 | `links` | list of [SheetLinkDefinition](#sheetlinkdefinition) | Links to the sheet of another actor of the campaign: `{ key, kind, label }` (a scoundrel's crew). The sheet stores the linked actor's id under `link__{key}`. A feature source with `link` reads the linked sheet's picks, and a formula reads its values with `link('key', 'value')`. Links are one step deep and read only (docs/CREW_LINKS_DESIGN.md). |
-| `borrows` | list of [SheetBorrowDefinition](#sheetborrowdefinition) | Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rerolls` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged. |
+| `borrows` | list of [SheetBorrowDefinition](#sheetborrowdefinition) | Pools this kind has none of, that are paid from the sheet a link points to instead: `{ pool: heroPoints, link: owner }` (a companion spends its owner's hero points). The pool is a track of the linked kind, and the kind has no track of its own by that name. A `rollSpends` entry that spends the pool is then offered for this kind's actors, and takes the point from the linked actor (who must be on the table, and whom whoever spends must be able to edit). A kind with a track of its own is unchanged. |
 | `keyedLists` | list of [KeyedListDefinition](#keyedlistdefinition) | Fixed sets of keys (skills, actions), each key with its own fields and worked-out values. |
 | `tracks` | list of [TrackDefinition](#trackdefinition) | Values that go up and down in play (hit points, stress, slots), with their bounds and what they bring. |
 | `actions` | list of [ActionSource](#actionsource) | What the sheet can do with a roll, as `sheetRules.actions` says it for a character: sources whose `lists` name lists of this kind, and whose formulas read the kind's values (`attack`, `damageBonus`). The kind's own model works them out, so they are for a kind the system's `sheetRules` do not apply to (`sheetRules.kinds`); a kind they apply to uses `sheetRules.actions`. A source here has no `inventory`, `rank`, slots, `criticalEffects` or `damageDice`. The `actions` layout widget shows them. |
@@ -1969,25 +1970,26 @@ A place a blow can land (`damageLocations`), for a system whose armor or wounds 
 | `key` | text (a number is text too) | Required, unique: what the `damage` and `damaged` events carry as `ev.location` (`head`). |
 | `label` | text (a number is text too) | The place's name as the table's damage input shows it; `key` when empty. |
 
-## SystemRerollDefinition
+## RollSpendDefinition
 
-One way to roll again (`rerolls:`): what it is called, what it costs, and which of the two rolls counts. Names no game: a system says whether it is a point, a fate token or anything else its sheet tracks.
+One way to spend on a roll already made (`rollSpends:`): what it is called and what it costs. With `add` it raises the roll's total and grades it again; without, the roll is made again. Names no game: a system says whether it is a point, a fate token or anything else its sheet tracks.
 
 | Key | Type | What it is |
 |---|---|---|
-| `key` | text (a number is text too) | Required, unique: the reroll's name, which a roll log entry keeps as the one that rerolled it. |
-| `label` | text (a number is text too) | The reroll's name as the app shows it ("Hero Point reroll"), through the system's own translations; the key when empty. |
-| `spend` | [RerollSpend](#rerollspend) | What the actor pays. Required. |
-| `keep` | text (a number is text too) | `new` (the default): the second roll stands, whatever it comes to. `higher`: the higher total of the two stands. |
+| `key` | text (a number is text too) | Required, unique: the spend's name, which the roll log keeps for a roll made again by it. |
+| `label` | text (a number is text too) | The spend's name as the app shows it ("Hero Point reroll"), through the system's own translations; the key when empty. |
+| `spend` | [RollSpendCost](#rollspendcost) | What the actor pays. Required. |
+| `add` | text (a number is text too) | `spent`: each point paid adds 1 to the roll's total. The natural die stays as it fell, so adding never makes a critical hit of a roll whose outcomes read `natural`. Empty: the roll is made again instead. |
+| `keep` | text (a number is text too) | For a roll made again: `new` (the default), the second roll stands, whatever it comes to; `higher`, the higher total of the two stands. |
 
-## RerollSpend
+## RollSpendCost
 
-`{ track: heroPoints, by: 1 }`: a numeric track of a sheet kind, and how much of it a reroll takes. The reroll is refused when the track holds less.
+`{ track: heroPoints, by: 1 }`: a numeric track of a sheet kind, and how much of it is taken. Refused when the track holds less.
 
 | Key | Type | What it is |
 |---|---|---|
 | `track` | text (a number is text too) | Required: the key of a numeric track on a sheet kind of the system. |
-| `by` | whole number | How much to take: a whole number of at least 1. Default 1. |
+| `by` | text (a number is text too) | How much to take: a whole number of at least 1 (the default), or `ask`: the player picks how much, with `add: spent`. |
 
 ## Campaign conditions
 

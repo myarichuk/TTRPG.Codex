@@ -46,7 +46,11 @@
                 <span class="dice-mod" aria-label="@(Modifier > 0 ? L["Actor.Dice.Plus", Modifier] : L["Actor.Dice.Minus", -Modifier])">@(Modifier > 0 ? "+" : "−") @Math.Abs(Modifier)</span>
             }
         }
-        else if (!string.IsNullOrEmpty(Text))
+        @if (Added != 0)
+        {
+            <span class="dice-mod" data-testid="dice-added">@L["Actor.Dice.Added", Added]</span>
+        }
+        @if (Kept.Count == 0 && Dropped.Count == 0 && !string.IsNullOrEmpty(Text))
         {
             <span class="small-muted">@Text</span>
         }
@@ -77,6 +81,8 @@
     [Parameter] public IReadOnlyList<int> Kept { get; set; } = Array.Empty<int>();
     [Parameter] public IReadOnlyList<int> Dropped { get; set; } = Array.Empty<int>();
     [Parameter] public int Modifier { get; set; }
+    /// <summary>What was spent on the roll and added to its total after it was made; 0 when nothing was.</summary>
+    [Parameter] public int Added { get; set; }
     [Parameter] public int Total { get; set; }
     /// <summary>The plain result text, shown when there are no dice to draw.</summary>
     [Parameter] public string? Text { get; set; }

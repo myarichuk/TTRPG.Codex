@@ -62,7 +62,7 @@ Read from the code on `main`. Each fix is general and names no game.
 | **G3. Luck added before the roll** | The roll takes the points as an input and its `then` line spends them | **Settled:** works as it is. `luck-is-added-and-spent` in the system's `spec.yaml` proves it |
 | **G4. A skill bought per subject has no way in.** | `parameter:` on a keyed entry works in the rules, but the sheet's table has no control that adds a row (`language.french`) | An "add" control under the table. Until then the sheet has one row for each such skill, and two for languages |
 | **G5. The table does not show a wound state.** | `Seriously Wounded` comes from a track's `bands`. The sheet page shows it and its penalty counts, but the table's rows and cards list only stored conditions | The table has no library to work an item-based maximum out with, so it needs the sheet's stored answer |
-| **G6. The `roll` event is never raised in the app.** | Only a spec raises it. The Forged in the Dark system's experience for a desperate action waits for it too | Raise it after a named roll. This system uses the roll's own `then` lines, which do run |
+| **G6. The `roll` event is never raised in the app.** | Only a spec raises it. The app raises `rolled` instead, for a graded roll. The Forged in the Dark system's experience for a desperate action still waits for `roll` | Move that system's handler to `rolled`. This system uses the roll's own `then` lines, which do run |
 
 **Stays manual in the first version:** netrunning, vehicles, autofire, critical injury tables and the Night Market generator. The first
 two are games of their own. The rest can follow once a group has played with it.

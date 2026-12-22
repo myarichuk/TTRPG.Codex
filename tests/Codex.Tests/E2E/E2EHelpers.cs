@@ -75,6 +75,14 @@ public static class E2EHelpers
         await page.WaitForLoadStateAsync();
     }
 
+    /// <summary>Picks a file as SetInputFilesAsync does, once Blazor listens to the input. It starts to only after the input is on the page, and a file picked
+    /// before that is never uploaded.</summary>
+    public static async Task PickFileAsync(this ILocator input, FilePayload file)
+    {
+        await input.EvaluateAsync("async e => { while (e._blazorInputFileNextFileId === undefined) await new Promise(r => setTimeout(r, 20)); }");
+        await input.SetInputFilesAsync(file);
+    }
+
     /// <summary>Creates a campaign through the New campaign dialog and returns its id (from the URL).</summary>
     public static async Task<string> CreateCampaignAsync(IPage dm, string name, string? systemId = null)
     {

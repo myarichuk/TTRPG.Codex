@@ -27,7 +27,7 @@
                 @foreach (var (label, key) in Abilities)
                 {
                     var score = RefCard.Int(Entry, key);
-                    <td>@(score is { } s ? $"{s} ({RefCard.Modifier(s)})" : "-")</td>
+                    <td>@(score is { } s ? PrintsModifiers ? RefCard.Signed(s) : $"{s} ({RefCard.Modifier(s)})" : "-")</td>
                 }
             </tr>
         </tbody>
@@ -69,6 +69,11 @@
 @code {
     [Parameter, EditorRequired] public ContentEntry Entry { get; set; } = null!;
 
+    /// <summary>The entry's system, which says whether its creatures print scores or modifiers. None: scores.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    private bool PrintsModifiers => Definition?.FindType(Entry.Type)?.AttributesAreModifiers == true;
+
     /// <summary>Set where a roll has somewhere to go (the table, the sheet): each action then has a button for every roll its text prints.</summary>
     [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
 
@@ -93,6 +98,12 @@
     };
 
     private static readonly string[] SectionKeys = { "traits", "actions", "bonusActions", "reactions", "legendaryActions" };
+
+    private static readonly string[] FactKeys = { "savingThrows", "skills", "vulnerabilities", "resistances", "immunities", "senses", "languages" };
+
+    /// <summary>The fields with a place of their own on the card.</summary>
+    private static readonly HashSet<string> ShownElsewhere = new(
+        [.. SectionKeys, .. FactKeys, "size", "creatureType", "alignment", "armorClass", "hitPoints", "hitDice", "speed", "strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma", "challengeRating", "xp"], StringComparer.OrdinalIgnoreCase);
 
     private string SectionLabel(string key) => key switch
     {
@@ -135,9 +146,16 @@
     {
         get
         {
-            foreach (var key in new[] { "savingThrows", "skills", "vulnerabilities", "resistances", "immunities", "senses", "languages" })
+            foreach (var key in FactKeys)
             {
                 if ((RefCard.Text(Entry, key) ?? string.Join(", ", RefCard.List(Entry, key))) is { Length: > 0 } text) yield return (FactLabel(key), text);
+            }
+
+            // Whatever else the system's stat blocks hold, under the system's own labels.
+            foreach (var extra in Definition?.FindType(Entry.Type)?.Fields.Where(f => !ShownElsewhere.Contains(f.Key)) ?? [])
+            {
+                var value = RefCard.Text(Entry, extra.Key) ?? string.Join(", ", RefCard.List(Entry, extra.Key));
+                if (value.Length > 0) yield return (extra.Label, value);
             }
 
             if (RefCard.Text(Entry, "challengeRating") is { } cr)

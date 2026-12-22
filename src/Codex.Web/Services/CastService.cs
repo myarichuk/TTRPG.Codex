@@ -54,8 +54,9 @@ public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistr
                 Visibility = visibility,
                 PublicName = visibility == ActorVisibility.Unknown ? name : null
             };
+            // Before the seed, which makes the live pools of the kind; a blueprint with a kind of its own still wins.
+            ApplySheetKind(actor, system);
             ActorSheetSync.SeedFromBlueprint(actor, blueprint, system, components);
-            if (!actor.Sheet.ContainsKey(SheetModel.KindKey)) ApplySheetKind(actor, system);
             try
             {
                 if (await runtimes.TryCreateActorAsync(actor, access))
@@ -219,8 +220,9 @@ public sealed class CastService(CampaignRuntimeManager runtimes, IContentRegistr
         };
         if (blueprint != null)
         {
+            // An NPC made from a stat block has a creature's sheet.
+            ApplySheetKind(actor, system, system == null ? null : SheetLayout.KindsFor(system, RoleOf(ActorKind.Monster)).FirstOrDefault()?.Kind);
             ActorSheetSync.SeedFromBlueprint(actor, blueprint, system, components);
-            if (!actor.Sheet.ContainsKey(SheetModel.KindKey)) ApplySheetKind(actor, system);
         }
         else
         {

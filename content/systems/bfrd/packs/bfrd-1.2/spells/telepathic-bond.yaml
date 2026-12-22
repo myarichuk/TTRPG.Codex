@@ -1,0 +1,20 @@
+id: telepathic-bond
+type: spell
+name: Telepathic Bond
+description: You forge a telepathic link among up to eight willing creatures of your choice within range, psychically linking each creature to all the others for the duration. Creatures with an INT of 3 (−4) or lower aren’t affected by this spell. Until the spell ends, the targets can communicate telepathically through the bond whether or not they have a common language. The communication is possible over any distance, though it can’t extend to other planes of existence.
+properties:
+  level: 5
+  school: Divination
+  sources:
+  - Arcane
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  - S
+  - M
+  material: pieces of eggshell from two different kinds of creatures
+  duration: 1 hour
+  concentration: false

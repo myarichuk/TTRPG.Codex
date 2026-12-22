@@ -89,7 +89,7 @@ public static class SheetLayout
         Widgets = widgets.Select(w => new LayoutWidget { Widget = w }).ToList()
     };
 
-    /// <summary>A kind's every value, then its tracks, lists and keyed lists, in one section. With the system given, a kind that other sheet
+    /// <summary>A kind's every value, then its tracks, lists and keyed lists, in one section. With the system given, the moments it declares come next, and a kind that other sheet
     /// kinds link to (a character with companions) ends with a <c>members</c> widget, so its sheet lists the actors that link to it.</summary>
     public static IReadOnlyList<LayoutSection> Generic(SheetKindDefinition kind, SystemDefinition? system = null)
     {
@@ -114,6 +114,9 @@ public static class SheetLayout
                 Columns = list.ItemFields.Select(f => f.Key).Concat(list.Derive.Keys.Where(k => k == "value")).ToList()
             });
         }
+
+        // The page leaves it out where no moment does anything to this sheet.
+        if (system is { Moments.Count: > 0 } && widgets.Count > 0) widgets.Add(new LayoutWidget { Widget = "moments" });
 
         if (system != null && system.SheetKinds.Any(k => k.Links.Any(l => string.Equals(l.Kind, kind.Kind, StringComparison.OrdinalIgnoreCase))))
         {
@@ -166,10 +169,10 @@ public static class SheetLayout
         var name = widget.Widget;
         if (BuiltinWidgets.TryGetValue(name, out var reads))
         {
-            // "features" reads sheetRules.features, or a sheet kind's own features: it needs one of them.
+            // "features" reads sheetRules.features (for a kind the rules apply to), or a sheet kind's own features: it needs one of them.
             if (kind != null && string.Equals(name, "features", StringComparison.OrdinalIgnoreCase))
             {
-                if (kind.Features.Count == 0) yield return "features shows a sheet kind's feature sources, and this kind has none; it shows nothing.";
+                if (kind.Features.Count == 0 && !(system.SheetRules is { Features.Count: > 0 } && SheetRuleEngine.AppliesTo(system, kind))) yield return "features shows a sheet kind's feature sources, and this kind has none; it shows nothing.";
             }
             // "actions" shows a sheet kind's own actions (sheetKinds[].actions); it needs some.
             else if (kind != null && string.Equals(name, "actions", StringComparison.OrdinalIgnoreCase))

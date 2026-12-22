@@ -106,6 +106,9 @@
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}). התוצאה הגבוהה נשארת.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}). תשלום על ידי {5}: {7}, {6}.</value></data>
   <data name="Event.Roll.RerolledHigherFrom" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}). תשלום על ידי {5}: {7}, {6}. התוצאה הגבוהה נשארת.</value></data>
+  <data name="Event.Roll.Added" xml:space="preserve"><value>{0}: ‎+{2} ל{3} ({1}) — {4} (היה {5}).</value></data>
+  <data name="Event.Roll.AddedDegree" xml:space="preserve"><value>{0}: ‎+{2} ל{3} ({1}) — {4} (היה {5}). {6}.</value></data>
+  <data name="Event.Roll.Added.Secret" xml:space="preserve"><value>{0}: נוספו נקודות להטלה סודית.</value></data>
   <data name="Event.Undo.NotAllowed" xml:space="preserve"><value>{0}: רק מנהל המשחק, או שחקן שבבעלותו שניהם, יכול לבטל זאת.</value></data>
   <data name="Event.Undo.Returned" xml:space="preserve"><value>{1}: הוחזר מה ששולם עבור {0}.</value></data>
   <data name="Event.Roll.Reroll.Secret" xml:space="preserve"><value>{0}: הטלה סודית הוטלה מחדש.</value></data>

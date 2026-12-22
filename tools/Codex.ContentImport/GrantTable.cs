@@ -2,7 +2,6 @@ using System.Globalization;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Models;
-using YamlDotNet.Serialization;
 
 namespace Codex.ContentImport;
 
@@ -77,22 +76,7 @@ public sealed class GrantTable
         return Parse(reader.ReadToEnd());
     }
 
-    public static GrantTable Parse(string yaml)
-    {
-        var raw = new DeserializerBuilder().Build().Deserialize<object>(yaml);
-        return new GrantTable(Normalize(raw) as Dictionary<string, object> ?? new Dictionary<string, object>());
-    }
-
-    // YAML scalars come back as strings: whole numbers and true/false become numbers and booleans, keys become strings.
-    private static object? Normalize(object? raw) => raw switch
-    {
-        null => null,
-        IDictionary<object, object> map => map.ToDictionary(p => Convert.ToString(p.Key, CultureInfo.InvariantCulture)!, p => Normalize(p.Value)!),
-        IEnumerable<object> list when raw is not string => list.Select(Normalize).ToList()!,
-        string text when long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) => number,
-        string text when text is "true" or "false" => text == "true",
-        _ => raw
-    };
+    public static GrantTable Parse(string yaml) => new(YamlData.Parse(yaml));
 
     // ---- What a spec is ----
 

@@ -758,7 +758,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         {
             // The grade reads only the roll's own numbers (the total, the natural die, the armor class) and the system's functions: no sheet is read, so none is handed
             // over (the target's sheet is not the attacker's, and a hazard has none).
-            return SheetRolls.Grade(_system, runtime.Resolver, new Dictionary<string, object>(), total, natural, armor);
+            return SheetRolls.Grade(_system, runtime.Resolver, new Dictionary<string, object>(), total, natural, armor, kind: CheckGrading.Attack);
         }
         catch (Exception ex) when (ex is RollException or FormulaException or InvalidOperationException)
         {

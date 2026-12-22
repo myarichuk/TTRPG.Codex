@@ -273,7 +273,7 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         using var bitmap = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(64, 80));
         bitmap.Erase(new SkiaSharp.SKColor(120, 40, 30));
         var png = SkiaSharp.SKImage.FromBitmap(bitmap).Encode(SkiaSharp.SKEncodedImageFormat.Png, 90).ToArray();
-        await input.SetInputFilesAsync(new FilePayload { Name = "cover.png", MimeType = "image/png", Buffer = png });
+        await input.PickFileAsync(new FilePayload { Name = "cover.png", MimeType = "image/png", Buffer = png });
         await Assertions.Expect(dm.GetByTestId("book-art-status")).ToContainTextAsync("Picture added.");
         await Assertions.Expect(slots.Locator("li").First).ToContainTextAsync("your picture");
         await Assertions.Expect(slots.Locator("li").First.GetByRole(AriaRole.Button, new() { Name = "Take out" })).ToBeVisibleAsync();

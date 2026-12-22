@@ -436,7 +436,12 @@ internal static class TableRules
         }
 
         int? score = entity.Has<AttributesComponent>() && entity.Get<AttributesComponent>().Values.TryGetValue(attributeKey, out var live) ? live : null;
-        score ??= runtime.GetActorDocument(actorId) is { } doc ? YamlValues.GetInt(doc.Sheet, attributeKey) : null;
+        if (runtime.GetActorDocument(actorId) is { } doc)
+        {
+            score ??= YamlValues.GetInt(doc.Sheet, attributeKey);
+            definition = SheetRuleEngine.OnSheet(definition, doc.Sheet);
+        }
+
         return definition.ModifierFor(score ?? definition.Default) ?? 0;
     }
 

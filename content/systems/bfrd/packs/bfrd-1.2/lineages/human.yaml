@@ -1,12 +1,15 @@
 id: human
 type: lineage
 name: Human
-description: |-
+description: >-
   **Age.** Humans reach adulthood in their late teenage years and rarely live to be more than 100 years old.
+
 
   **Size.** Your size is Medium or Small. Humans vary in height and weight, but most adults range between 5 feet and 6 feet tall and average around 150 pounds. If you choose to play a human shorter than 4 feet however, you can choose your size to be Small.
 
+
   **Speed.** Your base walking speed is 30 feet.
+
 
   **Ambitious.** You gain proficiency in one skill of your choice, and you gain one talent of your choice. This talent can be from any of the talent lists, but you must meet the talent’s prerequisites if any are required.
 properties:
@@ -14,8 +17,7 @@ properties:
   speed: 30
   traits:
   - name: Ambitious
-    description: You gain proficiency in one skill of your choice, and you gain one talent of your choice. This talent can be from any of the
-      talent lists, but you must meet the talent’s prerequisites if any are required.
+    description: You gain proficiency in one skill of your choice, and you gain one talent of your choice. This talent can be from any of the talent lists, but you must meet the talent’s prerequisites if any are required.
     adds:
     - to: skills
       choice: ambitious-skill

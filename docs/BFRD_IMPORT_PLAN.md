@@ -2,7 +2,7 @@
 
 Written 2026-11-12 and revised 2026-12-22 against `main` at `ad590fa9` (after 2.1.0). It says whether we may ship the BFRD,
 what our system model still lacks to play it, and in what order to build it. It also plans a website page where people can
-get every game system without going to GitHub. Nothing here is built yet.
+get every game system without going to GitHub. Section 5 says which steps are done.
 
 **Ground rules for this work** (decided 2026-12-22):
 - There are no known users, so breaking changes are fine: no aliases for renamed keys and no migration code. A PR that
@@ -211,10 +211,10 @@ after.
 **G2. Spending on a roll already made.** Replace `rerolls:` with one list, `rollSpends:`, whose items either roll again or add
 to the result.
 - For example: `{ key: luck, spend: { track: luck, by: ask }, add: spent }` beside
-  `{ key: luckReroll, spend: { track: luck, by: 3 }, effect: reroll }`.
+  `{ key: luckReroll, spend: { track: luck, by: 3 } }`. Without `add`, the roll is made again.
 - Adding changes the logged total, grades the roll again and can be undone. A natural 1 stays a miss, and adding up to 20 is
   not a critical hit, so the natural die is never changed.
-- The amount can be a number the player picks, or dice.
+- The amount can be a number the player picks. Dice are left out until a system needs them.
 - *Also useful for:* Four Degrees' hero points (moved to the new key in the same PR), and srd5e features that add a die to a
   roll after seeing it.
 
@@ -241,6 +241,8 @@ Beastkin and humans need it here, and so may srd5e species.
 **G6. Creatures that print modifiers.** BFRD characters have scores, but its stat blocks print `+5 −1 +6`. Let a creature type say
 that its attribute properties are modifiers. This replaces the old idea of writing score = 10 + 2 × modifier, which would have
 shown made-up scores on every creature card. Stat blocks also give no hit dice, so `vitals.hitDice` must accept that.
+- **Done (step 4)** as `attributesAreModifiers: true` on an actor blueprint type. The sheet, the card, initiative and rolls read
+  the printed number as it is. A creature without hit dice needed no change.
 
 **G7. Lending a pool.** The Vanguard's banner stores Luck that allies in range can spend. `borrows` lends a pool to a linked sheet
 (a companion), not to allies. This stays text for the first release; note it when G2 is designed.
@@ -333,12 +335,47 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 |---|---|---|
 | 1 (done) | **Website page** for the two systems already released, the rebuild on release, and the extra `systems.json` fields | A visitor can download either system without seeing GitHub Releases, and publishing a release updates the page |
 | 2 (done) | **BFRD skeleton:** `system.yaml`, `spec.yaml`, `LEGAL.md`, and a few hand-made entries for the two proofs in section 3. Fix the licence line in the audit | `Codex.SystemCheck` passes and both proofs hold, or their fixes are in |
-| 3 | **Shared PDF layer** | `degrees --check` finds no difference on both books |
-| 4 | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
-| 5 | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
+| 3 (done) | **Shared PDF layer** | `degrees --check` finds no difference on both books |
+| 4 (done) | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
+| 5 (done) | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
 | 6 | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
 | 7 | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
 | 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
+
+**Result (step 4).** `ContentImport bfrd` writes 257 entries: 2 classes, 2 subclasses, 2 lineages, 2 heritages, 3 backgrounds,
+30 talents, 2 improvements, 16 conditions, all 188 Arcane spells (38 of them rituals) and 10 creatures. The readers also parse the
+document's other spells and creatures (316 and 360) without an error; `BfrdImporter.cs` only selects what to write. Level 1 and
+level 8 fighters and wizards build with no warning, and a fight against two goblins and a young black dragon ran at the table.
+
+- *By hand:* `Data/bfrd-overlay.yaml` holds what the text cannot say as data (uses, modifiers, choices). A key that matches nothing
+  stops the import, so a new edition cannot drop a rule silently.
+- *Creature cards* now show every field a system declares. The SRD's resistances, immunities and gear were missing from them too.
+
+Left for later steps:
+- No equipment yet, so a fighter's weapon attacks are rolled by hand.
+- Creature names that are printed inverted ("Wolf, Dire") or end in "!" or "?" need a rule before the rest is imported.
+- Creature Resilience traits, lair actions and regional effects are text.
+- Stat blocks print no proficiency bonus, yet the table card shows +2 for every creature.
+- The fighter's heroic boon is text, not a choice.
+- The spell card says "Level 3" where the document says "3rd circle".
+
+**Result (step 5).** A failed attack or save gives Luck once per turn, 5 resets on a d4, and Touch of Luck and the two Fortitude
+talents change that. Luck is added to a roll point by point, or 3 of it rolls again. All of it can be undone.
+
+- *G1:* the `rolled` event has `kind`, `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` and `changedThisTurn`. It is
+  not raised for a secret roll or one that was not graded. What it changed is kept on the roll, so a spend on that roll takes it
+  back first: the Luck a miss gave cannot pay for undoing that miss. *Once per turn* needs no marker, because it is worked out
+  from the rolls of the turn. Without an encounter there are no turns, so every failure counts.
+- *G2:* `rollSpends:` replaced `rerolls:`, and Four Degrees' hero points use it.
+- *Scripts* can read `sheet.features`, the ids of the entries whose features the sheet has.
+- *Creatures* are a sheet kind of their own, because a sheet with no kind counts as a character and would have gained Luck.
+- *On the sheet* Luck stands beside the hit points (`layout:` of the character kind), so it shows beside every tab, and on the phone's Vitals tab.
+
+Left out:
+- A roll made with advantage cannot be rolled again with Luck, because the app does not know which die would be rolled again. Luck
+  can still be added to it.
+- Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
+- srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a

@@ -39,11 +39,10 @@ public static class RefCard
             : new List<Dictionary<string, object>>();
 
     /// <summary>A stat block's modifier: the SRD's monsters are always the d20 rule.</summary>
-    public static string Modifier(int score)
-    {
-        var mod = AttributeDefinition.HalfMinusFive(score);
-        return mod >= 0 ? "+" + mod : "−" + -mod;
-    }
+    public static string Modifier(int score) => Signed(AttributeDefinition.HalfMinusFive(score));
+
+    /// <summary>A modifier with its sign, a true minus for a negative one.</summary>
+    public static string Signed(int modifier) => modifier >= 0 ? "+" + modifier : "−" + -modifier;
 
     /// <summary>The description without its leading italic line and bold "Label:" lines, which the
     /// card header already shows. Paragraphs are separated by blank lines.</summary>

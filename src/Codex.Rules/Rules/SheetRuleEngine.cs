@@ -339,6 +339,19 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
     /// scores already are what the creature has. Picking another method brings the bonuses and picks back.</summary>
     public const string PrintedMethod = "printed";
 
+    /// <summary>True on the sheet of a creature whose stat block prints modifiers, not scores (<see cref="ContentTypeDefinition.AttributesAreModifiers"/>).
+    /// It counts only while the method is <see cref="PrintedMethod"/>: picking another method makes the numbers scores again.</summary>
+    public const string PrintedModifiersKey = "attrPrintedModifiers";
+
+    /// <summary>Whether the sheet's attributes are modifiers although the system's are scores (<see cref="PrintedModifiersKey"/>).</summary>
+    public static bool PrintsModifiers(IReadOnlyDictionary<string, object> sheet) =>
+        sheet.GetValueOrDefault(PrintedModifiersKey) is true
+        && string.Equals(YamlValues.GetString(sheet, MethodKey), PrintedMethod, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The attribute on the scale this sheet has it: a score, or the modifier a stat block prints.</summary>
+    public static AttributeDefinition OnSheet(AttributeDefinition attribute, IReadOnlyDictionary<string, object> sheet) =>
+        PrintsModifiers(sheet) ? attribute.AsModifier() : attribute;
+
     /// <summary>The sheet's attribute method, lower case; the system's default when the sheet names none.</summary>
     private static string Method(IReadOnlyDictionary<string, object> sheet, AttributeRules rules) =>
         (YamlValues.GetString(sheet, MethodKey) ?? rules.Default).ToLowerInvariant();

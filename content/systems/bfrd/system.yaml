@@ -3,8 +3,8 @@
 #
 # The rules are restated from the Black Flag Reference Document 1.2 by Kobold Press, CC BY 4.0 (see license below and LEGAL.md). The licence
 # grants no trademark rights: the system is named after the document, and no product, setting or brand name of the publisher is used.
-# A skeleton (docs/BFRD_IMPORT_PLAN.md, step 2): the rules are here, the content is a small hand-made seed. It stays in
-# content/systems/unreleased.txt until the document is imported.
+# The pack is generated from the document's PDF by tools/Codex.ContentImport and holds only part of it so far
+# (docs/BFRD_IMPORT_PLAN.md, step 4). It stays in content/systems/unreleased.txt until the rest is imported.
 id: bfrd
 name: Black Flag Reference Document (1.2)
 version: 1.2.0
@@ -128,7 +128,7 @@ fieldRoles:
 
 sheetRules:
   enforcement: strict
-  kinds: [character]
+  kinds: [character, creature]
   attributes:
     # The document's third method, rolled scores, is the manual one: the GM enters them. The +2 and +1 that go with rolled scores only are
     # not modelled yet (docs/BFRD_IMPORT_PLAN.md, G4); point buy and the array have no bonus.
@@ -347,20 +347,63 @@ sheetRules:
 modifierTypes:
   types: { base: max, highest: max, lowest: min }
 
-# The play-time half. Luck: at most 5, none at the start. Gaining it on a failed attack or save and spending it on a roll already made come with
-# docs/BFRD_IMPORT_PLAN.md, G1 and G2; until then the player ticks the boxes.
+# The play-time half. Luck: at most 5, none at the start. A failed attack or save gives it (rules.js); rollSpends below spends it.
+# Creatures are a kind of their own because they have no Luck.
 sheetKinds:
   - kind: character
     label: Character
     role: player
     tracks:
       - { key: luck, label: Luck, max: 5, display: boxes }
+    # The usual sheet, with Luck beside the hit points: it is used in play, so it shows beside every tab.
+    layout:
+      - { section: attributes, icon: zap, widgets: [{ widget: attributes }, { widget: skills }, { widget: fields }, { widget: classes }, { widget: library }] }
+      - { section: picks, icon: sparkles, widgets: [{ widget: picks }] }
+      - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
+      - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }] }
+      - { section: luck, label: Luck, icon: star, aside: true, widgets: [{ widget: track, key: luck }, { widget: moments }] }
+      - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: features }, { widget: level-up }] }
+  - kind: creature
+    label: Creature
+    role: creature
 
 dice:
   initiative: 1d20
   check: 1d20
+  checkRoll: check
   initiativeBonus: initiative
   initiativeTieBreak: dex
+
+# A check against a number (Determining Success or Failure). Only an attack hits on a 20 and misses on a 1 whatever the total; a feature's critical
+# range (19 or 20) still has to hit.
+rolls:
+  - key: check
+    label: Check
+    dice: 1d20
+    add: ["bonus"]
+    inputs:
+      - { key: bonus, label: Bonus }
+      - { key: target, from: gm, label: DC }
+      - { key: kind, default: check }
+      - { key: criticalFrom, default: 20 }
+    outcomes:
+      - { name: criticalSuccess, when: "kind == 'attack' && (natural == 20 || natural >= criticalFrom && total >= target)", mark: critical }
+      - { name: criticalFailure, when: "kind == 'attack' && natural == 1", mark: fumble }
+      - { name: success, when: "total >= target" }
+      - { name: failure }
+
+# Spending Luck: 1 for 1 on a check already made, or 3 to roll its die again. What a failed roll gave cannot be spent on that roll.
+rollSpends:
+  - { key: luck, label: Spend Luck, spend: { track: luck, by: ask }, add: spent }
+  - { key: luckReroll, label: Roll again, spend: { track: luck, by: 3 } }
+
+moments:
+  - { key: gainLuck, label: Gain Luck, scope: actor, note: "For a failed attack or save rolled without a number, or a reward from the GM" }
+
+events:
+  rolled: { script: rules.js#onRolled }
+  turnStart: { script: rules.js#onTurnStart }
+  gainLuck: { script: rules.js#onGainLuck }
 
 vitals:
   temporaryResource: TempHP
@@ -506,6 +549,8 @@ entityTypes:
     hitPointsProperty: hitPoints
     printedSkills: skills
     printedSaves: savingThrows
+    # Its stat blocks print "+5", not a score.
+    attributesAreModifiers: true
     attributeProperties: { strength: str, dexterity: dex, constitution: con, intelligence: int, wisdom: wis, charisma: cha }
     summaryFields: [challengeRating, creatureType, size]
     filterFields: [challengeRating, creatureType, size]
@@ -513,19 +558,23 @@ entityTypes:
     fields:
       - { key: size,            label: Size,             type: Text, category: Profile }
       - { key: creatureType,    label: Type,             type: Text, category: Profile }
+      - { key: creatureTags,    label: Tags,             type: TagList, category: Profile, description: "The kinds in parentheses after the type, such as Demon or Shapechanger." }
       - { key: alignment,       label: Alignment,        type: Text, category: Profile }
       - { key: armorClass,      label: Armor Class,      type: Number, category: Defenses }
+      - { key: armorNote,       label: Armor,            type: Text, category: Defenses, description: "Where the Armor Class comes from, such as natural armor." }
       - { key: hitPoints,       label: Hit Points,       type: Number, category: Defenses }
       - { key: hitDice,         label: Hit Dice,         type: Text, category: Defenses }
       - { key: speed,           label: Speed,            type: Text, category: Defenses }
-      - { key: strength,        label: Strength,         type: Number, category: Ability scores }
-      - { key: dexterity,       label: Dexterity,        type: Number, category: Ability scores }
-      - { key: constitution,    label: Constitution,     type: Number, category: Ability scores }
-      - { key: intelligence,    label: Intelligence,     type: Number, category: Ability scores }
-      - { key: wisdom,          label: Wisdom,           type: Number, category: Ability scores }
-      - { key: charisma,        label: Charisma,         type: Number, category: Ability scores }
+      - { key: strength,        label: Strength,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: dexterity,       label: Dexterity,        type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: constitution,    label: Constitution,     type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: intelligence,    label: Intelligence,     type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: wisdom,          label: Wisdom,           type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: charisma,        label: Charisma,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
       - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
       - { key: xp,              label: XP,               type: Number, category: Profile }
+      - { key: perception,      label: Perception,       type: Number, category: Senses and skills, description: "The number a check to sneak past the creature has to reach." }
+      - { key: stealth,         label: Stealth,          type: Number, category: Senses and skills, description: "The number a check to notice the creature has to reach when it hides." }
       - { key: senses,          label: Senses,           type: Text, category: Senses and skills }
       - { key: languages,       label: Languages,        type: Text, category: Senses and skills }
       - { key: skills,          label: Skills,           type: Text, category: Senses and skills }

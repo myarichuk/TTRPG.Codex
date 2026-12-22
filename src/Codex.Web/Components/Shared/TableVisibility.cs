@@ -3,14 +3,15 @@ using Codex.Runtime;
 
 namespace Codex.Web.Components.Shared;
 
-/// <summary>One reroll a viewer may press on a roll: the system's key, its name (a word of the system, said in the reader's language by the page), and whether
+/// <summary>One spend a viewer may press on a roll: the system's key, its name (a word of the system, said in the reader's language by the page), and whether
 /// the actor can pay for it now.</summary>
 /// <param name="PaidBy">When the point is another actor's (a companion's owner's, <c>borrows</c>): that actor's name; null when the actor pays itself.</param>
-/// <param name="Held">What the paying actor holds of the track now (shown beside the button when <paramref name="PaidBy"/> is set).</param>
-public sealed record RerollChoice(string Key, string Label, bool CanPay, int Cost = 1, string Track = "", string? PaidBy = null, int Held = 0);
+/// <param name="Held">What the paying actor can pay from the track on this roll now.</param>
+/// <param name="Asks">Whether the player picks the amount, and <paramref name="Suggested"/> the amount to start from: what the roll misses its number by, when that can be paid.</param>
+public sealed record RollSpendChoice(string Key, string Label, bool CanPay, int Cost = 1, string Track = "", string? PaidBy = null, int Held = 0, bool Asks = false, int Suggested = 1);
 
 /// <summary>Another actor whose pool may pay for a reroll: its document, its state at the table, and whether this viewer may edit it.</summary>
-public sealed record RerollLender(ActorDocument Actor, ActorStateSnapshot? State, bool CanEdit);
+public sealed record RollSpendLender(ActorDocument Actor, ActorStateSnapshot? State, bool CanEdit);
 
 /// <summary>
 /// What the table shows a viewer who is not the DM. Their actor list already leaves out Hidden actors, so anything the
@@ -46,28 +47,29 @@ public static class TableVisibility
     /// alone), each with whether the actor can pay now. Empty otherwise.</summary>
     /// <param name="lenderOf">Finds the actor whose pool a borrowing kind pays from (<c>borrows</c>) by its id: a companion's reroll is offered only when it is found and the viewer
     /// may edit it (the GM always may). Without it, a borrowed pool offers nothing.</param>
-    public static IReadOnlyList<RerollChoice> RerollsFor(SystemDefinition? system, RollLogEntry entry, bool isDm, bool isOwner, ActorStateSnapshot? state, ActorDocument? actor,
-        Func<string, RerollLender?>? lenderOf = null)
+    public static IReadOnlyList<RollSpendChoice> SpendsFor(SystemDefinition? system, RollLogEntry entry, bool isDm, bool isOwner, ActorStateSnapshot? state, ActorDocument? actor,
+        Func<string, RollSpendLender?>? lenderOf = null)
     {
-        if (system == null || actor == null || !(isDm || isOwner) || (entry.IsSecret && !isDm)) return Array.Empty<RerollChoice>();
+        if (system == null || actor == null || !(isDm || isOwner) || (entry.IsSecret && !isDm)) return Array.Empty<RollSpendChoice>();
         var kind = Codex.Rules.SheetLayout.KindOf(system, actor.Sheet);
-        var choices = new List<RerollChoice>();
-        foreach (var r in Rerolls.Offered(system, entry, actor.Sheet))
+        var choices = new List<RollSpendChoice>();
+        RollSpendChoice Choice(RollSpendDefinition r, string track, int held, string? paidBy = null) => new(r.Key, r.Label.Length > 0 ? r.Label : r.Key, held >= r.Spend!.Amount, r.Spend.Amount, track,
+            paidBy, held, r.Spend.Asks, entry.Dc is { } dc ? Math.Clamp(dc - entry.Total, 1, Math.Max(1, held)) : 1);
+        foreach (var r in RollSpends.Offered(system, entry, actor.Sheet))
         {
-            var label = r.Label.Length > 0 ? r.Label : r.Key;
-            if (Rerolls.LenderOf(system, actor.Sheet, r.Spend!.Track, actor.Id) is { } lenderId)
+            if (RollSpends.LenderOf(system, actor.Sheet, r.Spend!.Track, actor.Id) is { } lenderId)
             {
                 // The lender's kind names the track in the reader's words; their count is what the button shows. It must be of the kind the link declares.
                 if (lenderOf?.Invoke(lenderId) is not { } lender || !(isDm || lender.CanEdit)) continue;
-                if (Rerolls.LenderOf(system, actor.Sheet, r.Spend.Track, actor.Id, _ => lender.Actor.Sheet) == null) continue;
+                if (RollSpends.LenderOf(system, actor.Sheet, r.Spend.Track, actor.Id, _ => lender.Actor.Sheet) == null) continue;
                 var lenderTrack = Codex.Rules.SheetLayout.KindOf(system, lender.Actor.Sheet)?.Tracks.FirstOrDefault(t => t.Key == r.Spend.Track)?.Label is { Length: > 0 } named ? named : r.Spend.Track;
-                var held = Rerolls.Held(lender.State?.LiveView(system, lender.Actor.Sheet) ?? lender.Actor.Sheet, r.Spend.Track);
-                choices.Add(new RerollChoice(r.Key, label, Rerolls.CanPay(system, r, lender.State, lender.Actor.Sheet), r.Spend.By, lenderTrack, lender.Actor.Name, held));
+                var held = RollSpends.Held(lender.State?.LiveView(system, lender.Actor.Sheet) ?? lender.Actor.Sheet, r.Spend.Track);
+                choices.Add(Choice(r, lenderTrack, held, lender.Actor.Name));
                 continue;
             }
 
-            choices.Add(new RerollChoice(r.Key, label, Rerolls.CanPay(system, r, state, actor.Sheet), r.Spend.By,
-                kind?.Tracks.FirstOrDefault(t => t.Key == r.Spend.Track)?.Label is { Length: > 0 } track ? track : r.Spend.Track));
+            choices.Add(Choice(r, kind?.Tracks.FirstOrDefault(t => t.Key == r.Spend.Track)?.Label is { Length: > 0 } track ? track : r.Spend.Track,
+                RollSpends.Payable(system, entry, r.Spend.Track, state, actor.Sheet)));
         }
 
         return choices;
@@ -75,13 +77,13 @@ public static class TableVisibility
 
     /// <summary>The rerolls on the sheet page's last roll: only a roll that is in the table's shared log (as the table holds it now, so one already rerolled
     /// is not offered again) and only to someone who can edit the sheet (the GM or its owner).</summary>
-    public static IReadOnlyList<RerollChoice> RerollsOnSheet(SystemDefinition? system, RuntimeSnapshot snapshot, RollLogEntry? roll, ActorDocument? actor, bool isDm, bool canEdit,
-        Func<string, RerollLender?>? lenderOf = null)
+    public static IReadOnlyList<RollSpendChoice> SpendsOnSheet(SystemDefinition? system, RuntimeSnapshot snapshot, RollLogEntry? roll, ActorDocument? actor, bool isDm, bool canEdit,
+        Func<string, RollSpendLender?>? lenderOf = null)
     {
-        if (roll == null || actor == null || !canEdit) return Array.Empty<RerollChoice>();
+        if (roll == null || actor == null || !canEdit) return Array.Empty<RollSpendChoice>();
         return snapshot.RollLog.FirstOrDefault(r => r.Id == roll.Id) is { } current
-            ? RerollsFor(system, current, isDm, true, snapshot.Actor(actor.Id), actor, lenderOf)
-            : Array.Empty<RerollChoice>();
+            ? SpendsFor(system, current, isDm, true, snapshot.Actor(actor.Id), actor, lenderOf)
+            : Array.Empty<RollSpendChoice>();
     }
 
     /// <summary>Who a roll of the log was made by. <paramref name="known"/> is every actor the viewer may see, retired ones too, so a roll of an actor retired since (a hazard's, when its

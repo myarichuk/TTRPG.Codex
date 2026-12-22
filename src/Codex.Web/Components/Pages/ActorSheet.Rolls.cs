@@ -19,7 +19,7 @@ public partial class ActorSheet
         // A skill, save or check against a number the roller gave says its degree; the number is for this roll only.
         var dc = system?.Dice.CheckRoll != null ? checkAgainst : null;
         checkAgainst = null;
-        await RollWithBonusesAsync(rollMode + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc);
+        await RollWithBonusesAsync(rollMode + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc, kind: request.Kind);
     }
 
     // The number the next skill, save or attribute check is against, when the system grades checks (dice.checkRoll).
@@ -31,37 +31,37 @@ public partial class ActorSheet
     // The last roll's critical effect (the log keeps it canonical) in the reader's language.
     private ShownEffect ShowRollEffect(RollLogEffect effect) => CriticalEffectWords.Show(effect, system, ContentRegistry, L.Culture.Name);
 
-    // ---- Rerolls: what the system offers on the last roll, when it is the table's (in the shared roll log). ----
+    // ---- RollSpends: what the system offers on the last roll, when it is the table's (in the shared roll log). ----
 
     private RollLogEntry? sheetRollEntry;
 
-    private IReadOnlyList<RerollChoice> RerollChoicesOf(RollLogEntry? roll)
+    private IReadOnlyList<RollSpendChoice> SpendChoicesOf(RollLogEntry? roll)
     {
-        if (roll == null || actor == null || access == null || !CanEdit) return Array.Empty<RerollChoice>();
+        if (roll == null || actor == null || access == null || !CanEdit) return Array.Empty<RollSpendChoice>();
         var live = RuntimeManager.TryGet(CampaignId);
-        if (live?.ActiveSession == null || !live.HasActor(actor.Id)) return Array.Empty<RerollChoice>();
+        if (live?.ActiveSession == null || !live.HasActor(actor.Id)) return Array.Empty<RollSpendChoice>();
         // A companion's reroll is paid from its owner's pool: the owner's actor as the table holds it, which this viewer may edit when it is theirs (or they are the GM).
         var isDm = access.IsDm;
-        RerollLender? LenderOf(string id) => noteActors.GetValueOrDefault(id) is { } lender && live.HasActor(id)
-            ? new RerollLender(lender, live.Snapshot.Actor(id), isDm || lender.OwnerUserId == currentUserId) : null;
-        return TableVisibility.RerollsOnSheet(system, live.Snapshot, roll, actor, isDm, CanEdit, LenderOf);
+        RollSpendLender? LenderOf(string id) => noteActors.GetValueOrDefault(id) is { } lender && live.HasActor(id)
+            ? new RollSpendLender(lender, live.Snapshot.Actor(id), isDm || lender.OwnerUserId == currentUserId) : null;
+        return TableVisibility.SpendsOnSheet(system, live.Snapshot, roll, actor, isDm, CanEdit, LenderOf);
     }
 
     private string RerollRollText(RollLogEntry? roll) => roll == null ? string.Empty : $"{roll.Label ?? roll.Expression}, {roll.Total}";
 
-    private async Task RerollAsync(RollLogEntry? roll, string key)
+    private async Task SpendOnRollAsync(RollLogEntry? roll, string key, int amount)
     {
         if (roll == null || actor == null || access == null || currentUserId == null) return;
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession == null) return;
-        var command = new RerollCommand(actor.Id, roll.Id, key, currentUserId, access.IsDm);
-        var (done, problem) = await live.TrySendAsync(command, L, Logger);
+        var command = new RollSpendCommand(actor.Id, roll.Id, key, currentUserId, access.IsDm, Amount: amount);
+        var (done, problem) = await SendFromSheetAsync(live, command);
         if (problem != null) flash = done ? problem : Flash.Error(L["Actor.Sheet.RerollFailed"]);
         if (!done) return;
 
-        if (command.Failed != RerollFailure.None || command.Standing is not { } standing)
+        if (command.Failed != RollSpendFailure.None || command.Standing is not { } standing)
         {
-            flash = Flash.Error(command.Failed == RerollFailure.Short ? L["Combat.RerollShort"] : L["Actor.Sheet.RerollFailed"]);
+            flash = Flash.Error(command.Failed == RollSpendFailure.Short ? L["Combat.RerollShort"] : L["Actor.Sheet.RerollFailed"]);
             return;
         }
 
@@ -76,7 +76,7 @@ public partial class ActorSheet
         {
             if (newStands && command.Rolled != null) sheetRoll = command.Rolled;
             sheetRollEntry = standing;
-            sheetRollNote = newStands ? L["Actor.Sheet.RerollAtTable"] : L["Actor.Sheet.RerollKept", standing.Total];
+            if (command.Made?.RerollOf != null) sheetRollNote = newStands ? L["Actor.Sheet.RerollAtTable"] : L["Actor.Sheet.RerollKept", standing.Total];
         }
         else if (!newStands)
         {
@@ -89,13 +89,14 @@ public partial class ActorSheet
         RollWithBonusesAsync(roll.Expression ?? rollMode + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
             // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
             roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true,
-            roll.CriticalEffect);
+            roll.CriticalEffect, roll.Kind, roll.Action?.Critical);
 
     private static string Plus(int bonus) => bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString();
 
     // The sheet's bonuses for the next roll (the tray's ticks) and the always-on dice join the roll; what a ticked one spends is paid first,
     // and a roll that cannot pay is not made. The ticks it took are cleared; one that did not fit stays.
-    private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null)
+    private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null,
+        RollKind? kind = null, int? criticalFrom = null)
     {
         var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames);
         if (!await RollBonusTray.PayAsync(built.Applied, SpendOnSheet, BonusNames))
@@ -108,7 +109,7 @@ public partial class ActorSheet
         // What a ticked bonus spent may have emptied its pool: the boxes say so now, not at the next edit.
         bonusOffers = OptInsOfSheet();
         rollBonuses.Keep(bonusOffers);
-        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal, criticalEffect);
+        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal, criticalEffect, kind, criticalFrom);
         await EndBonusConditionsAsync(built.Applied);
     }
 
@@ -126,7 +127,7 @@ public partial class ActorSheet
         }
     }
 
-    private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null)
+    private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null, RollKind? kind = null, int? criticalFrom = null)
     {
         if (actor == null || currentUserId == null) return;
         var request = new RollRequest(label, 0);
@@ -134,7 +135,7 @@ public partial class ActorSheet
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null)
         {
-            var (done, problem) = await live.TrySendAsync(new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect), L, Logger);
+            var (done, problem) = await SendFromSheetAsync(live, new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect, CheckGrading.KindOf(kind), criticalFrom));
             if (problem != null) flash = problem;
             if (!done) return;
             lastRoll = TableVisibility.OwnLast(live.Snapshot.RollLog, actor.Id, request.Label, currentUserId);
@@ -144,7 +145,7 @@ public partial class ActorSheet
         {
             var result = RuntimeManager.DiceRollerFor(campaign?.SystemId ?? string.Empty).Roll(expression);
             lastRoll = new RollLogEntry { ActorId = actor.Id, RollerUserId = currentUserId, Expression = expression, Result = result.ToString(), Total = result.Total, Label = request.Label, Kept = result.Kept.ToList(), Dropped = result.Dropped.ToList(), Modifier = result.Modifier, CheckDieIndex = result.CheckDieIndex };
-            CheckGrading.Apply(lastRoll, system, resolver ?? NullEntryResolver.Instance, editSheet, dc);
+            CheckGrading.Apply(lastRoll, system, resolver ?? NullEntryResolver.Instance, editSheet, dc, CheckGrading.KindOf(kind), criticalFrom);
             CheckGrading.AttachEffect(lastRoll, criticalEffect);
             lastRollShared = false;
         }
@@ -178,7 +179,7 @@ public partial class ActorSheet
             var weaponId = request.Inputs.GetValueOrDefault("weapon")?.ToString();
             var nonlethal = !string.IsNullOrEmpty(weaponId) && resolver.Resolve("weapon", weaponId) is { } weapon && system.Vitals?.Nonlethal?.Marks(weapon.Properties) == true;
             var command = new MakeRollCommand(actor.Id, currentUserId, request, Nonlethal: nonlethal);
-            var (done, problem) = await live.TrySendAsync(command, L, Logger);
+            var (done, problem) = await SendFromSheetAsync(live, command);
             if (problem != null) flash = problem;
             if (!done) return;
             sheetRoll = command.Rolled;

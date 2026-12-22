@@ -1,0 +1,66 @@
+@* One spend offered on one roll (made again, or added to): a button named for it and what it costs, which says in its accessible name which roll it is for. When the actor
+   cannot pay it stays focusable but is marked aria-disabled (pressing it does nothing), with the reason in plain words beside it, tied to the button. The
+   page decides whether to offer it at all. When the player picks the amount, a number box comes first, starting from what the roll is short by. *@
+<span class="reroll d-inline-flex flex-wrap align-items-center gap-2 mt-1 me-2" data-testid="@TestId">
+    @if (Asks && CanPay)
+    {
+        <label class="visually-hidden" for="@amountId">@L["Combat.SpendAmount", Track, Roll]</label>
+        <input id="@amountId" type="number" inputmode="numeric" class="field-input field-sm" style="width:3.5rem" min="1" max="@Held" value="@Picked" data-testid="@(TestId + "-amount")"
+               @onchange="e => amount = int.TryParse(e.Value?.ToString(), out var n) ? Math.Clamp(n, 1, Held) : null" />
+        <span class="small-muted" aria-hidden="true">/ @Held</span>
+    }
+    <CodexButton Small="true" OnClick="@(() => CanPay ? OnSpend.InvokeAsync(Asks ? Picked : Cost) : Task.CompletedTask)" aria-label="@L["Combat.RerollFor", Named, Roll]"
+                 aria-disabled="@(CanPay ? null : "true")" aria-describedby="@Described" data-testid="@(TestId + "-button")">@Named</CodexButton>
+    @if (PaidBy != null)
+    {
+        <span class="small-muted" id="@fromId" data-testid="@(TestId + "-from")">@L["Combat.RerollFrom", PaidBy, Track, Held]</span>
+    }
+    @if (!CanPay)
+    {
+        <span class="small-muted" id="@reasonId" data-testid="@(TestId + "-why")">@L["Combat.RerollShort", Track]</span>
+    }
+</span>
+
+@code {
+    /// <summary>The reroll's name, in the reader's language ("Hero Point reroll").</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>What it takes, and from which track (the track's name in the reader's language); shown on the button.</summary>
+    [Parameter] public int Cost { get; set; } = 1;
+
+    [Parameter] public string Track { get; set; } = string.Empty;
+
+    /// <summary>Which roll it is for, as the reader knows it ("Strike, 24"); part of the button's accessible name.</summary>
+    [Parameter, EditorRequired] public string Roll { get; set; } = string.Empty;
+
+    /// <summary>Whether the actor can pay. When not, the button does nothing and says why.</summary>
+    [Parameter] public bool CanPay { get; set; } = true;
+
+    /// <summary>When the point is another actor's (a companion's owner's): their name; the button then says whose pool it draws on and how much it holds.</summary>
+    [Parameter] public string? PaidBy { get; set; }
+
+    /// <summary>What can be paid from the track on this roll now.</summary>
+    [Parameter] public int Held { get; set; }
+
+    /// <summary>Whether the player picks how much to pay, up to <see cref="Held"/>, starting from <see cref="Suggested"/>.</summary>
+    [Parameter] public bool Asks { get; set; }
+
+    [Parameter] public int Suggested { get; set; } = 1;
+
+    private int? amount;
+    private int Picked => Math.Clamp(amount ?? Suggested, 1, Math.Max(1, Held));
+    private readonly string amountId = "spend-amount-" + Guid.NewGuid().ToString("N")[..8];
+
+    /// <summary>Pressed, with the amount to pay.</summary>
+    [Parameter] public EventCallback<int> OnSpend { get; set; }
+
+    [Parameter] public string TestId { get; set; } = "reroll";
+
+    private string Named => Track.Length == 0 || Asks ? Label : L["Combat.RerollCost", Label, Cost, Track];
+
+    private readonly string reasonId = "reroll-why-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly string fromId = "reroll-from-" + Guid.NewGuid().ToString("N")[..8];
+
+    // What the button is described by: whose pool pays (with its count), and why it cannot.
+    private string? Described => string.Join(' ', new[] { PaidBy != null ? fromId : null, CanPay ? null : reasonId }.Where(id => id != null)) is { Length: > 0 } ids ? ids : null;
+}

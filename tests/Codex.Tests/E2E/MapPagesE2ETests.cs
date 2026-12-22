@@ -77,7 +77,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await dm.WaitForAddressAsync(url => url.Contains("/world/map/"));
         var mapUrl = new Uri(dm.Url).PathAndQuery;
         await Assertions.Expect(dm.GetByTestId("map-no-picture")).ToBeVisibleAsync();
-        await dm.GetByTestId("map-file").SetInputFilesAsync(new FilePayload { Name = "valley.png", MimeType = "image/png", Buffer = Picture() });
+        await dm.GetByTestId("map-file").PickFileAsync(new FilePayload { Name = "valley.png", MimeType = "image/png", Buffer = Picture() });
         await Assertions.Expect(dm.GetByTestId("map-image")).ToBeVisibleAsync();
         // The zoom script has taken the picture once it has moved it into view.
         await Assertions.Expect(dm.Locator(".map-stage")).ToHaveAttributeAsync("style", new System.Text.RegularExpressions.Regex("transform"));
@@ -165,6 +165,8 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.Locator(".map-pin[data-marker]")).ToHaveAttributeAsync("aria-label", "Old Mill");
         await Assertions.Expect(player.GetByTestId("map-on-row")).ToHaveCountAsync(1);
         Assert.DoesNotContain("Watchtower", await player.ContentAsync());
+        // The zoom script, which hears the clicks, has taken the picture once it has moved it into view.
+        await Assertions.Expect(player.Locator(".map-stage")).ToHaveAttributeAsync("style", new System.Text.RegularExpressions.Regex("transform"));
         // Clicking the pin selects the place and shows what the party knows of it.
         await player.Locator(".map-pin[data-marker]").ClickAsync(new() { Force = true });
         await Assertions.Expect(player.GetByTestId("map-details")).ToContainTextAsync("Old Mill");
@@ -205,7 +207,7 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await dm.WaitForAddressAsync(url => !url.EndsWith(mapUrl) && url.Contains("/world/map/"));
         // The address changes before the page does, and the map being left has a picture field too: wait for the new map's.
         await Assertions.Expect(dm.GetByTestId("map-no-picture")).ToBeVisibleAsync();
-        await dm.GetByTestId("map-file").SetInputFilesAsync(new FilePayload { Name = "tower.png", MimeType = "image/png", Buffer = Picture() });
+        await dm.GetByTestId("map-file").PickFileAsync(new FilePayload { Name = "tower.png", MimeType = "image/png", Buffer = Picture() });
         await Assertions.Expect(dm.GetByTestId("map-image")).ToBeVisibleAsync();
         await dm.GetByTestId("map-toggle-shown").ClickAsync();
         await Assertions.Expect(dm.GetByTestId("map-subtitle")).ToHaveTextAsync("Players will see this map once they know Watchtower.");

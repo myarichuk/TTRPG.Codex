@@ -1,0 +1,19 @@
+id: psycanist
+type: talent
+name: Psycanist
+description: >-
+  Through magic, you learned to influence and manipulate the world around you with your mind. You gain one of the following benefits:
+
+
+  - You can telepathically speak with any creature within 30 feet of you. A creature doesn't need to share a language with you to communicate this way, but it must understand at least one language. Creatures you speak to can reply to you telepathically, but can’t initiate a telepathic conversation.
+
+  - As a bonus action, you can read the aura of a single creature that you can see within 30 feet of you until the end of your next turn. For the duration, the target isn’t invisible or heavily obscured to you. You know its current hit points, its resistances, immunities, and vulnerabilities, and learn the creature’s emotional state, including whether it is hostile or docile.
+
+  - As a bonus action, you can attempt to lift, push, pull, or shove one Medium or smaller creature or object (up to 200 pounds) that you can see within 30 feet of you. A creature that succeeds on a STR save against your spell save DC is unaffected. On a failed save, the creature or object is pulled, pushed, or lifted 5 feet in the direction of your choice.
+
+
+  You can select this talent multiple times, choosing a different benefit each time.
+properties:
+  category: magic
+  prerequisites: INT 13 or Higher
+  repeatable: true

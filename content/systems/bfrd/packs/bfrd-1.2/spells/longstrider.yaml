@@ -1,0 +1,24 @@
+id: longstrider
+type: spell
+name: Longstrider
+description: >-
+  You touch a creature. Its speed increases by 10 feet and its jump distance is tripled until the spell ends.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 2nd circle or higher, you can target one additional creature for each slot above 1st.
+properties:
+  level: 1
+  school: Transmutation
+  sources:
+  - Arcane
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: a pinch of dirt
+  duration: 1 hour
+  concentration: false

@@ -117,13 +117,13 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         var strayRoll = await RollAsync(table, table.Stray);
         var ownerRoll = await RollAsync(table, table.Owner);
 
-        Assert.Equal(table.Owner.Id, Rerolls.LenderOf(System, table.Companion.Sheet, "heroPoints"));
-        Assert.Equal(table.Owner.Id, Rerolls.LenderOf(System, table.Familiar.Sheet, "heroPoints"));
-        Assert.Single(Rerolls.Offered(System, companionRoll, table.Companion.Sheet));
-        Assert.Single(Rerolls.Offered(System, familiarRoll, table.Familiar.Sheet));
-        Assert.Empty(Rerolls.Offered(System, strayRoll, table.Stray.Sheet));
-        Assert.Null(Rerolls.LenderOf(System, table.Owner.Sheet, "heroPoints"));
-        Assert.Single(Rerolls.Offered(System, ownerRoll, table.Owner.Sheet));
+        Assert.Equal(table.Owner.Id, RollSpends.LenderOf(System, table.Companion.Sheet, "heroPoints"));
+        Assert.Equal(table.Owner.Id, RollSpends.LenderOf(System, table.Familiar.Sheet, "heroPoints"));
+        Assert.Single(RollSpends.Offered(System, companionRoll, table.Companion.Sheet));
+        Assert.Single(RollSpends.Offered(System, familiarRoll, table.Familiar.Sheet));
+        Assert.Empty(RollSpends.Offered(System, strayRoll, table.Stray.Sheet));
+        Assert.Null(RollSpends.LenderOf(System, table.Owner.Sheet, "heroPoints"));
+        Assert.Single(RollSpends.Offered(System, ownerRoll, table.Owner.Sheet));
     }
 
     [Fact]
@@ -133,10 +133,10 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion);
 
-        var command = new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin");
         await table.Runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(("success", 26), (command.Made!.Outcome, command.Made.Total));
         Assert.Equal(1, HeroPoints(table, table.Owner));
         Assert.Equal(table.Companion.Id, command.Made.ActorId);
@@ -158,7 +158,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         var table = await TableAsync(2, faces: new[] { 5, 19 });
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion);
-        await table.Runtime.EnqueueAsync(new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin"));
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin"));
         Assert.Equal(1, HeroPoints(table, table.Owner));
         Assert.Equal("DiceRoll", table.Runtime.Snapshot.Actor(table.Companion.Id)!.UndoKind);
 
@@ -169,7 +169,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         Assert.Equal(2L, YamlValues.ToNumber(table.Runtime.GetActorDocument(table.Owner.Id)!.Sheet["heroPoints"]));
         Assert.Null(first.RerolledBy);
         Assert.Null(table.Runtime.Snapshot.Actor(table.Companion.Id)!.UndoKind);
-        Assert.Single(Rerolls.Offered(System, first, table.Companion.Sheet));
+        Assert.Single(RollSpends.Offered(System, first, table.Companion.Sheet));
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         var table = await TableAsync(2, faces: new[] { 5, 19 });
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion);
-        await table.Runtime.EnqueueAsync(new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin"));
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin"));
         // The owner's sheet is edited meanwhile (a note, which is not part of what the reroll wrote).
         var live = table.Runtime.GetActorDocument(table.Owner.Id)!;
         var baseline = new Dictionary<string, object>(live.Sheet);
@@ -205,7 +205,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         var table = await TableAsync(2, "player-cass", 5, 19);
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion, "player-cass");
-        await table.Runtime.EnqueueAsync(new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "dm", AsGm: true));
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "dm", AsGm: true));
         Assert.Equal(1, HeroPoints(table, table.Owner));
 
         foreach (var user in new[] { "player-cass", "player-brin" })
@@ -228,14 +228,14 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         IReadOnlyDictionary<string, object>? SheetOf(string id) => table.Runtime.GetActorDocument(id)?.Sheet;
 
-        Assert.Equal(table.Owner.Id, Rerolls.LenderOf(System, table.Companion.Sheet, "heroPoints", table.Companion.Id, SheetOf));
+        Assert.Equal(table.Owner.Id, RollSpends.LenderOf(System, table.Companion.Sheet, "heroPoints", table.Companion.Id, SheetOf));
         // The companion's link points at another companion: not the character the link declares.
         var wrong = new Dictionary<string, object>(table.Companion.Sheet) { ["link__owner"] = table.Stray.Id };
-        Assert.Null(Rerolls.LenderOf(System, wrong, "heroPoints", table.Companion.Id, SheetOf));
+        Assert.Null(RollSpends.LenderOf(System, wrong, "heroPoints", table.Companion.Id, SheetOf));
         // And at itself.
         var self = new Dictionary<string, object>(table.Companion.Sheet) { ["link__owner"] = table.Companion.Id };
-        Assert.Null(Rerolls.LenderOf(System, self, "heroPoints", table.Companion.Id, SheetOf));
-        Assert.Null(Rerolls.LenderOf(System, self, "heroPoints", table.Companion.Id));
+        Assert.Null(RollSpends.LenderOf(System, self, "heroPoints", table.Companion.Id, SheetOf));
+        Assert.Null(RollSpends.LenderOf(System, self, "heroPoints", table.Companion.Id));
     }
 
     [Fact]
@@ -245,8 +245,8 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var companionRoll = await RollAsync(table, table.Companion);
         var ownerRoll = await RollAsync(table, table.Owner);
-        await table.Runtime.EnqueueAsync(new RerollCommand(table.Companion.Id, companionRoll.Id, "heroPoint", "player-brin"));
-        await table.Runtime.EnqueueAsync(new RerollCommand(table.Owner.Id, ownerRoll.Id, "heroPoint", "player-brin"));
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Companion.Id, companionRoll.Id, "heroPoint", "player-brin"));
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Owner.Id, ownerRoll.Id, "heroPoint", "player-brin"));
         Assert.Equal(0, HeroPoints(table, table.Owner));
 
         var undo = new UndoLastChangeCommand(table.Companion.Id);
@@ -264,10 +264,10 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion);
 
-        var command = new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin");
         await table.Runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.Short, command.Failed);
+        Assert.Equal(RollSpendFailure.Short, command.Failed);
         Assert.Null(first.RerolledBy);
         Assert.Single(table.Runtime.Snapshot.RollLog);
         Assert.Equal(0, HeroPoints(table, table.Owner));
@@ -280,13 +280,13 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Stray);
 
-        var byPlayer = new RerollCommand(table.Stray.Id, first.Id, "heroPoint", "player-brin");
-        var byGm = new RerollCommand(table.Stray.Id, first.Id, "heroPoint", "dm", AsGm: true);
+        var byPlayer = new RollSpendCommand(table.Stray.Id, first.Id, "heroPoint", "player-brin");
+        var byGm = new RollSpendCommand(table.Stray.Id, first.Id, "heroPoint", "dm", AsGm: true);
         await table.Runtime.EnqueueAsync(byPlayer);
         await table.Runtime.EnqueueAsync(byGm);
 
-        Assert.Equal(RerollFailure.NotOffered, byPlayer.Failed);
-        Assert.Equal(RerollFailure.NotOffered, byGm.Failed);
+        Assert.Equal(RollSpendFailure.NotOffered, byPlayer.Failed);
+        Assert.Equal(RollSpendFailure.NotOffered, byGm.Failed);
         Assert.Equal(2, HeroPoints(table, table.Owner));
     }
 
@@ -298,19 +298,19 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Companion, "player-cass");
 
-        var cass = new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-cass");
+        var cass = new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-cass");
         await table.Runtime.EnqueueAsync(cass);
-        Assert.Equal(RerollFailure.NotAllowed, cass.Failed);
+        Assert.Equal(RollSpendFailure.NotAllowed, cass.Failed);
         Assert.Equal(2, HeroPoints(table, table.Owner));
         Assert.Null(first.RerolledBy);
 
-        var stranger = new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "player-other");
+        var stranger = new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-other");
         await table.Runtime.EnqueueAsync(stranger);
-        Assert.Equal(RerollFailure.NotAllowed, stranger.Failed);
+        Assert.Equal(RollSpendFailure.NotAllowed, stranger.Failed);
 
-        var gm = new RerollCommand(table.Companion.Id, first.Id, "heroPoint", "dm", AsGm: true);
+        var gm = new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "dm", AsGm: true);
         await table.Runtime.EnqueueAsync(gm);
-        Assert.Equal(RerollFailure.None, gm.Failed);
+        Assert.Equal(RollSpendFailure.None, gm.Failed);
         Assert.Equal(1, HeroPoints(table, table.Owner));
     }
 
@@ -321,10 +321,10 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         await using var _ = table.Runtime;
         var first = await RollAsync(table, table.Owner);
 
-        var command = new RerollCommand(table.Owner.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(table.Owner.Id, first.Id, "heroPoint", "player-brin");
         await table.Runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal(1, HeroPoints(table, table.Owner));
         Assert.Equal("Roll.Rerolled", command.Describe(table.Runtime).Parts[0].Key);
     }
@@ -334,7 +334,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
     private const string Borrowing = """
         id: borrowing
         name: Borrowing
-        rerolls: [{ key: lucky, label: Lucky, spend: { track: luck } }]
+        rollSpends: [{ key: lucky, label: Lucky, spend: { track: luck } }]
         sheetKinds:
           - kind: hero
             tracks: [{ key: luck, max: 3 }]

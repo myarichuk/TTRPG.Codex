@@ -74,35 +74,43 @@ public partial class ActorSheet
         Reevaluate();
     }
 
-    /// <summary>Sends a rest or moment to the live table, then takes the table's numbers for the sheet's counters as the sheet's own (and as what
-    /// it was loaded with, so saving does not merge them as an edit made here).</summary>
     private async Task RunAtTableAsync(CampaignRuntime live, IRuntimeCommand command, string moment)
     {
         flash = null;
         var before = new Dictionary<string, object>(editSheet);
-        // What the table held before the command: only the counters the command itself moves are taken, so an unsaved mark made here on
-        // another counter (stress ticked a moment ago) is kept for the save to merge.
-        var keys = editSheet.Keys.ToList();
-        var atTable = actor == null ? null : live.Snapshot.Actor(actor.Id);
-        var was = keys.ToDictionary(k => k, k => atTable?.Pool(k), StringComparer.Ordinal);
-        var (done, problem) = await live.TrySendAsync(command, L, Logger);
+        var (done, problem) = await SendFromSheetAsync(live, command);
         if (problem != null) flash = problem;
         if (!done) return;
-
-        if (actor != null && live.Snapshot.Actor(actor.Id) is { } state)
-        {
-            foreach (var key in keys)
-            {
-                if (state.Pool(key) is not { } value || was[key] == value) continue;
-                editSheet[key] = (long)value;
-                loadedSheet[key] = (long)value;
-                baselineSheet[key] = (long)value;
-            }
-        }
 
         OfferChoicesAfter(moment);
         if (problem == null) SayMoment(moment, before);
         Reevaluate();
+    }
+
+    /// <summary>Sends a command that may move this sheet's counters (a rest, a roll the system answers) to the live table, then takes the table's numbers for them as the
+    /// sheet's own (and as what it was loaded with, so saving does not merge them as an edit made here).</summary>
+    private async Task<(bool Done, Flash? Problem)> SendFromSheetAsync(CampaignRuntime live, IRuntimeCommand command)
+    {
+        // What the table held before the command: only the counters the command itself moves are taken, so an unsaved mark made here on
+        // another counter (stress ticked a moment ago) is kept for the save to merge.
+        // A track the sheet never stored counts too: a new character's Luck starts at none.
+        var keys = editSheet.Keys.Union(system == null ? [] : SheetLayout.KindOf(system, editSheet)?.Tracks.Select(track => track.Key) ?? []).ToList();
+        var atTable = actor == null ? null : live.Snapshot.Actor(actor.Id);
+        var was = keys.ToDictionary(k => k, k => atTable?.Pool(k), StringComparer.Ordinal);
+        var (done, problem) = await live.TrySendAsync(command, L, Logger);
+        if (!done || actor == null || live.Snapshot.Actor(actor.Id) is not { } state) return (done, problem);
+        var moved = false;
+        foreach (var key in keys)
+        {
+            if (state.Pool(key) is not { } value || was[key] == value) continue;
+            editSheet[key] = (long)value;
+            loadedSheet[key] = (long)value;
+            baselineSheet[key] = (long)value;
+            moved = true;
+        }
+
+        if (moved) Reevaluate();
+        return (done, problem);
     }
 
     /// <summary>Says, in the status message, what the moment brought back (or that it had nothing to bring).</summary>

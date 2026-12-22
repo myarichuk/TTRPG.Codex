@@ -117,10 +117,10 @@ public class FourDegreesCriticalEffectRollTests : IClassFixture<RavenDbFixture>,
         Assert.Null(first.CriticalEffect);
         Assert.NotNull(first.Replay!.CriticalEffect); // the replay keeps what the card offered
 
-        var command = new RerollCommand(hero.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(hero.Id, first.Id, "heroPoint", "player-brin");
         await runtime.EnqueueAsync(command);
 
-        Assert.Equal(RerollFailure.None, command.Failed);
+        Assert.Equal(RollSpendFailure.None, command.Failed);
         Assert.Equal("criticalSuccess", command.Made!.Outcome);
         Assert.Equal("sword", command.Made.CriticalEffect?.Group);
     }
@@ -134,7 +134,7 @@ public class FourDegreesCriticalEffectRollTests : IClassFixture<RavenDbFixture>,
         var first = Assert.Single(runtime.Snapshot.RollLog);
         Assert.NotNull(first.CriticalEffect);
 
-        var command = new RerollCommand(hero.Id, first.Id, "heroPoint", "player-brin");
+        var command = new RollSpendCommand(hero.Id, first.Id, "heroPoint", "player-brin");
         await runtime.EnqueueAsync(command);
 
         Assert.Equal("failure", command.Made!.Outcome);
