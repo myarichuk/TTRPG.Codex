@@ -1030,7 +1030,11 @@ window.codex = {
                 observer = null;
                 draw();
                 // The answer stands at the foot. When nothing it points at in the open step can be seen above it, the first such place is brought there.
-                const here = marks.map(find).filter(function (el) { return el && !el.matches(".guide-step"); });
+                const here = marks.map(function (mark) {
+                    const el = find(mark), range = el && mark.quote && passage(el, mark.quote);
+                    const row = range && range.startContainer.parentElement.closest("details:not([open])");
+                    return row || (range ? range.startContainer.parentElement : el);
+                }).filter(function (el) { return el && !el.matches(".guide-step"); });
                 const foot = document.querySelector(".guide-foot");
                 if (here.length > 0 && foot && !here.some(function (el) {
                     const box = el.getBoundingClientRect();
