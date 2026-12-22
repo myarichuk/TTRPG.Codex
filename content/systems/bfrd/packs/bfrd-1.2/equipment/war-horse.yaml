@@ -1,0 +1,13 @@
+id: war-horse
+type: equipment
+name: War Horse
+description: >-
+  **Speed:** 60 ft.
+
+
+  **Carrying Capacity:** 540 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 400 gp

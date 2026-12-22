@@ -1,0 +1,9 @@
+id: barding
+type: equipment
+name: Barding
+description: Barding is armor designed to protect a mount’s head, neck, chest, and body. Any type of armor shown on the **Armor** table can be purchased as barding. The cost of barding is four times the equivalent armor made for Humanoids and weighs twice as much.
+tags:
+- mount gear
+properties:
+  category: Mount Gear
+  cost: 4 × the armor’s

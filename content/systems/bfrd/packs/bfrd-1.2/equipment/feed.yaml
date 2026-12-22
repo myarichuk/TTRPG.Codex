@@ -1,0 +1,9 @@
+id: feed
+type: equipment
+name: Feed
+tags:
+- mount gear
+properties:
+  category: Mount Gear
+  cost: 5 cp (per day)
+  weight: 10

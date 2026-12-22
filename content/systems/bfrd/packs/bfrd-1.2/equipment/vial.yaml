@@ -1,0 +1,9 @@
+id: vial
+type: equipment
+name: Vial
+description: '**Capacity:** 4 oz, or 1/4 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 1 gp

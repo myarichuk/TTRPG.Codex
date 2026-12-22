@@ -1,0 +1,9 @@
+id: fine-clothes
+type: equipment
+name: Fine Clothes
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 15 gp
+  weight: 6

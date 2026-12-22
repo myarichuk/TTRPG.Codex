@@ -1,0 +1,13 @@
+id: riding-horse
+type: equipment
+name: Riding Horse
+description: >-
+  **Speed:** 60 ft.
+
+
+  **Carrying Capacity:** 480 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 75 gp

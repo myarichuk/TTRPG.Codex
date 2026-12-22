@@ -1,0 +1,17 @@
+id: hide-armor
+type: equipment
+name: Hide Armor
+description: This full-body suit of armor consists of thick furs and pelts.
+tags:
+- armor
+- medium armor
+properties:
+  category: Armor
+  cost: 10 gp
+  weight: 12
+  armorClass: 12 + DEX modifier (max 2)
+  armorType: medium
+  armorBase: 12
+  armorDexCap: 2
+  properties:
+  - Natural Materials

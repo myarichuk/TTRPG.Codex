@@ -1,0 +1,22 @@
+id: trebuchet
+type: equipment
+name: Trebuchet
+description: >-
+  *Huge Object*  
+
+  **Armor Class** 10 (damage threshold 15)  
+
+  **Hit Points** 150  
+
+  **Immune** Siege Weapon Resilience
+
+
+  Trebuchets are massive and powerful catapults capable of hurling boulders, barrels, and similar projectiles incredible distances. To fire a trebuchet, two actions must be used to load it, one action is required to aim it, and finally, one action must be spent to use its Hurl attack. The trebuchet can’t target creatures, objects, vehicles, or structures within 60 feet of it.
+
+
+  **Hurl.** *Ranged Weapon Attack:* +8 hit, range 300/1,200 ft., one target. *Hit:* 55 (10d10) bludgeoning damage. Each creature within 5 feet of the target must succeed on a DC 15 DEX save or take bludgeoning damage equal to half the damage dealt by the attack.
+tags:
+- siege weapons
+properties:
+  category: Siege Weapons
+  cost: 1,200 gp

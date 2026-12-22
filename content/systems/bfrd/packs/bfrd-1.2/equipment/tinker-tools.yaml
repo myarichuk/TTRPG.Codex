@@ -1,0 +1,18 @@
+id: tinker-tools
+type: equipment
+name: Tinker Tools
+description: >-
+  Tinker tools are used to construct mechanical or clockwork devices, repair damaged devices, or determine how to use unfamiliar mechanical or clockwork systems.
+
+
+  - **Associated Abilities:** DEX, INT.
+
+  - **Components.** This tool kit includes an array of hand tools, an array of files, pliers, tweezers, etching styluses, threads, needles, cloth and leather scraps, glue, loose cogs and pins, and a few sheets of thinly hammered metal.
+
+  - **Craft Items.** Tinker tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 50 gp
+  weight: 10

@@ -1,0 +1,9 @@
+id: iron-spikes
+type: equipment
+name: Iron Spikes
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp (10)
+  weight: 5

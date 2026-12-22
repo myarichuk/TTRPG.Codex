@@ -1,0 +1,10 @@
+id: wyrd-focus
+type: equipment
+name: Wyrd Focus
+description: This item can be used as a spellcasting focus to channel Wyrd spells. Examples include an amulet carved from bone, a charm bag filled with rare herbs and crystals, or a wand made of starmetal.
+tags:
+- spellcasting foci
+properties:
+  category: Spellcasting Foci
+  cost: 5 gp
+  weight: 2

@@ -1,0 +1,10 @@
+id: map-or-scroll-case
+type: equipment
+name: Map or Scroll Case
+description: This cylindrical leather case can hold up to ten rolled-up sheets of paper.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 1

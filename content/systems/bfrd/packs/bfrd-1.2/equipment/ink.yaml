@@ -1,0 +1,8 @@
+id: ink
+type: equipment
+name: Ink
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 10 gp (1-ounce bottle)

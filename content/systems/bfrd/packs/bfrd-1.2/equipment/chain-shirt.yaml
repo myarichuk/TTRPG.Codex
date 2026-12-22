@@ -1,0 +1,15 @@
+id: chain-shirt
+type: equipment
+name: Chain Shirt
+description: A chain shirt is made of interlocking metal rings that are worn between layers of clothing or leather. This armor protects the wearer’s upper body and the outer layers muffle the sound of the rings rubbing against one another.
+tags:
+- armor
+- medium armor
+properties:
+  category: Armor
+  cost: 50 gp
+  weight: 20
+  armorClass: 13 + DEX modifier (max 2)
+  armorType: medium
+  armorBase: 13
+  armorDexCap: 2

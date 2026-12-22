@@ -1,0 +1,17 @@
+id: provisioner-tools
+type: equipment
+name: Provisioner Tools
+description: >-
+  - **Associated Abilities:** CON, WIS.
+
+  - Provisioner tools are used to prepare meals, make rations, and craft beverages.
+
+  - **Components.** This tool kit includes a large jug, several jars, a siphon with several feet of tubing, a rolled set of knives for chopping, sawing, paring, and deboning, a metal soup pot and a large skillet, a small bundle of spoons, spatulas, ladels, and whisks, several mixing bowls, a cutting board, and quantities of hops, dried herbs, and powdered spices.
+
+  - **Craft Items.** Provisioner tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 20 gp
+  weight: 9

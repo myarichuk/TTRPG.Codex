@@ -1,0 +1,26 @@
+id: hanging-cauldron
+type: equipment
+name: Hanging Cauldron
+description: >-
+  *Medium Object*  
+
+  **Armor Class** 19 (damage threshold 5)  
+
+  **Hit Points** 50  
+
+  **Immune** Siege Weapon Resilience
+
+
+  Hanging cauldrons are deep iron pots suspended from a fixed metal frame. While the weight of the cauldron is supported by the frame, it is constructed to allow an operator to easily tip the vessel, pouring its contents onto targets that pass below. Before a cauldron can be used, it must be filled with at least 8 gallons of liquid (one fifth of a standard barrel). Pouring 8 gallons of liquid into the cauldron takes one action. The cauldron can hold up to 24 gallons of liquid at once. Once filled, a creature within 5 feet of the cauldron can use an action to cause one of the following effects (determined by the liquid type). Each use of the cauldron expends 8 gallons of liquid, regardless of type.
+
+
+  - **Boiling Water.** Scalding-hot water spills out of the cauldron in a 10-foot-radius cylinder centered on a point on the ground directly beneath the cauldron. The cylinder’s height is equal to the distance, in feet, between that point and the bottom of the cauldron. Each creature in the area must make a DC 15 DEX save, taking 11 (2d10) fire damage on a failed save, or half as much damage on a successful one.
+
+  - **Grease.** Slippery cooking grease spills out of the cauldron, splattering in a 5-foot radius area centered on a point on the ground directly beneath the cauldron. The area is difficult terrain for 1 minute. Each creature in the area when the grease is poured must succeed on a DC 13 DEX save or fall prone. For the duration, a creature that enters the area or ends its turn there must also succeed on a DC 13 DEX save or fall prone.
+
+  - **Flaming Oil**. Flaming oil spills out of the cauldron in a 5-foot-radius cylinder centered on a point on the ground directly beneath the cauldron. The cylinder’s height is equal to the distance, in feet, between that point and the bottom of the cauldron. Each creature in the area must make a DC 15 DEX save. On a failure, a creature takes 11 (2d10) fire damage and catches on fire. On a success, a creature takes half the damage and doesn’t catch on fire. Flammable objects in the area also catch on fire. A creature or object on fire takes 5 (1d10) fire damage at the start of each of its turns. A creature, including the creature on fire, can take its action to extinguish the fire, ending the effect.
+tags:
+- siege weapons
+properties:
+  category: Siege Weapons
+  cost: 50 gp

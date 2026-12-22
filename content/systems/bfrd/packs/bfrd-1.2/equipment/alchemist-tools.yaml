@@ -1,0 +1,18 @@
+id: alchemist-tools
+type: equipment
+name: Alchemist Tools
+description: >-
+  Alchemist tools are used to perform a variety of tasks such as identifying potions or foreign substances, mixing reagents together to cause alchemical reactions, and crafting alchemical substances.
+
+
+  - **Associated Abilities:** DEX, INT.
+
+  - **Components.** This tool kit includes an array of mixing and storage vessels, an alembic still, a metal frame for holding a mixing vessel above a flame, a mortar and pestle, and a variety of common alchemical reagents.
+
+  - **Craft Items.** Alchemist tools can be used to make items like those listed in the Alchemical Concoctions section of the **Adventuring Gear** table, with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 50 gp
+  weight: 8

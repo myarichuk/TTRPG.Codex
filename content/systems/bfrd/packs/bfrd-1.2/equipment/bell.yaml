@@ -1,0 +1,8 @@
+id: bell
+type: equipment
+name: Bell
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp

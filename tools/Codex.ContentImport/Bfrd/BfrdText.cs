@@ -369,28 +369,41 @@ public sealed class BfrdText(PdfDocument document)
     {
         var header = lines.TakeWhile(l => l.IsTableHeader).ToList();
         var body = lines.Skip(header.Count).ToList();
-        var edges = Edges(body);
-        List<string> Cells(IEnumerable<TextLine> of)
-        {
-            var words = of.SelectMany(l => l.Words.Select((w, i) => i == 0 ? w with { Spaced = true } : w)).ToLookup(w => edges.Count(e => (w.Left + w.Right) / 2 > e));
-            return Enumerable.Range(0, edges.Count + 1).Select(c => words[c].Any() ? string.Concat(words[c].Select(w => w.Spaced ? " " + w.Text : w.Text)).Trim() : string.Empty).ToList();
-        }
+        var titled = header.Count > 1;
+        var rows = new List<List<string>> { Cells(header.Skip(titled ? 1 : 0).Select(Labels), ColumnEdges(body)) };
+        rows.AddRange(Rows(body).Select(r => r.Cells));
+        return (titled ? header[0].Text : string.Empty, rows);
+    }
 
-        var rows = new List<List<string>> { Cells(header.Skip(header.Count > 1 ? 1 : 0).Select(Labels)) };
-        var row = new List<TextLine>();
+    /// <summary>The rows under a table's header, and how far in each starts: the rows of a group stand further in than its name.</summary>
+    public static List<(double Indent, List<string> Cells)> Rows(IReadOnlyList<TextLine> body)
+    {
+        var edges = ColumnEdges(body);
+        return PrintedRows(body).Select(r => (r[0].Indent, IsOneCell(r) ? [r[0].Text.Trim(), .. edges.Select(_ => string.Empty)] : Cells(r, edges))).ToList();
+    }
+
+    /// <summary>The lines of each row: a long cell goes on in the next line.</summary>
+    private static List<List<TextLine>> PrintedRows(IReadOnlyList<TextLine> body)
+    {
+        var rows = new List<List<TextLine>>();
         foreach (var line in body)
         {
-            if (row.Count > 0 && row[^1].Y - line.Y > RowStep)
-            {
-                rows.Add(Cells(row));
-                row.Clear();
-            }
-
-            row.Add(line);
+            if (rows.Count == 0 || rows[^1][^1].Y - line.Y > RowStep) rows.Add([]);
+            rows[^1].Add(line);
         }
 
-        rows.Add(Cells(row));
-        return (header.Count > 1 ? header[0].Text : string.Empty, rows);
+        return rows;
+    }
+
+    /// <summary>The edges, without the names of groups: those may be longer than the first column is wide.</summary>
+    private static List<double> ColumnEdges(IReadOnlyList<TextLine> body) => Edges(PrintedRows(body).Where(r => !IsOneCell(r)).SelectMany(r => r));
+
+    private static bool IsOneCell(List<TextLine> row) => row.Count == 1 && Labels(row[0]).Words.Count == 1;
+
+    private static List<string> Cells(IEnumerable<TextLine> of, List<double> edges)
+    {
+        var words = of.SelectMany(l => l.Words.Select((w, i) => i == 0 ? w with { Spaced = true } : w)).ToLookup(w => edges.Count(e => (w.Left + w.Right) / 2 > e));
+        return Enumerable.Range(0, edges.Count + 1).Select(c => words[c].Any() ? string.Concat(words[c].Select(w => w.Spaced ? " " + w.Text : w.Text)).Trim() : string.Empty).ToList();
     }
 
     /// <summary>A line of a header with the words of one label together: "PALADIN LEVEL" is wider than the column of levels under it.</summary>

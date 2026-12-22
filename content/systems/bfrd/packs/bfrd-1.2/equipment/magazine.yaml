@@ -1,0 +1,10 @@
+id: magazine
+type: equipment
+name: Magazine
+description: This empty magazine can hold an amount of ammunition for a firearm with the Magazine property up to the value noted in parenthesis on that property.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 1

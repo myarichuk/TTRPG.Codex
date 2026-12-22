@@ -1,0 +1,10 @@
+id: fishing-tackle
+type: equipment
+name: Fishing Tackle
+description: This kit includes a wooden rod, silken line, corkwood bobbers, iron hooks, lead sinkers, velvet lures, and netting.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 4

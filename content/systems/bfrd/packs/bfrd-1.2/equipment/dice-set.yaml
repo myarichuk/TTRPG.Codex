@@ -1,0 +1,15 @@
+id: dice-set
+type: equipment
+name: Dice Set
+description: >-
+  Gaming sets are used to gamble, entertain, or engage in fortune-telling. There are three types: cards, dice, and board games. When you have proficiency in a gaming set, choose one type for your proficiency, not all gaming sets. You must have multiple proficiencies to have proficiency with more than one type of gaming set.
+
+
+  - **Associated Abilities:** DEX, CHA.
+
+  - **Components.** A gaming set is typically a full set of cards, a full set of dice with a dice cup, or a collection of special pieces used to play a particular game. If you are unsure what to choose, consult your GM about games and game sets played in the world of your game.
+tags:
+- gaming sets
+properties:
+  category: Gaming Sets
+  cost: 1 sp

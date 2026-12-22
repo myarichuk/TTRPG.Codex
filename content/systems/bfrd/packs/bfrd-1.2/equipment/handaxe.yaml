@@ -1,0 +1,25 @@
+id: handaxe
+type: equipment
+name: Handaxe
+description: '**Hamstring.** Make an attack roll with this weapon. On a hit, the target’s base movement speed is reduced by 10 feet for 1 minute. A creature’s speed can’t be reduced by more than 10 feet with this weapon option. A creature within 5 feet of the target can take an action to tend the wound with a successful WIS (Medicine) check (against your weapon option DC), ending the effect on the target. The effect also ends if the target receives any magical healing.'
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 5 gp
+  weight: 2
+  damage: 1d6 slashing
+  properties:
+  - Light
+  - Thrown (range 20/60 ft.)
+  weaponOptions:
+  - Hamstring
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d6
+    damageType: Slashing

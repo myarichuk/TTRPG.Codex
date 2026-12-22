@@ -256,6 +256,49 @@ public class BfrdPackTests : IAsyncLifetime
 
     private static IEnumerable<IReadOnlyDictionary<string, object>> Rows(object? rows) => ((rows as IEnumerable<object>) ?? []).OfType<IReadOnlyDictionary<string, object>>();
 
+    // ---- Equipment ----
+
+    [Fact]
+    public void Equipment_CountsMatchTheTables()
+    {
+        var things = _registry.GetEntries("bfrd", "equipment").ToList();
+        Assert.Equal(37 + 5, things.Count(e => e.Tags.Contains("weapons")));
+        Assert.Equal(5, things.Count(e => e.Tags.Contains("firearms")));
+        Assert.Equal(14, things.Count(e => e.Tags.Contains("armor")));
+        Assert.Equal(7, things.Count(e => e.Tags.Contains("equipment packs")));
+        Assert.Equal(201, things.Count);
+        Assert.All(things, e => Assert.NotEqual("", e.Properties["cost"]));
+
+        // What these say was cut in the wrong place once: by a table beside it, a bullet without an indent, and a page.
+        Assert.EndsWith("sealing wax, and soap.", Entry("equipment", "diplomats-pack").Description);
+        Assert.Contains("spills out of the cauldron in a 10-foot-radius", Entry("equipment", "hanging-cauldron").Description);
+        Assert.Contains("\n\n**Hurl.**", Entry("equipment", "trebuchet").Description);
+        Assert.Contains("**Capacity:** 1 cubic foot, or 30 lb.", Entry("equipment", "backpack").Description);
+        Assert.Equal(1.5, Convert.ToDouble(Entry("equipment", "crossbow-bolts").Properties["weight"]));
+    }
+
+    [Fact]
+    public void WeaponsAndArmor_CountOnTheSheet()
+    {
+        SheetEvaluation Carrying(string cls, params string[] items) => Of(cls, 1, s => s["inventory"] = items.Select(object (i) => $"{i}|equipped:1").ToList()).Evaluation;
+        SheetAction Attack(string cls, string weapon) => Carrying(cls, weapon).Actions.Single(a => a.Entry.Id == weapon);
+
+        // Strength and Dexterity are +3, and the proficiency bonus +2.
+        Assert.Equal(5, Attack("fighter", "longsword").AttackBonus);
+        Assert.Equal(3, Attack("wizard", "longsword").AttackBonus);
+        Assert.Equal(5, Attack("rogue", "rapier").AttackBonus); // "Martial weapons with the Finesse property"
+        Assert.Equal(3, Attack("rogue", "greatsword").AttackBonus);
+        Assert.Equal(5, Attack("monk", "shortsword").AttackBonus);
+        Assert.Equal(5, Attack("fighter", "musket").AttackBonus);
+
+        int ArmorClass(string cls, params string[] items) => Carrying(cls, items).ArmorClass!.Total;
+        Assert.Equal(18, ArmorClass("fighter", "chain-mail", "shield"));
+        Assert.Equal(16, ArmorClass("fighter", "scale-mail")); // no more than 2 of Dexterity
+        Assert.Equal(15, ArmorClass("fighter", "studded-leather-armor"));
+        Assert.Equal(18, ArmorClass("barbarian", "shield")); // and without armor, a shield still helps
+        Assert.Equal(15, ArmorClass("monk", "shield"));      // but not a monk's defense
+    }
+
     // ---- What the table reads ----
 
     [Fact]

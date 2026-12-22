@@ -1,0 +1,10 @@
+id: two-person-tent
+type: equipment
+name: Two-Person Tent
+description: A simple, portable canvas shelter that sleeps two Medium or smaller creatures.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 gp
+  weight: 20

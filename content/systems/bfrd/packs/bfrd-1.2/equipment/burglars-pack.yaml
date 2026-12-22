@@ -1,0 +1,9 @@
+id: burglars-pack
+type: equipment
+name: Burglar’s Pack
+description: Backpack, bag of 1,000 ball bearings, 10 feet of string, bell, 5 candles, crowbar, hammer, 10 pitons, hooded lantern, 2 flasks of oil, 5 days of rations, tinderbox, and waterskin. The pack also has 50 feet of rope strapped to the side.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 16 gp
