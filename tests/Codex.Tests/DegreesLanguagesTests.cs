@@ -1,4 +1,5 @@
 using Codex.ContentImport.Degrees;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.Tests;
 

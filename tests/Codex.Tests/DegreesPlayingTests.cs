@@ -1,4 +1,5 @@
 using Codex.ContentImport.Degrees;
+using Codex.ContentImport.Pdf;
 
 namespace Codex.Tests;
 
@@ -29,7 +30,7 @@ public class DegreesPlayingTests
     public void APathNamedByTheHashOfATitle_FindsItsBookmark_NamesTheEntryByTheTitle_AndLeavesTheHashOutOfTheSource()
     {
         var spine = new List<SpineNode> { Node(0, "Book", "Book"), Node(1, "The Quiet Gate", "Book", "The Quiet Gate"), Node(1, "Next Part", "Book", "Next Part") };
-        var hash = SpineStage.HashSegment("The Quiet Gate");
+        var hash = SpinePaths.HashSegment("The Quiet Gate");
         var blocks = new List<Block>
         {
             Plain("section", 700, "The Quiet Gate"), Plain("rules", 680, "Words of the first part."),
@@ -43,9 +44,9 @@ public class DegreesPlayingTests
         Assert.Equal("the-quiet-gate", entry.Id);
         Assert.Equal("pc > Book", entry.Source); // the hash is not in the source
         Assert.Equal('#' + SpanText.Sha256(entry.Id), hash);
-        Assert.True(SpineStage.IsHashSegment(hash));
-        Assert.False(SpineStage.IsHashSegment("The Quiet Gate"));
-        Assert.Null(SpineStage.FindUnique(spine, new[] { "Book", "#" + new string('0', 64) }));
+        Assert.True(SpinePaths.IsHashSegment(hash));
+        Assert.False(SpinePaths.IsHashSegment("The Quiet Gate"));
+        Assert.Null(SpinePaths.FindUnique(spine, new[] { "Book", "#" + new string('0', 64) }));
     }
 
     [Fact]

@@ -82,6 +82,13 @@ items or monsters, so the importer finds those by their heading fonts.
   - Leave `SpanText` alone. The redaction table is keyed by its hashes.
   - CI has no Four Degrees books, so it cannot catch a mistake in this move. The merge gate is a local
     `degrees --check` on both books that finds no byte of difference.
+  - **Done (step 3).** `tools/Codex.ContentImport/Pdf/` has the word layout, font roles, bookmark tree, block reader and
+    markdown tables. Sidebars, take-lists and the gear and stat tables stay in `Degrees/`. Both packs and every other output of
+    a run came out the same.
+  - PdfPig does not always give a page's words in the same order: `layout.json` differed on one page between runs of one
+    build. Nothing after it changed, but the `bfrd` importer must not depend on that order.
+  - A first try on the BFRD PDF reads its two columns in order, with whole words. A class can start partway down a page
+    (wizard, page 73), so its text starts at its heading, not at its page.
 - **Text fixes.** A generic reader splits glyphs ("Y ou", "T alents") and runs the columns together. The layout stage works
   from word boxes, which should remove most of it. What is left goes in a small reviewed table, as in `SpellTextFixes.cs`.
 - **Progression tables.** Try the table stage first. Where a table still comes out wrong, keep a hand-checked JSON file beside

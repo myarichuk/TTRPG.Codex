@@ -1,3 +1,5 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
 public static partial class EntriesStage
@@ -21,9 +23,9 @@ public static partial class EntriesStage
             var namedKey = BlocksStage.SidebarTitleSet.Key(named);
             var entry = NewEntry(range, book, Clean(named), compounds);
             // The bookmark path as the outline has it, prefix and all; a title the take-list names by its hash (a reserved word) is not in the source either: the source says "Sidebar" there.
-            entry.Source = SpanText.Normalize(book + " > " + string.Join(" > ", path.Select(s => SpineStage.IsHashSegment(s) ? "Sidebar" : s)));
+            entry.Source = SpanText.Normalize(book + " > " + string.Join(" > ", path.Select(s => SpinePaths.IsHashSegment(s) ? "Sidebar" : s)));
             // A sidebar the row names has its body-font blocks read as the body of a rule is (ragged lines that run on, bold labels that open a paragraph), as the page's own text of that font is.
-            var asBody = range.Row.BodySidebars.Any(s => SpineStage.SegmentIs(s, title) || SpineStage.SegmentIs(s, node.Title));
+            var asBody = range.Row.BodySidebars.Any(s => SpinePaths.SegmentIs(s, title) || SpinePaths.SegmentIs(s, node.Title));
             var reader = new BodyReader(entry, compounds, false, range.Row.TableRows, null, range.Row.Subheadings || asBody, range.Row.ProseBoxes) { LowerContinues = asBody, ListEndsAtStop = asBody, TableHeaders = range.Row.TableHeaders.Count > 0 ? range.Row.TableHeaders : null };
             // A title set across the gutter is two headings, each a part of the title and each in its own column: a heading that is a part of the title but alone in its column is a subheading.
             bool PartOfTitle(Block block)

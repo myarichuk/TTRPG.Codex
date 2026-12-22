@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Codex.ContentImport.Pdf;
 using UglyToad.PdfPig;
 
 namespace Codex.ContentImport.Degrees;
@@ -70,14 +71,14 @@ public static class DegreesCommand
 
                 if (options.Action == "denylist")
                 {
-                    return RunDenylist(doc, spine, FontRoles.Embedded(), take, options, output);
+                    return RunDenylist(doc, spine, BooksConfig.Fonts(), take, options, output);
                 }
 
-                var code = RunStages(doc, spine, FontRoles.Embedded(), options.Work, output, error, take, options.Book, redactions, options.Out, options.Check);
+                var code = RunStages(doc, spine, BooksConfig.Fonts(), options.Work, output, error, take, options.Book, redactions, options.Out, options.Check);
                 return code != 0 ? code : ReportNotice(NoticeCheck.Run(doc, spine, book), output, error);
             }
         }
-        catch (DegreesException ex)
+        catch (PdfImportException ex)
         {
             error.WriteLine(ex.Message);
             return 1;
