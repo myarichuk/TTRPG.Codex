@@ -39,8 +39,11 @@ entry (the origin feat a background fixes) is filled in when the entry that fixe
 
 ## Advice
 
-Someone with an AI model gets **Ask for advice** in every step: an idea for the character, a question, and **What fits here?**. Without a model the panel is not there,
-and nothing else changes.
+Someone with an AI model gets **Ask the AI** beside Back and Next in every step. It opens one box and a few ready questions; **What fits my idea?** asks for the idea
+the first time and keeps it. Without a model the button is not there, and nothing else changes.
+
+The answer opens at the guide's foot: what it points at stays in view above it, and when none of that is in view the page scrolls to the first mark. An answer
+is about its step, so it goes when the step changes, except to a step that it points at.
 
 **The AI never picks.** It answers and points. The model gets the reading tools of `CharacterAssist` (`read_sheet`, `search_library`, `get_entry`) and
 `highlight`, and no tool that changes the character, so this does not rest on the prompt.
