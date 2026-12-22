@@ -127,7 +127,7 @@ else
                 }
                 @if (SelectedSystem?.Description is { } description)
                 {
-                    <div class="field-hint">@description</div>
+                    <div class="field-hint" dir="auto">@description</div>
                 }
                 @if (SelectedSystem?.ScriptsLeftOut is { Count: > 0 })
                 {

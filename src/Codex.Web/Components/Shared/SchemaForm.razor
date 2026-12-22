@@ -459,12 +459,10 @@ else
             : known.Append((held, L["Actor.Form.Missing", held].ToString())).ToList();
     }
 
-    private static string FormatNumber(object? value) => value switch
-    {
-        null => string.Empty,
-        double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? string.Empty
-    };
+    // A number box takes a plain "5", never the reader's own "5,0": the store hands a whole number back as the decimal 5.0, and the browser
+    // shows a value it cannot read as an empty box.
+    private static string FormatNumber(object? value) =>
+        YamlValues.ToNumber(value) is { } number ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : value?.ToString() ?? string.Empty;
 
     // An emptied box clears the field (back to its default); text that is no number leaves the value as it was (R7).
     private async Task SetNumberAsync(FieldDefinition field, string? raw)

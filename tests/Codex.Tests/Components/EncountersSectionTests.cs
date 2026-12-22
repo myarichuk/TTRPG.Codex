@@ -454,7 +454,7 @@ public class EncountersSectionTests : ComponentTestBase
         cut.WaitForState(() => cut.FindAll(Id("encounter-add-creature")).Count > 0, Patience);
 
         Assert.Equal(30, cut.FindAll(Id("encounter-add-creature")).Count);
-        Assert.Equal("30 results Showing the first 30 results.", cut.Find(Id("encounter-add-count")).TextContent);
+        Assert.Equal("Showing the first 30 results.", cut.Find(Id("encounter-add-count")).TextContent);
         cut.Find(Id("encounter-add-search")).Input("Orc 1");
         cut.WaitForAssertion(() => Assert.Equal("11 results", cut.Find(Id("encounter-add-count")).TextContent), Patience);
     }
@@ -607,7 +607,7 @@ public class EncountersSectionTests : ComponentTestBase
         Assert.Equal("true", cut.Find(Id("encounter-tab-hazards")).GetAttribute("aria-disabled"));
         Assert.False(cut.Find(Id("encounter-tab-hazards")).HasAttribute("disabled"));
         Assert.Equal("encounter-hazards-tab-hint", cut.Find(Id("encounter-tab-hazards")).GetAttribute("aria-describedby"));
-        Assert.Equal("Choose a place first", cut.Find(Id("encounter-hazards-tab-hint")).TextContent);
+        Assert.Equal("To add hazards, choose a place first.", cut.Find(Id("encounter-hazards-tab-hint")).TextContent);
         cut.Find(Id("encounter-tab-hazards")).Click();
         Assert.Equal("false", cut.Find(Id("encounter-tab-hazards")).GetAttribute("aria-pressed"));
 
@@ -767,8 +767,8 @@ public class EncountersSectionTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("ru", "Сначала выберите место")]
-    [InlineData("he", "בחרו קודם מקום")]
+    [InlineData("ru", "Чтобы добавить опасности, сначала выберите место.")]
+    [InlineData("he", "כדי להוסיף סכנות, בחרו קודם מקום.")]
     public void TheHazardsGroupsHint_SpeaksTheReadersLanguage(string culture, string choosePlace)
     {
         var cut = Draw("new", culture: culture);

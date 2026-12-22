@@ -186,7 +186,8 @@ else
     {
         if (editing == null) return;
         if (string.IsNullOrEmpty(editing.SessionId)) editing.SessionId = null;
-        editing.Body = mentions.Encode(editing.Body);
+        var typed = editing.Body;
+        editing.Body = mentions.Encode(typed);
         if (await JournalRepo.TrySaveAsync(editing, Ctx.Access))
         {
             Ctx.Notify(Flash.Success(L["Common.Saved"]));
@@ -195,6 +196,8 @@ else
         }
         else
         {
+            // The box goes on showing the text as typed (@Name), not the ids the store holds.
+            editing.Body = typed;
             Ctx.Notify(Flash.Error(L["Campaign.Journal.SaveFailed"]));
         }
     }

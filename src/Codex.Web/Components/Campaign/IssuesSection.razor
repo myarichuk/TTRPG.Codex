@@ -43,6 +43,7 @@ else
 
     <div class="toolbar" data-testid="issues-filters">
         <div class="chips" role="group" aria-label="@L["Campaign.Issues.Filter.Severity"]">
+            <span class="small-muted align-self-center" aria-hidden="true">@L["Campaign.Issues.Filter.Severity"]</span>
             <button type="button" class="chip" aria-pressed="@(severity == null ? "true" : "false")" @onclick="() => severity = null" data-testid="issues-severity-all">@L["Campaign.Issues.Filter.All"]</button>
             @foreach (var level in new[] { IssueSeverity.Error, IssueSeverity.Warning, IssueSeverity.Info })
             {
@@ -51,6 +52,7 @@ else
             }
         </div>
         <div class="chips" role="group" aria-label="@L["Campaign.Issues.Filter.Kind"]">
+            <span class="small-muted align-self-center" aria-hidden="true">@L["Campaign.Issues.Filter.Kind"]</span>
             <button type="button" class="chip" aria-pressed="@(kind == null ? "true" : "false")" @onclick="() => kind = null" data-testid="issues-kind-all">@L["Campaign.Issues.Filter.All"]</button>
             @foreach (var k in IssueText.Kinds.Where(k => report.Open.Any(i => i.EntityKind == k)))
             {
@@ -85,16 +87,15 @@ else
         var group = Shown.Where(i => i.Severity == level).ToList();
         if (group.Count == 0) continue;
         <section class="mb-4" aria-labelledby="@("issues-h-" + IssueListing.SeverityName(level))" data-testid="@("issues-group-" + IssueListing.SeverityName(level))">
-            <h3 id="@("issues-h-" + IssueListing.SeverityName(level))" class="h6">@L[IssueText.SeverityKey(level)] <span class="pill">@group.Count</span></h3>
+            <h3 id="@("issues-h-" + IssueListing.SeverityName(level))" class="h6">@L[IssueText.SeverityKey(level)] <span class="pill pill-@Tone(level)">@group.Count</span></h3>
             @foreach (var issue in group)
             {
                 <article class="panel mb-2" data-testid="issue" data-issue-id="@issue.Id">
                     <div class="d-flex justify-content-between align-items-start gap-2">
                         <div>
-                            <span class="pill pill-@Tone(issue.Severity)">@L[IssueText.SeverityKey(issue.Severity)]</span>
                             <span data-testid="issue-text">@IssueText.Message(L, issue)</span>
                             <div class="small-muted">
-                                @L[$"Campaign.Issues.Kind.{issue.EntityKind}"] · @L["Campaign.Issues.From", issue.Check]
+                                @L[$"Campaign.Issues.Kind.{issue.EntityKind}"]
                                 @if (Href(issue) is { } href)
                                 {
                                     <text> · </text><a href="@href" data-testid="issue-open">@L["Campaign.Issues.Open"]</a>

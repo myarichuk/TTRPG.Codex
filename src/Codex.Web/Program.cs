@@ -416,6 +416,11 @@ if (Codex.Web.ExposurePolicy.IsExposed(app.Configuration))
 
 app.UseRateLimiter();
 
+// An address no page answers to gets the "not found" page, still as a 404, rather than the browser's own blank error. Only for someone
+// opening a page: a picture, a script or an API call that is missing keeps its plain empty answer.
+app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) && context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase),
+    pages => pages.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true));
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");

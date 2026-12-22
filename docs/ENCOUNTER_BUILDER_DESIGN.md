@@ -85,7 +85,7 @@ public class PreparedLine
   (HAZARDS_DESIGN 4.1, H4b: live state under `hazard:{regionId}/{locationId}`), so a line with no place would get no Notice, no Disable
   and no write-back. **Recommended:** choosing a complex hazard in the editor places it on the encounter's place (a feature of that
   place, made when the plan is saved), and the line is then only the "joins initiative" tick of that placement; with no place chosen,
-  the Hazards group is disabled with "Choose a place first". Open question 10. Before H5 the Hazards group is not offered.
+  the Hazards group is disabled with "To add hazards, choose a place first.". Open question 10. Before H5 the Hazards group is not offered.
   **As built (B7, section 18): there is no hazard line at all.** `PreparedLineKind.Hazard` stays in the enum so old data reads, and the check
   refuses a plan that holds one. What the plan stores is `HazardsLeftOut`, the placements that do not join.
 - **What the encounter shows of its place**: the place's hazards and those of its child places, read live through the same walk the
@@ -770,7 +770,7 @@ B7 makes the complex hazards placed at a plan's place join the fight when it sta
 - *Hazards at this place* shows each hazard with its state. A **complex** one has a check box "Joins the initiative order" (`.line-check`, labelled with the hazard's name, on by default, stored as left-out when unticked). A **Disabled or Triggered** one has a disabled box, unticked, and the reason in text ("Disabled: it won't join"), tied to the box with `aria-describedby`.
   A simple hazard has no tick.
 - *The Hazards group* is a third tab of the add panel (Library, Cast, Hazards): the Library's and the campaign's homebrew entries of the system's hazard type whose `complex` field is true (`SearchHazardsAsync`, through `CampaignLibrary.SearchAsync`, so homebrew comes too; the registry-actor path the quick-add panel uses finds pack hazards only). The creature search never lists a hazard (unchanged, pinned by
-  `EncounterCreatureSearchTests` and a new editor test). With no place the tab is disabled and a line says "Choose a place first".
+  `EncounterCreatureSearchTests` and a new editor test). With no place the tab is disabled and a line says "To add hazards, choose a place first.".
 - *No hazard line is ever stored. The pending hazard is editor state only.* Adding a hazard sets `pendingHazard` and shows "{hazard} will be placed at {place} when you save" with a button to take it back; the page counts as having unsaved changes. Save passes it to `SaveAsync`, which **places it on the plan's place** (a `PlacedHazard`, state Hidden, through `PlaceHazardIfNoneAsync`; see "After review"), and only then stores the plan. If the placing is refused (the place has a hazard now, is gone, or the entry is gone or not complex) nothing is saved and the check says why. **One hazard per place**: the editor refuses a second at add time ("{place} already has a hazard ({name}). A place holds one."), and the service refuses again at save.
   A pending hazard is dropped when the plan moves to a place that has one (said) or to no place.
 - The readout lists the joining hazards apart ("1 hazard is not counted · Joining the order: Crushing press"): they come from the same reading as the start and are fed to the rating as `RatedLine(..., Hazard: true)`. The list's rating does not carry them.

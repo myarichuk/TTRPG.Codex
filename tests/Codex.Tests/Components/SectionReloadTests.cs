@@ -110,6 +110,30 @@ public class SectionReloadTests : ComponentTestBase
     }
 
     [Fact]
+    public void AJournalEntryTheStoreRefused_KeepsItsTextAsTyped()
+    {
+        var aria = new ActorDocument { Id = "a1", CampaignId = "c1", Name = "Aria", Visibility = ActorVisibility.Known };
+        var ctx = new CampaignContext
+        {
+            Campaign = new CampaignDocument { Id = "c1", Name = "Table", SystemId = "x", OwnerId = "gm" }, Access = new CampaignAccess("c1", "p1", CampaignRole.Player), UserId = "p1",
+            Actors = new[] { aria }, AllActors = new[] { aria }, ReloadAsync = () => Task.CompletedTask, Notify = _ => { }, AccessChangedAsync = () => Task.CompletedTask
+        };
+        ComponentFactories.AddStub<Codex.Web.Components.Shared.TidyNotesButton>(); // asks the AI settings, which this test has none of
+        string? sent = null;
+        _journal.TrySaveAsync(Arg.Do<JournalEntryDocument>(e => sent = e.Body), Arg.Any<CampaignAccess>()).Returns(false);
+        var cut = Render<CascadingValue<CampaignContext>>(p => p.Add(x => x.Value, ctx).AddChildContent<JournalSection>());
+        cut.Find(Id("journal-new")).Click();
+        cut.Find(Id("journal-title")).Input("Day one");
+        cut.Find(Id("journal-body")).Input("We met @Aria.");
+
+        cut.Find(Id("journal-save")).Closest("form")!.Submit();
+
+        cut.WaitForAssertion(() => Assert.NotNull(sent), TimeSpan.FromSeconds(10));
+        Assert.Contains("a1", sent); // the store gets the id
+        Assert.Empty(JSInterop.Invocations["codex.setValue"]); // the box on the page goes on showing the name
+    }
+
+    [Fact]
     public void PlacesFollowTheGmsChanges_ForAPlayerOfThatCampaignAlone()
     {
         Show(typeof(WorldSection), Context());

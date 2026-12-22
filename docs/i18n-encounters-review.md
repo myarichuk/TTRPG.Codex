@@ -161,7 +161,7 @@ The Hebrew «הוספה: {0}» replaced «הוספת {0}» so a button that read
 | `Encounters.Add.HazardPlaced` | {0} will be placed at {1} when you save. | {0}: будет поставлена в месте «{1}» при сохранении. | {0}: תוצב במקום {1} בעת השמירה. |
 | `Encounters.Add.HazardTaken` | {0} already has a hazard ({1}). A place holds one. | В месте «{0}» уже есть опасность ({1}). В месте может быть только одна. | במקום {0} כבר יש סכנה ({1}). במקום אחד יש סכנה אחת. |
 | `Encounters.Add.Hazards` | Hazards | Опасности | סכנות |
-| `Encounters.Add.HazardsChoosePlace` | Choose a place first | Сначала выберите место | בחרו קודם מקום |
+| `Encounters.Add.HazardsChoosePlace` | To add hazards, choose a place first. | Чтобы добавить опасности, сначала выберите место. | כדי להוסיף סכנות, בחרו קודם מקום. |
 | `Encounters.Add.HazardsHint` | A complex hazard added here is placed on this encounter's place when you save. It takes its own turn in the initiative order. | Сложная опасность, добавленная здесь, ставится в месте этого столкновения при сохранении. Она ходит в порядке инициативы сама. | סכנה מורכבת שנוספה כאן תוצב במקום של מפגש הקרב הזה בעת השמירה. היא פועלת בתורה בסדר היוזמה. |
 | `Encounters.Add.SearchHazards` | Search the Library's complex hazards and your homebrew | Поиск сложных опасностей в Библиотеке и среди ваших собственных материалов | חיפוש סכנות מורכבות בספרייה ובתכנים שלכם |
 | `Encounters.Error.HazardGone` | That hazard is no longer in the Library. Choose another. | Этой опасности больше нет в Библиотеке. Выберите другую. | הסכנה הזאת כבר אינה בספרייה. בחרו אחרת. |

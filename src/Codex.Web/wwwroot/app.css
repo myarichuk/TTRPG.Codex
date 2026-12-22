@@ -1057,9 +1057,10 @@ dialog.codex-dialog::backdrop {
     .user-chip { padding-inline-end: var(--space-2); }
     .page { padding: var(--space-9) var(--gutter) 4rem; }
     .panel { --panel-pad-y: var(--space-8); --panel-pad-x: var(--space-8); }
-    .list-row { flex-direction: column; align-items: flex-start; }
-    /* Stacked, the text takes the row's width and long words (licence URLs) wrap instead of widening the page. */
-    .list-row .row-main { width: 100%; overflow-wrap: anywhere; flex: none; }
+    /* The text keeps beside its portrait and takes the rest of the line; the buttons follow it, or go below when they don't fit.
+       Long words (licence URLs) wrap instead of widening the page. */
+    .list-row .row-main { flex-basis: 60%; overflow-wrap: anywhere; }
+    .list-row:not(:has(> .row-main)) { flex-direction: column; align-items: flex-start; }
     .list-row > .row-actions { margin-inline-start: 0; }
     .row-actions { justify-content: flex-start; }
     .dialog-body { padding: var(--space-9) var(--space-9) var(--space-8); }
@@ -1535,7 +1536,14 @@ dialog.codex-dialog:modal { position: fixed; }
 .cx-link.cx-blood, .cx-link.cx-blood:hover { color: var(--danger); }
 
 .field-label { font-variant-caps: all-small-caps; font-weight: 700; font-size: var(--fs-base); letter-spacing: 0.06em; color: var(--text-2); }
+/* A label over (or beside) its box keeps a small gap from the box's frame. */
+.field-label:has(+ .field-input, + .field-select) { display: inline-block; margin-block-end: var(--space-2); margin-inline-end: var(--space-3); }
 .field-hint { font-size: var(--fs-md); color: var(--text-3); }
+input[type="file"]::file-selector-button {
+    margin-inline-end: var(--space-5); padding: var(--space-2) var(--space-6); font: inherit; font-weight: 600; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--surface-3); }
 .field-error { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--fs-md); color: var(--danger); }
 .field-input[aria-invalid="true"], .field-select[aria-invalid="true"] { border-color: var(--danger); }
 .field-input, .field-select {
@@ -1764,7 +1772,7 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .participant > .participant-token { grid-row: 1 / span 4; }
 .participant > :not(.participant-token) { grid-column: 2; min-width: 0; }
 /* The table's cards: one per character, and per creature in the order. The top is always there; the rest opens. */
-.encounter-bar { padding-block: var(--space-5); }
+.encounter-bar { --panel-pad-y: var(--space-5); }
 .table-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-5); align-items: start; }
 .own-cards { margin-bottom: var(--space-5); }
 .own-cards .table-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
@@ -1774,6 +1782,13 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .table-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
 .table-card-who { display: flex; flex-direction: column; flex: 1 1 8rem; min-width: 0; }
 .table-card-name { margin: 0; font-size: var(--fs-lg, 1.1rem); }
+@media (max-width: 640px) {
+    /* The fold button stays at the end of the name's line; hit points and states take the line below. */
+    .table-card-who { flex-basis: 0; }
+    .table-card-head > .cx-btn { order: 1; }
+    .table-card-badges { order: 2; }
+    .table-card-badges:has(*) { flex-basis: 100%; }
+}
 .table-card-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .table-card-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; }
 .table-card-stats > div { display: flex; flex-direction: column; }
@@ -2120,6 +2135,8 @@ html:has(.md-full) { overflow: hidden; }
 /* A feature's pills run along a line instead of one under another. */
 .feature-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .feature-summary .pill { margin: 0; }
+/* On a phone the buttons go under the text rather than squeeze it into a word per line. */
+@media (max-width: 720px) { .place-row { flex-wrap: wrap; } .place-row .row-main { flex-basis: 60%; } }
 .place-row:not([data-depth="0"]) { border-inline-start: 2px solid var(--border); padding-inline-start: var(--space-5); }
 /* A map of a place (MapView.razor, MAPS_DESIGN.md 9.5): the picture, and the panel that is its text version beside it, below it on a
    phone. The picture sits in a left-to-right box that is never mirrored; map-view.js moves .map-stage, which the page never styles. */
@@ -2143,8 +2160,9 @@ html:has(.md-full) { overflow: hidden; }
 /* The open version is told apart by a heavier border and an underline, not by colour alone. */
 .map-version.is-open { border: 2px solid var(--accent); padding: calc(var(--space-2) - 1px) calc(var(--space-5) - 1px); color: var(--text); background: var(--surface-3); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .map-placing { border: 1px solid var(--accent); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); margin-bottom: var(--space-3); background: var(--surface-2); }
+/* As tall as the picture is at this width: a wide picture leaves no empty bands over and under it. */
 .map-viewport {
-    position: relative; overflow: hidden; height: min(70vh, 48rem); touch-action: none; user-select: none; cursor: grab;
+    position: relative; overflow: hidden; width: 100%; aspect-ratio: var(--map-shape); min-height: 12rem; max-height: min(70vh, 48rem); touch-action: none; user-select: none; cursor: grab;
     border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-3); box-shadow: var(--frame);
 }
 .map-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2159,17 +2177,21 @@ html:has(.md-full) { overflow: hidden; }
 .map-pin-body { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
 .map-pin-dot { fill: var(--bg); }
 .map-pin-sign { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
-.map-area polygon { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* An outline keeps its width on screen through --map-inv: non-scaling-stroke knows nothing of the zoom, a transform outside the drawing. */
+.map-area polygon { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); stroke-width: calc(2px * var(--map-inv, 1)); }
+/* A wider line under the outline keeps it in sight on a picture of about its own colour. */
+.map-marker.map-area .map-area-rim { fill: none; stroke: var(--bg); stroke-width: calc(5px * var(--map-inv, 1)); stroke-dasharray: none; }
 .map-label { font: 600 13px var(--font-body); fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .map-label-sub { font-size: 11px; font-style: italic; fill: var(--warning); }
 /* Hidden from players: a dashed outline and the word Hidden, not only a colour. */
 .map-marker.is-hidden .map-pin-body { fill: color-mix(in srgb, var(--warning) 35%, var(--surface)); stroke: var(--warning); stroke-dasharray: 3 2; }
-.map-marker.is-hidden polygon { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-dasharray: 6 4; }
+.map-marker.is-hidden polygon { fill: color-mix(in srgb, var(--warning) 10%, transparent); stroke: var(--warning); stroke-dasharray: calc(6px * var(--map-inv, 1)) calc(4px * var(--map-inv, 1)); }
 .map-marker.is-selected .map-pin-body { stroke: var(--text); stroke-width: 2.5; }
-.map-marker.is-selected polygon { stroke-width: 4; }
+.map-marker.is-selected polygon { stroke-width: calc(4px * var(--map-inv, 1)); }
+.map-marker.map-area.is-selected .map-area-rim { stroke-width: calc(7px * var(--map-inv, 1)); }
 .map-cross circle, .map-cross line { fill: none; stroke: var(--text); stroke-width: 2; }
 .map-cross circle { stroke: var(--accent); }
-.map-draft { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.map-draft { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: calc(2px * var(--map-inv, 1)); stroke-dasharray: calc(5px * var(--map-inv, 1)) calc(3px * var(--map-inv, 1)); }
 .map-corner { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
 .map-empty { display: grid; gap: var(--space-4); }
 .map-file { display: grid; gap: var(--space-2); max-width: 32rem; }
@@ -2182,9 +2204,15 @@ html:has(.md-full) { overflow: hidden; }
 .map-row.is-selected { background: var(--surface-3); border-radius: var(--radius-sm); box-shadow: inset 4px 0 0 var(--accent); padding-inline-start: var(--space-3); }
 [dir="rtl"] .map-row.is-selected { box-shadow: inset -4px 0 0 var(--accent); }
 .map-row-name { border: 0; background: none; padding: 0; color: var(--text); font-weight: 600; text-align: start; display: inline-flex; align-items: center; gap: var(--space-2); }
+.map-row-name .lucide-icon { flex: none; }
 .map-row-name:hover { text-decoration: underline; }
 .map-row-name[aria-expanded="true"] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; }
-@media (max-width: 640px) { .map-viewport { height: 60vh; } .map-keys-hint { flex-basis: 100%; margin-inline-start: 0; } }
+@media (max-width: 640px) {
+    .map-viewport { max-height: 60vh; }
+    .map-keys-hint { flex-basis: 100%; margin-inline-start: 0; }
+}
+/* Keys and a mouse wheel: no use on a touch screen, where pinch and drag work as in any map. Still read out with the map. */
+@media (pointer: coarse) { .map-keys-hint { display: none; } }
 
 /* The place a link (#place-ID) was followed to, marked for a moment (U2). */
 .place-target { animation: place-flash 2.4s var(--ease-out); }
@@ -2400,6 +2428,9 @@ main p, main li, main td, main th, main h1, main h2, main h3, main h4, main text
 /* Dice notation, stats and numbers keep their left-to-right shape inside Hebrew sentences. */
 bdi, .dice, .stat-token { unicode-bidi: isolate; }
 
+/* Names people gave (a campaign, a session, a map), whatever script they are in, sit on the page's side like the rest of the header. */
+:root[dir="rtl"] :is(.ws-head, .page-header) :is(h1, h2, .ws-tagline) { text-align: right; }
+
 .lang-picker { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; }
 .lang-btn {
     background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
@@ -2408,7 +2439,11 @@ bdi, .dice, .stat-token { unicode-bidi: isolate; }
 .lang-btn:hover { background: var(--surface-2); color: var(--text); }
 .lang-btn[aria-current="true"] { color: var(--accent); border-color: var(--border); font-weight: 700; }
 .lang-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* An account's name is shown as it is written, not in the small capitals of a heading. */
+.admin-accounts th[scope="row"] { font-variant-caps: normal; font-size: inherit; letter-spacing: 0; color: var(--text); }
 .auth-wrapper > .lang-picker { position: absolute; top: 0.75rem; inset-inline-end: 0.75rem; }
+/* On a phone a tall card reaches the top: it starts below the languages. */
+@media (max-width: 640px) { .auth-wrapper { padding-top: 4rem; } }
 
 /* Bootstrap ships the LTR build only; the few spacing/alignment utilities the app uses are made logical here. */
 /* The physical reset comes first: in LTR margin-inline-start IS margin-left, so a reset written after it cancels it. */
@@ -2425,7 +2460,8 @@ bdi, .dice, .stat-token { unicode-bidi: isolate; }
 /* ---------------------------------------------------------------------------
    Touch screens: fingers need ~40px targets, and nothing may wait for a hover.
    --------------------------------------------------------------------------- */
-.table-scroll { max-width: 100%; overflow-x: auto; }
+/* Positioned, so a hidden label inside scrolls with the table instead of widening the page. */
+.table-scroll { position: relative; max-width: 100%; overflow-x: auto; }
 .table-scroll > .rules-table { margin: var(--space-4) 0 0; }
 .table-scroll:has(> .rules-table) { margin-bottom: var(--space-8); }
 @media (max-width: 720px) {

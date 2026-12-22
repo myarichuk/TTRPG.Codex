@@ -27,6 +27,7 @@
 
 <StatusMessage Message="flash" OnDismiss="() => flash = null" Toast="true" />
 <ConfirmDialog @ref="confirm" />
+<UnsavedChangesGuard IsDirty="SettingsDirty" />
 
 @* Deleting an account (docs/SERVER_ACCESS_AND_VAULT.md 15): who takes each campaign it owns, and what goes with it. *@
 <dialog id="account-delete-dialog" class="codex-dialog codex-dialog-wide" aria-labelledby="account-delete-title" data-testid="account-delete-dialog">
@@ -94,7 +95,9 @@
                     </div>
                     <label for="limit-mb" class="field-label">@L["Admin.Accounts.Limit.Mb"]</label>
                     <input id="limit-mb" type="number" min="1" max="1000000" step="1" class="field-input" style="max-width: 12rem" @bind="limitMb"
+                           aria-invalid="@(limitError != null ? "true" : null)" aria-describedby="@(limitError != null ? "limit-error" : null)"
                            @onfocus="() => limitKind = LimitKind.Own" data-testid="limit-mb" />
+                    <FieldError Id="limit-error" Message="@limitError" TestId="limit-error" />
                 </fieldset>
             </div>
             <div class="dialog-actions">
@@ -134,8 +137,8 @@ else
         {
             <p data-testid="admin-waiting-count">@L["Admin.Accounts.Waiting", Waiting]</p>
         }
-        <div class="table-wrap">
-            <table class="table" data-testid="admin-accounts">
+        <div class="table-scroll">
+            <table class="table admin-accounts" data-testid="admin-accounts">
                 <thead>
                     <tr>
                         <th scope="col">@L["Admin.Accounts.Name"]</th>
@@ -154,7 +157,7 @@ else
                         var isMe = u.Id == myId;
                         var lastAdmin = IsLastAdmin(u);
                         <tr data-testid="account-@u.Username">
-                            <th scope="row">@u.Username @if (isMe) { <span class="small-muted">@L["Admin.Accounts.You"]</span> }</th>
+                            <th scope="row">@u.Username@if (isMe) { <span class="small-muted ms-1">@L["Admin.Accounts.You"]</span> }</th>
                             <td><span class="pill @StatusPill(u.Status)" data-testid="account-status">@L[StatusKey(u.Status)]</span></td>
                             <td>
                                 <input type="checkbox" class="field-box" checked="@Has(u, UserRoles.GameMaster)" disabled="@(busy || u.Status != AccountStatus.Approved)"
@@ -277,11 +280,15 @@ else
     private async Task LoadAsync()
     {
         users = (await Users.ListAsync()).ToList();
-        settings = await Settings.GetAsync();
-        draft = settings.Copy();
+        var stored = await Settings.GetAsync();
+        // Every action on an account reads the page again: settings chosen in the form and not saved yet stay in it.
+        if (!SettingsDirty()) draft = stored.Copy();
+        settings = stored;
         log = (await Settings.RecentLogAsync(100)).ToList();
         storage = await Quota.ByOwnerAsync();
     }
+
+    private bool SettingsDirty() => settings != null && SettingsChange.Describe(settings, draft) != null;
 
     private static bool Has(UserDocument u, string role) => u.Roles.Contains(role);
 
@@ -462,12 +469,14 @@ else
     private UserDocument? limiting;
     private LimitKind limitKind;
     private int? limitMb;
+    private string? limitError;
 
     private string ServerLimitText => settings?.StorageLimitMb is { } mb ? $"{mb} MB" : L["Admin.Accounts.Limit.NoneShort"];
 
     private async Task OpenLimitAsync(UserDocument u)
     {
         limiting = u;
+        limitError = null;
         (limitKind, limitMb) = u.StorageLimitMb switch
         {
             null => (LimitKind.Server, settings?.StorageLimitMb),
@@ -485,7 +494,8 @@ else
         if (limiting is not { } u) return;
         if (limitKind == LimitKind.Own && limitMb is not > 0)
         {
-            flash = Flash.Error(L["Admin.Accounts.Limit.NeedsMb"]);
+            // In the dialog: the page behind it, with its message, is out of reach while it is open.
+            limitError = L["Admin.Accounts.Limit.NeedsMb"];
             return;
         }
 
@@ -551,6 +561,7 @@ else
             s.FetchSites = chosen.FetchSites.ToList();
             s.SystemScripts = chosen.SystemScripts;
         });
+        (settings, draft) = (stored, stored.Copy());
         if (SettingsChange.Describe(before, stored) is { } change) await LogAsync(AdminAction.SettingsChanged, null, change);
         // The systems follow the choice now, with no restart: they are loaded again with or without their scripts.
         if (before.SystemScripts != stored.SystemScripts && (await Auth.GetAuthenticationStateAsync()).User is { } admin)
