@@ -1,0 +1,417 @@
+@using Codex.Runtime
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Rules.Systems
+@using Codex.Web.Components.Campaign
+@using Codex.Web.Services
+@implements IDisposable
+@inject AiFeatures Ai
+@inject CampaignLibrary Library
+@inject IJSRuntime JS
+@inject ILogger<ActionBuilder> Logger
+
+@* Builds one action of a creature in three steps (what it is, its numbers, its name and limit) and adds it to the creature's own list as stat block text.
+   The host opens it with OpenAsync and puts it outside its own form: it is a dialog with a form of its own. *@
+
+<dialog id="@dialogId" class="codex-dialog action-builder" aria-labelledby="@(dialogId)-title" data-testid="action-builder" @onclose="StopAi">
+    <form @onsubmit="NextAsync" @onsubmit:preventDefault="true" novalidate>
+        <div class="dialog-body">
+            <p class="label-caps mb-0">@L["Actor.Build.Step", step + 1, LastStep + 1]</p>
+            <h2 id="@(dialogId)-title" tabindex="-1"><LucideIcon IconName="swords" Size="18" Class="title-icon" /> @StepTitle</h2>
+
+            @switch (step)
+            {
+                case 0:
+                    <fieldset class="mb-3">
+                        <legend class="field-label">@L["Actor.Build.Kind"]</legend>
+                        @foreach (var kind in Kinds)
+                        {
+                            var id = $"{dialogId}-{kind}";
+                            <div class="field-check">
+                                <input id="@id" type="radio" class="field-box" name="@(dialogId)-kind" checked="@(draft.Kind == kind)" @onchange="() => Choose(kind)" aria-describedby="@(id)-hint" data-testid="@($"build-kind-{kind.ToString().ToLowerInvariant()}")" />
+                                <label for="@id">@L[$"Actor.Build.Kind.{kind}"]</label>
+                                <span id="@(id)-hint" class="small-muted">@L[$"Actor.Build.Kind.{kind}.Hint"]</span>
+                            </div>
+                        }
+                    </fieldset>
+                    @if (Campaign != null)
+                    {
+                        <div class="ai-field">
+                            <label for="@(dialogId)-idea" class="field-label">@L["Actor.Build.Idea"]</label>
+                            <textarea id="@(dialogId)-idea" class="field-input" rows="2" maxlength="600" placeholder="@L["Actor.Build.IdeaPlaceholder"]" readonly="@writing" @bind="idea" @bind:event="oninput" data-testid="build-idea"></textarea>
+                            <div class="ai-field-foot">
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" Busy="writing" Disabled="@(string.IsNullOrWhiteSpace(idea))" OnClick="WriteAsync" data-testid="build-ai">
+                                    @(writing ? L["Library.Ai.Writing"] : L["Actor.Build.Write"])
+                                </CodexButton>
+                                @if (writing)
+                                {
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="StopAi">@L["Common.Ai.Stop"]</CodexButton>
+                                }
+                            </div>
+                        </div>
+                    }
+                    break;
+
+                case 1:
+                    @if (draft.Kind == ActionKind.Spell)
+                    {
+                        <div class="mb-3">
+                            <label for="@(dialogId)-spell" class="field-label">@L["Actor.Build.Spell"] <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input id="@(dialogId)-spell" class="field-input" list="@(dialogId)-spells" autocomplete="off" required aria-describedby="@(dialogId)-spell-hint" value="@draft.Spell" @onchange="PickSpell" data-testid="build-spell" />
+                            <datalist id="@(dialogId)-spells">
+                                @foreach (var spell in spells)
+                                {
+                                    <option value="@spell.Name"></option>
+                                }
+                            </datalist>
+                            <div id="@(dialogId)-spell-hint" class="field-hint">@L["Actor.Build.SpellHint"]</div>
+                        </div>
+                    }
+                    @if (draft.Rolls != ActionKind.Other)
+                    {
+                        <div class="field-grid mb-3">
+                            <div>
+                                <label for="@(dialogId)-ability" class="field-label">@L["Actor.Build.Ability"]</label>
+                                <select id="@(dialogId)-ability" class="field-select" value="@ability" @onchange="@(e => UseAbility(e.Value?.ToString()))" data-testid="build-ability">
+                                    @foreach (var a in Definition.Attributes)
+                                    {
+                                        <option value="@a.Key">@a.Label (&#x200E;@Signed(ModifierOf(a))&#x200E;)</option>
+                                    }
+                                </select>
+                            </div>
+                            @if (draft.Rolls == ActionKind.Attack)
+                            {
+                                <div>
+                                    <label for="@(dialogId)-bonus" class="field-label">@L["Actor.Build.Bonus"]</label>
+                                    <input id="@(dialogId)-bonus" type="number" class="field-input" aria-describedby="@(dialogId)-worked" @bind="draft.Bonus" data-testid="build-bonus" />
+                                </div>
+                                <div>
+                                    <label for="@(dialogId)-ranged" class="field-label">@L["Actor.Build.Reach"]</label>
+                                    <select id="@(dialogId)-ranged" class="field-select" value="@(draft.Ranged ? "ranged" : "melee")" @onchange="@(e => draft.Ranged = e.Value?.ToString() == "ranged")">
+                                        <option value="melee">@L["Actor.Build.Melee"]</option>
+                                        <option value="ranged">@L["Actor.Build.Ranged"]</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="@(dialogId)-distance" class="field-label">@L["Actor.Build.Distance"]</label>
+                                    <input id="@(dialogId)-distance" class="field-input" maxlength="12" @bind="draft.Distance" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <label for="@(dialogId)-dc" class="field-label">@L["Actor.Build.Dc"]</label>
+                                    <input id="@(dialogId)-dc" type="number" min="1" max="40" class="field-input" aria-describedby="@(dialogId)-worked" @bind="draft.Dc" data-testid="build-dc" />
+                                </div>
+                                <div>
+                                    <label for="@(dialogId)-save" class="field-label">@L["Actor.Build.SaveWith"]</label>
+                                    <select id="@(dialogId)-save" class="field-select" @bind="draft.SaveWith" data-testid="build-save-with">
+                                        @foreach (var a in Definition.Attributes)
+                                        {
+                                            <option value="@English(a)">@a.Label</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="@(dialogId)-area" class="field-label">@L["Actor.Build.Area"]</label>
+                                    <input id="@(dialogId)-area" class="field-input" maxlength="200" placeholder="@L["Actor.Build.AreaPlaceholder"]" @bind="draft.Area" data-testid="build-area" />
+                                </div>
+                            }
+                        </div>
+                        <p id="@(dialogId)-worked" class="field-hint">@L["Actor.Build.Worked", Signed(proficiency)]</p>
+                        <div class="field-grid mb-3">
+                            <div>
+                                <label for="@(dialogId)-damage" class="field-label">@L["Actor.Build.Damage"]</label>
+                                <input id="@(dialogId)-damage" class="field-input" placeholder="2d6 + 4" dir="ltr" maxlength="20" aria-invalid="@(ActionDraft.IsDice(draft.Damage) ? null : "true")" @bind="draft.Damage" data-testid="build-damage" />
+                            </div>
+                            <div>
+                                <label for="@(dialogId)-damage-type" class="field-label">@L["Actor.Build.DamageType"]</label>
+                                @TypeSelect($"{dialogId}-damage-type", draft.DamageType, v => draft.DamageType = v)
+                            </div>
+                            <div>
+                                <label for="@(dialogId)-extra" class="field-label">@L["Actor.Build.Extra"]</label>
+                                <input id="@(dialogId)-extra" class="field-input" placeholder="2d8" dir="ltr" maxlength="20" aria-invalid="@(ActionDraft.IsDice(draft.ExtraDamage) ? null : "true")" @bind="draft.ExtraDamage" data-testid="build-extra" />
+                            </div>
+                            <div>
+                                <label for="@(dialogId)-extra-type" class="field-label">@L["Actor.Build.ExtraType"]</label>
+                                @TypeSelect($"{dialogId}-extra-type", draft.ExtraType, v => draft.ExtraType = v)
+                            </div>
+                        </div>
+                        @if (draft.Rolls == ActionKind.Save)
+                        {
+                            <div class="field-check mb-3">
+                                <input id="@(dialogId)-half" type="checkbox" class="field-box" @bind="draft.Half" />
+                                <label for="@(dialogId)-half">@L["Actor.Build.Half"]</label>
+                            </div>
+                        }
+                    }
+                    <label for="@(dialogId)-effect" class="field-label">@(draft.Rolls == ActionKind.Other ? L["Actor.Build.Text"] : draft.Rolls == ActionKind.Save ? L["Actor.Build.OnFailure"] : L["Actor.Build.OnHit"])</label>
+                    <textarea id="@(dialogId)-effect" class="field-input" rows="3" maxlength="4000" placeholder="@L["Actor.Build.EffectPlaceholder"]" @bind="draft.Effect" data-testid="build-effect"></textarea>
+                    break;
+
+                default:
+                    <div class="field-grid mb-3">
+                        <div>
+                            <label for="@(dialogId)-name" class="field-label">@L["Actor.Build.Name"] <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input id="@(dialogId)-name" class="field-input" maxlength="80" required autocomplete="off" @bind="draft.Name" @bind:event="oninput" data-testid="build-name" />
+                        </div>
+                        <div>
+                            <label for="@(dialogId)-section" class="field-label">@L["Actor.Build.Section"]</label>
+                            <select id="@(dialogId)-section" class="field-select" @bind="section" data-testid="build-section">
+                                @foreach (var field in Sections)
+                                {
+                                    <option value="@field.Key">@field.Label</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label for="@(dialogId)-limit" class="field-label">@L["Actor.Build.Limit"]</label>
+                            <select id="@(dialogId)-limit" class="field-select" @bind="draft.Limit" data-testid="build-limit">
+                                @foreach (var limit in ActionDraft.Limits)
+                                {
+                                    <option value="@limit">@LimitLabel(limit)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <h3 class="field-label">@L["Actor.Build.Preview"]</h3>
+                    <div class="ref-card" data-testid="build-preview">
+                        <p class="mb-0"><strong>@(draft.Name.Trim().Length == 0 ? L["Actor.Build.Unnamed"] : draft.Title).</strong> @((MarkupString)TextFormatting.Inline(draft.Text))</p>
+                    </div>
+                    break;
+            }
+
+            <div aria-live="polite">
+                @if (error != null)
+                {
+                    <p class="text-danger small mb-0 mt-2" data-testid="build-error">@error @if (notConfigured) { <a href="/settings/ai">@L["Library.Ai.OpenSettings"]</a> }</p>
+                }
+                else if (written && step == 1)
+                {
+                    <p class="small-muted mb-0 mt-2">@L["Actor.Build.Written"]</p>
+                }
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseAsync">@L["Common.Cancel"]</CodexButton>
+            @if (step > 0)
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => GoAsync(step - 1)" data-testid="build-back">@L["Common.Back"]</CodexButton>
+            }
+            <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Disabled="writing" data-testid="build-next">@(step == LastStep ? L["Actor.Build.Add"] : L["Actor.Build.Next"])</CodexButton>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private const int LastStep = 2;
+    private static readonly string[] SectionKeys = { "actions", "bonusActions", "reactions", "legendaryActions", "traits" };
+
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    [Parameter, EditorRequired] public ContentTypeDefinition Type { get; set; } = null!;
+
+    /// <summary>The creature's own values: a sheet's or a homebrew entry's. The new action joins one of its lists.</summary>
+    [Parameter, EditorRequired] public Dictionary<string, object> Values { get; set; } = null!;
+    [Parameter] public string? CreatureName { get; set; }
+
+    /// <summary>The campaign the spells and the AI service come from; without one the builder offers neither.</summary>
+    [Parameter] public CampaignDocument? Campaign { get; set; }
+    [Parameter] public CampaignAccess? Access { get; set; }
+    [Parameter] public string? UserId { get; set; }
+
+    [Parameter] public EventCallback<Dictionary<string, object>> Changed { get; set; }
+
+    private readonly string dialogId = "action-builder-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly AiCall call = new();
+    private ActionDraft draft = new();
+    private IReadOnlyList<ContentEntry> spells = Array.Empty<ContentEntry>();
+    private string ability = string.Empty;
+    private string section = SectionKeys[0];
+    private string idea = string.Empty;
+    private string? error;
+    private bool notConfigured;
+    private bool writing;
+    private bool written;
+    private int proficiency;
+    private int step;
+
+    /// <summary>Whether a type's creatures can be built for: the 5e stat block, whose wording <see cref="PrintedRolls"/> reads.</summary>
+    public static bool Fits(ContentTypeDefinition? type) =>
+        type is { ActorBlueprint: true } && type.Type.Equals("monster", StringComparison.OrdinalIgnoreCase) && type.Fields.Any(f => f.Key == "actions" && f.Type == FieldType.Collection);
+
+    private IEnumerable<FieldDefinition> Sections => SectionKeys.Select(k => Type.Fields.FirstOrDefault(f => f.Key == k && f.Type == FieldType.Collection)).OfType<FieldDefinition>();
+
+    private IEnumerable<ActionKind> Kinds => Enum.GetValues<ActionKind>().Where(k => k != ActionKind.Spell || spells.Count > 0);
+
+    private string StepTitle => step switch { 0 => L["Actor.Build.Title"], 1 => L["Actor.Build.Numbers"], _ => L["Actor.Build.Finish"] };
+
+    public async Task OpenAsync()
+    {
+        draft = new ActionDraft();
+        section = SectionKeys[0];
+        idea = string.Empty;
+        error = null;
+        written = false;
+        step = 0;
+        proficiency = YamlValues.GetInt(Values, "proficiencyBonus") ?? FromChallenge(YamlValues.GetString(Values, "challengeRating"));
+        if (Campaign != null && Access != null && Definition.FindType("spell") != null)
+        {
+            spells = (await Library.OptionsAsync(Campaign, Access, "spell", L.Culture.Name)).Select(i => i.Entry).OrderBy(e => e.Name, StringComparer.CurrentCulture).ToList();
+        }
+
+        Choose(ActionKind.Attack);
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.showModal", dialogId);
+    }
+
+    // The proficiency bonus a challenge rating has: +2 up to 4, and one more for every four after it.
+    private static int FromChallenge(string? rating) => int.TryParse(rating, out var cr) && cr > 4 ? 2 + (cr - 1) / 4 : 2;
+
+    private void Choose(ActionKind kind)
+    {
+        draft.Kind = kind;
+        // Where stat blocks usually take it from: an attack from Strength or Dexterity, a breath from Constitution, a spell from the best mental score.
+        // The 5e order of the scores is the type's own (ActionBuilder.Fits), and the GM can choose another.
+        var from = kind switch { ActionKind.Attack => Definition.Attributes.Take(2), ActionKind.Spell => Definition.Attributes.Skip(3), _ => Definition.Attributes.Skip(2).Take(1) };
+        UseAbility(from.MaxBy(ModifierOf)?.Key);
+    }
+
+    // The attack bonus and the save DC follow the ability; the GM can still type others over them.
+    private void UseAbility(string? key)
+    {
+        if (Definition.Attributes.FirstOrDefault(a => a.Key == key) is not { } attribute) return;
+        ability = attribute.Key;
+        draft.Bonus = ModifierOf(attribute) + proficiency;
+        draft.Dc = 8 + draft.Bonus;
+    }
+
+    private int ModifierOf(AttributeDefinition attribute)
+    {
+        var property = Type.AttributeProperties.FirstOrDefault(p => p.Value == attribute.Key).Key;
+        var score = YamlValues.GetInt(Values, attribute.Key) ?? (property == null ? null : YamlValues.GetInt(Values, property)) ?? attribute.Default;
+        return attribute.ModifierFor(score) ?? 0;
+    }
+
+    private void PickSpell(ChangeEventArgs e)
+    {
+        draft.Spell = e.Value?.ToString()?.Trim() ?? string.Empty;
+        if (spells.FirstOrDefault(s => s.Name.Equals(draft.Spell, StringComparison.CurrentCultureIgnoreCase)) is not { } spell) return;
+        draft.Spell = spell.Name;
+        draft.Name = spell.Name;
+        var use = spell.Properties.GetValueOrDefault("use") as IDictionary<string, object>;
+        string? Of(string key) => use != null && use.TryGetValue(key, out var value) ? value?.ToString() : null;
+        draft.SpellRolls = Of("attack") != null ? ActionKind.Attack : Of("save") != null ? ActionKind.Save : ActionKind.Other;
+        draft.Ranged = !string.Equals(Of("attack"), "melee", StringComparison.OrdinalIgnoreCase);
+        draft.Distance = new string((YamlValues.GetString(spell.Properties, "range") ?? string.Empty).TakeWhile(char.IsDigit).ToArray());
+        if (Definition.Attributes.FirstOrDefault(a => a.Key.Equals(Of("save"), StringComparison.OrdinalIgnoreCase)) is { } save) draft.SaveWith = English(save);
+        draft.Damage = ActionDraft.IsDice(Of("damage")) ? Of("damage") ?? string.Empty : string.Empty;
+        draft.DamageType = Of("damageType")?.ToLowerInvariant() is { } type && ActionDraft.DamageTypes.Contains(type) ? type : draft.DamageType;
+        draft.ExtraDamage = string.Empty;
+        // Whether a save halves the damage is the spell's text to say, not this box's to guess.
+        draft.Half = (spell.Description ?? string.Empty).Contains("half as much damage", StringComparison.OrdinalIgnoreCase);
+        UseAbility(ability);
+    }
+
+    private async Task WriteAsync()
+    {
+        if (writing || Campaign == null || UserId == null || string.IsNullOrWhiteSpace(idea)) return;
+        writing = true;
+        error = null;
+        notConfigured = false;
+        var ct = call.Begin();
+        try
+        {
+            if (await Ai.WriteActionAsync(CreatureFacts(), idea, Definition.Attributes.Select(English).ToList(), Campaign, UserId, ct) is not { } answer)
+            {
+                error = L["Actor.Build.NothingWritten"];
+                return;
+            }
+
+            (draft, var used) = ActionWriting.Read(answer);
+            Choose(draft.Kind);
+            UseAbility((Definition.Attributes.FirstOrDefault(a => English(a).Equals(used, StringComparison.OrdinalIgnoreCase)) ?? Definition.Attributes.FirstOrDefault(a => a.Key == ability))?.Key);
+            // A weapon's damage carries the ability modifier; a breath's does not.
+            if (draft.Kind == ActionKind.Attack && draft.Damage.Length > 0 && !draft.Damage.Contains('+') && !draft.Damage.Contains('-')
+                && Definition.Attributes.First(a => a.Key == ability) is { } with && ModifierOf(with) != 0) draft.Damage += Signed(ModifierOf(with));
+            written = true;
+            await GoAsync(1);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (AiNotConfiguredException)
+        {
+            notConfigured = true;
+            error = L["Library.Ai.NotConfigured"];
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "AI could not write a creature action");
+            error = L["Library.Ai.Failed", AiFailureText.For(L, ex)];
+        }
+        finally
+        {
+            call.End(ct);
+            writing = false;
+        }
+    }
+
+    private string CreatureFacts()
+    {
+        var scores = string.Join(", ", Definition.Attributes.Select(a => $"{English(a)} {Signed(ModifierOf(a))}"));
+        var known = SectionKeys.SelectMany(k => SheetRuleEngine.RawList(Values, k).Count == 0 ? Enumerable.Empty<string>() : RefCard.Rows(new ContentEntry { Properties = Values }, k)
+            .Select(r => $"- {RefCard.Cell(r, "name")}: {TextFormatting.Summary(RefCard.Cell(r, "description") ?? string.Empty, 200)}")).Take(12);
+        return $"{(string.IsNullOrWhiteSpace(CreatureName) ? "an unnamed creature" : CreatureName)}, {YamlValues.GetString(Values, "size")} {YamlValues.GetString(Values, "creatureType")}, " +
+               $"challenge rating {YamlValues.GetString(Values, "challengeRating") ?? "unknown"}\nAbility modifiers: {scores}\nWhat it can do already:\n{string.Join("\n", known)}";
+    }
+
+    private async Task NextAsync()
+    {
+        error = null;
+        if (step == 1 && draft.Kind == ActionKind.Spell && draft.Spell.Length == 0) error = L["Actor.Build.NeedsSpell"];
+        else if (step == 1 && !draft.DiceAreRight) error = L["Actor.Build.BadDice"];
+        else if (step == LastStep && string.IsNullOrWhiteSpace(draft.Name)) error = L["Actor.Build.NeedsName"];
+        if (error != null) return;
+        if (step < LastStep)
+        {
+            await GoAsync(step + 1);
+            return;
+        }
+
+        var rows = (Values.GetValueOrDefault(section) as IEnumerable<object>)?.ToList() ?? new List<object>();
+        rows.Add(new Dictionary<string, object> { ["name"] = draft.Title, ["description"] = draft.Text });
+        Values[section] = rows;
+        await CloseAsync();
+        await Changed.InvokeAsync(Values);
+    }
+
+    // The next step's heading takes the focus, so a screen reader reads where it is.
+    private async Task GoAsync(int to)
+    {
+        error = null;
+        step = to;
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.focus", $"{dialogId}-title");
+    }
+
+    private Task CloseAsync() => JS.InvokeVoidAsync("codex.closeModal", dialogId).AsTask();
+
+    private void StopAi() => call.Stop();
+
+    private static string English(AttributeDefinition attribute) => attribute.CanonicalLabel ?? attribute.Label;
+
+    private static string Signed(int number) => number.ToString("+0;-0;+0", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string LimitLabel(string limit) => limit.Length == 0 ? L["Actor.Build.AnyTime"]
+        : limit.StartsWith("Recharge ", StringComparison.Ordinal) ? L["Actor.Card.RollRecharge", limit[9..]] : L["Actor.Build.PerDay", limit[..1]];
+
+    private RenderFragment TypeSelect(string id, string value, Action<string> set) =>
+        @<select id="@id" class="field-select" value="@value" @onchange="@(e => set(e.Value?.ToString() ?? string.Empty))">
+            @foreach (var type in ActionDraft.DamageTypes)
+            {
+                <option value="@type">@Definition.DisplayValue(type)</option>
+            }
+        </select>;
+
+    public void Dispose() => call.Dispose();
+}

@@ -36,6 +36,31 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await actions.First.WaitForAsync();
         var names = await actions.EvaluateAllAsync<string[]>("rows => rows.map(r => r.value)");
         await actions.Nth(Array.IndexOf(names, "Lightning Breath (Recharge 5–6)")).CommitAsync("Tidal Lightning (Recharge 5–6)");
+        await gm.GetByTestId("stat-block-edit").ClickAsync();
+
+        // Built step by step: the DC is worked out from Constitution +8 and the printed proficiency bonus +7.
+        await gm.GetByTestId("build-action").ClickAsync();
+        await gm.GetByTestId("build-kind-save").CheckAsync();
+        await gm.GetByTestId("build-next").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("build-dc")).ToHaveValueAsync("23");
+        await gm.GetByTestId("build-damage").CommitAsync("a lot");
+        await gm.GetByTestId("build-next").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("build-error")).ToBeVisibleAsync();
+        await gm.GetByTestId("build-damage").CommitAsync("6d8");
+        await gm.GetByTestId("build-next").ClickAsync();
+        await gm.GetByTestId("build-name").FillAsync("Riptide");
+        await gm.GetByTestId("build-next").ClickAsync();
+        await Assertions.Expect(block).ToContainTextAsync("Riptide. Dexterity Saving Throw: DC 23. Failure: 27 (6d8) Slashing damage.");
+
+        // A spell brings its own roll and damage, and the DC the book prints for this dragon's spells (Charisma).
+        await gm.GetByTestId("build-action").ClickAsync();
+        await gm.GetByTestId("build-kind-spell").CheckAsync();
+        await gm.GetByTestId("build-next").ClickAsync();
+        await gm.GetByTestId("build-spell").CommitAsync("fireball");
+        await Assertions.Expect(gm.GetByTestId("build-damage")).ToHaveValueAsync("8d6");
+        await gm.GetByTestId("build-next").ClickAsync();
+        await gm.GetByTestId("build-next").ClickAsync();
+        await Assertions.Expect(block).ToContainTextAsync("Fireball. The creature casts Fireball. Dexterity Saving Throw: DC 22. Failure: 28 (8d6) Fire damage. Success: Half damage.");
         await E2EHelpers.SaveSheetAsync(gm);
 
         await E2EHelpers.GoToSectionAsync(gm, campaignId, "table");

@@ -3,13 +3,24 @@ using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Systems;
 using Codex.Runtime;
+using Codex.Persistence;
 using Codex.Web.Components.Shared;
+using Codex.Web.Services;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace Codex.Tests.Components;
 
 /// <summary>A creature on the cast carries its own stat block: the numbers it prints win over a character's formulas, and the card is drawn from its sheet.</summary>
 public class CreatureStatBlockTests : ComponentTestBase
 {
+    public CreatureStatBlockTests()
+    {
+        // The action builder's services; these tests never ask them for anything.
+        Services.AddSingleton(new AiFeatures(null!, Substitute.For<IContentRegistry>(), Substitute.For<ISystemCatalog>()));
+        Services.AddSingleton(new CampaignLibrary(Substitute.For<IContentRegistry>(), Substitute.For<IHomebrewRepository>(), Substitute.For<ISystemCatalog>()));
+    }
+
     private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
 
     private static Dictionary<string, object> Dragon() => new()

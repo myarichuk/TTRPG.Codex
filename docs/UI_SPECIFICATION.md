@@ -132,6 +132,8 @@ Under the numbers the plate has one status line, shown only when it has somethin
 
 A creature's sheet (scores "As printed", no class) opens on a GM-only Stat block tab instead: the printed card, and Edit stat block for the form behind it. It hides classes, picks with nothing in them and level-up. Its proficiency bonus, saves and skills are the printed ones; a skill the block does not print falls back to the ability modifier. The table's card for the GM reads the same stat block off the creature's own sheet, so an edited or homebrew creature shows its own actions. Under each action sits one button per roll its text prints (`PrintedRolls`: attack, each damage, recharge); the text is the only copy of those numbers. The Library's card has no such buttons, since a roll there has nowhere to go.
 
+Build an action (`ActionBuilder`, on the Stat block tab and on the homebrew editor's Traits and actions step) is a three-step dialog: the kind (attack, saving throw, Library spell, text), the numbers, then name, list and limit with a preview. It works out the attack bonus and DC from the scores, and writes stat block text that `PrintedRolls` reads back (`ActionDraft`). The AI box fills in the same steps from a description and never sets the bonus or the DC; nothing is added until the GM presses Add to the stat block. Each step moves the focus to its heading.
+
 Ability plates show the modifier large and the score in a medallion; with the point-buy or standard-array method the medallion is the input.
 
 ## The table

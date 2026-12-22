@@ -353,6 +353,59 @@
   <data name="Actor.Sheet.PointOf" xml:space="preserve"><value> ({0}, point {1} of {2})</value></data>
   <data name="Actor.Sheet.Choose" xml:space="preserve"><value>Choose…</value></data>
   <data name="Actor.Sheet.SheetHeading" xml:space="preserve"><value>Sheet</value></data>
+  <data name="Actor.Build.Open" xml:space="preserve"><value>Build an action</value></data>
+  <data name="Actor.Build.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Actor.Build.Title" xml:space="preserve"><value>What does it do?</value></data>
+  <data name="Actor.Build.Numbers" xml:space="preserve"><value>Set the numbers</value></data>
+  <data name="Actor.Build.Finish" xml:space="preserve"><value>Name it</value></data>
+  <data name="Actor.Build.Kind" xml:space="preserve"><value>Kind of action</value></data>
+  <data name="Actor.Build.Kind.Attack" xml:space="preserve"><value>Attack</value></data>
+  <data name="Actor.Build.Kind.Attack.Hint" xml:space="preserve"><value>Rolls to hit one target.</value></data>
+  <data name="Actor.Build.Kind.Save" xml:space="preserve"><value>Saving throw</value></data>
+  <data name="Actor.Build.Kind.Save.Hint" xml:space="preserve"><value>Targets roll to avoid it, such as a breath or a gaze.</value></data>
+  <data name="Actor.Build.Kind.Spell" xml:space="preserve"><value>Spell from the Library</value></data>
+  <data name="Actor.Build.Kind.Spell.Hint" xml:space="preserve"><value>Takes its roll and damage from the spell.</value></data>
+  <data name="Actor.Build.Kind.Other" xml:space="preserve"><value>Something else</value></data>
+  <data name="Actor.Build.Kind.Other.Hint" xml:space="preserve"><value>Only text, such as Multiattack or a trait.</value></data>
+  <data name="Actor.Build.Idea" xml:space="preserve"><value>Or describe it, and AI fills in the steps</value></data>
+  <data name="Actor.Build.IdeaPlaceholder" xml:space="preserve"><value>A tail sweep that knocks everyone nearby into the surf</value></data>
+  <data name="Actor.Build.Write" xml:space="preserve"><value>Fill in with AI</value></data>
+  <data name="Actor.Build.Written" xml:space="preserve"><value>Filled in by AI. Check it before you add it.</value></data>
+  <data name="Actor.Build.NothingWritten" xml:space="preserve"><value>The AI returned nothing usable. Try describing the action in other words.</value></data>
+  <data name="Actor.Build.Spell" xml:space="preserve"><value>Spell</value></data>
+  <data name="Actor.Build.SpellHint" xml:space="preserve"><value>Pick a spell to fill in its roll and damage. You can change them below.</value></data>
+  <data name="Actor.Build.Ability" xml:space="preserve"><value>Ability it uses</value></data>
+  <data name="Actor.Build.Bonus" xml:space="preserve"><value>Attack bonus</value></data>
+  <data name="Actor.Build.Reach" xml:space="preserve"><value>Melee or ranged</value></data>
+  <data name="Actor.Build.Melee" xml:space="preserve"><value>Melee</value></data>
+  <data name="Actor.Build.Ranged" xml:space="preserve"><value>Ranged</value></data>
+  <data name="Actor.Build.Distance" xml:space="preserve"><value>Reach or range (ft.)</value></data>
+  <data name="Actor.Build.Dc" xml:space="preserve"><value>Save DC</value></data>
+  <data name="Actor.Build.SaveWith" xml:space="preserve"><value>Target saves with</value></data>
+  <data name="Actor.Build.Area" xml:space="preserve"><value>Who saves</value></data>
+  <data name="Actor.Build.AreaPlaceholder" xml:space="preserve"><value>each creature in a 30-foot Cone</value></data>
+  <data name="Actor.Build.Worked" xml:space="preserve"><value>The attack bonus or DC comes from the ability and a proficiency bonus of {0}. Type over it to change it.</value></data>
+  <data name="Actor.Build.Damage" xml:space="preserve"><value>Damage dice</value></data>
+  <data name="Actor.Build.DamageType" xml:space="preserve"><value>Damage type</value></data>
+  <data name="Actor.Build.Extra" xml:space="preserve"><value>Second damage (optional)</value></data>
+  <data name="Actor.Build.ExtraType" xml:space="preserve"><value>Second damage type</value></data>
+  <data name="Actor.Build.Half" xml:space="preserve"><value>Half damage on a success</value></data>
+  <data name="Actor.Build.Text" xml:space="preserve"><value>What it does</value></data>
+  <data name="Actor.Build.OnHit" xml:space="preserve"><value>What else happens on a hit</value></data>
+  <data name="Actor.Build.OnFailure" xml:space="preserve"><value>What else happens on a failure</value></data>
+  <data name="Actor.Build.EffectPlaceholder" xml:space="preserve"><value>The target has the Prone condition.</value></data>
+  <data name="Actor.Build.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Actor.Build.Section" xml:space="preserve"><value>Where it goes</value></data>
+  <data name="Actor.Build.Limit" xml:space="preserve"><value>How often</value></data>
+  <data name="Actor.Build.AnyTime" xml:space="preserve"><value>Any time</value></data>
+  <data name="Actor.Build.PerDay" xml:space="preserve"><value>{0} per day</value></data>
+  <data name="Actor.Build.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Actor.Build.Unnamed" xml:space="preserve"><value>Unnamed action</value></data>
+  <data name="Actor.Build.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Actor.Build.Add" xml:space="preserve"><value>Add to the stat block</value></data>
+  <data name="Actor.Build.NeedsName" xml:space="preserve"><value>Give the action a name.</value></data>
+  <data name="Actor.Build.NeedsSpell" xml:space="preserve"><value>Pick a spell, or go back and choose another kind.</value></data>
+  <data name="Actor.Build.BadDice" xml:space="preserve"><value>Write damage as dice, such as 2d6 or 2d6 + 4.</value></data>
   <data name="Actor.Sheet.StatBlock" xml:space="preserve"><value>Stat block</value></data>
   <data name="Actor.Sheet.StatBlock.Edit" xml:space="preserve"><value>Edit stat block</value></data>
   <data name="Actor.Sheet.StatBlock.Done" xml:space="preserve"><value>Done</value></data>
