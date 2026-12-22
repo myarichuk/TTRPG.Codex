@@ -39,7 +39,7 @@
     }
 
     <div class="attr-grid" style="@(Definition.Attributes.Count is > 0 and <= 8 ? $"--attr-count:{Definition.Attributes.Count};--attr-wrap:{(Definition.Attributes.Count + 1) / 2}" : null)">
-        @foreach (var attr in Definition.Attributes)
+        @foreach (var attr in Definition.Attributes.Select(a => SheetRuleEngine.OnSheet(a, Sheet)))
         {
             var total = summary?.Totals.GetValueOrDefault(attr.Key) ?? (YamlValues.GetInt(Sheet, attr.Key) ?? attr.Default);
             var baseScore = attributeRules != null ? (YamlValues.GetInt(Sheet, SheetRuleEngine.BasePrefix + attr.Key) ?? attr.Default) : total;
@@ -397,7 +397,7 @@
 
     private string Working(DerivedField derived) =>
         Evaluation!.DerivedInputs.TryGetValue(derived.Key, out var inputs)
-            ? FormulaWorking.Write(derived.Formula, inputs, key => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.Abbreviation, Definition.Attributes.Any(a => a.IsModifier))
+            ? FormulaWorking.Write(derived.Formula, inputs, key => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.Abbreviation, SheetRuleEngine.PrintsModifiers(Sheet) || Definition.Attributes.Any(a => a.IsModifier))
             : derived.Formula;
 
     private static string FormatSigned(object value) => Bidi.Ltr(value is long l && l >= 0 ? "+" + l : value.ToString() ?? string.Empty);

@@ -15,6 +15,7 @@ public sealed partial class SheetRuleEngine
     {
         var attribute = system.Attributes.FirstOrDefault(a => a.Key.Equals(attributeKey, StringComparison.OrdinalIgnoreCase));
         if (attribute == null) return 0;
+        attribute = OnSheet(attribute, sheet);
         var score = result.Attributes?.Totals.GetValueOrDefault(attribute.Key) ?? YamlValues.GetInt(sheet, attribute.Key) ?? attribute.Default;
         return attribute.ModifierFor(score) ?? 0;
     }

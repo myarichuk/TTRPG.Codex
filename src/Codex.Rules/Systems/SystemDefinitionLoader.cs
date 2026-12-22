@@ -201,6 +201,12 @@ public static class SystemDefinitionLoader
             }
         }
 
+        foreach (var type in definition.EntityTypes.Where(t => t.AttributesAreModifiers))
+        {
+            if (!type.ActorBlueprint || type.AttributeProperties.Count == 0) yield return $"entity type '{type.Type}': attributesAreModifiers needs actorBlueprint and attributeProperties.";
+            if (definition.Attributes.Any(a => a.Modifier != AttributeDefinition.HalfMinusFiveRule)) yield return $"entity type '{type.Type}': attributesAreModifiers is for a system whose attributes all use the '{AttributeDefinition.HalfMinusFiveRule}' modifier.";
+        }
+
         if (definition.Attributes.Any(a => a.IsModifier) && definition.Attributes.Any(a => !a.IsModifier))
         {
             yield return "attributes: 'modifier: value' must be used by every attribute or by none (mod() has one rule for the whole system).";

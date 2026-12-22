@@ -506,6 +506,8 @@ entityTypes:
     hitPointsProperty: hitPoints
     printedSkills: skills
     printedSaves: savingThrows
+    # Its stat blocks print "+5", not a score.
+    attributesAreModifiers: true
     attributeProperties: { strength: str, dexterity: dex, constitution: con, intelligence: int, wisdom: wis, charisma: cha }
     summaryFields: [challengeRating, creatureType, size]
     filterFields: [challengeRating, creatureType, size]
@@ -518,12 +520,12 @@ entityTypes:
       - { key: hitPoints,       label: Hit Points,       type: Number, category: Defenses }
       - { key: hitDice,         label: Hit Dice,         type: Text, category: Defenses }
       - { key: speed,           label: Speed,            type: Text, category: Defenses }
-      - { key: strength,        label: Strength,         type: Number, category: Ability scores }
-      - { key: dexterity,       label: Dexterity,        type: Number, category: Ability scores }
-      - { key: constitution,    label: Constitution,     type: Number, category: Ability scores }
-      - { key: intelligence,    label: Intelligence,     type: Number, category: Ability scores }
-      - { key: wisdom,          label: Wisdom,           type: Number, category: Ability scores }
-      - { key: charisma,        label: Charisma,         type: Number, category: Ability scores }
+      - { key: strength,        label: Strength,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: dexterity,       label: Dexterity,        type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: constitution,    label: Constitution,     type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: intelligence,    label: Intelligence,     type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: wisdom,          label: Wisdom,           type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
+      - { key: charisma,        label: Charisma,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
       - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
       - { key: xp,              label: XP,               type: Number, category: Profile }
       - { key: senses,          label: Senses,           type: Text, category: Senses and skills }

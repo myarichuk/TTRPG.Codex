@@ -89,7 +89,8 @@ public sealed partial class SheetRuleEngine
             }
         }
 
-        if (tracked && !string.IsNullOrWhiteSpace(rules.Capacity))
+        // A creature that prints modifiers has no Strength score to work a load out from.
+        if (tracked && !string.IsNullOrWhiteSpace(rules.Capacity) && !PrintsModifiers(sheet))
         {
             try
             {
@@ -157,6 +158,7 @@ public sealed partial class SheetRuleEngine
     {
         var attribute = system.Attributes.FirstOrDefault(a => a.Key.Equals(attributeKey, StringComparison.OrdinalIgnoreCase));
         if (attribute == null) return 0;
+        attribute = OnSheet(attribute, sheet);
         return attribute.ModifierFor(YamlValues.GetInt(sheet, attribute.Key) ?? attribute.Default) ?? 0;
     }
 

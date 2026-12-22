@@ -701,6 +701,10 @@
           },
           "description": "For actor blueprints: property -> attribute key map (e.g. \"strength\" -> \"str\")."
         },
+        "attributesAreModifiers": {
+          "type": "boolean",
+          "description": "For actor blueprints: the properties AttributeProperties names hold modifiers (\"+5\"), not scores, although the system's characters have scores. The creature's sheet and card then show the modifier alone. Off: they hold what the attribute holds."
+        },
         "playerFacing": {
           "type": "boolean",
           "description": "True for types a player may pick on their own sheet (class, species, background...)."

@@ -77,6 +77,13 @@ public class AttributeDefinition
     /// The one place the rule is worked out: the sheet, the table and the formulas' <c>mod()</c> all come here.</summary>
     public int? ModifierFor(int score) => Modifier switch { HalfMinusFiveRule => HalfMinusFive(score), ValueRule => score, _ => null };
 
+    /// <summary>This attribute as a creature that prints modifiers has it (<see cref="ContentTypeDefinition.AttributesAreModifiers"/>): the same
+    /// key and names on the <see cref="ValueRule"/> scale, with no range, since the attribute's own is for scores.</summary>
+    public AttributeDefinition AsModifier() => IsModifier || Modifier != HalfMinusFiveRule ? this : new AttributeDefinition
+    {
+        Key = Key, Label = Label, Abbreviation = Abbreviation, CanonicalLabel = CanonicalLabel, CanonicalAbbreviation = CanonicalAbbreviation, Default = 0, Modifier = ValueRule
+    };
+
     /// <summary>floor((score - 10) / 2): the d20 family's modifier.</summary>
     public static int HalfMinusFive(int score) => (int)Math.Floor((score - 10) / 2.0);
 }
@@ -174,6 +181,10 @@ public class ContentTypeDefinition
 
     /// <summary>For actor blueprints: property -> attribute key map (e.g. "strength" -> "str").</summary>
     public Dictionary<string, string> AttributeProperties { get; set; } = new();
+
+    /// <summary>For actor blueprints: the properties <see cref="AttributeProperties"/> names hold modifiers ("+5"), not scores, although the
+    /// system's characters have scores. The creature's sheet and card then show the modifier alone. Off: they hold what the attribute holds.</summary>
+    public bool AttributesAreModifiers { get; set; }
 
     /// <summary>True for types a player may pick on their own sheet (class, species, background...).</summary>
     public bool PlayerFacing { get; set; } = true;
@@ -1043,7 +1054,7 @@ public class SystemDefinition
                 Description = et?.Description ?? e.Description,
                 Fields = e.Fields.Select(f => Field(f, et == null ? null : Find(et.Fields, f.Key))).ToList(),
                 SummaryFields = e.SummaryFields, FilterFields = e.FilterFields, ActorBlueprint = e.ActorBlueprint,
-                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard,
+                HitPointsProperty = e.HitPointsProperty, PrintedSkills = e.PrintedSkills, PrintedSaves = e.PrintedSaves, AttributeProperties = e.AttributeProperties, AttributesAreModifiers = e.AttributesAreModifiers, PlayerFacing = e.PlayerFacing, Hazard = e.Hazard,
                 CampaignConditions = e.CampaignConditions
             };
         }).ToList();

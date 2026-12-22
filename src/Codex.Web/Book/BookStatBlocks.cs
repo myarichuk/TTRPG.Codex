@@ -267,7 +267,7 @@ public static class BookStatBlocks
     private static List<(string Field, string Label, string Text)> Scores(ContentTypeDefinition type, SystemDefinition system, HomebrewEntryDocument entry)
     {
         var scores = new List<(string, string, string)>();
-        foreach (var attribute in system.Attributes)
+        foreach (var attribute in system.Attributes.Select(a => type.AttributesAreModifiers ? a.AsModifier() : a))
         {
             var field = type.AttributeProperties.FirstOrDefault(p => string.Equals(p.Value, attribute.Key, StringComparison.OrdinalIgnoreCase)).Key;
             if (field == null || !entry.Properties.TryGetValue(field, out var raw) || !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out var score))
