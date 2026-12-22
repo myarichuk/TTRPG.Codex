@@ -275,9 +275,10 @@ public class BfrdLuckTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDis
 
         Assert.Equal(2, Luck(runtime, hero));
         Assert.True(Assert.Single(System.Moments).IsActorScoped);
-        // On the sheet the system declares no layout for, beside the Luck boxes.
-        Assert.Equal(["track", "moments"], Assert.Single(SheetLayout.For(System, hero.Sheet), x => x.Section == SheetLayout.GenericSection).Widgets.Select(w => w.Widget));
-        Assert.DoesNotContain(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "creature" }), x => x.Section == SheetLayout.GenericSection);
+        // Beside every tab of the sheet, with the hit points. A creature's sheet has neither.
+        var beside = SheetLayout.For(System, hero.Sheet).Where(x => x.Aside).SelectMany(x => x.Widgets).Select(w => w.Widget).ToList();
+        Assert.Equal(["hit-points", "armor-class", "track", "moments"], beside.Take(4));
+        Assert.DoesNotContain(SheetLayout.For(System, new Dictionary<string, object> { ["kind"] = "creature" }).SelectMany(x => x.Widgets), w => w.Widget is "track" or "moments");
     }
 
     [Theory]

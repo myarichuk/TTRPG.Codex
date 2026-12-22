@@ -369,6 +369,7 @@ talents change that. Luck is added to a roll point by point, or 3 of it rolls ag
 - *G2:* `rollSpends:` replaced `rerolls:`, and Four Degrees' hero points use it.
 - *Scripts* can read `sheet.features`, the ids of the entries whose features the sheet has.
 - *Creatures* are a sheet kind of their own, because a sheet with no kind counts as a character and would have gained Luck.
+- *On the sheet* Luck stands beside the hit points (`layout:` of the character kind), so it shows beside every tab, and on the phone's Vitals tab.
 
 Left out:
 - A roll made with advantage cannot be rolled again with Luck, because the app does not know which die would be rolled again. Luck

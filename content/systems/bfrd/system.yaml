@@ -355,6 +355,14 @@ sheetKinds:
     role: player
     tracks:
       - { key: luck, label: Luck, max: 5, display: boxes }
+    # The usual sheet, with Luck beside the hit points: it is used in play, so it shows beside every tab.
+    layout:
+      - { section: attributes, icon: zap, widgets: [{ widget: attributes }, { widget: skills }, { widget: fields }, { widget: classes }, { widget: library }] }
+      - { section: picks, icon: sparkles, widgets: [{ widget: picks }] }
+      - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
+      - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }] }
+      - { section: luck, label: Luck, icon: star, aside: true, widgets: [{ widget: track, key: luck }, { widget: moments }] }
+      - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: actions }, { widget: features }, { widget: level-up }] }
   - kind: creature
     label: Creature
     role: creature
