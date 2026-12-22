@@ -409,7 +409,7 @@ public sealed class VisibilityLeakCheck : IConsistencyCheck
                 if (target == null || target.PartyVisible || target.Id == page.Id || !seen.Add(target.Id)) continue;
                 yield return Make.Issue(Name, IssueSeverity.Warning, "page", page.Id, "body", target.Id, "Consistency.VisibilityLeak",
                     new[] { title, target.Title },
-                    $"This party-visible page links [[{Make.Quote(title)}]], the page \"{Make.Quote(target.Title)}\", which only the DM can open. Players see the words without the link, or nothing if the link has no label.",
+                    $"This party-visible page links [[{Make.Quote(title)}]], the page \"{Make.Quote(target.Title)}\", which only the GM can open. Players see the words without the link, or nothing if the link has no label.",
                     $"Make \"{Make.Quote(target.Title)}\" visible to the party, or take the link out (or give it a label, [[{Make.Quote(title)}|words players read]]). Never reveal a page without the DM's say.",
                     FixVia.Page);
             }

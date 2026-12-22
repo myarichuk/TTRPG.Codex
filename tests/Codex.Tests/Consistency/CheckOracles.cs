@@ -405,7 +405,7 @@ internal sealed class OracleSecretUnknownAudienceCheck : IConsistencyCheck
             var word = block.OpenerWord;
             yield return Make.Issue(Name, IssueSeverity.Warning, field.Kind, field.EntityId, field.Field, key,
                 "Consistency.SecretUnknownAudience", new[] { Make.Quote(word), Make.Quote(opening), (block.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) },
-                $"The block opened by \"{Make.Quote(opening)}\" (line {block.Line + 1}) names an audience the app does not know (\":::{Make.Quote(word)}\"), so only the DM can read it.",
+                $"The block opened by \"{Make.Quote(opening)}\" (line {block.Line + 1}) names an audience the app does not know (\":::{Make.Quote(word)}\"), so only the GM can read it.",
                 "The audiences are dm, party, players and for. Change the word only if the DM's intent is clear; otherwise ask, since a wrong guess can show a secret.",
                 field.Fix);
         }
