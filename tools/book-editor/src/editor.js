@@ -165,14 +165,16 @@ async function drawFirst(state, book) {
 
 let shells = 0;
 
-/** Puts the shell in the frame and waits until it is there: false when another was put in meanwhile. A "load" can be another page's: the empty one a new frame
- * starts with (Firefox), or the shell put in just before this one. The frame is sandboxed with no script; allow-same-origin only so this page can draw into
- * it and measure what it drew. */
+/** Puts the shell in the frame and waits until it is there: false when another was put in meanwhile. A frame starts with an empty page, and Firefox drops a
+ * shell put in before that page has loaded: its "load" is then the only one, so a "load" without the shell puts it in again. The frame is sandboxed with no
+ * script; allow-same-origin only so this page can draw into it and measure what it drew. */
 async function loadShell(frame, shell) {
   const mark = frame.dataset.shell = String(++shells);
-  frame.srcdoc = shell.replace('id="brew"', `id="brew" data-shell="${mark}"`);
-  do await new Promise(r => frame.addEventListener('load', r, { once: true }));
-  while (frame.dataset.shell === mark && frame.contentDocument?.getElementById('brew')?.dataset.shell !== mark);
+  const marked = shell.replace('id="brew"', `id="brew" data-shell="${mark}"`);
+  do {
+    frame.srcdoc = marked;
+    await new Promise(r => frame.addEventListener('load', r, { once: true }));
+  } while (frame.dataset.shell === mark && frame.contentDocument?.getElementById('brew')?.dataset.shell !== mark);
   return frame.dataset.shell === mark;
 }
 

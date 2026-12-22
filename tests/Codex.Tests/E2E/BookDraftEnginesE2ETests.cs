@@ -99,9 +99,13 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
             new Codex.Web.TestSeedActor { Id = "bde-long-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Long", Biography = Story(130), Visibility = Codex.Runtime.ActorVisibility.Known }]);
         await context.CloseAsync();
         await using var fresh = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
-        // Firefox may say "load" for the empty page a frame starts with, before the book's shell is in it. Here every engine does.
-        await fresh.AddInitScriptAsync(@"const shell = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
-            Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', { ...shell, set(value) { shell.set.call(this, value); queueMicrotask(() => this.dispatchEvent(new Event('load'))); } });");
+        // Firefox now and then drops the page put in a new frame, and says "load" for the empty one the frame started with. Here every engine does.
+        await fresh.AddInitScriptAsync(@"const shell = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc'), seen = new WeakSet();
+            Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', { ...shell, set(value) {
+                if (seen.has(this)) return shell.set.call(this, value);
+                seen.add(this);
+                setTimeout(() => this.dispatchEvent(new Event('load')));
+            } });");
         dm = await SignInAsync(fresh);
         await OpenAsync(dm, campaignId);
         preview = dm.FrameLocator("[data-testid=book-draft-preview]");
