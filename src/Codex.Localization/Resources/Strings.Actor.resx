@@ -228,7 +228,6 @@
   <data name="Actor.Sheet.NotFoundBody" xml:space="preserve"><value>It may not exist, or you may not have access to it.</value></data>
   <data name="Actor.Sheet.BackToCampaigns" xml:space="preserve"><value>Back to campaigns</value></data>
   <data name="Actor.Sheet.UploadPortrait" xml:space="preserve"><value>Upload a portrait</value></data>
-  <data name="Actor.Sheet.UploadPortraitHidden" xml:space="preserve"><value>Upload a portrait (PNG, JPEG or WebP, up to 6 MB)</value></data>
   <data name="Actor.Sheet.Breadcrumb" xml:space="preserve"><value>Breadcrumb</value></data>
   <data name="Actor.Sheet.Campaigns" xml:space="preserve"><value>Campaigns</value></data>
   <data name="Actor.Sheet.Cast" xml:space="preserve"><value>Cast</value></data>
@@ -241,15 +240,17 @@
   <data name="Actor.Sheet.KeyNumbers" xml:space="preserve"><value>Key numbers</value></data>
   <data name="Actor.Sheet.Missing" xml:space="preserve"><value>Missing content: this character came from “{0}”, which isn't in a loaded pack. The sheet still works.</value></data>
   <data name="Actor.Sheet.ReadOnlyNote" xml:space="preserve"><value>Only the owner and the GM can edit this sheet.</value></data>
-  <data name="Actor.Sheet.Rules" xml:space="preserve"><value>Rules</value></data>
+  <data name="Actor.Sheet.RulesToFix" xml:space="preserve"><value>{0, plural, one{# rule to fix} other{# rules to fix}}</value></data>
+  <data name="Actor.Sheet.WorthLookCount" xml:space="preserve"><value>{0} worth a look</value></data>
+  <data name="Actor.Sheet.Bonuses" xml:space="preserve"><value>Bonuses</value></data>
+  <data name="Actor.Sheet.BonusesTicked" xml:space="preserve"><value>Bonuses: {0}</value></data>
+  <data name="Actor.Sheet.PortraitMenu" xml:space="preserve"><value>Portrait</value></data>
   <data name="Actor.Sheet.StrictOverride" xml:space="preserve"><value>Strict (you can override)</value></data>
   <data name="Actor.Sheet.StrictFix" xml:space="preserve"><value>Strict: fix before saving</value></data>
   <data name="Actor.Sheet.WarningsOnly" xml:space="preserve"><value>Warnings only</value></data>
-  <data name="Actor.Sheet.WorthLook" xml:space="preserve"><value>Worth a look</value></data>
   <data name="Actor.Sheet.NotBlocking" xml:space="preserve"><value>Doesn't block saving</value></data>
   <data name="Actor.Sheet.Dice" xml:space="preserve"><value>Dice</value></data>
   <data name="Actor.Sheet.Conditions" xml:space="preserve"><value>Conditions</value></data>
-  <data name="Actor.Sheet.ConditionsNone" xml:space="preserve"><value>No conditions.</value></data>
   <data name="Actor.Sheet.ConditionsAtTable" xml:space="preserve"><value>While the session runs, the table sets these.</value></data>
   <data name="Actor.Sheet.ConditionsGmOnly" xml:space="preserve"><value>Only the GM sets these.</value></data>
   <data name="Actor.Sheet.ConditionRemove" xml:space="preserve"><value>Remove {0}</value></data>
@@ -257,10 +258,8 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>Advantage</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>Disadvantage</value></data>
-  <data name="Actor.Sheet.TrayHint" xml:space="preserve"><value>Use the dice buttons beside a check, save or attack.</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>Shared with the table.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Only you see this: the table is not running.</value></data>
-  <data name="Actor.Sheet.NoRolls" xml:space="preserve"><value>No rolls yet.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} to checks</value></data>
   <data name="Actor.Skills.SumFeatures" xml:space="preserve"><value>features</value></data>
   <data name="Actor.Bonus.Next" xml:space="preserve"><value>Bonuses for the next roll</value></data>
@@ -437,7 +436,7 @@
   <data name="Actor.Sheet.DiscardLeave" xml:space="preserve"><value>Discard and leave</value></data>
   <data name="Actor.Sheet.KeepEditing" xml:space="preserve"><value>Keep editing</value></data>
   <data name="Actor.Sheet.SlotsRefilled" xml:space="preserve"><value>{0} taken: what it refills is back. Save changes to keep it.</value></data>
-  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>Not saved: {0, plural, one{# rule problem} other{# rule problems}} to fix first (see Rules above). The GM can relax this under Settings.</value></data>
+  <data name="Actor.Sheet.NotSavedStrict" xml:space="preserve"><value>Not saved: {0, plural, one{# rule problem} other{# rule problems}} to fix first (listed under the name). The GM can relax this under Settings.</value></data>
   <data name="Actor.Sheet.SavedWarnings" xml:space="preserve"><value>Saved with {0, plural, one{# rule warning} other{# rule warnings}}.</value></data>
   <data name="Actor.Sheet.NoPermission" xml:space="preserve"><value>You don't have permission to edit this sheet.</value></data>
   <data name="Actor.Sheet.HistoryChanged" xml:space="preserve"><value>The GM changed this history while you were editing it, so your change was not saved. Your text is still in the box: copy it, reload the page, and add it again.</value></data>

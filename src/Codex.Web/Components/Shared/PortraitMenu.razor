@@ -8,21 +8,25 @@
 @inject IActorRepository ActorRepo
 @inject AiFeatures Ai
 @inject ArtService Art
-@inject ILogger<PortraitActions> Logger
+@inject ILogger<PortraitMenu> Logger
 
-@* A character's portrait buttons: have the image model draw one, or remove it. Only the portrait is recorded (D5), so the
-   sheet's unsaved edits stay unsaved. While a drawing runs the sheet's other AI buttons wait (OnBusyChanged). *@
+@* The camera on a character's portrait, and its menu: upload a picture, have the image model draw one, or remove it. Only the portrait is
+   recorded (D5), so the sheet's unsaved edits stay unsaved. While a drawing runs the sheet's other AI buttons wait (OnBusyChanged), and what it
+   is doing, with Stop, stays beside the portrait whether or not the menu is open. *@
+<details class="popover-menu portrait-menu" data-testid="portrait-menu">
+    <summary class="portrait-camera" title="@L["Actor.Sheet.PortraitMenu"]" aria-label="@L["Actor.Sheet.PortraitMenu"]"><LucideIcon IconName="camera" Size="14" /></summary>
+    <div class="popover-panel">
+        <PortraitUpload Actor="Actor" Access="Access" OnMessage="OnMessage" />
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane menu-item" Icon="sparkles" OnClick="DrawAsync" Disabled="@(Busy || drawing.IsRunning)" data-testid="portrait-generate">@(Actor.HasPortrait ? L["Actor.Sheet.PortraitNew"] : L["Actor.Sheet.PortraitAi"])</CodexButton>
+        @if (Actor.HasPortrait)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="menu-item" Icon="x" OnClick="RemoveAsync" Disabled="@(Busy || drawing.IsRunning)">@L["Actor.Sheet.RemovePortrait"]</CodexButton>
+        }
+    </div>
+</details>
 @if (drawing.IsRunning)
 {
     <AiWorking Compact="true" Text="@L["Actor.Art.Drawing"]" OnStop="drawing.Stop" TestId="portrait-working" />
-}
-else
-{
-    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="DrawAsync" Disabled="@Busy" data-testid="portrait-generate">@(Actor.HasPortrait ? L["Actor.Sheet.PortraitNew"] : L["Actor.Sheet.PortraitAi"])</CodexButton>
-}
-@if (Actor.HasPortrait)
-{
-    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="x" OnClick="RemoveAsync" Disabled="@(Busy || drawing.IsRunning)">@L["Actor.Sheet.RemovePortrait"]</CodexButton>
 }
 
 @code {

@@ -928,7 +928,12 @@ window.codex = {
         return true;
     },
     // The place on a character sheet that fixes a rule problem (data-rule-key, ActorSheet U4): in view, its first control focused.
+    openMenu: function (id) {
+        const menu = document.getElementById(id);
+        if (menu instanceof HTMLDetailsElement) menu.open = true;
+    },
     showRule: function (key) {
+        document.querySelectorAll("details.popover-menu[open]").forEach(function (d) { d.open = false; });
         const place = Array.from(document.querySelectorAll("[data-rule-key]")).find(function (el) { return el.getAttribute("data-rule-key") === key; });
         if (!place) return;
         place.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

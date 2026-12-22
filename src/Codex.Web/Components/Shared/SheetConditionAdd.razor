@@ -1,0 +1,53 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+
+@* The GM's form to put a condition on a sheet (off a live table), opened from the plate: the valued conditions' steppers, then a name and a reason. *@
+<details class="popover-menu plate-menu" data-testid="sheet-condition-menu">
+    <summary class="pill"><LucideIcon IconName="plus" Size="14" /> @L["Combat.AddCondition"]</summary>
+    <div class="popover-panel plate-panel">
+        <div class="console-row mt-0">
+            <ConditionSteppers Definition="Definition" Name="@ActorName" Values="Values" Sheet="Sheet" OnAdjust="OnAdjust" />
+            <div>
+                <label for="sheet-condition-input" class="field-label">@L["Combat.Condition"]</label>
+                <input id="sheet-condition-input" class="field-input field-sm w-8" list="sheet-conditions-list" data-testid="sheet-condition-input" @bind="name" @bind:event="oninput" />
+                <datalist id="sheet-conditions-list">
+                    @foreach (var option in ConditionLines.Options(Definition, Values, L["Combat.SpellEffects"], (name, level) => L["Combat.ConditionValue", name, level], L["Combat.CampaignCondition"]))
+                    {
+                        <option value="@option.Shown" label="@option.Value"></option>
+                    }
+                </datalist>
+            </div>
+            <div>
+                <label for="sheet-condition-reason" class="field-label">@L["Combat.Reason.Label"]</label>
+                <input id="sheet-condition-reason" class="field-input field-sm w-8" maxlength="@SheetConditions.MaxReasonLength" autocomplete="off" aria-describedby="sheet-condition-reason-hint"
+                       data-testid="sheet-condition-reason" @bind="reason" @bind:event="oninput" />
+                <div id="sheet-condition-reason-hint" class="field-hint">@L["Combat.Reason.Hint"]</div>
+            </div>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="sheet-condition-add" OnClick="AddAsync">@L["Combat.AddCondition"]</CodexButton>
+        </div>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    [Parameter] public string ActorName { get; set; } = string.Empty;
+    /// <summary>Each valued condition's value on the sheet, by key.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, int> Values { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, object> Sheet { get; set; } = null!;
+    [Parameter] public EventCallback<(string Condition, int Delta)> OnAdjust { get; set; }
+    /// <summary>The name and the reason as typed.</summary>
+    [Parameter] public EventCallback<(string Name, string Reason)> OnAdd { get; set; }
+
+    private string name = string.Empty;
+    // Why it was set: a few words, one line.
+    private string reason = string.Empty;
+
+    private async Task AddAsync()
+    {
+        var typed = (name, reason);
+        name = string.Empty;
+        reason = string.Empty;
+        await OnAdd.InvokeAsync(typed);
+    }
+}
