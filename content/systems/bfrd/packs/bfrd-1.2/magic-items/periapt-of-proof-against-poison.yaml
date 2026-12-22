@@ -1,0 +1,9 @@
+id: periapt-of-proof-against-poison
+type: magic-item
+name: Periapt of Proof against Poison
+description: This delicate silver chain has a brilliant-cut black gem pendant. While you wear it, poisons have no effect on you. You are immune to the poisoned condition and have immunity to poison damage.
+properties:
+  category: Wondrous Item
+  rarity: Rare
+  cost: 500 gp
+  attunement: false

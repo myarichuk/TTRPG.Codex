@@ -1,0 +1,9 @@
+id: hat-of-disguise
+type: magic-item
+name: Hat of Disguise
+description: While wearing this hat, you can use an action to cast the *disguise self* spell from it. The spell ends if the hat is removed.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,500 gp
+  attunement: true

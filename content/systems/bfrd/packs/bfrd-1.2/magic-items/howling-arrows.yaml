@@ -1,0 +1,10 @@
+id: howling-arrows
+type: magic-item
+name: Howling Arrows
+description: These arrowheads are made from hollowed antler and emit a shrill whistle while airborne. A successful attack made with a howling arrow deals only half damage, but the target must succeed on a DC 11 CON save or be deafened until the end of its next turn.
+properties:
+  category: Wondrous Item
+  rarity: Common
+  cost: 10 gp
+  attunement: false
+  appliesTo: Any Piercing Ammunition

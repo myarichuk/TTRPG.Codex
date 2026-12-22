@@ -299,6 +299,27 @@ public class BfrdPackTests : IAsyncLifetime
         Assert.Equal(15, ArmorClass("monk", "shield"));      // but not a monk's defense
     }
 
+    [Fact]
+    public void MagicItems_HaveTheirFacts_AndTheirOwnTables()
+    {
+        var items = _registry.GetEntries("bfrd", "magic-item").ToList();
+        Assert.Equal(208, items.Count);
+        Assert.Equal(["Armor", "Potion", "Ring", "Rod", "Scroll", "Staff", "Wand", "Weapon", "Wondrous Item"], items.Select(i => (string)i.Properties["category"]).Distinct().Order());
+
+        var sword = Entry("magic-item", "sword-of-sharpness").Properties;
+        Assert.Equal(("Any Sword That Deals Slashing Damage", "Very Rare", "60,000 gp", true), (sword["appliesTo"], sword["rarity"], sword["cost"], sword["attunement"]));
+        Assert.Equal("5,000 gp + armor base cost", Entry("magic-item", "armor-of-resistance").Properties["cost"]);
+        Assert.StartsWith("*Requires Attunement by a Dwarf*", Entry("magic-item", "dwarven-thrower").Description);
+
+        // These tables stand on a page with other items.
+        Assert.Contains("| 10 | The rear hatch unseals and opens. | The rear hatch closes and seals. |", Entry("magic-item", "apparatus-of-the-crab").Description);
+        Assert.Contains("| 97–00 | Portable ram |", Entry("magic-item", "robe-of-useful-items").Description);
+        Assert.Contains("| 01–05 | You cast slow. |", Entry("magic-item", "wand-of-wonder").Description);
+        Assert.DoesNotContain(items, i => i.Id is "wind-fan" or "ammunition-1-2-or-3" && i.Description.Contains("Lever", StringComparison.Ordinal));
+
+        Assert.Equal(18, Of("monk", 1, s => s["inventory"] = Of("cloak-of-protection|equipped:1", "ring-of-protection|equipped:1")).Evaluation.ArmorClass!.Total);
+    }
+
     // ---- What the table reads ----
 
     [Fact]

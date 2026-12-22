@@ -1,0 +1,9 @@
+id: amulet-of-proof-against-detection-and-location
+type: magic-item
+name: Amulet of Proof Against Detection and Location
+description: While carrying this amulet, you are hidden from divination magic. You can’t be targeted by spells from the divination school or perceived through magical scrying sensors.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 4,000 gp
+  attunement: true

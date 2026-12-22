@@ -1,0 +1,9 @@
+id: mantle-of-spell-resistance
+type: magic-item
+name: Mantle of Spell Resistance
+description: You have advantage on saves against spells while you wear this cloak.
+properties:
+  category: Wondrous Item
+  rarity: Rare
+  cost: 8,000 gp
+  attunement: true

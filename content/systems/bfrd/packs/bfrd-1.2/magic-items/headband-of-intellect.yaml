@@ -1,0 +1,9 @@
+id: headband-of-intellect
+type: magic-item
+name: Headband of Intellect
+description: Your INT score is 19 while you wear this headband. It has no effect on you if your INT is already 19 or higher.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,500 gp
+  attunement: true

@@ -1,0 +1,9 @@
+id: boots-of-galloping
+type: magic-item
+name: Boots of Galloping
+description: These white and brown suede boots are patterned like a horse’s coat. While wearing the boots, you can use a bonus action to make your footfalls sound like those of a galloping horse. The sound is audible to 300 feet. A creature who uses their action to make a DC 10 INT (Investigation) check can determine the sound is unreal.
+properties:
+  category: Wondrous Item
+  rarity: Common
+  cost: 25 gp
+  attunement: false

@@ -254,6 +254,9 @@ public sealed partial class BfrdImporter
     /// <summary>The lines of a stat block above its text, one below the other.</summary>
     private static string Stats(IEnumerable<TextLine> lines) => string.Join("  \n", lines.Select(l => BfrdText.Inline([l])));
 
+    private static string AbilityTable(TextLine names, TextLine numbers) =>
+        $"| {string.Join(" | ", names.Words.Select(w => w.Text))} |\n|---|---|---|---|---|---|\n| {string.Join(" | ", numbers.Words.Select(w => w.Text))} |";
+
     private static IEnumerable<ContentEntry> ReadSiegeWeapons(BfrdText text)
     {
         var items = Items(2, InColumn(text, 103, 1, "SIEGE WEAPON BASE COST"));
@@ -283,7 +286,7 @@ public sealed partial class BfrdImporter
             var actions = own.FindIndex(l => l.Text == "ACTIONS");
             var parts = BfrdText.Blocks(own.Take(name).ToList());
             parts.Add(Stats(own.Skip(name + 1).Take(abilities - name - 1)));
-            parts.Add($"| {string.Join(" | ", own[abilities].Words.Select(w => w.Text))} |\n|---|---|---|---|---|---|\n| {string.Join(" | ", own[abilities + 1].Words.Select(w => w.Text))} |");
+            parts.Add(AbilityTable(own[abilities], own[abilities + 1]));
             parts.AddRange(BfrdText.Blocks(own.Skip(abilities + 2).Take(actions - abilities - 2).ToList(), hanging: true));
             parts.Add("**Actions**");
             parts.AddRange(BfrdText.Blocks(own.Skip(actions + 1).ToList(), hanging: true));

@@ -1,0 +1,9 @@
+id: eyes-of-charming
+type: magic-item
+name: Eyes of Charming
+description: These crystal lenses fit over the eyes. They have 3 charges and regain all expended charges daily at dawn. While wearing them, you can expend 1 charge as an action to cast the *charm* spell (save DC 13) on a Humanoid within 30 feet of you, provided that you and the target can see each other.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,500 gp
+  attunement: false

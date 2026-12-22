@@ -1,0 +1,9 @@
+id: necklace-of-adaptation
+type: magic-item
+name: Necklace of Adaptation
+description: While wearing this necklace, you can breathe normally in any environment. You also have advantage on saves made against harmful gases and vapors, such as *cloudkill* and *stinking cloud* effects, inhaled poisons, and the breath weapons of some dragons.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,000 gp
+  attunement: true

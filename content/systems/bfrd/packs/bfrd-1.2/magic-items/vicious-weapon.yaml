@@ -1,0 +1,10 @@
+id: vicious-weapon
+type: magic-item
+name: Vicious Weapon
+description: When you roll a 20 on your attack roll with this magic weapon, your critical hit deals an extra 2d6 damage of the weapon’s type to the target.
+properties:
+  category: Weapon
+  rarity: Very Rare
+  cost: 1,500 gp + base weapon cost
+  attunement: false
+  appliesTo: Any
