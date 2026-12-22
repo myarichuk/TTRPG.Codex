@@ -55,7 +55,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           dotnet run --project tools/Codex.ContentImport -c Release --no-build -- srd5e --download --source "$RUNNER_TEMP/srd-json" --out content/systems/srd5e/packs/srd-5.2.1
-          git diff --exit-code --stat -- content/systems/srd5e/packs/srd-5.2.1 || { echo "::error::content/systems/srd5e/packs/srd-5.2.1 is out of date - rerun the importer and commit"; exit 1; }
+          # git status, not git diff: a file the importer newly writes is untracked, and git diff would not see it.
+          if [ -n "$(git status --porcelain -- content/systems/srd5e/packs/srd-5.2.1)" ]; then git status --short -- content/systems/srd5e/packs/srd-5.2.1; echo "::error::content/systems/srd5e/packs/srd-5.2.1 is out of date - rerun the importer and commit"; exit 1; fi
 
       # The same for the Forged in the Dark SRD pack, from its own pinned commit, and the system's own expectations.
       - name: Verify the Forged in the Dark SRD pack is up to date with the importer
