@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Codex.Tests.E2E;
@@ -25,7 +26,7 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await Assertions.Expect(gm.GetByTestId("add-named-name")).ToBeFocusedAsync();
         await gm.Keyboard.TypeAsync("Vyrathis");
         await gm.Keyboard.PressAsync("Enter");
-        await gm.WaitForURLAsync(url => new Uri(url).AbsolutePath.Contains("/actors/"));
+        await Assertions.Expect(gm).ToHaveURLAsync(new Regex("/actors/"));
         var actorId = new Uri(gm.Url).AbsolutePath.Split("/actors/")[1];
 
         var block = gm.GetByTestId("sheet-stat-block");
