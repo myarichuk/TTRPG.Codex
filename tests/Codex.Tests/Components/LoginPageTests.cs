@@ -19,6 +19,7 @@ public sealed class LoginPageTests : ComponentTestBase
 {
     private readonly IUserRepository users = Substitute.For<IUserRepository>();
     private readonly LoginAttempts attempts = new();
+    private readonly IPasswordHasher<UserDocument> hasher = Substitute.For<IPasswordHasher<UserDocument>>();
 
     public LoginPageTests()
     {
@@ -29,6 +30,7 @@ public sealed class LoginPageTests : ComponentTestBase
         Services.AddSingleton(Substitute.For<IAuthenticationSchemeProvider>());
         Services.AddSingleton<IServerSettingsStore>(new InMemoryServerSettings(new ServerSettingsDocument()));
         Services.AddSingleton(attempts);
+        Services.AddSingleton(hasher);
     }
 
     private IRenderedComponent<Login> SignIn(string username, string password)
@@ -63,5 +65,33 @@ public sealed class LoginPageTests : ComponentTestBase
         SignIn(name, "whatever");
 
         users.Received(1).GetUserByUsernameAsync(name);
+    }
+
+    /// <summary>A name nobody has must cost the same password check as a name somebody has, or the time taken tells which names exist.</summary>
+    [Fact]
+    public void ANameNobodyHas_StillHasItsPasswordChecked()
+    {
+        var real = new PasswordHasher<UserDocument>();
+        hasher.HashPassword(Arg.Any<UserDocument>(), Arg.Any<string>()).Returns(call => real.HashPassword(call.Arg<UserDocument>(), call.ArgAt<string>(1)));
+
+        var page = SignIn("nobody", "Passw0rdOk");
+
+        hasher.Received(1).VerifyHashedPassword(Arg.Any<UserDocument>(), Arg.Is<string>(hash => hash.Length > 0), "Passw0rdOk");
+        Assert.Single(page.FindAll(".status-error"));
+    }
+
+    /// <summary>An account that signs in only with another service has no password; it must not answer faster either.</summary>
+    [Fact]
+    public void AnAccountWithNoPassword_CannotSignInWithOne_AndCostsTheSameCheck()
+    {
+        var real = new PasswordHasher<UserDocument>();
+        hasher.HashPassword(Arg.Any<UserDocument>(), Arg.Any<string>()).Returns(call => real.HashPassword(call.Arg<UserDocument>(), call.ArgAt<string>(1)));
+        hasher.VerifyHashedPassword(Arg.Any<UserDocument>(), Arg.Any<string>(), Arg.Any<string>()).Returns(PasswordVerificationResult.Success);
+        users.GetUserByUsernameAsync("elsewhere").Returns(new UserDocument { Id = "u1", Username = "elsewhere" });
+
+        var page = SignIn("elsewhere", "Passw0rdOk");
+
+        hasher.Received(1).VerifyHashedPassword(Arg.Any<UserDocument>(), Arg.Is<string>(hash => hash.Length > 0), "Passw0rdOk");
+        Assert.Single(page.FindAll(".status-error"));
     }
 }

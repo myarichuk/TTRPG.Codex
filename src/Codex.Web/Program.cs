@@ -107,6 +107,7 @@ builder.Services.AddHttpContextAccessor();
 // This computer itself is not rationed; open to the internet, Funnel's visitors carry their own address (forwarded headers).
 // A proxy the server was not told about hides its visitors' addresses, so they share one ration (ExposurePolicy.GuessBucket).
 builder.Services.AddSingleton<LoginAttempts>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Identity.IPasswordHasher<Codex.Runtime.UserDocument>, Microsoft.AspNetCore.Identity.PasswordHasher<Codex.Runtime.UserDocument>>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
