@@ -37,7 +37,13 @@ public interface ISessionRepository
     /// or the session is not in <paramref name="access"/>'s campaign.</summary>
     Task<SessionDocument?> UpdateAsync(string sessionId, CampaignAccess access, Action<SessionDocument> mutate);
 
+
+    /// <summary>Every session of a campaign whole, with its log, rolls and notes: an export, or a search through the notes. A list of
+    /// sessions reads <see cref="ListForCampaignAsync"/>.</summary>
     Task<IEnumerable<SessionDocument>> GetAllForCampaignAsync(string campaignId);
+
+    /// <summary>What a list of the campaign's sessions shows, the latest first. The database sends only that, however long the sessions' logs are.</summary>
+    Task<IReadOnlyList<SessionSummary>> ListForCampaignAsync(string campaignId);
 
     /// <summary>Deletes one session with its notes, log and rolls, and the encounters fought in it (U7). DM only; false for a
     /// session outside the campaign. The caller makes sure the table is not running it. Journal entries that named it keep

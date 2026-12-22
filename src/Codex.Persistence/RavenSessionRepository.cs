@@ -16,6 +16,18 @@ public class RavenSessionRepository(RavenDbService dbService) : ISessionReposito
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<SessionSummary>> ListForCampaignAsync(string campaignId)
+    {
+        using var session = dbService.Store.OpenAsyncSession();
+        return await session.Query<SessionDocument, SessionsByCampaignIndex>()
+            .Customize(x => x.WaitForNonStaleResults())
+            .Where(x => x.CampaignId == campaignId)
+            .OrderByDescending(x => x.Date)
+            // Count(), not Count: the property is sent to the server under its C# name, where a list has no such thing.
+            .Select(x => new SessionSummary { Id = x.Id, Title = x.Title, Date = x.Date, Status = x.Status, EventCount = x.Events.Count() })
+            .ToListAsync();
+    }
+
     public async Task<SessionDocument?> GetAsync(string sessionId)
     {
         using var session = dbService.Store.OpenAsyncSession();

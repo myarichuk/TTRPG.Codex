@@ -261,7 +261,7 @@ else
     private RuntimeSnapshot snapshot = RuntimeSnapshot.Empty;
     private string? selectedParticipantId;
     private string startSessionId = "";
-    private List<SessionDocument> openSessions = new();
+    private List<SessionSummary> openSessions = new();
     private bool sessionsLoadedFor;
     // The roster the page last loaded its list of actors for; a different one in the snapshot means someone joined, left or
     // was revealed, and the list is reloaded (R1).
@@ -343,14 +343,14 @@ else
     /// campaign's current session is preselected when it is one of them; otherwise the next planned one.</summary>
     private async Task LoadOpenSessionsAsync()
     {
-        openSessions = (await SessionRepo.GetAllForCampaignAsync(CampaignId))
+        openSessions = (await SessionRepo.ListForCampaignAsync(CampaignId))
             .Where(s => s.Status != SessionStatus.Completed)
             .OrderBy(s => s.Date)
             .ToList();
         startSessionId = openSessions.Any(s => s.Id == Campaign.CurrentSessionId) ? Campaign.CurrentSessionId! : openSessions.FirstOrDefault()?.Id ?? "";
     }
 
-    private string SessionLabel(SessionDocument session) =>
+    private string SessionLabel(SessionSummary session) =>
         L["Combat.Console.SessionOption", string.IsNullOrWhiteSpace(session.Title) ? ViewerTime.Format(session.Date, "d MMM yyyy") : session.Title, SessionStatusLabel(session.Status)];
 
     private string SessionStatusLabel(SessionStatus status) => status switch

@@ -230,7 +230,7 @@ public sealed class BookSourceReader(
 
     // The one unscoped read: ids and nothing else. Each session is then read through GetVisibleAsync.
     private async Task<IReadOnlyList<string>> SessionIdsAsync(string campaignId) =>
-        (await sessions.GetAllForCampaignAsync(campaignId)).Select(s => s.Id).ToList();
+        (await sessions.ListForCampaignAsync(campaignId)).Select(s => s.Id).ToList();
 
     /// <summary>What a player who owns no character reads of <paramref name="text"/>, with no marker lines. Throws when one is
     /// left, which would mean the secret-block grammar and this check disagree: a book is not made from that text.</summary>

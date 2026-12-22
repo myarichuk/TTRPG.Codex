@@ -206,7 +206,7 @@
     // missing from the context's copy, which is loaded once.
     private IReadOnlyList<CampaignMember> members = Array.Empty<CampaignMember>();
     private bool aiReady;
-    private SessionDocument? latestSession;
+    private SessionSummary? latestSession;
     private List<WikiPageDocument> recent = new();
     // The DM's first steps in a new campaign, while some are left and the list is not put away.
     private List<SetupStep>? setup;
@@ -234,7 +234,7 @@
         var stored = await CampaignRepo.GetAsync(Ctx.Campaign.Id) ?? Ctx.Campaign;
         members = stored.Members;
         usernames = await MemberNames.LoadAsync(UserRepo, stored);
-        var sessions = (await SessionRepo.GetAllForCampaignAsync(Ctx.Campaign.Id)).ToList();
+        var sessions = await SessionRepo.ListForCampaignAsync(Ctx.Campaign.Id);
         latestSession = sessions.OrderByDescending(s => s.Date).FirstOrDefault();
         var pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList();
         recent = pages.OrderByDescending(p => p.UpdatedAt).Take(5).ToList();

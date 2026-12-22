@@ -34,7 +34,7 @@
                     <li class="list-row">
                         <div class="row-main">
                             <div class="row-title"><a href="@Ctx.BasePath/sessions/@session.Id">@(string.IsNullOrWhiteSpace(session.Title) ? Clock.Format(session.Date, "d MMM yyyy") : session.Title)</a></div>
-                            <div class="row-sub"><LocalTime Value="session.Date" Format="dddd d MMM yyyy" /> · @L["Campaign.Sessions.EventCount", session.Events.Count]</div>
+                            <div class="row-sub"><LocalTime Value="session.Date" Format="dddd d MMM yyyy" /> · @L["Campaign.Sessions.EventCount", session.EventCount]</div>
                         </div>
                         <span class="pill @(session.Status == SessionStatus.Live ? "pill-success" : "")">@StatusLabel(session.Status)</span>
                         @if (Ctx.IsDm)
@@ -70,7 +70,7 @@
 @code {
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
-    private List<SessionDocument>? sessions;
+    private List<SessionSummary>? sessions;
     private string newTitle = string.Empty;
     private DateTime newDate = DateTime.UtcNow.Date;
 
@@ -99,9 +99,9 @@
     }
 
     private async Task LoadAsync() =>
-        sessions = (await SessionRepo.GetAllForCampaignAsync(Ctx.Campaign.Id)).OrderByDescending(s => s.Date).ToList();
+        sessions = (await SessionRepo.ListForCampaignAsync(Ctx.Campaign.Id)).OrderByDescending(s => s.Date).ToList();
 
-    private string RunLabel(SessionDocument session) =>
+    private string RunLabel(SessionSummary session) =>
         RuntimeManager.TryGet(Ctx.Campaign.Id)?.ActiveSession?.Id == session.Id ? L["Campaign.Sessions.Run.GoTo"]
         : session.Status == SessionStatus.Completed ? L["Campaign.Sessions.Run.Reopen"] : L["Campaign.Sessions.Run.Start"];
 
@@ -113,7 +113,7 @@
     };
 
     /// <summary>Starts the table on this session (a planned one begins, a completed one reopens) and goes there.</summary>
-    private async Task RunAtTableAsync(SessionDocument session)
+    private async Task RunAtTableAsync(SessionSummary session)
     {
         try
         {
