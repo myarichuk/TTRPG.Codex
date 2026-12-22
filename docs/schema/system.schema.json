@@ -137,6 +137,13 @@
       },
       "description": "The sheet's layout for a system with no SheetKinds (each kind has its own). Empty: the host's built-in widgets, in the order the sheet has always had them (Codex.Rules.SheetLayout)."
     },
+    "creation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LayoutSection"
+      },
+      "description": "The steps that build a new player character, in order, for a system with no SheetKinds (each kind has its own). Each is a section with a `hint`, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the host adds the review at the end. Empty: no guided creation (Codex.Rules.CharacterCreation)."
+    },
     "campaign": {
       "$ref": "#/$defs/CampaignObjectsDefinition",
       "description": "State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none. The state itself is the campaign's (Codex.Rules.CampaignObjects)."
@@ -5728,6 +5735,13 @@
             "$ref": "#/$defs/LayoutSection"
           },
           "description": "How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value, track, list and keyed list in turn)."
+        },
+        "creation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayoutSection"
+          },
+          "description": "The steps that build a new character of this kind, as Creation gives them for a system with no sheet kinds. Empty: this kind has no guided creation."
         }
       },
       "additionalProperties": false
@@ -6492,6 +6506,14 @@
           ],
           "description": "A Lucide icon name for the tab."
         },
+        "hint": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "For a step of `creation`: a sentence under the step's title saying what is chosen in it. A layout's tab shows none."
+        },
         "aside": {
           "type": "boolean",
           "description": "Shown beside every tab rather than as a tab."
@@ -6524,7 +6546,7 @@
             "number",
             "boolean"
           ],
-          "description": "The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts."
+          "description": "The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. For `entry` and `entry-text`, the reference field whose entry is picked or quoted."
         },
         "keys": {
           "type": "array",
@@ -6535,7 +6557,7 @@
               "boolean"
             ]
           },
-          "description": "The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`)."
+          "description": "The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). They narrow three built-in widgets: `fields` to these actor fields, `picks` to these lists, and `choices` to what the entries in these reference fields leave to the player (none: every choice no other step asks for)."
         },
         "columns": {
           "type": "array",
@@ -6546,7 +6568,7 @@
               "boolean"
             ]
           },
-          "description": "For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values."
+          "description": "For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes."
         },
         "groupBy": {
           "type": [

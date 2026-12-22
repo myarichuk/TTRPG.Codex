@@ -278,6 +278,18 @@ properties:
 
 לשורה הראשונה אין `to`, ולכן היא לא מוסיפה דבר לדף: היא רק ערך ששורות אחרות יכולות לקרוא. כתבו אותה לפני השורות שתלויות בה.
 
+### מלווים דמות חדשה שלב אחר שלב {#creation}
+
+אפשר לבנות דמות שחקן חדשה שלב אחר שלב. את השלבים מפרטים ב-`creation`, לצד `layout`. כל שלב הוא מקטע, עם `hint` מתחת לכותרת:
+
+```yaml
+    creation:
+      - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
+      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+```
+
+השלבים משתמשים באותם וידג׳טים של הדף, ולכן אותם חוקים מגבילים כל בחירה, והבחירות ש-`adds` מבקש נשארות ב-`features`. למערכת עם `sheetRules`, כמו D&D, יש שלושה נוספים: `entry` מציג את רשומות הספרייה של שדה ככרטיסים, `entry-text` מצטט את הרשומה שנבחרה, ו-`choices` מכיל את הבחירות של הרשומות שב-`keys` שלו. האפליקציה אומרת מה עוד חסר בכל שלב ומוסיפה סיכום בסוף. מערכת בלי `creation` פותחת את הדף כמו קודם.
+
 ## מוסיפים רגע {#moments}
 
 **רגע** הוא זמן בעל שם שבו מונים חוזרים. מנוחות, `initiative` ו-`dawn` כבר קיימים. הצהירו על רגע משלכם ב-`system.yaml`:

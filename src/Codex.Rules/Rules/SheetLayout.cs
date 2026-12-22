@@ -28,7 +28,10 @@ public static class SheetLayout
         ["slots"] = "sheetRules.slotPools",
         ["actions"] = "sheetRules.actions",
         ["features"] = "features",
-        ["level-up"] = "fieldRoles.level"
+        ["level-up"] = "fieldRoles.level",
+        ["entry"] = "actorFields",
+        ["entry-text"] = "actorFields",
+        ["choices"] = "sheetRules.features"
     };
 
     /// <summary>The <c>key</c> of the members widget the generic layout adds. It marks that widget as the host's: the sheet gives it its own heading and shows
@@ -137,9 +140,11 @@ public static class SheetLayout
     public static IEnumerable<string> Problems(SystemDefinition system)
     {
         foreach (var problem in Problems(system, null, system.Layout, "layout")) yield return problem;
+        foreach (var problem in Problems(system, null, system.Creation, "creation")) yield return problem;
         foreach (var kind in system.SheetKinds)
         {
             foreach (var problem in Problems(system, kind, kind.Layout, $"sheetKinds.{kind.Kind}.layout")) yield return problem;
+            foreach (var problem in Problems(system, kind, kind.Creation, $"sheetKinds.{kind.Kind}.creation")) yield return problem;
         }
     }
 
@@ -164,11 +169,37 @@ public static class SheetLayout
         }
     }
 
+    /// <summary>The keys a built-in widget is narrowed to, or picks by, that the system does not have.</summary>
+    private static IEnumerable<string> KeyProblems(SystemDefinition system, LayoutWidget widget)
+    {
+        bool Field(string key) => system.ActorFields.Any(f => f.Key == key);
+        bool Reference(string key) => system.ActorFields.Any(f => f.Key == key && f is { Type: FieldType.EntityReference, Multiple: false });
+        switch (widget.Widget.ToLowerInvariant())
+        {
+            case "fields":
+                foreach (var key in widget.Keys.Where(k => !Field(k))) yield return $"fields: {key} is not an actor field.";
+                break;
+            case "picks":
+                foreach (var key in widget.Keys.Where(k => system.SheetRules?.Lists.Any(l => l.Key == k) != true)) yield return $"picks: {key} is not a list of sheetRules.";
+                break;
+            case "choices":
+                foreach (var key in widget.Keys.Where(k => !Reference(k))) yield return $"choices: {key} is not an actor field that holds one entry.";
+                break;
+            case "entry":
+            case "entry-text":
+                if (widget.Key is not { Length: > 0 } entry) yield return $"{widget.Widget} needs a key.";
+                else if (!Reference(entry)) yield return $"{widget.Widget}: {entry} is not an actor field that holds one entry.";
+                if (widget.Widget.Equals("entry-text", StringComparison.OrdinalIgnoreCase) && widget.Columns.Count == 0) yield return "entry-text needs columns, the properties it quotes.";
+                break;
+        }
+    }
+
     private static IEnumerable<string> WidgetProblems(SystemDefinition system, SheetKindDefinition? kind, LayoutWidget widget)
     {
         var name = widget.Widget;
         if (BuiltinWidgets.TryGetValue(name, out var reads))
         {
+            foreach (var problem in KeyProblems(system, widget)) yield return problem;
             // "features" reads sheetRules.features (for a kind the rules apply to), or a sheet kind's own features: it needs one of them.
             if (kind != null && string.Equals(name, "features", StringComparison.OrdinalIgnoreCase))
             {

@@ -106,7 +106,7 @@
 <ConfirmDialog @ref="confirm" />
 
 <dialog id="create-actor-dialog" class="codex-dialog" aria-labelledby="create-actor-title">
-    <form @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+    <form @onsubmit="() => CreateAsync(CanGuide)" @onsubmit:preventDefault="true">
         <div class="dialog-body">
             <h2 id="create-actor-title">@(Ctx.IsDm ? L["Campaign.Cast.NewDm"] : L["Campaign.Cast.NewPlayer"])</h2>
             <div class="mb-3">
@@ -150,7 +150,7 @@
                     </select>
                 </div>
             }
-            <p class="field-hint">@L["Campaign.Cast.SheetHint"]</p>
+            <p class="field-hint">@(CanGuide ? L["Campaign.Cast.GuideHint"] : L["Campaign.Cast.SheetHint"])</p>
             @if (createError != null)
             {
                 <p class="text-danger mb-0 mt-2" role="alert">@createError</p>
@@ -158,7 +158,15 @@
         </div>
         <div class="dialog-actions">
             <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseCreateAsync">@L["Common.Cancel"]</CodexButton>
-            <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="create-character-submit" Busy="@createGate.IsBusy">@L["Campaign.Cast.Create"]</CodexButton>
+            @if (CanGuide)
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => CreateAsync(false)" data-testid="create-character-submit" Disabled="@createGate.IsBusy">@L["Campaign.Cast.CreateSheet"]</CodexButton>
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="create-character-guided" Busy="@createGate.IsBusy">@L["Campaign.Cast.CreateGuided"]</CodexButton>
+            }
+            else
+            {
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="create-character-submit" Busy="@createGate.IsBusy">@L["Campaign.Cast.Create"]</CodexButton>
+            }
         </div>
     </form>
 </dialog>
@@ -360,9 +368,19 @@
     // Two taps on Create make one character, not two (U6).
     private readonly SaveGate createGate = new();
 
-    private Task CreateAsync() => createGate.RunAsync(CreateNowAsync);
+    /// <summary>Whether the character about to be made can be built step by step: a player's character, on a sheet whose system lists the steps.</summary>
+    private bool CanGuide => (!Ctx.IsDm || newKind == ActorKind.PlayerCharacter) && CharacterCreation.StepsFor(Ctx.System, NewKindSheet()).Count > 0;
 
-    private async Task CreateNowAsync()
+    private Dictionary<string, object> NewKindSheet()
+    {
+        var actor = new ActorDocument { Kind = ActorKind.PlayerCharacter };
+        CastService.ApplySheetKind(actor, Ctx.System, string.IsNullOrEmpty(newSheetKind) ? null : newSheetKind);
+        return actor.Sheet;
+    }
+
+    private Task CreateAsync(bool guided) => createGate.RunAsync(() => CreateNowAsync(guided));
+
+    private async Task CreateNowAsync(bool guided)
     {
         if (string.IsNullOrWhiteSpace(newName))
         {
@@ -382,7 +400,7 @@
         }
 
         await CloseCreateAsync();
-        Nav.NavigateTo($"{Ctx.BasePath}/actors/{actor.Id}");
+        Nav.NavigateTo($"{Ctx.BasePath}/actors/{actor.Id}{(guided ? "#" + Codex.Web.Components.Pages.ActorSheet.CreationFragment : "")}");
     }
 
     private async Task CreateWithAiAsync()

@@ -1416,4 +1416,7 @@
   <data name="Campaign.Conditions.Add" xml:space="preserve"><value>Добавить в список</value></data>
   <data name="Campaign.World.Conditions" xml:space="preserve"><value>Состояния здесь (только для Мастера)</value></data>
   <data name="Campaign.World.ConditionsHint" xml:space="preserve"><value>Предлагаются кнопками быстрого добавления за столом, пока здесь идёт бой. Игроки не видят этот список, даже когда место открыто.</value></data>
+  <data name="Campaign.Cast.CreateGuided" xml:space="preserve"><value>Создать по шагам</value></data>
+  <data name="Campaign.Cast.CreateSheet" xml:space="preserve"><value>Открыть пустой лист</value></data>
+  <data name="Campaign.Cast.GuideHint" xml:space="preserve"><value>Пошаговое создание проведёт вас через каждый выбор. Пустой лист вы заполняете сами.</value></data>
 </root>

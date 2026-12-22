@@ -907,4 +907,26 @@
   <data name="Actor.JoinNotes.Edited" xml:space="preserve"><value>{0}: {1} became {2}</value></data>
   <data name="Actor.JoinNotes.EditedNew" xml:space="preserve"><value>{0}: now {1}</value></data>
   <data name="Actor.JoinNotes.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Actor.Guide.Steps" xml:space="preserve"><value>Steps</value></data>
+  <data name="Actor.Guide.StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(done)</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>What each step still asks for. You can finish now and make the open choices on the sheet later.</value></data>
+  <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Nothing left to choose</value></data>
+  <data name="Actor.Guide.Complete" xml:space="preserve"><value>Complete</value></data>
+  <data name="Actor.Guide.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Actor.Guide.GoTo" xml:space="preserve"><value>Go to {0}</value></data>
+  <data name="Actor.Guide.LeftHere" xml:space="preserve"><value>Still to do here:</value></data>
+  <data name="Actor.Guide.Next" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="Actor.Guide.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Actor.Guide.FullSheet" xml:space="preserve"><value>Show the full sheet</value></data>
+  <data name="Actor.Guide.Finish" xml:space="preserve"><value>Save and finish</value></data>
+  <data name="Actor.Guide.GapEntry" xml:space="preserve"><value>{0}: not chosen</value></data>
+  <data name="Actor.Guide.GapMore" xml:space="preserve"><value>{0}: {1} to choose</value></data>
+  <data name="Actor.Guide.GapPoints" xml:space="preserve"><value>Points left to spend: {0}</value></data>
+  <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: not added yet</value></data>
+  <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>This character picks nothing here at this level.</value></data>
+  <data name="Actor.Guide.Offer" xml:space="preserve"><value>This character is not finished. Left to choose: {0}.</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>Continue step by step</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Open in the Library</value></data>
 </root>
