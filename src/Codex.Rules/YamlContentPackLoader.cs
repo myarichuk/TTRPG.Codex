@@ -188,11 +188,12 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        await LoadContentSubfolder<AbilityDefinition>(packPath, manifest, "abilities", RegisterAbility);
-        await LoadContentSubfolder<ActorDefinition>(packPath, manifest, "actors", RegisterActor);
+        var items = new PackItems();
+        await LoadContentSubfolder<AbilityDefinition>(packPath, manifest, "abilities", (item, prio) => AddAbility(items, item, prio));
+        await LoadContentSubfolder<ActorDefinition>(packPath, manifest, "actors", (item, prio) => AddActor(items, item, prio));
         await LoadContentSubfolder<LocationDefinition>(packPath, manifest, "locations", (item, prio) => _registry.RegisterLocation(item, prio));
 
-        foreach (var folder in Directory.GetDirectories(packPath))
+        foreach (var folder in InOrder(Directory.GetDirectories(packPath)))
         {
             var folderName = Path.GetFileName(folder);
             if (ReservedFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase) || folderName.StartsWith('.'))
@@ -202,22 +203,60 @@ public class YamlContentPackLoader : IContentPackLoader
 
             var type = system?.FindType(folderName);
             var typeKey = type?.Type ?? folderName.ToLowerInvariant();
-            foreach (var file in Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories))
+            foreach (var file in InOrder(Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories)))
             {
                 var yaml = await File.ReadAllTextAsync(file);
-                DeserializeAndRegister<ContentEntry>(yaml, manifest, (entry, prio) => RegisterEntry(entry, typeKey, type, system, prio), file);
+                DeserializeAndRegister<ContentEntry>(yaml, manifest, (entry, prio) => AddEntry(items, entry, typeKey, type, system, prio), file);
             }
         }
+
+        items.Register();
 
         var flavorPath = Path.Combine(packPath, FlavorFolder);
         if (Directory.Exists(flavorPath))
         {
-            foreach (var typeFolder in Directory.GetDirectories(flavorPath))
+            foreach (var typeFolder in InOrder(Directory.GetDirectories(flavorPath)))
             {
-                foreach (var file in Directory.GetFiles(typeFolder, "*.yaml", SearchOption.AllDirectories))
+                foreach (var file in InOrder(Directory.GetFiles(typeFolder, "*.yaml", SearchOption.AllDirectories)))
                 {
                     ApplyFlavor(Path.GetFileName(typeFolder), await File.ReadAllTextAsync(file), manifest, system, file);
                 }
+            }
+        }
+    }
+
+    /// <summary>Files or folders in the order of their names, the same on every machine: the order a disk lists them in is its own.</summary>
+    private static IEnumerable<string> InOrder(IEnumerable<string> paths) => paths.OrderBy(p => p.Replace('\\', '/'), StringComparer.Ordinal);
+
+    /// <summary>
+    /// What a pack's files hold, kept until all of them are read. An item may inherit from one in a later file, so each is registered after the one it
+    /// inherits from; apart from that they keep the order they were added in, and of two with one key the first is the pack's. A base that is not in the
+    /// pack, and an item's own id (it replaces another pack's), are the registry's to find.
+    /// </summary>
+    private sealed class PackItems
+    {
+        private sealed record Item(string? Base, Action Register);
+
+        private readonly List<Item> _items = new();
+        private readonly Dictionary<string, Item> _byKey = new(StringComparer.Ordinal);
+
+        public void Add(string key, string? baseKey, Action register)
+        {
+            var item = new Item(baseKey, register);
+            _items.Add(item);
+            _byKey.TryAdd(key, item);
+        }
+
+        public void Register()
+        {
+            var reached = new HashSet<Item>(ReferenceEqualityComparer.Instance);
+            foreach (var item in _items)
+            {
+                // Up the chain, then back down it. A loop because a chain has no greatest length; items that inherit from each other end it where they
+                // meet, and the one there finds no base.
+                var chain = new Stack<Item>();
+                for (var at = item; at != null && reached.Add(at); at = at.Base == null ? null : _byKey.GetValueOrDefault(at.Base)) chain.Push(at);
+                while (chain.TryPop(out var next)) next.Register();
             }
         }
     }
@@ -236,12 +275,12 @@ public class YamlContentPackLoader : IContentPackLoader
             return;
         }
 
-        foreach (var folder in Directory.GetDirectories(packPath))
+        foreach (var folder in InOrder(Directory.GetDirectories(packPath)))
         {
             var folderName = Path.GetFileName(folder);
             if (folderName.StartsWith('.')) continue;
 
-            foreach (var file in Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories))
+            foreach (var file in InOrder(Directory.GetFiles(folder, "*.yaml", SearchOption.AllDirectories)))
             {
                 ApplyTranslation(folderName, await File.ReadAllTextAsync(file), manifest, system, file);
             }
@@ -482,6 +521,9 @@ public class YamlContentPackLoader : IContentPackLoader
         }
     }
 
+    private void AddAbility(PackItems items, AbilityDefinition item, int prio) =>
+        items.Add($"ability:{item.SystemId}:{item.Id}", $"ability:{item.Inherits}", () => RegisterAbility(item, prio));
+
     private void RegisterAbility(AbilityDefinition item, int prio)
     {
         if (!string.IsNullOrEmpty(item.Inherits))
@@ -509,6 +551,9 @@ public class YamlContentPackLoader : IContentPackLoader
         _registry.RegisterAbility(item, prio);
     }
 
+    private void AddActor(PackItems items, ActorDefinition item, int prio) =>
+        items.Add($"actor:{item.SystemId}:{item.Id}", $"actor:{item.Inherits}", () => RegisterActor(item, prio));
+
     private void RegisterActor(ActorDefinition item, int prio)
     {
         if (!string.IsNullOrEmpty(item.Inherits))
@@ -533,6 +578,28 @@ public class YamlContentPackLoader : IContentPackLoader
     private static HashSet<string> TextKeys(ContentTypeDefinition? type) =>
         new(type?.Fields.Where(f => f.Type is FieldType.Text or FieldType.LongText).Select(f => f.Key) ?? Array.Empty<string>(), StringComparer.Ordinal);
 
+    private void AddEntry(PackItems items, ContentEntry entry, string typeKey, ContentTypeDefinition? type, SystemDefinition? system, int prio)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Type)) entry.Type = typeKey;
+        items.Add(Key((entry.SystemId, entry.Type, entry.Id)), BaseOf(entry) is { } inherited ? Key(inherited) : null, () => RegisterEntry(entry, typeKey, type, system, prio));
+
+        static string Key((string System, string Type, string Id) e) => $"{e.System}:{e.Type.ToLowerInvariant()}:{e.Id}";
+    }
+
+    /// <summary>The entry this one inherits from: <c>id</c> (of its own type), <c>type:id</c> or <c>system:type:id</c>.</summary>
+    private static (string System, string Type, string Id)? BaseOf(ContentEntry entry)
+    {
+        if (string.IsNullOrEmpty(entry.Inherits)) return null;
+        var parts = entry.Inherits.Split(':');
+        return parts.Length switch
+        {
+            3 => (parts[0], parts[1], parts[2]),
+            2 => (entry.SystemId, parts[0], parts[1]),
+            1 => (entry.SystemId, entry.Type, parts[0]),
+            _ => null
+        };
+    }
+
     private void RegisterEntry(ContentEntry entry, string typeKey, ContentTypeDefinition? type, SystemDefinition? system, int prio)
     {
         var primary = system?.PrimaryResource;
@@ -552,15 +619,7 @@ public class YamlContentPackLoader : IContentPackLoader
 
         if (!string.IsNullOrEmpty(entry.Inherits))
         {
-            var parts = entry.Inherits.Split(':');
-            var baseEntry = parts.Length switch
-            {
-                3 => _registry.GetEntry(parts[0], parts[1], parts[2]),
-                2 => _registry.GetEntry(entry.SystemId, parts[0], parts[1]),
-                1 => _registry.GetEntry(entry.SystemId, entry.Type, parts[0]),
-                _ => null
-            };
-
+            var baseEntry = BaseOf(entry) is { } inherited ? _registry.GetEntry(inherited.System, inherited.Type, inherited.Id) : null;
             if (baseEntry != null)
             {
                 entry.MergeFrom(baseEntry);
@@ -675,21 +734,21 @@ public class YamlContentPackLoader : IContentPackLoader
 
     private void LoadFromZip(List<(string FullName, string Yaml)> files, PackManifest manifest, SystemDefinition? system)
     {
-        foreach (var (fullName, yaml) in files)
+        // As a folder's: by name, and flavor once the entries it is for are registered.
+        var items = new PackItems();
+        var ordered = files.Select(f => (f.FullName, f.Yaml, Path: PathInZip(f.FullName))).OrderBy(f => string.Join('/', f.Path), StringComparer.Ordinal)
+            .ToLookup(f => f.Path[0].Equals(FlavorFolder, StringComparison.OrdinalIgnoreCase));
+        foreach (var (fullName, yaml, segments) in ordered[false])
         {
-            var segments = PathInZip(fullName);
             var firstSegment = segments[0];
 
             switch (firstSegment.ToLowerInvariant())
             {
-                case FlavorFolder:
-                    if (segments.Length >= 3) ApplyFlavor(segments[1], yaml, manifest, system, fullName);
-                    break;
                 case "abilities":
-                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, RegisterAbility, fullName);
+                    DeserializeAndRegister<AbilityDefinition>(yaml, manifest, (item, prio) => AddAbility(items, item, prio), fullName);
                     break;
                 case "actors":
-                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, RegisterActor, fullName);
+                    DeserializeAndRegister<ActorDefinition>(yaml, manifest, (item, prio) => AddActor(items, item, prio), fullName);
                     break;
                 case "locations":
                     DeserializeAndRegister<LocationDefinition>(yaml, manifest, (item, prio) => _registry.RegisterLocation(item, prio), fullName);
@@ -698,11 +757,14 @@ public class YamlContentPackLoader : IContentPackLoader
                 {
                     var type = system?.FindType(firstSegment);
                     var typeKey = type?.Type ?? firstSegment.ToLowerInvariant();
-                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => RegisterEntry(item, typeKey, type, system, prio), fullName);
+                    DeserializeAndRegister<ContentEntry>(yaml, manifest, (item, prio) => AddEntry(items, item, typeKey, type, system, prio), fullName);
                     break;
                 }
             }
         }
+
+        items.Register();
+        foreach (var (fullName, yaml, segments) in ordered[true].Where(f => f.Path.Length >= 3)) ApplyFlavor(segments[1], yaml, manifest, system, fullName);
     }
 
     private void DeserializeAndRegister<T>(string yaml, PackManifest manifest, Action<T, int> registerAction, string source) where T : class
@@ -753,7 +815,7 @@ public class YamlContentPackLoader : IContentPackLoader
         var contentPath = Path.Combine(packDirectoryPath, defaultSubfolder);
         if (!Directory.Exists(contentPath)) return;
 
-        foreach (var file in Directory.GetFiles(contentPath, "*.yaml", SearchOption.AllDirectories))
+        foreach (var file in InOrder(Directory.GetFiles(contentPath, "*.yaml", SearchOption.AllDirectories)))
         {
             var yaml = await File.ReadAllTextAsync(file);
             DeserializeAndRegister(yaml, manifest, registerAction, file);
