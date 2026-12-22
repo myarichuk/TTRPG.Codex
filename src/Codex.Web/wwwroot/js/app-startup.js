@@ -894,7 +894,7 @@ window.codex = {
         const sheet = el && el.closest(".phone-sheet");
         if (sheet) sheet.scrollTop = 0;
         if (!sheet || getComputedStyle(sheet).position !== "fixed") {
-            if (fromList) window.scrollTo({ top: lastClickScroll, behavior: "instant" });
+            if (fromList) holdScroll(lastClickScroll);
             return;
         }
         // Following a link inside an open entry (to another entry) keeps the list position of the first one.
@@ -902,7 +902,7 @@ window.codex = {
         el.focus({ preventScroll: true });
     },
     sheetClosed: function () {
-        window.scrollTo({ top: sheetListScroll === null ? lastClickScroll : sheetListScroll, behavior: "instant" });
+        holdScroll(sheetListScroll === null ? lastClickScroll : sheetListScroll);
         sheetListScroll = null;
     },
     // A character sheet or a session opens as a window over the section it came from, which stays on the page, hidden
@@ -913,7 +913,7 @@ window.codex = {
         window.scrollTo({ top: 0, behavior: "instant" });
     },
     windowClosed: function (restore) {
-        if (restore) window.scrollTo({ top: windowUnderScroll, behavior: "instant" });
+        if (restore) holdScroll(windowUnderScroll);
     },
     // A link to a place (".../world#place-ID") lands on its row with its description open, not folded away (U2).
     revealPlace: function (id) {
@@ -1008,6 +1008,17 @@ document.addEventListener("keydown", function (e) {
     button.click();
     if (field instanceof HTMLElement && field !== document.body) field.focus({ preventScroll: true });
 });
+
+// Puts the page back at <top> after Blazor's scroll to the top of a navigation. Bootstrap makes that scroll a smooth one, which the browser may
+// have begun before this thread hears of it: scrollY still says <top>, one scrollTo changes nothing, and the page stays where the animation
+// had got to. So it is said again for a few frames.
+function holdScroll(top) {
+    let frames = 6;
+    (function again() {
+        window.scrollTo({ top: top, behavior: "instant" });
+        if (--frames > 0) requestAnimationFrame(again);
+    })();
+}
 
 // Where the page was scrolled when a link was last followed (captured before Blazor handles the click).
 let lastLinkScroll = 0;

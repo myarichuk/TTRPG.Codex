@@ -65,7 +65,7 @@ public class WideLayoutE2ETests : IClassFixture<AppFixture>
         var detail = page.GetByTestId("library-detail");
         await Assertions.Expect(detail).ToContainTextAsync(name);
         await page.WaitForTimeoutAsync(800);
-        Assert.True(Math.Abs(await ScrollAsync(page) - place) < 50, $"opening an entry moved the list from {place} to {await ScrollAsync(page)}");
+        Assert.True(Math.Abs(await ScrollAsync(page) - place) < 2, $"opening an entry moved the list from {place} to {await ScrollAsync(page)}");
         Assert.True((await detail.BoundingBoxAsync())!.Y is >= 0 and < 300, "the entry is not in view beside the list");
         Assert.Equal(rows, await page.GetByTestId("library-item").CountAsync());
         var all = page.GetByRole(AriaRole.Button, new() { Name = "All", Exact = true });
@@ -75,7 +75,7 @@ public class WideLayoutE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(detail).ToBeHiddenAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/library$"));
         await page.WaitForTimeoutAsync(800);
-        Assert.True(Math.Abs(await ScrollAsync(page) - place) < 50, $"closing the entry moved the list from {place} to {await ScrollAsync(page)}");
+        Assert.True(Math.Abs(await ScrollAsync(page) - place) < 2, $"closing the entry moved the list from {place} to {await ScrollAsync(page)}");
         await Assertions.Expect(all).ToHaveAttributeAsync("aria-pressed", "true");
     }
 
