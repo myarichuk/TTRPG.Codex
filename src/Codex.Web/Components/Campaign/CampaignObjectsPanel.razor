@@ -325,9 +325,17 @@
             await change();
             if (runtime == null) await LoadAsync();
         }
+        catch (TableClosedException)
+        {
+            Ctx.Notify(Flash.Error(L["Combat.TableClosed"]));
+        }
         catch (Exception ex) when (ex is InvalidOperationException or Codex.Localization.LocalizedException)
         {
             Ctx.Notify(Flash.Error(L.Describe(ex)));
+        }
+        catch (TableNotSavedException)
+        {
+            Ctx.Notify(Flash.Error(L["Combat.NotSavedYet"]));
         }
         finally
         {

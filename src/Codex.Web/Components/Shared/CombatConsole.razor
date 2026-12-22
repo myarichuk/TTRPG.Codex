@@ -1004,40 +1004,10 @@ else
     private Task RerollAsync((RollLogEntry Roll, string Key) reroll) =>
         reroll.Roll.ActorId is { } actorId ? SendAsync(new RerollCommand(actorId, reroll.Roll.Id, reroll.Key, CurrentUserId, Access.IsDm)) : Task.CompletedTask;
 
-    /// <summary>How every button here reaches the runtime. The loop rethrows a command's failure into the caller, and an
-    /// exception escaping a Blazor handler ends the whole circuit: a typo in the dice box, a database hiccup while saving
-    /// a turn, or a table evicted between render and click would close the DM's page (D8). They become a message.</summary>
+    /// <summary>How every button here reaches the runtime: what goes wrong becomes a message (<see cref="TableSend"/>).</summary>
     private async Task SendAsync(IRuntimeCommand command)
     {
-        if (runtime is not { } live)
-        {
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.TableClosed"]));
-            return;
-        }
-
-        try
-        {
-            await live.EnqueueAsync(command);
-        }
-        catch (Exception ex) when (ex is FormatException or LocalizedException)
-        {
-            // The user's own input; nothing for the log.
-            await OnMessage.InvokeAsync(Flash.Error(L.Describe(ex)));
-        }
-        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
-        {
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.TableClosed"]));
-        }
-        catch (TableNotSavedException)
-        {
-            // Done, and logged by the table with the store's error: asking for a retry would do it twice.
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.NotSavedYet"]));
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Runtime command {Command} failed for campaign {CampaignId}.", command.GetType().Name, CampaignId);
-            await OnMessage.InvokeAsync(Flash.Error(L["Combat.CommandFailed"]));
-        }
+        if ((await runtime.TrySendAsync(command, L, Logger)).Problem is { } problem) await OnMessage.InvokeAsync(problem);
     }
 
     // What a roll's line says in this viewer's language: the roll's name and the bonuses it counted (the stored English where there is no translation).

@@ -1320,9 +1320,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!_commands.Writer.TryWrite(new QueuedCommand(command, completion)))
         {
-            completion.TrySetException(new InvalidOperationException(_cts.IsCancellationRequested
-                ? "Campaign runtime is no longer accepting commands."
-                : $"Campaign runtime has {CommandQueueCapacity} commands waiting; this one was refused."));
+            completion.TrySetException(Volatile.Read(ref _disposed) == 1
+                ? new TableClosedException()
+                : new InvalidOperationException($"Campaign runtime has {CommandQueueCapacity} commands waiting; this one was refused."));
         }
 
         return completion.Task;
@@ -1788,7 +1788,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
         while (_commands.Reader.TryRead(out var left))
         {
-            left.Completion.TrySetException(new InvalidOperationException("Campaign runtime is no longer accepting commands."));
+            left.Completion.TrySetException(new TableClosedException());
         }
 
         World.Dispose();
