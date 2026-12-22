@@ -91,10 +91,29 @@ public interface ICampaignRepository
     Task<bool> InviteCodeExistsAsync(string inviteCode);
 }
 
+/// <summary>A stored region's place, by its picture only.</summary>
+public sealed class StoredPlaceArt
+{
+    public string? Id { get; set; }
+    public bool HasArt { get; set; }
+    public int ArtVersion { get; set; }
+}
+
 /// <summary>What is stored at an id: the collection of the document, and the campaign it says it belongs to (null when it has none).</summary>
 public sealed class StoredDocument
 {
     public string Id { get; set; } = string.Empty;
     public string? Collection { get; set; }
     public string? CampaignId { get; set; }
+
+    // Which pictures the document has now, and their versions: for a campaign, an actor, a homebrew entry or wiki page, and a region.
+    public bool HasCover { get; set; }
+    public int CoverVersion { get; set; }
+    public Dictionary<string, int>? PackArt { get; set; }
+    public bool HasPortrait { get; set; }
+    public int PortraitVersion { get; set; }
+    public bool HasArt { get; set; }
+    public int ArtVersion { get; set; }
+    public List<StoredPlaceArt>? Places { get; set; }
+    public Dictionary<string, DateTime>? RemovedArt { get; set; }
 }

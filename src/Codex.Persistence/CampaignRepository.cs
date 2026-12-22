@@ -43,10 +43,13 @@ public class CampaignRepository(
         var found = new Dictionary<string, StoredDocument>(StringComparer.OrdinalIgnoreCase);
         foreach (var some in ids.Chunk(512))
         {
-            // Read by id from the documents themselves (no index, so never stale), and only these three fields: a session or a map can be large.
+            // Read by id from the documents themselves (no index, so never stale), and only these fields: a session or a map can be large.
             using IAsyncDocumentSession session = dbService.Store.OpenAsyncSession();
             var stored = await session.Advanced.AsyncRawQuery<StoredDocument>(
-                    "from @all_docs as d where id() in ($ids) select { Id: id(d), Collection: getMetadata(d)['@collection'], CampaignId: d.CampaignId }")
+                    "from @all_docs as d where id() in ($ids) select { Id: id(d), Collection: getMetadata(d)['@collection'], CampaignId: d.CampaignId, " +
+                    "HasCover: !!d.HasCover, CoverVersion: d.CoverVersion || 0, PackArt: d.PackArt, HasPortrait: !!d.HasPortrait, PortraitVersion: d.PortraitVersion || 0, " +
+                    "HasArt: !!d.HasArt, ArtVersion: d.ArtVersion || 0, RemovedArt: d.RemovedArt, " +
+                    "Places: (d.Locations || []).map(l => ({ Id: l.Id, HasArt: !!l.HasArt, ArtVersion: l.ArtVersion || 0 })) }")
                 .AddParameter("ids", some)
                 .NoTracking()
                 .ToListAsync();

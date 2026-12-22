@@ -227,13 +227,18 @@ public class CampaignExportService(
         // Mint the DM access the guarded saves require from the verified check above.
         var dmAccess = new CampaignAccess(campaign.Id, requestingUserId, CampaignRole.DM);
 
-        // Images are attachments and don't travel in the bundle; flags claiming them would only show broken images.
-        campaign.HasCover = false;
-        campaign.PackArt.Clear();
+        // Images are attachments and don't travel in the bundle. A document that is stored keeps the ones it has, so its flags and versions stay as
+        // stored; on a new one, flags claiming them would only show broken images.
+        var campaignArt = guard.Stored(campaign.Id);
+        campaign.HasCover = campaignArt?.HasCover == true;
+        campaign.CoverVersion = campaignArt?.CoverVersion ?? campaign.CoverVersion;
+        campaign.PackArt = campaignArt?.PackArt ?? new Dictionary<string, int>();
         await campaigns.SaveAsync(campaign);
         foreach (var actor in bundle.Actors.Where(a => a.CampaignId == campaign.Id && guard.MayWrite<ActorDocument>(a.Id)))
         {
-            actor.HasPortrait = false;
+            var art = guard.Stored(actor.Id);
+            actor.HasPortrait = art?.HasPortrait == true;
+            actor.PortraitVersion = art?.PortraitVersion ?? actor.PortraitVersion;
             await actors.SaveAsync(actor);
         }
 
@@ -259,7 +264,7 @@ public class CampaignExportService(
 
         foreach (var region in bundle.Regions.Where(r => r.CampaignId == campaign.Id && guard.MayWrite<RegionDocument>(r.Id)))
         {
-            region.Locations.ForEach(l => l.HasArt = false);
+            KeepStoredArt(region, guard.Stored(region.Id));
             await regions.SaveAsync(region, dmAccess);
         }
 
@@ -274,7 +279,9 @@ public class CampaignExportService(
 
         foreach (var entry in bundle.Homebrew.Where(h => h.CampaignId == campaign.Id && guard.MayWrite<HomebrewEntryDocument>(h.Id)))
         {
-            entry.HasArt = false;
+            var art = guard.Stored(entry.Id);
+            entry.HasArt = art?.HasArt == true;
+            entry.ArtVersion = art?.ArtVersion ?? entry.ArtVersion;
             await homebrew.SaveAsync(entry);
         }
 
@@ -282,7 +289,9 @@ public class CampaignExportService(
         {
             foreach (var page in bundle.Wiki.Where(p => p.CampaignId == campaign.Id && guard.MayWrite<WikiPageDocument>(p.Id)))
             {
-                page.HasArt = false;
+                var art = guard.Stored(page.Id);
+                page.HasArt = art?.HasArt == true;
+                page.ArtVersion = art?.ArtVersion ?? page.ArtVersion;
                 await wiki.SaveAsync(page);
             }
         }
@@ -313,6 +322,22 @@ public class CampaignExportService(
         }
 
         return true;
+    }
+
+    /// <summary>The places of <paramref name="region"/> keep the pictures the stored region has for them; it has none when the region is new. A picture
+    /// left without its place by the merge is swept as a deleted place's is (<see cref="RegionDocument.RemovedArt"/>), and one whose place comes back stays.</summary>
+    private static void KeepStoredArt(RegionDocument region, StoredDocument? stored)
+    {
+        var places = (stored?.Places ?? new List<StoredPlaceArt>()).Where(p => p.Id != null).GroupBy(p => p.Id!).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var removed = stored?.RemovedArt ?? new Dictionary<string, DateTime>();
+        foreach (var location in region.Locations)
+        {
+            if (places.Remove(location.Id, out var art)) (location.HasArt, location.ArtVersion) = (art.HasArt, art.ArtVersion);
+            else location.HasArt = removed.Remove(location.Id);
+        }
+
+        foreach (var left in places.Values.Where(p => p.HasArt)) removed[left.Id!] = DateTime.UtcNow;
+        region.RemovedArt = removed;
     }
 
     private static bool IsDm(CampaignDocument campaign, string userId) =>

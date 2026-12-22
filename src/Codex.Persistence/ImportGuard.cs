@@ -36,6 +36,9 @@ internal sealed partial class ImportGuard
         string.IsNullOrEmpty(id)
         || Claim<T>(id, _stored.TryGetValue(id, out var stored) ? stored.Collection == Collection<T>() && stored.CampaignId == _campaignId : IsFreeIdOf<T>(id));
 
+    /// <summary>What is stored now at an id this import may write; null when the document is new.</summary>
+    public StoredDocument? Stored(string? id) => string.IsNullOrEmpty(id) ? null : _stored.GetValueOrDefault(id);
+
     private bool Claim<T>(string id, bool allowed) =>
         allowed && (_claimed.TryAdd(id, typeof(T)) || _claimed[id] == typeof(T));
 
