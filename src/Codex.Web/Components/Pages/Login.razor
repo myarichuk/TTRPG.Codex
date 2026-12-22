@@ -155,6 +155,13 @@
             return;
         }
 
+        // No account has such a name: refused without a database query or a place in the throttle.
+        if (Model.Username.Length > PasswordRules.MaxSignInNameLength)
+        {
+            ErrorMessage = L["Page.Login.Invalid"];
+            return;
+        }
+
         var attempt = LoginAttempts.Key(Model.Username, Codex.Web.ExposurePolicy.ClientKey(HttpContext.Connection.RemoteIpAddress));
         if (!Attempts.Allows(attempt))
         {
