@@ -20,8 +20,8 @@ public static class ExposurePolicy
     public static bool IsGuessable(PathString path) =>
         path.StartsWithSegments("/login") || path.StartsWithSegments("/register") || path.StartsWithSegments("/campaigns/join")
         || path.StartsWithSegments("/reset-password")
-        // Deleting your own account asks for the password, so it is a place to try passwords too.
-        || path.StartsWithSegments("/account/delete");
+        // Deleting your own account and changing its password ask for the password, so they are places to try passwords too.
+        || path.StartsWithSegments("/account/delete") || path.StartsWithSegments("/account/password");
 
     /// <summary>The rate-limit bucket for a client: its address, or for IPv6 its whole /64, which one subscriber can rotate through freely.</summary>
     public static string ClientKey(IPAddress? address)

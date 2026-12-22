@@ -362,4 +362,5 @@
   <data name="Page.Reset.NewPassword" xml:space="preserve"><value>New password</value></data>
   <data name="Page.Reset.Save" xml:space="preserve"><value>Save password</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>This reset link does not work: it was used already, replaced by a newer one, or is too old. Ask the server's admin for another.</value></data>
+  <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Forgot your password? If you run this server, use “Reset a password” in its launcher. Otherwise ask its admin for a reset link.</value></data>
 </root>

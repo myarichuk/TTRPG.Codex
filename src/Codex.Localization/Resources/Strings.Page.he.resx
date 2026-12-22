@@ -362,4 +362,5 @@
   <data name="Page.Reset.NewPassword" xml:space="preserve"><value>סיסמה חדשה</value></data>
   <data name="Page.Reset.Save" xml:space="preserve"><value>שמירת הסיסמה</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>קישור האיפוס הזה אינו פועל: כבר השתמשו בו, הוא הוחלף בחדש יותר או שפג תוקפו. בקשו ממנהל השרת קישור אחר.</value></data>
+  <data name="Page.Login.ForgotHere" xml:space="preserve"><value>שכחתם את הסיסמה? אם אתם מפעילים את השרת, השתמשו ב„איפוס סיסמה” במשגר שלו. אחרת בקשו מהמנהל קישור לאיפוס.</value></data>
 </root>

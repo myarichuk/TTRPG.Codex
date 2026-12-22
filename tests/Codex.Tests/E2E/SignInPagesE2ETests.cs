@@ -3,8 +3,8 @@ using Microsoft.Playwright;
 
 namespace Codex.Tests.E2E;
 
-/// <summary>The pages before sign-in, in a browser: the links between them, and a password reset from the admin page to signing in
-/// (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
+/// <summary>The pages before sign-in, in a browser: the links between them, and a password reset from the admin page to signing in,
+/// and changing your own password (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
 [Collection("RavenDb")]
 public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
 {
@@ -71,5 +71,38 @@ public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await pip.WaitForURLAsync(url => url.Contains("/login"));
         await pip.GotoAsync(link);
         await Assertions.Expect(pip.GetByTestId("reset-invalid")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task ChangingYourOwnPassword_SaysWhenItIsRefused_AndSignsOutOnlyTheOtherBrowsers()
+    {
+        var name = "own_" + Guid.NewGuid().ToString("N")[..8];
+        await app.SeedUserAsync(name, name, "Old-Pass-1", UserRoles.Player);
+        var (here, other) = (await PageAsync(), await PageAsync());
+        await here.GotoAsync("/login");
+        await Assertions.Expect(here.GetByTestId("login-forgot")).ToContainTextAsync("launcher"); // this computer
+        await E2EHelpers.LoginAsync(here, name, "Old-Pass-1");
+        await E2EHelpers.LoginAsync(other, name, "Old-Pass-1");
+
+        async Task Change(string current)
+        {
+            await E2EHelpers.GotoInteractiveAsync(here, "/vault");
+            await here.GetByTestId("own-password").ClickAsync();
+            await here.Locator("#own-password-current").FillAsync(current);
+            await here.Locator("#own-password-new").FillAsync("New-Pass-1");
+            await here.Locator("#own-password-repeat").FillAsync("New-Pass-1");
+            await here.GetByTestId("own-password-submit").ClickAsync();
+        }
+
+        await Change("Not-It-1");
+        await Assertions.Expect(here.GetByText("That was not your current password.")).ToBeVisibleAsync();
+        await Change("Old-Pass-1");
+        await Assertions.Expect(here.GetByText("Your password is changed.")).ToBeVisibleAsync();
+
+        await here.GotoAsync("/vault");
+        Assert.Contains("/vault", here.Url);
+        await other.GotoAsync("/vault");
+        await other.WaitForURLAsync(url => url.Contains("/login"));
+        await E2EHelpers.LoginAsync(other, name, "New-Pass-1");
     }
 }

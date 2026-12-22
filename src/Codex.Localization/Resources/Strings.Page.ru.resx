@@ -362,4 +362,5 @@
   <data name="Page.Reset.NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
   <data name="Page.Reset.Save" xml:space="preserve"><value>Сохранить пароль</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>Эта ссылка для сброса не работает: она уже использована, заменена новой или устарела. Попросите у администратора сервера другую.</value></data>
+  <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Забыли пароль? Если сервер запускаете вы, нажмите «Сбросить пароль» в его лаунчере. Иначе попросите у администратора ссылку для сброса.</value></data>
 </root>

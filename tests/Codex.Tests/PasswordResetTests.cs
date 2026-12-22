@@ -73,6 +73,38 @@ public class PasswordResetTests(RavenDbFixture fixture) : IClassFixture<RavenDbF
     }
 
     [Fact]
+    public async Task YourOwnChange_NeedsTheCurrentPassword_AndEndsOtherSessionsAndLinks()
+    {
+        var id = await UserAsync();
+        var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<UserDocument>();
+        var user = (await users.UpdateUserAsync(id, u => u.PasswordHash = hasher.HashPassword(u, "Old-Pass-1")))!;
+        var before = UserPrincipal.For(user);
+        await PasswordResets.IssueAsync(users, id, Now);
+
+        async Task<string> Try(string? current, string? next, string? repeat) => (await OwnPassword.ChangeAsync(users, user, current, next, repeat)).Result;
+        Assert.Equal("wrong", await Try("nope", "New-Pass-1", "New-Pass-1"));
+        Assert.Equal("wrong", await Try(null, "New-Pass-1", "New-Pass-1"));
+        Assert.Equal("mismatch", await Try("Old-Pass-1", "New-Pass-1", "New-Pass-2"));
+        Assert.Equal("short", await Try("Old-Pass-1", "Ab1", "Ab1"));
+        Assert.Equal("weak", await Try("Old-Pass-1", "alllowercase", "alllowercase"));
+        Assert.Equal("weak", await Try("Old-Pass-1", null, null));
+        Assert.Equal(user.PasswordHash, (await users.GetUserByIdAsync(id))!.PasswordHash);
+
+        var (result, changed) = await OwnPassword.ChangeAsync(users, user, "Old-Pass-1", "New-Pass-1", "New-Pass-1");
+        Assert.Equal("changed", result);
+        Assert.True(OwnDeletion.Confirms(changed!, "New-Pass-1"));
+        Assert.Null(changed!.PasswordReset);
+        Assert.True(ServerAccess.IsStale(before, changed));
+
+        // A second change that checked the old password before the first was stored does not win over it.
+        Assert.Equal("wrong", await Try("Old-Pass-1", "Third-Pass-1", "Third-Pass-1"));
+
+        // No password: typing the account's name, which confirms a deletion, does not set one.
+        var external = new UserDocument { Id = "x", Username = "ext" };
+        Assert.Equal("wrong", (await OwnPassword.ChangeAsync(users, external, "ext", "New-Pass-1", "New-Pass-1")).Result);
+    }
+
+    [Fact]
     public async Task TheLauncher_ListsTheAccounts_AndGetsALinkForTheOneItNames()
     {
         var memory = new Authentication.MockUserRepository();

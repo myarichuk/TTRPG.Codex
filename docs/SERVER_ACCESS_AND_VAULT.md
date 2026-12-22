@@ -360,4 +360,7 @@ Players already bring their own key; this widens what it is for, always built fr
   page into the open one, which put the loading splash back over it and dropped the theme; `app-startup.js` turns that navigation off.
 - Tests: `LauncherResetTests` (the launcher against a server it starts), `PasswordResetTests` (one use, also of several at once; old, replaced and another account's links; sessions),
   `ServerAccessTests` (the cookie check), `SignInPagesE2ETests` (the links between the pages; a reset from the admin page to sign-in).
-- **Left**: changing your own password while signed in. The Russian and Hebrew text wants a reader of each.
+- **Changing your own password** (the vault page's "Your data" panel, `POST /account/password`, `OwnPassword`): the current password, then
+  the new one twice. Wrong guesses count with the sign-in page's. It ends every other session and any unused reset link; this browser
+  gets a new cookie. An account that signs in only elsewhere is told so.
+- **Left**: the Russian and Hebrew text wants a reader of each.
