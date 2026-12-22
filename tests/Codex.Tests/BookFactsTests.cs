@@ -11,6 +11,16 @@ public class BookFactsTests
     private static IReadOnlyList<string> Check(string passage, string reply, BookFactNames names, string language = "en", string context = "") =>
         BookFacts.Check(passage, context, reply, names, language);
 
+    /// <summary>A link's address is an id with digits of its own. A model may drop a link and keep its words, and a figure it makes up is not excused
+    /// by an id that happens to hold it.</summary>
+    [Fact]
+    public void TheDigitsOfALinksAddress_AreNotFigures()
+    {
+        const string link = "[Morrow](#e-s14ce57a40cddcd3)";
+        Assert.Empty(Check($"Vera met {link} at dawn.", "At dawn Vera met Morrow.", Names("Vera", "Morrow")));
+        Assert.Contains(Check("Vera is a smith.", "Vera has been a smith for 40 years.", Names("Vera"), context: $"She met {link}."), p => p.Contains("numbers that are not in the passage: 40"));
+    }
+
     [Fact]
     public void AFaithfulRewrite_InEachLanguage_Passes()
     {

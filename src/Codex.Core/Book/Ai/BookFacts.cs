@@ -60,6 +60,8 @@ public static partial class BookFacts
     /// was shown (a name or figure there is not invented).</summary>
     public static IReadOnlyList<string> Check(string passage, string context, string reply, BookFactNames facts, string language)
     {
+        // A link's address ("](#e-s14ce57…)") is an id: its digits and letters are neither figures nor words of the text.
+        (passage, context, reply) = (WithoutAddresses(passage), WithoutAddresses(context), WithoutAddresses(reply));
         var problems = new List<string>();
         var source = Words(passage);
         var around = Words(passage + "\n" + context);
@@ -97,6 +99,8 @@ public static partial class BookFacts
         if (lost.Count > 0) problems.Add("It drops figures the passage gives: " + string.Join(", ", lost) + ". Keep every figure, as digits.");
         return problems;
     }
+
+    private static string WithoutAddresses(string text) => BookDraftEdits.Anchor().Replace(text, "]");
 
     // "1,000" in the reply is "1" and "000" as well; a part of a figure the source has is not a new figure.
     private static bool IsPart(string n, HashSet<string> known) => n.All(c => c == '0') && known.Any(k => k.EndsWith(n, StringComparison.Ordinal));

@@ -16,6 +16,7 @@ namespace Codex.Tests;
 /// The YAML of a system or a pack is anyone's. One nested deep enough overflowed the stack of whatever read it (which ends the server), and a few
 /// hundred bytes of aliases to aliases took gigabytes. Both are now refused as a malformed file is: a problem with the file's name, and the rest loads.
 /// </summary>
+[Collection(MeasuresAllocations.Name)]
 public sealed class YamlLimitsTests(ITestOutputHelper output) : IDisposable
 {
     private readonly string _scratch = Directory.CreateTempSubdirectory("codex-yaml-limits-").FullName;
@@ -173,7 +174,7 @@ public sealed class YamlLimitsTests(ITestOutputHelper output) : IDisposable
         Assert.Contains("aliases", Assert.Single(problems));
         Assert.NotNull(registry.GetEntry("t", "things", "good"));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"took {watch.Elapsed}");
-        // Other tests allocate at the same time; the bomb took some 850 MB.
+        // The bomb took some 850 MB.
         Assert.True(allocated < 400_000_000, $"allocated {allocated:N0} bytes");
     }
 

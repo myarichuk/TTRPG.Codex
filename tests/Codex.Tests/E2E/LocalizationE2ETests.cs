@@ -92,7 +92,7 @@ public class LocalizationE2ETests : IClassFixture<AppFixture>
         await page.Locator("#password").FillAsync(password);
         await page.Locator("#confirmPassword").FillAsync(password);
         await page.Locator("form[method=post] button[type=submit], form[method=post] input[type=submit]").First.ClickAsync();
-        await page.WaitForURLAsync(url => !url.Contains("/register"));
+        await page.WaitForAddressAsync(url => !url.Contains("/register"));
 
         // A different browser, sign-in page still in English: the language saved at sign-up wins once signed in.
         await using var second = await _app.Browser.NewContextAsync(new() { BaseURL = _app.BaseUrl });

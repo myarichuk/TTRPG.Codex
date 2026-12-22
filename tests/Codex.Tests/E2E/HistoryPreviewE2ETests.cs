@@ -32,7 +32,7 @@ public class HistoryPreviewE2ETests : IClassFixture<AppFixture>
         await dm.GetByTestId("create-character").ClickAsync();
         await dm.GetByTestId("create-character-name").FillAsync("Mira Greystone");
         await dm.GetByTestId("create-character-submit").ClickAsync();
-        await dm.WaitForURLAsync(url => url.Contains("/actors/"));
+        await dm.WaitForAddressAsync(url => url.Contains("/actors/"));
         await E2EHelpers.WaitForInteractiveAsync(dm);
 
         await dm.GetByTestId("tab-history").ClickAsync();
