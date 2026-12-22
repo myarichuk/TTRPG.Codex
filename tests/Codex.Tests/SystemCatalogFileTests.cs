@@ -87,7 +87,10 @@ public sealed class SystemCatalogFileTests : IDisposable
 
     private static (int Exit, string Output) RunCheck(params string[] args)
     {
-        var dll = typeof(Codex.SystemCheck.SystemCheck).Assembly.Location;
+        // The tool's own output folder, not the copy beside the tests: that copy lacks the assemblies the tests take from the web framework instead
+        // (Microsoft.Extensions.Logging.Abstractions), and the tool run on its own does not have that framework.
+        var beside = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
+        var dll = Path.Combine(TestPaths.RepoRoot, "tools", "Codex.SystemCheck", "bin", beside.Parent!.Name, beside.Name, "Codex.SystemCheck.dll");
         var info = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true };
         info.ArgumentList.Add(dll);
         foreach (var arg in args) info.ArgumentList.Add(arg);
