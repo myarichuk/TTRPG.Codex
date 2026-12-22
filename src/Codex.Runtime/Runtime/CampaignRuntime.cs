@@ -300,8 +300,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// (<see cref="Codex.Rules.SheetRuleEngine.ApplyCounters"/>): a counter the sheet has never written (an ability the pack
     /// only now grants uses to, or a sheet seeded without opening it) joins the table full, one whose maximum, name or refill rules
     /// changed with the pack takes the new ones, and one whose feature is gone leaves. So a table shows the counters of a pack that
-    /// changed under it before anyone opens the sheet, and a rest at the table refills them. What was spent is kept. The sheet in
-    /// the library is written when its page next saves; this is the table's copy.</summary>
+    /// changed under it before anyone opens the sheet, and a rest at the table refills them. What was spent is kept. The keys that
+    /// changed are written to the stored sheet with the actor's next persist: the table takes the stored sheet as its own after
+    /// each, and a counter without its refill rule there would never refill again.</summary>
     private void SeedNewCounters(ActorDocument actor)
     {
         if (System == null || Resolver is Codex.Rules.NullEntryResolver) return;
@@ -326,7 +327,16 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var before = Counters();
         if (evaluation.Features.Count == 0 && before.Length > 0) return;
 
+        var was = new Dictionary<string, object>(actor.Sheet);
         engine.ApplyCounters(actor.Sheet, evaluation);
+        // Not SheetKeyWritten: an actor nothing happens to is not written only for having sat down at the table.
+        var changed = actor.Sheet.Keys.Union(was.Keys).Where(k => !YamlValues.SameValue(actor.Sheet.GetValueOrDefault(k), was.GetValueOrDefault(k))).ToList();
+        if (changed.Count > 0)
+        {
+            if (!_pendingSheetKeys.TryGetValue(actor.Id, out var keys)) _pendingSheetKeys[actor.Id] = keys = new HashSet<string>(StringComparer.Ordinal);
+            keys.UnionWith(changed);
+        }
+
         if (Counters() != before) ActorSheetSync.ApplySheetToState(actor, System, _componentRegistry);
     }
 
@@ -425,6 +435,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (_actorDocs.ContainsKey(actor.Id))
         {
             _actorDocs[actor.Id] = actor;
+            // The stored sheet may not have the counters this table added yet.
+            SeedNewCounters(actor);
             IndexLinks(actor.Id, actor.Sheet);
             RosterChanged();
         }
