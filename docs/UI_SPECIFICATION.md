@@ -126,7 +126,9 @@ Frames: every `.panel`, `.campaign-card`, `.participant`, `.list-picker` and dia
 
 ## The sheet
 
-A sticky plate sits under the header: portrait, name, kind, class-and-level and species plaques, then a stat strip (hit points with bar, AC on a shield, then each derived number such as proficiency bonus and initiative, and speed). The plate also holds Save, with a count of unsaved changes next to it. Below it, rule violations and warnings, then tabs: Attributes (attributes, skills, sheet fields, classes, linked Library entries), Picks, Inventory, History, and GM notes (the GM only). The "From the Library" list sits at the foot of Attributes. A tab appears only when the system or the viewer has something to put in it. The tabs are a navigation of buttons (`aria-current="page"`), not an ARIA tablist, so they are reached with Tab and activated with Enter or Space. Hit points, armor class, slots, level-up and visibility stay in the right column on every tab.
+A sticky plate sits under the header: portrait, name, kind, class-and-level and species plaques, then a stat strip (hit points with bar, AC on a shield, then each derived number such as proficiency bonus and initiative, and speed). The plate also holds Save, with a count of unsaved changes next to it. On a phone the stat strip is one row that scrolls sideways, hit points and AC first. Below the plate come the tabs: Attributes (attributes, skills, sheet fields, classes, linked Library entries), Picks, Inventory, History, and GM notes (the GM only). The "From the Library" list sits at the foot of Attributes. A tab appears only when the system or the viewer has something to put in it. The tabs are a navigation of buttons (`aria-current="page"`), not an ARIA tablist, so they are reached with Tab and activated with Enter or Space. Hit points, armor class, slots, level-up and visibility stay in the right column on every tab.
+
+Under the numbers the plate has one status line, shown only when it has something to say. Broken rules and warnings are each a pill with a count that opens the list over the page; a message has a Show link when the sheet can bring up the place that fixes it, and a refused strict save opens the list of broken rules by itself. Next come the condition chips and, for the GM off a live table, Add condition, which opens the form. The roll choice sits at the far end, and the latest roll under the line. The camera on the portrait opens a menu with upload, draw with AI and remove. A new thing that needs a word on every tab goes in this line as a pill, not as a panel above the tabs.
 
 A creature's sheet (scores "As printed", no class) opens on a GM-only Stat block tab instead: the printed card, and Edit stat block for the form behind it. It hides classes, picks with nothing in them and level-up. Its proficiency bonus, saves and skills are the printed ones; a skill the block does not print falls back to the ability modifier. The table's card for the GM reads the same stat block off the creature's own sheet, so an edited or homebrew creature shows its own actions.
 
@@ -145,10 +147,12 @@ Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Eac
 through), the modifier, and the total in display type. A natural 20 or 1 on a single d20 is marked in
 words for screen readers as well as colour. The table's roll log uses the compact form.
 
-The sheet has roll buttons beside each ability, save, skill and spell attack, and a Dice panel with a
-Normal / Advantage / Disadvantage choice. The latest roll also shows in the sticky plate so it stays
-in view while scrolling. During a live session the roll goes into the table's shared log under the
-character; with no session it is rolled and shown to that user only, and the panel says so.
+The sheet has roll buttons beside each ability, save, skill and spell attack. The plate's status line
+holds the Normal / Advantage / Disadvantage choice, what a check is against where the system has one,
+and the bonuses the player can tick. The latest roll shows once, in the sticky plate, so it stays in
+view while scrolling, with its rerolls. During a live session the roll goes into the table's shared
+log under the character; with no session it is rolled and shown to that user only, and the plate says
+so.
 
 ## Game icons
 

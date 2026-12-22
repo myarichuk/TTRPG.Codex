@@ -1,0 +1,43 @@
+@using Codex.Rules
+
+@* A count of rule messages on the sheet's plate that opens the list of them: each says what is wrong, with a way to the place that
+   fixes it when the sheet has one. The list stays in the page while it is closed. Renders nothing when there are none. *@
+@if (Items.Count > 0)
+{
+    <details class="popover-menu plate-menu" id="@Id" data-testid="@TestId">
+        <summary class="pill @PillClass"><LucideIcon IconName="@Icon" Size="14" /> @Label</summary>
+        <div class="popover-panel plate-panel">
+            <p class="small-muted mb-0">@Note</p>
+            <ul class="mb-0 small list-unstyled">
+                @foreach (var item in Items)
+                {
+                    var shown = item;
+                    <li class="d-flex align-items-baseline gap-2" data-testid="@ItemTestId">
+                        <span class="flex-grow-1">@Describe(item)</span>
+                        @if (OnShow.HasDelegate && (CanShow?.Invoke(item) ?? true))
+                        {
+                            <CodexButton Variant="CodexButtonVariant.Link" data-testid="@(ItemTestId == "rule-violation" ? "rule-show" : "warning-show")" OnClick="() => OnShow.InvokeAsync(shown)">@L["Actor.Sheet.ShowRule"]</CodexButton>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RuleViolation> Items { get; set; } = Array.Empty<RuleViolation>();
+    [Parameter, EditorRequired] public Func<RuleViolation, string> Describe { get; set; } = null!;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    /// <summary>What the messages mean for saving, above the list.</summary>
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public string PillClass { get; set; } = string.Empty;
+    [Parameter] public string Icon { get; set; } = "info";
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? ItemTestId { get; set; }
+
+    /// <summary>Whether the sheet has a place to show for a message; none given, every one has.</summary>
+    [Parameter] public Func<RuleViolation, bool>? CanShow { get; set; }
+    [Parameter] public EventCallback<RuleViolation> OnShow { get; set; }
+}
