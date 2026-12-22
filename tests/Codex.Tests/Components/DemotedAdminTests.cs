@@ -52,6 +52,7 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
         Services.AddSingleton<IUserRepository>(users);
         Services.AddSingleton<IServerSettingsStore>(settings);
         Services.AddSingleton(new AccountCheck(users));
+        JSInterop.Setup<string>("codexTimeZone").SetResult("UTC"); // the log's times ask the browser for its zone
         Services.AddSingleton(new ViewerClock());
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(UserPrincipal.For(actor)));
@@ -128,7 +129,9 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
 
         page.Find(Id("setup-next")).Click();
 
-        page.WaitForAssertion(() => Assert.Equal("setup-heading", Assert.Single(JSInterop.Invocations["codex.focus"]).Arguments[0]), TimeSpan.FromSeconds(30));
+        // Asked for after the last render, so there is no later render for WaitForAssertion to check on.
+        Assert.True(SpinWait.SpinUntil(() => JSInterop.Invocations["codex.focus"].Count > 0, TimeSpan.FromSeconds(30)));
+        Assert.Equal("setup-heading", Assert.Single(JSInterop.Invocations["codex.focus"]).Arguments[0]);
     }
 
     [Fact]
