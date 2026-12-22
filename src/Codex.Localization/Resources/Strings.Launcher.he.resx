@@ -134,4 +134,17 @@
   <data name="Launcher.Server.NoAnswer" xml:space="preserve"><value>השרת לא ענה בזמן. פרטים בלוג.</value></data>
   <data name="Launcher.Server.Unexpected" xml:space="preserve"><value>השרת נעצר באופן בלתי צפוי. ייתכן שתוכנה אחרת משתמשת בפורט. פרטים בלוג.</value></data>
   <data name="Launcher.Server.StartupProblem" xml:space="preserve"><value>השרת לא הצליח לעלות: {0} פרטים בלוג.</value></data>
+  <data name="Launcher.Reset" xml:space="preserve"><value>איפוס סיסמה</value></data>
+  <data name="Launcher.Reset.Title" xml:space="preserve"><value>איפוס סיסמה</value></data>
+  <data name="Launcher.Reset.Intro" xml:space="preserve"><value>בחרו את מי ששכח את הסיסמה. תקבלו קישור שקובע סיסמה חדשה: הוא פועל פעם אחת, למשך 24 שעות.</value></data>
+  <data name="Launcher.Reset.Account" xml:space="preserve"><value>חשבון</value></data>
+  <data name="Launcher.Reset.Admin" xml:space="preserve"><value>{0} (מנהל)</value></data>
+  <data name="Launcher.Reset.Off" xml:space="preserve"><value>{0} (כבוי)</value></data>
+  <data name="Launcher.Reset.Open" xml:space="preserve"><value>קביעה כאן</value></data>
+  <data name="Launcher.Reset.Loading" xml:space="preserve"><value>שואלים את השרת…</value></data>
+  <data name="Launcher.Reset.Unchanged" xml:space="preserve"><value>הסיסמה הישנה פועלת עד שנקבעת חדשה.</value></data>
+  <data name="Launcher.Reset.Opened" xml:space="preserve"><value>קבעו את הסיסמה החדשה בדף שנפתח בדפדפן.</value></data>
+  <data name="Launcher.Reset.Copied" xml:space="preserve"><value>הקישור הועתק. שלחו אותו באופן פרטי: כל מי שפותח אותו יכול לקבוע את הסיסמה.</value></data>
+  <data name="Launcher.Reset.NoAccounts" xml:space="preserve"><value>אין חשבון שנכנס עם סיסמה.</value></data>
+  <data name="Launcher.Reset.NoAnswer" xml:space="preserve"><value>זה לא הצליח. סגרו את החלון ונסו שוב; פרטים בלוג.</value></data>
 </root>

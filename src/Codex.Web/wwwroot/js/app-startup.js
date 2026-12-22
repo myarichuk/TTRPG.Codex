@@ -198,7 +198,9 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
         keepDrafts();
         if (window.Blazor) {
             try {
-                Blazor.start().then(function () { removeSplash(); setTimeout(offerDrafts, 1500); }).catch(removeSplash);
+                // Links between the pages without a circuit (sign in, sign up...) load a whole page. Blazor would otherwise merge the new
+                // page into this one, which put the splash back over it, taking every click, and dropped the theme from <html>.
+                Blazor.start({ ssr: { disableDomPreservation: true } }).then(function () { removeSplash(); setTimeout(offerDrafts, 1500); }).catch(removeSplash);
             } catch (e) {
                 removeSplash();
             }

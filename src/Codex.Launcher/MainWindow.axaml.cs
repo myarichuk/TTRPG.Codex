@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         BackupsButton.Content = L["Launcher.Backups"];
         ContentButton.Content = L["Launcher.MyContent"];
         CheckButton.Content = L["Launcher.CantJoin"];
+        ResetButton.Content = L["Launcher.Reset"];
         FunnelWarning.Text = L["Launcher.Funnel.Hint"];
         FunnelConfirmButton.Content = L["Launcher.Funnel.Confirm"];
         FunnelCancelButton.Content = L["Launcher.Funnel.Cancel"];
@@ -90,6 +91,7 @@ public partial class MainWindow : Window
         ToggleButton.Content = model.ToggleLabel;
         ToggleButton.IsEnabled = !model.Controller.IsBusy;
         OpenButton.IsEnabled = model.CanOpen;
+        ResetButton.IsEnabled = model.CanOpen; // the server makes the link
         ProblemText.Text = model.Controller.Problem;
         ProblemText.IsVisible = !string.IsNullOrEmpty(model.Controller.Problem);
         RebuildLinks();
@@ -157,6 +159,8 @@ public partial class MainWindow : Window
     }
 
     private void OnCheck(object? sender, RoutedEventArgs e) => ShowCheck();
+
+    private void OnReset(object? sender, RoutedEventArgs e) => _ = new ResetWindow(model).ShowDialog(this);
 
     internal void ShowHelp()
     {

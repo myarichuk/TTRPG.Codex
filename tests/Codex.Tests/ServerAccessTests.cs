@@ -198,6 +198,12 @@ public class ServerAccessTests
         Assert.Null(rejected.Principal);
         Assert.True(signedOut);
 
+        // The password was reset since this cookie was made.
+        var reset = new UserDocument { Id = "u1", Username = "ann", Roles = [UserRoles.Player], SignInStamp = "s1" };
+        var (stale, staleOut) = await ValidateAsync(reset, principal);
+        Assert.Null(stale.Principal);
+        Assert.True(staleOut);
+
         var (gone, goneOut) = await ValidateAsync(null, principal);
         Assert.Null(gone.Principal);
         Assert.True(goneOut);

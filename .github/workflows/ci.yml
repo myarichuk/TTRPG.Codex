@@ -24,8 +24,9 @@ jobs:
 
   build-and-test:
     runs-on: ${{ matrix.os }}
-    # A healthy run is ~15 minutes; without this a hung test holds the runner for GitHub's 6-hour default.
-    timeout-minutes: 45
+    # A healthy run is ~35 minutes on ubuntu and over 45 on windows (December 2026); without this a hung test holds the runner for
+    # GitHub's 6-hour default. One that hangs is stopped after 10 minutes anyway (--blame-hang-timeout below).
+    timeout-minutes: 75
     strategy:
       # One OS failing must not cancel the other: with the default, ubuntu was cancelled 10 minutes into its tests
       # when windows failed, so its result was never seen.
