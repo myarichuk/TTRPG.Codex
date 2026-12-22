@@ -1,0 +1,114 @@
+id: pit-fiend
+type: monster
+name: Pit Fiend
+description: >-
+  *Large Fiend (Devil)*
+
+
+  **Armor Class** 19 (natural armor)  
+
+  **Hit Points** 323  
+
+  **Speed** 30 ft., fly 60 ft.  
+
+  **Perception** 20 **Stealth** 18  
+
+  **Resistant** Devilish Resilience  
+
+  **Immune** charmed, frightened | Devilish Resilience  
+
+  **Senses** truesight 120 ft.  
+
+  **Languages** Infernal, telepathy 120 ft.  
+
+  **Challenge** 20 (25,000 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +8 | +8 | +13 | +6 | +10 | +7 |
+
+
+  **Aura of the Devil Lord.** Each hostile creature that starts its turn within 20 feet of the pit fiend must succeed on a DC 21 WIS save or be frightened until the start of its next turn. Each friendly devil within 20 feet of the pit fiend is immune to the charmed and frightened conditions and has advantage on the first attack roll it makes on each of its turns.
+
+
+  **Devilish Resilience.** The devil is resistant to cold damage and to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to fire damage and poison damage and to the poisoned condition.
+
+
+  **Flaming Weapons.** The pit fiend’s weapon attacks are magical. When the fiend hits with any weapon, the weapon deals an extra 4d6 fire damage (included in the attack).
+
+
+  **Magic Resistance.** The pit fiend has advantage on saves against spells and other magical effects.
+
+
+  **Actions**
+
+
+  **Multiattack.** The pit fiend makes one Bite attack, one Gore attack, one Mace attack, and one Tail attack, or it makes four Hurl Flame attacks. If two Hurl Flame attacks hit one creature, each creature within 10 feet of the target must make a DC 21 DEX save as the fire bursts outward from the target, taking 14 (4d6) fire damage on a failed save, or half as much damage on a successful one.
+
+
+  **Bite.** *Melee Weapon Attack:* +14 to hit, reach 5 ft., one target. *Hit:* 22 (4d6 + 8) piercing damage plus 14 (4d6) fire damage and 13 (3d8) poison damage. The target must succeed on a DC 21 CON save or be poisoned. While poisoned in this way, the target can’t regain HP. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Gore.** *Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 17 (2d8 + 8) piercing damage plus 14 (4d6) fire damage.
+
+
+  **Mace.** *Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 15 (2d6 + 8) bludgeoning damage plus 14 (4d6) fire damage.
+
+
+  **Tail.** *Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 24 (3d10 + 8) bludgeoning damage plus 14 (4d6) fire damage, and the target must succeed on a DC 21 STR save or be knocked prone.
+
+
+  **Hurl Flame.** *Ranged Spell Attack:* +10 to hit, range 120 ft., one target. *Hit:* 25 (6d6 + 4) fire damage.
+properties:
+  size: Large
+  creatureType: fiend
+  creatureTags:
+  - Devil
+  armorClass: 19
+  armorNote: natural armor
+  hitPoints: 323
+  speed: 30 ft., fly 60 ft.
+  strength: 8
+  dexterity: 8
+  constitution: 13
+  intelligence: 6
+  wisdom: 10
+  charisma: 7
+  challengeRating: 20
+  xp: 25000
+  proficiencyBonus: 6
+  perception: 20
+  stealth: 18
+  senses: truesight 120 ft.
+  languages: Infernal, telepathy 120 ft.
+  resistances:
+  - Devilish Resilience
+  immunities:
+  - charmed
+  - frightened
+  - Devilish Resilience
+  traits:
+  - name: Aura of the Devil Lord
+    description: Each hostile creature that starts its turn within 20 feet of the pit fiend must succeed on a DC 21 WIS save or be frightened until the start of its next turn. Each friendly devil within 20 feet of the pit fiend is immune to the charmed and frightened conditions and has advantage on the first attack roll it makes on each of its turns.
+  - name: Devilish Resilience
+    description: The devil is resistant to cold damage and to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to fire damage and poison damage and to the poisoned condition.
+  - name: Flaming Weapons
+    description: The pit fiend’s weapon attacks are magical. When the fiend hits with any weapon, the weapon deals an extra 4d6 fire damage (included in the attack).
+  - name: Magic Resistance
+    description: The pit fiend has advantage on saves against spells and other magical effects.
+  actions:
+  - name: Multiattack
+    description: The pit fiend makes one Bite attack, one Gore attack, one Mace attack, and one Tail attack, or it makes four Hurl Flame attacks. If two Hurl Flame attacks hit one creature, each creature within 10 feet of the target must make a DC 21 DEX save as the fire bursts outward from the target, taking 14 (4d6) fire damage on a failed save, or half as much damage on a successful one.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +14 to hit, reach 5 ft., one target. *Hit:* 22 (4d6 + 8) piercing damage plus 14 (4d6) fire damage and 13 (3d8) poison damage. The target must succeed on a DC 21 CON save or be poisoned. While poisoned in this way, the target can’t regain HP. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.'
+  - name: Gore
+    description: '*Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 17 (2d8 + 8) piercing damage plus 14 (4d6) fire damage.'
+  - name: Mace
+    description: '*Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 15 (2d6 + 8) bludgeoning damage plus 14 (4d6) fire damage.'
+  - name: Tail
+    description: '*Melee Weapon Attack:* +14 to hit, reach 10 ft., one target. *Hit:* 24 (3d10 + 8) bludgeoning damage plus 14 (4d6) fire damage, and the target must succeed on a DC 21 STR save or be knocked prone.'
+  - name: Hurl Flame
+    description: '*Ranged Spell Attack:* +10 to hit, range 120 ft., one target. *Hit:* 25 (6d6 + 4) fire damage.'

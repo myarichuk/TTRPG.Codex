@@ -1,0 +1,17 @@
+id: whispers-of-the-grave
+type: class-option
+name: Whispers of the Grave
+description: >-
+  *Prerequisite: 9th Level*
+
+
+  You can perform the *speak with dead* ritual as often as you wish, without a ritual book or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 9
+  adds:
+  - to: grantedSpells
+    entries:
+    - speak-with-dead
+    free: atWill

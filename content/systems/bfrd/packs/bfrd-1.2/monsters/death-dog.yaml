@@ -1,0 +1,87 @@
+id: death-dog
+type: monster
+name: Death Dog
+description: >-
+  *Medium Monstrosity (Animal)*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 40  
+
+  **Speed** 40 ft.  
+
+  **Perception** 15 **Stealth** 14  
+
+  **Resistant** Multiple Heads, Monstrosity Resilience  
+
+  **Senses** darkvision 120 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +2 | -4 | +1 | -2 |
+
+
+  **Monstrosity Resilience.** The death dog is resistant to exhaustion and to the frightened condition.
+
+
+  **Multiple Heads.** The death dog has two heads and is resistant to the blinded, charmed, deafened, frightened, stunned, and unconscious conditions.
+
+
+  **Actions**
+
+
+  **Multiattack.** The death dog makes two Bite attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 CON save or contract a disease. Until the disease is cured, the target is poisoned. Every 24 hours that elapse, the infected creature must repeat the save, reducing its HP maximum by 5 (2d4) on a failure. This reduction lasts until the creature finishes a long rest after the disease is cured. The creature dies if the disease reduces its HP maximum to 0.
+
+
+  **Bonus Actions**
+
+
+  **Dual Bark.** The death dog’s two heads bark at creatures in two 15-foot cones. Each creature in the area of a cone must succeed on a DC 12 CON save or be deafened until the end of its next turn. If the cones overlap each other, each creature in overlapping cones must make only one save with disadvantage rather than one save for each cone.
+properties:
+  size: Medium
+  creatureType: monstrosity
+  creatureTags:
+  - Animal
+  armorClass: 12
+  hitPoints: 40
+  speed: 40 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 2
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 15
+  stealth: 14
+  skills: Perception +5, Stealth +4
+  senses: darkvision 120 ft.
+  resistances:
+  - Multiple Heads
+  - Monstrosity Resilience
+  traits:
+  - name: Monstrosity Resilience
+    description: The death dog is resistant to exhaustion and to the frightened condition.
+  - name: Multiple Heads
+    description: The death dog has two heads and is resistant to the blinded, charmed, deafened, frightened, stunned, and unconscious conditions.
+  actions:
+  - name: Multiattack
+    description: The death dog makes two Bite attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 CON save or contract a disease. Until the disease is cured, the target is poisoned. Every 24 hours that elapse, the infected creature must repeat the save, reducing its HP maximum by 5 (2d4) on a failure. This reduction lasts until the creature finishes a long rest after the disease is cured. The creature dies if the disease reduces its HP maximum to 0.'
+  bonusActions:
+  - name: Dual Bark
+    description: The death dog’s two heads bark at creatures in two 15-foot cones. Each creature in the area of a cone must succeed on a DC 12 CON save or be deafened until the end of its next turn. If the cones overlap each other, each creature in overlapping cones must make only one save with disadvantage rather than one save for each cone.

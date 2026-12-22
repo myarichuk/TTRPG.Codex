@@ -1,0 +1,19 @@
+id: barkskin
+type: spell
+name: Barkskin
+description: You touch a willing creature. Until the spell ends, the creature’s skin has a rough, bark-like appearance, and its AC can’t be less than 16, regardless of the armor it wears.
+properties:
+  level: 2
+  school: Transmutation
+  sources:
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: a handful of oak bark
+  duration: Concentration, up to 1 hour
+  concentration: true

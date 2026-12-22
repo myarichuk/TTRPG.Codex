@@ -1,0 +1,80 @@
+id: blink-dog
+type: monster
+name: Blink Dog
+description: >-
+  *Medium Fey*
+
+
+  **Armor Class** 13  
+
+  **Hit Points** 14  
+
+  **Speed** 40 ft.  
+
+  **Perception** 13 **Stealth** 15  
+
+  **Resistant** Fey Resilience  
+
+  **Senses** —  
+
+  **Languages** Blink Dog, understands Sylvan but can’t speak it  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +3 | +1 | +0 | +1 | +0 |
+
+
+  **Fey Resilience.** The blink dog is resistant to the charmed and unconscious conditions.
+
+
+  **Heightened Hearing and Smell.** The blink dog’s Perception is 18 while perceiving by hearing or smell.
+
+
+  **Pack Tactics.** The blink dog has advantage on attack rolls against a creature if at least one of the dog’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage.
+
+
+  **Teleport (Recharge 4–6).** The blink dog teleports, along with any equipment it is wearing or carrying, up to 40 feet to an unoccupied space it can see. Before or after teleporting, the dog can make one Bite attack.
+properties:
+  size: Medium
+  creatureType: fey
+  armorClass: 13
+  hitPoints: 14
+  speed: 40 ft.
+  strength: 1
+  dexterity: 3
+  constitution: 1
+  intelligence: 0
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 15
+  skills: Perception +3, Stealth +5
+  languages: Blink Dog, understands Sylvan but can’t speak it
+  resistances:
+  - Fey Resilience
+  traits:
+  - name: Fey Resilience
+    description: The blink dog is resistant to the charmed and unconscious conditions.
+  - name: Heightened Hearing and Smell
+    description: The blink dog’s Perception is 18 while perceiving by hearing or smell.
+  - name: Pack Tactics
+    description: The blink dog has advantage on attack rolls against a creature if at least one of the dog’s allies is within 5 feet of the creature and the ally isn’t incapacitated.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage.'
+  - name: Teleport (Recharge 4–6)
+    description: The blink dog teleports, along with any equipment it is wearing or carrying, up to 40 feet to an unoccupied space it can see. Before or after teleporting, the dog can make one Bite attack.

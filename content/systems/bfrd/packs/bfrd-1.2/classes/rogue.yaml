@@ -1,0 +1,273 @@
+id: rogue
+type: class
+name: Rogue
+description: >-
+  **Hit Dice:** 1d8 per rogue level
+
+
+  **Hit Points at 1st Level:** 8 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d8 (or 5) + your CON modifier per rogue level after 1st
+
+
+  **Saves:** DEX, INT
+
+
+  **Skills:** Choose four from Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Performance, Persuasion, Sleight of Hand, and Stealth
+
+
+  **Armor:** Light armor
+
+
+  **Weapons:** Simple weapons, martial weapons with the Finesse property
+
+
+  **Tools:** Thieves’ tools
+
+
+  **Rogue Progression**
+
+
+  | Level | Sneak Attack |
+
+  | --- | --- |
+
+  | 1st | 1d6 |
+
+  | 2nd | 1d6 |
+
+  | 3rd | 2d6 |
+
+  | 4th | 2d6 |
+
+  | 5th | 3d6 |
+
+  | 6th | 3d6 |
+
+  | 7th | 4d6 |
+
+  | 8th | 4d6 |
+
+  | 9th | 5d6 |
+
+  | 10th | 5d6 |
+
+  | 11th | 6d6 |
+
+  | 12th | 6d6 |
+
+  | 13th | 7d6 |
+
+  | 14th | 7d6 |
+
+  | 15th | 8d6 |
+
+  | 16th | 8d6 |
+
+  | 17th | 9d6 |
+
+  | 18th | 9d6 |
+
+  | 19th | 10d6 |
+
+  | 20th | 10d6 |
+properties:
+  hitDie: d8
+  savingThrows:
+  - DEX
+  - INT
+  armorProficiencies:
+  - Light armor
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons with the Finesse property
+  skillChoices: Choose four from Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Performance, Persuasion, Sleight of Hand, and Stealth
+  startingEquipment: >-
+    - (a) a rapier or (b) a shortsword
+
+    - (a) a shortbow and quiver of 20 arrows or (b) a shortsword
+
+    - (a) a burglar’s pack, (b) a dungeoneer’s pack, or (c) an explorer’s pack
+
+    - Leather armor, two daggers, and a set of thieves’ tools
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 4
+    from:
+    - acrobatics
+    - athletics
+    - deception
+    - insight
+    - intimidation
+    - investigation
+    - perception
+    - performance
+    - persuasion
+    - sleight-of-hand
+    - stealth
+  features:
+  - name: Expertise (2)
+    level: 1
+    description: >-
+      Choose two of your skill proficiencies, or one skill proficiency and one tool proficiency. Double your PB for any ability check you make that uses either of the chosen proficiencies.
+
+
+      At 6th level, choose two more of your proficiencies (any combination of skills or tools) to gain this benefit.
+    adds:
+    - to: skills
+      choice: expertise-1
+      choose: 2
+      minRank: proficient
+      rank: expert
+  - name: Sneak Attack
+    level: 1
+    description: >-
+      You know how to strike subtly and exploit a foe’s distraction. Once on your turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The weapon you use must have the Finesse property or be a ranged weapon.
+
+
+      You don’t need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn’t incapacitated, and you don’t have disadvantage on the attack roll.
+
+
+      The amount of your extra damage you deal increases as you gain levels in this class, as shown in the Sneak Attack column of the **Rogue Progression** table.
+  - name: Thieves’ Cant
+    level: 1
+    description: >-
+      During your rogue training, you learned Thieves’ Cant, a secret mix of dialect, jargon, and code that allows you to hide messages in seemingly normal conversation. Only another creature who knows Thieves’ Cant understands such messages. It takes four times longer to convey a message in Thieves’ Cant than it does to speak the same idea plainly.
+
+
+      In addition, you understand a set of secret signs and symbols used to convey short, simple messages, such as whether an area is dangerous or the territory of a thieves’ guild, whether loot is nearby, or whether people in an area are easy marks or will provide a safe house for thieves on the run.
+  - name: Cunning Action
+    level: 2
+    description: Your quick thinking and agility allow you to move and act quickly. You can use a bonus action to take the Dash, Disengage, or Hide action.
+  - name: Rogue Subclass
+    level: 3
+    description: Choose a subclass that represents your specialized set of skills, either Enforcer or Thief (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the technical talents list.
+  - name: Uncanny Dodge
+    level: 5
+    description: When an attacker that you can see hits you with an attack, you can use your reaction to reduce the attack’s damage against you by half.
+  - name: Evasion
+    level: 6
+    description: You can dodge out of the way of certain area effects, such as a blue dragon’s lightning breath or a *fireball* spell. When you are subjected to an effect that allows you to make a DEX save to take only half damage, you instead take no damage if you succeed on the save and only half damage if you fail.
+  - name: Expertise (4)
+    level: 6
+    description: See Expertise (2).
+    adds:
+    - to: skills
+      choice: expertise-6
+      choose: 2
+      minRank: proficient
+      rank: expert
+  - name: Reliable Talent
+    level: 9
+    description: You have refined your chosen skills until they approach perfection. When you make an ability check with a skill, tool, or vehicle that you have proficiency with, treat a d20 roll of 9 or lower as if you rolled a 10.
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the rogue’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Escape Artist
+      description: When you are subjected to an effect that allows you to make any kind of save (including DEX saves) to take only half damage, you instead take no damage if you succeed on the save and only half damage if you fail.
+    - name: Jack of All Trades
+      description: When you gain a new talent, you can choose it from any talent list. Immediately gain one talent of your choice (that you meet the prerequisites for) when you gain this feature.
+      adds:
+      - to: grantedTalents
+        choice: boon-talent
+        choose: 1
+        where:
+        - property: category
+          in:
+          - magic
+          - martial
+          - technical
+  - name: Precise Critical (1 Die)
+    level: 13
+    description: >-
+      You score a critical hit on a d20 roll of 19 or 20 with ranged weapons and weapons with the Finesse property. In addition, you can roll one additional weapon damage die (not an additional Sneak Attack die) when determining the extra damage for a critical hit with a ranged weapon attack or attack made with a Finesse weapon.
+
+
+      This extra damage increases to two additional dice at 17th level.
+  - name: Keensense
+    level: 14
+    description: You have keensense to a range of 10 feet. Your keensense ceases to function while you are deafened or otherwise deprived of hearing.
+  - name: Precise Critical (2 Dice)
+    level: 17
+    description: See Precise Critical (1 Die).
+  - name: Elusive
+    level: 18
+    description: You are so evasive that attackers rarely gain the upper hand against you. While you aren’t incapacitated, attack rolls can’t have advantage against you, regardless of the source of advantage.
+  - name: Epic Boon
+    level: 20
+    description: >-
+      Your commitment to the rogue’s path grants you a powerful new ability. You gain the following epic boon:
+
+
+      - **Stroke of Luck.** You have got it when it counts. If your attack misses a target within normal range, you can turn the miss into a hit. Alternatively, if you fail an ability check, you can treat the d20 roll as a 20. Once you use this feature, you can’t use it again until you finish a short or long rest.
+    uses:
+      key: stroke-of-luck
+      label: Stroke of Luck
+      max: 1
+      recoversOn:
+      - Short Rest
+      - Long Rest
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: none
+  talentLists:
+  - technical
+  multiclassPrerequisites:
+  - DEX 13+
+  multiclassProficiencies: Light armor, one tool of your choice

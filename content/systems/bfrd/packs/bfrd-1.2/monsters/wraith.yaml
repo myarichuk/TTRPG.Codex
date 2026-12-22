@@ -1,0 +1,136 @@
+id: wraith
+type: monster
+name: Wraith
+description: >-
+  *Medium Undead*
+
+
+  **Armor Class** 14  
+
+  **Hit Points** 85  
+
+  **Speed** 0 ft., fly 60 ft. (hover)  
+
+  **Perception** 12 **Stealth** 17  
+
+  **Vulnerable** radiant  
+
+  **Resistant** acid, cold, fire, lightning, thunder; bludgeoning, piercing, and slashing damage from nonmagical attacks  
+
+  **Immune** necrotic | charmed, grappled, paralyzed, petrified, prone, restrained | Undead Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** the languages it knew in life  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +4 | +3 | +1 | +2 | +2 |
+
+
+  **Incorporeal Movement.** The wraith can move through other
+
+
+  creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+
+
+  **Sunlight Sensitivity.** While in sunlight, the wraith has disadvantage on attack rolls, and its Perception is 7 when perceiving by sight.
+
+
+  **Undead Nature.** The wraith doesn’t require air, food, drink, or sleep.
+
+
+  **Undead Resilience.** The wraith is immune to poison damage, to exhaustion, and to the poisoned condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The wraith makes two Life Drain attacks.
+
+
+  **Life Drain.** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one creature. *Hit:* 18 (4d6 + 4) necrotic damage. The target must succeed on a DC 15 CON save or its HP maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its HP maximum to 0.
+
+
+  **Create Specter.** The wraith targets one Humanoid it can see within 10 feet of it that has been dead for no longer than 1 minute and died violently. The target’s spirit rises as a **specter** in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith’s control. The wraith can have no more than seven specters under its control at one time.
+
+
+  **Bonus Actions**
+
+
+  **Trail of Death (Recharge 4–6).** The wraith moves up to 30 feet in a straight line. This distance is not reduced by moving through creatures or objects, and this movement doesn’t provoke opportunity attacks. The first time it enters a creature’s space during this move, that creature must succeed on a DC 15 DEX save or be afflicted with wasting doom. While afflicted with wasting doom, a creature takes 3 (1d6) necrotic damage at the start of each of its turns. Wasting doom ends if a creature starts its turn in sunlight or regains HP.
+
+
+  **Reactions**
+
+
+  **Unravel Life.** When a creature the wraith can see within 30 feet of it and that isn’t a Construct or Undead regains HP, the wraith can corrupt the healing energies, halving the amount of healing that creature receives.
+properties:
+  size: Medium
+  creatureType: undead
+  armorClass: 14
+  hitPoints: 85
+  speed: 0 ft., fly 60 ft. (hover)
+  strength: -2
+  dexterity: 4
+  constitution: 3
+  intelligence: 1
+  wisdom: 2
+  charisma: 2
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 12
+  stealth: 17
+  skills: Stealth +7
+  senses: darkvision 60 ft.
+  languages: the languages it knew in life
+  vulnerabilities:
+  - radiant
+  resistances:
+  - acid
+  - cold
+  - fire
+  - lightning
+  - thunder
+  - bludgeoning, piercing, and slashing damage from nonmagical attacks
+  immunities:
+  - necrotic
+  - charmed
+  - grappled
+  - paralyzed
+  - petrified
+  - prone
+  - restrained
+  - Undead Resilience
+  traits:
+  - name: Incorporeal Movement
+    description: >-
+      The wraith can move through other
+
+
+      creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.
+  - name: Sunlight Sensitivity
+    description: While in sunlight, the wraith has disadvantage on attack rolls, and its Perception is 7 when perceiving by sight.
+  - name: Undead Nature
+    description: The wraith doesn’t require air, food, drink, or sleep.
+  - name: Undead Resilience
+    description: The wraith is immune to poison damage, to exhaustion, and to the poisoned condition.
+  actions:
+  - name: Multiattack
+    description: The wraith makes two Life Drain attacks.
+  - name: Life Drain
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one creature. *Hit:* 18 (4d6 + 4) necrotic damage. The target must succeed on a DC 15 CON save or its HP maximum is reduced by an amount equal to the damage taken. This reduction lasts until the target finishes a long rest. The target dies if this effect reduces its HP maximum to 0.'
+  - name: Create Specter
+    description: The wraith targets one Humanoid it can see within 10 feet of it that has been dead for no longer than 1 minute and died violently. The target’s spirit rises as a **specter** in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith’s control. The wraith can have no more than seven specters under its control at one time.
+  bonusActions:
+  - name: Trail of Death (Recharge 4–6)
+    description: The wraith moves up to 30 feet in a straight line. This distance is not reduced by moving through creatures or objects, and this movement doesn’t provoke opportunity attacks. The first time it enters a creature’s space during this move, that creature must succeed on a DC 15 DEX save or be afflicted with wasting doom. While afflicted with wasting doom, a creature takes 3 (1d6) necrotic damage at the start of each of its turns. Wasting doom ends if a creature starts its turn in sunlight or regains HP.
+  reactions:
+  - name: Unravel Life
+    description: When a creature the wraith can see within 30 feet of it and that isn’t a Construct or Undead regains HP, the wraith can corrupt the healing energies, halving the amount of healing that creature receives.

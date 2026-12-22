@@ -1,0 +1,94 @@
+id: swarm-of-bats
+type: monster
+name: Swarm of Bats
+description: >-
+  *Medium Swarm of Tiny Beasts*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 14  
+
+  **Speed** 0 ft., fly 30 ft.  
+
+  **Perception** 11 **Stealth** 14  
+
+  **Vulnerable** deafened  
+
+  **Resistant** blinded | Swarm Resilience  
+
+  **Immune** Swarm Resilience  
+
+  **Senses** keensense 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +2 | +0 | -4 | +1 | -3 |
+
+
+  **Cacophonous Swarm.** A creature in the swarm’s space that casts a spell with a verbal component must succeed on a DC 12 CON save or the spell fails to cast, expending the action required to cast it but not the spell slot or daily use.
+
+
+  **Echolocation.** The swarm can’t use its keensense while deafened.
+
+
+  **Heightened Hearing.** The swarm’s Perception is 16 when perceiving by hearing.
+
+
+  **Swarm.** The swarm can occupy another creature’s space and vice versa, and the swarm can move through any opening large enough for a Tiny bat. The swarm can’t regain HP or gain temporary HP.
+
+
+  **Swarm Resilience.** The swarm is resistant to bludgeoning, piercing, and slashing damage, and it is immune to the charmed, frightened, grappled, paralyzed, petrified, prone, restrained, and stunned conditions.
+
+
+  **Actions**
+
+
+  **Bites.** *Melee Weapon Attack:* +4 to hit, reach 0 ft., one creature in the swarm’s space. *Hit:* 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its HP or fewer.
+properties:
+  size: Medium
+  creatureType: swarm of tiny beasts
+  armorClass: 12
+  hitPoints: 14
+  speed: 0 ft., fly 30 ft.
+  strength: -3
+  dexterity: 2
+  constitution: 0
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 14
+  skills: Stealth +4
+  senses: keensense 60 ft.
+  vulnerabilities:
+  - deafened
+  resistances:
+  - blinded
+  - Swarm Resilience
+  immunities:
+  - Swarm Resilience
+  traits:
+  - name: Cacophonous Swarm
+    description: A creature in the swarm’s space that casts a spell with a verbal component must succeed on a DC 12 CON save or the spell fails to cast, expending the action required to cast it but not the spell slot or daily use.
+  - name: Echolocation
+    description: The swarm can’t use its keensense while deafened.
+  - name: Heightened Hearing
+    description: The swarm’s Perception is 16 when perceiving by hearing.
+  - name: Swarm
+    description: The swarm can occupy another creature’s space and vice versa, and the swarm can move through any opening large enough for a Tiny bat. The swarm can’t regain HP or gain temporary HP.
+  - name: Swarm Resilience
+    description: The swarm is resistant to bludgeoning, piercing, and slashing damage, and it is immune to the charmed, frightened, grappled, paralyzed, petrified, prone, restrained, and stunned conditions.
+  actions:
+  - name: Bites
+    description: '*Melee Weapon Attack:* +4 to hit, reach 0 ft., one creature in the swarm’s space. *Hit:* 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its HP or fewer.'

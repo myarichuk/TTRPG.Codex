@@ -1,0 +1,76 @@
+id: giant-wolf-spider
+type: monster
+name: Giant Wolf Spider
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 14  
+
+  **Speed** 40 ft., climb 40 ft.  
+
+  **Perception** 13 **Stealth** 16  
+
+  **Senses** keensense 10 ft., darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +1 | -4 | +1 | -3 |
+
+
+  **Spider Climb.** The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+
+
+  **Standing Leap.** The spider’s long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 12 CON save or take 5 (2d4) poison damage. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.
+
+
+  **Bonus Actions**
+
+
+  **Hunter’s Leap.** The spider jumps up to 20 feet horizontally or up to 10 feet vertically toward a hostile creature that it can see. This movement doesn’t provoke opportunity attacks.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 14
+  speed: 40 ft., climb 40 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 1
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 16
+  skills: Perception +3, Stealth +6
+  senses: keensense 10 ft., darkvision 60 ft.
+  traits:
+  - name: Spider Climb
+    description: The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+  - name: Standing Leap
+    description: The spider’s long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must succeed on a DC 12 CON save or take 5 (2d4) poison damage. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.'
+  bonusActions:
+  - name: Hunter’s Leap
+    description: The spider jumps up to 20 feet horizontally or up to 10 feet vertically toward a hostile creature that it can see. This movement doesn’t provoke opportunity attacks.

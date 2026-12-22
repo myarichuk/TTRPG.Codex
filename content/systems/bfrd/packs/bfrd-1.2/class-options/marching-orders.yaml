@@ -1,0 +1,11 @@
+id: marching-orders
+type: class-option
+name: Marching Orders
+description: >-
+  *Bonus Action*
+
+
+  You allow up to two friendly creatures that can see or hear you to move up to half their speed without provoking opportunity attacks from creatures within 5 feet of you.
+properties:
+  class: vanguard
+  kind: Stratagem

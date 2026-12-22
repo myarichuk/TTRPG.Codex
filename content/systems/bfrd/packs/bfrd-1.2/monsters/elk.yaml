@@ -1,0 +1,64 @@
+id: elk
+type: monster
+name: Elk
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 15  
+
+  **Speed** 50 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +0 | +1 | -4 | +0 | -2 |
+
+
+  **Charge.** If the elk moves at least 20 feet straight toward a target and then hits it with a Ram attack on the same turn, the target takes an extra 3 (1d6) bludgeoning damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.
+
+
+  **Actions**
+
+
+  **Ram.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) bludgeoning damage.
+
+
+  **Kick.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage, and the target must succeed on a DC 12 STR save or be pushed up to 10 feet away from the elk.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 15
+  speed: 50 ft.
+  strength: 2
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -2
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  traits:
+  - name: Charge
+    description: If the elk moves at least 20 feet straight toward a target and then hits it with a Ram attack on the same turn, the target takes an extra 3 (1d6) bludgeoning damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.
+  actions:
+  - name: Ram
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) bludgeoning damage.'
+  - name: Kick
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage, and the target must succeed on a DC 12 STR save or be pushed up to 10 feet away from the elk.'

@@ -1,0 +1,10 @@
+id: lucky-spell
+type: class-option
+name: Lucky Spell
+description: When you cast a spell that requires an attack roll and miss, you can spend 2 sorcery points to add the total number of Luck that you currently have to the attack roll, potentially turning a failure into a success. Luck isn’t expended by this Metamagic option and can subsequently be spent on the attack roll normally.
+properties:
+  class: sorcerer
+  kind: Metamagic
+  spends:
+    key: sorcery-points
+    amount: 2

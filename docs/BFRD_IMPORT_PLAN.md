@@ -353,9 +353,7 @@ level 8 fighters and wizards build with no warning, and a fight against two gobl
 
 Left for later steps:
 - No equipment yet, so a fighter's weapon attacks are rolled by hand.
-- Creature names that are printed inverted ("Wolf, Dire") or end in "!" or "?" need a rule before the rest is imported.
 - Creature Resilience traits, lair actions and regional effects are text.
-- Stat blocks print no proficiency bonus, yet the table card shows +2 for every creature.
 - The fighter's heroic boon is text, not a choice.
 - The spell card says "Level 3" where the document says "3rd circle".
 
@@ -376,6 +374,29 @@ Left out:
   can still be added to it.
 - Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
 - srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
+
+**Result (step 6, so far).** All 316 spells, all 360 creatures, the 6 lineages, the 9 heritages, and the 16 classes with their 17 subclasses are in.
+
+- *The import checks itself.* Every spell is listed under each of its sources on pages 176 to 181, and those lists must agree with the spells read.
+  Each creature must account for one row of abilities. The first check found that Aid, the very first spell, had been read as the end of Acid Splash.
+- *Names.* The document sorts some creatures by family. "Wolf, Dire" is written as Dire Wolf, and "Bat, Swarm of Bats" as Swarm of Bats.
+- *Proficiency bonus* comes from the document's table by challenge rating, and the creature's sheet uses it.
+- *Resistances* to "bludgeoning, piercing, and slashing damage from nonmagical attacks" are one item. Cut at the commas, the first held for magic too.
+
+- *Natural Adaptation* (beastkin and smallfolk) is a choice on the sheet, and Sturdy and Gnomish count. Climbing, swimming and flying speeds, tools and
+  weapon picks, and advantage on particular checks are text.
+
+- *Class options:* the 31 invocations, 14 metamagic options, 14 stratagems, 13 augment effects and 7 witch implements are entries of one type and share
+  one list on the sheet. The class table says how many of them a character has.
+- *Two sources:* a theurge picks from Arcane and Divine. A bard may take spells and rituals from the other sources, and the document's limit on how many
+  is not checked.
+- *Domain, oath and similar spells* are granted at the class level of their row. The draconic ones depend on the dragon chosen.
+- *Multiclassing:* the document's table has no row for the theurge, the vanguard and the witch, so those three have no prerequisites.
+- *Conditional bonuses* are text, as in srd5e: a critical hit with some weapons, speed without armor, auras.
+- *Unlimited rage* at level 20 has no counter.
+- *The Picks tab* no longer shows a list that may hold nothing and does, in every system.
+
+Still to come: equipment, magic items and the rules.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a

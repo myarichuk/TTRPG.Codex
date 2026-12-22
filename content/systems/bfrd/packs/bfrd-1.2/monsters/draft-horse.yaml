@@ -1,0 +1,64 @@
+id: draft-horse
+type: monster
+name: Draft Horse
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 15  
+
+  **Speed** 40 ft.  
+
+  **Perception** 12 **Stealth** 10  
+
+  **Vulnerable** frightened  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +0 | +1 | -4 | +0 | -2 |
+
+
+  **Draft Animal.** The draft horse can push, drag, or lift weight in pounds equal to three times its carrying capacity.
+
+
+  **Actions**
+
+
+  **Hooves.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) bludgeoning damage.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 15
+  speed: 40 ft.
+  strength: 4
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -2
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 10
+  skills: Perception +2
+  vulnerabilities:
+  - frightened
+  traits:
+  - name: Draft Animal
+    description: The draft horse can push, drag, or lift weight in pounds equal to three times its carrying capacity.
+  actions:
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) bludgeoning damage.'

@@ -1,0 +1,106 @@
+id: horned-devil
+type: monster
+name: Horned Devil
+description: >-
+  *Large Fiend (Devil)*
+
+
+  **Armor Class** 18 (natural armor)  
+
+  **Hit Points** 185  
+
+  **Speed** 20 ft., fly 60 ft.  
+
+  **Perception** 17 **Stealth** 17  
+
+  **Resistant** Devilish Resilience  
+
+  **Immune** Devilish Resilience  
+
+  **Senses** darkvision 120 ft.  
+
+  **Languages** Infernal, telepathy 120 ft.  
+
+  **Challenge** 11 (7,200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +10 | +7 | +5 | +1 | +7 | +7 |
+
+
+  **Devil’s Sight.** Magical darkness doesn’t impede the devil’s darkvision.
+
+
+  **Devilish Resilience.** The devil is resistant to cold damage and to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to fire damage and poison damage and to the poisoned condition.
+
+
+  **Magic Resistance.** The devil has advantage on saves against spells and other magical effects.
+
+
+  **Actions**
+
+
+  **Multiattack.** The devil makes two Fork attacks and one Tail attack, or it makes three Hurl Flame attacks.
+
+
+  **Fork.** *Melee Weapon Attack:* +10 to hit, reach 10 ft., one target. *Hit:* 19 (3d8 + 6) piercing damage.
+
+
+  **Tail.** *Melee Weapon Attack:* +10 to hit, reach 10 ft., one target. *Hit:* 22 (3d10 + 6) piercing damage. If the target is a creature other than a Construct or Undead, it must succeed on a DC 17 CON save or lose 10 (3d6) HP at the start of each of its turns due to an infernal wound. Each time the devil hits the wounded target with this attack, the damage dealt by the wound increases by 10 (3d6). Any creature can take an action to stanch the wound with a successful DC 12 WIS (Medicine) check. The wound also closes if the target receives magical healing.
+
+
+  **Hurl Flame.** *Ranged Spell Attack:* +7 to hit, range 150 ft., one target. *Hit:* 20 (5d6 + 3) fire damage. If the target is a flammable object that isn’t being worn or carried, it also catches fire.
+
+
+  **Bonus Actions**
+
+
+  **Headbutt.** The horned devil slams its horned head into a creature it can see within 5 feet of it. The target must make a DC 17 STR save. On a failure, the target takes 7 (2d6) bludgeoning damage and is knocked prone. On a success, the target takes half the damage and isn’t knocked prone.
+properties:
+  size: Large
+  creatureType: fiend
+  creatureTags:
+  - Devil
+  armorClass: 18
+  armorNote: natural armor
+  hitPoints: 185
+  speed: 20 ft., fly 60 ft.
+  strength: 10
+  dexterity: 7
+  constitution: 5
+  intelligence: 1
+  wisdom: 7
+  charisma: 7
+  challengeRating: 11
+  xp: 7200
+  proficiencyBonus: 4
+  perception: 17
+  stealth: 17
+  senses: darkvision 120 ft.
+  languages: Infernal, telepathy 120 ft.
+  resistances:
+  - Devilish Resilience
+  immunities:
+  - Devilish Resilience
+  traits:
+  - name: Devil’s Sight
+    description: Magical darkness doesn’t impede the devil’s darkvision.
+  - name: Devilish Resilience
+    description: The devil is resistant to cold damage and to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to fire damage and poison damage and to the poisoned condition.
+  - name: Magic Resistance
+    description: The devil has advantage on saves against spells and other magical effects.
+  actions:
+  - name: Multiattack
+    description: The devil makes two Fork attacks and one Tail attack, or it makes three Hurl Flame attacks.
+  - name: Fork
+    description: '*Melee Weapon Attack:* +10 to hit, reach 10 ft., one target. *Hit:* 19 (3d8 + 6) piercing damage.'
+  - name: Tail
+    description: '*Melee Weapon Attack:* +10 to hit, reach 10 ft., one target. *Hit:* 22 (3d10 + 6) piercing damage. If the target is a creature other than a Construct or Undead, it must succeed on a DC 17 CON save or lose 10 (3d6) HP at the start of each of its turns due to an infernal wound. Each time the devil hits the wounded target with this attack, the damage dealt by the wound increases by 10 (3d6). Any creature can take an action to stanch the wound with a successful DC 12 WIS (Medicine) check. The wound also closes if the target receives magical healing.'
+  - name: Hurl Flame
+    description: '*Ranged Spell Attack:* +7 to hit, range 150 ft., one target. *Hit:* 20 (5d6 + 3) fire damage. If the target is a flammable object that isn’t being worn or carried, it also catches fire.'
+  bonusActions:
+  - name: Headbutt
+    description: The horned devil slams its horned head into a creature it can see within 5 feet of it. The target must make a DC 17 STR save. On a failure, the target takes 7 (2d6) bludgeoning damage and is knocked prone. On a success, the target takes half the damage and isn’t knocked prone.

@@ -1,0 +1,20 @@
+id: mire-the-mind
+type: class-option
+name: Mire the Mind
+description: >-
+  *Prerequisite: 5th Level*
+
+
+  You can cast the *slow* spell without expending a spell slot or material components. You can’t do so again until you finish a long rest.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 5
+  adds:
+  - to: grantedSpells
+    entries:
+    - slow
+    free:
+      max: 1
+      recoversOn:
+      - Long Rest

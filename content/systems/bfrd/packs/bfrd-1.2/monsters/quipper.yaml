@@ -1,0 +1,70 @@
+id: quipper
+type: monster
+name: Quipper
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 8  
+
+  **Speed** 0 ft., swim 40 ft.  
+
+  **Perception** 8 **Stealth** 10  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | +0 | -5 | -2 | -4 |
+
+
+  **Blood Frenzy.** The quipper has advantage on melee attack rolls against any creature that doesn’t have all its HP.
+
+
+  **Heightened Smell.** The quipper’s Perception is 13 when perceiving by smell.
+
+
+  **Water Breathing.** The quipper can breathe only underwater.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 8
+  speed: 0 ft., swim 40 ft.
+  strength: -4
+  dexterity: 0
+  constitution: 0
+  intelligence: -5
+  wisdom: -2
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 8
+  stealth: 10
+  senses: darkvision 60 ft.
+  traits:
+  - name: Blood Frenzy
+    description: The quipper has advantage on melee attack rolls against any creature that doesn’t have all its HP.
+  - name: Heightened Smell
+    description: The quipper’s Perception is 13 when perceiving by smell.
+  - name: Water Breathing
+    description: The quipper can breathe only underwater.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) piercing damage.'

@@ -1,0 +1,27 @@
+id: inflict-wounds
+type: spell
+name: Inflict Wounds
+description: >-
+  Make a melee spell attack against a creature you can reach. On a hit, the target takes 3d10 necrotic damage.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 2nd circle or higher, the damage increases by 1d10 for each slot above 1st.
+properties:
+  level: 1
+  school: Necromancy
+  sources:
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false
+  use:
+    attack: melee
+    damage: 3d10
+    damageType: Necrotic
+    perSlot: 1d10

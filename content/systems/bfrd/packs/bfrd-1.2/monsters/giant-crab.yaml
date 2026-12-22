@@ -1,0 +1,79 @@
+id: giant-crab
+type: monster
+name: Giant Crab
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 15 (natural armor)  
+
+  **Hit Points** 13  
+
+  **Speed** 30 ft., swim 30 ft.  
+
+  **Perception** 9 **Stealth** 14  
+
+  **Vulnerable** bludgeoning  
+
+  **Resistant** slashing  
+
+  **Senses** keensense 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +0 | -5 | -1 | -4 |
+
+
+  **Amphibious.** The crab can breathe air and water.
+
+
+  **Actions**
+
+
+  **Pincer.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) bludgeoning damage, and the target is grappled (escape DC 12). The crab has two pincers, each of which can grapple only one target.
+
+
+  **Bonus Actions**
+
+
+  **Pincer Pinch.** One breathing creature grappled by the crab must succeed on a DC 12 STR save or be unable to speak or cast spells with verbal components and begin suffocating, as the crab squeezes the air from the target’s lungs. This effect lasts until the grapple ends.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 15
+  armorNote: natural armor
+  hitPoints: 13
+  speed: 30 ft., swim 30 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 0
+  intelligence: -5
+  wisdom: -1
+  charisma: -4
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 9
+  stealth: 14
+  skills: Stealth +4
+  senses: keensense 30 ft.
+  vulnerabilities:
+  - bludgeoning
+  resistances:
+  - slashing
+  traits:
+  - name: Amphibious
+    description: The crab can breathe air and water.
+  actions:
+  - name: Pincer
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) bludgeoning damage, and the target is grappled (escape DC 12). The crab has two pincers, each of which can grapple only one target.'
+  bonusActions:
+  - name: Pincer Pinch
+    description: One breathing creature grappled by the crab must succeed on a DC 12 STR save or be unable to speak or cast spells with verbal components and begin suffocating, as the crab squeezes the air from the target’s lungs. This effect lasts until the grapple ends.

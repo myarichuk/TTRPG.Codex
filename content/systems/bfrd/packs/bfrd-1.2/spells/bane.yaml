@@ -1,0 +1,29 @@
+id: bane
+type: spell
+name: Bane
+description: >-
+  Up to three creatures of your choice that you can see within range must succeed on a CHA save or become cursed.
+
+
+  When a cursed target makes an attack roll or a save before the spell ends, the target must roll a d4 and subtract the number rolled from the attack roll or save.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 2nd circle or higher, you can target one additional creature for each slot above 1st.
+properties:
+  level: 1
+  school: Enchantment
+  sources:
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: 30 feet
+  components:
+  - V
+  - S
+  - M
+  material: a drop of blood
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    save: cha

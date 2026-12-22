@@ -526,6 +526,11 @@ else
     /// server's Library for its system, and nothing of a campaign's (lore, notes, the table, its AI and art).</summary>
     [Parameter] public bool Vault { get; set; }
 
+    /// <summary>A list that may hold nothing and does (a fighter's cantrips) is not shown: there is nothing to do with it.</summary>
+    private bool HasRoom(ListRule list) => evaluation!.ListLimits.GetValueOrDefault(list.Key) != 0
+        || evaluation.ListPicks.GetValueOrDefault(list.Key) is { Count: > 0 }
+        || evaluation.ListMissing.GetValueOrDefault(list.Key) is { Count: > 0 };
+
     private string LibraryPath => Vault ? $"/library/{Uri.EscapeDataString(campaign?.SystemId ?? "")}" : $"/campaigns/{CampaignId}/library";
     private string SystemName => SystemCatalog.GetLocalizedDefinition(campaign?.SystemId ?? "")?.Name ?? campaign?.SystemId ?? "";
 
@@ -859,10 +864,10 @@ else
                     @if (Rules != null && Rules.Lists.Count > 0 && evaluation != null)
                     {
                         @* Narrowed to some lists (a step of the guided creation), it shows only those this character may pick from. *@
-                        var lists = widget.Keys.Count == 0 ? Rules.Lists : CharacterCreation.ListsOf(system!, widget, evaluation).ToList();
+                        var lists = widget.Keys.Count == 0 ? Rules.Lists.Where(HasRoom).ToList() : CharacterCreation.ListsOf(system!, widget, evaluation).ToList();
                         <section class="panel" aria-labelledby="picks-heading">
                             <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
-                            @if (lists.Count == 0)
+                            @if (lists.Count == 0 && widget.Keys.Count > 0)
                             {
                                 <p class="small-muted mb-0" data-testid="picks-none">@L["Actor.Guide.NoPicks"]</p>
                             }

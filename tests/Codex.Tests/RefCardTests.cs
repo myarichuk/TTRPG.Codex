@@ -41,4 +41,14 @@ public class RefCardTests
     [InlineData("Adventuring Gear", "gear")]
     [InlineData("Rings", "ring")]
     public void ItemKey_MapsCategoriesToGlyphs(string category, string expected) => Assert.Equal(expected, DomainIconMap.ItemKey(category));
+
+    [Fact]
+    public void AListWithACommaInAnItem_KeepsThatItemApart()
+    {
+        static string Line(params string[] items) => RefCard.Joined(new ContentEntry { Properties = new Dictionary<string, object> { ["resistances"] = items.Cast<object>().ToList() } }, "resistances");
+
+        Assert.Equal("acid, fire", Line("acid", "fire"));
+        Assert.Equal("acid, fire; piercing, and slashing from nonmagical attacks; charmed, prone", Line("acid", "fire", "piercing, and slashing from nonmagical attacks", "charmed", "prone"));
+        Assert.Equal("", Line());
+    }
 }

@@ -1,0 +1,103 @@
+id: magma-mephit
+type: monster
+name: Magma Mephit
+description: >-
+  *Small Elemental*
+
+
+  **Armor Class** 12 (natural armor)  
+
+  **Hit Points** 27  
+
+  **Speed** 30 ft., fly 30 ft.  
+
+  **Perception** 12 **Stealth** 12  
+
+  **Vulnerable** bludgeoning, cold  
+
+  **Immune** fire, poison | poisoned  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Ignan, Terran  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +0 | +0 | -2 | +0 | +1 |
+
+
+  **Death Burst.** When the mephit dies, it explodes in a burst of lava. Each creature within 5 feet of it must succeed on a DC 11 DEX save or be pushed up to 10 feet away from the mephit, knocked prone, and catch on fire. Until a creature takes an action to douse the fire, the creature on fire takes 3 (1d6) fire damage at the start of each of its turns.
+
+
+  **Elemental Nature.** The mephit doesn’t require air, food, drink, or sleep.
+
+
+  **False Appearance.** While the mephit remains motionless, it is indistinguishable from an ordinary mound of molten rock.
+
+
+  **Actions**
+
+
+  **Claws.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage plus 3 (1d6) fire damage.
+
+
+  **Lob Magma.** *Ranged Weapon Attack:* +2 to hit, range 20/60 ft., one target. *Hit:* 7 (2d6) fire damage.
+
+
+  **Pyroclastic Burst (Recharge 6).** The mephit exhales an explosive blast of lava in a 15-foot cone. Each creature in the area must make a DC 11 STR save. On a failure, a creature takes 7 (2d6) fire damage and is pushed up to 10 feet away from the mephit and knocked prone. On a success, a creature takes half the damage and isn’t pushed or knocked prone.
+
+
+  **Bonus Actions**
+
+
+  **Pyrotechnic Display (1/Day).** The mephit casts the *color spray* spell (spell save DC 11), requiring no material components and using CHA as the spellcasting ability.
+properties:
+  size: Small
+  creatureType: elemental
+  armorClass: 12
+  armorNote: natural armor
+  hitPoints: 27
+  speed: 30 ft., fly 30 ft.
+  strength: 2
+  dexterity: 0
+  constitution: 0
+  intelligence: -2
+  wisdom: 0
+  charisma: 1
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 12
+  skills: Perception +2, Stealth +2
+  senses: darkvision 60 ft.
+  languages: Ignan, Terran
+  vulnerabilities:
+  - bludgeoning
+  - cold
+  immunities:
+  - fire
+  - poison
+  - poisoned
+  traits:
+  - name: Death Burst
+    description: When the mephit dies, it explodes in a burst of lava. Each creature within 5 feet of it must succeed on a DC 11 DEX save or be pushed up to 10 feet away from the mephit, knocked prone, and catch on fire. Until a creature takes an action to douse the fire, the creature on fire takes 3 (1d6) fire damage at the start of each of its turns.
+  - name: Elemental Nature
+    description: The mephit doesn’t require air, food, drink, or sleep.
+  - name: False Appearance
+    description: While the mephit remains motionless, it is indistinguishable from an ordinary mound of molten rock.
+  actions:
+  - name: Claws
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage plus 3 (1d6) fire damage.'
+  - name: Lob Magma
+    description: '*Ranged Weapon Attack:* +2 to hit, range 20/60 ft., one target. *Hit:* 7 (2d6) fire damage.'
+  - name: Pyroclastic Burst (Recharge 6)
+    description: The mephit exhales an explosive blast of lava in a 15-foot cone. Each creature in the area must make a DC 11 STR save. On a failure, a creature takes 7 (2d6) fire damage and is pushed up to 10 feet away from the mephit and knocked prone. On a success, a creature takes half the damage and isn’t pushed or knocked prone.
+  bonusActions:
+  - name: Pyrotechnic Display (1/Day)
+    description: The mephit casts the *color spray* spell (spell save DC 11), requiring no material components and using CHA as the spellcasting ability.

@@ -1,0 +1,11 @@
+id: charge
+type: class-option
+name: Charge
+description: >-
+  *Action*
+
+
+  You designate one creature that you can see, and you move up to your speed in a straight line toward that creature. When you do so, any friendly creature within 15 feet of your starting position can use its reaction to also move up to its speed in a straight line toward that creature.
+properties:
+  class: vanguard
+  kind: Stratagem

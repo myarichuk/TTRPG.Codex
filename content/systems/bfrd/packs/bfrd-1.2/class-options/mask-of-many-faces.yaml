@@ -1,0 +1,16 @@
+id: mask-of-many-faces
+type: class-option
+name: Mask of Many Faces
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast the *disguise self* spell as often as you wish, without expending a spell slot.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - disguise-self
+    free: atWill

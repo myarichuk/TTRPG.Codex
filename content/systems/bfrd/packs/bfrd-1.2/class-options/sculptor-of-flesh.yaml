@@ -1,0 +1,20 @@
+id: sculptor-of-flesh
+type: class-option
+name: Sculptor of Flesh
+description: >-
+  *Prerequisite: 7th Level*
+
+
+  You can cast the *polymorph* spell without expending a spell slot or material components. You can’t do so again until you finish a long rest.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 7
+  adds:
+  - to: grantedSpells
+    entries:
+    - polymorph
+    free:
+      max: 1
+      recoversOn:
+      - Long Rest

@@ -1,0 +1,70 @@
+id: flying-snake
+type: monster
+name: Flying Snake
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 10  
+
+  **Speed** 30 ft., fly 60 ft., swim 30 ft.  
+
+  **Perception** 11 **Stealth** 13  
+
+  **Senses** keensense 10 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +1 | +0 | -4 | +1 | -3 |
+
+
+  **Flyby.** The snake doesn’t provoke opportunity attacks when it flies out of an enemy’s reach.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage, and the target must succeed on a DC 11 CON save or take 5 (2d4) poison damage.
+
+
+  **Reactions**
+
+
+  **Reflexive Escape.** When a creature the snake can see attacks it, the snake can move up to 5 feet. If this movement puts the snake out of reach of the attack, the attack misses.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 10
+  speed: 30 ft., fly 60 ft., swim 30 ft.
+  strength: -3
+  dexterity: 1
+  constitution: 0
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 13
+  skills: Stealth +3
+  senses: keensense 10 ft.
+  traits:
+  - name: Flyby
+    description: The snake doesn’t provoke opportunity attacks when it flies out of an enemy’s reach.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage, and the target must succeed on a DC 11 CON save or take 5 (2d4) poison damage.'
+  reactions:
+  - name: Reflexive Escape
+    description: When a creature the snake can see attacks it, the snake can move up to 5 feet. If this movement puts the snake out of reach of the attack, the attack misses.

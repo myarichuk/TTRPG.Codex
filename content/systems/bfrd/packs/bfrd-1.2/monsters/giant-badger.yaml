@@ -1,0 +1,79 @@
+id: giant-badger
+type: monster
+name: Giant Badger
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 15  
+
+  **Speed** 30 ft., burrow 15 ft.  
+
+  **Perception** 11 **Stealth** 10  
+
+  **Resistant** frightened  
+
+  **Senses** darkvision 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +0 | +2 | -4 | +1 | -3 |
+
+
+  **Grumpy.** When in combat, the badger attacks the creature that most recently dealt damage to it, provided that creature is within range or moving to it doesn’t cause the badger to provoke opportunity attacks. The badger otherwise attacks the nearest hostile creature.
+
+
+  **Heightened Smell.** The badger’s Perception is 16 when perceiving by smell.
+
+
+  **Actions**
+
+
+  **Multiattack.** The badger makes one Bite attack and one Claws attack.
+
+
+  **Bite.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 4 (1d6 + 1) piercing damage.
+
+
+  **Claws.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 15
+  speed: 30 ft., burrow 15 ft.
+  strength: 1
+  dexterity: 0
+  constitution: 2
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 10
+  senses: darkvision 30 ft.
+  resistances:
+  - frightened
+  traits:
+  - name: Grumpy
+    description: When in combat, the badger attacks the creature that most recently dealt damage to it, provided that creature is within range or moving to it doesn’t cause the badger to provoke opportunity attacks. The badger otherwise attacks the nearest hostile creature.
+  - name: Heightened Smell
+    description: The badger’s Perception is 16 when perceiving by smell.
+  actions:
+  - name: Multiattack
+    description: The badger makes one Bite attack and one Claws attack.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 4 (1d6 + 1) piercing damage.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.'

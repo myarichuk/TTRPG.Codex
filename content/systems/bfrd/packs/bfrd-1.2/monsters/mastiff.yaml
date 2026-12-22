@@ -1,0 +1,68 @@
+id: mastiff
+type: monster
+name: Mastiff
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 9  
+
+  **Speed** 40 ft.  
+
+  **Perception** 11 **Stealth** 12  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +2 | +1 | -4 | +1 | -2 |
+
+
+  **Heightened Hearing and Smell.** The mastiff’s Perception is 16 when perceiving by hearing or smell.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.
+
+
+  **Reactions**
+
+
+  **Protect Friend.** When a friendly Humanoid the mastiff can see is hit by an attack from a creature within 5 feet of the mastiff, the mastiff can make one Bite attack against that attacking creature.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 9
+  speed: 40 ft.
+  strength: 1
+  dexterity: 2
+  constitution: 1
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 12
+  traits:
+  - name: Heightened Hearing and Smell
+    description: The mastiff’s Perception is 16 when perceiving by hearing or smell.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 12 STR save or be knocked prone.'
+  reactions:
+  - name: Protect Friend
+    description: When a friendly Humanoid the mastiff can see is hit by an attack from a creature within 5 feet of the mastiff, the mastiff can make one Bite attack against that attacking creature.

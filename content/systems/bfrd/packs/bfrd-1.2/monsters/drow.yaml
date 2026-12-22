@@ -1,0 +1,105 @@
+id: drow
+type: monster
+name: Drow
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 15 (chain shirt)  
+
+  **Hit Points** 12  
+
+  **Speed** 30 ft.  
+
+  **Perception** 12 **Stealth** 14  
+
+  **Resistant** Fey Ancestry  
+
+  **Senses** darkvision 120 ft.  
+
+  **Languages** Elvish, Undercommon  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +2 | +0 | +0 | +0 | +1 |
+
+
+  **Fey Ancestry.** The drow is resistant to the charmed condition, and magic can’t put the drow to sleep.
+
+
+  **Sunlight Sensitivity.** While in sunlight, the drow has disadvantage on attack rolls, and its Perception is 7 when perceiving by sight.
+
+
+  **Actions**
+
+
+  **Shortsword.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Hand Crossbow.** *Ranged Weapon Attack:* +4 to hit, range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Poison Weapon.** The drow coats one weapon it is wearing or carrying in one of the following poisons. Each time the drow hits a creature with that weapon, the target must succeed on a DC 11 CON save or be poisoned for 1 minute and suffer the chosen poison’s effect while poisoned in this way. The poisoned creature can repeat the save at the end of each of its turns, ending the effect on itself on a success. The poison remains on the weapon until the start of the drow’s next turn.
+
+
+  - **Beetle’s Bite.** The target’s speed is halved while poisoned.
+
+  - **Dark Caress.** The target is blinded while poisoned.
+
+  - **Nightmare’s Kiss.** The target is frightened of the drow while poisoned.
+
+  - **Slumber’s Call.** The target falls unconscious while poisoned or until it takes damage or another creature uses an action to wake it.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 15
+  armorNote: chain shirt
+  hitPoints: 12
+  speed: 30 ft.
+  strength: 0
+  dexterity: 2
+  constitution: 0
+  intelligence: 0
+  wisdom: 0
+  charisma: 1
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 14
+  skills: Perception +2, Stealth +4
+  senses: darkvision 120 ft.
+  languages: Elvish, Undercommon
+  resistances:
+  - Fey Ancestry
+  traits:
+  - name: Fey Ancestry
+    description: The drow is resistant to the charmed condition, and magic can’t put the drow to sleep.
+  - name: Sunlight Sensitivity
+    description: While in sunlight, the drow has disadvantage on attack rolls, and its Perception is 7 when perceiving by sight.
+  actions:
+  - name: Shortsword
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.'
+  - name: Hand Crossbow
+    description: '*Ranged Weapon Attack:* +4 to hit, range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.'
+  bonusActions:
+  - name: Poison Weapon
+    description: >-
+      The drow coats one weapon it is wearing or carrying in one of the following poisons. Each time the drow hits a creature with that weapon, the target must succeed on a DC 11 CON save or be poisoned for 1 minute and suffer the chosen poison’s effect while poisoned in this way. The poisoned creature can repeat the save at the end of each of its turns, ending the effect on itself on a success. The poison remains on the weapon until the start of the drow’s next turn.
+
+
+      - **Beetle’s Bite.** The target’s speed is halved while poisoned.
+
+      - **Dark Caress.** The target is blinded while poisoned.
+
+      - **Nightmare’s Kiss.** The target is frightened of the drow while poisoned.
+
+      - **Slumber’s Call.** The target falls unconscious while poisoned or until it takes damage or another creature uses an action to wake it.

@@ -1,0 +1,85 @@
+id: magmin
+type: monster
+name: Magmin
+description: >-
+  *Small Elemental*
+
+
+  **Armor Class** 14 (natural armor)  
+
+  **Hit Points** 22  
+
+  **Speed** 30 ft., burrow 15 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Immune** fire  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Ignan  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +2 | +1 | -1 | +0 | +0 |
+
+
+  **Death Burst.** When the magmin dies, it collapses into a Tiny cinder cone. On initiative count 20 after the magmin dies, the cinder cone erupts in a burst of fire and lava. Each creature within 10 feet of the cone must make a DC 11 DEX save, taking 7 (2d6) fire damage on a failed save, or half as much damage on a successful one. Flammable objects that aren’t being worn or carried in that area are ignited.
+
+
+  **Hardened Magma.** While the magmin isn’t ablaze, it is resistant to piercing and slashing damage from nonmagical attacks, and it is vulnerable to thunder damage.
+
+
+  **Molten Body.** While the magmin is ablaze, each creature that hits it with a melee attack while within 5 feet of it takes 3 (1d6) fire damage.
+
+
+  **Actions**
+
+
+  **Burning Slam.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage plus 3 (1d6) fire damage.
+
+
+  **Bonus Actions**
+
+
+  **Ignited Illumination.** The magmin sets itself ablaze or extinguishes its flames. While ablaze, the magmin sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
+properties:
+  size: Small
+  creatureType: elemental
+  armorClass: 14
+  armorNote: natural armor
+  hitPoints: 22
+  speed: 30 ft., burrow 15 ft.
+  strength: -2
+  dexterity: 2
+  constitution: 1
+  intelligence: -1
+  wisdom: 0
+  charisma: 0
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 12
+  senses: darkvision 60 ft.
+  languages: Ignan
+  immunities:
+  - fire
+  traits:
+  - name: Death Burst
+    description: When the magmin dies, it collapses into a Tiny cinder cone. On initiative count 20 after the magmin dies, the cinder cone erupts in a burst of fire and lava. Each creature within 10 feet of the cone must make a DC 11 DEX save, taking 7 (2d6) fire damage on a failed save, or half as much damage on a successful one. Flammable objects that aren’t being worn or carried in that area are ignited.
+  - name: Hardened Magma
+    description: While the magmin isn’t ablaze, it is resistant to piercing and slashing damage from nonmagical attacks, and it is vulnerable to thunder damage.
+  - name: Molten Body
+    description: While the magmin is ablaze, each creature that hits it with a melee attack while within 5 feet of it takes 3 (1d6) fire damage.
+  actions:
+  - name: Burning Slam
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage plus 3 (1d6) fire damage.'
+  bonusActions:
+  - name: Ignited Illumination
+    description: The magmin sets itself ablaze or extinguishes its flames. While ablaze, the magmin sheds bright light in a 10-foot radius and dim light for an additional 10 feet.

@@ -1,0 +1,74 @@
+id: bat
+type: monster
+name: Bat
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 8  
+
+  **Speed** 5 ft., fly 30 ft.  
+
+  **Perception** 11 **Stealth** 13  
+
+  **Vulnerable** deafened  
+
+  **Resistant** blinded  
+
+  **Senses** keensense 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +1 | -1 | -4 | +1 | -3 |
+
+
+  **Echolocation.** The bat can’t use its keensense while deafened.
+
+
+  **Heightened Hearing.** The bat’s Perception is 16 when perceiving by hearing.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 8
+  speed: 5 ft., fly 30 ft.
+  strength: -4
+  dexterity: 1
+  constitution: -1
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 13
+  skills: Stealth +3
+  senses: keensense 60 ft.
+  vulnerabilities:
+  - deafened
+  resistances:
+  - blinded
+  traits:
+  - name: Echolocation
+    description: The bat can’t use its keensense while deafened.
+  - name: Heightened Hearing
+    description: The bat’s Perception is 16 when perceiving by hearing.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage.'

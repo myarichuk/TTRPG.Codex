@@ -1,0 +1,177 @@
+id: fiend
+type: subclass
+name: Fiend
+description: Your patron is a greater fiend who holds dominion over lesser demons or devils. Fiendish patrons are uncontestably bound to the forces of evil—though the warlocks they choose rarely are. These patrons often delight in granting power to mortals, even if those mortals openly strive against their destructive aims. Whether these tendencies are exercises in corruption or serve a more nefarious design, few can say.
+properties:
+  class: warlock
+  features:
+  - name: Dark One’s Blessing
+    level: 3
+    description: When you reduce a hostile creature to 0 HP or when a hostile creature within 30 feet of you is reduced to 0 HP, you gain temporary hit points equal to your PB + your warlock level. These hit points last until expended or until you complete a long rest.
+  - name: Fiend Pact Spells
+    level: 3
+    description: >-
+      You gain pact spells at the warlock levels listed in the **Fiend Pact Spells** table. See the Warlock Subclass class feature for how these spells work.
+
+
+      **Fiend Pact Spells**
+
+
+      | Warlock Level | Spells |
+
+      |---|---|
+
+      | 3rd | burning hands, command |
+
+      | 5th | scorching ray, suggestion |
+
+      | 9th | fireball, stinking cloud |
+
+      | 13th | blight, wall of fire |
+
+      | 17th | dominate, flame strike |
+    adds:
+    - to: grantedSpells
+      entries:
+      - burning-hands
+      - command
+      level: 3
+    - to: grantedSpells
+      entries:
+      - scorching-ray
+      - suggestion
+      level: 5
+    - to: grantedSpells
+      entries:
+      - fireball
+      - stinking-cloud
+      level: 9
+    - to: grantedSpells
+      entries:
+      - blight
+      - wall-of-fire
+      level: 13
+    - to: grantedSpells
+      entries:
+      - dominate
+      - flame-strike
+      level: 17
+  - name: Dark One’s Own Luck
+    level: 7
+    description: >-
+      You can call on your patron to alter fate in your favor. When you make an ability check or a save, you can use this feature to add 1d10 to your roll.
+
+
+      Once you use this feature, you can’t use it again until you finish a short or long rest.
+    uses:
+      key: dark-ones-own-luck
+      max: 1
+      recoversOn:
+      - Short Rest
+      - Long Rest
+  - name: Fiendish Resilience
+    level: 11
+    description: You can choose one damage type when you finish a short or long rest. You gain resistance to that damage type until you choose a different one with this feature.
+    choose:
+      id: fiendish-resilience
+      count: 1
+      changesOn:
+      - Short Rest
+      - Long Rest
+    options:
+    - name: Acid
+      description: You are resistant to acid damage.
+      adds:
+      - to: resistances
+        entries:
+        - acid
+    - name: Bludgeoning
+      description: You are resistant to bludgeoning damage.
+      adds:
+      - to: resistances
+        entries:
+        - bludgeoning
+    - name: Cold
+      description: You are resistant to cold damage.
+      adds:
+      - to: resistances
+        entries:
+        - cold
+    - name: Fire
+      description: You are resistant to fire damage.
+      adds:
+      - to: resistances
+        entries:
+        - fire
+    - name: Force
+      description: You are resistant to force damage.
+      adds:
+      - to: resistances
+        entries:
+        - force
+    - name: Lightning
+      description: You are resistant to lightning damage.
+      adds:
+      - to: resistances
+        entries:
+        - lightning
+    - name: Necrotic
+      description: You are resistant to necrotic damage.
+      adds:
+      - to: resistances
+        entries:
+        - necrotic
+    - name: Piercing
+      description: You are resistant to piercing damage.
+      adds:
+      - to: resistances
+        entries:
+        - piercing
+    - name: Poison
+      description: You are resistant to poison damage.
+      adds:
+      - to: resistances
+        entries:
+        - poison
+    - name: Psychic
+      description: You are resistant to psychic damage.
+      adds:
+      - to: resistances
+        entries:
+        - psychic
+    - name: Radiant
+      description: You are resistant to radiant damage.
+      adds:
+      - to: resistances
+        entries:
+        - radiant
+    - name: Slashing
+      description: You are resistant to slashing damage.
+      adds:
+      - to: resistances
+        entries:
+        - slashing
+    - name: Thunder
+      description: You are resistant to thunder damage.
+      adds:
+      - to: resistances
+        entries:
+        - thunder
+  - name: Hurl Through Hell
+    level: 15
+    description: >-
+      When you hit a creature with an attack, you can use this feature to instantly transport the target, causing it to disappear and hurtle through a nightmare landscape.
+
+
+      At the end of your next turn, the target returns to the space it previously occupied or to the nearest unoccupied space.
+
+
+      If the target is not a Fiend, it takes 10d10 psychic damage as it reels from its horrific experience.
+
+
+      Once you use this feature, you can’t use it again until you finish a long rest.
+    uses:
+      key: hurl-through-hell
+      max: 1
+      recoversOn:
+      - Long Rest

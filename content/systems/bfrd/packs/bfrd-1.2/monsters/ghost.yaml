@@ -79,6 +79,7 @@ properties:
   charisma: 4
   challengeRating: 4
   xp: 1100
+  proficiencyBonus: 2
   perception: 13
   stealth: 11
   skills: Stealth +1
@@ -89,9 +90,7 @@ properties:
   - fire
   - lightning
   - thunder
-  - bludgeoning
-  - piercing
-  - and slashing from nonmagical attacks
+  - bludgeoning, piercing, and slashing from nonmagical attacks
   immunities:
   - cold
   - necrotic

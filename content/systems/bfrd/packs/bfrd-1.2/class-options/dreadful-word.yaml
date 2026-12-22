@@ -1,0 +1,20 @@
+id: dreadful-word
+type: class-option
+name: Dreadful Word
+description: >-
+  *Prerequisite: 7th Level*
+
+
+  You can cast the *confusion* spell once without expending a spell slot or material components. You can’t do so again until you finish a long rest.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 7
+  adds:
+  - to: grantedSpells
+    entries:
+    - confusion
+    free:
+      max: 1
+      recoversOn:
+      - Long Rest

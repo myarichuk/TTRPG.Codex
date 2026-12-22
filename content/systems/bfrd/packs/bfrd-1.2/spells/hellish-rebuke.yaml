@@ -1,0 +1,26 @@
+id: hellish-rebuke
+type: spell
+name: Hellish Rebuke
+description: >-
+  You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a DEX save. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 2nd circle or higher, the damage increases by 1d10 for each slot above 1st.
+properties:
+  level: 1
+  school: Evocation
+  sources:
+  - Wyrd
+  ritual: false
+  castingTime: 1 reaction, when damaged by a creature within 60 feet of you that you can see
+  range: 60 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false
+  use:
+    save: dex
+    damage: 2d10
+    damageType: Fire
+    perSlot: 1d10

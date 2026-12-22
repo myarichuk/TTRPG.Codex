@@ -1,0 +1,28 @@
+id: prayer-of-healing
+type: spell
+name: Prayer of Healing
+description: >-
+  Up to six creatures of your choice that you can see within range each regain hit points equal to 2d8 + your spellcasting ability modifier. This spell has no effect on Constructs or Undead.
+
+
+  Once you cast this spell, you can’t do so again until you complete a long rest.
+
+
+  *At Higher Circles*. As you unlock higher circles, this ritual grows in potency. Once you have access to 3rd-circle spell slots or higher, the healing increases by 1d8 for each slot above 2nd.
+properties:
+  level: 2
+  school: Necromancy
+  sources:
+  - Divine
+  ritual: true
+  castingTime: 10 minutes
+  range: 30 feet
+  components:
+  - V
+  duration: Instantaneous
+  concentration: false
+  use:
+    damage: 2d8
+    heals: true
+    addAbility: true
+    perSlot: 1d8

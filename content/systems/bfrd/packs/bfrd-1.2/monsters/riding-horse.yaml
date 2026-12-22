@@ -1,0 +1,63 @@
+id: riding-horse
+type: monster
+name: Riding Horse
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 15  
+
+  **Speed** 60 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Vulnerable** frightened  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +0 | +1 | -4 | +0 | -2 |
+
+
+  **Easy Gait.** The horse’s steps are smooth and steady. A creature riding the horse has advantage on saves against exhaustion caused by a Forced March.
+
+
+  **Actions**
+
+
+  **Hooves.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) bludgeoning damage.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 15
+  speed: 60 ft.
+  strength: 3
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -2
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  vulnerabilities:
+  - frightened
+  traits:
+  - name: Easy Gait
+    description: The horse’s steps are smooth and steady. A creature riding the horse has advantage on saves against exhaustion caused by a Forced March.
+  actions:
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) bludgeoning damage.'

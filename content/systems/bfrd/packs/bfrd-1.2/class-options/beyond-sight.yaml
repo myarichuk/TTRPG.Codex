@@ -1,0 +1,11 @@
+id: beyond-sight
+type: class-option
+name: Beyond Sight
+description: >-
+  *Prerequisite: None*
+
+
+  You can see in dim light, darkness, and magical darkness as though it were bright light, to a range of 120 feet.
+properties:
+  class: warlock
+  kind: Eldritch Invocation

@@ -1,0 +1,96 @@
+id: werebear
+type: monster
+name: Werebear
+description: >-
+  *Medium Humanoid (Lycanthrope)*
+
+
+  **Armor Class** 10 in humanoid form, 11 (natural armor) in bear and hybrid form  
+
+  **Hit Points** 126  
+
+  **Speed** 30 ft. (40 ft., climb 30 ft. in bear or hybrid form)  
+
+  **Perception** 14 **Stealth** 10  
+
+  **Resistant** bludgeoning, piercing, and slashing damage from nonmagical attacks  
+
+  **Senses** —  
+
+  **Languages** Common (can’t speak in bear form)  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +5 | +0 | +3 | +0 | +4 | +1 |
+
+
+  **Heightened Smell.** The werebear’s Perception is 19 when perceiving by smell.
+
+
+  **Actions**
+
+
+  **Multiattack.** The werebear makes three Claw or Greataxe attacks. It can replace one attack with a Bite attack, provided it is in the appropriate form. If two Claw attacks hit one creature, the target is grappled (escape DC 15). The werebear can grapple only one creature at a time.
+
+
+  **Bite (Bear or Hybrid Form Only).** *Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 16 (2d10 + 5) piercing damage. If the target is a Humanoid, it must succeed on a DC 14 CON save or be cursed with the werebear lycanthropy curse (see Curse of Lycanthropy sidebar).
+
+
+  **Claw (Bear or Hybrid Form Only).** *Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 14 (2d8 + 5) slashing damage.
+
+
+  **Greataxe (Humanoid or Hybrid Form Only).** *Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 11 (1d12 + 5) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Change Shape.** The werebear transforms into a Medium or Large bear, a Large bear-humanoid hybrid, or back into its true form, which is Humanoid. Its statistics, other than its size, speed, and AC, are the same in each form. Any equipment it is wearing or carrying isn’t transformed. It reverts to its true form if it dies.
+
+
+  **Pin.** One creature grappled by the werebear is knocked prone, and it is restrained until the grapple ends.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Lycanthrope
+  armorClass: 10
+  armorNote: in humanoid form, 11 (natural armor) in bear and hybrid form
+  hitPoints: 126
+  speed: 30 ft. (40 ft., climb 30 ft. in bear or hybrid form)
+  strength: 5
+  dexterity: 0
+  constitution: 3
+  intelligence: 0
+  wisdom: 4
+  charisma: 1
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 14
+  stealth: 10
+  languages: Common (can’t speak in bear form)
+  resistances:
+  - bludgeoning, piercing, and slashing damage from nonmagical attacks
+  traits:
+  - name: Heightened Smell
+    description: The werebear’s Perception is 19 when perceiving by smell.
+  actions:
+  - name: Multiattack
+    description: The werebear makes three Claw or Greataxe attacks. It can replace one attack with a Bite attack, provided it is in the appropriate form. If two Claw attacks hit one creature, the target is grappled (escape DC 15). The werebear can grapple only one creature at a time.
+  - name: Bite (Bear or Hybrid Form Only)
+    description: '*Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 16 (2d10 + 5) piercing damage. If the target is a Humanoid, it must succeed on a DC 14 CON save or be cursed with the werebear lycanthropy curse (see Curse of Lycanthropy sidebar).'
+  - name: Claw (Bear or Hybrid Form Only)
+    description: '*Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 14 (2d8 + 5) slashing damage.'
+  - name: Greataxe (Humanoid or Hybrid Form Only)
+    description: '*Melee Weapon Attack:* +8 to hit, reach 5 ft., one target. *Hit:* 11 (1d12 + 5) slashing damage.'
+  bonusActions:
+  - name: Change Shape
+    description: The werebear transforms into a Medium or Large bear, a Large bear-humanoid hybrid, or back into its true form, which is Humanoid. Its statistics, other than its size, speed, and AC, are the same in each form. Any equipment it is wearing or carrying isn’t transformed. It reverts to its true form if it dies.
+  - name: Pin
+    description: One creature grappled by the werebear is knocked prone, and it is restrained until the grapple ends.

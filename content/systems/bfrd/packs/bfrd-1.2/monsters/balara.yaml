@@ -1,0 +1,107 @@
+id: balara
+type: monster
+name: Balara
+description: >-
+  *Large Undead*
+
+
+  **Armor Class** 17 (natural armor)  
+
+  **Hit Points** 114  
+
+  **Speed** 30 ft.  
+
+  **Perception** 14 **Stealth** 12  
+
+  **Resistant** necrotic  
+
+  **Immune** charmed, frightened | Undead Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** understands the languages of its creator but can’t speak  
+
+  **Challenge** 6 (2,300 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +2 | +2 | -2 | +2 | -1 |
+
+
+  **Terrifying Luminance.** When a creature that can see the balara’s glowing ribcage starts its turn within 30 feet of the balara, the balara can force it to make a DC 14 WIS save if the balara isn’t incapacitated and can see the creature. On a failure, the creature is frightened until the start of its next turn, as the visions, fear, and pain of the last moments of several animals flash through its mind. While frightened, the creature’s speed is reduced to 0, and it can’t use reactions. Unless surprised, a creature can avert its eyes to avoid the save at the start of its turn. If the creature does so, it can’t see the balara until the start of its next turn, when it can avert its eyes again. If the creature looks at the balara in the meantime, it must immediately make the save.
+
+
+  **Undead Nature.** The balara doesn’t require air, food, drink, or sleep.
+
+
+  **Undead Resilience.** The balara is immune to poison damage, to exhaustion, and to the poisoned condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The balara makes one Bite attack and two Claw attacks, or it makes three Necrotic Bolt attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 16 (3d8 + 3) piercing damage plus 4 (1d8) necrotic damage, and the target can’t regain HP until the start of the balara’s next turn.
+
+
+  **Claw.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (3d6 + 3) slashing damage.
+
+
+  **Necrotic Bolt.** *Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 15 (3d8 + 2) necrotic damage, and the target can’t regain HP until the start of the balara’s next turn.
+
+
+  **Reactions**
+
+
+  **Relentless Pursuit.** When a creature the balara can see moves away from it, the balara can move up to half its speed toward that creature. This movement doesn’t provoke opportunity attacks.
+properties:
+  size: Large
+  creatureType: undead
+  armorClass: 17
+  armorNote: natural armor
+  hitPoints: 114
+  speed: 30 ft.
+  strength: 3
+  dexterity: 2
+  constitution: 2
+  intelligence: -2
+  wisdom: 2
+  charisma: -1
+  challengeRating: 6
+  xp: 2300
+  proficiencyBonus: 3
+  perception: 14
+  stealth: 12
+  skills: Perception +4
+  senses: darkvision 60 ft.
+  languages: understands the languages of its creator but can’t speak
+  resistances:
+  - necrotic
+  immunities:
+  - charmed
+  - frightened
+  - Undead Resilience
+  traits:
+  - name: Terrifying Luminance
+    description: When a creature that can see the balara’s glowing ribcage starts its turn within 30 feet of the balara, the balara can force it to make a DC 14 WIS save if the balara isn’t incapacitated and can see the creature. On a failure, the creature is frightened until the start of its next turn, as the visions, fear, and pain of the last moments of several animals flash through its mind. While frightened, the creature’s speed is reduced to 0, and it can’t use reactions. Unless surprised, a creature can avert its eyes to avoid the save at the start of its turn. If the creature does so, it can’t see the balara until the start of its next turn, when it can avert its eyes again. If the creature looks at the balara in the meantime, it must immediately make the save.
+  - name: Undead Nature
+    description: The balara doesn’t require air, food, drink, or sleep.
+  - name: Undead Resilience
+    description: The balara is immune to poison damage, to exhaustion, and to the poisoned condition.
+  actions:
+  - name: Multiattack
+    description: The balara makes one Bite attack and two Claw attacks, or it makes three Necrotic Bolt attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 16 (3d8 + 3) piercing damage plus 4 (1d8) necrotic damage, and the target can’t regain HP until the start of the balara’s next turn.'
+  - name: Claw
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (3d6 + 3) slashing damage.'
+  - name: Necrotic Bolt
+    description: '*Ranged Spell Attack:* +5 to hit, range 60 ft., one target. *Hit:* 15 (3d8 + 2) necrotic damage, and the target can’t regain HP until the start of the balara’s next turn.'
+  reactions:
+  - name: Relentless Pursuit
+    description: When a creature the balara can see moves away from it, the balara can move up to half its speed toward that creature. This movement doesn’t provoke opportunity attacks.

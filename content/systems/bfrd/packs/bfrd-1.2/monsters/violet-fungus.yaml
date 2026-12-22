@@ -1,0 +1,93 @@
+id: violet-fungus
+type: monster
+name: Violet Fungus
+description: >-
+  *Medium Plant*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 14  
+
+  **Speed** 15 ft.  
+
+  **Perception** 6 **Stealth** 5  
+
+  **Resistant** necrotic | Plant Resilience  
+
+  **Immune** blinded, deafened, frightened  
+
+  **Senses** keensense 30 ft. (blind beyond this radius)  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +0 | +0 | -5 | -4 | -5 |
+
+
+  **False Appearance.** While the violet fungus remains
+
+
+  motionless, it is indistinguishable from an ordinary fungus.
+
+
+  **Plant Resilience.** The violet fungus is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+
+
+  **Actions**
+
+
+  **Rotting Touch.** *Melee Weapon Attack:* +2 to hit, reach 10 ft., one creature. *Hit:* 5 (2d4) necrotic damage.
+
+
+  **Bonus Actions**
+
+
+  **Necrotic Spores (8 HP or Fewer).** The violet fungus sends out a burst of necrotic-laced spores, rapidly rotting nearby flesh. Each creature within 10 feet of the violet fungus that isn’t a Construct must make a DC 10 CON save, taking 5 (2d4) necrotic damage on a failed save, or half as much damage on a successful one.
+properties:
+  size: Medium
+  creatureType: plant
+  armorClass: 10
+  hitPoints: 14
+  speed: 15 ft.
+  strength: -4
+  dexterity: 0
+  constitution: 0
+  intelligence: -5
+  wisdom: -4
+  charisma: -5
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 6
+  stealth: 5
+  skills: Stealth -5
+  senses: keensense 30 ft. (blind beyond this radius)
+  resistances:
+  - necrotic
+  - Plant Resilience
+  immunities:
+  - blinded
+  - deafened
+  - frightened
+  traits:
+  - name: False Appearance
+    description: >-
+      While the violet fungus remains
+
+
+      motionless, it is indistinguishable from an ordinary fungus.
+  - name: Plant Resilience
+    description: The violet fungus is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+  actions:
+  - name: Rotting Touch
+    description: '*Melee Weapon Attack:* +2 to hit, reach 10 ft., one creature. *Hit:* 5 (2d4) necrotic damage.'
+  bonusActions:
+  - name: Necrotic Spores (8 HP or Fewer)
+    description: The violet fungus sends out a burst of necrotic-laced spores, rapidly rotting nearby flesh. Each creature within 10 feet of the violet fungus that isn’t a Construct must make a DC 10 CON save, taking 5 (2d4) necrotic damage on a failed save, or half as much damage on a successful one.

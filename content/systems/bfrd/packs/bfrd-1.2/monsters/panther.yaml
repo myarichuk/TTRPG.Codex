@@ -1,0 +1,80 @@
+id: panther
+type: monster
+name: Panther
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 15  
+
+  **Speed** 50 ft., climb 40 ft.  
+
+  **Perception** 14 **Stealth** 16  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +0 | -4 | +2 | -2 |
+
+
+  **Heightened Smell.** The panther’s Perception is 19 when perceiving by smell.
+
+
+  **Pounce.** If the panther moves at least 20 feet straight toward a creature and then hits it with a Claw attack on the same turn, that target must succeed on a DC 12 STR save or be knocked prone. If the target is prone, the panther can make one Bite attack against it as a bonus action.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Claw.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Stealthy Hunter.** The panther takes the Hide action.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 15
+  speed: 50 ft., climb 40 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 0
+  intelligence: -4
+  wisdom: 2
+  charisma: -2
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 14
+  stealth: 16
+  skills: Perception +4, Stealth +6
+  senses: darkvision 60 ft.
+  traits:
+  - name: Heightened Smell
+    description: The panther’s Perception is 19 when perceiving by smell.
+  - name: Pounce
+    description: If the panther moves at least 20 feet straight toward a creature and then hits it with a Claw attack on the same turn, that target must succeed on a DC 12 STR save or be knocked prone. If the target is prone, the panther can make one Bite attack against it as a bonus action.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage.'
+  - name: Claw
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage.'
+  bonusActions:
+  - name: Stealthy Hunter
+    description: The panther takes the Hide action.

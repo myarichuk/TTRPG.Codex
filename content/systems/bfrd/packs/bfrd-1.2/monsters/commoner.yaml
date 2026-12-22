@@ -1,0 +1,66 @@
+id: commoner
+type: monster
+name: Commoner
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 8  
+
+  **Speed** 30 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Senses** —  
+
+  **Languages** any one language (usually Common)  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +0 | +0 | +0 | +0 | +0 |
+
+
+  **Actions**
+
+
+  **Club.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.
+
+
+  **Sling.** *Ranged Weapon Attack:* +2 to hit, range 30/120 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.
+
+
+  **Angry Mob (1/Day).** The commoner moves up to half its speed toward a creature it can see. Each friendly commoner within 30 feet of the commoner can use its reaction to join the angry mob and move up to half its speed toward the same target. This movement doesn’t provoke opportunity attacks. If the initiating commoner is within 5 feet of the target, the target must make a DC 10 DEX save, taking 2 (1d4) bludgeoning damage on a failed save, or half as much damage on a successful one. For each commoner after the first that participated in the angry mob and that is within 10 feet of the target, the damage increases by 1 as stones, clubs, sticks, and similar “weapons” fly at the target from all angles. Afterwards, each commoner after the first that participated in the mob can’t use Angry Mob until it finishes a short or long rest.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 10
+  hitPoints: 8
+  speed: 30 ft.
+  strength: 0
+  dexterity: 0
+  constitution: 0
+  intelligence: 0
+  wisdom: 0
+  charisma: 0
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  languages: any one language (usually Common)
+  actions:
+  - name: Club
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.'
+  - name: Sling
+    description: '*Ranged Weapon Attack:* +2 to hit, range 30/120 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.'
+  - name: Angry Mob (1/Day)
+    description: The commoner moves up to half its speed toward a creature it can see. Each friendly commoner within 30 feet of the commoner can use its reaction to join the angry mob and move up to half its speed toward the same target. This movement doesn’t provoke opportunity attacks. If the initiating commoner is within 5 feet of the target, the target must make a DC 10 DEX save, taking 2 (1d4) bludgeoning damage on a failed save, or half as much damage on a successful one. For each commoner after the first that participated in the angry mob and that is within 10 feet of the target, the damage increases by 1 as stones, clubs, sticks, and similar “weapons” fly at the target from all angles. Afterwards, each commoner after the first that participated in the mob can’t use Angry Mob until it finishes a short or long rest.

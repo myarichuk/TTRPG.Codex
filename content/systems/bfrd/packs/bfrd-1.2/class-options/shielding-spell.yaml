@@ -1,0 +1,10 @@
+id: shielding-spell
+type: class-option
+name: Shielding Spell
+description: When you cast a spell, you can spend 2 sorcery points to gain a number of temporary hit points equal to 3 × the spell’s circle. These temporary hit points last for 1 hour.
+properties:
+  class: sorcerer
+  kind: Metamagic
+  spends:
+    key: sorcery-points
+    amount: 2

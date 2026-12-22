@@ -1,0 +1,126 @@
+id: twilight-soul
+type: subclass
+name: Twilight Soul
+description: Witches aligned with the coven of the Twilight Soul are the ultimate emissaries to the spirit realms, often compelled to serve as guardians and diplomats in matters where the physical and mystical worlds collide. Such witches are typically drawn to the Wyrd forces early in life through accident, magical circumstance, or tragedy that leaves an indelible stain upon their mortal spirit. Their craft is simply a realization of this natural affinity, learning to communicate and align with the spirits already drawn to their supernatural magnetism.
+properties:
+  class: witch
+  features:
+  - name: Obscuring Hex
+    level: 3
+    description: When you first use your Hex feature to give a creature a Hex die, you become invisible to that creature for up to 1 minute. Whenever you deal damage to it, attack it, or cast a spell targeting the creature, it can attempt a WIS save against your spell save DC. On a success, you are no longer invisible to it.
+  - name: Spirit Sentinel
+    level: 3
+    description: >-
+      You request the aid of a spirit that can assume a physical form. Over the course of 10 minutes, you can conduct a special ritual to give this spirit physical form. At the end of the ritual, the spirit appears in an unoccupied space within 10 feet of you. It assumes the appearance and overall characteristics of a Tiny Beast (most commonly a bat, raven, or cat), but its exact features and personality are up to you. While the spirit resembles an animal, it is not a true creature. It doesn’t have its own statistics, and it can’t act in any way beyond what is described here. The spirit can’t be targeted by attacks, spells, or effects.
+
+
+      As an action while the spirit is active, you can cause it to disappear or reappear in an unoccupied space within 10 feet of you. When the spirit disappears, it takes refuge within you until you command it to appear again.
+
+
+      The spirit is destroyed if you die or if you move more than 100 feet away from it. If a spirit is destroyed, you must repeat the 10-minute ritual to give it physical form once again.
+
+
+      **Casting.** When you cast a spell, you can choose to cast it from your current space or as if you were in the same space as the spirit. If another creature is in the spirit’s space and the spell requires you to not be in the same space as a creature, you can choose one unoccupied space within 5 feet of the spirit instead. Similarly, if you cast a spell that requires you to see your target, you can target a creature the spirit can see, even if you can’t see that target.
+
+
+      **Communication**. You can telepathically communicate with the spirit. The spirit can’t speak, but it understands all languages you do. The spirit can’t write, but it can read all languages you can read.
+
+
+      **Movement**. The spirit has a flying speed equal to your walking speed and can hover. It can move through creatures and objects as if they were difficult terrain, but it must always end its movement in an unoccupied space. If it would end its normal movement on your turn inside an object or creature, the spirit disappears and takes refuge within you until you command it to appear again.
+
+
+      **Physicality**. While it appears to have a physical form, the spirit doesn’t occupy its space, and creatures and objects can pass through it and occupy its space.
+
+
+      Senses. The spirit has darkvision out to a range of 60 feet, and it can telepathically convey what it sees or senses to you. While the spirit is active, you can’t be surprised, and you have advantage on Perception checks.
+
+
+      **Controlling the Spirit**. On your turn, you can command the spirit to perform one of the following tasks (no action required). As a bonus action, you can have the spirit perform a second task (either the same task or a new one) on your turn:
+
+
+      - **Become Invisible**. The spirit becomes invisible. This invisibility lasts until you command it to use Hinder or until you cast a spell through the spirit.
+
+      - **Hinder**. The spirit invokes a minor curse on one hostile creature within 5 feet of it. That creature has disadvantage on the next attack roll or ability check it makes before the end of its next turn.
+
+      - **Move**. You command the spirit to move up to its speed to an unoccupied space of your choice.
+  - name: Twilight Soul Coven Spells
+    level: 3
+    description: >-
+      You gain coven spells at the witch levels listed in the **Twilight Soul Coven Spells** table. See the Witch Subclass class feature for how these spells work.
+
+
+      **Twilight Soul Coven Spells**
+
+
+      | Witch Level | Spells |
+
+      |---|---|
+
+      | 3rd | detect evil and good, misty step, protection from evil and good, spirit ward* |
+
+      | 5th | blink, spirit guardians |
+
+      | 7th | banishment, spirit rend* |
+
+      | 9th | dispel evil and good, spirit double* |
+    adds:
+    - to: grantedSpells
+      entries:
+      - detect-evil-and-good
+      - misty-step
+      - protection-from-evil-and-good
+      level: 3
+    - to: grantedSpells
+      entries:
+      - blink
+      - spirit-guardians
+      level: 5
+    - to: grantedSpells
+      entries:
+      - banishment
+      level: 7
+    - to: grantedSpells
+      entries:
+      - dispel-evil-and-good
+      level: 9
+  - name: Ephemeral Shroud
+    level: 7
+    description: >-
+      As a reaction when you would be hit by an attack that targets only you, you can teleport up to 60 feet to an unoccupied space you can see. The triggering attack misses.
+
+
+      You can use this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+    uses:
+      key: ephemeral-shroud
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: Welcomed Spirits
+    level: 11
+    description: >-
+      You have cultivated deep bonds with all manner of spirits, and you can call upon this network to aid you—if you pay the price. You can perform a ceremony over the course of 10 minutes, at the end of which you can expend one or more Hit Dice to mimic the effects of one of the following spells without expending a spell slot or material components: *augury* (1 Hit Die), *commune with nature* (3 Hit Dice), or *speak with dead* (2 Hit Dice).
+
+
+      You can use these spells to speak with spirits specifically bound to your ancestors, your current geographical location, or creatures physically close to you, ignoring any range and target requirements of the spell. There is no guarantee the spirit you wish to speak to will be the spirit available to answer your call, but the ritual always summons the closest available match.
+
+
+      After you use this feature to replicate a spell, this feature can’t be used to replicate that same spell again until you finish a long rest.
+  - name: Soul Sanctum
+    level: 15
+    description: >-
+      As an action, you can call nearby spirits to manifest and lend you their power for 1 minute. While the spirits are lending you their power, you gain the following benefits:
+
+
+      - Each hostile creature that starts its turn within 10 feet of you or your Spirit Sentinel takes force damage equal to twice your PB.
+
+      - Hostile creatures have disadvantage on attack rolls against you.
+
+      - Hostile creatures within 10 feet of either you or the spirit from your Spirit Sentinel feature have disadvantage on saves against your spells.
+
+
+      Once you use this feature, you can’t use it again until you finish a long rest.
+    uses:
+      key: soul-sanctum
+      max: 1
+      recoversOn:
+      - Long Rest

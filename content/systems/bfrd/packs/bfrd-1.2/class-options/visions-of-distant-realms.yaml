@@ -1,0 +1,17 @@
+id: visions-of-distant-realms
+type: class-option
+name: Visions of Distant Realms
+description: >-
+  *Prerequisite: 15th Level*
+
+
+  You can cast the *arcane eye* spell as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 15
+  adds:
+  - to: grantedSpells
+    entries:
+    - arcane-eye
+    free: atWill

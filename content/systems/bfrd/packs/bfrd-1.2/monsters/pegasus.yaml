@@ -1,0 +1,99 @@
+id: pegasus
+type: monster
+name: Pegasus
+description: >-
+  *Large Celestial (Animal)*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 57  
+
+  **Speed** 60 ft., fly 90 ft.  
+
+  **Perception** 12 **Stealth** 12  
+
+  **Resistant** Celestial Resilience  
+
+  **Immune** charmed  
+
+  **Senses** —  
+
+  **Languages** understands Celestial, Common, Elvish, and Sylvan but can’t speak  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +2 | +3 | +0 | +2 | +1 |
+
+
+  **Celestial Resilience.** The pegasus is resistant to radiant damage.
+
+
+  **Diving Pounce.** If the pegasus is flying and moves at least 20 feet straight toward a creature and then hits it with a Hooves attack on the same turn, that target must succeed on a DC 14 STR save or be knocked prone. If the target is prone, the pegasus can make one Hooves attack against it as a bonus action.
+
+
+  **Magic Resistance.** The pegasus has advantage on saves against spells and other magical effects.
+
+
+  **Magic Weapons.** The pegasus’s weapon attacks are magical.
+
+
+  **Actions**
+
+
+  **Multiattack.** The pegasus makes two Hooves attacks.
+
+
+  **Hooves.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) bludgeoning damage.
+
+
+  **Reactions**
+
+
+  **Catch Rider.** If the pegasus’s rider fails a check or save to remain in the saddle or is subjected to an effect that would dismount it, the pegasus can shift to catch the falling rider, preventing the rider from being dismounted.
+properties:
+  size: Large
+  creatureType: celestial
+  creatureTags:
+  - Animal
+  armorClass: 12
+  hitPoints: 57
+  speed: 60 ft., fly 90 ft.
+  strength: 4
+  dexterity: 2
+  constitution: 3
+  intelligence: 0
+  wisdom: 2
+  charisma: 1
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 12
+  languages: understands Celestial, Common, Elvish, and Sylvan but can’t speak
+  resistances:
+  - Celestial Resilience
+  immunities:
+  - charmed
+  traits:
+  - name: Celestial Resilience
+    description: The pegasus is resistant to radiant damage.
+  - name: Diving Pounce
+    description: If the pegasus is flying and moves at least 20 feet straight toward a creature and then hits it with a Hooves attack on the same turn, that target must succeed on a DC 14 STR save or be knocked prone. If the target is prone, the pegasus can make one Hooves attack against it as a bonus action.
+  - name: Magic Resistance
+    description: The pegasus has advantage on saves against spells and other magical effects.
+  - name: Magic Weapons
+    description: The pegasus’s weapon attacks are magical.
+  actions:
+  - name: Multiattack
+    description: The pegasus makes two Hooves attacks.
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) bludgeoning damage.'
+  reactions:
+  - name: Catch Rider
+    description: If the pegasus’s rider fails a check or save to remain in the saddle or is subjected to an effect that would dismount it, the pegasus can shift to catch the falling rider, preventing the rider from being dismounted.

@@ -1,0 +1,90 @@
+id: awakened-tree
+type: monster
+name: Awakened Tree
+description: >-
+  *Huge Plant*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 60  
+
+  **Speed** 20 ft.  
+
+  **Perception** 10 **Stealth** 8  
+
+  **Vulnerable** fire  
+
+  **Resistant** bludgeoning, piercing | Plant Resilience  
+
+  **Senses** —  
+
+  **Languages** one language known by its creator  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | -2 | +2 | +0 | +0 | -2 |
+
+
+  **False Appearance.** While the tree remains motionless, it is indistinguishable from a normal tree.
+
+
+  **Plant Resilience.** The tree is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+
+
+  **Actions**
+
+
+  **Slam.** *Melee Weapon Attack:* +6 to hit, reach 10 ft., one target. *Hit:* 22 (4d8 + 4) bludgeoning damage.
+
+
+  **Broken Branch.** *Ranged Weapon Attack:* +6 to hit, range 20/60 ft., one target. *Hit:* 18 (4d6 + 4) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Entangling Roots.** One creature on the ground the tree can see within 10 feet of it must succeed on a DC 14 STR save or be restrained by roots until the end of its next turn.
+properties:
+  size: Huge
+  creatureType: plant
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 60
+  speed: 20 ft.
+  strength: 4
+  dexterity: -2
+  constitution: 2
+  intelligence: 0
+  wisdom: 0
+  charisma: -2
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 8
+  languages: one language known by its creator
+  vulnerabilities:
+  - fire
+  resistances:
+  - bludgeoning
+  - piercing
+  - Plant Resilience
+  traits:
+  - name: False Appearance
+    description: While the tree remains motionless, it is indistinguishable from a normal tree.
+  - name: Plant Resilience
+    description: The tree is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+  actions:
+  - name: Slam
+    description: '*Melee Weapon Attack:* +6 to hit, reach 10 ft., one target. *Hit:* 22 (4d8 + 4) bludgeoning damage.'
+  - name: Broken Branch
+    description: '*Ranged Weapon Attack:* +6 to hit, range 20/60 ft., one target. *Hit:* 18 (4d6 + 4) piercing damage.'
+  bonusActions:
+  - name: Entangling Roots
+    description: One creature on the ground the tree can see within 10 feet of it must succeed on a DC 14 STR save or be restrained by roots until the end of its next turn.

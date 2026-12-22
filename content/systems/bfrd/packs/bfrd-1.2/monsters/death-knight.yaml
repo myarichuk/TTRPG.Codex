@@ -1,0 +1,134 @@
+id: death-knight
+type: monster
+name: Death Knight
+description: >-
+  *Medium Undead*
+
+
+  **Armor Class** 18 (plate)  
+
+  **Hit Points** 140  
+
+  **Speed** 30 ft.  
+
+  **Perception** 15 **Stealth** 5 (10 without armor)  
+
+  **Vulnerable** radiant  
+
+  **Immune** necrotic | frightened | Undead Resilience  
+
+  **Senses** darkvision 90 ft.  
+
+  **Languages** the languages it knew in life  
+
+  **Challenge** 8 (3,900 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +0 | +3 | +1 | +5 | +4 |
+
+
+  **Disgraced Rejuvenation.** Unless redeemed, a destroyed death knight returns in 1d4 days, regaining all its HP and becoming active again within 10 feet of where it died.
+
+
+  **Magic Resistance.** The death knight has advantage on saves against spells and other magical effects.
+
+
+  **Undead Nature.** The death knight doesn’t require air, food, drink, or sleep.
+
+
+  **Undead Resilience.** The death knight is immune to poison damage, to exhaustion, and to the poisoned condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The death knight makes three Greatsword or Necrotic Bolt attacks.
+
+
+  **Greatsword.** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) slashing damage and 7 (2d6) necrotic damage.
+
+
+  **Necrotic Bolt.** *Ranged Spell Attack:* +7 to hit, range 60 ft., one target. *Hit:* 18 (4d6 + 4) necrotic damage.
+
+
+  **Bonus Actions**
+
+
+  **Champion’s Challenge.** The death knight challenges one creature it can see within 30 feet of it. The target must succeed on a DC 15 CHA save or have disadvantage on attack rolls against creatures that aren’t the knight until the end of its next turn.
+
+
+  **Reactions**
+
+
+  **Parry.** The death knight adds 3 to its AC against one melee attack that would hit it. To do so, the death knight must see the attacker and be wielding a melee weapon.
+
+
+  **Soul Drain.** When the death knight reduces a Humanoid to 0 HP, it can absorb the creature’s soul. The target must succeed on a DC 15 WIS save or immediately die, its soul becoming trapped in the death knight’s sword. The death knight has advantage on attack rolls for 1 minute after absorbing a soul.
+
+
+  The creature can’t be restored to life until the death knight
+
+
+  is permanently destroyed.
+properties:
+  size: Medium
+  creatureType: undead
+  armorClass: 18
+  armorNote: plate
+  hitPoints: 140
+  speed: 30 ft.
+  strength: 4
+  dexterity: 0
+  constitution: 3
+  intelligence: 1
+  wisdom: 5
+  charisma: 4
+  challengeRating: 8
+  xp: 3900
+  proficiencyBonus: 3
+  perception: 15
+  stealth: 5
+  skills: Stealth -5
+  senses: darkvision 90 ft.
+  languages: the languages it knew in life
+  vulnerabilities:
+  - radiant
+  immunities:
+  - necrotic
+  - frightened
+  - Undead Resilience
+  traits:
+  - name: Disgraced Rejuvenation
+    description: Unless redeemed, a destroyed death knight returns in 1d4 days, regaining all its HP and becoming active again within 10 feet of where it died.
+  - name: Magic Resistance
+    description: The death knight has advantage on saves against spells and other magical effects.
+  - name: Undead Nature
+    description: The death knight doesn’t require air, food, drink, or sleep.
+  - name: Undead Resilience
+    description: The death knight is immune to poison damage, to exhaustion, and to the poisoned condition.
+  actions:
+  - name: Multiattack
+    description: The death knight makes three Greatsword or Necrotic Bolt attacks.
+  - name: Greatsword
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) slashing damage and 7 (2d6) necrotic damage.'
+  - name: Necrotic Bolt
+    description: '*Ranged Spell Attack:* +7 to hit, range 60 ft., one target. *Hit:* 18 (4d6 + 4) necrotic damage.'
+  bonusActions:
+  - name: Champion’s Challenge
+    description: The death knight challenges one creature it can see within 30 feet of it. The target must succeed on a DC 15 CHA save or have disadvantage on attack rolls against creatures that aren’t the knight until the end of its next turn.
+  reactions:
+  - name: Parry
+    description: The death knight adds 3 to its AC against one melee attack that would hit it. To do so, the death knight must see the attacker and be wielding a melee weapon.
+  - name: Soul Drain
+    description: >-
+      When the death knight reduces a Humanoid to 0 HP, it can absorb the creature’s soul. The target must succeed on a DC 15 WIS save or immediately die, its soul becoming trapped in the death knight’s sword. The death knight has advantage on attack rolls for 1 minute after absorbing a soul.
+
+
+      The creature can’t be restored to life until the death knight
+
+
+      is permanently destroyed.

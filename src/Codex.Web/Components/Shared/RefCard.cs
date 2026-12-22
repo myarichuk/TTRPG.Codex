@@ -33,6 +33,13 @@ public static class RefCard
             ? items.OfType<IConvertible>().Select(o => o.ToString() ?? string.Empty).Where(s => s.Length > 0).ToList()
             : new List<string>();
 
+    /// <summary>The list as a line: "acid, fire; bludgeoning, piercing, and slashing from nonmagical attacks". An item with a comma in it stands between semicolons.</summary>
+    public static string Joined(ContentEntry entry, string key)
+    {
+        var items = List(entry, key);
+        return string.Concat(items.Select((item, i) => i == 0 ? item : (item.Contains(',') || items[i - 1].Contains(',') ? "; " : ", ") + item));
+    }
+
     public static List<Dictionary<string, object>> Rows(ContentEntry entry, string key) =>
         entry.Properties.TryGetValue(key, out var v) && v is IEnumerable<object> items
             ? items.OfType<IDictionary<string, object>>().Select(r => new Dictionary<string, object>(r)).ToList()

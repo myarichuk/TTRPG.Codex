@@ -26,7 +26,7 @@ public sealed record TextLine(int Page, int Column, double Y, double Indent, Lis
 
     public bool Is(string font, double size) => Font.EndsWith(font, StringComparison.Ordinal) && HasSize(size);
 
-    public bool IsTableHeader => Is("SegoeUI-Bold", 7.4);
+    public bool IsTableHeader => Is("SegoeUI-Bold", 7.4) || Is("SegoeUI-Bold", 8) || Is("Verdana-Bold", 8);
 
     public bool IsTable => BfrdText.IsTableFont(Font, Words[0].Size);
 
@@ -47,9 +47,10 @@ public sealed class BfrdText(PdfDocument document)
 {
     private const double FooterTop = 40;
     private const double PageMiddle = 400;
+    private const double SidebarSize = 8.4;
 
     /// <summary>The wide tables whose columns happen to end where the page's do, so that no row shows how wide they are.</summary>
-    private static readonly string[] GapAtTheGutter = ["ANIMATED OBJECT STATISTICS", "DESTINATION ACCURACY"];
+    private static readonly string[] GapAtTheGutter = ["ANIMATED OBJECT STATISTICS", "DESTINATION ACCURACY", "DRAGON ANCESTOR DAMAGE TYPE AND SPELLS DRACONIC ORIGIN SPELLS BY SORCERER LEVEL"];
 
     /// <summary>Letters further apart than this share of the font size have a space between them, where the document has none.</summary>
     private const double SpaceShare = 0.18;
@@ -70,6 +71,13 @@ public sealed class BfrdText(PdfDocument document)
     /// <summary>The lines of the pages in reading order, without the footers.</summary>
     public List<TextLine> Lines(int from, int to) => Enumerable.Range(from, to - from + 1).SelectMany(Page).ToList();
 
+    /// <summary>The lines of the pages set in three columns, which are the spell lists.</summary>
+    public List<TextLine> ListLines(int from, int to) => Enumerable.Range(from, to - from + 1).SelectMany(page =>
+    {
+        var left = Columns(page).Left;
+        return Letters(page).GroupBy(l => (int)((l.StartBaseLine.X - left + 6) / 166)).OrderBy(c => c.Key).SelectMany(c => Lines(c, page, c.Key, left + (166 * c.Key)));
+    }).ToList();
+
     private List<TextLine> Page(int number)
     {
         if (pages.TryGetValue(number, out var known)) return known;
@@ -78,9 +86,27 @@ public sealed class BfrdText(PdfDocument document)
         var gutter = right - 6;
 
         // A table as wide as the page stands under both columns, and belongs to the text that ends the second one; or above them, and goes on with the page before.
-        var wide = Tables(number).Where(t => GapAtTheGutter.Contains(t[0].Text) || t.Any(l => l.Words.Any(w => w.Left < gutter && w.Right > right))).SelectMany(t => t).ToList();
-        var columns = Letters(number).Where(l => !(IsTableFont(l) && wide.Any(w => Math.Abs(w.Y - l.StartBaseLine.Y) < 2))).ToLookup(l => l.StartBaseLine.X >= gutter);
-        return pages[number] = [.. wide.Where(l => l.Y > PageMiddle), .. Lines(columns[false], number, 0, left), .. Lines(columns[true], number, 1, right), .. wide.Where(l => l.Y <= PageMiddle).Select(l => l with { Column = 1 })];
+        // The progression table of a class stands wherever it fits, often before the class's title, so it is only read by name: see Progression.
+        var tables = Tables(number).ToLookup(IsProgression);
+        var wide = tables[false].Where(t => GapAtTheGutter.Contains(t[0].Text) || t.Any(l => l.Words.Any(w => w.Left < gutter && w.Right > right))).SelectMany(t => t).ToList();
+        var taken = wide.Concat(tables[true].SelectMany(t => t)).ToList();
+        var letters = Letters(number);
+        var columns = letters.Where(l => !(IsTableFont(l) && taken.Any(w => Math.Abs(w.Y - l.StartBaseLine.Y) < 2))).ToList();
+        if (OtherProgression(letters, number) is { } other) columns = columns.Except(other).ToList();
+
+        var sides = columns.ToLookup(l => l.StartBaseLine.X >= gutter);
+        return pages[number] = [.. wide.Where(l => l.Y > PageMiddle), .. Prose(Lines(sides[false], number, 0, left)), .. Prose(Lines(sides[true], number, 1, right)), .. wide.Where(l => l.Y <= PageMiddle).Select(l => l with { Column = 1 })];
+    }
+
+    /// <summary>Rows without a header above them are no table: part of a sidebar is set in the font of tables.</summary>
+    private static IEnumerable<TextLine> Prose(List<TextLine> lines)
+    {
+        var table = false;
+        foreach (var line in lines)
+        {
+            table = line.IsTableHeader || (table && line.IsTable);
+            yield return line.IsTable && !table ? line with { Words = line.Words.Select(w => w with { Size = SidebarSize }).ToList() } : line;
+        }
     }
 
     /// <summary>The lines in the fonts of tables, read across both columns and cut where another title or a gap comes.</summary>
@@ -100,12 +126,53 @@ public sealed class BfrdText(PdfDocument document)
     public List<TextLine> TableLines(int page, string title) =>
         Tables(page).SingleOrDefault(t => t[0].Text.StartsWith(title, StringComparison.Ordinal)) ?? throw new PdfImportException($"Page {page} has no table \"{title}\".");
 
+    /// <summary>The progression table of a class, on one of these pages.</summary>
+    public List<TextLine> Progression(string title, int from, int to)
+    {
+        foreach (var page in Enumerable.Range(from, to - from + 1))
+        {
+            var found = Tables(page).FirstOrDefault(t => IsProgression(t) && t[0].Text.StartsWith(title, StringComparison.Ordinal));
+            if (found == null && OtherProgression(Letters(page), page) is { } other)
+            {
+                // As the other tables are set: a bold header in capitals, then the rows.
+                found = Lines(other, page, 0, Columns(page).Left).Select(l => new TextLine(l.Page, l.Column, l.Y, l.Indent,
+                    l.Words.Select(w => IsRow(w.Font, w.Size) ? w with { Size = 8 } : w with { Text = w.Text.ToUpperInvariant(), Font = "SegoeUI-Bold", Size = 7.4 }).ToList())).ToList();
+            }
+
+            if (found?[0].Text.StartsWith(title, StringComparison.Ordinal) == true) return found;
+        }
+
+        throw new PdfImportException($"Pages {from}-{to} have no table \"{title}\".");
+    }
+
+    /// <summary>Two classes have their table in other fonts, with the rows in that of the sidebars: everything in them from its title down to its 20th row.</summary>
+    private static List<Letter>? OtherProgression(List<Letter> all, int page)
+    {
+        var letters = all.Where(l => IsOther(FontRoles.Family(l.FontName), Math.Round(l.PointSize, 1))).ToList();
+        var lines = Lines(letters, page, 0, Columns(page).Left);
+        if (lines.Find(l => l.Is("SegoeUI-Semibold", 7.4) && l.Text.EndsWith(" Progression", StringComparison.Ordinal)) is not { } title) return null;
+
+        var last = lines.First(l => l.Y < title.Y && l.Text.StartsWith("20th +6 ", StringComparison.Ordinal));
+        return letters.Where(l => l.StartBaseLine.Y < title.Y + 2 && l.StartBaseLine.Y > last.Y - 2).ToList();
+    }
+
+    private static bool IsOther(string font, double size) => IsRow(font, size) || (font == "SegoeUIBlack" && Math.Abs(size - 8) < 0.05) || (font == "SegoeUI-Semibold" && Math.Abs(size - 7.4) < 0.05);
+
+    private static bool IsRow(string font, double size) => font == "SegoeUI-Semilight" && Math.Abs(size - SidebarSize) < 0.05;
+
+    private static bool IsProgression(List<TextLine> table) => table[0].Text.Contains(" PROGRESSION", StringComparison.Ordinal) && table.Any(l => l.Text.StartsWith("1st +2 ", StringComparison.Ordinal));
+
     private static bool IsTableFont(Letter letter) => IsTableFont(FontRoles.Family(letter.FontName), letter.PointSize);
 
     public static bool IsTableFont(string font, double size) =>
-        font.StartsWith("SegoeUI", StringComparison.Ordinal) && (Math.Abs(size - 8) < 0.05 || (font == "SegoeUI-Bold" && Math.Abs(size - 7.4) < 0.05));
+        (font.StartsWith("SegoeUI", StringComparison.Ordinal) && (Math.Abs(size - 8) < 0.05 || (font == "SegoeUI-Bold" && Math.Abs(size - 7.4) < 0.05))) || (font == "Verdana-Bold" && Math.Abs(size - 8) < 0.05);
 
-    private IEnumerable<Letter> Letters(int page) => document.GetPage(page).Letters.Where(l => l.StartBaseLine.Y > FooterTop);
+    /// <summary>Some pages still hold, outside their edges, what was laid out on the page beside them.</summary>
+    private List<Letter> Letters(int number)
+    {
+        var page = document.GetPage(number);
+        return page.Letters.Where(l => l.StartBaseLine.Y > FooterTop && l.StartBaseLine.X >= 0 && l.StartBaseLine.X < page.Width).ToList();
+    }
 
     private static List<TextLine> Lines(IEnumerable<Letter> letters, int page, int column, double origin)
     {
@@ -224,9 +291,11 @@ public sealed class BfrdText(PdfDocument document)
     }
 
     /// <summary>A sidebar's heading has the font of a feature's, so what follows it tells the two apart.</summary>
-    public static bool IsSidebarHeading(IReadOnlyList<TextLine> lines, int index) => lines[index].Is("SegoeUI-Semibold", 9) && index + 1 < lines.Count && lines[index + 1].IsSidebar;
+    public static bool IsSidebarHeading(IReadOnlyList<TextLine> lines, int index) => (lines[index].Is("SegoeUI-Semibold", 9) || lines[index].Is("ModestoCondensed-Bold", 12)) && index + 1 < lines.Count && lines[index + 1].IsSidebar;
 
     private static bool IsItalic(TextLine line) => line.Words.All(w => w.Marks == "*");
+
+    private static bool IsBoldHeading(TextLine line) => line.Words.All(w => w.Marks == "**") && line.Text[^1] is not ('.' or ':');
 
     /// <summary>Whether a line starts a new paragraph rather than going on with the open one.</summary>
     private static bool Starts(List<TextLine> open, TextLine line, bool hanging)
@@ -237,6 +306,10 @@ public sealed class BfrdText(PdfDocument document)
 
         // "Requires a Heavy Melee Weapon" is a paragraph of its own, which may wrap.
         if (!hanging && open.All(IsItalic)) return !IsItalic(line);
+
+        // "Pact of the Blade" is a heading in the font of the text, and one "Action" has lost its italics.
+        if (!hanging && open.Count == 1 && (IsBoldHeading(first) || first.Text == "Action")) return true;
+        if (!hanging && IsBoldHeading(line) && open[^1].Text.EndsWith('.')) return true;
 
         if (hanging)
         {
@@ -303,7 +376,7 @@ public sealed class BfrdText(PdfDocument document)
             return Enumerable.Range(0, edges.Count + 1).Select(c => words[c].Any() ? string.Concat(words[c].Select(w => w.Spaced ? " " + w.Text : w.Text)).Trim() : string.Empty).ToList();
         }
 
-        var rows = new List<List<string>> { Cells(header.Skip(header.Count > 1 ? 1 : 0)) };
+        var rows = new List<List<string>> { Cells(header.Skip(header.Count > 1 ? 1 : 0).Select(Labels)) };
         var row = new List<TextLine>();
         foreach (var line in body)
         {
@@ -318,6 +391,19 @@ public sealed class BfrdText(PdfDocument document)
 
         rows.Add(Cells(row));
         return (header.Count > 1 ? header[0].Text : string.Empty, rows);
+    }
+
+    /// <summary>A line of a header with the words of one label together: "PALADIN LEVEL" is wider than the column of levels under it.</summary>
+    private static TextLine Labels(TextLine line)
+    {
+        var labels = new List<TextWord>();
+        foreach (var word in line.Words)
+        {
+            if (labels.Count > 0 && word.Left - labels[^1].Right < ColumnGap) labels[^1] = labels[^1] with { Text = $"{labels[^1].Text}{(word.Spaced ? " " : "")}{word.Text}", Right = word.Right };
+            else labels.Add(word);
+        }
+
+        return line with { Words = labels };
     }
 
     /// <summary>Where one column of a table ends and the next one starts: the middle of every wide stretch that no row has a word in.</summary>
@@ -357,7 +443,8 @@ public sealed class BfrdText(PdfDocument document)
 
     /// <summary>A heading printed in capitals, as a title: "SPEAK WITH DEAD" is "Speak with Dead". The rules' abbreviations stay.</summary>
     public static string TitleCase(string text) => Regex.Replace(text, @"[A-Z][A-Z’']*", m =>
-        m.Value is "HP" or "DC" or "AC" or "CR" or "PB" or "STR" or "DEX" ? m.Value
+        m.Index > 0 && char.IsDigit(text[m.Index - 1]) ? m.Value.ToLowerInvariant()
+        : m.Value is "HP" or "DC" or "AC" or "CR" or "PB" or "STR" or "DEX" ? m.Value
         : m.Index > 0 && SmallWords.Contains(m.Value.ToLowerInvariant()) ? m.Value.ToLowerInvariant()
         : m.Value[0] + m.Value[1..].ToLowerInvariant());
 }

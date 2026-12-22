@@ -1,0 +1,25 @@
+id: sanctuary
+type: spell
+name: Sanctuary
+description: >-
+  You ward a creature within range against attack. Until the spell ends, any creature who targets the warded creature with an attack or a harmful spell must first make a WIS save. On a failed save, the creature must choose a new target or lose the attack or spell. This spell doesn’t protect the warded creature from area effects, such as the explosion of a *fireball*.
+
+
+  If the warded creature makes an attack or casts a spell that affects an enemy creature, this spell ends.
+properties:
+  level: 1
+  school: Abjuration
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 bonus action
+  range: 30 feet
+  components:
+  - V
+  - S
+  - M
+  material: a small silver mirror
+  duration: 1 minute
+  concentration: false
+  use:
+    save: wis

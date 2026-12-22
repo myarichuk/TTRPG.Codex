@@ -1,0 +1,69 @@
+id: hawk
+type: monster
+name: Hawk
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 7  
+
+  **Speed** 10 ft., fly 60 ft.  
+
+  **Perception** 14 **Stealth** 11  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +1 | -1 | -4 | +2 | -2 |
+
+
+  **Heightened Sight.** The hawk’s Perception is 19 when perceiving by sight.
+
+
+  **Actions**
+
+
+  **Talons.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Evasive Flight.** The hawk takes the Disengage or Dodge action. It can use this bonus action only while flying.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 7
+  speed: 10 ft., fly 60 ft.
+  strength: -3
+  dexterity: 1
+  constitution: -1
+  intelligence: -4
+  wisdom: 2
+  charisma: -2
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 14
+  stealth: 11
+  skills: Perception +4
+  traits:
+  - name: Heightened Sight
+    description: The hawk’s Perception is 19 when perceiving by sight.
+  actions:
+  - name: Talons
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.'
+  bonusActions:
+  - name: Evasive Flight
+    description: The hawk takes the Disengage or Dodge action. It can use this bonus action only while flying.

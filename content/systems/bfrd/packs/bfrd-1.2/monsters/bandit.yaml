@@ -60,6 +60,7 @@ properties:
   charisma: 0
   challengeRating: 1/8
   xp: 25
+  proficiencyBonus: 2
   perception: 10
   stealth: 13
   skills: Stealth +3

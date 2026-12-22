@@ -148,13 +148,13 @@
         {
             foreach (var key in FactKeys)
             {
-                if ((RefCard.Text(Entry, key) ?? string.Join(", ", RefCard.List(Entry, key))) is { Length: > 0 } text) yield return (FactLabel(key), text);
+                if ((RefCard.Text(Entry, key) ?? RefCard.Joined(Entry, key)) is { Length: > 0 } text) yield return (FactLabel(key), text);
             }
 
             // Whatever else the system's stat blocks hold, under the system's own labels.
             foreach (var extra in Definition?.FindType(Entry.Type)?.Fields.Where(f => !ShownElsewhere.Contains(f.Key)) ?? [])
             {
-                var value = RefCard.Text(Entry, extra.Key) ?? string.Join(", ", RefCard.List(Entry, extra.Key));
+                var value = RefCard.Text(Entry, extra.Key) ?? RefCard.Joined(Entry, extra.Key);
                 if (value.Length > 0) yield return (extra.Label, value);
             }
 
