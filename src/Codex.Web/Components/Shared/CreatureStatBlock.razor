@@ -19,7 +19,7 @@
     {
         @if (MonsterCard.CanShow(entry))
         {
-            <MonsterCard Entry="entry" />
+            <MonsterCard Entry="entry" OnRoll="OnRoll" />
         }
         else
         {
@@ -40,6 +40,9 @@
     [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = null!;
     [Parameter] public bool CanEdit { get; set; }
     [Parameter] public EventCallback<Dictionary<string, object>> Changed { get; set; }
+
+    /// <summary>A roll an action on the card asks for.</summary>
+    [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
 
     private bool editing;
     private bool canShow;

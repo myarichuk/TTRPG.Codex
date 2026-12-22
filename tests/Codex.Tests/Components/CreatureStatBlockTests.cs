@@ -85,4 +85,22 @@ public class CreatureStatBlockTests : ComponentTestBase
         Assert.Contains("Storm Rend", cut.Find(Id("monster-card")).TextContent);
         Assert.Contains("Storm Rend", ((Dictionary<string, object>)((List<object>)sheet["actions"])[0])["name"].ToString());
     }
+
+    [Fact]
+    public void AnAction_HasAButtonForEachRoll_OnlyWhereARollHasSomewhereToGo()
+    {
+        var sheet = Dragon();
+        sheet["actions"] = new List<object> { new Dictionary<string, object> { ["name"] = "Acid Breath (Recharge 5–6)", ["description"] = "+7 to hit. *Hit:* 49 (11d8) acid damage." } };
+        var entry = CreatureSheets.ToEntry(Srd, CreatureSheets.TypeOf(Srd, sheet)!, "Vyrathis", sheet);
+
+        Assert.Empty(Render<MonsterCard>(p => p.Add(x => x.Entry, entry)).FindAll(Id("ref-rolls")));
+
+        var asked = new List<ActionRoll>();
+        var cut = Render<MonsterCard>(p => p.Add(x => x.Entry, entry).Add(x => x.OnRoll, asked.Add));
+        foreach (var label in new[] { "Acid Breath: Attack +7", "Acid Breath: 11d8 acid", "Acid Breath: Recharge 5–6" }) cut.Find($"button[aria-label='{label}']").Click();
+
+        Assert.Equal(new int?[] { 7, null, null }, asked.Select(r => r.CheckBonus));
+        Assert.Equal(new[] { null, "11d8", "1d6" }, asked.Select(r => r.Expression));
+        Assert.Equal("Acid Breath: acid damage", asked[1].Label);
+    }
 }

@@ -43,7 +43,7 @@ description: >-
   **Claw.** Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Slashing damage plus 3 (1d6) Fire damage.
 
 
-  **Fire Breath.** Dexterity Saving Throw: DC 11, each creature in a 15-foot Cone. Failure: 7 (2d6) Fire damage. Success: Half damage.
+  **Fire Breath (Recharge 6).** Dexterity Saving Throw: DC 11, each creature in a 15-foot Cone. Failure: 7 (2d6) Fire damage. Success: Half damage.
 tags:
 - elemental
 - small
@@ -81,5 +81,5 @@ properties:
   actions:
   - name: Claw
     description: 'Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Slashing damage plus 3 (1d6) Fire damage.'
-  - name: Fire Breath
+  - name: Fire Breath (Recharge 6)
     description: 'Dexterity Saving Throw: DC 11, each creature in a 15-foot Cone. Failure: 7 (2d6) Fire damage. Success: Half damage.'

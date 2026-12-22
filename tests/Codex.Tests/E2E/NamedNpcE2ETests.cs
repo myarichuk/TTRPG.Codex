@@ -35,7 +35,7 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
         var actions = block.Locator(".collection-row-head input[type=text]");
         await actions.First.WaitForAsync();
         var names = await actions.EvaluateAllAsync<string[]>("rows => rows.map(r => r.value)");
-        await actions.Nth(Array.IndexOf(names, "Lightning Breath")).CommitAsync("Tidal Lightning");
+        await actions.Nth(Array.IndexOf(names, "Lightning Breath (Recharge 5–6)")).CommitAsync("Tidal Lightning (Recharge 5–6)");
         await E2EHelpers.SaveSheetAsync(gm);
 
         await E2EHelpers.GoToSectionAsync(gm, campaignId, "table");
@@ -49,5 +49,11 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await Assertions.Expect(card).ToContainTextAsync("Vyrathis");
         await Assertions.Expect(card).ToContainTextAsync("Tidal Lightning");
         await Assertions.Expect(card).ToContainTextAsync("+7");
+
+        // An action rolls what its text prints, and the table's log says what it was.
+        await card.GetByRole(AriaRole.Button, new() { Name = "Rend: Attack +16" }).ClickAsync();
+        await Assertions.Expect(gm.GetByText("Rend: attack")).ToBeVisibleAsync();
+        await card.GetByRole(AriaRole.Button, new() { Name = "Tidal Lightning: 15d10 lightning" }).ClickAsync();
+        await Assertions.Expect(gm.GetByText("Tidal Lightning: lightning damage")).ToBeVisibleAsync();
     }
 }

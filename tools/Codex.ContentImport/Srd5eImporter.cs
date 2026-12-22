@@ -831,6 +831,8 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
                     var times = usage.Value.Int("times");
                     var kind = usage.Value.Str("type");
                     if (times.HasValue && kind != null) name += $" ({times}/{kind.Replace("per ", "")})";
+                    else if (usage.Value.Int("min_value") is { } from) name += from < 6 ? $" (Recharge {from}–6)" : " (Recharge 6)";
+                    else if (kind == "recharge after rest") name += " (Recharges after a Short or Long Rest)";
                 }
 
                 return ((int?)null, name, WithSpellList(Json.Clean(a.Str("desc")), a.Get("spellcasting")));

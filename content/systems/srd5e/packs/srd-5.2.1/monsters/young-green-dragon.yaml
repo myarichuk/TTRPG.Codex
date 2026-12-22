@@ -46,7 +46,7 @@ description: >-
   **Rend.** Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage plus 7 (2d6) Poison damage.
 
 
-  **Poison Breath.** Constitution Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 42 (12d6) Poison damage. Success: Half damage.
+  **Poison Breath (Recharge 5–6).** Constitution Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 42 (12d6) Poison damage. Success: Half damage.
 tags:
 - dragon
 - large
@@ -83,5 +83,5 @@ properties:
     description: The dragon makes three Rend attacks.
   - name: Rend
     description: 'Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage plus 7 (2d6) Poison damage.'
-  - name: Poison Breath
+  - name: Poison Breath (Recharge 5–6)
     description: 'Constitution Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 42 (12d6) Poison damage. Success: Half damage.'

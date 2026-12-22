@@ -46,7 +46,7 @@ description: >-
   **Fog Cloud (1/day).** The mephit casts Fog Cloud, requiring no spell components and using Charisma as the spellcasting ability.
 
 
-  **Frost Breath.** Constitution Saving Throw: DC 10, each creature in a 15-foot Cone. Failure: 7 (3d4) Cold damage. Success: Half damage.
+  **Frost Breath (Recharge 6).** Constitution Saving Throw: DC 10, each creature in a 15-foot Cone. Failure: 7 (3d4) Cold damage. Success: Half damage.
 tags:
 - elemental
 - small
@@ -86,5 +86,5 @@ properties:
     description: 'Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Slashing damage plus 2 (1d4) Cold damage.'
   - name: Fog Cloud (1/day)
     description: The mephit casts Fog Cloud, requiring no spell components and using Charisma as the spellcasting ability.
-  - name: Frost Breath
+  - name: Frost Breath (Recharge 6)
     description: 'Constitution Saving Throw: DC 10, each creature in a 15-foot Cone. Failure: 7 (3d4) Cold damage. Success: Half damage.'

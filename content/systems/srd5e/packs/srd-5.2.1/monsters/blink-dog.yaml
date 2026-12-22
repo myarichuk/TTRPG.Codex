@@ -36,7 +36,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Teleport.** The dog teleports up to 40 feet to an unoccupied space it can see.
+  **Teleport (Recharge 4–6).** The dog teleports up to 40 feet to an unoccupied space it can see.
 tags:
 - fey
 - medium
@@ -65,5 +65,5 @@ properties:
   - name: Bite
     description: 'Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Piercing damage.'
   bonusActions:
-  - name: Teleport
+  - name: Teleport (Recharge 4–6)
     description: The dog teleports up to 40 feet to an unoccupied space it can see.

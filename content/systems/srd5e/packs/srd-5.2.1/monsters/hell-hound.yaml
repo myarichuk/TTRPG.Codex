@@ -44,7 +44,7 @@ description: >-
   **Bite.** Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 3 (1d6) Fire damage.
 
 
-  **Fire Breath.** Dexterity Saving Throw: DC 12, each creature in a 15-foot Cone. Failure: 17 (5d6) Fire damage. Success: Half damage.
+  **Fire Breath (Recharge 5–6).** Dexterity Saving Throw: DC 12, each creature in a 15-foot Cone. Failure: 17 (5d6) Fire damage. Success: Half damage.
 tags:
 - fiend
 - medium
@@ -79,5 +79,5 @@ properties:
     description: The hound makes two Bite attacks.
   - name: Bite
     description: 'Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 3 (1d6) Fire damage.'
-  - name: Fire Breath
+  - name: Fire Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 12, each creature in a 15-foot Cone. Failure: 17 (5d6) Fire damage. Success: Half damage.'

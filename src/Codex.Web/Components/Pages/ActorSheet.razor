@@ -333,7 +333,7 @@ else
 
             @if (ActiveTab == "stat-block" && Creature is { } creatureType)
             {
-                <CreatureStatBlock Definition="system!" Type="creatureType" Name="@editName" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
+                <CreatureStatBlock OnRoll="RollActionAsync" Definition="system!" Type="creatureType" Name="@editName" Sheet="editSheet" CanEdit="CanEdit" Changed="OnSheetChanged" />
             }
 
             @if (ActiveTab == "history")

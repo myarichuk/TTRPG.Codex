@@ -44,7 +44,7 @@ description: >-
 
   ### Bonus Actions
 
-  **Swoop.** If the roc has a creature Grappled, the roc flies up to half its Fly Speed without provoking Opportunity Attacks and drops that creature.
+  **Swoop (Recharge 5–6).** If the roc has a creature Grappled, the roc flies up to half its Fly Speed without provoking Opportunity Attacks and drops that creature.
 tags:
 - monstrosity
 - gargantuan
@@ -78,5 +78,5 @@ properties:
   - name: Talons
     description: 'Melee Attack Roll: +13, reach 5 ft. Hit: 23 (4d6 + 9) Slashing damage. If the target is a Huge or smaller creature, it has the Grappled condition (escape DC 19) from both talons, and it has the Restrained condition until the grapple ends.'
   bonusActions:
-  - name: Swoop
+  - name: Swoop (Recharge 5–6)
     description: If the roc has a creature Grappled, the roc flies up to half its Fly Speed without provoking Opportunity Attacks and drops that creature.

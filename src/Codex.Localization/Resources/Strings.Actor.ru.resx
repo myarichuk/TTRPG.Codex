@@ -119,6 +119,9 @@
   <data name="Actor.Card.Actions" xml:space="preserve"><value>Действия</value></data>
   <data name="Actor.Card.BonusActions" xml:space="preserve"><value>Бонусные действия</value></data>
   <data name="Actor.Card.Reactions" xml:space="preserve"><value>Реакции</value></data>
+  <data name="Actor.Card.RollsOf" xml:space="preserve"><value>Броски: {0}</value></data>
+  <data name="Actor.Card.RollAttack" xml:space="preserve"><value>Атака {0}</value></data>
+  <data name="Actor.Card.RollRecharge" xml:space="preserve"><value>Перезарядка {0}</value></data>
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>Легендарные действия</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>Спасброски</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>Навыки</value></data>

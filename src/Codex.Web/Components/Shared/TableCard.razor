@@ -214,7 +214,7 @@
 
                 @if (Blueprint != null && MonsterCard.CanShow(Blueprint))
                 {
-                    <MonsterCard Entry="Blueprint" />
+                    <MonsterCard Entry="Blueprint" OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" />
                 }
                 else if (ShowsCreatureCard)
                 {

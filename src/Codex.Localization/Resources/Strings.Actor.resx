@@ -119,6 +119,9 @@
   <data name="Actor.Card.Actions" xml:space="preserve"><value>Actions</value></data>
   <data name="Actor.Card.BonusActions" xml:space="preserve"><value>Bonus Actions</value></data>
   <data name="Actor.Card.Reactions" xml:space="preserve"><value>Reactions</value></data>
+  <data name="Actor.Card.RollsOf" xml:space="preserve"><value>Rolls of {0}</value></data>
+  <data name="Actor.Card.RollAttack" xml:space="preserve"><value>Attack {0}</value></data>
+  <data name="Actor.Card.RollRecharge" xml:space="preserve"><value>Recharge {0}</value></data>
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>Legendary Actions</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>Saving Throws</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>Skills</value></data>

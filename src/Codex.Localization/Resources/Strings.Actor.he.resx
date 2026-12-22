@@ -119,6 +119,9 @@
   <data name="Actor.Card.Actions" xml:space="preserve"><value>פעולות</value></data>
   <data name="Actor.Card.BonusActions" xml:space="preserve"><value>פעולות נוספות</value></data>
   <data name="Actor.Card.Reactions" xml:space="preserve"><value>תגובות</value></data>
+  <data name="Actor.Card.RollsOf" xml:space="preserve"><value>הטלות של {0}</value></data>
+  <data name="Actor.Card.RollAttack" xml:space="preserve"><value>התקפה ⁦{0}⁩</value></data>
+  <data name="Actor.Card.RollRecharge" xml:space="preserve"><value>טעינה מחדש ⁦{0}⁩</value></data>
   <data name="Actor.Card.LegendaryActions" xml:space="preserve"><value>פעולות אגדיות</value></data>
   <data name="Actor.Card.SavingThrows" xml:space="preserve"><value>זריקות הצלה</value></data>
   <data name="Actor.Card.Skills" xml:space="preserve"><value>מיומנויות</value></data>

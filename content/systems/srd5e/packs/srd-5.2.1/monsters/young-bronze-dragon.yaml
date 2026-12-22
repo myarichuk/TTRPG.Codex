@@ -46,7 +46,7 @@ description: >-
   **Rend.** Melee Attack Roll: +8, reach 10 ft. Hit: 16 (2d10 + 5) Slashing damage.
 
 
-  **Lightning Breath.** Dexterity Saving Throw: DC 15, each creature in a 60-foot-long, 5-footwide Line. Failure: 49 (9d10) Lightning damage. Success: Half damage.
+  **Lightning Breath (Recharge 5–6).** Dexterity Saving Throw: DC 15, each creature in a 60-foot-long, 5-footwide Line. Failure: 49 (9d10) Lightning damage. Success: Half damage.
 
 
   **Repulsion Breath.** Strength Saving Throw: DC 15, each creature in a 30-foot Cone. Failure: The target is pushed up to 40 feet straight away from the dragon and has the Prone condition.
@@ -85,7 +85,7 @@ properties:
     description: The dragon makes three Rend attacks. It can replace one attack with a use of Repulsion Breath.
   - name: Rend
     description: 'Melee Attack Roll: +8, reach 10 ft. Hit: 16 (2d10 + 5) Slashing damage.'
-  - name: Lightning Breath
+  - name: Lightning Breath (Recharge 5–6)
     description: 'Dexterity Saving Throw: DC 15, each creature in a 60-foot-long, 5-footwide Line. Failure: 49 (9d10) Lightning damage. Success: Half damage.'
   - name: Repulsion Breath
     description: 'Strength Saving Throw: DC 15, each creature in a 30-foot Cone. Failure: The target is pushed up to 40 feet straight away from the dragon and has the Prone condition.'
