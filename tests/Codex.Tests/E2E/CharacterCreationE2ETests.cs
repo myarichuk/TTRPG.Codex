@@ -38,7 +38,7 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(left).ToContainTextAsync("Skill Proficiencies");
 
         // Nobody here has an AI model: the guide has no advice to offer and is whole without it.
-        await Assertions.Expect(page.GetByTestId("guide-advice")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByTestId("advice-open")).ToHaveCountAsync(0);
 
         // What an answer points at is drawn by the page's own script: on an option, on a passage of the open text, and on the button of a step that is
         // not open. It stays through a redraw, and going to it picks nothing.

@@ -291,7 +291,7 @@ else
             <Advice>
                 @if (currentUserId != null)
                 {
-                    <CreationAdvicePanel Steps="CreationPlaces" Step="at" Character="AssistCharacter" Sheet="editSheet" Campaign="campaign" Access="access" System="system!" UserId="@currentUserId"
+                    <CreationAdvicePanel Steps="CreationPlaces" Step="at" Review="at >= CreationSteps.Count" Character="AssistCharacter" Sheet="editSheet" Campaign="campaign" Access="access" System="system!" UserId="@currentUserId"
                                          @bind-Concept="creationConcept" OnGo="GoToMark" />
                 }
             </Advice>

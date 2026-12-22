@@ -929,18 +929,22 @@
   <data name="Actor.Guide.Offer" xml:space="preserve"><value>Персонаж ещё не готов. Осталось выбрать: {0}.</value></data>
   <data name="Actor.Guide.Resume" xml:space="preserve"><value>Продолжить по шагам</value></data>
   <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>Открыть в библиотеке</value></data>
-  <data name="Actor.Advice.Title" xml:space="preserve"><value>Спросить совета</value></data>
-  <data name="Actor.Advice.Intro" xml:space="preserve"><value>ИИ отвечает и показывает, о чём речь. Выбираете всегда вы.</value></data>
-  <data name="Actor.Advice.Concept" xml:space="preserve"><value>Ваша задумка персонажа</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>Спросить ИИ</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>Он отвечает и отмечает на странице, о чём речь. Выбираете вы.</value></data>
+  <data name="Actor.Advice.Concept" xml:space="preserve"><value>Кем вы хотите играть?</value></data>
   <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>Бывший контрабандист, ставший жрецом</value></data>
-  <data name="Actor.Advice.Question" xml:space="preserve"><value>Ваш вопрос</value></data>
-  <data name="Actor.Advice.QuestionPh" xml:space="preserve"><value>Кем из них проще играть?</value></data>
+  <data name="Actor.Advice.Question" xml:space="preserve"><value>Вопрос об этом шаге</value></data>
   <data name="Actor.Advice.Ask" xml:space="preserve"><value>Спросить</value></data>
-  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>Что здесь подойдёт?</value></data>
-  <data name="Actor.Advice.NeedsText" xml:space="preserve"><value>Сначала напишите вопрос.</value></data>
+  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>Что подойдёт к моей задумке?</value></data>
+  <data name="Actor.Advice.Simplest" xml:space="preserve"><value>Что проще всего для новичка?</value></data>
+  <data name="Actor.Advice.Explain" xml:space="preserve"><value>Что решается на этом шаге?</value></data>
+  <data name="Actor.Advice.Together" xml:space="preserve"><value>Хорошо ли сочетается этот персонаж?</value></data>
+  <data name="Actor.Advice.ConceptKeep" xml:space="preserve"><value>Готово</value></data>
+  <data name="Actor.Advice.YourIdea" xml:space="preserve"><value>Ваша задумка: {0}</value></data>
+  <data name="Actor.Advice.ConceptChange" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Actor.Advice.ConceptChangeLabel" xml:space="preserve"><value>Изменить задумку</value></data>
   <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ИИ не нашёл ответа. Попробуйте спросить иначе.</value></data>
   <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: перейти к «{1}»</value></data>
-  <data name="Actor.Advice.Marks" xml:space="preserve"><value>На что указывает ответ</value></data>
   <data name="Actor.Advice.Clear" xml:space="preserve"><value>Убрать пометки</value></data>
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>Взять этот текст</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Заменить мой текст этим</value></data>

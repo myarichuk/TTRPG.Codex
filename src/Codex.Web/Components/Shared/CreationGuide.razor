@@ -40,8 +40,6 @@
         }
     </header>
 
-    @Advice
-
     @if (InReview)
     {
         <section class="panel" data-testid="guide-review">
@@ -73,6 +71,7 @@
     }
 
     <div class="guide-foot">
+        @Advice
         @if (Current > 0)
         {
             <CodexButton Variant="CodexButtonVariant.Etched" OnClick="() => OnGo.InvokeAsync(Current - 1)" data-testid="guide-back">@L["Actor.Guide.Back"]</CodexButton>
@@ -101,7 +100,7 @@
     [Parameter] public int Current { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>The AI's advice, in every step alike: kept while the steps change, so an answer is still there in the step it sends the player to.</summary>
+    /// <summary>The AI's advice, at the foot beside the way on: kept while the steps change, so an answer is still there in the step it sends the player to.</summary>
     [Parameter] public RenderFragment? Advice { get; set; }
     [Parameter] public EventCallback<int> OnGo { get; set; }
 

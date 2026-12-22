@@ -1735,10 +1735,26 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 }
 
 /* What the AI's answer points at: its number on the place, and why under an option. The words are for the eye; a screen reader has them as the control's description. */
-.guide-advice > summary { cursor: pointer; min-height: 32px; font-weight: 700; }
-.guide-advice[open] > summary { margin-bottom: var(--space-4); }
-.guide-advice-ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--space-6); align-items: start; }
-.guide-answer { margin: var(--space-6) 0 var(--space-4); max-width: 75ch; white-space: pre-line; }
+.guide-foot:has(.guide-ask-open) { justify-content: flex-end; }
+.guide-foot > .guide-ask-open { margin-inline-end: auto; }
+.guide-foot > .guide-ask-open ~ :last-child { margin-inline-start: 0; }
+.guide-ask { flex: 1 0 100%; min-width: 0; display: grid; gap: var(--space-4); }
+.guide-ask:focus { outline: 0; }
+.guide-ask-said:empty { display: none; }
+.guide-ask-said { max-height: 30vh; overflow-y: auto; }
+.guide-ask-line, .guide-ask-box { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.guide-ask-box .field-input { flex: 1 1 12rem; min-width: 0; }
+.guide-ask-box label { flex: 1 0 100%; font-weight: 600; }
+.guide-ask-box:has(label) { flex-wrap: wrap; }
+.guide-ask-ready { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.guide-ask-idea { margin: 0; overflow-wrap: anywhere; }
+/* A control reached with the keyboard stops above the open box. Not scroll-padding: that would scroll the page while typing in the box itself. */
+.creation-guide:has(.guide-ask) .panel :is(input, select, textarea, button, summary, a) { scroll-margin-block-end: 40vh; }
+@media (max-width: 720px) {
+    /* Beside both Back and Next only the icon has room. */
+    .guide-ask-open:has(+ * + *) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.guide-answer { margin: 0; max-width: 75ch; line-height: 1.7; white-space: pre-line; }
 .guide-mark, [data-mark]::before {
     display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--arcane); border-radius: 999px;
     background: var(--surface); color: var(--text); font: 700 var(--fs-sm)/1 var(--font-body); font-variant-numeric: lining-nums;

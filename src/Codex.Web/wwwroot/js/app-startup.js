@@ -1015,12 +1015,31 @@ window.codex = {
                 else CSS.highlights.delete("guide-quote");
             }
         };
+        // To the middle of what the header and the guide's foot leave free: the foot can be tall while the answer is open.
+        const show = function (el) {
+            const list = el.closest(".is-long, .picker-results");
+            if (list && list !== el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - el.offsetHeight) / 2;
+            const box = el.getBoundingClientRect(), foot = document.querySelector(".guide-foot"), top = 80;
+            const free = (foot ? Math.min(foot.getBoundingClientRect().top, innerHeight) : innerHeight) - top;
+            scrollBy({ top: box.top - top - Math.max(0, (free - box.height) / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        };
         return {
             set: function (next) {
                 marks = next;
                 if (observer) observer.disconnect();
                 observer = null;
                 draw();
+                // The answer stands at the foot. When nothing it points at in the open step can be seen above it, the first such place is brought there.
+                const here = marks.map(function (mark) {
+                    const el = find(mark), range = el && mark.quote && passage(el, mark.quote);
+                    const row = range && range.startContainer.parentElement.closest("details:not([open])");
+                    return row || (range ? range.startContainer.parentElement : el);
+                }).filter(function (el) { return el && !el.matches(".guide-step"); });
+                const foot = document.querySelector(".guide-foot");
+                if (here.length > 0 && foot && !here.some(function (el) {
+                    const box = el.getBoundingClientRect();
+                    return box.top > 60 && box.top + Math.min(box.height, 80) < foot.getBoundingClientRect().top;
+                })) show(here[0]);
                 const guide = document.querySelector(".creation-guide");
                 if (marks.length === 0 || !guide) return;
                 observer = new MutationObserver(function () {
@@ -1042,7 +1061,7 @@ window.codex = {
                     const row = seen.closest("details");
                     if (row) row.open = true;
                 }
-                seen.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                show(seen);
                 control(el).focus({ preventScroll: true });
             }
         };
