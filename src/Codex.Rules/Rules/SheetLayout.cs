@@ -169,10 +169,10 @@ public static class SheetLayout
         var name = widget.Widget;
         if (BuiltinWidgets.TryGetValue(name, out var reads))
         {
-            // "features" reads sheetRules.features, or a sheet kind's own features: it needs one of them.
+            // "features" reads sheetRules.features (for a kind the rules apply to), or a sheet kind's own features: it needs one of them.
             if (kind != null && string.Equals(name, "features", StringComparison.OrdinalIgnoreCase))
             {
-                if (kind.Features.Count == 0) yield return "features shows a sheet kind's feature sources, and this kind has none; it shows nothing.";
+                if (kind.Features.Count == 0 && !(system.SheetRules is { Features.Count: > 0 } && SheetRuleEngine.AppliesTo(system, kind))) yield return "features shows a sheet kind's feature sources, and this kind has none; it shows nothing.";
             }
             // "actions" shows a sheet kind's own actions (sheetKinds[].actions); it needs some.
             else if (kind != null && string.Equals(name, "actions", StringComparison.OrdinalIgnoreCase))

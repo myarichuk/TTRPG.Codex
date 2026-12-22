@@ -275,6 +275,7 @@ public class BfrdLuckTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDis
 
         Assert.Equal(2, Luck(runtime, hero));
         Assert.True(Assert.Single(System.Moments).IsActorScoped);
+        Assert.Empty(SheetLayout.Problems(System));
         // Beside every tab of the sheet, with the hit points. A creature's sheet has neither.
         var beside = SheetLayout.For(System, hero.Sheet).Where(x => x.Aside).SelectMany(x => x.Widgets).Select(w => w.Widget).ToList();
         Assert.Equal(["hit-points", "armor-class", "track", "moments"], beside.Take(4));

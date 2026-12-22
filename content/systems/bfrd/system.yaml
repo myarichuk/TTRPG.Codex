@@ -362,7 +362,7 @@ sheetKinds:
       - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
       - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }] }
       - { section: luck, label: Luck, icon: star, aside: true, widgets: [{ widget: track, key: luck }, { widget: moments }] }
-      - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: actions }, { widget: features }, { widget: level-up }] }
+      - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: features }, { widget: level-up }] }
   - kind: creature
     label: Creature
     role: creature
