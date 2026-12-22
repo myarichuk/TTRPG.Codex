@@ -54,13 +54,18 @@ public class WideLayoutE2ETests : IClassFixture<AppFixture>
         await page.WaitForFunctionAsync("() => document.documentElement.scrollHeight > 5000");
         var rows = await page.GetByTestId("library-item").CountAsync();
 
+        // A click the splash still covers is tried again, and Playwright scrolls the row to another place for that.
+        await E2EHelpers.WaitForSplashGoneAsync(page);
         await page.EvaluateAsync("() => window.scrollTo({ top: 3000, behavior: 'instant' })");
-        var place = await ScrollAsync(page);
         var row = await page.EvaluateAsync<int>(
             "() => [...document.querySelectorAll('[data-testid=library-item]')].findIndex(a => { const r = a.getBoundingClientRect(); return r.top > 200 && r.bottom < innerHeight - 100; })");
         var item = page.GetByTestId("library-item").Nth(row);
         var name = (await item.TextContentAsync())!.Trim();
+        // Where the list was when the click landed: Playwright may scroll the row before it clicks.
+        await page.EvaluateAsync("() => document.addEventListener('click', () => window.clickedAt = window.scrollY, { capture: true, once: true })");
         await item.ClickAsync();
+        var place = await page.EvaluateAsync<double>("() => window.clickedAt");
+        Assert.True(place > 2000, $"the row was clicked with the list at {place}");
 
         var detail = page.GetByTestId("library-detail");
         await Assertions.Expect(detail).ToContainTextAsync(name);

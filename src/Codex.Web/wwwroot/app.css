@@ -1002,6 +1002,9 @@ dialog.codex-dialog::backdrop {
 .table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-border-color: var(--rule); --bs-table-hover-bg: var(--surface-2); }
 .badge { font-weight: 600; }
 .spinner-border { color: var(--accent); }
+/* Bootstrap makes every scroll of the page a smooth one, Blazor's jump to the top of a new page included. Putting a list back where it was
+   (codex.focusSheet, sheetClosed, windowClosed) then raced that animation, and lost on a slow computer. What should glide asks for it itself. */
+:root { scroll-behavior: auto; }
 /* Bootstrap takes off the list's indent on the left only; a browser indents a right-to-left list on the right. */
 .list-unstyled { padding-inline-start: 0; }
 .visually-hidden-focusable:focus { position: static; }
