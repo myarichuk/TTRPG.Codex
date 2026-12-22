@@ -129,6 +129,7 @@ public class ExposurePolicyTests
     [InlineData("/login/external-callback", true)]
     [InlineData("/register", true)]
     [InlineData("/campaigns/join/abc", true)]
+    [InlineData("/reset-password", true)]
     [InlineData("/", false)]
     [InlineData("/campaigns/abc", false)]
     [InlineData("/_blazor", false)]

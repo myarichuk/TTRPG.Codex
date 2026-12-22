@@ -147,7 +147,13 @@ public enum AdminAction
     DeletedOwn,
 
     /// <summary>An admin set one account's storage limit; the detail says from what to what.</summary>
-    StorageLimitSet
+    StorageLimitSet,
+
+    /// <summary>An admin made a one-time link to reset an account's password (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
+    PasswordResetLink,
+
+    /// <summary>Someone set a new password with such a link.</summary>
+    PasswordReset
 }
 
 public class AdminLogDocument

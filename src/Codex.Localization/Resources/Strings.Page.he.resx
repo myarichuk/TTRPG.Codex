@@ -356,4 +356,10 @@
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>החשבון שלך נמחק.</value></data>
   <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>ספר</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>בעיות</value></data>
+  <data name="Page.Login.Forgot" xml:space="preserve"><value>שכחתם את הסיסמה? בקשו ממנהל השרת קישור לאיפוס.</value></data>
+  <data name="Page.Login.PasswordReset" xml:space="preserve"><value>הסיסמה החדשה נקבעה. היכנסו איתה.</value></data>
+  <data name="Page.Reset.Title" xml:space="preserve"><value>קביעת סיסמה חדשה</value></data>
+  <data name="Page.Reset.NewPassword" xml:space="preserve"><value>סיסמה חדשה</value></data>
+  <data name="Page.Reset.Save" xml:space="preserve"><value>שמירת הסיסמה</value></data>
+  <data name="Page.Reset.Invalid" xml:space="preserve"><value>קישור האיפוס הזה אינו פועל: כבר השתמשו בו, הוא הוחלף בחדש יותר או שפג תוקפו. בקשו ממנהל השרת קישור אחר.</value></data>
 </root>

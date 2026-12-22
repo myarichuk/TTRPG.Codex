@@ -19,6 +19,7 @@ public static class ExposurePolicy
     /// <summary>The pages and endpoints where a visitor can learn whether a password or an invite code is right.</summary>
     public static bool IsGuessable(PathString path) =>
         path.StartsWithSegments("/login") || path.StartsWithSegments("/register") || path.StartsWithSegments("/campaigns/join")
+        || path.StartsWithSegments("/reset-password")
         // Deleting your own account asks for the password, so it is a place to try passwords too.
         || path.StartsWithSegments("/account/delete");
 

@@ -457,6 +457,31 @@ if (await app.Services.GetRequiredService<IServerSettingsStore>().MoveExistingSe
     app.Logger.LogInformation("Existing accounts kept approved; campaign owners are Game Masters; sign-up now needs approval.");
 }
 
+// A forgotten password with no admin able to sign in (docs/SERVER_ACCESS_AND_VAULT.md 17): whoever can start the server with
+// Codex:ResetPassword=<name> gets a one-time link in its log. Never a page that trusts "this computer": a proxy on it, or a web site
+// open in its browser, can look the same.
+if (app.Configuration["Codex:ResetPassword"] is { } resetName && !string.IsNullOrWhiteSpace(resetName))
+{
+    var users = app.Services.GetRequiredService<IUserRepository>();
+    if (await users.GetUserByUsernameAsync(resetName.Trim()) is { } forgetful
+        && await PasswordResets.IssueAsync(users, forgetful.Id, DateTime.UtcNow) is { } resetCode)
+    {
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            // A wildcard address is no link; this computer reaches those as localhost.
+            var address = app.Urls.FirstOrDefault() is { } url ? BindingAddress.Parse(url) : null;
+            var host = address == null ? "http://localhost"
+                : $"{address.Scheme}://{(address.Host is "*" or "+" or "0.0.0.0" or "[::]" ? "localhost" : address.Host)}:{address.Port}";
+            app.Logger.LogWarning("Set a new password for {Username} here, once, within {Hours} hours: {Link}", forgetful.Username,
+                PasswordResets.Lifetime.TotalHours, InviteLinks.BuildPasswordReset(host, null, forgetful.Id, resetCode));
+        });
+    }
+    else
+    {
+        app.Logger.LogWarning("Codex:ResetPassword names {Username}, but there is no such account.", resetName);
+    }
+}
+
 // Daily RavenDB backup into the data dir, beside the server's own JSON backups (BackupService). Best-effort: a backup that
 // can't be configured must never keep the table from starting. The free RavenDB licence refuses it; that is expected, and
 // the About page says so (D11).

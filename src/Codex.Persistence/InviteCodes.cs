@@ -79,6 +79,8 @@ public class RecentFailures(int max, TimeSpan window, TimeProvider? clock = null
         }
     }
 
+    public void Clear(string key) => failures.TryRemove(key, out _);
+
     private void Prune(Queue<DateTime> queue)
     {
         while (queue.Count > 0 && Now - queue.Peek() >= window) queue.Dequeue();

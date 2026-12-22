@@ -29,6 +29,13 @@
         </div>
     }
 
+    @if (QueryReset == "1" && string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="status status-success" role="status" data-testid="login-password-reset">
+            <LucideIcon IconName="check" Size="18" /><span>@L["Page.Login.PasswordReset"]</span>
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(ErrorMessage))
     {
         <div class="status status-error" role="alert">
@@ -53,6 +60,7 @@
 
             <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Class="w-100">@L["Page.Auth.SignIn"]</CodexButton>
         </EditForm>
+        <p class="text-center small-muted mt-4 mb-0">@L["Page.Login.Forgot"]</p>
     }
 
     @if (EnableLocalLogin && ExternalSchemes.Any())
@@ -93,6 +101,10 @@
     // Set by deleting your own account (docs/SERVER_ACCESS_AND_VAULT.md 16); only "1" says anything.
     [SupplyParameterFromQuery(Name = "deleted")]
     public string? QueryDeleted { get; set; }
+
+    // Set by a used password reset link; only "1" says anything.
+    [SupplyParameterFromQuery(Name = "reset")]
+    public string? QueryReset { get; set; }
 
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }

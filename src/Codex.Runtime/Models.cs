@@ -272,12 +272,26 @@ public enum AccountStatus
     Disabled = 2
 }
 
+public class PasswordReset
+{
+    /// <summary>SHA-256 of the code in the link; the code itself is never stored.</summary>
+    public string CodeHash { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+}
+
 public class UserDocument
 {
     public string Id { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+
+    /// <summary>The unused one-time link that sets a new password (docs/SERVER_ACCESS_AND_VAULT.md 17), or null.</summary>
+    public PasswordReset? PasswordReset { get; set; }
+
+    /// <summary>Changed when the password is reset: a session signed in with another value has ended. Null until the first reset.</summary>
+    public string? SignInStamp { get; set; }
+
     public List<string> Roles { get; set; } = new();
     public AccountStatus Status { get; set; } = AccountStatus.Approved;
 
