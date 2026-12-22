@@ -495,6 +495,14 @@ else
         justLoaded = true;
     }
 
+    /// <summary>The places or their maps changed elsewhere: reads the map again and keeps what is selected and the zoom. The caller draws it,
+    /// together with the new <see cref="Regions"/>.</summary>
+    public async Task RefreshAsync()
+    {
+        await ReloadAsync();
+        if (gm == null || Regions.FirstOrDefault(r => r.Id == gm.RegionId) is not { } region || region.Locations.All(l => l.Id != selectedId)) selectedId = null;
+    }
+
     private async Task ReloadAsync()
     {
         gm = await MapRepo.GetAsync(MapId, Ctx.Access);

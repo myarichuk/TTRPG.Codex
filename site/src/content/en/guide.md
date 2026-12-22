@@ -155,7 +155,7 @@ On it they see only the pins and areas of places they know. A place you have not
 To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] under [[ui:Map.ViewAs]]. The players' view says why they cannot see a map yet.
 
 > [!NOTE]
-> Players do not get live updates yet. When you show a map or reveal a place, they see the change the next time they open the map.
+> Players do not need to reload. When you show a map, move a pin or reveal a place, their open Places page or map changes at once, and a message names the new place.
 
 ### The wiki {#wiki}
 

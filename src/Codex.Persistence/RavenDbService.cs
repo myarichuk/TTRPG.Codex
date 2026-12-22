@@ -16,6 +16,12 @@ public class RavenDbService : IDisposable
 
     public IDocumentStore Store => _store.Value;
 
+    /// <summary>Behind <see cref="IRegionRepository.PlacesChanged"/>: every stored region and map raises it from the one hook below, whoever saves
+    /// it. A delete has no such hook in the client, so the repositories raise it themselves.</summary>
+    internal event Action<string>? PlacesChanged;
+
+    internal void RaisePlacesChanged(string campaignId) => PlacesChanged?.Invoke(campaignId);
+
     /// <summary>The accounts being made right now, by id, and since when (<see cref="RavenUserRepository"/>): what they claimed is taken, though their account
     /// is not stored yet. Lost with the process, as they are.</summary>
     internal System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> SigningUp { get; } = new(StringComparer.Ordinal);
@@ -63,6 +69,11 @@ public class RavenDbService : IDisposable
             var databaseOptions = new DatabaseOptions(databaseName) { Conventions = RavenConventions.Create() };
             var store = EmbeddedServer.Instance.GetDocumentStore(databaseOptions);
             store.Initialize();
+            store.OnAfterSaveChanges += (_, saved) =>
+            {
+                if (saved.Entity is RegionDocument region) RaisePlacesChanged(region.CampaignId);
+                else if (saved.Entity is MapDocument map) RaisePlacesChanged(map.CampaignId);
+            };
 
             // Create indexes
             new KnowledgeIndex().Execute(store);

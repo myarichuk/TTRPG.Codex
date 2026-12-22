@@ -27,7 +27,7 @@
     }
     else
     {
-        <MapView MapId="@MapId" Regions="regions" Pages="wikiPages" Mentions="noteMentions" OnEdit="EditFromMapAsync" OnPlacesChanged="LoadAsync" FeatureNotes="FeatureNotesOf" />
+        <MapView @ref="mapView" MapId="@MapId" Regions="regions" Pages="wikiPages" Mentions="noteMentions" OnEdit="EditFromMapAsync" OnPlacesChanged="LoadAsync" FeatureNotes="FeatureNotesOf" />
     }
 }
 else
@@ -613,7 +613,11 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) Nav.LocationChanged += OnLocationChanged;
+        if (firstRender)
+        {
+            Nav.LocationChanged += OnLocationChanged;
+            RegionRepo.PlacesChanged += OnPlacesChanged;
+        }
 
         if (focusRename && renamingRegionId != null)
         {
@@ -636,7 +640,66 @@ else
     // Another place link followed while Places is open changes only the anchor: no new parameters, so render to reveal it.
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        disposed = true;
+        Nav.LocationChanged -= OnLocationChanged;
+        RegionRepo.PlacesChanged -= OnPlacesChanged;
+    }
+
+    // ---- Live places (MAPS_DESIGN.md 3): what the GM reveals or changes reaches a player's open page. ----
+
+    private MapView? mapView;
+    private bool disposed;
+    private bool refreshing;
+    private bool refreshAgain;
+
+    // This reader's language. The change arrives on the GM's own flow, which carries the GM's: without this, a GM in Hebrew turns an English page Hebrew.
+    private readonly System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentCulture;
+    private readonly System.Globalization.CultureInfo uiCulture = System.Globalization.CultureInfo.CurrentUICulture;
+
+    // Players only: the GM's page has its own edits under way, and reads again after each of them.
+    private void OnPlacesChanged(string campaignId)
+    {
+        if (disposed || campaignId != Ctx.Campaign.Id || Ctx.IsDm) return;
+        _ = InvokeAsync(RefreshAsync);
+    }
+
+    // One save can raise several changes, and a GM can make many in a row: those that come during a read make one more read, not one each.
+    private async Task RefreshAsync()
+    {
+        refreshAgain = true;
+        if (refreshing) return;
+        refreshing = true;
+        (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture) = (culture, uiCulture);
+        try
+        {
+            while (refreshAgain && !disposed)
+            {
+                refreshAgain = false;
+                var known = regions?.SelectMany(r => r.Locations).Select(l => l.Id).ToHashSet();
+                await LoadAsync();
+                if (mapView != null) await mapView.RefreshAsync();
+                if (disposed) return;
+                StateHasChanged();
+                var revealed = known == null ? [] : regions!.SelectMany(r => r.Locations).Where(l => !known.Contains(l.Id)).Select(l => l.Name).ToList();
+                if (revealed.Count == 1) Ctx.Notify(Flash.Info(L["Map.Live.Revealed", revealed[0]]));
+                else if (revealed.Count > 1) Ctx.Notify(Flash.Info(L["Map.Live.RevealedMany", revealed.Count]));
+            }
+        }
+        catch (Exception ex) when (!disposed)
+        {
+            await DispatchExceptionAsync(ex);
+        }
+        catch (Exception)
+        {
+            // The page went away while it was reading.
+        }
+        finally
+        {
+            refreshing = false;
+        }
+    }
 
     private void CancelRename() => renamingRegionId = null;
 

@@ -6,6 +6,12 @@ namespace Codex.Persistence;
 
 public class RegionRepository(RavenDbService dbService) : IRegionRepository
 {
+    public event Action<string>? PlacesChanged
+    {
+        add => dbService.PlacesChanged += value;
+        remove => dbService.PlacesChanged -= value;
+    }
+
     public async Task<IEnumerable<RegionDocument>> GetVisibleForCampaignAsync(CampaignAccess access)
     {
         using var session = dbService.Store.OpenAsyncSession();
@@ -417,6 +423,7 @@ public class RegionRepository(RavenDbService dbService) : IRegionRepository
         await RavenMapRepository.DeleteForRegionAsync(session, regionId);
         session.Delete(region);
         await session.SaveChangesAsync();
+        dbService.RaisePlacesChanged(access.CampaignId);
         return true;
     }
 

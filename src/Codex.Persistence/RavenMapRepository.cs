@@ -245,6 +245,7 @@ public class RavenMapRepository(RavenDbService dbService, StorageQuota? quota = 
         session.Delete(map);
         KeepOneCurrent(rest);
         await session.SaveChangesAsync();
+        dbService.RaisePlacesChanged(gm.CampaignId);
         return true;
     }
 
