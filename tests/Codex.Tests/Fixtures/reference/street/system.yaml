@@ -28,6 +28,11 @@ entityTypes:
 
 conditions: [Battered, Bleeding out]
 
+# Where a blow can land: the table's damage input asks, and rules.js reads it as ev.location. A blow nobody places hits the torso.
+damageLocations:
+  - { key: torso, label: Torso }
+  - { key: head,  label: Head }
+
 # ---- The proposed primitives (overhaul section 3) ----
 
 functions:

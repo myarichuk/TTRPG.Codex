@@ -679,7 +679,8 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
                 if (lines.Count == 0) return;
                 var types = lines.Select(l => l.Type?.ToLowerInvariant()).Distinct().ToList();
                 followed = AfterDamageEvents.Damaged(runtime, targetId, key, before, sum, lines.Sum(l => l.Report.Dealt), lines.Sum(l => l.Report.Absorbed), critical, saveOutcome,
-                    string.Empty, types.Count == 1 ? types[0] : null, lines.Any(l => l.Report.WentDown), lines.Any(l => l.Report.Died));
+                    string.Empty, types.Count == 1 ? types[0] : null, lines.Any(l => l.Report.WentDown), lines.Any(l => l.Report.Died),
+                    location: _system.DamageLocationOf(null));
             });
             if (lines.Count > 0 && !_touched.Contains(targetId)) _touched.Add(targetId);
             // The creature's own undo point, kept so the hazard's undo takes this damage back with its state (and only while it is still that creature's last change).

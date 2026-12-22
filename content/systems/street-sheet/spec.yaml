@@ -1,0 +1,104 @@
+# What ./system.yaml must come to. Invented characters; format: tests/Codex.Tests/Fixtures/reference/README.md.
+system: street-sheet
+
+sheets:
+  mira:
+    kind: character
+    values: { int: 5, ref: 7, dex: 6, tech: 4, cool: 6, will: 6, luck: 6, move: 5, body: 7, emp: 5, armorBody: 11, armorHead: 11, humanityLost: 12 }
+    lists:
+      skills: { handgun: { level: 6 }, conversation: { level: 3 }, perception: { level: 4 } }
+    tracks: { HP: 45, Wear_body: 0, Wear_head: 0, LuckPoints: 6, DeathPenalty: 0 }
+
+expectations:
+  - id: hit-points-come-from-body-and-will
+    sheet: mira
+    expect: { values: { HP_Max: 45 } }
+    why: "10 + 5 x ceil((7 + 6) / 2)."
+  - id: a-skill-is-its-stat-plus-its-level
+    sheet: mira
+    expect: { values: { skills.handgun: 13, skills.athletics: 6, initiative: 7 } }
+  - id: empathy-follows-humanity
+    sheet: mira
+    expect: { values: { empathy: 3, skills.conversation: 6, Humanity: 38 } }
+    why: "floor(38 / 10) = 3, not the 5 on the sheet; 3 + 3."
+
+  - id: half-is-not-yet-serious
+    sheet: mira
+    with: { tracks: { HP: 23 } }
+    expect: { conditions: [] }
+    why: "Half of 45, rounded up, is 23."
+  - id: under-half-is-serious
+    sheet: mira
+    with: { tracks: { HP: 22 } }
+    expect: { conditions: [Seriously Wounded], values: { skills.handgun: 11 } }
+  - id: no-hit-points-is-mortal-and-only-that
+    sheet: mira
+    with: { tracks: { HP: 0 } }
+    expect: { conditions: [Mortally Wounded], values: { skills.handgun: 9 } }
+
+  - id: a-check-must-beat-the-difficulty
+    sheet: mira
+    roll: { definition: check, inputs: { skill: handgun, difficulty: 15 }, dice: [2] }
+    expect: { outcome: failure, total: 15 }
+  - id: a-ten-adds-one-more-die-once
+    sheet: mira
+    roll: { definition: check, inputs: { skill: handgun, difficulty: 15 }, dice: [10, 10, 10] }
+    expect: { outcome: success, total: 33, diceUsed: 2 }
+  - id: a-one-takes-a-die-away-once
+    sheet: mira
+    roll: { definition: check, inputs: { skill: handgun, difficulty: 15 }, dice: [1, 6] }
+    expect: { outcome: failure, total: 8, diceUsed: 2 }
+  - id: luck-is-added-and-spent
+    sheet: mira
+    roll: { definition: check, inputs: { skill: handgun, difficulty: 15, luck: 2 }, dice: [2] }
+    expect: { outcome: success, total: 17, after: { tracks: { LuckPoints: 4 } } }
+  - id: luck-cannot-be-spent-twice
+    sheet: mira
+    with: { tracks: { LuckPoints: 1 } }
+    roll: { definition: check, inputs: { skill: handgun, difficulty: 15, luck: 5 }, dice: [2] }
+    expect: { outcome: success, total: 16, after: { tracks: { LuckPoints: 0 } } }
+  - id: a-new-session-refills-luck
+    sheet: mira
+    with: { tracks: { LuckPoints: 0 } }
+    event: { type: newSession }
+    expect: { after: { tracks: { LuckPoints: 6 } } }
+
+  - id: armor-stops-up-to-its-power
+    sheet: mira
+    event: { type: damage, amount: 11, location: body }
+    expect: { after: { tracks: { HP: 45, Wear_body: 0 } } }
+  - id: a-blow-that-gets-through-wears-the-armor
+    sheet: mira
+    event: { type: damage, amount: 15, location: body }
+    expect: { after: { tracks: { HP: 41, Wear_body: 1, Wear_head: 0 }, values: { SP_body: 10 } } }
+  - id: the-head-takes-double
+    sheet: mira
+    event: { type: damage, amount: 15, location: head }
+    expect: { after: { tracks: { HP: 37, Wear_body: 0, Wear_head: 1 }, values: { SP_head: 10 } } }
+
+  - id: a-dying-character-saves-each-turn
+    sheet: mira
+    with: { tracks: { HP: 0 } }
+    event: { type: turnStart }
+    expect: { intents: [{ roll: { definition: deathSave } }] }
+  - id: a-save-is-rolled-under-body
+    sheet: mira
+    with: { tracks: { HP: 0, DeathPenalty: 1 } }
+    roll: { definition: deathSave, dice: [5] }
+    expect: { outcome: success, total: 6, after: { tracks: { DeathPenalty: 2 } } }
+    why: "5 + 1 is under Body 7. Having lived, the next save is harder."
+  - id: a-save-at-body-fails
+    sheet: mira
+    with: { tracks: { HP: 0, DeathPenalty: 1 } }
+    roll: { definition: deathSave, dice: [6] }
+    expect: { outcome: failure, total: 7, after: { conditions: [Mortally Wounded, Dead] } }
+  - id: a-ten-always-fails
+    sheet: mira
+    with: { values: { body: 10 }, tracks: { HP: 0, DeathPenalty: 0 } }
+    roll: { definition: deathSave, dice: [10] }
+    expect: { outcome: failure }
+  - id: worn-armor-stops-less
+    sheet: mira
+    with: { tracks: { Wear_body: 3 } }
+    event: { type: damage, amount: 11, location: body }
+    expect: { after: { tracks: { HP: 42, Wear_body: 4 } } }

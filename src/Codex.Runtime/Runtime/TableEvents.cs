@@ -428,7 +428,9 @@ internal static class TableEvents
         switch (intent.Kind)
         {
             case SheetEvents.RollKind:
-                return EventMessage.Of("Sheet.RollAsked", who, Term(system, intent.Fields.GetValueOrDefault("definition")?.ToString() ?? "?"));
+                // By the name on its button, which is what the reader looks for.
+                var definition = intent.Fields.GetValueOrDefault("definition")?.ToString() ?? "?";
+                return EventMessage.Of("Sheet.RollAsked", who, Term(system, system.Rolls.FirstOrDefault(r => r.Key == definition)?.Label ?? definition));
             case SheetEvents.AskKind:
                 var choices = intent.Fields.GetValueOrDefault("choices") is IEnumerable list and not string
                     ? string.Join(", ", list.Cast<object?>().Select(c => system.DisplayValue(c?.ToString() ?? "")))

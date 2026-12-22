@@ -83,6 +83,10 @@ vitals:                       # what the table does with hit points (all optiona
     - { name: Short Rest, spendHitDice: true }
     - { name: Long Rest, restores: [HP], clears: [TempHP], hitDiceRegain: half, exhaustionDelta: -1 }
 
+damageLocations:              # where a blow can land; the table's damage input asks, and the events carry ev.location
+  - { key: torso, label: Torso }   # the first is where a blow lands when nobody says
+  - { key: head, label: Head }
+
 entityTypes:                  # what packs for this system may contain
   - type: spell               # singular key; the Library groups by it
     label: Spell

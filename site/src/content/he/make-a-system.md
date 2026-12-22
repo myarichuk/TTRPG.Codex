@@ -297,6 +297,18 @@ moments:
   - { key: loadChosen, label: Load chosen, onSet: load }
 ```
 
+## קובעים היכן המכה פוגעת {#hit-locations}
+
+אם השריון או הפציעות במשחק שלכם תלויים במקום הפגיעה, רשמו את המקומות ב-`system.yaml`:
+
+```yaml
+damageLocations:
+  - { key: torso, label: Torso }
+  - { key: head, label: Head }
+```
+
+בתיבת הנזק שבשולחן תופיע אז הרשימה ״[[ui:Combat.HitLocation]]״. המקום הראשון הוא זה שבשימוש כשאף אחד לא בוחר. המטפל `damage` או `damaged` קורא את הבחירה בתור `ev.location`, כך שפגיעה בראש יכולה לשחוק רק את שריון הראש. מערכת שלא רושמת מקומות לא שואלת.
+
 ## מוציאים ממאגר על הטלה {#roll-spends}
 
 בחלק מהמשחקים שחקן יכול לשלם כדי לשנות הטלה שכבר ראה. אם לסוג הדף יש מד כמו `luck`, אז `rollSpends` ב-`system.yaml` מוסיף את הכפתורים ליד ההטלה:

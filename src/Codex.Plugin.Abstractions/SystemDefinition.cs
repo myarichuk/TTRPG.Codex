@@ -406,6 +406,16 @@ public class VitalsRules
         Rests.Find(r => string.Equals(r.Name, name, System.StringComparison.OrdinalIgnoreCase));
 }
 
+/// <summary>A place a blow can land (<c>damageLocations</c>), for a system whose armor or wounds differ by it.</summary>
+public sealed class DamageLocationDefinition
+{
+    /// <summary>Required, unique: what the <c>damage</c> and <c>damaged</c> events carry as <c>ev.location</c> (<c>head</c>).</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>The place's name as the table's damage input shows it; <c>key</c> when empty.</summary>
+    public string Label { get; set; } = string.Empty;
+}
+
 /// <summary>Nonlethal damage (<c>vitals.nonlethal</c>).</summary>
 public class NonlethalRules
 {
@@ -850,6 +860,15 @@ public class SystemDefinition
     /// too and need no declaring.</summary>
     public List<MomentDefinition> Moments { get; set; } = new();
 
+    /// <summary>Places a blow can land (<c>{ key: head, label: Head }</c>). The table's damage input offers them, and the <c>damage</c> and
+    /// <c>damaged</c> events carry the one chosen as <c>ev.location</c>. The first is where a blow lands when nobody says. Empty: the table does not ask,
+    /// and the events carry none.</summary>
+    public List<DamageLocationDefinition> DamageLocations { get; set; } = new();
+
+    /// <summary>The key of the declared location a blow lands on: the one named (without regard to case), else the first; null when the system declares none.</summary>
+    public string? DamageLocationOf(string? named) =>
+        (DamageLocations.Find(l => string.Equals(l.Key, named, StringComparison.OrdinalIgnoreCase)) ?? DamageLocations.FirstOrDefault())?.Key;
+
     /// <summary>Ways to spend on a roll already made: <c>{ key, label, spend: { track, by }, add, keep }</c> adds to it, or makes it again. The table offers each on a roll
     /// an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again.</summary>
     public List<RollSpendDefinition> RollSpends { get; set; } = new();
@@ -1078,6 +1097,7 @@ public class SystemDefinition
             };
         }).ToList();
         copy.Moments = Moments.Select(m => new MomentDefinition { Key = m.Key, OnSet = m.OnSet, Scope = m.Scope, While = m.While, Note = m.Note, Label = t.Moments.TryGetValue(m.Key, out var shown) ? shown : m.Label }).ToList();
+        copy.DamageLocations = DamageLocations.Select(l => new DamageLocationDefinition { Key = l.Key, Label = t.DamageLocations.TryGetValue(l.Key, out var shown) ? shown : l.Label }).ToList();
         copy.SheetRules = SheetRules == null ? null : ApplyRuleLabels(SheetRules, t.SheetRules, t.Categories);
         if (Encounters?.Difficulty != null)
         {

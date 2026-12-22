@@ -49,6 +49,7 @@ A whole game system described as data (`system.yaml`). This is what lets a homeb
 | `encounters` | [EncounterRules](#encounterrules) | What the system says about encounters: how hard a lineup is for the party. Absent: the encounter builder shows no difficulty readout. |
 | `rolls` | list of [RollDefinition](#rolldefinition) | Named rolls with inputs and outcomes (see Rolls.cs). |
 | `moments` | list of [MomentDefinition](#momentdefinition) | The system's own moments (`downtime`, `loadChosen`): named times at which counters refill and an `events:` handler of the same name runs. Rests (`vitals.rests`), `initiative` and `dawn` are moments too and need no declaring. |
+| `damageLocations` | list of [DamageLocationDefinition](#damagelocationdefinition) | Places a blow can land (`{ key: head, label: Head }`). The table's damage input offers them, and the `damage` and `damaged` events carry the one chosen as `ev.location`. The first is where a blow lands when nobody says. Empty: the table does not ask, and the events carry none. |
 | `rollSpends` | list of [RollSpendDefinition](#rollspenddefinition) | Ways to spend on a roll already made: `{ key, label, spend: { track, by }, add, keep }` adds to it, or makes it again. The table offers each on a roll an actor made with a check die, to the actor's owner and the GM, while the actor can pay. A roll is made again once, and a second roll is never made again. |
 | `events` | map of any | Event handlers by event name (`damage`, `turnStart`, `roll`): `{ builtin: name, ...options }`, `{ script: file#export }`, or a list of `{ when, intents }` lines. `damaged` and `healed` are raised after the table's own damage and healing, with what the vitals rules did (`dealt`, `before`, `after`, `max`); `damage` and `heal` replace that built-in path. `rolled` is raised after an actor's attack, save, check or death save was graded, never for a secret roll: `kind` (`attack`, `save`, `check`, `deathSave`, or the key of a named roll), `name`, `total`, `natural`, `dc`, `outcome`, `passed`, `again` (the roll was made again) and `changedThisTurn` (an earlier roll of the same turn already changed this sheet this way). Spending on the roll takes back what the event gave, and raises it for the new result. Read as YAML gives it, and parsed by Codex.Rules.SheetEvents, since a handler is written in either shape. |
 
@@ -1959,6 +1960,15 @@ A moment the system declares: a named time at which feature counters refill (`re
 | `scope` | text (a number is text too) | `party` (the default): a time of the table, offered to the whole party on the console and on each sheet. `actor`: one creature's own act (a button on its sheet), never on the party bar, and no time a counter refills or a condition drops at. `offer`: a choice a script puts to the creature's owner and the GM, in place of what an event just did to it (the handler returns `offer: { moment }`): its button is on the creature's table card, and only while that change is still the creature's last. Pressing it undoes the handler's own changes (not the damage that came before), then runs the `events:` handler of the same name. It has no button on the sheet, and is no time of the table. |
 | `while` | text (a number is text too) | A condition of the system: the button shows only while it holds on the sheet. Empty: always. |
 | `note` | text (a number is text too) | A short line shown beside the moment's button on the sheet, for what it does that the engine cannot read from its handler (a script). Shown through the system's own translations (`values`). |
+
+## DamageLocationDefinition
+
+A place a blow can land (`damageLocations`), for a system whose armor or wounds differ by it.
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) | Required, unique: what the `damage` and `damaged` events carry as `ev.location` (`head`). |
+| `label` | text (a number is text too) | The place's name as the table's damage input shows it; `key` when empty. |
 
 ## RollSpendDefinition
 

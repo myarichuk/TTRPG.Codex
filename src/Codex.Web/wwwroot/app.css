@@ -1426,7 +1426,8 @@ dialog.codex-dialog-wide { width: min(680px, 94vw); }
 .sheet-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-2) var(--space-3); margin: 0; }
 .sheet-value dt { font-weight: 600; font-size: 0.85rem; }
 .sheet-value dd { margin: 0; }
-.sheet-number { width: 5rem; }
+/* Named with .field-input so that .field-sm's own width, further down, does not win: a wider box ran over its neighbour. */
+.field-input.sheet-number { width: 5rem; }
 .track-box { width: 1.4rem; height: 1.4rem; border: 2px solid var(--accent); border-radius: 3px; background: transparent; padding: 0; }
 .track-box-full { background: var(--accent); }
 .track-box:disabled { opacity: 0.85; cursor: default; }
@@ -1858,6 +1859,7 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .roll-bonuses-compact { margin: var(--space-2) 0; }
 .roll-bonuses-compact .roll-bonus-list { flex-direction: column; gap: var(--space-1); }
 .roll-bonus-lines { margin-bottom: var(--space-2); }
+.sheet-roll > .field-label { display: flex; flex-direction: column; gap: var(--space-1); }
 .sheet-roll-block { display: flex; flex-direction: column; gap: var(--space-2); }
 .attr-feature { font-size: var(--fs-xs); text-align: center; }
 .roll-btn { margin-inline-start: var(--space-4); vertical-align: middle; }
