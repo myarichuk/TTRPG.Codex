@@ -1,0 +1,69 @@
+id: giant-poisonous-snake
+type: monster
+name: Giant Poisonous Snake
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 14  
+
+  **Speed** 30 ft., swim 30 ft.  
+
+  **Perception** 10 **Stealth** 14  
+
+  **Resistant** poison | poisoned  
+
+  **Senses** keensense 10 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +2 | +1 | -4 | +0 | -4 |
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 10 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must make a DC 11 CON save, taking 5 (2d4) poison damage on a failed save, or half as much damage on a successful one.
+
+
+  **Reactions**
+
+
+  **Reflexive Nip.** When a creature the snake can see hits it with a melee attack while within 5 feet of it, the snake can make a quick nip at the creature. The attacker must succeed on a DC 11 CON save or be poisoned until the end of its next turn.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 14
+  speed: 30 ft., swim 30 ft.
+  strength: 0
+  dexterity: 2
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -4
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 14
+  skills: Stealth +4
+  senses: keensense 10 ft.
+  resistances:
+  - poison
+  - poisoned
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 10 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, and the target must make a DC 11 CON save, taking 5 (2d4) poison damage on a failed save, or half as much damage on a successful one.'
+  reactions:
+  - name: Reflexive Nip
+    description: When a creature the snake can see hits it with a melee attack while within 5 feet of it, the snake can make a quick nip at the creature. The attacker must succeed on a DC 11 CON save or be poisoned until the end of its next turn.

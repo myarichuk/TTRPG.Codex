@@ -1,0 +1,28 @@
+id: nomadic
+type: heritage
+name: Nomadic
+description: >-
+  **Resilient.** You have advantage on checks or saves made to resist debilitating weather effects, such as those caused by extreme heat or cold. In addition, when you complete a short rest, you can reduce your exhaustion level by one. Once used, you can't reduce your exhaustion level in this way again until you complete a long rest.
+
+
+  **Traveler.** You have proficiency in the Survival skill.
+
+
+  **Languages.** You know Common and one additional language of your choice. Depending on the regions your people frequent or the kinds of communities your people trade with, typical nomadic heritage characters choose Dwarvish or Elvish.
+properties:
+  traits:
+  - name: Resilient
+    description: You have advantage on checks or saves made to resist debilitating weather effects, such as those caused by extreme heat or cold. In addition, when you complete a short rest, you can reduce your exhaustion level by one. Once used, you can't reduce your exhaustion level in this way again until you complete a long rest.
+    uses:
+      key: resilient
+      max: 1
+      recoversOn:
+      - Long Rest
+  - name: Traveler
+    description: You have proficiency in the Survival skill.
+    adds:
+    - to: skills
+      entries:
+      - survival
+  - name: Languages
+    description: You know Common and one additional language of your choice. Depending on the regions your people frequent or the kinds of communities your people trade with, typical nomadic heritage characters choose Dwarvish or Elvish.

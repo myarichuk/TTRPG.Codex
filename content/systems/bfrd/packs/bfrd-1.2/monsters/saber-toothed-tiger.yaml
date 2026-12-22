@@ -1,0 +1,75 @@
+id: saber-toothed-tiger
+type: monster
+name: Saber-Toothed Tiger
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 63  
+
+  **Speed** 40 ft.  
+
+  **Perception** 13 **Stealth** 16  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +2 | +2 | -4 | +1 | -1 |
+
+
+  **Heightened Smell.** The tiger’s Perception is 18 when perceiving by smell.
+
+
+  **Pounce.** If the tiger moves at least 20 feet straight toward a creature and then hits it with a Claws attack on the same turn, that target must succeed on a DC 14 STR save or be knocked prone. If the target is prone, the tiger can make one Claws attack against it as a bonus action.
+
+
+  **Actions**
+
+
+  **Multiattack.** The tiger makes one Bite attack and one Claws attack.
+
+
+  **Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 9 (1d10 + 4) piercing damage, and the target must succeed on a DC 14 DEX save or suffer a puncture wound. A creature suffering a puncture wound loses 5 (1d10) HP at the start of each of its turns as the wound bleeds excessively. Any creature can take an action to stanch the wound with a successful DC 12 WIS (Medicine) check. The wound also closes if the target receives magical healing.
+
+
+  **Claws.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) slashing damage.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 63
+  speed: 40 ft.
+  strength: 4
+  dexterity: 2
+  constitution: 2
+  intelligence: -4
+  wisdom: 1
+  charisma: -1
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 16
+  skills: Perception +3, Stealth +6
+  traits:
+  - name: Heightened Smell
+    description: The tiger’s Perception is 18 when perceiving by smell.
+  - name: Pounce
+    description: If the tiger moves at least 20 feet straight toward a creature and then hits it with a Claws attack on the same turn, that target must succeed on a DC 14 STR save or be knocked prone. If the target is prone, the tiger can make one Claws attack against it as a bonus action.
+  actions:
+  - name: Multiattack
+    description: The tiger makes one Bite attack and one Claws attack.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 9 (1d10 + 4) piercing damage, and the target must succeed on a DC 14 DEX save or suffer a puncture wound. A creature suffering a puncture wound loses 5 (1d10) HP at the start of each of its turns as the wound bleeds excessively. Any creature can take an action to stanch the wound with a successful DC 12 WIS (Medicine) check. The wound also closes if the target receives magical healing.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) slashing damage.'

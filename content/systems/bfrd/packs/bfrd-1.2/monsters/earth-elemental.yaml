@@ -1,0 +1,115 @@
+id: earth-elemental
+type: monster
+name: Earth Elemental
+description: >-
+  *Large Elemental*
+
+
+  **Armor Class** 17 (natural armor)  
+
+  **Hit Points** 114  
+
+  **Speed** 30 ft., burrow 30 ft.  
+
+  **Perception** 13 **Stealth** 9  
+
+  **Vulnerable** thunder  
+
+  **Resistant** Elemental Resilience  
+
+  **Immune** lightning | Elemental Resilience  
+
+  **Senses** darkvision 60 ft., tremorsense 60 ft.  
+
+  **Languages** Terran  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +5 | -1 | +5 | -2 | +0 | -3 |
+
+
+  **Earth Glide.** The elemental can burrow through nonmagical, unworked earth and stone. While doing so, the elemental doesn’t disturb the material through which it moves.
+
+
+  **Earthen Camouflage.** The elemental’s Stealth is 14 while in muddy, rocky, sandy, or stony terrain.
+
+
+  **Elemental Nature.** The elemental doesn’t require air, food, drink, or sleep.
+
+
+  **Elemental Resilience.** The elemental is resistant to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to poison damage, to exhaustion, and to the paralyzed, petrified, poisoned, and unconscious conditions.
+
+
+  **Siege Monster.** The elemental deals double damage to objects and structures.
+
+
+  **Actions**
+
+
+  **Multiattack.** The elemental makes three Slam attacks, or it makes two Lob Stone attacks. If two Slam or Lob Stone attacks hit one creature, the target must succeed on a DC 16 STR save or be knocked prone.
+
+
+  **Slam.** *Melee Weapon Attack:* +8 to hit, reach 10 ft., one target. *Hit:* 14 (2d8 + 5) bludgeoning damage.
+
+
+  **Lob Stone.** *Ranged Weapon Attack:* +8 to hit, range 20/60 ft., one target. *Hit:* 21 (3d10 + 5) bludgeoning damage.
+
+
+  **Bonus Actions**
+
+
+  **Earth Tremor (Recharge 4–6).** The earth elemental causes the ground on a point it can see within 30 feet of it to rumble and shake violently. Each creature within 10 feet of that point must succeed on a DC 16 DEX save or be knocked prone.
+properties:
+  size: Large
+  creatureType: elemental
+  armorClass: 17
+  armorNote: natural armor
+  hitPoints: 114
+  speed: 30 ft., burrow 30 ft.
+  strength: 5
+  dexterity: -1
+  constitution: 5
+  intelligence: -2
+  wisdom: 0
+  charisma: -3
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 13
+  stealth: 9
+  skills: Perception +3
+  senses: darkvision 60 ft., tremorsense 60 ft.
+  languages: Terran
+  vulnerabilities:
+  - thunder
+  resistances:
+  - Elemental Resilience
+  immunities:
+  - lightning
+  - Elemental Resilience
+  traits:
+  - name: Earth Glide
+    description: The elemental can burrow through nonmagical, unworked earth and stone. While doing so, the elemental doesn’t disturb the material through which it moves.
+  - name: Earthen Camouflage
+    description: The elemental’s Stealth is 14 while in muddy, rocky, sandy, or stony terrain.
+  - name: Elemental Nature
+    description: The elemental doesn’t require air, food, drink, or sleep.
+  - name: Elemental Resilience
+    description: The elemental is resistant to bludgeoning, piercing, and slashing damage from nonmagical attacks. In addition, it is immune to poison damage, to exhaustion, and to the paralyzed, petrified, poisoned, and unconscious conditions.
+  - name: Siege Monster
+    description: The elemental deals double damage to objects and structures.
+  actions:
+  - name: Multiattack
+    description: The elemental makes three Slam attacks, or it makes two Lob Stone attacks. If two Slam or Lob Stone attacks hit one creature, the target must succeed on a DC 16 STR save or be knocked prone.
+  - name: Slam
+    description: '*Melee Weapon Attack:* +8 to hit, reach 10 ft., one target. *Hit:* 14 (2d8 + 5) bludgeoning damage.'
+  - name: Lob Stone
+    description: '*Ranged Weapon Attack:* +8 to hit, range 20/60 ft., one target. *Hit:* 21 (3d10 + 5) bludgeoning damage.'
+  bonusActions:
+  - name: Earth Tremor (Recharge 4–6)
+    description: The earth elemental causes the ground on a point it can see within 30 feet of it to rumble and shake violently. Each creature within 10 feet of that point must succeed on a DC 16 DEX save or be knocked prone.

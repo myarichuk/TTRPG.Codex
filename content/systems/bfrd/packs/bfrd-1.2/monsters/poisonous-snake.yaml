@@ -1,0 +1,69 @@
+id: poisonous-snake
+type: monster
+name: Poisonous Snake
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 9  
+
+  **Speed** 30 ft., swim 30 ft.  
+
+  **Perception** 10 **Stealth** 13  
+
+  **Resistant** poison | poisoned  
+
+  **Senses** keensense 10 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +1 | +0 | -5 | +0 | -4 |
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage, and the target must succeed on a DC 10 CON save or take 2 (1d4) poison damage.
+
+
+  **Reactions**
+
+
+  **Reflexive Nip.** When a creature the snake can see hits it with a melee attack while within 5 feet of it, the snake can make a quick nip at the creature. The attacker must succeed on a DC 10 CON save or be poisoned until the end of its next turn.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 9
+  speed: 30 ft., swim 30 ft.
+  strength: -4
+  dexterity: 1
+  constitution: 0
+  intelligence: -5
+  wisdom: 0
+  charisma: -4
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 13
+  skills: Stealth +3
+  senses: keensense 10 ft.
+  resistances:
+  - poison
+  - poisoned
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage, and the target must succeed on a DC 10 CON save or take 2 (1d4) poison damage.'
+  reactions:
+  - name: Reflexive Nip
+    description: When a creature the snake can see hits it with a melee attack while within 5 feet of it, the snake can make a quick nip at the creature. The attacker must succeed on a DC 10 CON save or be poisoned until the end of its next turn.

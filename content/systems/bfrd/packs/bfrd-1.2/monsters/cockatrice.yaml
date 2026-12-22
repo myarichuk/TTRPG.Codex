@@ -1,0 +1,74 @@
+id: cockatrice
+type: monster
+name: Cockatrice
+description: >-
+  *Small Monstrosity*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 25  
+
+  **Speed** 20 ft., fly 40 ft.  
+
+  **Perception** 11 **Stealth** 11  
+
+  **Resistant** petrified | Monstrosity Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -2 | +1 | +1 | -4 | +1 | -3 |
+
+
+  **Monstrosity Resilience.** The cockatrice is resistant to exhaustion and to the frightened condition.
+
+
+  **Actions**
+
+
+  **Serrated Beak.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 6 (2d4 + 1) slashing damage, and the target must succeed on a DC 11 CON save or be restrained as it begins to turn to stone. The creature must repeat the save at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified for 24 hours.
+
+
+  **Reactions**
+
+
+  **Shrieking Crow.** When a creature the cockatrice can see within 30 feet of it attacks it, the cockatrice can let out a startling crow. The attacker must succeed on a DC 11 WIS save or have disadvantage on the attack roll.
+properties:
+  size: Small
+  creatureType: monstrosity
+  armorClass: 11
+  hitPoints: 25
+  speed: 20 ft., fly 40 ft.
+  strength: -2
+  dexterity: 1
+  constitution: 1
+  intelligence: -4
+  wisdom: 1
+  charisma: -3
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 11
+  senses: darkvision 60 ft.
+  resistances:
+  - petrified
+  - Monstrosity Resilience
+  traits:
+  - name: Monstrosity Resilience
+    description: The cockatrice is resistant to exhaustion and to the frightened condition.
+  actions:
+  - name: Serrated Beak
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 6 (2d4 + 1) slashing damage, and the target must succeed on a DC 11 CON save or be restrained as it begins to turn to stone. The creature must repeat the save at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified for 24 hours.'
+  reactions:
+  - name: Shrieking Crow
+    description: When a creature the cockatrice can see within 30 feet of it attacks it, the cockatrice can let out a startling crow. The attacker must succeed on a DC 11 WIS save or have disadvantage on the attack roll.

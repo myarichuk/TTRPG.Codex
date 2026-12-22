@@ -1,0 +1,108 @@
+id: ettercap
+type: monster
+name: Ettercap
+description: >-
+  *Medium Monstrosity*
+
+
+  **Armor Class** 13  
+
+  **Hit Points** 54  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 13 **Stealth** 13  
+
+  **Resistant** Monstrosity Resilience  
+
+  **Immune** poison | poisoned  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +3 | +1 | -3 | +3 | -1 |
+
+
+  **Monstrosity Resilience.** The ettercap is resistant to exhaustion and to the frightened condition.
+
+
+  **Spider Climb.** The ettercap can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+
+
+  **Web Sense.** While in contact with a web, the ettercap knows the exact location of any other creature in contact with the same web.
+
+
+  **Web Walker.** The ettercap ignores movement restrictions caused by webbing.
+
+
+  **Actions**
+
+
+  **Multiattack.** The ettercap makes one Bite attack and one Claws attack, or it makes two Spit Poison attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one creature. *Hit:* 7 (1d8 + 3) piercing damage plus 4 (1d8) poison damage. The target must succeed on a DC 13 CON save or be poisoned for 1 minute. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Claws.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.
+
+
+  **Spit Poison.** *Ranged Weapon Attack:* +5 to hit, range 20/60 ft., one target. *Hit:* 11 (2d8 + 3) poison damage.
+
+
+  **Bonus Actions**
+
+
+  **Web (Recharge 4–6).** The ettercap launches a gob of webbing at one creature it can see within 30 feet of it. The target must succeed on a DC 13 DEX save or be restrained. A creature, including the restrained target, can take its action to free the target from the webbing by succeeding on a DC 13 STR check. The webbing can also be attacked and destroyed (AC 10; HP 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage).
+properties:
+  size: Medium
+  creatureType: monstrosity
+  armorClass: 13
+  hitPoints: 54
+  speed: 30 ft., climb 30 ft.
+  strength: 2
+  dexterity: 3
+  constitution: 1
+  intelligence: -3
+  wisdom: 3
+  charisma: -1
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 13
+  senses: darkvision 60 ft.
+  resistances:
+  - Monstrosity Resilience
+  immunities:
+  - poison
+  - poisoned
+  traits:
+  - name: Monstrosity Resilience
+    description: The ettercap is resistant to exhaustion and to the frightened condition.
+  - name: Spider Climb
+    description: The ettercap can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+  - name: Web Sense
+    description: While in contact with a web, the ettercap knows the exact location of any other creature in contact with the same web.
+  - name: Web Walker
+    description: The ettercap ignores movement restrictions caused by webbing.
+  actions:
+  - name: Multiattack
+    description: The ettercap makes one Bite attack and one Claws attack, or it makes two Spit Poison attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one creature. *Hit:* 7 (1d8 + 3) piercing damage plus 4 (1d8) poison damage. The target must succeed on a DC 13 CON save or be poisoned for 1 minute. The target can repeat the save at the end of each of its turns, ending the effect on itself on a success.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage.'
+  - name: Spit Poison
+    description: '*Ranged Weapon Attack:* +5 to hit, range 20/60 ft., one target. *Hit:* 11 (2d8 + 3) poison damage.'
+  bonusActions:
+  - name: Web (Recharge 4–6)
+    description: The ettercap launches a gob of webbing at one creature it can see within 30 feet of it. The target must succeed on a DC 13 DEX save or be restrained. A creature, including the restrained target, can take its action to free the target from the webbing by succeeding on a DC 13 STR check. The webbing can also be attacked and destroyed (AC 10; HP 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage).

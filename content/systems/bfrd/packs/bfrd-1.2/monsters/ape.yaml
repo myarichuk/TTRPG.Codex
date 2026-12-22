@@ -1,0 +1,68 @@
+id: ape
+type: monster
+name: Ape
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 25  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 13 **Stealth** 12  
+
+  **Resistant** stunned  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +5 | +2 | +2 | -2 | +1 | -2 |
+
+
+  **Actions**
+
+
+  **Multiattack.** The ape makes two Fist attacks. If both Fist attacks hit one Medium or smaller creature, the target is grappled (escape DC 13), and the ape can’t grapple another creature.
+
+
+  **Fist.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) bludgeoning damage.
+
+
+  **Rock.** *Ranged Weapon Attack:* +5 to hit, range 25/50 ft., one target. *Hit:* 7 (1d8 + 3) bludgeoning damage.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 25
+  speed: 30 ft., climb 30 ft.
+  strength: 5
+  dexterity: 2
+  constitution: 2
+  intelligence: -2
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 12
+  skills: Perception +3
+  resistances:
+  - stunned
+  actions:
+  - name: Multiattack
+    description: The ape makes two Fist attacks. If both Fist attacks hit one Medium or smaller creature, the target is grappled (escape DC 13), and the ape can’t grapple another creature.
+  - name: Fist
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) bludgeoning damage.'
+  - name: Rock
+    description: '*Ranged Weapon Attack:* +5 to hit, range 25/50 ft., one target. *Hit:* 7 (1d8 + 3) bludgeoning damage.'

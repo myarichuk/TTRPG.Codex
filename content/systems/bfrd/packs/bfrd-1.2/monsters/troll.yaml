@@ -1,0 +1,100 @@
+id: troll
+type: monster
+name: Troll
+description: >-
+  *Large Giant*
+
+
+  **Armor Class** 15 (natural armor)  
+
+  **Hit Points** 94  
+
+  **Speed** 30 ft.  
+
+  **Perception** 12 **Stealth** 13  
+
+  **Vulnerable** Giant Attributes  
+
+  **Resistant** Giant Attributes  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Giant  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +1 | +5 | -2 | -1 | -2 |
+
+
+  **Giant Attributes.** The troll is resistant to the stunned condition, and it is vulnerable to the prone condition.
+
+
+  **Heightened Smell.** The troll’s Perception is 17 while perceiving by smell.
+
+
+  **Regeneration.** The troll regains 10 HP at the start of its turn. If the troll takes acid or fire damage, this trait doesn’t function at the start of the troll’s next turn. The troll dies only if it starts its turn with 0 HP and doesn’t regenerate.
+
+
+  **Actions**
+
+
+  **Multiattack.** The troll makes one Bite attack and two Claw attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) piercing damage.
+
+
+  **Claw.** *Melee Weapon Attack:* +7 to hit, reach 10 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Ravenous Frenzy (52 HP or Fewer).** Desperate for a meal as its injuries mount, the troll moves up to half its speed and makes one Bite attack against a creature it can see within range. The troll then regains HP equal to half the damage dealt.
+properties:
+  size: Large
+  creatureType: giant
+  armorClass: 15
+  armorNote: natural armor
+  hitPoints: 94
+  speed: 30 ft.
+  strength: 4
+  dexterity: 1
+  constitution: 5
+  intelligence: -2
+  wisdom: -1
+  charisma: -2
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 12
+  stealth: 13
+  skills: Perception +2, Stealth +3
+  senses: darkvision 60 ft.
+  languages: Giant
+  vulnerabilities:
+  - Giant Attributes
+  resistances:
+  - Giant Attributes
+  traits:
+  - name: Giant Attributes
+    description: The troll is resistant to the stunned condition, and it is vulnerable to the prone condition.
+  - name: Heightened Smell
+    description: The troll’s Perception is 17 while perceiving by smell.
+  - name: Regeneration
+    description: The troll regains 10 HP at the start of its turn. If the troll takes acid or fire damage, this trait doesn’t function at the start of the troll’s next turn. The troll dies only if it starts its turn with 0 HP and doesn’t regenerate.
+  actions:
+  - name: Multiattack
+    description: The troll makes one Bite attack and two Claw attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) piercing damage.'
+  - name: Claw
+    description: '*Melee Weapon Attack:* +7 to hit, reach 10 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage.'
+  bonusActions:
+  - name: Ravenous Frenzy (52 HP or Fewer)
+    description: Desperate for a meal as its injuries mount, the troll moves up to half its speed and makes one Bite attack against a creature it can see within range. The troll then regains HP equal to half the damage dealt.

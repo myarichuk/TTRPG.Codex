@@ -1,0 +1,98 @@
+id: hobgoblin-commander
+type: monster
+name: Hobgoblin Commander
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 17 (half plate)  
+
+  **Hit Points** 72  
+
+  **Speed** 30 ft.  
+
+  **Perception** 10 **Stealth** 9 (14 without armor)  
+
+  **Resistant** charmed, frightened  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Goblin  
+
+  **Challenge** 3 (700 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +2 | +1 | +0 | +2 |
+
+
+  **Unshakable Command.** Each friendly creature within 30 feet of the hobgoblin commander can’t be charmed or frightened while the commander isn’t incapacitated.
+
+
+  **Actions**
+
+
+  **Multiattack.** The hobgoblin commander makes three Greatsword or Longbow attacks.
+
+
+  **Greatsword.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 9 (2d6 + 2) slashing damage.
+
+
+  **Longbow.** *Ranged Weapon Attack:* +4 to hit, range 150/600 ft., one target. *Hit:* 6 (1d8 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Martial Tactics.** The hobgoblin commander employs one of the following tactics:
+
+
+  - **Emboldening Shout.** One friendly creature within 30 feet of the hobgoblin commander that it can see gains 7 (2d6) temporary HP until the start of the commander’s next turn.
+
+  - **Pressing Advance.** The commander moves up to half its speed and commands one friendly creature it can see within 30 feet of it to also move. The target can use its reaction to move up to half its speed in the direction of the commander’s choosing. This movement for both creatures is unaffected by difficult terrain and doesn’t provoke opportunity attacks.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 17
+  armorNote: half plate
+  hitPoints: 72
+  speed: 30 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 2
+  intelligence: 1
+  wisdom: 0
+  charisma: 2
+  challengeRating: 3
+  xp: 700
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 9
+  skills: Stealth -1
+  senses: darkvision 60 ft.
+  languages: Common, Goblin
+  resistances:
+  - charmed
+  - frightened
+  traits:
+  - name: Unshakable Command
+    description: Each friendly creature within 30 feet of the hobgoblin commander can’t be charmed or frightened while the commander isn’t incapacitated.
+  actions:
+  - name: Multiattack
+    description: The hobgoblin commander makes three Greatsword or Longbow attacks.
+  - name: Greatsword
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 9 (2d6 + 2) slashing damage.'
+  - name: Longbow
+    description: '*Ranged Weapon Attack:* +4 to hit, range 150/600 ft., one target. *Hit:* 6 (1d8 + 2) piercing damage.'
+  bonusActions:
+  - name: Martial Tactics
+    description: >-
+      The hobgoblin commander employs one of the following tactics:
+
+
+      - **Emboldening Shout.** One friendly creature within 30 feet of the hobgoblin commander that it can see gains 7 (2d6) temporary HP until the start of the commander’s next turn.
+
+      - **Pressing Advance.** The commander moves up to half its speed and commands one friendly creature it can see within 30 feet of it to also move. The target can use its reaction to move up to half its speed in the direction of the commander’s choosing. This movement for both creatures is unaffected by difficult terrain and doesn’t provoke opportunity attacks.

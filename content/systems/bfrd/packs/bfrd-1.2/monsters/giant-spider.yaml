@@ -1,0 +1,81 @@
+id: giant-spider
+type: monster
+name: Giant Spider
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 15 (natural armor)  
+
+  **Hit Points** 40  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 10 **Stealth** 17  
+
+  **Senses** keensense 10 ft., darkvision 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +3 | +1 | -4 | +0 | -3 |
+
+
+  **Spider Climb.** The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+
+
+  **Web Sense.** While in contact with a web, the spider knows the exact location of any other creature in contact with the same web.
+
+
+  **Web Walker.** The spider ignores movement restrictions caused by webbing.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one creature. *Hit:* 7 (1d8 + 3) piercing damage, and the target must make a DC 13 CON save, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.
+
+
+  **Bonus Actions**
+
+
+  **Web (Recharge 4–6).** The spider launches a gob of webbing at one creature it can see within 30 feet of it. The target must succeed on a DC 12 DEX save or be restrained. A creature, including the restrained target, can take its action to free the target from the webbing by succeeding on a DC 12 STR check. The webbing can also be attacked and destroyed (AC 10; HP 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage).
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 15
+  armorNote: natural armor
+  hitPoints: 40
+  speed: 30 ft., climb 30 ft.
+  strength: 2
+  dexterity: 3
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 17
+  skills: Stealth +7
+  senses: keensense 10 ft., darkvision 60 ft.
+  traits:
+  - name: Spider Climb
+    description: The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.
+  - name: Web Sense
+    description: While in contact with a web, the spider knows the exact location of any other creature in contact with the same web.
+  - name: Web Walker
+    description: The spider ignores movement restrictions caused by webbing.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one creature. *Hit:* 7 (1d8 + 3) piercing damage, and the target must make a DC 13 CON save, taking 10 (3d6) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 HP, the target is stable but poisoned for 1 hour, even after regaining HP, and is paralyzed while poisoned in this way.'
+  bonusActions:
+  - name: Web (Recharge 4–6)
+    description: The spider launches a gob of webbing at one creature it can see within 30 feet of it. The target must succeed on a DC 12 DEX save or be restrained. A creature, including the restrained target, can take its action to free the target from the webbing by succeeding on a DC 12 STR check. The webbing can also be attacked and destroyed (AC 10; HP 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage).

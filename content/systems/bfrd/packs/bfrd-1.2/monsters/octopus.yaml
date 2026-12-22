@@ -1,0 +1,80 @@
+id: octopus
+type: monster
+name: Octopus
+description: >-
+  *Small Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 8  
+
+  **Speed** 5 ft., swim 30 ft.  
+
+  **Perception** 12 **Stealth** 13  
+
+  **Senses** darkvision 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +1 | +0 | -4 | +0 | -3 |
+
+
+  **Hold Breath.** While out of water, the octopus can hold its breath for 30 minutes.
+
+
+  **Underwater Camouflage.** The octopus’s Stealth is 18 while underwater.
+
+
+  **Water Breathing.** The octopus can breathe only underwater.
+
+
+  **Actions**
+
+
+  **Tentacles.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) bludgeoning damage, and the target is grappled (escape DC 11), if it is a Medium or smaller creature. Until this grapple ends, the octopus can’t use its Tentacles on another target.
+
+
+  **Reactions**
+
+
+  **Ink Dash (Recharge 6).** When a creature the octopus can see deals damage to it, the octopus can release a 5-foot-radius cloud of ink all around itself, if it is underwater. The area is heavily obscured until the end of the octopus’s next turn, although a significant current can disperse the ink. Then, the octopus can swim up to its swimming speed. If it does so, it immediately releases any creature it is grappling.
+properties:
+  size: Small
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 8
+  speed: 5 ft., swim 30 ft.
+  strength: -3
+  dexterity: 1
+  constitution: 0
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 13
+  skills: Perception +2, Stealth +3
+  senses: darkvision 30 ft.
+  traits:
+  - name: Hold Breath
+    description: While out of water, the octopus can hold its breath for 30 minutes.
+  - name: Underwater Camouflage
+    description: The octopus’s Stealth is 18 while underwater.
+  - name: Water Breathing
+    description: The octopus can breathe only underwater.
+  actions:
+  - name: Tentacles
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) bludgeoning damage, and the target is grappled (escape DC 11), if it is a Medium or smaller creature. Until this grapple ends, the octopus can’t use its Tentacles on another target.'
+  reactions:
+  - name: Ink Dash (Recharge 6)
+    description: When a creature the octopus can see deals damage to it, the octopus can release a 5-foot-radius cloud of ink all around itself, if it is underwater. The area is heavily obscured until the end of the octopus’s next turn, although a significant current can disperse the ink. Then, the octopus can swim up to its swimming speed. If it does so, it immediately releases any creature it is grappling.

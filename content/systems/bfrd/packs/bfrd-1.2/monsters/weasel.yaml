@@ -1,0 +1,60 @@
+id: weasel
+type: monster
+name: Weasel
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 8  
+
+  **Speed** 30 ft.  
+
+  **Perception** 13 **Stealth** 13  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +1 | -1 | -4 | +1 | -4 |
+
+
+  **Heightened Hearing and Smell.** The weasel’s Perception is 18 when perceiving by hearing or smell.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage. Instead of dealing damage, the weasel can steal one item the target is wearing or carrying, provided the item weighs no more than 5 pounds, can fit in one hand, isn’t a weapon, and isn’t wrapped around or firmly attached to the target. For example, a weasel could steal a hat or belt pouch but not a creature’s shirt or armor.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 8
+  speed: 30 ft.
+  strength: -4
+  dexterity: 1
+  constitution: -1
+  intelligence: -4
+  wisdom: 1
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 13
+  skills: Perception +3, Stealth +3
+  traits:
+  - name: Heightened Hearing and Smell
+    description: The weasel’s Perception is 18 when perceiving by hearing or smell.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) piercing damage. Instead of dealing damage, the weasel can steal one item the target is wearing or carrying, provided the item weighs no more than 5 pounds, can fit in one hand, isn’t a weapon, and isn’t wrapped around or firmly attached to the target. For example, a weasel could steal a hat or belt pouch but not a creature’s shirt or armor.'

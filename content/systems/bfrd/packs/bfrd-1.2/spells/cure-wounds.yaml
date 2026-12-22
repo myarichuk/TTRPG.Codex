@@ -1,0 +1,30 @@
+id: cure-wounds
+type: spell
+name: Cure Wounds
+description: >-
+  A creature you touch regains a number of hit points equal to 1d8 + your spellcasting ability modifier.
+
+
+  This spell has no effect on Constructs or Undead.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 2nd circle or higher, the healing increases by 1d8 for each slot above 1st.
+properties:
+  level: 1
+  school: Necromancy
+  sources:
+  - Divine
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false
+  use:
+    damage: 1d8
+    heals: true
+    addAbility: true
+    perSlot: 1d8

@@ -1,0 +1,30 @@
+id: spiritual-weapon
+type: spell
+name: Spiritual Weapon
+description: >-
+  You create a floating, spectral weapon within range that lasts for the duration or until you cast this spell again. The weapon can take any form you choose. When you cast the spell, you can make a melee spell attack against a creature within 5 feet of the weapon. On a hit, the target takes force damage equal to 1d8 + your spellcasting ability modifier.
+
+
+  As a bonus action on each of your subsequent turns, you can move the weapon up to 20 feet and repeat the attack against a creature within 5 feet of it.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 3rd circle or higher, the damage increases by 1d8 for every two slots above 2nd.
+properties:
+  level: 2
+  school: Evocation
+  sources:
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 bonus action
+  range: 60 feet
+  components:
+  - V
+  - S
+  duration: 1 minute
+  concentration: false
+  use:
+    attack: melee
+    damage: 1d8
+    damageType: Force
+    addAbility: true

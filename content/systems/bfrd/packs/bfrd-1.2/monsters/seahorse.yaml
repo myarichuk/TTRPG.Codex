@@ -1,0 +1,66 @@
+id: seahorse
+type: monster
+name: Seahorse
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11 (natural armor)  
+
+  **Hit Points** 9  
+
+  **Speed** 0 ft., swim 20 ft.  
+
+  **Perception** 10 **Stealth** 12  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -5 | +0 | -1 | -5 | +0 | -4 |
+
+
+  **Underwater Camouflage.** The seahorse’s Stealth is 17 while underwater.
+
+
+  **Water Breathing.** The seahorse can breathe only underwater.
+
+
+  **Actions**
+
+
+  **Ram.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  armorNote: natural armor
+  hitPoints: 9
+  speed: 0 ft., swim 20 ft.
+  strength: -5
+  dexterity: 0
+  constitution: -1
+  intelligence: -5
+  wisdom: 0
+  charisma: -4
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 12
+  skills: Stealth +2
+  traits:
+  - name: Underwater Camouflage
+    description: The seahorse’s Stealth is 17 while underwater.
+  - name: Water Breathing
+    description: The seahorse can breathe only underwater.
+  actions:
+  - name: Ram
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one target. *Hit:* 2 (1d4) bludgeoning damage.'

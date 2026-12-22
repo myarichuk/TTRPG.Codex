@@ -1,0 +1,19 @@
+id: beacon-of-hope
+type: spell
+name: Beacon of Hope
+description: This spell bestows hope and vitality. Choose any number of creatures within range. For the duration, each target has advantage on WIS saves and death saves, and regains the maximum number of hit points possible from any healing.
+properties:
+  level: 3
+  school: Abjuration
+  sources:
+  - Divine
+  ritual: false
+  castingTime: 1 action
+  range: Self (30-foot radius)
+  components:
+  - V
+  - S
+  duration: Concentration, up to 1 minute
+  concentration: true
+  use:
+    save: wis

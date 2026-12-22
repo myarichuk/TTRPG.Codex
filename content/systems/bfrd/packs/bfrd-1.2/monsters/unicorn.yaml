@@ -1,0 +1,154 @@
+id: unicorn
+type: monster
+name: Unicorn
+description: >-
+  *Large Celestial*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 92  
+
+  **Speed** 50 ft.  
+
+  **Perception** 16 **Stealth** 12  
+
+  **Resistant** Celestial Resilience  
+
+  **Immune** poison | charmed, frightened, paralyzed, poisoned  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Celestial, Elvish, Sylvan, telepathy 60 ft.  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +2 | +2 | +0 | +6 | +6 |
+
+
+  **Celestial Resilience.** The unicorn is resistant to radiant damage.
+
+
+  **Magic Resistance.** The unicorn has advantage on saves against spells and other magical effects.
+
+
+  **Magic Weapons.** The unicorn’s weapon attacks are magical.
+
+
+  **Sense the Unnatural.** The unicorn can pinpoint the location of Aberrations and Undead within 60 feet of it.
+
+
+  **Speak with Beasts and Plants.** The unicorn can communicate with Beasts and Plants as if they shared a language.
+
+
+  **Woodland Walk.** Difficult terrain composed of nonmagical plants doesn’t cost the unicorn extra movement. In addition, the unicorn can pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.
+
+
+  **Actions**
+
+
+  **Multiattack.** The unicorn makes one Hooves attack and one Horn attack, or it makes two Horn Bolt attacks.
+
+
+  **Hooves.** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) bludgeoning damage.
+
+
+  **Horn.** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 8 (1d8 + 4) piercing damage plus 10 (3d6) radiant damage.
+
+
+  **Horn Bolt.** *Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 13 (3d6 + 3) radiant damage.
+
+
+  **Unicorn Magic.** The unicorn can cast the *dancing lights* and *druidcraft* cantrips at will, requiring no material components and using WIS as the spellcasting ability.
+
+
+  **Healing Touch (3/Day).** The unicorn touches another creature with its horn. The target magically regains 11 (2d8 + 2) HP and is freed from all curses, diseases, and poisons afflicting it.
+
+
+  **Reactions**
+
+
+  **Shimmering Shield.** When a creature the unicorn can see within 30 feet of it, including the unicorn, is attacked, the unicorn can surround it with a shimmering shield of radiant light. The target adds 3 to its AC against the attack.
+
+
+  **Legendary Actions**
+
+
+  The unicorn can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature’s turn. The unicorn regains spent legendary actions at the start of its turn.
+
+
+  **Canter.** The unicorn moves up to half is speed without provoking opportunity attacks.
+
+
+  **Radiant Stomp (Costs 2 Actions).** The unicorn raises its hooves glowing with golden light and brings them down with a reverberating stomp. Each hostile creature within 10 feet of the unicorn must make a DC 14 STR save. On a failure, a creature takes 10 (3d6) radiant damage and is knocked prone. On a success, a creature takes half the damage and isn’t knocked prone.
+
+
+  **Heal Self (Costs 3 Actions).** The unicorn magically regains 11 (2d8 + 2) HP.
+properties:
+  size: Large
+  creatureType: celestial
+  armorClass: 12
+  hitPoints: 92
+  speed: 50 ft.
+  strength: 4
+  dexterity: 2
+  constitution: 2
+  intelligence: 0
+  wisdom: 6
+  charisma: 6
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 16
+  stealth: 12
+  senses: darkvision 60 ft.
+  languages: Celestial, Elvish, Sylvan, telepathy 60 ft.
+  resistances:
+  - Celestial Resilience
+  immunities:
+  - poison
+  - charmed
+  - frightened
+  - paralyzed
+  - poisoned
+  traits:
+  - name: Celestial Resilience
+    description: The unicorn is resistant to radiant damage.
+  - name: Magic Resistance
+    description: The unicorn has advantage on saves against spells and other magical effects.
+  - name: Magic Weapons
+    description: The unicorn’s weapon attacks are magical.
+  - name: Sense the Unnatural
+    description: The unicorn can pinpoint the location of Aberrations and Undead within 60 feet of it.
+  - name: Speak with Beasts and Plants
+    description: The unicorn can communicate with Beasts and Plants as if they shared a language.
+  - name: Woodland Walk
+    description: Difficult terrain composed of nonmagical plants doesn’t cost the unicorn extra movement. In addition, the unicorn can pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.
+  actions:
+  - name: Multiattack
+    description: The unicorn makes one Hooves attack and one Horn attack, or it makes two Horn Bolt attacks.
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) bludgeoning damage.'
+  - name: Horn
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 8 (1d8 + 4) piercing damage plus 10 (3d6) radiant damage.'
+  - name: Horn Bolt
+    description: '*Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 13 (3d6 + 3) radiant damage.'
+  - name: Unicorn Magic
+    description: The unicorn can cast the *dancing lights* and *druidcraft* cantrips at will, requiring no material components and using WIS as the spellcasting ability.
+  - name: Healing Touch (3/Day)
+    description: The unicorn touches another creature with its horn. The target magically regains 11 (2d8 + 2) HP and is freed from all curses, diseases, and poisons afflicting it.
+  reactions:
+  - name: Shimmering Shield
+    description: When a creature the unicorn can see within 30 feet of it, including the unicorn, is attacked, the unicorn can surround it with a shimmering shield of radiant light. The target adds 3 to its AC against the attack.
+  legendaryActions:
+  - name: Canter
+    description: The unicorn moves up to half is speed without provoking opportunity attacks.
+  - name: Radiant Stomp (Costs 2 Actions)
+    description: The unicorn raises its hooves glowing with golden light and brings them down with a reverberating stomp. Each hostile creature within 10 feet of the unicorn must make a DC 14 STR save. On a failure, a creature takes 10 (3d6) radiant damage and is knocked prone. On a success, a creature takes half the damage and isn’t knocked prone.
+  - name: Heal Self (Costs 3 Actions)
+    description: The unicorn magically regains 11 (2d8 + 2) HP.

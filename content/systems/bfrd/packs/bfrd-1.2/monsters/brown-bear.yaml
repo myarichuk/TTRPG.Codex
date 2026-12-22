@@ -1,0 +1,71 @@
+id: brown-bear
+type: monster
+name: Brown Bear
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 11 (natural armor)  
+
+  **Hit Points** 44  
+
+  **Speed** 40 ft., climb 30 ft.  
+
+  **Perception** 13 **Stealth** 10  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +0 | +3 | -4 | +1 | -2 |
+
+
+  **Heightened Smell.** The bear’s Perception is 18 when perceiving by smell.
+
+
+  **Actions**
+
+
+  **Multiattack.** The brown bear makes one Bite attack and one Claws attack. If both attacks hit one creature, the target is grappled (escape DC 14). The bear can grapple only one creature at a time.
+
+
+  **Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 8 (1d8 + 4) piercing damage.
+
+
+  **Claws.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) slashing damage.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 11
+  armorNote: natural armor
+  hitPoints: 44
+  speed: 40 ft., climb 30 ft.
+  strength: 4
+  dexterity: 0
+  constitution: 3
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 10
+  skills: Perception +3
+  traits:
+  - name: Heightened Smell
+    description: The bear’s Perception is 18 when perceiving by smell.
+  actions:
+  - name: Multiattack
+    description: The brown bear makes one Bite attack and one Claws attack. If both attacks hit one creature, the target is grappled (escape DC 14). The bear can grapple only one creature at a time.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 8 (1d8 + 4) piercing damage.'
+  - name: Claws
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (2d4 + 4) slashing damage.'

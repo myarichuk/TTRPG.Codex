@@ -1,0 +1,63 @@
+id: goat
+type: monster
+name: Goat
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 8  
+
+  **Speed** 40 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Resistant** prone  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +0 | +0 | -4 | +0 | -3 |
+
+
+  **Charge.** If the goat moves at least 20 feet straight toward a target and then hits it with a Ram attack on the same turn, the target takes an extra 2 (1d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 11 STR save or be knocked prone.
+
+
+  **Actions**
+
+
+  **Ram.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) bludgeoning damage.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 8
+  speed: 40 ft.
+  strength: 1
+  dexterity: 0
+  constitution: 0
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  resistances:
+  - prone
+  traits:
+  - name: Charge
+    description: If the goat moves at least 20 feet straight toward a target and then hits it with a Ram attack on the same turn, the target takes an extra 2 (1d4) bludgeoning damage. If the target is a creature, it must succeed on a DC 11 STR save or be knocked prone.
+  actions:
+  - name: Ram
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) bludgeoning damage.'

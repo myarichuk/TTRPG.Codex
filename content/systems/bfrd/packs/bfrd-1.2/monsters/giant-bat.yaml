@@ -1,0 +1,83 @@
+id: giant-bat
+type: monster
+name: Giant Bat
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 15  
+
+  **Speed** 10 ft., fly 60 ft.  
+
+  **Perception** 11 **Stealth** 14  
+
+  **Vulnerable** deafened  
+
+  **Resistant** blinded  
+
+  **Senses** keensense 60 ft.  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +0 | -4 | +1 | -2 |
+
+
+  **Echolocation.** The bat can’t use its keensense while deafened.
+
+
+  **Heightened Hearing.** The bat’s Perception is 16 when perceiving by hearing.
+
+
+  **Actions**
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Dizzying Screech.** The bat releases a dizzying screech at one creature within 10 feet of it. If the target can hear the screech, it must succeed on a DC 12 CON save or be disoriented until the end of its next turn. When a disoriented creature moves, it moves in a random direction.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 12
+  hitPoints: 15
+  speed: 10 ft., fly 60 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 0
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 11
+  stealth: 14
+  skills: Stealth +4
+  senses: keensense 60 ft.
+  vulnerabilities:
+  - deafened
+  resistances:
+  - blinded
+  traits:
+  - name: Echolocation
+    description: The bat can’t use its keensense while deafened.
+  - name: Heightened Hearing
+    description: The bat’s Perception is 16 when perceiving by hearing.
+  actions:
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage.'
+  bonusActions:
+  - name: Dizzying Screech
+    description: The bat releases a dizzying screech at one creature within 10 feet of it. If the target can hear the screech, it must succeed on a DC 12 CON save or be disoriented until the end of its next turn. When a disoriented creature moves, it moves in a random direction.

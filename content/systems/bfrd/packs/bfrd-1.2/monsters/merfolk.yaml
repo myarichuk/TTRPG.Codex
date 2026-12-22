@@ -1,0 +1,86 @@
+id: merfolk
+type: monster
+name: Merfolk
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 12 (coral armor)  
+
+  **Hit Points** 9  
+
+  **Speed** 10 ft., swim 40 ft.  
+
+  **Perception** 12 **Stealth** 12  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Aquan, Common  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +0 | +1 | +0 | +0 | +1 |
+
+
+  **Amphibious.** The merfolk can breathe air and water.
+
+
+  **Actions**
+
+
+  **Coral Spear.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage.
+
+
+  **Sharpened Shell.** *Ranged Weapon Attack:* +3 to hit, range 20/60 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Nimble Rush.** The merfolk takes the Dash or Disengage action.
+
+
+  **Reactions**
+
+
+  **Coral Scrape.** When a creature the merfolk can see hits it with a melee attack while within 5 feet of it, the merfolk can twist its body to scrape the attacker’s arm or similar attacking appendage across the rough coral of its armor. The attacker must succeed on a DC 11 DEX save or have disadvantage on the next attack roll it makes before the end of its next turn, as its attacking appendage hurts from the abrasion.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 12
+  armorNote: coral armor
+  hitPoints: 9
+  speed: 10 ft., swim 40 ft.
+  strength: 1
+  dexterity: 0
+  constitution: 1
+  intelligence: 0
+  wisdom: 0
+  charisma: 1
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 12
+  skills: Perception +2, Stealth +2
+  senses: darkvision 60 ft.
+  languages: Aquan, Common
+  traits:
+  - name: Amphibious
+    description: The merfolk can breathe air and water.
+  actions:
+  - name: Coral Spear
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage.'
+  - name: Sharpened Shell
+    description: '*Ranged Weapon Attack:* +3 to hit, range 20/60 ft., one target. *Hit:* 3 (1d4 + 1) slashing damage.'
+  bonusActions:
+  - name: Nimble Rush
+    description: The merfolk takes the Dash or Disengage action.
+  reactions:
+  - name: Coral Scrape
+    description: When a creature the merfolk can see hits it with a melee attack while within 5 feet of it, the merfolk can twist its body to scrape the attacker’s arm or similar attacking appendage across the rough coral of its armor. The attacker must succeed on a DC 11 DEX save or have disadvantage on the next attack roll it makes before the end of its next turn, as its attacking appendage hurts from the abrasion.

@@ -1,0 +1,18 @@
+id: restoration
+type: spell
+name: Restoration
+description: You touch a creature and can end one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.
+properties:
+  level: 2
+  school: Abjuration
+  sources:
+  - Divine
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false

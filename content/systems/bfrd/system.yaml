@@ -573,6 +573,7 @@ entityTypes:
       - { key: charisma,        label: Charisma,         type: Number, category: Ability modifiers, description: "The modifier, such as 3 or -1, not a score." }
       - { key: challengeRating, label: Challenge Rating, type: Text, category: Profile }
       - { key: xp,              label: XP,               type: Number, category: Profile }
+      - { key: proficiencyBonus, label: Proficiency Bonus, type: Number, category: Profile, description: "By the challenge rating; the creature's sheet uses it instead of a level's." }
       - { key: perception,      label: Perception,       type: Number, category: Senses and skills, description: "The number a check to sneak past the creature has to reach." }
       - { key: stealth,         label: Stealth,          type: Number, category: Senses and skills, description: "The number a check to notice the creature has to reach when it hides." }
       - { key: senses,          label: Senses,           type: Text, category: Senses and skills }

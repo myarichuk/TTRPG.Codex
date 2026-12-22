@@ -1,0 +1,85 @@
+id: ogre-zombie
+type: monster
+name: Ogre Zombie
+description: >-
+  *Large Undead*
+
+
+  **Armor Class** 8  
+
+  **Hit Points** 72  
+
+  **Speed** 30 ft.  
+
+  **Perception** 8 **Stealth** 8  
+
+  **Immune** Undead Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** understands Common and Giant but can’t speak  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | -2 | +4 | -4 | -2 | -3 |
+
+
+  **Undead Fortitude.** If damage reduces the zombie to 0 HP, it must make a CON save with a DC equal to 5 + the damage taken, unless the damage is radiant or from a critical hit. On a success, the zombie drops to 1 HP instead.
+
+
+  **Undead Nature.** The zombie doesn’t require air, food, drink, or sleep.
+
+
+  **Undead Resilience.** The zombie is immune to poison damage, to exhaustion, and to the poisoned condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The ogre zombie makes two Greatclub attacks.
+
+
+  **Greatclub.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) bludgeoning damage.
+
+
+  **Lumbering Charge (Recharge 5–6).** The ogre zombie shoulders its weapon and charges forward, shoving into creatures on its way. It moves up to 20 feet in a straight line and can move through the space of any Medium or smaller creature. The first time it enters a creature’s space during this move, that creature must make a DC 14 STR save. On a failure, a creature takes 14 (4d6) bludgeoning damage and is knocked prone. On a success, a creature takes half the damage and isn’t knocked prone.
+properties:
+  size: Large
+  creatureType: undead
+  armorClass: 8
+  hitPoints: 72
+  speed: 30 ft.
+  strength: 4
+  dexterity: -2
+  constitution: 4
+  intelligence: -4
+  wisdom: -2
+  charisma: -3
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 8
+  stealth: 8
+  senses: darkvision 60 ft.
+  languages: understands Common and Giant but can’t speak
+  immunities:
+  - Undead Resilience
+  traits:
+  - name: Undead Fortitude
+    description: If damage reduces the zombie to 0 HP, it must make a CON save with a DC equal to 5 + the damage taken, unless the damage is radiant or from a critical hit. On a success, the zombie drops to 1 HP instead.
+  - name: Undead Nature
+    description: The zombie doesn’t require air, food, drink, or sleep.
+  - name: Undead Resilience
+    description: The zombie is immune to poison damage, to exhaustion, and to the poisoned condition.
+  actions:
+  - name: Multiattack
+    description: The ogre zombie makes two Greatclub attacks.
+  - name: Greatclub
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) bludgeoning damage.'
+  - name: Lumbering Charge (Recharge 5–6)
+    description: The ogre zombie shoulders its weapon and charges forward, shoving into creatures on its way. It moves up to 20 feet in a straight line and can move through the space of any Medium or smaller creature. The first time it enters a creature’s space during this move, that creature must make a DC 14 STR save. On a failure, a creature takes 14 (4d6) bludgeoning damage and is knocked prone. On a success, a creature takes half the damage and isn’t knocked prone.

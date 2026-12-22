@@ -1,0 +1,166 @@
+id: green-hag
+type: monster
+name: Green Hag
+description: >-
+  *Medium Fey*
+
+
+  **Armor Class** 16 (natural armor)  
+
+  **Hit Points** 76  
+
+  **Speed** 30 ft.  
+
+  **Perception** 14 **Stealth** 13  
+
+  **Resistant** Fey Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Sylvan  
+
+  **Challenge** 3 (700 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +1 | +3 | +1 | +2 | +6 |
+
+
+  **Amphibious.** The hag can breathe air and water.
+
+
+  **Fey Resilience.** The hag is resistant to the charmed and unconscious conditions.
+
+
+  **Mimicry.** The hag can mimic Animal sounds and Humanoid voices. A creature that hears the sounds can tell they are imitations with a successful DC 14 WIS (Insight) check.
+
+
+  **Speak with Beasts.** The hag can communicate with Beasts as if they shared a language.
+
+
+  **Actions**
+
+
+  **Multiattack.** The hag makes two Claw or Torment attacks. If two attacks hit one creature, the target must succeed on a DC 14 WIS save or be overwhelmed with pain and have disadvantage on attack rolls until the end of its next turn.
+
+
+  **Claw.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) slashing damage.
+
+
+  **Torment.** *Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 14 (3d6 + 4) psychic damage.
+
+
+  **Poisonous Allies (1/Day).** The hag magically calls 1 **giant spider**, 2 **giant poisonous snakes**, or 2d4 **poisonous snakes**. They arrive in 1d4 rounds, acting as allies of the hag and obeying its spoken commands. The creatures remain for 1 hour, until the hag dies, or until the hag dismisses them as a bonus action.
+
+
+  **Invisible Passage.** The hag magically turns invisible until it attacks or casts a spell, or until its concentration ends (as if concentrating on a spell). While invisible, it leaves no physical evidence of its passage and can be tracked only by magic. Any equipment it wears or carries is invisible with it.
+
+
+  **Spellcasting.** The hag casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 14).
+
+
+  At will: *dancing lights*, *minor illusion*
+
+
+  1/day: *bestow curse*
+
+
+  **Bonus Actions**
+
+
+  **Illusory Appearance.** The hag covers itself and anything it is wearing or carrying with a magical illusion that makes it look like another creature of its general size and Humanoid shape. The illusion ends if the hag takes a bonus action to end it or if the hag dies.
+
+
+  The changes wrought by this effect fail to hold up to
+
+
+  physical inspection. For example, the hag could appear to
+
+
+  have smooth skin, but someone touching it would feel its
+
+
+  rough flesh. Otherwise, a creature must take an action to
+
+
+  visually inspect the illusion and succeed on a DC 20 INT
+
+
+  (Investigation) check to discern that the hag is disguised.
+properties:
+  size: Medium
+  creatureType: fey
+  armorClass: 16
+  armorNote: natural armor
+  hitPoints: 76
+  speed: 30 ft.
+  strength: 4
+  dexterity: 1
+  constitution: 3
+  intelligence: 1
+  wisdom: 2
+  charisma: 6
+  challengeRating: 3
+  xp: 700
+  proficiencyBonus: 2
+  perception: 14
+  stealth: 13
+  skills: Perception +4, Stealth +3
+  senses: darkvision 60 ft.
+  languages: Common, Sylvan
+  resistances:
+  - Fey Resilience
+  traits:
+  - name: Amphibious
+    description: The hag can breathe air and water.
+  - name: Fey Resilience
+    description: The hag is resistant to the charmed and unconscious conditions.
+  - name: Mimicry
+    description: The hag can mimic Animal sounds and Humanoid voices. A creature that hears the sounds can tell they are imitations with a successful DC 14 WIS (Insight) check.
+  - name: Speak with Beasts
+    description: The hag can communicate with Beasts as if they shared a language.
+  actions:
+  - name: Multiattack
+    description: The hag makes two Claw or Torment attacks. If two attacks hit one creature, the target must succeed on a DC 14 WIS save or be overwhelmed with pain and have disadvantage on attack rolls until the end of its next turn.
+  - name: Claw
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 13 (2d8 + 4) slashing damage.'
+  - name: Torment
+    description: '*Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 14 (3d6 + 4) psychic damage.'
+  - name: Poisonous Allies (1/Day)
+    description: The hag magically calls 1 **giant spider**, 2 **giant poisonous snakes**, or 2d4 **poisonous snakes**. They arrive in 1d4 rounds, acting as allies of the hag and obeying its spoken commands. The creatures remain for 1 hour, until the hag dies, or until the hag dismisses them as a bonus action.
+  - name: Invisible Passage
+    description: The hag magically turns invisible until it attacks or casts a spell, or until its concentration ends (as if concentrating on a spell). While invisible, it leaves no physical evidence of its passage and can be tracked only by magic. Any equipment it wears or carries is invisible with it.
+  - name: Spellcasting
+    description: >-
+      The hag casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 14).
+
+
+      At will: *dancing lights*, *minor illusion*
+
+
+      1/day: *bestow curse*
+  bonusActions:
+  - name: Illusory Appearance
+    description: >-
+      The hag covers itself and anything it is wearing or carrying with a magical illusion that makes it look like another creature of its general size and Humanoid shape. The illusion ends if the hag takes a bonus action to end it or if the hag dies.
+
+
+      The changes wrought by this effect fail to hold up to
+
+
+      physical inspection. For example, the hag could appear to
+
+
+      have smooth skin, but someone touching it would feel its
+
+
+      rough flesh. Otherwise, a creature must take an action to
+
+
+      visually inspect the illusion and succeed on a DC 20 INT
+
+
+      (Investigation) check to discern that the hag is disguised.

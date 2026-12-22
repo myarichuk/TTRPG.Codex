@@ -1,0 +1,30 @@
+id: orc
+type: lineage
+name: Orc
+description: >-
+  **Age.** Orcs reach adulthood within two decades and seldom live longer than 60 years. However, orcs remain in their prime for most of their lives, undergoing few physical changes or signs of aging between adulthood and the end of their natural lifespan.
+
+
+  **Size.** Your size is Medium. Orcs stand between 6 and 8 feet tall and commonly range from 110 to 350 pounds in weight.
+
+
+  **Speed.** Your base walking speed is 30 feet.
+
+
+  **Heightened Senses.** You have advantage on Perception checks that rely on sight or hearing. You can see through lightly obscured areas normally and areas of dim light as if it were bright light.
+
+
+  **Orcish Perseverance.** When you would die due to suffocating or gaining levels of exhaustion, you instead enter a death-like stasis. While in stasis you are incapacitated, can’t move, can’t speak, and are unaware of your surroundings. You also cease to age, and your body is protected from decay. You can remain in this state until you are restored by mundane or magical healing, or your body is completely destroyed.
+
+
+  **Stalwart.** When you are subjected to an effect that requires you to make a save at the end of your turn, you can instead choose to make the save at the start of your turn.
+properties:
+  size: Medium
+  speed: 30
+  traits:
+  - name: Heightened Senses
+    description: You have advantage on Perception checks that rely on sight or hearing. You can see through lightly obscured areas normally and areas of dim light as if it were bright light.
+  - name: Orcish Perseverance
+    description: When you would die due to suffocating or gaining levels of exhaustion, you instead enter a death-like stasis. While in stasis you are incapacitated, can’t move, can’t speak, and are unaware of your surroundings. You also cease to age, and your body is protected from decay. You can remain in this state until you are restored by mundane or magical healing, or your body is completely destroyed.
+  - name: Stalwart
+    description: When you are subjected to an effect that requires you to make a save at the end of your turn, you can instead choose to make the save at the start of your turn.

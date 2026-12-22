@@ -1,0 +1,176 @@
+id: night-hag
+type: monster
+name: Night Hag
+description: >-
+  *Medium Fiend*
+
+
+  **Armor Class** 17 (natural armor)  
+
+  **Hit Points** 104  
+
+  **Speed** 30 ft.  
+
+  **Perception** 15 **Stealth** 15  
+
+  **Resistant** cold, fire; bludgeoning, piercing, and slashing damage from nonmagical attacks  
+
+  **Immune** charmed, unconscious  
+
+  **Senses** truesight 120 ft.  
+
+  **Languages** Abyssal, Common, Infernal, Primordial  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +2 | +3 | +3 | +2 | +6 |
+
+
+  **Magic Resistance.** The hag has advantage on saves against spells and other magical effects.
+
+
+  **Actions**
+
+
+  **Multiattack.** The night hag can use Cause Sorrow. It then makes two Claw or Arcane Bolt attacks. It can replace one Claw or Arcane Bolt attack with a use of Spellcasting.
+
+
+  **Claw (Hag Form Only).** *Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 18 (4d6 + 4) slashing damage.
+
+
+  **Arcane Bolt.** *Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 19 (3d10 + 3) force damage.
+
+
+  **Cause Sorrow.** One creature the hag can see within 10 feet of it must succeed on a DC 14 CHA save or be filled with sorrow for 1 minute. While filled with sorrow, a creature is incapacitated and experiences visions or memories of sorrowful events. The target can repeat the save at the end of each of its turns (if conscious) or end of each hour (if unconscious), ending the effect on itself on a success.
+
+
+  For each hour an unconscious creature is affected, its HP
+
+
+  maximum is reduced by 5 (1d10). This reduction lasts until
+
+
+  removed by the *greater restoration* spell or similar magic.
+
+
+  The creature dies if this effect reduces its HP maximum to 0.
+
+
+  If an unconscious creature suffers from Cause Sorrow for at
+
+
+  least 1 hour, it doesn’t gain any benefits from the rest.
+
+
+  The hag can have only one creature filled with sorrow at a
+
+
+  time. If it uses Cause Sorrow on another, the effect on the
+
+
+  previous creature ends.
+
+
+  **Spellcasting.** The hag casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 14).
+
+
+  At will: *ray of enfeeblement*, *silent image*
+
+
+  2/day each: *detect thoughts*, *plane shift* (self only), *sleep*
+
+
+  **Bonus Actions**
+
+
+  **Change Shape.** The hag magically transforms into Medium or smaller Humanoid, or back into its true form, which is Fiend. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying transforms with it. It reverts to its true form if it dies.
+
+
+  **Etherealness.** The hag magically enters the Ethereal Plane from the Material Plane, or vice versa. The hag can use Cause Sorrow on an unconscious creature not on its plane; otherwise, the hag can’t affect or be affected by anything on the other plane.
+properties:
+  size: Medium
+  creatureType: fiend
+  armorClass: 17
+  armorNote: natural armor
+  hitPoints: 104
+  speed: 30 ft.
+  strength: 4
+  dexterity: 2
+  constitution: 3
+  intelligence: 3
+  wisdom: 2
+  charisma: 6
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 15
+  stealth: 15
+  skills: Perception +5, Stealth +5
+  senses: truesight 120 ft.
+  languages: Abyssal, Common, Infernal, Primordial
+  resistances:
+  - cold
+  - fire
+  - bludgeoning, piercing, and slashing damage from nonmagical attacks
+  immunities:
+  - charmed
+  - unconscious
+  traits:
+  - name: Magic Resistance
+    description: The hag has advantage on saves against spells and other magical effects.
+  actions:
+  - name: Multiattack
+    description: The night hag can use Cause Sorrow. It then makes two Claw or Arcane Bolt attacks. It can replace one Claw or Arcane Bolt attack with a use of Spellcasting.
+  - name: Claw (Hag Form Only)
+    description: '*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 18 (4d6 + 4) slashing damage.'
+  - name: Arcane Bolt
+    description: '*Ranged Spell Attack:* +6 to hit, range 60 ft., one target. *Hit:* 19 (3d10 + 3) force damage.'
+  - name: Cause Sorrow
+    description: >-
+      One creature the hag can see within 10 feet of it must succeed on a DC 14 CHA save or be filled with sorrow for 1 minute. While filled with sorrow, a creature is incapacitated and experiences visions or memories of sorrowful events. The target can repeat the save at the end of each of its turns (if conscious) or end of each hour (if unconscious), ending the effect on itself on a success.
+
+
+      For each hour an unconscious creature is affected, its HP
+
+
+      maximum is reduced by 5 (1d10). This reduction lasts until
+
+
+      removed by the *greater restoration* spell or similar magic.
+
+
+      The creature dies if this effect reduces its HP maximum to 0.
+
+
+      If an unconscious creature suffers from Cause Sorrow for at
+
+
+      least 1 hour, it doesn’t gain any benefits from the rest.
+
+
+      The hag can have only one creature filled with sorrow at a
+
+
+      time. If it uses Cause Sorrow on another, the effect on the
+
+
+      previous creature ends.
+  - name: Spellcasting
+    description: >-
+      The hag casts one of the following spells, requiring no material components and using CHA as the spellcasting ability (spell save DC 14).
+
+
+      At will: *ray of enfeeblement*, *silent image*
+
+
+      2/day each: *detect thoughts*, *plane shift* (self only), *sleep*
+  bonusActions:
+  - name: Change Shape
+    description: The hag magically transforms into Medium or smaller Humanoid, or back into its true form, which is Fiend. Its statistics, other than its size, are the same in each form. Any equipment it is wearing or carrying transforms with it. It reverts to its true form if it dies.
+  - name: Etherealness
+    description: The hag magically enters the Ethereal Plane from the Material Plane, or vice versa. The hag can use Cause Sorrow on an unconscious creature not on its plane; otherwise, the hag can’t affect or be affected by anything on the other plane.

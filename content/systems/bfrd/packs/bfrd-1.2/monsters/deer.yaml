@@ -1,0 +1,66 @@
+id: deer
+type: monster
+name: Deer
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 13  
+
+  **Hit Points** 8  
+
+  **Speed** 50 ft.  
+
+  **Perception** 12 **Stealth** 13  
+
+  **Vulnerable** frightened  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +3 | +0 | -4 | +2 | -3 |
+
+
+  **Actions**
+
+
+  **Kick.** *Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) bludgeoning damage, and if the target is a Large or smaller creature, it must succeed on a DC 10 STR save or be knocked prone.
+
+
+  **Bonus Actions**
+
+
+  **Skittish.** The deer takes the Dash or Disengage action.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 13
+  hitPoints: 8
+  speed: 50 ft.
+  strength: 0
+  dexterity: 3
+  constitution: 0
+  intelligence: -4
+  wisdom: 2
+  charisma: -3
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 13
+  vulnerabilities:
+  - frightened
+  actions:
+  - name: Kick
+    description: '*Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 2 (1d4) bludgeoning damage, and if the target is a Large or smaller creature, it must succeed on a DC 10 STR save or be knocked prone.'
+  bonusActions:
+  - name: Skittish
+    description: The deer takes the Dash or Disengage action.

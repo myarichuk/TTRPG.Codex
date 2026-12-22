@@ -1,0 +1,59 @@
+id: pony
+type: monster
+name: Pony
+description: >-
+  *Medium Beast*
+
+
+  **Armor Class** 10  
+
+  **Hit Points** 10  
+
+  **Speed** 40 ft.  
+
+  **Perception** 10 **Stealth** 10  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/8 (25 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +0 | +1 | -4 | +0 | -2 |
+
+
+  **Draft Animal.** The draft horse can push, drag, or lift weight in pounds equal to three times its carrying capacity.
+
+
+  **Actions**
+
+
+  **Hooves.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage.
+properties:
+  size: Medium
+  creatureType: beast
+  armorClass: 10
+  hitPoints: 10
+  speed: 40 ft.
+  strength: 2
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -2
+  challengeRating: 1/8
+  xp: 25
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 10
+  traits:
+  - name: Draft Animal
+    description: The draft horse can push, drag, or lift weight in pounds equal to three times its carrying capacity.
+  actions:
+  - name: Hooves
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage.'

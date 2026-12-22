@@ -1,0 +1,100 @@
+id: flying-sword
+type: monster
+name: Flying Sword
+description: >-
+  *Small Construct*
+
+
+  **Armor Class** 16 (natural armor)  
+
+  **Hit Points** 11  
+
+  **Speed** 0 ft., fly 50 ft. (hover)  
+
+  **Perception** 7 **Stealth** 13  
+
+  **Vulnerable** acid  
+
+  **Resistant** piercing  
+
+  **Immune** blinded, deafened, prone | Construct Resilience  
+
+  **Senses** keensense 60 ft. (can’t sense beyond this radius)  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +1 | +3 | +0 | -5 | -3 | -5 |
+
+
+  **Antimagic Susceptibility.** The sword is incapacitated while in the area of an *antimagic field.* If targeted by *dispel magic*, the sword must succeed on a CON save against the caster’s spell save DC or fall unconscious for 1 minute.
+
+
+  **Construct Nature.** The sword doesn’t require air, food, drink, or sleep.
+
+
+  **Construct Resilience.** The sword is immune to poison and psychic damage, and it is immune to exhaustion and the charmed, frightened, paralyzed, petrified, and poisoned conditions.
+
+
+  **False Appearance.** While the sword remains motionless and isn’t flying, it is indistinguishable from a normal sword.
+
+
+  **Actions**
+
+
+  **Slash.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 5 (1d8 + 1) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Whirling Blade (6 HP or Fewer).** The flying sword makes a Slash attack against a target it can sense within 5 feet of it.
+properties:
+  size: Small
+  creatureType: construct
+  armorClass: 16
+  armorNote: natural armor
+  hitPoints: 11
+  speed: 0 ft., fly 50 ft. (hover)
+  strength: 1
+  dexterity: 3
+  constitution: 0
+  intelligence: -5
+  wisdom: -3
+  charisma: -5
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 7
+  stealth: 13
+  senses: keensense 60 ft. (can’t sense beyond this radius)
+  vulnerabilities:
+  - acid
+  resistances:
+  - piercing
+  immunities:
+  - blinded
+  - deafened
+  - prone
+  - Construct Resilience
+  traits:
+  - name: Antimagic Susceptibility
+    description: The sword is incapacitated while in the area of an *antimagic field.* If targeted by *dispel magic*, the sword must succeed on a CON save against the caster’s spell save DC or fall unconscious for 1 minute.
+  - name: Construct Nature
+    description: The sword doesn’t require air, food, drink, or sleep.
+  - name: Construct Resilience
+    description: The sword is immune to poison and psychic damage, and it is immune to exhaustion and the charmed, frightened, paralyzed, petrified, and poisoned conditions.
+  - name: False Appearance
+    description: While the sword remains motionless and isn’t flying, it is indistinguishable from a normal sword.
+  actions:
+  - name: Slash
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 5 (1d8 + 1) slashing damage.'
+  bonusActions:
+  - name: Whirling Blade (6 HP or Fewer)
+    description: The flying sword makes a Slash attack against a target it can sense within 5 feet of it.

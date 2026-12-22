@@ -1,0 +1,22 @@
+id: heal
+type: spell
+name: Heal
+description: >-
+  Choose a creature that you can see within range. A surge of positive energy washes through the creature, causing it to regain 70 HP. This spell also ends blindness, deafness, and any diseases affecting the target. This spell has no effect on Constructs or Undead.
+
+
+  *At Higher Circles*. When you cast this spell using a spell slot of 7th circle or higher, the amount of healing increases by 10 HP for each slot above 6th.
+properties:
+  level: 6
+  school: Necromancy
+  sources:
+  - Divine
+  - Primordial
+  ritual: false
+  castingTime: 1 action
+  range: 60 feet
+  components:
+  - V
+  - S
+  duration: Instantaneous
+  concentration: false

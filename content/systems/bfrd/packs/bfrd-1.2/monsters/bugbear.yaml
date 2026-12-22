@@ -1,0 +1,68 @@
+id: bugbear
+type: monster
+name: Bugbear
+description: >-
+  *Medium Humanoid*
+
+
+  **Armor Class** 14 (hide armor)  
+
+  **Hit Points** 40  
+
+  **Speed** 30 ft.  
+
+  **Perception** 10 **Stealth** 16  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Common, Goblin  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +5 | +2 | +1 | -1 | +0 | -1 |
+
+
+  **Brutal.** A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack).
+
+
+  **Actions**
+
+
+  **Spiked Club.** *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. A surprised target takes an extra 4 (1d8) piercing damage and must succeed on a DC 13 CON save or be stunned until the end of its next turn.
+
+
+  **Javelin.** *Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 10 (2d6 + 3) piercing damage in melee or 5 (1d6 + 2) piercing damage at range.
+properties:
+  size: Medium
+  creatureType: humanoid
+  armorClass: 14
+  armorNote: hide armor
+  hitPoints: 40
+  speed: 30 ft.
+  strength: 5
+  dexterity: 2
+  constitution: 1
+  intelligence: -1
+  wisdom: 0
+  charisma: -1
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 10
+  stealth: 16
+  skills: Stealth +6
+  senses: darkvision 60 ft.
+  languages: Common, Goblin
+  traits:
+  - name: Brutal
+    description: A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack).
+  actions:
+  - name: Spiked Club
+    description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 12 (2d8 + 3) piercing damage. A surprised target takes an extra 4 (1d8) piercing damage and must succeed on a DC 13 CON save or be stunned until the end of its next turn.'
+  - name: Javelin
+    description: '*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 10 (2d6 + 3) piercing damage in melee or 5 (1d6 + 2) piercing damage at range.'

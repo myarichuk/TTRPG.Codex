@@ -20,20 +20,37 @@ public sealed partial class BfrdImporter
 
     // ---- Spells ----
 
-    private static List<ContentEntry> ReadSpells(IReadOnlyList<TextLine> lines)
+    private static List<ContentEntry> ReadSpells(BfrdText text)
     {
-        // The spell lists end on the first page, above the title; the big letters and the title of the rituals stand between spells.
-        var descriptions = lines.SkipWhile(l => l.Text != "Spell Descriptions").Where(l => l.Page != lines[0].Page || l.Y < 500).Where(l => !l.Font.StartsWith("ModestoCondensed", StringComparison.Ordinal)).ToList();
+        const int firstList = 176, titlePage = 181, last = 257;
+        // The spell lists end on the title's page, above it in both columns. The second column's first line is a little higher than the title.
+        // The big letters and the title of the rituals stand between spells.
+        var lines = text.Lines(titlePage, last);
+        var title = lines.Single(l => l.Text == "Spell Descriptions");
+        bool IsList(TextLine l) => l.Page < titlePage || (l.Page == titlePage && l.Y >= title.Y + 20);
+        var descriptions = lines.Where(l => l != title && !IsList(l)).Where(l => !l.Font.StartsWith("ModestoCondensed", StringComparison.Ordinal)).ToList();
         var sections = Sections(descriptions, l => l.Is("SegoeUIBlack", 9));
 
-        foreach (var (title, spell) in StrayTables)
+        foreach (var (table, spell) in StrayTables)
         {
-            var away = sections.SingleOrDefault(s => s.Lines.Any(l => l.Text == title)).Lines ?? throw new PdfImportException($"No table \"{title}\" among the spells.");
+            var away = sections.SingleOrDefault(s => s.Lines.Any(l => l.Text == table)).Lines ?? throw new PdfImportException($"No table \"{table}\" among the spells.");
             sections.Single(s => s.Heading == spell).Lines.AddRange(away.Where(l => l.IsTable));
             away.RemoveAll(l => l.IsTable);
         }
 
-        return sections.Select(s => ReadSpell(BfrdText.TitleCase(s.Heading), s.Lines)).ToList();
+        var spells = sections.Select(s => ReadSpell(BfrdText.TitleCase(s.Heading), s.Lines)).ToList();
+        CheckAgainstLists(spells, text.ListLines(firstList, titlePage).Where(IsList));
+        return spells;
+    }
+
+    /// <summary>The document lists every spell under each of its sources. A spell that is in the lists and was not read, or the other way round, stops the import.</summary>
+    private static void CheckAgainstLists(List<ContentEntry> spells, IEnumerable<TextLine> lists)
+    {
+        // A long name leaves its school on the next line.
+        var listed = Regex.Matches(string.Join("\n", lists.Select(l => l.Text)), $@"^(.+)[ \n]\((?:{string.Join('|', Schools)})\)$", RegexOptions.Multiline).Select(m => Slug(m.Groups[1].Value)).ToList();
+        var read = spells.SelectMany(s => ((List<object>)s.Properties["sources"]).Select(_ => s.Id)).ToList();
+        var wrong = listed.Concat(read).Distinct().Where(id => listed.Count(l => l == id) != read.Count(r => r == id)).Order().ToList();
+        if (wrong.Count > 0) throw new PdfImportException($"The spell lists and the spells read do not agree on: {string.Join(", ", wrong)}.");
     }
 
     private static ContentEntry ReadSpell(string name, List<TextLine> lines)
@@ -93,23 +110,40 @@ public sealed partial class BfrdImporter
         ["LAIR ACTIONS"] = null, ["REGIONAL EFFECTS"] = null
     };
 
+    private const string AbilityRow = "STR DEX CON INT WIS CHA";
+
     private static readonly string[] Abilities = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
 
     private static List<ContentEntry> ReadCreatures(BfrdText text, int from, int to)
     {
         var xp = text.TableLines(258, "EXPERIENCE POINTS BY CHALLENGE RATING").Skip(1).SelectMany(l => Regex.Matches(l.Text, @"(\d+(?:/\d)?) ([\d,]+)")).ToDictionary(m => m.Groups[1].Value, m => Number(m.Groups[2].Value));
-        return Sections(text.Lines(from, to), l => Regex.IsMatch(l.Text, @"\bCR [\d/]+$") && (l.Is("SegoeUIBlack", 9) || l.Is("SegoeUI-Bold", 9))).Select(s => ReadCreature(s.Heading, s.Lines, xp)).ToList();
+        var proficiency = text.TableLines(259, "PROFICIENCY BONUS BY CHALLENGE RATING").Skip(1).SelectMany(l => Regex.Matches(l.Text, @"(\d+)(?:–\d+|\+) \+(\d)")).Select(m => (From: Number(m.Groups[1].Value), Bonus: Number(m.Groups[2].Value))).OrderByDescending(r => r.From).ToList();
+        var lines = text.Lines(from, to);
+        var creatures = Sections(lines, l => Regex.IsMatch(l.Text, @"\bCR [\d/]+$") && (l.Is("SegoeUIBlack", 9) || l.Is("SegoeUI-Bold", 9))).Select(s => ReadCreature(s.Heading, s.Lines, xp, proficiency)).ToList();
+
+        // Every stat block has one row of abilities, so a heading that was not seen as one shows here.
+        var blocks = lines.Count(l => l.Text == AbilityRow);
+        return blocks == creatures.Count ? creatures : throw new PdfImportException($"Pages {from}-{to} have {blocks} stat blocks, and {creatures.Count} were read.");
     }
 
-    private static ContentEntry ReadCreature(string heading, List<TextLine> lines, Dictionary<string, long> xp)
+    /// <summary>The name as it is said: the document sorts some by their family, "Wolf, Dire" and "Bat, Swarm of Bats".</summary>
+    private static string CreatureName(string printed) => printed.Split(", ") switch
+    {
+        [_, var swarm] when swarm.StartsWith("Swarm of ", StringComparison.Ordinal) => swarm,
+        ["Insect", var insect] => insect,
+        [var family, var kind] => $"{kind} {family}",
+        _ => printed
+    };
+
+    private static ContentEntry ReadCreature(string heading, List<TextLine> lines, Dictionary<string, long> xp, List<(long From, long Bonus)> proficiency)
     {
         var title = Regex.Match(heading, @"^(.+?)\W+CR ([\d/]+)$");
-        var (name, rating) = (title.Groups[1].Value, title.Groups[2].Value);
+        var (name, rating) = (CreatureName(title.Groups[1].Value), title.Groups[2].Value);
         PdfImportException Bad(string what) => new($"Page {lines[0].Page}: the stat block of \"{name}\" {what}.");
 
         // A family's own heading and its lore ("ANGELS") stand between two stat blocks.
         lines = lines.TakeWhile(l => !l.Font.StartsWith("ModestoCondensed", StringComparison.Ordinal)).ToList();
-        var scores = lines.FindIndex(l => l.Text == "STR DEX CON INT WIS CHA");
+        var scores = lines.FindIndex(l => l.Text == AbilityRow);
         if (scores < 0 || scores + 1 >= lines.Count) throw Bad("has no ability modifiers");
 
         // ---- The top: type, then a line for each label ----
@@ -144,6 +178,7 @@ public sealed partial class BfrdImporter
         for (var i = 0; i < 6; i++) properties[Abilities[i]] = modifiers[i];
         properties["challengeRating"] = rating;
         properties["xp"] = xp[rating];
+        properties["proficiencyBonus"] = proficiency.First(r => r.From <= (rating.Contains('/') ? 0 : Number(rating))).Bonus;
         if (watch.Success)
         {
             var (perception, stealth) = (Number(watch.Groups[1].Value), Number(watch.Groups[2].Value));
@@ -162,7 +197,8 @@ public sealed partial class BfrdImporter
 
         foreach (var (label, key) in new[] { ("Vulnerable", "vulnerabilities"), ("Resistant", "resistances"), ("Immune", "immunities") })
         {
-            if (labels.TryGetValue(label, out var list)) properties[key] = Regex.Split(list, @"\s*[|,;]\s*").ToList<object>();
+            // "bludgeoning, piercing, and slashing damage from nonmagical attacks" is one thing: apart, the first would hold for magic too.
+            if (labels.TryGetValue(label, out var list)) properties[key] = Regex.Split(list, @"\s*[|;]\s*").SelectMany(p => p.EndsWith("nonmagical attacks", StringComparison.Ordinal) ? [p] : Regex.Split(p, @",\s*")).ToList<object>();
         }
 
         // ---- The traits, and the sections under them ----
@@ -183,7 +219,7 @@ public sealed partial class BfrdImporter
             }
 
             if (rows.Count > 0) properties[section!] = rows;
-            description.AddRange(rows.Cast<Dictionary<string, object>>().Select(r => $"**{r["name"]}.** {r["description"]}"));
+            description.AddRange(rows.Cast<Dictionary<string, object>>().Select(r => $"**{r["name"]}{(r["name"] is string n && n[^1] is '!' or '?' ? "" : ".")}** {r["description"]}"));
             open.Clear();
         }
 

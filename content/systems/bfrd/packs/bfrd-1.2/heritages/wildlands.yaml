@@ -1,0 +1,23 @@
+id: wildlands
+type: heritage
+name: Wildlands
+description: >-
+  **Beast Affinity.** Using gestures and sounds, you can communicate simple ideas with Beasts and creatures with the Animal tag, and you have advantage on checks made to interact with such creatures.
+
+
+  **Shepherd’s Gift.** You have proficiency in the Animal Handling skill. Any Beast or creature with the Animal tag whose CR is equal to or less than your PB that targets you with an attack must first make a WIS check contested by your WIS (Animal Handling). If you succeed, the creature must choose a new target or lose the attack.
+
+
+  **Languages.** You know Common and one additional language of your choice. Typical wildlands heritage characters choose Sylvan.
+properties:
+  traits:
+  - name: Beast Affinity
+    description: Using gestures and sounds, you can communicate simple ideas with Beasts and creatures with the Animal tag, and you have advantage on checks made to interact with such creatures.
+  - name: Shepherd’s Gift
+    description: You have proficiency in the Animal Handling skill. Any Beast or creature with the Animal tag whose CR is equal to or less than your PB that targets you with an attack must first make a WIS check contested by your WIS (Animal Handling). If you succeed, the creature must choose a new target or lose the attack.
+    adds:
+    - to: skills
+      entries:
+      - animal-handling
+  - name: Languages
+    description: You know Common and one additional language of your choice. Typical wildlands heritage characters choose Sylvan.

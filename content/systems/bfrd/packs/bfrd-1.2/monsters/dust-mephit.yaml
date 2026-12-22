@@ -1,0 +1,103 @@
+id: dust-mephit
+type: monster
+name: Dust Mephit
+description: >-
+  *Small Elemental*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 27  
+
+  **Speed** 30 ft., fly 30 ft. (hover)  
+
+  **Perception** 13 **Stealth** 14  
+
+  **Vulnerable** fire, thunder  
+
+  **Immune** lightning, poison | poisoned, prone  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Auran, Terran  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +2 | +0 | -2 | +1 | +0 |
+
+
+  **Death Burst.** When the mephit dies, it explodes in a burst of dust. Each creature within 5 feet of it must succeed on a DC 11 DEX save or be blinded for 1 minute. A blinded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Elemental Nature.** The mephit doesn’t require air, food, drink, or sleep.
+
+
+  **False Appearance.** While the mephit remains motionless and hovering, it is indistinguishable from an ordinary cloud of dust.
+
+
+  **Actions**
+
+
+  **Claws.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage, and the target loses 2 (1d4) HP at the start of its next turn, as sand and grit irritate the wound.
+
+
+  **Dust Blast.** *Ranged Weapon Attack:* +4 to hit, range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage, and the target loses 2 (1d4) HP at the start of its next turn, as sand and grit irritate the wound.
+
+
+  **Blinding Breath (Recharge 6).** The mephit exhales blinding dust in a 15-foot cone. Each creature in that area must make a DC 11 DEX save. On a failure, a creature takes 5 (2d4) bludgeoning damage and is blinded for 1 minute. On a success, a creature takes half the damage and isn’t blinded. A blinded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Bonus Actions**
+
+
+  **Sandman’s Call (1/Day).** The mephit casts the *sleep* spell (spell save DC 11), requiring no material components and using WIS as the spellcasting ability.
+properties:
+  size: Small
+  creatureType: elemental
+  armorClass: 12
+  hitPoints: 27
+  speed: 30 ft., fly 30 ft. (hover)
+  strength: -3
+  dexterity: 2
+  constitution: 0
+  intelligence: -2
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 14
+  skills: Perception +3, Stealth +4
+  senses: darkvision 60 ft.
+  languages: Auran, Terran
+  vulnerabilities:
+  - fire
+  - thunder
+  immunities:
+  - lightning
+  - poison
+  - poisoned
+  - prone
+  traits:
+  - name: Death Burst
+    description: When the mephit dies, it explodes in a burst of dust. Each creature within 5 feet of it must succeed on a DC 11 DEX save or be blinded for 1 minute. A blinded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+  - name: Elemental Nature
+    description: The mephit doesn’t require air, food, drink, or sleep.
+  - name: False Appearance
+    description: While the mephit remains motionless and hovering, it is indistinguishable from an ordinary cloud of dust.
+  actions:
+  - name: Claws
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage, and the target loses 2 (1d4) HP at the start of its next turn, as sand and grit irritate the wound.'
+  - name: Dust Blast
+    description: '*Ranged Weapon Attack:* +4 to hit, range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage, and the target loses 2 (1d4) HP at the start of its next turn, as sand and grit irritate the wound.'
+  - name: Blinding Breath (Recharge 6)
+    description: The mephit exhales blinding dust in a 15-foot cone. Each creature in that area must make a DC 11 DEX save. On a failure, a creature takes 5 (2d4) bludgeoning damage and is blinded for 1 minute. On a success, a creature takes half the damage and isn’t blinded. A blinded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+  bonusActions:
+  - name: Sandman’s Call (1/Day)
+    description: The mephit casts the *sleep* spell (spell save DC 11), requiring no material components and using WIS as the spellcasting ability.

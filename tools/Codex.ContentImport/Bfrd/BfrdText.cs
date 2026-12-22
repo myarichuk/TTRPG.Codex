@@ -70,6 +70,13 @@ public sealed class BfrdText(PdfDocument document)
     /// <summary>The lines of the pages in reading order, without the footers.</summary>
     public List<TextLine> Lines(int from, int to) => Enumerable.Range(from, to - from + 1).SelectMany(Page).ToList();
 
+    /// <summary>The lines of the pages set in three columns, which are the spell lists.</summary>
+    public List<TextLine> ListLines(int from, int to) => Enumerable.Range(from, to - from + 1).SelectMany(page =>
+    {
+        var left = Columns(page).Left;
+        return Letters(page).GroupBy(l => (int)((l.StartBaseLine.X - left + 6) / 166)).OrderBy(c => c.Key).SelectMany(c => Lines(c, page, c.Key, left + (166 * c.Key)));
+    }).ToList();
+
     private List<TextLine> Page(int number)
     {
         if (pages.TryGetValue(number, out var known)) return known;

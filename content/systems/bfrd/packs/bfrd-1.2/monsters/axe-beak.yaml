@@ -1,0 +1,63 @@
+id: axe-beak
+type: monster
+name: Axe Beak
+description: >-
+  *Large Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 13  
+
+  **Speed** 50 ft.  
+
+  **Perception** 12 **Stealth** 11  
+
+  **Senses** —  
+
+  **Languages** —  
+
+  **Challenge** 1/4 (50 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +1 | +1 | -4 | +0 | -3 |
+
+
+  **Actions**
+
+
+  **Beak.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Evasive.** The axe beak takes the Disengage or Dodge action.
+properties:
+  size: Large
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 13
+  speed: 50 ft.
+  strength: 2
+  dexterity: 1
+  constitution: 1
+  intelligence: -4
+  wisdom: 0
+  charisma: -3
+  challengeRating: 1/4
+  xp: 50
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 11
+  skills: Perception +2
+  actions:
+  - name: Beak
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one creature. *Hit:* 6 (1d8 + 2) slashing damage.'
+  bonusActions:
+  - name: Evasive
+    description: The axe beak takes the Disengage or Dodge action.

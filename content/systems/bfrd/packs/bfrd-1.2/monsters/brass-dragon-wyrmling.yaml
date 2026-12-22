@@ -1,0 +1,87 @@
+id: brass-dragon-wyrmling
+type: monster
+name: Brass Dragon Wyrmling
+description: >-
+  *Medium Dragon*
+
+
+  **Armor Class** 16 (natural armor)  
+
+  **Hit Points** 36  
+
+  **Speed** 30 ft., burrow 15 ft., fly 60 ft.  
+
+  **Perception** 14 **Stealth** 12  
+
+  **Immune** fire  
+
+  **Senses** darkvision 60 ft., keensense 10 ft.  
+
+  **Languages** Draconic  
+
+  **Challenge** 1 (200 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +2 | +2 | +3 | +0 | +2 | +3 |
+
+
+  **Pounce.** If the dragon moves at least 15 feet straight toward a creature and then hits it with a Claw attack on the same turn, that target must succeed on a DC 12 STR save or be knocked prone. If the target is prone, the dragon can make one Claw attack against it as a bonus action.
+
+
+  **Actions**
+
+
+  **Multiattack.** The dragon makes one Bite attack and one Claw attack.
+
+
+  **Bite.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (1d10 + 2) piercing damage.
+
+
+  **Claw.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) slashing damage.
+
+
+  **Fire Breath (Recharge 5–6).** The dragon exhales fire in a 30-foot line that is 5 feet wide. Each creature in that line must make a DC 11 DEX save, taking 14 (4d6) fire damage on a failed save, or half as much damage on a successful one.
+
+
+  **Sleep Breath (Recharge 6).** The dragon exhales sleep gas in a 15-foot cone. Each creature in that area must succeed on a DC 11 CON save or fall unconscious for 1 minute. This effect ends for a creature if the creature takes damage or another creature uses an action to wake it.
+properties:
+  size: Medium
+  creatureType: dragon
+  armorClass: 16
+  armorNote: natural armor
+  hitPoints: 36
+  speed: 30 ft., burrow 15 ft., fly 60 ft.
+  strength: 2
+  dexterity: 2
+  constitution: 3
+  intelligence: 0
+  wisdom: 2
+  charisma: 3
+  challengeRating: 1
+  xp: 200
+  proficiencyBonus: 2
+  perception: 14
+  stealth: 12
+  skills: Perception +4
+  senses: darkvision 60 ft., keensense 10 ft.
+  languages: Draconic
+  immunities:
+  - fire
+  traits:
+  - name: Pounce
+    description: If the dragon moves at least 15 feet straight toward a creature and then hits it with a Claw attack on the same turn, that target must succeed on a DC 12 STR save or be knocked prone. If the target is prone, the dragon can make one Claw attack against it as a bonus action.
+  actions:
+  - name: Multiattack
+    description: The dragon makes one Bite attack and one Claw attack.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 7 (1d10 + 2) piercing damage.'
+  - name: Claw
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) slashing damage.'
+  - name: Fire Breath (Recharge 5–6)
+    description: The dragon exhales fire in a 30-foot line that is 5 feet wide. Each creature in that line must make a DC 11 DEX save, taking 14 (4d6) fire damage on a failed save, or half as much damage on a successful one.
+  - name: Sleep Breath (Recharge 6)
+    description: The dragon exhales sleep gas in a 15-foot cone. Each creature in that area must succeed on a DC 11 CON save or fall unconscious for 1 minute. This effect ends for a creature if the creature takes damage or another creature uses an action to wake it.

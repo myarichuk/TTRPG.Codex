@@ -1,0 +1,20 @@
+id: revivify
+type: spell
+name: Revivify
+description: You touch a creature that has died within the last minute. That creature returns to life with 1 HP. This spell can’t return to life a creature that has died of old age, nor can it restore any missing body parts.
+properties:
+  level: 3
+  school: Necromancy
+  sources:
+  - Divine
+  - Wyrd
+  ritual: false
+  castingTime: 1 action
+  range: Touch
+  components:
+  - V
+  - S
+  - M
+  material: diamonds worth 300 gp, which the spell consumes
+  duration: Instantaneous
+  concentration: false

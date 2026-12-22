@@ -1,0 +1,101 @@
+id: merrow
+type: monster
+name: Merrow
+description: >-
+  *Large Monstrosity*
+
+
+  **Armor Class** 13 (natural armor)  
+
+  **Hit Points** 60  
+
+  **Speed** 10 ft., swim 40 ft.  
+
+  **Perception** 12 **Stealth** 10  
+
+  **Resistant** Monstrosity Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Aquan, Common  
+
+  **Challenge** 2 (450 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +0 | +2 | -1 | +0 | -1 |
+
+
+  **Amphibious.** The merrow can breathe air and water.
+
+
+  **Monstrosity Resilience.** The merrow is resistant to exhaustion and to the frightened condition.
+
+
+  **Actions**
+
+
+  **Multiattack.** The merrow makes one Bite attack and two Claw attacks. It can replace one Claw attack with a Harpoon attack.
+
+
+  **Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 8 (1d8 + 4) piercing damage.
+
+
+  **Claw.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) slashing damage.
+
+
+  **Harpoon.** *Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 7 (1d6 + 4) piercing damage, and the harpoon sticks in the target. While the harpoon is stuck, the merrow can’t make Harpoon attacks against other targets, and the target and merrow can’t move farther than 60 feet away from each other. A creature, including the target, can take its action to detach the harpoon by succeeding on a DC 14 STR check. Alternatively, the cord connecting the merrow to the harpoon can be attacked and destroyed (AC 10; HP 15; immune to bludgeoning, poison, and psychic damage), dislodging the harpoon into an unoccupied space within 5 feet of the target and preventing the merrow from using Recall Harpoon.
+
+
+  **Bonus Actions**
+
+
+  **Shoving Rush.** The merrow takes the Dash action. If it moves, it can propel itself into one creature it can see along its path. The target must succeed on a DC 14 STR save or be knocked prone. This movement doesn’t provoke opportunity attacks from a target that fails this save.
+
+
+  **Recall Harpoon.** The merrow pulls on the cord connected to its harpoon, returning the harpoon to its empty hand. If the harpoon is stuck in a creature, that creature must succeed on a DC 14 STR save or be pulled up to 20 feet toward the merrow. Regardless, the harpoon is dislodged and returned to the merrow’s hand.
+properties:
+  size: Large
+  creatureType: monstrosity
+  armorClass: 13
+  armorNote: natural armor
+  hitPoints: 60
+  speed: 10 ft., swim 40 ft.
+  strength: 4
+  dexterity: 0
+  constitution: 2
+  intelligence: -1
+  wisdom: 0
+  charisma: -1
+  challengeRating: 2
+  xp: 450
+  proficiencyBonus: 2
+  perception: 12
+  stealth: 10
+  skills: Perception +2
+  senses: darkvision 60 ft.
+  languages: Aquan, Common
+  resistances:
+  - Monstrosity Resilience
+  traits:
+  - name: Amphibious
+    description: The merrow can breathe air and water.
+  - name: Monstrosity Resilience
+    description: The merrow is resistant to exhaustion and to the frightened condition.
+  actions:
+  - name: Multiattack
+    description: The merrow makes one Bite attack and two Claw attacks. It can replace one Claw attack with a Harpoon attack.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 8 (1d8 + 4) piercing damage.'
+  - name: Claw
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) slashing damage.'
+  - name: Harpoon
+    description: '*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 7 (1d6 + 4) piercing damage, and the harpoon sticks in the target. While the harpoon is stuck, the merrow can’t make Harpoon attacks against other targets, and the target and merrow can’t move farther than 60 feet away from each other. A creature, including the target, can take its action to detach the harpoon by succeeding on a DC 14 STR check. Alternatively, the cord connecting the merrow to the harpoon can be attacked and destroyed (AC 10; HP 15; immune to bludgeoning, poison, and psychic damage), dislodging the harpoon into an unoccupied space within 5 feet of the target and preventing the merrow from using Recall Harpoon.'
+  bonusActions:
+  - name: Shoving Rush
+    description: The merrow takes the Dash action. If it moves, it can propel itself into one creature it can see along its path. The target must succeed on a DC 14 STR save or be knocked prone. This movement doesn’t provoke opportunity attacks from a target that fails this save.
+  - name: Recall Harpoon
+    description: The merrow pulls on the cord connected to its harpoon, returning the harpoon to its empty hand. If the harpoon is stuck in a creature, that creature must succeed on a DC 14 STR save or be pulled up to 20 feet toward the merrow. Regardless, the harpoon is dislodged and returned to the merrow’s hand.

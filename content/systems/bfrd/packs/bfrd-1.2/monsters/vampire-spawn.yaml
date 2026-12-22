@@ -1,0 +1,115 @@
+id: vampire-spawn
+type: monster
+name: Vampire Spawn
+description: >-
+  *Medium Undead*
+
+
+  **Armor Class** 15 (natural armor)  
+
+  **Hit Points** 91  
+
+  **Speed** 30 ft., climb 30 ft.  
+
+  **Perception** 13 **Stealth** 16  
+
+  **Resistant** necrotic; bludgeoning, piercing, and slashing damage from nonmagical attacks  
+
+  **Immune** Vampiric Resilience  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** the languages it knew in life  
+
+  **Challenge** 5 (1,800 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +3 | +6 | +3 | +0 | +3 | +1 |
+
+
+  **Hungry Dead Nature.** As the vampire.
+
+
+  **Regeneration.** The vampire spawn regains 10 HP at the start of its turn if it has at least 1 HP and isn’t in sunlight or running water. If the vampire takes radiant damage or damage from holy water, this trait doesn’t function at the start of the vampire’s next turn.
+
+
+  **Resting Place.** As the vampire.
+
+
+  **Spider Climb.** As the vampire
+
+
+  **Vampire Weaknesses.** As the vampire.
+
+
+  **Vampiric Resilience.** The vampire is immune to exhaustion.
+
+
+  **Actions**
+
+
+  **Multiattack.** The vampire spawn makes two Claw attacks. It can replace one attack with a Draining Bite attack. If both Claw attacks hit one Large or smaller creature, the target is grappled (escape DC 14).
+
+
+  **Claw.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 8 (2d4 + 3) slashing damage plus 10 (3d6) necrotic damage.
+
+
+  **Draining Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained. *Hit:* 8 (2d4 + 3) piercing damage plus 10 (3d6) necrotic damage. The target’s HP maximum is reduced by an amount equal to the necrotic damage taken, and the vampire regains HP equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if this effect reduces its HP maximum to 0.
+
+
+  **Bonus Actions**
+
+
+  **Call Blood.** The vampire calls to the blood within one injured creature it can see within 10 feet of it, causing blood to pour from the creature’s wounds. If the target doesn’t have all its HP, it must make a DC 14 CON save, losing 7 (2d6) HP on a failed save, or losing half as much HP on a successful one. Before the end of its next turn, the vampire has advantage on the next attack roll it makes against a creature that failed the save.
+properties:
+  size: Medium
+  creatureType: undead
+  armorClass: 15
+  armorNote: natural armor
+  hitPoints: 91
+  speed: 30 ft., climb 30 ft.
+  strength: 3
+  dexterity: 6
+  constitution: 3
+  intelligence: 0
+  wisdom: 3
+  charisma: 1
+  challengeRating: 5
+  xp: 1800
+  proficiencyBonus: 3
+  perception: 13
+  stealth: 16
+  senses: darkvision 60 ft.
+  languages: the languages it knew in life
+  resistances:
+  - necrotic
+  - bludgeoning, piercing, and slashing damage from nonmagical attacks
+  immunities:
+  - Vampiric Resilience
+  traits:
+  - name: Hungry Dead Nature
+    description: As the vampire.
+  - name: Regeneration
+    description: The vampire spawn regains 10 HP at the start of its turn if it has at least 1 HP and isn’t in sunlight or running water. If the vampire takes radiant damage or damage from holy water, this trait doesn’t function at the start of the vampire’s next turn.
+  - name: Resting Place
+    description: As the vampire.
+  - name: Spider Climb
+    description: As the vampire
+  - name: Vampire Weaknesses
+    description: As the vampire.
+  - name: Vampiric Resilience
+    description: The vampire is immune to exhaustion.
+  actions:
+  - name: Multiattack
+    description: The vampire spawn makes two Claw attacks. It can replace one attack with a Draining Bite attack. If both Claw attacks hit one Large or smaller creature, the target is grappled (escape DC 14).
+  - name: Claw
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 8 (2d4 + 3) slashing damage plus 10 (3d6) necrotic damage.'
+  - name: Draining Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained. *Hit:* 8 (2d4 + 3) piercing damage plus 10 (3d6) necrotic damage. The target’s HP maximum is reduced by an amount equal to the necrotic damage taken, and the vampire regains HP equal to that amount. The reduction lasts until the target finishes a long rest. The target dies if this effect reduces its HP maximum to 0.'
+  bonusActions:
+  - name: Call Blood
+    description: The vampire calls to the blood within one injured creature it can see within 10 feet of it, causing blood to pour from the creature’s wounds. If the target doesn’t have all its HP, it must make a DC 14 CON save, losing 7 (2d6) HP on a failed save, or losing half as much HP on a successful one. Before the end of its next turn, the vampire has advantage on the next attack roll it makes against a creature that failed the save.

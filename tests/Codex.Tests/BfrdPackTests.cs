@@ -156,6 +156,91 @@ public class BfrdPackTests : IAsyncLifetime
         Assert.Equal(new[] { "Detect", "Swim", "Slime Drain (Costs 2 Actions)" }, ((IEnumerable<object>)aboleth["legendaryActions"]).Select(a => ((IReadOnlyDictionary<string, object>)a)["name"]));
     }
 
+    [Fact]
+    public void EveryLineageAndHeritage_BuildsACharacter_WithTheSkillsItGives()
+    {
+        Assert.Equal(["beastkin", "dwarf", "elf", "human", "orc", "smallfolk"], _registry.GetEntries("bfrd", "lineage").Select(e => e.Id).Order());
+        Assert.Equal(["cosmopolitan", "cottage", "diaspora", "grove", "nomadic", "slayer", "stone", "supplicant", "wildlands"], _registry.GetEntries("bfrd", "heritage").Select(e => e.Id).Order());
+
+        var given = new Dictionary<string, string?>
+        {
+            ["cosmopolitan"] = "history", ["cottage"] = "nature", ["diaspora"] = "history", ["grove"] = null, ["nomadic"] = "survival", ["slayer"] = "intimidation", ["stone"] = null, ["supplicant"] = "insight", ["wildlands"] = "animal-handling"
+        };
+        foreach (var (heritage, skill) in given)
+        {
+            var (_, evaluation) = Build(1, s =>
+            {
+                Fighter(s);
+                (s["lineage"], s["heritage"]) = ("elf", heritage);
+                foreach (var key in s.Keys.Where(k => k.StartsWith("choice__human", StringComparison.Ordinal) || k.StartsWith("choice__cottage", StringComparison.Ordinal)).ToList()) s.Remove(key);
+                s["choice__soldier__background-skills"] = Of("medicine", heritage == "nomadic" ? "athletics" : "survival");
+                s["choice__fighter__class-skills"] = Of("acrobatics", "perception");
+                if (heritage == "cottage") s["choice__cottage__homesteader"] = Of("nature");
+                if (heritage == "supplicant") s["choice__supplicant__supplicant"] = Of("insight");
+            });
+
+            AssertClean(evaluation);
+            if (skill != null) Assert.True(evaluation.Skills.Single(s => s.Key == skill).Proficient, heritage);
+        }
+    }
+
+    [Fact]
+    public void ANaturalAdaptation_IsChosen_AndCounts()
+    {
+        (Dictionary<string, object> Sheet, SheetEvaluation Evaluation) With(string lineage, string adaptation) => Build(1, s =>
+        {
+            Fighter(s);
+            s["lineage"] = lineage;
+            foreach (var key in s.Keys.Where(k => k.StartsWith("choice__human", StringComparison.Ordinal)).ToList()) s.Remove(key);
+            s["choice__beastkin__animal-instinct"] = Of("survival");
+            s["choice__soldier__background-skills"] = Of("medicine", "athletics");
+            s["choice__fighter__class-skills"] = Of("acrobatics", "perception");
+            s[$"choice__{lineage}__natural-adaptation"] = Of(adaptation);
+        });
+
+        var gnome = With("smallfolk", "Gnomish");
+        Assert.Contains("minor-illusion", ((IEnumerable<object>)gnome.Sheet["grantedSpells"]).Select(x => x.ToString()));
+        Assert.Equal(60, Convert.ToInt32(gnome.Evaluation.Derived.GetValueOrDefault("darkvision") ?? gnome.Sheet["darkvision"]));
+        Assert.Equal("Small", gnome.Sheet["size"]);
+        Assert.Equal(1, Uses(gnome.Evaluation, "grounded"));
+
+        Assert.Contains(With("beastkin", "Sturdy").Evaluation.Features, f => f.Name == "Natural Adaptation: Sturdy");
+    }
+
+    [Fact]
+    public void EverySpellAndCreatureOfTheDocument_IsThere()
+    {
+        Assert.Equal(316, _registry.GetEntries("bfrd", "spell").Count());
+        Assert.Equal(360, _registry.GetEntries("bfrd", "monster").Count());
+
+        // The first spell stands higher on its page than the title, and was once read as the end of Acid Splash.
+        Assert.Equal("Abjuration", Entry("spell", "aid").Properties["school"]);
+        Assert.DoesNotContain("Casting Time", Entry("spell", "acid-splash").Description);
+    }
+
+    [Fact]
+    public void ACreature_HasTheNameItIsCalledBy_NotTheOneItIsSortedUnder()
+    {
+        var names = _registry.GetEntries("bfrd", "monster").Select(e => e.Name).ToHashSet();
+        Assert.Superset(new HashSet<string> { "Dire Wolf", "Giant Centipede", "Giant Wolf Spider", "Swarm of Bats", "War Horse" }, names);
+        Assert.DoesNotContain(names, n => n.Contains(','));
+    }
+
+    [Fact]
+    public void ACreature_HasTheProficiencyBonusOfItsChallengeRating()
+    {
+        Assert.Equal((2L, 4L, 9L), (Entry("monster", "goblin").Properties["proficiencyBonus"], Entry("monster", "aboleth").Properties["proficiencyBonus"], Entry("monster", "tarrasque").Properties["proficiencyBonus"]));
+    }
+
+    [Fact]
+    public void AResistanceToNonmagicalAttacks_IsNotOneToEveryAttack()
+    {
+        var ghost = ((IEnumerable<object>)Entry("monster", "ghost").Properties["resistances"]).Select(r => r.ToString()).ToList();
+        Assert.Contains("bludgeoning, piercing, and slashing from nonmagical attacks", ghost);
+        Assert.Contains("fire", ghost);
+        Assert.DoesNotContain("bludgeoning", ghost);
+    }
+
     private static int Uses(SheetEvaluation evaluation, string key) => evaluation.Counters.Single(c => c.Feature.Uses!.Key == key).Max;
 
     private static List<string> Features(SheetEvaluation evaluation) => evaluation.Features.Select(f => f.Name).ToList();

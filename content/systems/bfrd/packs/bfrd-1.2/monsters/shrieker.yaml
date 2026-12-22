@@ -1,0 +1,119 @@
+id: shrieker
+type: monster
+name: Shrieker
+description: >-
+  *Medium Plant*
+
+
+  **Armor Class** 5  
+
+  **Hit Points** 7  
+
+  **Speed** 10 ft.  
+
+  **Perception** 6 **Stealth** 5  
+
+  **Resistant** thunder | Plant Resilience  
+
+  **Immune** blinded, deafened, frightened  
+
+  **Senses** keensense 30 ft. (blind beyond this radius)  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -5 | -5 | +0 | -5 | -4 | -5 |
+
+
+  **False Appearance.** While the shrieker remains motionless, it is indistinguishable from an ordinary fungus.
+
+
+  **Plant Resilience.** The shrieker is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+
+
+  **Actions**
+
+
+  **Thunderous Burst.** The shrieker emits a concentrated burst of sound at one creature it can sense within 30 feet of it. The target must make a DC 10 DEX save, taking 2 (1d4) thunder damage on a failed save, or half as much damage on a successful one.
+
+
+  **Bonus Actions**
+
+
+  **Shriek.** The shrieker emits a high-pitched shriek audible within 300 feet of it. Each creature within 30 feet of it that isn’t a Plant and that can hear the shriek must succeed on a DC 10 WIS save or be frightened until the shriek ends. The shrieker must use a bonus action on its subsequent turns to continue shrieking. It can stop shrieking at any time. The shriek ends if the shrieker is incapacitated.
+
+
+  A frightened creature can repeat the save at the end of
+
+
+  each of its turns, ending the effect on itself on a success. A
+
+
+  creature that successfully saves is immune to the frightened
+
+
+  effect of this shrieker’s Shriek for the next 24 hours.
+
+
+  **Reactions**
+
+
+  **Startled Shriek.** When bright light or a creature other than a Plant moves to within 30 feet of the shrieker, the shrieker can use Shriek, if it isn’t already shrieking.
+properties:
+  size: Medium
+  creatureType: plant
+  armorClass: 5
+  hitPoints: 7
+  speed: 10 ft.
+  strength: -5
+  dexterity: -5
+  constitution: 0
+  intelligence: -5
+  wisdom: -4
+  charisma: -5
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 6
+  stealth: 5
+  senses: keensense 30 ft. (blind beyond this radius)
+  resistances:
+  - thunder
+  - Plant Resilience
+  immunities:
+  - blinded
+  - deafened
+  - frightened
+  traits:
+  - name: False Appearance
+    description: While the shrieker remains motionless, it is indistinguishable from an ordinary fungus.
+  - name: Plant Resilience
+    description: The shrieker is resistant to exhaustion and to the paralyzed, petrified, and unconscious conditions.
+  actions:
+  - name: Thunderous Burst
+    description: The shrieker emits a concentrated burst of sound at one creature it can sense within 30 feet of it. The target must make a DC 10 DEX save, taking 2 (1d4) thunder damage on a failed save, or half as much damage on a successful one.
+  bonusActions:
+  - name: Shriek
+    description: >-
+      The shrieker emits a high-pitched shriek audible within 300 feet of it. Each creature within 30 feet of it that isn’t a Plant and that can hear the shriek must succeed on a DC 10 WIS save or be frightened until the shriek ends. The shrieker must use a bonus action on its subsequent turns to continue shrieking. It can stop shrieking at any time. The shriek ends if the shrieker is incapacitated.
+
+
+      A frightened creature can repeat the save at the end of
+
+
+      each of its turns, ending the effect on itself on a success. A
+
+
+      creature that successfully saves is immune to the frightened
+
+
+      effect of this shrieker’s Shriek for the next 24 hours.
+  reactions:
+  - name: Startled Shriek
+    description: When bright light or a creature other than a Plant moves to within 30 feet of the shrieker, the shrieker can use Shriek, if it isn’t already shrieking.

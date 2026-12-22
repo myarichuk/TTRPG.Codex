@@ -1,0 +1,103 @@
+id: steam-mephit
+type: monster
+name: Steam Mephit
+description: >-
+  *Small Elemental*
+
+
+  **Armor Class** 12  
+
+  **Hit Points** 27  
+
+  **Speed** 30 ft., fly 30 ft. (hover)  
+
+  **Perception** 13 **Stealth** 14  
+
+  **Vulnerable** cold, thunder  
+
+  **Immune** fire, poison | poisoned, prone  
+
+  **Senses** darkvision 60 ft.  
+
+  **Languages** Aquan, Ignan  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -3 | +2 | +0 | -2 | +1 | +0 |
+
+
+  **Death Burst.** When the mephit dies, it explodes in a cloud of steam. Each creature within 5 feet of the mephit must succeed on a DC 11 DEX save or be scalded for 1 minute. A scalded creature has disadvantage on weapon attack rolls and on ability checks that require manual dexterity. A scalded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+
+
+  **Elemental Nature.** The mephit doesn’t require air, food, drink, or sleep.
+
+
+  **False Appearance.** While the mephit remains motionless and hovering, it is indistinguishable from an ordinary cloud of steam.
+
+
+  **Actions**
+
+
+  **Claws.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage plus 2 (1d4) fire damage.
+
+
+  **Steam Blast.** *Ranged Weapon Attack:* +4 to hit, range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage plus 2 (1d4) fire damage
+
+
+  **Steam Breath (Recharge 6).** The mephit exhales superheated breath in a 15-foot cone. Each creature in that area must make a DC 11 CON save. On a failure, a creature takes 5 (2d4) fire damage and suffers one level of exhaustion. On a success, a creature takes half the damage and doesn’t suffer exhaustion. A creature can’t suffer more than two levels of exhaustion from a steam mephit’s Steam Breath, regardless of the number of times it fails the save or the number of steam mephits using Steam Breath against it.
+
+
+  **Bonus Actions**
+
+
+  **Hazy Form (1/Day).** The mephit casts the *blur* spell, requiring no material components and using WIS as the spellcasting ability.
+properties:
+  size: Small
+  creatureType: elemental
+  armorClass: 12
+  hitPoints: 27
+  speed: 30 ft., fly 30 ft. (hover)
+  strength: -3
+  dexterity: 2
+  constitution: 0
+  intelligence: -2
+  wisdom: 1
+  charisma: 0
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 14
+  skills: Perception +3, Stealth +4
+  senses: darkvision 60 ft.
+  languages: Aquan, Ignan
+  vulnerabilities:
+  - cold
+  - thunder
+  immunities:
+  - fire
+  - poison
+  - poisoned
+  - prone
+  traits:
+  - name: Death Burst
+    description: When the mephit dies, it explodes in a cloud of steam. Each creature within 5 feet of the mephit must succeed on a DC 11 DEX save or be scalded for 1 minute. A scalded creature has disadvantage on weapon attack rolls and on ability checks that require manual dexterity. A scalded creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.
+  - name: Elemental Nature
+    description: The mephit doesn’t require air, food, drink, or sleep.
+  - name: False Appearance
+    description: While the mephit remains motionless and hovering, it is indistinguishable from an ordinary cloud of steam.
+  actions:
+  - name: Claws
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) slashing damage plus 2 (1d4) fire damage.'
+  - name: Steam Blast
+    description: '*Ranged Weapon Attack:* +4 to hit, range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) bludgeoning damage plus 2 (1d4) fire damage'
+  - name: Steam Breath (Recharge 6)
+    description: The mephit exhales superheated breath in a 15-foot cone. Each creature in that area must make a DC 11 CON save. On a failure, a creature takes 5 (2d4) fire damage and suffers one level of exhaustion. On a success, a creature takes half the damage and doesn’t suffer exhaustion. A creature can’t suffer more than two levels of exhaustion from a steam mephit’s Steam Breath, regardless of the number of times it fails the save or the number of steam mephits using Steam Breath against it.
+  bonusActions:
+  - name: Hazy Form (1/Day)
+    description: The mephit casts the *blur* spell, requiring no material components and using WIS as the spellcasting ability.

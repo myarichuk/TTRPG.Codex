@@ -1,0 +1,83 @@
+id: scout
+type: monster
+name: Scout
+description: >-
+  *Medium Humanoid (Any Lineage)*
+
+
+  **Armor Class** 13 (leather armor)  
+
+  **Hit Points** 25  
+
+  **Speed** 30 ft.  
+
+  **Perception** 13 **Stealth** 16  
+
+  **Senses** —  
+
+  **Languages** any one language (usually Common)  
+
+  **Challenge** 1/2 (100 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +0 | +2 | +1 | +0 | +3 | +0 |
+
+
+  **Heightened Hearing and Sight.** The scout’s Perception is 18 when perceiving by hearing or sight.
+
+
+  **Actions**
+
+
+  **Multiattack.** The scout makes two Shortsword or Shortbow attacks.
+
+
+  **Shortsword.** *Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Shortbow.** *Ranged Weapon Attack:* +4 to hit, ranged 80/320 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Escape to Report.** The scout takes the Dash or Disengage action.
+properties:
+  size: Medium
+  creatureType: humanoid
+  creatureTags:
+  - Any Lineage
+  armorClass: 13
+  armorNote: leather armor
+  hitPoints: 25
+  speed: 30 ft.
+  strength: 0
+  dexterity: 2
+  constitution: 1
+  intelligence: 0
+  wisdom: 3
+  charisma: 0
+  challengeRating: 1/2
+  xp: 100
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 16
+  skills: Stealth +6
+  languages: any one language (usually Common)
+  traits:
+  - name: Heightened Hearing and Sight
+    description: The scout’s Perception is 18 when perceiving by hearing or sight.
+  actions:
+  - name: Multiattack
+    description: The scout makes two Shortsword or Shortbow attacks.
+  - name: Shortsword
+    description: '*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.'
+  - name: Shortbow
+    description: '*Ranged Weapon Attack:* +4 to hit, ranged 80/320 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage.'
+  bonusActions:
+  - name: Escape to Report
+    description: The scout takes the Dash or Disengage action.

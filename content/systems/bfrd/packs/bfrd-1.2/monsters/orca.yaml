@@ -1,0 +1,90 @@
+id: orca
+type: monster
+name: Orca
+description: >-
+  *Huge Beast*
+
+
+  **Armor Class** 12 (natural armor)  
+
+  **Hit Points** 80  
+
+  **Speed** 0 ft., swim 60 ft.  
+
+  **Perception** 13 **Stealth** 10  
+
+  **Resistant** cold  
+
+  **Senses** keensense 120 ft.  
+
+  **Languages** —  
+
+  **Challenge** 3 (700 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | +4 | +0 | +1 | -4 | +1 | -2 |
+
+
+  **Echolocation.** The orca can’t use its keensense while deafened.
+
+
+  **Heightened Hearing.** The orca’s Perception is 18 when perceiving by hearing.
+
+
+  **Hold Breath.** The orca can hold its breath for 30 minutes.
+
+
+  **Actions**
+
+
+  **Multiattack.** The orca makes two Bite attacks.
+
+
+  **Bite.** *Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 14 (3d6 + 4) piercing damage.
+
+
+  **Bonus Actions**
+
+
+  **Tail Slap.** The orca slaps one creature it can see within 15 feet of it with its tail. The target must succeed on a DC 14 STR save or be pushed up to 15 feet away from the orca and knocked prone. A creature that fails this save by 5 or more is also stunned until the end of its next turn.
+properties:
+  size: Huge
+  creatureType: beast
+  armorClass: 12
+  armorNote: natural armor
+  hitPoints: 80
+  speed: 0 ft., swim 60 ft.
+  strength: 4
+  dexterity: 0
+  constitution: 1
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 3
+  xp: 700
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 10
+  skills: Perception +3
+  senses: keensense 120 ft.
+  resistances:
+  - cold
+  traits:
+  - name: Echolocation
+    description: The orca can’t use its keensense while deafened.
+  - name: Heightened Hearing
+    description: The orca’s Perception is 18 when perceiving by hearing.
+  - name: Hold Breath
+    description: The orca can hold its breath for 30 minutes.
+  actions:
+  - name: Multiattack
+    description: The orca makes two Bite attacks.
+  - name: Bite
+    description: '*Melee Weapon Attack:* +6 to hit, reach 5 ft., one creature. *Hit:* 14 (3d6 + 4) piercing damage.'
+  bonusActions:
+  - name: Tail Slap
+    description: The orca slaps one creature it can see within 15 feet of it with its tail. The target must succeed on a DC 14 STR save or be pushed up to 15 feet away from the orca and knocked prone. A creature that fails this save by 5 or more is also stunned until the end of its next turn.

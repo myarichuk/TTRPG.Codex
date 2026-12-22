@@ -1,0 +1,70 @@
+id: cat
+type: monster
+name: Cat
+description: >-
+  *Tiny Beast*
+
+
+  **Armor Class** 11  
+
+  **Hit Points** 8  
+
+  **Speed** 40 ft., climb 30 ft.  
+
+  **Perception** 13 **Stealth** 13  
+
+  **Senses** darkvision 30 ft.  
+
+  **Languages** —  
+
+  **Challenge** 0 (10 XP)
+
+
+  | STR | DEX | CON | INT | WIS | CHA |
+
+  |---|---|---|---|---|---|
+
+  | -4 | +1 | +0 | -4 | +1 | -2 |
+
+
+  **Heightened Smell.** The cat’s Perception is 18 when perceiving by smell.
+
+
+  **Actions**
+
+
+  **Claws.** *Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) slashing damage.
+
+
+  **Bonus Actions**
+
+
+  **Charming Mewl.** The cat emits a soft, high-pitched meow at a creature it can see within 10 feet of it. The target must succeed on a DC 11 CHA save or be charmed until the end of its next turn. If a creature’s save is successful or the effect ends for it, the creature is immune to the cat’s Charming Mewl for the next 24 hours.
+properties:
+  size: Tiny
+  creatureType: beast
+  armorClass: 11
+  hitPoints: 8
+  speed: 40 ft., climb 30 ft.
+  strength: -4
+  dexterity: 1
+  constitution: 0
+  intelligence: -4
+  wisdom: 1
+  charisma: -2
+  challengeRating: 0
+  xp: 10
+  proficiencyBonus: 2
+  perception: 13
+  stealth: 13
+  skills: Perception +3, Stealth +3
+  senses: darkvision 30 ft.
+  traits:
+  - name: Heightened Smell
+    description: The cat’s Perception is 18 when perceiving by smell.
+  actions:
+  - name: Claws
+    description: '*Melee Weapon Attack:* +3 to hit, reach 5 ft., one creature. *Hit:* 3 (1d4 + 1) slashing damage.'
+  bonusActions:
+  - name: Charming Mewl
+    description: The cat emits a soft, high-pitched meow at a creature it can see within 10 feet of it. The target must succeed on a DC 11 CHA save or be charmed until the end of its next turn. If a creature’s save is successful or the effect ends for it, the creature is immune to the cat’s Charming Mewl for the next 24 hours.
