@@ -72,9 +72,10 @@ public sealed class CodexWorld : IDisposable
     /// round and is removed once it reaches zero. Durations are whole rounds tied to a specific
     /// creature's turn, not wall-clock <see cref="Tick"/> (B6/B8) - calling this is how a DM
     /// combat console advances the encounter, not a timer. Returns the effects that expired, as
-    /// (entity, effect) pairs, so the caller can log them.
+    /// (entity, effect) pairs, so the caller can log them. <paramref name="changed"/>, when given, takes every entity
+    /// with an effect that ticked or expired: the ones to save.
     /// </summary>
-    public List<(Entity Entity, ActiveEffect Effect)> AdvanceTurn(string anchorId, EffectExpiry boundary = EffectExpiry.EndOfTurn)
+    public List<(Entity Entity, ActiveEffect Effect)> AdvanceTurn(string anchorId, EffectExpiry boundary = EffectExpiry.EndOfTurn, ISet<Entity>? changed = null)
     {
         var expired = new List<(Entity, ActiveEffect)>();
         if (string.IsNullOrEmpty(anchorId))
@@ -94,6 +95,7 @@ public sealed class CodexWorld : IDisposable
                     continue;
                 }
 
+                changed?.Add(entity);
                 var remaining = effect.RoundsRemaining - 1;
                 if (remaining <= 0)
                 {

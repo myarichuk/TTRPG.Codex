@@ -913,6 +913,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
     public object ActorTerm(string actorId) =>
         _actorDocs.TryGetValue(actorId, out var doc) ? EventTerm.Actor(actorId, doc.Name) : actorId;
 
+    internal void MarkActorsDirty(IEnumerable<string> actorIds) => _dirtyActorIds.UnionWith(actorIds);
+
     internal void MarkAllHydratedActorsDirty()
     {
         foreach (var actorId in _actorEntities.Keys)
@@ -1112,8 +1114,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         participant.TurnStartedAt = DateTime.UtcNow;
         if (_actorEntities.ContainsKey(participant.ActorId))
         {
-            TableRules.StaysAfterExpiry(this, World.AdvanceTurn(participant.ActorId, EffectExpiry.StartOfTurn));
-            MarkAllHydratedActorsDirty();
+            TickEffects(participant.ActorId, EffectExpiry.StartOfTurn);
         }
     }
 
@@ -1145,8 +1146,20 @@ public sealed class CampaignRuntime : IAsyncDisposable
         participant.StartRaisedRound = Math.Max(participant.StartRaisedRound, encounter.Round);
         if (participant.EndTickedRound >= encounter.Round || !_actorEntities.ContainsKey(participant.ActorId)) return new List<EventMessage>();
         participant.EndTickedRound = encounter.Round;
-        var messages = TableRules.StaysAfterExpiry(this, World.AdvanceTurn(participant.ActorId, EffectExpiry.EndOfTurn));
-        MarkAllHydratedActorsDirty();
+        return TickEffects(participant.ActorId, EffectExpiry.EndOfTurn);
+    }
+
+    /// <summary>Ticks the timed effects counted on this boundary of the creature's turn, on whoever carries them, and marks those to be written: not the whole cast, which
+    /// would be a load and a save for each actor of the campaign at every turn. Returns what the expired ones leave, to log.</summary>
+    private List<EventMessage> TickEffects(string actorId, EffectExpiry boundary)
+    {
+        var ticked = new HashSet<Entity>();
+        var messages = TableRules.StaysAfterExpiry(this, World.AdvanceTurn(actorId, boundary, ticked));
+        foreach (var entity in ticked)
+        {
+            if (ActorIdOf(entity) is { } carrier) _dirtyActorIds.Add(carrier);
+        }
+
         return messages;
     }
 
