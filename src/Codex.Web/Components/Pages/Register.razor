@@ -167,6 +167,7 @@
         var hasher = new PasswordHasher<UserDocument>();
         user.PasswordHash = hasher.HashPassword(user, Model.Password);
 
+        await using var claims = new SignUpClaims(UserRepository, user); // given back below if no account is made
         if (!await UserRepository.TryReserveUsernameAsync(user.Username, user.Id))
         {
             ErrorMessage = L["Page.Register.Taken"];

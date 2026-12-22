@@ -16,6 +16,10 @@ public class RavenDbService : IDisposable
 
     public IDocumentStore Store => _store.Value;
 
+    /// <summary>The accounts being made right now, by id, and since when (<see cref="RavenUserRepository"/>): what they claimed is taken, though their account
+    /// is not stored yet. Lost with the process, as they are.</summary>
+    internal System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> SigningUp { get; } = new(StringComparer.Ordinal);
+
     public RavenDbService(string dataDirectory, string databaseName = "Campaigns", bool runInMemory = false, ILogger<RavenDbService>? logger = null)
     {
         _logger = logger;

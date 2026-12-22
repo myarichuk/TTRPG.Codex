@@ -220,6 +220,7 @@ public static class AccountEndpoints
                     ExternalLogins = new List<ExternalLogin> { new ExternalLogin { Provider = provider, ProviderKey = providerKey } }
                 };
 
+                await using var claims = new SignUpClaims(userRepository, user); // given back below if no account is made
                 var attempt = 0;
                 while (!await userRepository.TryReserveUsernameAsync(user.Username, user.Id))
                 {
