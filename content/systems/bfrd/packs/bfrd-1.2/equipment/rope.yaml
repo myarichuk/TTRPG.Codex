@@ -1,0 +1,10 @@
+id: rope
+type: equipment
+name: Rope
+description: Rope is an object with AC 11 and 2 HP. It can be burst with a DC 17 STR (Athletics) check.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp (50 feet)
+  weight: 10

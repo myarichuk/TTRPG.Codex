@@ -1,0 +1,18 @@
+id: clothier-tools
+type: equipment
+name: Clothier Tools
+description: >-
+  Clothier tools are used to sew, make, or tailor fabric objects such as clothing or shoes.
+
+
+  - **Associated Abilities:** DEX, CHA.
+
+  - **Components.** This tool kit includes pins and needles, specially sharpened shears, a small hammer and shoe horn, a variety of dyed threads on spools, and thicker waxed threads and yarns.
+
+  - **Craft Items.** Clothier tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 10 gp
+  weight: 10

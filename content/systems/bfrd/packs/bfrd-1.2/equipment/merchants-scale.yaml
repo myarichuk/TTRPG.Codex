@@ -1,0 +1,10 @@
+id: merchants-scale
+type: equipment
+name: Merchant’s Scale
+description: A scale includes a small balance, pans, and a suitable assortment of weights up to 2 lb. With it, you can measure the exact weight of suitably sized objects, such as raw precious metals or trade goods, to help determine their worth.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp
+  weight: 3

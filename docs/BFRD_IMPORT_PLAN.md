@@ -375,7 +375,7 @@ Left out:
 - Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
 - srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
 
-**Result (step 6, so far).** All 316 spells, all 360 creatures, the 6 lineages, the 9 heritages, and the 16 classes with their 17 subclasses are in.
+**Result (step 6, so far).** All 316 spells, all 360 creatures, the 6 lineages, the 9 heritages, the 16 classes with their 17 subclasses, and the equipment (201 entries) are in.
 
 - *The import checks itself.* Every spell is listed under each of its sources on pages 176 to 181, and those lists must agree with the spells read.
   Each creature must account for one row of abilities. The first check found that Aid, the very first spell, had been read as the end of Acid Splash.
@@ -396,7 +396,11 @@ Left out:
 - *Unlimited rage* at level 20 has no counter.
 - *The Picks tab* no longer shows a list that may hold nothing and does, in every system.
 
-Still to come: equipment, magic items and the rules.
+- *Equipment:* a weapon's entry has the words of its weapon options, and its attack is rolled from the sheet. A blunderbuss rolls no attack, because it asks for
+  a save. Siege weapons and vehicles are entries with their stat block as text. Prices of services, food and lodging come with the rules.
+- *Not worked out:* the 10 feet of speed that Cumbersome armor takes from a weak wearer, and the ranged attack of a thrown weapon.
+
+Still to come: magic items and the rules.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a

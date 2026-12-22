@@ -1,0 +1,18 @@
+id: trapper-tools
+type: equipment
+name: Trapper Tools
+description: >-
+  Trapper tools are used to set hunting traps, harvest hides or fur, and craft or repair leather goods like armor, pouches, or sturdy garments.
+
+
+  - **Associated Abilities:** DEX, WIS.
+
+  - **Components.** This tool kit includes a knife, a small shovel, a wooden mallet, a small bundle of edgers, hole punchers, and sturdy needles, thread, leather scraps, a 30-ft. length of strong cord, a quantity of salt, and tanning oil.
+
+  - **Craft Items.** Trapper tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 5 gp
+  weight: 5

@@ -1,0 +1,22 @@
+id: mace
+type: equipment
+name: Mace
+description: '**Bash.** Make an attack roll with this weapon. On a hit, the target has disadvantage on its next attack roll.'
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 5 gp
+  weight: 4
+  damage: 1d6 bludgeoning
+  weaponOptions:
+  - Bash
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d6
+    damageType: Bludgeoning

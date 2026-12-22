@@ -1,0 +1,9 @@
+id: bedroll
+type: equipment
+name: Bedroll
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 7

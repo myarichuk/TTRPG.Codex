@@ -1,0 +1,17 @@
+id: drum
+type: equipment
+name: Drum
+description: >-
+  Musical instruments come in many shapes and sizes with varying regional and cultural popularity. When you have proficiency in a musical instrument, choose one type: strings, brass, woodwinds, percussion, or keyboard instruments. You must have multiple proficiencies to have proficiency with more than one type of instrument.
+
+
+  **Associated Abilities:** DEX, CHA.
+
+
+  **Components.** A musical instrument typically includes an instrument, a protective case, and any small pieces necessary for play, such as picks or reeds.
+tags:
+- musical instruments
+properties:
+  category: Musical Instruments
+  cost: 6 gp
+  weight: 3

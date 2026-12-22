@@ -1,0 +1,9 @@
+id: ladder
+type: equipment
+name: Ladder
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 sp (10-foot)
+  weight: 25

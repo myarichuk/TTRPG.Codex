@@ -1,0 +1,22 @@
+id: construction-tools
+type: equipment
+name: Construction Tools
+description: >-
+  Construction tools are used to build and repair items primarily made of wood or stone.
+
+
+  - **Associated Abilities:** STR, DEX.
+
+  - **Components.** This tool kit includes hammers and a mallet, a variety of fasteners, a square and triangle, chisels, a saw, brushes, and spades.
+
+  - **Fortify.** You can spend 1 minute fortifying a chest, door, window, or other sealable object or structure. When you do so, the object’s AC increases by an amount equal to your PB or creatures have disadvantage on STR (Athletics) checks made to penetrate the fortification (the GM decides which is more relevant). An item doesn’t receive additional benefits from multiple attempts to fortify it.
+
+  - **Build Cover.** You can spend 1 hour (which can be done as part of a long rest) erecting a 5-foot by 5-foot wall panel in an unoccupied space, provided you have the raw materials to do so. The panel provides three-quarters cover for one Medium or smaller creature, and it can’t be moved. A panel of cover created with this feature is an object with an AC equal to 10 + your PB and 15 HP if made of wood or 25 HP if made of stone. It is immune to psychic and poison damage.
+
+  - **Craft Items.** Construction tools can be used to make items with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 10 gp
+  weight: 8

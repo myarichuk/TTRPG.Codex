@@ -1,0 +1,10 @@
+id: spellbook
+type: equipment
+name: Spellbook
+description: A spellbook is a leather-bound tome with 100 blank pages suitable for recording spells.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 50 gp
+  weight: 3

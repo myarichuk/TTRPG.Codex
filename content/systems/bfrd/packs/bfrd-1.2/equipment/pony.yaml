@@ -1,0 +1,13 @@
+id: pony
+type: equipment
+name: Pony
+description: >-
+  **Speed:** 40 ft.
+
+
+  **Carrying Capacity:** 225 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 30 gp

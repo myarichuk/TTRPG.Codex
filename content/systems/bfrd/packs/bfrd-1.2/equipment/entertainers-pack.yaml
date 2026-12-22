@@ -1,0 +1,9 @@
+id: entertainers-pack
+type: equipment
+name: Entertainer’s Pack
+description: Backpack, bedroll, 2 costumes, 5 candles, 5 days of rations, waterskin, and a variety of cosmetics.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 40 gp

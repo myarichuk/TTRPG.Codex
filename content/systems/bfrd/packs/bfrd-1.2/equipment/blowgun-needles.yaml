@@ -1,0 +1,9 @@
+id: blowgun-needles
+type: equipment
+name: Blowgun Needles
+tags:
+- ammunition
+properties:
+  category: Ammunition
+  cost: 1 gp (50)
+  weight: 1

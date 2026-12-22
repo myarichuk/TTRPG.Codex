@@ -1,0 +1,18 @@
+id: scale-mail
+type: equipment
+name: Scale Mail
+description: This armor consists of a coat and leggings (and perhaps a separate skirt) of leather covered with overlapping pieces of metal, much like the scales of a fish.
+tags:
+- armor
+- medium armor
+properties:
+  category: Armor
+  cost: 50 gp
+  weight: 45
+  armorClass: 14 + DEX modifier (max 2)
+  armorType: medium
+  armorBase: 14
+  armorDexCap: 2
+  properties:
+  - Noisy
+  stealth: true

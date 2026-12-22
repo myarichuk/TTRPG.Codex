@@ -1,0 +1,9 @@
+id: last-gasp-poison
+type: equipment
+name: Last Gasp Poison
+description: '*Contact.* A creature subjected to this poison must succeed on a DC 13 CON save or be poisoned for 1 minute. The poisoned creature is paralyzed. The creature can repeat the save at the end of each of its turns, ending both effects on a success.'
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 200 gp (vial)

@@ -1,0 +1,9 @@
+id: antitoxin
+type: equipment
+name: Antitoxin
+description: A creature that drinks this vial of liquid gains advantage on saves against poison for 1 hour. It confers no benefit to Undead or Constructs.
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 50 gp (vial)

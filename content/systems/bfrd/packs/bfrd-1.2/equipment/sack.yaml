@@ -1,0 +1,10 @@
+id: sack
+type: equipment
+name: Sack
+description: '**Capacity:** 1 cubic foot, or 30 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 1 cp
+  weight: 0.5

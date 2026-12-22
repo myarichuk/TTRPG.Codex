@@ -1,0 +1,8 @@
+id: chalk
+type: equipment
+name: Chalk
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 cp (1 piece)

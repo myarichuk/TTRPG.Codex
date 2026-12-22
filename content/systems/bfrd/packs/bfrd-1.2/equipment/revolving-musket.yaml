@@ -1,0 +1,32 @@
+id: revolving-musket
+type: equipment
+name: Revolving Musket
+description: >-
+  This long-barreled firearm holds a removable, metal, cylindrical magazine, which allows the firearm to be fired multiple times before needing to be reloaded. The attached magazine must have at least one paper cartridge loaded into it to make a ranged attack with this weapon.
+
+
+  **Harmless Fusillade.** When you make an attack with this weapon, you can harmlessly discharge the weapon instead of dealing damage while aiming at a creature within the weapon’s normal range. On a successful hit, the target must succeed on a CON save or have disadvantage on the next concentration check it makes before the start of your next turn.
+tags:
+- weapons
+- martial weapons
+- ranged weapons
+- martial ranged weapons
+- firearms
+properties:
+  category: Martial Ranged Weapons
+  cost: 200 gp
+  weight: 12
+  damage: 1d8 piercing
+  properties:
+  - Ammunition (range 80/320)
+  - Gunpowder
+  - Magazine (8)
+  - Two-Handed
+  weaponOptions:
+  - Harmless Fusillade
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 1d8
+    damageType: Piercing

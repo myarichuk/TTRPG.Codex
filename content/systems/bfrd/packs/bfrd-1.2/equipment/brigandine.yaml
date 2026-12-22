@@ -1,0 +1,17 @@
+id: brigandine
+type: equipment
+name: Brigandine
+description: This knee-length coat is made of heavy cloth or canvas lined with small metal plates.
+tags:
+- armor
+- light armor
+properties:
+  category: Armor
+  cost: 50 gp
+  weight: 25
+  armorClass: 13 + DEX modifier
+  armorType: light
+  armorBase: 13
+  properties:
+  - Noisy
+  stealth: true

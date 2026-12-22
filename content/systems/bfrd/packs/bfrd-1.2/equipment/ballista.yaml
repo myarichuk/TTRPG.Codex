@@ -1,0 +1,22 @@
+id: ballista
+type: equipment
+name: Ballista
+description: >-
+  *Large Object*  
+
+  **Armor Class** 15 (damage threshold 5)  
+
+  **Hit Points** 50  
+
+  **Immune** Siege Weapon Resilience
+
+
+  Ballistae resemble oversized crossbows, capable of firing massive bolts. These siege weapons are common fixtures on the decks of sailing vessels and other combat-ready vehicles. To fire a ballista, one action must be used to load it, and a second action must be spent to use its Bolt attack.
+
+
+  **Bolt.** *Ranged Weapon Attack*: +6 hit, range 120/480 ft., one target. *Hit:* 16 (3d10) piercing damage.
+tags:
+- siege weapons
+properties:
+  category: Siege Weapons
+  cost: 500 gp

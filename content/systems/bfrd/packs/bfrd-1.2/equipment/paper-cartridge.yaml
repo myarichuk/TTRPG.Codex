@@ -1,0 +1,10 @@
+id: paper-cartridge
+type: equipment
+name: Paper Cartridge
+description: This small tube of beeswax-coated paper contains gunpowder and a metal bullet, and it is the primary ammunition for weapons with the Gunpowder property.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 gp (10)
+  weight: 1

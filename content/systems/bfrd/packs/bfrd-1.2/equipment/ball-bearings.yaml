@@ -1,0 +1,10 @@
+id: ball-bearings
+type: equipment
+name: Ball Bearings
+description: As an action, you can spill these tiny metal balls from their pouch to cover a level, square area, 10 feet on a side. A creature moving in this area must succeed on a DC 10 DEX save or fall prone. A creature moving in the area at half speed doesn’t need to make the save.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp (bag of 1,000)
+  weight: 2

@@ -1,0 +1,8 @@
+id: soap
+type: equipment
+name: Soap
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 cp

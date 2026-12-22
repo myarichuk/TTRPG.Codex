@@ -1,0 +1,22 @@
+id: mangonel
+type: equipment
+name: Mangonel
+description: >-
+  *Large Object*  
+
+  **Armor Class** 15 (damage threshold 7)  
+
+  **Hit Points** 100  
+
+  **Immune** Siege Weapon Resilience
+
+
+  Mangonels are catapults capable of hurling heavy stones (or similar projectiles) incredible distances. Given the high arc of this fire, mangonels are ideal for firing over walls or other forms of cover. To fire a mangonel, one action must be used to load it, and a second action must be spent to use its Launch attack. The mangonel can’t target creatures, objects, vehicles, or structures within 60 feet of it.
+
+
+  **Launch.** *Ranged Weapon Attack:* +5 hit, range 200/800 ft., one target. *Hit:* 33 (6d10) bludgeoning damage.
+tags:
+- siege weapons
+properties:
+  category: Siege Weapons
+  cost: 750 gp

@@ -1,0 +1,13 @@
+id: mastiff
+type: equipment
+name: Mastiff
+description: >-
+  **Speed:** 40 ft.
+
+
+  **Carrying Capacity:** 195 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 25 gp

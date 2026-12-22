@@ -1,0 +1,10 @@
+id: cartridge-pouch
+type: equipment
+name: Cartridge Pouch
+description: This leather belt pouch can hold 30 paper cartridges. The pouch is painted with a retardant material and is resistant to fire damage.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 1

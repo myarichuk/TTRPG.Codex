@@ -1,0 +1,10 @@
+id: lock
+type: equipment
+name: Lock
+description: A key is provided with the lock. Without the key, a creature proficient with thieves’ tools can pick this lock with a successful DC 15 DEX (Thieves’ Tools) check. Your GM can decide that better locks are available for higher prices.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 10 gp
+  weight: 1

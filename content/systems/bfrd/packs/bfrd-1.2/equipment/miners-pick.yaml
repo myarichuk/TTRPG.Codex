@@ -1,0 +1,9 @@
+id: miners-pick
+type: equipment
+name: Miner’s Pick
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 gp
+  weight: 10

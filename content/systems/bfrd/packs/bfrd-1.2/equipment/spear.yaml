@@ -1,0 +1,32 @@
+id: spear
+type: equipment
+name: Spear
+description: >-
+  **Pull.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target is pulled up to 5 feet closer to you. If this movement would pull a creature into damaging terrain, such as lava or a pit, it can make a STR or DEX (target’s choice) save to avoid the pull on a success.
+
+
+  **Trip.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target must succeed on a STR or DEX save (target’s choice) or fall prone. If the target is mounted, it has advantage on the save.
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 1 gp
+  weight: 3
+  damage: 1d6/1d8 piercing
+  properties:
+  - Thrown (range 20/60 ft.)
+  - Versatile
+  weaponOptions:
+  - Pull
+  - Trip
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d6
+    damageType: Piercing
+    alternatives:
+      two-handed: 1d8

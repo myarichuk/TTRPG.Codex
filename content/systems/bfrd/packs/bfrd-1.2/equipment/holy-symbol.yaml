@@ -1,0 +1,10 @@
+id: holy-symbol
+type: equipment
+name: Holy Symbol
+description: This item can be used as a spellcasting focus to channel Divine spells. Examples include an amulet depicting a deity’s symbol, that same symbol engraved or inlaid as an emblem on a shield, or a tiny box holding a fragment of a sacred relic.
+tags:
+- spellcasting foci
+properties:
+  category: Spellcasting Foci
+  cost: 5 gp
+  weight: 2

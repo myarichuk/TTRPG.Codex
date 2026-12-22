@@ -1,0 +1,23 @@
+id: light-crossbow
+type: equipment
+name: Light Crossbow
+tags:
+- weapons
+- simple weapons
+- ranged weapons
+- simple ranged weapons
+properties:
+  category: Simple Ranged Weapons
+  cost: 25 gp
+  weight: 5
+  damage: 1d8 piercing
+  properties:
+  - Ammunition (range 80/320 ft.)
+  - Loading
+  - Two-handed
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 1d8
+    damageType: Piercing

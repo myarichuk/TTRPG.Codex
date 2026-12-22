@@ -1,0 +1,10 @@
+id: chariot
+type: equipment
+name: Chariot
+description: A mount pulling a drawn object like a carriage, cart, chariot, sled, or wagon can move weight up to five times its base carrying capacity, including the weight of the drawn object. If multiple animals pull the same object, they can add their carrying capacity together.
+tags:
+- drawn objects
+properties:
+  category: Drawn Objects
+  cost: 250 gp
+  weight: 100
