@@ -29,8 +29,8 @@
                 @if (MapRules != null)
                 {
                     <div>
-                        <label class="form-label small mb-1" for="@(id)-attack-number">@L["Actor.Actions.AttackNumber"]</label>
-                        <select id="@(id)-attack-number" class="form-select form-select-sm" data-testid="attack-number" aria-describedby="@(id)-attack-hint"
+                        <label class="field-label d-block" for="@(id)-attack-number">@L["Actor.Actions.AttackNumber"]</label>
+                        <select id="@(id)-attack-number" class="field-select field-sm" data-testid="attack-number" aria-describedby="@(id)-attack-hint"
                                 @bind="attackNumber">
                             @for (var n = 1; n <= MapRules.Penalties.Count; n++)
                             {
@@ -42,8 +42,8 @@
                 @if (ChecksAgainstDc)
                 {
                     <div>
-                        <label class="form-label small mb-1" for="@(id)-against">@L["Actor.Actions.Against"]</label>
-                        <input id="@(id)-against" type="number" inputmode="numeric" min="0" max="99" class="form-control form-control-sm action-against" data-testid="attack-against"
+                        <label class="field-label d-block" for="@(id)-against">@L["Actor.Actions.Against"]</label>
+                        <input id="@(id)-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm action-against" data-testid="attack-against"
                                @bind="against" />
                     </div>
                 }
@@ -117,7 +117,7 @@
                                 var offered = Offered(action);
                                 @if (offered.Count > 1)
                                 {
-                                    <select class="form-select form-select-sm action-slot" aria-label="@(offered.All(c => c.Slot != null) ? L["Actor.Actions.SlotFor", name] : L["Actor.Actions.CostFor", name])" data-testid="action-slot-@entryKey"
+                                    <select class="field-select field-sm action-slot" aria-label="@(offered.All(c => c.Slot != null) ? L["Actor.Actions.SlotFor", name] : L["Actor.Actions.CostFor", name])" data-testid="action-slot-@entryKey"
                                             value="@(cost?.Id)" @onchange="e => chosen[entryKey] = e.Value?.ToString() ?? string.Empty">
                                         @foreach (var option in offered)
                                         {

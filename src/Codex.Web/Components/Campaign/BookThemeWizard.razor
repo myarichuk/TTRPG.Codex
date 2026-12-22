@@ -51,18 +51,15 @@
                         </ul>
                     </section>
                 }
-                <label class="form-label" for="book-theme-name">@L["Campaign.Book.Theme.Name"]</label>
-                <input id="book-theme-name" class="form-control form-control-sm mb-2" maxlength="@BookThemeDocument.MaxNameChars" @bind="name" @bind:event="oninput"
+                <label class="field-label" for="book-theme-name">@L["Campaign.Book.Theme.Name"]</label>
+                <input id="book-theme-name" class="field-input field-sm w-100 mb-2" maxlength="@BookThemeDocument.MaxNameChars" @bind="name" @bind:event="oninput"
                        data-testid="book-theme-name" />
-                <label class="form-label" for="book-theme-css">@L["Campaign.Book.Theme.Css"]</label>
+                <label class="field-label" for="book-theme-css">@L["Campaign.Book.Theme.Css"]</label>
                 <div class="small-muted mb-1">@L["Campaign.Book.Theme.CssHint"]</div>
                 @* Not bound: read as a stream when the GM goes on (a pasted theme with its fonts written in is far over a message's 32 KB). *@
-                <textarea id="book-theme-css" class="form-control form-control-sm book-theme-css" rows="12" spellcheck="false" dir="ltr" @ref="cssField"
+                <textarea id="book-theme-css" class="field-input field-sm w-100 book-theme-css" rows="12" spellcheck="false" dir="ltr" @ref="cssField"
                           maxlength="@BookDraftDocument.MaxCssChars" data-testid="book-theme-css"></textarea>
-                <label class="form-check mt-2">
-                    <input type="checkbox" class="form-check-input" @bind="homebrewery" data-testid="book-theme-homebrewery" />
-                    <span class="form-check-label">@L["Campaign.Book.Theme.OnLayer"]</span>
-                </label>
+                <CodexCheck Class="mt-2" Checked="@homebrewery" OnChange="e => homebrewery = e.Value is true" data-testid="book-theme-homebrewery">@L["Campaign.Book.Theme.OnLayer"]</CodexCheck>
             </div>
             <footer class="book-theme-wizard-foot">
                 <HomebreweryCredit Class="me-auto" />
@@ -96,11 +93,8 @@
                             var l = lang.Language;
                             <tr data-testid="book-theme-language" data-language="@l">
                                 <th scope="row" class="text-nowrap">
-                                    <label class="form-check mb-0">
-                                        <input type="checkbox" class="form-check-input" checked="@chosen.Contains(l)" disabled="@(l == "en" || !Possible(lang))"
-                                               @onchange="e => Choose(l, e.Value is true)" data-testid="book-theme-language-on" />
-                                        <span class="form-check-label">@L["Campaign.Book.Theme.Language." + l]</span>
-                                    </label>
+                                    <CodexCheck Checked="@chosen.Contains(l)" Disabled="@(l == "en" || !Possible(lang))"
+                                                OnChange="e => Choose(l, e.Value is true)" data-testid="book-theme-language-on">@L["Campaign.Book.Theme.Language." + l]</CodexCheck>
                                 </th>
                                 <td>
                                     @if (lang.Lacking.Count == 0)
@@ -115,7 +109,7 @@
                                             var f = family;
                                             <label class="d-flex align-items-center gap-2 mb-1">
                                                 <bdi class="text-nowrap" dir="ltr">@f</bdi> →
-                                                <select class="form-select form-select-sm w-auto" value="@StandIn(l, f)" @onchange="e => SetStandIn(l, f, e.Value as string)"
+                                                <select class="field-select field-sm" value="@StandIn(l, f)" @onchange="e => SetStandIn(l, f, e.Value as string)"
                                                         data-testid="book-theme-standin" data-family="@f">
                                                     <option value="">@L["Campaign.Book.Theme.NoStandIn"]</option>
                                                     @foreach (var s in BookStandIns.For(l))

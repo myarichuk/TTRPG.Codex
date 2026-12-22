@@ -114,12 +114,12 @@ rings and the HP bar's fill against its track need 3:1.
 
 ## Components and frames
 
-Controls are owned by the app, not Bootstrap. Every page uses these; Bootstrap's grid and spacing utilities remain, but no `btn-*`, `form-control`, `form-select` or `form-check` classes are left. The exceptions are the icon buttons in the header (theme, sign out) and the reconnect dialog, which have their own styles. A button-shaped link is `<a class="cx-btn cx-plaque">` (or `cx-etched`, `cx-sm`).
+Controls are owned by the app, not Bootstrap. Every page uses these; Bootstrap's grid, spacing and `input-group` utilities remain, but no `btn`, `btn-*`, `form-control`, `form-select`, `form-check` or `form-label` classes are left (`OwnedControlsTests` fails on a new one). The icon buttons in the header (theme, sign out) have their own styles. The reconnect dialog works without a circuit, so it uses the `cx-btn` classes on plain buttons. A button-shaped link is `<a class="cx-btn cx-plaque">` (or `cx-etched`, `cx-sm`).
 
 | Component | Use |
 |---|---|
-| `CodexButton` | One button. `Variant` is `Plaque` (brass call to action), `Etched` (default), `Blood` (destructive) or `Rune` (icon alone: pass `Label`, it becomes the accessible name). `Small` for dense rows, `Class="cx-arcane"` for the AI helpers. Extra attributes (`data-testid`, `aria-*`, `title`) go to the `<button>`. Normal height is 44px, small 38px. |
-| `CodexField` | A label, the control and an optional hint tied together. The control is the caller's, with `class="field-input"` or `"field-select"` (add `field-sm` for compact) and `id="@id"`, the generated id passed to the template. |
+| `CodexButton` | One button. `Variant` is `Plaque` (brass call to action), `Etched` (default), `Blood` (destructive), `Rune` (icon alone: pass `Label`, it becomes the accessible name) or `Link` (reads as a link, for a sentence or a dense row; at least 24px high). `Small` for dense rows, `Class="cx-arcane"` for the AI helpers. Extra attributes (`data-testid`, `aria-*`, `title`) go to the `<button>`. Normal height is 44px, small 38px. |
+| Text fields | Plain markup, no component: `label.field-label` with `for`, then `input.field-input` or `select.field-select` (add `field-sm` for compact), then an optional `.field-hint` named by the control's `aria-describedby`. |
 | `CodexCheck` | A checkbox with its label. Plain markup can use `div.field-check` with `input.field-box`. |
 
 Frames: every `.panel`, `.campaign-card`, `.participant`, `.list-picker` and dialog has the two-tone brass border, brass corner fittings on all four corners, flush on the border (one masked `::before` layer built from `--corner-tl/tr/br/bl`, coloured by `--border-strong`; an inset bracket read as a resize grip) and, for panels, a titled header band. `.pill` is a chamfered plaque. `.divider-orn` is the ornamental rule.

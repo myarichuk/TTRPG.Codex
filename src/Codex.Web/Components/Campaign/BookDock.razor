@@ -47,7 +47,7 @@
                                              title="@L["Campaign.Book.Draft.Ai.Preset." + preset + ".Hint"]" data-testid="@("book-draft-ai-" + preset)">@L["Campaign.Book.Draft.Ai.Preset." + preset]</CodexButton>
                             }
                             <label for="book-draft-ai-ask" class="visually-hidden">@L["Campaign.Book.Draft.Ai.AskLabel"]</label>
-                            <input id="book-draft-ai-ask" class="form-control form-control-sm book-draft-ai-input" maxlength="@BookDraftEdits.MaxAskChars" placeholder="@L["Campaign.Book.Draft.Ai.AskPlaceholder"]"
+                            <input id="book-draft-ai-ask" class="field-input field-sm book-draft-ai-input" maxlength="@BookDraftEdits.MaxAskChars" placeholder="@L["Campaign.Book.Draft.Ai.AskPlaceholder"]"
                                    @bind="aiText" @bind:event="oninput" @onkeydown="AiKeyAsync" disabled="@(working || state == SaveState.Conflict)" data-testid="book-draft-ai-ask" />
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AiPrepareAsync(null)" Disabled="@(working || state == SaveState.Conflict)" data-testid="book-draft-ai-go">
                                 <LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Book.Draft.Ai.Ask"]
@@ -114,8 +114,8 @@
                         @foreach (var hit in leaks.Hits)
                         {
                             <li data-testid="book-draft-leak" data-kind="@hit.Kind">
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => ShowAsync(hit.Section.Length == 0 ? null : hit.Section)"
-                                        disabled="@AiBusy"><bdi>@(hit.Section.Length == 0 ? L["Campaign.Book.Draft.Stylesheet"] : TitleOf(hit.Section))</bdi></button>:
+                                <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(hit.Section.Length == 0 ? null : hit.Section)"
+                                        Disabled="@AiBusy"><bdi>@(hit.Section.Length == 0 ? L["Campaign.Book.Draft.Stylesheet"] : TitleOf(hit.Section))</bdi></CodexButton>:
                                 @LeakLabel(hit) <bdi class="text-break">“@Snippet(hit.Text)”</bdi>
                             </li>
                         }
@@ -139,7 +139,7 @@
                         @foreach (var (section, characters, more) in letters)
                         {
                             <li data-testid="book-draft-letter" data-section="@section">
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => ShowAsync(section)" disabled="@AiBusy"><bdi>@TitleOf(section)</bdi></button>:
+                                <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(section)" Disabled="@AiBusy"><bdi>@TitleOf(section)</bdi></CodexButton>:
                                 <bdi class="text-break">@string.Join(" ", characters.EnumerateRunes())</bdi>@(more > 0 ? " " + L["Campaign.Book.Draft.Letters.More", more] : "")
                             </li>
                         }
@@ -156,7 +156,7 @@
                         @foreach (var picture in leftOut.Take(24))
                         {
                             <li data-testid="book-draft-left-out-item" data-reason="@picture.Reason">
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => ShowAsync(picture.Section)" disabled="@AiBusy"><bdi>@TitleOf(picture.Section)</bdi></button>:
+                                <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(picture.Section)" Disabled="@AiBusy"><bdi>@TitleOf(picture.Section)</bdi></CodexButton>:
                                 <bdi>@picture.Label</bdi> (@(picture.Reason == "limit" ? L["Campaign.Book.Draft.Pictures.Limit"] : L["Campaign.Book.Draft.Pictures.Unreadable"]))
                             </li>
                         }
@@ -177,7 +177,7 @@
                         @foreach (var (keptSection, part) in aiKept.SelectMany(k => k.Parts.Select(p => (k.Section, p))).Take(24))
                         {
                             <li data-testid="book-draft-ai-kept-part" data-reason="@part.Reason">
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => ShowAsync(keptSection)" disabled="@AiBusy"><bdi>@TitleOf(keptSection)</bdi></button>:
+                                <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => ShowAsync(keptSection)" Disabled="@AiBusy"><bdi>@TitleOf(keptSection)</bdi></CodexButton>:
                                 <bdi>@part.Label</bdi> (@KeptReason(part.Reason))
                             </li>
                         }

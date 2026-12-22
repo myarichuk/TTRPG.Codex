@@ -157,9 +157,9 @@ else
                                                    @onchange="e => SetCountAsync(line, e.Value?.ToString())" data-testid="encounter-line-count" />
                                         }
                                         <span class="line-check">
-                                            <input id="encounter-line-@at-hidden" type="checkbox" class="form-check-input" checked="@line.StartsHidden" aria-label="@L["Encounters.StartsHiddenFor", LineName(line)]"
+                                            <input id="encounter-line-@at-hidden" type="checkbox" class="field-box" checked="@line.StartsHidden" aria-label="@L["Encounters.StartsHiddenFor", LineName(line)]"
                                                    @onchange="e => line.StartsHidden = e.Value is true" data-testid="encounter-line-hidden" />
-                                            <label for="encounter-line-@at-hidden" class="form-check-label" aria-hidden="true">@L["Encounters.StartsHidden"]</label>
+                                            <label for="encounter-line-@at-hidden" aria-hidden="true">@L["Encounters.StartsHidden"]</label>
                                         </span>
                                         <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Encounters.Remove", LineName(line)]" OnClick="() => RemoveAsync(line)" id="@($"encounter-line-{at}-remove")" data-testid="encounter-line-remove" />
                                     </div>
@@ -415,17 +415,17 @@ else
                                         @if (hazard.CannotJoin is { } why)
                                         {
                                             <span class="line-check mt-1" data-testid="encounter-hazard-join">
-                                                <input id="encounter-hazard-@at-join" type="checkbox" class="form-check-input" disabled checked="@false" aria-label="@L["Encounters.Hazards.JoinsFor", hazard.Name]" aria-describedby="encounter-hazard-@at-why" />
-                                                <label for="encounter-hazard-@at-join" class="form-check-label">@L["Encounters.Hazards.JoinsOrder"]</label>
+                                                <input id="encounter-hazard-@at-join" type="checkbox" class="field-box" disabled checked="@false" aria-label="@L["Encounters.Hazards.JoinsFor", hazard.Name]" aria-describedby="encounter-hazard-@at-why" />
+                                                <label for="encounter-hazard-@at-join">@L["Encounters.Hazards.JoinsOrder"]</label>
                                             </span>
                                             <div id="encounter-hazard-@at-why" class="small-muted" data-testid="encounter-hazard-why">@L[$"Encounters.Hazards.WontJoin.{why}"]</div>
                                         }
                                         else
                                         {
                                             <span class="line-check mt-1" data-testid="encounter-hazard-join">
-                                                <input id="encounter-hazard-@at-join" type="checkbox" class="form-check-input" checked="@Joins(hazard)" aria-label="@L["Encounters.Hazards.JoinsFor", hazard.Name]"
+                                                <input id="encounter-hazard-@at-join" type="checkbox" class="field-box" checked="@Joins(hazard)" aria-label="@L["Encounters.Hazards.JoinsFor", hazard.Name]"
                                                        @onchange="e => SetJoinsAsync(hazard, e.Value is true)" data-testid="encounter-hazard-join-box" />
-                                                <label for="encounter-hazard-@at-join" class="form-check-label" aria-hidden="true">@L["Encounters.Hazards.JoinsOrder"]</label>
+                                                <label for="encounter-hazard-@at-join" aria-hidden="true">@L["Encounters.Hazards.JoinsOrder"]</label>
                                             </span>
                                         }
                                     }

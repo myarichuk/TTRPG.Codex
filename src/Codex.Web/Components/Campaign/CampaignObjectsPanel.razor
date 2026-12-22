@@ -45,10 +45,10 @@
                         @if (CanEdit)
                         {
                             <div class="clock-controls">
-                                <button type="button" class="btn btn-sm btn-secondary" aria-label="@L["Combat.Objects.Untick", clock.Name]" disabled="@(busy || clock.Filled <= 0)"
-                                        data-testid="clock-untick" @onclick="() => TickAsync(shown.Name, -1)">−</button>
-                                <button type="button" class="btn btn-sm btn-primary" aria-label="@L["Combat.Objects.Tick", clock.Name]" disabled="@(busy || clock.IsFull)"
-                                        data-testid="clock-tick" @onclick="() => TickAsync(shown.Name, 1)">+</button>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" aria-label="@L["Combat.Objects.Untick", clock.Name]" Disabled="@(busy || clock.Filled <= 0)"
+                                        data-testid="clock-untick" OnClick="() => TickAsync(shown.Name, -1)">−</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" aria-label="@L["Combat.Objects.Tick", clock.Name]" Disabled="@(busy || clock.IsFull)"
+                                        data-testid="clock-tick" OnClick="() => TickAsync(shown.Name, 1)">+</CodexButton>
                                 @if (rules.Segments.Count > 1)
                                 {
                                     <select class="field-select field-sm" aria-label="@L["Combat.Objects.Segments"]" value="@clock.Segments" disabled="@busy"
@@ -103,7 +103,7 @@
                             <input id="new-clock-size" type="number" min="2" class="field-input field-sm sheet-number" @bind="newClockSize" />
                         </div>
                     }
-                    <button type="submit" class="btn btn-sm btn-secondary" disabled="@(busy || string.IsNullOrWhiteSpace(newClockName))" data-testid="clock-add-submit">@L["Combat.Objects.AddClock"]</button>
+                    <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(busy || string.IsNullOrWhiteSpace(newClockName))" data-testid="clock-add-submit">@L["Combat.Objects.AddClock"]</CodexButton>
                 </form>
             }
         }
@@ -139,11 +139,11 @@
                                     @if (CanEdit && IsNumber(field))
                                     {
                                         <span class="d-inline-flex align-items-center gap-1">
-                                            <button type="button" class="btn btn-sm btn-secondary" aria-label="@L["Combat.Objects.Lower", row.Name]" disabled="@busy"
-                                                    @onclick="() => AdjustRowAsync(key, rowName, fieldKey, -1)">−</button>
+                                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" aria-label="@L["Combat.Objects.Lower", row.Name]" Disabled="@busy"
+                                                    OnClick="() => AdjustRowAsync(key, rowName, fieldKey, -1)">−</CodexButton>
                                             <bdi class="campaign-number" data-testid="@($"row-{Slug(row.Name)}-{field.Key}")">@SheetView.Format(value)</bdi>
-                                            <button type="button" class="btn btn-sm btn-secondary" aria-label="@L["Combat.Objects.Raise", row.Name]" disabled="@busy"
-                                                    @onclick="() => AdjustRowAsync(key, rowName, fieldKey, 1)">+</button>
+                                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" aria-label="@L["Combat.Objects.Raise", row.Name]" Disabled="@busy"
+                                                    OnClick="() => AdjustRowAsync(key, rowName, fieldKey, 1)">+</CodexButton>
                                         </span>
                                     }
                                     else if (CanEdit)
@@ -176,7 +176,7 @@
                         <label class="field-label" for="@($"new-row-{table.Key}")">@L["Combat.Objects.NewRow", label]</label>
                         <input id="@($"new-row-{table.Key}")" class="field-input field-sm" value="@newRowNames.GetValueOrDefault(key)" @oninput="e => newRowNames[key] = e.Value?.ToString() ?? string.Empty" />
                     </div>
-                    <button type="submit" class="btn btn-sm btn-secondary" disabled="@busy">@L["Combat.Objects.AddRow"]</button>
+                    <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" Disabled="@busy">@L["Combat.Objects.AddRow"]</CodexButton>
                 </form>
             }
         }

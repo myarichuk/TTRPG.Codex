@@ -58,10 +58,9 @@ else
                 <button type="button" class="chip" aria-pressed="@(kind == chosen ? "true" : "false")" @onclick="() => kind = chosen" data-testid="@("issues-kind-" + chosen)">@L[$"Campaign.Issues.Kind.{chosen}"]</button>
             }
         </div>
-        <label class="form-check" title="@L["Campaign.Issues.Filter.NoiseHint"]">
-            <input type="checkbox" class="form-check-input" checked="@noise" @onchange="NoiseChanged" data-testid="issues-noise" />
-            <span class="form-check-label">@L["Campaign.Issues.Filter.Noise"]</span>
-        </label>
+        <CodexCheck Checked="@noise" OnChange="NoiseChanged" title="@L["Campaign.Issues.Filter.NoiseHint"]" data-testid="issues-noise">
+            <span title="@L["Campaign.Issues.Filter.NoiseHint"]">@L["Campaign.Issues.Filter.Noise"]</span>
+        </CodexCheck>
     </div>
 
     @if (report.Open.Count == 0)

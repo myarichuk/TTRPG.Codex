@@ -13,11 +13,11 @@
         </div>
     </div>
     <div class="dialog-actions">
-        <button id="components-reconnect-button" type="button" class="btn btn-primary components-reconnect-failed-visible">@L["Layout.Reconnect.TryAgain"]</button>
-        <button id="components-resume-button" type="button" class="btn btn-primary components-pause-visible">@L["Layout.Reconnect.Resume"]</button>
+        <button id="components-reconnect-button" type="button" class="cx-btn cx-plaque components-reconnect-failed-visible">@L["Layout.Reconnect.TryAgain"]</button>
+        <button id="components-resume-button" type="button" class="cx-btn cx-plaque components-pause-visible">@L["Layout.Reconnect.Resume"]</button>
         @* Reloads keeping what was typed (app-startup.js offers it back), instead of the blind reload that lost it (D9). *@
-        <button type="button" class="btn btn-primary components-reconnect-rejected-visible components-resume-failed-visible" data-codex-reload>@L["Layout.Reconnect.Reload"]</button>
-        <button type="button" class="btn btn-outline-secondary components-reconnect-failed-visible" data-codex-reload>@L["Layout.Reconnect.Reload"]</button>
+        <button type="button" class="cx-btn cx-plaque components-reconnect-rejected-visible components-resume-failed-visible" data-codex-reload>@L["Layout.Reconnect.Reload"]</button>
+        <button type="button" class="cx-btn cx-etched components-reconnect-failed-visible" data-codex-reload>@L["Layout.Reconnect.Reload"]</button>
     </div>
 </dialog>
 
@@ -26,7 +26,7 @@
      data-one="@L["Layout.Drafts.FoundOne"]" data-many="@L["Layout.Drafts.FoundMany"]">
     <p id="codex-draft-recovery-text" class="mb-2"></p>
     <div class="dialog-actions">
-        <button type="button" class="btn btn-primary" id="codex-draft-restore">@L["Layout.Drafts.Restore"]</button>
-        <button type="button" class="btn btn-outline-secondary" id="codex-draft-discard">@L["Layout.Drafts.Discard"]</button>
+        <button type="button" class="cx-btn cx-plaque" id="codex-draft-restore">@L["Layout.Drafts.Restore"]</button>
+        <button type="button" class="cx-btn cx-etched" id="codex-draft-discard">@L["Layout.Drafts.Discard"]</button>
     </div>
 </div>

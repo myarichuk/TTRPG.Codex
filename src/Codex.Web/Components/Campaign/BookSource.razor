@@ -18,7 +18,7 @@
                 <span class="flex-grow-1"></span>
                 @if (Current is { CanUndo: true } undoable)
                 {
-                    <button type="button" class="btn btn-link btn-sm p-0" @onclick="() => UndoAsync(undoable.Section)" disabled="@working" data-testid="book-draft-undo">@L["Campaign.Book.Draft.Undo"]</button>
+                    <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => UndoAsync(undoable.Section)" Disabled="@working" data-testid="book-draft-undo">@L["Campaign.Book.Draft.Undo"]</CodexButton>
                 }
             </div>
             @* Text, Style and Theme (docs/BOOK_EXPORT.md 52): the chapter, the GM's own CSS, and the theme's CSS to read and copy from. *@

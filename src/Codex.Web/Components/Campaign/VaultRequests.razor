@@ -103,10 +103,7 @@
                             var entry = missing[i];
                             var key = entry.Reference.Key;
                             var id = "vault-leave-" + i;
-                            <div class="form-check">
-                                <input id="@id" type="checkbox" class="form-check-input" checked="@leaveOut.Contains(key)" @onchange="e => Toggle(key, e.Value is true)" data-testid="vault-bring-leave" />
-                                <label for="@id" class="form-check-label">@L["Campaign.Vault.LeaveOut", entry.Name]</label>
-                            </div>
+                            <CodexCheck Id="@id" Checked="@leaveOut.Contains(key)" OnChange="e => Toggle(key, e.Value is true)" data-testid="vault-bring-leave">@L["Campaign.Vault.LeaveOut", entry.Name]</CodexCheck>
                         }
                     </fieldset>
                 }
@@ -232,15 +229,15 @@
                             <EntryDetail Item="@(new LibraryItem(carried.ToEntry(Ctx.Campaign.SystemId), null, null))" Type="@Ctx.System?.FindType(carried.Type)" ForDm="true" />
                             <fieldset class="mt-3">
                                 <legend class="field-label">@L["Campaign.Vault.BringChoice", carried.Name]</legend>
-                                <div class="form-check">
-                                    <input id="@(group)-add" type="radio" class="form-check-input" name="@group" checked="@(choice.Kind == BringKind.Add)" @onchange="() => Choose(carried, BringKind.Add)" data-testid="vault-bring-add" />
-                                    <label for="@(group)-add" class="form-check-label">@L["Campaign.Vault.BringAdd"]</label>
+                                <div class="field-check">
+                                    <input id="@(group)-add" type="radio" class="field-box" name="@group" checked="@(choice.Kind == BringKind.Add)" @onchange="() => Choose(carried, BringKind.Add)" data-testid="vault-bring-add" />
+                                    <label for="@(group)-add">@L["Campaign.Vault.BringAdd"]</label>
                                 </div>
                                 @if (ours.Count > 0)
                                 {
-                                    <div class="form-check">
-                                        <input id="@(group)-use" type="radio" class="form-check-input" name="@group" checked="@(choice.Kind == BringKind.UseOther)" @onchange="() => Choose(carried, BringKind.UseOther, ours[0].Id)" data-testid="vault-bring-use" />
-                                        <label for="@(group)-use" class="form-check-label">@L["Campaign.Vault.BringUse"]</label>
+                                    <div class="field-check">
+                                        <input id="@(group)-use" type="radio" class="field-box" name="@group" checked="@(choice.Kind == BringKind.UseOther)" @onchange="() => Choose(carried, BringKind.UseOther, ours[0].Id)" data-testid="vault-bring-use" />
+                                        <label for="@(group)-use">@L["Campaign.Vault.BringUse"]</label>
                                     </div>
                                     @if (choice.Kind == BringKind.UseOther)
                                     {
@@ -252,9 +249,9 @@
                                         </select>
                                     }
                                 }
-                                <div class="form-check">
-                                    <input id="@(group)-leave" type="radio" class="form-check-input" name="@group" checked="@(choice.Kind == BringKind.LeaveOut)" @onchange="() => Choose(carried, BringKind.LeaveOut)" data-testid="vault-bring-leave-out" />
-                                    <label for="@(group)-leave" class="form-check-label">@L["Campaign.Vault.BringLeave"]</label>
+                                <div class="field-check">
+                                    <input id="@(group)-leave" type="radio" class="field-box" name="@group" checked="@(choice.Kind == BringKind.LeaveOut)" @onchange="() => Choose(carried, BringKind.LeaveOut)" data-testid="vault-bring-leave-out" />
+                                    <label for="@(group)-leave">@L["Campaign.Vault.BringLeave"]</label>
                                 </div>
                             </fieldset>
                         </div>

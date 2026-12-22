@@ -16,9 +16,9 @@
 @* The book's own pictures (docs/BOOK_EXPORT.md 28.3, step 3): a slot per chapter header, per entry and the cover, as this edition's source makes
    them. A picture put here is for this edition only; one put in the party edition's tray also prints in the GM's book, never the other way. *@
 <div class="mt-2" data-testid="book-art">
-    <button type="button" class="btn btn-link btn-sm p-0" @onclick="ToggledAsync" aria-expanded="@(open ? "true" : "false")" aria-controls="book-art-region" data-testid="book-art-toggle">
+    <CodexButton Variant="CodexButtonVariant.Link" OnClick="ToggledAsync" aria-expanded="@(open ? "true" : "false")" aria-controls="book-art-region" data-testid="book-art-toggle">
         <LucideIcon IconName="@(open ? "chevron-down" : "chevron-right")" Size="14" /> @L["Campaign.Book.Art.Title"]
-    </button>
+    </CodexButton>
     @if (open)
     {
     <div id="book-art-region">
@@ -60,10 +60,7 @@
                     }
                 }
             </div>
-            <div class="form-check mt-1">
-                <input id="book-art-all" type="checkbox" class="form-check-input" checked="@askAll" @onchange="AllChanged" disabled="@DirectorRunning" data-testid="book-art-all" />
-                <label for="book-art-all" class="form-check-label small">@L["Campaign.Book.Art.Suggest.All"]</label>
-            </div>
+            <CodexCheck Id="book-art-all" Class="mt-1 small" Checked="@askAll" OnChange="AllChanged" Disabled="@DirectorRunning" data-testid="book-art-all">@L["Campaign.Book.Art.Suggest.All"]</CodexCheck>
             <div class="d-flex gap-2 flex-wrap mt-1">
                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="SuggestAsync" Disabled="@(DirectorRunning || direction.Model == null || direction.Preflight == null)" data-testid="book-art-suggest">
                     <LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Book.Art.Suggest.Start"]
@@ -231,10 +228,10 @@
         @if (tray.Gone > 0)
         {
             <div class="small mb-2" data-testid="book-art-gone">
-                <button id="book-art-gone-toggle" type="button" class="btn btn-link btn-sm p-0" @onclick="ToggleGoneAsync" disabled="@(working != null)" aria-expanded="@(gone != null ? "true" : "false")"
+                <CodexButton id="book-art-gone-toggle" Variant="CodexButtonVariant.Link" OnClick="ToggleGoneAsync" Disabled="@(working != null)" aria-expanded="@(gone != null ? "true" : "false")"
                         aria-controls="@(gone != null ? "book-art-gone-list" : null)" data-testid="book-art-gone-toggle">
                     @(gone != null ? L["Campaign.Book.Art.Gone.Hide"] : L["Campaign.Book.Art.Gone.Show", tray.Gone])
-                </button>
+                </CodexButton>
                 @if (gone != null)
                 {
                     <div id="book-art-gone-list">
@@ -293,20 +290,20 @@
         <li class="d-flex gap-2 align-items-baseline flex-wrap @(slot.Kind == BookSlots.Header ? "ps-2" : slot.Kind == BookSlots.Entry ? "ps-3" : slot.Kind == BookSlots.Spot ? "ps-4" : string.Empty)" data-testid="@id">
             <bdi dir="auto" id="@(id + "-name")">@name</bdi>
             <span class="small-muted" data-testid="@(id + "-state")">@State(slot)@if (slot.Drawn is { } made) { <text> · </text>@(made.Stale ? L["Campaign.Book.Art.Draw.DrawnStale"] : L["Campaign.Book.Art.Draw.Drawn"]) }</span>
-            <label class="btn btn-link btn-sm p-0 book-art-file">
+            <label class="cx-btn cx-link book-art-file">
                 @(slot.Mine ? L["Campaign.Book.Art.Replace"] : L["Campaign.Book.Art.Upload"])<span class="visually-hidden"> @name</span>
                 <InputFile OnChange="e => UploadAsync(slot, e)" accept="@ArtService.Accept" class="visually-hidden" disabled="@(working != null)" data-testid="@(id + "-file")" />
             </label>
             @if (slot.Mine)
             {
-                <button id="@(id + "-remove")" type="button" class="btn btn-link btn-sm p-0" @onclick="() => RemoveAsync(slot)" disabled="@(working != null)" aria-describedby="@(id + "-name")" data-testid="@(id + "-remove")">@L["Campaign.Book.Art.Remove"]</button>
+                <CodexButton id="@(id + "-remove")" Variant="CodexButtonVariant.Link" OnClick="() => RemoveAsync(slot)" Disabled="@(working != null)" aria-describedby="@(id + "-name")" data-testid="@(id + "-remove")">@L["Campaign.Book.Art.Remove"]</CodexButton>
             }
             @if (slot.Kept > 0)
             {
-                <button id="@(id + "-versions-toggle")" type="button" class="btn btn-link btn-sm p-0" @onclick="() => ToggleVersionsAsync(slot)" disabled="@(working != null)" aria-expanded="@(versions.ContainsKey(slot.Key) ? "true" : "false")"
+                <CodexButton id="@(id + "-versions-toggle")" Variant="CodexButtonVariant.Link" OnClick="() => ToggleVersionsAsync(slot)" Disabled="@(working != null)" aria-expanded="@(versions.ContainsKey(slot.Key) ? "true" : "false")"
                         aria-controls="@(versions.ContainsKey(slot.Key) ? id + "-versions" : null)" aria-describedby="@(id + "-name")" data-testid="@(id + "-versions-toggle")">
                     @(versions.ContainsKey(slot.Key) ? L["Campaign.Book.Art.Versions.Hide"] : L["Campaign.Book.Art.Versions.Show", slot.Kept + (slot.Mine ? 1 : 0)])
-                </button>
+                </CodexButton>
             }
             @if (versions.TryGetValue(slot.Key, out var shown))
             {
@@ -323,10 +320,9 @@
                     }
                     else
                     {
-                        <div class="form-check mt-1">
-                            <input id="@(id + "-draw")" type="checkbox" class="form-check-input" checked="@picks.ContainsKey(slot.Key)" @onchange="e => TickAsync(slot, idea, e)" disabled="@DrawRunning" data-testid="@(id + "-draw")" />
-                            <label for="@(id + "-draw")" class="form-check-label">@(slot.Drawn != null ? L["Campaign.Book.Art.Draw.PickAgain"] : L["Campaign.Book.Art.Draw.Pick"])<span class="visually-hidden"> @name</span></label>
-                        </div>
+                        <CodexCheck Id="@(id + "-draw")" Class="mt-1" Checked="@picks.ContainsKey(slot.Key)" OnChange="e => TickAsync(slot, idea, e)" Disabled="@DrawRunning" data-testid="@(id + "-draw")">
+                            @(slot.Drawn != null ? L["Campaign.Book.Art.Draw.PickAgain"] : L["Campaign.Book.Art.Draw.Pick"])<span class="visually-hidden"> @name</span>
+                        </CodexCheck>
                         @if (picks.TryGetValue(slot.Key, out var ticked))
                         {
                             <label for="@(id + "-visual")" class="field-hint d-block">@L["Campaign.Book.Art.Draw.Visual"]</label>
@@ -402,21 +398,21 @@
             }
             else if (canUse)
             {
-                <button type="button" class="btn btn-link btn-sm p-0" @onclick="() => UseAsync(slotKey, version)" disabled="@(working != null)" data-testid="book-art-version-use">
+                <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => UseAsync(slotKey, version)" Disabled="@(working != null)" data-testid="book-art-version-use">
                     @L["Campaign.Book.Art.Versions.Use"]<span class="visually-hidden"> (@label)</span>
-                </button>
+                </CodexButton>
             }
-            <button id="@(id + "-delete")" type="button" class="btn btn-link btn-sm p-0" @onclick="() => confirming = confirming == version.Id ? null : version.Id" disabled="@(working != null)"
+            <CodexButton id="@(id + "-delete")" Variant="CodexButtonVariant.Link" OnClick="() => confirming = confirming == version.Id ? null : version.Id" Disabled="@(working != null)"
                     aria-expanded="@(confirming == version.Id ? "true" : "false")" aria-controls="@(confirming == version.Id ? id + "-confirm" : null)" data-testid="book-art-version-delete">
                 @L["Campaign.Book.Art.Versions.Delete"]<span class="visually-hidden"> (@label)</span>
-            </button>
+            </CodexButton>
             @if (confirming == version.Id)
             {
                 <div id="@(id + "-confirm")" class="d-flex flex-column gap-1">
                     <span role="alert" class="small">@L["Campaign.Book.Art.Versions.Confirm"]</span>
                     <span class="d-flex gap-2">
-                        <button type="button" class="btn btn-link btn-sm p-0 text-danger" @onclick="() => DeleteVersionAsync(slotKey, version, after)" disabled="@(working != null)" data-testid="book-art-version-delete-yes">@L["Campaign.Book.Art.Versions.Yes"]</button>
-                        <button type="button" class="btn btn-link btn-sm p-0" @onclick="() => KeepAsync(id)" data-testid="book-art-version-delete-no">@L["Campaign.Book.Art.Versions.No"]</button>
+                        <CodexButton Variant="CodexButtonVariant.Link" Class="cx-blood" OnClick="() => DeleteVersionAsync(slotKey, version, after)" Disabled="@(working != null)" data-testid="book-art-version-delete-yes">@L["Campaign.Book.Art.Versions.Yes"]</CodexButton>
+                        <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => KeepAsync(id)" data-testid="book-art-version-delete-no">@L["Campaign.Book.Art.Versions.No"]</CodexButton>
                     </span>
                 </div>
             }
