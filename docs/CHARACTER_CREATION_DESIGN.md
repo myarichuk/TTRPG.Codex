@@ -39,11 +39,13 @@ entry (the origin feat a background fixes) is filled in when the entry that fixe
 
 ## Advice
 
-Someone with an AI model gets **Ask the AI** beside Back and Next in every step. It opens one box and a few ready questions; **What fits my idea?** asks for the idea
-the first time and keeps it. Without a model the button is not there, and nothing else changes.
+Someone with an AI model gets **Ask the AI** beside Back and Next in every step. Without a model the button is not there, and nothing else changes.
 
-The answer opens at the guide's foot: what it points at stays in view above it, and when none of that is in view the page scrolls to the first mark. An answer
-is about its step, so it goes when the step changes, except to a step that it points at.
+It opens a short conversation at the guide's foot, so what the answer points at stays in view above it; when none of that is in view, the page scrolls to the first
+mark. The conversation stays open from step to step, and each step offers its ready questions until something is asked there. **What fits my idea?** asks who the
+player wants to play the first time and keeps it. The AI may ask one short question back.
+
+The marks on the page are one answer's: the latest, or an older one whose number was pressed. They go when the conversation is closed and come back with it.
 
 **The AI never picks.** It answers and points. The model gets the reading tools of `CharacterAssist` (`read_sheet`, `search_library`, `get_entry`) and
 `highlight`, and no tool that changes the character, so this does not rest on the prompt.
@@ -59,9 +61,10 @@ positions. The tool is kept apart from the page so an MCP server can offer it la
 
 The answer writes each mark's number (`[1]`); the page makes it a button that goes to the mark and opens its step. `codex.creationMarks` puts the number on the place
 and the reason under an option, and gives the control a description for a screen reader. A mark in a step that is not open is on that step's button. Going to a mark
-moves the focus and picks nothing. Marks and answers are not stored; the last three questions go along with a new one.
+moves the focus and picks nothing. The reason of a pressed mark is written under the answer, and a passage whose entry is no longer picked has no mark. The conversation is not stored; its last six questions go
+along with a new one.
 
-The suggested history waits beside the box until the player puts it in. On the sheet's History tab the text still replaces the box, with an undo.
+The suggested history waits beside the box until the player puts it in, with an undo. On the sheet's History tab the text replaces the box at once.
 
 Next: the GM's recommendations, then homebrew that waits for the GM's approval.
 

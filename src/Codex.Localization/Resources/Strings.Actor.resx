@@ -945,7 +945,8 @@
   <data name="Actor.Advice.ConceptChangeLabel" xml:space="preserve"><value>Change your idea</value></data>
   <data name="Actor.Advice.Nothing" xml:space="preserve"><value>The AI had no answer. Try asking in other words.</value></data>
   <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: go to {1}</value></data>
-  <data name="Actor.Advice.Clear" xml:space="preserve"><value>Clear the marks</value></data>
+  <data name="Actor.Advice.StartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="Actor.Advice.Talk" xml:space="preserve"><value>Your conversation with the AI</value></data>
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>Use this text</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Replace my text with this</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Drop it</value></data>

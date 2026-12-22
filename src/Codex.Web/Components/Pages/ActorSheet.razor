@@ -694,8 +694,8 @@ else
                     <div class="ai-output mt-2" role="status" data-testid="bio-draft">
                         <div class="rules-text">@((MarkupString)TextFormatting.ToHtml(draft))</div>
                         <div class="d-flex gap-2 flex-wrap mt-2">
-                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" OnClick="() => { editBiography = draft; bioDraft = null; }" data-testid="bio-draft-use">@(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Guide.UseText"] : L["Actor.Guide.ReplaceText"])</CodexButton>
-                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => bioDraft = null">@L["Actor.Guide.DropText"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" OnClick="() => EndDraftAsync(draft)" data-testid="bio-draft-use">@(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Guide.UseText"] : L["Actor.Guide.ReplaceText"])</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => EndDraftAsync(null)">@L["Actor.Guide.DropText"]</CodexButton>
                         </div>
                     </div>
                 }
@@ -1577,6 +1577,34 @@ else
         return snapshot;
     }
 
+    // The model's text replaces the box; what was there before can be had back from the toast (U3).
+    private void ReplaceText(AiAudience audience, string text)
+    {
+        var previous = audience == AiAudience.Dm ? editDmNotes : editBiography;
+        var forActor = actor!.Id;
+        if (audience == AiAudience.Dm) editDmNotes = text; else editBiography = text;
+        flash = Flash.Undoable(L["Actor.Sheet.AiDraftReady"], () =>
+        {
+            if (actor?.Id != forActor)
+            {
+                flash = Flash.Error(L["Common.UndoGone"]);
+                return Task.CompletedTask;
+            }
+
+            if (audience == AiAudience.Dm) editDmNotes = previous; else editBiography = previous;
+            flash = Flash.Info(L["Common.Undone"]);
+            return Task.CompletedTask;
+        });
+    }
+
+    /// <summary>The suggested history goes into the box, or away (null); the focus goes to the box, since its button is gone.</summary>
+    private async Task EndDraftAsync(string? use)
+    {
+        bioDraft = null;
+        if (use != null) ReplaceText(AiAudience.Players, use);
+        await JS.InvokeVoidAsync("codex.focus", "actor-bio");
+    }
+
     private async Task RewriteAsync(AiAudience audience)
     {
         if (actor == null || campaign == null || currentUserId == null || busy != null) return;
@@ -1595,22 +1623,7 @@ else
                 return;
             }
 
-            // The model's text replaces the box; what was there before can be had back from the toast (U3).
-            var previous = audience == AiAudience.Dm ? editDmNotes : editBiography;
-            var forActor = actor.Id;
-            if (audience == AiAudience.Dm) editDmNotes = text; else editBiography = text;
-            flash = Flash.Undoable(L["Actor.Sheet.AiDraftReady"], () =>
-            {
-                if (actor?.Id != forActor)
-                {
-                    flash = Flash.Error(L["Common.UndoGone"]);
-                    return Task.CompletedTask;
-                }
-
-                if (audience == AiAudience.Dm) editDmNotes = previous; else editBiography = previous;
-                flash = Flash.Info(L["Common.Undone"]);
-                return Task.CompletedTask;
-            });
+            ReplaceText(audience, text);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

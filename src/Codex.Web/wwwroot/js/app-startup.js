@@ -965,15 +965,15 @@ window.codex = {
                 || el.querySelector("input:not([type=hidden]):not([type=search]):not([disabled]), select:not([disabled]), textarea:not([disabled])")
                 || el.querySelector("button:not([disabled])") || el;
         };
-        // The passage as a range over the place's text, spaces aside: they fall differently between elements than in the text the AI read.
+        // The passage as a range over the place's text, without spaces and colons: they fall differently between elements than in the text the AI read.
         const passage = function (el, quote) {
-            const wanted = quote.replace(/\s+/g, "").toLowerCase();
+            const wanted = quote.replace(/[\s:]+/g, "").toLowerCase();
             const walker = document.createTreeWalker(el.querySelector(".entry-picked") || el, NodeFilter.SHOW_TEXT);
             const spots = [];
             let text = "";
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
                 for (let i = 0; i < node.data.length; i++) {
-                    if (/\s/.test(node.data[i])) continue;
+                    if (/[\s:]/.test(node.data[i])) continue;
                     text += node.data[i].toLowerCase()[0];
                     spots.push([node, i]);
                 }
@@ -985,11 +985,17 @@ window.codex = {
             range.setEnd(last[0], last[1] + 1);
             return range;
         };
-        // Where the number goes: before the passage (or the closed row that holds it), in a panel's heading, else on the place's own corner.
-        const spot = function (el, range) {
-            const near = range ? range.startContainer.parentElement : el.matches(".panel") ? el.querySelector("legend, h2, h3") : null;
-            const row = range && near.closest("details:not([open])");
-            return row ? row.querySelector("summary") : near || el;
+        // Where a mark is now: its place, the passage in it, and what stands for it on the screen, which the number goes on and the focus goes to:
+        // a passage's own element, or the closed row that holds it. Null for a passage whose entry is no longer the picked one.
+        const locate = function (mark) {
+            const el = find(mark);
+            if (!el) return null;
+            if (!mark.quote || el.matches(".guide-step")) return { el: el, near: null, control: control(el) };
+            const range = passage(el, mark.quote);
+            if (!range) return null;
+            const own = range.startContainer.parentElement, row = own.closest("details:not([open])");
+            const near = row ? row.querySelector("summary") : own;
+            return { el: el, range: range, near: near, control: near };
         };
         const draw = function () {
             queued = false;
@@ -997,16 +1003,16 @@ window.codex = {
             document.querySelectorAll("[data-mark-said]").forEach(function (el) { el.removeAttribute("data-mark-said"); el.removeAttribute("aria-description"); });
             const ranges = [];
             marks.forEach(function (mark) {
-                const el = find(mark);
-                if (!el) return;
-                const range = mark.quote && passage(el, mark.quote);
-                if (range) ranges.push(range);
-                const at = spot(el, range);
-                const more = at.hasAttribute("data-mark");
-                at.setAttribute("data-mark", more ? at.getAttribute("data-mark") + ", " + mark.number : mark.number);
-                if (at !== el) at.setAttribute("data-mark-inline", "");
-                if (el.hasAttribute("data-option")) el.setAttribute("data-mark-why", more ? el.getAttribute("data-mark-why") + " " + mark.reason : mark.reason);
-                const spoken = control(el);
+                const at = locate(mark);
+                if (!at) return;
+                if (at.range) ranges.push(at.range);
+                // In a panel the number goes in its heading: the panel's own corners are drawn already.
+                const spot = at.near || (at.el.matches(".panel") && at.el.querySelector("legend, h2, h3")) || at.el;
+                const more = spot.hasAttribute("data-mark");
+                spot.setAttribute("data-mark", more ? spot.getAttribute("data-mark") + ", " + mark.number : mark.number);
+                if (spot !== at.el) spot.setAttribute("data-mark-inline", "");
+                if (at.el.hasAttribute("data-option")) at.el.setAttribute("data-mark-why", more ? at.el.getAttribute("data-mark-why") + " " + mark.reason : mark.reason);
+                const spoken = at.control;
                 spoken.setAttribute("aria-description", (spoken.hasAttribute("data-mark-said") ? spoken.getAttribute("aria-description") + " " : "") + mark.number + ": " + mark.reason);
                 spoken.setAttribute("data-mark-said", "");
             });
@@ -1015,7 +1021,7 @@ window.codex = {
                 else CSS.highlights.delete("guide-quote");
             }
         };
-        // To the middle of what the header and the guide's foot leave free: the foot can be tall while the answer is open.
+        // To the middle of what the header and the guide's foot leave free: the foot can be tall while the conversation is open.
         const show = function (el) {
             const list = el.closest(".is-long, .picker-results");
             if (list && list !== el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - el.offsetHeight) / 2;
@@ -1024,22 +1030,21 @@ window.codex = {
             scrollBy({ top: box.top - top - Math.max(0, (free - box.height) / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         };
         return {
-            set: function (next) {
+            // With reveal, the first mark in the open step is brought into view when none of them can be seen above the foot.
+            set: function (next, reveal) {
                 marks = next;
                 if (observer) observer.disconnect();
                 observer = null;
                 draw();
-                // The answer stands at the foot. When nothing it points at in the open step can be seen above it, the first such place is brought there.
-                const here = marks.map(function (mark) {
-                    const el = find(mark), range = el && mark.quote && passage(el, mark.quote);
-                    const row = range && range.startContainer.parentElement.closest("details:not([open])");
-                    return row || (range ? range.startContainer.parentElement : el);
-                }).filter(function (el) { return el && !el.matches(".guide-step"); });
                 const foot = document.querySelector(".guide-foot");
-                if (here.length > 0 && foot && !here.some(function (el) {
-                    const box = el.getBoundingClientRect();
-                    return box.top > 60 && box.top + Math.min(box.height, 80) < foot.getBoundingClientRect().top;
-                })) show(here[0]);
+                if (reveal && foot) {
+                    const here = marks.map(locate).filter(function (at) { return at && !at.el.matches(".guide-step"); }).map(function (at) { return at.near || at.el; });
+                    const seen = here.some(function (el) {
+                        const box = el.getBoundingClientRect();
+                        return box.top > 60 && box.top + Math.min(box.height, 80) < foot.getBoundingClientRect().top;
+                    });
+                    if (here.length > 0 && !seen) show(here[0]);
+                }
                 const guide = document.querySelector(".creation-guide");
                 if (marks.length === 0 || !guide) return;
                 observer = new MutationObserver(function () {
@@ -1052,17 +1057,18 @@ window.codex = {
             // Brings a mark into view and puts the focus on it. Nothing is picked: a focused radio button stays as it is.
             go: function (number) {
                 const mark = marks.find(function (m) { return m.number === number; });
-                const el = mark && find(mark);
-                if (!el) return;
-                let seen = el;
-                const range = mark.quote && passage(el, mark.quote);
-                if (range) {
-                    seen = range.startContainer.parentElement;
-                    const row = seen.closest("details");
-                    if (row) row.open = true;
-                }
-                show(seen);
-                control(el).focus({ preventScroll: true });
+                const at = mark && (locate(mark) || { control: control(find(mark)) });
+                if (!at) return;
+                const row = at.near && at.near.matches("summary") && at.near.parentElement;
+                if (row) row.open = true;
+                if (at.near && !row) at.near.tabIndex = -1;
+                show(at.control);
+                at.control.focus({ preventScroll: true });
+            },
+            // The conversation at its last question, so a long answer is read from its start.
+            latest: function () {
+                const talk = document.querySelector(".guide-talk");
+                if (talk && talk.lastElementChild) talk.scrollTop = talk.lastElementChild.offsetTop;
             }
         };
     })(),

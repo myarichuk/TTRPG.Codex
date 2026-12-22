@@ -945,7 +945,8 @@
   <data name="Actor.Advice.ConceptChangeLabel" xml:space="preserve"><value>Изменить задумку</value></data>
   <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ИИ не нашёл ответа. Попробуйте спросить иначе.</value></data>
   <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: перейти к «{1}»</value></data>
-  <data name="Actor.Advice.Clear" xml:space="preserve"><value>Убрать пометки</value></data>
+  <data name="Actor.Advice.StartOver" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Actor.Advice.Talk" xml:space="preserve"><value>Ваш разговор с ИИ</value></data>
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>Взять этот текст</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Заменить мой текст этим</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Отбросить</value></data>
