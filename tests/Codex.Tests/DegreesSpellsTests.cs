@@ -1,4 +1,5 @@
 using Codex.ContentImport.Degrees;
+using Codex.ContentImport.Pdf;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;

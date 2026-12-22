@@ -1,7 +1,7 @@
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.WordExtractor;
 
-namespace Codex.ContentImport.Degrees;
+namespace Codex.ContentImport.Pdf;
 
 /// <summary>One word of the book with the font role of its first letter. Positions are PDF points, origin bottom left.</summary>
 public sealed record LayoutWord(int Page, string Text, string Font, double Size, double Left, double Right, double Bottom, double Top, string Role);

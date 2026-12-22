@@ -1,4 +1,5 @@
 using Codex.ContentImport.Degrees;
+using Codex.ContentImport.Pdf;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
@@ -1224,7 +1225,7 @@ public class DegreesChapterOneTests : IDisposable
 
     [Fact]
     public void AFontRuleParityMustBeOddOrEven() =>
-        Assert.Throws<DegreesException>(() => FontRoles.Parse("rules:\n  - { role: furniture, family: [X], parity: Odd }\n"));
+        Assert.Throws<PdfImportException>(() => FontRoles.Parse("rules:\n  - { role: furniture, family: [X], parity: Odd }\n"));
 
     [Fact]
     public void Check_WithNoApprovedRow_ComparesAgainstAnEmptyPack()

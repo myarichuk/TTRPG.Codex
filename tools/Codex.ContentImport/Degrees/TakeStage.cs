@@ -1,3 +1,5 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
 /// <summary>The blocks of one taken bookmark path: <c>[Start, End)</c> in <see cref="BlocksResult.Blocks"/>.</summary>
@@ -89,13 +91,13 @@ public static class TakeStage
         var row = new TakeRow { Chapter = "planned", Book = book };
         foreach (var path in planned.Where(p => p.Book == book).SelectMany(p => p.Paths))
         {
-            var node = SpineStage.FindUnique(spine, path) ?? throw new DegreesException("A planned bookmark path is not in the book.");
+            var node = SpinePaths.FindUnique(spine, path) ?? throw new DegreesException("A planned bookmark path is not in the book.");
             try
             {
                 var range = Range(spine, blocks, row, 0, node);
                 result.Add((range.Start, range.End));
             }
-            catch (DegreesException)
+            catch (PdfImportException)
             {
                 // The section's edges are not exact blocks (the next title is not found, say). A planned section is not parsed, so whole pages up to the page the next
                 // section starts on will do: a page the two share is left out, which only hashes more words, never fewer.
@@ -158,7 +160,7 @@ public static class TakeStage
         return ranges;
     }
 
-    private static SpineNode? PathNode(IReadOnlyList<SpineNode> spine, TakeRow row, List<string> path) => SpineStage.FindUnique(spine, path);
+    private static SpineNode? PathNode(IReadOnlyList<SpineNode> spine, TakeRow row, List<string> path) => SpinePaths.FindUnique(spine, path);
 
     private static TakenRange Range(IReadOnlyList<SpineNode> spine, BlocksResult blocks, TakeRow row, int pathNumber, SpineNode node)
     {

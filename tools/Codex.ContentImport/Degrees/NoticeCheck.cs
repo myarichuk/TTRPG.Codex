@@ -1,4 +1,5 @@
 using System.Text;
+using Codex.ContentImport.Pdf;
 using UglyToad.PdfPig;
 
 namespace Codex.ContentImport.Degrees;
@@ -23,7 +24,7 @@ public static class NoticeCheck
             return new NoticeResult(false, "notice: the committed notice path or credit line is empty.");
         }
 
-        var node = SpineStage.Find(spine, book.Notice);
+        var node = SpinePaths.Find(spine, book.Notice);
         if (node == null || node.PageStart < 1 || node.PageStart > pageCount)
         {
             return new NoticeResult(false, "notice: the bookmark path of the notice page is not in this book.");

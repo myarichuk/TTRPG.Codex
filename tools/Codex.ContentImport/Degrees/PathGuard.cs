@@ -1,7 +1,9 @@
+using Codex.ContentImport.Pdf;
+
 namespace Codex.ContentImport.Degrees;
 
-/// <summary>An error whose message the tool wrote itself, so it is safe to print: it never holds a path, a file name or book content.</summary>
-public sealed class DegreesException(string message) : Exception(message);
+/// <summary>An error of this import, as safe to print as every <see cref="PdfImportException"/>.</summary>
+public sealed class DegreesException(string message) : PdfImportException(message);
 
 /// <summary>
 /// The book and everything extracted from it stay out of the repository. A gitignore entry is only a backstop, so the tool refuses any

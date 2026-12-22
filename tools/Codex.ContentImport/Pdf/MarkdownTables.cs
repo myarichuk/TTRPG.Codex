@@ -1,12 +1,4 @@
-namespace Codex.ContentImport.Degrees;
-
-/// <summary>The shape of a table a take-list row writes as markdown (see <see cref="TakeRow.TableHeaders"/>): how many lines its header has, and how many of them come before the first line that has two or more cells.</summary>
-public sealed class TableSpec
-{
-    public int Lines { get; set; } = 1;
-
-    public int Before { get; set; }
-}
+namespace Codex.ContentImport.Pdf;
 
 /// <summary>
 /// Writes a table that the extraction could not rebuild as a markdown table (a header row, a separator and one row to a line). The columns come from the data rows: the cells
@@ -31,7 +23,7 @@ public static class MarkdownTables
     private static List<TableLine> Aligned(string id, IReadOnlyList<TableLine> lines, int headerLines)
     {
         double? Start(IEnumerable<TableLine> of) => of.Where(l => l.Info.Cells != null).Select(l => (double?)l.Info.Cells![0].Left).Min();
-        var reference = Start(lines.Skip(headerLines).Where(l => l.Segment == lines[0].Segment)) ?? throw new DegreesException($"The first block of the table of entry {id} has no row with two cells.");
+        var reference = Start(lines.Skip(headerLines).Where(l => l.Segment == lines[0].Segment)) ?? throw new PdfImportException($"The first block of the table of entry {id} has no row with two cells.");
         var result = new List<TableLine>();
         foreach (var line in lines)
         {
@@ -65,7 +57,7 @@ public static class MarkdownTables
     {
         if (headerLines < 1 || lines.Count <= headerLines)
         {
-            throw new DegreesException($"The table of entry {id} has {lines.Count} lines for {headerLines} header lines.");
+            throw new PdfImportException($"The table of entry {id} has {lines.Count} lines for {headerLines} header lines.");
         }
 
         if (lines.Take(headerLines).All(l => l.Info.Cells == null))
@@ -109,7 +101,7 @@ public static class MarkdownTables
 
                 if (words.Length != covered.Count)
                 {
-                    throw new DegreesException($"The table of entry {id} has a header cell that sits over {covered.Count} columns and has {words.Length} words, so it cannot be split.");
+                    throw new PdfImportException($"The table of entry {id} has a header cell that sits over {covered.Count} columns and has {words.Length} words, so it cannot be split.");
                 }
 
                 for (var i = 0; i < words.Length; i++)
@@ -121,7 +113,7 @@ public static class MarkdownTables
 
         if (head.Any(h => h.Length == 0))
         {
-            throw new DegreesException($"The table of entry {id} has a column with no header cell (column {head.FindIndex(h => h.Length == 0)} of {columns.Count}; columns start at {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}-{c.MaxLeft:0.#}..{c.MaxRight:0.#}"))}; header cells at {string.Join(", ", header.SelectMany(l => l.Info.Cells ?? new List<LineCell> { new(l.Info.Left, l.Text, l.Info.Right) }).Select(c => $"{c.Left:0.#}..{c.Right:0.#}"))}).");
+            throw new PdfImportException($"The table of entry {id} has a column with no header cell (column {head.FindIndex(h => h.Length == 0)} of {columns.Count}; columns start at {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}-{c.MaxLeft:0.#}..{c.MaxRight:0.#}"))}; header cells at {string.Join(", ", header.SelectMany(l => l.Info.Cells ?? new List<LineCell> { new(l.Info.Left, l.Text, l.Info.Right) }).Select(c => $"{c.Left:0.#}..{c.Right:0.#}"))}).");
         }
 
         var rows = new List<List<string>>();
@@ -145,7 +137,7 @@ public static class MarkdownTables
                     // A band is a short heading of the rows under it; a longer line, or a sentence, is prose that strayed into the table, so the run stops rather than make it a row.
                     if (text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > MaxBandWords || text.TrimEnd().EndsWith('.') || text.TrimEnd().EndsWith(':'))
                     {
-                        throw new DegreesException($"The table of entry {id} has a line of {text.Length} characters with one cell that is no band heading (more than {MaxBandWords} words, or a sentence).");
+                        throw new PdfImportException($"The table of entry {id} has a line of {text.Length} characters with one cell that is no band heading (more than {MaxBandWords} words, or a sentence).");
                     }
 
                     var band = Enumerable.Repeat(string.Empty, columns.Count).ToList();
@@ -168,7 +160,7 @@ public static class MarkdownTables
                         var at = ColumnOf(columns, word.Left, word.Right);
                         if (at < 0)
                         {
-                            throw new DegreesException($"A word of a row of the table of entry {id} (data row {rows.Count + 1}) fits no column (word {word.Left:0.#}..{word.Right:0.#} against columns {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}..{c.MaxRight:0.#}"))}).");
+                            throw new PdfImportException($"A word of a row of the table of entry {id} (data row {rows.Count + 1}) fits no column (word {word.Left:0.#}..{word.Right:0.#} against columns {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}..{c.MaxRight:0.#}"))}).");
                         }
 
                         row[at] = Join(row[at], word.Text);
@@ -180,7 +172,7 @@ public static class MarkdownTables
                 var column = ColumnOf(columns, cell.Left, cell.Right);
                 if (column < 0 || row[column].Length > 0)
                 {
-                    throw new DegreesException($"A row of the table of entry {id} (data row {rows.Count + 1}) has a cell that fits no column, or two cells in one column (cell {cell.Left:0.#}..{cell.Right:0.#} against columns {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}..{c.MaxRight:0.#}"))}).");
+                    throw new PdfImportException($"A row of the table of entry {id} (data row {rows.Count + 1}) has a cell that fits no column, or two cells in one column (cell {cell.Left:0.#}..{cell.Right:0.#} against columns {string.Join(", ", columns.Select(c => $"{c.MinLeft:0.#}..{c.MaxRight:0.#}"))}).");
                 }
 
                 row[column] = cell.Text.Trim();
@@ -206,7 +198,7 @@ public static class MarkdownTables
     {
         if (header.Count != 1 || header[0].Info.Words is not { Count: > 1 } heading)
         {
-            throw new DegreesException($"The table of entry {id} has a header with no cells that is not one line of words.");
+            throw new PdfImportException($"The table of entry {id} has a header with no cells that is not one line of words.");
         }
 
         var centres = heading.Select(w => (w.Left + w.Right) / 2).ToList();
@@ -216,7 +208,7 @@ public static class MarkdownTables
         {
             if (line.Info.Words is not { Count: > 0 } words)
             {
-                throw new DegreesException($"A row of the table of entry {id} has no words to place.");
+                throw new PdfImportException($"A row of the table of entry {id} has no words to place.");
             }
 
             var cells = Enumerable.Repeat(string.Empty, centres.Count).ToList();
@@ -230,7 +222,7 @@ public static class MarkdownTables
             {
                 if (rows.Count == 0)
                 {
-                    throw new DegreesException($"The first row of the table of entry {id} does not start in its first column.");
+                    throw new PdfImportException($"The first row of the table of entry {id} does not start in its first column.");
                 }
 
                 for (var c = 0; c < cells.Count; c++)
@@ -261,7 +253,7 @@ public static class MarkdownTables
         var rows = data.Where(l => l.Info.Cells != null).Select(l => l.Info.Cells!).ToList();
         if (rows.Count == 0)
         {
-            throw new DegreesException($"The table of entry {id} has no row with two cells.");
+            throw new PdfImportException($"The table of entry {id} has no row with two cells.");
         }
 
         var width = rows.Max(r => r.Count);
@@ -305,7 +297,7 @@ public static class MarkdownTables
     {
         if (cells.Any(c => c.Contains('|', StringComparison.Ordinal)))
         {
-            throw new DegreesException("A table cell holds a vertical bar.");
+            throw new PdfImportException("A table cell holds a vertical bar.");
         }
 
         // An empty cell is a space between its bars, so the renderer, which trims the bars at the ends of a row, keeps it.
