@@ -165,6 +165,8 @@ public class MapPagesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.Locator(".map-pin[data-marker]")).ToHaveAttributeAsync("aria-label", "Old Mill");
         await Assertions.Expect(player.GetByTestId("map-on-row")).ToHaveCountAsync(1);
         Assert.DoesNotContain("Watchtower", await player.ContentAsync());
+        // The zoom script, which hears the clicks, has taken the picture once it has moved it into view.
+        await Assertions.Expect(player.Locator(".map-stage")).ToHaveAttributeAsync("style", new System.Text.RegularExpressions.Regex("transform"));
         // Clicking the pin selects the place and shows what the party knows of it.
         await player.Locator(".map-pin[data-marker]").ClickAsync(new() { Force = true });
         await Assertions.Expect(player.GetByTestId("map-details")).ToContainTextAsync("Old Mill");
