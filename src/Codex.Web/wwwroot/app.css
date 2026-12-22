@@ -718,9 +718,13 @@ hr { border-color: var(--border); opacity: 1; }
 .ws-head .pills { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .ws-tagline { margin: -0.25rem 0 var(--space-5); max-width: 60ch; color: var(--text-2); font-style: italic; }
 .campaign-pitch { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* On a window too short for every section the list scrolls by itself, so the last ones can be reached. The padding, taken back by the
+   margin, keeps the current section's mark and the focus rings inside what a scrolling box shows. */
 .ws-nav {
     grid-area: nav;
     position: sticky; top: calc(var(--header-h) + 1rem);
+    max-height: calc(100dvh - var(--header-h) - 2rem); overflow: hidden auto; scrollbar-width: thin;
+    padding: 4px; padding-inline-start: 10px; margin: -4px; margin-inline-start: -10px;
     display: flex; flex-direction: column; gap: 2px;
     animation: rise var(--dur-slow) var(--ease-out) 60ms backwards;
 }
@@ -998,6 +1002,8 @@ dialog.codex-dialog::backdrop {
 .table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-border-color: var(--rule); --bs-table-hover-bg: var(--surface-2); }
 .badge { font-weight: 600; }
 .spinner-border { color: var(--accent); }
+/* Bootstrap takes off the list's indent on the left only; a browser indents a right-to-left list on the right. */
+.list-unstyled { padding-inline-start: 0; }
 .visually-hidden-focusable:focus { position: static; }
 
 /* ---------------------------------------------------------------------------
@@ -1016,7 +1022,7 @@ dialog.codex-dialog::backdrop {
         flex-direction: row; gap: var(--space-2);
         top: var(--header-h); z-index: 20;
         margin: 0 calc(-1 * var(--gutter)); padding: var(--space-4) var(--gutter);
-        overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+        max-height: none; overflow: auto hidden; scroll-snap-type: x proximity; scrollbar-width: none;
         background: var(--bg);
         border-bottom: 1px solid var(--border-strong);
     }
@@ -1876,6 +1882,16 @@ a.table-name:hover { text-decoration-color: currentColor; }
 .load-more { margin-top: var(--space-6); text-align: center; }
 .empty-quiet { opacity: 0.8; position: sticky; top: calc(var(--header-h) + 1rem); }
 .library-detail-col { min-width: 0; }
+/* Beside its list the open entry stays in view and scrolls by itself, however far down the list it was opened from; list and entry stay side
+   by side at every width that has no sheet (the container rule under "Two-column sections" would put the entry below the whole list). */
+@media (min-width: 992px) {
+    .row.library-split > .library-list-col.col-lg-5 { flex: 0 0 auto; width: 41.66666667%; }
+    .row.library-split > .library-detail-col.col-lg-7 { flex: 0 0 auto; width: 58.33333333%; }
+    .library-detail-col.phone-sheet {
+        position: sticky; top: calc(var(--header-h) + 1rem); align-self: flex-start;
+        max-height: calc(100dvh - var(--header-h) - 2rem); overflow-y: auto; scrollbar-width: thin;
+    }
+}
 /* A whole Library row opens its entry, not just the name: the link's hit area is stretched over the row. */
 .list-row:has(> .row-main a[data-testid="library-item"]) { position: relative; cursor: pointer; }
 .list-row > .row-main a[data-testid="library-item"]::after { content: ""; position: absolute; inset: 0; }
@@ -2189,7 +2205,11 @@ html:has(.md-full) { overflow: hidden; }
 }
 .notes-dock.open { transform: none; }
 /* On a phone the open drawer is a full-screen sheet like the others: over the tab bar, not under it. */
-@media (max-width: 720px) { .notes-dock { z-index: var(--z-phone-sheet); } }
+@media (max-width: 720px) {
+    .notes-dock { z-index: var(--z-phone-sheet); }
+    /* The drawer's tab would lie over the command sheet's buttons; it is back when the sheet closes. */
+    body:has(.command-panel) .notes-dock:not(.open) .notes-tab { display: none; }
+}
 .notes-tab {
     position: absolute; top: 5.5rem; inset-inline-end: 100%;
     display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
@@ -2876,6 +2896,7 @@ body.book-splitting .book-draft-frame { pointer-events: none; }
 .book-draft-pane-body { flex: 1; min-height: 0; overflow: auto; }
 .book-draft-pane-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; padding: 0; margin-inline-start: auto; background: none;
     border: 1px solid transparent; border-radius: 3px; color: var(--text-2); }
+.book-draft-pane-btn-text { width: auto; gap: .25rem; padding: 0 .4rem; margin-inline-start: 0; white-space: nowrap; font-size: .75rem; }
 .book-draft-pane-btn:hover, .book-draft-pane-btn:focus-visible { border-color: var(--border); color: var(--text); }
 /* A collapsed pane: a thin strip with its name, read top to bottom; a click opens it again. */
 .book-draft-strip { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .5rem 0; background: var(--surface-2); border: 0; color: var(--text-2);
@@ -2971,7 +2992,11 @@ body.book-splitting .book-draft-frame { pointer-events: none; }
     .book-draft-strip span { writing-mode: horizontal-tb; }
     .book-body > .book-draft-strip:last-of-type { display: none; }
     /* The toolbar wraps, the title and the edition switch first. */
-    .book-draft-tools { flex-basis: 100%; }
+    .book-draft-tools { flex-basis: 100%; min-width: 0; }
+    /* The theme list is as wide as its longest theme's name, and the credit is one line: in Russian both are wider than a phone. */
+    .book-draft-theme { max-width: 100%; }
+    .book-draft-theme select { min-width: 0; flex: 1; }
+    .book-credit { white-space: normal; }
 }
 .book-preview { display: block; width: 100%; height: min(70vh, 640px); margin-top: .75rem; border: 1px solid var(--border-strong); border-radius: 4px; background: #fff; }
 

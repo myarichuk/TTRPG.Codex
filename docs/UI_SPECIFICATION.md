@@ -104,7 +104,7 @@ rings and the HP bar's fill against its track need 3:1.
 | `/campaigns/{id}/sessions/{sid}` | Player recap and GM-only summary (both with AI drafts), table notes (private or party), the reader's private journal for the session, event log. |
 | `/campaigns/{id}/journal` | The reader's private notebook for the campaign: one entry per session plus free entries. Never visible to anyone else, the GM included. |
 | `/campaigns/{id}/table` | The live table: initiative, hit points, conditions, dice, quick notes, quick-add creatures. |
-| `/campaigns/{id}/library[/{type}[/{entry}]]` | Reference content for the system plus homebrew; the GM authors homebrew, clones a pack entry as a variant, imports homebrew from other campaigns they run, and exports it as a pack, all of it or only what carries chosen tags. |
+| `/campaigns/{id}/library[/{type}[/{entry}]]` | Reference content for the system plus homebrew; the GM authors homebrew, clones a pack entry as a variant, imports homebrew from other campaigns they run, and exports it as a pack, all of it or only what carries chosen tags. On a wide screen the open entry stays in view beside the list; opening or closing one changes neither the list's filter nor where it is scrolled. A player's list holds only entries they may open. |
 | `/campaigns/{id}/settings` | Name, system, cover art, active packs, members and roles, invite link, backup, delete. |
 | `/campaigns/{id}/actors/{aid}` | The character sheet, rendered from the system's `system.yaml`; portrait, history (AI rewrite), GM notes (GM only, AI draft), level-up advice. |
 | `/settings/ai` | The reader's AI providers: presets (OpenRouter first), key, model; test connection; which one is the default. |

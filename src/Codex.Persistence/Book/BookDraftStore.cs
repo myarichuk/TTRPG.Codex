@@ -28,6 +28,9 @@ public class BookDraftDocument
     public string CampaignId { get; set; } = string.Empty;
     public string Edition { get; set; } = Party;
     public string Language { get; set; } = "en";
+
+    /// <summary>A new draft gets <see cref="Codex.Core.Book.BookDraftThemes.Default"/> when it is made; "plain" here is what a stored draft
+    /// without the field was drawn in, so it keeps its look.</summary>
     public string Theme { get; set; } = "plain";
 
     /// <summary>Homebrewery's 5e layout under the theme (docs/BOOK_EXPORT.md 41.12), so CSS written for a Homebrewery brew lands where it does
@@ -283,6 +286,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         var draft = new BookDraftDocument
         {
             Id = id, CampaignId = now.CampaignId, Edition = edition, Language = language, PageSize = Paper(pageSize), CreatedBy = now.UserId,
+            Theme = Codex.Core.Book.BookDraftThemes.Default.Id,
             Chapters = generated.Select(g => g.Section).ToList()
         };
         // A changeVector of "" means "this id must not exist yet": two tabs making the same draft at once make it once.

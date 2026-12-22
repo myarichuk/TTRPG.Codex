@@ -108,6 +108,27 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(signOut).ToBeHiddenAsync();
     }
 
+    /// <summary>A region with its map button, kind and delete, in the languages whose words are longer than English ones.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    [InlineData("he")]
+    public async Task PlacesWithARegion_AndTheBook_OnAPhone_DoNotScrollSideways(string language)
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Places");
+        await using var _ = context;
+        await page.GotoAsync($"/set-culture?culture={language}&returnUrl=/campaigns/{campaignId}/world");
+        await E2EHelpers.WaitForInteractiveAsync(page);
+        await page.GetByTestId("new-region-name").FillAsync("Greyharbour");
+        await page.GetByTestId("new-region-add").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("region-kind-select")).ToBeVisibleAsync();
+        Assert.True(await OverflowAsync(page) <= 0, $"Places with a region scrolls sideways on a phone in {language}");
+
+        await E2EHelpers.OpenBookAsync(page, campaignId, "party");
+        await Assertions.Expect(page.GetByTestId("book-page")).ToBeVisibleAsync();
+        Assert.True(await OverflowAsync(page) <= 0, $"The Book page scrolls sideways on a phone in {language}");
+    }
+
     [Fact]
     public async Task CampaignSections_OnAPhone_AreATabBar_AndDetailsOpenAsSheets()
     {
@@ -192,6 +213,8 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         var bar = await page.Locator(".ws-tabbar").BoundingBoxAsync();
         Assert.True(box!.Y + box.Height <= bar!.Y + 1, "the command sheet runs under the tab bar");
         await AssertOnTopInViewAsync(panel, "The command sheet");
+        // The notes drawer's tab hangs at the same edge: away while the sheet is open, so it covers none of its buttons.
+        await Assertions.Expect(page.GetByTestId("notes-toggle")).ToBeHiddenAsync();
 
         // +5 twice is 10 damage, without the number keyboard.
         await panel.GetByTestId("quick-amount-5").ClickAsync();

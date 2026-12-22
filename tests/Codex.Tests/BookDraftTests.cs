@@ -425,20 +425,38 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
     {
         var (dm, _) = await SeedAsync();
         var view = (await _drafts.OpenAsync(dm, "party", "en"))!;
-        Assert.Equal("plain", view.Theme);
+        Assert.Equal("ashen-vellum", view.Theme);
         var before = view.Chapters.Select(c => (c.Section, c.Markdown, c.Version)).ToList();
 
         var (unknown, _) = await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "../phb", true, view.Version);
         Assert.Equal(BookDraftSave.NotAllowed, unknown);
-        var (saved, version) = await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "Ashen-Vellum", true, view.Version);
+        var (saved, version) = await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "Plain", true, view.Version);
         Assert.Equal(BookDraftSave.Saved, saved);
 
         var after = (await _drafts.GetAsync(dm, "party", "en"))!;
-        Assert.Equal("ashen-vellum", after.Theme);
+        Assert.Equal("plain", after.Theme);
         Assert.Equal(version, after.Version);
         Assert.Equal(before, after.Chapters.Select(c => (c.Section, c.Markdown, c.Version)).ToList());
         // A save from the copy before the change is refused, as for the stylesheet.
         Assert.Equal(BookDraftSave.Conflict, (await _drafts.SaveSettingsAsync(dm, "party", "en", view.Css, view.PageSize, "plain", true, view.Version)).Result);
+    }
+
+    /// <summary>A new book starts in Ashen Vellum, which prints every language the app has; one made before that keeps the look it was made in.</summary>
+    [Fact]
+    public async Task ANewDraft_StartsInAThemeThatPrintsItsLanguage_AndAnOlderOneKeepsItsOwn()
+    {
+        var (dm, id) = await SeedAsync();
+        foreach (var language in BookDraftDocument.Languages)
+        {
+            var made = (await _drafts.OpenAsync(dm, "party", language))!;
+            Assert.Equal(BookDraftThemes.Default.Id, made.Theme);
+            Assert.True(BookDraftThemes.Default.Supports(language), language);
+        }
+
+        // A draft stored without the field was drawn in Plain.
+        await _db.Store.Operations.SendAsync(new Raven.Client.Documents.Operations.PatchOperation(BookDraftDocument.IdFor(id, "party", "en"), null,
+            new Raven.Client.Documents.Operations.PatchRequest { Script = "delete this.Theme;" }));
+        Assert.Equal("plain", (await _drafts.OpenAsync(dm, "party", "en"))!.Theme);
     }
 
     [Fact]

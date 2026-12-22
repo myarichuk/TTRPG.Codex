@@ -305,7 +305,7 @@ Choose the edition in the bar at the top before anything else. Each edition is a
 
 ### Look, language and paper {#book-look}
 
-The theme list in the bar sets the look. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
+The theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
 
 To change the words, type in the middle pane.
 
@@ -315,7 +315,7 @@ To change the words, type in the middle pane.
 2. The page has three panes: the chapters on the left, the chapter's text in the middle and the printed pages on the right. Fold the chapters or the preview with the small button on their headers when you want more room.
 3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *Saved* when they are.
 4. Under the panes, the dock has three tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]] and [[ui:Campaign.Book.Draft.Problems]] (what needs your attention).
-5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.plain]] or [[ui:Campaign.Book.Draft.Theme.ashen-vellum]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
+5. The theme list in the toolbar sets the look: [[ui:Campaign.Book.Draft.Theme.ashen-vellum]] (what a new book starts in) or [[ui:Campaign.Book.Draft.Theme.plain]]. Under the three dots, **[[ui:Campaign.Book.Theme.Open]]** brings in a Homebrewery theme of your own.
 
 ![The book editor: chapters, the Markdown of the Cast chapter, the printed pages beside it, and the Ask AI bar below.](shot:book-editor)
 

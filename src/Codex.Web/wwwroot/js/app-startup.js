@@ -885,21 +885,24 @@ window.codex = {
         window.codexTemplates.insert(el, index, el.selectionStart, el.selectionEnd);
     },
     // A detail pane that is a full-screen sheet on a phone (.phone-sheet): move focus into it when it opens,
-    // so keyboards and screen readers follow. Beside the list on a wide screen it is left alone.
+    // so keyboards and screen readers follow. Beside the list on a wide screen focus is left alone, and an entry
+    // opened from the list (fromList) leaves the page where it was scrolled.
     // Opening and closing a Library entry are navigations, and Blazor scrolls to the top after each one;
     // sheetClosed puts the list back where it was when the entry was opened.
-    focusSheet: function (id) {
-        // Following a link inside an open entry (to another entry) keeps the list position of the first one.
-        if (sheetListScroll === null) sheetListScroll = lastLinkScroll;
+    focusSheet: function (id, fromList) {
         const el = document.getElementById(id);
         const sheet = el && el.closest(".phone-sheet");
-        if (!sheet || getComputedStyle(sheet).position !== "fixed") return;
-        sheet.scrollTop = 0;
+        if (sheet) sheet.scrollTop = 0;
+        if (!sheet || getComputedStyle(sheet).position !== "fixed") {
+            if (fromList) holdScroll(lastClickScroll);
+            return;
+        }
+        // Following a link inside an open entry (to another entry) keeps the list position of the first one.
+        if (sheetListScroll === null) sheetListScroll = lastLinkScroll;
         el.focus({ preventScroll: true });
     },
     sheetClosed: function () {
-        if (sheetListScroll === null) return;
-        window.scrollTo({ top: sheetListScroll, behavior: "instant" });
+        holdScroll(sheetListScroll === null ? lastClickScroll : sheetListScroll);
         sheetListScroll = null;
     },
     // A character sheet or a session opens as a window over the section it came from, which stays on the page, hidden
@@ -910,7 +913,7 @@ window.codex = {
         window.scrollTo({ top: 0, behavior: "instant" });
     },
     windowClosed: function (restore) {
-        if (restore) window.scrollTo({ top: windowUnderScroll, behavior: "instant" });
+        if (restore) holdScroll(windowUnderScroll);
     },
     // A link to a place (".../world#place-ID") lands on its row with its description open, not folded away (U2).
     revealPlace: function (id) {
@@ -1005,6 +1008,17 @@ document.addEventListener("keydown", function (e) {
     button.click();
     if (field instanceof HTMLElement && field !== document.body) field.focus({ preventScroll: true });
 });
+
+// Puts the page back at <top> after Blazor's scroll to the top of a navigation. Bootstrap makes that scroll a smooth one, which the browser may
+// have begun before this thread hears of it: scrollY still says <top>, one scrollTo changes nothing, and the page stays where the animation
+// had got to. So it is said again for a few frames.
+function holdScroll(top) {
+    let frames = 6;
+    (function again() {
+        window.scrollTo({ top: top, behavior: "instant" });
+        if (--frames > 0) requestAnimationFrame(again);
+    })();
+}
 
 // Where the page was scrolled when a link was last followed (captured before Blazor handles the click).
 let lastLinkScroll = 0;

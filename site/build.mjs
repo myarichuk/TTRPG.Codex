@@ -64,7 +64,7 @@ for (const lang of LANGS) {
 // A string in site.json may quote a button as {{ui:Some.Key}}; it is replaced by the app's own label.
 function resolveUi(node, ui, lang) {
   if (typeof node === 'string') {
-    return node.replace(/\{\{ui:([A-Za-z0-9_.]+)\}\}/g, (_, key) => {
+    return node.replace(/\{\{ui:([A-Za-z0-9_.-]+)\}\}/g, (_, key) => {
       if (!ui.has(key) || !ui.translated.has(key)) { fail(`${lang}: {{ui:${key}}} is not a translated key in the app's resources`); return key; }
       return ui.get(key);
     });
@@ -126,7 +126,7 @@ function markdownFor(lang, pageDir) {
     extensions: [{
       name: 'ui', level: 'inline',
       start: (src) => src.indexOf('[[ui:'),
-      tokenizer(src) { const m = /^\[\[ui:([A-Za-z0-9_.]+)\]\]/.exec(src); return m ? { type: 'ui', raw: m[0], key: m[1] } : undefined; },
+      tokenizer(src) { const m = /^\[\[ui:([A-Za-z0-9_.-]+)\]\]/.exec(src); return m ? { type: 'ui', raw: m[0], key: m[1] } : undefined; },
       renderer(tok) {
         if (!ui.has(tok.key) || !ui.translated.has(tok.key)) { fail(`${lang}: [[ui:${tok.key}]] is not a translated key in the app's resources`); return tok.key; }
         return `<span class="ui">${esc(ui.get(tok.key))}</span>`;
