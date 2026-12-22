@@ -13,7 +13,7 @@
                 var review = i == Steps.Count;
                 var done = !review && Steps[i].Done;
                 <li>
-                    <button type="button" class="guide-step @(done ? "is-done" : null)" aria-current="@(i == Current ? "step" : null)" data-testid="@("guide-step-" + (i + 1))" @onclick="() => OnGo.InvokeAsync(index)">
+                    <button type="button" class="guide-step @(done ? "is-done" : null)" aria-current="@(i == Current ? "step" : null)" data-rule-key="@CreationAdvicePanel.StepKey(i)" data-testid="@("guide-step-" + (i + 1))" @onclick="() => OnGo.InvokeAsync(index)">
                         <span class="guide-dot" aria-hidden="true">@if (done) { <LucideIcon IconName="check" Size="14" /> } else { @(i + 1) }</span>
                         <span class="guide-step-name">@(review ? L["Actor.Guide.Review"] : Steps[i].Name)</span>
                         @if (done)
@@ -39,6 +39,8 @@
             <p class="guide-hint">@hint</p>
         }
     </header>
+
+    @Advice
 
     @if (InReview)
     {
@@ -98,6 +100,9 @@
     /// <summary>The open step, from 0; the number of steps is the review.</summary>
     [Parameter] public int Current { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The AI's advice, in every step alike: kept while the steps change, so an answer is still there in the step it sends the player to.</summary>
+    [Parameter] public RenderFragment? Advice { get; set; }
     [Parameter] public EventCallback<int> OnGo { get; set; }
 
     /// <summary>To the whole sheet, keeping what is typed.</summary>

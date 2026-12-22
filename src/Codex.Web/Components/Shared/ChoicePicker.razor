@@ -37,7 +37,7 @@
                     var key = option.Key;
                     var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                     var box = $"{id}-v{i}";
-                    <span class="d-inline-flex align-items-center gap-1">
+                    <span class="d-inline-flex align-items-center gap-1" data-option="@key">
                         <input id="@box" type="@(EntryRadio ? "radio" : "checkbox")" name="@(EntryRadio ? id : null)" class="field-box mt-0" checked="@ticked"
                                disabled="@(Disabled || (!EntryRadio && Full && !ticked))" data-testid="@("choice-pick-" + key)"
                                @onchange="e => OnPicks.InvokeAsync(EntryChoiceWords.Toggled(Choice, key, EntryRadio || (bool)e.Value!))" />
@@ -68,7 +68,7 @@
                     var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                     var box = $"{id}-e{Choice.Options.ToList().IndexOf(option)}";
                     var info = InfoOf(option);
-                    <li class="choice-entry" data-testid="@("choice-row-" + key)">
+                    <li class="choice-entry" data-option="@key" data-testid="@("choice-row-" + key)">
                         <input id="@box" type="@(EntryRadio ? "radio" : "checkbox")" name="@(EntryRadio ? id : null)" class="field-box mt-1" checked="@ticked"
                                disabled="@(Disabled || (!EntryRadio && Full && !ticked))" aria-describedby="@(string.IsNullOrWhiteSpace(option.Description) ? null : box + "-text")"
                                data-testid="@("choice-pick-" + key)" @onchange="e => OnPicks.InvokeAsync(EntryChoiceWords.Toggled(Choice, key, EntryRadio || (bool)e.Value!))" />
@@ -95,7 +95,7 @@
                 var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                 var box = $"{id}-{key}";
                 var (shown, text) = TextOf(option);
-                <div data-testid="@("choice-row-" + key)">
+                <div data-option="@key" data-testid="@("choice-row-" + key)">
                     <span class="d-inline-flex align-items-center gap-1">
                         <input id="@box" type="@(Radio ? "radio" : "checkbox")" name="@(Radio ? id : null)" class="field-box mt-0" checked="@ticked" disabled="@(Disabled || (!Radio && Full && !ticked))"
                                @onchange="e => OnPicks.InvokeAsync(Choice.Toggled(key, Radio || (bool)e.Value!))" data-testid="@("choice-pick-" + key)" />
@@ -120,7 +120,7 @@
                 var key = option.Key;
                 var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                 var box = $"{id}-{key}";
-                <span class="d-inline-flex align-items-center gap-1">
+                <span class="d-inline-flex align-items-center gap-1" data-option="@key">
                     <input id="@box" type="checkbox" class="field-box mt-0" checked="@ticked" disabled="@(Disabled || (Full && !ticked))"
                            @onchange="e => OnPicks.InvokeAsync(Choice.Toggled(key, (bool)e.Value!))" data-testid="@("choice-pick-" + key)" />
                     <label for="@box" class="mb-0">@Said.Source(option.Label)</label>

@@ -49,7 +49,7 @@
             }
             @foreach (var option in shown)
             {
-                <li class="list-row py-1">
+                <li class="list-row py-1" data-option="@option.Id">
                     <span>@option.Name <span class="small-muted">@Summary(option)</span></span>
                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnAdd.InvokeAsync(option.Id)" aria-label="@(AddLabel == null ? L["Library.Entries.AddNamed", option.Name] : $"{AddLabel} {option.Name}")">@AddLabelValue</CodexButton>
                 </li>

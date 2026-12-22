@@ -288,15 +288,24 @@ else
     {
         var at = creationStep!.Value;
         <CreationGuide Steps="CreationViews" Current="at" OnGo="GoToCreationStep" OnLeave="LeaveCreationAsync" OnFinish="FinishCreationAsync">
-            @if (at < CreationSteps.Count)
-            {
-                <div @key="at">
-                    @foreach (var widget in CreationSteps[at].Widgets.Where(Shows))
-                    {
-                        @Widget(widget)
-                    }
-                </div>
-            }
+            <Advice>
+                @if (currentUserId != null)
+                {
+                    <CreationAdvicePanel Steps="CreationPlaces" Step="at" Character="AssistCharacter" Sheet="editSheet" Campaign="campaign" Access="access" System="system!" UserId="@currentUserId"
+                                         @bind-Concept="creationConcept" OnGo="GoToMark" />
+                }
+            </Advice>
+            <ChildContent>
+                @if (at < CreationSteps.Count)
+                {
+                    <div @key="at">
+                        @foreach (var widget in CreationSteps[at].Widgets.Where(Shows))
+                        {
+                            @Widget(widget)
+                        }
+                    </div>
+                }
+            </ChildContent>
         </CreationGuide>
     }
     else
@@ -380,21 +389,7 @@ else
                 </div>
                 @if (CanEdit)
                 {
-                    <label for="actor-bio" class="visually-hidden">@L["Actor.Sheet.History"]</label>
-                    <MarkdownEditor Id="actor-bio" Title="@L["Actor.Sheet.History"]" Rows="10" Placeholder="@L["Actor.Sheet.HistoryPlaceholder"]" @bind-Value="editBiography"
-                                    Mentions="@mentionsJson" DescribedBy="bio-mention-hint" Preview="PreviewMentions" TestId="sheet-biography" Secrets="@access.IsDm"
-                                    Templates="templates" TemplatesHref="@($"/campaigns/{CampaignId}/templates")"
-                                    Busy="@(busy == "bio")" BusyText="@L["Actor.Sheet.Writing"]" OnStop="aiCall.Stop">
-                        @* In the vault too (docs/SERVER_ACCESS_AND_VAULT.md 6): the history is the player's own, written for players. *@
-                        <div class="ai-row">
-                            <label for="bio-instruction" class="visually-hidden">@L["Actor.Sheet.AiInstruction"]</label>
-                            <input id="bio-instruction" class="field-input field-sm" placeholder="@L["Actor.Sheet.BioInstructionPh"]" @bind="bioInstruction" />
-                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="() => RewriteAsync(AiAudience.Players)" Disabled="@(busy != null)" Busy="@(busy == "bio")" data-testid="sheet-biography-ai">
-                                @(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Sheet.WriteAi"] : L["Actor.Sheet.RewriteAi"])
-                            </CodexButton>
-                        </div>
-                        <p id="bio-mention-hint" class="field-hint">@L["Actor.Sheet.MentionHint"]</p>
-                    </MarkdownEditor>
+                    @HistoryEditor
                 }
                 else if (!string.IsNullOrWhiteSpace(actor.Biography))
                 {
@@ -565,6 +560,7 @@ else
     private string editBiography = "";
     private string editDmNotes = "";
     private string bioInstruction = "";
+    private string? bioDraft;
     private string dmInstruction = "";
     private string? levelUpAdvice;
     private string? busy;
@@ -640,6 +636,7 @@ else
         "moments" => system != null && sheetView != null && SystemMoments.Of(system).Any(m => m.Kind == MomentKind.Declared && SystemMoments.Offered(system, editSheet, m.Key)),
         "level-up" => CanEdit && HasLevel,
         "choices" => evaluation != null,
+        "history" => CanEdit,
         "entry" => schema?.Fields.Any(f => f.Key == widget.Key) == true,
         "entry-text" => EntryTexts(widget).Any(),
         // A vault character belongs to no campaign: there is no actor to link to, and nobody links to it.
@@ -675,6 +672,36 @@ else
             if (EntryCards.ValueOf(shown, type, key) is { Length: > 0 } text) yield return (shown.Name, type.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key, text);
         }
     }
+
+    private RenderFragment HistoryEditor => __builder =>
+    {
+            <label for="actor-bio" class="visually-hidden">@L["Actor.Sheet.History"]</label>
+            <MarkdownEditor Id="actor-bio" Title="@L["Actor.Sheet.History"]" Rows="10" Placeholder="@L["Actor.Sheet.HistoryPlaceholder"]" @bind-Value="editBiography"
+                            Mentions="@mentionsJson" DescribedBy="bio-mention-hint" Preview="PreviewMentions" TestId="sheet-biography" Secrets="@access.IsDm"
+                            Templates="templates" TemplatesHref="@($"/campaigns/{CampaignId}/templates")"
+                            Busy="@(busy == "bio")" BusyText="@L["Actor.Sheet.Writing"]" OnStop="aiCall.Stop">
+                @* In the vault too (docs/SERVER_ACCESS_AND_VAULT.md 6): the history is the player's own, written for players. *@
+                <div class="ai-row">
+                    <label for="bio-instruction" class="visually-hidden">@L["Actor.Sheet.AiInstruction"]</label>
+                    <input id="bio-instruction" class="field-input field-sm" placeholder="@L["Actor.Sheet.BioInstructionPh"]" @bind="bioInstruction" />
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="() => RewriteAsync(AiAudience.Players)" Disabled="@(busy != null)" Busy="@(busy == "bio")" data-testid="sheet-biography-ai">
+                        @(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Sheet.WriteAi"] : L["Actor.Sheet.RewriteAi"])
+                    </CodexButton>
+                </div>
+                @if (bioDraft is { } draft)
+                {
+                    @* In the guide a suggested history waits beside the box: the player puts it in, or not. *@
+                    <div class="ai-output mt-2" role="status" data-testid="bio-draft">
+                        <div class="rules-text">@((MarkupString)TextFormatting.ToHtml(draft))</div>
+                        <div class="d-flex gap-2 flex-wrap mt-2">
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" OnClick="() => { editBiography = draft; bioDraft = null; }" data-testid="bio-draft-use">@(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Guide.UseText"] : L["Actor.Guide.ReplaceText"])</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => bioDraft = null">@L["Actor.Guide.DropText"]</CodexButton>
+                        </div>
+                    </div>
+                }
+                <p id="bio-mention-hint" class="field-hint">@L["Actor.Sheet.MentionHint"]</p>
+            </MarkdownEditor>
+    };
 
     // The fields a step or a section names, without the sheet's name and its other fields.
     private RenderFragment FieldsNamed(IReadOnlyCollection<string> keys) => __builder =>
@@ -800,6 +827,12 @@ else
                         </EntryCards>
                     }
 
+                break;
+            case "history":
+                <section class="panel" data-rule-key="history">
+                    <h3 class="field-label">@L["Actor.Sheet.History"]</h3>
+                    @HistoryEditor
+                </section>
                 break;
             case "entry-text":
                     @foreach (var (entryName, label, text) in EntryTexts(widget))
@@ -1334,6 +1367,12 @@ else
             await JS.InvokeVoidAsync("codex.openMenu", "rule-violations-menu");
         }
 
+        if (pendingMark is { } mark)
+        {
+            pendingMark = null;
+            await JS.InvokeVoidAsync("codex.creationMarks.go", mark);
+        }
+
         if (pendingRule is { } target)
         {
             pendingRule = null;
@@ -1548,8 +1587,14 @@ else
             var snapshot = ApplyEdits(new ActorDocument { Id = actor.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Name = actor.Name, Biography = actor.Biography });
             var text = await Ai.RewriteAsync(ForAi(snapshot), campaign, system,
                 audience == AiAudience.Dm ? editDmNotes : editBiography,
-                audience == AiAudience.Dm ? dmInstruction : bioInstruction,
+                audience == AiAudience.Dm ? dmInstruction : Creating ? $"{creationConcept} {bioInstruction}".Trim() : bioInstruction,
                 audience, currentUserId, ct);
+            if (Creating && audience == AiAudience.Players)
+            {
+                bioDraft = text;
+                return;
+            }
+
             // The model's text replaces the box; what was there before can be had back from the toast (U3).
             var previous = audience == AiAudience.Dm ? editDmNotes : editBiography;
             var forActor = actor.Id;

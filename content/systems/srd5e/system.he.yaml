@@ -395,14 +395,14 @@ values:
   "Abilities": "מאפיינים"
   "Spells and feats": "לחשים וכשרונות"
   "Equipment": "ציוד"
-  "Details": "פרטים"
+  "Story": "סיפור"
   "What your character does best. It sets hit points, training and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות פגיעה, מיומנויות ולחשים."
   "Who your character's people are. Speed, size and traits come with it.": "מי העם של הדמות. מכאן מגיעים המהירות, הגודל והתכונות."
   "What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות וכשרון, וקובע אילו מאפיינים אפשר להעלות."
   "Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.": "קובעים את ששת הערכים ואז מוסיפים את התוספות מהרקע. את הערך הגבוה ביותר כדאי לשים במאפיין העיקרי של המקצוע."
   "What your class and species let you pick at this level. Some classes pick nothing here.": "מה המקצוע והגזע מאפשרים לבחור בדרגה הזו. יש מקצועות שאין להם כאן מה לבחור."
   "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "המקצוע והרקע מפרטים עם מה מתחילים. מוסיפים את הציוד כאן, ומסמנים מה לובשים ומה מחזיקים."
-  "The languages your character speaks and what they believe in. You can write their story on the sheet later.": "השפות שהדמות דוברת ובמה היא מאמינה. את הסיפור שלה אפשר לכתוב בדף הדמות אחר כך."
+  "Which languages your character speaks, what they believe in, and who they are.": "אילו שפות הדמות מדברת, במה היא מאמינה ומי היא."
   Guidance (the chosen skill): הדרכה (המיומנות שנבחרה)
   # A hazard's severity (the words of hazards.scaling), as the guide's warnings name it.
   Nuisance: מטרד

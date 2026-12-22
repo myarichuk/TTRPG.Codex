@@ -929,4 +929,20 @@
   <data name="Actor.Guide.Offer" xml:space="preserve"><value>הדמות הזו עוד לא גמורה. נשאר לבחור: {0}.</value></data>
   <data name="Actor.Guide.Resume" xml:space="preserve"><value>המשך שלב אחר שלב</value></data>
   <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>פתיחה בספרייה</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>לבקש עצה</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>ה־AI עונה ומצביע על מה שהוא מתכוון אליו. הוא אף פעם לא בוחר במקומכם.</value></data>
+  <data name="Actor.Advice.Concept" xml:space="preserve"><value>הרעיון שלכם לדמות</value></data>
+  <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>מבריח לשעבר שהפך לכוהן</value></data>
+  <data name="Actor.Advice.Question" xml:space="preserve"><value>השאלה שלכם</value></data>
+  <data name="Actor.Advice.QuestionPh" xml:space="preserve"><value>מה מכל אלה הכי קל לשחק?</value></data>
+  <data name="Actor.Advice.Ask" xml:space="preserve"><value>לשאול</value></data>
+  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>מה מתאים כאן?</value></data>
+  <data name="Actor.Advice.NeedsText" xml:space="preserve"><value>קודם כתבו שאלה.</value></data>
+  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ל־AI לא הייתה תשובה. נסו לשאול במילים אחרות.</value></data>
+  <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: מעבר אל {1}</value></data>
+  <data name="Actor.Advice.Marks" xml:space="preserve"><value>על מה התשובה מצביעה</value></data>
+  <data name="Actor.Advice.Clear" xml:space="preserve"><value>לנקות את הסימונים</value></data>
+  <data name="Actor.Guide.UseText" xml:space="preserve"><value>להשתמש בטקסט הזה</value></data>
+  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>להחליף בזה את הטקסט שלי</value></data>
+  <data name="Actor.Guide.DropText" xml:space="preserve"><value>לוותר עליו</value></data>
 </root>

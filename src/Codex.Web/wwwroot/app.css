@@ -1734,6 +1734,32 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
     .guide-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
+/* What the AI's answer points at: its number on the place, and why under an option. The words are for the eye; a screen reader has them as the control's description. */
+.guide-advice > summary { cursor: pointer; min-height: 32px; font-weight: 700; }
+.guide-advice[open] > summary { margin-bottom: var(--space-4); }
+.guide-advice-ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--space-6); align-items: start; }
+.guide-answer { margin: var(--space-6) 0 var(--space-4); max-width: 75ch; white-space: pre-line; }
+.guide-mark, [data-mark]::before {
+    display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--arcane); border-radius: 999px;
+    background: var(--surface); color: var(--text); font: 700 var(--fs-sm)/1 var(--font-body); font-variant-numeric: lining-nums;
+}
+.guide-mark { margin-inline: 2px; cursor: pointer; vertical-align: middle; }
+.guide-mark:hover { background: var(--surface-2); }
+[data-mark] { position: relative; outline: 2px solid var(--arcane); outline-offset: 3px; border-radius: var(--radius-md); }
+[data-mark]::before { content: attr(data-mark); content: attr(data-mark) / ""; position: absolute; inset-block-start: -14px; inset-inline-end: -8px; z-index: 1; }
+[data-mark-why] { flex-wrap: wrap; }
+[data-mark-why]::after { content: attr(data-mark-why); content: attr(data-mark-why) / ""; flex: 1 0 100%; font-size: var(--fs-sm); font-style: italic; color: var(--text-2); }
+[data-mark-inline] { outline: 0; }
+[data-mark-inline]::before { position: static; margin-inline-end: var(--space-2); vertical-align: middle; }
+.guide-step[data-mark] { outline: 0; }
+.guide-step[data-mark]::before { inset-block-start: -8px; inset-inline-end: calc(50% - 26px); }
+.is-long [data-mark] { outline-offset: -2px; }
+.is-long [data-mark]::before { inset-block-start: 2px; inset-inline-end: 2px; }
+.picker-results [data-mark] { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2) var(--space-4); align-items: center; outline-offset: -2px; }
+.picker-results [data-mark]::before { position: static; }
+.picker-results [data-mark]::after { grid-column: 1 / -1; }
+::highlight(guide-quote) { background-color: var(--accent-soft); text-decoration: underline 2px; }
+
 /* Tabs */
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-8); border-bottom: 1px solid var(--border-strong); }
 .sheet-tab {

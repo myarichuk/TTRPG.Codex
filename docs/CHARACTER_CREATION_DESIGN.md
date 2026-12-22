@@ -25,6 +25,7 @@ creation:
 | `entry` | The Library entries a reference field may hold, as cards; the picked one is described in full. `key` is the field. |
 | `entry-text` | Properties of a picked entry, quoted. `key` is the field, `columns` are the properties. |
 | `choices` | The choices that the entries of `keys` leave to the player. Without `keys`: every choice no other step asks for. |
+| `history` | The character's history, with the AI's suggestion where there is a model. Only for `creation`: the sheet has a History tab. |
 | `fields`, `picks` | As on the sheet; `keys` narrows them to some fields or lists. |
 
 These read `sheetRules`, so they are for a system without `sheetKinds`. Every other sheet widget works too, in both; on a sheet kind the `features`
@@ -35,6 +36,31 @@ widget holds the choices. The app adds the review as the last step. Step names a
 `CharacterCreation.Gaps` (Codex.Rules) reads a step's widgets against the evaluated sheet: an empty `entry` field, choices not made, lists below their
 limit, ability points not spent and background bonuses not placed. A step says its gaps; it never blocks the way on. A field with exactly one allowed
 entry (the origin feat a background fixes) is filled in when the entry that fixes it is picked.
+
+## Advice
+
+Someone with an AI model gets **Ask for advice** in every step: an idea for the character, a question, and **What fits here?**. Without a model the panel is not there,
+and nothing else changes.
+
+**The AI never picks.** It answers and points. The model gets the reading tools of `CharacterAssist` (`read_sheet`, `search_library`, `get_entry`) and
+`highlight`, and no tool that changes the character, so this does not rest on the prompt.
+
+`highlight` (`CreationAdvisor`) takes up to eight marks. Each is a `place`, an optional `option` or `quote`, and a one-line `reason`:
+
+- A place is a step (`step 3`) or a key the guide lists: a field, a list, a choice, an ability, the inventory or the history. It is the page's `data-rule-key`.
+- An option is one of what the rules let the player pick there now (the page's `data-option`).
+- A quote is a passage of the picked entry's text, word for word.
+
+A mark that names something that is not there goes back to the model with what to fix, so nobody sees a wrong one. The model never sees selectors or
+positions. The tool is kept apart from the page so an MCP server can offer it later.
+
+The answer writes each mark's number (`[1]`); the page makes it a button that goes to the mark and opens its step. `codex.creationMarks` puts the number on the place
+and the reason under an option, and gives the control a description for a screen reader. A mark in a step that is not open is on that step's button. Going to a mark
+moves the focus and picks nothing. Marks and answers are not stored; the last three questions go along with a new one.
+
+The suggested history waits beside the box until the player puts it in. On the sheet's History tab the text still replaces the box, with an undo.
+
+Next: the GM's recommendations, then homebrew that waits for the GM's approval.
 
 ## Getting in and out
 
