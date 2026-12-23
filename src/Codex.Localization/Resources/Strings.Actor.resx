@@ -106,6 +106,24 @@
   <data name="Actor.Inv.Items" xml:space="preserve"><value>items</value></data>
   <data name="Actor.Inv.NoneInLibrary" xml:space="preserve"><value>No items in the Library.</value></data>
   <data name="Actor.Inv.Ac" xml:space="preserve"><value>AC {0}</value></data>
+  <data name="Actor.Own.List" xml:space="preserve"><value>Your own items</value></data>
+  <data name="Actor.Own.Ask" xml:space="preserve"><value>Ask the GM for your own item</value></data>
+  <data name="Actor.Own.Waiting" xml:space="preserve"><value>Waiting for the GM</value></data>
+  <data name="Actor.Own.TurnedDown" xml:space="preserve"><value>Turned down</value></data>
+  <data name="Actor.Own.Answer" xml:space="preserve"><value>GM: {0}</value></data>
+  <data name="Actor.Own.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Actor.Own.ReviewLabel" xml:space="preserve"><value>Review {0}</value></data>
+  <data name="Actor.Own.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Actor.Own.ChangeLabel" xml:space="preserve"><value>Change {0}</value></data>
+  <data name="Actor.Own.TakeBackLabel" xml:space="preserve"><value>Take back {0}</value></data>
+  <data name="Actor.Own.Title" xml:space="preserve"><value>Your own item</value></data>
+  <data name="Actor.Own.Hint" xml:space="preserve"><value>Say what you have in mind. The GM can approve it, change it or turn it down. It joins your inventory once approved, and changes no numbers before that.</value></data>
+  <data name="Actor.Own.Text" xml:space="preserve"><value>What is it, and what does it do?</value></data>
+  <data name="Actor.Own.TextPlaceholder" xml:space="preserve"><value>My grandmother's compass. It points at whoever lied to me last.</value></data>
+  <data name="Actor.Own.Numbers" xml:space="preserve"><value>Details and numbers, if you know them</value></data>
+  <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>Leave empty what you are not sure about: the GM can fill it in.</value></data>
+  <data name="Actor.Own.Send" xml:space="preserve"><value>Ask the GM</value></data>
+  <data name="Actor.Own.Failed" xml:space="preserve"><value>That could not be saved. Reload the page and try again.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>Armor Class</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>Hit Points</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>Speed</value></data>

@@ -1,9 +1,11 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 @using Codex.Runtime
+@using Codex.Persistence
 @inject IActorRepository ActorRepo
 @inject CampaignLibrary Library
 @inject IContentRegistry Registry
+@inject IHomebrewRepository Homebrew
 
 @* Handing items over: the DM gives loot from the Library or moves it between any characters; a player passes what their own
    character carries to another player's character. Only sheets change; an item has no place of its own. *@
@@ -29,6 +31,10 @@ else if (resolver == null)
 }
 else
 {
+    @if (Ctx.IsDm)
+    {
+        <HomebrewRequests Types="Rules.Types" Give="GiveApprovedAsync" />
+    }
     <div class="row g-3">
         <div class="@(Ctx.IsDm ? "col-lg-7" : "col-12")">
             @if (Givers.Count == 0)
@@ -216,6 +222,28 @@ else
         return MoveAsync(new ItemMove(null, to.Id, itemId, Math.Max(giveQuantity, 1)), NameOf(itemId), to.Name, () => giveQuantity = 1);
     }
 
+    /// <summary>An item the GM approved goes to the character who asked, and the request goes off them in the same save.</summary>
+    private async Task GiveApprovedAsync(ActorDocument actor, HomebrewProposal proposal, HomebrewEntryDocument entry)
+    {
+        if (!Rules!.Types.Contains(entry.Type, StringComparer.OrdinalIgnoreCase))
+        {
+            Ctx.Notify(Flash.Error(L["Campaign.Own.NotCarried", entry.Name]));
+            return;
+        }
+
+        // Its player has to see it, or their sheet says it is missing.
+        if (!entry.IsPublished)
+        {
+            entry.IsPublished = true;
+            await Homebrew.TrySaveAsync(entry, Ctx.Access);
+        }
+
+        resolver = await CachedEntryResolver.LoadAsync(Library, Ctx.Campaign, Ctx.Access, Ctx.System!);
+        await MoveAsync(new ItemMove(null, actor.Id, entry.EntryId, 1), entry.Name, actor.Name, () => { }, to => to.Proposals.RemoveAll(p => p.Id == proposal.Id));
+        // The click was the request list's: only it is drawn again by itself, and this section is no longer busy.
+        StateHasChanged();
+    }
+
     /// <summary>Works out again what a sheet derives from its load (the conditions carried Bulk brings, and what they grant), since the move changed its items and the
     /// repository holds no library. Without a library it leaves the sheet alone.</summary>
     private void SettleLoad(ActorDocument actor)
@@ -226,13 +254,17 @@ else
         SheetRuleEngine.SettleCarried(Ctx.System, reading, actor.Sheet);
     }
 
-    private async Task MoveAsync(ItemMove move, string itemName, string toName, Action done)
+    private async Task MoveAsync(ItemMove move, string itemName, string toName, Action done, Action<ActorDocument>? also = null)
     {
         if (busy || Rules == null) return;
         busy = true;
         try
         {
-            var result = await ActorRepo.TryMoveItemAsync(move, Rules, Ctx.Access, SettleLoad);
+            var result = await ActorRepo.TryMoveItemAsync(move, Rules, Ctx.Access, to =>
+            {
+                also?.Invoke(to);
+                SettleLoad(to);
+            });
             Ctx.Notify(result switch
             {
                 ItemMoveResult.Moved => Flash.Success(L["Campaign.Items.Handed", move.Quantity, itemName, toName]),

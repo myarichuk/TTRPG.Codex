@@ -154,6 +154,15 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         if (s.Actor.Kind == ActorKind.PlayerCharacter)
         {
             if (!string.IsNullOrWhiteSpace(s.Campaign.CharacterNote)) sb.AppendLine().AppendLine("The game master's note to whoever makes a character: " + s.Campaign.CharacterNote);
+            if (actor.Proposals.Count > 0)
+            {
+                sb.AppendLine().AppendLine("Items the player made up. They are not on the sheet and count for nothing until the game master approves them:");
+                foreach (var own in actor.Proposals)
+                {
+                    sb.AppendLine($"- {own.Entry.Name} ({(own.TurnedDown ? "turned down" + (own.Answer == null ? "" : ": " + own.Answer) : "waiting for the game master")}): {TextFormatting.Summary(own.Entry.Description, 300)}");
+                }
+            }
+
             if (s.Campaign.EntryWords.Count > 0)
             {
                 sb.AppendLine().AppendLine("Library entries the game master recommends for characters, or puts off limits:");

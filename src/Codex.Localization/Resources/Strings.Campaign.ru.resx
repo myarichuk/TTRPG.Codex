@@ -1120,6 +1120,19 @@
   <data name="Campaign.Vault.Withdraw" xml:space="preserve"><value>Отозвать</value></data>
   <data name="Campaign.Vault.WithdrawLabel" xml:space="preserve"><value>Отозвать «{0}»</value></data>
   <data name="Campaign.Vault.Withdrawn" xml:space="preserve"><value>Просьба о «{0}» отозвана.</value></data>
+  <data name="Campaign.Own.Heading" xml:space="preserve"><value>{0, plural, one{Игроки просят # предмет} few{Игроки просят # предмета} many{Игроки просят # предметов} other{Игроки просят # предмета}}</value></data>
+  <data name="Campaign.Own.For" xml:space="preserve"><value>Для персонажа</value></data>
+  <data name="Campaign.Own.Hint" xml:space="preserve"><value>Одобренный предмет станет собственным материалом кампании и попадёт в инвентарь персонажа.</value></data>
+  <data name="Campaign.Own.Approve" xml:space="preserve"><value>Одобрить</value></data>
+  <data name="Campaign.Own.ApproveLabel" xml:space="preserve"><value>Одобрить: {0}</value></data>
+  <data name="Campaign.Own.Edit" xml:space="preserve"><value>Изменить и одобрить</value></data>
+  <data name="Campaign.Own.EditLabel" xml:space="preserve"><value>Изменить и одобрить: {0}</value></data>
+  <data name="Campaign.Own.TurnDown" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="Campaign.Own.TurnDownLabel" xml:space="preserve"><value>Отклонить: {0}</value></data>
+  <data name="Campaign.Own.Why" xml:space="preserve"><value>Почему? Это прочтёт игрок персонажа {0}. Можно оставить пустым.</value></data>
+  <data name="Campaign.Own.TurnedDown" xml:space="preserve"><value>Отклонено: {0}.</value></data>
+  <data name="Campaign.Own.Gone" xml:space="preserve"><value>{0} больше не ждёт ответа: игрок изменил просьбу или отозвал её.</value></data>
+  <data name="Campaign.Own.NotCarried" xml:space="preserve"><value>{0} теперь в Библиотеке, но предметы этого типа нельзя носить с собой, поэтому просьба ещё ждёт ответа.</value></data>
   <data name="Campaign.Book.Ai.Reason.storage" xml:space="preserve"><value>у владельца кампании не осталось места</value></data>
   <data name="Campaign.Book.Art.StorageFull" xml:space="preserve"><value>У владельца кампании не осталось места для этого изображения. Удалите часть изображений или файлов или попросите у администратора сервера больше места.</value></data>
   <data name="Campaign.Book.Draft.Fit" xml:space="preserve"><value>Разбить на страницы</value></data>

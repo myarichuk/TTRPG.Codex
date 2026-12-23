@@ -44,6 +44,8 @@
         </ul>
     }
 
+    @Own
+
     @if (CanEdit)
     {
         @if (Rules.Types.Count > 1)
@@ -82,6 +84,9 @@
 
     /// <summary>What to show when the browsed type has no entries in the active packs, given that type (<see cref="EmptyEntries"/>).</summary>
     [Parameter] public RenderFragment<string>? EmptyFor { get; set; }
+
+    /// <summary>The player's own items that wait for the GM (<see cref="HomebrewProposals"/>); null where nobody can approve them.</summary>
+    [Parameter] public RenderFragment? Own { get; set; }
 
     private readonly string id = "inv-" + Guid.NewGuid().ToString("N")[..6];
     private string? browseType;

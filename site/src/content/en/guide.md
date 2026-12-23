@@ -198,6 +198,7 @@ The DM can extend it:
 - [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
 - [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another DM.
 - [[ui:Library.Word.Recommended]] or [[ui:Library.Word.OffLimits]] on the page of a class, a spell, an item or anything else a character picks tells players what fits your campaign, with a line on why. They see what you recommend first, and can't pick what is off limits. A character who already has it keeps it.
+- Your players can bring ideas too. [[ui:Actor.Own.Ask]] in a character's inventory sends you an item they made up, in their own words and with whatever numbers they know. It waits under [[ui:Page.Campaign.Section.Items]], where you approve it, change it first, or turn it down and say why. Until you approve it, it changes no numbers on the sheet. Once approved, it joins your homebrew and goes into the character's inventory.
 
 To add a whole new game system, or a setting pack, write YAML files and drop them in your `content` folder. The format is described in [the content pack documentation](https://github.com/myarichuk/TTRPG.Codex/blob/main/docs/CONTENT_PACKS.md). Systems released with the app, such as the four-degrees d20 system with its player book and its monster book, are installed from the app: see [More game systems](../install/#systems).
 

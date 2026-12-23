@@ -262,9 +262,12 @@ public class CharacterAssistTests
         var campaign = new CampaignDocument { Id = "c1", SystemId = "test5e", Name = "Salt", CharacterNote = "Low magic." };
         campaign.SetWord("class", "wizard", new EntryWord(true, "outlawed"));
         campaign.SetWord("equipment", "rope", new EntryWord(false));
-        var player = (await service.StartAsync(Actor(), Sheet(), campaign, Player))!;
+        var actor = Actor();
+        actor.Proposals.Add(new HomebrewProposal { Entry = new CarriedEntry { Type = "equipment", Name = "Storm Compass", Description = "Points at liars." } });
+        var player = (await service.StartAsync(actor, Sheet(), campaign, Player))!;
 
         var read = service.ReadSheet(player);
+        Assert.Contains("Storm Compass (waiting for the game master): Points at liars.", read);
         Assert.Contains("Low magic.", read);
         Assert.Contains("class/wizard: off limits (outlawed)", read);
         Assert.Contains("equipment/rope: recommended", read);

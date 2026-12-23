@@ -1,0 +1,174 @@
+@using Codex.Persistence
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@inject IActorRepository ActorRepo
+@inject IJSRuntime JS
+
+@* Items a player made up for their character (docs/CHARACTER_CREATION_DESIGN.md, "The player's own item"): what waits for the GM, what the GM turned down and
+   why, and the form that asks. They are stored at once, apart from the sheet, so no rule reads them. *@
+@if (Actor.Proposals.Count > 0)
+{
+    <ul class="list-unstyled mb-2" aria-label="@L["Actor.Own.List"]" data-testid="own-items">
+        @foreach (var proposal in Actor.Proposals)
+        {
+            var shown = proposal;
+            <li class="list-row py-1 flex-wrap" @key="proposal.Id" data-testid="own-item">
+                <span class="row-main">
+                    <bdi>@proposal.Entry.Name</bdi>
+                    @if (proposal.TurnedDown)
+                    {
+                        <span class="pill pill-danger ms-2" data-testid="own-item-state"><LucideIcon IconName="circle-x" Size="14" /> @L["Actor.Own.TurnedDown"]</span>
+                    }
+                    else
+                    {
+                        <span class="pill pill-warning ms-2" data-testid="own-item-state"><LucideIcon IconName="hourglass" Size="14" /> @L["Actor.Own.Waiting"]</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(proposal.Answer))
+                    {
+                        <span class="d-block small-muted" dir="auto">@L["Actor.Own.Answer", proposal.Answer]</span>
+                    }
+                </span>
+                @if (IsGm)
+                {
+                    if (!proposal.TurnedDown)
+                    {
+                        <a href="@ReviewHref" class="cx-btn cx-etched cx-sm" aria-label="@L["Actor.Own.ReviewLabel", proposal.Entry.Name]" data-testid="own-item-review">@L["Actor.Own.Review"]</a>
+                    }
+                }
+                else if (CanEdit)
+                {
+                    <span class="d-flex gap-2">
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OpenAsync(shown)" aria-label="@L["Actor.Own.ChangeLabel", proposal.Entry.Name]" data-testid="own-item-change">@L["Actor.Own.Change"]</CodexButton>
+                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@L["Actor.Own.TakeBackLabel", proposal.Entry.Name]" OnClick="() => TakeBackAsync(shown)" data-testid="own-item-take-back" />
+                    </span>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@if (CanEdit && !IsGm && Actor.Proposals.Count < HomebrewProposal.MaxPerCharacter)
+{
+    <p class="mb-3">
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="feather" OnClick="() => OpenAsync(null)" data-testid="own-item-ask">@L["Actor.Own.Ask"]</CodexButton>
+    </p>
+}
+@if (failed)
+{
+    <p class="text-danger" role="alert">@L["Actor.Own.Failed"]</p>
+}
+
+<dialog id="@id" class="codex-dialog" aria-labelledby="@(id)-title" aria-describedby="@(id)-hint" @onclose="() => draft = null" data-testid="own-item-dialog">
+    @if (draft != null)
+    {
+        <form @onsubmit="() => gate.RunAsync(SendAsync)" @onsubmit:preventDefault="true">
+            <div class="dialog-body">
+                <h2 id="@(id)-title"><LucideIcon IconName="feather" Size="18" Class="title-icon" /> @L["Actor.Own.Title"]</h2>
+                <p id="@(id)-hint" class="field-hint">@L["Actor.Own.Hint"]</p>
+                <div class="field-grid mb-3">
+                    <div>
+                        <label for="@(id)-name" class="field-label">@L["Wizard.Name"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
+                        <input id="@(id)-name" class="field-input" dir="auto" @bind="draft.Name" required maxlength="@HomebrewProposal.MaxName" autocomplete="off" data-testid="own-item-name" />
+                    </div>
+                    @if (Types.Count > 1)
+                    {
+                        <div>
+                            <label for="@(id)-type" class="field-label">@L["Wizard.Type"]</label>
+                            <select id="@(id)-type" class="field-select" @bind="draft.Type" data-testid="own-item-type">
+                                @foreach (var type in Types)
+                                {
+                                    <option value="@type">@(FindType(type)?.Label ?? type)</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+                <label for="@(id)-text" class="field-label">@L["Actor.Own.Text"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
+                <textarea id="@(id)-text" class="field-input" rows="4" dir="auto" @bind="draft.Description" required maxlength="@HomebrewProposal.MaxText" placeholder="@L["Actor.Own.TextPlaceholder"]" data-testid="own-item-text"></textarea>
+                @if (Numbers is { } numbers)
+                {
+                    <details class="mt-3" open="@(draft.Properties.Count > 0)" data-testid="own-item-numbers">
+                        <summary>@L["Actor.Own.Numbers"]</summary>
+                        <p class="field-hint">@L["Actor.Own.NumbersHint"]</p>
+                        <SchemaForm @key="draft.Type" Schema="numbers" Values="draft.Properties" ShowGroupHeadings="false" />
+                    </details>
+                }
+                @if (failed)
+                {
+                    <p class="text-danger mt-3 mb-0" role="alert">@L["Actor.Own.Failed"]</p>
+                }
+            </div>
+            <div class="dialog-actions">
+                <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseAsync">@L["Common.Cancel"]</CodexButton>
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="send" Busy="@gate.IsBusy" data-testid="own-item-send">@L["Actor.Own.Send"]</CodexButton>
+            </div>
+        </form>
+    }
+</dialog>
+
+@code {
+    /// <summary>The character as the page holds it. Its proposals are changed in the store and here at once; the rest of it is left alone.</summary>
+    [Parameter, EditorRequired] public ActorDocument Actor { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+
+    /// <summary>The content types the character's inventory holds.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Types { get; set; } = Array.Empty<string>();
+    [Parameter, EditorRequired] public Func<string, ContentTypeDefinition?> FindType { get; set; } = _ => null;
+    [Parameter] public bool CanEdit { get; set; }
+
+    /// <summary>Where the GM answers.</summary>
+    [Parameter] public string ReviewHref { get; set; } = string.Empty;
+
+    private readonly string id = "own-" + Guid.NewGuid().ToString("N")[..6];
+    private readonly SaveGate gate = new();
+    private CarriedEntry? draft;
+    private string? changing;
+    private bool failed;
+
+    private bool IsGm => Access.IsDm;
+
+    /// <summary>The plain fields of the type. Its lists and links to other entries are the GM's to fill in when they approve it.</summary>
+    private UISchema? Numbers =>
+        FindType(draft!.Type)?.Fields.Where(f => f.Type is FieldType.Text or FieldType.Number or FieldType.Boolean or FieldType.Dropdown or FieldType.TagList).ToList() is { Count: > 0 } fields
+            ? new UISchema(draft.Type, PreferredEditor.Form, fields) : null;
+
+    private async Task OpenAsync(HomebrewProposal? proposal)
+    {
+        changing = proposal?.Id;
+        failed = false;
+        draft = proposal == null
+            ? new CarriedEntry { Type = Types[0] }
+            : CarriedEntry.From(proposal.Entry.ToEntry(string.Empty));
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.showModal", id);
+        await JS.InvokeVoidAsync("codex.focus", $"{id}-name");
+    }
+
+    private Task CloseAsync() => JS.InvokeVoidAsync("codex.closeModal", id).AsTask();
+
+    private async Task SendAsync()
+    {
+        if (draft == null || string.IsNullOrWhiteSpace(draft.Name) || string.IsNullOrWhiteSpace(draft.Description)) return;
+        // Fields of a type the player moved away from are not this item's.
+        var keys = Numbers?.Fields.Select(f => f.Key).ToHashSet() ?? new HashSet<string>();
+        var entry = new CarriedEntry
+        {
+            Type = draft.Type,
+            Name = draft.Name.Trim(),
+            Description = draft.Description.Trim(),
+            Properties = draft.Properties.Where(p => keys.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value)
+        };
+        var asked = new HomebrewProposal { Entry = entry };
+        failed = !await ActorRepo.TryChangeProposalsAsync(Actor, list =>
+        {
+            var at = list.FindIndex(p => p.Id == changing);
+            if (at < 0) list.Add(asked);
+            else list[at] = asked;
+        }, Access);
+        if (!failed) await CloseAsync();
+    }
+
+    private async Task TakeBackAsync(HomebrewProposal proposal) =>
+        failed = !await ActorRepo.TryChangeProposalsAsync(Actor, list => list.RemoveAll(p => p.Id == proposal.Id), Access);
+}

@@ -110,6 +110,10 @@ public interface IActorRepository
     /// </summary>
     Task<ItemMoveResult> TryMoveItemAsync(ItemMove move, InventoryRules rules, CampaignAccess access, Action<ActorDocument>? settle = null);
 
+    /// <summary>Changes the items a character waits for (<see cref="ActorDocument.Proposals"/>): its owner's or the GM's to do. A copy that was the latest stays the
+    /// latest, so what else is edited on it can still be saved. What a player writes never holds a GM's block. False when the caller may not, or too many wait already.</summary>
+    Task<bool> TryChangeProposalsAsync(ActorDocument actor, Action<List<HomebrewProposal>> change, CampaignAccess access);
+
     /// <summary>
     /// The dashboard's "recent archives" list: a user's own actors across every campaign they're
     /// in, most-recent first. Scoped to <paramref name="ownerUserId"/> rather than every actor in

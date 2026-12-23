@@ -1120,6 +1120,19 @@
   <data name="Campaign.Vault.Withdraw" xml:space="preserve"><value>Take back</value></data>
   <data name="Campaign.Vault.WithdrawLabel" xml:space="preserve"><value>Take back {0}</value></data>
   <data name="Campaign.Vault.Withdrawn" xml:space="preserve"><value>Request for {0} taken back.</value></data>
+  <data name="Campaign.Own.Heading" xml:space="preserve"><value>{0, plural, one{# item players ask for} other{# items players ask for}}</value></data>
+  <data name="Campaign.Own.For" xml:space="preserve"><value>For</value></data>
+  <data name="Campaign.Own.Hint" xml:space="preserve"><value>An approved item joins your homebrew and goes into the character's inventory.</value></data>
+  <data name="Campaign.Own.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Campaign.Own.ApproveLabel" xml:space="preserve"><value>Approve {0}</value></data>
+  <data name="Campaign.Own.Edit" xml:space="preserve"><value>Change and approve</value></data>
+  <data name="Campaign.Own.EditLabel" xml:space="preserve"><value>Change and approve {0}</value></data>
+  <data name="Campaign.Own.TurnDown" xml:space="preserve"><value>Turn down</value></data>
+  <data name="Campaign.Own.TurnDownLabel" xml:space="preserve"><value>Turn down {0}</value></data>
+  <data name="Campaign.Own.Why" xml:space="preserve"><value>Why? The player of {0} reads this. You can leave it empty.</value></data>
+  <data name="Campaign.Own.TurnedDown" xml:space="preserve"><value>{0} was turned down.</value></data>
+  <data name="Campaign.Own.Gone" xml:space="preserve"><value>{0} is no longer waiting: the player changed it or took it back.</value></data>
+  <data name="Campaign.Own.NotCarried" xml:space="preserve"><value>{0} is in the Library, but characters can't carry this type, so it still waits here.</value></data>
   <data name="Campaign.Book.Ai.Reason.storage" xml:space="preserve"><value>the campaign's owner has no storage left</value></data>
   <data name="Campaign.Book.Art.StorageFull" xml:space="preserve"><value>The campaign's owner has no storage left for this picture. Remove some pictures or files, or ask the server's admin for more.</value></data>
   <data name="Campaign.Book.Draft.Fit" xml:space="preserve"><value>Fit pages</value></data>

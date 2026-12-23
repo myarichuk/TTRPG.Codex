@@ -256,6 +256,9 @@ public class ActorDocument
     /// <summary>On a vault character: Library entries of its own, which no pack has (<see cref="CarriedEntry"/>).</summary>
     public List<CarriedEntry> Carried { get; set; } = new();
 
+    /// <summary>Items its player made up and asks the GM for (<see cref="HomebrewProposal"/>). Beside the sheet, not in it: no rule reads them. Another player is not given them.</summary>
+    public List<HomebrewProposal> Proposals { get; set; } = new();
+
     /// <summary>A character in its owner's vault, outside every campaign.</summary>
     [Newtonsoft.Json.JsonIgnore]
     public bool IsVault => string.IsNullOrEmpty(CampaignId);
