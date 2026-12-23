@@ -1450,4 +1450,22 @@
   <data name="Campaign.Settings.CharacterNote" xml:space="preserve"><value>Note for new characters</value></data>
   <data name="Campaign.Settings.CharacterNoteHint" xml:space="preserve"><value>Players read it at the start of the step-by-step character creation: the tone, what fits, what the party still needs. To recommend a class, a spell or an item, or put it off limits, open it in the Library.</value></data>
   <data name="Campaign.Settings.CharacterNoteLibrary" xml:space="preserve"><value>Open the Library</value></data>
+  <data name="Campaign.Party.Views" xml:space="preserve"><value>Views of the cast</value></data>
+  <data name="Campaign.Party.Everyone" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Campaign.Party.Title" xml:space="preserve"><value>The party</value></data>
+  <data name="Campaign.Party.Subtitle" xml:space="preserve"><value>Who the player characters are, and what your world already has for them. Only the GM sees this page.</value></data>
+  <data name="Campaign.Party.PlayedBy" xml:space="preserve"><value>Played by {0}</value></data>
+  <data name="Campaign.Party.Attributes" xml:space="preserve"><value>Best attributes</value></data>
+  <data name="Campaign.Party.Skills" xml:space="preserve"><value>Best skills</value></data>
+  <data name="Campaign.Party.InWorld" xml:space="preserve"><value>In your world</value></data>
+  <data name="Campaign.Party.NoPages" xml:space="preserve"><value>No wiki page mentions {0} yet.</value></data>
+  <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{# idea waits for your answer} other{# ideas wait for your answer}}</value></data>
+  <data name="Campaign.Party.Write" xml:space="preserve"><value>Write a page</value></data>
+  <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>Write a page about {0}</value></data>
+  <data name="Campaign.Party.Build" xml:space="preserve"><value>Build around {0}</value></data>
+  <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>Build around the party</value></data>
+  <data name="Campaign.Party.AiNote" xml:space="preserve"><value>Building with AI sends the histories to the model you set up, but nobody's private notes. Nothing is saved until you apply it.</value></data>
+  <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>No player characters yet</value></data>
+  <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Once your players have made their characters, you can read their histories here and build the world around them.</value></data>
+  <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>Go to the cast</value></data>
 </root>

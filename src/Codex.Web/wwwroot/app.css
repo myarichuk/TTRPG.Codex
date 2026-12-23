@@ -773,6 +773,8 @@ hr { border-color: var(--border); opacity: 1; }
     padding: var(--space-2) var(--space-7); border-radius: 999px; font-size: var(--fs-md); font-weight: 500; cursor: pointer;
     transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
+/* A chip that is a link (the Cast section's views). */
+a.chip { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; }
 .chip:hover { border-color: var(--border-strong); color: var(--text); }
 .chip:active { transform: scale(0.96); }
 .chip[aria-pressed="true"], .chip.active {
@@ -2350,6 +2352,17 @@ html:has(.md-full) { overflow: hidden; }
 .feature-notes dt { color: var(--text-3); font-weight: 600; }
 .feature-notes dd { margin: 0; white-space: pre-line; }
 .segmented { display: flex; gap: var(--space-3); }
+/* A player's character in the GM's party view: the history reads at a comfortable width, the short facts stand beside it. */
+.party-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-bottom: var(--space-8); }
+.party-card-head .row-main { flex: 1 1 12rem; min-width: 0; }
+.party-card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); gap: var(--space-8) var(--space-11); }
+.party-card-side { display: grid; gap: var(--space-8); align-content: start; }
+.party-number { font-weight: 700; color: var(--text); }
+.party-gap { display: flex; gap: var(--space-3); color: var(--warning); font-size: var(--fs-sm); }
+/* The name sits at the card's start whatever its script: the bdi inside takes its own direction. */
+main .party-card h3, main .party-card li { unicode-bidi: isolate; }
+.party-gap svg { flex: none; margin-top: 0.2em; }
+@media (max-width: 900px) { .party-card-body { grid-template-columns: minmax(0, 1fr); } }
 .art-compact { max-width: 22rem; margin-bottom: 0; }
 
 /* ---------------------------------------------------------------------------

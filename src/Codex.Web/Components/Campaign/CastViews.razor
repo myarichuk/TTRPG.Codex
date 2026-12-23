@@ -1,0 +1,12 @@
+@* The GM's two views of the Cast section: everyone, and the party with their histories. *@
+<nav class="chips mb-3" aria-label="@L["Campaign.Party.Views"]">
+    <a href="@Ctx.BasePath/cast" class="chip @(Party ? null : "active")" aria-current="@(Party ? null : "page")" data-testid="cast-view-all"><LucideIcon IconName="users" Size="14" /> @L["Campaign.Party.Everyone"]</a>
+    <a href="@Ctx.BasePath/cast/party" class="chip @(Party ? "active" : null)" aria-current="@(Party ? "page" : null)" data-testid="cast-view-party"><LucideIcon IconName="feather" Size="14" /> @L["Campaign.Party.Title"]</a>
+</nav>
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    /// <summary>The party's view is the one shown.</summary>
+    [Parameter] public bool Party { get; set; }
+}

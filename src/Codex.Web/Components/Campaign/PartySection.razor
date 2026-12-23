@@ -1,0 +1,84 @@
+@using Codex.Core.AI
+@using Codex.Plugin.Abstractions
+@using Codex.Persistence
+@using Codex.Rules
+@using Codex.Runtime
+@inject IWikiRepository WikiRepo
+@inject IUserRepository UserRepo
+@inject IContentRegistry Registry
+@inject CampaignLibrary Library
+@inject MentionSources MentionSources
+@inject AiFeatures Ai
+
+@* The Cast section's second view, for the GM: every player's character with their history and highlights in one place, to build the world around them.
+   It works without AI; with a text model set up, the world builder can start from the party or from one character. *@
+<div class="page-header mb-3">
+    <div>
+        <h2 class="mb-0">@L["Campaign.Party.Title"]</h2>
+        <p class="page-subtitle">@L["Campaign.Party.Subtitle"]</p>
+    </div>
+    @if (aiReady && cards is { Count: > 0 })
+    {
+        <div class="row-actions">
+            <a href="@Ctx.BasePath/build/party" class="cx-btn cx-etched cx-arcane" aria-describedby="party-ai-note" data-testid="party-build"><LucideIcon IconName="sparkles" Size="18" /> @L["Campaign.Party.BuildAll"]</a>
+        </div>
+    }
+</div>
+<CastViews Party="true" />
+@if (cards == null)
+{
+    <LoadingSkeleton />
+}
+else if (cards.Count == 0)
+{
+    <div class="empty" data-testid="party-empty">
+        <div class="empty-icon"><LucideIcon IconName="users" Size="28" /></div>
+        <h3>@L["Campaign.Party.Empty.Title"]</h3>
+        <p>@L["Campaign.Party.Empty.Body"]</p>
+        <a href="@Ctx.BasePath/cast" class="cx-btn cx-plaque">@L["Campaign.Party.Empty.Go"]</a>
+    </div>
+}
+else
+{
+    @if (aiReady)
+    {
+        <p id="party-ai-note" class="small-muted" data-testid="party-ai-note">@L["Campaign.Party.AiNote"]</p>
+    }
+    @foreach (var card in cards)
+    {
+        var actor = card.Actor;
+        <PartyMemberCard @key="actor.Id" Card="card" Mentions="mentions" PlayedBy="@(actor.OwnerUserId == null ? null : players.GetValueOrDefault(actor.OwnerUserId))">
+            <Actions>
+                <a href="@Ctx.BasePath/wiki/new?about=actor:@actor.Id" class="cx-btn cx-etched cx-sm" aria-label="@L["Campaign.Party.WriteLabel", actor.Name]" data-testid="party-write"><LucideIcon IconName="feather" Size="14" /> @L["Campaign.Party.Write"]</a>
+                @if (aiReady)
+                {
+                    <a href="@Ctx.BasePath/build/party?pc=@actor.Id" class="cx-btn cx-etched cx-sm cx-arcane" aria-describedby="party-ai-note" data-testid="party-build-one"><LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Party.Build", actor.Name]</a>
+                }
+            </Actions>
+        </PartyMemberCard>
+    }
+}
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    private IReadOnlyList<PartyCard>? cards;
+    private Dictionary<string, string> players = new();
+    private MentionDirectory mentions = MentionDirectory.Empty;
+    private bool aiReady;
+    private CampaignContext? loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // A new context is the campaign read again; a render of the page around this is not.
+        if (!Ctx.IsDm || ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        var ctx = Ctx;
+        aiReady = await Ai.IsConfiguredAsync(ctx.UserId);
+        players = await MemberNames.LoadAsync(UserRepo, ctx.Campaign);
+        mentions = await MentionSources.DirectoryAsync(ctx.Campaign, ctx.Access, ctx.AllActors);
+        var pages = (await WikiRepo.GetVisibleForCampaignAsync(ctx.Access)).ToList();
+        IEntryResolver resolver = ctx.System == null ? NullEntryResolver.Instance : await CachedEntryResolver.LoadAsync(Library, ctx.Campaign, ctx.Access, ctx.System);
+        cards = PartyCards.Build(ctx.System, resolver, ctx.AllActors, pages, L.Culture, entry => Registry.Name(entry, L.Culture.Name));
+    }
+}

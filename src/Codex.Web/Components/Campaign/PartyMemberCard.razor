@@ -1,0 +1,93 @@
+@using Codex.Persistence
+@using Codex.Runtime
+
+@* One player's character as the GM builds the world around them: their history, what they are best at, and what the world has for them (docs/WORLD_BUILDER.md). GM only. *@
+<article class="panel party-card" aria-labelledby="@HeadingId" data-testid="party-card" data-actor-id="@Card.Actor.Id">
+    <header class="party-card-head">
+        <ActorAvatar Actor="Card.Actor" DisplayName="@Card.Actor.Name" Size="lg" />
+        <div class="row-main">
+            <h3 id="@HeadingId" class="h5 mb-0"><a href="@Ctx.BasePath/actors/@Card.Actor.Id"><bdi>@Card.Actor.Name</bdi></a></h3>
+            @if (Facts() is { Length: > 0 } facts)
+            {
+                <p class="row-sub mb-0" data-testid="party-facts">@facts</p>
+            }
+        </div>
+        <div class="row-actions">@Actions</div>
+    </header>
+    <div class="party-card-body">
+        <section aria-labelledby="@(HeadingId)-history">
+            <h4 id="@(HeadingId)-history" class="label-caps">@L["Actor.Sheet.History"]</h4>
+            @if (string.IsNullOrWhiteSpace(Card.Actor.Biography))
+            {
+                <p class="small-muted mb-0">@L["Actor.Sheet.NoHistory"]</p>
+            }
+            else
+            {
+                <div class="rules-text" dir="auto" data-testid="party-history">@((MarkupString)SecretRender.Html(Card.Actor.Biography, text => MentionLinks.ToHtml(text, Mentions, Ctx.Campaign.Id), DmView.From(L, Mentions)))</div>
+            }
+        </section>
+        <div class="party-card-side">
+            @Traits(L["Campaign.Party.Attributes"], Card.Attributes, "party-attributes")
+            @Traits(L["Campaign.Party.Skills"], Card.Skills, "party-skills")
+            <section aria-labelledby="@(HeadingId)-world" data-testid="party-world">
+                <h4 id="@(HeadingId)-world" class="label-caps">@L["Campaign.Party.InWorld"]</h4>
+                @if (Card.Pages.Count == 0)
+                {
+                    <p class="party-gap mb-2" data-testid="party-gap"><LucideIcon IconName="alert-triangle" Size="14" /> <span>@L["Campaign.Party.NoPages", Card.Actor.Name]</span></p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-2" data-testid="party-pages">
+                        @foreach (var about in Card.Pages)
+                        {
+                            <li><LucideIcon IconName="@WikiPageText.KindIcon(about.Kind)" Size="14" /> <a href="@Ctx.BasePath/wiki/@about.Slug"><bdi>@about.Title</bdi></a></li>
+                        }
+                    </ul>
+                }
+                @if (Card.Ideas.Count > 0)
+                {
+                    <p class="mb-1"><a href="@Ctx.BasePath/requests" data-testid="party-ideas">@L["Campaign.Party.Ideas", Card.Ideas.Count]</a></p>
+                    <ul class="list-unstyled small-muted mb-0">
+                        @foreach (var idea in Card.Ideas)
+                        {
+                            <li><bdi>@idea.Name</bdi> · @WikiPageText.KindLabel(L, WorldIdeaRequests.PageKind(idea.Kind))</li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    </div>
+</article>
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+    [Parameter, EditorRequired] public PartyCard Card { get; set; } = null!;
+
+    /// <summary>The player's username, or null when nobody plays the character.</summary>
+    [Parameter] public string? PlayedBy { get; set; }
+
+    /// <summary>Names what the history mentions.</summary>
+    [Parameter] public MentionDirectory Mentions { get; set; } = MentionDirectory.Empty;
+
+    /// <summary>The buttons at the end of the card's first line.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    private string HeadingId => "party-" + Card.Actor.Id;
+
+    private string Facts() => string.Join(" · ", Card.Summary.Select(s => s.Key == Ctx.System?.FieldRoles.Level ? L["Campaign.Cast.Level", s.Value] : s.Value)
+        .Concat(PlayedBy == null ? Array.Empty<string>() : new[] { L["Campaign.Party.PlayedBy", PlayedBy] }));
+
+    private RenderFragment Traits(string heading, IReadOnlyList<PartyTrait> traits, string testId) => __builder =>
+    {
+        if (traits.Count == 0) return;
+        <section data-testid="@testId">
+            <h4 class="label-caps">@heading</h4>
+            <ul class="chips list-unstyled mb-0">
+                @foreach (var trait in traits)
+                {
+                    <li class="pill">@trait.Label <bdi class="party-number">@trait.Value</bdi></li>
+                }
+            </ul>
+        </section>
+    };
+}
