@@ -16,8 +16,8 @@
 
 <PageTitle>@L["Campaign.Book.Page.Title"] | @Ctx.Campaign.Name | TTRPG.Codex</PageTitle>
 
-@* The book of one edition (docs/BOOK_EXPORT.md 49): a toolbar; the outline, the Markdown and the book as it prints side by side; a dock below. The
-   page is the GM's alone. Leaving it with text the server does not have asks first. *@
+@* The book of one edition (docs/BOOK_EXPORT.md 49): it opens on the finished pages (54); Edit brings the outline and the Markdown beside them and
+   a dock below. The page is the GM's alone. Leaving it with text the server does not have asks first. *@
 <NavigationLock OnBeforeInternalNavigation="LeavingAsync" ConfirmExternalNavigation="@Unsaved" />
 
 @if (view == null)
@@ -79,7 +79,7 @@ else
             }
 
             @* Under 900 px wide one pane shows at a time. *@
-            <div class="book-mobile-toggle cx-tabs" role="tablist" aria-label="@L["Campaign.Book.Page.Panes"]">
+            <div class="book-mobile-toggle cx-tabs" hidden="@reading" role="tablist" aria-label="@L["Campaign.Book.Page.Panes"]">
                 @foreach (var pane in new[] { "source", "preview" })
                 {
                     <button type="button" role="tab" class="cx-tab" aria-selected="@(mobilePane == pane ? "true" : "false")" @onclick="() => ShowMobilePane(pane)"
@@ -87,11 +87,11 @@ else
                 }
             </div>
 
-            <div id="book-body" class="book-body @(chaptersOpen ? null : "outline-closed") @(previewOpen ? null : "preview-closed") @(splitWidth > 0 ? "sized" : null)"
-                 data-pane="@mobilePane" style="@(splitWidth > 0 ? $"--book-src:{splitWidth}px" : null)">
+            <div id="book-body" class="book-body @(reading ? "reading" : null) @(chaptersOpen ? null : "outline-closed") @(PreviewShown ? null : "preview-closed") @(splitWidth > 0 ? "sized" : null)"
+                 data-pane="@(reading ? "preview" : mobilePane)" style="@(splitWidth > 0 ? $"--book-src:{splitWidth}px" : null)">
                 <BookOutline Stamp="@(++renders)" />
                 <BookSource Stamp="@(++renders)" />
-                @if (previewOpen)
+                @if (previewOpen && !reading)
                 {
                     @* The splitter: drag it, or Left and Right (24 px); a double click puts it back. *@
                     <div class="book-splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="@L["Campaign.Book.Page.Splitter"]"

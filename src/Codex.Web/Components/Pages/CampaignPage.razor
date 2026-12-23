@@ -65,7 +65,7 @@ else
         </header>
 
         <nav class="ws-nav" aria-label="@L["Page.Campaign.Sections"]">
-            @foreach (var group in Groups)
+            @foreach (var group in Groups.Where(g => access.IsDm || g.Sections.Any(s => !IsDmOnly(s.Key))))
             {
                 <div class="ws-nav-group" role="group" aria-label="@GroupLabel(group.Label)">
                     <div class="ws-nav-label" aria-hidden="true">@GroupLabel(group.Label)</div>
@@ -110,7 +110,7 @@ else
                     <LucideIcon IconName="layout-grid" Size="20" /><span>@L["Page.Campaign.More"]</span>
                 </summary>
                 <div class="popover-panel">
-                    @foreach (var group in Groups)
+                    @foreach (var group in Groups.Where(g => access.IsDm || g.Sections.Any(s => !IsDmOnly(s.Key))))
                     {
                         <div class="tabbar-more-label eyebrow" aria-hidden="true">@GroupLabel(group.Label)</div>
                         @foreach (var section in group.Sections.Where(s => !IsDmOnly(s.Key) || access.IsDm))
@@ -270,8 +270,11 @@ else
             ("wiki", "Wiki", "globe"),
             ("build", "World builder", "sparkles"),
             ("issues", "Issues", "shield-check"),
-            ("lore", "Lore", "book-marked"),
-            ("book", "Book", "book-open")
+            ("lore", "Lore", "book-marked")
+        }),
+        ("Publish", new[]
+        {
+            ("book", "Campaign book", "book-text")
         }),
         ("Reference", new[]
         {
@@ -313,6 +316,7 @@ else
     {
         "Play" => L["Page.Campaign.Group.Play"],
         "World" => L["Page.Campaign.Group.World"],
+        "Publish" => L["Page.Campaign.Group.Publish"],
         _ => L["Page.Campaign.Group.Reference"]
     };
 

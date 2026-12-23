@@ -64,7 +64,8 @@ public abstract class BookPart : ComponentBase, IHandleEvent
     internal bool wizardOpen { get => P.wizardOpen; set => P.wizardOpen = value; }
     internal bool assistOn => P.assistOn;
     internal bool chaptersOpen => P.chaptersOpen;
-    internal bool previewOpen => P.previewOpen;
+    internal bool previewOpen => P.PreviewShown;
+    internal bool reading => P.reading;
     internal bool panelOpen => P.panelOpen;
     internal string panelTab => P.panelTab;
     internal (string Tab, string Icon, string Label)[] PanelTabs => P.PanelTabs;

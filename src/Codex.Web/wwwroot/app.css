@@ -632,6 +632,17 @@ hr { border-color: var(--border); opacity: 1; }
 }
 .list-row:hover { background: var(--surface-2); }
 .list-row:last-child { border-bottom: 0; }
+/* The systems a server could add (SystemOffers): a card each, the button at its end. */
+.system-offers { margin-top: var(--space-6); }
+.page-header + .system-offers { margin: 0 0 var(--space-8); }
+.system-offers summary { cursor: pointer; }
+.system-offers details[open] > summary { margin-bottom: var(--space-4); }
+.system-offer { padding: var(--space-4) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.system-offer + .system-offer { margin-top: var(--space-3); }
+.system-offer-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
+.system-offer-row .row-main { min-width: 0; }
+.system-offer-row .row-title { font-weight: 600; }
+.system-offer-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* A row in a narrow column (the cast's two halves) puts its buttons under the name rather than squeezing the name into a
    word per line; on their own line they keep to the end. A long status plaque wraps instead of running over them. */
 .list-row { flex-wrap: wrap; }
@@ -1146,7 +1157,7 @@ a.user-chip:active { transform: scale(0.97); }
 }
 .ws-head.has-cover::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--cover) center / cover no-repeat; transform: scale(1.02); }
 .ws-head.has-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--cover-shade), var(--cover-shade-light)); }
-.ws-head.has-cover h1, .ws-head.has-cover .breadcrumb-nav, .ws-head.has-cover .breadcrumb-nav a { color: var(--cover-ink); }
+.ws-head.has-cover h1, .ws-head.has-cover .ws-tagline, .ws-head.has-cover .breadcrumb-nav, .ws-head.has-cover .breadcrumb-nav a { color: var(--cover-ink); }
 .ws-head.has-cover .pill { background: var(--cover-pill); color: var(--cover-ink); border-color: var(--border-strong); }
 .cover-settings { display: grid; grid-template-columns: 220px 1fr; gap: var(--space-8); align-items: start; }
 .cover-preview {
@@ -1158,9 +1169,34 @@ a.user-chip:active { transform: scale(0.97); }
 /* ---------------------------------------------------------------------------
    Side-rail groups, wiki, journal, bestiary, settings lists
    --------------------------------------------------------------------------- */
+/* Beside the page the rail is for finding the way: the name on a strip of the cover, and rows close enough that a laptop shows most of them.
+   What the header says besides the name is on the overview. */
+.about-wide { display: none; }
+@media (min-width: 992px) {
+    .workspace { row-gap: var(--space-6); }
+    .ws-head .breadcrumb-nav, .ws-head .pills, .ws-head > .ws-tagline { display: none; }
+    .ws-head h1 {
+        font-size: var(--fs-lg); margin: 0; text-wrap: wrap;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ws-head.has-cover { padding: var(--space-5) var(--space-6); }
+    .about-wide { display: block; }
+    .about-wide .ws-tagline { margin: 0 0 var(--space-5); max-width: none; }
+}
+@media (min-width: 992px) and (pointer: fine) {
+    .ws-nav a { padding-block: var(--space-2); }
+}
 .ws-nav-group { display: flex; flex-direction: column; gap: 2px; }
-.ws-nav-group + .ws-nav-group { margin-top: var(--space-7); }
-.ws-nav-label { padding: 0 var(--space-6) var(--space-2); }
+.ws-nav-group + .ws-nav-group { margin-top: var(--space-5); }
+.ws-nav-label { padding: 0 var(--space-6) var(--space-1); }
+/* The campaign book on the overview: its cover as a small upright plate, the name on it. */
+.book-card { display: flex; gap: var(--space-6); align-items: flex-start; }
+.book-card-cover {
+    flex: 0 0 6rem; aspect-ratio: 210 / 297; padding: var(--space-5) var(--space-3); overflow: hidden;
+    background: linear-gradient(var(--cover-shade-light), var(--cover-shade-light)), var(--cover, none) center / cover, var(--surface-3);
+    border: 1px solid var(--border-strong); box-shadow: var(--shadow-2);
+    color: var(--cover-ink); font-family: var(--font-display); font-size: var(--fs-xs); line-height: 1.2; text-align: center; overflow-wrap: anywhere;
+}
 
 .wiki-link { font-weight: 600; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); transition: border-color var(--transition), color var(--transition); }
 .wiki-link:hover { border-bottom-color: var(--accent); }
@@ -2357,7 +2393,7 @@ html:has(.md-full) { overflow: hidden; }
    open while the DM works the initiative order (not modal). On a wide screen
    the table moves aside; on a phone the drawer is a full-width sheet.
    --------------------------------------------------------------------------- */
-:root { --notes-w: min(480px, 100vw); }
+:root { --notes-w: min(480px, 100vw); --notes-slot: calc(100vw / 6); }
 .notes-dock {
     position: fixed; top: var(--header-h); inset-inline-end: 0; bottom: 0; z-index: 900;
     width: var(--notes-w);
@@ -2463,7 +2499,20 @@ html:has(.md-full) { overflow: hidden; }
     body:has(.notes-dock) .page { padding-inline-end: max(var(--gutter), calc(var(--space-12) - max(0px, (100vw - var(--content-max)) / 2))); }
 }
 @media (max-width: 720px) {
-    .notes-tab { top: auto; bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom) + 0.75rem); }
+    /* The tab is the tab bar's last button, so it lies over nothing on the page. */
+    .workspace:has(> .notes-dock) > .ws-tabbar { padding-inline-end: var(--notes-slot); }
+    .notes-tab, .notes-dock.open .notes-tab {
+        top: auto; bottom: calc(env(safe-area-inset-bottom) - 1px); width: var(--notes-slot); height: var(--tabbar-h);
+        justify-content: center; gap: var(--space-2); padding: 0;
+        background: none; border: 0; box-shadow: none; color: var(--text-3);
+        font-family: var(--font-body); font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 0; line-height: 1.1; text-transform: none;
+    }
+    .notes-tab-label { writing-mode: horizontal-tb; transform: none; max-width: 100%; padding: 0 var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .notes-tab-count { position: absolute; top: 0.3rem; inset-inline-start: calc(50% + 0.3rem); min-width: 1.1rem; line-height: 1.1rem; }
+    /* The open drawer has its own close button, and lies over the bar. */
+    .notes-dock.open .notes-tab { display: none; }
+    /* Where something else holds the bottom edge (the book, a sheet's Save) there is no bar to sit in. */
+    body:has(.book-page) .notes-tab, body:has(.plate-save .dirty-note) .notes-tab { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .notes-dock, .workspace.beside-notes { transition: none; }
@@ -3038,6 +3087,9 @@ a.hover-card-title:hover { text-decoration: underline; }
 
 /* Outline | Source | splitter | Preview. The Source is at least 360 px; once the GM drags the splitter its width is --book-src, and the Preview keeps 240 px at least. */
 .book-body { --o: 240px; flex: 1; min-height: 0; display: grid; position: relative; grid-template-columns: var(--o) minmax(360px, 1fr) 6px minmax(0, 1.1fr); }
+/* The finished pages alone, as the book opens (docs/BOOK_EXPORT.md 54). */
+#book-body.reading { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.book-body.reading > :not(.book-draft-preview), .book-body.reading ~ .book-draft-panel, .book-mobile-toggle[hidden] { display: none !important; }
 .book-body.outline-closed { --o: 32px; }
 .book-body.sized { grid-template-columns: var(--o) minmax(360px, min(var(--book-src), calc(100% - var(--o) - 6px - 240px))) 6px minmax(0, 1fr); }
 .book-body.preview-closed, .book-body.preview-closed.sized { grid-template-columns: var(--o) minmax(0, 1fr) 32px; }
@@ -3129,7 +3181,7 @@ body.book-splitting .book-draft-frame { pointer-events: none; }
 .book-draft-panel { display: flex; flex-direction: column; flex: none; height: 116px; border-top: 1px solid var(--border); background: var(--surface); }
 .book-draft-panel.closed { height: auto; }
 .book-draft-panel-tabs { display: flex; align-items: center; gap: .25rem; padding: 0 .5rem; background: var(--surface-2); }
-.book-draft-panel-body { overflow: auto; padding: .5rem .75rem; font-size: .875rem; }
+.book-draft-panel-body { position: relative; overflow: auto; padding: .5rem .75rem; font-size: .875rem; }
 .book-draft-panel-body > * + * { margin-top: .35rem; }
 .book-draft-ai-bar { margin: 0 0 .4rem; padding: .45rem .6rem; border: 1px solid var(--border); border-inline-start: 3px solid var(--arcane, #58c2a5); border-radius: 4px; background: var(--arcane-soft, transparent); font-size: .875rem; }
 .book-draft-ai-bar > * + * { margin-top: .25rem; }

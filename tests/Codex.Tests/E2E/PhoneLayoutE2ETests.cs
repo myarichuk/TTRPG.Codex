@@ -282,6 +282,14 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         var orderBox = await player.GetByTestId("initiative-panel").BoundingBoxAsync();
         Assert.True(ownBox!.Y + ownBox.Height <= orderBox!.Y, "the player's own card is not above the order");
 
+        // Notes is the tab bar's last button: inside the bar, beside More, over nothing on the page.
+        var notes = (await player.GetByTestId("notes-toggle").BoundingBoxAsync())!;
+        var tabs = (await player.Locator(".ws-tabbar").BoundingBoxAsync())!;
+        var more = (await player.GetByTestId("tabbar-more").BoundingBoxAsync())!;
+        Assert.True(notes.Y >= tabs.Y - 1, $"the Notes tab starts at {notes.Y}, above the tab bar at {tabs.Y}");
+        Assert.True(notes.X >= more.X + more.Width - 1, "the Notes tab lies over More");
+        Assert.True(notes.X + notes.Width <= PhoneWidth + 1, "the Notes tab runs off the screen");
+
         // The numbers are on the badge; the bar has none of its own.
         await Assertions.Expect(row.GetByTestId("hp-badge")).ToHaveTextAsync("8/12 HP");
         await Assertions.Expect(row.GetByRole(AriaRole.Progressbar)).ToHaveTextAsync("");

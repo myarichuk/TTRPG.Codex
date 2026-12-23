@@ -41,6 +41,16 @@ public class WideLayoutE2ETests : IClassFixture<AppFixture>
         Assert.True(await page.Locator(".ws-nav").EvaluateAsync<bool>("el => el.scrollWidth <= el.clientWidth"), "the side menu scrolls sideways");
     }
 
+    [Fact]
+    public async Task TheCampaignBook_IsInSightInTheSideMenu_OnALaptop()
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("The Long Road to Saltmere", 1440, 900);
+        await using var _ = context;
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "");
+        var box = (await page.GetByTestId("section-book").BoundingBoxAsync())!;
+        Assert.True(box.Y + box.Height <= 900, $"the campaign book ends at {box.Y + box.Height} on a window 900 high");
+    }
+
     /// <summary>An entry opened from All leaves the list on All and where it was scrolled, stays in view beside it, and so does closing it.</summary>
     [Theory]
     [InlineData(1280)]

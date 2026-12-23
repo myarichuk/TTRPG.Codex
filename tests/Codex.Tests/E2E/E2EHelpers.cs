@@ -124,11 +124,13 @@ public static class E2EHelpers
     }
 
     /// <summary>Opens the campaign's Book page on an edition ("dm" or "party"; the address says "gm" for the first) and waits until the editor has its chapters.
-    /// <paramref name="chapter"/> is a section id or "style" to open on.</summary>
+    /// <paramref name="chapter"/> is a section id or "style" to open the editor on.</summary>
     public static async Task OpenBookAsync(IPage page, string campaignId, string edition, string? chapter = null)
     {
         await page.GotoAsync($"/campaigns/{campaignId}/book/{(edition == "dm" ? "gm" : edition)}" + (chapter == null ? string.Empty : "/" + chapter));
         await WaitForInteractiveAsync(page);
+        // With no chapter in the address the book opens on its finished pages; the editor is a click away.
+        if (chapter == null) await page.GetByTestId("book-edit").ClickAsync(new() { Timeout = 30_000 });
         await Assertions.Expect(page.GetByTestId("book-draft-code")).ToBeVisibleAsync(new() { Timeout = 30_000 });
     }
 

@@ -9,6 +9,7 @@ using Codex.Rules;
 using Codex.Rules.Systems;
 using Codex.Runtime;
 using Codex.Web.Components.Pages;
+using Codex.Web.Components.Shared;
 using Codex.Web.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -83,6 +84,12 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
     /// <summary>Loads "street" and "newer" (1.0.0) from the install folder and "rock" from outside it, then renders the page.</summary>
     private async Task<IRenderedComponent<GetSystems>> OpenAsync(ClaimsPrincipal user, string? catalogUrl = null, IConfiguration? extra = null, bool release = true)
     {
+        await PrepareAsync(user, catalogUrl, extra, release);
+        return Render<GetSystems>();
+    }
+
+    private async Task PrepareAsync(ClaimsPrincipal user, string? catalogUrl = null, IConfiguration? extra = null, bool release = true)
+    {
         var root = Path.Combine(_scratch, "Systems");
         foreach (var (folder, id) in new[] { (Path.Combine(root, "street"), "street"), (Path.Combine(root, "newer"), "newer"), (Path.Combine(_scratch, "content", "rock"), "rock") })
         {
@@ -106,7 +113,6 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
         Services.AddSingleton(installer);
         Services.AddSingleton(new SystemCatalog(factory, settings, NullLogger<SystemCatalog>.Instance, "1.4.0", release));
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(user));
-        return Render<GetSystems>();
     }
 
     private HttpResponseMessage Listing(params SystemCatalogEntry[] entries) =>
@@ -280,5 +286,80 @@ public sealed class GetSystemsTests : ComponentTestBase, IDisposable
 
         cut.WaitForAssertion(() => Assert.Contains("was not the one the list described", cut.Markup));
         Assert.Empty(cut.FindAll(Id("install-plan")));
+    }
+
+    // ---- The same systems offered where somebody looks for them: the New campaign dialog, the Library, the first setup (SystemOffers) ----
+
+    [Fact]
+    public async Task TheOffer_ListsOnlyWhatIsNotThere_AndInstallsItOnTheSpot()
+    {
+        var archive = Zip("fresh", "1.0.0");
+        _respond = request => request.RequestUri!.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal)
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(archive) }
+            : Listing(Entry("fresh", "1.0.0", archive), Entry("street", "1.0.0"), Entry("rock", "2.0.0"));
+        await PrepareAsync(Admin());
+        string? added = null;
+
+        var cut = Render<SystemOffers>(p => p.Add(o => o.OnInstalled, id => added = id));
+        cut.WaitForAssertion(() => cut.Find(Id("offer-fresh")));
+        Assert.Empty(cut.FindAll(Id("offer-street")));
+        Assert.Empty(cut.FindAll(Id("offer-rock")));
+        Assert.Empty(cut.FindAll(Id("system-offers-ask")));
+
+        cut.Find(Id("offer-install-fresh")).Click();
+        cut.WaitForAssertion(() => cut.Find(Id("install-confirm")));
+        Assert.Null(added); // nothing is installed before the plan is read
+        cut.Find(Id("install-confirm")).Click();
+        cut.WaitForAssertion(() => Assert.Equal("fresh", added));
+        cut.WaitForAssertion(() => Assert.Contains("fresh rules", cut.Find(Id("system-offers-installed")).TextContent));
+        Assert.Empty(cut.FindAll(Id("offer-fresh")));
+    }
+
+    [Fact]
+    public async Task TheOffer_ToSomebodyWhoMayNotInstall_NamesTheSystems_AndSaysWhomToAsk()
+    {
+        _respond = _ => Listing(Entry("fresh", "1.0.0"));
+        await PrepareAsync(Player());
+
+        var cut = Render<SystemOffers>();
+
+        cut.WaitForAssertion(() => Assert.Contains("fresh rules", cut.Find(Id("offer-fresh")).TextContent));
+        Assert.Empty(cut.FindAll("button"));
+        Assert.Empty(cut.FindAll(Id("system-offers-file")));
+        Assert.Contains("ask your server admin", cut.Find(Id("system-offers-ask")).TextContent);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheOffer_WithNoListToBeHad_LeavesOnlyTheFile_ForWhoMayInstall(bool admin)
+    {
+        var asked = 0;
+        _respond = _ => { asked++; throw new HttpRequestException("offline"); };
+        await PrepareAsync(admin ? Admin() : Player());
+
+        var cut = Render<SystemOffers>();
+
+        cut.WaitForAssertion(() => Assert.True(asked > 0));
+        Assert.Equal(admin ? 1 : 0, cut.FindAll(Id("system-offers-file")).Count);
+        Assert.Empty(cut.FindAll("li"));
+        Assert.Empty(cut.FindAll("[role=alert]"));
+    }
+
+    [Fact]
+    public async Task TheOffer_RefusesAFileThatIsAnotherSystem()
+    {
+        var other = Zip("other", "1.0.0");
+        _respond = request => request.RequestUri!.AbsolutePath.EndsWith(".zip", StringComparison.Ordinal)
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(other) }
+            : Listing(Entry("fresh", "1.0.0", other));
+        await PrepareAsync(Admin());
+
+        var cut = Render<SystemOffers>();
+        cut.WaitForAssertion(() => cut.Find(Id("offer-install-fresh")));
+        cut.Find(Id("offer-install-fresh")).Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("not the one the list described", cut.Find(Id("system-offers-error")).TextContent));
+        Assert.Empty(cut.FindAll(Id("install-confirm")));
     }
 }

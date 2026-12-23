@@ -43,7 +43,7 @@ public class CampaignAndLibraryTests : IClassFixture<AppFixture>
         // ---- 1. Create with an explicit system; the title and system pill reflect the choice. ----
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Library Test Campaign", "srd5e");
         await Assertions.Expect(dm.GetByTestId("campaign-title")).ToHaveTextAsync("Library Test Campaign");
-        await Assertions.Expect(dm.GetByText("Fifth Edition SRD (5.2.1)").First).ToBeVisibleAsync();
+        await Assertions.Expect(dm.Locator(".about-wide").GetByText("Fifth Edition SRD (5.2.1)")).ToBeVisibleAsync();
 
         var inviteUrl = await E2EHelpers.ReadInviteLinkAsync(dm, campaignId);
         await E2EHelpers.JoinAsync(player, inviteUrl);

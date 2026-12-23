@@ -1253,7 +1253,12 @@
   <data name="Campaign.Book.Draft.ShapeBook.Stop" xml:space="preserve"><value>Stop after this chapter</value></data>
   <data name="Campaign.Book.Draft.ShapeBook.Stopped" xml:space="preserve"><value>The whole-book rewrite stops after this chapter.</value></data>
   <data name="Campaign.Book.Draft.ShapeBook.Done" xml:space="preserve"><value>The whole book has been through.</value></data>
-  <data name="Campaign.Book.Page.Title" xml:space="preserve"><value>Book</value></data>
+  <data name="Campaign.Book.Page.Title" xml:space="preserve"><value>Campaign book</value></data>
+  <data name="Campaign.Book.Page.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Campaign.Book.Page.Read" xml:space="preserve"><value>Finished pages</value></data>
+  <data name="Campaign.Book.Page.Stale" xml:space="preserve"><value>The campaign changed since you edited the book</value></data>
+  <data name="Campaign.Overview.Book.Text" xml:space="preserve"><value>Your campaign, laid out as a printable book.</value></data>
+  <data name="Campaign.Overview.Book.Editions" xml:space="preserve"><value>One edition for the GM, and one that is safe to hand to players.</value></data>
   <data name="Campaign.Book.Page.SettingsLine" xml:space="preserve"><value>The campaign book has its own page.</value></data>
   <data name="Campaign.Book.Page.SettingsLink" xml:space="preserve"><value>Open the book</value></data>
   <data name="Campaign.Book.Page.LeaveAsk" xml:space="preserve"><value>Some of your last changes could not be saved, because the draft changed in another tab. Copy them now if you need them, or leave without them.</value></data>

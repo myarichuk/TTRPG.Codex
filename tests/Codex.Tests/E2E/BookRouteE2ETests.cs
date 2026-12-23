@@ -167,12 +167,24 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bp-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
 
-        // Settings holds one line and a link; the book has its own page, in the rail under World.
+        // Settings holds one line and a link; the book has its own page, in the rail under Publish and on the overview.
         await E2EHelpers.GoToSectionAsync(dm, campaignId, "settings");
         await Assertions.Expect(dm.GetByTestId("book-settings-line")).ToBeVisibleAsync();
         await Assertions.Expect(dm.GetByTestId("section-book")).ToBeVisibleAsync();
         await dm.GetByTestId("book-settings-link").ClickAsync();
         await Assertions.Expect(dm.GetByTestId("book-page")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+
+        // It opens on the finished pages alone; Edit brings the rest, and the address then names the chapter.
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page h1").First).ToHaveTextAsync("Saltmere Chronicle", new() { Timeout = 30_000 });
+        await Assertions.Expect(dm).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/book/gm$"));
+        foreach (var part in new[] { "book-draft-code", "book-draft-chapters", "book-draft-dock", "book-draft-theme", "book-draft-fit" })
+        {
+            await Assertions.Expect(dm.GetByTestId(part)).ToBeHiddenAsync();
+        }
+
+        await dm.GetByTestId("book-edit").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-draft-code")).ToBeVisibleAsync();
+        await Assertions.Expect(dm.GetByTestId("book-read")).ToBeFocusedAsync();
         await Assertions.Expect(dm).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/book/gm/front$"));
 
         // The page fills the window: no campaign rail, no dialog; a splitter between the Markdown and the preview.
@@ -196,6 +208,7 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         // A missing edition goes to the GM's; a chapter is kept in the address as the GM moves, and a reload comes back to it.
         await dm.GotoAsync($"/campaigns/{campaignId}/book");
         await Assertions.Expect(dm).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/book/gm$"));
+        await dm.GetByTestId("book-edit").ClickAsync(new() { Timeout = 30_000 });
         await Assertions.Expect(dm.GetByTestId("book-draft-chapters")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
         await Assertions.Expect(dm).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/book/gm/cast$"));
@@ -214,6 +227,16 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         }
 
         await Assertions.Expect(dm.GetByTestId("book-draft-download")).ToBeEnabledAsync();
+
+        // Back to the finished pages, and the overview's own card: open the book, or its PDF at once.
+        await dm.GetByTestId("book-read").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-draft-code")).ToBeHiddenAsync();
+        await Assertions.Expect(dm).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/book/gm$"));
+        await E2EHelpers.GoToSectionAsync(dm, campaignId, string.Empty);
+        await Assertions.Expect(dm.GetByTestId("overview-book-open")).ToBeVisibleAsync();
+        var fromOverview = await dm.RunAndWaitForDownloadAsync(() => dm.GetByTestId("overview-book-pdf").ClickAsync(), new() { Timeout = 60_000 });
+        Assert.EndsWith(".pdf", fromOverview.SuggestedFilename);
+        await Assertions.Expect(dm.GetByTestId("book-edit")).ToBeVisibleAsync();
         Assert.Empty(pageErrors);
 
         // A player joins by invite: no book line in Settings, no Book in the rail, and the address finds nothing.
@@ -226,6 +249,10 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.GetByTestId("settings-name").Or(player.GetByTestId("campaign-title")).First).ToBeVisibleAsync();
         Assert.Equal(0, await player.GetByTestId("book-settings-line").CountAsync());
         Assert.Equal(0, await player.GetByTestId("section-book").CountAsync());
+        Assert.Equal(0, await player.Locator(".ws-nav-group[aria-label=Publish]").CountAsync());
+        await E2EHelpers.GoToSectionAsync(player, campaignId, string.Empty);
+        await Assertions.Expect(player.GetByTestId("campaign-title")).ToBeVisibleAsync();
+        Assert.Equal(0, await player.GetByTestId("overview-book").CountAsync());
         await player.GotoAsync($"/campaigns/{campaignId}/book/gm");
         await E2EHelpers.WaitForInteractiveAsync(player);
         Assert.Equal(0, await player.GetByTestId("book-page").CountAsync());
@@ -637,7 +664,10 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
 
         // The campaign changes under the edited chapter: on opening again the chapter says so, naming the entry.
         await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = veraId, CampaignId = campaignId, Name = "Vera", Biography = "Rings the bell at dusk.", Visibility = Codex.Runtime.ActorVisibility.Known }]);
-        await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
+        // The finished pages say so too, and Edit opens that chapter.
+        await dm.GotoAsync($"/campaigns/{campaignId}/book/party");
+        await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("The campaign changed since you edited the book", new() { Timeout = 30_000 });
+        await dm.GetByTestId("book-edit").ClickAsync();
         var stale = dm.GetByTestId("book-draft-stale");
         await Assertions.Expect(stale).ToBeVisibleAsync();
         await Assertions.Expect(stale).ToContainTextAsync("Vera");

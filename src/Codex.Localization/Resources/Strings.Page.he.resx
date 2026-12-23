@@ -133,6 +133,7 @@
   <data name="Page.Campaign.TableRunning" xml:space="preserve"><value>השולחן פעיל</value></data>
   <data name="Page.Campaign.Group.Play" xml:space="preserve"><value>משחק</value></data>
   <data name="Page.Campaign.Group.World" xml:space="preserve"><value>עולם</value></data>
+  <data name="Page.Campaign.Group.Publish" xml:space="preserve"><value>פרסום</value></data>
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>עזר</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>סקירה</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>שולחן</value></data>
@@ -298,6 +299,10 @@
   <data name="Page.About.InstallChoose" xml:space="preserve"><value>בחירת קובץ zip של מערכת</value></data>
   <data name="Page.Systems.Title" xml:space="preserve"><value>להוסיף מערכות משחק</value></data>
   <data name="Page.Systems.GetLink" xml:space="preserve"><value>להוסיף מערכות משחק</value></data>
+  <data name="Page.Systems.More" xml:space="preserve"><value>עוד מערכות משחק</value></data>
+  <data name="Page.Systems.FreeToAdd" xml:space="preserve"><value>אפשר להוסיף בחינם</value></data>
+  <data name="Page.Systems.AskAdmin" xml:space="preserve"><value>כדי להשתמש באחת מהן, יש לבקש ממנהל השרת להתקין אותה.</value></data>
+  <data name="Page.Systems.FromFile" xml:space="preserve"><value>להתקין מערכת מקובץ</value></data>
   <data name="Page.Systems.Subtitle" xml:space="preserve"><value>מערכות משחק שהופצו לגרסה הזאת של האפליקציה. אחרי ההתקנה אפשר ליצור בשרת הזה קמפיינים במערכת.</value></data>
   <data name="Page.Systems.Available" xml:space="preserve"><value>מערכות זמינות</value></data>
   <data name="Page.Systems.Review" xml:space="preserve"><value>בדיקה לפני ההתקנה</value></data>
@@ -356,7 +361,7 @@
   <data name="Page.Home.FinishSetupLink" xml:space="preserve"><value>לסיום ההגדרה</value></data>
   <data name="Page.Home.JoinOnly" xml:space="preserve"><value>בשרת הזה קמפיינים יוצרים שליטי מבוך. הצטרפו לקמפיין דרך קישור הזמנה משליט המבוך שלו, או בקשו ממנהל השרת להפוך אתכם לשליטי מבוך.</value></data>
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>החשבון שלך נמחק.</value></data>
-  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>ספר</value></data>
+  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>ספר הקמפיין</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>בעיות</value></data>
   <data name="Page.Login.Forgot" xml:space="preserve"><value>שכחתם את הסיסמה? בקשו ממנהל השרת קישור לאיפוס.</value></data>
   <data name="Page.Login.PasswordReset" xml:space="preserve"><value>הסיסמה החדשה נקבעה. היכנסו איתה.</value></data>
