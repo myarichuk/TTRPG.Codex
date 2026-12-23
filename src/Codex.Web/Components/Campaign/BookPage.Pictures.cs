@@ -160,7 +160,7 @@ public partial class BookPage
                 // Each picture goes under its heading as it is made, not when the whole run ends.
                 foreach (var row in snapshot.Rows.Where(r => r.Status == BookRowStatus.Refined))
                 {
-                    if (chipPlaced.Add(row.Id)) await PicturedAsync(row.Id);
+                    if (chipPlaced.Add(row.Id)) await PicturedAsync(row.Id, run);
                 }
             }
 
@@ -214,8 +214,9 @@ public partial class BookPage
     };
 
     /// <summary>A picture is now in a place: its block goes under the entry's heading (one edit, undone like typing), and the preview and the
-    /// chips read the pictures again. A chapter that is locked or under review keeps its text; the chip there then offers to put it in.</summary>
-    private async Task PicturedAsync(string slot)
+    /// chips read the pictures again. A chapter that is locked or under review keeps its text; the chip there then offers to put it in.
+    /// <paramref name="run"/> is the drawing that made it, if one did.</summary>
+    private async Task PicturedAsync(string slot, BookRun? run = null)
     {
         chips = await ArtDrawing.ChipsAsync(Access, edition, language);
         var how = "present";
@@ -233,6 +234,8 @@ public partial class BookPage
         artStamp++;
         await ArtChangedAsync(read: false);
         await ChipPushAsync();
+        // The run ended while this was going on: how it ended, and any reason it failed, is what the GM should read.
+        if (run != null && !ReferenceEquals(run, chipRun)) return;
         ChipNote(how == "placed" ? L["Campaign.Book.Chip.Placed"] : how == "busy" ? L["Campaign.Book.Chip.Kept"] : L["Campaign.Book.Art.Stored"]);
     }
 
