@@ -1,0 +1,72 @@
+@using Codex.Runtime
+@inject IJSRuntime JS
+
+@* The one note a roll can carry ("inspiration, for the rope swing"): what it says, who wrote it, and, for whoever may write it, a way to add or change it. The roll
+   itself is never changed here. *@
+@if (editing)
+{
+    <form class="roll-note d-flex flex-wrap align-items-center gap-2" @onsubmit="SaveAsync" @onsubmit:preventDefault="true" @onkeydown="OnKeyDown" data-testid="roll-note-form">
+        <label for="@(id)-text" class="visually-hidden">@L["Combat.RollNote.Label"]</label>
+        <input id="@(id)-text" class="field-input field-sm" style="flex:1 1 10rem;min-width:0" dir="auto" autocomplete="off" maxlength="@RollNoteText.MaxChars" placeholder="@L["Combat.RollNote.Placeholder"]"
+               @bind="text" @bind:event="oninput" data-testid="roll-note-text" />
+        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true" data-testid="roll-note-save">@L["Common.Save"]</CodexButton>
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="Close" data-testid="roll-note-cancel">@L["Common.Cancel"]</CodexButton>
+    </form>
+}
+else if (Entry.Note != null || CanWrite)
+{
+    <div class="roll-note small-muted">
+        @if (Entry.Note is { } note)
+        {
+            <span data-testid="roll-note"><bdi class="roll-note-text">@note.Text</bdi> · @Author@(note.Edited ? " · " + L["Combat.RollNote.Edited"] : "")</span>
+        }
+        @if (CanWrite)
+        {
+            <button type="button" id="@(id)-open" class="icon-btn icon-btn-sm" title="@OpenLabel" aria-label="@OpenLabel" @onclick="Open" data-testid="roll-note-open"><LucideIcon IconName="@(Entry.Note == null ? "message-square" : "edit-3")" Size="14" /></button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public RollLogEntry Entry { get; set; } = null!;
+
+    /// <summary>Who wrote the note, as this viewer knows them.</summary>
+    [Parameter] public string Author { get; set; } = string.Empty;
+
+    [Parameter] public bool CanWrite { get; set; }
+
+    /// <summary>The note's new words; empty takes the note off.</summary>
+    [Parameter] public EventCallback<string> OnSave { get; set; }
+
+    private readonly string id = "roll-note-" + Guid.NewGuid().ToString("N")[..8];
+    private bool editing;
+    private string text = "";
+    private string? focus;
+
+    private string OpenLabel => Entry.Note == null ? L["Combat.RollNote.Add"] : L["Combat.RollNote.Edit"];
+
+    private void Open()
+    {
+        (editing, text, focus) = (true, Entry.Note?.Text ?? "", id + "-text");
+    }
+
+    private void Close() => (editing, focus) = (false, id + "-open");
+
+    private async Task SaveAsync()
+    {
+        Close();
+        if (text.Trim() != (Entry.Note?.Text ?? "")) await OnSave.InvokeAsync(text);
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is not { } target) return;
+        focus = null;
+        await JS.InvokeVoidAsync("codex.focus", target);
+    }
+}

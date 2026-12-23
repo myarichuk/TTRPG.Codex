@@ -19,7 +19,7 @@
     <div class="log" aria-live="polite" aria-label="@L["Combat.RollLog"]">
         @foreach (var entry in Rolls)
         {
-            <div class="log-entry" data-testid="roll-log-entry">
+            <div class="log-entry" @key="entry.Id" data-testid="roll-log-entry">
                 @if (entry.ActorId is { } actorId && ActorHref(actorId) is { } href)
                 {
                     <strong><a class="table-name" href="@href" data-preview>@RollerName(entry)</a></strong>
@@ -53,6 +53,7 @@
                 {
                     <span class="small-muted ms-1" data-testid="roll-counts">@L["Combat.RollCounts"]</span>
                 }
+                @NoteOf?.Invoke(entry)
             </div>
         }
     </div>
@@ -93,6 +94,9 @@
 
     /// <summary>A spend pressed: the roll, the system's key of the spend, and how much to pay when the player picks it.</summary>
     [Parameter] public EventCallback<(RollLogEntry Roll, string Key, int Amount)> OnSpend { get; set; }
+
+    /// <summary>The roll's note, and the way to write it (<see cref="RollNote"/>); none when not given.</summary>
+    [Parameter] public RenderFragment<RollLogEntry>? NoteOf { get; set; }
 
     private string expression = "1d20";
     private bool secret;

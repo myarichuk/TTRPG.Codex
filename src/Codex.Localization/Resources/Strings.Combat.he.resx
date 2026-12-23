@@ -231,6 +231,13 @@
   <data name="Combat.RerollCost" xml:space="preserve"><value>{0} ({2}: {1})</value></data>
   <data name="Combat.SpendAmount" xml:space="preserve"><value>כמה {0} להוסיף ל{1}</value></data>
   <data name="Combat.RollCounts" xml:space="preserve"><value>זו הנספרת</value></data>
+  <data name="Combat.RollNote.Add" xml:space="preserve"><value>הוספת הערה להטלה</value></data>
+  <data name="Combat.RollNote.Edit" xml:space="preserve"><value>שינוי ההערה על ההטלה</value></data>
+  <data name="Combat.RollNote.Label" xml:space="preserve"><value>הערה על ההטלה</value></data>
+  <data name="Combat.RollNote.Placeholder" xml:space="preserve"><value>על מה ההטלה? (ריק מוחק)</value></data>
+  <data name="Combat.RollNote.Edited" xml:space="preserve"><value>נערך</value></data>
+  <data name="Combat.RollNote.Gm" xml:space="preserve"><value>שליט המבוך</value></data>
+  <data name="Combat.RollNote.Player" xml:space="preserve"><value>שחקן</value></data>
   <data name="Combat.RolledAgain" xml:space="preserve"><value>הוטל שוב</value></data>
   <data name="Combat.RerollOf" xml:space="preserve"><value>הטלה שנייה</value></data>
   <data name="Combat.You" xml:space="preserve"><value>אתם</value></data>
@@ -370,7 +377,7 @@
   <data name="Combat.Prepared.NoNotes" xml:space="preserve"><value>במפגש הקרב הזה אין הערות.</value></data>
   <data name="Combat.Prepared.LineNote" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Combat.Prepared.OpenPlan" xml:space="preserve"><value>פתיחת מפגש הקרב</value></data>
-  <data name="Combat.Prepared.Refused.NotAllowed" xml:space="preserve"><value>רק מנחה המשחק יכול להתחיל מפגש קרב.</value></data>
+  <data name="Combat.Prepared.Refused.NotAllowed" xml:space="preserve"><value>רק שליט המבוך יכול להתחיל מפגש קרב.</value></data>
   <data name="Combat.Prepared.Refused.NoTable" xml:space="preserve"><value>הפעילו קודם את השולחן.</value></data>
   <data name="Combat.Prepared.Refused.NotFound" xml:space="preserve"><value>מפגש הקרב הזה כבר לא קיים.</value></data>
   <data name="Combat.Prepared.Refused.Invalid" xml:space="preserve"><value>במפגש הקרב יש בעיות. פתחו אותו ותקנו אותן קודם.</value></data>

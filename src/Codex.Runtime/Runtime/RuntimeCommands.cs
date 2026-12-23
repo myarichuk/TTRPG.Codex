@@ -1308,6 +1308,32 @@ public sealed record DeleteSessionNoteCommand(string NoteId, string EditorId, bo
 
 /// <summary>The one shape every note event takes: type "Note" (which the recap digest skips, since it reads the notes
 /// themselves), no words and no names, and the speaker's id so a player who can't see them doesn't get the event.</summary>
+/// <summary>Writes, changes or (empty) takes off the note on a roll of the live log. Only whoever rolled it or the GM may; anyone else's is ignored. The roll itself is not touched.</summary>
+public sealed record SetRollNoteCommand(string RollId, string EditorId, bool EditorIsDm, string Text) : IRuntimeCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    private string _verb = "Unchanged";
+
+    // A note on a roll the players do not see is not told to them either.
+    private bool _secret;
+
+    public static bool MayWrite(RollLogEntry entry, string userId, bool isDm) => isDm || (userId.Length > 0 && entry.RollerUserId == userId);
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        if (runtime.FindRoll(RollId) is not { } entry || !MayWrite(entry, EditorId, EditorIsDm)) return;
+        _secret = entry.IsSecret || (entry.ActorId is { } actor && runtime.GetActorDocument(actor) is { Visibility: ActorVisibility.Hidden });
+        var text = TextLimits.Cut(Text.Trim(), RollNoteText.MaxChars);
+        if (text == (entry.Note?.Text ?? string.Empty)) return;
+        _verb = text.Length == 0 ? "Removed" : entry.Note == null ? "Added" : "Corrected";
+        entry.Note = text.Length == 0 ? null : new RollNoteText(text, EditorId, entry.Note != null);
+        runtime.RollChanged(entry);
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionNoteEvents.Describe(_secret, _verb, NoteKind.Note, null);
+}
+
 internal static class SessionNoteEvents
 {
     public static SessionEvent Describe(bool secret, string verb, NoteKind kind, string? speakerActorId)

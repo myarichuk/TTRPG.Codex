@@ -70,7 +70,7 @@ public sealed class SessionDigest
         var rolls = session.RollLog
             .Where(r => forDm || !r.IsSecret)
             .OrderBy(r => r.Timestamp)
-            .Select(r => $"{r.Timestamp:HH:mm} {nameOf(r.RollerUserId)} rolled {r.Expression} = {r.Total}{(r.IsSecret ? " (secret)" : "")}")
+            .Select(r => $"{r.Timestamp:HH:mm} {nameOf(r.RollerUserId)} rolled {r.Expression} = {r.Total}{(r.IsSecret ? " (secret)" : "")}{(r.Note is { } note ? $" ({note.Text})" : "")}")
             .ToList();
 
         return new SessionDigest
