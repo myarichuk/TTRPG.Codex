@@ -1,0 +1,19 @@
+id: interacting-with-items
+type: rule
+name: Interacting with Items
+description: >-
+  A character’s interaction with items in an environment is often simple to resolve in the game. The player tells the GM that their character is doing something, such as moving a lever, and the GM describes what happens.
+
+
+  For example, a character pulls a lever. The GM might say that this opens a chute causing a room to flood with water. Or it might open a secret door in a nearby wall.
+
+
+  If the lever is rusted in position though, a character might need to force it. In such a situation, the GM might call for a STR check to see whether the character can wrench the lever into place. The GM sets the DC based on the difficulty of the task.
+
+
+  Characters can also damage objects. Objects are immune to poison and psychic damage, but otherwise they can be affected by physical and magical attacks. The GM determines an object’s AC and HP and might decide that certain objects have resistance or immunity to certain kinds of attacks (it’s hard to cut a rope with a club, for example). Objects always fail STR and DEX saves, and they are immune to effects that require other saves. When an object drops to 0 HP, it breaks.
+
+
+  A character can also attempt a STR check to break an object. The GM sets the DC for any such check.
+properties:
+  category: Adventuring

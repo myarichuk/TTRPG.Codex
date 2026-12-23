@@ -1,0 +1,10 @@
+id: choose-a-class
+type: rule
+name: Choose a Class
+description: >-
+  Your character class gives you class features—cool things your character can do—at 1st level as described in its features table. The class features table lists features you gain access to as your character levels up.
+
+
+  Your character class also gives you **proficiencies**, a game term that describes what kinds of equipment you are trained to use (such as armor, weapons, and tools) and what kinds of challenges you are best at handling (skills and saves).
+properties:
+  category: Character Creation

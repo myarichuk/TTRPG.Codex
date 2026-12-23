@@ -1,0 +1,10 @@
+id: performance
+type: rule
+name: Performance
+description: >-
+  **Associated Ability: Charisma (CHA)**
+
+
+  Your CHA (Performance) check determines how well you delight an audience with music, dance, acting, storytelling, or other forms of entertainment.
+properties:
+  category: Skills

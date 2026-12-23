@@ -1,0 +1,23 @@
+id: pit-trap
+type: hazard
+name: Pit Trap
+description: One of the simplest, most common, and most effective traps is a deep hole dug in the ground or beneath the floor, hidden by a cover made from materials that blend with the surrounding terrain. This kind of trap can also be used to represent unstable flooring in a multi-level building, ship, or similar structure, which might send a creature walking across it tumbling to a floor below. Pit traps are typically 5 feet in diameter and 10 feet deep.
+properties:
+  kind: Trap (Mechanical)
+  trigger: When more than 20 pounds of weight is placed on the pit’s cover, the trap activates. A creature can notice the absence of foot traffic over the section of floor that forms the pit’s cover with a successful DC 15 WIS (Perception) check. A creature aware of the lack of foot traffic over the cover can determine it is the cover of a pit with a successful DC 15 INT (Investigation) check or by interacting with the cover, such as lifting a corner or lightly pressing on it from a safe space.
+  effect: The cover collapses under the weight or swings down like a trapdoor, causing all creatures on it to fall into the pit below. Each affected creature takes falling damage based on the pit’s depth.
+  resolution: The cover of a pit can be removed, but the trap otherwise can’t be disarmed. At the GM’s discretion, a pit can be filled in, or its cover can be shored up to prevent it from collapsing with at least 10 minutes of work and the appropriate materials.
+  detect:
+  - id: cover
+    name: Notice the cover
+    check: Perception
+    dc: 15
+  - id: pit
+    name: Recognize the cover of a pit
+    check: Investigation
+    dc: 15
+    after: cover
+  disarm:
+  - id: fill
+    name: Fill in the pit or shore up its cover
+    needs: 10 minutes of work and the appropriate materials

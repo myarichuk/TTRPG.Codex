@@ -4,6 +4,7 @@ using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules.Systems;
 using Codex.Runtime;
+using Codex.Web.Components.Shared;
 
 namespace Codex.Web.Book;
 
@@ -135,33 +136,8 @@ public static class BookStatBlocks
             return string.IsNullOrWhiteSpace(text) ? null : I(text);
         }
 
-        string RouteText(HazardRoute route)
-        {
-            var parts = new List<string>();
-            if (route.Action is { } action) parts.Add(I(action));
-            // The check as the book's language names it: the skill or attribute the stored key, label or canonical label stands for, else the words as written.
-            if (route.Check is { } check)
-            {
-                var named = I(ActorChecks.Resolve(system, check)?.Label ?? check);
-                parts.Add(route.Dc is { } dc ? words["Campaign.Book.Hazard.Check", named, dc] : named);
-            }
-            else if (route.Dc is { } bare) parts.Add(words["Campaign.Book.Hazard.Dc", bare]);
-            if (route.Needs is { } needs) parts.Add(words["Campaign.Book.Hazard.Needs", I(needs)]);
-            if (route.After is { } after) parts.Add(words["Campaign.Book.Hazard.After", I(HazardNumbers.NoticeRoutes(numbers, hazard).FirstOrDefault(r => r.Id == after)?.Shown ?? after)]);
-            if (route.Successes > 1) parts.Add(words["Campaign.Book.Hazard.Successes", route.Successes]);
-            if (route.TriggersOn.Any(w => string.Equals(w, "failure", StringComparison.OrdinalIgnoreCase))) parts.Add(words["Campaign.Book.Hazard.SetsOff"]);
-            else if (route.TriggersOn.Any(w => string.Equals(w, HazardRoutes.CriticalFailure, StringComparison.OrdinalIgnoreCase))) parts.Add(words["Campaign.Book.Hazard.SetsOffCritical"]);
-            if (route.Passive == false) parts.Add(words["Campaign.Book.Hazard.NoPassive"]);
-            if (route.Rank is { } rank) parts.Add(words["Campaign.Book.Hazard.Rank", I(rank)]);
-            if (route.Text is { } text) parts.Add(I(text));
-            return string.Join("; ", parts);
-        }
-
-        string Dice(HazardDamagePart part)
-        {
-            var text = I(part.Type is { } kind ? part.Dice + " " + kind : part.Dice);
-            return part.Count is { } count ? words["Campaign.Book.Hazard.Times", text, I(count)] : text;
-        }
+        string RouteText(HazardRoute route) => HazardWords.Route(route, HazardNumbers.NoticeRoutes(numbers, hazard), system, words, I);
+        string Dice(HazardDamagePart part) => HazardWords.Damage(part, words, I);
 
         var sb = new StringBuilder();
         sb.Append("{{").Append(Creature).Append(",frame,#").Append(HazardId).Append('-').Append(key).Append('\n');
@@ -197,7 +173,7 @@ public static class BookStatBlocks
         var conditions = HazardNumbers.Conditions(numbers, hazard);
         if (conditions.Count > 0)
         {
-            lines.Add((Label(effect?.Conditions), string.Join("; ", conditions.Select(c => I(system.DisplayCondition(c.Name)) + (c.Lasts is { } lasts ? " (" + I(lasts) + ")" : string.Empty)))));
+            lines.Add((Label(effect?.Conditions), string.Join("; ", conditions.Select(c => HazardWords.Condition(c, system, I)))));
         }
 
         var taken = new HashSet<string?>(StringComparer.Ordinal)

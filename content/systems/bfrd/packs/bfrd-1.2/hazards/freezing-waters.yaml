@@ -1,0 +1,11 @@
+id: freezing-waters
+type: hazard
+name: Freezing Waters
+description: Icy waters can sap the strength of hearty barbarians and ill-adapted creatures alike, exhausting muscles and spirits and threatening a cold end from the exposure. Immersion in exceptionally cold water causes creatures to lose heat faster than their bodies generate it.
+properties:
+  kind: Hazard
+  trigger: When at least half a creature’s body is immersed in water that is 40 degrees Fahrenheit or colder, it suffers the effects of the hazard. A creature that is resistant or immune to cold damage or that has natural adaptation to cold climates is immune to the effects of the hazard.
+  effect: A creature can be immersed in frigid water for a number of minutes equal to its CON modifier before suffering its effects. At the end of each minute after that, the creature must succeed on a DC 10 CON save or suffer one level of exhaustion. A creature that is vulnerable to cold damage has disadvantage on this save.
+  resolution: An affected creature must leave the area.
+  saveAttribute: Constitution
+  saveDc: 10

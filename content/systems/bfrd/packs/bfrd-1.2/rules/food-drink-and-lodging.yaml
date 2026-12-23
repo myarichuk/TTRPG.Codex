@@ -1,0 +1,39 @@
+id: food-drink-and-lodging
+type: rule
+name: Food, Drink, and Lodging
+description: >-
+  Prices on this table are for individual food items and a single night’s lodging.
+
+
+  **Food, Drink, and Lodging**
+
+
+  | Item | Cost |
+
+  |---|---|
+
+  | Ale |  |
+
+  | Pitcher (gallon) | 2 sp |
+
+  | Mug | 4 cp |
+
+  | Inn stay (per day) |  |
+
+  | Typical room | 5 sp |
+
+  | Luxury room | 2 gp |
+
+  | Meals (per day) |  |
+
+  | Meal, common | 3 sp |
+
+  | Meal, feast | 8 sp |
+
+  | Wine |  |
+
+  | Common (pitcher) | 2 sp |
+
+  | Fine (bottle) | 10 gp |
+properties:
+  category: Equipment

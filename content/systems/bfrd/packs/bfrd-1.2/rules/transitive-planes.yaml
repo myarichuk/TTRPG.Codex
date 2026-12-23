@@ -1,0 +1,13 @@
+id: transitive-planes
+type: rule
+name: Transitive Planes
+description: >-
+  The Ethereal Plane and the Astral Plane are called the Transitive Planes. They are mostly featureless, primarily serving as ways to travel between planes. Spells such as *etherealness* and *astral projection* allow PCs to enter these planes and use them to reach other planes.
+
+
+  The Ethereal Plane is a misty, fog-bound dimension. Its edges overlap with the Material Plane (and often other planes). Every location on the Material Plane has a corresponding location in the Ethereal. Because of this overlap, spirits of mortals who die in the Material Plane can become trapped in the Ethereal, wandering the two planes as ghosts or other supernatural entities. Some creatures can see into the Ethereal, and spells like *see invisibility* and *true seeing* also grant this ability. Some magic effects like the spells *forcecage* and *wall of force* affect space in the Material Plane and its corresponding location in the Ethereal.
+
+
+  The Astral Plane is a realm of thought and dream. It constantly shifts to fill spaces between bordering planes. It resembles a great silvery sea, studded with swirling motes of light that resemble stars. Occasional islands of solid matter coalesce here, but most of the Astral Plane is an endless open expanse.
+properties:
+  category: Planes of Existence

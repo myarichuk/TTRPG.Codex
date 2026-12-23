@@ -1,0 +1,21 @@
+id: quicksand
+type: hazard
+name: Quicksand
+description: Quicksand is a dangerous mix of water and loose soil or sand that causes creatures in it to sink into the ground. Undisturbed quicksand typically appears to be little more than sandy ground devoid of flora.
+properties:
+  kind: Hazard
+  trigger: When a creature enters quicksand for the first time on a turn or starts its turn there, it suffers the effects of the hazard. Quicksand can be recognized with a successful DC 13 INT (Nature) or WIS (Survival) check.
+  effect: The creature sinks 1d4 feet into the quicksand and becomes restrained. At the start of each of the creature’s turns, it sinks an additional 1d4 feet. A breathing creature completely submerged in quicksand begins suffocating.
+  resolution: An affected creature must leave the area. If a creature restrained by quicksand isn’t completely submerged, a creature, including the restrained creature, can take its action to free the restrained creature by succeeding on a STR check with a DC equal to 10 plus the number of feet the creature has sunk into the sand.
+  detect:
+  - id: nature
+    name: Recognize the quicksand
+    check: Nature
+    dc: 13
+  - id: survival
+    name: Recognize the quicksand
+    check: Survival
+    dc: 13
+  conditions:
+  - name: Restrained
+    lasts: until freed

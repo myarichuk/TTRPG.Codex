@@ -1,0 +1,6 @@
+id: senses
+type: rule
+name: Senses
+description: Fundamental adventuring tasks—noticing danger, finding hidden objects, hitting an enemy, and targeting a spell—rely heavily on a character’s ability to perceive the world around them.
+properties:
+  category: Adventuring

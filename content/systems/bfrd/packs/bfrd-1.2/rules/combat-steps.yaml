@@ -1,0 +1,123 @@
+id: combat-steps
+type: rule
+name: Combat Steps
+description: >-
+  The basic steps of combat are detailed here.
+
+
+  **1. Determine Surprise**
+
+
+  When a combat encounter begins, but before initiative is rolled, the GM determines whether any participants might be surprised and get the surprised condition. If no participants are trying to be stealthy, everyone notices each other and no one is surprised.
+
+
+  Otherwise, the GM compares the DEX (Stealth) checks of any creatures actively hiding at the start of combat with the passive Perception score (for PCs) or Perception score (for NPCs or monsters) of creatures on the opposing side. Individual members of a group can be surprised even if other members aren’t.
+
+
+  Some hazards, traps, and other environmental effects can also cause surprise when triggered. If an effect has this ability, its relevant DCs are listed in the description.
+
+
+  **2. Establish Positions**
+
+
+  The GM decides where all the PCs and adversaries are located at the start of the combat encounter based on player descriptions and story events.
+
+
+  Typically, a GM places all creatures involved in combat on a physical or virtual map, to give players an idea of where they can move during their turns. Even during theater of the mind combat with no map, participants take up the same amount of space and move as they would on a map divided into squares where each square represents a 5-by-5-foot space.
+
+
+  **Space**
+
+
+  A standard space covers a 5-by-5-foot square. A space is the area in feet that a creature effectively controls in combat, not just an expression of its physical dimensions. A typical Medium creature isn’t 5 feet wide, for example, but in a fight, it controls that amount of space. If a Medium hobgoblin stands in a 5-foot-wide doorway, other creatures can’t get through unless the hobgoblin lets them.
+
+
+  A creature’s space also reflects the area it needs to fight effectively, which limits the number of creatures that can surround one target in combat. Assuming Medium combatants, eight creatures can fit around one target.
+
+
+  Because larger creatures take up more space, fewer of them can surround a target. If five Large creatures crowd around a Medium or smaller creature, there’s little room for anyone else. In contrast, as many as twenty Medium creatures can surround a Gargantuan one.
+
+
+  **Creature Size**
+
+
+  Each creature takes up a different amount of space. The **Size Categories** table shows how much space a creature of a particular size can control in combat.
+
+
+  **Size Categories**
+
+
+  | Size | Space |
+
+  |---|---|
+
+  | Tiny | 2½ by 2½ ft. (one-quarter of a space) |
+
+  | Small | 5 by 5 ft. (one space) |
+
+  | Medium | 5 by 5 ft. (one space) |
+
+  | Large | 10 by 10 ft. (4 spaces) |
+
+  | Huge | 15 by 15 ft. (9 spaces) |
+
+  | Gargantuan | 20 by 20 ft. or larger (16 spaces) |
+
+
+  **3. Roll Initiative**
+
+
+  Combat encounters use the initiative system described in the **Determining Initiative Order**.
+
+
+  **4. Take Your Turn**
+
+
+  On your turn in combat, you can **move** a distance up to your speed and take one action. You decide whether to move first or take your action first.
+
+
+  **Bonus Actions**
+
+
+  Various class features, spells, and other abilities let you take a bonus action on your turn in addition to your normal action and movement. A **bonus action** is an extra ability to act that you only get to take in special circumstances.
+
+
+  You can only ever take one bonus action on your turn, so you must choose which bonus action to use when more than one is available.
+
+
+  You choose when to take a bonus action during your turn, unless the bonus action’s timing is specified. Anything that deprives you of your ability to take an action, such as the incapacitated condition, also prevents you from taking a bonus action.
+
+
+  **Reactions**
+
+
+  Certain special abilities, spells, and situations allow you to take a reaction. A **reaction** is an instant response to a trigger (specified in the reaction’s description), which can occur on your turn or on someone else’s. The opportunity attack is the most common type of reaction.
+
+
+  You can take only one reaction until the start of your next turn. If a reaction interrupts another creature’s turn, that creature can continue its turn after the effects of the reaction are resolved.
+
+
+  If a creature is able to use more than one reaction in a turn, it can still use only one reaction per trigger. For example, if a fighter moves away from a hydra with five heads, provoking an opportunity attack, the hydra gets only one opportunity attack against that fighter, not five opportunity attacks. If a fighter, barbarian, and wizard move away from a hydra—and the hydra has at least three heads—it can make one opportunity attack against each one of them.
+
+
+  **Other Activity on Your Turn**
+
+
+  You can accomplish a variety of minor things during your turn that don’t interfere with your normal action and movement. Here are the kinds of things you might be able to accomplish in this way:
+
+
+  - You can communicate at any time (even on someone else’s turn) through brief talking and gestures.
+
+
+  - You can interact with one object or aspect of the environment for free, during your move or your action. For example, you could open a door during your move, draw your weapon as part of your Attack action, or stow a shield as part of a Ready action.
+
+
+  - If you want to interact with a second object, you must commit your action to it with the Use an Object action.
+
+
+  - Some magic items and other special objects always require an action to use, as stated in their descriptions.
+
+
+  The GM might require you to use an action for any activity that needs special care or presents an unusual obstacle. For instance, the GM could reasonably expect you to use an action to open a stuck door or turn a crank to lower a drawbridge.
+properties:
+  category: Encounter Gameplay

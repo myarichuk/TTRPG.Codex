@@ -1,0 +1,19 @@
+id: ready
+type: rule
+name: Ready
+description: >-
+  When you take the Ready action, you prepare to do something on another creature’s turn using your reaction. This lets you get the jump on a foe or wait for a particular circumstance before you act. You must take your readied reaction before the start of your next turn.
+
+
+  First, name a perceivable circumstance that triggers your reaction. Then, state the action or move you plan to take in response to that trigger. Examples include, “If the cultist steps on the trapdoor, I’ll pull the lever that opens it,” and “If the goblin steps next to me, I move away.”
+
+
+  When the trigger occurs, you can either take your reaction right after the trigger finishes or ignore the trigger. Remember that you can take only one reaction per round.
+
+
+  You can ready a spell with the Ready action. You cast it as normal but hold its energy. Then, after the trigger, you release it with your reaction.
+
+
+  To be readied, a spell must have a casting time of 1 action, and holding the energy requires concentration. If your concentration is broken, the spell dissipates without taking effect. For example, if you are concentrating on the *web* spell and ready *magic missile*, your *web* spell ends. Furthermore, if you take damage before you release the readied *magic missile*, your concentration might be broken.
+properties:
+  category: Encounter Gameplay

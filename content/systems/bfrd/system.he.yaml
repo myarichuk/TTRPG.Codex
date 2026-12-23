@@ -1,0 +1,646 @@
+# The system's words in Hebrew. Machine-drafted, terms from docs/i18n-glossary.md; the pack's entries stay in English. Track, action and layout labels
+# have no section of their own, so their words are under values.
+name: מסמך ההתייחסות Black Flag‏ (1.2)
+compatibility: תואם 5E
+description: 'החוקים של מסמך ההתייחסות Black Flag 1.2: מקצועות, שושלות ומורשות, רקעים, כשרונות, מעגלי קסם ומזל.'
+
+attributes:
+  str: { label: כוח, abbreviation: כוח }
+  dex: { label: זריזות, abbreviation: זרז }
+  con: { label: חוסן, abbreviation: חוס }
+  int: { label: תבונה, abbreviation: תבנ }
+  wis: { label: חוכמה, abbreviation: חכמ }
+  cha: { label: כריזמה, abbreviation: כרז }
+
+resources:
+  HP: { label: נקודות חיים, abbreviation: נ״ח }
+  TempHP: { label: נקודות חיים זמניות }
+
+actorFields:
+  level: { label: דרגה, category: כללי }
+  class: { label: מקצוע, category: כללי }
+  subclass: { label: תת-מקצוע, category: כללי }
+  lineage: { label: שושלת, category: כללי }
+  heritage: { label: מורשת, category: כללי }
+  background: { label: רקע, category: כללי }
+  backgroundTalent: { label: כשרון הרקע, category: כללי, description: אחד הכשרונות שהרקע מציע. }
+  languages: { label: שפות, category: כללי, description: השפות שהדמות יודעת. בוחרים אותן מהרשימה. }
+  armorClass: { label: דרגת שריון, category: קרב }
+  armorClassMisc:
+    label: בונוסים אחרים לדרגת שריון
+    category: קרב
+    description: השפעות קסם או לחשים שאינם פריט שאתה נושא.
+  speed:
+    label: מהירות (רגל)
+    unit: רגל
+    category: קרב
+    description: מועתקת מהשושלת כשבוחרים בה; משנים כאן עבור יכולות ששינו אותה.
+  size:
+    label: גודל
+    category: קרב
+    description: מועתק מהשושלת כשבוחרים בה. שושלת שיכולה להיות קטנה או בינונית מתחילה כבינונית; משנים כאן.
+    options: { Tiny: קטנטן, Small: קטן, Medium: בינוני, Large: גדול, Huge: עצום, Gargantuan: אדיר }
+  darkvision: { label: ראיית חושך (רגל), category: קרב, description: מועתקת מהשושלת כשבוחרים בה. }
+  notes: { label: הערות, category: הערות }
+
+maxSuffix: מקס׳
+
+categories:
+  General: כללי
+  Combat: קרב
+  Attributes: תכונות
+  Resources: משאבים
+  Spellcasting: הטלת לחשים
+  Talents: כשרונות
+
+conditions:
+  Blinded: עיוור
+  Charmed: מוקסם
+  Deafened: חירש
+  Exhaustion: תשישות
+  Frightened: מבוהל
+  Grappled: אחוז
+  Incapacitated: חסר יכולת פעולה
+  Invisible: בלתי נראה
+  Paralyzed: משותק
+  Petrified: מאובן
+  Poisoned: מורעל
+  Prone: שרוע
+  Restrained: מרוסן
+  Stunned: המום
+  Surprised: מופתע
+  Unconscious: חסר הכרה
+  Bless: ברכה
+  Bane: מארה
+
+moments:
+  gainLuck: קבלת מזל
+
+entityTypes:
+  class:
+    label: מקצוע
+    pluralLabel: מקצועות
+    fields:
+      hitDie: { label: קוביית חיים }
+      savingThrows: { label: זריקות הצלה }
+      armorProficiencies: { label: שליטה בשריון }
+      weaponProficiencies: { label: שליטה בנשק }
+      skillChoices: { label: מיומנויות }
+      startingEquipment: { label: ציוד התחלתי }
+      multiclassPrerequisites:
+        label: דרישות לרב-מקצועיות
+        description: אפשרויות כמו "STR 13+" או "DEX 13+, WIS 13+"; מספיק לעמוד באחת מהן.
+      multiclassProficiencies:
+        label: שליטות ברב-מקצועיות
+        description: מה מקבלת דמות שלוקחת את המקצוע הזה בהמשך.
+      talentLists:
+        label: רשימות כשרונות
+        description: 'הרשימות שמהן אפשר לקחת כשרון בשיפור: קסם, לחימה, טכני.'
+      casterType: { label: הטלת לחשים, description: 'full (מלאה), half (חצי) או none (אין).' }
+      spellcastingAbility: { label: תכונת הטלת לחשים }
+      spellSource: { label: מקור הקסם, description: 'מסתורי, אלוהי, קמאי או ווירד; לתאורג יש שניים.' }
+      otherSpellSources:
+        label: מקורות אחרים ללחשים
+        description: מקורות שרק חלק מהלחשים יכולים לבוא מהם; היכולות אומרות כמה.
+      otherRitualSources:
+        label: מקורות אחרים לטקסים
+        description: מקורות שרק חלק מהטקסים יכולים לבוא מהם; היכולות אומרות כמה.
+      unarmoredDefense:
+        label: הגנה ללא שריון
+        description: דרגת השריון ללא שריון, למשל 10 + mod(dex) + mod(wis).
+      unarmoredDefenseShield: { label: הגנה ללא שריון מתירה מגן }
+      features: { label: יכולות המקצוע, description: 'שורה לכל יכולת: דרגה, שם, תיאור.' }
+      spellcasting:
+        label: טבלת לחשים
+        description: 'שורה לכל דרגה: cantrips, rituals, maxSpellLevel, slots.'
+      optionSlots:
+        label: תאי אפשרויות מקצוע
+        description: 'שורה לכל דרגה: slots, כמה אפשרויות מקצוע יש עד אותה דרגה.'
+      improvementSlots:
+        label: תאי שיפורים
+        description: 'שורה לכל דרגה: slots, כמה שיפורים יש עד אותה דרגה.'
+  subclass:
+    label: תת-מקצוע
+    pluralLabel: תתי-מקצועות
+    fields:
+      class: { label: מקצוע }
+      talentLists: { label: רשימות כשרונות, description: רשימות כשרונות שהוא מוסיף לאלה של המקצוע. }
+      features: { label: יכולות }
+  class-option:
+    label: אפשרות מקצוע
+    pluralLabel: אפשרויות מקצוע
+    fields:
+      class: { label: מקצוע }
+      kind:
+        label: סוג
+        options:
+          Augment Effect: אפקט שדרוג
+          Eldritch Invocation: קריאה קמאית
+          Metamagic: מטא-קסם
+          Stratagem: תכסיס
+          Witch Implement: כלי מכשפה
+      minLevel: { label: דרגת מקצוע, description: דרגת המקצוע הנדרשת. }
+      repeatable: { label: ניתנת לבחירה חוזרת }
+  lineage:
+    label: שושלת
+    pluralLabel: שושלות
+    fields:
+      size: { label: גודל }
+      speed: { label: מהירות }
+      darkvision: { label: ראיית חושך (רגל) }
+      hitPointsPerLevel: { label: נקודות חיים לדרגה }
+      traits: { label: תכונות השושלת }
+  heritage:
+    label: מורשת
+    pluralLabel: מורשות
+    fields:
+      traits: { label: תכונות המורשת }
+  background:
+    label: רקע
+    pluralLabel: רקעים
+    fields:
+      skillChoices: { label: מיומנויות }
+      additionalProficiencies: { label: שליטות נוספות }
+      equipment: { label: ציוד }
+      talents: { label: כשרונות, description: מזהי הכשרונות שהרקע מציע; בוחרים אחד. }
+  talent:
+    label: כשרון
+    pluralLabel: כשרונות
+    fields:
+      category:
+        label: רשימה
+        options: { magic: קסם, martial: לחימה, technical: טכני }
+      prerequisites: { label: דרישות קדם, description: 'מוצגות, אך לא נבדקות.' }
+      repeatable: { label: ניתן לבחירה חוזרת }
+  improvement:
+    label: שיפור
+    pluralLabel: שיפורים
+    fields:
+      repeatable: { label: ניתן לבחירה חוזרת }
+      abilityIncrease: { label: נקודות תכונה, description: כמה נקודות הוא מוסיף לציוני התכונות. }
+      abilityIncreaseOptions: { label: תכונות שניתן להעלות, description: משאירים ריק לכל תכונה. }
+      abilityIncreaseCap: { label: מעלה ציונים עד }
+  spell:
+    label: לחש
+    pluralLabel: לחשים
+    fields:
+      level: { label: מעגל, valueLabels: { "0": { label: לחשון, pluralLabel: לחשונים } } }
+      school:
+        label: אסכולה
+        options:
+          Abjuration: מגננה
+          Conjuration: יצירה
+          Divination: חיזוי
+          Enchantment: הקסמה
+          Evocation: תעצומה
+          Illusion: אשליה
+          Necromancy: תאובה
+          Transmutation: תהפוכה
+      sources: { label: מקורות קסם, description: 'מסתורי, אלוהי, קמאי, ווירד.' }
+      ritual: { label: טקס }
+      castingTime: { label: זמן הטלה }
+      range: { label: טווח }
+      components: { label: רכיבים }
+      material: { label: חומרים }
+      duration: { label: משך }
+      concentration: { label: ריכוז }
+  monster:
+    label: יצור
+    pluralLabel: יצורים
+    fields:
+      size: { label: גודל, category: פרופיל }
+      creatureType: { label: סוג, category: פרופיל }
+      creatureTags:
+        label: תגיות
+        category: פרופיל
+        description: הסוגים שבסוגריים אחרי סוג היצור, למשל שד או משנה צורה.
+      alignment: { label: נטייה, category: פרופיל }
+      armorClass: { label: דרגת שריון, category: הגנות }
+      armorNote: { label: שריון, category: הגנות, description: 'מאין מגיעה דרגת השריון, למשל שריון טבעי.' }
+      hitPoints: { label: נקודות חיים, category: הגנות }
+      hitDice: { label: קוביות חיים, category: הגנות }
+      speed: { label: מהירות, category: הגנות }
+      strength: { label: כוח, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      dexterity: { label: זריזות, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      constitution: { label: חוסן, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      intelligence: { label: תבונה, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      wisdom: { label: חוכמה, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      charisma: { label: כריזמה, category: מתאמי תכונות, description: 'המתאם, למשל 3 או -1, ולא הציון.' }
+      challengeRating: { label: דרגת אתגר, category: פרופיל }
+      xp: { label: ניסיון, category: פרופיל }
+      proficiencyBonus:
+        label: תוסף שליטה
+        category: פרופיל
+        description: לפי דרגת האתגר; גיליון היצור משתמש בו במקום בזה של הדרגה.
+      perception:
+        label: הבחנה
+        category: חושים ומיומנויות
+        description: המספר שבדיקה צריכה להגיע אליו כדי לחמוק על פני היצור.
+      stealth:
+        label: התגנבות
+        category: חושים ומיומנויות
+        description: המספר שבדיקה צריכה להגיע אליו כדי להבחין ביצור כשהוא מסתתר.
+      senses: { label: חושים, category: חושים ומיומנויות }
+      languages: { label: שפות, category: חושים ומיומנויות }
+      skills: { label: מיומנויות, category: חושים ומיומנויות }
+      savingThrows: { label: זריקות הצלה, category: הגנות }
+      resistances: { label: עמידויות, category: הגנות }
+      immunities: { label: חסינויות, category: הגנות }
+      vulnerabilities: { label: רגישויות, category: הגנות }
+      gear: { label: ציוד, category: חושים ומיומנויות }
+      traits: { label: תכונות, category: תכונות ופעולות }
+      actions: { label: פעולות, category: תכונות ופעולות }
+      bonusActions: { label: פעולות נוספות, category: תכונות ופעולות }
+      reactions: { label: תגובות, category: תכונות ופעולות }
+      legendaryActions: { label: פעולות אגדיות, category: תכונות ופעולות }
+  condition: { label: מצב, pluralLabel: מצבים }
+  equipment:
+    label: ציוד
+    pluralLabel: ציוד
+    fields:
+      category: { label: קטגוריה }
+      cost: { label: מחיר }
+      weight: { label: משקל (ליברה) }
+      damage: { label: נזק }
+      properties: { label: תכונות }
+      weaponOptions: { label: אפשרויות נשק, description: מה אפשר לעשות איתו במקום לגרום נזק. }
+      armorClass: { label: דרגת שריון }
+      armorType:
+        label: סוג שריון
+        options: { light: קל, medium: בינוני, heavy: כבד, shield: מגן }
+      armorBase: { label: דרגת שריון בסיסית, description: 'דרגת השריון כשלובשים אותו, לפני זריזות.' }
+      armorDexCap:
+        label: תקרת זריזות
+        description: 'בונוס הזריזות הגבוה ביותר שהוא מתיר. 0: אין. ריק: ללא הגבלה.'
+      armorClassBonus:
+        label: בונוס לדרגת שריון
+        description: מתווסף לדרגת השריון כשהפריט מצויד (מגן, פריט קסום).
+      strength: { label: כוח מינימלי }
+      stealth: { label: חיסרון בהתגנבות }
+  magic-item:
+    label: פריט קסום
+    pluralLabel: פריטים קסומים
+    fields:
+      category: { label: קטגוריה }
+      rarity:
+        label: נדירות
+        options:
+          Common: נפוץ
+          Uncommon: לא נפוץ
+          Rare: נדיר
+          Very Rare: נדיר מאוד
+          Legendary: אגדי
+          Artifact: חפץ עוצמה
+          Varies: משתנה
+      cost: { label: מחיר }
+      appliesTo: { label: מתאים ל, description: 'איזה סוג של נשק, שריון או מגן הוא יכול להיות.' }
+      attunement: { label: דורש התאמה }
+      armorClassBonus: { label: בונוס לדרגת שריון, description: מתווסף לדרגת השריון כשהפריט מצויד. }
+  hazard:
+    label: סכנה
+    pluralLabel: סכנות
+    fields:
+      kind: { label: סוג, category: פרופיל, description: 'קללה, מחלה, סכנה או מלכודת.' }
+      severity: { label: חומרה, category: פרופיל, description: 'תקלה, מסוכנת או קטלנית.' }
+      level:
+        label: דרגות
+        category: פרופיל
+        description: 'לאילו דרגות דמות היא מתאימה: דרגה (5) או טווח (1-4).'
+      detect:
+        label: זיהוי
+        category: זיהוי
+        description: 'דרכים למצוא אותה: שם, בדיקה ודרגת קושי, או מה שנדרש במקומן; after: הדרך שנדרשת קודם.'
+      disarm:
+        label: נטרול
+        category: נטרול
+        description: 'דרכים לנטרל אותה, באותו מבנה. triggersOn: [failure] מפעיל אותה בבדיקה שנכשלה.'
+      trigger: { label: מה מפעיל אותה, category: הפעלה, description: האירוע שמפעיל אותה. }
+      attackBonus: { label: בונוס התקפה, category: תוצאה, description: 'לסכנה שמבצעת התקפה. ריק: אין התקפה.' }
+      saveAttribute:
+        label: זריקת הצלה
+        category: תוצאה
+        description: 'התכונה של זריקת ההצלה. ריק: אין זריקת הצלה.'
+      saveDc: { label: דרגת קושי להצלה, category: תוצאה }
+      onSave:
+        label: בהצלה מוצלחת
+        category: תוצאה
+        description: מה הצלה מוצלחת עושה לנזק.
+        options: { half: חצי נזק, none: ללא נזק }
+      damage: { label: נזק, category: תוצאה, description: 'שורה לכל חלק: dice, type ו-count (כמה פוגעים).' }
+      conditions:
+        label: מצבים
+        category: תוצאה
+        description: 'מצבים בזריקת הצלה שנכשלה (או תמיד, אם אין כזו): שם ומשך.'
+      area: { label: שטח, category: תוצאה }
+      effect: { label: תוצאה, category: תוצאה, description: מה קורה אחרי שהיא מופעלת. }
+      resolution: { label: סיום, category: סיום, description: 'איך להימנע ממנה, ומה מסיים את ההשפעות שלה.' }
+      armorClass: { label: דרגת שריון, category: עמידות }
+      hitPoints: { label: נקודות חיים, category: עמידות }
+      immunities: { label: חסינויות, category: עמידות }
+  rule:
+    label: חוק
+    pluralLabel: מילון חוקים
+    fields:
+      category: { label: קטגוריה }
+  language:
+    label: שפה
+    pluralLabel: שפות
+    fields:
+      kind:
+        label: סוג
+        description: עד כמה היא נפוצה.
+        options: { Standard: רגילה, Rare: נדירה }
+  lore:
+    label: אגדות עולם
+    pluralLabel: אגדות עולם
+    fields:
+      category: { label: קטגוריה, description: 'היסטוריה, דת, פלג, אגדה...' }
+
+values:
+  Class: מקצוע
+  Background: רקע
+  Abilities: מאפיינים
+  homebrew: ביתי
+  Barbarian: ברברי
+  Bard: פייטן
+  Cleric: כוהן
+  Druid: דרואיד
+  Fighter: לוחם
+  Monk: נזיר
+  Paladin: פלאדין
+  Ranger: סייר
+  Rogue: נוכל
+  Sorcerer: כושף
+  Warlock: מכשף
+  Wizard: אשף
+  Tiny: קטנטן
+  Small: קטן
+  Medium: בינוני
+  Large: גדול
+  Huge: עצום
+  Gargantuan: אדיר
+  Abjuration: מגננה
+  Conjuration: יצירה
+  Divination: חיזוי
+  Enchantment: הקסמה
+  Evocation: תעצומה
+  Illusion: אשליה
+  Necromancy: תאובה
+  Transmutation: תהפוכה
+  acid: חומצה
+  bludgeoning: מוחץ
+  cold: קור
+  fire: אש
+  force: כוח קסום
+  lightning: ברק
+  necrotic: נקרוטי
+  piercing: דוקר
+  poison: רעל
+  psychic: נפשי
+  radiant: קורן
+  slashing: חותך
+  thunder: רעם
+  Skill Proficiencies: מיומנויות
+  Strength: כוח
+  Dexterity: זריזות
+  Constitution: חוסן
+  Intelligence: תבונה
+  Wisdom: חוכמה
+  Charisma: כריזמה
+  Light Armor: שריון קל
+  Medium Armor: שריון בינוני
+  Heavy Armor: שריון כבד
+  Shields: מגנים
+  aberration: שיקוץ
+  beast: חיה
+  celestial: יצור מרום
+  construct: יציר כפיים
+  dragon: דרקון
+  elemental: יסודן
+  fey: יצור פייה
+  fiend: בן-תופת
+  giant: ענק
+  humanoid: דמוי אדם
+  monstrosity: תפלץ
+  ooze: רפש
+  plant: צמח
+  undead: אל-מת
+  swarm of tiny beasts: נחיל של חיות קטנטנות
+  Adventuring Gear: ציוד הרפתקנות
+  Weapons: נשקים
+  Armor: שריון
+  Martial Melee Weapons: נשקי לחימה לקרב פנים אל פנים
+  Martial Ranged Weapons: נשקי לחימה לטווח
+  Martial Weapons: נשקי לחימה
+  Melee Weapons: נשקים לקרב פנים אל פנים
+  Ranged Weapons: נשקי טווח
+  Poison: רעל
+  Musical Instruments: כלי נגינה
+  Gaming Sets: ערכות משחק
+  Ammunition: תחמושת
+  cp: נחושת
+  sp: כסף
+  ep: אלקטרום
+  gp: זהב
+  pp: פלטינה
+  Short Rest: מנוחה קצרה
+  Long Rest: מנוחה ארוכה
+  Spell slots: תאי לחשים
+  spell slot: תא לחשים
+  Cast: הטלה
+  Attack: התקפה
+  two-handed: בשתי ידיים
+  lb: ליב׳
+  Dead: מת
+  Stable: יציב
+  Concentrating: מרוכז
+  alignment: נטייה
+  artifact: חפץ עוצמה
+  cantrip: לחשון
+  class: מקצוע
+  common: נפוץ
+  epic-boon: מתת אפית
+  general: כללי
+  language: שפה
+  legendary: אגדי
+  rare: נדיר
+  simple melee weapons: נשקים פשוטים לקרב פנים אל פנים
+  simple ranged weapons: נשקי טווח פשוטים
+  skill: מיומנות
+  tools: כלים
+  uncommon: לא נפוץ
+  very rare: נדיר מאוד
+  Luck: מזל
+  Spend Luck: שימוש במזל
+  Roll again: הטלה חוזרת
+  For a failed attack or save rolled without a number, or a reward from the GM: על התקפה או זריקת הצלה שנכשלו בלי מספר יעד, או כפרס משליט המבוך
+  Character: דמות
+  Creature: יצור
+  Check: בדיקה
+  Bonus: בונוס
+  DC: דרגת קושי
+  Cast as a ritual: הטלה כטקס
+  Improvements: שיפורים
+  Background Skills: מיומנויות הרקע
+  Mechanist: מכונאי
+  Theurge: תאורג
+  Vanguard: חלוץ
+  Witch: מכשפה
+  Arcane: מסתורי
+  Divine: אלוהי
+  Primordial: קמאי
+  Wyrd: ווירד
+  magic: קסם
+  martial: לחימה
+  technical: טכני
+  full: מלאה
+  half: חצי
+  none: אין
+  All armor: כל סוגי השריון
+  Simple weapons: נשקים פשוטים
+  Shortswords: חרבות קצרות
+  Martial weapons with the Finesse property: נשקי לחימה עם תכונת העידון
+  STR: כוח
+  DEX: זרז
+  CON: חוס
+  INT: תבנ
+  WIS: חכמ
+  CHA: כרז
+  Any three skills of your choice: שלוש מיומנויות לבחירה
+  Setback: תקלה
+  Dangerous: מסוכנת
+  Deadly: קטלנית
+  Hazard: סכנה
+  Curse: קללה
+  Disease: מחלה
+  Trap (Mechanical): מלכודת (מכנית)
+  Trap (Complex Magic): מלכודת (קסם מורכב)
+  Disarm: פירוק מנשק
+  Bash: חבטה
+  Hamstring: פגיעה ברגל
+  Trip: הכשלה
+  Pinning Shot: ירי מרתק
+  Harmless Fusillade: מטח לא מזיק
+  Pull: משיכה
+  Ricochet Shot: ירי נתז
+  Heavy: כבד
+  Light: קל
+  Noisy: רועש
+  Loading: טעינה
+  Finesse: עידון
+  Reach: הישג יד
+  Versatile: רב-שימושי
+  Gunpowder: אבק שריפה
+  Natural Materials: חומרים טבעיים
+  Special: מיוחד
+  Containers: כלי קיבול
+  Equipment Packs: ערכות ציוד
+  Mounts: בהמות רכיבה
+  Mount Gear: ציוד לבהמות רכיבה
+  Herbal Concoctions: רקיחות צמחים
+  Alchemical Concoctions: רקיחות אלכימיות
+  Siege Weapons: נשקי מצור
+  Drawn Objects: כלי רכב רתומים
+  Spellcasting Foci: מוקדי הטלת לחשים
+  Vehicles: כלי תחבורה
+  Water Vehicles: כלי שיט
+  Firearms: נשק חם
+  Wondrous Item: חפץ פלאי
+  Weapon: נשק
+  Ring: טבעת
+  Potion: שיקוי
+  Wand: שרביט
+  Staff: מטה
+  Rod: מוט
+  Scroll: מגילה
+  Shield: מגן
+  Any: כל סוג
+  Any Sword: כל חרב
+  Any Axe: כל גרזן
+  Any Axe or Sword: כל גרזן או חרב
+  Any Ammunition: כל תחמושת
+  Priceless: לא יסולא בפז
+  Any Lineage: כל שושלת
+  Demon: שד
+  Devil: שטן
+  Animal: בעל חיים
+  Outsider: זר מעולם אחר
+  Lycanthrope: ליקנתרופ
+  Shapechanger: משנה צורה
+  Angel: מלאך
+  swarm of tiny aberrations: נחיל של שיקוצים קטנטנים
+  Pantheon: פנתאון
+  Encounter Gameplay: משחק בהיתקלויות
+  Elements of a Stat Block: חלקי בלוק הנתונים
+  Skills: מיומנויות
+  Life and Death: חיים ומוות
+  Spellcasting: הטלת לחשים
+  Equipment: ציוד
+  Adventuring: הרפתקנות
+  Playing the Game: איך משחקים
+  Character Creation: יצירת דמות
+  Elements of a Spell: חלקי הלחש
+  Between Adventures: בין הרפתקאות
+  Attitude: יחס
+  Planes of Existence: מישורי הקיום
+  Dread: אימה
+  Environmental Hazards: סכנות סביבה
+  Legendary Creatures: יצורים אגדיים
+  Magic Items: פריטים קסומים
+  Leveling Up: עלייה בדרגה
+
+sheetRules:
+  increasesLabel: שיפורים
+  listDescriptions:
+    cantrips: לחשונים ידועים. רק ממקור הקסם של המקצוע, עד המספר שבטבלת המקצוע.
+    spells: 'לחשים מהמעגל הראשון ומעלה, ידועים או מוכנים: ממקור הקסם של המקצוע, ולא גבוהים מתא הלחשים הגבוה ביותר. את המספר בודקים מול המקצוע.'
+    rituals: טקסים ידועים. הם אינם צורכים תא לחשים ואינם נספרים בלחשים.
+    grantedSpells: לחשים שיכולת או כשרון מעניקים מחוץ למקור הקסם של המקצוע. הם אינם נספרים ברשימות האחרות.
+    classOptions: הקריאות, המטא-קסם, התכסיסים, אפקטי השדרוג או כלי המכשפה שנלמדו, עד המספר שבטבלת המקצוע.
+    improvements: מה נבחר בכל פעם שהמקצוע העניק את היכולת ״שיפור״.
+    grantedTalents: כשרונות משיפורים, מהשושלת או משליט המבוך. לכשרון של הרקע יש שדה משלו.
+  messages:
+    that is not a cantrip.: זה אינו לחשון.
+    not from your class's source of magic.: אינו ממקור הקסם של המקצוע.
+    cantrips go in the cantrips list.: לחשונים נכנסים לרשימת הלחשונים.
+    rituals have their own list.: לטקסים יש רשימה משלהם.
+    above the highest circle you can cast.: גבוה מהמעגל הגבוה ביותר שאפשר להטיל.
+    that spell is not a ritual.: הלחש הזה אינו טקס.
+    that belongs to another class.: זה שייך למקצוע אחר.
+    you are not high enough level for it.: הדרגה שלך אינה גבוהה מספיק בשביל זה.
+    that subclass belongs to another class.: תת-המקצוע הזה שייך למקצוע אחר.
+    your background does not offer that talent.: הרקע אינו מציע את הכשרון הזה.
+  derived: { proficiencyBonus: תוסף שליטה, initiative: יוזמה, attacks: התקפות, critFrom: פגיעה קריטית מ־ }
+  lists:
+    cantrips: לחשונים
+    spells: לחשים
+    rituals: טקסים
+    grantedSpells: לחשים מוענקים
+    classOptions: אפשרויות מקצוע
+    improvements: שיפורים
+    grantedTalents: כשרונות
+  skills:
+    acrobatics: אקרובטיקה
+    animal-handling: טיפול בחיות
+    arcana: מאגיה
+    athletics: אתלטיקה
+    deception: הונאה
+    history: היסטוריה
+    insight: תובנה
+    intimidation: הפחדה
+    investigation: חקירה
+    medicine: רפואה
+    nature: טבע
+    perception: הבחנה
+    performance: הופעה
+    persuasion: שכנוע
+    religion: דת
+    sleight-of-hand: זריזות ידיים
+    stealth: התגנבות
+    survival: השרדות
+  passives: { passivePerception: הבחנה קבועה, passiveInsight: תובנה קבועה, passiveInvestigation: חקירה קבועה }
+  slotPools: { slots: תאי לחשים }
+  ranks: { proficient: מיומן, expert: מומחה }
+  skillsLabel: מיומנויות
+  inventoryLabel: ציוד
+  multiclassLabel: מקצועות נוספים

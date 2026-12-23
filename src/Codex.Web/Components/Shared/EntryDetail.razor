@@ -1,5 +1,6 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Rules.Systems
 @using Codex.Web.Services
 @inject IContentRegistry Registry
 @inject ISystemCatalog Catalog
@@ -80,6 +81,12 @@
         @if (!string.IsNullOrWhiteSpace(Item.Entry.Description))
         {
             <div class="rules-text">@((MarkupString)SecretRender.Html(Item.Entry.Description, TextFormatting.ToHtml, DmLabels))</div>
+        }
+
+        @foreach (var (label, text) in LongTexts)
+        {
+            <h3 class="h6 mt-3">@label</h3>
+            <div class="rules-text">@((MarkupString)SecretRender.Html(text, TextFormatting.ToHtml, DmLabels))</div>
         }
 
         @* A campaign condition (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 7.2): what it does and how it ends, in words, from the entry itself, so a condition the table left out still reads. The
@@ -289,12 +296,43 @@
                     IEnumerable<object> list => string.Join(", ", list.Select(o => Shown(fieldDef, o?.ToString()))),
                     _ => Shown(fieldDef, value.ToString())
                 };
-                if (text.Length == 0 || text.Length > 160) continue;
+                if (text.Length == 0 || text.Length > LongestPair || IsLong(fieldDef, text)) continue;
                 pairs.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), text));
             }
 
             return pairs;
         }
+    }
+
+    // A longer text is a section of its own (LongTexts), not a line of the list.
+    private const int LongestPair = 160;
+
+    /// <summary>The type's own texts that are too long for the list above: what sets a hazard off, what it does. One the description already says is left out.</summary>
+    private IEnumerable<(string Label, string Text)> LongTexts =>
+        from f in Type?.Fields ?? []
+        where !IsConditionKey(f.Key) && f.Key is not ("flavor" or "imagePrompt")
+        let text = Item.Entry.Properties.GetValueOrDefault(f.Key) as string
+        where IsLong(f, text) && Item.Entry.Description?.Contains(text, StringComparison.Ordinal) != true
+        select (f.Label, text);
+
+    // A formatted text is one too, whatever its length: a line of the list shows its Markdown as it is written.
+    private static bool IsLong(FieldDefinition? field, string? text) =>
+        (text?.Length > LongestPair && field?.Type is FieldType.Text or FieldType.LongText) || (field?.Type == FieldType.LongText && text?.Contains('*') == true);
+
+    // A hazard's ways, damage and conditions say more than a name: the check and its DC, the dice, how long it lasts. By field, one row for each; null for any other list.
+    private List<Dictionary<string, object>>? HazardRows(string key)
+    {
+        if (Type?.Hazard is not { } hazard || Catalog.GetDefinition(Item.Entry.SystemId)?.Localize(L.Culture.Name) is not { } system) return null;
+        var entry = Item.Entry.Properties;
+        var notice = HazardNumbers.NoticeRoutes(entry, hazard);
+        IEnumerable<(string Name, string Text)> Routes(IEnumerable<HazardRoute> routes) => routes.Select(r => (r.Shown, HazardWords.Route(r, notice, system, L, t => t)));
+        IEnumerable<(string Name, string Text)>? rows = key == hazard.Notice?.Routes ? Routes(notice)
+            : key == hazard.Disable?.Routes ? Routes(HazardNumbers.DisableRoutes(entry, hazard))
+            : key == hazard.Methods ? Routes(HazardNumbers.Methods(entry, hazard))
+            : key == hazard.Effect?.Damage ? HazardNumbers.Damage(entry, hazard).Select(d => (HazardWords.Damage(d, L, t => t), string.Empty))
+            : key == hazard.Effect?.Conditions ? HazardNumbers.Conditions(entry, hazard).Select(c => (HazardWords.Condition(c, system, t => t), string.Empty))
+            : null;
+        return rows?.Select(r => new Dictionary<string, object> { ["name"] = r.Name, ["description"] = r.Text }).ToList();
     }
 
     private List<(string Label, List<Dictionary<string, object>> Rows)> CollectionProperties
@@ -306,6 +344,12 @@
             {
                 if (!IsRows(value) || IsConditionKey(key)) continue;
                 var fieldDef = Type?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
+                if (HazardRows(key) is { } hazardRows)
+                {
+                    result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), hazardRows));
+                    continue;
+                }
+
                 var rows = ((IEnumerable<object>)value).OfType<IDictionary<string, object>>().Select(r => new Dictionary<string, object>(r)).ToList();
                 // Rows already rendered inside the description (the importer writes both) are skipped
                 // when every row name appears in the text, to avoid showing a stat block twice.

@@ -599,3 +599,66 @@ magic-item:
   # The two that always help. The others help only in a case, or change a weapon or armor that the sheet does not know.
   cloak-of-protection: { armorClassBonus: 1 }
   ring-of-protection: { armorClassBonus: 1 }
+hazard:
+  # The checks and the save a table rolls. Damage that no save changes stays in the text: the table would drop it when the save is made.
+  mummy-rot: { saveAttribute: Constitution, saveDc: 13 }
+  cackle-fever: { saveAttribute: Constitution, saveDc: 10 }
+  sewer-plague: { saveAttribute: Constitution, saveDc: 11 }
+  sight-rot: { saveAttribute: Constitution, saveDc: 15 }
+  extreme-cold: { saveAttribute: Constitution, saveDc: 10 }
+  extreme-heat: { saveAttribute: Constitution, saveDc: 10 }
+  freezing-waters: { saveAttribute: Constitution, saveDc: 10 }
+  gale-winds:
+    saveAttribute: Strength
+    saveDc: 11
+    conditions: [{ name: Prone }]
+  briar-growth:
+    saveAttribute: Dexterity
+    saveDc: 13
+    conditions: [{ name: Restrained, lasts: until freed }]
+    armorClass: 13
+    hitPoints: 20
+    immunities: [poison, psychic]
+  quicksand:
+    detect:
+      - { id: nature, name: Recognize the quicksand, check: Nature, dc: 13 }
+      - { id: survival, name: Recognize the quicksand, check: Survival, dc: 13 }
+    conditions: [{ name: Restrained, lasts: until freed }]
+  collapsing-roof:
+    detect: [{ id: trap, name: Notice the trap, check: Perception, dc: 10 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure], text: "Without thieves’ tools: disadvantage, with any edged weapon or edged tool." }]
+    saveAttribute: Dexterity
+    saveDc: 15
+    onSave: half
+    damage: [{ dice: 4d10, type: bludgeoning }]
+  falling-net:
+    detect: [{ id: trap, name: Notice the trap, check: Perception, dc: 10 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure], text: "Without thieves’ tools: disadvantage, with any edged weapon or edged tool." }]
+    saveAttribute: Strength
+    saveDc: 10
+    conditions: [{ name: Prone }]
+    area: 10 feet by 10 feet
+    armorClass: 10
+    hitPoints: 20
+    immunities: [poison, psychic]
+  gravity-well:
+    detect:
+      - { id: rune, name: Notice the rune, check: Perception, dc: 13 }
+      - { id: nature, name: Discern the trap’s nature, check: Arcana, dc: 15, after: rune }
+    disarm:
+      - { id: dispel, name: Dispel the rune, needs: Dispel magic (DC 13) }
+      - { id: damage, name: Damage the rune, needs: Damage to the rune }
+    saveAttribute: Dexterity
+    saveDc: 15
+    area: 30 feet around the rune
+  pit-trap:
+    detect:
+      - { id: cover, name: Notice the cover, check: Perception, dc: 15 }
+      - { id: pit, name: Recognize the cover of a pit, check: Investigation, dc: 15, after: cover }
+    disarm: [{ id: fill, name: Fill in the pit or shore up its cover, needs: 10 minutes of work and the appropriate materials }]
+  poison-needle:
+    detect: [{ id: trap, name: Recognize the trapped lock, check: Investigation, dc: 20 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure] }]
+    saveAttribute: Constitution
+    saveDc: 15
+    conditions: [{ name: Poisoned, lasts: 1 hour }]

@@ -1,0 +1,11 @@
+id: cackle-fever
+type: hazard
+name: Cackle Fever
+description: Victims in the grips of this disease succumb to random fits of manic laughter, giving the disease its common name and its morbid nickname, “the shrieks.”
+properties:
+  kind: Disease
+  trigger: When a Humanoid starts its turn within 10 feet of an infected creature, it must succeed on a DC 10 CON save or become infected. Once a Humanoid succeeds on this save, it is immune to infection from that creature for 24 hours.
+  effect: Fever, disorientation, and mild giggles manifest 1d4 hours after infection. In addition, the infected creature gains one level of exhaustion that can’t be removed until the disease is cured. Any event that causes stress—including entering combat, taking damage, experiencing fear, or having a nightmare—forces the creature to make a DC 13 CON save. On a failure, the creature takes 5 (1d10) psychic damage and becomes incapacitated with a fit of laughter for 1 minute. The creature can repeat the save at the end of each of its turns, ending the fit and the incapacitated condition on a success.
+  resolution: At the end of each long rest, an infected creature can make a DC 13 CON save. On a success, the DC for this save and for the save to avoid a fit of laughter is reduced by 1d6. When the save DC drops to 0, the disease is cured. A creature that fails three of these saves gains a random form of indefinite dread.
+  saveAttribute: Constitution
+  saveDc: 10

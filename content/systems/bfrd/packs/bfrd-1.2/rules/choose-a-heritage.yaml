@@ -1,0 +1,6 @@
+id: choose-a-heritage
+type: rule
+name: Choose a Heritage
+description: Choose your character’s heritage from the options in the **Heritage** section.
+properties:
+  category: Character Creation

@@ -1,0 +1,10 @@
+id: improvised-weapons
+type: rule
+name: Improvised Weapons
+description: >-
+  When in doubt about how much damage an object should deal, find a weapon on the **Weapons** table most like the object and use its damage die. For example, a table leg is a lot like a club. At the GM’s discretion, a character proficient with a weapon can use a similar object as if it were that weapon and add their PB as normal.
+
+
+  If a character uses a ranged weapon to make a melee attack or throws a melee weapon that doesn’t have the Thrown property, those are improvised weapons, and typically deal 1d4 damage of an appropriate damage type. An improvised thrown weapon typically has range of 20 feet and a long range of 60 feet.
+properties:
+  category: Equipment

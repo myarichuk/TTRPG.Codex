@@ -1,0 +1,35 @@
+id: spellcasting-services
+type: rule
+name: Spellcasting Services
+description: >-
+  The **Spellcasting Services** table provides a rough pricing guide for spellcasting services, but the GM has final say on pricing and availability.
+
+
+  **Spellcasting Services**
+
+
+  | Spell Circle | Price |
+
+  |---|---|
+
+  | Cantrip | 10 gp + material components cost |
+
+  | 1st | 50 gp + material components cost |
+
+  | 2nd | 100 gp + material components cost |
+
+  | 3rd | 200 gp + material components cost |
+
+  | 4th | 350 gp + material components cost |
+
+  | 5th | 650 gp + material components cost |
+
+  | 6th | 1,500 gp + material components cost |
+
+  | 7th | Priceless |
+
+  | 8th | Priceless |
+
+  | 9th | Priceless |
+properties:
+  category: Equipment

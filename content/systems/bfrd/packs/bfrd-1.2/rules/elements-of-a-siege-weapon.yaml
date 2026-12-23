@@ -1,0 +1,40 @@
+id: elements-of-a-siege-weapon
+type: rule
+name: Elements of a Siege Weapon
+description: >-
+  Each siege weapon has the following characteristics.
+
+
+  **Size and Type**
+
+
+  Every siege weapon has a listed size just like creatures do. Every siege weapon is an object.
+
+
+  **Armor Class and Damage Threshold**
+
+
+  Each siege weapon has an AC that determines how difficult it is to hit. In addition, siege weapons have a damage threshold that represents the damage amount that must be met before the siege weapon loses hit points. If the siege weapon is hit by a single instance of damage that fails to meet its damage threshold, it instead takes no damage. A siege weapon’s damage threshold appears in parenthesis next to its AC.
+
+
+  **Hit Points**
+
+
+  This works like creature hit points, though a siege weapon is destroyed when it drops to 0 HP. A damaged siege weapon can be repaired in the same way a vehicle can. A siege weapon reduced to 0 HP is beyond repair.
+
+
+  **Vulnerabilities, Resistances, and Immunities**
+
+
+  Like creatures, siege weapons can be vulnerable, resistant, and immune to certain damage types or conditions. Like most items, siege weapons are immune to poison and psychic damage and to the following conditions: blinded, charmed, deafened, exhaustion, frightened, incapacitated, paralyzed, petrified, poisoned, prone, stunned, and unconscious. Instead of writing all those immunities in each stat block, a siege weapon that fits this standard has Siege Weapon Resilience in the Immune line of its stat block.
+
+
+  **Special Features**
+
+
+  Siege weapons don’t have actions, but they can be used to create unique effects or to make special attacks. Most siege weapons require at least two actions to use such special features, and armies employing siege weapons tend to have full crews operating them to ensure the siege weapon never ceases firing. The siege weapon’s statistics detail if the siege weapon can’t be used more than once each round.
+
+
+  **Siege Weapon Damage.** If a siege weapon deals damage, that damage is doubled against objects and structures.
+properties:
+  category: Siege Weapons

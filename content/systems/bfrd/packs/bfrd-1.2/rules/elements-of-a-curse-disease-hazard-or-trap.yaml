@@ -1,0 +1,16 @@
+id: elements-of-a-curse-disease-hazard-or-trap
+type: rule
+name: Elements of a Curse, Disease, Hazard, or Trap
+description: >-
+  Along with basic information about its nature, each curse, disease, hazard, and trap description includes a trigger, the effects once triggered, and the resolution necessary to remove, prevent, mitigate, or otherwise end the effects:
+
+
+  - **Trigger:** This describes the condition that must happen to activate the curse, disease, hazard, or trap’s effects.
+
+
+  - **Effects:** This describes what happens after the trigger condition is met. It includes ability checks, saves, and other details required to help the GM determine what happens to targets.
+
+
+  - **Resolution:** This describes how a trigger can be avoided (if possible) and ways to stop any ongoing effects.
+properties:
+  category: Environmental Hazards

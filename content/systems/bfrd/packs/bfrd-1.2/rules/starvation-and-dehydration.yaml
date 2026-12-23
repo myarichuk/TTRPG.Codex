@@ -1,0 +1,28 @@
+id: starvation-and-dehydration
+type: rule
+name: Starvation and Dehydration
+description: >-
+  Characters who don’t eat or drink suffer the effects of exhaustion. Exhaustion caused by lack of food or water can’t be removed until the character eats and drinks the full required amount.
+
+
+  **Food**
+
+
+  A typical character needs to eat one pound of food per day. You can make food last longer by eating half rations. Eating half rations in a day counts as half a day without food.
+
+
+  A character can go without food for a number of days equal to 3 + CON modifier (minimum 1). Beyond that, a character automatically suffers one level of exhaustion at the end of each day they haven’t eaten.
+
+
+  One normal day of eating resets the count of days without food to zero.
+
+
+  **Water**
+
+
+  A character needs one gallon of water per day or two gallons per day if the weather is hot. A character who drinks only half that much water must succeed on a DC 15 CON save or suffer one level of exhaustion at the end of the day. A character who drinks even less water automatically suffers one level of exhaustion at the end of the day.
+
+
+  If the character already has at least one level of exhaustion, the character suffers two levels each day with little or no water.
+properties:
+  category: Life and Death

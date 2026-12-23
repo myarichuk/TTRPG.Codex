@@ -1,0 +1,10 @@
+id: hit-dice
+type: rule
+name: Hit Dice
+description: >-
+  Every PC has a number of hit dice equal to their character level. **Hit dice** are a measure of a character’s personal fortitude and allow you to heal yourself without magical assistance during a short rest.
+
+
+  The size of your hit dice depends on your class levels. Wizards have a d6, while barbarians have a d12.
+properties:
+  category: Life and Death

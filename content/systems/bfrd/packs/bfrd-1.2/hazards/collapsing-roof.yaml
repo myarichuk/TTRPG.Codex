@@ -1,0 +1,29 @@
+id: collapsing-roof
+type: hazard
+name: Collapsing Roof
+description: This trap uses a trip wire to collapse supports that are holding up an unstable section of ceiling, which is often intentionally made unstable for this purpose. This trap can also be used to represent a collection of boulders or rocks suspended above an area.
+properties:
+  kind: Trap (Mechanical)
+  trigger: When a creature moves through the trap’s area or otherwise hits the trip wire, it activates the trap. A creature can notice the trap with a successful DC 10 WIS (Perception) check.
+  effect: Each creature in the trap’s area must make a DC 15 DEX save, taking 22 (4d10) bludgeoning damage on a failure, or half as much damage on a success. Once triggered, the ground in the trap’s area is covered in rubble and is difficult terrain.
+  resolution: A ceiling or roof can typically collapse only once, permanently ending the trap once triggered. The trap can be disarmed with a successful DC 15 DEX (Thieves’ Tools) check. A creature without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool. If a creature fails a check to disarm the trap, it triggers.
+  detect:
+  - id: trap
+    name: Notice the trap
+    check: Perception
+    dc: 10
+  disarm:
+  - id: disarm
+    name: Disarm the trap
+    check: Dexterity
+    dc: 15
+    needs: Thieves’ tools
+    triggersOn:
+    - failure
+    text: 'Without thieves’ tools: disadvantage, with any edged weapon or edged tool.'
+  saveAttribute: Dexterity
+  saveDc: 15
+  onSave: half
+  damage:
+  - dice: 4d10
+    type: bludgeoning

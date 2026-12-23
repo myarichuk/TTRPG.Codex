@@ -1,0 +1,10 @@
+id: acrobatics
+type: rule
+name: Acrobatics
+description: >-
+  **Associated Ability: DEX**
+
+
+  Your DEX (Acrobatics) check covers your attempt to stay on your feet in a tricky situation, such as running across a sheet of ice, balancing on a tightrope, or staying upright on a rocking ship’s deck. The GM might also call for a DEX (Acrobatics) check to see if you can perform acrobatic stunts, including dives, rolls, somersaults, and flips.
+properties:
+  category: Skills

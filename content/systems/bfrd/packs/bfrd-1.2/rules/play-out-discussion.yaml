@@ -1,0 +1,13 @@
+id: play-out-discussion
+type: rule
+name: Play Out Discussion
+description: >-
+  Once you set the attitude, play out the conversation (or a portion of it) using standard roleplaying.
+
+
+  **Shifting Attitude.** A creature can shift its starting attitude during a conversation due to excellent roleplaying or as the result of successful ability checks. An NPC shouldn’t shift more than one step in attitude over the course of a single interaction.
+
+
+  **Using Insight.** If a PC expresses a desire to intuit more about a creature, consider offering a WIS (Insight) check to glean more information about them. Clues about an NPC’s desires, mood, and behavior are valuable tools for persuasive conversation.
+properties:
+  category: Attitude

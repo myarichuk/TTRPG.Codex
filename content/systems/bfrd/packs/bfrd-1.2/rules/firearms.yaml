@@ -1,0 +1,46 @@
+id: firearms
+type: rule
+name: Firearms
+description: >-
+  Presented here are rules for incorporating gunpowder and firearms into your game.
+
+
+  **Loading a Firearm**. Early firearms use a paper “cartridge,” a paper cylinder packed with an iron or lead ball, gunpowder, and a primer. To load a firearm, the wielder opens the paper cartridge, pours the gunpowder into the end of the barrel, followed by the ball and the paper. A rod is used to ram the ball and paper down the barrel. Hit or miss, ammunition from a firearm is destroyed once expended.
+
+
+  **Obvious Weapons.** When a character makes a ranged attack with a firearm, the firearm releases a thunderous boom audible out to the weapon’s maximum range. In addition, firearms release a small puff of smoke when fired.
+
+
+  **Proficiency.** A “firearm” is any ranged weapon with the Gunpowder weapon property. Firearms are designated as simple or martial ranged weapons similar to crossbows and other ranged weapons. A PC with simple or martial weapon proficiency also has proficiency with simple or martial firearms, respectively. The **Firearm Weapons** table lists the cost, damage dice and type, weight, weapon options, and special properties for firearm weapons. The table is also split by the proficiencies required (simple or martial) to wield the various firearms most effectively.
+
+
+  **Weapon Options**
+
+
+  This section offers an additional weapon option compatible with certain firearms.
+
+
+  **Harmless Fusillade**
+
+
+  When you make an attack with this weapon, you can harmlessly discharge the weapon instead of dealing damage while aiming at a creature within the weapon’s normal range. On a successful hit, the target must succeed on a CON save or have disadvantage on the next concentration check it makes before the start of your next turn.
+
+
+  **Weapon Properties**
+
+
+  The following section includes a new weapon property unique to the firearm weapons described in this book.
+
+
+  **Gunpowder.** If you roll the highest possible number on an individual damage die (such as a 6 on a d6 or a 12 on a d12) when you attack with this weapon, you can roll that die again and add the result to the total. For example, if your 2d4 roll resulted in a 3 and 4, you can reroll the 4, adding the result to the current total of 7. When a damage die results in the highest possible number on the die, it is called a “burst.”
+
+
+  If you roll the highest possible number again, you can roll the damage die again and add the result to the total, further increasing the weapon’s damage. Any of the damage dice for this weapon, including extra dice such as from a critical hit or sneak attack, can burst and result in a reroll. For each attack you make with this weapon, you can reroll only a number of burst dice equal to your proficiency bonus, regardless of how many damage dice result in the highest possible number.
+
+
+  If a single attack with a weapon or item with this property hits multiple targets, the damage is treated as one attack or effect for the purposes of determining how many times the damage can experience a burst, regardless of how many targets take the damage.
+
+
+  **Magazine.** Weapons with this property can be loaded with multiple pieces of ammunition, allowing a character to fire the weapon without having to reload between shots—as long as at least one piece of unspent ammunition is in the magazine. Weapons with this property have a number listed next to this property specifying the maximum pieces of ammunition the magazine can hold. For example, a property listed as “Magazine (8)” indicates that weapon’s magazine can hold up to eight pieces of ammunition at one time.
+properties:
+  category: Firearms

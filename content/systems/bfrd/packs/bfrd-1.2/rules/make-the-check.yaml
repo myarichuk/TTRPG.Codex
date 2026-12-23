@@ -1,0 +1,52 @@
+id: make-the-check
+type: rule
+name: Make the Check
+description: >-
+  Once the conversation ends or comes to a point where the PCs have laid out their goals, it’s time for a check. Simple conversations might require only one check to summarize the entire discussion. More complex conversations with multiple goals might have several associated checks.
+
+
+  The most relevant checks are likely to be CHA (Deception, Intimidation, or Persuasion). Choose one that matches the nature of the conversation. Consider giving advantage for excellent roleplaying, well-presented logic, or clever use of information. Similarly, consider giving disadvantage if goals or logic are unclear or contradictory. The DC for these conversational checks is determined by the attitude of the NPC being persuaded, as shown on the NPC Reactions tables.
+
+
+  **NPC Reactions (Friendly)**
+
+
+  | DC | Friendly Reactions |
+
+  |---|---|
+
+  | 0 | The NPC does as asked, as long as no risk or sacrifice is involved. |
+
+  | 10 | The NPC does as asked, accepting minor risk or sacrifice. |
+
+  | 20 | The NPC does as asked, accepting major risk or sacrifice. |
+
+
+  **NPC Reactions (Neutral)**
+
+
+  | DC | Neutral Reactions |
+
+  |---|---|
+
+  | 0 | The NPC does no harm and offers no help. |
+
+  | 10 | The NPC does as asked, as long as no risk or sacrifice is involved. |
+
+  | 20 | The NPC does as asked, accepting minor risk or sacrifice. |
+
+
+  **NPC Reactions (Hostile)**
+
+
+  | DC | Hostile Reactions |
+
+  |---|---|
+
+  | 0 | The NPC offers no help and might take minor risk or sacrifice to do harm. |
+
+  | 10 | The NPC does no harm and offers no help. |
+
+  | 20 | The NPC does as asked, as long as no risk or sacrifice is involved. |
+properties:
+  category: Attitude

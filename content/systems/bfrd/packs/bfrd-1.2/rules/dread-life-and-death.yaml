@@ -1,0 +1,6 @@
+id: dread-life-and-death
+type: rule
+name: Dread (Life and Death)
+description: When PCs witness terrors beyond mortal comprehension, they might be inflicted with dread. Dread goes beyond standard fear. It is severe psychological harm that can scar a creature for minutes or indefinitely until magical intervention is used.
+properties:
+  category: Life and Death

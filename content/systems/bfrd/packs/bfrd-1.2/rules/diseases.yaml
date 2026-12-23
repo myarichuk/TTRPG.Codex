@@ -1,0 +1,6 @@
+id: diseases
+type: rule
+name: Diseases
+description: Diseases are physical afflictions that can be contracted from some monsters, hazards, or exposure to necromantic magic. A disease typically ravages its victim over multiple days, causing more damage the longer it is left untreated. While common diseases might be cured with a WIS (Medicine) check, spells like *restoration* and similar magic are often required to cure more potent diseases.
+properties:
+  category: Life and Death

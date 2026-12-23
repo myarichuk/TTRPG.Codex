@@ -1,0 +1,6 @@
+id: curses
+type: rule
+name: Curses
+description: Curses are supernatural afflictions that magically hamper or alter their victims. Objects, creatures, and even areas can be the target of a curse. Most curses can be ended through use of a *remove curse* spell, *greater restoration* spell, or similar magic. Some curses, like those that come with cursed magic items, are only temporarily suppressed by spells like *remove curse*. The most powerful curses can be broken only by performing specific actions or triggering narrative effects specific to the curse.
+properties:
+  category: Life and Death

@@ -1,0 +1,29 @@
+id: gravity-well
+type: hazard
+name: Gravity Well
+description: This trap repeatedly reverses gravity to pulp creatures caught in its area.
+properties:
+  kind: Trap (Complex Magic)
+  trigger: When a creature moves to a space within 5 feet of a magical rune painted in the center of the trap’s area. A creature can notice the rune with a successful DC 13 WIS (Perception), and a creature aware of the rune can discern the trap’s nature with a successful DC 15 INT (Arcana) check. A spell or other effect that can sense the presence of magic, such as the *detect magic* spell, reveals an aura of transmutation magic in the trap’s area.
+  effect: Each creature and item that isn’t being worn or carried within 30 feet of the rune falls upward, stopping at the ceiling or 50 feet, whichever occurs first. A creature can make a DC 15 DEX save to grab onto a fixed object it can reach, thus avoiding the fall. If some solid object, such as a ceiling, is encountered in this fall, falling items and creatures strike it just as they would during a normal downward fall, taking falling damage as normal. If an item or creature reaches the top of the area without striking anything, it remains there, oscillating slightly until the gravity changes again. On initiative count 20 (losing initiative ties) of the next round, the gravity reverses, and each creature within 30 feet of the rune falls downward, taking falling damage if it strikes an object, as normal. The gravity continues to reverse, sending creatures falling up or down, on initiative count 20 (losing initiative ties) each round for 1 minute.
+  resolution: After 1 minute, the trap stops reversing gravity, returning gravity in the area to normal and ending the effects of the trap until triggered again. The trap can be destroyed, immediately ending its effects, by damaging the rune. Alternatively, a successful *dispel magic* spell (DC 13) cast on the rune destroys the trap.
+  detect:
+  - id: rune
+    name: Notice the rune
+    check: Perception
+    dc: 13
+  - id: nature
+    name: Discern the trap’s nature
+    check: Arcana
+    dc: 15
+    after: rune
+  disarm:
+  - id: dispel
+    name: Dispel the rune
+    needs: Dispel magic (DC 13)
+  - id: damage
+    name: Damage the rune
+    needs: Damage to the rune
+  saveAttribute: Dexterity
+  saveDc: 15
+  area: 30 feet around the rune

@@ -1,0 +1,6 @@
+id: siege-weapons
+type: rule
+name: Siege Weapons
+description: Siege weapons are a unique type of object that functions similarly to a standard weapon.
+properties:
+  category: Siege Weapons

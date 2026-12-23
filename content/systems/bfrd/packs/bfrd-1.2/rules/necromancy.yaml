@@ -1,0 +1,6 @@
+id: necromancy
+type: rule
+name: Necromancy
+description: Necromancy spells manipulate the forces of life and death, allowing a user to heal, harm, or even raise creatures from the dead. Such spells might cause a missing limb to regrow or cause living flesh to instantly rot.
+properties:
+  category: Spellcasting

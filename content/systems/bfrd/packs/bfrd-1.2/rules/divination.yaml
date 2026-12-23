@@ -1,0 +1,6 @@
+id: divination
+type: rule
+name: Divination
+description: Divination spells collect information, allowing a user to glean locations, outcomes, or sensory feedback beyond the limitations of standard perception. Such spells might look like sensing the location of a hidden entrance or predicting the outcome of future events.
+properties:
+  category: Spellcasting

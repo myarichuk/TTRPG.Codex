@@ -1,0 +1,6 @@
+id: legendary-actions
+type: rule
+name: Legendary Actions
+description: A legendary creature can take a certain number of special actions—called legendary actions—outside its turn. Only one legendary action option can be used at a time and only at the end of another creature’s turn. A creature regains its spent legendary actions at the start of its turn. It doesn’t have to use them, and it can’t use them while incapacitated or otherwise unable to take actions. If surprised, it can’t use them until after its first turn in the combat.
+properties:
+  category: Legendary Creatures

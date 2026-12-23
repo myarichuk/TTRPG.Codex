@@ -1,0 +1,11 @@
+id: extreme-heat
+type: hazard
+name: Extreme Heat
+description: Exposure to temperatures above 100 degrees Fahrenheit threatens creatures not adapted to the heat. The hazard is generally continual.
+properties:
+  kind: Hazard
+  trigger: This hazard begins when a creature is exposed to extreme heat for at least 1 hour. A creature avoids exposure if it is resistant or immune to fire damage, if it has natural adaptation to hot climates, or if it has access to twice its daily amount of required drinking water.
+  effect: After the first hour, an exposed creature must succeed on a DC 10 CON save or gain one level of exhaustion. The creature must repeat this save at the end of each hour of continued exposure, increasing the DC by 1 for each hour of exposure beyond the first (DC 11 at 2 hours, DC 12 at 3 hours, etc.). Creatures have disadvantage on these saves if they are vulnerable to fire damage, wearing metal armor or Heavy armor, or wearing clothing not designed for hot climates.
+  resolution: If an exposed creature is removed from the affected area or otherwise avoids exposure for at least 1 hour, the CON save made against this hazard resets to DC 10. Otherwise, this hazard ends once a creature leaves the affected area or environmental conditions significantly change.
+  saveAttribute: Constitution
+  saveDc: 10

@@ -608,7 +608,7 @@ else
     private static bool Is(LayoutWidget widget, string name) => string.Equals(widget.Widget, name, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The host's own word for a section it knows (srd5e's tabs), the system's label, or the section's name.</summary>
-    private string SectionLabel(LayoutSection section) => section.Label ?? section.Section.ToLowerInvariant() switch
+    private string SectionLabel(LayoutSection section) => section.Label is { } label ? system?.DisplayValue(label) ?? label : section.Section.ToLowerInvariant() switch
     {
         "attributes" => L["Actor.Sheet.Attributes"],
         "picks" => L["Actor.Sheet.Picks"],

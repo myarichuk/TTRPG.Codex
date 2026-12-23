@@ -1,0 +1,73 @@
+id: movement-in-combat
+type: rule
+name: Movement in Combat
+description: >-
+  On your turn, you can move a distance up to your speed. You can use as much or as little of your speed as you like on your turn.
+
+
+  Your movement can include jumping, climbing, and swimming. These different modes of movement can be combined with walking, or they can be your entire move. However you move, deduct the distance of each part of your move from your speed until it is used up or until you are done moving.
+
+
+  **Breaking Up Your Move**
+
+
+  You can break up your movement on your turn, using some speed before and then the remainder after your action. For example, if you have a speed of 30 feet, you can move 10 feet, take your action, and then move 20 feet.
+
+
+  **Moving Between Attacks**
+
+
+  If your action includes more than one weapon attack, you can break up your movement by moving between attacks. For example, a fighter who can make two attacks with the Multiattack feature and has a speed of 30 feet could move 10 feet, make an attack, move 20 feet, and then attack a different target.
+
+
+  **Using Different Speeds**
+
+
+  If you have more than one speed, such as a walking speed and a flying speed, you can switch between them during your move. Whenever you switch, subtract the distance you’ve already moved from the new speed. The result determines how much farther you can move. If the result is 0 or less, you can’t use the new speed during the current move.
+
+
+  For example, if you have a speed of 30 and a flying speed of 60 because a wizard cast the *fly* spell on you, you could fly 20 feet, then walk 10 feet. If you wanted to walk any farther, you’d be done for your move, but you could still leap into the air to fly 30 feet more.
+
+
+  **Difficult Terrain**
+
+
+  Areas of difficult terrain hamper movement. In addition, during combat encounters, any space occupied by another creature (hostile or not), also counts as difficult terrain.
+
+
+  **Falling Prone and Standing Up**
+
+
+  Combatants often get knocked down or throw themselves down. This condition is called prone.
+
+
+  You can choose to **fall prone on your turn freely,** without using any speed. **Standing up** from prone costs half your speed for the turn. For example, if your speed is 30 feet, you must spend 15 feet of movement to stand up. You can’t stand up if you don’t have enough movement left or if your speed is 0.
+
+
+  To move while prone, you must **crawl** or use magic such as teleportation.
+
+
+  **Moving Around Other Creatures**
+
+
+  You can move through a nonhostile creature’s space. You can only move through a hostile creature’s space if the creature is at least two sizes larger or smaller than you. Another creature’s space is difficult terrain for you.
+
+
+  Regardless of attitude, you can’t willingly end your move in another creature’s space.
+
+
+  If you leave a hostile creature’s reach during your move, you provoke an opportunity attack.
+
+
+  **Opportunity Attacks**
+
+
+  In a fight, everyone is constantly watching for a chance to strike an enemy who flees or passes by. Such a strike is called an **opportunity attack**.
+
+
+  A creature (PC or monster) can make an opportunity attack when a hostile creature it can see moves out of its reach. To make the opportunity attack, use your reaction to make one melee attack against the provoking creature. The opportunity attack triggers as the creature leaves your reach, so you resolve your attack before it finishes its movement.
+
+
+  You can avoid provoking an opportunity attack by taking the Disengage action. You also don’t provoke an opportunity attack when you teleport or when movement is forced. For example, you don’t provoke an opportunity attack if an explosion hurls you out of a foe’s reach, you are shoved by a hostile creature, or if gravity causes you to fall past an enemy.
+properties:
+  category: Encounter Gameplay

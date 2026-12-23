@@ -1,0 +1,16 @@
+id: set-starting-attitude
+type: rule
+name: Set Starting Attitude
+description: >-
+  Begin by choosing the starting attitude of the NPC(s) involved in the interaction: friendly, neutral, or hostile:
+
+
+  - **Friendly.** A friendly NPC is willing to actively help PCs and generally wants to see them survive and flourish. Friendly creatures perform simple and reasonable tasks or favors without coercion. Persuading a friendly creature to perform a potentially harmful task or act in a way opposed to its nature requires a successful CHA check.
+
+
+  - **Neutral.** A neutral NPC has no strong feelings toward the PCs (positive or negative) and treats them as is most beneficial or logical for the NPC. Neutral NPCs might be polite, disinterested, standoffish, or any behavior you might extend to strangers or acquaintances in the real world. Persuading a neutral creature to perform basic or low-risk tasks typically requires a successful CHA check. Persuading a neutral NPC to perform a high-risk task is more difficult.
+
+
+  - **Hostile.** A hostile NPC is unwilling to help PCs and generally wants to see them fail. Being hostile doesn’t necessarily mean the NPC wants to attack or threaten the PCs though. For instance, a city watch member might be hostile if they suspect the PCs of committing a crime but don’t (yet) have the evidence to arrest them. Persuading a hostile creature to perform basic or low risk tasks requires a successful difficult CHA check. Convincing a hostile creature to perform a high-risk task is usually impossible. Even persuasion for low-risk tasks might be impossible depending on how hostile you judge the NPC’s feelings to be.
+properties:
+  category: Attitude

@@ -1,0 +1,6 @@
+id: transmutation
+type: rule
+name: Transmutation
+description: Transmutation spells alter the forms of creatures or objects, allowing a user to change or enhance them. Such spells might change lead into gold or transform an enemy into a toad.
+properties:
+  category: Spellcasting

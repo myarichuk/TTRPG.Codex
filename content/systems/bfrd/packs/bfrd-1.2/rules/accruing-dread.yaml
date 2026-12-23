@@ -1,0 +1,6 @@
+id: accruing-dread
+type: rule
+name: Accruing Dread
+description: Various magical effects, diseases, and supernatural hazards can inflict dread on an otherwise stable mind. Resisting a dread-inducing effect usually requires a WIS or CHA save, but specific effects can detail how to avoid or overcome dread effects.
+properties:
+  category: Dread

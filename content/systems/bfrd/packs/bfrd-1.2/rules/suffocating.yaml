@@ -1,0 +1,16 @@
+id: suffocating
+type: rule
+name: Suffocating
+description: >-
+  Most creatures, particularly most PCs, need to breathe air to survive. When a creature can’t breathe, such as while submersed in water, it must hold its breath.
+
+
+  A creature can hold its breath for a number of minutes equal to 1 + its CON modifier (minimum of 30 seconds).
+
+
+  When a creature runs out of breath or is choking, it can survive for a number of rounds equal to its CON modifier (minimum of 1 round). If it is still out of air at the start of its next turn, it drops to 0 HP and begins making death saves. The creature can’t regain hit points or be stabilized until it can breathe again.
+
+
+  For example, a creature with a CON modifier of +2 can hold its breath for 3 minutes. If it starts suffocating, it has 2 rounds to reach air before it drops to 0 HP.
+properties:
+  category: Life and Death

@@ -1,0 +1,6 @@
+id: choose-a-lineage
+type: rule
+name: Choose a Lineage
+description: Choose your character’s lineage from the options in the **Lineage** section.
+properties:
+  category: Character Creation

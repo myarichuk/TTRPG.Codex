@@ -1,0 +1,19 @@
+id: briar-growth
+type: hazard
+name: Briar Growth
+description: Briar growth is brush rife with thorns that impedes movement and scratches those that travel through it.
+properties:
+  kind: Hazard
+  trigger: When a creature enters an area of briar growth, it suffers the effects of the hazard.
+  effect: An area covered in briar growth is difficult terrain. For every 5 feet a creature moves within briar growth, it takes 5 (1d10) piercing damage. A creature that moves more than 5 feet within briar growth must succeed on a DC 13 DEX save or be restrained by the thorns. A creature, including the restrained creature, can take its action to free the restrained creature by succeeding on a DC 13 STR check.
+  resolution: Each 10-foot cube patch of briar growth has 20 hit points and AC 13, and it is vulnerable to slashing damage and immune to poison and psychic damage. If a patch of briar growth takes at least 5 slashing or fire damage, each creature that moves through that patch has advantage on the DEX save. If a patch of briar growth is reduced to 0 hit points, it is destroyed and no longer affects that area. Alternatively, the *speak with plants* spell suppresses the effects of briar growth in an area, provided that area of briar growth is nonmagical.
+  saveAttribute: Dexterity
+  saveDc: 13
+  conditions:
+  - name: Restrained
+    lasts: until freed
+  armorClass: 13
+  hitPoints: 20
+  immunities:
+  - poison
+  - psychic

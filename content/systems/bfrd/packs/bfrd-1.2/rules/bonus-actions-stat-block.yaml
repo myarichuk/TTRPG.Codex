@@ -1,0 +1,6 @@
+id: bonus-actions-stat-block
+type: rule
+name: Bonus Actions (Stat Block)
+description: If a creature can do something special with its bonus action, that information is contained here. If a creature has no special bonus action, this section is absent.
+properties:
+  category: Elements of a Stat Block
