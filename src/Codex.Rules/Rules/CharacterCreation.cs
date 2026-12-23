@@ -28,11 +28,65 @@ public sealed record CreationGap(CreationGapKind Kind, string Label, int Count, 
 /// </summary>
 public static class CharacterCreation
 {
-    /// <summary>The steps for this sheet; empty when its system or kind declares none.</summary>
+    /// <summary>The names of the steps the app adds by itself (<see cref="Derived"/>); it says them, and their hints, in its own words.</summary>
+    public const string AttributesStep = "attributes", SkillsStep = "skills", PicksStep = "picks", InventoryStep = "inventory", StoryStep = "story";
+
+    /// <summary>The steps for this sheet: those its system or kind lists, or else those its rules give (<see cref="Derived"/>). Empty for a sheet no <c>sheetRules</c> apply to and that lists none.</summary>
     public static IReadOnlyList<LayoutSection> StepsFor(SystemDefinition? system, IReadOnlyDictionary<string, object> sheet) =>
         system == null ? Array.Empty<LayoutSection>()
-        : system.SheetKinds.Count > 0 ? SheetLayout.KindOf(system, sheet)?.Creation ?? new List<LayoutSection>()
-        : system.Creation;
+        : Written(system, sheet) is { Count: > 0 } written ? written
+        : SheetRuleEngine.AppliesTo(system, sheet) ? Derived(system)
+        : Array.Empty<LayoutSection>();
+
+    /// <summary>The steps the system or the sheet's kind lists itself; empty when it lists none.</summary>
+    public static IReadOnlyList<LayoutSection> Written(SystemDefinition system, IReadOnlyDictionary<string, object> sheet) =>
+        system.SheetKinds.Count > 0 ? SheetLayout.KindOf(system, sheet)?.Creation ?? new List<LayoutSection>() : system.Creation;
+
+    /// <summary>The steps a system's rules give when it lists none: one for each field that holds one entry (the class first; a field that depends on another, such as the subclass, in the other's step), then the
+    /// attributes, the skills trained at the first level, the lists, the inventory, and the character's story.</summary>
+    private static IReadOnlyList<LayoutSection> Derived(SystemDefinition system)
+    {
+        var rules = system.SheetRules!;
+        var entries = system.ActorFields.Where(f => f is { Type: FieldType.EntityReference, Multiple: false }).ToList();
+        // The field another one waits for: the subclass for the class, and any field whose allowed entries are read from an entry picked in another.
+        string? Host(FieldDefinition field)
+        {
+            var host = field.Key == system.FieldRoles.Subclass ? system.FieldRoles.Class
+                : rules.Constraints.Where(c => c.Field == field.Key).SelectMany(c => c.Where).Select(w => w.EqualsField ?? w.EqualsPropertyOfField?.Field ?? w.ContainsPropertyOfField?.Field).FirstOrDefault(k => k != null);
+            // Only one listed before it (or the class), so that two fields that name each other both keep a step.
+            return host != field.Key && (field.Key == system.FieldRoles.Subclass ? entries : entries.TakeWhile(f => f != field)).Any(f => f.Key == host) ? host : null;
+        }
+
+        var steps = new List<LayoutSection>();
+        var heads = entries.Where(f => Host(f) == null).OrderBy(f => f.Key != system.FieldRoles.Class).ToList();
+        foreach (var head in heads)
+        {
+            var fields = new List<FieldDefinition> { head };
+            for (var i = 0; i < fields.Count; i++) fields.AddRange(entries.Where(f => Host(f) == fields[i].Key));
+            steps.Add(Step(head.Key, system.FindType(head.TargetEntityType ?? "")?.Icon ?? "book-open", fields.Select(f => new LayoutWidget { Widget = "entry", Key = f.Key })
+                .Append(new LayoutWidget { Widget = "choices", Keys = fields.Select(f => f.Key).ToList() }), head.Label, head.Description));
+        }
+
+        if (system.Attributes.Count > 0)
+        {
+            steps.Add(Step(AttributesStep, "zap", [new LayoutWidget { Widget = "attributes", Method = rules.Attributes?.Methods.Contains(SheetRuleEngine.BoostsMethod) == true ? SheetRuleEngine.BoostsMethod : null }]));
+        }
+
+        if (rules.Progression?.Slots.Any(s => s.FirstLevel != null) == true) steps.Add(Step(SkillsStep, "list-checks", [new LayoutWidget { Widget = "skills" }]));
+        // The lists by name, so that the step shows only those this character may pick from.
+        var picks = rules.Lists.Count > 0 ? new[] { new LayoutWidget { Widget = "picks", Keys = rules.Lists.Select(l => l.Key).ToList() } } : [];
+        if (rules.Lists.Count > 0 || rules.Features.Count > 0) steps.Add(Step(PicksStep, "sparkles", picks.Append(new LayoutWidget { Widget = "choices" })));
+        // Rules that only add numbers up have nothing to walk through.
+        if (steps.Count == 0) return steps;
+
+        if (rules.Inventory != null) steps.Add(Step(InventoryStep, "package", [new LayoutWidget { Widget = "inventory" }]));
+        var story = system.ActorFields.Where(f => f is { Type: FieldType.EntityReference, Multiple: true } or { Type: FieldType.Text }).Select(f => f.Key).ToList();
+        steps.Add(Step(StoryStep, "feather", (story.Count > 0 ? new[] { new LayoutWidget { Widget = "fields", Keys = story } } : []).Append(new LayoutWidget { Widget = "history" })));
+        return steps;
+    }
+
+    private static LayoutSection Step(string name, string icon, IEnumerable<LayoutWidget> widgets, string? label = null, string? hint = null) =>
+        new() { Section = name, Icon = icon, Label = label, Hint = hint, Widgets = widgets.ToList() };
 
     /// <summary>What a step still asks for, in the order of its widgets.</summary>
     public static IReadOnlyList<CreationGap> Gaps(SystemDefinition system, LayoutSection step, IReadOnlyDictionary<string, object> sheet, SheetEvaluation evaluation)

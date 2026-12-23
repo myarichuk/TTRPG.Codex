@@ -34,7 +34,7 @@ public partial class ActorSheet
         {
             var left = CharacterCreation.Gaps(system!, step, editSheet, evaluation!).Select(SayGap)
                 .Concat(Problems(v => StepOf(v) == index).Select(Describe)).ToList();
-            return new CreationGuide.StepView(CreationText(step.Label ?? step.Section), step.Icon, step.Hint == null ? null : CreationText(step.Hint), left, left.Count == 0 && index < creationReached);
+            return new CreationGuide.StepView(StepName(step), step.Icon, StepHint(step), left, left.Count == 0 && index < creationReached);
         }).ToList();
 
     /// <summary>The guide as the advice reads it: what each step still asks for, and the places in it a mark can point at.</summary>
@@ -98,6 +98,27 @@ public partial class ActorSheet
     }
 
     private string CreationText(string text) => system?.DisplayValue(text) ?? text;
+
+    /// <summary>A step's name: as the system lists it, or the app's own word for a step it worked out from the rules.</summary>
+    private string StepName(LayoutSection step) => step.Label == null && !WrittenSteps ? step.Section switch
+    {
+        CharacterCreation.AttributesStep => L["Actor.Sheet.Attributes"],
+        CharacterCreation.SkillsStep => Rules!.Skills!.Label,
+        CharacterCreation.PicksStep => L["Actor.Sheet.Picks"],
+        CharacterCreation.InventoryStep => L["Actor.Sheet.Inventory"],
+        _ => L["Actor.Guide.Story"]
+    } : CreationText(step.Label ?? step.Section);
+
+    private string? StepHint(LayoutSection step) => step.Hint != null ? CreationText(step.Hint) : WrittenSteps || step.Label != null ? null : step.Section switch
+    {
+        CharacterCreation.AttributesStep => L["Actor.Guide.AttributesHint"],
+        CharacterCreation.SkillsStep => L["Actor.Guide.SkillsHint"],
+        CharacterCreation.PicksStep => L["Actor.Guide.PicksHint"],
+        CharacterCreation.InventoryStep => L["Actor.Guide.InventoryHint"],
+        _ => L["Actor.Guide.StoryHint"]
+    };
+
+    private bool WrittenSteps => CharacterCreation.Written(system!, editSheet).Count > 0;
 
     private string SayGap(CreationGap gap) => gap.Kind switch
     {

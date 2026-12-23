@@ -62,7 +62,7 @@ public sealed class SheetKindDefinition
     public List<LayoutSection> Layout { get; set; } = new();
 
     /// <summary>The steps that build a new character of this kind, as <see cref="SystemDefinition.Creation"/> gives them for a system with no
-    /// sheet kinds. Empty: this kind has no guided creation.</summary>
+    /// sheet kinds. Empty: the steps are worked out from the <c>sheetRules</c> when they apply to this kind; any other kind has no guided creation.</summary>
     public List<LayoutSection> Creation { get; set; } = new();
 }
 
