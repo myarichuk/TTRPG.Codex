@@ -334,11 +334,16 @@ else
     private PresetView? PresetFor(Purpose p, string? kind) =>
         Presets(p).FirstOrDefault(x => string.Equals(x.Kind, kind, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>A text model on the same service with a stored key, which a new image model may reuse (one OpenRouter key does both).</summary>
+    /// <summary>A text model on the same service with a stored key, which a new image model may reuse (one OpenRouter key does both).
+    /// The same service means the same server: two "custom" addresses are strangers, and a key goes only where it was given.</summary>
     private AiProviderConfig? SharedKeySource() =>
         purpose == Purpose.Image && editingOriginalId == null && user != null
-            ? user.AiProviders.FirstOrDefault(p => string.Equals(p.Kind, editing.Kind, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(p.ProtectedApiKey))
+            ? user.AiProviders.FirstOrDefault(p => string.Equals(p.Kind, editing.Kind, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(p.ProtectedApiKey) && SameServer(p.BaseUrl, editing.BaseUrl))
             : null;
+
+    private static bool SameServer(string? a, string? b) =>
+        Uri.TryCreate(a?.Trim(), UriKind.Absolute, out var x) && Uri.TryCreate(b?.Trim(), UriKind.Absolute, out var y)
+        && Uri.Compare(x, y, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -629,7 +634,8 @@ else
             return;
         }
 
-        if (!Uri.TryCreate(editing.BaseUrl.Trim(), UriKind.Absolute, out _))
+        // "localhost:11434/v1" reads as an address too, of the scheme "localhost".
+        if (!Uri.TryCreate(editing.BaseUrl.Trim(), UriKind.Absolute, out var address) || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps))
         {
             Refuse(L["Page.AiSettings.BadUrl"], "url");
             return;

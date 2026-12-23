@@ -40,6 +40,23 @@ public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task AnUnknownAddress_GetsTheNotFoundPage_AndAMissingFileStaysEmpty()
+    {
+        var name = "lost_" + Guid.NewGuid().ToString("N")[..8];
+        await app.SeedUserAsync(name, name, "Lost-Pass-1", UserRoles.Player);
+        var page = await PageAsync();
+        await E2EHelpers.LoginAsync(page, name, "Lost-Pass-1");
+
+        var answer = await page.GotoAsync("/no-such-page");
+
+        Assert.Equal(404, answer!.Status);
+        await Assertions.Expect(page.Locator("main h1")).ToHaveTextAsync("Page not found");
+        var picture = await page.APIRequest.GetAsync("/no-such-picture.png");
+        Assert.Equal(404, picture.Status);
+        Assert.Empty(await picture.BodyAsync());
+    }
+
+    [Fact]
     public async Task AnAdminsResetLink_SetsANewPassword_AndEndsTheOldSession()
     {
         var tag = Guid.NewGuid().ToString("N")[..8];

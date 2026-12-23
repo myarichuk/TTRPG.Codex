@@ -935,7 +935,7 @@ else
     {
         var shown = Math.Min(ResultCap, tab == "library" ? results?.Count ?? 0 : tab == "hazards" ? NoPlace ? 0 : hazardResults?.Count ?? 0 : castResults?.Count ?? 0);
         var count = L["Encounters.Add.Count", shown];
-        return capped ? count + " " + L["Encounters.Add.Capped", ResultCap] : count;
+        return capped ? L["Encounters.Add.Capped", ResultCap] : count;
     }
 
     private async Task SaveAsync()

@@ -301,7 +301,7 @@
             if (string.IsNullOrWhiteSpace(value)) continue;
             var type = Ctx.System!.ActorFields.FirstOrDefault(f => f.Key == key)?.TargetEntityType;
             parts.Add(key == roles!.Level ? L["Campaign.Cast.Level", value]
-                : type != null ? Registry.GetEntry(Ctx.Campaign.SystemId, type, value)?.Name ?? value
+                : type != null ? Registry.GetEntry(Ctx.Campaign.SystemId, type, value) is { } entry ? Registry.Name(entry, L.Culture.Name) : value
                 : Ctx.System.ActorFields.FirstOrDefault(f => f.Key == key)?.Display(value) ?? value);
         }
 

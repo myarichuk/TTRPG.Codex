@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Consistency.BrokenLink" xml:space="preserve"><value>The link [[{0}]] points to no page.</value></data>
   <data name="Consistency.UnlinkedMention" xml:space="preserve"><value>The text says "{0}" in plain words, which is the name of the page "{1}".</value></data>
-  <data name="Consistency.VisibilityLeak" xml:space="preserve"><value>This party-visible page links [[{0}]], the page "{1}", which only the DM can open. Players see the words without the link, or nothing if the link has no label.</value></data>
+  <data name="Consistency.VisibilityLeak" xml:space="preserve"><value>This party-visible page links [[{0}]], the page "{1}", which only the GM can open. Players see the words without the link, or nothing if the link has no label.</value></data>
   <data name="Consistency.DanglingMention" xml:space="preserve"><value>The text mentions a {0} ({1}) that no longer exists.</value></data>
   <data name="Consistency.DanglingReference" xml:space="preserve"><value>The {0}'s {1} points at a {2} ({3}) that no longer exists.</value></data>
   <data name="Consistency.EmptyBio" xml:space="preserve"><value>"{0}" has no history written.</value></data>
@@ -14,7 +14,7 @@
   <data name="Consistency.TodoMarker" xml:space="preserve"><value>The text still holds the placeholder "{0}".</value></data>
   <data name="Consistency.EmptyInventory" xml:space="preserve"><value>"{0}" carries nothing, though {1} bring starting equipment.</value></data>
   <data name="Consistency.SecretUnclosed" xml:space="preserve"><value>The block opened by "{0}" (line {1}) is never closed with a line of :::, so it runs to the end of the text.</value></data>
-  <data name="Consistency.SecretUnknownAudience" xml:space="preserve"><value>The block opened by "{1}" (line {2}) names an audience the app does not know (":::{0}"), so only the DM can read it.</value></data>
+  <data name="Consistency.SecretUnknownAudience" xml:space="preserve"><value>The block opened by "{1}" (line {2}) names an audience the app does not know (":::{0}"), so only the GM can read it.</value></data>
   <data name="Consistency.SecretForNobody" xml:space="preserve"><value>The block opened by "{0}" (line {1}) names no character, so no player can read it.</value></data>
   <data name="Consistency.SecretForMissing" xml:space="preserve"><value>The block opened by "{1}" (line {2}) is for a character ({0}) that no longer exists.</value></data>
   <data name="Consistency.SheetRule" xml:space="preserve"><value>{0}</value></data>
