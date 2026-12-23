@@ -9,71 +9,86 @@
 @inject IJSRuntime JS
 @inject ILogger<CreationAdvicePanel> Logger
 
-@* The AI's advice in the guided creation, at the guide's foot so that what it points at stays in view: a button beside Back and Next that opens one
-   box, a few ready questions and the answer. It answers and points (CreationAdvisor), and the player picks. The answer's numbers are buttons that go to
-   what they mark; the same number is on the page there (codex.creationMarks). Not shown to someone with no model: the guide is whole without it. *@
+@* The AI's advice in the guided creation: a short conversation at the guide's foot, so that what it points at stays in view above it. It opens with a
+   button beside Back and Next and stays open from step to step. The AI answers and points (CreationAdvisor), and the player picks. An answer's numbers
+   are buttons that go to what they mark; the numbers on the page (codex.creationMarks) are one answer's, the latest unless an older one's was pressed.
+   Not shown to someone with no model: the guide is whole without it. *@
 @if (ready)
 {
     @if (open)
     {
         <section class="guide-ask" id="guide-ask" tabindex="-1" aria-label="@L["Actor.Advice.Title"]" @ref="panel" @onkeydown="@(e => { if (e.Key == "Escape") Close(); })" data-testid="guide-advice">
-            @if (busy)
-            {
-                <AiWorking Text="@L["Actor.Assist.Working"]" OnStop="call.Stop" TestId="advice-working" />
-            }
-            @if (message != null)
-            {
-                <p class="mb-0 @(failed ? "text-danger" : "small-muted")" role="@(failed ? "alert" : "status")" data-testid="advice-message">@message</p>
-            }
-            <div role="status" class="guide-ask-said">
-                @if (answer is { } said && !busy)
-                {
-                    <div class="guide-ask-line">
-                        <span class="small-muted">@asked</span>
-                        <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Actor.Advice.Clear"]" title="@L["Actor.Advice.Clear"]" OnClick="DropAsync" data-testid="advice-clear" />
-                    </div>
-                    <p class="guide-answer" data-testid="advice-answer">@foreach (var (text, mark) in CreationAdvisor.Pieces(said))
-                    {@if (mark is { } at){<button type="button" class="guide-mark" aria-label="@L["Actor.Advice.GoTo", at.Number, at.Shown]" title="@($"{at.Shown}: {at.Reason}")" @onclick="() => OnGo.InvokeAsync(at)" data-testid="@("advice-mark-" + at.Number)">@at.Number</button>}else{@text}}</p>
-                }
-            </div>
-            @if (askingIdea)
-            {
-                <form class="guide-ask-box" @onsubmit="KeepIdeaAsync">
-                    <label for="advice-concept">@L["Actor.Advice.Concept"]</label>
-                    <input id="advice-concept" class="field-input" maxlength="300" autocomplete="off" @bind="idea" @ref="ideaBox" placeholder="@L["Actor.Advice.ConceptPh"]" data-testid="advice-concept" />
-                    <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Class="cx-arcane" data-testid="advice-concept-keep">@L["Actor.Advice.ConceptKeep"]</CodexButton>
-                </form>
-            }
-            else if (!busy)
-            {
-                @if (answer == null)
-                {
-                    <div class="guide-ask-ready">
-                        @if (!Review)
-                        {
-                            <button type="button" class="chip" @onclick="FitsAsync" data-testid="advice-fits">@L["Actor.Advice.WhatFits"]</button>
-                            <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Simplest"]))" data-testid="advice-simplest">@L["Actor.Advice.Simplest"]</button>
-                            <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Explain"]))">@L["Actor.Advice.Explain"]</button>
-                        }
-                        else
-                        {
-                            <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Together"]))">@L["Actor.Advice.Together"]</button>
-                        }
-                    </div>
-                }
-                <form class="guide-ask-box" @onsubmit="() => AskAsync(question)">
-                    <input id="advice-question" class="field-input" maxlength="1000" autocomplete="off" @bind="question" aria-label="@L["Actor.Advice.Question"]" placeholder="@L["Actor.Advice.Question"]" data-testid="advice-question" />
-                    <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Class="cx-arcane" data-testid="advice-ask">@L["Actor.Advice.Ask"]</CodexButton>
-                </form>
+            <div class="guide-ask-head small-muted">
                 @if (Concept.Length > 0)
                 {
-                    <p class="guide-ask-idea small-muted"><span data-testid="advice-idea">@L["Actor.Advice.YourIdea", Concept]</span> <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => AskIdea(false)" aria-label="@L["Actor.Advice.ConceptChangeLabel"]" data-testid="advice-concept-change">@L["Actor.Advice.ConceptChange"]</CodexButton></p>
+                    <span class="guide-ask-idea" title="@Concept" data-testid="advice-idea">@L["Actor.Advice.YourIdea", Concept]</span>
+                    <CodexButton Variant="CodexButtonVariant.Link" OnClick="() => AskIdea(false)" aria-label="@L["Actor.Advice.ConceptChangeLabel"]" data-testid="advice-concept-change">@L["Actor.Advice.ConceptChange"]</CodexButton>
                 }
-                else if (answer == null)
+                else
                 {
-                    <p class="guide-ask-idea small-muted">@L["Actor.Advice.Intro"]</p>
+                    <span>@L["Actor.Advice.Intro"]</span>
                 }
+                @if (talk.Count > 0 && !busy)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Link" Class="guide-ask-end" OnClick="StartOver" data-testid="advice-clear">@L["Actor.Advice.StartOver"]</CodexButton>
+                }
+                <CodexButton Variant="CodexButtonVariant.Rune" Class="guide-ask-end" Icon="x" Label="@L["Common.Close"]" title="@L["Common.Close"]" OnClick="Close" data-testid="advice-close" />
+            </div>
+            @if (talk.Count > 0 || pending != null)
+            {
+                <div class="guide-talk" role="log" tabindex="0" aria-label="@L["Actor.Advice.Talk"]" data-testid="advice-talk">
+                    @foreach (var turn in talk)
+                    {
+                        <div @key="turn" class="@(turn == shown ? "is-shown" : null)">
+                            <p class="guide-asked"><span class="small-muted">@turn.StepName</span> @turn.Question</p>
+                            <p class="guide-answer" data-testid="advice-answer">@foreach (var (text, mark) in CreationAdvisor.Pieces(turn.Answer))
+                            {@if (mark is { } at){<button type="button" class="guide-mark" aria-label="@L["Actor.Advice.GoTo", at.Number, at.Shown]" title="@($"{at.Shown}: {at.Reason}")" @onclick="() => GoAsync(turn, at)" data-testid="@(turn == talk[^1] ? "advice-mark-" + at.Number : null)">@at.Number</button>}else{@text}}</p>
+                            @if (turn == shown && pointed is { } to)
+                            {
+                                <p class="small-muted mb-0" data-testid="advice-reason">@to.Number. <strong>@to.Shown</strong>: @to.Reason</p>
+                            }
+                        </div>
+                    }
+                    @if (pending != null)
+                    {
+                        <div>
+                            <p class="guide-asked">@pending</p>
+                            @if (busy)
+                            {
+                                <AiWorking Text="@L["Actor.Assist.Working"]" OnStop="call.Stop" TestId="advice-working" />
+                            }
+                            else if (message != null)
+                            {
+                                <p class="mb-0 @(failed ? "text-danger" : "small-muted")" role="@(failed ? "alert" : null)" data-testid="advice-message">@message</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0" data-testid="advice-who">@L["Actor.Advice.Concept"]</p>
+                            }
+                        </div>
+                    }
+                </div>
             }
+            @if (!busy && !askingIdea && talk.LastOrDefault()?.Step != Step)
+            {
+                <div class="guide-ask-ready">
+                    @if (!Review)
+                    {
+                        <button type="button" class="chip" @onclick="FitsAsync" data-testid="advice-fits">@L["Actor.Advice.WhatFits"]</button>
+                        <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Simplest"]))" data-testid="advice-simplest">@L["Actor.Advice.Simplest"]</button>
+                        <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Explain"]))">@L["Actor.Advice.Explain"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="chip" @onclick="@(() => AskAsync(L["Actor.Advice.Together"]))">@L["Actor.Advice.Together"]</button>
+                    }
+                </div>
+            }
+            <form class="guide-ask-box" @onsubmit="SendAsync">
+                <input id="advice-question" class="field-input" maxlength="1000" autocomplete="off" readonly="@busy" @bind="question" @ref="box" aria-label="@BoxLabel"
+                       placeholder="@(askingIdea ? L["Actor.Advice.ConceptPh"] : BoxLabel)" data-testid="advice-question" />
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Class="cx-arcane" data-testid="advice-ask">@(askingIdea ? L["Actor.Advice.ConceptKeep"] : L["Actor.Advice.Ask"])</CodexButton>
+            </form>
         </section>
     }
     <button type="button" class="cx-btn cx-etched cx-arcane guide-ask-open" aria-expanded="@(open ? "true" : "false")" aria-controls="@(open ? "guide-ask" : null)" @onclick="Toggle" @ref="opener" data-testid="advice-open">
@@ -104,44 +119,45 @@
     /// <summary>Goes to what a mark points at, opening its step.</summary>
     [Parameter] public EventCallback<GuideMark> OnGo { get; set; }
 
+    /// <summary>A question and its answer as they stand in the conversation.</summary>
+    private sealed record Turn(int Step, string StepName, string Question, GuideAnswer Answer);
+
     private readonly AiCall call = new();
-    private readonly List<GuideTurn> earlier = new();
+    private readonly List<Turn> talk = new();
     private string? checkedFor;
     private bool ready;
     private bool open;
     private bool busy;
     private string question = string.Empty;
+
+    // The turn whose marks are on the page, and the mark that was pressed last, whose reason is written out.
+    private Turn? shown;
+    private GuideMark? pointed;
+
+    // What was asked and has no answer yet: the AI is at work, it failed (message), or the idea is needed first.
+    private string? pending;
     private string? message;
     private bool failed;
-    private GuideAnswer? answer;
-    private string? asked;
-    private int shownStep;
-    // The one box asks for the idea instead, and then what fits it when that is what was pressed.
+
+    // The one box takes the idea instead of a question, and then asks what fits it when that is what was pressed.
     private bool askingIdea;
     private bool fitsNext;
-    private string idea = string.Empty;
+
     private ElementReference panel;
     private ElementReference opener;
-    private ElementReference ideaBox;
+    private ElementReference box;
     private Focus focus;
-    private bool marksToDraw;
+    private Draw draw;
 
-    private enum Focus { None, Panel, Opener, Idea }
+    private enum Focus { None, Panel, Opener, Box }
+
+    // Marks: put them on the page. Arrived: and bring the first one into view, for a new answer. Talk: only the end of the conversation.
+    private enum Draw { None, Talk, Marks, Arrived }
+
+    private string BoxLabel => askingIdea ? L["Actor.Advice.Concept"] : L["Actor.Advice.Question"];
 
     protected override async Task OnParametersSetAsync()
     {
-        if (shownStep != Step)
-        {
-            shownStep = Step;
-            // An answer is about its step. It goes with it, except to a step that it points at.
-            if ((open || busy || answer != null) && (busy || answer?.Marks.Any(m => m.Step == Step) != true))
-            {
-                call.Stop();
-                (open, askingIdea) = (false, false);
-                await ClearAsync();
-            }
-        }
-
         if (checkedFor == UserId) return;
         checkedFor = UserId;
         ready = UserId.Length > 0 && await Ai.IsConfiguredAsync(UserId);
@@ -149,19 +165,16 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Once the answer is on the page: what is still in view above it decides whether the page scrolls to a mark.
-        if (marksToDraw && answer != null && !busy)
-        {
-            marksToDraw = false;
-            await JS.InvokeVoidAsync("codex.creationMarks.set", answer.Marks.Select(m => new { m.Number, Step = StepKey(m.Step), m.Key, m.Option, m.Quote, m.Reason }));
-        }
+        var (to, what) = (focus, draw);
+        (focus, draw) = (Focus.None, Draw.None);
 
-        var to = focus;
-        focus = Focus.None;
+        // After the render: how tall the conversation is now decides what is in view above it.
+        if (what >= Draw.Marks) await DrawAsync(open ? shown : null, what == Draw.Arrived);
+        if (what != Draw.None && open) await JS.InvokeVoidAsync("codex.creationMarks.latest");
         if (to == Focus.None) return;
         try
         {
-            await (to switch { Focus.Panel => panel, Focus.Opener => opener, _ => ideaBox }).FocusAsync(preventScroll: true);
+            await (to switch { Focus.Panel => panel, Focus.Opener => opener, _ => box }).FocusAsync(preventScroll: true);
         }
         catch (JSException)
         {
@@ -169,21 +182,49 @@
         }
     }
 
+    private async Task DrawAsync(Turn? turn, bool reveal = false) =>
+        await JS.InvokeVoidAsync("codex.creationMarks.set",
+            (turn?.Answer.Marks ?? Array.Empty<GuideMark>()).Select(m => new { m.Number, Step = StepKey(m.Step), m.Key, m.Option, m.Quote, m.Reason }).ToList(), reveal);
+
     private void Toggle()
     {
         if (open) Close();
-        else (open, focus) = (true, Focus.Panel);
+        else (open, focus, draw) = (true, Focus.Panel, Draw.Marks);
     }
 
-    private void Close() => (open, askingIdea, focus) = (false, false, Focus.Opener);
-
-    private void AskIdea(bool thenFits) => (askingIdea, fitsNext, idea, focus) = (true, thenFits, Concept, Focus.Idea);
-
-    private async Task KeepIdeaAsync()
+    /// <summary>The marks go with the conversation, and come back with it.</summary>
+    private void Close()
     {
-        (askingIdea, focus) = (false, Focus.Panel);
-        await ConceptChanged.InvokeAsync(idea.Trim());
-        if (fitsNext && idea.Trim().Length > 0) await AskAsync(null);
+        if (askingIdea) DropPending();
+        (open, focus, draw) = (false, Focus.Opener, Draw.Marks);
+    }
+
+    private void StartOver()
+    {
+        talk.Clear();
+        DropPending();
+        (shown, pointed, focus, draw) = (null, null, Focus.Panel, Draw.Marks);
+    }
+
+    private void DropPending() => (pending, message, failed, askingIdea, question) = (null, null, false, false, askingIdea ? string.Empty : question);
+
+    private async Task GoAsync(Turn turn, GuideMark mark)
+    {
+        if (turn != shown)
+        {
+            shown = turn;
+            await DrawAsync(turn);
+        }
+
+        pointed = mark;
+        await OnGo.InvokeAsync(mark);
+    }
+
+    private void AskIdea(bool thenFits)
+    {
+        if (busy) return;
+        (askingIdea, fitsNext, question, message, focus, draw) = (true, thenFits, Concept, null, Focus.Box, Draw.Talk);
+        pending = thenFits ? L["Actor.Advice.WhatFits"] : L["Actor.Advice.ConceptChangeLabel"];
     }
 
     private Task FitsAsync()
@@ -193,27 +234,34 @@
         return Task.CompletedTask;
     }
 
-    private async Task DropAsync()
+    private async Task SendAsync()
     {
-        focus = Focus.Panel;
-        await ClearAsync();
+        if (!askingIdea)
+        {
+            await AskAsync(question);
+            return;
+        }
+
+        var idea = question.Trim();
+        DropPending();
+        await ConceptChanged.InvokeAsync(idea);
+        if (fitsNext && idea.Length > 0) await AskAsync(null);
     }
 
     /// <param name="ask">Null asks what fits in the open step.</param>
     private async Task AskAsync(string? ask)
     {
         if (busy || (ask != null && string.IsNullOrWhiteSpace(ask))) return;
-        busy = open = true;
-        // What was pressed goes away while the answer is awaited; the focus stays in the panel.
-        focus = Focus.Panel;
-        await ClearAsync();
+        // A ready question goes away once it is pressed; a typed one leaves the focus in the box.
+        if (ask != question) focus = Focus.Panel;
+        (busy, pending, message, failed, draw) = (true, ask ?? L["Actor.Advice.WhatFits"], null, false, Draw.Talk);
         var ct = call.Begin();
         try
         {
-            var steps = Steps();
+            var (steps, step) = (Steps(), Step);
             var session = await Assist.StartAsync(Character(), Sheet, Campaign, Access, System) ?? throw new InvalidOperationException("The system is not loaded.");
             var model = await Providers.ChatClientForAsync(UserId);
-            var said = await Advisor.AskAsync(session, steps, Step, model, Concept, ask, earlier, L.Culture.Name, ct);
+            var said = await Advisor.AskAsync(session, steps, step, model, Concept, ask, talk.Select(t => new GuideTurn($"(Step {t.StepName}) {t.Question}", t.Answer.Text)).ToList(), L.Culture.Name, ct);
             ct.ThrowIfCancellationRequested();
             if (said.Text.Length == 0)
             {
@@ -221,14 +269,15 @@
                 return;
             }
 
-            (answer, marksToDraw) = (said, true);
-            asked = ask ?? L["Actor.Advice.WhatFits"];
-            earlier.Add(new GuideTurn(ask ?? $"What fits this character in the step {steps[Math.Min(Step, steps.Count - 1)].Name}?", said.Text));
-            question = string.Empty;
+            shown = new Turn(step, steps[Math.Min(step, steps.Count - 1)].Name, pending, said);
+            talk.Add(shown);
+            (pointed, pending, draw) = (null, null, Draw.Arrived);
+            if (question == ask) question = string.Empty;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            if (open) message = L["Common.Ai.Stopped"];
+            // The stop button that was pressed is gone.
+            (message, focus) = (L["Common.Ai.Stopped"], open ? Focus.Panel : Focus.None);
         }
         catch (AiNotConfiguredException)
         {
@@ -249,18 +298,12 @@
     /// <summary>A step's name on the page (its button's <c>data-rule-key</c>).</summary>
     public static string StepKey(int step) => $"guide-step-{step + 1}";
 
-    private async Task ClearAsync()
-    {
-        (answer, message, failed) = (null, null, false);
-        await JS.InvokeVoidAsync("codex.creationMarks.set", new List<object>());
-    }
-
     public async ValueTask DisposeAsync()
     {
         call.Dispose();
         try
         {
-            await JS.InvokeVoidAsync("codex.creationMarks.set", new List<object>());
+            await DrawAsync(null);
         }
         catch (JSDisconnectedException)
         {

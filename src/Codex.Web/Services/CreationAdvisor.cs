@@ -72,7 +72,7 @@ public sealed partial class CreationAdvisor(CharacterAssist assist, ISystemCatal
     private const int MaxOptions = 120;
 
     /// <summary>How many earlier questions go along with a new one.</summary>
-    private const int MaxTurns = 3;
+    private const int MaxTurns = 6;
 
     /// <param name="step">The open step, from 0.</param>
     /// <param name="concept">Who the player wants the character to be; may be empty.</param>
@@ -224,8 +224,9 @@ public sealed partial class CreationAdvisor(CharacterAssist assist, ISystemCatal
     public static string PlainText(string html) =>
         Spaces().Replace(WebUtility.HtmlDecode(Tags().Replace(html, " ")), " ").Trim();
 
-    // Spaces fall in different places in the page's elements than in its text, so a passage is looked for without them (as creationMarks does on the page).
-    private static string Squeezed(string text) => Spaces().Replace(text, string.Empty);
+    // Spaces, and the colon after a row's name, fall in different places in the page's elements than in its text, so a passage is looked for without
+    // them (as creationMarks does on the page).
+    private static string Squeezed(string text) => Spaces().Replace(text, string.Empty).Replace(":", string.Empty);
 
     [GeneratedRegex(@"\[(\d+)\]")]
     private static partial Regex Numbers();

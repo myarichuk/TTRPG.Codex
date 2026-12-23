@@ -1740,17 +1740,27 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .guide-foot > .guide-ask-open ~ :last-child { margin-inline-start: 0; }
 .guide-ask { flex: 1 0 100%; min-width: 0; display: grid; gap: var(--space-4); }
 .guide-ask:focus { outline: 0; }
-.guide-ask-said:empty { display: none; }
-.guide-ask-said { max-height: 30vh; overflow-y: auto; }
-.guide-ask-line, .guide-ask-box { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.guide-ask-open[aria-expanded="true"] { background: var(--surface-2); }
+.guide-ask-head { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.guide-ask-idea { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-ask-head .cx-link { flex: none; }
+.guide-ask-head .guide-ask-end { margin-inline-start: auto; }
+.guide-ask-head .guide-ask-end ~ .guide-ask-end { margin-inline-start: 0; }
+.guide-talk { position: relative; display: grid; gap: var(--space-6); max-height: 30vh; overflow-y: auto; scrollbar-gutter: stable; }
+.guide-asked { width: fit-content; max-width: min(60ch, 90%); margin: 0 0 var(--space-3); margin-inline-start: auto; padding: var(--space-2) var(--space-5); border-radius: var(--radius-md); background: var(--surface-2); overflow-wrap: anywhere; }
+.guide-talk > :not(.is-shown) .guide-mark { border-color: var(--border-strong); }
+.guide-ask-box { display: flex; align-items: center; gap: var(--space-4); }
 .guide-ask-box .field-input { flex: 1 1 12rem; min-width: 0; }
-.guide-ask-box label { flex: 1 0 100%; font-weight: 600; }
-.guide-ask-box:has(label) { flex-wrap: wrap; }
 .guide-ask-ready { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.guide-ask-idea { margin: 0; overflow-wrap: anywhere; }
 /* A control reached with the keyboard stops above the open box. Not scroll-padding: that would scroll the page while typing in the box itself. */
-.creation-guide:has(.guide-ask) .panel :is(input, select, textarea, button, summary, a) { scroll-margin-block-end: 40vh; }
+/* A new step takes the focus on its title, with room for its first choices above the box. */
+.creation-guide:has(.guide-ask) .guide-head h2 { scroll-margin-block-end: 70vh; }
+.creation-guide:has(.guide-ask) :is(.panel, .guide-steps, .guide-head) :is(input, select, textarea, button, summary, a) { scroll-margin-block-end: 40vh; }
 @media (max-width: 720px) {
+    .guide-talk { max-height: 24vh; }
+    /* One row that scrolls sideways: the page above needs the room. */
+    .guide-ask-ready { flex-wrap: nowrap; overflow-x: auto; }
+    .guide-ask-ready .chip { flex: none; }
     /* Beside both Back and Next only the icon has room. */
     .guide-ask-open:has(+ * + *) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
