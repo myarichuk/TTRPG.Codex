@@ -133,6 +133,7 @@
   <data name="Page.Campaign.TableRunning" xml:space="preserve"><value>The table is running</value></data>
   <data name="Page.Campaign.Group.Play" xml:space="preserve"><value>Play</value></data>
   <data name="Page.Campaign.Group.World" xml:space="preserve"><value>World</value></data>
+  <data name="Page.Campaign.Group.Publish" xml:space="preserve"><value>Publish</value></data>
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>Reference</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>Table</value></data>
@@ -298,6 +299,10 @@
   <data name="Page.About.InstallChoose" xml:space="preserve"><value>Choose a system zip</value></data>
   <data name="Page.Systems.Title" xml:space="preserve"><value>Get more game systems</value></data>
   <data name="Page.Systems.GetLink" xml:space="preserve"><value>Get more game systems</value></data>
+  <data name="Page.Systems.More" xml:space="preserve"><value>More game systems</value></data>
+  <data name="Page.Systems.FreeToAdd" xml:space="preserve"><value>Free to add</value></data>
+  <data name="Page.Systems.AskAdmin" xml:space="preserve"><value>To use one of these, ask your server admin to install it.</value></data>
+  <data name="Page.Systems.FromFile" xml:space="preserve"><value>Install a system from a file</value></data>
   <data name="Page.Systems.Subtitle" xml:space="preserve"><value>Game systems released for this version of the app. Install one and campaigns on this server can use it.</value></data>
   <data name="Page.Systems.Available" xml:space="preserve"><value>Available systems</value></data>
   <data name="Page.Systems.Review" xml:space="preserve"><value>Review before installing</value></data>
@@ -356,7 +361,7 @@
   <data name="Page.Home.FinishSetupLink" xml:space="preserve"><value>Finish setting it up</value></data>
   <data name="Page.Home.JoinOnly" xml:space="preserve"><value>On this server, campaigns are created by Game Masters. Join one with an invite link from its GM, or ask the server's admin to make you a Game Master.</value></data>
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>Your account is deleted.</value></data>
-  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Book</value></data>
+  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Campaign book</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>Issues</value></data>
   <data name="Page.Login.Forgot" xml:space="preserve"><value>Forgot your password? Ask the server's admin for a reset link.</value></data>
   <data name="Page.Login.PasswordReset" xml:space="preserve"><value>Your new password is set. Sign in with it.</value></data>

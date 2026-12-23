@@ -2996,3 +2996,21 @@ page. Mapping is by heading order, as Follow's is (52). Disabled on the Style an
 Test: `BookSourceE2ETests.TheCursorMovesThePages_...` (both arrows, with Follow off).
 **Not done:** pages with no heading on or above them have nowhere to send the cursor (the arrow then does nothing); Hebrew not looked at by eye
 for these two buttons; the Russian and Hebrew labels are model-written.
+
+## 54. The book opens on its finished pages (2026-12-23)
+
+The page opened on an editor of three panes and a dock, which hid that the book was already made. Now `/campaigns/{id}/book/{edition}` shows the
+finished pages alone: the bar has the way back, the edition, **Edit**, Download PDF and "⋯". **Edit** (`book-edit`) brings the outline, the
+source, the dock, the theme and Fit pages; **Finished pages** (`book-read`) goes back. An address that names a chapter opens the editor on it, as
+before, and the address follows: with the chapter while editing, without it while reading (`BookPage.reading`).
+
+- The editor is up in both; reading only hides it (`#book-body.reading`), so nothing is loaded twice and a change of edition keeps the mode.
+- When the campaign moved on from a chapter the GM edited, the bar over the finished pages says so, and Edit opens on that chapter.
+- Whatever needs the dock (names found in the party book before a PDF, a page cut off in print, an AI run started from "⋯") opens the editor on it.
+  A web address the stylesheet could not reach when the book opened does not; the Problems tab has it when the GM gets there.
+- `?download=1` prints the edition as soon as it is open. The overview's **Download PDF** uses it, so there is one path for the checks and the
+  messages. The address drops it at once, so a reload does not print again.
+- "Book" is now **Campaign book** (`book-text`) in a rail group of its own, Publish, and has a card on the overview (`overview-book`), GM only.
+
+**Tests.** `BookPanelE2ETests` (opens on the pages, Edit and back, the overview's PDF, a player who sees none of it); `E2EHelpers.OpenBookAsync` presses
+Edit when it is given no chapter.

@@ -3,11 +3,11 @@
 @using Codex.Runtime
 @using Codex.Web.Book
 
-@* The bar over the page (docs/BOOK_EXPORT.md 49): back to the campaign, the edition, the save state, then the theme, Fit pages, Download PDF and the
-   "More" menu. What was typed is saved before the edition changes. *@
+@* The bar over the page (docs/BOOK_EXPORT.md 49): back to the campaign, the edition, the save state, then Edit or Read, Download PDF and the
+   "More" menu; while editing, the theme and Fit pages too. What was typed is saved before the edition changes. *@
 <header class="book-draft-bar book-bar" data-testid="book-draft-bar">
     <a href="@P.BasePath" class="book-bar-back" aria-label="@L["Page.Campaign.BackTo", P.Ctx.Campaign.Name]" data-testid="book-back"><LucideIcon IconName="chevron-left" Size="16" /><bdi>@P.Ctx.Campaign.Name</bdi></a>
-    <h1 id="book-draft-title" class="h5 mb-0 book-bar-title"><LucideIcon IconName="book-open" Size="18" Class="title-icon" /> @L["Campaign.Book.Page.Title"]</h1>
+    <h1 id="book-draft-title" class="h5 mb-0 book-bar-title"><LucideIcon IconName="book-text" Size="18" Class="title-icon" /> @L["Campaign.Book.Page.Title"]</h1>
     <div class="book-edition-switch" role="group" aria-label="@L["Campaign.Book.Edition"]">
         @foreach (var (id, label) in new[] { ("dm", L["Campaign.Book.Edition.Dm"].ToString()), ("party", L["Campaign.Book.Edition.Party"].ToString()) })
         {
@@ -15,35 +15,41 @@
                     disabled="@(working || AiBusy)" data-testid="@("book-edition-" + id)">@label</button>
         }
     </div>
-    <span class="small-muted" role="status" aria-live="polite" data-testid="book-draft-save-state">@SaveText</span>
+    <span class="small-muted" role="status" aria-live="polite" data-testid="book-draft-save-state">@(!reading ? SaveText : P.FirstStale != null ? L["Campaign.Book.Page.Stale"] : null)</span>
     <span class="flex-grow-1"></span>
     <div class="book-draft-tools" role="toolbar" aria-label="@L["Campaign.Book.Draft.Tools"]">
-        <label class="book-draft-theme">
-            <span>@L["Campaign.Book.Draft.Theme"]</span>
-            <select class="field-select field-sm" value="@view!.Theme" @onchange="ThemeAsync" disabled="@(working || state == BookPage.SaveState.Conflict)" data-testid="book-draft-theme">
-                @foreach (var theme in BookDraftThemes.All)
-                {
-                    @* A theme whose faces lack this language's letters cannot be picked (the language gate); the GM sees why. *@
-                    var prints = theme.Supports(language);
-                    <option value="@theme.Id" disabled="@(!prints)">@L["Campaign.Book.Draft.Theme." + theme.Id]@(prints ? "" : " " + L["Campaign.Book.Draft.Theme.NotThisLanguage"])</option>
-                }
-                @if (customThemes.Count > 0)
-                {
-                    @* The themes the GM brought into this campaign with the theme wizard (docs/BOOK_EXPORT.md 41.22). *@
-                    <optgroup label="@L["Campaign.Book.Theme.Group"]">
-                        @foreach (var own in customThemes)
-                        {
-                            var prints = own.Languages.Contains(BookThemes.Primary(language));
-                            <option value="@(BookCustomTheme.Prefix + own.Key)" disabled="@(!prints)">@own.Name@(prints ? "" : " " + L["Campaign.Book.Draft.Theme.NotThisLanguage"])</option>
-                        }
-                    </optgroup>
-                }
-            </select>
-        </label>
-        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="FitAsync" Disabled="@(working || printing || state == BookPage.SaveState.Conflict)"
-                     title="@L["Campaign.Book.Draft.FitHint"]" data-testid="book-draft-fit">
-            <LucideIcon IconName="layers" Size="14" /> @(fitting ? L["Campaign.Book.Draft.Fitting"] : L["Campaign.Book.Draft.Fit"])
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="P.ReadOrEditAsync" Disabled="@AiBusy" data-testid="@(reading ? "book-edit" : "book-read")">
+            <LucideIcon IconName="@(reading ? "edit-3" : "eye")" Size="14" /> @(reading ? L["Campaign.Book.Page.Edit"] : L["Campaign.Book.Page.Read"])
         </CodexButton>
+        @if (!reading)
+        {
+            <label class="book-draft-theme">
+                <span>@L["Campaign.Book.Draft.Theme"]</span>
+                <select class="field-select field-sm" value="@view!.Theme" @onchange="ThemeAsync" disabled="@(working || state == BookPage.SaveState.Conflict)" data-testid="book-draft-theme">
+                    @foreach (var theme in BookDraftThemes.All)
+                    {
+                        @* A theme whose faces lack this language's letters cannot be picked (the language gate); the GM sees why. *@
+                        var prints = theme.Supports(language);
+                        <option value="@theme.Id" disabled="@(!prints)">@L["Campaign.Book.Draft.Theme." + theme.Id]@(prints ? "" : " " + L["Campaign.Book.Draft.Theme.NotThisLanguage"])</option>
+                    }
+                    @if (customThemes.Count > 0)
+                    {
+                        @* The themes the GM brought into this campaign with the theme wizard (docs/BOOK_EXPORT.md 41.22). *@
+                        <optgroup label="@L["Campaign.Book.Theme.Group"]">
+                            @foreach (var own in customThemes)
+                            {
+                                var prints = own.Languages.Contains(BookThemes.Primary(language));
+                                <option value="@(BookCustomTheme.Prefix + own.Key)" disabled="@(!prints)">@own.Name@(prints ? "" : " " + L["Campaign.Book.Draft.Theme.NotThisLanguage"])</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </label>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="FitAsync" Disabled="@(working || printing || state == BookPage.SaveState.Conflict)"
+                         title="@L["Campaign.Book.Draft.FitHint"]" data-testid="book-draft-fit">
+                <LucideIcon IconName="layers" Size="14" /> @(fitting ? L["Campaign.Book.Draft.Fitting"] : L["Campaign.Book.Draft.Fit"])
+            </CodexButton>
+        }
         <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" OnClick="() => DownloadAsync(false)" Disabled="@printing" data-testid="book-draft-download">
             <LucideIcon IconName="download" Size="14" /> @(printing ? L["Campaign.Book.Printing"] : L["Campaign.Book.Draft.Download"])
         </CodexButton>

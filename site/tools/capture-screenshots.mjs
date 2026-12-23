@@ -331,44 +331,31 @@ async function captureLanguage(browser, lang) {
     await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, 'odessa.png');
     await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, 'bell-ringer.png');
 
-    const openBook = async (height = 1150) => {
+    // The party edition: with no chapter the finished pages, with one the editor.
+    const openBook = async (height, chapter = '') => {
       await dm.setViewportSize({ width: 1100, height });
-      await dm.goto(`/campaigns/${campaignId}/settings`); await interactive(dm);
-      await dm.getByTestId('book-edition').selectOption('party');
-      await settle(dm, 400);
-      console.log('  theme', await dm.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('codex-theme')]).catch(() => '?'));
-    };
-    const panelTop = async () => {
-      // The panel's top just under the page header, like every other screen shot.
-      await dm.getByTestId('book-panel').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      await dm.evaluate(() => window.scrollBy({ top: -78, behavior: 'instant' }));
+      await dm.goto(`/campaigns/${campaignId}/book/party${chapter && `/${chapter}`}`); await interactive(dm);
+      await dm.frameLocator('[data-testid=book-draft-preview]').locator('.page').first().waitFor({ timeout: 60_000 });
+      await settle(dm, 3000);
     };
 
-    // Print tab: the party edition in the Parchment look with the preview open.
-    await openBook();
-    await dm.getByTestId('book-theme').selectOption('parchment');
-    await settle(dm, 500);
-    await dm.getByTestId('book-preview-toggle').click();
-    await dm.getByTestId('book-preview').waitFor();
-    await settle(dm, 2500);
-    await panelTop();
+    await openBook(900);
     await shoot(dm, lang, 'book-panel');
 
     // The printed party book, taken from the real route, and some of its pages laid side by side.
-    const pdfRes = await dmCtx.request.get(`${BASE}/campaigns/${campaignId}/book/party/pdf?lang=${lang}&size=A4&cols=2&pics=1&theme=parchment`, { timeout: 120_000 });
+    const pdfRes = await dmCtx.request.get(`${BASE}/campaigns/${campaignId}/book-file/party/draft/${lang}/pdf`, { timeout: 120_000 });
     if (!pdfRes.ok()) throw new Error(`book pdf: ${pdfRes.status()}`);
     const pdfFile = join(`${OUT}-art`, `party-${lang}.pdf`);
     await writeFile(pdfFile, await pdfRes.body());
     try { execFileSync(PY, [join(here, 'book-pages.py'), pdfFile, join(OUT, lang, 'book-pages.png'), '1', '4', '6'], { stdio: 'inherit' }); } catch { console.warn('  book-pages skipped (needs poppler pdftoppm)'); }
 
     // Pictures tab: the tray with its slots, the art director's choices and the drawing choices, before any run.
-    await openBook(1500);
-    await dm.getByTestId('book-tab-art').click();
+    await openBook(1500, 'front');
+    await dm.getByTestId('book-draft-tab-art').click();
     // The tray opens by itself the first time its tab is shown; open it by hand only if it did not.
     if (!(await dm.getByTestId('book-art-director').waitFor({ timeout: 5000 }).then(() => true, () => false))) await dm.getByTestId('book-art-toggle').click();
     await dm.getByTestId('book-art-director').waitFor();
     await settle(dm, 1500);
-    await panelTop();
     // Several versions of one picture: two pictures put in the first place, so "Versions" has something to show.
     const firstFile = dm.locator('[data-testid="book-art-slots"] input[type=file]').first();
     await firstFile.setInputFiles(join(art, 'cover.png'));
@@ -378,17 +365,10 @@ async function captureLanguage(browser, lang) {
     await dm.locator('[data-testid$="-versions-toggle"]').first().click();
     await dm.getByTestId('book-art-version').first().waitFor();
     await settle(dm, 1000);
-    await panelTop();
     await shoot(dm, lang, 'book-art');
 
     // The editor, party edition.
-    await openBook(900);
-    await dm.getByTestId('book-tab-draft').click();
-    await dm.getByTestId('book-draft-open').click();
-    const dialog = dm.getByTestId('book-draft-dialog');
-    await dialog.waitFor();
-    await dm.getByTestId('book-draft-preview').waitFor();
-    await settle(dm, 3000);
+    await openBook(900, 'cast');
     const sections = await dm.getByTestId('book-draft-chapter').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')));
     console.log('  chapters', sections.join(','));
     const chapter = (name) => dm.locator(`[data-testid=book-draft-chapter][data-section="${name}"]`);
@@ -423,8 +403,6 @@ async function captureLanguage(browser, lang) {
       await chapter(pagesChapter).click();
       await settle(dm, 1500);
       await type(`\n\n${d.bookNote}`);
-      await dm.getByTestId('book-draft-close').click();
-      await settle(dm, 800);
       const p = d.newPage;
       await dm.goto(`/campaigns/${campaignId}/wiki/new?title=${encodeURIComponent(p.title)}`);
       await interactive(dm);
@@ -436,12 +414,7 @@ async function captureLanguage(browser, lang) {
       await dm.getByTestId('wiki-save').click();
       await dm.getByTestId('wiki-page').waitFor();
       await settle(dm, 600);
-      await openBook(900);
-      await dm.getByTestId('book-tab-draft').click();
-      await dm.getByTestId('book-draft-open').click();
-      await dialog.waitFor();
-      await settle(dm, 2500);
-      await chapter(pagesChapter).click();
+      await openBook(900, pagesChapter);
       await dm.getByTestId('book-draft-stale').waitFor({ timeout: 30_000 });
       await settle(dm, 1500);
       await shoot(dm, lang, 'book-stale');

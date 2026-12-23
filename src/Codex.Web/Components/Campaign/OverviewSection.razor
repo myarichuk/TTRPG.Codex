@@ -10,6 +10,7 @@
 @inject NavigationManager Nav
 @inject IConfiguration Config
 @inject IJSRuntime JS
+@inject Codex.Plugin.Abstractions.ISystemCatalog Catalog
 @inject Codex.Web.Services.AiFeatures Ai
 
 <div class="row g-3">
@@ -74,6 +75,17 @@
                 @if (Ctx.IsDm)
                 {
                     <a href="@Ctx.BasePath/settings" class="cx-btn cx-etched cx-sm"><LucideIcon IconName="edit-3" Size="14" /> @L["Campaign.Overview.Edit"]</a>
+                }
+            </div>
+            @* On a wide screen the rail holds the campaign's name alone, so its system, the reader's role and its tagline are here. *@
+            <div class="about-wide">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="pill">@Catalog.GetDisplayName(Ctx.Campaign.SystemId)</span>
+                    <span class="pill @(Ctx.IsDm ? "pill-accent" : "")">@RoleLabel(Ctx.Access.Role, Ctx.Campaign.OwnerId == Ctx.UserId)</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) && !string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
+                {
+                    <p class="ws-tagline">@Ctx.Campaign.Tagline</p>
                 }
             </div>
             @if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description))
@@ -164,6 +176,24 @@
                 <span class="pill ms-2">@StatusLabel(latestSession.Status)</span>
             }
         </section>
+
+        @if (Ctx.IsDm)
+        {
+            <section class="panel" aria-labelledby="book-card-heading" data-testid="overview-book">
+                <div class="panel-title"><h2 id="book-card-heading">@L["Campaign.Book.Title"]</h2></div>
+                <div class="book-card">
+                    <div class="book-card-cover" aria-hidden="true" style="@(Ctx.Campaign.HasCover ? $"--cover:url('{MediaEndpoints.CoverUrl(Ctx.Campaign)}')" : null)"><span>@Ctx.Campaign.Name</span></div>
+                    <div>
+                        <p class="mb-2">@L["Campaign.Overview.Book.Text"]</p>
+                        <p class="small-muted mb-0">@L["Campaign.Overview.Book.Editions"]</p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="@Ctx.BasePath/book/gm" class="cx-btn cx-plaque cx-sm" data-testid="overview-book-open">@L["Campaign.Book.Page.SettingsLink"]</a>
+                    <a href="@Ctx.BasePath/book/gm?download=1" class="cx-btn cx-etched cx-sm" data-testid="overview-book-pdf"><LucideIcon IconName="download" Size="14" /> @L["Campaign.Book.Draft.Download"]</a>
+                </div>
+            </section>
+        }
 
         <section class="panel" aria-labelledby="members-heading">
             <div class="panel-title"><h2 id="members-heading">@L["Campaign.Overview.Members", members.Count]</h2></div>

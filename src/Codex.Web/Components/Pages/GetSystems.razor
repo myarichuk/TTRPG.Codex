@@ -263,29 +263,19 @@
         {
             progress = L["Page.Systems.Downloading", entry.Name];
             StateHasChanged();
-            var download = await Releases.DownloadAsync(entry);
-            if (download.Bytes == null)
+            var got = await Releases.GetPlanAsync(entry, Installer, user, () =>
+            {
+                progress = L["Page.Systems.Checking", entry.Name];
+                StateHasChanged();
+            });
+            plan = got.Plan;
+            if (got.Failure != SystemDownloadFailure.None)
             {
                 progress = string.Empty;
-                flash = Flash.Error(download.Failure == SystemDownloadFailure.Refused
+                flash = Flash.Error(got.Failure == SystemDownloadFailure.Refused
                     ? L["Page.Systems.DownloadRefused", entry.Name]
                     : L["Page.Systems.DownloadFailed", entry.Name]);
                 focusId = "systems-list-heading";
-                return;
-            }
-
-            progress = L["Page.Systems.Checking", entry.Name];
-            StateHasChanged();
-            using var buffer = new MemoryStream(download.Bytes);
-            plan = await Installer.CheckAsync(buffer, user);
-            if (plan != null && plan.Check.Id != null && !string.Equals(plan.Check.Id, entry.Id, StringComparison.Ordinal))
-            {
-                // The list named one system and the archive is another: nothing is offered.
-                Installer.Discard(plan.Token);
-                plan = null;
-                flash = Flash.Error(L["Page.Systems.DownloadRefused", entry.Name]);
-                focusId = "systems-list-heading";
-                progress = string.Empty;
                 return;
             }
 

@@ -133,6 +133,7 @@
   <data name="Page.Campaign.TableRunning" xml:space="preserve"><value>Стол запущен</value></data>
   <data name="Page.Campaign.Group.Play" xml:space="preserve"><value>Игра</value></data>
   <data name="Page.Campaign.Group.World" xml:space="preserve"><value>Мир</value></data>
+  <data name="Page.Campaign.Group.Publish" xml:space="preserve"><value>Публикация</value></data>
   <data name="Page.Campaign.Group.Reference" xml:space="preserve"><value>Справочник</value></data>
   <data name="Page.Campaign.Section.Overview" xml:space="preserve"><value>Обзор</value></data>
   <data name="Page.Campaign.Section.Table" xml:space="preserve"><value>Стол</value></data>
@@ -298,6 +299,10 @@
   <data name="Page.About.InstallChoose" xml:space="preserve"><value>Выбрать zip с системой</value></data>
   <data name="Page.Systems.Title" xml:space="preserve"><value>Получить другие игровые системы</value></data>
   <data name="Page.Systems.GetLink" xml:space="preserve"><value>Получить другие игровые системы</value></data>
+  <data name="Page.Systems.More" xml:space="preserve"><value>Другие игровые системы</value></data>
+  <data name="Page.Systems.FreeToAdd" xml:space="preserve"><value>Можно добавить бесплатно</value></data>
+  <data name="Page.Systems.AskAdmin" xml:space="preserve"><value>Чтобы играть по одной из них, попросите администратора сервера её установить.</value></data>
+  <data name="Page.Systems.FromFile" xml:space="preserve"><value>Установить систему из файла</value></data>
   <data name="Page.Systems.Subtitle" xml:space="preserve"><value>Игровые системы, выпущенные для этой версии приложения. Установите систему, и кампании на этом сервере смогут её использовать.</value></data>
   <data name="Page.Systems.Available" xml:space="preserve"><value>Доступные системы</value></data>
   <data name="Page.Systems.Review" xml:space="preserve"><value>Проверьте перед установкой</value></data>
@@ -356,7 +361,7 @@
   <data name="Page.Home.FinishSetupLink" xml:space="preserve"><value>Завершить настройку</value></data>
   <data name="Page.Home.JoinOnly" xml:space="preserve"><value>На этом сервере кампании создают мастера. Присоединитесь к кампании по ссылке-приглашению от её мастера или попросите администратора сервера сделать вас мастером.</value></data>
   <data name="Page.Login.AccountDeleted" xml:space="preserve"><value>Ваша учётная запись удалена.</value></data>
-  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Книга</value></data>
+  <data name="Page.Campaign.Section.Book" xml:space="preserve"><value>Книга кампании</value></data>
   <data name="Page.Campaign.Section.Issues" xml:space="preserve"><value>Проблемы</value></data>
   <data name="Page.Login.Forgot" xml:space="preserve"><value>Забыли пароль? Попросите у администратора сервера ссылку для сброса.</value></data>
   <data name="Page.Login.PasswordReset" xml:space="preserve"><value>Новый пароль задан. Войдите с ним.</value></data>

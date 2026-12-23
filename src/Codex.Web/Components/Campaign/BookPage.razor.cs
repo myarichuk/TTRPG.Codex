@@ -25,6 +25,14 @@ public partial class BookPage : IAsyncDisposable
     /// <summary>The route's chapter: a section id, or "style" for the stylesheet.</summary>
     [Parameter] public string? ChapterRoute { get; set; }
 
+    /// <summary>"?download=1" (the overview's PDF button): the edition is printed as soon as it is open.</summary>
+    [SupplyParameterFromQuery(Name = "download")] public string? DownloadQuery { get; set; }
+
+    /// <summary>The finished pages alone, which is how the book opens; an address that names a chapter opens the editor on it.</summary>
+    internal bool reading;
+
+    internal bool PreviewShown => reading || previewOpen;
+
     internal CampaignAccess Access => Ctx.Access;
     internal string BasePath => Ctx.BasePath;
 
@@ -186,7 +194,7 @@ public partial class BookPage : IAsyncDisposable
         // "style" opens the GM's stylesheet in the Source pane, on the first chapter; the tab is kept apart from the chapter shown.
         sourceTab = ChapterRoute == StyleRoute ? "style" : "text";
         current = view.Chapters.FirstOrDefault(c => c.Section == ChapterRoute)?.Section
-                  ?? view.Chapters.FirstOrDefault(c => c.Stale)?.Section ?? view.Chapters.FirstOrDefault()?.Section;
+                  ?? (reading ? null : FirstStale?.Section) ?? view.Chapters.FirstOrDefault()?.Section;
         outlines.Clear();
         web = await Drafts.WebAsync(Access, edition, language);
         await ReadSpendAsync();
@@ -202,6 +210,7 @@ public partial class BookPage : IAsyncDisposable
 
     protected override void OnInitialized()
     {
+        reading = ChapterRoute == null;
         // The book is in the reader's language when a theme can print it, else in English.
         var preferred = SupportedCultures.Normalize(CultureInfo.CurrentUICulture.Name);
         language = BookDraftThemes.All.Any(t => t.Supports(preferred)) ? preferred : "en";
@@ -325,6 +334,13 @@ public partial class BookPage : IAsyncDisposable
             await ChipPushAsync();
             // An address the last fetch could not reach is tried again.
             _ = FetchWebAsync();
+            if (!downloadAsked && DownloadQuery == "1")
+            {
+                downloadAsked = true;
+                StateHasChanged();
+                await DownloadAsync(false);
+                StateHasChanged();
+            }
         }
         catch (JSDisconnectedException)
         {
@@ -518,7 +534,8 @@ public partial class BookPage : IAsyncDisposable
             var report = await Webs.RefreshAsync(Access, edition, language, css, closing.Token);
             if (report == null || view == null) return;
             webReport = report;
-            if (report.Failed.Count > 0) Reveal("problems");
+            // Tried on its own when the book opens, so it does not take the GM away from the finished pages.
+            if (report.Failed.Count > 0) (panelOpen, panelTab) = (true, "problems");
             // Nothing fetched or let go: the preview already has these copies (the save restyled it with them).
             if (!report.Changed) return;
             web = await Drafts.WebAsync(Access, edition, language);
@@ -1130,8 +1147,27 @@ public partial class BookPage : IAsyncDisposable
         return SaveLayoutAsync();
     }
 
-    /// <summary>Opens the panel on a tab because something there needs the GM (a report, the review); not remembered as their choice.</summary>
-    internal void Reveal(string tab) => (panelOpen, panelTab) = (true, tab);
+    /// <summary>Opens the panel on a tab because something there needs the GM (a report, the review); not remembered as their choice.
+    /// The panel is the editor's, so the finished pages give way to it.</summary>
+    internal void Reveal(string tab)
+    {
+        (panelOpen, panelTab) = (true, tab);
+        if (!reading) return;
+        reading = false;
+        _ = SyncUrlAsync();
+    }
+
+    private bool downloadAsked;
+
+    internal BookDraftChapterView? FirstStale => view?.Chapters.FirstOrDefault(c => c.Stale);
+
+    /// <summary>From the finished pages to the editor, or back. The editor opens on the first chapter the campaign moved on from, if there is one.</summary>
+    internal Task ReadOrEditAsync()
+    {
+        reading = !reading;
+        moreOpen = false;
+        return !reading && FirstStale is { } stale && current == view!.Chapters[0].Section ? ShowSourceAsync(stale.Section, "text") : SyncUrlAsync();
+    }
 
     // Left and right move between the panel's tabs the way they are drawn (on a right-to-left page the next tab is to the left), Home and End
     // to the first and last.
@@ -1687,12 +1723,14 @@ public partial class BookPage : IAsyncDisposable
         else Nav.NavigateTo(target);
     }
 
-    /// <summary>The address names the chapter shown, so a reload or a link comes back to it (the page itself is not left).</summary>
+    /// <summary>The address names the chapter being edited, so a reload or a link comes back to it (the page itself is not left); with the finished
+    /// pages it names the edition alone.</summary>
     private async Task SyncUrlAsync()
     {
         try
         {
-            await JS.InvokeVoidAsync("codex.replaceUrl", $"{BasePath}/book/{(edition == "dm" ? "gm" : "party")}/{Uri.EscapeDataString(sourceTab == "style" || current == null ? StyleRoute : current)}");
+            await JS.InvokeVoidAsync("codex.replaceUrl", $"{BasePath}/book/{(edition == "dm" ? "gm" : "party")}"
+                + (reading ? string.Empty : "/" + Uri.EscapeDataString(sourceTab == "style" || current == null ? StyleRoute : current)));
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException)
         {

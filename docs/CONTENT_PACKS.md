@@ -453,9 +453,10 @@ from *Get more game systems* (or from About with a downloaded file), so withdraw
 it with `Codex.SystemCheck --pack <zip> --catalog-entry <entry.json>` and `--catalog <systems.json> <entry.json>...`; with no
 separate systems it is an empty list). Each entry has `id`, `name`, `version`, `description`, `license`, `compatibility`,
 `scripts`, `file`, `size` and `sha256`, and when known `licenseUrl`, `attribution`, `languages` (of the system's labels) and
-`contents` (entries by type). The website's game systems page is built from the same file. The page `/systems/get` (same rights as the install panel; linked from About and the
-new-campaign dialog) reads it and offers each system as Install, Update (the installed one is older), Installed, or Bundled
-with the app (the server has it from `content/`, so it is not the app's to change).
+`contents` (entries by type). The website's game systems page is built from the same file. The page `/systems/get` (same rights as the install panel; linked from About) reads it and offers each system as Install, Update (the installed one is older), Installed, or Bundled
+with the app (the server has it from `content/`, so it is not the app's to change). The systems a server does not have are also offered by
+name (`SystemOffers`) in the New campaign dialog, in the Library and at the end of the first setup, each with Install, which shows the
+same plan before anything is installed. Somebody who may not install sees the names and is told to ask the server admin.
 
 - **Where from.** `Codex:Systems:CatalogUrl`, by default
   `https://github.com/myarichuk/TTRPG.Codex/releases/download/v{version}/systems.json`, `{version}` being the app's own

@@ -217,6 +217,22 @@ public sealed partial class SystemCatalog
         }
     }
 
+    /// <summary>Downloads a listed system and checks it as an upload is checked: the plan to confirm, or why there is none (no failure and no
+    /// plan: this person may not install). A list that names one system and serves another is refused.</summary>
+    public async Task<(SystemInstallPlan? Plan, SystemDownloadFailure Failure)> GetPlanAsync(SystemCatalogEntry entry, SystemInstaller installer,
+        System.Security.Claims.ClaimsPrincipal user, Action? downloaded = null)
+    {
+        if (!installer.MayInstall(user)) return (null, SystemDownloadFailure.None);
+        var download = await DownloadAsync(entry);
+        if (download.Bytes == null) return (null, download.Failure);
+        downloaded?.Invoke();
+        using var buffer = new MemoryStream(download.Bytes);
+        var plan = await installer.CheckAsync(buffer, user);
+        if (plan?.Check.Id == null || string.Equals(plan.Check.Id, entry.Id, StringComparison.Ordinal)) return (plan, SystemDownloadFailure.None);
+        installer.Discard(plan.Token);
+        return (null, SystemDownloadFailure.Refused);
+    }
+
     /// <summary>Reads the stream, stopping as soon as it holds more than <paramref name="limit"/> bytes; null then.</summary>
     private static async Task<byte[]?> ReadAtMostAsync(Stream stream, long limit, CancellationToken ct)
     {

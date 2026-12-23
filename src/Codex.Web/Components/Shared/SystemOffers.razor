@@ -1,0 +1,185 @@
+@using System.Security.Claims
+@using Codex.Rules
+@using Codex.Rules.Systems
+@inject SystemCatalog Releases
+@inject SystemInstaller Installer
+@inject PluginLoader Loader
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
+
+@* The released systems this server does not have, by name, where somebody would look for them: the New campaign dialog, the Library and the end
+   of the first setup (docs/CONTENT_PACKS.md). Who may install gets a button beside each, and the same check and plan as on "Get more game
+   systems"; anyone else is told whom to ask. The list is read after the first render, and without one (offline, turned off) there is only the
+   link to install from a file. *@
+@if (user != null && (offers.Count > 0 || mayInstall || installed != null))
+{
+    <div class="system-offers" data-testid="system-offers">
+        <div class="visually-hidden" role="status" aria-live="polite">@progress</div>
+        @if (installed != null)
+        {
+            <p class="mb-2" role="status" data-testid="system-offers-installed"><LucideIcon IconName="check" Size="14" /> @L["Page.About.Installed", installed]</p>
+        }
+        @if (error != null)
+        {
+            <p class="text-danger mb-2" role="alert" data-testid="system-offers-error">@error</p>
+        }
+        @if (offers.Count > 0)
+        {
+            @if (Folded)
+            {
+                <details open="@(plan != null)">
+                    <summary data-testid="system-offers-summary">@L["Page.Systems.More"]: <bdi>@string.Join(", ", offers.Select(o => o.Name))</bdi></summary>
+                    @List
+                </details>
+            }
+            else
+            {
+                <p class="field-hint mb-2">@L["Page.Systems.FreeToAdd"]</p>
+                @List
+            }
+        }
+        @if (mayInstall && !Folded)
+        {
+            <div class="field-hint"><a href="/systems/get#systems-file-heading" data-testid="system-offers-file">@L["Page.Systems.FromFile"]</a></div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>One line with the names, opened by a click, for a page that is about something else.</summary>
+    [Parameter] public bool Folded { get; set; }
+
+    /// <summary>A system was installed (its id).</summary>
+    [Parameter] public EventCallback<string> OnInstalled { get; set; }
+
+    private readonly string headingId = "system-offer-" + Guid.NewGuid().ToString("N")[..8];
+    private ClaimsPrincipal? user;
+    private bool mayInstall;
+    private IReadOnlyList<SystemCatalogEntry> offers = [];
+    private SystemInstallPlan? plan;
+    private string? planId;
+    private string? busyId;
+    private bool focusPlan;
+    private string? progress;
+    private string? error;
+    private string? installed;
+
+    private RenderFragment List => @<text>
+        <ul class="list-unstyled mb-2" aria-label="@L["Page.Systems.More"]">
+            @foreach (var entry in offers)
+            {
+                <li @key="entry.Id" class="system-offer" data-testid="@($"offer-{entry.Id}")">
+                    @if (plan != null && planId == entry.Id)
+                    {
+                        <div id="@headingId" tabindex="-1" role="group" aria-label="@L["Page.Systems.Review"]">
+                            <SystemPlanView Plan="plan" Busy="busyId != null" LinkToScriptsSwitch="Installer.MayReload(user!)" OnConfirm="InstallAsync" OnCancel="Cancel" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="system-offer-row">
+                            <div class="row-main">
+                                <div class="row-title" id="@($"{headingId}-{entry.Id}")"><bdi>@entry.Name</bdi></div>
+                                @if (!string.IsNullOrWhiteSpace(entry.Description))
+                                {
+                                    <div class="small-muted system-offer-about" dir="auto">@entry.Description</div>
+                                }
+                            </div>
+                            @if (mayInstall)
+                            {
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => GetAsync(entry)" Busy="busyId == entry.Id" Disabled="busyId != null || plan != null"
+                                             aria-describedby="@($"{headingId}-{entry.Id}")" data-testid="@($"offer-install-{entry.Id}")">@L["Page.Systems.Install"]</CodexButton>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        @if (!mayInstall)
+        {
+            <p class="field-hint mb-0" data-testid="system-offers-ask">@L["Page.Systems.AskAdmin"]</p>
+        }
+    </text>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+        mayInstall = Installer.MayInstall(user);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Releases.Enabled)
+        {
+            await ReadAsync();
+            StateHasChanged();
+        }
+
+        if (focusPlan && plan != null)
+        {
+            focusPlan = false;
+            await JS.InvokeVoidAsync("codex.focus", headingId);
+        }
+    }
+
+    private async Task ReadAsync() =>
+        offers = (await Releases.ListAsync())?.Systems.Where(s => Loader.GetDefinition(s.Id) == null).ToList() ?? [];
+
+    private async Task GetAsync(SystemCatalogEntry entry)
+    {
+        if (user == null || busyId != null || plan != null) return;
+        (busyId, error, installed) = (entry.Id, null, null);
+        progress = L["Page.Systems.Downloading", entry.Name];
+        try
+        {
+            var got = await Releases.GetPlanAsync(entry, Installer, user);
+            plan = got.Plan;
+            planId = plan == null ? null : entry.Id;
+            focusPlan = plan != null;
+            error = got.Failure switch
+            {
+                _ when plan != null => null,
+                SystemDownloadFailure.Refused => L["Page.Systems.DownloadRefused", entry.Name],
+                SystemDownloadFailure.Unreachable => L["Page.Systems.DownloadFailed", entry.Name],
+                _ => L["Page.About.InstallNotAllowed"]
+            };
+        }
+        finally
+        {
+            (busyId, progress) = (null, null);
+        }
+    }
+
+    private async Task InstallAsync()
+    {
+        if (plan == null || planId == null || user == null) return;
+        var id = planId;
+        busyId = id;
+        try
+        {
+            var name = plan.Check.Name ?? id;
+            var result = await Installer.InstallAsync(plan.Token, user);
+            (plan, planId) = (null, null);
+            if (!result.Succeeded)
+            {
+                error = result.Error;
+                return;
+            }
+
+            installed = name;
+            await ReadAsync();
+        }
+        finally
+        {
+            busyId = null;
+        }
+
+        await OnInstalled.InvokeAsync(id);
+    }
+
+    private void Cancel()
+    {
+        if (plan != null) Installer.Discard(plan.Token);
+        (plan, planId) = (null, null);
+    }
+}

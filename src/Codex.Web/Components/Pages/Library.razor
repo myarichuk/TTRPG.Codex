@@ -28,6 +28,8 @@
     }
 </div>
 
+<SystemOffers Folded="true" OnInstalled="@(id => Nav.NavigateTo($"/library/{id}"))" />
+
 @if (string.IsNullOrEmpty(EffectiveSystemId))
 {
     <div class="empty">

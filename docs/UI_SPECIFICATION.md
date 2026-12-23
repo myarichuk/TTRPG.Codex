@@ -23,7 +23,9 @@ pair meets WCAG AA. Nothing loads from the internet at runtime, fonts included.
 - **Header**: leather with a brass rule, sticky. Brand, top-level nav (Campaigns, Library, About),
   theme toggle, user chip, sign out. Nav labels hide below 720px.
 - **Campaign workspace** (`/campaigns/{id}/...`): a sticky side rail on wide screens holding the
-  campaign name, system and role pills, and the eight section links; a "Live" badge appears on
+  campaign name on a strip of its cover and the section links in four groups (Play, World, Publish,
+  Reference), kept close enough that the campaign book is in sight on a 900px high window; the
+  system, the reader's role and the tagline are on the overview; a "Live" badge appears on
   Table while the runtime is running. Below 992px the rail becomes a horizontal, scroll-snapping
   strip that sticks under the header; the content stacks beneath it.
 - **Fluid width**: the page fills the window (`--content-max` is 2560px, only an ultra-wide screen gets
@@ -32,8 +34,10 @@ pair meets WCAG AA. Nothing loads from the internet at runtime, fonts included.
   Bootstrap `col-lg-*` splits stack below ~50rem (an even 6/6 pair below ~38rem), whatever the rail
   or the notes drawer took. Running text keeps a readable measure instead (`.wiki-body` 75ch,
   subtitles 60ch).
-- **Fitted type**: the campaign name in the rail shrinks so its longest word stays on one line
-  (`--title-fit` from the page, sized in `cqi`); ability plates are one row whenever each gets ~4.6rem,
+- **Notes at the table**: on a phone the notes drawer's tab is the tab bar's last button, so it lies
+  over nothing on the page; on wider screens it hangs at the page's edge.
+- **Fitted type**: below 992px the campaign name shrinks so its longest word stays on one line
+  (`--title-fit` from the page, sized in `cqi`), and beside the page it takes two lines at most; ability plates are one row whenever each gets ~4.6rem,
   else two even rows (`--attr-wrap`), and their numbers scale with the panel.
 - **Loading**: skeleton rows (`LoadingSkeleton`) rather than spinners, so layout doesn't jump.
 - **Sign in / Register** render as static server pages (`[ExcludeFromInteractiveRouting]`) so the
@@ -91,8 +95,9 @@ rings and the HP bar's fill against its track need 3:1.
 
 | Route | What |
 |---|---|
-| `/` | The campaigns you own or play in, as cards with cover art. New campaign dialog (name, system, description). |
-| `/campaigns/{id}` | Overview: description, your characters (or the cast), table status, members, invite link. |
+| `/` | The campaigns you own or play in, as cards with cover art. New campaign dialog (name, system, description), which lists by name the systems the server could still install. |
+| `/campaigns/{id}` | Overview: description, your characters (or the cast), table status, the campaign book with its PDF (GM only), members, invite link. |
+| `/campaigns/{id}/book/{gm\|party}[/{chapter}]` | The campaign book, GM only. It opens on the finished pages; Edit, or an address with a chapter, opens the editor (`BOOK_EXPORT.md` 49 and 54). |
 | `/campaigns/{id}/cast` | Player characters, NPCs and monsters with portraits. Players create (step by step where the system lists the steps, with the GM's note and what they recommend or put off limits, on a blank sheet, or from an AI concept), edit and retire their own character; the GM reveals/hides and deletes anything. |
 | `/campaigns/{id}/cast/party[/{actorId}]` | GM: the party, to build the world around. A card per player character: who plays them, class and level, best attributes and skills, their history, the wiki pages that mention them (or that none does yet) and their player's waiting ideas. *Write a page* (`/cast/party/{actorId}`) opens the wiki editor beside the cards, with the character mentioned and their card first; *Mention* on any card puts that character in at the caret, and saving goes back to the cards. Where the section is narrower than 52rem the page and the cards show one at a time, picked from tabs; with a text model set up, the world builder starts from the party or from one character. A player gets the cast. |
 | `/campaigns/{id}/bestiary` | GM: a shortlist of Library creatures for upcoming encounters (note, count, "to cast"), plus monsters in play. Players: the creatures they have met. |
