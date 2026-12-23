@@ -504,6 +504,8 @@ sheetRules:
   derived:
     familiarAbilities: Дополнительные способности фамильяра
     languagesToChoose: Языков на выбор
+  derivedDescriptions:
+    languagesToChoose: "Сколько языков можно выбрать сверх тех, что даёт происхождение."
   lists:
     feats: Черты
     ancestryFeats: Черты происхождения

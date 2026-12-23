@@ -88,14 +88,14 @@ else
                     {
                         <CodexButton Variant="@(startingEncounter ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="start-encounter" aria-expanded="@(startingEncounter ? "true" : "false")"
                                      OnClick="ToggleStartingEncounter">@(startingEncounter ? L["Common.Cancel"] : L["Combat.StartEncounter"])</CodexButton>
-                        <CodexButton Variant="@(choosingPrepared ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="start-prepared"
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="start-prepared"
                                      aria-expanded="@(choosingPrepared ? "true" : "false")" aria-controls="prepared-encounters"
                                      OnClick="TogglePrepared">@(choosingPrepared ? L["Common.Cancel"] : L["Combat.Prepared.Open"])</CodexButton>
                     }
                     @if (Access.IsDm && encounter is { Participants.Count: > 0 })
                     {
                         <div class="d-flex flex-wrap gap-1">
-                            <CodexButton Variant="@(choosingAdd ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="add-prepared"
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="add-prepared"
                                          aria-expanded="@(choosingAdd ? "true" : "false")" aria-controls="prepared-encounters"
                                          OnClick="ToggleAdd">@(choosingAdd ? L["Common.Cancel"] : L["Combat.Prepared.OpenAdd"])</CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="prev-turn-btn" OnClick="PreviousTurnAsync"><LucideIcon IconName="chevron-left" Size="14" /> @L["Combat.Previous"]</CodexButton>

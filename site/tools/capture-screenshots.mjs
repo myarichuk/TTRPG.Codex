@@ -352,8 +352,6 @@ async function captureLanguage(browser, lang) {
     // Pictures tab: the tray with its slots, the art director's choices and the drawing choices, before any run.
     await openBook(1500, 'front');
     await dm.getByTestId('book-draft-tab-art').click();
-    // The tray opens by itself the first time its tab is shown; open it by hand only if it did not.
-    if (!(await dm.getByTestId('book-art-director').waitFor({ timeout: 5000 }).then(() => true, () => false))) await dm.getByTestId('book-art-toggle').click();
     await dm.getByTestId('book-art-director').waitFor();
     await settle(dm, 1500);
     // Several versions of one picture: two pictures put in the first place, so "Versions" has something to show.

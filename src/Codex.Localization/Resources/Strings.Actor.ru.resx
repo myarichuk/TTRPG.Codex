@@ -737,7 +737,6 @@
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: не меньше {1}</value></data>
   <data name="Actor.Features.NotCounted" xml:space="preserve"><value>не складывается</value></data>
-  <data name="Actor.Features.Note" xml:space="preserve"><value>То, что дают умения, вычисляется по записям Библиотеки. Использования возвращаются в момент, указанный у каждого умения.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>Действия</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} к попаданию</value></data>
   <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>ранг: {0} (группа: {1})</value></data>
@@ -1001,4 +1000,7 @@
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Заменить мой текст этим</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Отбросить</value></data>
   <data name="Actor.Guide.FromGm" xml:space="preserve"><value>От Мастера</value></data>
+  <data name="Actor.Why.StartsAt" xml:space="preserve"><value>Начальное значение: {0}</value></data>
+  <data name="Actor.Why.Rank" xml:space="preserve"><value>Ранг</value></data>
+  <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# уровень} few{# уровня} many{# уровней} other{# уровня}}: {2}</value></data>
 </root>

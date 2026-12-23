@@ -2028,6 +2028,10 @@ public class DerivedField
     /// <summary>The value's name as the sheet shows it.</summary>
     public string Label { get; set; } = string.Empty;
 
+    /// <summary>One sentence on what the value is for, shown in its tooltip on the sheet and the table above how it was worked
+    /// out.</summary>
+    public string? Description { get; set; }
+
     /// <summary>A C#-style expression over the sheet's numeric fields and attribute scores, e.g.
     /// <c>2 + (level - 1) / 4</c>. Integer arithmetic; <c>floor</c>, <c>ceil</c>, <c>max</c>, <c>min</c>
     /// and <c>mod(key)</c> (an attribute's modifier) are available.</summary>

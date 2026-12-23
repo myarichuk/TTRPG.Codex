@@ -135,6 +135,8 @@ sheetKinds:
     - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
 ```
 
+אפשר להוסיף לערך `description`, והדף יציג אותו כשמצביעים על המספר, מעל דרך החישוב: `description: How many skills are trained.` משפט אחד מספיק.
+
 החשבון הוא במספרים שלמים. `floor`, `ceil`, `max` ו-`min` זמינים כשצריך.
 
 ### דברים שעולים ויורדים {#tracks}
@@ -298,7 +300,7 @@ properties:
 ```yaml
     creation:
       - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
-      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+      - { section: Talents, icon: star, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
 ```
 
 השלבים משתמשים באותם וידג׳טים של הדף, ולכן אותם חוקים מגבילים כל בחירה, והבחירות ש-`adds` מבקש נשארות ב-`features`. למערכת עם `sheetRules`, כמו D&D, יש שלושה נוספים: `entry` מציג את רשומות הספרייה של שדה ככרטיסים, `entry-text` מצטט את הרשומה שנבחרה, ו-`choices` מכיל את הבחירות של הרשומות שב-`keys` שלו. עם `columns` הווידג׳ט `entry` מפרט את התכונות האלה של הרשומה שנבחרה, ועם `method` הווידג׳ט `attributes` קובע באיזו שיטה דמויות חדשות מתחילות. האפליקציה אומרת מה עוד חסר בכל שלב ומוסיפה סיכום בסוף. מערכת בלי `sheetRules` ובלי `creation` פותחת מיד את הדף.

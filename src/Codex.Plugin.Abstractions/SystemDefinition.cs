@@ -1144,7 +1144,7 @@ public class SystemDefinition
     private static SheetRules ApplyRuleLabels(SheetRules rules, SheetRulesTranslation t, Dictionary<string, string> categories)
     {
         var copy = Copy(rules);
-        copy.Derived = rules.Derived.Select(d => { var c = Copy(d); c.Label = Pick(t.Derived, d.Key, d.Label); c.Category = Group(categories, d.Category); return c; }).ToList();
+        copy.Derived = rules.Derived.Select(d => { var c = Copy(d); c.Label = Pick(t.Derived, d.Key, d.Label); if (d.Description != null) c.Description = Pick(t.DerivedDescriptions, d.Key, d.Description); c.Category = Group(categories, d.Category); return c; }).ToList();
         copy.Lists = rules.Lists.Select(l =>
         {
             var c = Copy(l);

@@ -281,12 +281,15 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
         await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Gullwatch");
         await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
-        // The dock's Pictures tab opens the tray (and reads its slots) the first time it is shown.
-        var toggle = dm.GetByTestId("book-art-toggle");
+        // The dock's Pictures tab reads the slots the first time it is shown, in a panel with room for them; Up on its top edge gives it more.
         await dm.GetByTestId("book-draft-tab-art").ClickAsync();
-        await Assertions.Expect(toggle).ToHaveAttributeAsync("aria-expanded", "true");
         var slots = dm.GetByTestId("book-art-slots");
         await Assertions.Expect(slots).ToBeVisibleAsync();
+        var dock = dm.GetByTestId("book-draft-dock");
+        var height = (await dock.BoundingBoxAsync())!.Height;
+        Assert.True(height > 250, $"the Pictures panel is {height} px tall");
+        await dm.GetByTestId("book-dock-grip").PressAsync("ArrowUp");
+        await Assertions.Expect(dock).ToHaveAttributeAsync("style", $"--book-dock:{Math.Round(height) + 24}px");
 
         // The cover is the first row. Its file input can take keyboard focus, and the ring is drawn on its label.
         var cover = slots.Locator("li").First;

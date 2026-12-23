@@ -135,6 +135,8 @@ sheetKinds:
     - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
 ```
 
+Добавьте значению `description`, и лист покажет его при наведении на число, над тем, как оно получено: `description: How many skills are trained.` Одного предложения достаточно.
+
 Арифметика целочисленная. Когда нужно, есть `floor`, `ceil`, `max` и `min`.
 
 ### То, что растёт и убывает {#tracks}
@@ -298,7 +300,7 @@ properties:
 ```yaml
     creation:
       - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
-      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+      - { section: Talents, icon: star, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
 ```
 
 В шагах те же виджеты, что и на листе, поэтому каждый выбор ограничивают те же правила, а выборы, которых требует `adds`, по-прежнему делаются в `features`. У системы с `sheetRules`, такой как D&D, есть ещё три: `entry` показывает записи Библиотеки для поля карточками, `entry-text` цитирует выбранную запись, а `choices` собирает выборы записей из своих `keys`. С `columns` виджет `entry` перечисляет эти свойства выбранной записи, а с `method` виджет `attributes` начинает новых персонажей с этого способа. Приложение говорит, чего не хватает каждому шагу, и добавляет проверку в конце. Система без `sheetRules` и без `creation` сразу открывает лист.

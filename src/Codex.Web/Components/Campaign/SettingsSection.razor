@@ -22,7 +22,10 @@
 <div class="page-header mb-3">
     <div>
         <h2 class="mb-0">@L["Campaign.Settings.Title"]</h2>
-        <p class="page-subtitle">@(Ctx.IsDm ? L["Campaign.Settings.Subtitle.Dm"] : L["Campaign.Settings.Subtitle.Player"])</p>
+        @if (!Ctx.IsDm)
+        {
+            <p class="page-subtitle">@L["Campaign.Settings.Subtitle.Player"]</p>
+        }
     </div>
 </div>
 

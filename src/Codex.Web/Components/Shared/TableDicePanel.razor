@@ -7,7 +7,7 @@
     <form class="input-group input-group-sm mb-2" @onsubmit="RollAsync" @onsubmit:preventDefault="true">
         <label for="dice-expression" class="visually-hidden">@L["Combat.DiceExpression"]</label>
         <input id="dice-expression" class="field-input" placeholder="2d6+3, 4d6kh3, adv+5…" @bind="expression" data-testid="dice-input" />
-        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="dice-roll">@L["Combat.Roll"]</CodexButton>
+        <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" data-testid="dice-roll">@L["Combat.Roll"]</CodexButton>
     </form>
     @if (IsDm)
     {

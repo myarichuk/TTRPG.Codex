@@ -534,6 +534,7 @@ A read-only number worked out from the sheet (`sheetRules.derived`): proficiency
 |---|---|---|
 | `key` | text (a number is text too) | Required: the name formulas and other rules read the value by (`proficiencyBonus`); must not be an actor field. |
 | `label` | text (a number is text too) | The value's name as the sheet shows it. |
+| `description` | text (a number is text too) | One sentence on what the value is for, shown in its tooltip on the sheet and the table above how it was worked out. |
 | `formula` | text (a number is text too) | A C#-style expression over the sheet's numeric fields and attribute scores, e.g. `2 + (level - 1) / 4`. Integer arithmetic; `floor`, `ceil`, `max`, `min` and `mod(key)` (an attribute's modifier) are available. |
 | `category` | text (a number is text too) | A group heading for the value. Translated with the system's other headings, but this version does not group derived values by it. |
 | `signed` | true or false | Whether the sheet shows the value with its sign, as a bonus (`+2`). Default true; false for a count or a threshold that is not added to anything (attacks per action `2`, critical hit from `19`). |

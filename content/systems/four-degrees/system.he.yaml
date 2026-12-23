@@ -513,6 +513,8 @@ sheetRules:
     lvl10: דרגה 10
     lvl15: דרגה 15
     lvl20: דרגה 20
+  derivedDescriptions:
+    languagesToChoose: "מספר השפות שאפשר לבחור מעבר לאלה שהמוצא מעניק."
   lists:
     feats: כשרונות
     ancestryFeats: כשרונות מוצא

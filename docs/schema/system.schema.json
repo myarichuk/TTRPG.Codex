@@ -2134,6 +2134,14 @@
           ],
           "description": "The value's name as the sheet shows it."
         },
+        "description": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "One sentence on what the value is for, shown in its tooltip on the sheet and the table above how it was worked out."
+        },
         "formula": {
           "type": [
             "string",

@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Campaign.Bestiary.Title.Dm" xml:space="preserve"><value>Бестиарий</value></data>
   <data name="Campaign.Bestiary.Title.Player" xml:space="preserve"><value>Существа</value></data>
-  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>Существа в игре и те, которых вы приберегли на потом. Отберите их из Библиотеки, а когда начнётся бой, добавьте в состав.</value></data>
+  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>Существа в игре и те, что приберегли на потом.</value></data>
   <data name="Campaign.Bestiary.Subtitle.Player" xml:space="preserve"><value>Существа, с которыми встретилась группа.</value></data>
   <data name="Campaign.Bestiary.NewHomebrew" xml:space="preserve"><value>Новое собственное существо</value></data>
   <data name="Campaign.Bestiary.Met.Title" xml:space="preserve"><value>Пока никого не встретили</value></data>
@@ -39,8 +39,6 @@
   <data name="Campaign.Bestiary.CannotCreate" xml:space="preserve"><value>Из этой записи нельзя создать существо.</value></data>
   <data name="Campaign.Bestiary.AddedToCast" xml:space="preserve"><value>В состав добавлено: {0} × {1}, скрыто от игроков.</value></data>
   <data name="Campaign.Cast.Title" xml:space="preserve"><value>Состав</value></data>
-  <data name="Campaign.Cast.Subtitle.Dm" xml:space="preserve"><value>Персонажи игроков, НПС и монстры этой кампании.</value></data>
-  <data name="Campaign.Cast.Subtitle.Player" xml:space="preserve"><value>Группа и все, кого она встретила.</value></data>
   <data name="Campaign.Cast.NewDm" xml:space="preserve"><value>Новый персонаж или НПС</value></data>
   <data name="Campaign.Cast.NewPlayer" xml:space="preserve"><value>Создать моего персонажа</value></data>
   <data name="Campaign.Cast.CreateWithAi" xml:space="preserve"><value>Создать с помощью ИИ</value></data>
@@ -100,7 +98,7 @@
   <data name="Campaign.Cast.HasRetired" xml:space="preserve"><value>{0} ушёл в отставку.</value></data>
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>Вы можете отправить в отставку только своего персонажа.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>Мой журнал</value></data>
-  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Ваш личный блокнот для этой кампании. Его можете читать только вы, даже мастер не видит. Одна запись на сессию и всё остальное, что захотите сохранить.</value></data>
+  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Ваш личный блокнот. Его можете читать только вы, даже мастер не видит.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>Новая запись</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>Пока ничего не записано</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>Имена, догадки, кто вам должен денег. Откройте сессию и пишите там или начните свободную запись.</value></data>
@@ -121,7 +119,7 @@
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>Запись будет удалена из вашего журнала, и вернуть её будет нельзя.</value></data>
   <data name="Campaign.Journal.Deleted" xml:space="preserve"><value>Запись удалена.</value></data>
   <data name="Campaign.Library.Title" xml:space="preserve"><value>Библиотека</value></data>
-  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>Справочные материалы для системы этой кампании и ваш собственный контент: снаряжение, классы, подклассы, черты, заклинания, существа и многое другое.</value></data>
+  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>Справочные материалы системы этой кампании и ваш собственный контент.</value></data>
   <data name="Campaign.Library.Subtitle.Player" xml:space="preserve"><value>Справочные материалы для системы этой кампании, включая собственный контент мастера.</value></data>
   <data name="Campaign.Library.LoadProblems" xml:space="preserve"><value>При загрузке систем и пакетов возникли проблемы ({0}), поэтому некоторых записей здесь может не быть.</value></data>
   <data name="Campaign.Library.LoadProblemsLink" xml:space="preserve"><value>Что пошло не так</value></data>
@@ -168,7 +166,7 @@
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>Экспортировать пока нечего: собственного контента нет.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>Экспортировано записей: {0}. Положите архив в папку с материалами, чтобы загрузить его как набор.</value></data>
   <data name="Campaign.Lore.Title" xml:space="preserve"><value>Предания</value></data>
-  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>Факты о мире и о том, кто их знает, и все секреты вики. Раскрывайте всей группе или одному персонажу.</value></data>
+  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>Факты о мире, секреты вики и кто их знает.</value></data>
   <data name="Campaign.Lore.Subtitle.Player" xml:space="preserve"><value>Что знают ваши персонажи: факты и открытое в вики — по мере того, как мастер их раскрывает.</value></data>
   <data name="Campaign.Lore.Search" xml:space="preserve"><value>Поиск по преданиям</value></data>
   <data name="Campaign.Lore.SearchPlaceholder" xml:space="preserve"><value>Поиск по преданиям…</value></data>
@@ -262,7 +260,6 @@
   <data name="Campaign.Sessions.Run.Start" xml:space="preserve"><value>Провести за столом</value></data>
   <data name="Campaign.Sessions.Planned" xml:space="preserve"><value>Сессия запланирована.</value></data>
   <data name="Campaign.Settings.Title" xml:space="preserve"><value>Настройки</value></data>
-  <data name="Campaign.Settings.Subtitle.Dm" xml:space="preserve"><value>Сведения о кампании, наборы материалов, участники и резервные копии.</value></data>
   <data name="Campaign.Settings.Subtitle.Player" xml:space="preserve"><value>Сведения о кампании. Изменять их может только мастер.</value></data>
   <data name="Campaign.Settings.Details" xml:space="preserve"><value>Сведения</value></data>
   <data name="Campaign.Settings.Name" xml:space="preserve"><value>Название</value></data>
@@ -752,7 +749,6 @@
   <data name="Campaign.Book.Edition.Party" xml:space="preserve"><value>Издание для группы</value></data>
   <data name="Campaign.Book.Language" xml:space="preserve"><value>Язык</value></data>
   <data name="Campaign.Book.Paper" xml:space="preserve"><value>Бумага</value></data>
-  <data name="Campaign.Book.Art.Title" xml:space="preserve"><value>Иллюстрации книги</value></data>
   <data name="Campaign.Book.Art.HintDm" xml:space="preserve"><value>Добавьте картинку на обложку, над главой или рядом с записью. Добавленное здесь печатается только в издании мастера. Чтобы картинка была в обеих книгах, добавьте её в издании для группы.</value></data>
   <data name="Campaign.Book.Art.HintParty" xml:space="preserve"><value>Добавьте картинку на обложку, над главой или рядом с записью. Добавленное здесь печатается и в издании для группы, и в издании мастера. Скрытых персонажей здесь нет, а незнакомцы показаны такими, какими их знает группа.</value></data>
   <data name="Campaign.Book.Art.Cover" xml:space="preserve"><value>Обложка</value></data>
@@ -1399,7 +1395,7 @@
   <data name="Campaign.Book.Hazard.Times" xml:space="preserve"><value>{0}, раз: {1}</value></data>
   <data name="Campaign.Book.Hazard.Strikes" xml:space="preserve"><value>применяет эффект</value></data>
   <data name="Campaign.Issues.Title" xml:space="preserve"><value>Проблемы</value></data>
-  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>Что собственные проверки приложения нашли неверным или пропущенным. Проверки — это код, а не модель: одна и та же кампания всегда даёт один и тот же список. Отклоняйте то, что так и задумано.</value></data>
+  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>Что проверки приложения нашли неверным или пропущенным. Отклоняйте то, что так и задумано.</value></data>
   <data name="Campaign.Issues.DmOnly" xml:space="preserve"><value>Проблемы видит только ведущий.</value></data>
   <data name="Campaign.Issues.None" xml:space="preserve"><value>Открытых проблем нет: проверки не нашли ничего, что нужно исправлять.</value></data>
   <data name="Campaign.Issues.NoMatch" xml:space="preserve"><value>Под этот фильтр ничего не подходит.</value></data>
@@ -1477,4 +1473,5 @@
   <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>Персонажей игроков пока нет</value></data>
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Когда игроки создадут персонажей, здесь можно будет прочитать их истории и строить мир вокруг них.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>К списку персонажей</value></data>
+  <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>Высота панели</value></data>
 </root>

@@ -400,7 +400,7 @@
 
     private string Working(DerivedField derived) =>
         Evaluation!.DerivedInputs.TryGetValue(derived.Key, out var inputs)
-            ? FormulaWorking.Write(derived.Formula, inputs, key => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.Abbreviation, SheetRuleEngine.PrintsModifiers(Sheet) || Definition.Attributes.Any(a => a.IsModifier))
+            ? NumberWords.Formula(Definition, derived, inputs, Sheet)
             : derived.Formula;
 
     private static string FormatSigned(object value) => Bidi.Ltr(value is long l && l >= 0 ? "+" + l : value.ToString() ?? string.Empty);

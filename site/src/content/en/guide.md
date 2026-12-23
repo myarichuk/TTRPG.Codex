@@ -72,7 +72,7 @@ The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures yo
 
 ## The character sheet {#sheet}
 
-Click any character to open their sheet. It is drawn from the game system's definition, so a homebrew system gets its own sheet. At the top, a plate shows the portrait, name, class and level, and the numbers that matter: hit points, armor class, proficiency bonus, initiative and speed.
+Click any character to open their sheet. It is drawn from the game system's definition, so a homebrew system gets its own sheet. At the top, a plate shows the portrait, name, class and level, and the numbers that matter: hit points, armor class, proficiency bonus, initiative and speed. Point at a number, reach it with Tab or tap it, and it says how it was worked out.
 
 ![A character sheet with the stat plate, the status line and the attribute scores.](shot:sheet)
 
@@ -355,7 +355,7 @@ Text does not always break into pages where you would like. **[[ui:Campaign.Book
 
 ### Pictures {#book-pictures}
 
-The [[ui:Campaign.Book.Tab.Art]] tab of the dock is the tray. Open **[[ui:Campaign.Book.Art.Title]]** to see every place a picture can go: the cover, above a chapter, and beside an entry.
+The [[ui:Campaign.Book.Tab.Art]] tab of the dock is the tray. It shows every place a picture can go: the cover, above a chapter, and beside an entry. For more room, drag the dock's top edge, or press the up arrow key on it; a double-click puts it back.
 
 - **Your own pictures.** [[ui:Campaign.Book.Art.Upload]] puts one in a place (PNG, JPEG, WebP, GIF or AVIF, under 6 MB). [[ui:Campaign.Book.Art.Replace]] and [[ui:Campaign.Book.Art.Remove]] change it later. A picture added in the party edition prints in both books. One added in the GM edition prints in the GM book only.
 - **The art director.** With a text model set up, **[[ui:Campaign.Book.Art.Suggest.Start]]** reads a short outline of the edition, without secrets, and suggests what each picture could show. Before it sends anything, the tray says how many requests it needs, about how many tokens, and the cost if you entered prices. Suggestions are text only.

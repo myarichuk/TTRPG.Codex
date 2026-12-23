@@ -64,6 +64,8 @@ public class ShippedTranslationTests
 
             // The sentences and headings the sheet prints from the rules, not only their labels.
             Assert.All(rules?.Lists.Where(l => !string.IsNullOrWhiteSpace(l.Description)) ?? [], l => Assert.True(labels.ListDescriptions.ContainsKey(l.Key), $"{language}: description of list {l.Key} untranslated"));
+            Assert.All(rules?.Derived.Where(d => !d.Hidden) ?? [], d => Assert.False(string.IsNullOrWhiteSpace(d.Description), $"derived stat {d.Key} has no description for its tooltip"));
+            Assert.All(rules?.Derived.Where(d => d.Description != null) ?? [], d => Assert.True(labels.DerivedDescriptions.ContainsKey(d.Key), $"{language}: description of derived stat {d.Key} untranslated"));
             if (rules?.Attributes?.Bonuses != null) Assert.False(string.IsNullOrWhiteSpace(labels.BonusesLabel), $"{language}: bonuses label untranslated");
             if (rules?.Attributes?.Increases != null) Assert.False(string.IsNullOrWhiteSpace(labels.IncreasesLabel), $"{language}: increases label untranslated");
             var messages = (rules?.Lists.SelectMany(l => l.Where) ?? []).Concat(rules?.Constraints.SelectMany(c => c.Where) ?? [])

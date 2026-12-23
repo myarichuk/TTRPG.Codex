@@ -1032,15 +1032,59 @@ public partial class BookPage : IAsyncDisposable
         return SaveSplitAsync();
     }
 
-    private async Task SaveSplitAsync()
+    private Task SaveSplitAsync() => KeepSizeAsync(SplitKey, splitWidth);
+
+    private async Task KeepSizeAsync(string key, int size)
     {
         try
         {
-            await JS.InvokeVoidAsync("localStorage.setItem", SplitKey, splitWidth.ToString(CultureInfo.InvariantCulture));
+            await JS.InvokeVoidAsync("localStorage.setItem", key, size.ToString(CultureInfo.InvariantCulture));
         }
         catch (JSException)
         {
         }
+    }
+
+    private async Task<int> KeptSizeAsync(string key, int min) =>
+        int.TryParse(await JS.InvokeAsync<string?>("localStorage.getItem", key), NumberStyles.None, CultureInfo.InvariantCulture, out var size) && size >= min ? size : 0;
+
+    // The panel's height in pixels (docs/BOOK_EXPORT.md 55), 0 until the GM drags its top edge: then each tab has its own, tall for the pictures.
+    internal int dockHeight;
+    internal const string DockKey = "codex.bookEditor.dock";
+    internal const int DockMin = 116;
+
+    internal async Task DockDragAsync(MouseEventArgs e)
+    {
+        if (e.Button != 0) return;
+        try
+        {
+            dockHeight = await JS.InvokeAsync<int>("codex.dragDock", "book-dock", DockMin);
+            await KeepSizeAsync(DockKey, dockHeight);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+    }
+
+    internal async Task DockKeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key is not ("ArrowUp" or "ArrowDown")) return;
+        try
+        {
+            // Measured each time: the page's own limit may hold the panel lower than the number asked for.
+            var height = await JS.InvokeAsync<int>("codex.elementHeight", "book-dock");
+            dockHeight = Math.Max(DockMin, height + (e.Key == "ArrowUp" ? SplitStep : -SplitStep));
+            await KeepSizeAsync(DockKey, dockHeight);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException)
+        {
+        }
+    }
+
+    internal Task DockResetAsync()
+    {
+        dockHeight = 0;
+        return KeepSizeAsync(DockKey, 0);
     }
 
     internal (string Tab, string Icon, string Label)[] PanelTabs =>
@@ -1095,10 +1139,8 @@ public partial class BookPage : IAsyncDisposable
             assistOn = await JS.InvokeAsync<string?>("localStorage.getItem", AssistKey) != "0";
             await ReadPreviewSettingsAsync();
             savedLanguage = await JS.InvokeAsync<string?>("localStorage.getItem", LanguageKey);
-            if (int.TryParse(await JS.InvokeAsync<string?>("localStorage.getItem", SplitKey), NumberStyles.None, CultureInfo.InvariantCulture, out var split) && split >= SplitMin)
-            {
-                splitWidth = split;
-            }
+            splitWidth = await KeptSizeAsync(SplitKey, SplitMin);
+            dockHeight = await KeptSizeAsync(DockKey, DockMin);
 
             var saved = await JS.InvokeAsync<string?>("localStorage.getItem", LayoutKey);
             if (saved?.Split('|') is [var chapters, var preview, var panel, var tab])

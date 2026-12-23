@@ -136,8 +136,10 @@ else
                     var hpPct = hpMax > 0 ? Math.Clamp(100.0 * hpNow / hpMax, 0, 100) : 0;
                     var hpBand = hpPct < 25 ? "hp-low" : hpPct < 50 ? "hp-mid" : "hp-high";
                     <div class="stat-cell stat-hp" role="listitem">
-                        <span class="stat-label">@vital.Label</span>
-                        <span class="stat-value" data-testid="plate-hp">@Bidi.Ltr(hpNow + (hpMax > 0 ? $" / {hpMax}" : ""))</span>
+                        <NumberTip Why="@Words?.HitPoints()">
+                            <span class="stat-label">@vital.Label</span>
+                            <span class="stat-value" data-testid="plate-hp">@Bidi.Ltr(hpNow + (hpMax > 0 ? $" / {hpMax}" : ""))</span>
+                        </NumberTip>
                         @if (hpMax > 0)
                         {
                             <div class="hp-bar @hpBand" role="progressbar" aria-label="@vital.Label" aria-valuemin="0" aria-valuemax="@hpMax" aria-valuenow="@hpNow">
@@ -150,15 +152,19 @@ else
                 {
                     var acField = system?.ActorFields.FirstOrDefault(f => f.Key == plateAc.Key);
                     <div class="stat-cell stat-ac" role="listitem">
-                        <span class="stat-label">@(acField?.Abbreviation ?? acField?.Label ?? plateAc.Key)</span>
-                        <span class="stat-value" data-testid="plate-ac">@(evaluation?.ArmorClass is { Active: true } acSummary ? acSummary.Total : YamlValues.GetInt(editSheet, plateAc.Key) ?? 10)</span>
+                        <NumberTip Why="@Words?.ArmorClass(plateAc)">
+                            <span class="stat-label">@(acField?.Abbreviation ?? acField?.Label ?? plateAc.Key)</span>
+                            <span class="stat-value" data-testid="plate-ac">@(evaluation?.ArmorClass is { Active: true } acSummary ? acSummary.Total : YamlValues.GetInt(editSheet, plateAc.Key) ?? 10)</span>
+                        </NumberTip>
                     </div>
                 }
                 @foreach (var stat in PlateStats())
                 {
                     <div class="stat-cell" role="listitem">
-                        <span class="stat-label">@stat.Label</span>
-                        <span class="stat-value">@stat.Value</span>
+                        <NumberTip Why="@stat.Why">
+                            <span class="stat-label">@stat.Label</span>
+                            <span class="stat-value">@stat.Value</span>
+                        </NumberTip>
                     </div>
                 }
             </div>
@@ -170,7 +176,7 @@ else
                 <CodexButton Variant="CodexButtonVariant.Rune" Icon="arrow-left" Label="@BackLabel" title="@BackLabel" OnClick="OnBack" data-testid="sheet-back" />
                 @if (CanEdit)
                 {
-                    <CodexButton Variant="CodexButtonVariant.Plaque" Icon="check" OnClick="SaveAsync" data-testid="sheet-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]">@L["Actor.Sheet.SaveChanges"]</CodexButton>
+                    <CodexButton Variant="@(DirtyCount > 0 ? CodexButtonVariant.Plaque : CodexButtonVariant.Etched)" Icon="check" OnClick="SaveAsync" data-testid="sheet-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]">@L["Actor.Sheet.SaveChanges"]</CodexButton>
                 }
             </div>
         </div>
@@ -941,7 +947,7 @@ else
                         @* Narrowed to some lists (a step of the guided creation), it shows only those this character may pick from. *@
                         var lists = widget.Keys.Count == 0 ? Rules.Lists.Where(HasRoom).ToList() : CharacterCreation.ListsOf(system!, widget, evaluation).ToList();
                         <section class="panel" aria-labelledby="picks-heading">
-                            <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
+                            <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="bookmark" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
                             @if (lists.Count == 0 && widget.Keys.Count > 0)
                             {
                                 <p class="small-muted mb-0" data-testid="picks-none">@L["Actor.Guide.NoPicks"]</p>
@@ -1077,7 +1083,7 @@ else
             case "level-up":
                     @if (CanEdit && HasLevel)
                     {
-                        <section class="panel panel-ai" aria-labelledby="levelup-heading">
+                        <section class="panel" aria-labelledby="levelup-heading">
                             <div class="panel-title"><h2 id="levelup-heading" class="h5"><LucideIcon IconName="trending-up" Size="18" Class="title-icon" /> @L["Actor.Sheet.LevelUp"]</h2></div>
                             @if (AtMaxLevel)
                             {
@@ -1093,7 +1099,7 @@ else
                             {
                                 <p class="small-muted">@L["Actor.Sheet.LevelUpIntro", CurrentLevel, CurrentLevel + 1]</p>
                                 <div class="d-flex gap-2 flex-wrap">
-                                    <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="trending-up" OnClick="OpenLevelUp" data-testid="levelup-start">@L["Actor.Sheet.LevelUpTo", CurrentLevel + 1]</CodexButton>
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="trending-up" OnClick="OpenLevelUp" data-testid="levelup-start">@L["Actor.Sheet.LevelUpTo", CurrentLevel + 1]</CodexButton>
                                     @if (busy == "level")
                                     {
                                         <AiWorking Text="@L["Actor.Sheet.Thinking"]" OnStop="aiCall.Stop" TestId="levelup-working" />
@@ -1239,20 +1245,24 @@ else
     }
 
     /// <summary>The derived numbers (initiative, proficiency bonus) and speed, for the plate's stat strip.</summary>
-    private IEnumerable<(string Label, string Value)> PlateStats()
+    /// <summary>Words how each number of the plate was worked out; null until the rules have run.</summary>
+    private NumberWords? Words => system != null && evaluation != null ? new NumberWords(L, system, evaluation, editSheet, ContentRegistry, BonusNames) : null;
+
+    private IEnumerable<(string Label, string Value, string? Why)> PlateStats()
     {
+        var words = Words;
         if (Rules != null && evaluation != null)
         {
             foreach (var derived in Rules.Derived.Where(d => !d.Hidden))
             {
-                if (evaluation.Derived.TryGetValue(derived.Key, out var value)) yield return (derived.Label, derived.Signed ? FormatSigned(value) : value.ToString() ?? string.Empty);
+                if (evaluation.Derived.TryGetValue(derived.Key, out var value)) yield return (derived.Label, derived.Signed ? FormatSigned(value) : value.ToString() ?? string.Empty, words?.Derived(derived));
             }
 
             foreach (var list in Rules.Ranked.Where(l => l.Publish))
             {
                 foreach (var key in list.Keys())
                 {
-                    if (evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (system!.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label), list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty);
+                    if (evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (system!.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label), list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty, words?.Ranked(list, key.Key));
                 }
             }
         }
@@ -1261,7 +1271,7 @@ else
         {
             // The plate says the system's unit with the number, so the label's own "(feet)" goes, in any language.
             var label = speed.Abbreviation ?? System.Text.RegularExpressions.Regex.Replace(speed.Label, @"\s*\([^)]*\)\s*$", "");
-            yield return (label, string.IsNullOrEmpty(speed.Unit) ? distance.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"{distance} {speed.Unit}");
+            yield return (label, string.IsNullOrEmpty(speed.Unit) ? distance.ToString(System.Globalization.CultureInfo.CurrentCulture) : $"{distance} {speed.Unit}", words?.Field(speed.Key));
         }
     }
 

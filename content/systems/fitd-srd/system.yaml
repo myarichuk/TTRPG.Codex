@@ -207,7 +207,7 @@ sheetKinds:
         asks: [{ label: Action dots, left: "7 - sum(actions, a => min(a.rating, 2))" }]
         widgets: [{ widget: table, key: actions, groupBy: group, columns: [rating] }, { widget: values, keys: [insight, prowess, resolve] }]
       - section: Special ability
-        icon: sparkles
+        icon: star
         hint: Choose the one thing your character does that others can't.
         asks: [{ label: Special ability, left: "1 - count(abilities, a => true)" }]
         widgets: [{ widget: list, key: abilities }, { widget: features }]

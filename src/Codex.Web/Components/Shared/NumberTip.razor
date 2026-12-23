@@ -1,0 +1,17 @@
+@* A number that says how it was worked out: a button, so a keyboard reaches it and a tap opens it, whose title app-startup.js shows as the app's own
+   tooltip (data-explains: a press shows it too, and does nothing else). A screen reader reads the title as the button's description. With nothing to
+   explain it is only the number. *@
+@if (string.IsNullOrEmpty(Why))
+{
+    @ChildContent
+}
+else
+{
+    <button type="button" class="number-tip" data-explains title="@Why" @attributes="Attributes">@ChildContent</button>
+}
+
+@code {
+    [Parameter] public string? Why { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+}

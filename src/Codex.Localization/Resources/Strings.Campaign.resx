@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Campaign.Bestiary.Title.Dm" xml:space="preserve"><value>Bestiary</value></data>
   <data name="Campaign.Bestiary.Title.Player" xml:space="preserve"><value>Creatures</value></data>
-  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>Creatures in play and the ones you're saving for later. Shortlist from the Library, then drop them into the cast when the fight starts.</value></data>
+  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>Creatures in play, and the ones you're saving for later.</value></data>
   <data name="Campaign.Bestiary.Subtitle.Player" xml:space="preserve"><value>Creatures the party has met.</value></data>
   <data name="Campaign.Bestiary.NewHomebrew" xml:space="preserve"><value>New homebrew creature</value></data>
   <data name="Campaign.Bestiary.Met.Title" xml:space="preserve"><value>Nothing met yet</value></data>
@@ -39,8 +39,6 @@
   <data name="Campaign.Bestiary.CannotCreate" xml:space="preserve"><value>That entry can't be turned into a creature.</value></data>
   <data name="Campaign.Bestiary.AddedToCast" xml:space="preserve"><value>Added {0} × {1} to the cast, hidden from players.</value></data>
   <data name="Campaign.Cast.Title" xml:space="preserve"><value>Cast</value></data>
-  <data name="Campaign.Cast.Subtitle.Dm" xml:space="preserve"><value>Player characters, NPCs and monsters in this campaign.</value></data>
-  <data name="Campaign.Cast.Subtitle.Player" xml:space="preserve"><value>The party and everyone it has met.</value></data>
   <data name="Campaign.Cast.NewDm" xml:space="preserve"><value>New character or NPC</value></data>
   <data name="Campaign.Cast.NewPlayer" xml:space="preserve"><value>Create my character</value></data>
   <data name="Campaign.Cast.CreateWithAi" xml:space="preserve"><value>Create with AI</value></data>
@@ -100,7 +98,7 @@
   <data name="Campaign.Cast.HasRetired" xml:space="preserve"><value>{0} has retired.</value></data>
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>You can only retire a character you own.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>My journal</value></data>
-  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Your private notebook for this campaign. Only you can read it, not even the GM. One entry per session, plus anything else you want to keep.</value></data>
+  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>Your private notebook. Only you can read it, not even the GM.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>New entry</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>Nothing written yet</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>Names, theories, who owes you money. Open a session and write there, or start a free entry.</value></data>
@@ -121,7 +119,7 @@
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>The entry is removed from your journal and cannot be brought back.</value></data>
   <data name="Campaign.Journal.Deleted" xml:space="preserve"><value>Entry deleted.</value></data>
   <data name="Campaign.Library.Title" xml:space="preserve"><value>Library</value></data>
-  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>Reference content for this campaign's system, plus your homebrew: equipment, classes, subclasses, feats, spells, creatures and more.</value></data>
+  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>Reference content for this campaign's system, and your homebrew.</value></data>
   <data name="Campaign.Library.Subtitle.Player" xml:space="preserve"><value>Reference content for this campaign's system, including the GM's homebrew.</value></data>
   <data name="Campaign.Library.LoadProblems" xml:space="preserve"><value>{0} problems came up while loading systems and packs, so some entries may be missing here.</value></data>
   <data name="Campaign.Library.LoadProblemsLink" xml:space="preserve"><value>See what went wrong</value></data>
@@ -168,7 +166,7 @@
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>There is no homebrew to export yet.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>Exported {0} entries. Drop the zip into a content folder to load it as a pack.</value></data>
   <data name="Campaign.Lore.Title" xml:space="preserve"><value>Lore</value></data>
-  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>Facts about the world and who knows them, and every secret of the wiki. Reveal to the whole party or to one character.</value></data>
+  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>Facts about the world, the wiki's secrets, and who knows them.</value></data>
   <data name="Campaign.Lore.Subtitle.Player" xml:space="preserve"><value>What your characters know: facts, and what the wiki revealed, as the GM reveals them.</value></data>
   <data name="Campaign.Lore.Search" xml:space="preserve"><value>Search lore</value></data>
   <data name="Campaign.Lore.SearchPlaceholder" xml:space="preserve"><value>Search lore…</value></data>
@@ -262,7 +260,6 @@
   <data name="Campaign.Sessions.Run.Start" xml:space="preserve"><value>Run at the table</value></data>
   <data name="Campaign.Sessions.Planned" xml:space="preserve"><value>Session planned.</value></data>
   <data name="Campaign.Settings.Title" xml:space="preserve"><value>Settings</value></data>
-  <data name="Campaign.Settings.Subtitle.Dm" xml:space="preserve"><value>Campaign details, content packs, members and backups.</value></data>
   <data name="Campaign.Settings.Subtitle.Player" xml:space="preserve"><value>Campaign details. Only the GM can change them.</value></data>
   <data name="Campaign.Settings.Details" xml:space="preserve"><value>Details</value></data>
   <data name="Campaign.Settings.Name" xml:space="preserve"><value>Name</value></data>
@@ -752,7 +749,6 @@
   <data name="Campaign.Book.Edition.Party" xml:space="preserve"><value>Party edition</value></data>
   <data name="Campaign.Book.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Campaign.Book.Paper" xml:space="preserve"><value>Paper</value></data>
-  <data name="Campaign.Book.Art.Title" xml:space="preserve"><value>Pictures for this book</value></data>
   <data name="Campaign.Book.Art.HintDm" xml:space="preserve"><value>Put a picture in the cover, above a chapter, or beside an entry. Pictures you add here print only in the GM edition. To use one in both books, add it in the party edition.</value></data>
   <data name="Campaign.Book.Art.HintParty" xml:space="preserve"><value>Put a picture in the cover, above a chapter, or beside an entry. Pictures you add here print in the party edition and in the GM edition. Hidden characters have no place here, and strangers appear as the party knows them.</value></data>
   <data name="Campaign.Book.Art.Cover" xml:space="preserve"><value>Cover</value></data>
@@ -1399,7 +1395,7 @@
   <data name="Campaign.Book.Hazard.Times" xml:space="preserve"><value>{0}, {1} times</value></data>
   <data name="Campaign.Book.Hazard.Strikes" xml:space="preserve"><value>applies the effect</value></data>
   <data name="Campaign.Issues.Title" xml:space="preserve"><value>Issues</value></data>
-  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>What the app's own checks found wrong or missing. The checks are code, not a model: the same campaign always gives the same list. Dismiss what is meant to stay.</value></data>
+  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>What the app's checks found wrong or missing. Dismiss what is meant to stay.</value></data>
   <data name="Campaign.Issues.DmOnly" xml:space="preserve"><value>Issues are for the game master only.</value></data>
   <data name="Campaign.Issues.None" xml:space="preserve"><value>No open issues: the checks found nothing to fix.</value></data>
   <data name="Campaign.Issues.NoMatch" xml:space="preserve"><value>Nothing matches this filter.</value></data>
@@ -1477,4 +1473,5 @@
   <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>No player characters yet</value></data>
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Once your players have made their characters, you can read their histories here and build the world around them.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>Go to the cast</value></data>
+  <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>Height of the panel</value></data>
 </root>

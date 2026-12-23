@@ -737,7 +737,6 @@
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: לפחות {1}</value></data>
   <data name="Actor.Features.NotCounted" xml:space="preserve"><value>לא מצטבר</value></data>
-  <data name="Actor.Features.Note" xml:space="preserve"><value>מה שהיכולות מעניקות מחושב מהערכים בספרייה. השימושים מתמלאים מחדש בזמן שכל יכולת מציינת.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>פעולות</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} לפגיעה</value></data>
   <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>דרגה: {0} (קבוצה: {1})</value></data>
@@ -1001,4 +1000,7 @@
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>להחליף בזה את הטקסט שלי</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>לוותר עליו</value></data>
   <data name="Actor.Guide.FromGm" xml:space="preserve"><value>משליט המבוך</value></data>
+  <data name="Actor.Why.StartsAt" xml:space="preserve"><value>מתחיל מ־{0}</value></data>
+  <data name="Actor.Why.Rank" xml:space="preserve"><value>רמת שליטה</value></data>
+  <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{דרגה אחת} other{# דרגות}}: {2}</value></data>
 </root>

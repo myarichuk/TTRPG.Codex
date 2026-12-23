@@ -66,24 +66,7 @@
 
     private readonly string id = "ac-" + Guid.NewGuid().ToString("N")[..6];
 
-    private string Describe(ArmorClassLine line)
-    {
-        var name = line.Entry == null ? line.Label : Registry.Name(line.Entry, L.Culture.Name);
-        var signed = Bidi.Ltr((line.Value >= 0 ? "+" : "") + line.Value);
-        return line.Kind switch
-        {
-            "dex" when line.DexCap.HasValue => L["Actor.Ac.DexCapped", signed, line.DexCap, DexName(line)],
-            "dex" => L["Actor.Ac.Dex", signed, DexName(line)],
-            "misc" => $"{L["Actor.Ac.Other"]}: {signed}",
-            "bonus" or "rank" => $"{name}: {signed}",
-            "unarmored" => $"{L["Actor.Ac.Unarmored"]}: {Bidi.Ltr(line.Value.ToString())}",
-            "defense" => $"{L["Actor.Ac.Defense", name]}: {Bidi.Ltr(line.Value.ToString())}",
-            _ => $"{name}: {Bidi.Ltr(line.Value.ToString())}"
-        };
-    }
-
-    private string DexName(ArmorClassLine line) =>
-        Definition?.Attributes.FirstOrDefault(a => a.Key.Equals(Rules.DexAttribute, StringComparison.OrdinalIgnoreCase))?.Label ?? line.Label;
+    private string Describe(ArmorClassLine line) => NumberWords.ArmorLine(L, Registry, Definition, Rules, line);
 
     private bool Auto => Summary?.Active == true;
     private int Value => Auto ? Summary!.Total : YamlValues.GetInt(Sheet, Rules.Key) ?? 10;
