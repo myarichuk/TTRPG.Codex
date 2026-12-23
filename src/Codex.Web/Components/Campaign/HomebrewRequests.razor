@@ -1,0 +1,163 @@
+@using Codex.Persistence
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@inject IActorRepository ActorRepo
+@inject IHomebrewRepository Homebrew
+@inject CampaignLibrary Library
+
+@* The items players made up and ask the GM for (docs/CHARACTER_CREATION_DESIGN.md, "The player's own item"). Approved, as asked or after changes, an item is
+   stored as the campaign's homebrew and handed to the character; turned down, it stays on the character with the GM's answer. *@
+@if (Waiting.Count > 0)
+{
+    <section id="requests" class="panel mb-3" aria-labelledby="own-requests-heading" data-testid="own-requests">
+        <div class="panel-title">
+            <h3 id="own-requests-heading"><LucideIcon IconName="hourglass" Size="18" Class="title-icon" /> @L["Campaign.Own.Heading", Waiting.Count]</h3>
+        </div>
+        <ul class="list-unstyled mb-0">
+            @foreach (var (actor, proposal) in Waiting)
+            {
+                var (forActor, asked) = (actor, proposal);
+                var entry = proposal.Entry.ToEntry(Ctx.Campaign.SystemId);
+                var type = Ctx.System?.FindType(entry.Type);
+                <li class="list-row flex-wrap" @key="proposal.Id" data-testid="own-request">
+                    <div class="row-main">
+                        <div class="row-title"><bdi>@entry.Name</bdi> <span class="pill">@(type?.Label ?? entry.Type)</span></div>
+                        <div class="row-sub">@L["Campaign.Own.For"] <a href="@Ctx.BasePath/actors/@actor.Id"><bdi>@actor.Name</bdi></a></div>
+                        <p class="mb-1" dir="auto" style="white-space: pre-line">@entry.Description</p>
+                        @if (Facts(entry, type) is { Length: > 0 } facts)
+                        {
+                            <p class="small-muted mb-0">@facts</p>
+                        }
+                    </div>
+                    @if (refusing == proposal.Id)
+                    {
+                        <form class="w-100" @onsubmit="() => gate.RunAsync(() => RefuseAsync(forActor, asked))" @onsubmit:preventDefault="true">
+                            <label for="own-answer" class="field-label">@L["Campaign.Own.Why", actor.Name]</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input id="own-answer" class="field-input flex-fill" style="width:auto;min-width:12rem" dir="auto" @bind="answer" maxlength="@HomebrewProposal.MaxAnswer" autocomplete="off" data-testid="own-request-answer" />
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => refusing = null">@L["Common.Cancel"]</CodexButton>
+                                <CodexButton Type="submit" Variant="CodexButtonVariant.Blood" Small="true" Busy="@gate.IsBusy" data-testid="own-request-refuse-send">@L["Campaign.Own.TurnDown"]</CodexButton>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="row-actions">
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" Busy="@gate.IsBusy" OnClick="() => gate.RunAsync(() => ApproveAsync(forActor, asked))" aria-label="@L["Campaign.Own.ApproveLabel", entry.Name]" data-testid="own-request-approve">@L["Campaign.Own.Approve"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="edit-3" OnClick="() => EditAsync(forActor, asked)" aria-label="@L["Campaign.Own.EditLabel", entry.Name]" data-testid="own-request-edit">@L["Campaign.Own.Edit"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AskWhyAsync(asked)" aria-label="@L["Campaign.Own.TurnDownLabel", entry.Name]" data-testid="own-request-refuse">@L["Campaign.Own.TurnDown"]</CodexButton>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="field-hint mb-0 mt-2">@L["Campaign.Own.Hint"]</p>
+    </section>
+}
+
+<HomebrewWizard @ref="wizard" OnSaved="OnEditedAsync" />
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    /// <summary>The content types an inventory holds: an approved item gets an id none of them has.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Types { get; set; } = Array.Empty<string>();
+
+    /// <summary>Hands the stored entry to the character and takes the request off it, in one save.</summary>
+    [Parameter, EditorRequired] public Func<ActorDocument, HomebrewProposal, HomebrewEntryDocument, Task> Give { get; set; } = null!;
+
+    private readonly SaveGate gate = new();
+    private HomebrewWizard wizard = null!;
+    private (ActorDocument Actor, HomebrewProposal Proposal)? editing;
+    private string? refusing;
+    private string? answer;
+    private bool focusAnswer;
+    [Inject] private IJSRuntime JS { get; set; } = null!;
+
+    private IReadOnlyList<(ActorDocument Actor, HomebrewProposal Proposal)> Waiting => WaitingIn(Ctx.Actors);
+
+    /// <summary>What waits for the GM's answer, on the characters in play.</summary>
+    public static IReadOnlyList<(ActorDocument Actor, HomebrewProposal Proposal)> WaitingIn(IEnumerable<ActorDocument> actors) =>
+        actors.Where(a => !a.Retired).SelectMany(a => a.Proposals.Where(p => !p.TurnedDown).Select(p => (a, p))).ToList();
+
+    private static string Facts(ContentEntry entry, ContentTypeDefinition? type) =>
+        string.Join(" · ", (type?.Fields ?? new List<FieldDefinition>()).Select(f => (f.Label, Value: EntryCards.ValueOf(entry, type, f.Key))).Where(f => f.Value.Length > 0).Select(f => $"{f.Label}: {f.Value}"));
+
+    private async Task<HomebrewEntryDocument> EntryOfAsync(HomebrewProposal proposal)
+    {
+        var taken = (await Homebrew.GetAllForCampaignAsync(Ctx.Campaign.Id)).Select(h => h.EntryId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var entry = proposal.Entry.ToEntry(Ctx.Campaign.SystemId);
+        // The inventory holds ids alone: one a pack's item has would be read as that item.
+        var slug = RavenHomebrewRepository.Slugify(entry.Name);
+        var id = slug;
+        for (var n = 2; taken.Contains(id) || Types.Any(t => Library.PackEntry(Ctx.Campaign.SystemId, t, id) != null); n++) id = $"{slug}-{n}";
+        return new HomebrewEntryDocument
+        {
+            CampaignId = Ctx.Campaign.Id,
+            SystemId = Ctx.Campaign.SystemId,
+            Type = entry.Type,
+            EntryId = id,
+            Name = entry.Name,
+            Description = entry.Description,
+            Properties = entry.Properties,
+            AuthorUserId = Ctx.UserId
+        };
+    }
+
+    private async Task ApproveAsync(ActorDocument actor, HomebrewProposal proposal)
+    {
+        // The page may be older than the request: the player may have taken it back or changed it since.
+        if (!await IsCurrentAsync(actor, proposal)) return;
+        var entry = await EntryOfAsync(proposal);
+        if (await Homebrew.TrySaveAsync(entry, Ctx.Access)) await Give(actor, proposal, entry);
+        else Ctx.Notify(Flash.Error(L["Wizard.Error.OnlyDm"]));
+    }
+
+    private async Task EditAsync(ActorDocument actor, HomebrewProposal proposal)
+    {
+        editing = (actor, proposal);
+        await wizard.OpenAsync(await EntryOfAsync(proposal));
+    }
+
+    private async Task OnEditedAsync(HomebrewEntryDocument saved)
+    {
+        if (editing is not var (actor, proposal)) return;
+        editing = null;
+        if (await IsCurrentAsync(actor, proposal)) await Give(actor, proposal, saved);
+    }
+
+    private async Task<bool> IsCurrentAsync(ActorDocument actor, HomebrewProposal proposal)
+    {
+        if ((await ActorRepo.GetVisibleAsync(actor.Id, Ctx.Access))?.Proposals.Any(p => p.Id == proposal.Id) == true) return true;
+        Ctx.Notify(Flash.Error(L["Campaign.Own.Gone", proposal.Entry.Name]));
+        await Ctx.ReloadAsync();
+        return false;
+    }
+
+    private Task AskWhyAsync(HomebrewProposal proposal)
+    {
+        (refusing, answer, focusAnswer) = (proposal.Id, null, true);
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusAnswer) return;
+        focusAnswer = false;
+        await JS.InvokeVoidAsync("codex.focus", "own-answer");
+    }
+
+    private async Task RefuseAsync(ActorDocument actor, HomebrewProposal proposal)
+    {
+        var found = false;
+        var saved = await ActorRepo.TryChangeProposalsAsync(actor, list =>
+        {
+            if (list.FirstOrDefault(p => p.Id == proposal.Id) is not { } stored) return;
+            (stored.TurnedDown, stored.Answer, found) = (true, string.IsNullOrWhiteSpace(answer) ? null : answer.Trim(), true);
+        }, Ctx.Access);
+        refusing = null;
+        Ctx.Notify(saved && found ? Flash.Success(L["Campaign.Own.TurnedDown", proposal.Entry.Name]) : Flash.Error(L["Campaign.Own.Gone", proposal.Entry.Name]));
+        await Ctx.ReloadAsync();
+    }
+}

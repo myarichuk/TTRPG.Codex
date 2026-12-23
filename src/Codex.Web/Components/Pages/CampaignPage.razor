@@ -81,6 +81,10 @@ else
                             {
                                 <span class="pill pill-success nav-badge" title="@L["Page.Campaign.TableRunning"]"><span class="live-dot" aria-hidden="true"></span>@L["Page.Campaign.Live"]</span>
                             }
+                            @if (section.Key == "items")
+                            {
+                                @ItemsWaiting
+                            }
                         </a>
                     }
                 </div>
@@ -113,7 +117,7 @@ else
                         {
                             var href = section.Key == "overview" ? BasePath : BasePath + "/" + section.Key;
                             var label = section.Key == "bestiary" && !access.IsDm ? L["Page.Campaign.Section.Creatures"] : SectionLabel(section.Key);
-                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@(section.Icon)" Size="18" />@label</a>
+                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@(section.Icon)" Size="18" />@label @(section.Key == "items" ? ItemsWaiting : null)</a>
                         }
                     }
                 </div>
@@ -291,6 +295,11 @@ else
     private IReadOnlyList<ActorDocument> actors = Array.Empty<ActorDocument>();
     private Flash? flash;
     private CampaignContext? context;
+
+    /// <summary>How many items players made up and wait for the GM's answer, beside the section that has them.</summary>
+    private RenderFragment? ItemsWaiting => access?.IsDm == true && HomebrewRequests.WaitingIn(actors).Count is > 0 and var count
+        ? @<span class="pill pill-warning nav-badge" data-testid="items-waiting"><span aria-hidden="true">@count</span><span class="visually-hidden">@L["Campaign.Own.Heading", count]</span></span>
+        : null;
     // Whether the session notes drawer is open; kept here so it stays open while moving between sections.
     private bool notesOpen;
     private string? loadedCampaignId;

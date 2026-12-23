@@ -117,6 +117,76 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task APlayersOwnItem_CountsForNothing_UntilTheGmApprovesIt()
+    {
+        const string password = "Correct-Horse-1";
+        var id = Guid.NewGuid().ToString("N")[..12];
+        async Task<IPage> SignInAsync(string user)
+        {
+            await _app.SeedUserAsync(user, "u_" + user, password, "Player");
+            var page = await (await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl })).NewPageAsync();
+            await E2EHelpers.LoginAsync(page, "u_" + user, password);
+            return page;
+        }
+
+        var gm = await SignInAsync("og-" + id);
+        var player = await SignInAsync("op-" + id);
+        await using var gmContext = gm.Context;
+        await using var playerContext = player.Context;
+        var campaignId = await E2EHelpers.CreateCampaignAsync(gm, "Own Items", "srd5e");
+        await E2EHelpers.JoinAsync(player, await E2EHelpers.ReadInviteLinkAsync(gm, campaignId));
+        await E2EHelpers.GoToSectionAsync(player, campaignId, "cast");
+        await player.GetByTestId("create-character").ClickAsync();
+        await player.GetByTestId("create-character-name").FillAsync("Mara");
+        await player.GetByTestId("create-character-guided").ClickAsync();
+        await player.GetByTestId("entry-pick-fighter").CheckAsync();
+        await player.GetByTestId("guide-step-6").ClickAsync();
+
+        async Task AskAsync(string name)
+        {
+            await player.GetByTestId("own-item-ask").ClickAsync();
+            await player.GetByTestId("own-item-name").FillAsync(name);
+            await player.GetByTestId("own-item-text").FillAsync("Scales of a drowned drake.");
+            await player.GetByTestId("own-item-numbers").Locator("summary").ClickAsync();
+            await player.GetByTestId("own-item-dialog").GetByLabel("Armor Base AC").CommitAsync("15");
+            await player.GetByTestId("own-item-send").ClickAsync();
+            await Assertions.Expect(player.GetByTestId("own-item").Filter(new() { HasText = name })).ToContainTextAsync("Waiting for the GM");
+        }
+
+        await AskAsync("Drake Coat");
+        await AskAsync("Crown of Everything");
+        await Assertions.Expect(player.GetByTestId("inventory-item")).ToHaveCountAsync(0);
+        await Assertions.Expect(player.GetByTestId("rule-violations")).ToHaveCountAsync(0);
+        // What the guide holds and has not saved is still there, and can be saved after the request was stored.
+        await player.GetByTestId("guide-step-8").ClickAsync();
+        await player.GetByTestId("guide-finish").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("creation-guide")).ToHaveCountAsync(0);
+
+        await E2EHelpers.GotoInteractiveAsync(gm, $"/campaigns/{campaignId}/items");
+        await Assertions.Expect(gm.GetByTestId("own-request")).ToHaveCountAsync(2);
+        await Assertions.Expect(gm.GetByTestId("items-waiting").First).ToContainTextAsync("2");
+        var crown = gm.GetByTestId("own-request").Filter(new() { HasText = "Crown of Everything" });
+        await crown.GetByTestId("own-request-refuse").ClickAsync();
+        await crown.GetByTestId("own-request-answer").FillAsync("Not at level 1.");
+        await crown.GetByTestId("own-request-refuse-send").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("own-request")).ToHaveCountAsync(1);
+        // The GM may change it first: the same request, through the homebrew editor.
+        await gm.GetByTestId("own-request-edit").ClickAsync();
+        await gm.GetByTestId("homebrew-name").FillAsync("Drake Coat of the Deep");
+        await gm.GetByTestId("homebrew-save").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("own-requests")).ToHaveCountAsync(0);
+        await Assertions.Expect(gm.GetByTestId("items-row")).ToContainTextAsync("Drake Coat of the Deep");
+        await Assertions.Expect(gm.GetByTestId("give-search")).ToBeEnabledAsync(); // the section can give again
+
+        await E2EHelpers.GotoInteractiveAsync(player, player.Url);
+        await player.GetByTestId("creation-resume").ClickAsync();
+        await player.GetByTestId("guide-step-6").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("inventory-item")).ToContainTextAsync("Drake Coat of the Deep");
+        await Assertions.Expect(player.GetByTestId("own-item")).ToContainTextAsync("Not at level 1.");
+        Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(player));
+    }
+
+    [Fact]
     public async Task Advice_IsAConversationThatPointsAndNeverPicks_AndASuggestedHistoryWaitsForThePlayer()
     {
         const string password = "Correct-Horse-1";

@@ -75,6 +75,7 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
 
         RedactSheet(actor, owned);
         actor.DmNotes = null;
+        actor.Proposals = new();
         actor.Biography = actor.Biography == null ? null : SecretText.ForPlayers(actor.Biography, owned);
         ReadOnly.AddOrUpdate(actor, actor);
         return actor;
@@ -260,6 +261,32 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
             DocumentVersions.Set(actor, saved.Version);
         }
 
+        return true;
+    }
+
+    public async Task<bool> TryChangeProposalsAsync(ActorDocument actor, Action<List<HomebrewProposal>> change, CampaignAccess access)
+    {
+        if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
+        access = current;
+
+        var allowed = false;
+        var known = DocumentVersions.Of(actor);
+        var wasCurrent = false;
+        var stored = await RavenUpdate.RunVersionedAsync<ActorDocument>(dbService, actor.Id, (doc, version) =>
+        {
+            allowed = !doc.IsVault && doc.CampaignId == access.CampaignId && doc.Kind == ActorKind.PlayerCharacter && (access.IsDm || doc.OwnerUserId == access.UserId);
+            if (!allowed) return false;
+            wasCurrent = known != null && known == version;
+            var before = doc.Proposals.Count;
+            change(doc.Proposals);
+            if (doc.Proposals.Count > before && doc.Proposals.Count > HomebrewProposal.MaxPerCharacter) return allowed = false;
+            if (!access.IsDm) doc.Proposals.ForEach(p => p.Entry = RavenHomebrewRepository.ForPlayers(p.Entry));
+            return true;
+        });
+        if (stored is not { } saved || !allowed) return false;
+
+        actor.Proposals = saved.Document.Proposals;
+        if (wasCurrent && saved.Version != null) DocumentVersions.Set(actor, saved.Version);
         return true;
     }
 

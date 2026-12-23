@@ -78,7 +78,18 @@ What the GM wants for the campaign's characters. It is read without an AI.
 - It guides the pickers and is not a sheet rule: the engine does not check it, so a mark made later never turns a character invalid.
 - The AI reads the note and the marks with the sheet. The sheet assistant can't propose or highlight for a player what is off limits, and a character it drafts is not offered it.
 
-Next: homebrew that waits for the GM's approval.
+## The player's own item
+
+A player can make up an item for their character and ask the GM for it, in the guide's equipment step or on the sheet's inventory. No AI is needed.
+
+- It waits in `ActorDocument.Proposals` (`HomebrewProposal`), beside the sheet and not in it. No rule reads it, so it changes no number, and strict rules don't refuse
+  the save over an item the Library lacks. It is stored at once; the page's unsaved edits stay unsaved and can still be saved. Another player is not given it.
+- The player says what it is in words and may fill in the type's plain fields. What links to other entries is the GM's to add.
+- The GM answers in the campaign's Items section. **Approve** and **Change and approve** (the homebrew editor) store it as the campaign's published homebrew, with an id
+  no item has, and then hand one to the character as the GM's own giving does (`TryMoveItemAsync`). The request goes off the character in that same save.
+- **Turn down** leaves it on the character with the GM's reason, until the player changes it and asks again or takes it back.
+- The AI is told what waits, so it doesn't count on it.
+- A vault character has no GM and so no such button. Only the inventory has it: a feat or a class of one's own is still the GM's to write.
 
 ## Getting in and out
 

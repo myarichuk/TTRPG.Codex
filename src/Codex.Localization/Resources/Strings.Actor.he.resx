@@ -106,6 +106,24 @@
   <data name="Actor.Inv.Items" xml:space="preserve"><value>פריטים</value></data>
   <data name="Actor.Inv.NoneInLibrary" xml:space="preserve"><value>אין פריטים בספרייה.</value></data>
   <data name="Actor.Inv.Ac" xml:space="preserve"><value>AC {0}</value></data>
+  <data name="Actor.Own.List" xml:space="preserve"><value>פריטים משלך</value></data>
+  <data name="Actor.Own.Ask" xml:space="preserve"><value>לבקש פריט משלך משליט המבוך</value></data>
+  <data name="Actor.Own.Waiting" xml:space="preserve"><value>ממתין לשליט המבוך</value></data>
+  <data name="Actor.Own.TurnedDown" xml:space="preserve"><value>נדחה</value></data>
+  <data name="Actor.Own.Answer" xml:space="preserve"><value>שליט המבוך: {0}</value></data>
+  <data name="Actor.Own.Review" xml:space="preserve"><value>בדיקה</value></data>
+  <data name="Actor.Own.ReviewLabel" xml:space="preserve"><value>בדיקת {0}</value></data>
+  <data name="Actor.Own.Change" xml:space="preserve"><value>לשנות</value></data>
+  <data name="Actor.Own.ChangeLabel" xml:space="preserve"><value>לשנות את {0}</value></data>
+  <data name="Actor.Own.TakeBackLabel" xml:space="preserve"><value>לבטל את {0}</value></data>
+  <data name="Actor.Own.Title" xml:space="preserve"><value>פריט משלך</value></data>
+  <data name="Actor.Own.Hint" xml:space="preserve"><value>מתארים את הרעיון. שליט המבוך יכול לאשר אותו, לשנות אותו או לדחות אותו. הפריט יצטרף לציוד רק אחרי האישור, ועד אז לא ישנה שום מספר.</value></data>
+  <data name="Actor.Own.Text" xml:space="preserve"><value>מה זה, ומה זה עושה?</value></data>
+  <data name="Actor.Own.TextPlaceholder" xml:space="preserve"><value>המצפן של סבתא שלי. הוא מצביע על מי ששיקר לי לאחרונה.</value></data>
+  <data name="Actor.Own.Numbers" xml:space="preserve"><value>פרטים ומספרים, אם ידועים</value></data>
+  <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>אפשר להשאיר ריק מה שלא בטוח: שליט המבוך יכול להשלים.</value></data>
+  <data name="Actor.Own.Send" xml:space="preserve"><value>לבקש משליט המבוך</value></data>
+  <data name="Actor.Own.Failed" xml:space="preserve"><value>לא ניתן היה לשמור. יש לטעון את הדף מחדש ולנסות שוב.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>דרגת שריון</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>נקודות חיים</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>מהירות</value></data>
