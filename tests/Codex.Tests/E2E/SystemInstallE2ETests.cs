@@ -17,13 +17,13 @@ public class SystemInstallE2ETests : IClassFixture<AppFixture>
 
     public SystemInstallE2ETests(AppFixture app) => _app = app;
 
-    private static FilePayload Archive(string id, string version)
+    private static FilePayload Archive(string id, string version, string more = "")
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
         {
             using var writer = new StreamWriter(zip.CreateEntry($"{id}/system.yaml").Open(), new UTF8Encoding(false));
-            writer.Write($"id: {id}\nname: Rooftop Rules\nversion: {version}\nattributes:\n  - {{ key: BODY, label: Body, default: 5 }}\n");
+            writer.Write($"id: {id}\nname: Rooftop Rules\nversion: {version}\nattributes:\n  - {{ key: BODY, label: Body, default: 5 }}\n{more}");
         }
 
         return new FilePayload { Name = $"system-{id}-{version}.zip", MimeType = "application/zip", Buffer = buffer.ToArray() };
@@ -81,5 +81,52 @@ public class SystemInstallE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(listed).ToHaveCountAsync(0);
         await E2EHelpers.GotoInteractiveAsync(page, $"/campaigns/{campaignId}");
         await Assertions.Expect(page.GetByTestId("campaign-system-missing")).ToBeVisibleAsync();
+    }
+
+    /// <summary>A system that lists no creation steps gets them from its rules, the app's own steps in the app's words.</summary>
+    [Fact]
+    public async Task AnInstalledSystemWithRules_WalksANewCharacterThroughThem_Async()
+    {
+        const string password = "Correct-Horse-1";
+        var adminId = "install-admin-" + Guid.NewGuid();
+        var systemId = "derived-" + Guid.NewGuid().ToString("N")[..6];
+        await _app.SeedUserAsync(adminId, "admin_" + adminId, password, UserRoles.ServerAdmin, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var page = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(page, "admin_" + adminId, password);
+        await UploadAsync(page, Archive(systemId, "1.0.0", """
+            actorFields:
+              - { key: level, label: Level, type: Number, defaultValue: 1 }
+              - { key: trade, label: Trade, type: EntityReference, targetEntityType: trade, description: What you do for a living. }
+              - { key: motto, label: Motto, type: Text }
+            entityTypes:
+              - { type: trade, label: Trade }
+              - { type: trick, label: Trick }
+            sheetRules:
+              attributes: { methods: [point-buy], default: point-buy, pointBuy: { budget: 5, min: 1, max: 9 } }
+              lists:
+                - { key: tricks, label: Tricks, targetEntityType: trick }
+
+            """));
+        await page.GetByTestId("install-confirm").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("about-system").Filter(new() { HasText = "Rooftop Rules" }).First).ToBeVisibleAsync();
+
+        var campaignId = await E2EHelpers.CreateCampaignAsync(page, "Guided Campaign", systemId);
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "cast");
+        await page.GetByTestId("create-character").ClickAsync();
+        await page.GetByTestId("create-character-kind").SelectOptionAsync("PlayerCharacter");
+        await page.GetByTestId("create-character-name").FillAsync("Aria");
+        await page.GetByTestId("create-character-guided").ClickAsync();
+
+        var guide = page.GetByTestId("creation-guide");
+        await Assertions.Expect(guide).ToContainTextAsync("What you do for a living.");
+        foreach (var name in new[] { "Trade", "Attributes", "Picks", "Story", "Review" })
+        {
+            await Assertions.Expect(page.GetByTestId("guide-title")).ToHaveTextAsync(name);
+            if (name != "Review") await page.GetByTestId("guide-next").ClickAsync();
+        }
+
+        await page.GetByTestId("guide-finish").ClickAsync();
+        await Assertions.Expect(guide).ToHaveCountAsync(0);
     }
 }

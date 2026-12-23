@@ -121,4 +121,38 @@ public class CharacterCreationTests
 
     [Fact]
     public void AWellFormedGuide_HasNoProblems() => Assert.Empty(SheetLayout.Problems(System(Steps)));
+
+    // A step as "name: widget(keys) widget(keys)".
+    private static string[] Shape(SystemDefinition system, Dictionary<string, object> sheet) => CharacterCreation.StepsFor(system, sheet)
+        .Select(s => $"{s.Section}: {string.Join(' ', s.Widgets.Select(w => w.Key is { } key ? $"{w.Widget}({key})" : w.Keys.Count > 0 ? $"{w.Widget}({string.Join(',', w.Keys)})" : w.Widget))}").ToArray();
+
+    [Fact]
+    public void ASystemThatListsNoSteps_GetsThemFromItsRules()
+    {
+        Assert.Equal(new[] { "class: entry(class) choices(class)", "attributes: attributes", "picks: picks(cantrips) choices", "story: fields(tongues) history" }, Shape(System("[]"), new()));
+    }
+
+    [Fact]
+    public void AFieldThatWaitsForAnother_IsInItsStep_AndTheClassIsFirst()
+    {
+        var system = System("[]");
+        system.FieldRoles.Class = "class";
+        system.FieldRoles.Subclass = "path";
+        system.ActorFields.Insert(0, new FieldDefinition { Key = "origin", Label = "Origin", Type = FieldType.EntityReference, TargetEntityType = "origin" });
+        system.ActorFields.Add(new FieldDefinition { Key = "path", Label = "Path", Type = FieldType.EntityReference, TargetEntityType = "path" });
+        system.ActorFields.Add(new FieldDefinition { Key = "gift", Label = "Gift", Type = FieldType.EntityReference, TargetEntityType = "gift" });
+        system.SheetRules!.Constraints.Add(new FieldConstraint { Field = "gift", Where = { new RuleCondition { Property = "id", ContainsPropertyOfField = new FieldProperty { Field = "origin", Property = "gifts" } } } });
+
+        Assert.Equal(new[] { "class: entry(class) entry(path) choices(class,path)", "origin: entry(origin) entry(gift) choices(origin,gift)" }, Shape(system, new()).Take(2));
+    }
+
+    [Fact]
+    public void RulesThatDoNotBuildTheSheet_GiveNoSteps()
+    {
+        var system = System("[]");
+        system.SheetRules!.Kinds.Add("hero");
+        Assert.Empty(CharacterCreation.StepsFor(system, new Dictionary<string, object>()));
+        system.SheetRules = null;
+        Assert.Empty(CharacterCreation.StepsFor(system, new Dictionary<string, object>()));
+    }
 }

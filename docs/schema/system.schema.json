@@ -142,7 +142,7 @@
       "items": {
         "$ref": "#/$defs/LayoutSection"
       },
-      "description": "The steps that build a new player character, in order, for a system with no SheetKinds (each kind has its own). Each is a section with a `hint`, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the host adds the review at the end. Empty: no guided creation (Codex.Rules.CharacterCreation)."
+      "description": "The steps that build a new player character, in order, for a system with no SheetKinds (each kind has its own). Each is a section with a `hint`, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the host adds the review at the end. Empty: the steps are worked out from the `sheetRules`, and a system without those has no guided creation (Codex.Rules.CharacterCreation)."
     },
     "campaign": {
       "$ref": "#/$defs/CampaignObjectsDefinition",
@@ -5749,7 +5749,7 @@
           "items": {
             "$ref": "#/$defs/LayoutSection"
           },
-          "description": "The steps that build a new character of this kind, as Creation gives them for a system with no sheet kinds. Empty: this kind has no guided creation."
+          "description": "The steps that build a new character of this kind, as Creation gives them for a system with no sheet kinds. Empty: the steps are worked out from the `sheetRules` when they apply to this kind; any other kind has no guided creation."
         }
       },
       "additionalProperties": false

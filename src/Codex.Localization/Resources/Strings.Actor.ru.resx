@@ -956,6 +956,12 @@
   <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(готово)</value></data>
   <data name="Actor.Guide.Review" xml:space="preserve"><value>Проверка</value></data>
   <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>Что ещё осталось на каждом шаге. Можно закончить сейчас, а оставшееся выбрать позже в листе персонажа.</value></data>
+  <data name="Actor.Guide.Story" xml:space="preserve"><value>История</value></data>
+  <data name="Actor.Guide.AttributesHint" xml:space="preserve"><value>Задайте значения, которые показывают, в чём силён ваш персонаж.</value></data>
+  <data name="Actor.Guide.SkillsHint" xml:space="preserve"><value>Выберите навыки, которыми владеет ваш персонаж.</value></data>
+  <data name="Actor.Guide.PicksHint" xml:space="preserve"><value>Что прежние решения позволяют выбрать на этом уровне. Некоторым персонажам здесь выбирать нечего.</value></data>
+  <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>Добавьте начальное снаряжение персонажа и отметьте, что он носит и держит в руках.</value></data>
+  <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>Остальные подробности и то, кто ваш персонаж.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Всё выбрано</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>Завершить</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>Изменить</value></data>
