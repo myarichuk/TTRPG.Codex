@@ -169,10 +169,14 @@ sheetRules:
       optionsProperty: abilityIncreaseOptions
       capProperty: abilityIncreaseCap
   derived:
-    - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
-    - { key: initiative,       label: Initiative,        formula: "mod(dex)",             category: Combat }
-    - { key: attacks,          label: Attacks,           formula: "1",                    category: Combat, signed: false }
-    - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false }
+    - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat,
+        description: "Added to everything you are trained in: attacks, checks, saving throws and spells. It grows with your level." }
+    - { key: initiative,       label: Initiative,        formula: "mod(dex)",             category: Combat,
+        description: "Added to the roll that decides the order of turns in a fight." }
+    - { key: attacks,          label: Attacks,           formula: "1",                    category: Combat, signed: false,
+        description: "How many times you attack when you take the Attack action." }
+    - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false,
+        description: "The lowest number on the d20 that makes your attack a critical hit." }
   constraints:
     - field: subclass
       where:
@@ -394,11 +398,11 @@ sheetKinds:
     # The usual sheet, with Luck beside the hit points: it is used in play, so it shows beside every tab.
     layout:
       - { section: attributes, icon: zap, widgets: [{ widget: attributes }, { widget: skills }, { widget: fields }, { widget: classes }, { widget: library }] }
-      - { section: picks, icon: sparkles, widgets: [{ widget: picks }] }
+      - { section: picks, icon: bookmark, widgets: [{ widget: picks }] }
       - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
       - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }] }
       - { section: luck, label: Luck, icon: star, aside: true, widgets: [{ widget: track, key: luck }, { widget: moments }] }
-      - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: features }, { widget: level-up }] }
+      - { section: features, icon: star, aside: true, widgets: [{ widget: slots }, { widget: features }, { widget: level-up }] }
     # The guided creation. The lists a feature fills (grantedSpells, grantedTalents) are left out: at level 1 the choices of the entry that gives them ask for them.
     creation:
       - section: Class
@@ -422,7 +426,7 @@ sheetKinds:
         hint: Set the six scores. Put the best one in the ability your class relies on most.
         widgets: [{ widget: attributes }]
       - section: Spells and options
-        icon: sparkles
+        icon: star
         hint: What your class lets you learn at this level. Some classes learn nothing here.
         widgets: [{ widget: picks, keys: [cantrips, spells, rituals, classOptions, improvements] }, { widget: choices }]
       - section: Equipment
@@ -558,7 +562,7 @@ entityTypes:
     label: Class Option
     pluralLabel: Class Options
     folder: class-options
-    icon: sparkles
+    icon: star
     summaryFields: [kind, class, minLevel]
     filterFields: [kind, class]
     fields:
@@ -605,7 +609,7 @@ entityTypes:
     label: Talent
     pluralLabel: Talents
     folder: talents
-    icon: sparkles
+    icon: star
     summaryFields: [category, prerequisites]
     filterFields: [category]
     fields:

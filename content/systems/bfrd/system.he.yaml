@@ -625,6 +625,11 @@ sheetRules:
     that subclass belongs to another class.: תת-המקצוע הזה שייך למקצוע אחר.
     your background does not offer that talent.: הרקע אינו מציע את הכשרון הזה.
   derived: { proficiencyBonus: תוסף שליטה, initiative: יוזמה, attacks: התקפות, critFrom: פגיעה קריטית מ־ }
+  derivedDescriptions:
+    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
+    initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
+    attacks: "מספר ההתקפות בפעולת התקפה אחת."
+    critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
   lists:
     cantrips: לחשונים
     spells: לחשים

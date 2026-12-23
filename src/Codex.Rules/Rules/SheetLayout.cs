@@ -80,7 +80,7 @@ public static class SheetLayout
     public static readonly IReadOnlyList<LayoutSection> Builtin = new List<LayoutSection>
     {
         Section("attributes", "zap", false, "attributes", "skills", "fields", "classes", "library"),
-        Section("picks", "sparkles", false, "picks"),
+        Section("picks", "bookmark", false, "picks"),
         Section("inventory", "package", false, "inventory"),
         Section("vitals", "heart", true, "hit-points", "armor-class", "slots", "actions", "features", "level-up")
     };

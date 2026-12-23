@@ -4,7 +4,14 @@
 @using Codex.Web.Book
 @using static Codex.Web.Components.Campaign.BookPage
 
-    <section class="book-draft-panel @(panelOpen ? null : "closed")" data-testid="book-draft-dock">
+    <section id="book-dock" class="book-draft-panel @(panelOpen ? null : "closed") @(panelTab == "art" ? "tall" : null)" style="@(P.dockHeight > 0 ? $"--book-dock:{P.dockHeight}px" : null)" data-testid="book-draft-dock">
+        @if (panelOpen)
+        {
+            @* The panel's top edge: drag it, or Up and Down (24 px); a double click puts it back. *@
+            <div class="book-dock-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="@L["Campaign.Book.Page.DockGrip"]" aria-controls="book-dock"
+                 aria-valuemin="@BookPage.DockMin" aria-valuenow="@(P.dockHeight > 0 ? P.dockHeight : null)"
+                 @onmousedown="P.DockDragAsync" @onkeydown="P.DockKeyAsync" @ondblclick="P.DockResetAsync" data-testid="book-dock-grip"></div>
+        }
         <div class="book-draft-panel-tabs">
             <div class="cx-tabs" role="tablist" aria-label="@L["Campaign.Book.Draft.Panel"]" @onkeydown="PanelKeyAsync">
                 @foreach (var (tab, icon, label) in PanelTabs)

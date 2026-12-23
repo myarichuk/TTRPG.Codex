@@ -84,9 +84,9 @@
                                     }
                                 }
                             </div>
-                            <div class="row-sub">@Summary(item)</div>
+                            @* What kind it is, said only where the list mixes kinds. *@
+                            <div class="row-sub">@string.Join(" · ", new[] { selectedType == null ? TypeLabel(item.Entry.Type) : null, Summary(item) }.Where(t => !string.IsNullOrEmpty(t)))</div>
                         </div>
-                        <span class="pill"><DomainIcon Domain="kind" Key="@item.Entry.Type" Size="DomainIconSize.Small" /> @TypeLabel(item.Entry.Type)</span>
                     </li>
                 }
             </ul>

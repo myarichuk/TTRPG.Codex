@@ -44,7 +44,7 @@ tags) against pack data.
 text keyed by the keys the system already uses (attribute/resource/field keys, entity `type`s, condition
 names, dropdown values). See `SystemTranslation` for the shape and `content/systems/srd5e/system.ru.yaml`
 for an example. Beyond field labels it carries the words the sheet prints from the rules: `categories` (headings of field groups, including the built-in
-`Attributes` and `Resources`), `maxSuffix` (the "max" in "Hit Points (max)"), and under `sheetRules` the `listDescriptions`, `bonusesLabel`,
+`Attributes` and `Resources`), `maxSuffix` (the "max" in "Hit Points (max)"), and under `sheetRules` the `listDescriptions`, `derivedDescriptions`, `bonusesLabel`,
 `increasesLabel` and `messages` (a rule condition's `message`, keyed by its English text). A test fails when a language lacks one of them.
 Messages the rules engine itself raises carry a key and arguments (`RuleViolation.Key`/`Args`, resources `Actor.Rule.*`) and the sheet words them
 in the reader's language, naming entries by their translated names (`EntryDisplay.Show`); the same goes for the lines of the armor class breakdown.

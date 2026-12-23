@@ -49,8 +49,9 @@ pair meets WCAG AA. Nothing loads from the internet at runtime, fonts included.
 Colours (`--bg` stone; `--surface`, `--surface-2/3` leather; `--text`, `--text-2/3` bone;
 `--accent` brass and `--accent-2` bone; `--arcane` verdigris for magic and the AI helpers;
 `--danger`, `--success`, `--warning`; `--hp`, `--hp-mid`, `--hp-high`, `--hp-track` blood), borders
-(`--border` and `--border-strong` brass, `--rule` the dark divider between rows, `--frame` the
-inner dark line that completes the two-tone border), radii (`--radius-sm/md/lg/xl`, 2 to 4px),
+(`--rule`, a dark line, for dividers and for the edge of panels and cards; `--border`, dim brass, for buttons, menus and
+portraits; `--field-line` for what you type in or tick; `--border-strong`, bright brass, for dialogs, hover and the row
+whose turn it is; `--frame` the inner dark line that completes a two-tone border), radii (`--radius-sm/md/lg/xl`, 2 to 4px),
 shadows (`--shadow-1/2/3`), type (`--font-display`, `--font-body`), motion (`--ease-out`,
 `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow`) and layout (`--header-h`, `--content-max`,
 `--gutter`) all live on `:root`, which is the dark theme. Parchment overrides them under
@@ -89,6 +90,7 @@ rings and the HP bar's fill against its track need 3:1.
 | `--success` on its tint over `--surface-2` | 4.5 | 7.1 | 4.8 |
 | `--warning` on its tint over `--surface-2` | 4.5 | 6.8 | 4.5 |
 | `--border-strong` on `--surface` / `--bg` | 3 | 4.8 / 5.1 | 4.9 / 4.2 |
+| `--field-line` on `--surface` / `--bg` | 3 | 3.6 / 3.8 | 3.9 / 3.4 |
 | `--hp-high` / `--hp` fill on `--hp-track` | 3 | 3.3 / 4.6 | 4.2 / 3.3 |
 
 ## Screens
@@ -129,11 +131,18 @@ Controls are owned by the app, not Bootstrap. Every page uses these; Bootstrap's
 | Text fields | Plain markup, no component: `label.field-label` with `for`, then `input.field-input` or `select.field-select` (add `field-sm` for compact), then an optional `.field-hint` named by the control's `aria-describedby`. |
 | `CodexCheck` | A checkbox with its label. Plain markup can use `div.field-check` with `input.field-box`. |
 
-Frames: every `.panel`, `.campaign-card`, `.participant`, `.list-picker` and dialog has the two-tone brass border, brass corner fittings on all four corners, flush on the border (one masked `::before` layer built from `--corner-tl/tr/br/bl`, coloured by `--border-strong`; an inset bracket read as a resize grip) and, for panels, a titled header band. `.pill` is a chamfered plaque. `.divider-orn` is the ornamental rule.
+Frames: a panel, a card and a list row have a quiet `--rule` edge and no title band. The two-tone brass border with corner fittings belongs to `dialog.codex-dialog` alone (one masked `::before` layer built from `--corner-tl/tr/br/bl`, coloured by `--border-strong`), and to the campaign book, which has its own themes. `.pill` is a chamfered plaque without an outline. `.divider-orn` is the ornamental rule.
+
+Gold: aim for one gold (`Plaque`) button in view, the thing to do next: *Next turn* while a fight runs, *Save changes* once something changed. Everything beside it is `Etched`. Besides that, gold marks where you are (the open section, the selected tab, whose turn it is). The sparkles icon means an AI helper and nothing else; a system's picks use `bookmark` and `star`.
+
+Words: a page has a subtitle only when it says something the title and the page do not. An empty state is an icon, one line and the action, with no frame of its own.
+
+Tooltips: there is one, `.tip` in `app-startup.js`, and markup asks for it with a plain `title`. A mouse opens it after a moment, keyboard focus opens it, a long press opens it on a touch screen, and Escape or scrolling closes it. While it shows, the `title` is put away so that the browser's own never appears beside it. It lives in the top layer, so a dialog does not cover it, and it is `aria-hidden`, because a screen reader already reads the `title`. An icon-only button still needs its `aria-label`.
+A number that was worked out goes in `NumberTip`: a button whose tooltip also opens on a tap (`data-explains`). `NumberWords` words it: what the number is (the system's `description` of a derived value), the formula with this sheet's numbers in it, and a line per feature that changed it. With nothing to say it is plain text, not a button.
 
 ## The sheet
 
-A sticky plate sits under the header: portrait, name, kind, class-and-level and species plaques, then a stat strip (hit points with bar, AC on a shield, then each derived number such as proficiency bonus and initiative, and speed). The plate also holds Save, with a count of unsaved changes next to it. On a phone the stat strip is one row that scrolls sideways, hit points and AC first. Below the plate come the tabs: Attributes (attributes, skills, sheet fields, classes, linked Library entries), Picks, Inventory, History, and GM notes (the GM only). The "From the Library" list sits at the foot of Attributes. A tab appears only when the system or the viewer has something to put in it. The tabs are a navigation of buttons (`aria-current="page"`), not an ARIA tablist, so they are reached with Tab and activated with Enter or Space. Hit points, armor class, slots, level-up and visibility stay in the right column on every tab.
+A sticky plate sits under the header: portrait, name, kind, class-and-level and species plaques, then a stat strip (hit points with bar, AC on a shield, then each derived number such as proficiency bonus and initiative, and speed). The plate also holds Save, with a count of unsaved changes next to it; it turns gold only when there is something to save. Every number in the strip that was worked out says how in its tooltip. On a phone the stat strip is one row that scrolls sideways, hit points and AC first. Below the plate come the tabs: Attributes (attributes, skills, sheet fields, classes, linked Library entries), Picks, Inventory, History, and GM notes (the GM only). The "From the Library" list sits at the foot of Attributes. A tab appears only when the system or the viewer has something to put in it. The tabs are a navigation of buttons (`aria-current="page"`), not an ARIA tablist, so they are reached with Tab and activated with Enter or Space. Hit points, armor class, slots, level-up and visibility stay in the right column on every tab.
 
 Under the numbers the plate has one status line, shown only when it has something to say. Broken rules and warnings are each a pill with a count that opens the list over the page; a message has a Show link when the sheet can bring up the place that fixes it, and a refused strict save opens the list of broken rules by itself. Next come the condition chips and, for the GM off a live table, Add condition, which opens the form. The roll choice sits at the far end, and the latest roll under the line. The camera on the portrait opens a menu with upload, draw with AI and remove. A new thing that needs a word on every tab goes in this line as a pill, not as a panel above the tabs.
 
@@ -171,7 +180,7 @@ so.
 categories, creature types, kinds of content (class, species, spell, ...), roles and actor kinds. The
 glyphs are drawn for this app on a 24-unit grid; Lucide stays for interface chrome only. Three sizes:
 small 16, medium 22, large 32. An unknown key gets a heraldic placeholder (a shield with its initial)
-rather than nothing. The Library shows an entry's kind in its pill and a second glyph for a spell's
+rather than nothing. The Library shows an entry's kind by its glyph, in words when all kinds are listed, and a second glyph for a spell's
 school, a monster's creature type or an item's category (`DomainIconMap`); condition chips on the
 table use the condition glyphs. Icons are decorative; the words always carry the meaning.
 

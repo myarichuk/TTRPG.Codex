@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
     <data name="Combat.Table.Title" xml:space="preserve"><value>Table</value></data>
-  <data name="Combat.Table.Subtitle" xml:space="preserve"><value>Initiative, hit points, conditions, dice and session notes, live for everyone at the table.</value></data>
   <data name="Combat.Console.NotRunning" xml:space="preserve"><value>The table is not running</value></data>
   <data name="Combat.Console.NotRunningHint" xml:space="preserve"><value>Starting the table opens a live session: initiative, hit points and conditions update for every player as you change them.</value></data>
   <data name="Combat.Console.Session" xml:space="preserve"><value>Session</value></data>

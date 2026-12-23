@@ -737,7 +737,6 @@
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: at least {1}</value></data>
   <data name="Actor.Features.NotCounted" xml:space="preserve"><value>does not stack</value></data>
-  <data name="Actor.Features.Note" xml:space="preserve"><value>What your features grant is worked out from the Library entries. Each use comes back at the time its feature names.</value></data>
   <data name="Actor.Actions.Title" xml:space="preserve"><value>Actions</value></data>
   <data name="Actor.Actions.ToHit" xml:space="preserve"><value>{0} to hit</value></data>
   <data name="Actor.Actions.RankFromGroup" xml:space="preserve"><value>{0} rank (group: {1})</value></data>
@@ -1001,4 +1000,7 @@
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Replace my text with this</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Drop it</value></data>
   <data name="Actor.Guide.FromGm" xml:space="preserve"><value>From the GM</value></data>
+  <data name="Actor.Why.StartsAt" xml:space="preserve"><value>Starts at {0}</value></data>
+  <data name="Actor.Why.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# level} other{# levels}}: {2}</value></data>
 </root>

@@ -92,7 +92,7 @@ else
                 </div>
                 @if (!IsDm && WikiPageText.LatestReveal(wp) is { } revealedAt && SeenPages.TryGetValue(wp.Id, out var seen) && revealedAt > seen)
                 {
-                    <span class="small-muted" data-testid="wiki-card-new"><LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Wiki.NewReveal"]</span>
+                    <span class="small-muted" data-testid="wiki-card-new"><LucideIcon IconName="eye" Size="14" /> @L["Campaign.Wiki.NewReveal"]</span>
                 }
                 @if (IsDm && wp.Visibility == WikiVisibility.Party && SecretText.SecretBlocks(wp.Body).Count is > 0 and var secrets)
                 {

@@ -599,6 +599,11 @@ sheetRules:
     initiative: יוזמה
     attacks: התקפות
     critFrom: פגיעה קריטית מ־
+  derivedDescriptions:
+    proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
+    initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
+    attacks: "מספר ההתקפות בפעולת התקפה אחת."
+    critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
   lists:
     cantrips: לחשונים
     spells: לחשים מוכנים

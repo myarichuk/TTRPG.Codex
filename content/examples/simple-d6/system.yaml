@@ -44,7 +44,7 @@ entityTypes:
     label: Knack
     pluralLabel: Knacks
     folder: knacks
-    icon: sparkles
+    icon: star
     fields:
       - { key: cost, label: Fate cost, type: Number }
   - type: foe

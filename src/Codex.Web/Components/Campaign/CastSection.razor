@@ -28,7 +28,6 @@
 <div class="page-header mb-3">
     <div>
         <h2 class="mb-0">@L["Campaign.Cast.Title"]</h2>
-        <p class="page-subtitle">@(Ctx.IsDm ? L["Campaign.Cast.Subtitle.Dm"] : L["Campaign.Cast.Subtitle.Player"])</p>
     </div>
     <div class="row-actions">
         <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="OpenCreateAsync" data-testid="create-character">
@@ -88,7 +87,7 @@
 @if (retired.Count > 0)
 {
     <section class="panel mt-3" aria-labelledby="retired-heading" data-testid="retired-list">
-        <div class="panel-title"><h3 id="retired-heading"><LucideIcon IconName="log-out" Size="18" Class="title-icon" /> @L["Campaign.Cast.RetiredTitle", retired.Count]</h3></div>
+        <div class="panel-title"><h3 id="retired-heading"><LucideIcon IconName="user-minus" Size="18" Class="title-icon" /> @L["Campaign.Cast.RetiredTitle", retired.Count]</h3></div>
         <p class="small-muted">@L["Campaign.Cast.RetiredHint"]</p>
         <ul class="list-unstyled mb-0">
             @foreach (var actor in retired)
@@ -270,14 +269,14 @@
                 {
                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => SetVisibilityAsync(actor, ActorVisibility.Hidden)" aria-label="@L["Campaign.Cast.HideLabel", actor.Name]"><LucideIcon IconName="eye-off" Size="14" /> @L["Campaign.Cast.Hide"]</CodexButton>
                 }
-                <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="log-out" Label="@L["Campaign.Cast.RetireLabel", actor.Name]" title="@L["Campaign.Cast.RetireTitle"]" OnClick="() => RetireAsync(actor)" data-testid="retire-character" />
+                <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="user-minus" Label="@L["Campaign.Cast.RetireLabel", actor.Name]" title="@L["Campaign.Cast.RetireTitle"]" OnClick="() => RetireAsync(actor)" data-testid="retire-character" />
             </div>
         }
         else if (actor.Kind == ActorKind.PlayerCharacter && actor.OwnerUserId == Ctx.UserId)
         {
             <div class="row-actions">
                 <a href="@Ctx.BasePath/actors/@actor.Id" class="cx-btn cx-etched cx-sm"><LucideIcon IconName="edit-3" Size="14" /> @L["Campaign.Cast.EditSheet"]</a>
-                <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="log-out" Label="@L["Campaign.Cast.RetireLabel", actor.Name]" title="@L["Campaign.Cast.RetireTitle"]" OnClick="() => RetireAsync(actor)" data-testid="retire-character" />
+                <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="user-minus" Label="@L["Campaign.Cast.RetireLabel", actor.Name]" title="@L["Campaign.Cast.RetireTitle"]" OnClick="() => RetireAsync(actor)" data-testid="retire-character" />
             </div>
         }
     </li>;

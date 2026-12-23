@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Campaign.Bestiary.Title.Dm" xml:space="preserve"><value>בסטיאריום</value></data>
   <data name="Campaign.Bestiary.Title.Player" xml:space="preserve"><value>יצורים</value></data>
-  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>יצורים במשחק ואלה ששמרתם למועד מאוחר יותר. בחרו אותם מהספרייה, והוסיפו לצוות כשהקרב מתחיל.</value></data>
+  <data name="Campaign.Bestiary.Subtitle.Dm" xml:space="preserve"><value>יצורים במשחק, ואלה ששמורים למועד מאוחר יותר.</value></data>
   <data name="Campaign.Bestiary.Subtitle.Player" xml:space="preserve"><value>יצורים שהקבוצה פגשה.</value></data>
   <data name="Campaign.Bestiary.NewHomebrew" xml:space="preserve"><value>יצור ביתי חדש</value></data>
   <data name="Campaign.Bestiary.Met.Title" xml:space="preserve"><value>עדיין לא פגשתם דבר</value></data>
@@ -39,8 +39,6 @@
   <data name="Campaign.Bestiary.CannotCreate" xml:space="preserve"><value>אי אפשר להפוך את הרשומה הזו ליצור.</value></data>
   <data name="Campaign.Bestiary.AddedToCast" xml:space="preserve"><value>נוספו לצוות: {0} × {1}, מוסתרים מהשחקנים.</value></data>
   <data name="Campaign.Cast.Title" xml:space="preserve"><value>צוות</value></data>
-  <data name="Campaign.Cast.Subtitle.Dm" xml:space="preserve"><value>דמויות שחקנים, דמויות לא-שחקניות ומפלצות בקמפיין הזה.</value></data>
-  <data name="Campaign.Cast.Subtitle.Player" xml:space="preserve"><value>הקבוצה וכל מי שפגשה.</value></data>
   <data name="Campaign.Cast.NewDm" xml:space="preserve"><value>דמות חדשה או NPC</value></data>
   <data name="Campaign.Cast.NewPlayer" xml:space="preserve"><value>יצירת הדמות שלי</value></data>
   <data name="Campaign.Cast.CreateWithAi" xml:space="preserve"><value>יצירה באמצעות AI</value></data>
@@ -100,7 +98,7 @@
   <data name="Campaign.Cast.HasRetired" xml:space="preserve"><value>{0} פרש/ה.</value></data>
   <data name="Campaign.Cast.RetireOwnOnly" xml:space="preserve"><value>אפשר לפרוש רק דמות שבבעלותכם.</value></data>
   <data name="Campaign.Journal.Title" xml:space="preserve"><value>היומן שלי</value></data>
-  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>המחברת הפרטית שלכם לקמפיין הזה. רק אתם יכולים לקרוא אותה, גם שליט המבוך לא. רשומה אחת לכל מפגש, ועוד כל דבר אחר שתרצו לשמור.</value></data>
+  <data name="Campaign.Journal.Subtitle" xml:space="preserve"><value>המחברת הפרטית שלכם. רק אתם יכולים לקרוא אותה, גם שליט המבוך לא.</value></data>
   <data name="Campaign.Journal.NewEntry" xml:space="preserve"><value>רשומה חדשה</value></data>
   <data name="Campaign.Journal.Empty.Title" xml:space="preserve"><value>עדיין לא נכתב דבר</value></data>
   <data name="Campaign.Journal.Empty.Body" xml:space="preserve"><value>שמות, תיאוריות, מי חייב לכם כסף. פתחו מפגש וכתבו שם, או התחילו רשומה חופשית.</value></data>
@@ -121,7 +119,7 @@
   <data name="Campaign.Journal.Delete.Body" xml:space="preserve"><value>הרשומה תוסר מהיומן שלכם ולא ניתן יהיה לשחזר אותה.</value></data>
   <data name="Campaign.Journal.Deleted" xml:space="preserve"><value>הרשומה נמחקה.</value></data>
   <data name="Campaign.Library.Title" xml:space="preserve"><value>ספרייה</value></data>
-  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>חומרי עזר למערכת של הקמפיין הזה, ובנוסף התוכן הביתי שלכם: ציוד, מקצועות, תת-מקצועות, כשרונות, לחשים, יצורים ועוד.</value></data>
+  <data name="Campaign.Library.Subtitle.Dm" xml:space="preserve"><value>חומרי העזר של המערכת בקמפיין הזה, והתוכן הביתי שלכם.</value></data>
   <data name="Campaign.Library.Subtitle.Player" xml:space="preserve"><value>חומרי עזר למערכת של הקמפיין הזה, כולל התוכן הביתי של שליט המבוך.</value></data>
   <data name="Campaign.Library.LoadProblems" xml:space="preserve"><value>בטעינת המערכות והחבילות עלו {0} בעיות, ולכן ייתכן שחלק מהערכים חסרים כאן.</value></data>
   <data name="Campaign.Library.LoadProblemsLink" xml:space="preserve"><value>מה השתבש</value></data>
@@ -168,7 +166,7 @@
   <data name="Campaign.Library.NoHomebrewToExport" xml:space="preserve"><value>עדיין אין תוכן ביתי לייצוא.</value></data>
   <data name="Campaign.Library.Exported" xml:space="preserve"><value>יוצאו רשומות: {0}. הניחו את קובץ ה-zip בתיקיית התוכן כדי לטעון אותו כחבילה.</value></data>
   <data name="Campaign.Lore.Title" xml:space="preserve"><value>אגדות עולם</value></data>
-  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>עובדות על העולם ומי מכיר אותן, וכל הסודות של הוויקי. אפשר לחשוף לכל הקבוצה או לדמות אחת.</value></data>
+  <data name="Campaign.Lore.Subtitle.Dm" xml:space="preserve"><value>עובדות על העולם, הסודות של הוויקי, ומי מכיר אותם.</value></data>
   <data name="Campaign.Lore.Subtitle.Player" xml:space="preserve"><value>מה שהדמויות שלכם יודעות: עובדות, ומה שנחשף בוויקי, כששליט המבוך חושף אותם.</value></data>
   <data name="Campaign.Lore.Search" xml:space="preserve"><value>חיפוש באגדות העולם</value></data>
   <data name="Campaign.Lore.SearchPlaceholder" xml:space="preserve"><value>חיפוש באגדות העולם…</value></data>
@@ -262,7 +260,6 @@
   <data name="Campaign.Sessions.Run.Start" xml:space="preserve"><value>הרצה בשולחן</value></data>
   <data name="Campaign.Sessions.Planned" xml:space="preserve"><value>המפגש תוכנן.</value></data>
   <data name="Campaign.Settings.Title" xml:space="preserve"><value>הגדרות</value></data>
-  <data name="Campaign.Settings.Subtitle.Dm" xml:space="preserve"><value>פרטי הקמפיין, חבילות תוכן, חברים וגיבויים.</value></data>
   <data name="Campaign.Settings.Subtitle.Player" xml:space="preserve"><value>פרטי הקמפיין. רק שליט המבוך יכול לשנות אותם.</value></data>
   <data name="Campaign.Settings.Details" xml:space="preserve"><value>פרטים</value></data>
   <data name="Campaign.Settings.Name" xml:space="preserve"><value>שם</value></data>
@@ -752,7 +749,6 @@
   <data name="Campaign.Book.Edition.Party" xml:space="preserve"><value>מהדורת הקבוצה</value></data>
   <data name="Campaign.Book.Language" xml:space="preserve"><value>שפה</value></data>
   <data name="Campaign.Book.Paper" xml:space="preserve"><value>נייר</value></data>
-  <data name="Campaign.Book.Art.Title" xml:space="preserve"><value>תמונות לספר הזה</value></data>
   <data name="Campaign.Book.Art.HintDm" xml:space="preserve"><value>הוסיפו תמונה לכריכה, מעל פרק או ליד רשומה. מה שמוסיפים כאן מודפס רק במהדורת המנחה. כדי שתמונה תופיע בשני הספרים, הוסיפו אותה במהדורת החבורה.</value></data>
   <data name="Campaign.Book.Art.HintParty" xml:space="preserve"><value>הוסיפו תמונה לכריכה, מעל פרק או ליד רשומה. מה שמוסיפים כאן מודפס גם במהדורת החבורה וגם במהדורת המנחה. לדמויות נסתרות אין כאן מקום, וזרים מוצגים כפי שהחבורה מכירה אותם.</value></data>
   <data name="Campaign.Book.Art.Cover" xml:space="preserve"><value>כריכה</value></data>
@@ -1399,7 +1395,7 @@
   <data name="Campaign.Book.Hazard.Times" xml:space="preserve"><value>{0}, {1} פעמים</value></data>
   <data name="Campaign.Book.Hazard.Strikes" xml:space="preserve"><value>מפעיל את האפקט</value></data>
   <data name="Campaign.Issues.Title" xml:space="preserve"><value>בעיות</value></data>
-  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>מה שהבדיקות של האפליקציה מצאו שגוי או חסר. הבדיקות הן קוד ולא מודל: אותו קמפיין נותן תמיד אותה רשימה. אפשר לדחות מה שאמור להישאר.</value></data>
+  <data name="Campaign.Issues.Subtitle" xml:space="preserve"><value>מה שהבדיקות של האפליקציה מצאו שגוי או חסר. אפשר לדחות מה שאמור להישאר.</value></data>
   <data name="Campaign.Issues.DmOnly" xml:space="preserve"><value>בעיות מיועדות למנחה בלבד.</value></data>
   <data name="Campaign.Issues.None" xml:space="preserve"><value>אין בעיות פתוחות: הבדיקות לא מצאו מה לתקן.</value></data>
   <data name="Campaign.Issues.NoMatch" xml:space="preserve"><value>שום דבר לא מתאים למסנן הזה.</value></data>
@@ -1477,4 +1473,5 @@
   <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>עדיין אין דמויות שחקנים</value></data>
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>אחרי שהשחקנים ייצרו דמויות, אפשר יהיה לקרוא כאן את ההיסטוריות שלהן ולבנות סביבן את העולם.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>אל הדמויות</value></data>
+  <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>גובה החלונית</value></data>
 </root>

@@ -8,7 +8,7 @@
 @if (Evaluation is { } evaluation && (evaluation.Counters.Count > 0 || evaluation.Spenders.Count > 0 || Lines.Count > 0))
 {
     <section class="panel" aria-labelledby="@(id)-heading" data-testid="features-panel">
-        <div class="panel-title"><h2 id="@(id)-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Features.Title"]</h2></div>
+        <div class="panel-title"><h2 id="@(id)-heading" class="h5"><LucideIcon IconName="star" Size="18" Class="title-icon" /> @L["Actor.Features.Title"]</h2></div>
 
         @if (evaluation.Counters.Count > 0)
         {
@@ -75,7 +75,6 @@
             </ul>
         }
 
-        <p class="small-muted mt-2 mb-0">@L["Actor.Features.Note"]</p>
     </section>
 }
 

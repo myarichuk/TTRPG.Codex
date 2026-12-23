@@ -115,6 +115,9 @@ public class SheetRulesTranslation
     /// <summary>Pick list key -> the sentence under its label.</summary>
     public Dictionary<string, string> ListDescriptions { get; set; } = new();
 
+    /// <summary>Derived value key -> the sentence in its tooltip.</summary>
+    public Dictionary<string, string> DerivedDescriptions { get; set; } = new();
+
     /// <summary>The <c>message</c> of a rule condition as system.yaml words it ("that is not a cantrip.") -> text to show.</summary>
     public Dictionary<string, string> Messages { get; set; } = new();
 

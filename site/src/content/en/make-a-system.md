@@ -132,6 +132,8 @@ The SRD 5.2.1 system has the same idea as a one-line formula:
     - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
 ```
 
+Add a `description` to a value and the sheet shows it when someone points at the number, above how it was worked out: `description: How many skills are trained.` One sentence is enough.
+
 Arithmetic is whole numbers. `floor`, `ceil`, `max` and `min` are there when you need them.
 
 ### Things that go up and down {#tracks}
@@ -295,7 +297,7 @@ A new player character can be built one step at a time. A system with `sheetRule
 ```yaml
     creation:
       - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
-      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+      - { section: Talents, icon: star, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
 ```
 
 The steps use the same widgets as the sheet, so the same rules limit each pick, and `features` still holds the choices that `adds` asks for. A system with `sheetRules`, such as D&D, has three more: `entry` shows a field's Library entries as cards, `entry-text` quotes the entry that was picked, and `choices` holds the choices of the entries in its `keys`. Give `entry` some `columns` to list those properties of the picked entry, and `attributes` a `method` to start new characters on it. The app says what each step still needs and adds the review at the end. A system with neither `sheetRules` nor `creation` opens the sheet right away.

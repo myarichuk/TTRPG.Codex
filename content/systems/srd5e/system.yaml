@@ -195,10 +195,14 @@ sheetRules:
       optionsProperty: abilityIncreaseOptions
       capProperty: abilityIncreaseCap
   derived:
-    - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat }
-    - { key: initiative,       label: Initiative,        formula: "mod(dex)",             category: Combat }
-    - { key: attacks,          label: Attacks,           formula: "1",                    category: Combat, signed: false }
-    - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false }
+    - { key: proficiencyBonus, label: Proficiency Bonus, formula: "2 + (level - 1) / 4", category: Combat,
+        description: "Added to everything you are trained in: attacks, checks, saving throws and spells. It grows with your level." }
+    - { key: initiative,       label: Initiative,        formula: "mod(dex)",             category: Combat,
+        description: "Added to the roll that decides the order of turns in a fight." }
+    - { key: attacks,          label: Attacks,           formula: "1",                    category: Combat, signed: false,
+        description: "How many times you attack when you take the Attack action." }
+    - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false,
+        description: "The lowest number on the d20 that makes your attack a critical hit." }
   constraints:
     - field: subclass
       where:
@@ -455,7 +459,7 @@ modifierTypes:
 # roll, text, modifiers). Leaving it out gives the same layout.
 layout:
   - { section: attributes, icon: zap, widgets: [{ widget: attributes }, { widget: skills }, { widget: fields }, { widget: classes }, { widget: library }] }
-  - { section: picks, icon: sparkles, widgets: [{ widget: picks }] }
+  - { section: picks, icon: bookmark, widgets: [{ widget: picks }] }
   - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
   - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }, { widget: slots }, { widget: actions }, { widget: features }, { widget: level-up }] }
 
@@ -480,7 +484,7 @@ creation:
     hint: Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.
     widgets: [{ widget: attributes }]
   - section: Spells and feats
-    icon: sparkles
+    icon: star
     hint: What your class and species let you pick at this level. Some classes pick nothing here.
     widgets: [{ widget: picks, keys: [cantrips, spells, invocations, fightingStyles, extraOriginFeats] }, { widget: choices }]
   - section: Equipment
@@ -621,7 +625,7 @@ entityTypes:
     label: Eldritch Invocation
     pluralLabel: Eldritch Invocations
     folder: invocations
-    icon: sparkles
+    icon: star
     summaryFields: [prerequisites]
     fields:
       - { key: class,         label: Class,         type: EntityReference, targetEntityType: class }
@@ -714,7 +718,7 @@ entityTypes:
     label: Feat
     pluralLabel: Feats
     folder: feats
-    icon: sparkles
+    icon: star
     summaryFields: [category, prerequisites]
     filterFields: [category]
     fields:

@@ -75,7 +75,7 @@ public static class CharacterCreation
         if (rules.Progression?.Slots.Any(s => s.FirstLevel != null) == true) steps.Add(Step(SkillsStep, "list-checks", [new LayoutWidget { Widget = "skills" }]));
         // The lists by name, so that the step shows only those this character may pick from.
         var picks = rules.Lists.Count > 0 ? new[] { new LayoutWidget { Widget = "picks", Keys = rules.Lists.Select(l => l.Key).ToList() } } : [];
-        if (rules.Lists.Count > 0 || rules.Features.Count > 0) steps.Add(Step(PicksStep, "sparkles", picks.Append(new LayoutWidget { Widget = "choices" })));
+        if (rules.Lists.Count > 0 || rules.Features.Count > 0) steps.Add(Step(PicksStep, "bookmark", picks.Append(new LayoutWidget { Widget = "choices" })));
         // Rules that only add numbers up have nothing to walk through.
         if (steps.Count == 0) return steps;
 

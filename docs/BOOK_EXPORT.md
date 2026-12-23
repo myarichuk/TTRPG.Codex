@@ -3014,3 +3014,15 @@ before, and the address follows: with the chapter while editing, without it whil
 
 **Tests.** `BookPanelE2ETests` (opens on the pages, Edit and back, the overview's PDF, a player who sees none of it); `E2EHelpers.OpenBookAsync` presses
 Edit when it is given no chapter.
+
+## 55. Room for the dock (2026-12-23)
+
+The dock was fixed at 116 px, which showed one row of the Pictures tab at a time.
+
+- **Pictures** now opens at 22rem; Ask AI and Problems stay at 116 px. Where the dock is at least 48rem wide, what to ask for stands at the side
+  and the places beside it. The panel is open as soon as its tab is; the second toggle inside it (`book-art-toggle`) is gone.
+- The dock's top edge (`book-dock-grip`, a `separator`) sets its height: drag it, press Up or Down on it (24 px a press), or double-click it to go
+  back to the tab's own height. The height is kept in this browser (`codex.bookEditor.dock`), is one for all tabs, and stays between 116 px and
+  70% of the editor.
+
+**Test.** `BookRouteE2ETests` (the Pictures tab is taller than 250 px; Up adds 24 px).

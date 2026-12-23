@@ -471,29 +471,107 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
     });
 })();
 
-// Phones never show title= tooltips, and some carry rules (a condition's expiry, an initiative roll, death
-// saves). On a screen without hover, tapping something that has a title shows it in a bubble; the next tap,
-// a scroll or Escape hides it. Controls keep their own tap behaviour: a tap presses them, and a long press
-// (half a second) shows what they do instead, so a button with only an icon can be asked before it is pressed.
+// The app's tooltip. Everything with a title= gets it, and so does a button or link with only an icon, from its aria-label.
+// The browser's own is slow, unstyled and never shown to a keyboard or a finger.
+//   Mouse: resting on it shows the tip; leaving, pressing or scrolling hides it.
+//   Keyboard: focusing a button or link shows it; Escape hides it.
+//   Touch: a tap on something that is no control shows it. A control keeps its own tap, and a long press (half a second)
+//   says what it does, so a button with only an icon can be asked before it is pressed.
+// A control marked data-explains (NumberTip) does nothing but explain itself, so a press shows its tip.
+// Screen readers need none of this: they read the title from the element, so the box itself is hidden from them.
 (function () {
-    if (!window.matchMedia || !window.matchMedia("(hover: none)").matches) return;
-    let tip = null;
-    let press = null;
-    let swallowClick = false;
-    function hide() { if (tip) { tip.remove(); tip = null; } }
-    function labelOf(el) { return (el.getAttribute("title") || el.getAttribute("aria-label") || "").trim(); }
+    const WAIT = 400;
+    const CONTROL = "button, a, summary";
+    const FIELD = "input, select, textarea";
+    let tip = null, owner = null, title = null;
+    let wait = null, watch = null, press = null;
+    let touch = false, swallowClick = false;
+
+    function labelOf(el) {
+        const named = (el.getAttribute("title") || (el === owner && title) || "").trim();
+        if (named) return named;
+        return el.matches(CONTROL) && !el.textContent.trim() ? (el.getAttribute("aria-label") || "").trim() : "";
+    }
+    // The nearest element with something to say: the control itself, or what holds it (a condition chip around its name's link).
+    function speaker(target) {
+        for (let el = target instanceof Element ? target : null; el && el !== document.body; el = el.parentElement) {
+            if (el.tagName === "IFRAME") return null;
+            if (labelOf(el)) return el;
+            // An empty title says "nothing here", as it does to the browser.
+            if (el.getAttribute("title") === "") return null;
+        }
+        return null;
+    }
+    // Takes the box away, and leaves the element's title empty while the mouse is still on it.
+    function drop() {
+        clearTimeout(wait);
+        clearInterval(watch);
+        if (tip) { tip.remove(); tip = null; }
+    }
+    // Under the mouse the title is empty, or the browser would show its own tooltip as well. Blazor may write a new one meanwhile
+    // (a toggle that now says "Collapse"): only a title that is still empty is put back.
+    function hide() {
+        drop();
+        if (owner && title !== null && owner.getAttribute("title") === "") owner.setAttribute("title", title);
+        owner = title = null;
+    }
+    function show(el, text) {
+        if (el === owner) drop(); else hide();
+        owner = el;
+        tip = document.createElement("div");
+        tip.className = "tip" + (el.hasAttribute("data-explains") ? " tip-explains" : "");
+        tip.setAttribute("aria-hidden", "true");
+        tip.dir = "auto";
+        tip.textContent = text;
+        document.body.appendChild(tip);
+        // The top layer, so a tip on something in a dialog is over the dialog.
+        if (tip.showPopover) { tip.popover = "manual"; tip.showPopover(); }
+        const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + "px";
+        tip.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + "px";
+        // A tip must not outlive what it is about: a row that was removed, a menu that closed, a title that changed.
+        watch = setInterval(function () { if (!el.isConnected || !el.getClientRects().length || labelOf(el) !== text) hide(); }, 250);
+    }
+
+    document.addEventListener("pointerover", function (e) {
+        // The pointer may cross onto a number's explanation to read it.
+        if (e.pointerType !== "mouse" || (tip && tip.contains(e.target))) return;
+        const el = speaker(e.target);
+        if (el && el === owner) return;
+        const quick = !!tip;
+        hide();
+        if (!el || e.buttons) return;
+        const text = labelOf(el);
+        owner = el;
+        if (el.hasAttribute("title")) { title = el.getAttribute("title"); el.setAttribute("title", ""); }
+        // Moving along a row of icons, the next tip follows at once.
+        wait = setTimeout(function () { show(el, text); }, quick ? 60 : WAIT);
+    });
+    document.documentElement.addEventListener("pointerleave", hide);
+    document.addEventListener("pointerdown", function (e) {
+        touch = e.pointerType !== "mouse";
+        if (tip && tip.contains(e.target)) return;
+        if (touch) hide(); else drop();
+    }, true);
+
+    document.addEventListener("focusin", function (e) {
+        const el = e.target instanceof Element && e.target.closest(CONTROL);
+        if (!el || el === owner || !el.matches(":focus-visible")) return;
+        const text = labelOf(el);
+        hide();
+        if (text) wait = setTimeout(function () { if (document.activeElement === el) show(el, text); }, WAIT);
+    });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") drop(); });
+    window.addEventListener("scroll", drop, { passive: true, capture: true });
+    window.addEventListener("resize", drop);
+
     document.addEventListener("touchstart", function (e) {
         clearTimeout(press);
         const target = e.target instanceof Element ? e.target : null;
-        // The control's own name, or the title of what holds it (a condition chip around its name's link).
-        const control = target ? target.closest("button, a, summary") : null;
-        const el = control && labelOf(control) ? control : target ? target.closest("[title]") : null;
-        if (!el || !labelOf(el) || target.closest("input, select, textarea")) return;
-        press = setTimeout(function () {
-            hide();
-            show(el, labelOf(el));
-            swallowClick = true;
-        }, 500);
+        const el = speaker(target);
+        if (!el || target.closest(FIELD)) return;
+        press = setTimeout(function () { show(el, labelOf(el)); swallowClick = true; }, 500);
     }, { passive: true });
     ["touchend", "touchmove", "touchcancel"].forEach(function (type) {
         document.addEventListener(type, function () {
@@ -505,36 +583,19 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
     // The press that showed the tip doesn't also press the control, nor open the browser's menu for a link.
     document.addEventListener("contextmenu", function (e) { if (swallowClick) e.preventDefault(); });
     document.addEventListener("click", function (e) {
-        if (swallowClick) {
-            swallowClick = false;
-            e.preventDefault();
-            e.stopPropagation();
-        }
+        if (!swallowClick) return;
+        swallowClick = false;
+        e.preventDefault();
+        e.stopPropagation();
     }, true);
     document.addEventListener("click", function (e) {
-        const wasOpen = !!tip;
-        hide();
         const target = e.target instanceof Element ? e.target : null;
-        const el = target ? target.closest("[title]") : null;
-        if (!el || wasOpen || !el.title.trim() || target.closest("button, a, input, select, textarea, label, summary")) return;
-        show(el, el.title);
+        const explains = target && target.closest("[data-explains]");
+        if (explains) return show(explains, labelOf(explains));
+        if (!touch || !target || target.closest(CONTROL + ", " + FIELD + ", label")) return;
+        const el = speaker(target);
+        if (el) show(el, labelOf(el));
     });
-    function show(el, text) {
-        tip = document.createElement("div");
-        tip.className = "tap-tip";
-        tip.setAttribute("role", "tooltip");
-        tip.dir = "auto";
-        tip.textContent = text;
-        document.body.appendChild(tip);
-        const r = el.getBoundingClientRect();
-        const w = tip.offsetWidth, h = tip.offsetHeight;
-        const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
-        const top = r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8;
-        tip.style.left = left + "px";
-        tip.style.top = top + "px";
-    }
-    window.addEventListener("scroll", hide, { passive: true, capture: true });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
 })();
 
 // ---- Interop used by components ----
@@ -693,6 +754,26 @@ window.codex = {
             document.addEventListener('mousemove', move);
             document.addEventListener('mouseup', up);
         });
+    },
+    // The book editor's panel, by its top edge: it follows the pointer, and answers with the height where it was let go.
+    dragDock: function (id, min) {
+        const dock = document.getElementById(id);
+        if (!dock) return Promise.resolve(0);
+        const bottom = dock.getBoundingClientRect().bottom;
+        return new Promise(resolve => {
+            const move = e => dock.style.setProperty('--book-dock', Math.round(Math.max(bottom - e.clientY, min)) + 'px');
+            document.body.classList.add('book-splitting', 'rows');
+            document.addEventListener('mousemove', move);
+            document.addEventListener('mouseup', () => {
+                document.removeEventListener('mousemove', move);
+                document.body.classList.remove('book-splitting', 'rows');
+                resolve(Math.round(dock.getBoundingClientRect().height));
+            }, { once: true });
+        });
+    },
+    elementHeight: function (id) {
+        const el = document.getElementById(id);
+        return el ? Math.round(el.getBoundingClientRect().height) : 0;
     },
     // Brings a field into view, focused and its text selected (a link to copy by hand).
     selectField: function (id) {
