@@ -92,7 +92,7 @@
                     </ul>
                     @if (CanEdit)
                     {
-                        <div class="d-flex gap-2 mt-1">
+                        <div class="d-flex flex-wrap gap-2 mt-1">
                             <select class="field-select field-sm" style="width:auto" aria-label="@L["Actor.Widget.MarkLevel"]" @bind="markLevel">
                                 @foreach (var level in track.Track.Levels.OrderBy(l => l.Level))
                                 {
@@ -309,6 +309,10 @@
                 }
                 <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="dices" Disabled="@(!CanRoll)" OnClick="() => RollAsync(definition)" data-testid="@($"roll-{definition.Key}-go")">@Say(Widget.Label ?? definition.Label ?? definition.Key)</CodexButton>
             </div>
+            @if (RolledResult != null && Rolled?.Definition == definition.Key)
+            {
+                <RollBeside @key="Rolled">@RolledResult</RollBeside>
+            }
             <RollBonusList Bonuses="always" Pool="isPool" Caption="@L["Actor.Bonus.Always"]" TestId="@($"roll-{definition.Key}-always")" Names="BonusNames" />
             @if (offered.Count > 0)
             {
@@ -526,6 +530,10 @@
     [Parameter] public EventCallback<IReadOnlyList<SheetIntent>> Left { get; set; }
 
     [Parameter] public EventCallback<SheetRollRequest> OnRoll { get; set; }
+
+    /// <summary>The roll the sheet made last, and what it came to: shown under the button when it is this widget's roll.</summary>
+    [Parameter] public SheetRollResult? Rolled { get; set; }
+    [Parameter] public RenderFragment? RolledResult { get; set; }
 
     /// <summary>Where the sheet's linked actors' sheets come from, so a roll counts what a link brings (docs/CREW_LINKS_DESIGN.md); none: it does not.</summary>
     [Parameter] public ILinkedSheets? Linked { get; set; }

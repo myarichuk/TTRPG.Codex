@@ -108,6 +108,7 @@
   <data name="Event.Roll.Why.Advantage" xml:space="preserve"><value>advantage: {0}</value></data>
   <data name="Event.Roll.Why.Disadvantage" xml:space="preserve"><value>disadvantage: {0}</value></data>
   <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>Initiative</value></data>
+  <data name="Event.Roll.Name.DeathSave" xml:space="preserve"><value>Death save</value></data>
   <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: attack</value></data>
   <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: attack {1}</value></data>
   <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: attack {1} ({2})</value></data>

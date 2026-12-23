@@ -192,6 +192,22 @@ public partial class ActorSheet
         focusCreationStep = true;
     }
 
+    /// <summary>Back or Next: what the step before holds is stored as the guide goes on, so a phone that drops the page halfway loses one step and not eight. A step a strict campaign
+    /// would refuse stays unsaved, as on the sheet, and is said at the end.</summary>
+    private async Task GoAndKeepAsync(int step)
+    {
+        GoToCreationStep(step);
+        if (DirtyCount == 0 || (evaluation is { HasViolations: true } && Enforcement == "strict" && !access!.IsDm)) return;
+        await saveGate.RunAsync(async () =>
+        {
+            ApplyEdits(actor!);
+            var kept = new Dictionary<string, object>(editSheet);
+            if (!await TrySaveActorAsync()) return;
+            loadedSheet = new Dictionary<string, object>(kept);
+            baselineSheet = kept;
+        });
+    }
+
     /// <summary>In the guide, the way to a problem is the step that fixes it. One no step fixes is on the sheet, so the guide gives way to it.</summary>
     private async Task<bool> ShowInCreationAsync(RuleViolation problem)
     {

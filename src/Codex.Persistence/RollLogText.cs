@@ -22,7 +22,7 @@ public static class RollLogText
         }
 
         if (terms == null || entry.Label == null || entry.Name == null) return entry.Label;
-        var name = terms(EventTerm.SystemKind, entry.Name) ?? entry.Name;
+        var name = EventTerm.RollWords(terms(EventTerm.SystemKind, entry.Name) ?? entry.Name, entry.Choices.Select(c => terms(EventTerm.SystemKind, c) ?? c).ToList());
         var bonuses = entry.Bonuses.Select(b =>
         {
             var key = EventTerm.Bonus(b.Label, b.Source).Key;

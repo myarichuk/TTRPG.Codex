@@ -66,6 +66,10 @@ sheetRules:
     "more load used than the chosen load allows ({LoadMax}).": נעשה שימוש בעומס גדול מזה שהעומס שנבחר מאפשר ({LoadMax}).
     "an action rating is above {actionCap}.": דירוג פעולה גבוה מ-{actionCap}.
 
+moments:
+  downtime: זמן פנוי
+  loadChosen: העומס נבחר
+
 values:
   # The steps of the guided creation, what each says under its title, and the words about a character
   "Who they are": "מי הדמות"
@@ -174,7 +178,7 @@ values:
   full: הצלחה מלאה
   partial: הצלחה חלקית
   bad: כישלון
-  resisted: עמד בהתנגדות
+  resisted: התנגדות מוצלחת
   # Campaign state
   Faction status: מעמד הפלגים
   status: מעמד

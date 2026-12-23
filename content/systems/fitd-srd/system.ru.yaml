@@ -67,6 +67,10 @@ sheetRules:
     "more load used than the chosen load allows ({LoadMax}).": использовано больше ноши, чем позволяет выбранная ноша ({LoadMax}).
     "an action rating is above {actionCap}.": рейтинг действия выше {actionCap}.
 
+moments:
+  downtime: Свободное время
+  loadChosen: Ноша выбрана
+
 values:
   # The steps of the guided creation, what each says under its title, and the words about a character
   "Who they are": "Кто это"

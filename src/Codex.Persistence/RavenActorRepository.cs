@@ -10,6 +10,12 @@ namespace Codex.Persistence;
 
 public class ActorRepository(RavenDbService dbService) : IActorRepository
 {
+    public event Action<string>? RequestsChanged
+    {
+        add => dbService.RequestsChanged.Add(value);
+        remove => dbService.RequestsChanged.Remove(value);
+    }
+
     public async Task<ActorDocument?> GetVisibleAsync(string actorId, CampaignAccess access)
     {
         using var session = dbService.Store.OpenAsyncSession();
@@ -297,6 +303,7 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
 
         set(actor, of(saved.Document));
         if (wasCurrent && saved.Version != null) DocumentVersions.Set(actor, saved.Version);
+        dbService.RequestsChanged.Raise(handler => handler(access.CampaignId));
         return true;
     }
 
@@ -430,6 +437,8 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
             {
                 // Both sheets in one save: the item is never on both, nor on neither.
                 await session.SaveChangesAsync();
+                // An item from the GM may answer a request, which leaves the character in the same save.
+                if (from == null) dbService.RequestsChanged.Raise(handler => handler(access.CampaignId));
                 return ItemMoveResult.Moved;
             }
             catch (ConcurrencyException) when (attempt < 8)

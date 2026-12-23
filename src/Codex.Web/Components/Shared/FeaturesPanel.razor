@@ -32,7 +32,7 @@
                         @if (!ReadOnly)
                         {
                             <span class="ms-auto d-flex gap-1">
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || (Heals(counter) != null && AtZero))" data-testid="@($"feature-use-{counter.Key}")"
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || (Heals(counter) != null && AtZero))" data-once data-testid="@($"feature-use-{counter.Key}")"
                                              aria-label="@(Heals(counter) is { } healed ? L["Actor.Features.UseHealsOther", Shown.Source(counter.Label), healed] : L["Actor.Features.UseOther", Shown.Source(counter.Label)])"
                                              OnClick="() => Heals(counter) != null ? OnHeal.InvokeAsync(counter) : OnAdjust.InvokeAsync((counter.Key, -1, counter.Label))">@(Heals(counter) is { } heals ? L["Actor.Features.UseHeals", heals] : L["Actor.Slots.Use"])</CodexButton>
                                 @if (counter.CanRegain(IsDm))
@@ -57,7 +57,7 @@
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     @foreach (var rest in Rests)
                     {
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"feature-rest-{rest.Replace(' ', '-').ToLowerInvariant()}")"
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"feature-rest-{rest.Replace(' ', '-').ToLowerInvariant()}")"
                                      OnClick="() => OnRest.InvokeAsync(rest)">@SlotTracker.RestName(Definition, rest)</CodexButton>
                     }
                 </div>

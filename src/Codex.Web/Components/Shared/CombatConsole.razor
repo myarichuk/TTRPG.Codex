@@ -208,18 +208,18 @@ else
                         <div class="d-flex flex-wrap gap-2">
                             @foreach (var rest in Rests)
                             {
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"party-rest-{Slug(rest)}")" OnClick="() => PartyRestAsync(rest)">@L["Combat.PartyRestButton", RestLabel(rest)]</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"party-rest-{Slug(rest)}")" OnClick="() => PartyRestAsync(rest)">@L["Combat.PartyRestButton", RestLabel(rest)]</CodexButton>
                             }
                             @foreach (var moment in PartyMoments)
                             {
                                 var key = moment.Key;
                                 if (moment.Kind == MomentKind.Dawn)
                                 {
-                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="party-dawn" OnClick="() => MomentAsync(key)">@L["Combat.DawnButton"]</CodexButton>
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="party-dawn" OnClick="() => MomentAsync(key)">@L["Combat.DawnButton"]</CodexButton>
                                 }
                                 else
                                 {
-                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"party-moment-{Slug(key)}")" OnClick="() => MomentAsync(key)">@L["Combat.MomentButton", moment.Label]</CodexButton>
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"party-moment-{Slug(key)}")" OnClick="() => MomentAsync(key)">@L["Combat.MomentButton", moment.Label]</CodexButton>
                                 }
                             }
                         </div>
@@ -813,13 +813,20 @@ else
 
     private async Task PartyRestAsync(string rest)
     {
-        foreach (var actor in Actors.Where(a => a.Kind == ActorKind.PlayerCharacter && snapshot.Actor(a.Id) != null))
+        var party = Actors.Where(a => a.Kind == ActorKind.PlayerCharacter && snapshot.Actor(a.Id) != null).ToList();
+        foreach (var actor in party)
         {
             await RestAsync(actor.Id, rest);
         }
 
+        await SayWhoAsync(RestLabel(rest), party);
         OfferPartyChoices(rest);
     }
+
+    // The button is far from the log on a phone, and a moment may touch nobody: say who it reached.
+    private Task SayWhoAsync(string what, IReadOnlyList<ActorDocument> reached) => OnMessage.InvokeAsync(reached.Count == 0
+        ? Flash.Info(L["Combat.MomentNobody", what])
+        : Flash.Success(L["Combat.MomentReached", what, string.Join(", ", reached.Select(a => a.Name))]));
 
     // After a rest, the picks it is the usual time to change (a row choice's changesOn), per character: a notice, nothing is asked.
     private List<(string Key, string Label)> partyChoices = new();
@@ -871,11 +878,13 @@ else
         var dawn = string.Equals(moment, FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase);
         // Dawn goes to every character, as it always has; a declared moment only to those whose sheet it touches.
         // And to any creature, an NPC too, that holds a condition ending at it.
-        foreach (var actor in Actors.Where(a => snapshot.Actor(a.Id) != null && ((ReceivesMoment(a, moment) && (dawn || SystemMoments.Matters(Definition, a.Sheet, moment))) || HoldsEndingAt(a, moment))))
+        var reached = Actors.Where(a => snapshot.Actor(a.Id) != null && ((ReceivesMoment(a, moment) && (dawn || SystemMoments.Matters(Definition, a.Sheet, moment))) || HoldsEndingAt(a, moment))).ToList();
+        foreach (var actor in reached)
         {
             await SendAsync(new MomentCommand(actor.Id, moment));
         }
 
+        await SayWhoAsync(dawn ? L["Combat.Dawn"] : PartyMoments.FirstOrDefault(m => m.Key == moment)?.Label ?? moment, reached);
         OfferPartyChoices(moment);
     }
 
@@ -904,16 +913,20 @@ else
 
     private async Task<bool> QuickAddMonsterAsync(IActorDefinition definition)
     {
+        // A second goblin at the table is "Goblin 2", so the order and the log say which one is meant.
+        var taken = Actors.Where(a => snapshot.Actor(a.Id) != null).Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = definition.Name;
+        for (var n = 2; taken.Contains(name); n++) name = $"{definition.Name} {n}";
         var actor = new ActorDocument
         {
             Id = Guid.NewGuid().ToString(),
             CampaignId = CampaignId,
             Kind = ActorKind.Monster,
             BlueprintId = $"{definition.SystemId}:{definition.Id}",
-            Name = definition.Name,
+            Name = name,
             // The players see a goblin join the fight, by what it is (R1); the DM hides or names it from its row.
             Visibility = ActorVisibility.Unknown,
-            PublicName = definition.Name
+            PublicName = name
         };
         CastService.ApplySheetKind(actor, Definition);
         ActorSheetSync.SeedFromBlueprint(actor, definition, Definition, Components);
@@ -1085,7 +1098,7 @@ else
         if (entry != null)
         {
             <RollBeside @key="entry.Id">
-                <DiceResult Compact="true" Label="@(RollLabel(entry) ?? entry.Label)" Expression="@RollWord(entry.Expression)" Kept="entry.Kept" Dropped="entry.Dropped"
+                <DiceResult Compact="true" Label="@(RollLabel(entry) ?? entry.Label)" Expression="@(entry.Name == null ? RollWord(entry.Expression) : "")" Kept="entry.Kept" Dropped="entry.Dropped"
                             Modifier="entry.Modifier" Added="entry.Added" CheckDieIndex="entry.CheckDieIndex" Total="entry.Total" Text="@entry.Result"
                             Outcome="@(entry.Outcome is { } outcome ? RollWord(outcome) : null)" Mark="@entry.Mark" Dc="entry.Dc" CriticalEffect="entry.CriticalEffect" ShowEffect="ShowRollEffect" />
             </RollBeside>

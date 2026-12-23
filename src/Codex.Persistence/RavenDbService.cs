@@ -22,6 +22,9 @@ public class RavenDbService : IDisposable
 
     internal void RaisePlacesChanged(string campaignId) => PlacesChanged.Raise(handler => handler(campaignId));
 
+    /// <summary>Behind <see cref="IActorRepository.RequestsChanged"/>.</summary>
+    internal Codex.Localization.ReaderEvent<Action<string>> RequestsChanged { get; } = new();
+
     /// <summary>The accounts being made right now, by id, and since when (<see cref="RavenUserRepository"/>): what they claimed is taken, though their account
     /// is not stored yet. Lost with the process, as they are.</summary>
     internal System.Collections.Concurrent.ConcurrentDictionary<string, DateTime> SigningUp { get; } = new(StringComparer.Ordinal);

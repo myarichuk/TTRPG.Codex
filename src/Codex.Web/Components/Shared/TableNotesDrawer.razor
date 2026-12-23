@@ -177,6 +177,10 @@
                             {
                                 <span>· @L["Combat.TurnOf", turn]</span>
                             }
+                            @if (AuthorName(note) is { } author)
+                            {
+                                <span data-testid="note-author">· @author</span>
+                            }
                             @if (note.Kind != NoteKind.Note)
                             {
                                 <span class="pill pill-kind">@KindLabel(note.Kind)</span>
@@ -242,6 +246,11 @@
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    // Whose note it is, by the character they play; nothing on one's own notes and on those of someone who plays none here.
+    private string? AuthorName(SessionNote note) =>
+        note.AuthorId == CurrentUserId ? null
+        : Actors.FirstOrDefault(a => a.Kind == ActorKind.PlayerCharacter && a.OwnerUserId == note.AuthorId)?.NameFor(Access.IsDm);
 
     private ConfirmDialog confirm = null!;
     private ElementReference tabButton;

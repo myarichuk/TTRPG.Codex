@@ -23,6 +23,10 @@ public enum ItemMoveResult
 /// a session's events twice, once to its copy and once through the store.</remarks>
 public interface IActorRepository
 {
+    /// <summary>What a character's player asks the GM for changed (sent, taken back, answered), for pages that show it live. It carries the campaign's id and
+    /// nothing else: a page reads again through its own access. Raised after the save, on the saver's thread, so a handler only schedules its work.</summary>
+    event Action<string>? RequestsChanged;
+
     /// <summary>
     /// Loads an actor by id, scoped to what <paramref name="access"/> is allowed to see. Returns
     /// null both when the actor doesn't exist and when it exists but is Hidden/not-owned from a

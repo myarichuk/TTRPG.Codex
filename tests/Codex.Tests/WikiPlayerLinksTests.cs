@@ -28,7 +28,7 @@ public class WikiPlayerLinksTests
         Assert.Contains("named for the reader the old tower.", text);
         Assert.Contains("[[Docks]]", text);
         Assert.Contains("[[actor:a1]]", text);
-        Assert.Contains("an empty label , ", text);
+        Assert.Contains("an empty label …, ", text);
     }
 
     [Fact]

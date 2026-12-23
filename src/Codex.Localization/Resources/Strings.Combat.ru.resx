@@ -25,6 +25,9 @@
   <data name="Combat.NextTurn" xml:space="preserve"><value>Следующий ход</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>Завершить столкновение</value></data>
   <data name="Combat.NowActing" xml:space="preserve"><value>Сейчас ходит:</value></data>
+  <data name="Combat.YourTurn" xml:space="preserve"><value>Ваш ход</value></data>
+  <data name="Combat.MomentReached" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Combat.MomentNobody" xml:space="preserve"><value>{0}: за столом ни у кого ничего не меняется.</value></data>
   <data name="Combat.TurnOfCount" xml:space="preserve"><value>Ход {0} из {1}</value></data>
   <data name="Combat.NobodyInOrder" xml:space="preserve"><value>В порядке инициативы пока никого нет.</value></data>
   <data name="Combat.Select" xml:space="preserve"><value>Выбрать: {0}</value></data>

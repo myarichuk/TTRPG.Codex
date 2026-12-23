@@ -385,7 +385,7 @@ internal static class TableEvents
                 var now = YamlValues.GetInt(live, key) ?? 0;
                 pool.Set(key, now);
                 doc.Sheet[key] = (long)now;
-                messages.Add(EventMessage.Of("Sheet.TrackChanged", name, label, was, now));
+                if (was != now) messages.Add(EventMessage.Of("Sheet.TrackChanged", name, label, was, now));
             }
             else
             {

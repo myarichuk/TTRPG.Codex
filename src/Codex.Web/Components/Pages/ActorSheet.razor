@@ -290,7 +290,7 @@ else
     @if (Creating)
     {
         var at = creationStep!.Value;
-        <CreationGuide Steps="CreationViews" Current="at" OnGo="GoToCreationStep" OnLeave="LeaveCreationAsync" OnFinish="FinishCreationAsync">
+        <CreationGuide Steps="CreationViews" Current="at" OnGo="GoAndKeepAsync" OnLeave="LeaveCreationAsync" OnFinish="FinishCreationAsync">
             <Advice>
                 @if (currentUserId != null)
                 {
@@ -350,28 +350,6 @@ else
                     </button>
                 }
             </nav>
-
-            @if (sheetRoll != null)
-            {
-                <section class="panel sheet-roll" aria-live="polite" data-testid="sheet-roll-result">
-                    <div class="panel-title"><h2 class="h5"><LucideIcon IconName="dices" Size="18" Class="title-icon" /> @(system?.DisplayValue(sheetRoll.Label ?? sheetRoll.Definition) ?? sheetRoll.Label ?? sheetRoll.Definition)</h2>
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => sheetRoll = null">@L["Actor.Sheet.Dismiss"]</CodexButton></div>
-                    <p class="mb-1"><strong data-testid="sheet-roll-outcome">@(sheetRoll.Outcome is { } outcome ? system!.DisplayValue(outcome) : SheetView.Format(sheetRoll.Totals().FirstOrDefault()))</strong>
-                        <span class="small-muted ms-2" data-testid="sheet-roll-dice"><bdi>@L["Actor.Sheet.RollDice", string.Join(" ", sheetRoll.Kept), SheetView.Format(sheetRoll.Totals().FirstOrDefault())]</bdi></span></p>
-                    <RollBonusList Bonuses="sheetRoll.Bonuses" Caption="@L["Actor.Bonus.Counted"]" Pool="@(system?.Rolls.FirstOrDefault(r => r.Key == sheetRoll.Definition)?.Pool != null)" TestId="sheet-roll-bonuses" Names="BonusNames" />
-                    @foreach (var choice in SpendChoicesOf(sheetRollEntry))
-                    {
-                        var key = choice.Key;
-                        var rolled = sheetRollEntry;
-                        <RollSpendButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held" Asks="choice.Asks" Suggested="choice.Suggested"
-                                      OnSpend="amount => SpendOnRollAsync(rolled, key, amount)" TestId="@($"sheet-roll-reroll-{key}")" />
-                    }
-                    @if (sheetRollNote != null)
-                    {
-                        <p class="small-muted mb-0">@sheetRollNote</p>
-                    }
-                </section>
-            }
 
             @foreach (var section in Layout.Where(s => !s.Aside && s.Section == ActiveTab))
             {
@@ -1140,13 +1118,36 @@ else
                 {
                     <div class="sheet-widget" data-testid="@($"widget-{widget.Widget}-{widget.Key ?? widget.Roll ?? widget.Target}")">
                         <SheetWidget Widget="widget" Definition="system" View="sheetView" Sheet="editSheet" LiveSheet="LiveView()" Resolver="resolver" CanEdit="CanEdit" CanRoll="CanEdit"
-                                     Changed="OnRulesInputChanged" Left="SayLeft" OnRoll="RollDefinitionAsync"
+                                     Changed="OnRulesInputChanged" Left="SayLeft" OnRoll="RollDefinitionAsync" Rolled="sheetRoll" RolledResult="RolledResult"
                                      Linked="linkedSheets" Actors="noteActors.Values" ActorId="@actor?.Id" CampaignId="@CampaignId" ViewerIsDm="@(access?.IsDm == true)"
                                      Vault="Vault" LinkChanged="OnLinkChangedAsync" />
                     </div>
                 }
                 break;
         }
+    };
+
+    /// <summary>What the sheet's last roll came to, drawn beside the button that made it.</summary>
+    private RenderFragment? RolledResult => sheetRoll == null ? null : __builder =>
+    {
+        <section class="sheet-roll-result" aria-live="polite" data-testid="sheet-roll-result">
+            <div class="panel-title"><h4 class="h6 mb-0"><LucideIcon IconName="dices" Size="18" Class="title-icon" /> @(system?.DisplayValue(sheetRoll.Label ?? sheetRoll.Definition) ?? sheetRoll.Label ?? sheetRoll.Definition)</h4>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => sheetRoll = null">@L["Actor.Sheet.Dismiss"]</CodexButton></div>
+            <p class="mb-1"><strong data-testid="sheet-roll-outcome">@(sheetRoll.Outcome is { } outcome ? system!.DisplayValue(outcome) : SheetView.Format(sheetRoll.Totals().FirstOrDefault()))</strong>
+                <span class="small-muted ms-2" data-testid="sheet-roll-dice"><bdi>@L["Actor.Sheet.RollDice", string.Join(" ", sheetRoll.Kept), SheetView.Format(sheetRoll.Totals().FirstOrDefault())]</bdi></span></p>
+            <RollBonusList Bonuses="sheetRoll.Bonuses" Caption="@L["Actor.Bonus.Counted"]" Pool="@(system?.Rolls.FirstOrDefault(r => r.Key == sheetRoll.Definition)?.Pool != null)" TestId="sheet-roll-bonuses" Names="BonusNames" />
+            @foreach (var choice in SpendChoicesOf(sheetRollEntry))
+            {
+                var key = choice.Key;
+                var rolled = sheetRollEntry;
+                <RollSpendButton Label="@(system?.DisplayValue(choice.Label) ?? choice.Label)" Cost="choice.Cost" Track="@(system?.DisplayValue(choice.Track) ?? choice.Track)" Roll="@RerollRollText(rolled)" CanPay="choice.CanPay" PaidBy="@choice.PaidBy" Held="choice.Held" Asks="choice.Asks" Suggested="choice.Suggested"
+                              OnSpend="amount => SpendOnRollAsync(rolled, key, amount)" TestId="@($"sheet-roll-reroll-{key}")" />
+            }
+            @if (sheetRollNote != null)
+            {
+                <p class="small-muted mb-0">@sheetRollNote</p>
+            }
+        </section>
     };
 
     private string activeTab = "";
@@ -1716,7 +1717,12 @@ else
 
     public void Dispose()
     {
-        if (subscribedToRules) RuntimeManager.RulesChanged -= OnRulesChanged;
+        if (subscribedToRules)
+        {
+            RuntimeManager.RulesChanged -= OnRulesChanged;
+            ActorRepo.RequestsChanged -= OnRequestsChanged;
+        }
+
         aiCall.Dispose();
         self?.Dispose();
     }

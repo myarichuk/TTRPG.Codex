@@ -25,6 +25,9 @@
   <data name="Combat.NextTurn" xml:space="preserve"><value>התור הבא</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>סיום מפגש קרב</value></data>
   <data name="Combat.NowActing" xml:space="preserve"><value>בתור כעת:</value></data>
+  <data name="Combat.YourTurn" xml:space="preserve"><value>התור שלך</value></data>
+  <data name="Combat.MomentReached" xml:space="preserve"><value>{0}: {1}.</value></data>
+  <data name="Combat.MomentNobody" xml:space="preserve"><value>{0}: אין בשולחן מי שזה משנה אצלו משהו.</value></data>
   <data name="Combat.TurnOfCount" xml:space="preserve"><value>תור {0} מתוך {1}</value></data>
   <data name="Combat.NobodyInOrder" xml:space="preserve"><value>עדיין אף אחד לא בסדר היוזמה.</value></data>
   <data name="Combat.Select" xml:space="preserve"><value>בחירת {0}</value></data>

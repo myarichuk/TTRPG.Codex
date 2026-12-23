@@ -309,6 +309,10 @@ else
         // Another page (or the list): what is new on it is worked out after it renders.
         seenAt = null;
         seenFor = null;
+        // Nothing of the last page is drawn while the next one loads: the editor reads its page once, as it opens, so a link to a page not written yet
+        // opened it on the page the link was on, and saving wrote over that one.
+        pages = null;
+        current = null;
         await LoadAsync();
     }
 

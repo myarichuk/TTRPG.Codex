@@ -29,6 +29,7 @@ public static class EventTerms
             EventTerm.ResourceKind => shown?.Resources.FirstOrDefault(r => r.Key == key)?.Label,
             EventTerm.SlotKind => Slot(system, shown, l, key),
             EventTerm.SystemKind => SystemWord(shown, features, key),
+            EventTerm.RollKind when key.Split(EventTerm.ListSeparator).Select(w => SystemWord(shown, features, w) ?? w).ToList() is var words => EventTerm.RollWords(words[0], words.Skip(1).ToList()),
             EventTerm.RankKind => Rank(system, shown, key),
             EventTerm.ConditionListKind => Conditions(system, culture, key),
             EventTerm.RouteKind => Route(registry, system, culture, key, step: false),

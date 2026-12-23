@@ -613,6 +613,10 @@ public class RollLogEntry
     /// each reader can see it in their language (<see cref="RollLogText"/>). Null for any other roll, and for entries from before this existed.</summary>
     public string? Name { get; set; }
 
+    /// <summary>What was chosen for the roll (the action, the position), in the rules' words, which <see cref="Label"/> says after <see cref="Name"/>. Empty when nothing was, and
+    /// for older entries.</summary>
+    public List<string> Choices { get; set; } = new();
+
     /// <summary>Whether the roll is a pool roll, where a bonus's amount is a number of dice.</summary>
     public bool Pool { get; set; }
 
