@@ -1,0 +1,10 @@
+id: barrel
+type: equipment
+name: Barrel
+description: '**Capacity:** 4 cubic feet or 40 gallons, or 300 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 2 gp
+  weight: 70

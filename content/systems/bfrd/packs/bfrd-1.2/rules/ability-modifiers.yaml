@@ -1,0 +1,6 @@
+id: ability-modifiers
+type: rule
+name: Ability Modifiers
+description: All checks in the game are tied to one of the six ability modifiers—Strength (STR), Dexterity (DEX), Constitution (CON), Wisdom (WIS), Intelligence (INT), or Charisma (CHA). You add one of these six ability modifiers to every check. The rules typically dictate which modifier you must use for a particular check, but in cases where no ability is listed, the GM decides which one is relevant.
+properties:
+  category: Playing the Game

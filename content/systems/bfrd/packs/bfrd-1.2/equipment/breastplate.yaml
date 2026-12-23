@@ -1,0 +1,15 @@
+id: breastplate
+type: equipment
+name: Breastplate
+description: This armor consists of a fitted metal chest lined with supple leather. This armor leaves limbs unprotected but provides good protection for vital organs and allows for easier movement than most medium armor.
+tags:
+- armor
+- medium armor
+properties:
+  category: Armor
+  cost: 400 gp
+  weight: 20
+  armorClass: 14 + DEX modifier (max 2)
+  armorType: medium
+  armorBase: 14
+  armorDexCap: 2

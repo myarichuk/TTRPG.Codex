@@ -1,0 +1,13 @@
+id: siege-weapon-movement
+type: rule
+name: Siege Weapon Movement
+description: >-
+  Siege weapons are standalone objects that are most often affixed to a structure, such as a hanging cauldron on a castle wall. While some siege weapons can have wheels, siege weapons don’t have a speed and must be carried or moved by creatures or vehicles.
+
+
+  **Attaching Siege Weapons to Vehicles**
+
+
+  Siege weapons can be mounted on vehicles large enough to support them. To affix a siege weapon to a vehicle, the vehicle must be at least one size category larger than the siege weapon. The siege weapon costs the same whether it is by itself or affixed to a vehicle. A creature using a siege weapon affixed to a vehicle can use the vehicle’s STR modifier instead of the siege weapon’s standard attack bonus if the vehicle’s bonus is higher, and the attacker can add the vehicle’s STR modifier to the damage dealt by the siege weapon.
+properties:
+  category: Siege Weapons

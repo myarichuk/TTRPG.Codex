@@ -1,0 +1,24 @@
+id: club
+type: equipment
+name: Club
+description: '**Bash.** Make an attack roll with this weapon. On a hit, the target has disadvantage on its next attack roll.'
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 1 sp
+  weight: 2
+  damage: 1d4 bludgeoning
+  properties:
+  - Light
+  weaponOptions:
+  - Bash
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d4
+    damageType: Bludgeoning

@@ -1,0 +1,477 @@
+id: bard
+type: class
+name: Bard
+description: >-
+  **Hit Dice:** 1d8 per bard level
+
+
+  **Hit Points at 1st Level:** 8 + your CON modifier
+
+
+  **Hit Points at Higher Levels:** 1d8 (or 5) + your CON modifier per bard level after 1st
+
+
+  **Saves:** DEX, CHA
+
+
+  **Skills:** Any three skills of your choice
+
+
+  **Armor:** Light armor
+
+
+  **Weapons:** Simple weapons, martial weapons with the Finesse property
+
+
+  **Tools:** One type of musical instrument and two other tools your choice
+
+
+  **Bard Progression**
+
+
+  | Level | Spells Known |
+
+  | --- | --- |
+
+  | 1st | 4 |
+
+  | 2nd | 5 |
+
+  | 3rd | 6 |
+
+  | 4th | 7 |
+
+  | 5th | 8 |
+
+  | 6th | 9 |
+
+  | 7th | 10 |
+
+  | 8th | 11 |
+
+  | 9th | 13 |
+
+  | 10th | 14 |
+
+  | 11th | 15 |
+
+  | 12th | 15 |
+
+  | 13th | 17 |
+
+  | 14th | 18 |
+
+  | 15th | 19 |
+
+  | 16th | 19 |
+
+  | 17th | 20 |
+
+  | 18th | 22 |
+
+  | 19th | 22 |
+
+  | 20th | 22 |
+properties:
+  hitDie: d8
+  savingThrows:
+  - DEX
+  - CHA
+  armorProficiencies:
+  - Light armor
+  weaponProficiencies:
+  - Simple weapons
+  - Martial weapons with the Finesse property
+  skillChoices: Any three skills of your choice
+  startingEquipment: >-
+    - (a) a rapier or (b) any simple weapon
+
+    - (a) a diplomat’s pack or (b) an entertainer’s pack
+
+    - (a) a musical instrument or (b) a different tool you are proficient with
+
+    - Leather armor and a dagger
+  adds:
+  - to: skills
+    choice: class-skills
+    choose: 3
+  features:
+  - name: Bardic Inspiration (d6)
+    level: 1
+    description: >-
+      You can inspire others through stirring words, music, or other kinds of performance. As a bonus action on your turn, you can choose a creature within 60 feet of you, other than yourself, who can hear or see you. That creature gains one Bardic Inspiration die, a d6.
+
+
+      Once within the next 10 minutes, the creature can roll that die and add the number rolled to one ability check, attack roll, or save that it makes. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.
+
+
+      You can use this feature a number of times equal to your CHA modifier. You regain any expended uses when you finish a long rest.
+
+
+      Your Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a d8 at 5th level, d10 at 9th, and d12 at 14th.
+    uses:
+      key: bardic-inspiration
+      max: max(0, mod(cha))
+      recovers:
+      - on: Long Rest
+      - on: Short Rest
+        when: classLevel >= 5
+  - name: Spellcasting
+    level: 1
+    description: >-
+      As a conduit for arcane power, you can cast Arcane spells.
+
+
+      **Cantrips**
+
+
+      At 1st level, choose three cantrips from the Arcane spell list to learn. You choose more Arcane cantrips to learn at higher levels, as shown in the Cantrips Known column of the **Bard Progression** table.
+
+
+      **Casting Spells**
+
+
+      You know several spells and can cast any of them by using an Arcane spell slot of the spell’s circle or higher. You don't need to prepare spells ahead of time.
+
+
+      The **Bard Progression** table shows how many spells you know and how many Arcane spell slots you have at a given level. For example, at 3rd level, you have four 1st-circle slots and two 2nd-circle slots. If you know the 1st-circle spell *magic missile* and have a 1st-circle and a 2nd-circle spell slot available, you can cast *magic missile* using either slot. If you use a 1st-circle slot, you have three 1st-circle slots remaining.
+
+
+      You regain all used spell slots when you finish a long rest.
+
+
+      **Spells Known of 1st Circle and Higher**
+
+
+      At 1st level, choose four 1st-circle spells that you know. Three of these spells must be from the Arcane spell list, but the fourth can be from any source spell list. Regardless of its source, it is an Arcane spell for you.
+
+
+      The Spells Known column of the **Bard Progression** table shows when you learn additional Arcane spells. Each spell you choose must be from a circle for which you have Arcane spell slots. For instance, when you reach 3rd level as a bard, you can learn one new Arcane spell of 1st or 2nd circle. The Magical Secrets feature also lets you learn spells from other sources at certain levels.
+
+
+      In addition, when you gain a level of bard, you can choose one Arcane spell you know and replace it with another spell of your choice from the Arcane spell list. The replacement spell must be of a circle for which you have Arcane spell slots.
+
+
+      **Spellcasting Ability**
+
+
+      Charisma (CHA) is your spellcasting ability. Your CHA modifier determines the save DC or the attack modifier for certain spells you cast:
+
+
+      - **Spell save DC** = 8 + your proficiency bonus (PB) + your CHA modifier
+
+      - **Spell attack modifier** = your proficiency bonus (PB) + your CHA modifier
+
+
+      **Rituals**
+
+
+      You can also cast a type of long-form spell called a ritual. Rituals don’t count against your known spell total, and they don’t use up spell slots.
+
+
+      At 1st level, choose one ritual from any spell list—Arcane, Divine, Primordial, or Wyrd. Regardless of its source, it becomes an Arcane spell for you. You choose more rituals to learn at higher levels, as shown in the Rituals Known column of the **Bard Progression** table, but only from a circle for which you have spell slots. Rituals you learn don't count against the number of spells you learn at each level.
+
+
+      **Spellcasting Focus**
+
+
+      You can use a musical instrument or an arcane focus as a spellcasting focus for your Arcane spells. At your GM’s discretion, you can use a suitable tool or object from a different tool kit you are proficient with as a spellcasting focus instead.
+  - name: 'Bardic Performance: Celebrate Life'
+    level: 2
+    description: >-
+      You weave magic into ongoing performances to produce effects beyond spells. You start with two effects: Celebrate Life and Cutting Words. You gain a new effect at 6th level, and some bard subclasses grant additional effects. Unless stated otherwise, targets must be within 30 feet of you and be able to hear or see you (depending on the type of performance) to be affected.
+
+
+      As an action, you can use your Bardic Performance feature, choosing which performance effect you create when you do so. Once active, you can continue the performance for up to 1 minute, as long as you spend a bonus action at the start of each of your subsequent turns to maintain it. You can also choose to use your Bardic Inspiration feature as part of the same bonus action required to maintain this performance.
+
+
+      Your performance ends early if you become incapacitated, silenced, use an action to begin a new performance, or choose to end the effect (no action required by you to do so).
+
+
+      You can use your Bardic Performance feature to start a new performance a number of times equal to your PB, regaining all expended uses when you finish a long rest.
+
+
+      **Bardic Performance: Celebrate Life**
+
+
+      At 2nd level, while your Bardic Performance feature is active, allies within range can choose to expend one of their hit dice at the start of their turn. When they do so, they roll the expended die and recover a number of hit points equal to the number rolled + your CHA modifier.
+
+
+      In addition, allies within range have advantage on death saves, though they don’t need to see or hear you to receive this benefit.
+
+
+      **Bardic Performance: Cutting Words**
+
+
+      At 2nd level you gain a special reaction while your Bardic Performance feature is active. When a creature within range that you can see makes an ability check, attack roll, or damage roll, you can use your reaction to expend a use of your Bardic Inspiration feature, rolling the die and subtracting the number rolled from the creature’s roll.
+
+
+      **Bardic Performance: Clarity of Thought**
+
+
+      Starting at 6th level, you gain this Bardic Performance option. While using your Bardic Performance feature, allies within 30 feet of you can’t be charmed and have advantage on saves against being frightened. If an ally within range is already charmed or frightened when you begin your performance, it has advantage on any saves it makes to end the effect as long as your performance continues.
+    uses:
+      key: bardic-performance
+      label: Bardic Performance
+      max: proficiencyBonus
+      recoversOn:
+      - Long Rest
+  - name: 'Bardic Performance: Cutting Words'
+    level: 2
+    description: 'See Bardic Performance: Celebrate Life.'
+  - name: Expertise (2)
+    level: 2
+    description: >-
+      Choose two of your skill proficiencies, or one skill proficiency and one tool proficiency. Double your PB for any ability check you make that uses either of the chosen proficiencies.
+
+
+      At 6th level, you can choose two more of your proficiencies (any combination of skills or tools) to gain this benefit.
+    adds:
+    - to: skills
+      choice: expertise-2
+      choose: 2
+      minRank: proficient
+      rank: expert
+  - name: Bard Subclass
+    level: 3
+    description: Choose a subclass that reflects the college you align with, either Lore or Victory (detailed at the end of this class). Your choice grants you features at 3rd, 7th, 11th, and 15th level.
+  - name: Improvement
+    level: 4
+    description: >-
+      Choose one of the following improvements (ability scores can’t be raised above 20 with this feature):
+
+
+      - Increase a single ability score by 2.
+
+      - Increase two different ability scores by 1 each.
+
+      - Increase one ability score by 1 and select a talent from the technical talents list.
+  - name: Bardic Inspiration (d8)
+    level: 5
+    description: See Bardic Inspiration (d6).
+  - name: Font of Inspiration
+    level: 5
+    description: >-
+      You now regain all expended uses of your Bardic Inspiration feature when you finish a short or long rest.
+
+
+      In addition, you can now use your Bardic Inspiration dice in a new way. When a creature within 60 feet of you that you can hear or see you fails an ability check, attack roll, or save, you can use your reaction to expend a use of your Bardic Inspiration feature. When you do, roll the Bardic Inspiration die and add the number rolled to the target’s check total—potentially turning a failure into a success.
+  - name: 'Bardic Performance: Clarity of Thought'
+    level: 6
+    description: 'See Bardic Performance: Celebrate Life.'
+  - name: Expertise (4)
+    level: 6
+    description: See Expertise (2).
+    adds:
+    - to: skills
+      choice: expertise-6
+      choose: 2
+      minRank: proficient
+      rank: expert
+  - name: Bardic Inspiration (d10)
+    level: 9
+    description: See Bardic Inspiration (d6).
+  - name: Magical Secrets
+    level: 9
+    description: >-
+      You’ve picked up magical knowledge from just about everywhere. Choose two spells (or cantrips) from any spell list. A spell you choose must be of a circle you can cast with your spell slots, as shown on the **Bard Progression** table.
+
+
+      The chosen spells count as Arcane spells for you and are already included in the number in the Spells Known column at these levels on the **Bard Progression** table.
+
+
+      You learn two additional spells from any source at 13th level and again at 18th level.
+  - name: Heroic Boon
+    level: 10
+    description: 'Your commitment to the bard’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Persistent Inspiration
+      description: When a creature adds one of your Bardic Inspiration dice to an ability check, attack roll, or save, and the roll still fails, the die isn’t lost and can be used again.
+    - name: Valiant Inspiration
+      description: When a creature with one of your Bardic Inspiration dice successfully deals damage with an attack, the creature can expend and roll the die to deal extra damage equal to the number rolled. The extra damage is of the same type as that of the triggering attack (though the attacker chooses which type if there are more than one). Alternatively, when a creature with one of your Bardic Inspiration dice takes damage, the creature can use its reaction to expend and roll the die to reduce the amount of damage taken by an amount equal to the number rolled + your CHA modifier.
+  - name: Magical Secrets
+    level: 13
+    description: See Magical Secrets.
+  - name: Bardic Inspiration (d12)
+    level: 14
+    description: See Bardic Inspiration (d6).
+  - name: Grand Performance
+    level: 17
+    description: Your Bardic Performance feature now affects creatures within 60 feet of you that can hear or see you.
+  - name: Magical Secrets
+    level: 18
+    description: See Magical Secrets.
+  - name: Epic Boon
+    level: 20
+    description: >-
+      Your commitment to the bard’s path grants you a powerful new ability. You gain the following epic boon:
+
+
+      - **Curtain Call.** If you start your turn with no uses of your Bardic Inspiration feature remaining, you can use your bonus action to recover a number of uses equal to your CHA modifier (minimum of 1). This bonus action can be taken as part of the bonus action required to maintain your Bardic Performance feature. Once you use this feature, you can’t do so again until you finish a long rest.
+    uses:
+      key: curtain-call
+      label: Curtain Call
+      max: 1
+      recoversOn:
+      - Long Rest
+  spellcasting:
+  - level: 1
+    cantrips: 3
+    rituals: 1
+    maxSpellLevel: 1
+    slots: 2
+  - level: 2
+    cantrips: 3
+    rituals: 1
+    maxSpellLevel: 1
+    slots: 3
+  - level: 3
+    cantrips: 3
+    rituals: 2
+    maxSpellLevel: 2
+    slots: 4/2
+  - level: 4
+    cantrips: 4
+    rituals: 2
+    maxSpellLevel: 2
+    slots: 4/3
+  - level: 5
+    cantrips: 4
+    rituals: 3
+    maxSpellLevel: 3
+    slots: 4/3/2
+  - level: 6
+    cantrips: 4
+    rituals: 3
+    maxSpellLevel: 3
+    slots: 4/3/3
+  - level: 7
+    cantrips: 4
+    rituals: 4
+    maxSpellLevel: 4
+    slots: 4/3/3/1
+  - level: 8
+    cantrips: 4
+    rituals: 4
+    maxSpellLevel: 4
+    slots: 4/3/3/2
+  - level: 9
+    cantrips: 4
+    rituals: 5
+    maxSpellLevel: 5
+    slots: 4/3/3/3/1
+  - level: 10
+    cantrips: 5
+    rituals: 5
+    maxSpellLevel: 5
+    slots: 4/3/3/3/2
+  - level: 11
+    cantrips: 5
+    rituals: 6
+    maxSpellLevel: 6
+    slots: 4/3/3/3/2/1
+  - level: 12
+    cantrips: 5
+    rituals: 6
+    maxSpellLevel: 6
+    slots: 4/3/3/3/2/1
+  - level: 13
+    cantrips: 5
+    rituals: 7
+    maxSpellLevel: 7
+    slots: 4/3/3/3/2/1/1
+  - level: 14
+    cantrips: 5
+    rituals: 7
+    maxSpellLevel: 7
+    slots: 4/3/3/3/2/1/1
+  - level: 15
+    cantrips: 5
+    rituals: 8
+    maxSpellLevel: 8
+    slots: 4/3/3/3/2/1/1/1
+  - level: 16
+    cantrips: 5
+    rituals: 8
+    maxSpellLevel: 8
+    slots: 4/3/3/3/2/1/1/1
+  - level: 17
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/2/1/1/1/1
+  - level: 18
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/1/1/1/1
+  - level: 19
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/2/1/1/1
+  - level: 20
+    cantrips: 5
+    rituals: 9
+    maxSpellLevel: 9
+    slots: 4/3/3/3/3/2/2/1/1
+  improvementSlots:
+  - level: 1
+    slots: 0
+  - level: 2
+    slots: 0
+  - level: 3
+    slots: 0
+  - level: 4
+    slots: 1
+  - level: 5
+    slots: 1
+  - level: 6
+    slots: 1
+  - level: 7
+    slots: 1
+  - level: 8
+    slots: 2
+  - level: 9
+    slots: 2
+  - level: 10
+    slots: 2
+  - level: 11
+    slots: 2
+  - level: 12
+    slots: 3
+  - level: 13
+    slots: 3
+  - level: 14
+    slots: 3
+  - level: 15
+    slots: 3
+  - level: 16
+    slots: 4
+  - level: 17
+    slots: 4
+  - level: 18
+    slots: 4
+  - level: 19
+    slots: 5
+  - level: 20
+    slots: 5
+  casterType: full
+  spellcastingAbility: CHA
+  spellSource: Arcane
+  otherSpellSources:
+  - Divine
+  - Primordial
+  - Wyrd
+  otherRitualSources:
+  - Divine
+  - Primordial
+  - Wyrd
+  talentLists:
+  - technical
+  multiclassPrerequisites:
+  - CHA 13+
+  multiclassProficiencies: Light armor, one tool of your choice

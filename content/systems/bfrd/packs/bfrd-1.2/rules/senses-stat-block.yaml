@@ -1,0 +1,43 @@
+id: senses-stat-block
+type: rule
+name: Senses (Stat Block)
+description: >-
+  Creatures primarily perceive the world by sight. This is called vision. Creatures usually have secondary senses of hearing, smell, and touch that also allow them to interact with the environment, but vision is considered the “standard” primary sense.
+
+
+  If a creature has no unusual sensory capacity, the Senses section is marked with “—” and denotes a creature can see as an average human.
+
+
+  If a creature has one of the following specialized senses that allows it to perceive in some way other than “standard” vision, it is noted in the Senses line, followed by a radius in feet that defines the sense’s maximum range.
+
+
+  **Senses and Targeting.** When a creature targets another with an attack, effect, or other feature, the creature must be able to see or sense the target with at least one of its listed senses, and the target can't be behind total cover, unless that attack, effect, or feature states otherwise.
+
+
+  **Darkvision**
+
+
+  A creature with darkvision can see in nonmagical darkness. The creature can see in dim light within the radius as if it were bright light and can see in darkness as if it were dim light. A creature can’t discern color in darkness, only shades of gray. Many nocturnal creatures and creatures that live underground have this special sense.
+
+
+  **Keensense**
+
+
+  A creature with keensense can precisely perceive its surroundings using some other sense than vision. Creatures without vision, such as morlocks and gelatinous cubes, typically have this special sense, as do creatures with echolocation or other extraordinary sense, such as bats and true dragons.
+
+
+  If a creature has no other form of sensing, it has a parenthetical note to this effect, indicating that the radius of its keensense defines the maximum range of its perception.
+
+
+  **Tremorsense**
+
+
+  A creature with tremorsense can detect and pinpoint the source of vibrations if it and the source are in contact with the same ground or similar solid substance. Tremorsense can’t be used to detect flying creatures or creatures with the Incorporeal Movement trait. A creature with tremorsense is considered to have line of sight to any creature in contact with the same ground as it, although obstacles between the creature and its target can still provide the target with cover. Many burrowing creatures, such as ankhegs and purple worms, have this special sense.
+
+
+  **Truesight**
+
+
+  A creature with truesight can see clearly in normal and magical darkness, see invisible creatures and objects, automatically detect and succeed on saves against visual illusions, and perceive the original form of a shapechanger or creature that is transformed by magic. Furthermore, the creature can see into the Ethereal Plane within range. Powerful or exceptionally magical creatures, such as balors and solars, have this special sense.
+properties:
+  category: Elements of a Stat Block

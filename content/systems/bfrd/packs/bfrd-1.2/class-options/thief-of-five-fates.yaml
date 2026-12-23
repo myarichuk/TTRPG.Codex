@@ -1,0 +1,16 @@
+id: thief-of-five-fates
+type: class-option
+name: Thief of Five Fates
+description: >-
+  *Prerequisite: None*
+
+
+  You can cast *bane* as a 1st-circle spell as often as you wish, without expending a spell slot or material components.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  adds:
+  - to: grantedSpells
+    entries:
+    - bane
+    free: atWill

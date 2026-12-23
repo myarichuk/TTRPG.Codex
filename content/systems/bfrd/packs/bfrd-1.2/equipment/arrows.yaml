@@ -1,0 +1,9 @@
+id: arrows
+type: equipment
+name: Arrows
+tags:
+- ammunition
+properties:
+  category: Ammunition
+  cost: 1 gp (20)
+  weight: 1

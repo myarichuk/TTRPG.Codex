@@ -1,0 +1,38 @@
+id: thundering-aegis
+type: class-option
+name: Thundering Aegis
+description: >-
+  *Item Requirement: Bell, Handheld Gong, Chime, or Other Percussion Instrument*
+
+
+  You bind a spirit of sound into a bell, gong, chime, or other percussion instrument.
+
+
+  **Secret of Sound.** When you learn how to create this implement, you can no longer be surprised while you are conscious. You also gain proficiency in one of the following skills: Investigation or Perception. If you are already proficient in both of these skills, choose one. You double your proficiency bonus when you make a check with the chosen skill.
+
+
+  **Chime of Revealing**. As an action while holding the thundering aegis, you can begin ringing it, banging it, or otherwise causing sound to issue from it, creating an audible soundscape that can be heard up to 60 feet away. As long as you can hear the sound created by your thundering aegis, you perceive your surroundings within 30 feet of you as if you had keensense—including being able to target creatures or objects within this radius with attacks and spells.
+
+
+  As a bonus action on each of your subsequent turns, you must continue ringing the bell, banging the gong, or similarly creating sound from the thundering aegis. Otherwise, this effect ends.
+
+
+  **Chime of Deviation.** As an action, while holding the thundering aegis, you can create a note that holds certain types of creatures at bay. For 1 minute, whenever an Aberration, Celestial, Elemental, Fey, Fiend, or Undead starts its turn within 30 feet of you, it must succeed on a CHA save against your spell save DC or be unable to move any closer to you that turn. Once you use this feature of the thundering aegis, you can’t do so again until you finish a short or long rest.
+properties:
+  class: witch
+  kind: Witch Implement
+  adds:
+  - to: skills
+    choice: secret-of-sound
+    choose: 1
+    from:
+    - investigation
+    - perception
+    raise: 1
+  uses:
+    key: chime-of-deviation
+    label: 'Thundering Aegis: Chime of Deviation'
+    max: 1
+    recoversOn:
+    - Short Rest
+    - Long Rest

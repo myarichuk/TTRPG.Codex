@@ -1,0 +1,31 @@
+id: training
+type: rule
+name: Training
+description: >-
+  **Time.** Training typically requires at least 50 weeks before mastering a new proficiency or talent, but the GM can increase or decrease this number as makes sense for the pace and story of a campaign. Successful resolution checks can dramatically shorten this time.
+
+
+  **Cost.** A PC must pay an instructor at least 1 gp per week to receive their tutelage, unless the GM determines that the instructor requires a higher amount. Some instructors, especially those gained through carousing, might require a student to regularly perform tasks for them in addition to paying money.
+
+
+  **Resolution.** At the end of each week spent training, a PC rolls a d20 and adds their PB to determine the result of their training as shown on the **Training Resolution** table. Luck can be spent 1-for-1 to increase the result of this roll, but Luck can’t be used to grant advantage on the roll and no other features can modify it. Once the full time and cost are spent, your character learns the new feature.
+
+
+  **Training Resolution**
+
+
+  | Check Result | Resolution |
+
+  |---|---|
+
+  | 1–5 | Lose a week of progress toward your goal or you lose your instructor and you must find another one before you can continue training (player’s choice). |
+
+  | 6–10 | Make one week of progress toward your goal. |
+
+  | 11–15 | Make two weeks of progress toward your goal. |
+
+  | 16–20 | Make three weeks of progress toward your goal, or a number of weeks of progress equal to your PB (whichever is higher). |
+
+  | 21+ | Halve the total number of remaining weeks needed to meet your goal (to a minimum of 1 week remaining). |
+properties:
+  category: Between Adventures

@@ -1,0 +1,12 @@
+id: lifedrinker
+type: class-option
+name: Lifedrinker
+description: >-
+  *Prerequisite: 11th Level*
+
+
+  When you hit a creature with a weapon attack, the creature takes additional necrotic damage equal to your CHA modifier (minimum of 1).
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 11

@@ -1,0 +1,9 @@
+id: gloves-of-swimming-and-climbing
+type: magic-item
+name: Gloves of Swimming and Climbing
+description: While wearing these gloves, climbing and swimming don’t cost you extra movement, and you gain a +5 bonus to STR (Athletics) checks made to climb or swim.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 1,000 gp
+  attunement: true

@@ -430,6 +430,39 @@ layout:
   - { section: inventory, icon: package, widgets: [{ widget: inventory }] }
   - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }, { widget: slots }, { widget: actions }, { widget: features }, { widget: level-up }] }
 
+# The steps that build a new character, made of the sheet's own widgets, so the rules above limit the picks here as they do on the sheet.
+# `entry` picks the one entry of a field from cards, `choices` asks for what the entries of its fields leave to the player, `entry-text`
+# quotes an entry's own words. The host adds the review at the end.
+creation:
+  - section: Class
+    icon: swords
+    hint: What your character does best. It sets hit points, training and spells.
+    widgets: [{ widget: entry, key: class }, { widget: choices, keys: [class] }]
+  - section: Species
+    icon: users
+    hint: Who your character's people are. Speed, size and traits come with it.
+    widgets: [{ widget: entry, key: species }, { widget: choices, keys: [species] }]
+  - section: Background
+    icon: scroll-text
+    hint: What your character did before adventuring. It trains two skills, gives a feat, and names the abilities you may raise.
+    widgets: [{ widget: entry, key: background }, { widget: fields, keys: [originFeat] }, { widget: choices, keys: [background, originFeat] }]
+  - section: Abilities
+    icon: zap
+    hint: Set the six scores, then add the bonuses your background gives. Put the best score in your class's primary ability.
+    widgets: [{ widget: attributes }]
+  - section: Spells and feats
+    icon: sparkles
+    hint: What your class and species let you pick at this level. Some classes pick nothing here.
+    widgets: [{ widget: picks, keys: [cantrips, spells, invocations, fightingStyles, extraOriginFeats] }, { widget: choices }]
+  - section: Equipment
+    icon: package
+    hint: Your class and background each say what you start with. Add it here, and put on what you wear and wield.
+    widgets: [{ widget: entry-text, key: class, columns: [startingEquipment] }, { widget: entry-text, key: background, columns: [equipment] }, { widget: inventory }]
+  - section: Story
+    icon: feather
+    hint: Which languages your character speaks, what they believe in, and who they are.
+    widgets: [{ widget: fields, keys: [languages, alignment] }, { widget: history }]
+
 dice:
   initiative: 1d20
   check: 1d20

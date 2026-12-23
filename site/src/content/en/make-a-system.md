@@ -19,13 +19,14 @@ A system is a folder under `content/systems/`. It holds one `system.yaml` and, b
 | `packs/<name>/` | Library entries: classes, talents, spells, monsters, whatever your system has. Each entry is one small YAML file. |
 | `spec.yaml` | Optional. Checks you write, such as "this sheet should work out to 8". |
 
-The repository has three systems you can read while you work. They are the best examples there are, because they are the real thing:
+The repository has four systems you can read while you work. They are the best examples there are, because they are the real thing:
 
 - the SRD 5.2.1 system: `content/systems/srd5e/system.yaml`
 - the Forged in the Dark SRD system: `content/systems/fitd-srd/system.yaml`
 - the Four Degrees system: `content/systems/four-degrees/system.yaml`, with a small sandboxed script, `rules.js`, for the rules data cannot say
+- the Black Flag Reference Document system: `content/systems/bfrd/system.yaml`, a d20 system like the first one with a resource of its own, Luck
 
-The app's own release includes the first one. The other two are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
+The app's own release includes the first one. The other three are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
 
 The snippets below come from them where they fit, and from a small made-up game called **Lantern Run** that we build together.
 
@@ -274,6 +275,18 @@ A choice can also pick Library entries, and read an earlier choice. This is the 
 ```
 
 The first line has no `to`, so it adds nothing to the sheet: it is only a value other lines can read. Write it before the lines that depend on it.
+
+### Walk a new character through it {#creation}
+
+A new player character can be built one step at a time. List the steps in `creation`, beside `layout`. A step is a section, with a `hint` under its title:
+
+```yaml
+    creation:
+      - { section: Skills, icon: list-checks, hint: What you are good at., widgets: [{ widget: table, key: skills, groupBy: group, columns: [rating] }] }
+      - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
+```
+
+The steps use the same widgets as the sheet, so the same rules limit each pick, and `features` still holds the choices that `adds` asks for. A system with `sheetRules`, such as D&D, has three more: `entry` shows a field's Library entries as cards, `entry-text` quotes the entry that was picked, and `choices` holds the choices of the entries in its `keys`. The app says what each step still needs and adds the review at the end. A system without `creation` opens the sheet as before.
 
 ## Add a moment {#moments}
 

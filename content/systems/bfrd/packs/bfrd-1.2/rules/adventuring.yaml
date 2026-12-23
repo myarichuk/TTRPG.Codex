@@ -1,0 +1,6 @@
+id: adventuring
+type: rule
+name: Adventuring
+description: This section covers the various rules that come with exploring the world and some important ways PCs interact with the environment.
+properties:
+  category: Adventuring

@@ -1,0 +1,13 @@
+id: determining-initiative-order
+type: rule
+name: Determining Initiative Order
+description: >-
+  **Initiative** determines the order of turns during an encounter. When the GM calls for initiative (typically when an encounter starts), every participant (all involved PCs and NPCs) makes a DEX check (d20 + DEX modifier) to determine their place in the initiative order. If a large group of identical creatures is involved in the encounter, the GM makes one roll for the whole group, so each group member acts at the same time.
+
+
+  Once all participants have rolled, the GM ranks all participants in order from the one with the highest DEX check result to the one with the lowest. This is called **initiative order**, and the GM follows it to determine when each participant acts during each round. Initiative order remains the same from round to round.
+
+
+  In case of a tie, the GM decides the order among tied NPCs, and the PCs decide among their tied characters. The GM decides the order if the tie is between an NPC and a PC. Optionally, the GM can have tied creatures each roll a d20 with no modifiers to determine the order, highest roll going first.
+properties:
+  category: Encounter Gameplay

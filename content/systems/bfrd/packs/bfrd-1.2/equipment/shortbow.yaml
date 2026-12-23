@@ -1,0 +1,22 @@
+id: shortbow
+type: equipment
+name: Shortbow
+tags:
+- weapons
+- simple weapons
+- ranged weapons
+- simple ranged weapons
+properties:
+  category: Simple Ranged Weapons
+  cost: 25 gp
+  weight: 2
+  damage: 1d6 piercing
+  properties:
+  - Ammunition (range 80/320 ft.)
+  - Two-handed
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 1d6
+    damageType: Piercing

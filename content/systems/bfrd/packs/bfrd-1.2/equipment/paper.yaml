@@ -1,0 +1,8 @@
+id: paper
+type: equipment
+name: Paper
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 sp (one sheet)

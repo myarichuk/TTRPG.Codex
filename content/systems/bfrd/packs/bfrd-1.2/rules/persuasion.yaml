@@ -1,0 +1,10 @@
+id: persuasion
+type: rule
+name: Persuasion
+description: >-
+  **Associated Ability: Charisma (CHA)**
+
+
+  When you attempt to influence someone or a group of people with tact, social graces, or good nature, the GM might ask for a CHA (Persuasion) check. You use Persuasion when acting in good faith, to foster friendships, make cordial requests, or exhibit proper etiquette. Examples include convincing a chamberlain to let your party see the king, negotiating peace between warring tribes, or inspiring a crowd.
+properties:
+  category: Skills

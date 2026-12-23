@@ -1,0 +1,6 @@
+id: hide
+type: rule
+name: Hide
+description: When you take the Hide action, you make a DEX (Stealth) check in an attempt to hide, following the rules for hiding.
+properties:
+  category: Encounter Gameplay

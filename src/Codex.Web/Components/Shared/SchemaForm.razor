@@ -57,6 +57,9 @@ else
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     private ConfirmDialog confirm = null!;
 
     [Parameter, EditorRequired]
@@ -191,9 +194,9 @@ else
                                                value="@(GetValue(field)?.ToString() ?? string.Empty)"
                                                @onchange="@(e => SetValueAsync(field, e.Value?.ToString()))">
             <option value="">@L["Actor.Form.None"]</option>
-            @foreach (var option in OptionsFor(field))
+            @foreach (var option in OptionsFor(field).OrderBy(o => GmWords?.Rank(field.TargetEntityType, o.Id)))
             {
-                <option value="@option.Id">@option.Name</option>
+                <option value="@option.Id" disabled="@(GmWords?.Refuses(field.TargetEntityType, option.Id) == true && option.Id != GetValue(field)?.ToString())">@Named(field, option)</option>
             }
         </select>,
 
@@ -255,9 +258,9 @@ else
             <select id="@(controlId)-add" class="field-select" aria-label="@L["Actor.Form.ReferenceAdd", field.Label]" value=""
                     @onchange="@(e => AddReferenceAsync(field, e.Value?.ToString()))">
                 <option value="">@L["Actor.Form.ReferenceAddOption"]</option>
-                @foreach (var option in open)
+                @foreach (var option in open.OrderBy(o => GmWords?.Rank(field.TargetEntityType, o.Id)))
                 {
-                    <option value="@option.Id">@option.Name</option>
+                    <option value="@option.Id" disabled="@(GmWords?.Refuses(field.TargetEntityType, option.Id) == true)">@Named(field, option)</option>
                 }
             </select>
         }
@@ -417,6 +420,8 @@ else
     /// <summary>"Actions" -> "Action", "Bonus Actions" -> "Bonus Action": the label of one row.</summary>
     private static string Singular(string label) => label.EndsWith("ies") ? label[..^3] + "y" : label.EndsWith('s') ? label[..^1] : label;
 
+    private string Named(FieldDefinition field, (string Id, string Name) option) => GmWords?.Named(L, field.TargetEntityType, option.Id, option.Name) ?? option.Name;
+
     private IReadOnlyList<(string Id, string Name)> OptionsFor(FieldDefinition field)
     {
         // A list field holds several values (read by ReferenceValues), so there is no one current value to keep selectable: what it holds is shown
@@ -459,10 +464,13 @@ else
             : known.Append((held, L["Actor.Form.Missing", held].ToString())).ToList();
     }
 
-    // A number box takes a plain "5", never the reader's own "5,0": the store hands a whole number back as the decimal 5.0, and the browser
-    // shows a value it cannot read as an empty box.
-    private static string FormatNumber(object? value) =>
-        YamlValues.ToNumber(value) is { } number ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : value?.ToString() ?? string.Empty;
+    private static string FormatNumber(object? value) => value switch
+    {
+        null => string.Empty,
+        // The store hands whole numbers back as the decimal 8.0, and a number box shows nothing for the "8,0" of a Russian reader.
+        double or float or decimal => Convert.ToDouble(value).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        _ => value.ToString() ?? string.Empty
+    };
 
     // An emptied box clears the field (back to its default); text that is no number leaves the value as it was (R7).
     private async Task SetNumberAsync(FieldDefinition field, string? raw)

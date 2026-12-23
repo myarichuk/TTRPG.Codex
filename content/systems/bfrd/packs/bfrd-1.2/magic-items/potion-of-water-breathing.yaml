@@ -1,0 +1,9 @@
+id: potion-of-water-breathing
+type: magic-item
+name: Potion of Water Breathing
+description: You can breathe underwater for 1 hour after drinking this potion. Its cloudy green fluid smells of the sea and has a jellyfish-like bubble floating in it.
+properties:
+  category: Potion
+  rarity: Uncommon
+  cost: 200 gp
+  attunement: false

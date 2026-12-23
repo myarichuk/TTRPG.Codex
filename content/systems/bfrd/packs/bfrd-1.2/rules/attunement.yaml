@@ -1,0 +1,22 @@
+id: attunement
+type: rule
+name: Attunement
+description: >-
+  Some magic items require a creature to form a bond with them before their magical properties can be used. This bond is called attunement.
+
+
+  Certain items have a prerequisite for attunement. If the prerequisite is a class, a creature must be a member of that class to attune to the item. If the prerequisite is to be a spellcaster, a creature qualifies if it can cast at least one spell using a trait or feature, not from an external source like a magic item. If an item requires attunement, it is marked in parentheses in the item’s description.
+
+
+  Without becoming attuned to an item that requires attunement, a creature gains only the item’s nonmagical benefits, unless its description states otherwise. For example, a magic shield that requires attunement provides the benefits of a normal shield to an unattuned creature, but none of its magical properties.
+
+
+  Attuning to an item requires a creature to spend one hour focused on only that item while being in physical contact with it. This process can occur as part of a short or long rest. If the process is interrupted, the attunement attempt fails. Otherwise, at the end of the hour, the creature gains an intuitive understanding of how to activate the magical properties of the item, including any necessary command words.
+
+
+  An item can be attuned to only one creature at a time, and a creature can be attuned to no more than a number of items equal to its proficiency bonus (PB) at any one time. If a creature attempts to attune to an additional item, its attunement to one item of their choice immediately ends. In addition, a creature can’t attune to more than one of the same item. For example, a creature can’t attune to more than one *ring of protection* at a time.
+
+
+  A creature’s attunement to an item ends if the creature no longer satisfies the prerequisites for attunement, if the item has been more than 100 feet away for at least 24 hours, if the creature dies, or if another creature attunes to the item. A creature can also voluntarily end attunement to an item at any time as an action—unless the item is cursed.
+properties:
+  category: Magic Items

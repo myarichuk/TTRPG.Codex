@@ -1,0 +1,19 @@
+id: vehicle-repairs
+type: rule
+name: Vehicle Repairs
+description: >-
+  When a vehicle is damaged, a creature with proficiency in that type of vehicle and the appropriate tools and materials can attempt to repair the vehicle in one of two ways: a patch job or replacing parts. Unless specified otherwise, a creature can’t conduct repairs on a vehicle while it is moving or in use.
+
+
+  **Patch Job**
+
+
+  If the vehicle is damaged but has at least half its hit points (rounded down), a creature can spend 1 hour patching the damage. At the end of the hour, the vehicle regains a number of temporary hit points equal to its AC (up to the vehicle’s hit point maximum). These temporary hit points last until depleted. A vehicle can only gain temporary hit points in this way once per day.
+
+
+  **Replace Parts**
+
+
+  If a vehicle has taken damage and has fewer than half its hit points (rounded down), a creature can spend 1 hour or more and the necessary gp worth of spare parts to repair the damage. At the end of each hour, the vehicle regains hit points equal to its AC (up to the vehicle’s hit point maximum). One hour of repairs requires spare parts worth a gp amount equal to 10 percent of the vehicle’s base cost, as shown on the **Vehicle Base Cost** table.
+properties:
+  category: Vehicles

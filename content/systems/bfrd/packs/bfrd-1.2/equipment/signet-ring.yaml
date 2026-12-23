@@ -1,0 +1,8 @@
+id: signet-ring
+type: equipment
+name: Signet Ring
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp

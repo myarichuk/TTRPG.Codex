@@ -1,0 +1,6 @@
+id: evocation
+type: rule
+name: Evocation
+description: Evocation spells amplify and focus energy, allowing a user to create awesome—and often destructive—unnatural effects. Such spells might look like causing an object to emit light, causing the air to explode into flames, or stirring the skies into a raging storm.
+properties:
+  category: Spellcasting

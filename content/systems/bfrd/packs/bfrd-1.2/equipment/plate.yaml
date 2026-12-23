@@ -1,0 +1,20 @@
+id: plate
+type: equipment
+name: Plate
+description: Plate consists of shaped, interlocking metal plates to cover the entire body. A suit of plate includes gauntlets, heavy leather boots, a visored helmet, and thick layers of padding underneath the armor. Buckles and straps distribute the weight over the body.
+tags:
+- armor
+- heavy armor
+properties:
+  category: Armor
+  cost: 1,500 gp
+  weight: 65
+  armorClass: 18
+  armorType: heavy
+  armorBase: 18
+  armorDexCap: 0
+  properties:
+  - Cumbersome (STR 16)
+  - Noisy
+  strength: 16
+  stealth: true

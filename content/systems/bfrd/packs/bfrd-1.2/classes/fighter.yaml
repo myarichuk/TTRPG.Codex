@@ -151,13 +151,15 @@ properties:
       type: base
   - name: Heroic Boon
     level: 10
-    description: >-
-      Your commitment to the fighter’s path grants you a powerful new ability. Choose one of the following heroic boons:
-
-
-      - **Defiant.** When you fail a save, you can instead choose to succeed on the save. You can use this feature once and regain the use of it when you finish a long rest. You can use it twice before a long rest at 13th level, and three times at 17th.
-
-      - **Unstoppable.** When you start your turn, you can choose to end one of the following conditions affecting you: blinded, charmed, frightened, incapacitated, paralyzed, or stunned. You can use this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+    description: 'Your commitment to the fighter’s path grants you a powerful new ability. Choose one of the following heroic boons:'
+    choose:
+      id: heroic-boon
+      count: 1
+    options:
+    - name: Defiant
+      description: When you fail a save, you can instead choose to succeed on the save. You can use this feature once and regain the use of it when you finish a long rest. You can use it twice before a long rest at 13th level, and three times at 17th.
+    - name: Unstoppable
+      description: 'When you start your turn, you can choose to end one of the following conditions affecting you: blinded, charmed, frightened, incapacitated, paralyzed, or stunned. You can use this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.'
   - name: Action Surge (2/Rest)
     level: 13
     description: See Action Surge.

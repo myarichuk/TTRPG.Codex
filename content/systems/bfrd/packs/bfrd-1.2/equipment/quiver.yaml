@@ -1,0 +1,10 @@
+id: quiver
+type: equipment
+name: Quiver
+description: A quiver can hold up to 20 arrows or 20 crossbow bolts.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 1

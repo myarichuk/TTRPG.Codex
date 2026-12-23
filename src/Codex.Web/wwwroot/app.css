@@ -1698,6 +1698,110 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 }
 .attr-box .attr-medallion input, .attr-box .attr-medallion select { margin: 0; width: 3.4rem; max-width: 100%; min-height: 30px; padding: var(--space-1) var(--space-2); border: 0; box-shadow: none; background: transparent; text-align: center; }
 
+/* The guided creation: numbered steps, the open one, and the way on, which stays in reach at the foot of a long step. */
+/* The plate scrolls away and leaves saving to the guide's own foot; the shortcut still works. */
+.sheet-plate.is-creating { position: static; }
+.is-creating .plate-save, .is-creating .plate-dice { display: none; }
+.creation-guide .attr-box .cx-rune { display: none; }
+.guide-head h2 { scroll-margin-top: 9rem; }
+.guide-steps { display: flex; list-style: none; padding: 0; margin: 0 0 var(--space-9); }
+.guide-steps li { flex: 1 1 0; min-width: 0; position: relative; }
+.guide-steps li + li::before { content: ""; position: absolute; top: 21px; inset-inline: calc(-50% + 18px) calc(50% + 18px); border-top: 1px solid var(--border-strong); }
+.guide-step {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-3) var(--space-1);
+    background: none; border: 0; border-radius: var(--radius-md); color: var(--text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; text-align: center;
+}
+.guide-step:hover { color: var(--text); background: var(--surface-2); }
+.guide-dot { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); font-weight: 700; font-variant-numeric: lining-nums; }
+.guide-step.is-done .guide-dot { border-color: var(--success); color: var(--success); }
+.guide-step[aria-current="step"] { color: var(--text); font-weight: 700; }
+.guide-step[aria-current="step"] .guide-dot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); color: var(--text); }
+.guide-head { margin-bottom: var(--space-8); }
+.guide-head-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.guide-head h2 { margin: 0; width: fit-content; outline-offset: 4px; }
+.guide-hint { color: var(--text-2); margin: var(--space-3) 0 0; max-width: 65ch; }
+.guide-left-here { margin: 0 0 var(--space-6); min-height: 1.5em; }
+.guide-review .row-sub.guide-left, .guide-left { color: var(--text); font-weight: 600; }
+.guide-foot {
+    position: sticky; bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom)); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--space-4);
+    padding: var(--space-6) 0; background: var(--bg); border-top: 1px solid var(--border-strong);
+}
+.guide-foot > :last-child { margin-inline-start: auto; }
+.entry-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); }
+.entry-cards.is-long { max-height: 24rem; overflow-y: auto; padding: 3px; }
+.entry-card { display: flex; align-items: flex-start; gap: var(--space-4); min-height: 44px; padding: var(--space-5) var(--space-6); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; }
+.entry-card:hover { border-color: var(--accent); }
+.entry-card:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.entry-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.entry-card-body { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); }
+.entry-card-body > :first-child { font-size: var(--fs-md); }
+.entry-card:has(input:disabled):not(:has(input:checked)) { cursor: not-allowed; background: transparent; border-style: dashed; }
+.entry-word { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--fs-sm); }
+.entry-card-body > .entry-word { margin-top: var(--space-2); }
+.entry-word-why { font-style: italic; }
+.entry-word-panel { margin-bottom: var(--space-8); padding-block: var(--space-6); border-block: 1px solid var(--rule); }
+.row-title .entry-word { margin-inline-start: var(--space-4); }
+.guide-gm-note { margin-bottom: var(--space-8); padding-inline-start: var(--space-6); border-inline-start: 3px solid var(--accent); }
+.gm-note-text { white-space: pre-line; overflow-wrap: anywhere; max-width: 75ch; }
+.entry-picked { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--rule); }
+.entry-row summary { cursor: pointer; padding: var(--space-3) 0; font-weight: 600; }
+@media (max-width: 720px) {
+    /* The title below says the open step's name; the row keeps the numbers, each still named to a screen reader. */
+    .guide-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* What the AI's answer points at: its number on the place, and why under an option. The words are for the eye; a screen reader has them as the control's description. */
+.guide-foot:has(.guide-ask-open) { justify-content: flex-end; }
+.guide-foot > .guide-ask-open { margin-inline-end: auto; }
+.guide-foot > .guide-ask-open ~ :last-child { margin-inline-start: 0; }
+.guide-ask { flex: 1 0 100%; min-width: 0; display: grid; gap: var(--space-4); }
+.guide-ask:focus { outline: 0; }
+.guide-ask-open[aria-expanded="true"] { background: var(--surface-2); }
+.guide-ask-head { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.guide-ask-idea { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide-ask-head .cx-link { flex: none; }
+.guide-ask-head .guide-ask-end { margin-inline-start: auto; }
+.guide-ask-head .guide-ask-end ~ .guide-ask-end { margin-inline-start: 0; }
+.guide-talk { position: relative; display: grid; gap: var(--space-6); max-height: 30vh; overflow-y: auto; scrollbar-gutter: stable; }
+.guide-asked { width: fit-content; max-width: min(60ch, 90%); margin: 0 0 var(--space-3); margin-inline-start: auto; padding: var(--space-2) var(--space-5); border-radius: var(--radius-md); background: var(--surface-2); overflow-wrap: anywhere; }
+.guide-talk > :not(.is-shown) .guide-mark { border-color: var(--border-strong); }
+.guide-ask-box { display: flex; align-items: center; gap: var(--space-4); }
+.guide-ask-box .field-input { flex: 1 1 12rem; min-width: 0; }
+.guide-ask-ready { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+/* A control reached with the keyboard stops above the open box. Not scroll-padding: that would scroll the page while typing in the box itself. */
+/* A new step takes the focus on its title, with room for its first choices above the box. */
+.creation-guide:has(.guide-ask) .guide-head h2 { scroll-margin-block-end: 70vh; }
+.creation-guide:has(.guide-ask) :is(.panel, .guide-steps, .guide-head) :is(input, select, textarea, button, summary, a) { scroll-margin-block-end: 40vh; }
+@media (max-width: 720px) {
+    .guide-talk { max-height: 24vh; }
+    /* One row that scrolls sideways: the page above needs the room. */
+    .guide-ask-ready { flex-wrap: nowrap; overflow-x: auto; }
+    .guide-ask-ready .chip { flex: none; }
+    /* Beside both Back and Next only the icon has room. */
+    .guide-ask-open:has(+ * + *) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.guide-answer { margin: 0; max-width: 75ch; line-height: 1.7; white-space: pre-line; }
+.guide-mark, [data-mark]::before {
+    display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--arcane); border-radius: 999px;
+    background: var(--surface); color: var(--text); font: 700 var(--fs-sm)/1 var(--font-body); font-variant-numeric: lining-nums;
+}
+.guide-mark { margin-inline: 2px; cursor: pointer; vertical-align: middle; }
+.guide-mark:hover { background: var(--surface-2); }
+[data-mark] { position: relative; outline: 2px solid var(--arcane); outline-offset: 3px; border-radius: var(--radius-md); }
+[data-mark]::before { content: attr(data-mark); content: attr(data-mark) / ""; position: absolute; inset-block-start: -14px; inset-inline-end: -8px; z-index: 1; }
+[data-mark-why] { flex-wrap: wrap; }
+[data-mark-why]::after { content: attr(data-mark-why); content: attr(data-mark-why) / ""; flex: 1 0 100%; font-size: var(--fs-sm); font-style: italic; color: var(--text-2); }
+[data-mark-inline] { outline: 0; }
+[data-mark-inline]::before { position: static; margin-inline-end: var(--space-2); vertical-align: middle; }
+.guide-step[data-mark] { outline: 0; }
+.guide-step[data-mark]::before { inset-block-start: -8px; inset-inline-end: calc(50% - 26px); }
+.is-long [data-mark] { outline-offset: -2px; }
+.is-long [data-mark]::before { inset-block-start: 2px; inset-inline-end: 2px; }
+.picker-results [data-mark] { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2) var(--space-4); align-items: center; outline-offset: -2px; }
+.picker-results [data-mark]::before { position: static; }
+.picker-results [data-mark]::after { grid-column: 1 / -1; }
+::highlight(guide-quote) { background-color: var(--accent-soft); text-decoration: underline 2px; }
+
 /* Tabs */
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-8); border-bottom: 1px solid var(--border-strong); }
 .sheet-tab {

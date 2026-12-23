@@ -1,0 +1,9 @@
+id: compact-mirror
+type: equipment
+name: Compact Mirror
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp
+  weight: 0.5

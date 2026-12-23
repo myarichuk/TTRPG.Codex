@@ -1,0 +1,9 @@
+id: wand-of-magic-detection
+type: magic-item
+name: Wand of Magic Detection
+description: This wand has 3 charges. While holding it, you can expend 1 charge as an action to cast the *detect magic* spell from it. The wand regains 1d3 expended charges daily at dawn.
+properties:
+  category: Wand
+  rarity: Uncommon
+  cost: 1,000 gp
+  attunement: false

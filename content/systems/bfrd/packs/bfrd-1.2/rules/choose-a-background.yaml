@@ -1,0 +1,6 @@
+id: choose-a-background
+type: rule
+name: Choose a Background
+description: Choose your character’s background from the options presented in the **Backgrounds** section.
+properties:
+  category: Character Creation

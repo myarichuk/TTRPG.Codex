@@ -25,6 +25,9 @@ The Codex is designed to be **invisible but omnipresent**. It provides the GM wi
 8. [**Companion system for use with Cyberpunk RED (plan)**](CPR_COMPANION_PLAN.md)
    - What its publisher's policy allows, what the engine lacks, and the order of work. Not built yet.
 
+9. [**Guided character creation**](CHARACTER_CREATION_DESIGN.md)
+   - The step-by-step builder: how a system lists its steps, and how the app knows what is still open.
+
 ## Getting Started for Developers
 - The UI is Blazor (Interactive Server) with a small token-based stylesheet (light and dark themes) over a vendored Bootstrap.
 - Persistence is an embedded RavenDB.

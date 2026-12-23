@@ -1,0 +1,9 @@
+id: priests-pack
+type: equipment
+name: Priest’s Pack
+description: Backpack, blanket, 10 candles, tinderbox, alms box, 2 blocks of incense, censer, vestments, 2 days of rations, and waterskin.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 19 gp

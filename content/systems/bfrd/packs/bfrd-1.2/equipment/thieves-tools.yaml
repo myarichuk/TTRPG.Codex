@@ -1,0 +1,20 @@
+id: thieves-tools
+type: equipment
+name: Thieves’ Tools
+description: >-
+  Thieves’ tools are used to pick locks, disable traps, and sabotage unattended items like saddles and doffed armor.
+
+
+  - **Associated Abilities:** DEX, INT.
+
+  - **Components.** This kit includes a roll of lockpicks and probes, a small, telescoping mirror on a pole, several triangular files, a long set of scissors, and a pair of pliers.
+
+  - **Disarm Traps.** Thieves’ tools can be used to disarm traps.
+
+  - **Pick Locks.** Thieves’ tools can be used to pick locks. If no DC to pick a lock is provided, a standard nonmagical lock can be opened with a DC of 15.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 25 gp
+  weight: 1

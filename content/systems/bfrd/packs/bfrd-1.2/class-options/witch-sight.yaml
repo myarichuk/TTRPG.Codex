@@ -1,0 +1,12 @@
+id: witch-sight
+type: class-option
+name: Witch Sight
+description: >-
+  *Prerequisite: 15th-Level*
+
+
+  You can see the true form of any creature with the Shapechanger tag or creature concealed by illusion or transmutation magic while the creature is within 30 feet of you and within line of sight.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 15

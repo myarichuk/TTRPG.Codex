@@ -1,0 +1,6 @@
+id: rounds-and-turns
+type: rule
+name: Rounds and Turns
+description: A **round** represents about 6 seconds in the game world. During a round, each participant takes a **turn**. The order of turns is determined at the beginning of an encounter, when all participants—PCs and monsters alike—roll initiative to determine initiative order. Once everyone has taken a turn, the fight continues to the next round if neither side has defeated the other.
+properties:
+  category: Encounter Gameplay

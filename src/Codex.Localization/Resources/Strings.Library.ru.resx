@@ -58,4 +58,14 @@
   <data name="Library.Detail.LoreText" xml:space="preserve"><value>Текст преданий:</value></data>
   <data name="Library.Detail.Translation" xml:space="preserve"><value>Перевод:</value></data>
   <data name="Library.Detail.LicenceName" xml:space="preserve"><value>лицензия {0}</value></data>
+  <data name="Library.Word.Title" xml:space="preserve"><value>Для персонажей этой кампании</value></data>
+  <data name="Library.Word.None" xml:space="preserve"><value>Без отметки</value></data>
+  <data name="Library.Word.Recommended" xml:space="preserve"><value>Рекомендуется</value></data>
+  <data name="Library.Word.OffLimits" xml:space="preserve"><value>Под запретом</value></data>
+  <data name="Library.Word.RecommendedNamed" xml:space="preserve"><value>{0} (рекомендуется)</value></data>
+  <data name="Library.Word.OffLimitsNamed" xml:space="preserve"><value>{0} (под запретом)</value></data>
+  <data name="Library.Word.Reason" xml:space="preserve"><value>Почему: одна строка, которую прочтут игроки</value></data>
+  <data name="Library.Word.Hint" xml:space="preserve"><value>Отметьте, чтобы помочь игрокам при создании персонажа.</value></data>
+  <data name="Library.Word.HintOn" xml:space="preserve"><value>При выборе игроки увидят это первым в списке.</value></data>
+  <data name="Library.Word.HintOff" xml:space="preserve"><value>Игроки видят это, но не могут выбрать. У персонажа, у которого оно уже есть, оно останется, а вы по-прежнему можете дать его кому угодно.</value></data>
 </root>

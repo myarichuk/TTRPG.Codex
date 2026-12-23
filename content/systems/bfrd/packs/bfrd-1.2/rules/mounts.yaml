@@ -1,0 +1,24 @@
+id: mounts
+type: rule
+name: Mounts
+description: >-
+  **Mounts**
+
+
+  | Mount | Cost | Speed (Per Round) | Carrying Capacity |
+
+  |---|---|---|---|
+
+  | Donkey or mule | 8 gp | 40 ft. | 420 lb. |
+
+  | Horse, draft | 50 gp | 40 ft. | 540 lb. |
+
+  | Horse, riding | 75 gp | 60 ft. | 480 lb. |
+
+  | Horse, war | 400 gp | 60 ft. | 540 lb. |
+
+  | Mastiff | 25 gp | 40 ft. | 195 lb. |
+
+  | Pony | 30 gp | 40 ft. | 225 lb. |
+properties:
+  category: Equipment

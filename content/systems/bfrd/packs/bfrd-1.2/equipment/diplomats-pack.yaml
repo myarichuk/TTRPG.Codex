@@ -1,0 +1,9 @@
+id: diplomats-pack
+type: equipment
+name: Diplomat’s Pack
+description: Chest, 2 cases for maps and scrolls, set of fine clothes, bottle of ink, ink pen, lamp, 2 flasks of oil, 5 sheets of paper, vial of perfume, sealing wax, and soap.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 39 gp

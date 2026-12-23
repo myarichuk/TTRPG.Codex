@@ -74,6 +74,7 @@
                                     <span class="row-glyph" title="@subject.Label"><DomainIcon Domain="@subject.Domain" Key="@subject.Key" Size="DomainIconSize.Small" /></span>
                                 }
                                 <a href="@link" aria-current="@ariaCurrent" data-testid="library-item">@item.Entry.Name</a>
+                                <EntryWordBadge Word="Campaign?.WordOn(item.Entry.Type, item.Entry.Id)" WithReason="false" />
                                 @if (item.IsHomebrew)
                                 {
                                     <span class="pill pill-accent ms-2">@L["Library.Homebrew"]</span>
@@ -152,7 +153,7 @@
 
     [Parameter] public RenderFragment<LibraryItem>? DetailActions { get; set; }
     /// <summary>When set, shown in the detail pane instead of the selected entry (the homebrew editor).</summary>
-    /// <summary>The art slot for the selected entry (campaign Library only).</summary>
+    /// <summary>Shown under the selected entry's title: the GM's word on it and its art (campaign Library only).</summary>
     [Parameter] public RenderFragment<LibraryItem>? DetailArt { get; set; }
     /// <summary>Shown under the selected entry's detail (the session notes that mention it).</summary>
     [Parameter] public RenderFragment<LibraryItem>? DetailFooter { get; set; }

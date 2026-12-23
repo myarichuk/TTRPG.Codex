@@ -1,0 +1,82 @@
+id: melee-attacks
+type: rule
+name: Melee Attacks
+description: >-
+  This section describes the rules and types of melee attacks.
+
+
+  **Reach**
+
+
+  Most creatures have a 5-foot reach and can thus attack targets within 5 feet of them when making a melee attack. Certain creatures (typically those larger than Medium) have melee attacks with a greater reach than 5 feet, as noted in their descriptions.
+
+
+  **Melee Weapon Attacks**
+
+
+  Most melee attacks are **melee weapon attacks**. A melee attack typically uses a handheld weapon such as a sword, a warhammer, or an axe. A typical monster makes a melee attack when it strikes with its claws, horns, teeth, tentacles, or other body part—these kind of attacks are also considered melee weapon attacks.
+
+
+  **Unarmed Strikes**
+
+
+  Instead of using a weapon to make a melee weapon attack, you can use an **unarmed strike**: a punch, kick, headbutt, or similar forceful blow. Although this is still a melee weapon attack, an unarmed strike doesn't count as a weapon and the damage dealt can’t be modified by effects that increase weapon dice. On a hit, an unarmed strike deals bludgeoning damage equal to 1 + your STR modifier. You are always considered proficient with your unarmed strikes.
+
+
+  **Melee Spell Attacks**
+
+
+  Some spells are considered melee attacks and are called **melee spell attacks**. Typically, these spells have a range of touch. If a spell requires you to make a melee spell attack, it is noted in the spell description.
+
+
+  **Special Melee Attacks**
+
+
+  A melee attack usually involves an attack roll and dealing damage. However, you can try a special melee attack option instead of a standard melee attack.
+
+
+  **Grappling**
+
+
+  Using the Attack action, you can make a special melee attack to grapple a creature, potentially imposing the grappled condition. If you can make multiple attacks with the Attack action, a grapple attack can replace one.
+
+
+  The target must be no more than one size larger than you and within your reach. Using at least one free hand, you try to seize the target by making a grapple check instead of an attack roll. Make a STR (Athletics) check contested by the target’s STR (Athletics) or DEX (Acrobatics) check (target chooses).
+
+
+  If you win the contest, the target takes no damage but has the grappled condition. The condition specifies what ends it, and you can release the target whenever you like (no action required).
+
+
+  **Escaping a Grapple.** A grappled creature can use its action to escape. To do so, it must succeed on a STR (Athletics) or DEX (Acrobatics) check (it chooses) contested by your STR (Athletics) check.
+
+
+  **Moving a Grappled Creature.** When you move, you can drag or carry a grappled creature with you, but your speed is halved unless the creature is two or more sizes smaller than you.
+
+
+  **Shoving**
+
+
+  Using the Attack action, you can make a special melee attack to shove a creature, either to knock it prone or push it away from you. If you can make multiple attacks with the Attack action, a shove attack can replace one.
+
+
+  The target must be no more than one size larger than you and within your reach. Instead of an attack roll, you make a STR (Athletics) check contested by the target’s STR (Athletics) or DEX (Acrobatics) check (target chooses).
+
+
+  If you win the contest, you knock the target prone or push it 5 feet away from you.
+
+
+  **Two-Weapon Fighting**
+
+
+  When you take the Attack action and attack with a Light melee weapon you are wielding in one hand, you can use a bonus action to attack with a different Light melee weapon you are wielding in the other hand. You don’t add your ability modifier to the damage of the bonus attack, unless that modifier is negative.
+
+
+  If either Light weapon has the Thrown property, you can throw the weapon instead of making a melee attack with it.
+
+
+  **Weapon Options**
+
+
+  Weapon Options available for melee weapons are also considered special melee attacks. When using the Attack action, you can use a weapon option as a special melee attack. If you can make multiple attacks with the Attack action, this attack can replace one.
+properties:
+  category: Encounter Gameplay

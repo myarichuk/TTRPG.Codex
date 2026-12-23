@@ -60,6 +60,10 @@ public sealed class SheetKindDefinition
     /// <summary>How the sheet is laid out: sections of widgets bound to keys. Empty: the host's generic layout (every value,
     /// track, list and keyed list in turn).</summary>
     public List<LayoutSection> Layout { get; set; } = new();
+
+    /// <summary>The steps that build a new character of this kind, as <see cref="SystemDefinition.Creation"/> gives them for a system with no
+    /// sheet kinds. Empty: this kind has no guided creation.</summary>
+    public List<LayoutSection> Creation { get; set; } = new();
 }
 
 /// <summary>A link from one kind of sheet to the sheet of another actor (<c>links: [{ key: crew, kind: crew, label: Crew }]</c>): the sheet stores
@@ -98,6 +102,9 @@ public sealed class LayoutSection
     /// <summary>A Lucide icon name for the tab.</summary>
     public string? Icon { get; set; }
 
+    /// <summary>For a step of <c>creation</c>: a sentence under the step's title saying what is chosen in it. A layout's tab shows none.</summary>
+    public string? Hint { get; set; }
+
     /// <summary>Shown beside every tab rather than as a tab.</summary>
     public bool Aside { get; set; }
 
@@ -117,13 +124,15 @@ public sealed class LayoutWidget
     /// the system's own <c>widgets</c>.</summary>
     public string Widget { get; set; } = string.Empty;
     /// <summary>The key a <c>track</c>, <c>list</c>, <c>table</c> or <c>text</c> widget shows; for a <c>track</c>, a prefix
-    /// ending in <c>*</c> shows every generated track it starts.</summary>
+    /// ending in <c>*</c> shows every generated track it starts. For <c>entry</c> and <c>entry-text</c>, the reference field
+    /// whose entry is picked or quoted.</summary>
     public string? Key { get; set; }
     /// <summary>The keys a <c>values</c> widget shows: values, attributes, <c>{track}_Max</c> or a keyed-list entry
-    /// (<c>list.id</c>).</summary>
+    /// (<c>list.id</c>). They narrow three built-in widgets: <c>fields</c> to these actor fields, <c>picks</c> to these lists, and
+    /// <c>choices</c> to what the entries in these reference fields leave to the player (none: every choice no other step asks for).</summary>
     public List<string> Keys { get; set; } = new();
     /// <summary>For <c>list</c> and <c>table</c>: the columns after each row's name, as per-pick fields (editable in place),
-    /// entry properties or derived values.</summary>
+    /// entry properties or derived values. For <c>entry-text</c>: the properties of the entry it quotes.</summary>
     public List<string> Columns { get; set; } = new();
     /// <summary>For <c>list</c> and <c>table</c>: the property rows are grouped under headings by (<c>group</c>). None: no
     /// headings.</summary>

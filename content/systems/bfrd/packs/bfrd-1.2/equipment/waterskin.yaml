@@ -1,0 +1,10 @@
+id: waterskin
+type: equipment
+name: Waterskin
+description: '**Capacity:** 4 pints, or 4 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 2 sp
+  weight: 5

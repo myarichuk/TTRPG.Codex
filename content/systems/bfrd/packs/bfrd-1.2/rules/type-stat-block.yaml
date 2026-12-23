@@ -1,0 +1,88 @@
+id: type-stat-block
+type: rule
+name: Type (Stat Block)
+description: >-
+  A creature’s type speaks to its fundamental nature. Certain spells, magic items, class features, and other effects interact in special ways with creatures of a particular type. For example, an *arrow of dragon slaying* deals extra damage to creatures of the Dragon type, such as red dragons, dragon turtles, and wyverns. Here is an overview of each of the creature types.
+
+
+  **Aberrations** are utterly alien beings.
+
+
+  **Beasts** are living creatures of the natural world.
+
+
+  **Celestials** dwell in higher realms outside of measurable or material reality.
+
+
+  **Constructs** are made, not born.
+
+
+  **Dragons** are large, reptilian creatures of ancient origin and tremendous power.
+
+
+  **Elementals** are creatures born of raw elemental forces.
+
+
+  **Fey** are magical creatures closely tied to the forces of nature.
+
+
+  **Fiends** dwell in lower realms outside of measurable or material reality.
+
+
+  **Giants** are enormous, powerful beings that tower over most creatures.
+
+
+  **Humanoids** are usually bipedal and often warm-blooded, including humans and a prodigious variety of other lineages.
+
+
+  **Monstrosities** are frightening, abnormal, unnatural creatures that are almost never benign.
+
+
+  **Oozes** are gelatinous predators typically without fixed forms.
+
+
+  **Plants** are vegetable creatures, not ordinary flora.
+
+
+  **Undead** are creatures that have previously died and been brought to a state of nightmarish undeath through necromantic magic, curses, or divine intervention.
+
+
+  **Categories**
+
+
+  Some creatures fall into categories that are a bit more specific than their creature types but not as game rule-related as tags (though some categories are the same as some tags, such as demon or golem). This categorization denotes the creatures are more closely related to each other than they are to other creatures of their same creature type, but there aren’t many game rules that reference or rely on that category. However, categories can be helpful when determining which creatures are similar to each other, might be found together, or might work alongside each other. For example, bugbears, goblins, and hobgoblins are all part of the goblin family, regularly work together, and often inhabit the same areas. As such, they are listed as “Goblin, Creature Name” in this book.
+
+
+  **Tags**
+
+
+  Creatures may have various tags that further specify their creature type. If a creature has a tag, it is listed in the creature’s stat block in parentheses after size and type. Tags indicate creatures that can be targeted by specific spells, magic items, and other features available to PCs. For example, the *moonbeam* spell has special effects against creatures with the Shapechanger tag.
+
+
+  If a creature has a subtag, the creature is subject to effects related to both its tag and its subtag, though only the subtag is listed in its stat block. For example, a werewolf is both a Lycanthrope and a Shapechanger—though only Lycanthrope is listed in its stat block—and it is affected by spells, magic items, and other features that affect Shapechangers or Lycanthropes. The following are the most commonly used tags and their associated subtags:
+
+
+  **Animal.** A creature not of the Beast type but that shares enough characteristics with Beasts that it can be affected by spells, features, or other abilities that specifically target Beasts, such as the *speak with animals* spell.
+
+
+  **Golem.** A specific type of Construct that is almost always humanoid in shape, is typically crafted wholly out of a specific material, and has some magical connection to its creator. This connection might be that the golem was made from the remains of the creator’s loved one, made with some of the creator’s blood, made from an object with great sentimental significance to the creator, or made with some other object or material personal to the creator.
+
+
+  **Outsider.** A creature from another plane or realm not bound by laws of material or measurable reality. When an outsider is slain, its physical remains, other than any equipment it is wearing or carrying, disappear after 1 hour, and revives on its home plane. An outsider can be permanently destroyed only if it is slain on its home plane, or if a *wish* spell is cast after it is slain on the Material Plane. There are a wide range of Outsiders from a variety of planes and realms. Some of the most common Outsiders are Angels, Demons, and Devils, which are defined as the following:
+
+
+  - **Angel.** A specific kind of Celestial Outsider bound in service to gods of good and order.
+
+
+  - **Demon.** A specific type of Fiend Outsider bound to the forces of evil and chaos.
+
+
+  - **Devil.** A specific type of Fiend Outsider bound in service to gods or fiendish lords of evil and order.
+
+
+  **Shapechanger.** A creature capable of changing form, such as a werewolf, doppelganger, or vampire. This tag applies only to creatures with the natural ability to change their shape. It doesn’t apply to creatures that use magic—whether or not that magic is innate to the creature—to change their shape, such as gold dragons.
+
+
+  - **Lycanthrope.** A specific kind of Humanoid Shapechanger that changes its shape due to an animalistic curse called lycanthropy, allowing the creature to transform to and from a Beast form, its Humanoid form, and a hybrid of the two. The curse is typically passed by an attack from another Lycanthrope or by the creature having a Lycanthrope parent. Though all Lycanthropes are Shapechangers, not all Shapechangers are Lycanthropes.
+properties:
+  category: Elements of a Stat Block

@@ -1,0 +1,10 @@
+id: equipment-stat-block
+type: rule
+name: Equipment (Stat Block)
+description: >-
+  A stat block rarely refers to equipment, other than a creature’s armor or weapons. A creature that customarily wears clothes, such as a Humanoid, is assumed to be dressed appropriately.
+
+
+  If a spellcasting creature needs material components to cast its spells, assume that it has what it needs to cast the spells in its stat block.
+properties:
+  category: Elements of a Stat Block

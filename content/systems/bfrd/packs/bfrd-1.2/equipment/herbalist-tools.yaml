@@ -1,0 +1,18 @@
+id: herbalist-tools
+type: equipment
+name: Herbalist Tools
+description: >-
+  Herbalist tools are used to store and brew plants and other organic materials into potions, antidotes, and poisons.
+
+
+  - **Associated Abilities:** INT, WIS.
+
+  - **Components.** This tool kit includes glass vials, a mortar and pestle, pouches for ingredient storage, clippers, a pair of leather gloves, and a small pot for brewing.
+
+  - **Craft Items.** Herbalist tools can be used to make items like those listed in the Herbal Concoctions section of the **Adventuring Gear** table, with the crafting downtime activity.
+tags:
+- tools
+properties:
+  category: Tools
+  cost: 5 gp
+  weight: 3

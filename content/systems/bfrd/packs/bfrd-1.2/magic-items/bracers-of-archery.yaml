@@ -1,0 +1,9 @@
+id: bracers-of-archery
+type: magic-item
+name: Bracers of Archery
+description: While wearing these bracers, you have proficiency with longbow and shortbow, and you gain a +2 bonus to damage rolls on ranged attacks made with such weapons.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 2,000 gp
+  attunement: true

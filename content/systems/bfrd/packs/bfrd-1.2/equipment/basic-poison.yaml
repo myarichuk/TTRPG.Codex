@@ -1,0 +1,9 @@
+id: basic-poison
+type: equipment
+name: Basic Poison
+description: '*Injury.* You can use the poison in this vial to coat one weapon or up to three pieces of ammunition that deal piercing or slashing damage. Applying the poison takes an action. A creature hit by the poisoned weapon or ammunition must succeed on a DC 10 CON save or take 1d4 poison damage (in addition to the weapon’s normal damage). Once applied, the poison retains potency for 1 minute before drying.'
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 5 gp (vial)

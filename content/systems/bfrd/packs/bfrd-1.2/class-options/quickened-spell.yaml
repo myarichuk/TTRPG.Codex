@@ -1,0 +1,10 @@
+id: quickened-spell
+type: class-option
+name: Quickened Spell
+description: When you cast a spell that has a casting time of 1 action, you can spend 2 sorcery points to change the casting time to 1 bonus action for this casting. You can’t use this feature to cast two 1st-circle or higher spells on the same turn.
+properties:
+  class: sorcerer
+  kind: Metamagic
+  spends:
+    key: sorcery-points
+    amount: 2

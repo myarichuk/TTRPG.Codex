@@ -1,0 +1,9 @@
+id: bandolier
+type: equipment
+name: Bandolier
+description: This leather, cross-body shoulder belt contains loops and several small pockets. It can hold up to 20 paper cartridges and up to three pistols.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 sp

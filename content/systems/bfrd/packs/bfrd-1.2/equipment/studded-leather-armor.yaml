@@ -1,0 +1,14 @@
+id: studded-leather-armor
+type: equipment
+name: Studded Leather Armor
+description: Made from tough but flexible leather, studded leather is reinforced with close-set rivets or spikes.
+tags:
+- armor
+- light armor
+properties:
+  category: Armor
+  cost: 45 gp
+  weight: 13
+  armorClass: 12 + DEX modifier
+  armorType: light
+  armorBase: 12

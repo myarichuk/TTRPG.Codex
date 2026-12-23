@@ -1,0 +1,18 @@
+id: half-plate
+type: equipment
+name: Half Plate
+description: Half plate consists of shaped metal plates that cover most of the wearer's body. It doesn’t include leg protection beyond greaves attached with leather straps.
+tags:
+- armor
+- medium armor
+properties:
+  category: Armor
+  cost: 750 gp
+  weight: 40
+  armorClass: 15 + DEX modifier (max 2)
+  armorType: medium
+  armorBase: 15
+  armorDexCap: 2
+  properties:
+  - Noisy
+  stealth: true

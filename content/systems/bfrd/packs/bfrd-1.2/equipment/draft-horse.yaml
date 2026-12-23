@@ -1,0 +1,13 @@
+id: draft-horse
+type: equipment
+name: Draft Horse
+description: >-
+  **Speed:** 40 ft.
+
+
+  **Carrying Capacity:** 540 lb.
+tags:
+- mounts
+properties:
+  category: Mounts
+  cost: 50 gp

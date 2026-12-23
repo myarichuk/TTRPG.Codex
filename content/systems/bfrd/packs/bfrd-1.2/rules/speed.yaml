@@ -1,0 +1,34 @@
+id: speed
+type: rule
+name: Speed
+description: >-
+  Every creature has one or more ways to move through the world, called **speed**. Speed is the distance a creature can cover with a move. On a character sheet or in monster statistics, speed is always listed with a number measured in feet.
+
+
+  All creatures have a base walking speed. Creatures that have no ground-based movement have a base walking speed of 0. In addition to base walking speed, creatures can have one or more of the following additional movement speeds.
+
+
+  **Burrowing**
+
+
+  Creatures with a **burrowing speed** can move through sand, earth, mud, or ice. A creature can’t burrow through solid rock unless it has a special trait for that.
+
+
+  **Climbing**
+
+
+  Creatures with a **climbing speed** can move with ease on vertical surfaces. Unlike most creatures, a creature with a climbing speed doesn’t need to spend extra movement when climbing.
+
+
+  **Flying**
+
+
+  A creature with a **flying speed** can use all or part of its movement to fly through the air. Most creatures with a flying speed must stay in continual motion to remain airborne, but some can hover. If a creature can hover, it is noted in parentheses after its flying speed.
+
+
+  **Swimming**
+
+
+  Creatures with a **swimming speed** can move with ease in water or similar liquids. Unlike most creatures, a creature with a swimming speed doesn’t need to spend extra movement when swimming. In addition, creatures with a swimming speed don’t make melee weapon attacks at disadvantage while underwater.
+properties:
+  category: Adventuring

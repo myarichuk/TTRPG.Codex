@@ -1,0 +1,9 @@
+id: brooch-of-shielding
+type: magic-item
+name: Brooch of Shielding
+description: While wearing this brooch, you have resistance to force damage, and you have immunity to damage from the *magic missile* spell.
+properties:
+  category: Wondrous Item
+  rarity: Uncommon
+  cost: 2,000 gp
+  attunement: true

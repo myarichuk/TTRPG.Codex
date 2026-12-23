@@ -1,0 +1,16 @@
+id: perception-stat-block
+type: rule
+name: Perception (Stat Block)
+description: >-
+  The Perception Value shows how observant the creature is, regardless of whether it’s actively observing its surroundings. This Perception Value is calculated using a creature’s Wisdom (WIS).
+
+
+  A PC attempting to hide from, sneak around, or stage a surprise attack against a creature must make a DEX (Stealth) check. If the result is equal to or higher than the creature’s Perception Value, the PC succeeds and remains undetected. If it is lower, the PC fails, and the creature detects the character. For example, a goblin has a Perception Value of 9. A PC’s DEX (Stealth) check result must be a 9 or better for the PC to successfully sneak past the goblin.
+
+
+  The Perception Value included in each stat block has been calculated using the following formula. Some creatures are naturally perceptive, which allows them to add their PB or even double their PB when calculating their Perception Value. In such cases, the Perception Value in the stat block already includes that bonus.
+
+
+  **Perception Value** = 10 + WIS modifier
+properties:
+  category: Elements of a Stat Block

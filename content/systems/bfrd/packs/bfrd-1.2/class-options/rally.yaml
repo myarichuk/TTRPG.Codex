@@ -1,0 +1,11 @@
+id: rally
+type: class-option
+name: Rally
+description: >-
+  *Action*
+
+
+  You inspire wounded allies to fight through their injuries. Each conscious friendly creature within 15 feet of you that can see or hear you gains temporary hit points equal to your PB + your CHA modifier.
+properties:
+  class: vanguard
+  kind: Stratagem

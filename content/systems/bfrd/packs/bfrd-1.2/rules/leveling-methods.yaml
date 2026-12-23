@@ -1,0 +1,64 @@
+id: leveling-methods
+type: rule
+name: Leveling Methods
+description: >-
+  **Awarding XP**
+
+
+  When a GM awards XP, they tally up the challenges that the PCs overcame during the session and tell players the amount at the end. The **Level Advancement** table details the XP you need to advance to new levels. Don’t reset the XP total after each level.
+
+
+  **Level Advancement**
+
+
+  | Level | XP |
+
+  |---|---|
+
+  | 1 | 0 |
+
+  | 2 | 300 |
+
+  | 3 | 900 |
+
+  | 4 | 2,700 |
+
+  | 5 | 6,500 |
+
+  | 6 | 14,000 |
+
+  | 7 | 23,000 |
+
+  | 8 | 34,000 |
+
+  | 9 | 48,000 |
+
+  | 10 | 64,000 |
+
+  | 11 | 85,000 |
+
+  | 12 | 100,000 |
+
+  | 13 | 120,000 |
+
+  | 14 | 140,000 |
+
+  | 15 | 165,000 |
+
+  | 16 | 195,000 |
+
+  | 17 | 225,000 |
+
+  | 18 | 265,000 |
+
+  | 19 | 305,000 |
+
+  | 20 | 355,000 |
+
+
+  **Tracking Milestones**
+
+
+  When a GM tracks milestones, PCs level up when they achieve a goal established by the GM.
+properties:
+  category: Leveling Up

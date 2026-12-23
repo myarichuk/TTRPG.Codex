@@ -1,0 +1,6 @@
+id: abjuration
+type: rule
+name: Abjuration
+description: Abjuration spells use wards, shields, and other means of deflection to defend a target. Such spells might look like creating a force shield to block incoming missiles or imbuing a homestead with a ward to deter unwanted pests.
+properties:
+  category: Spellcasting

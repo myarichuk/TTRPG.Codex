@@ -3,15 +3,13 @@
 #
 # The rules are restated from the Black Flag Reference Document 1.2 by Kobold Press, CC BY 4.0 (see license below and LEGAL.md). The licence
 # grants no trademark rights: the system is named after the document, and no product, setting or brand name of the publisher is used.
-# The pack is generated from the document's PDF by tools/Codex.ContentImport and holds only part of it so far
-# (docs/BFRD_IMPORT_PLAN.md, step 4). It stays in content/systems/unreleased.txt until the rest is imported.
+# The pack is generated from the document's PDF by tools/Codex.ContentImport (docs/BFRD_IMPORT_PLAN.md).
 id: bfrd
 name: Black Flag Reference Document (1.2)
 version: 1.2.0
 compatibility: 5E compatible
 description: >-
   The rules of the Black Flag Reference Document 1.2: classes, lineages and heritages, backgrounds, talents, circles of magic and Luck.
-  Work in progress, with only a small part of the document's content so far.
 license:
   name: CC-BY-4.0
   url: https://creativecommons.org/licenses/by/4.0/legalcode
@@ -164,7 +162,7 @@ sheetRules:
       category: Spellcasting
       where:
         - { property: level, equals: 0, message: "that is not a cantrip." }
-        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, or: { property: sources, containsPropertyOfField: { field: class, property: otherSpellSources } }, message: "not from your class's source of magic." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: cantrips } }
     # No limit on the number: a wizard prepares INT modifier + wizard level spells, and a limit can only be read from a table.
     - key: spells
@@ -175,7 +173,7 @@ sheetRules:
       where:
         - { property: level, gte: 1, message: "cantrips go in the cantrips list." }
         - { property: ritual, equals: false, or: { property: ritual, present: false }, message: "rituals have their own list." }
-        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, or: { property: sources, containsPropertyOfField: { field: class, property: otherSpellSources } }, message: "not from your class's source of magic." }
         - { property: level, lteLookup: { field: class, table: spellcasting, byField: classLevel, column: maxSpellLevel }, message: "above the highest circle you can cast." }
     - key: rituals
       label: Rituals
@@ -184,7 +182,7 @@ sheetRules:
       category: Spellcasting
       where:
         - { property: ritual, equals: true, message: "that spell is not a ritual." }
-        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, message: "not from your class's source of magic." }
+        - { property: sources, containsPropertyOfField: { field: class, property: spellSource }, or: { property: sources, containsPropertyOfField: { field: class, property: otherRitualSources } }, message: "not from your class's source of magic." }
         - { property: level, lteLookup: { field: class, table: spellcasting, byField: classLevel, column: maxSpellLevel }, message: "above the highest circle you can cast." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: classLevel, column: rituals } }
     - key: grantedSpells
@@ -192,6 +190,17 @@ sheetRules:
       description: Spells a feature or a talent gives you outside your class's source. They don't count against your other lists.
       targetEntityType: spell
       category: Spellcasting
+    # What some classes learn more and more of. One list for all: a character has at most one or two of the kinds.
+    - key: classOptions
+      label: Class options
+      description: The invocations, metamagic, stratagems, augment effects or witch implements you have learned, up to the number in your class table.
+      targetEntityType: class-option
+      category: Talents
+      where:
+        - { property: class, equalsField: class, message: "that belongs to another class." }
+        - { property: minLevel, lteLookup: { field: class, table: optionSlots, byField: classLevel, column: level }, or: { property: minLevel, present: false }, message: "you are not high enough level for it." }
+      maxCount: { lookup: { field: class, table: optionSlots, byField: classLevel, column: slots } }
+      repeatableProperty: repeatable
     - key: improvements
       label: Improvements
       description: What you chose each time your class gave you the Improvement feature.
@@ -231,6 +240,7 @@ sheetRules:
     - { field: heritage, property: traits, byField: level }
     - { field: background, label: Background Skills }
     - { field: backgroundTalent }
+    - { list: classOptions }
     - { list: improvements }
     - { list: grantedTalents }
 
@@ -427,6 +437,22 @@ vitals:
     - { name: Short Rest, spendHitDice: true }
     - { name: Long Rest, restores: [HP], clears: [TempHP], hitDiceRegain: half }   # also lowers Exhaustion by 1: see conditionEffects
 
+# "Effect Severity" of the document (page 168): its attack bonuses and save DCs go by danger alone, and its damage by danger and tier.
+hazards:
+  scaling:
+    - { level: 1,  severity: Setback,   saveDc: 10-11, attackBonus: 3-5,  damage: 1d10 }
+    - { level: 5,  severity: Setback,   saveDc: 10-11, attackBonus: 3-5,  damage: 2d10 }
+    - { level: 11, severity: Setback,   saveDc: 10-11, attackBonus: 3-5,  damage: 4d10 }
+    - { level: 17, severity: Setback,   saveDc: 10-11, attackBonus: 3-5,  damage: 10d10 }
+    - { level: 1,  severity: Dangerous, saveDc: 12-15, attackBonus: 6-8,  damage: 2d10 }
+    - { level: 5,  severity: Dangerous, saveDc: 12-15, attackBonus: 6-8,  damage: 4d10 }
+    - { level: 11, severity: Dangerous, saveDc: 12-15, attackBonus: 6-8,  damage: 10d10 }
+    - { level: 17, severity: Dangerous, saveDc: 12-15, attackBonus: 6-8,  damage: 18d10 }
+    - { level: 1,  severity: Deadly,    saveDc: 16-20, attackBonus: 9-12, damage: 4d10 }
+    - { level: 5,  severity: Deadly,    saveDc: 16-20, attackBonus: 9-12, damage: 10d10 }
+    - { level: 11, severity: Deadly,    saveDc: 16-20, attackBonus: 9-12, damage: 18d10 }
+    - { level: 17, severity: Deadly,    saveDc: 16-20, attackBonus: 9-12, damage: 24d10 }
+
 entityTypes:
   - type: class
     label: Class
@@ -446,9 +472,14 @@ entityTypes:
       - { key: talentLists,         label: Talent Lists,            type: TagList, description: "The lists an Improvement's talent may come from: magic, martial, technical." }
       - { key: casterType,          label: Spellcasting,            type: Text, description: "full, half or none." }
       - { key: spellcastingAbility, label: Spellcasting Ability,    type: Text }
-      - { key: spellSource,         label: Source of Magic,         type: Dropdown, options: [Arcane, Divine, Primordial, Wyrd] }
+      - { key: spellSource,         label: Source of Magic,         type: TagList, description: "Arcane, Divine, Primordial or Wyrd; a theurge has two." }
+      - { key: otherSpellSources,   label: Other Sources for Spells,  type: TagList, description: "Sources from which only some of its spells may come; the features say how many." }
+      - { key: otherRitualSources,  label: Other Sources for Rituals, type: TagList, description: "Sources from which only some of its rituals may come; the features say how many." }
+      - { key: unarmoredDefense,    label: Unarmored Defense,       type: Text, description: "Its armor class without armor, such as 10 + mod(dex) + mod(wis)." }
+      - { key: unarmoredDefenseShield, label: Unarmored Defense with a Shield, type: Boolean }
       - { key: features,            label: Class Features,          type: Collection, description: "One row per feature: level, name, description." }
       - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, rituals, maxSpellLevel, slots." }
+      - { key: optionSlots,         label: Class Option Slots,      type: Collection, description: "One row per level: slots, how many class options you know by then." }
       - { key: improvementSlots,    label: Improvement Slots,       type: Collection, description: "One row per level: slots, how many improvements you have by then." }
 
   - type: subclass
@@ -462,6 +493,19 @@ entityTypes:
       - { key: class,       label: Class,        type: EntityReference, targetEntityType: class }
       - { key: talentLists, label: Talent Lists, type: TagList, description: "Talent lists it adds to the class's own." }
       - { key: features,    label: Features,     type: Collection }
+
+  - type: class-option
+    label: Class Option
+    pluralLabel: Class Options
+    folder: class-options
+    icon: sparkles
+    summaryFields: [kind, class, minLevel]
+    filterFields: [kind, class]
+    fields:
+      - { key: class,      label: Class,      type: EntityReference, targetEntityType: class }
+      - { key: kind,       label: Kind,       type: Dropdown, options: [Augment Effect, Eldritch Invocation, Metamagic, Stratagem, Witch Implement] }
+      - { key: minLevel,   label: Class Level, type: Number, description: "The level of the class it needs." }
+      - { key: repeatable, label: Repeatable, type: Boolean }
 
   - type: lineage
     label: Lineage
@@ -611,6 +655,7 @@ entityTypes:
       - { key: weight,     label: Weight (lb),    type: Number }
       - { key: damage,     label: Damage,         type: Text }
       - { key: properties, label: Properties,     type: TagList }
+      - { key: weaponOptions, label: Weapon Options, type: TagList, description: "What you can do with it instead of dealing damage." }
       - { key: armorClass, label: Armor Class,    type: Text }
       - { key: armorType,  label: Armor Type,     type: Dropdown, options: [light, medium, heavy, shield] }
       - { key: armorBase,  label: Armor Base AC,  type: Number, description: "Armor class while wearing it, before Dexterity." }
@@ -629,8 +674,47 @@ entityTypes:
     fields:
       - { key: category,   label: Category,            type: Text }
       - { key: rarity,     label: Rarity,              type: Dropdown, options: [Common, Uncommon, Rare, Very Rare, Legendary, Artifact, Varies] }
+      - { key: cost,       label: Cost,                type: Text }
+      - { key: appliesTo,  label: Applies To,          type: Text, description: "The kind of weapon, armor or shield it may be." }
       - { key: attunement, label: Requires Attunement, type: Boolean }
       - { key: armorClassBonus, label: Armor Class Bonus, type: Number, description: "Added to armor class while equipped." }
+
+  # A curse, a disease, an environmental hazard or a trap. The document gives them all one shape: what sets it off, what it does and what ends it.
+  - type: hazard
+    label: Hazard
+    pluralLabel: Hazards
+    folder: hazards
+    icon: alert-triangle
+    playerFacing: false
+    summaryFields: [kind]
+    filterFields: [kind]
+    fields:
+      - { key: kind,          label: Kind,        type: Text,       category: Profile, description: "Curse, disease, hazard or trap." }
+      - { key: severity,      label: Severity,    type: Text,       category: Profile, description: "Setback, Dangerous or Deadly." }
+      - { key: level,         label: Levels,      type: Text,       category: Profile, description: "The character levels it suits: a level (5) or a range (1-4)." }
+      - { key: detect,        label: Detect,      type: Collection, category: Notice, description: "Ways to find it: a name, a check and DC, or what it needs instead; after: the route it needs first." }
+      - { key: disarm,        label: Disarm,      type: Collection, category: Disable, description: "Ways to make it safe, the same shape. triggersOn: [failure] sets it off on a failed check." }
+      - { key: trigger,       label: Trigger,     type: LongText,   category: Trigger, description: "What sets it off." }
+      - { key: attackBonus,   label: Attack bonus, type: Number,    category: Effect, description: "A hazard that makes an attack. Empty: no attack." }
+      - { key: saveAttribute, label: Save,        type: Text,       category: Effect, description: "The ability of the save. Empty: no save." }
+      - { key: saveDc,        label: Save DC,     type: Number,     category: Effect }
+      - { key: onSave,        label: On a save,   type: Dropdown,   category: Effect, options: [half, none], description: "What a passed save does to the damage." }
+      - { key: damage,        label: Damage,      type: Collection, category: Effect, description: "One row per part: dice, type, and count (how many hit)." }
+      - { key: conditions,    label: Conditions,  type: Collection, category: Effect, description: "Conditions on a failed save (or always, with no save): name, and how long it lasts." }
+      - { key: area,          label: Area,        type: Text,       category: Effect }
+      - { key: effect,        label: Effects,     type: LongText,   category: Effect, description: "What happens once it is set off." }
+      - { key: resolution,    label: Resolution,  type: LongText,   category: Resolution, description: "How to avoid it, and what ends its effects." }
+      - { key: armorClass,    label: Armor Class, type: Number,     category: Durability }
+      - { key: hitPoints,     label: Hit Points,  type: Number,     category: Durability }
+      - { key: immunities,    label: Immunities,  type: TagList,    category: Durability }
+    hazard:
+      notice:  { routes: detect, passive: true }
+      disable: { routes: disarm }
+      trigger: trigger
+      effect:  { attack: attackBonus, save: saveAttribute, saveDc: saveDc, onSave: onSave, damage: damage, conditions: conditions, area: area, text: effect }
+      durability: { armorClass: armorClass, hitPoints: hitPoints, immunities: immunities }
+      level: level
+      severity: severity
 
   - type: rule
     label: Rule

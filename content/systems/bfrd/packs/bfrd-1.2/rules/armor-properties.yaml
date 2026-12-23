@@ -1,0 +1,16 @@
+id: armor-properties
+type: rule
+name: Armor Properties
+description: >-
+  Many sets of armor have properties that affect their use, as shown in the Properties column of the **Armor** table.
+
+
+  **Cumbersome.** This armor is heavy and difficult to move in unless you have the required STR score. If your STR score doesn’t equal or exceed the STR score listed in parentheses, your movement speed is reduced by 10 feet while you wear the armor, even if you’re proficient with it.
+
+
+  **Natural Materials.** This armor is made from materials like wood, leather, or other organic materials. This renders the item immune to the effects of spells like *heat metal* or features like the rust monster’s Antenna action.
+
+
+  **Noisy.** This armor imposes disadvantage on any ability checks made to avoid notice, like sneaking, hiding, or otherwise attempting to move silently.
+properties:
+  category: Equipment

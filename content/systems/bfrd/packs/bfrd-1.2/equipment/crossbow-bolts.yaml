@@ -1,0 +1,9 @@
+id: crossbow-bolts
+type: equipment
+name: Crossbow Bolts
+tags:
+- ammunition
+properties:
+  category: Ammunition
+  cost: 1 gp (20)
+  weight: 1.5

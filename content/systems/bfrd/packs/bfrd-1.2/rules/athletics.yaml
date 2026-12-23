@@ -1,0 +1,10 @@
+id: athletics
+type: rule
+name: Athletics
+description: >-
+  **Associated Ability: Strength (STR)**
+
+
+  Your STR (Athletics) check covers difficult situations you encounter while climbing, jumping, or swimming. Examples include scaling a rain-slicked cliff, avoiding hazards on a climb, jumping unusually far, pulling off a stunt while jumping, swimming in treacherous currents, or staying afloat when a creature tries to pull you underwater.
+properties:
+  category: Skills

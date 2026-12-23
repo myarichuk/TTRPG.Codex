@@ -1,0 +1,26 @@
+id: quarterstaff
+type: equipment
+name: Quarterstaff
+description: '**Bash.** Make an attack roll with this weapon. On a hit, the target has disadvantage on its next attack roll.'
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 2 sp
+  weight: 4
+  damage: 1d6/1d8 bludgeoning
+  properties:
+  - Versatile
+  weaponOptions:
+  - Bash
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d6
+    damageType: Bludgeoning
+    alternatives:
+      two-handed: 1d8

@@ -15,6 +15,12 @@ public class CampaignMember
     public CampaignRole Role { get; set; } = CampaignRole.Player;
 }
 
+/// <summary>What the GM says about one Library entry for the campaign's characters: recommended, or off limits, and why.</summary>
+public sealed record EntryWord(bool OffLimits, string? Reason = null)
+{
+    public const int MaxReason = 160;
+}
+
 public class CampaignDocument
 {
     public string Id { get; set; } = string.Empty;
@@ -112,6 +118,35 @@ public class CampaignDocument
     /// <c>type/id</c>, valued by a version that busts caches. The bytes are attachments on this
     /// document (see <c>RavenMediaStore.PackArtName</c>); homebrew keeps its art on its own document.</summary>
     public Dictionary<string, int> PackArt { get; set; } = new();
+
+    /// <summary>What the GM tells whoever makes a character here: the tone, what fits, what the party still needs. Plain text the players read, so
+    /// never a secret.</summary>
+    public string CharacterNote { get; set; } = string.Empty;
+
+    public const int MaxCharacterNote = 1000;
+
+    /// <summary>The entries the GM recommends or puts off limits for characters, keyed <c>type/id</c>.</summary>
+    public Dictionary<string, EntryWord> EntryWords { get; set; } = new();
+
+    /// <summary>The GM's word on an entry; null when there is none.</summary>
+    public EntryWord? WordOn(string? type, string? id) =>
+        string.IsNullOrEmpty(type) || string.IsNullOrEmpty(id) ? null : EntryWords.GetValueOrDefault(WordKey(type, id));
+
+    /// <summary>Stores the GM's word on an entry; null takes it back.</summary>
+    public void SetWord(string type, string id, EntryWord? word)
+    {
+        if (word == null)
+        {
+            EntryWords.Remove(WordKey(type, id));
+            return;
+        }
+
+        var reason = string.Join(' ', (word.Reason ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (reason.Length > EntryWord.MaxReason) reason = reason[..EntryWord.MaxReason].TrimEnd();
+        EntryWords[WordKey(type, id)] = word with { Reason = reason.Length == 0 ? null : reason };
+    }
+
+    private static string WordKey(string type, string id) => $"{type}/{id}".ToLowerInvariant();
 
     public Dictionary<string, object> WorldState { get; set; } = new();
 

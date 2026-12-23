@@ -1,0 +1,32 @@
+id: pistol
+type: equipment
+name: Pistol
+description: >-
+  This small firearm fits easily in one hand, and its wooden handle often features unique engravings, similar to those found on muskets.
+
+
+  **Harmless Fusillade.** When you make an attack with this weapon, you can harmlessly discharge the weapon instead of dealing damage while aiming at a creature within the weapon’s normal range. On a successful hit, the target must succeed on a CON save or have disadvantage on the next concentration check it makes before the start of your next turn.
+tags:
+- weapons
+- simple weapons
+- ranged weapons
+- simple ranged weapons
+- firearms
+properties:
+  category: Simple Ranged Weapons
+  cost: 25 gp
+  weight: 5
+  damage: 1d6 piercing
+  properties:
+  - Ammunition (range 30/120)
+  - Gunpowder
+  - Light
+  - Loading
+  weaponOptions:
+  - Harmless Fusillade
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 1d6
+    damageType: Piercing

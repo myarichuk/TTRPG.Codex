@@ -1,0 +1,10 @@
+id: block-and-tackle
+type: equipment
+name: Block and Tackle
+description: This is a set of pulleys with a cable threaded through them and a hook to attach to items. A block and tackle allows you to hoist up to four times the weight you can normally lift.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 1 gp
+  weight: 5

@@ -1,0 +1,41 @@
+id: soul-candle
+type: class-option
+name: Soul Candle
+description: >-
+  *Item Requirement: Candle, Lantern, or Similar Handheld Light Source*
+
+
+  You bind a spirit of light into a candle, which can be mounted on a candlestick, in a lantern, as part of a candelabra, or similar.
+
+
+  **Mystic Flame.** As a bonus action while the candle is within 60 feet of you, you can mentally command it to light or extinguish itself. If you are ever more than 60 feet from the candle, it is automatically extinguished.
+
+
+  While lit, the candle sheds a magical flame that is heatless and can be any color you choose. The light cast by the flame can be seen by only you and creatures you designate within 60 feet of you. When you first light the candle, you can choose for it to shed bright light anywhere from a minimum radius of 5 feet out to a maximum radius of 30 feet, and dim light for an additional number of feet equal to the chosen radius. Changing the color of the flame, the radius of the candle’s light, or which creatures can see the candle’s light doesn’t require an action.
+
+
+  **Soul Fire**. As an action while the soul candle is lit, you can cause it to burn with a supernatural substance called soul fire for up to 1 minute. While soul fire is active, the candle emits one of the following effects of your choice instead of bright or dim light:
+
+
+  - **Dark Sight.** You can see normally in darkness, both magical and nonmagical, within the candle’s radius.
+
+  - **Deep Sight.** You can see through solid matter within the candle’s radius. To you, solid objects within that radius appear transparent and don’t prevent light from passing through them. This vision can penetrate 1 foot of stone, 1 inch of common metal, or up to 3 feet of wood or dirt. Thicker substances block this effect, as does a thin sheet of lead.
+
+  - **Heart Sight.** You can see invisible creatures and objects within the candle’s radius as if they were visible. In addition, you are aware of any creature within the candle’s radius, revealing a creature’s presence without necessarily allowing you to automatically see them, such as by making you aware of a creature on the other side of a door.
+
+  - **Magic Sight.** You can sense the presence of magic within the candle’s radius, and you see a faint aura around any visible creature or object in the area that bears magic, learning its school, if any. This effect otherwise works like the *detect magic* spell.
+
+
+  You can change the effect’s radius as if it was light shed by the candle, as detailed previously, and you can end the effect early at any time on your turn (no action required). As a bonus action while soul fire is active, you can change which effect the soul candle emits. You can activate this feature a number of times equal to your PB, and you regain all expended uses when you finish a long rest.
+
+
+  **Superior Focus.** While using the soul candle as a spellcasting focus, you have advantage on spell attack rolls against creatures within the candle’s radius. You receive this bonus only while the candle is lit with either mystic flame or soul fire.
+properties:
+  class: witch
+  kind: Witch Implement
+  uses:
+    key: soul-fire
+    label: 'Soul Candle: Soul Fire'
+    max: proficiencyBonus
+    recoversOn:
+    - Long Rest

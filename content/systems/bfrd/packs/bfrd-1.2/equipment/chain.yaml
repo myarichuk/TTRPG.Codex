@@ -1,0 +1,10 @@
+id: chain
+type: equipment
+name: Chain
+description: A chain is an object that has AC 20 and 10 HP. It can be broken as an action with a successful DC 20 STR (Athletics) check.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp (10 feet)
+  weight: 10

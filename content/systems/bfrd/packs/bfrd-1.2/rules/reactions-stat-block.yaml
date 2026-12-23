@@ -1,0 +1,6 @@
+id: reactions-stat-block
+type: rule
+name: Reactions (Stat Block)
+description: If a creature can do something special with its reaction, that information is contained here. If a creature has no special reaction, this section is absent.
+properties:
+  category: Elements of a Stat Block

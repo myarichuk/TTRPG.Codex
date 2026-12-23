@@ -1,0 +1,37 @@
+id: activating-magic-items
+type: rule
+name: Activating Magic Items
+description: >-
+  Activating some magic items requires a user to do something special, such as holding the item and uttering a command word. The description of an item category or individual item details how an item is activated. Certain items use the following rules for their activation.
+
+
+  If an item requires an action to activate, that action isn’t a function of the Use an Object action.
+
+
+  **Command Word**
+
+
+  A command word is a word or phrase that must be spoken for an item to work. A magic item that requires a command word can’t be activated in an area where sound is prevented, such as in the area of a *silence* spell.
+
+
+  **Casting Spells from an Item**
+
+
+  Some magic items allow you to cast a spell from them. When you do, the spell is cast at the lowest possible spell circle, doesn’t expend any of your spell slots, and requires no components, unless the item’s description says otherwise. If a spell cast from a magic item requires concentration, you must still concentrate on it following normal concentration rules.
+
+
+  A magic item states whether an action, bonus action, reaction, or no action is required to cast a spell from it. If the item doesn't specify a spell’s casting time, range, and duration, or other exceptions to a spell’s normal operation, use the spell’s information.
+
+
+  Many items, such as potions, grant a spell’s effects with their usual duration without casting the spell. However, a few items, potions included, change the casting time, duration, or other parts of a spell. Any deviations from the spell’s description are identified in the item description.
+
+
+  Some staffs require you to use your own spellcasting ability to cast a spell from them. If you have more than one spellcasting ability, you choose which one to use with an item that requires it. If you don’t have a spellcasting ability, your spellcasting ability modifier is +0 for the item, and apply your PB.
+
+
+  **Charges**
+
+
+  Many magic items have charges that must be expended to activate their properties. The number of charges an item has remaining is revealed when an item is identified and when a creature attunes to it. In addition, when an item regains charges, the creature attuned to it learns how many charges it regained. If an item’s properties don't specify a number of charges, it can be used as often as the user wishes to spend the actions to activate it.
+properties:
+  category: Magic Items

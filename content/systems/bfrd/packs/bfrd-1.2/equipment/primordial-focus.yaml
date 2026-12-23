@@ -1,0 +1,10 @@
+id: primordial-focus
+type: equipment
+name: Primordial Focus
+description: This item can be used as a spellcasting focus to channel Primordial spells. Examples include a totem made from natural materials like feather or bone, a wooden staff carved from a living tree, or a yew wand.
+tags:
+- spellcasting foci
+properties:
+  category: Spellcasting Foci
+  cost: 5 gp
+  weight: 2

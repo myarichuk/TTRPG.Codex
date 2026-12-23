@@ -1,0 +1,10 @@
+id: basket
+type: equipment
+name: Basket
+description: '**Capacity:** 2 cubic feet, or 40 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 4 sp
+  weight: 2

@@ -1,0 +1,25 @@
+id: light-hammer
+type: equipment
+name: Light Hammer
+description: '**Bash.** Make an attack roll with this weapon. On a hit, the target has disadvantage on its next attack roll.'
+tags:
+- weapons
+- simple weapons
+- melee weapons
+- simple melee weapons
+properties:
+  category: Simple Melee Weapons
+  cost: 2 sp
+  weight: 2
+  damage: 1d4 bludgeoning
+  properties:
+  - Light
+  - Thrown (range 20/60 ft.)
+  weaponOptions:
+  - Bash
+  use:
+    attack: melee
+    abilities:
+    - str
+    damage: 1d4
+    damageType: Bludgeoning

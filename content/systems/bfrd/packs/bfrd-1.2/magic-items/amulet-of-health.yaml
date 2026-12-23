@@ -1,0 +1,9 @@
+id: amulet-of-health
+type: magic-item
+name: Amulet of Health
+description: Your CON score is 19 while you carry this amulet. It has no effect on you if your CON is already 19 or higher.
+properties:
+  category: Wondrous Item
+  rarity: Rare
+  cost: 8,000 gp
+  attunement: true

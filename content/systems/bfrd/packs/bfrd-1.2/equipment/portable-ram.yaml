@@ -1,0 +1,10 @@
+id: portable-ram
+type: equipment
+name: Portable Ram
+description: You can use a portable ram to break down doors. You have advantage on relevant STR (Athletic) checks made to do so.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 4 gp
+  weight: 35

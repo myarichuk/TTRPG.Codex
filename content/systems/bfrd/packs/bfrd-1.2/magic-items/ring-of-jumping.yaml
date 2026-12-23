@@ -1,0 +1,9 @@
+id: ring-of-jumping
+type: magic-item
+name: Ring of Jumping
+description: While wearing this ring, you can cast the *longstrider* spell from it as a bonus action. You can target only yourself with it.
+properties:
+  category: Ring
+  rarity: Uncommon
+  cost: 1,500 gp
+  attunement: true

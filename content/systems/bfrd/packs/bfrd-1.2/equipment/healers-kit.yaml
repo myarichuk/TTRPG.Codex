@@ -1,0 +1,10 @@
+id: healers-kit
+type: equipment
+name: Healer’s Kit
+description: This kit is a leather pouch containing bandages, salves, and splints. The kit has 10 uses. As an action, you can expend one use of the kit to stabilize a creature that has 0 HP without needing to make a WIS (Medicine) check.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp
+  weight: 3

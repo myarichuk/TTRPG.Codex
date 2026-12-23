@@ -1,0 +1,10 @@
+id: basic-hunting-trap
+type: equipment
+name: Basic Hunting Trap
+description: As an action, you can set a trap in an unoccupied space within 5 feet of you. When set, this trap forms a saw-toothed steel ring that snaps shut when a creature steps on a pressure plate in the center. A Large or smaller creature that enters the trap’s space must succeed on a DC 13 DEX save or take 1d4 piercing damage and become grappled until freed. A creature can use its action to make a DC 13 STR (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 piercing damage to the trapped creature.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 5 gp
+  weight: 25

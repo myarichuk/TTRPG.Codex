@@ -1,0 +1,82 @@
+id: carousing
+type: rule
+name: Carousing
+description: >-
+  **Time.** To carouse, a PC must spend at least one week of downtime attending social events and gatherings in a city or other densely populated area.
+
+
+  **Cost.** Carousing requires a PC to spend money based on the class of individuals they want to carouse with: lower class, middle class, or upper class. Carousing with the upper class costs more than carousing with the lower class due to the higher cost of events, clothing, and food enjoyed by the wealthy.
+
+
+  Select one of the following options or ask your GM to select based on the kind of people you wish to carouse with. Note that if more than one PC engages in the same carousing activity, the cost must be paid for each participant, but only one PC must expend the required downtime. Listed costs cover an entire week of carousing.
+
+
+  - **Lower Class (10 gp).** This type of carousing is for nights of drinking at a favorite tavern, outdoor concerts and fairs, and late-night loitering. Members of the lower class typically include students, servants, laborers, petty criminals, soldiers, acolytes, and sailors.
+
+
+  - **Middle Class (50 gp).** This type of carousing is for pub crawls, concerts and plays, and similar ticketed activities. Members of the middle class typically include business owners, skilled tradespeople, professors, scholars, and military officers.
+
+
+  - **Upper Class (250 gp).** This type of carousing is for invitation-only soirees, hobnobbing with nobility, lavish consecutive dinners out, and other costly endeavors. Members of the upper class typically include nobles, celebrities, high priests, archmages, crime bosses, and generals.
+
+
+  **Resolution.** After each week spent carousing, a PC makes a CHA (Persuasion) check or a similarly relevant ability check to determine if they made any contacts or gained any favors, as shown on the **Carousing Resolution** table.
+
+
+  **Carousing Resolution**
+
+
+  | Check Result | Resolution |
+
+  |---|---|
+
+  | 1–5 | Lose a contact or a favor owed by an existing contact. |
+
+  | 6–10 | Make no new contacts and gain no favors. |
+
+  | 11–15 | Make one new contact or gain one favor with an existing contact. |
+
+  | 16–20 | Make two new contacts or gain two favors with existing contacts (or one of each). |
+
+  | 21+ | Make three new contacts or gain three favors with existing contacts (or a combination of those options). |
+
+
+  **Using Contacts and Favors**
+
+
+  Making a **contact** via carousing represents time spent building a bond with a specific NPC. When a new contact is gained, the GM and PC can work together to decide if they made a contact of a suitable NPC previously encountered in the game, a new distinct NPC that needs a name and personality, or if an NPC’s function is needed more than a person, such as “city guard” or “spice merchant.”
+
+
+  Contacts can be called on to help PCs by performing favors for them. A new contact automatically owes the PC one favor. After a PC has made at least one contact by carousing, future carousing successes can be used to gain new contacts or accrue favors with existing contacts.
+
+
+  In general, **favors** can be called in to accomplish tasks that don’t put contacts at risk of harm or betray their nature. For example, a favor likely can’t be called in to make a contact fight for you, but a favor could be called in to have a contact find a talented mercenary willing to work for you at a discounted rate.
+
+
+  The type of favors a contact can perform depend on which economic class they belong to. Suggestions of favors appropriate for each category are given in the **Favors by Status** table, but the GM has final say on what a particular contact can accomplish.
+
+
+  **Favors by Status**
+
+
+  | Status | Suggested Favors |
+
+  |---|---|
+
+  | Lower Class | Track the comings and goings of an employer or other specific person for up to a week. |
+
+  |  | Ensure a particular door or window is left unlocked. |
+
+  |  | Discretely deliver a message or package. |
+
+  | Middle Class | Find a supplier selling materials or equipment at a discounted rate. |
+
+  |  | Provide your party with free food and accommodations for up to a week. |
+
+  |  | Agree to become your regular instructor (see the Training activity in this section). |
+
+  | Upper Class | Get an invitation for you to an exclusive party or event. Connect you with someone willing to buy or sell rare goods or magic items. |
+
+  |  | Lend you a substantial amount of money (to be paid back at a later date). |
+properties:
+  category: Between Adventures

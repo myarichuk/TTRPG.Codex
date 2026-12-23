@@ -1,0 +1,25 @@
+id: armor-1-2-or-3
+type: magic-item
+name: Armor, +1, +2, or +3
+description: >-
+  While wearing this armor, you receive the armor’s standard bonus to AC and an additional AC bonus equal to its rarity bonus.
+
+
+  **Armor Rarity**
+
+
+  | Bonus | Rarity | Cost |
+
+  |---|---|---|
+
+  | +1 | Rare | 1,500 gp + armor base cost |
+
+  | +2 | Very Rare | 7,500 gp + armor base cost |
+
+  | +3 | Legendary | 25,000 gp + armor base cost |
+properties:
+  category: Armor
+  rarity: Varies
+  cost: Varies
+  attunement: false
+  appliesTo: Light, Medium, Heavy

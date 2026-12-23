@@ -1,0 +1,79 @@
+id: elements-of-a-vehicle
+type: rule
+name: Elements of a Vehicle
+description: >-
+  Each vehicle has the following characteristics.
+
+
+  **Size**
+
+
+  Every vehicle has a listed size just like creatures do.
+
+
+  **Type**
+
+
+  A vehicle is made to traverse a particular terrain. This is represented by a vehicle’s type, which can include one or more of the following options.
+
+
+  **Land**. A land vehicle can travel on solid surfaces and across physical terrain. Such vehicles include war wagons and sand skimmers. If a land vehicle can traverse horizontal and upside-down surfaces, it has a climbing speed. If it can travel underground, it has a burrowing speed.
+
+
+  **Water**. A water vehicle can travel on or below water or other liquid surfaces. These include ships and submersibles. If a water vehicle can travel while submerged, it has a swimming speed.
+
+
+  **Armor Class & Damage Threshold**
+
+
+  Each vehicle has an armor class (AC) which determines how difficult it is to hit. In addition, vehicles have a damage threshold which represents the damage amount that must be met before the vehicle loses hit points. If the vehicle is hit by a single instance of damage that fails to meet its damage threshold, it instead takes no damage. A vehicle’s damage threshold appears in parentheses next to the vehicle’s AC.
+
+
+  **Hit Points**
+
+
+  This works like creature hit points, though a vehicle is destroyed when it drops to 0 HP. A vehicle reduced to 0 HP is beyond repair (see Vehicle Repairs in this section).
+
+
+  **Speed**
+
+
+  A vehicle’s movement is measured in feet and miles per hour. The speed in feet is for use in combat or any encounter that requires initiative. The miles per hour and per day measurements are used when traveling long distances (see Travel Pace).
+
+
+  **Vulnerabilities, Resistances, and Immunities**
+
+
+  Like creatures, vehicles can be vulnerable, resistant, and immune to certain damage types or conditions. Like most items, vehicles are immune to poison and psychic damage, and the following conditions: blinded, charmed, deafened, exhaustion, frightened, incapacitated, paralyzed, petrified, poisoned, prone, stunned, and unconscious. Instead of writing all those immunities out in each stat block, a vehicle that fits this standard has **Vehicle Resilience** in the Immune line of its stat block.
+
+
+  **Initiative**
+
+
+  Each vehicle has a set count for when it acts in initiative and loses ties with non-vehicles. In case of ties between vehicles, the GM determines their initiative order. For more on initiative rules, see the Initiative section.
+
+
+  **Crew**
+
+
+  A vehicle needs a crew to operate. It can’t move or take actions on its turn unless it has the number of required crew members. A crew member doesn’t roll their own initiative in combat since their actions and movement are fully dedicated to operating the vehicle. A crew member must be capable of performing their tasks. A Beast, for example, is unlikely to have the skills necessary to operate a vehicle with complex mechanical controls. While there are no specifically designated roles for each vehicle or vessel, the GM has final say on whether a creature qualifies as a crew member.
+
+
+  **Passengers**
+
+
+  Some vehicles can carry passengers in addition to crew. This section assumes the passengers are Small or Medium creatures.
+
+
+  **Cargo Capacity**
+
+
+  Cargo capacity refers to the carrying capacity of non-essential goods and materials. This capacity is measured in pounds or tons; however, a GM can rule that the nature of a vehicle prevents it from carrying certain kinds of cargo.
+
+
+  **Actions**
+
+
+  On each of its turns, a vehicle with the required number of crew members a vehicle can move up to its speed and use one action—just like a PC or monster.
+properties:
+  category: Vehicles

@@ -1,0 +1,37 @@
+id: effect-severity
+type: rule
+name: Effect Severity
+description: >-
+  Curses, diseases, hazards, and traps have varying levels of severity, which detail the degree of danger the effect poses: setback, dangerous, or deadly. An effect intended to be a setback is unlikely to kill or seriously harm characters, a dangerous effect is likely to seriously injure (and potentially kill) characters, and a deadly effect is very likely to kill at least one character. The attack bonus of an effect, the save DC to resist its effects, and the damage it deals can vary depending on its severity. Use the **Effects Save DCs and Attack Bonuses** and **Damage Severity by Level** tables for suggestions based on the three levels of severity. When using these tables, disregard any information not applicable to the effect of the curse, disease, hazard, or trap you are creating.
+
+
+  **Effects Save DCs and Attack Bonuses**
+
+
+  | Effect Danger | Save DC | Attack Bonus |
+
+  |---|---|---|
+
+  | Setback | 10–11 | +3 to +5 |
+
+  | Dangerous | 12–15 | +6 to +8 |
+
+  | Deadly | 16–20 | +9 to +12 |
+
+
+  **Damage Severity by PC**
+
+
+  | PC Level | Setback | Dangerous | Deadly |
+
+  |---|---|---|---|
+
+  | Tier 1 (1–4) | 5 (1d10) | 11 (2d10) | 22 (4d10) |
+
+  | Tier 2 (5–10) | 11 (2d10) | 22 (4d10) | 55 (10d10) |
+
+  | Tier 3 (11–16) | 22 (4d10) | 55 (10d10) | 99 (18d10) |
+
+  | Tier 4 (17–20) | 55 (10d10) | 99 (18d10) | 132 (24d10) |
+properties:
+  category: Environmental Hazards

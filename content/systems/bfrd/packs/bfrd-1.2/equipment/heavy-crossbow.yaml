@@ -1,0 +1,27 @@
+id: heavy-crossbow
+type: equipment
+name: Heavy Crossbow
+description: '**Pinning Shot.** Make an attack roll with this weapon against a Large or smaller creature. On a hit, the target must succeed on a STR or DEX save (target’s choice) or its speed becomes 0 feet until the end of its next turn. A creature, including the target, can use its action to attempt to free the target with a STR (Athletics) check or a DEX (Acrobatics) check (the creature’s choice) versus the attacker’s weapon option DC. On a success, the target is freed and can move as normal. A target must make only one check to free itself, using the highest DC of characters performing this weapon option, regardless of the number of arrows or bolts holding it in place.'
+tags:
+- weapons
+- martial weapons
+- ranged weapons
+- martial ranged weapons
+properties:
+  category: Martial Ranged Weapons
+  cost: 50 gp
+  weight: 18
+  damage: 1d10 piercing
+  properties:
+  - Ammunition (range 100/400 ft.)
+  - Heavy
+  - Loading
+  - Two-handed
+  weaponOptions:
+  - Pinning Shot
+  use:
+    attack: ranged
+    abilities:
+    - dex
+    damage: 1d10
+    damageType: Piercing

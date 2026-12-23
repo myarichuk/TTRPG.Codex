@@ -1,0 +1,14 @@
+id: holy-water
+type: equipment
+name: Holy Water
+description: >-
+  As an action, you can splash the contents of this flask onto a creature within 5 feet of you or throw the flask up to 20 feet, shattering it on impact. In either case, make a ranged attack against a target creature, treating the holy water as an improvised weapon. If the target is a Fiend or Undead, it takes 2d6 radiant damage—otherwise, the water has no effect.
+
+
+  A creature that can cast at least one 1st-circle Divine spells can create holy water by performing a special ritual. The ritual takes 1 hour to perform, uses 25 gp worth of powdered silver, and requires the caster to expend a 1st-circle spell slot.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 25 gp (flask)
+  weight: 1

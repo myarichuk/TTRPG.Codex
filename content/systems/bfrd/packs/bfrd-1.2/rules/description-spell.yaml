@@ -1,0 +1,46 @@
+id: description-spell
+type: rule
+name: Description (Spell)
+description: >-
+  **Target**
+
+
+  A typical spell requires you to pick one or more targets to be affected by the spell’s magic. A spell tells you whether the spell targets creatures, objects, or a point of origin for an area of effect.
+
+
+  Unless a spell has a perceptible effect, a creature might not know it was targeted by a spell at all. An effect like crackling lightning is obvious, but a more subtle effect, such as an attempt to read a creature’s thoughts, typically goes unnoticed unless a spell says otherwise.
+
+
+  **A Clear Path to the Target**
+
+
+  To target something, you must have a clear path to it, so it can’t be behind total cover.
+
+
+  If you place an area of effect at a point that you can’t see and an obstruction, such as a wall, is between you and the point, the point of origin appears on the side of that obstruction nearest to you.
+
+
+  **Targeting Yourself**
+
+
+  If a spell targets a creature of your choice, you can choose yourself unless the spell says otherwise. For example, some spells specify that the target must be hostile to you or specifically a creature other than you. If you are in the area of effect of a spell you cast, you can target yourself.
+
+
+  **Spell Saves**
+
+
+  Many spells specify that a target can make a save to avoid some or all of a spell’s effects. The spell specifies the ability the target uses for the save, such as DEX or WIS, and what happens on a success or failure.
+
+
+  The DC to resist a spell equals 8 + your spellcasting ability modifier + your PB + any special modifiers. Your spellcasting class typically dictates which spellcasting ability modifier you use.
+
+
+  **Spell Attack Rolls**
+
+
+  Some spells require the caster to make an attack roll to determine whether the spell effect hits the intended target. Your attack bonus for a spell attack equals your spellcasting ability modifier + your PB. Your spellcasting class typically dictates which spellcasting ability modifier you use.
+
+
+  Most spells that require attack rolls involve ranged attacks. Remember that you have disadvantage on a ranged attack roll if you are within 5 feet of a hostile creature that can see you and isn’t incapacitated.
+properties:
+  category: Elements of a Spell

@@ -1,0 +1,15 @@
+id: armor-of-shadows
+type: class-option
+name: Armor of Shadows
+description: >-
+  *Prerequisite: None*
+
+
+  While you aren’t wearing armor or wielding a shield, your AC becomes 13 + your CHA modifier. This effect is suppressed while you are unconscious or in an area affected by an *antimagic field* spell.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  modifiers:
+  - target: armorClass
+    amount: 13 + mod(cha)
+    type: base

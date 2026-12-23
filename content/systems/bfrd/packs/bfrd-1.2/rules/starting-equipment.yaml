@@ -1,0 +1,19 @@
+id: starting-equipment
+type: rule
+name: Starting Equipment
+description: >-
+  There are two methods for determining what equipment your character starts with.
+
+
+  **Method 1: Take Class & Background**
+
+
+  The simple way to get starting equipment is to take all the starting equipment listed in your base class description combined with the additional equipment listed in your background. Write the equipment from those two sources on your character sheet, and you’re ready to play!
+
+
+  **Method 2: Determine Starting Wealth &**
+
+
+  The more involved method for determining starting equipment is to calculate your starting gold pieces (gp) by rolling 5d4 x 10 gp, and then purchase equipment using the equipment charts. Spend as much of your starting money as you want, then note any unspent gp on your character sheet along with your new equipment.
+properties:
+  category: Character Creation

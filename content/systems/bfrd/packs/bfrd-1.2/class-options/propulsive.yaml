@@ -1,0 +1,20 @@
+id: propulsive
+type: class-option
+name: Propulsive
+description: >-
+  *Item Requirement: Armor (not Shields) or Small or Smaller Object that Can Be Worn*
+
+
+  You imbue an item with the ability to increase the wearer’s speed. While wearing the augmented item, your base movement speed is increased by 5 feet.
+
+
+  In addition, while you wear the item, you can use an action to move vertically up to 10 feet and remain suspended there for up to 1 minute. You can repeat this action on subsequent turns, rising up to an additional 10 feet each time you do so.
+
+
+  While suspended, you can move only by pushing or pulling against a fixed item or surface within reach (such as a wall or ceiling), which allows you to move as if you were climbing. When this effect ends or you choose to end it (no action required), you float gently to the ground if you are still aloft, and you can’t activate this Augment effect again until you finish a long rest.
+
+
+  **At Higher Levels.** Once you reach 9th level in the mechanist class, the movement speed bonus increases to 10 feet. At 15th level, it becomes 20 feet.
+properties:
+  class: mechanist
+  kind: Augment Effect

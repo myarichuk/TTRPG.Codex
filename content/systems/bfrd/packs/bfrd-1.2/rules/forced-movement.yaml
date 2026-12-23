@@ -1,0 +1,22 @@
+id: forced-movement
+type: rule
+name: Forced Movement
+description: >-
+  Some effects or consequences move you against your will. Forced movement never provokes opportunity attacks from hostile creatures.
+
+
+  **Falling**
+
+
+  Falling is a common adventuring hazard. At the end of a fall, a creature lands prone and takes 1d6 bludgeoning damage for every 10 feet it fell (to a maximum of 20d6) unless it has a feature or trait that allows it to avoid taking damage from the fall. In most cases, falling happens so quickly that a creature takes the damage immediately.
+
+
+  If a flying creature is knocked prone, has its flying speed reduced to 0, or otherwise loses the ability to move, it immediately falls to the ground, unless it has the ability to hover or is held aloft by other means.
+
+
+  **Pulling and Pushing**
+
+
+  Some effects such as a roper’s Reel bonus action or an ogre using a shove attack can pull or push you away from the source. A creature that has grappled you might also drag you with it during its move.
+properties:
+  category: Adventuring

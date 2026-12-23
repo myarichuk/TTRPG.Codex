@@ -1,0 +1,6 @@
+id: traits-stat-block
+type: rule
+name: Traits (Stat Block)
+description: Traits are a creature’s special characteristics that are likely to be relevant in combat. These are often passive features the creature has, such as the ability to breathe underwater or increased Stealth in particular types of terrain. In a stat block, traits appear after a creature’s ability modifiers but before any actions. **Is It Magical or Not?** Creatures have a variety of magical and nonmagical traits and other features. If a trait or feature is described as working like a spell, then it is considered magical and doesn't function inside an area where magic doesn't function, such as the area of the *antimagic field* spell. If a trait or feature doesn't name a spell or if that trait or feature’s text states it isn't magical, then it can function normally regardless of if magic functions in an area. For example, the storm giant's Influence Weather trait and the lich's Levitate bonus action are both described as working like specific spells and are therefore magical.
+properties:
+  category: Elements of a Stat Block

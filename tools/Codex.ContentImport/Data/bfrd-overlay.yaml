@@ -3,6 +3,80 @@
 # they hold goes into that row. A key that matches nothing in the document stops the import.
 
 class:
+  barbarian:
+    casterType: none
+    talentLists: [martial]
+    multiclassPrerequisites: [STR 13+]
+    multiclassProficiencies: Shields, simple weapons, martial weapons
+    unarmoredDefense: 13 + mod(con)
+    unarmoredDefenseShield: true
+    rows:
+      Rage:
+        # "Unlimited" at 20th level: nothing left to count.
+        uses: { key: rage, max: "classLevel >= 20 ? 0 : classLevel >= 17 ? 6 : classLevel >= 12 ? 5 : classLevel >= 6 ? 4 : classLevel >= 3 ? 3 : 2", recoversOn: [Long Rest] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+  bard:
+    casterType: full
+    spellcastingAbility: CHA
+    spellSource: Arcane
+    otherSpellSources: [Divine, Primordial, Wyrd]
+    otherRitualSources: [Divine, Primordial, Wyrd]
+    talentLists: [technical]
+    multiclassPrerequisites: [CHA 13+]
+    multiclassProficiencies: Light armor, one tool of your choice
+    rows:
+      Bardic Inspiration (d6):
+        uses: { key: bardic-inspiration, max: "max(0, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
+      "Bardic Performance: Celebrate Life":
+        uses: { key: bardic-performance, label: Bardic Performance, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Expertise (2):
+        adds: [{ to: skills, choice: expertise-2, choose: 2, minRank: proficient, rank: expert }]
+      Expertise (4):
+        adds: [{ to: skills, choice: expertise-6, choose: 2, minRank: proficient, rank: expert }]
+      Epic Boon:
+        uses: { key: curtain-call, label: Curtain Call, max: 1, recoversOn: [Long Rest] }
+  cleric:
+    casterType: full
+    spellcastingAbility: WIS
+    spellSource: Divine
+    talentLists: [magic]
+    multiclassPrerequisites: [WIS 13+]
+    multiclassProficiencies: Light armor, medium armor, shields
+    rows:
+      Manifestation of Faith:
+        options:
+          Manifest Miracles:
+            adds: [{ to: grantedSpells, choice: miracle-cantrip, choose: 1, where: [{ property: level, equals: 0 }] }]
+      "Channel Divinity: Turn the Profane (1/Rest)":
+        uses: { key: cleric-channel-divinity, label: Channel Divinity, max: "classLevel >= 18 ? 4 : classLevel >= 13 ? 3 : classLevel >= 6 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+      Divine Intervention:
+        uses: { key: divine-intervention, max: 1, recoversOn: [Long Rest] }
+      Heroic Boon:
+        options:
+          Gift of Consecration:
+            adds: [{ to: immunities, entries: [poison] }]
+          Gift of Wrath:
+            choose: { id: wrath, count: 1 }
+            options:
+              - { name: Radiant, description: You are resistant to radiant damage., adds: [{ to: resistances, entries: [radiant] }] }
+              - { name: Necrotic, description: You are resistant to necrotic damage., adds: [{ to: resistances, entries: [necrotic] }] }
+  druid:
+    casterType: full
+    spellcastingAbility: WIS
+    spellSource: Primordial
+    talentLists: [magic]
+    multiclassPrerequisites: [WIS 13+]
+    multiclassProficiencies: Light armor, medium armor, shields
+    rows:
+      Nature’s Gift:
+        uses: { key: natures-gift, max: proficiencyBonus, recoversOn: [Long Rest] }
+      "Wild Shape: Beast Form":
+        uses: { key: wild-shape, label: Wild Shape, max: "classLevel >= 18 ? 4 : classLevel >= 13 ? 3 : classLevel >= 6 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+      Heroic Boon:
+        options:
+          Rite of the Shaper:
+            uses: { key: rite-of-the-shaper, max: 1, recoversOn: [Long Rest] }
   fighter:
     casterType: none
     talentLists: [martial]
@@ -17,6 +91,193 @@ class:
         modifiers: [{ target: attacks, amount: 3, type: base }]
       Multiattack (4/Attack Action):
         modifiers: [{ target: attacks, amount: 4, type: base }]
+  mechanist:
+    casterType: none
+    talentLists: [martial, technical]
+    multiclassPrerequisites: [INT 13+]
+    multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons
+    rows:
+      Shard of Creation:
+        uses: { key: shard-of-creation, max: "max(1, mod(int))", recoversOn: [Long Rest] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Rapid Augment:
+        uses: { key: rapid-augment, max: "max(0, mod(int))", recoversOn: [Long Rest] }
+      Heroic Boon:
+        options:
+          Curse of Unmaking:
+            uses: { key: curse-of-unmaking, max: 1, recoversOn: [Long Rest] }
+          Mend the Broken:
+            uses: { key: mend-the-broken, max: 1, recoversOn: [Long Rest] }
+  monk:
+    casterType: none
+    talentLists: [martial]
+    multiclassPrerequisites: ["DEX 13+, WIS 13+"]
+    multiclassProficiencies: Simple weapons, shortswords
+    unarmoredDefense: 10 + mod(dex) + mod(wis)
+    unarmoredDefenseShield: false
+    rows:
+      Techniques:
+        uses: { key: technique-points, label: Technique Points, max: "classLevel >= 9 ? classLevel : classLevel == 3 ? 5 : classLevel + 1", recoversOn: [Short Rest, Long Rest] }
+        spends: { key: technique-points, amount: 1 }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Stunning Strike:
+        spends: { key: technique-points, amount: 1 }
+      Heroic Boon:
+        options:
+          Purity of Body:
+            uses: { key: purity-of-body, max: 1, recoversOn: [Long Rest] }
+            adds: [{ to: immunities, entries: [poison] }]
+      Astral Teachings:
+        spends: { key: technique-points, amount: 2 }
+      Diamond Soul:
+        adds: [{ to: saves, entries: [str, dex, con, int, wis, cha] }]
+        spends: { key: technique-points, amount: 1 }
+      Empty Body:
+        spends: { key: technique-points, amount: 4 }
+  paladin:
+    casterType: half
+    spellcastingAbility: CHA
+    spellSource: Divine
+    talentLists: [martial]
+    multiclassPrerequisites: ["STR 13+, CHA 13+"]
+    multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons
+    rows:
+      Divine Sense:
+        uses: { key: divine-sense, max: proficiencyBonus + 1, recoversOn: [Long Rest] }
+      Lay on Hands:
+        uses: { key: lay-on-hands, max: 5 * classLevel, recoversOn: [Long Rest] }
+        spends: { key: lay-on-hands, amount: ask }
+      Paladin Subclass:
+        uses: { key: paladin-channel-divinity, label: Channel Divinity, max: "classLevel >= 18 ? 3 : classLevel >= 13 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Cleansing Touch:
+        uses: { key: cleansing-touch, max: "max(1, mod(cha))", recoversOn: [Long Rest] }
+      Epic Boon:
+        uses: { key: aura-of-salvation, label: Aura of Salvation, max: 1, recoversOn: [Long Rest] }
+  ranger:
+    casterType: half
+    spellcastingAbility: WIS
+    spellSource: Primordial
+    talentLists: [martial, technical]
+    multiclassPrerequisites: ["STR 13+, WIS 13+", "DEX 13+, WIS 13+"]
+    multiclassProficiencies: Light armor, medium armor, shields, simple weapons, martial weapons
+    rows:
+      Mystic Mark:
+        uses: { key: mystic-mark, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Stalker’s Step:
+        uses: { key: stalkers-step, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Heroic Boon:
+        options:
+          Path of the Sage:
+            adds: [{ to: grantedSpells, choice: sage-cantrips, choose: 2, where: [{ property: level, equals: 0 }, { property: sources, contains: Primordial }] }]
+  rogue:
+    casterType: none
+    talentLists: [technical]
+    multiclassPrerequisites: [DEX 13+]
+    multiclassProficiencies: Light armor, one tool of your choice
+    rows:
+      Expertise (2):
+        adds: [{ to: skills, choice: expertise-1, choose: 2, minRank: proficient, rank: expert }]
+      Expertise (4):
+        adds: [{ to: skills, choice: expertise-6, choose: 2, minRank: proficient, rank: expert }]
+      Heroic Boon:
+        options:
+          Jack of All Trades:
+            adds: [{ to: grantedTalents, choice: boon-talent, choose: 1, where: [{ property: category, in: [magic, martial, technical] }] }]
+      Epic Boon:
+        uses: { key: stroke-of-luck, label: Stroke of Luck, max: 1, recoversOn: [Short Rest, Long Rest] }
+  sorcerer:
+    casterType: full
+    spellcastingAbility: CHA
+    spellSource: Arcane
+    talentLists: [magic]
+    multiclassPrerequisites: [CHA 13+]
+    multiclassProficiencies: None
+    rows:
+      Font of Magic:
+        uses: { key: sorcery-points, label: Sorcery Points, max: classLevel + 1, recoversOn: [Long Rest] }
+        spends: { key: sorcery-points, amount: ask }
+      Heroic Boon:
+        options:
+          Arcane Instruction:
+            spends: { key: sorcery-points, amount: 1 }
+          Innate Spell:
+            adds: [{ to: grantedSpells, choice: innate-spell, choose: 1, where: [{ property: level, in: [1, 2] }, { property: sources, contains: Arcane, or: { property: sources, contains: Primordial, or: { property: sources, contains: Wyrd } } }] }]
+      Devour Spell:
+        uses: { key: devour-spell, max: 1, recoversOn: [Long Rest] }
+      Epic Boon:
+        uses: { key: arcane-conjunction, label: Arcane Conjunction, max: 1, recoversOn: [Short Rest, Long Rest] }
+  # The document's multiclassing tables have no rows for the theurge, the vanguard and the witch.
+  theurge:
+    casterType: full
+    spellcastingAbility: INT
+    spellSource: [Arcane, Divine]
+    talentLists: [magic]
+    rows:
+      Spell Nexus:
+        uses: { key: spell-nexus, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Spellcraft (d6):
+        uses: { key: spellcraft, max: "max(1, mod(int))", recoversOn: [Short Rest, Long Rest] }
+      Spell Synthesis:
+        uses: { key: spell-synthesis, max: "classLevel >= 18 ? 3 : classLevel >= 13 ? 2 : 1", recoversOn: [Short Rest, Long Rest] }
+  vanguard:
+    casterType: none
+    talentLists: [martial]
+    rows:
+      Born Leader:
+        options:
+          Authority:
+            adds: [{ to: skills, entries: [intimidation], raise: 1 }]
+          Community:
+            adds: [{ to: skills, entries: [persuasion], raise: 1 }]
+      War Banner:
+        uses: { key: war-banner, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Stratagems:
+        uses: { key: stratagems, max: "max(0, mod(cha))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
+      Multiattack (2/Attack Action):
+        modifiers: [{ target: attacks, amount: 2, type: base }]
+      Epic Boon:
+        options:
+          Strategist’s Art:
+            uses: { key: strategists-art, max: 1, recoversOn: [Long Rest] }
+  warlock:
+    casterType: half
+    spellcastingAbility: CHA
+    spellSource: Wyrd
+    talentLists: [magic]
+    multiclassPrerequisites: [CHA 13+]
+    multiclassProficiencies: Light armor, simple weapons
+    rows:
+      Pact Boon:
+        options:
+          Pact of the Chain:
+            adds: [{ to: grantedSpells, entries: [find-familiar] }]
+          Pact of the Tome:
+            adds: [{ to: grantedSpells, choice: tome-cantrips, choose: 3, where: [{ property: level, equals: 0 }] }]
+      Warlock Subclass:
+        uses: { key: pact-magic, label: Pact Magic, max: "classLevel >= 17 ? 4 : classLevel >= 13 ? 3 : 2", recoversOn: [Short Rest, Long Rest] }
+      Patron’s Favor:
+        spends: { key: pact-magic, amount: 1 }
+      Epic Boon:
+        uses: { key: eldritch-master, label: Eldritch Master, max: 1, recoversOn: [Long Rest] }
+  witch:
+    casterType: full
+    spellcastingAbility: WIS
+    spellSource: Wyrd
+    otherRitualSources: [Arcane, Divine, Primordial]
+    talentLists: [magic]
+    rows:
+      Hex (d6):
+        uses: { key: hex, max: "max(0, mod(wis))", recovers: [{ on: Long Rest }, { on: Short Rest, when: "classLevel >= 5" }] }
+      Epic Boon:
+        options:
+          Spirit Avenger:
+            uses: { key: spirit-avenger, max: 1, recoversOn: [Long Rest] }
   wizard:
     casterType: full
     spellcastingAbility: INT
@@ -29,6 +290,139 @@ class:
         uses: { key: magic-sense, max: proficiencyBonus + 1, recoversOn: [Long Rest] }
 
 subclass:
+  berserker:
+    rows:
+      Ruthless Bearing:
+        adds: [{ to: skills, entries: [intimidation], raise: 1 }]
+  conduit:
+    rows:
+      Metabolize:
+        uses: { key: metabolize, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Nullify:
+        uses: { key: nullify, max: 1, recoversOn: [Long Rest] }
+  devotion:
+    rows:
+      Holy Nimbus:
+        uses: { key: holy-nimbus, max: 1, recoversOn: [Long Rest] }
+  draconic:
+    rows:
+      Draconic Resilience:
+        # 1 when it is gained at 3rd level, and 1 more at each level after that.
+        modifiers:
+          - { target: HP_Max, amount: classLevel - 2 }
+          - { target: armorClass, amount: "13 + mod(dex)", type: base }
+      # The rows of the document's table "Dragon Ancestor Damage Type and Spells".
+      Dragon Ancestor:
+        choose: { id: dragon-ancestor, count: 1 }
+        options:
+          - name: Black or Copper
+            description: Your damage type is acid.
+            adds:
+              - { to: grantedSpells, entries: [grease], level: 3 }
+              - { to: grantedSpells, entries: [acid-arrow], level: 5 }
+              - { to: grantedSpells, entries: [stinking-cloud], level: 7 }
+              - { to: grantedSpells, entries: [stone-shape], level: 9 }
+              - { to: grantedSpells, entries: [cloudkill], level: 11 }
+          - name: Blue or Bronze
+            description: Your damage type is lightning.
+            adds:
+              - { to: grantedSpells, entries: [thunderwave], level: 3 }
+              - { to: grantedSpells, entries: [invisibility], level: 5 }
+              - { to: grantedSpells, entries: [lightning-bolt], level: 7 }
+              - { to: grantedSpells, entries: [greater-invisibility], level: 9 }
+              - { to: grantedSpells, entries: [conjure-elemental], level: 11 }
+          - name: Brass, Gold, or Red
+            description: Your damage type is fire.
+            adds:
+              - { to: grantedSpells, entries: [burning-hands], level: 3 }
+              - { to: grantedSpells, entries: [heat-metal], level: 5 }
+              - { to: grantedSpells, entries: [fireball], level: 7 }
+              - { to: grantedSpells, entries: [wall-of-fire], level: 9 }
+              - { to: grantedSpells, entries: [flame-strike], level: 11 }
+          - name: Green
+            description: Your damage type is poison.
+            adds:
+              - { to: grantedSpells, entries: [entangle], level: 3 }
+              - { to: grantedSpells, entries: [barkskin], level: 5 }
+              - { to: grantedSpells, entries: [stinking-cloud], level: 7 }
+              - { to: grantedSpells, entries: [blight], level: 9 }
+              - { to: grantedSpells, entries: [contagion], level: 11 }
+          - name: Silver or White
+            description: Your damage type is cold.
+            adds:
+              - { to: grantedSpells, entries: [fog-cloud], level: 3 }
+              - { to: grantedSpells, entries: [hold], level: 5 }
+              - { to: grantedSpells, entries: [sleet-storm], level: 7 }
+              - { to: grantedSpells, entries: [ice-storm], level: 9 }
+              - { to: grantedSpells, entries: [cone-of-cold], level: 11 }
+      Elemental Affinity:
+        spends: { key: sorcery-points, amount: 1 }
+      Draconian Vengeance:
+        uses: { key: draconian-vengeance, max: 1, recoversOn: [Long Rest] }
+  fiend:
+    rows:
+      Dark One’s Own Luck:
+        uses: { key: dark-ones-own-luck, max: 1, recoversOn: [Short Rest, Long Rest] }
+      Fiendish Resilience:
+        choose: { id: fiendish-resilience, count: 1, changesOn: [Short Rest, Long Rest] }
+        options:
+          - { name: Acid, description: You are resistant to acid damage., adds: [{ to: resistances, entries: [acid] }] }
+          - { name: Bludgeoning, description: You are resistant to bludgeoning damage., adds: [{ to: resistances, entries: [bludgeoning] }] }
+          - { name: Cold, description: You are resistant to cold damage., adds: [{ to: resistances, entries: [cold] }] }
+          - { name: Fire, description: You are resistant to fire damage., adds: [{ to: resistances, entries: [fire] }] }
+          - { name: Force, description: You are resistant to force damage., adds: [{ to: resistances, entries: [force] }] }
+          - { name: Lightning, description: You are resistant to lightning damage., adds: [{ to: resistances, entries: [lightning] }] }
+          - { name: Necrotic, description: You are resistant to necrotic damage., adds: [{ to: resistances, entries: [necrotic] }] }
+          - { name: Piercing, description: You are resistant to piercing damage., adds: [{ to: resistances, entries: [piercing] }] }
+          - { name: Poison, description: You are resistant to poison damage., adds: [{ to: resistances, entries: [poison] }] }
+          - { name: Psychic, description: You are resistant to psychic damage., adds: [{ to: resistances, entries: [psychic] }] }
+          - { name: Radiant, description: You are resistant to radiant damage., adds: [{ to: resistances, entries: [radiant] }] }
+          - { name: Slashing, description: You are resistant to slashing damage., adds: [{ to: resistances, entries: [slashing] }] }
+          - { name: Thunder, description: You are resistant to thunder damage., adds: [{ to: resistances, entries: [thunder] }] }
+      Hurl Through Hell:
+        uses: { key: hurl-through-hell, max: 1, recoversOn: [Long Rest] }
+  hunter:
+    rows:
+      Killer Instinct:
+        uses: { key: killer-instinct, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Predator’s Shield:
+        uses: { key: predators-shield, max: 1, recoversOn: [Long Rest] }
+  lore:
+    talentLists: [magic, technical]
+    rows:
+      Swift Ritual:
+        uses: { key: swift-ritual, max: 1, recoversOn: [Long Rest] }
+      Peerless Skill:
+        spends: { key: bardic-inspiration, amount: 1 }
+  metallurgist:
+    rows:
+      "Augment: Absorbing":
+        uses: { key: absorbing, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Full Metal:
+        uses: { key: full-metal, max: 1, recoversOn: [Long Rest] }
+  open-hand:
+    rows:
+      Focus Intent:
+        uses: { key: focus-intent, max: "max(0, mod(wis))", recoversOn: [Long Rest] }
+      Tranquil Soul:
+        spends: { key: technique-points, amount: 3 }
+      Quivering Palm:
+        spends: { key: technique-points, amount: 4 }
+  shifter:
+    rows:
+      Elemental Infusion:
+        spends: { key: wild-shape, amount: 2 }
+  twilight-soul:
+    rows:
+      Ephemeral Shroud:
+        uses: { key: ephemeral-shroud, max: proficiencyBonus, recoversOn: [Long Rest] }
+      Soul Sanctum:
+        uses: { key: soul-sanctum, max: 1, recoversOn: [Long Rest] }
+  war-domain:
+    talentLists: [magic, martial]
+    rows:
+      Disciple of War:
+        uses: { key: disciple-of-war, max: proficiencyBonus, recoversOn: [Short Rest, Long Rest] }
   weapon-master:
     rows:
       Stunts:
@@ -40,6 +434,88 @@ subclass:
         uses: { key: spell-ward, max: proficiencyBonus, recoversOn: [Long Rest] }
       Tactical Caster:
         uses: { key: tactical-caster, max: proficiencyBonus, recoversOn: [Long Rest] }
+
+class-option:
+  armor-of-shadows:
+    modifiers: [{ target: armorClass, amount: "13 + mod(cha)", type: base }]
+  ascendant-step:
+    adds: [{ to: grantedSpells, entries: [levitate], free: atWill }]
+  eldritch-sight:
+    adds: [{ to: grantedSpells, entries: [detect-magic], free: atWill }]
+  fiendish-vigor:
+    adds: [{ to: grantedSpells, entries: [false-life], free: atWill }]
+  mask-of-many-faces:
+    adds: [{ to: grantedSpells, entries: [disguise-self], free: atWill }]
+  misty-visions:
+    adds: [{ to: grantedSpells, entries: [silent-image], free: atWill }]
+  otherworldly-leap:
+    adds: [{ to: grantedSpells, entries: [longstrider], free: atWill }]
+  spirit-translator:
+    adds: [{ to: grantedSpells, entries: [comprehend-languages], free: atWill }]
+  thief-of-five-fates:
+    adds: [{ to: grantedSpells, entries: [bane], free: atWill }]
+  visions-of-distant-realms:
+    adds: [{ to: grantedSpells, entries: [arcane-eye], free: atWill }]
+  whispers-of-the-grave:
+    adds: [{ to: grantedSpells, entries: [speak-with-dead], free: atWill }]
+  bewitching-whispers:
+    adds: [{ to: grantedSpells, entries: [compulsion], free: { max: 1, recoversOn: [Long Rest] } }]
+  chains-of-carceri:
+    adds: [{ to: grantedSpells, entries: [greater-hold], free: { max: 1, recoversOn: [Long Rest] } }]
+  dreadful-word:
+    adds: [{ to: grantedSpells, entries: [confusion], free: { max: 1, recoversOn: [Long Rest] } }]
+  mire-the-mind:
+    adds: [{ to: grantedSpells, entries: [slow], free: { max: 1, recoversOn: [Long Rest] } }]
+  sculptor-of-flesh:
+    adds: [{ to: grantedSpells, entries: [polymorph], free: { max: 1, recoversOn: [Long Rest] } }]
+  sign-of-ill-omen:
+    adds: [{ to: grantedSpells, entries: [bestow-curse], free: { max: 1, recoversOn: [Long Rest] } }]
+  stolen-knowledge:
+    adds: [{ to: skills, choice: stolen-knowledge, choose: 2 }]
+  protean:
+    uses: { key: protean, max: proficiencyBonus, recoversOn: [Long Rest] }
+  brewers-cauldron:
+    modifiers: [{ target: HP_Max, amount: 2 * classLevel }]
+  nightflyer:
+    modifiers: [{ target: speed, amount: 10 }]
+    uses: { key: nights-journey, label: "Nightflyer: Night’s Journey", max: proficiencyBonus, recoversOn: [Long Rest] }
+  oracles-aid:
+    modifiers: [{ target: armorClass, amount: floor(proficiencyBonus / 2) }]
+  soul-candle:
+    uses: { key: soul-fire, label: "Soul Candle: Soul Fire", max: proficiencyBonus, recoversOn: [Long Rest] }
+  spirit-book:
+    adds: [{ to: grantedSpells, choice: spirit-book-cantrips, choose: 3, where: [{ property: level, equals: 0 }] }]
+  thundering-aegis:
+    adds: [{ to: skills, choice: secret-of-sound, choose: 1, from: [investigation, perception], raise: 1 }]
+    uses: { key: chime-of-deviation, label: "Thundering Aegis: Chime of Deviation", max: 1, recoversOn: [Short Rest, Long Rest] }
+  careful-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  distant-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  empowered-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  extended-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  flexible-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  subtle-spell:
+    spends: { key: sorcery-points, amount: 1 }
+  hunting-spell:
+    spends: { key: sorcery-points, amount: 2 }
+  lucky-spell:
+    spends: { key: sorcery-points, amount: 2 }
+  quickened-spell:
+    spends: { key: sorcery-points, amount: 2 }
+  retain-spell:
+    spends: { key: sorcery-points, amount: 2 }
+  shielding-spell:
+    spends: { key: sorcery-points, amount: 2 }
+  enlarged-spell:
+    spends: { key: sorcery-points, amount: 3 }
+  heightened-spell:
+    spends: { key: sorcery-points, amount: 3 }
+  twinned-spell:
+    spends: { key: sorcery-points, amount: ask }
 
 lineage:
   beastkin:
@@ -119,3 +595,70 @@ talent:
     adds: [{ to: skills, entries: [athletics], rank: expert }]
   combat-conditioning:
     modifiers: [{ target: HP_Max, amount: 2 * level }]
+magic-item:
+  # The two that always help. The others help only in a case, or change a weapon or armor that the sheet does not know.
+  cloak-of-protection: { armorClassBonus: 1 }
+  ring-of-protection: { armorClassBonus: 1 }
+hazard:
+  # The checks and the save a table rolls. Damage that no save changes stays in the text: the table would drop it when the save is made.
+  mummy-rot: { saveAttribute: Constitution, saveDc: 13 }
+  cackle-fever: { saveAttribute: Constitution, saveDc: 10 }
+  sewer-plague: { saveAttribute: Constitution, saveDc: 11 }
+  sight-rot: { saveAttribute: Constitution, saveDc: 15 }
+  extreme-cold: { saveAttribute: Constitution, saveDc: 10 }
+  extreme-heat: { saveAttribute: Constitution, saveDc: 10 }
+  freezing-waters: { saveAttribute: Constitution, saveDc: 10 }
+  gale-winds:
+    saveAttribute: Strength
+    saveDc: 11
+    conditions: [{ name: Prone }]
+  briar-growth:
+    saveAttribute: Dexterity
+    saveDc: 13
+    conditions: [{ name: Restrained, lasts: until freed }]
+    armorClass: 13
+    hitPoints: 20
+    immunities: [poison, psychic]
+  quicksand:
+    detect:
+      - { id: nature, name: Recognize the quicksand, check: Nature, dc: 13 }
+      - { id: survival, name: Recognize the quicksand, check: Survival, dc: 13 }
+    conditions: [{ name: Restrained, lasts: until freed }]
+  collapsing-roof:
+    detect: [{ id: trap, name: Notice the trap, check: Perception, dc: 10 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure], text: "Without thieves’ tools: disadvantage, with any edged weapon or edged tool." }]
+    saveAttribute: Dexterity
+    saveDc: 15
+    onSave: half
+    damage: [{ dice: 4d10, type: bludgeoning }]
+  falling-net:
+    detect: [{ id: trap, name: Notice the trap, check: Perception, dc: 10 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure], text: "Without thieves’ tools: disadvantage, with any edged weapon or edged tool." }]
+    saveAttribute: Strength
+    saveDc: 10
+    conditions: [{ name: Prone }]
+    area: 10 feet by 10 feet
+    armorClass: 10
+    hitPoints: 20
+    immunities: [poison, psychic]
+  gravity-well:
+    detect:
+      - { id: rune, name: Notice the rune, check: Perception, dc: 13 }
+      - { id: nature, name: Discern the trap’s nature, check: Arcana, dc: 15, after: rune }
+    disarm:
+      - { id: dispel, name: Dispel the rune, needs: Dispel magic (DC 13) }
+      - { id: damage, name: Damage the rune, needs: Damage to the rune }
+    saveAttribute: Dexterity
+    saveDc: 15
+    area: 30 feet around the rune
+  pit-trap:
+    detect:
+      - { id: cover, name: Notice the cover, check: Perception, dc: 15 }
+      - { id: pit, name: Recognize the cover of a pit, check: Investigation, dc: 15, after: cover }
+    disarm: [{ id: fill, name: Fill in the pit or shore up its cover, needs: 10 minutes of work and the appropriate materials }]
+  poison-needle:
+    detect: [{ id: trap, name: Recognize the trapped lock, check: Investigation, dc: 20 }]
+    disarm: [{ id: disarm, name: Disarm the trap, check: Dexterity, dc: 15, needs: Thieves’ tools, triggersOn: [failure] }]
+    saveAttribute: Constitution
+    saveDc: 15
+    conditions: [{ name: Poisoned, lasts: 1 hour }]

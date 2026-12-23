@@ -132,6 +132,231 @@ public class BfrdPackTests : IAsyncLifetime
         Assert.Contains("ray-of-frost", ((IEnumerable<object>)sheet["grantedSpells"]).Select(x => x.ToString()));
     }
 
+    // ---- Every class ----
+
+    /// <summary>A character of the class whose abilities allow any class. Its subclass comes at level 3.</summary>
+    private (Dictionary<string, object> Sheet, SheetEvaluation Evaluation) Of(string id, int level, Action<Dictionary<string, object>>? choices = null) => Build(level, s =>
+    {
+        (s["class"], s["lineage"], s["heritage"], s["attrMethod"]) = (id, "elf", "stone", "manual");
+        foreach (var ability in new[] { "str", "dex", "con", "int", "wis", "cha" }) s[$"base_{ability}"] = 16L;
+        if (level >= 3) s["subclass"] = _registry.GetEntries("bfrd", "subclass").First(e => id.Equals(e.Properties["class"])).Id;
+        choices?.Invoke(s);
+    });
+
+    [Fact]
+    public void EveryClassAndSubclass_BuildsWithoutAProblem_AndHasAFeatureAtEachOfItsLevels()
+    {
+        var classes = _registry.GetEntries("bfrd", "class").Select(e => e.Id).Order().ToList();
+        Assert.Equal(["barbarian", "bard", "cleric", "druid", "fighter", "mechanist", "monk", "paladin", "ranger", "rogue", "sorcerer", "theurge", "vanguard", "warlock", "witch", "wizard"], classes);
+        Assert.Equal(17, _registry.GetEntries("bfrd", "subclass").Count());
+
+        foreach (var (id, level) in classes.SelectMany(c => new[] { 1, 8, 20 }.Select(l => (c, l))))
+        {
+            var (_, evaluation) = Of(id, level);
+            // The choices it still has to make are said too, and are not what is asked here.
+            Assert.Equal("", string.Join("; ", evaluation.Violations.Concat(evaluation.Warnings).Where(v => !v.FieldKey.StartsWith("choice__", StringComparison.Ordinal)).Select(v => $"{id} {level}, {v.FieldKey}: {v.Message}")));
+        }
+
+        foreach (var entry in _registry.GetEntries("bfrd", "class").Concat(_registry.GetEntries("bfrd", "subclass")))
+        {
+            var levels = Rows(entry.Properties["features"]).Select(f => Convert.ToInt32(f["level"])).ToHashSet();
+            Assert.Superset(entry.Type == "class" ? new HashSet<int> { 1, 2, 3, 4, 5, 9, 10, 13, 17, 18, 20 } : [3, 7, 11, 15], levels);
+            Assert.All(Rows(entry.Properties["features"]), f => Assert.NotEqual("", f["description"]));
+        }
+    }
+
+    [Fact]
+    public void ASpellThatAFeatureGives_IsInTheDocument()
+    {
+        var spells = _registry.GetEntries("bfrd", "spell").Select(e => e.Id).ToHashSet();
+        foreach (var entry in new[] { "class", "subclass", "class-option", "lineage", "heritage", "talent" }.SelectMany(t => _registry.GetEntries("bfrd", t)))
+        {
+            foreach (var row in Rows(entry.Properties.GetValueOrDefault("features") ?? entry.Properties.GetValueOrDefault("traits")).Append(entry.Properties))
+            {
+                foreach (var add in Rows(row.GetValueOrDefault("options")).Append(row).SelectMany(r => Rows(r.GetValueOrDefault("adds"))).Where(a => "grantedSpells".Equals(a.GetValueOrDefault("to")) && a.ContainsKey("entries")))
+                {
+                    Assert.All((IEnumerable<object>)add["entries"], id => Assert.True(spells.Contains((string)id), $"{entry.Id}: {id}"));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void ASubclassesSpells_ComeWithTheLevelsOfTheClass()
+    {
+        List<string> Granted(int level) => ((IEnumerable<object>)Of("cleric", level, s => s["subclass"] = "life-domain").Sheet["grantedSpells"]).Select(x => x.ToString()!).ToList();
+        Assert.Equal(["bless", "cure-wounds", "gentle-repose", "restoration"], Granted(3).Order());
+        Assert.Contains("revivify", Granted(5));
+        Assert.DoesNotContain("death-ward", Granted(5));
+
+        // One of the draconic spells of each level is that of the dragon.
+        var (sheet, evaluation) = Of("sorcerer", 5, s => s["choice__draconic__dragon-ancestor"] = Of("Brass, Gold, or Red"));
+        Assert.Equal(["burning-hands", "elemental-blade", "fear", "heat-metal"], ((IEnumerable<object>)sheet["grantedSpells"]).Select(x => x.ToString()).Order());
+        Assert.Equal(6, Uses(evaluation, "sorcery-points"));
+        Assert.Equal(16, YamlValues.GetInt(sheet, "armorClass")); // 13 and Dexterity 3, without armor
+    }
+
+    [Fact]
+    public void ClassOptions_AreCounted_AndNeedTheirLevel()
+    {
+        Assert.Equal(new Dictionary<string, int> { ["Augment Effect"] = 13, ["Eldritch Invocation"] = 31, ["Metamagic"] = 14, ["Stratagem"] = 14, ["Witch Implement"] = 7 },
+            _registry.GetEntries("bfrd", "class-option").GroupBy(e => (string)e.Properties["kind"]).ToDictionary(g => g.Key, g => g.Count()));
+
+        var (_, evaluation) = Of("warlock", 5, s => s["classOptions"] = Of("eldritch-sight", "mire-the-mind", "armor-of-shadows"));
+        Assert.Empty(evaluation.Violations);
+        Assert.Contains(evaluation.FreeCastings, f => f is { SpellId: "detect-magic", Counter: null }); // as often as you wish
+        Assert.Contains(evaluation.FreeCastings, f => f is { SpellId: "slow", Counter.Max: 1 });
+
+        Assert.Contains(Of("warlock", 5, s => s["classOptions"] = Of("lifedrinker")).Evaluation.Violations, v => v.FieldKey == "classOptions"); // 11th level
+        Assert.Contains(Of("warlock", 5, s => s["classOptions"] = Of("careful-spell")).Evaluation.Violations, v => v.FieldKey == "classOptions"); // a sorcerer's
+        Assert.Contains(Of("sorcerer", 2, s => s["classOptions"] = Of("careful-spell", "distant-spell", "subtle-spell")).Evaluation.Violations, v => v.FieldKey == "classOptions"); // two at this level
+        Assert.Equal(new Dictionary<int, int?> { [1] = 0, [2] = 2, [6] = 3, [13] = 4 }, new[] { 1, 2, 6, 13 }.ToDictionary(l => l, l => Of("witch", l).Evaluation.ListLimits["classOptions"]));
+    }
+
+    [Fact]
+    public void WhereAClassesMagicComesFrom()
+    {
+        // A theurge has two sources, and a bard may take some spells and any ritual from the others.
+        Assert.Empty(Of("theurge", 1, s => (s["cantrips"], s["spells"]) = (Of("fire-bolt", "sacred-flame"), Of("magic-missile", "bless"))).Evaluation.Violations);
+        Assert.Contains(Of("theurge", 1, s => s["cantrips"] = Of("eldritch-blast", "druidcraft")).Evaluation.Violations, v => v.FieldKey == "cantrips");
+        Assert.Empty(Of("bard", 1, s => s["spells"] = Of("magic-missile", "bless")).Evaluation.Violations);
+        Assert.Contains(Of("sorcerer", 1, s => s["spells"] = Of("bless")).Evaluation.Violations, v => v.FieldKey == "spells");
+    }
+
+    [Theory]
+    [InlineData("barbarian", 1, "rage", 2)]
+    [InlineData("barbarian", 12, "rage", 5)]
+    [InlineData("bard", 1, "bardic-inspiration", 3)]
+    [InlineData("cleric", 13, "cleric-channel-divinity", 3)]
+    [InlineData("druid", 6, "wild-shape", 2)]
+    [InlineData("monk", 2, "technique-points", 3)]
+    [InlineData("monk", 3, "technique-points", 5)]
+    [InlineData("monk", 8, "technique-points", 9)]
+    [InlineData("monk", 9, "technique-points", 9)]
+    [InlineData("paladin", 5, "lay-on-hands", 25)]
+    [InlineData("paladin", 18, "paladin-channel-divinity", 3)]
+    [InlineData("theurge", 13, "spell-synthesis", 2)]
+    [InlineData("vanguard", 5, "war-banner", 3)]
+    [InlineData("warlock", 3, "pact-magic", 2)]
+    [InlineData("warlock", 17, "pact-magic", 4)]
+    public void AFeatureHasTheUsesOfItsTable(string id, int level, string key, int uses) => Assert.Equal(uses, Uses(Of(id, level).Evaluation, key));
+
+    [Fact]
+    public void UnarmoredDefense_AndTheProficienciesOfAFeature_Count()
+    {
+        Assert.Equal(16, YamlValues.GetInt(Of("barbarian", 1).Sheet, "armorClass")); // 13 and Constitution; Dexterity doesn't count
+        Assert.Equal(16, YamlValues.GetInt(Of("monk", 1).Sheet, "armorClass"));
+
+        // "If you are already proficient, double your PB instead."
+        SkillScore Intimidation(params string[] picked) => Of("barbarian", 3, s => s["choice__barbarian__class-skills"] = Of(picked)).Evaluation.Skills.Single(s => s.Key == "intimidation");
+        Assert.True(Intimidation("athletics", "nature") is { Proficient: true, Expert: false });
+        Assert.True(Intimidation("intimidation", "nature").Expert);
+        Assert.DoesNotContain(Of("barbarian", 20).Evaluation.Counters, c => c.Feature.Uses!.Key == "rage"); // unlimited
+    }
+
+    private static IEnumerable<IReadOnlyDictionary<string, object>> Rows(object? rows) => ((rows as IEnumerable<object>) ?? []).OfType<IReadOnlyDictionary<string, object>>();
+
+    // ---- Equipment ----
+
+    [Fact]
+    public void Equipment_CountsMatchTheTables()
+    {
+        var things = _registry.GetEntries("bfrd", "equipment").ToList();
+        Assert.Equal(37 + 5, things.Count(e => e.Tags.Contains("weapons")));
+        Assert.Equal(5, things.Count(e => e.Tags.Contains("firearms")));
+        Assert.Equal(14, things.Count(e => e.Tags.Contains("armor")));
+        Assert.Equal(7, things.Count(e => e.Tags.Contains("equipment packs")));
+        Assert.Equal(201, things.Count);
+        Assert.All(things, e => Assert.NotEqual("", e.Properties["cost"]));
+
+        // What these say was cut in the wrong place once: by a table beside it, a bullet without an indent, and a page.
+        Assert.EndsWith("sealing wax, and soap.", Entry("equipment", "diplomats-pack").Description);
+        Assert.Contains("spills out of the cauldron in a 10-foot-radius", Entry("equipment", "hanging-cauldron").Description);
+        Assert.Contains("\n\n**Hurl.**", Entry("equipment", "trebuchet").Description);
+        Assert.Contains("**Capacity:** 1 cubic foot, or 30 lb.", Entry("equipment", "backpack").Description);
+        Assert.Equal(1.5, Convert.ToDouble(Entry("equipment", "crossbow-bolts").Properties["weight"]));
+    }
+
+    [Fact]
+    public void WeaponsAndArmor_CountOnTheSheet()
+    {
+        SheetEvaluation Carrying(string cls, params string[] items) => Of(cls, 1, s => s["inventory"] = items.Select(object (i) => $"{i}|equipped:1").ToList()).Evaluation;
+        SheetAction Attack(string cls, string weapon) => Carrying(cls, weapon).Actions.Single(a => a.Entry.Id == weapon);
+
+        // Strength and Dexterity are +3, and the proficiency bonus +2.
+        Assert.Equal(5, Attack("fighter", "longsword").AttackBonus);
+        Assert.Equal(3, Attack("wizard", "longsword").AttackBonus);
+        Assert.Equal(5, Attack("rogue", "rapier").AttackBonus); // "Martial weapons with the Finesse property"
+        Assert.Equal(3, Attack("rogue", "greatsword").AttackBonus);
+        Assert.Equal(5, Attack("monk", "shortsword").AttackBonus);
+        Assert.Equal(5, Attack("fighter", "musket").AttackBonus);
+
+        int ArmorClass(string cls, params string[] items) => Carrying(cls, items).ArmorClass!.Total;
+        Assert.Equal(18, ArmorClass("fighter", "chain-mail", "shield"));
+        Assert.Equal(16, ArmorClass("fighter", "scale-mail")); // no more than 2 of Dexterity
+        Assert.Equal(15, ArmorClass("fighter", "studded-leather-armor"));
+        Assert.Equal(18, ArmorClass("barbarian", "shield")); // and without armor, a shield still helps
+        Assert.Equal(15, ArmorClass("monk", "shield"));      // but not a monk's defense
+    }
+
+    [Fact]
+    public void MagicItems_HaveTheirFacts_AndTheirOwnTables()
+    {
+        var items = _registry.GetEntries("bfrd", "magic-item").ToList();
+        Assert.Equal(208, items.Count);
+        Assert.Equal(["Armor", "Potion", "Ring", "Rod", "Scroll", "Staff", "Wand", "Weapon", "Wondrous Item"], items.Select(i => (string)i.Properties["category"]).Distinct().Order());
+
+        var sword = Entry("magic-item", "sword-of-sharpness").Properties;
+        Assert.Equal(("Any Sword That Deals Slashing Damage", "Very Rare", "60,000 gp", true), (sword["appliesTo"], sword["rarity"], sword["cost"], sword["attunement"]));
+        Assert.Equal("5,000 gp + armor base cost", Entry("magic-item", "armor-of-resistance").Properties["cost"]);
+        Assert.StartsWith("*Requires Attunement by a Dwarf*", Entry("magic-item", "dwarven-thrower").Description);
+
+        // These tables stand on a page with other items.
+        Assert.Contains("| 10 | The rear hatch unseals and opens. | The rear hatch closes and seals. |", Entry("magic-item", "apparatus-of-the-crab").Description);
+        Assert.Contains("| 97–00 | Portable ram |", Entry("magic-item", "robe-of-useful-items").Description);
+        Assert.Contains("| 01–05 | You cast slow. |", Entry("magic-item", "wand-of-wonder").Description);
+        Assert.DoesNotContain(items, i => i.Id is "wind-fan" or "ammunition-1-2-or-3" && i.Description.Contains("Lever", StringComparison.Ordinal));
+
+        Assert.Equal(18, Of("monk", 1, s => s["inventory"] = Of("cloak-of-protection|equipped:1", "ring-of-protection|equipped:1")).Evaluation.ArmorClass!.Total);
+    }
+
+    [Fact]
+    public void Rules_AreCutWhereSomebodyWouldLookThemUp()
+    {
+        var rules = _registry.GetEntries("bfrd", "rule").ToList();
+        Assert.All(rules, r => Assert.False(string.IsNullOrWhiteSpace(r.Description), r.Id));
+        Assert.Equal(18, rules.Count(r => "Skills".Equals(r.Properties["category"])));
+
+        // A part of a spell, of a stat block and of an adventure can have one name.
+        Assert.Contains("Darkvision", Entry("rule", "senses-stat-block").Description);
+        Assert.NotEqual(Entry("rule", "senses").Description, Entry("rule", "senses-stat-block").Description);
+        Assert.Contains("5 feet of a hostile creature", Entry("rule", "description-spell").Description);
+
+        // A box goes on in the next column, and tables stand beside, above or below their text.
+        Assert.EndsWith("but not both", Entry("rule", "advantage-and-disadvantage").Description);
+        Assert.Contains("| Plate | 1,500 gp | 18 | 65 lb. |", Entry("rule", "armor-types-proficiencies").Description);
+        Assert.Contains("| 30 | 155,000 |", Entry("rule", "challenge-rating-stat-block").Description);
+        Assert.Contains("| 20 | The NPC does as asked, accepting major risk or sacrifice. |", Entry("rule", "make-the-check").Description);
+        Assert.Contains("| 96–100 | I’ve discovered", Entry("rule", "dread-effects").Description);
+        Assert.Contains("| Thor, god of thunder, strength, and war | Tempest, War | Hammer |", Entry("lore", "norse-pantheon").Description);
+        Assert.Contains(_registry.GetEntries("bfrd", "language"), l => l.Name == "Common");
+    }
+
+    [Fact]
+    public void Hazards_SayWhatSetsThemOff_AndRollTheirSaves()
+    {
+        var hazards = _registry.GetEntries("bfrd", "hazard").ToList();
+        Assert.Equal(18, hazards.Count);
+        Assert.All(hazards, h => Assert.All(["trigger", "effect", "resolution"], part => Assert.DoesNotMatch(@"[a-z]\n\n", (string)h.Properties[part])));
+
+        var system = _loader.GetDefinition("bfrd")!;
+        var type = system.EntityTypes.Single(t => t.Type == "hazard");
+        var roof = HazardNumbers.For(Entry("hazard", "collapsing-roof"), type, null);
+        Assert.Equal(("4d10", "bludgeoning"), HazardNumbers.Damage(roof, type.Hazard!).Select(d => (d.Dice, d.Type)).Single());
+        Assert.Equal("15", Convert.ToString(roof["saveDc"]));
+        Assert.Equal("18", Convert.ToString(HazardNumbers.GuideRow("12", system, "Deadly")!["saveDc"]));
+    }
+
     // ---- What the table reads ----
 
     [Fact]

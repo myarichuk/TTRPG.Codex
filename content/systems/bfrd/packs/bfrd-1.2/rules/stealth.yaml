@@ -1,0 +1,10 @@
+id: stealth
+type: rule
+name: Stealth
+description: >-
+  **Associated Ability: Dexterity (DEX)**
+
+
+  Make a DEX (Stealth) check when you attempt to conceal yourself from enemies, slink past guards, slip away without being noticed, or sneak up on someone.
+properties:
+  category: Skills

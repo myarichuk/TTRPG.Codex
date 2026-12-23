@@ -1,0 +1,13 @@
+id: armor-class-stat-block
+type: rule
+name: Armor Class (Stat Block)
+description: >-
+  Armor class (AC) represents the creature’s defenses. The higher the number, the more difficult the creature is to hit in combat. The kind of armor a creature uses (if any) or any special defenses a creature has (if any) are placed in parentheses after the AC value to help you alter the creature’s AC if the armor is removed or the special defense is negated.
+
+
+  The AC included in each stat block has been calculated using the following formula. Keep in mind that AC is calculated before proficiency bonus (PB) is added to the Ability Modifiers:
+
+
+  **AC** = 10 + DEX modifier + any additional bonuses (from equipment, natural armor, or special traits)
+properties:
+  category: Elements of a Stat Block

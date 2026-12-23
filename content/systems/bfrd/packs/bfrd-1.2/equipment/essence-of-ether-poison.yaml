@@ -1,0 +1,9 @@
+id: essence-of-ether-poison
+type: equipment
+name: Essence of Ether Poison
+description: '*Inhaled.* A creature subjected to this poison must succeed on a DC 15 CON save or be poisoned for 8 hours. The poisoned creature is unconscious. The unconscious effect ends if the creature takes damage or if another creature takes an action to shake it awake.'
+tags:
+- herbal concoctions
+properties:
+  category: Herbal Concoctions
+  cost: 300 gp (vial)

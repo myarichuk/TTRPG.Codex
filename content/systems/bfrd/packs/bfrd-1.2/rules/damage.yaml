@@ -1,0 +1,6 @@
+id: damage
+type: rule
+name: Damage
+description: The most common type of harm dealt to creatures is represented by damage. Different attacks, spells, and other harmful effects deal different types of damage.
+properties:
+  category: Life and Death

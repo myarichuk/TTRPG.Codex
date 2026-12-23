@@ -290,6 +290,7 @@ builder.Services.AddSingleton<OpenRouterModels>(sp => new OpenRouterModels(sp.Ge
 builder.Services.AddSingleton<AiProviderService>();
 builder.Services.AddSingleton<AiFeatures>();
 builder.Services.AddSingleton<CharacterAssist>();
+builder.Services.AddSingleton<CreationAdvisor>();
 builder.Services.AddSingleton<WorldBuilderService>();
 builder.Services.AddSingleton<ConsistencyService>();
 builder.Services.AddSingleton<IssueRecheckLog>();

@@ -1,0 +1,13 @@
+id: vehicle-movement
+type: rule
+name: Vehicle Movement
+description: >-
+  While in initiative, at the start of a vehicle’s turn, crew members can pick the direction they want the vehicle to go. Due to size and bulk, most vehicles can only use their movement to travel in a single direction during their turn. A vehicle with a full crew can move up to its speed on its turn. A vehicle with fewer than half its crew members can only move up to half its speed on its turn. A vehicle with no crew members has a speed of 0 feet.
+
+
+  Some vehicles have the Maneuverable trait which allows them to turn and travel in different directions on the same turn. If a vehicle has the Maneuverable trait, it is noted in parentheses after its speed.
+
+
+  Outside of initiative, crew members can change a vehicle’s direction as they wish.
+properties:
+  category: Vehicles

@@ -1,0 +1,14 @@
+id: loading
+type: class-option
+name: Loading
+description: >-
+  *Item Requirement: Weapon with the Ammunition Property*
+
+
+  You imbue an item with the ability to conjure magic ammunition. When you wield the weapon, an appropriate piece of ammunition magically appears in place as you attack. Any damage dealt by this ammunition is considered magical.
+
+
+  If you use this effect on a weapon with the Loading property, you don’t need to spend any time reloading the weapon.
+properties:
+  class: mechanist
+  kind: Augment Effect

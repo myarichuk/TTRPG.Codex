@@ -1,0 +1,10 @@
+id: spellguard-shield
+type: magic-item
+name: Spellguard Shield
+description: While wielding this shield, you have advantage on saves against spells and other magical effects, and spell attacks have disadvantage against you.
+properties:
+  category: Armor
+  rarity: Very Rare
+  cost: 60,000 gp
+  attunement: true
+  appliesTo: Shield

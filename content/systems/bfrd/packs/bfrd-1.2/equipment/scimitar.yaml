@@ -1,0 +1,27 @@
+id: scimitar
+type: equipment
+name: Scimitar
+description: '**Hamstring.** Make an attack roll with this weapon. On a hit, the target’s base movement speed is reduced by 10 feet for 1 minute. A creature’s speed can’t be reduced by more than 10 feet with this weapon option. A creature within 5 feet of the target can take an action to tend the wound with a successful WIS (Medicine) check (against your weapon option DC), ending the effect on the target. The effect also ends if the target receives any magical healing.'
+tags:
+- weapons
+- martial weapons
+- melee weapons
+- martial melee weapons
+- martial weapons with the finesse property
+properties:
+  category: Martial Melee Weapons
+  cost: 25 gp
+  weight: 3
+  damage: 1d6 slashing
+  properties:
+  - Finesse
+  - Light
+  weaponOptions:
+  - Hamstring
+  use:
+    attack: melee
+    abilities:
+    - str
+    - dex
+    damage: 1d6
+    damageType: Slashing

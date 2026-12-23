@@ -1415,4 +1415,10 @@
   <data name="Campaign.Conditions.Add" xml:space="preserve"><value>Добавить в список</value></data>
   <data name="Campaign.World.Conditions" xml:space="preserve"><value>Состояния здесь (только для Мастера)</value></data>
   <data name="Campaign.World.ConditionsHint" xml:space="preserve"><value>Предлагаются кнопками быстрого добавления за столом, пока здесь идёт бой. Игроки не видят этот список, даже когда место открыто.</value></data>
+  <data name="Campaign.Cast.CreateGuided" xml:space="preserve"><value>Создать по шагам</value></data>
+  <data name="Campaign.Cast.CreateSheet" xml:space="preserve"><value>Открыть пустой лист</value></data>
+  <data name="Campaign.Cast.GuideHint" xml:space="preserve"><value>Пошаговое создание проведёт вас через каждый выбор. Пустой лист вы заполняете сами.</value></data>
+  <data name="Campaign.Settings.CharacterNote" xml:space="preserve"><value>Заметка для новых персонажей</value></data>
+  <data name="Campaign.Settings.CharacterNoteHint" xml:space="preserve"><value>Игроки читают её в начале пошагового создания персонажа: тон, что подходит, чего ещё не хватает партии. Чтобы порекомендовать или запретить класс, заклинание или предмет, откройте его в библиотеке.</value></data>
+  <data name="Campaign.Settings.CharacterNoteLibrary" xml:space="preserve"><value>Открыть библиотеку</value></data>
 </root>

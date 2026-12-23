@@ -907,4 +907,48 @@
   <data name="Actor.JoinNotes.Swapped" xml:space="preserve"><value>{0} הוחלף ב־{1}</value></data>
   <data name="Actor.JoinNotes.Edited" xml:space="preserve"><value>{0}: {1} הפך ל־{2}</value></data>
   <data name="Actor.JoinNotes.Dismiss" xml:space="preserve"><value>סגירה</value></data>
+  <data name="Actor.Guide.Steps" xml:space="preserve"><value>שלבים</value></data>
+  <data name="Actor.Guide.StepOf" xml:space="preserve"><value>שלב {0} מתוך {1}</value></data>
+  <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(הושלם)</value></data>
+  <data name="Actor.Guide.Review" xml:space="preserve"><value>סיכום</value></data>
+  <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>מה עוד חסר בכל שלב. אפשר לסיים עכשיו ולהשלים את הבחירות הפתוחות בדף הדמות בהמשך.</value></data>
+  <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>לא נשאר מה לבחור</value></data>
+  <data name="Actor.Guide.Complete" xml:space="preserve"><value>השלמה</value></data>
+  <data name="Actor.Guide.Change" xml:space="preserve"><value>שינוי</value></data>
+  <data name="Actor.Guide.GoTo" xml:space="preserve"><value>מעבר אל {0}</value></data>
+  <data name="Actor.Guide.LeftHere" xml:space="preserve"><value>נשאר להשלים כאן:</value></data>
+  <data name="Actor.Guide.Next" xml:space="preserve"><value>הבא: {0}</value></data>
+  <data name="Actor.Guide.Back" xml:space="preserve"><value>הקודם</value></data>
+  <data name="Actor.Guide.FullSheet" xml:space="preserve"><value>הצגת הדף המלא</value></data>
+  <data name="Actor.Guide.Finish" xml:space="preserve"><value>שמירה וסיום</value></data>
+  <data name="Actor.Guide.GapEntry" xml:space="preserve"><value>{0}: טרם נבחר</value></data>
+  <data name="Actor.Guide.GapMore" xml:space="preserve"><value>{0}: נשאר לבחור {1}</value></data>
+  <data name="Actor.Guide.GapPoints" xml:space="preserve"><value>נקודות שנשארו לחלוקה: {0}</value></data>
+  <data name="Actor.Guide.GapBonuses" xml:space="preserve"><value>{0}: טרם נוספו</value></data>
+  <data name="Actor.Guide.NoPicks" xml:space="preserve"><value>לדמות הזו אין מה לבחור כאן בדרגה הזו.</value></data>
+  <data name="Actor.Guide.Offer" xml:space="preserve"><value>הדמות הזו עוד לא גמורה. נשאר לבחור: {0}.</value></data>
+  <data name="Actor.Guide.Resume" xml:space="preserve"><value>המשך שלב אחר שלב</value></data>
+  <data name="Actor.Guide.OpenEntry" xml:space="preserve"><value>פתיחה בספרייה</value></data>
+  <data name="Actor.Advice.Title" xml:space="preserve"><value>לשאול את ה־AI</value></data>
+  <data name="Actor.Advice.Intro" xml:space="preserve"><value>הוא עונה ומסמן בדף על מה הוא מדבר. הבחירה היא שלכם.</value></data>
+  <data name="Actor.Advice.Concept" xml:space="preserve"><value>את מי תרצו לשחק?</value></data>
+  <data name="Actor.Advice.ConceptPh" xml:space="preserve"><value>מבריח לשעבר שהפך לכוהן</value></data>
+  <data name="Actor.Advice.Question" xml:space="preserve"><value>שאלה על השלב הזה</value></data>
+  <data name="Actor.Advice.Ask" xml:space="preserve"><value>לשאול</value></data>
+  <data name="Actor.Advice.WhatFits" xml:space="preserve"><value>מה מתאים לרעיון שלי?</value></data>
+  <data name="Actor.Advice.Simplest" xml:space="preserve"><value>מה הכי פשוט למתחילים?</value></data>
+  <data name="Actor.Advice.Explain" xml:space="preserve"><value>מה קובעים בשלב הזה?</value></data>
+  <data name="Actor.Advice.Together" xml:space="preserve"><value>האם הדמות הזאת עובדת כמכלול?</value></data>
+  <data name="Actor.Advice.ConceptKeep" xml:space="preserve"><value>סיום</value></data>
+  <data name="Actor.Advice.YourIdea" xml:space="preserve"><value>הרעיון שלכם: {0}</value></data>
+  <data name="Actor.Advice.ConceptChange" xml:space="preserve"><value>שינוי</value></data>
+  <data name="Actor.Advice.ConceptChangeLabel" xml:space="preserve"><value>שינוי הרעיון שלכם</value></data>
+  <data name="Actor.Advice.Nothing" xml:space="preserve"><value>ל־AI לא הייתה תשובה. נסו לשאול במילים אחרות.</value></data>
+  <data name="Actor.Advice.GoTo" xml:space="preserve"><value>{0}: מעבר אל {1}</value></data>
+  <data name="Actor.Advice.StartOver" xml:space="preserve"><value>להתחיל מחדש</value></data>
+  <data name="Actor.Advice.Talk" xml:space="preserve"><value>השיחה שלכם עם ה־AI</value></data>
+  <data name="Actor.Guide.UseText" xml:space="preserve"><value>להשתמש בטקסט הזה</value></data>
+  <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>להחליף בזה את הטקסט שלי</value></data>
+  <data name="Actor.Guide.DropText" xml:space="preserve"><value>לוותר עליו</value></data>
+  <data name="Actor.Guide.FromGm" xml:space="preserve"><value>משליט המבוך</value></data>
 </root>

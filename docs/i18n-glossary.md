@@ -120,3 +120,18 @@ name in this one table. The rule names (`rule` entries) follow the same words; o
 | Lair / Contact | Логово / Контакт | מאורה / איש קשר |
 | Ritual | Ритуал | טקס |
 | Game Master (GM) | Мастер (GM) | שליט המבוך (שה״מ) |
+
+## Black Flag Reference Document (bfrd)
+
+Everything the document shares with the 5E system uses the words above.
+
+| English | Русский | עברית |
+|---|---|---|
+| Lineage / Heritage | Родословная / Наследие | שושלת / מורשת |
+| Talent / Improvement | Талант / Улучшение | כשרון / שיפור |
+| Luck | Удача | מזל |
+| Circle (of a spell) | Круг | מעגל |
+| Source of magic: Arcane / Divine / Primordial / Wyrd | Арканная / Божественная / Первозданная / Вирд | מסתורי / אלוהי / קמאי / ווירד |
+| Mechanist / Theurge / Vanguard / Witch | Механист / Теург / Авангард / Ведьма | מכונאי / תאורג / חלוץ / מכשפה |
+| Stratagem / Augment effect / Witch implement | Стратагема / Эффект улучшения / Орудие ведьмы | תכסיס / אפקט שדרוג / כלי מכשפה |
+| Dread | Ужас | אימה |

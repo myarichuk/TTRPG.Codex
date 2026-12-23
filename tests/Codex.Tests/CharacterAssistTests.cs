@@ -256,6 +256,35 @@ public class CharacterAssistTests
     }
 
     [Fact]
+    public async Task TheGmsWord_IsRead_AndWhatIsOffLimits_IsNotProposedToAPlayer()
+    {
+        var service = Service();
+        var campaign = new CampaignDocument { Id = "c1", SystemId = "test5e", Name = "Salt", CharacterNote = "Low magic." };
+        campaign.SetWord("class", "wizard", new EntryWord(true, "outlawed"));
+        campaign.SetWord("equipment", "rope", new EntryWord(false));
+        var player = (await service.StartAsync(Actor(), Sheet(), campaign, Player))!;
+
+        var read = service.ReadSheet(player);
+        Assert.Contains("Low magic.", read);
+        Assert.Contains("class/wizard: off limits (outlawed)", read);
+        Assert.Contains("equipment/rope: recommended", read);
+        Assert.Contains("off limits (outlawed)", await service.SearchLibraryAsync(player, "wizard", "class"));
+        Assert.Contains("off limits (outlawed)", await service.EntryAsync(player, "class/wizard"));
+        var refused = await service.ProposeAsync(player, new ChangesInput { Changes = new() { Change("class", "set", "wizard") } });
+        Assert.Contains("put Wizard off limits", refused);
+        Assert.Null(player.Proposal);
+        Assert.Contains("put Wizard off limits", await service.HighlightAsync(player, new HighlightsInput { Highlights = new() { new() { Field = "class", Value = "wizard", Reason = "books" } } }));
+
+        // The GM may take it, and an NPC is not one of the campaign's characters.
+        var gm = (await service.StartAsync(Actor(), Sheet(), campaign, Gm))!;
+        await service.ProposeAsync(gm, new ChangesInput { Changes = new() { Change("class", "set", "wizard") } });
+        Assert.Single(gm.Proposal!);
+        var npc = Actor();
+        npc.Kind = ActorKind.NonPlayerCharacter;
+        Assert.DoesNotContain("Low magic.", service.ReadSheet((await service.StartAsync(npc, Sheet(), campaign, Gm))!));
+    }
+
+    [Fact]
     public async Task Highlights_PointAtRealEntriesAndSkills_AndChangeNothing()
     {
         var service = Service();
@@ -276,6 +305,31 @@ public class CharacterAssistTests
         Assert.Null(session.Proposal);
     }
 
+    [Fact]
+    public async Task TheGuidesAdvisor_ReadsAndPoints_AndHasNoToolThatChangesTheCharacter()
+    {
+        var service = Service();
+        var session = (await service.StartAsync(Actor(), Sheet(), Campaign, Player))!;
+        var steps = new[] { new GuideStep("Class", null, Array.Empty<string>(), new[] { new GuidePlace("class", "Class", new[] { new GuideOption("wizard", "Wizard") }, "class") }) };
+        var catalog = Substitute.For<ISystemCatalog>();
+        catalog.GetDisplayName(Arg.Any<string>()).Returns("Test");
+        var model = new ToolModel(
+            _ => Calls("c1", "propose_changes", """{"proposal": {"changes": [{"field": "class", "op": "set", "value": "wizard", "reason": "x"}]}}"""),
+            _ => Calls("c2", "highlight", """{"highlights": {"marks": [{"place": "class", "option": "bard", "reason": "songs"}]}}"""),
+            _ => Calls("c3", "highlight", """{"highlights": {"marks": [{"place": "class", "option": "wizard", "reason": "books"}]}}"""),
+            _ => new ChatMessage(ChatRole.Assistant, "Take the wizard [1]."));
+
+        var answer = await new CreationAdvisor(service, catalog).AskAsync(session, steps, 0, model, "a bookish smuggler", "Which class?", new[] { new GuideTurn("Before?", "The fighter [1].") }, "en", CancellationToken.None);
+
+        Assert.Equal(new[] { "get_entry", "highlight", "read_sheet", "search_library" }, model.Tools.Order());
+        Assert.Null(session.Proposal);
+        Assert.Equal("Take the wizard [1].", answer.Text);
+        Assert.Equal("wizard", Assert.Single(answer.Marks).Option);
+        // An old answer's numbers point at nothing now, so they are not sent again.
+        Assert.Contains(model.Calls[0], m => m.Role == ChatRole.Assistant && m.Text == "The fighter .");
+        Assert.Contains("a bookish smuggler", model.Calls[0][^1].Text);
+    }
+
     private static ChatMessage Calls(string id, string tool, string json) =>
         new(ChatRole.Assistant, new List<AIContent> { new FunctionCallContent(id, tool, JsonSerializer.Deserialize<Dictionary<string, object?>>(json)) });
 
@@ -286,11 +340,13 @@ public class CharacterAssistTests
     {
         private int next;
         public List<List<ChatMessage>> Calls { get; } = new();
+        public IEnumerable<string> Tools { get; private set; } = Array.Empty<string>();
 
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
             var sent = messages.ToList();
             Calls.Add(sent);
+            Tools = options?.Tools?.Select(t => t.Name).ToList() ?? new List<string>();
             return Task.FromResult(new ChatResponse(replies[next++](sent)));
         }
 

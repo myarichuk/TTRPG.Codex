@@ -1,0 +1,10 @@
+id: vehicles
+type: rule
+name: Vehicles
+description: >-
+  **Vehicle Proficiency.** Vehicle proficiency works just like tool proficiency. When you have proficiency in a vehicle, choose one type: land or water. You must have multiple proficiencies to have proficiency with more than one type of vehicle.
+
+
+  Vehicle proficiency allows you to add your PB to any check you make to control all vehicles of that type in difficult circumstances. You can also repair damaged vehicles of that type.
+properties:
+  category: Vehicles

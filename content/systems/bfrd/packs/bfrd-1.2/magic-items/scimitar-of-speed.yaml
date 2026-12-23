@@ -1,0 +1,10 @@
+id: scimitar-of-speed
+type: magic-item
+name: Scimitar of Speed
+description: You gain a +2 bonus to attack and damage rolls made with this magic weapon. In addition, you can make one attack with it as a bonus action on each of your turns.
+properties:
+  category: Weapon
+  rarity: Very Rare
+  cost: 60,000 gp
+  attunement: true
+  appliesTo: Scimitar

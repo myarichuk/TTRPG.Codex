@@ -1,0 +1,10 @@
+id: frost-brand
+type: magic-item
+name: Frost Brand
+description: When you hit with an attack using this magic sword, the target takes an extra 1d6 cold damage. In addition, while you hold the sword, you have resistance to fire damage.
+properties:
+  category: Weapon
+  rarity: Very Rare
+  cost: 5,000 gp + base weapon cost
+  attunement: true
+  appliesTo: Any Sword

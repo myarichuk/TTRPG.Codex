@@ -1,0 +1,98 @@
+# Guided character creation
+
+A new player character can be built step by step instead of on a blank sheet. The guide is one component for every system; which steps there are is data.
+
+## The idea
+
+The guide is a mode of the character sheet, not a second form. Each step holds the sheet's own widgets, bound to the same unsaved sheet state, so a pick
+is limited by the same rules, saved by the same command and refused for the same reasons as on the sheet. There is no draft format and nothing to convert:
+leaving the guide halfway leaves an ordinary character.
+
+## In `system.yaml`
+
+`creation` is a list of layout sections with a `hint`. A system with `sheetKinds` gives each kind its own `creation`.
+
+```yaml
+creation:
+  - section: Class
+    icon: swords
+    hint: What your character does best.
+    widgets: [{ widget: entry, key: class }, { widget: choices, keys: [class] }]
+```
+
+| Widget | What it shows |
+|---|---|
+| `entry` | The Library entries a reference field may hold, as cards; the picked one is described in full. `key` is the field. |
+| `entry-text` | Properties of a picked entry, quoted. `key` is the field, `columns` are the properties. |
+| `choices` | The choices that the entries of `keys` leave to the player. Without `keys`: every choice no other step asks for. |
+| `history` | The character's history, with the AI's suggestion where there is a model. Only for `creation`: the sheet has a History tab. |
+| `fields`, `picks` | As on the sheet; `keys` narrows them to some fields or lists. |
+
+These read `sheetRules`, so they are for a system without `sheetKinds`. Every other sheet widget works too, in both; on a sheet kind the `features`
+widget holds the choices. The app adds the review as the last step. Step names and hints are translated under `values` in `system.<locale>.yaml`.
+
+## What is still open
+
+`CharacterCreation.Gaps` (Codex.Rules) reads a step's widgets against the evaluated sheet: an empty `entry` field, choices not made, lists below their
+limit, ability points not spent and background bonuses not placed. A step says its gaps; it never blocks the way on. A field with exactly one allowed
+entry (the origin feat a background fixes) is filled in when the entry that fixes it is picked.
+
+## Advice
+
+Someone with an AI model gets **Ask the AI** beside Back and Next in every step. Without a model the button is not there, and nothing else changes.
+
+It opens a short conversation at the guide's foot, so what the answer points at stays in view above it; when none of that is in view, the page scrolls to the first
+mark. The conversation stays open from step to step, and each step offers its ready questions until something is asked there. **What fits my idea?** asks who the
+player wants to play the first time and keeps it. The AI may ask one short question back.
+
+The marks on the page are one answer's: the latest, or an older one whose number was pressed. They go when the conversation is closed and come back with it.
+
+**The AI never picks.** It answers and points. The model gets the reading tools of `CharacterAssist` (`read_sheet`, `search_library`, `get_entry`) and
+`highlight`, and no tool that changes the character, so this does not rest on the prompt.
+
+`highlight` (`CreationAdvisor`) takes up to eight marks. Each is a `place`, an optional `option` or `quote`, and a one-line `reason`:
+
+- A place is a step (`step 3`) or a key the guide lists: a field, a list, a choice, an ability, the inventory or the history. It is the page's `data-rule-key`.
+- An option is one of what the rules let the player pick there now (the page's `data-option`).
+- A quote is a passage of the picked entry's text, word for word.
+
+A mark that names something that is not there goes back to the model with what to fix, so nobody sees a wrong one. The model never sees selectors or
+positions. The tool is kept apart from the page so an MCP server can offer it later.
+
+The answer writes each mark's number (`[1]`); the page makes it a button that goes to the mark and opens its step. `codex.creationMarks` puts the number on the place
+and the reason under an option, and gives the control a description for a screen reader. A mark in a step that is not open is on that step's button. Going to a mark
+moves the focus and picks nothing. The reason of a pressed mark is written under the answer, and a passage whose entry is no longer picked has no mark. The conversation is not stored; its last six questions go
+along with a new one.
+
+The suggested history waits beside the box until the player puts it in, with an undo. On the sheet's History tab the text replaces the box at once.
+
+## The GM's word
+
+What the GM wants for the campaign's characters. It is read without an AI.
+
+- `CampaignDocument.CharacterNote` is a plain text for whoever makes a character, written in Settings and shown at the head of the first step. Players read it, so it holds no secrets.
+- `CampaignDocument.EntryWords` holds, by `type/id`, whether an entry is recommended or off limits, with one line on why. The GM sets it on the entry's page in the
+  campaign's Library, for the types characters pick (reference fields, lists, the inventory).
+- A player character's sheet hands `GmWords` to every picker: cards, lists, choices over entries, dropdowns, classes and level up. Recommended entries come
+  first and those off limits last. A player can't pick what is off limits; the GM can. A character who already has it keeps it. An NPC's sheet and the vault have no `GmWords`.
+- It guides the pickers and is not a sheet rule: the engine does not check it, so a mark made later never turns a character invalid.
+- The AI reads the note and the marks with the sheet. The sheet assistant can't propose or highlight for a player what is off limits, and a character it drafts is not offered it.
+
+Next: homebrew that waits for the GM's approval.
+
+## Getting in and out
+
+- The create dialog offers **Build step by step** and **Open a blank sheet** for a player character in a system with steps. An NPC or a system without steps
+  has the one Create button.
+- The guide is the sheet's address with `#create`. **Show the full sheet** leaves it with everything typed kept, and unsaved.
+- **Save and finish** saves; if the save is refused, the guide stays open with the reason.
+- The sheet of a level 1 player character with gaps offers to continue at the first step that has one.
+
+## Not in it
+
+- Taking a starting equipment package in one press. The step quotes what the class and background give; the packs hold it as text.
+- Building above level 1. Use Level up.
+
+## Systems
+
+`srd5e` has steps. `four-degrees`, `bfrd` and `fitd-srd` are to follow, one pull request each.

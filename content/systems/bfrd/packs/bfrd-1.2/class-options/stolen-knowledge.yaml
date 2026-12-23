@@ -1,0 +1,19 @@
+id: stolen-knowledge
+type: class-option
+name: Stolen Knowledge
+description: >-
+  *Prerequisite: None*
+
+
+  You gain proficiency in any two skills or tools of your choice (in any combination).
+
+
+  You can take this invocation multiple times, choosing different proficiencies each time.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  repeatable: true
+  adds:
+  - to: skills
+    choice: stolen-knowledge
+    choose: 2

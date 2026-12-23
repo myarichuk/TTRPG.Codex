@@ -37,7 +37,7 @@
                     var key = option.Key;
                     var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                     var box = $"{id}-v{i}";
-                    <span class="d-inline-flex align-items-center gap-1">
+                    <span class="d-inline-flex align-items-center gap-1" data-option="@key">
                         <input id="@box" type="@(EntryRadio ? "radio" : "checkbox")" name="@(EntryRadio ? id : null)" class="field-box mt-0" checked="@ticked"
                                disabled="@(Disabled || (!EntryRadio && Full && !ticked))" data-testid="@("choice-pick-" + key)"
                                @onchange="e => OnPicks.InvokeAsync(EntryChoiceWords.Toggled(Choice, key, EntryRadio || (bool)e.Value!))" />
@@ -68,9 +68,9 @@
                     var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                     var box = $"{id}-e{Choice.Options.ToList().IndexOf(option)}";
                     var info = InfoOf(option);
-                    <li class="choice-entry" data-testid="@("choice-row-" + key)">
+                    <li class="choice-entry" data-option="@key" data-testid="@("choice-row-" + key)">
                         <input id="@box" type="@(EntryRadio ? "radio" : "checkbox")" name="@(EntryRadio ? id : null)" class="field-box mt-1" checked="@ticked"
-                               disabled="@(Disabled || (!EntryRadio && Full && !ticked))" aria-describedby="@(string.IsNullOrWhiteSpace(option.Description) ? null : box + "-text")"
+                               disabled="@(Disabled || (!ticked && (Refused(option) || (!EntryRadio && Full))))" aria-describedby="@(string.IsNullOrWhiteSpace(option.Description) ? null : box + "-text")"
                                data-testid="@("choice-pick-" + key)" @onchange="e => OnPicks.InvokeAsync(EntryChoiceWords.Toggled(Choice, key, EntryRadio || (bool)e.Value!))" />
                         <span class="choice-entry-body">
                             <label for="@box" class="mb-0 fw-semibold">@info.Name</label>
@@ -79,6 +79,7 @@
                             {
                                 <a href="@info.Href" class="small ms-2" target="_blank" rel="noopener" data-testid="@("choice-card-" + key)">@L["Actor.Choice.Card"]<span class="visually-hidden">: @info.Name</span></a>
                             }
+                            <EntryWordBadge Word="GmWords?.On(EntityType, key)" />
                             @if (!string.IsNullOrWhiteSpace(option.Description)) { <span id="@(box)-text" class="d-block small">@option.Description</span> }
                         </span>
                     </li>
@@ -95,7 +96,7 @@
                 var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                 var box = $"{id}-{key}";
                 var (shown, text) = TextOf(option);
-                <div data-testid="@("choice-row-" + key)">
+                <div data-option="@key" data-testid="@("choice-row-" + key)">
                     <span class="d-inline-flex align-items-center gap-1">
                         <input id="@box" type="@(Radio ? "radio" : "checkbox")" name="@(Radio ? id : null)" class="field-box mt-0" checked="@ticked" disabled="@(Disabled || (!Radio && Full && !ticked))"
                                @onchange="e => OnPicks.InvokeAsync(Choice.Toggled(key, Radio || (bool)e.Value!))" data-testid="@("choice-pick-" + key)" />
@@ -120,7 +121,7 @@
                 var key = option.Key;
                 var ticked = Choice.Made.Contains(key, StringComparer.OrdinalIgnoreCase);
                 var box = $"{id}-{key}";
-                <span class="d-inline-flex align-items-center gap-1">
+                <span class="d-inline-flex align-items-center gap-1" data-option="@key">
                     <input id="@box" type="checkbox" class="field-box mt-0" checked="@ticked" disabled="@(Disabled || (Full && !ticked))"
                            @onchange="e => OnPicks.InvokeAsync(Choice.Toggled(key, (bool)e.Value!))" data-testid="@("choice-pick-" + key)" />
                     <label for="@box" class="mb-0">@Said.Source(option.Label)</label>
@@ -151,6 +152,12 @@
 </fieldset>
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
+    // Only an entry can carry the GM's word; a value or a row of a feature has none.
+    private bool Refused(ChoiceOption option) => GmWords?.Refuses(EntityType, option.Key) == true;
+
     [Parameter, EditorRequired] public PendingChoice Choice { get; set; } = null!;
 
     /// <summary>Raised with the picks as they would stand after a tick, or with the adopted picks when they are confirmed.</summary>
@@ -213,7 +220,8 @@
         Choice.Options.FirstOrDefault(o => o.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } option ? InfoOf(option).Name : key;
 
     /// <summary>The options the search leaves, by the names the reader sees.</summary>
-    private IReadOnlyList<ChoiceOption> Shown => EntryChoiceWords.Filter(Choice.Options, search, o => InfoOf(o).Name);
+    private IReadOnlyList<ChoiceOption> Shown => EntryChoiceWords.Filter(Choice.Options, search, o => InfoOf(o).Name)
+        .OrderBy(o => GmWords?.Rank(EntityType, o.Key)).ToList();
 
     /// <summary>The title says what the choice wants, built from its count and conditions: "Magic Initiate: choose 1 level-1 spell".</summary>
     private string EntryLegend(string who)

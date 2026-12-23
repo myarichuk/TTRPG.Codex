@@ -1,0 +1,10 @@
+id: planes-of-existence
+type: rule
+name: Planes of Existence
+description: >-
+  Planes are dimensions governed by distinct laws of physics, magic, and other principles. Planes vary greatly in size and the space they occupy. Some contain hundreds of individual worlds. Some consist of a single continent or are home to one entity. They can exist next to one another or occupy the same space, intersecting or layered atop one another.
+
+
+  Many spells and magic items draw energy from another plane, summon creatures that dwell there, open communication with their denizens, and allow adventurers to travel there. Therefore, most game settings include some model for how the planes are ordered and how creatures travel from plane to plane. The following types of planes are assumed to be included in some capacity.
+properties:
+  category: Planes of Existence

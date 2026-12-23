@@ -1,0 +1,9 @@
+id: ring-of-water-walking
+type: magic-item
+name: Ring of Water Walking
+description: While wearing this ring, you can stand on and move across any liquid surface as if it were solid ground.
+properties:
+  category: Ring
+  rarity: Uncommon
+  cost: 3,000 gp
+  attunement: false

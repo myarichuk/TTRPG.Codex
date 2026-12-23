@@ -80,7 +80,7 @@ else if (IsStranger)
 }
 else
 {
-    <div class="sheet-plate" data-testid="sheet-plate">
+    <div class="sheet-plate @(Creating ? "is-creating" : null)" data-testid="sheet-plate">
         <div class="plate-top">
             <div class="plate-id">
                 <div class="portrait-wrap">
@@ -186,10 +186,10 @@ else
                     @* Each one is also said beside its field, on its tab; the list is the way there. *@
                     <RuleListMenu Id="rule-violations-menu" Items="violations" Describe="Describe" Label="@L["Actor.Sheet.RulesToFix", violations.Count]" Icon="alert-triangle"
                                   Note="@(Enforcement == "strict" ? (access.IsDm ? L["Actor.Sheet.StrictOverride"] : L["Actor.Sheet.StrictFix"]) : L["Actor.Sheet.WarningsOnly"])"
-                                  PillClass="@(Enforcement == "strict" ? "pill-danger" : "pill-warning")" TestId="rule-violations" ItemTestId="rule-violation" OnShow="v => ShowRule(RuleTarget(v))" />
+                                  PillClass="@(Enforcement == "strict" ? "pill-danger" : "pill-warning")" TestId="rule-violations" ItemTestId="rule-violation" OnShow="ShowProblemAsync" />
                     @if (evaluation != null)
                     {
-                        <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" CanShow="CanShowWarning" OnShow="ShowWarning" />
+                        <RuleWarningsPanel Warnings="evaluation.Warnings" Describe="Describe" CanShow="CanShowWarning" OnShow="ShowProblemAsync" />
                     }
                     @if (hasConditions)
                     {
@@ -284,6 +284,47 @@ else
         <p class="small-muted">@L["Actor.Sheet.ReadOnlyNote"]</p>
     }
 
+    @if (Creating)
+    {
+        var at = creationStep!.Value;
+        <CreationGuide Steps="CreationViews" Current="at" OnGo="GoToCreationStep" OnLeave="LeaveCreationAsync" OnFinish="FinishCreationAsync">
+            <Advice>
+                @if (currentUserId != null)
+                {
+                    <CreationAdvicePanel Steps="CreationPlaces" Step="at" Review="at >= CreationSteps.Count" Character="AssistCharacter" Sheet="editSheet" Campaign="campaign" Access="access" System="system!" UserId="@currentUserId"
+                                         @bind-Concept="creationConcept" OnGo="GoToMark" />
+                }
+            </Advice>
+            <ChildContent>
+                @if (at == 0 && !string.IsNullOrWhiteSpace(campaign.CharacterNote))
+                {
+                    <section class="guide-gm-note" aria-labelledby="gm-note-heading" data-testid="guide-gm-note">
+                        <h3 id="gm-note-heading" class="label-caps">@L["Actor.Guide.FromGm"]</h3>
+                        <p class="gm-note-text mb-0" dir="auto">@campaign.CharacterNote</p>
+                    </section>
+                }
+                @if (at < CreationSteps.Count)
+                {
+                    <div @key="at">
+                        @foreach (var widget in CreationSteps[at].Widgets.Where(Shows))
+                        {
+                            @Widget(widget)
+                        }
+                    </div>
+                }
+            </ChildContent>
+        </CreationGuide>
+    }
+    else
+    {
+    @if (CreationLeft is > 0 and var toChoose)
+    {
+        <div class="status" data-testid="creation-offer">
+            <LucideIcon IconName="compass" Size="18" />
+            <span>@L["Actor.Guide.Offer", toChoose]</span>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="StartCreation" data-testid="creation-resume">@L["Actor.Guide.Resume"]</CodexButton>
+        </div>
+    }
     @* Where the columns stack the side column is a tab, Vitals, and the first one: CSS shows it there or the open tab, never both. *@
     <div class="row g-3 sheet-columns @(HasVitals ? VitalsOpen ? "on-vitals" : "off-vitals" : null)">
         <div class="col-lg-8 sheet-main">
@@ -355,21 +396,7 @@ else
                 </div>
                 @if (CanEdit)
                 {
-                    <label for="actor-bio" class="visually-hidden">@L["Actor.Sheet.History"]</label>
-                    <MarkdownEditor Id="actor-bio" Title="@L["Actor.Sheet.History"]" Rows="10" Placeholder="@L["Actor.Sheet.HistoryPlaceholder"]" @bind-Value="editBiography"
-                                    Mentions="@mentionsJson" DescribedBy="bio-mention-hint" Preview="PreviewMentions" TestId="sheet-biography" Secrets="@access.IsDm"
-                                    Templates="templates" TemplatesHref="@($"/campaigns/{CampaignId}/templates")"
-                                    Busy="@(busy == "bio")" BusyText="@L["Actor.Sheet.Writing"]" OnStop="aiCall.Stop">
-                        @* In the vault too (docs/SERVER_ACCESS_AND_VAULT.md 6): the history is the player's own, written for players. *@
-                        <div class="ai-row">
-                            <label for="bio-instruction" class="visually-hidden">@L["Actor.Sheet.AiInstruction"]</label>
-                            <input id="bio-instruction" class="field-input field-sm" placeholder="@L["Actor.Sheet.BioInstructionPh"]" @bind="bioInstruction" />
-                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="() => RewriteAsync(AiAudience.Players)" Disabled="@(busy != null)" Busy="@(busy == "bio")" data-testid="sheet-biography-ai">
-                                @(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Sheet.WriteAi"] : L["Actor.Sheet.RewriteAi"])
-                            </CodexButton>
-                        </div>
-                        <p id="bio-mention-hint" class="field-hint">@L["Actor.Sheet.MentionHint"]</p>
-                    </MarkdownEditor>
+                    @HistoryEditor
                 }
                 else if (!string.IsNullOrWhiteSpace(actor.Biography))
                 {
@@ -486,6 +513,7 @@ else
             }
         </div>
     </div>
+    }
 }
 
 @* Leaving with unsaved edits asks first, whichever link was used (Back, the breadcrumb, the header). *@
@@ -500,6 +528,11 @@ else
     /// server's Library for its system, and nothing of a campaign's (lore, notes, the table, its AI and art).</summary>
     [Parameter] public bool Vault { get; set; }
 
+    /// <summary>A list that may hold nothing and does (a fighter's cantrips) is not shown: there is nothing to do with it.</summary>
+    private bool HasRoom(ListRule list) => evaluation!.ListLimits.GetValueOrDefault(list.Key) != 0
+        || evaluation.ListPicks.GetValueOrDefault(list.Key) is { Count: > 0 }
+        || evaluation.ListMissing.GetValueOrDefault(list.Key) is { Count: > 0 };
+
     private string LibraryPath => Vault ? $"/library/{Uri.EscapeDataString(campaign?.SystemId ?? "")}" : $"/campaigns/{CampaignId}/library";
     private string SystemName => SystemCatalog.GetLocalizedDefinition(campaign?.SystemId ?? "")?.Name ?? campaign?.SystemId ?? "";
 
@@ -509,6 +542,8 @@ else
 
     private bool loading = true;
     private CampaignDocument? campaign;
+    // What the GM recommends or puts off limits: said on a player character's sheet only.
+    private GmWords? gmWords;
 
     /// <summary>Where an empty picker's links go: the campaign. A vault character has no campaign, no GM and no Settings, so nothing to link to.</summary>
     private string? EmptyBasePath => string.IsNullOrEmpty(CampaignId) ? null : $"/campaigns/{CampaignId}";
@@ -534,6 +569,7 @@ else
     private string editBiography = "";
     private string editDmNotes = "";
     private string bioInstruction = "";
+    private string? bioDraft;
     private string dmInstruction = "";
     private string? levelUpAdvice;
     private string? busy;
@@ -581,7 +617,7 @@ else
     private static bool Is(LayoutWidget widget, string name) => string.Equals(widget.Widget, name, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The host's own word for a section it knows (srd5e's tabs), the system's label, or the section's name.</summary>
-    private string SectionLabel(LayoutSection section) => section.Label ?? section.Section.ToLowerInvariant() switch
+    private string SectionLabel(LayoutSection section) => section.Label is { } label ? system?.DisplayValue(label) ?? label : section.Section.ToLowerInvariant() switch
     {
         "attributes" => L["Actor.Sheet.Attributes"],
         "picks" => L["Actor.Sheet.Picks"],
@@ -608,6 +644,10 @@ else
             && (worked.Counters.Count > 0 || worked.Spenders.Count > 0 || worked.Granted.Count > 0 || worked.Features.Any(f => f.Adds.Count > 0 || (f.OnKind && f.Modifiers.Count > 0))),
         "moments" => system != null && sheetView != null && SystemMoments.Of(system).Any(m => m.Kind == MomentKind.Declared && SystemMoments.Offered(system, editSheet, m.Key)),
         "level-up" => CanEdit && HasLevel,
+        "choices" => evaluation != null,
+        "history" => CanEdit,
+        "entry" => schema?.Fields.Any(f => f.Key == widget.Key) == true,
+        "entry-text" => EntryTexts(widget).Any(),
         // A vault character belongs to no campaign: there is no actor to link to, and nobody links to it.
         "link" => !Vault && sheetView?.Shows(widget) == true,
         // The generic sheet's own members widget is there only while something links to this actor, so a sheet with nobody linked has no such section.
@@ -630,6 +670,62 @@ else
 
     private string FirstTab => Layout.FirstOrDefault(s => !s.Aside && Shows(s))?.Section ?? "history";
 
+    /// <summary>What an <c>entry-text</c> widget quotes: the picked entry's name and each property it has, by the property's label.</summary>
+    private IEnumerable<(string Entry, string Label, string Text)> EntryTexts(LayoutWidget widget)
+    {
+        var type = system?.FindType(system.ActorFields.FirstOrDefault(f => f.Key == widget.Key)?.TargetEntityType ?? "");
+        if (type == null || YamlValues.GetString(editSheet, widget.Key!) is not { Length: > 0 } picked || resolver?.Resolve(type.Type, picked) is not { } entry) yield break;
+        var shown = ContentRegistry.Show(entry, L.Culture.Name);
+        foreach (var key in widget.Columns)
+        {
+            if (EntryCards.ValueOf(shown, type, key) is { Length: > 0 } text) yield return (shown.Name, type.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key, text);
+        }
+    }
+
+    private RenderFragment HistoryEditor => __builder =>
+    {
+            <label for="actor-bio" class="visually-hidden">@L["Actor.Sheet.History"]</label>
+            <MarkdownEditor Id="actor-bio" Title="@L["Actor.Sheet.History"]" Rows="10" Placeholder="@L["Actor.Sheet.HistoryPlaceholder"]" @bind-Value="editBiography"
+                            Mentions="@mentionsJson" DescribedBy="bio-mention-hint" Preview="PreviewMentions" TestId="sheet-biography" Secrets="@access.IsDm"
+                            Templates="templates" TemplatesHref="@($"/campaigns/{CampaignId}/templates")"
+                            Busy="@(busy == "bio")" BusyText="@L["Actor.Sheet.Writing"]" OnStop="aiCall.Stop">
+                @* In the vault too (docs/SERVER_ACCESS_AND_VAULT.md 6): the history is the player's own, written for players. *@
+                <div class="ai-row">
+                    <label for="bio-instruction" class="visually-hidden">@L["Actor.Sheet.AiInstruction"]</label>
+                    <input id="bio-instruction" class="field-input field-sm" placeholder="@L["Actor.Sheet.BioInstructionPh"]" @bind="bioInstruction" />
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="() => RewriteAsync(AiAudience.Players)" Disabled="@(busy != null)" Busy="@(busy == "bio")" data-testid="sheet-biography-ai">
+                        @(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Sheet.WriteAi"] : L["Actor.Sheet.RewriteAi"])
+                    </CodexButton>
+                </div>
+                @if (bioDraft is { } draft)
+                {
+                    @* In the guide a suggested history waits beside the box: the player puts it in, or not. *@
+                    <div class="ai-output mt-2" role="status" data-testid="bio-draft">
+                        <div class="rules-text">@((MarkupString)TextFormatting.ToHtml(draft))</div>
+                        <div class="d-flex gap-2 flex-wrap mt-2">
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" OnClick="() => EndDraftAsync(draft)" data-testid="bio-draft-use">@(string.IsNullOrWhiteSpace(editBiography) ? L["Actor.Guide.UseText"] : L["Actor.Guide.ReplaceText"])</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => EndDraftAsync(null)">@L["Actor.Guide.DropText"]</CodexButton>
+                        </div>
+                    </div>
+                }
+                <p id="bio-mention-hint" class="field-hint">@L["Actor.Sheet.MentionHint"]</p>
+            </MarkdownEditor>
+    };
+
+    // The fields a step or a section names, without the sheet's name and its other fields.
+    private RenderFragment FieldsNamed(IReadOnlyCollection<string> keys) => __builder =>
+    {
+        <section class="panel">
+            <SchemaForm GmWords="gmWords" Schema="schema!" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" ShowGroupHeadings="false"
+                        HiddenKeys="HiddenNow.Concat(schema!.Fields.Select(f => f.Key).Except(keys)).ToHashSet(StringComparer.OrdinalIgnoreCase)"
+                        ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@(access?.IsDm == true)" Preview="PreviewMentions" Problems="FieldProblems">
+                <EmptyReference>
+                    <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
+                </EmptyReference>
+            </SchemaForm>
+        </section>
+    };
+
     private RenderFragment FieldsPanel => __builder =>
     {
                 <section class="panel" aria-labelledby="sheet-heading">
@@ -640,7 +736,7 @@ else
                     </div>
                     @if (schema != null)
                     {
-                        <SchemaForm Schema="schema" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" HiddenKeys="HiddenNow" ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@access.IsDm" Preview="PreviewMentions"
+                        <SchemaForm GmWords="gmWords" Schema="schema" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" HiddenKeys="HiddenNow" ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@access.IsDm" Preview="PreviewMentions"
                                     Problems="FieldProblems">
                             <EmptyReference>
                                 <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -712,7 +808,7 @@ else
             case "skills":
                     @if (Rules?.Skills is { } skillRules && evaluation is { Skills.Count: > 0 })
                     {
-                        <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
+                        <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
                                       OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
                         <SkillsPanel Rules="skillRules" Evaluation="evaluation" Sheet="editSheet" Attributes="system!.Attributes" CanEdit="CanEdit" Changed="OnRulesInputChanged" OnRoll="RollAsync"
                                      ShowSums="showSums" ShowSumsChanged="value => showSums = value" />
@@ -720,12 +816,55 @@ else
 
                 break;
             case "fields":
-                @FieldsPanel
+                @if (widget.Keys.Count > 0 && schema != null)
+                {
+                    @FieldsNamed(widget.Keys)
+                }
+                else
+                {
+                    @FieldsPanel
+                }
+                break;
+            case "entry":
+                    @if (schema?.Fields.FirstOrDefault(f => f.Key == widget.Key) is { } entryField)
+                    {
+                        <EntryCards GmWords="gmWords" @key="entryField.Key" Field="entryField" Options="EntriesFor(entryField)" Type="system?.FindType(entryField.TargetEntityType!)" Picked="@YamlValues.GetString(editSheet, entryField.Key)"
+                                    Level="CurrentLevel" ReadOnly="@(!CanEdit)" Problem="@FieldProblems.GetValueOrDefault(entryField.Key)" LibraryPath="@LibraryPath" OnPick="id => PickEntryAsync(entryField.Key, id)">
+                            <Empty>
+                                <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@(entryField.TargetEntityType!)" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
+                            </Empty>
+                        </EntryCards>
+                    }
+
+                break;
+            case "history":
+                <section class="panel" data-rule-key="history">
+                    <h3 class="field-label">@L["Actor.Sheet.History"]</h3>
+                    @HistoryEditor
+                </section>
+                break;
+            case "entry-text":
+                    @foreach (var (entryName, label, text) in EntryTexts(widget))
+                    {
+                        <section class="panel" data-testid="@("entry-text-" + widget.Key)">
+                            <div class="label-caps">@entryName · @label</div>
+                            <p class="mb-0">@text</p>
+                        </section>
+                    }
+
+                break;
+            case "choices":
+                    @if (evaluation != null && system != null)
+                    {
+                        <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync" Filter="c => CharacterCreation.Asks(system, editSheet, widget, c)"
+                                      OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
+                    }
+
                 break;
             case "classes":
                     @if (Rules?.Multiclass is { } multiclass && evaluation != null)
                     {
-                        <ClassesPanel Multiclass="multiclass" Evaluation="evaluation" LibraryPath="@LibraryPath" CurrentLevel="CurrentLevel" CanEdit="CanEdit" EntryName="Nm" Describe="Describe"
+                        <ClassesPanel GmWords="gmWords" Multiclass="multiclass" Evaluation="evaluation" LibraryPath="@LibraryPath" CurrentLevel="CurrentLevel" CanEdit="CanEdit" EntryName="Nm" Describe="Describe"
                                       Problems="Problems(v => v.FieldKey == multiclass.Key)" SubclassOptions="SubclassOptions"
                                       OnSetLevel="change => SetClassLevel(multiclass, change.ClassId, change.Level)" OnRemove="classId => RemoveClass(multiclass, classId)"
                                       OnSetSubclass="change => SetClassSubclass(multiclass, change.ClassId, change.SubclassId)" OnAdd="classId => AddClass(multiclass, classId)" />
@@ -766,12 +905,18 @@ else
             case "picks":
                     @if (Rules != null && Rules.Lists.Count > 0 && evaluation != null)
                     {
+                        @* Narrowed to some lists (a step of the guided creation), it shows only those this character may pick from. *@
+                        var lists = widget.Keys.Count == 0 ? Rules.Lists.Where(HasRoom).ToList() : CharacterCreation.ListsOf(system!, widget, evaluation).ToList();
                         <section class="panel" aria-labelledby="picks-heading">
                             <div class="panel-title"><h2 id="picks-heading" class="h5"><LucideIcon IconName="sparkles" Size="18" Class="title-icon" /> @L["Actor.Sheet.Picks"]</h2></div>
-                            @foreach (var list in Rules.Lists)
+                            @if (lists.Count == 0 && widget.Keys.Count > 0)
+                            {
+                                <p class="small-muted mb-0" data-testid="picks-none">@L["Actor.Guide.NoPicks"]</p>
+                            }
+                            @foreach (var list in lists)
                             {
                                 <div class="mb-3" data-rule-key="@list.Key">
-                                    <EntryListPicker Rule="list"
+                                    <EntryListPicker GmWords="gmWords" Rule="list"
                                                      Picks="evaluation.ListPicks.GetValueOrDefault(list.Key) ?? Array.Empty<SheetPick>()"
                                                      Missing="evaluation.ListMissing.GetValueOrDefault(list.Key) ?? Array.Empty<MissingPick>()"
                                                      Options="evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()"
@@ -798,7 +943,7 @@ else
                             {
                                 <CarriedSummary Evaluation="evaluation" Rules="inventoryRules" Definition="system" />
                             }
-                            <InventoryPanel Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
+                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
                                 <EmptyFor>
                                     <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -872,7 +1017,7 @@ else
                         @* A system with no skills has no skills panel to hold the choices a feature leaves open: they are here. *@
                         @if (Rules?.Skills == null && evaluation != null)
                         {
-                            <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
+                            <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
                                           OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
                         }
 
@@ -901,7 +1046,7 @@ else
                             }
                             else if (levelUpPlan is { } plan)
                             {
-                                <LevelUpStepper Plan="plan" Evaluation="evaluation" Rules="Rules" ClassId="@levelUpClassId" Roll="levelUpRoll" EntryName="Nm" Describe="Describe"
+                                <LevelUpStepper GmWords="gmWords" Plan="plan" Evaluation="evaluation" Rules="Rules" ClassId="@levelUpClassId" Roll="levelUpRoll" EntryName="Nm" Describe="Describe"
                                                 TargetLabel="ChoiceTargetLabel" OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OnPick="PickForLevelUp"
                                                 OnClassChosen="ChooseLevelUpClass" OnRollTyped="SetLevelUpRoll" OnRollDie="RollLevelUpHitDie" OnApply="ApplyLevelUp" OnCancel="CloseLevelUp" />
                             }
@@ -1195,8 +1340,9 @@ else
 
     private bool IsChoice(string key) => evaluation != null && evaluation.PendingChoices.Concat(evaluation.MadeChoices).Any(c => c.Key == key);
 
-    private void ShowWarning(RuleViolation warning)
+    private async Task ShowProblemAsync(RuleViolation warning)
     {
+        if (await ShowInCreationAsync(warning)) return;
         if (IsChoice(warning.FieldKey)) OpenChoice(warning.FieldKey);
         else ShowRule(RuleTarget(warning));
     }
@@ -1211,6 +1357,13 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         OpenChoiceFromAddress();
+        OpenCreationFromAddress();
+        if (focusCreationStep)
+        {
+            focusCreationStep = false;
+            await JS.InvokeVoidAsync("codex.focus", CreationGuide.TitleId);
+        }
+
         if (vitalsTab.Id is { } tabId && tabId != watchedTab)
         {
             watchedTab = tabId;
@@ -1221,6 +1374,12 @@ else
         {
             openViolations = false;
             await JS.InvokeVoidAsync("codex.openMenu", "rule-violations-menu");
+        }
+
+        if (pendingMark is { } mark)
+        {
+            pendingMark = null;
+            await JS.InvokeVoidAsync("codex.creationMarks.go", mark);
         }
 
         if (pendingRule is { } target)
@@ -1427,6 +1586,34 @@ else
         return snapshot;
     }
 
+    // The model's text replaces the box; what was there before can be had back from the toast (U3).
+    private void ReplaceText(AiAudience audience, string text)
+    {
+        var previous = audience == AiAudience.Dm ? editDmNotes : editBiography;
+        var forActor = actor!.Id;
+        if (audience == AiAudience.Dm) editDmNotes = text; else editBiography = text;
+        flash = Flash.Undoable(L["Actor.Sheet.AiDraftReady"], () =>
+        {
+            if (actor?.Id != forActor)
+            {
+                flash = Flash.Error(L["Common.UndoGone"]);
+                return Task.CompletedTask;
+            }
+
+            if (audience == AiAudience.Dm) editDmNotes = previous; else editBiography = previous;
+            flash = Flash.Info(L["Common.Undone"]);
+            return Task.CompletedTask;
+        });
+    }
+
+    /// <summary>The suggested history goes into the box, or away (null); the focus goes to the box, since its button is gone.</summary>
+    private async Task EndDraftAsync(string? use)
+    {
+        bioDraft = null;
+        if (use != null) ReplaceText(AiAudience.Players, use);
+        await JS.InvokeVoidAsync("codex.focus", "actor-bio");
+    }
+
     private async Task RewriteAsync(AiAudience audience)
     {
         if (actor == null || campaign == null || currentUserId == null || busy != null) return;
@@ -1437,24 +1624,15 @@ else
             var snapshot = ApplyEdits(new ActorDocument { Id = actor.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Name = actor.Name, Biography = actor.Biography });
             var text = await Ai.RewriteAsync(ForAi(snapshot), campaign, system,
                 audience == AiAudience.Dm ? editDmNotes : editBiography,
-                audience == AiAudience.Dm ? dmInstruction : bioInstruction,
+                audience == AiAudience.Dm ? dmInstruction : Creating ? $"{creationConcept} {bioInstruction}".Trim() : bioInstruction,
                 audience, currentUserId, ct);
-            // The model's text replaces the box; what was there before can be had back from the toast (U3).
-            var previous = audience == AiAudience.Dm ? editDmNotes : editBiography;
-            var forActor = actor.Id;
-            if (audience == AiAudience.Dm) editDmNotes = text; else editBiography = text;
-            flash = Flash.Undoable(L["Actor.Sheet.AiDraftReady"], () =>
+            if (Creating && audience == AiAudience.Players)
             {
-                if (actor?.Id != forActor)
-                {
-                    flash = Flash.Error(L["Common.UndoGone"]);
-                    return Task.CompletedTask;
-                }
+                bioDraft = text;
+                return;
+            }
 
-                if (audience == AiAudience.Dm) editDmNotes = previous; else editBiography = previous;
-                flash = Flash.Info(L["Common.Undone"]);
-                return Task.CompletedTask;
-            });
+            ReplaceText(audience, text);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

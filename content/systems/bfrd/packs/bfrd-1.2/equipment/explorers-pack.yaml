@@ -1,0 +1,9 @@
+id: explorers-pack
+type: equipment
+name: Explorer’s Pack
+description: Backpack, bedroll, mess kit, tinderbox, 10 torches, 10 days of rations, and waterskin. The pack also has 50 feet of rope strapped to the side.
+tags:
+- equipment packs
+properties:
+  category: Equipment Packs
+  cost: 10 gp

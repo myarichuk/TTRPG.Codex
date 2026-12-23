@@ -1,0 +1,10 @@
+id: mess-kit
+type: equipment
+name: Mess Kit
+description: This tin box contains a cup and simple cutlery. The box clamps together; one side can be used as a cooking pan and the other as a plate or shallow bowl.
+tags:
+- adventuring gear
+properties:
+  category: Adventuring Gear
+  cost: 2 sp
+  weight: 1

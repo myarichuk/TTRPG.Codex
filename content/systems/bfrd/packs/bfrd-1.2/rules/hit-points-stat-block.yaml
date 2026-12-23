@@ -1,0 +1,6 @@
+id: hit-points-stat-block
+type: rule
+name: Hit Points (Stat Block)
+description: Hit points (HP) represent the health and vitality of the creature. The higher the number, the harder it is to kill or knock out the creature. Unlike PCs, creatures typically die or are destroyed when reduced to 0 HP.
+properties:
+  category: Elements of a Stat Block

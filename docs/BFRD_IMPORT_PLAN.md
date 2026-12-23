@@ -62,7 +62,7 @@ get every game system without going to GitHub. Section 5 says which steps are do
 - Magic, martial and technical talents.
 - Spells by source list (Arcane, Divine, Primordial, Wyrd) and rituals.
 - Equipment and about 35 pages of magic items, plus firearms, siege weapons and vehicles.
-- Gods, the play rules, and GM rules: Attitude, Dread, four environmental hazards, trap rules, optional Doom.
+- Gods, the play rules, and GM rules: Attitude, Dread, curses, diseases, hazards and traps, optional Doom.
 - About 360 stat blocks (360 lines have the shape "name, CR n"; the exact number comes with the importer) and the
   conditions.
 - It is a subset of the published books, not the whole Player's Guide or Monster Vault.
@@ -139,7 +139,7 @@ srd5e would not do, because `rerolls` can only spend a numeric track of a sheet 
 | Hit points, hit dice, rests, death saves, massive damage | `vitals` as in srd5e |
 | Exhaustion: 6 levels, −1 a long rest, death at 6 | `vitals.exhaustion`, with speed effects in `conditionEffects` |
 | Conditions that include others (Stunned includes Incapacitated) | `implies` |
-| The four hazards (extreme cold and heat, gale winds, torrential precipitation) | The `hazard` type. The document has rules for traps but no sample traps, so there is no trap list to import |
+| Curses, diseases, hazards and traps (18, on pages 154–155 and 168–171) | The `hazard` type, with what sets it off, what it does and what ends it |
 | Languages | Entries and a pick list, as srd5e now has |
 | Equipment, armor, weapons, magic items, rules glossary | As in srd5e |
 | Book shape for the AI | `ai.bookShape` / `playerBookShape` written for this system, in its own voice, with no trademark |
@@ -338,8 +338,8 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 | 3 (done) | **Shared PDF layer** | `degrees --check` finds no difference on both books |
 | 4 (done) | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
 | 5 (done) | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
-| 6 | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
-| 7 | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
+| 6 (done) | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
+| 7 (done) | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
 | 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
 
 **Result (step 4).** `ContentImport bfrd` writes 257 entries: 2 classes, 2 subclasses, 2 lineages, 2 heritages, 3 backgrounds,
@@ -375,7 +375,7 @@ Left out:
 - Luck cannot be added to a death save, and a hazard's saves do not give any. The Gain Luck button covers the second.
 - srd5e still declares no `checkRoll`. Its attacks would need the same rules for a natural 1 and 20 as BFRD's.
 
-**Result (step 6, so far).** All 316 spells, all 360 creatures, the 6 lineages and the 9 heritages are in.
+**Result (step 6).** All 316 spells, all 360 creatures, the 6 lineages, the 9 heritages, the 16 classes with their 17 subclasses, the equipment (201 entries), the 208 magic items and the rules are in.
 
 - *The import checks itself.* Every spell is listed under each of its sources on pages 176 to 181, and those lists must agree with the spells read.
   Each creature must account for one row of abilities. The first check found that Aid, the very first spell, had been read as the end of Acid Splash.
@@ -386,7 +386,33 @@ Left out:
 - *Natural Adaptation* (beastkin and smallfolk) is a choice on the sheet, and Sturdy and Gnomish count. Climbing, swimming and flying speeds, tools and
   weapon picks, and advantage on particular checks are text.
 
-Still to come: the other 14 classes, equipment, magic items and the rules.
+- *Class options:* the 31 invocations, 14 metamagic options, 14 stratagems, 13 augment effects and 7 witch implements are entries of one type and share
+  one list on the sheet. The class table says how many of them a character has.
+- *Two sources:* a theurge picks from Arcane and Divine. A bard may take spells and rituals from the other sources, and the document's limit on how many
+  is not checked.
+- *Domain, oath and similar spells* are granted at the class level of their row. The draconic ones depend on the dragon chosen.
+- *Multiclassing:* the document's table has no row for the theurge, the vanguard and the witch, so those three have no prerequisites.
+- *Conditional bonuses* are text, as in srd5e: a critical hit with some weapons, speed without armor, auras.
+- *Unlimited rage* at level 20 has no counter.
+- *The Picks tab* no longer shows a list that may hold nothing and does, in every system.
+
+- *Equipment:* a weapon's entry has the words of its weapon options, and its attack is rolled from the sheet. A blunderbuss rolls no attack, because it asks for
+  a save. Siege weapons and vehicles are entries with their stat block as text. Prices of services, food and lodging are rules.
+- *Not worked out:* the 10 feet of speed that Cumbersome armor takes from a weak wearer, and the ranged attack of a thrown weapon.
+
+- *Magic items:* three tables are printed on a page of other items, and are put back with their own. "Weapon, +1, +2, or +3" is one entry, as in the document
+  and in srd5e, so a magic weapon or armor does not change the numbers of the sheet by itself. The cloak and the ring of protection do.
+
+- *Rules:* one entry for each rule somebody would look up, sorted by the document's chapters. `Chapters` and `Split` in `BfrdImporter.Rules.cs` say where a
+  chapter is cut. A heading that means nothing alone says what it belongs to: "Range (Spell)", "Actions (Stat Block)".
+- *Hazards:* the 18 curses, diseases, hazards and traps have their checks, saves and damage as data where the table can roll them. The poison needle's damage
+  is text, because a save does not change it. The document's severity table guides new ones (`hazards.scaling`).
+- *The Library page* showed no text over 160 characters and no check of a hazard, in every system. It does now.
+- *Languages:* the document has no list, so the 23 entries are the languages that its heritages, classes and creatures name.
+
+**Result (step 7).** The system has Russian and Hebrew labels (machine drafts), and `bfrd` is out of `unreleased.txt`, so the next release carries
+`system-bfrd-1.2.0.zip` and lists it in `systems.json`. The app's list and the website's page both read that file: the card appears once that
+release is published, with its words from `site.json`.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a

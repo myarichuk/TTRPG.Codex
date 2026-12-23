@@ -1,0 +1,10 @@
+id: jug-or-pitcher
+type: equipment
+name: Jug or Pitcher
+description: '**Capacity:** 1 gallon, or 8 lb.'
+tags:
+- containers
+properties:
+  category: Containers
+  cost: 2 cp
+  weight: 4

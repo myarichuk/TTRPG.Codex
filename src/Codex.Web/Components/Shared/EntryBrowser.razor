@@ -49,9 +49,9 @@
             }
             @foreach (var option in shown)
             {
-                <li class="list-row py-1">
-                    <span>@option.Name <span class="small-muted">@Summary(option)</span></span>
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnAdd.InvokeAsync(option.Id)" aria-label="@(AddLabel == null ? L["Library.Entries.AddNamed", option.Name] : $"{AddLabel} {option.Name}")">@AddLabelValue</CodexButton>
+                <li class="list-row py-1" data-option="@option.Id">
+                    <span>@option.Name <span class="small-muted">@Summary(option)</span> <EntryWordBadge Word="GmWords?.On(option.Type, option.Id)" /></span>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(GmWords?.Refuses(option.Type, option.Id) == true)" OnClick="() => OnAdd.InvokeAsync(option.Id)" aria-label="@(AddLabel == null ? L["Library.Entries.AddNamed", option.Name] : $"{AddLabel} {option.Name}")">@AddLabelValue</CodexButton>
                 </li>
             }
             @if (matches.Count > shown.Count)
@@ -63,6 +63,9 @@
 </div>
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     [Parameter, EditorRequired] public IReadOnlyList<ContentEntry> Options { get; set; } = Array.Empty<ContentEntry>();
     [Parameter] public ContentTypeDefinition? Type { get; set; }
 
@@ -152,6 +155,7 @@
         shownOptions.Where(o => (query.Length == 0 || o.Shown.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || o.Original.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
                                 && filters.All(f => FacetValues(o.Shown, f.Key).Contains(f.Value, StringComparer.OrdinalIgnoreCase)))
             .Select(o => o.Shown)
+            .OrderBy(e => GmWords?.Rank(e.Type, e.Id))
             .ToList();
 
     private void SetFacet(string key, string? value)

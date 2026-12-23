@@ -4,7 +4,7 @@ version: 1.2.0
 systemId: bfrd
 minAppVersion: 0.0.0
 priority: 0
-description: 'A first part of the Black Flag Reference Document 1.2: the fighter and the wizard with one subclass each, every lineage and heritage, the backgrounds and talents, every spell and ritual, the conditions and every creature.'
+description: 'The Black Flag Reference Document 1.2: every class and subclass, every lineage and heritage, the backgrounds and talents, the equipment and magic items, every spell and ritual, the conditions, every creature, the rules, and the curses, diseases, hazards and traps.'
 authors:
 - Kobold Press (the reference document)
 - TTRPG.Codex project (conversion)

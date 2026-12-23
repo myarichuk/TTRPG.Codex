@@ -100,23 +100,29 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         };
     }
 
-    public IList<AITool> Tools(CharacterAssistSession session) => new List<AITool>
+    public IList<AITool> Tools(CharacterAssistSession session) => new List<AITool>(ReadingTools(session))
+    {
+        AIFunctionFactory.Create(() => Fields(session), "sheet_fields",
+            "Lists the fields a change may name, with what each takes and the operations it allows."),
+        AIFunctionFactory.Create(async (ChangesInput proposal) => await ProposeAsync(session, proposal), "propose_changes",
+            "Proposes changes to the sheet, for the person to review and take one by one. Saves nothing. Returns errors to fix (then call it again with the whole corrected list) or confirms the proposal is ready."),
+        AIFunctionFactory.Create(async (HighlightsInput highlights) => await HighlightAsync(session, highlights), "highlight",
+            "Marks what on the sheet or in the Library fits the character, with why, for the person to take or ignore. Changes nothing. Returns errors to fix or confirms.")
+    };
+
+    /// <summary>The tools that only read: the character, and the Library the caller may use. They are all the guided creation's advisor gets
+    /// (<see cref="CreationAdvisor"/>), besides its own to point.</summary>
+    public List<AITool> ReadingTools(CharacterAssistSession session) => new()
     {
         AIFunctionFactory.Create(() => WorldChat.Fenced(ReadSheet(session)), "read_sheet",
             "Reads the character: name, history, every field with its value, the attributes, the lists, the gear and the skills, and what the rules say about the sheet now."),
-        AIFunctionFactory.Create(() => Fields(session), "sheet_fields",
-            "Lists the fields a change may name, with what each takes and the operations it allows."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("Words to look for; empty lists the type's entries.")] string? query,
                 [System.ComponentModel.Description("The content type to search, as sheet_fields names it (\"spell\", \"feat\", \"equipment\"); empty searches them all.")] string? type) =>
                 WorldChat.Fenced(await SearchLibraryAsync(session, query, type)), "search_library",
             "Searches the Library the character may use. Each line gives an entry's type/id and name; a change names the id."),
         AIFunctionFactory.Create(async ([System.ComponentModel.Description("The entry as search_library lists it: type/id.")] string entry) =>
                 WorldChat.Fenced(await EntryAsync(session, entry)), "get_entry",
-            "Reads one Library entry in full: its fields and its rules text."),
-        AIFunctionFactory.Create(async (ChangesInput proposal) => await ProposeAsync(session, proposal), "propose_changes",
-            "Proposes changes to the sheet, for the person to review and take one by one. Saves nothing. Returns errors to fix (then call it again with the whole corrected list) or confirms the proposal is ready."),
-        AIFunctionFactory.Create(async (HighlightsInput highlights) => await HighlightAsync(session, highlights), "highlight",
-            "Marks what on the sheet or in the Library fits the character, with why, for the person to take or ignore. Changes nothing. Returns errors to fix or confirms.")
+            "Reads one Library entry in full: its fields and its rules text.")
     };
 
     // ---- What the model reads ----
@@ -145,8 +151,24 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
             foreach (var problem in problems.Take(20)) sb.AppendLine("- " + problem);
         }
 
+        if (s.Actor.Kind == ActorKind.PlayerCharacter)
+        {
+            if (!string.IsNullOrWhiteSpace(s.Campaign.CharacterNote)) sb.AppendLine().AppendLine("The game master's note to whoever makes a character: " + s.Campaign.CharacterNote);
+            if (s.Campaign.EntryWords.Count > 0)
+            {
+                sb.AppendLine().AppendLine("Library entries the game master recommends for characters, or puts off limits:");
+                foreach (var (key, word) in s.Campaign.EntryWords.OrderBy(w => w.Key, StringComparer.Ordinal).Take(60)) sb.AppendLine($"- {key}: {Said(word)}");
+            }
+        }
+
         return sb.ToString().TrimEnd();
     }
+
+    private static string Said(EntryWord word) => (word.OffLimits ? "off limits" : "recommended") + (word.Reason == null ? "" : $" ({word.Reason})");
+
+    /// <summary>The GM's word on an entry, as a line about it ends; empty when there is none, or the sheet is not a player character's.</summary>
+    private static string SaidOn(CharacterAssistSession s, ContentEntry entry) =>
+        s.Actor.Kind == ActorKind.PlayerCharacter && s.Campaign.WordOn(entry.Type, entry.Id) is { } word ? $" [the game master: {Said(word)}]" : "";
 
     /// <summary>The fields a change may name, with what each takes.</summary>
     public string Fields(CharacterAssistSession s)
@@ -187,7 +209,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         var wanted = string.IsNullOrWhiteSpace(type) ? null : type.Trim();
         if (wanted != null && !library.CanRead(s.Campaign, s.Access, wanted)) return $"There is no type \"{wanted}\" you can use.";
         var found = (await library.SearchAsync(s.Campaign, s.Access, query?.Trim() ?? string.Empty, wanted, limit: 25))
-            .Select(i => $"{i.Entry.Type}/{i.Entry.Id}: {i.Entry.Name}{Summary(i.Entry)}")
+            .Select(i => $"{i.Entry.Type}/{i.Entry.Id}: {i.Entry.Name}{SaidOn(s, i.Entry)}{Summary(i.Entry)}")
             .ToList();
         return found.Count == 0 ? "No Library entry matches." : string.Join('\n', found);
     }
@@ -206,7 +228,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
         }
 
         if (await library.GetOfferedAsync(s.Campaign, s.Access, type, id) is not { } item) return $"There is no Library entry {type}/{id} you can use. Use search_library.";
-        var sb = new StringBuilder($"# {item.Entry.Name} ({item.Entry.Type}/{item.Entry.Id})\n");
+        var sb = new StringBuilder($"# {item.Entry.Name} ({item.Entry.Type}/{item.Entry.Id}){SaidOn(s, item.Entry)}\n");
         foreach (var (name, value) in item.Entry.Properties.Take(40))
         {
             var shown = value is string text ? text : System.Text.Json.JsonSerializer.Serialize(value);
@@ -336,6 +358,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
                 }
 
                 if (await FindAsync(s, new[] { spec.List!.TargetEntityType }, value) is not { } entry) return (null, NotInLibrary(value, spec.List.TargetEntityType));
+                if (OffLimits(s, entry) is { } refusal) return (null, refusal);
                 if (picks.Contains(entry.Id, StringComparer.OrdinalIgnoreCase)) return (null, $"{spec.Key} already has {entry.Name}.");
                 return (Made(entry.Id, entry.Name), null);
             }
@@ -351,6 +374,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
                 }
 
                 if (await FindAsync(s, spec.Inventory!.Types, value) is not { } item) return (null, NotInLibrary(value, string.Join(" or ", spec.Inventory.Types)));
+                if (OffLimits(s, item) is { } refusal) return (null, refusal);
                 var quantity = Math.Clamp(input.Quantity ?? 1, 1, 99);
                 return (Made(item.Id, item.Name, quantity), null);
             }
@@ -388,7 +412,7 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
                     : (null, $"{spec.Key} takes one of: {string.Join(", ", field.Options ?? new List<string>())}.");
             case FieldType.EntityReference:
                 return await FindAsync(s, new[] { field.TargetEntityType! }, value) is { } entry
-                    ? (Made(entry.Id, entry.Name), null)
+                    ? OffLimits(s, entry) is { } refusal ? (null, refusal) : (Made(entry.Id, entry.Name), null)
                     : (null, NotInLibrary(value, field.TargetEntityType!));
             default:
                 if (value.Length == 0) return (null, $"{spec.Key} needs a value.");
@@ -398,6 +422,12 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
 
     private static string NotInLibrary(string value, string type) =>
         $"\"{value}\" is not an entry of type {type} in the Library this character may use; find one with search_library, or put it in a text field as your own words.";
+
+    /// <summary>Why the entry can't be proposed: the GM put it off limits. The GM may still take it, as on the sheet.</summary>
+    private static string? OffLimits(CharacterAssistSession s, ContentEntry entry) =>
+        s.Actor.Kind == ActorKind.PlayerCharacter && new GmWords(s.Campaign, s.Access.IsDm).Refuses(entry.Type, entry.Id)
+            ? $"the game master put {entry.Name} off limits for characters in this campaign; propose something else."
+            : null;
 
     /// <summary>The entry of one of <paramref name="types"/> by id, or by its exact name, among those the caller may use.</summary>
     private async Task<ContentEntry?> FindAsync(CharacterAssistSession s, IEnumerable<string> types, string value)
@@ -465,8 +495,9 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
             }
             else if (types.Length > 0)
             {
-                if (await FindAsync(s, types, value) is { } entry) found.Add(new SheetHighlight(spec.Key, spec.Label, entry.Id, entry.Name, reason));
-                else errors.Add($"Highlight {n}: {NotInLibrary(value, string.Join(" or ", types))}");
+                if (await FindAsync(s, types, value) is not { } entry) errors.Add($"Highlight {n}: {NotInLibrary(value, string.Join(" or ", types))}");
+                else if (OffLimits(s, entry) is { } refusal) errors.Add($"Highlight {n}: {refusal}");
+                else found.Add(new SheetHighlight(spec.Key, spec.Label, entry.Id, entry.Name, reason));
             }
             else
             {

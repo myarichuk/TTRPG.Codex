@@ -50,6 +50,11 @@
                         <div id="cs-desc-hint" class="field-hint">@L["Campaign.Settings.DescriptionHint"]</div>
                     </div>
                     <div class="mb-3">
+                        <label for="cs-character-note" class="field-label">@L["Campaign.Settings.CharacterNote"]</label>
+                        <textarea id="cs-character-note" class="field-input" dir="auto" rows="4" maxlength="@CampaignDocument.MaxCharacterNote" @bind="characterNote" @bind:event="oninput" aria-describedby="cs-character-note-hint" data-testid="settings-character-note"></textarea>
+                        <div id="cs-character-note-hint" class="field-hint">@L["Campaign.Settings.CharacterNoteHint"] <a href="@(Ctx.BasePath)/library">@L["Campaign.Settings.CharacterNoteLibrary"]</a></div>
+                    </div>
+                    <div class="mb-3">
                         <label for="cs-system" class="field-label">@L["Campaign.Settings.GameSystem"]</label>
                         <select id="cs-system" class="field-select" @bind="systemId" aria-describedby="cs-system-help" data-testid="settings-system">
                             @if (Ctx.SystemMissing)
@@ -111,6 +116,10 @@
                     <dt>@L["Campaign.Settings.System"]</dt><dd>@Catalog.GetDisplayName(Ctx.Campaign.SystemId)</dd>
                     <dt>@L["Campaign.Settings.Tagline"]</dt><dd dir="auto">@(string.IsNullOrWhiteSpace(Ctx.Campaign.Tagline) ? "—" : Ctx.Campaign.Tagline)</dd>
                     <dt>@L["Campaign.Settings.Description"]</dt><dd>@if (string.IsNullOrWhiteSpace(Ctx.Campaign.Description)) { <text>—</text> } else { <div class="rules-text">@((MarkupString)Codex.Rules.TextFormatting.ToHtml(Ctx.Campaign.Description))</div> }</dd>
+                    @if (!string.IsNullOrWhiteSpace(Ctx.Campaign.CharacterNote))
+                    {
+                        <dt>@L["Campaign.Settings.CharacterNote"]</dt><dd class="gm-note-text" dir="auto">@Ctx.Campaign.CharacterNote</dd>
+                    }
                 </dl>
             }
         </section>
@@ -312,6 +321,7 @@
     private bool restoreAsNew;
     private string name = string.Empty;
     private string description = string.Empty;
+    private string characterNote = string.Empty;
     private string tagline = string.Empty;
     private string systemId = string.Empty;
     private string rulesEnforcement = "inherit";
@@ -332,13 +342,13 @@
     // The details were just stored: the next campaign read holds them, so it fills every field, edited or not.
     private bool detailsSaved;
 
-    private sealed record Stored(string CampaignId, string Name, string Description, string Tagline, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
+    private sealed record Stored(string CampaignId, string Name, string Description, string CharacterNote, string Tagline, string SystemId, string RulesEnforcement, bool CoinBulk, bool TrackCarried, HashSet<string> ActivePacks);
 
     // The user has confirmed something that ends their time here (delete, leave, step down): do not ask again on the way out.
     private bool leaving;
 
     // The details and the packs are saved, and are unsaved, each on their own.
-    private bool DetailsDirty => loaded != null && (name != loaded.Name || description != loaded.Description || tagline != loaded.Tagline || systemId != loaded.SystemId
+    private bool DetailsDirty => loaded != null && (name != loaded.Name || description != loaded.Description || characterNote != loaded.CharacterNote || tagline != loaded.Tagline || systemId != loaded.SystemId
         || rulesEnforcement != loaded.RulesEnforcement || coinBulk != loaded.CoinBulk || trackCarried != loaded.TrackCarried);
     private bool PacksDirty => loaded != null && !activePacks.SetEquals(loaded.ActivePacks);
     private bool IsDirty() => !leaving && Ctx.IsDm && (DetailsDirty || PacksDirty);
@@ -357,7 +367,7 @@
     private void FillFields()
     {
         var campaign = Ctx.Campaign;
-        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.Tagline, campaign.SystemId,
+        var now = new Stored(campaign.Id, campaign.Name, campaign.Description, campaign.CharacterNote, campaign.Tagline, campaign.SystemId,
             string.IsNullOrWhiteSpace(campaign.RulesEnforcement) ? "inherit" : campaign.RulesEnforcement,
             !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CoinBulk, StringComparer.OrdinalIgnoreCase),
             !campaign.RulesOff.Contains(Codex.Rules.HouseRules.CarriedWeight, StringComparer.OrdinalIgnoreCase),
@@ -367,6 +377,7 @@
         if (loaded == null || loaded.CampaignId != now.CampaignId || loaded.SystemId != now.SystemId || activePacks.SetEquals(loaded.ActivePacks)) activePacks = now.ActivePacks.ToHashSet();
         if (before == null || name == before.Name) name = now.Name;
         if (before == null || description == before.Description) description = now.Description;
+        if (before == null || characterNote == before.CharacterNote) characterNote = now.CharacterNote;
         if (before == null || tagline == before.Tagline) tagline = now.Tagline;
         if (before == null || systemId == before.SystemId) systemId = now.SystemId;
         if (before == null || rulesEnforcement == before.RulesEnforcement) rulesEnforcement = now.RulesEnforcement;
@@ -417,6 +428,7 @@
 
         var newName = name.Trim();
         var newDescription = description.Trim();
+        var newCharacterNote = characterNote.Trim();
         var newTagline = CampaignDocument.CleanTagline(tagline);
         var newSystemId = systemId;
         var newEnforcement = rulesEnforcement == "inherit" ? null : rulesEnforcement;
@@ -436,6 +448,7 @@
                 systemBefore = campaign.SystemId;
                 campaign.Name = newName;
                 campaign.Description = newDescription;
+                campaign.CharacterNote = newCharacterNote;
                 campaign.Tagline = newTagline;
                 campaign.SystemId = newSystemId;
                 campaign.RulesEnforcement = newEnforcement;

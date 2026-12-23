@@ -1,0 +1,10 @@
+id: insight
+type: rule
+name: Insight
+description: >-
+  **Associated Ability: Wisdom (WIS)**
+
+
+  Your WIS (Insight) check decides whether you can determine the true intentions of a creature, such as when searching out a lie or predicting someone’s next move. This involves gleaning clues from body language, speech habits, and changes in mannerisms.
+properties:
+  category: Skills

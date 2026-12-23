@@ -1,0 +1,11 @@
+id: close-ranks
+type: class-option
+name: Close Ranks
+description: >-
+  *Action*
+
+
+  You command allies to tighten their formation. Until the start of your next turn, friendly creatures within 15 feet of you are immune to critical hits and can’t be forced to move against their will. You have the same benefits while at least one friendly is in range.
+properties:
+  class: vanguard
+  kind: Stratagem

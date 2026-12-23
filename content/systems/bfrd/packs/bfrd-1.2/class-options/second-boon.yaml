@@ -1,0 +1,12 @@
+id: second-boon
+type: class-option
+name: Second Boon
+description: >-
+  *Prerequisite: 5th Level*
+
+
+  You gain the benefits of a second boon from the options described in the 1st level feature **Pact Boon**: Pact of the Blade, Pact of the Chain, or Pact of the Tome.
+properties:
+  class: warlock
+  kind: Eldritch Invocation
+  minLevel: 5

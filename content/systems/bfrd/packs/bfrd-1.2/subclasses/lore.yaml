@@ -1,0 +1,43 @@
+id: lore
+type: subclass
+name: Lore
+description: Bards who align with the college of Lore value knowledge most highly. Many from this college are preoccupied with preserving ancient rituals, folklore, and stories—or recovering such things that were lost. These bards glean wisdom from all manner of cultures and sources, allowing them to utilize their magic and talents in novel ways.
+properties:
+  class: bard
+  features:
+  - name: 'Bardic Performance: Ode to Heroes'
+    level: 3
+    description: >-
+      You gain the following Bardic Performance option.
+
+
+      **Bardic Performance: Ode to Heroes**
+
+
+      You invoke songs and stories of legend to inspire your allies to new heights of heroism and to intimidate your foes. When you use your Bardic Performance feature, choose STR, DEX, CON, INT, WIS, or CHA. While your performance lasts, allies within range have advantage on ability checks that use that ability and enemies within range have disadvantage on ability checks that use that ability.
+  - name: Expanded Talent List
+    level: 3
+    description: When you gain a new talent, you can select it from either the magic or the technical talents list.
+  - name: Jack of All Trades
+    level: 3
+    description: You make it your business to collect lessons and practical guidance from the stories, songs, and cultures you encounter. You can add half your PB, rounded down, to any ability check you make that doesn’t already include your PB.
+  - name: Swift Ritual
+    level: 7
+    description: You can cast an Arcane ritual you know as an action, instead of using the ritual’s listed casting time. You must still provide all other components necessary for the casting. Once used, you can't use this feature again until you finish a long rest.
+    uses:
+      key: swift-ritual
+      max: 1
+      recoversOn:
+      - Long Rest
+  - name: Magical Rites
+    level: 11
+    description: You learn two ritual spells of your choice from any source list. Each spell you choose must be of a circle for which you have spell slots, as shown in the **Bard Progression** table. The chosen rituals count as Arcane spells for you and aren't included in the number in the Rituals Known column of the **Bard Progression** table.
+  - name: Peerless Skill
+    level: 15
+    description: When you make an ability check and have at least one use of your Bardic Inspiration feature available, you can use it to roll a Bardic Inspiration die and add the number rolled to your ability check. If you succeed on the check, you get to keep the Bardic Inspiration die, but if you fail the check, the die is expended.
+    spends:
+      key: bardic-inspiration
+      amount: 1
+  talentLists:
+  - magic
+  - technical

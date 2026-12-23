@@ -1,0 +1,10 @@
+id: arcana
+type: rule
+name: Arcana
+description: >-
+  **Associated Ability: Intelligence (INT)**
+
+
+  Your INT (Arcana) check measures your ability to recall lore about matters such as spells, magic items, eldritch symbols, magical traditions, the planes of existence, and inhabitants of those planes.
+properties:
+  category: Skills
