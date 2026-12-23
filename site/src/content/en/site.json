@@ -188,6 +188,7 @@
       "feat": "Feats",
       "spell": "Spells",
       "creature": "Creatures",
+      "monster": "Creatures",
       "magic-item": "Magic items",
       "special-ability": "Special abilities",
       "crew-ability": "Crew abilities",
@@ -198,6 +199,7 @@
       "text": "The familiar d20 fantasy game: twelve classes, nine species, 339 spells and 340 creatures. Nothing to install."
     },
     "about": {
+      "bfrd": "The full Black Flag Reference Document: heroic d20 fantasy where you pick a lineage and a heritage, take talents as you grow, and turn failed rolls into Luck to spend later. Sixteen classes, spells in circles, and over 300 creatures. The entries are in English.",
       "fitd-srd": "Daring scoundrels and the crew they run. Roll a handful of six-sided dice and read the highest, push your luck with stress, and grow the crew's name and trouble along the way. Rules only: bring your own setting.",
       "four-degrees": "A tactical d20 fantasy game where every roll has four results, from critical failure to critical success. It has classes, feats and spells for building characters in detail, and a full book of monsters. The entries are in English."
     },

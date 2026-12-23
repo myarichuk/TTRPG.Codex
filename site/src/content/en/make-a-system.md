@@ -19,13 +19,14 @@ A system is a folder under `content/systems/`. It holds one `system.yaml` and, b
 | `packs/<name>/` | Library entries: classes, talents, spells, monsters, whatever your system has. Each entry is one small YAML file. |
 | `spec.yaml` | Optional. Checks you write, such as "this sheet should work out to 8". |
 
-The repository has three systems you can read while you work. They are the best examples there are, because they are the real thing:
+The repository has four systems you can read while you work. They are the best examples there are, because they are the real thing:
 
 - the SRD 5.2.1 system: `content/systems/srd5e/system.yaml`
 - the Forged in the Dark SRD system: `content/systems/fitd-srd/system.yaml`
 - the Four Degrees system: `content/systems/four-degrees/system.yaml`, with a small sandboxed script, `rules.js`, for the rules data cannot say
+- the Black Flag Reference Document system: `content/systems/bfrd/system.yaml`, a d20 system like the first one with a resource of its own, Luck
 
-The app's own release includes the first one. The other two are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
+The app's own release includes the first one. The other three are released beside it, and the server's admin installs them from the app ([more game systems](../install/#systems)). Your own system goes in from a zip (see [Load it in the app](#load)).
 
 The snippets below come from them where they fit, and from a small made-up game called **Lantern Run** that we build together.
 

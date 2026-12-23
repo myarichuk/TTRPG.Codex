@@ -185,7 +185,7 @@ International License available at https://creativecommons.org/licenses/by/4.0/l
   No rules were intentionally changed.
 - The licence grants no trademark rights. The system is named after the document, and no product or setting name of the publisher is
   used. TTRPG.Codex is not affiliated with or endorsed by Kobold Press or Wizards of the Coast.
-- Not released yet (`content/systems/unreleased.txt`): only a small part of the document is in the pack.
+- Not shipped inside the app: it is released as its own archive (`content/systems/bundled.txt`), so it can be withdrawn without a new release.
 
 ### Four Degrees (`content/systems/four-degrees`, packs `packs/homebrew-core`, `packs/rules-core` and `packs/rules-creatures`)
 

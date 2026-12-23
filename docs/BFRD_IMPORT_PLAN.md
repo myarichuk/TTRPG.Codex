@@ -339,7 +339,7 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 | 4 (done) | **Thin slice:** wizard and fighter with their subclasses, two lineages, two heritages, the three backgrounds, their talents and spells, the conditions, ten creatures. G6 | A level 1 and a level 8 character of each class build with no false warnings, and a fight runs at the table |
 | 5 (done) | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
 | 6 (done) | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
-| 7 | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
+| 7 (done) | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
 | 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
 
 **Result (step 4).** `ContentImport bfrd` writes 257 entries: 2 classes, 2 subclasses, 2 lineages, 2 heritages, 3 backgrounds,
@@ -409,6 +409,10 @@ Left out:
   is text, because a save does not change it. The document's severity table guides new ones (`hazards.scaling`).
 - *The Library page* showed no text over 160 characters and no check of a hazard, in every system. It does now.
 - *Languages:* the document has no list, so the 23 entries are the languages that its heritages, classes and creatures name.
+
+**Result (step 7).** The system has Russian and Hebrew labels (machine drafts), and `bfrd` is out of `unreleased.txt`, so the next release carries
+`system-bfrd-1.2.0.zip` and lists it in `systems.json`. The app's list and the website's page both read that file: the card appears once that
+release is published, with its words from `site.json`.
 
 **Release trap.** `pack-systems.sh` releases every folder under `content/systems/` that is in neither `bundled.txt` nor
 `unreleased.txt`. Step 2 must add `bfrd` to `unreleased.txt` in the same PR that creates the folder, or the next release ships a
