@@ -46,7 +46,7 @@
         }
         @if (Dead)
         {
-            <span class="pill pill-danger" data-testid="dead-badge">@DownRules.DeadCondition</span>
+            <span class="pill pill-danger" data-testid="dead-badge">@(Definition?.DisplayCondition(DownRules.DeadCondition) ?? DownRules.DeadCondition)</span>
         }
         else if (Down)
         {

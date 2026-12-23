@@ -36,7 +36,7 @@
                     <option value="">@L["Combat.Untyped"]</option>
                     @foreach (var type in DamageTypes)
                     {
-                        <option value="@type">@Capitalize(type)</option>
+                        <option value="@type">@Capitalize(Definition?.DisplayValue(type) ?? type)</option>
                     }
                 </select>
             </div>
@@ -82,8 +82,8 @@
     @if (Dead)
     {
         <div class="console-row">
-            <span class="small-muted pb-1">@L["Combat.IsDead", Name, DeadCondition.ToLowerInvariant()]</span>
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="revive-btn" OnClick="() => Send(new ReviveCommand(ActorId))" aria-label="@(L["Combat.ReviveTo", Name])">@L["Combat.Revive", DeadCondition]</CodexButton>
+            <span class="small-muted pb-1">@L["Combat.IsDead", Name, DeadShown.ToLowerInvariant()]</span>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="revive-btn" OnClick="() => Send(new ReviveCommand(ActorId))" aria-label="@(L["Combat.ReviveTo", Name])">@L["Combat.Revive", DeadShown]</CodexButton>
             <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="remove-participant-btn" OnClick="() => OnRemoveFromOrder.InvokeAsync()" aria-label="@(L["Combat.RemoveFromOrderTo", Name])">@L["Combat.RemoveFromOrder"]</CodexButton>
         </div>
     }
@@ -543,6 +543,7 @@
     private string PrimaryKey => SystemDefinition.PrimaryKeyOf(Definition);
     private static readonly DownRules NoDownRules = new();
     private string DeadCondition => (Vitals?.Down ?? NoDownRules).DeadCondition;
+    private string DeadShown => Definition?.DisplayCondition(DeadCondition) ?? DeadCondition;
     private string StableCondition => (Vitals?.Down ?? NoDownRules).StableCondition;
     private IReadOnlyList<string> DamageTypes => Vitals?.Damage?.Types ?? (IReadOnlyList<string>)Array.Empty<string>();
 

@@ -15,7 +15,7 @@
     <dl class="ref-vitals">
         <div><dt>@L["Actor.Card.ArmorClass"]</dt><dd data-testid="card-ac">@RefCard.Int(Entry, "armorClass")</dd></div>
         <div><dt>@L["Actor.Card.HitPoints"]</dt><dd data-testid="card-hp">@RefCard.Int(Entry, "hitPoints")@(RefCard.Text(Entry, "hitDice") is { } dice ? $" ({dice})" : "")</dd></div>
-        <div><dt>@L["Actor.Card.Speed"]</dt><dd>@RefCard.Text(Entry, "speed")</dd></div>
+        <div><dt>@L["Actor.Card.Speed"]</dt><dd><bdi>@RefCard.Text(Entry, "speed")</bdi></dd></div>
     </dl>
     <div class="ref-rule" aria-hidden="true"></div>
     <table class="ref-scores" aria-label="@L["Actor.Card.AbilityScores"]">
@@ -37,7 +37,7 @@
         @foreach (var fact in Facts)
         {
             <dt>@fact.Label</dt>
-            <dd>@fact.Value</dd>
+            <dd><bdi>@fact.Value</bdi></dd>
         }
     </dl>
     @foreach (var section in Sections)
@@ -46,13 +46,13 @@
             <h3 id="@("band-" + section.Key)" class="ref-band-title">@(section.Label)</h3>
             @foreach (var row in section.Rows)
             {
-                <div class="ref-row">
+                <div class="ref-row" dir="auto">
                     <strong>@RefCard.Cell(row, "name").</strong>
                     @((MarkupString)TextFormatting.Inline(RefCard.Cell(row, "description") ?? string.Empty))
                     @if (OnRoll.HasDelegate && PrintedRolls.Read(RefCard.Cell(row, "name"), RefCard.Cell(row, "description")) is { Count: > 0 } rolls)
                     {
                         var name = PrintedRolls.ShortName(RefCard.Cell(row, "name") ?? string.Empty);
-                        <div class="ref-rolls" role="group" aria-label="@L["Actor.Card.RollsOf", name]" data-testid="ref-rolls">
+                        <div class="ref-rolls" dir="@SupportedCultures.Direction(L.Culture.Name)" role="group" aria-label="@L["Actor.Card.RollsOf", name]" data-testid="ref-rolls">
                             @foreach (var roll in rolls)
                             {
                                 var shown = Shown(roll);

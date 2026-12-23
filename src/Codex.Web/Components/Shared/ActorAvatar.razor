@@ -32,11 +32,16 @@ else
     {
         get
         {
-            var parts = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 0) return "?";
+            // Brackets and quotes are no initial, and nor is a number inside a longer name: "George (the Hungry)" is GH and "Hazel, baker (age 62)" is HA. A number that
+            // ends the name is, so Goblin 1 and Goblin 2 differ.
+            var all = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = all.Select(w => string.Concat(w.SkipWhile(c => char.IsPunctuation(c) || char.IsSymbol(c)))).Where(w => w.Length > 0).ToArray();
+            if (words.Length == 0) words = all;
+            if (words.Length == 0) return "?";
+            var last = words.LastOrDefault(w => w.All(char.IsDigit) || !char.IsDigit(w[0])) ?? words[^1];
             // Whole text elements, so a surrogate pair or a base letter with its combining marks is never split; scripts without case are unchanged.
-            var first = System.Globalization.StringInfo.GetNextTextElement(parts[0]);
-            return parts.Length == 1 ? first.ToUpperInvariant() : (first + System.Globalization.StringInfo.GetNextTextElement(parts[^1])).ToUpperInvariant();
+            var first = System.Globalization.StringInfo.GetNextTextElement(words[0]);
+            return words.Length == 1 ? first.ToUpperInvariant() : (first + System.Globalization.StringInfo.GetNextTextElement(last)).ToUpperInvariant();
         }
     }
 

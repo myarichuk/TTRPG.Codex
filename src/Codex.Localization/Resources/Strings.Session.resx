@@ -32,6 +32,9 @@
   <data name="Session.PlayersCanRead" xml:space="preserve"><value>Players can read this</value></data>
   <data name="Session.RecapPlaceholder" xml:space="preserve"><value>What happened this session, as the players will read it…</value></data>
   <data name="Session.Prefill" xml:space="preserve"><value>Pre-fill from events</value></data>
+  <data name="Session.PrefillConfirm.Title" xml:space="preserve"><value>Replace the recap?</value></data>
+  <data name="Session.PrefillConfirm.Body" xml:space="preserve"><value>The recap already has text. Pre-filling puts the event log in its place.</value></data>
+  <data name="Session.PrefillConfirm.Replace" xml:space="preserve"><value>Replace it</value></data>
   <data name="Session.Drafting" xml:space="preserve"><value>Drafting…</value></data>
   <data name="Session.DraftAi" xml:space="preserve"><value>Draft with AI</value></data>
   <data name="Session.MentionHint" xml:space="preserve"><value>Mention someone with @, a place with # or an item with $; players read only the names they know.</value></data>

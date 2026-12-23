@@ -34,7 +34,7 @@
                     <li class="list-row">
                         <div class="row-main">
                             <div class="row-title"><a href="@Ctx.BasePath/sessions/@session.Id">@(string.IsNullOrWhiteSpace(session.Title) ? Clock.Format(session.Date, "d MMM yyyy") : session.Title)</a></div>
-                            <div class="row-sub"><LocalTime Value="session.Date" Format="dddd d MMM yyyy" /> · @L["Campaign.Sessions.EventCount", session.EventCount]</div>
+                            <div class="row-sub"><LocalTime Value="session.Date" Format="dddd d MMM yyyy" />@* The count is of the GM's whole log, hidden events and all: a player opens the session to a shorter one. *@@if (Ctx.IsDm) {<text> · @L["Campaign.Sessions.EventCount", session.EventCount]</text>}</div>
                         </div>
                         <span class="pill @(session.Status == SessionStatus.Live ? "pill-success" : "")">@StatusLabel(session.Status)</span>
                         @if (Ctx.IsDm)

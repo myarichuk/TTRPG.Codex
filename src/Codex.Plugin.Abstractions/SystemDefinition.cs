@@ -1112,6 +1112,11 @@ public class SystemDefinition
         }
         copy.Translations = Translations;
         copy.ConditionLabels = new Dictionary<string, string>(t.Conditions);
+        // The states the vitals rules set (Dead, Stable, Concentrating) are worded among the plain values, but shown wherever a condition is.
+        foreach (var state in new[] { Vitals?.Down?.DeadCondition, Vitals?.Down?.StableCondition, Vitals?.Concentration?.Condition })
+        {
+            if (state != null && t.Values.TryGetValue(state, out var shown)) copy.ConditionLabels.TryAdd(state, shown);
+        }
         copy.CategoryLabels = new Dictionary<string, string>(t.Categories);
         copy.MessageLabels = new Dictionary<string, string>(t.SheetRules.Messages);
         copy.MaxSuffix = t.MaxSuffix;

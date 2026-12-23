@@ -455,7 +455,7 @@
   <data name="Campaign.World.RevealLabel" xml:space="preserve"><value>חשיפת {0} בפני השחקנים</value></data>
   <data name="Campaign.World.Edit" xml:space="preserve"><value>עריכה</value></data>
   <data name="Campaign.World.EditLabel" xml:space="preserve"><value>עריכת {0}</value></data>
-  <data name="Campaign.World.NewPlaceIn" xml:space="preserve"><value>מקום חדש ב{0}</value></data>
+  <data name="Campaign.World.NewPlaceIn" xml:space="preserve"><value>מקום חדש בתוך {0}</value></data>
   <data name="Campaign.World.NewPlacePlaceholder" xml:space="preserve"><value>מקום חדש…</value></data>
   <data name="Campaign.World.AddPlace" xml:space="preserve"><value>הוספת מקום</value></data>
   <data name="Campaign.World.NewRegion" xml:space="preserve"><value>אזור חדש</value></data>
@@ -466,8 +466,8 @@
   <data name="Campaign.World.AddInto" xml:space="preserve"><value>הוספה אל</value></data>
   <data name="Campaign.World.AddToRegionLabel" xml:space="preserve"><value>הוספת {0} לאזור הנבחר</value></data>
   <data name="Campaign.World.PlaceFallback" xml:space="preserve"><value>מקום</value></data>
-  <data name="Campaign.World.PlaceVisible" xml:space="preserve"><value>ב{0} · השחקנים יכולים לראות את המקום הזה</value></data>
-  <data name="Campaign.World.PlaceHidden" xml:space="preserve"><value>ב{0} · מוסתר מהשחקנים עד שתחשפו אותו</value></data>
+  <data name="Campaign.World.PlaceVisible" xml:space="preserve"><value>בתוך {0} · השחקנים יכולים לראות את המקום הזה</value></data>
+  <data name="Campaign.World.PlaceHidden" xml:space="preserve"><value>בתוך {0} · מוסתר מהשחקנים עד שתחשפו אותו</value></data>
   <data name="Campaign.World.Required" xml:space="preserve"><value>(חובה)</value></data>
   <data name="Campaign.World.Description" xml:space="preserve"><value>תיאור</value></data>
   <data name="Campaign.World.DescPlaceholder" xml:space="preserve"><value>מה הקבוצה רואה, שומעת ומריחה עם ההגעה…</value></data>
@@ -539,7 +539,7 @@
   <data name="Campaign.Cast.RevealQ" xml:space="preserve"><value>לחשוף את {0}?</value></data>
   <data name="Campaign.Cast.RevealHistory" xml:space="preserve"><value>השחקנים יוכלו לקרוא את ההיסטוריה של הדמות, מלבד הבלוקים של שליט המבוך. כדאי לבדוק קודם שאין סודות בשאר.</value></data>
   <data name="Campaign.Places.Inside" xml:space="preserve"><value>בתוך</value></data>
-  <data name="Campaign.Places.InRegion" xml:space="preserve"><value>ישירות ב{0}</value></data>
+  <data name="Campaign.Places.InRegion" xml:space="preserve"><value>ישירות בתוך {0}</value></data>
   <data name="Campaign.Places.InPlace" xml:space="preserve"><value>בתוך {0}</value></data>
   <data name="Campaign.Places.Kind" xml:space="preserve"><value>סוג</value></data>
   <data name="Campaign.Places.Kind.Area" xml:space="preserve"><value>אזור</value></data>

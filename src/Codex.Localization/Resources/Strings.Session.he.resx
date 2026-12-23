@@ -32,6 +32,9 @@
   <data name="Session.PlayersCanRead" xml:space="preserve"><value>השחקנים יכולים לקרוא את זה</value></data>
   <data name="Session.RecapPlaceholder" xml:space="preserve"><value>מה קרה במפגש, כפי שהשחקנים יקראו את זה…</value></data>
   <data name="Session.Prefill" xml:space="preserve"><value>מילוי מראש מהאירועים</value></data>
+  <data name="Session.PrefillConfirm.Title" xml:space="preserve"><value>להחליף את הסיכום?</value></data>
+  <data name="Session.PrefillConfirm.Body" xml:space="preserve"><value>בסיכום כבר יש טקסט. מילוי מראש ישים במקומו את יומן האירועים.</value></data>
+  <data name="Session.PrefillConfirm.Replace" xml:space="preserve"><value>החלפה</value></data>
   <data name="Session.Drafting" xml:space="preserve"><value>מנסח טיוטה…</value></data>
   <data name="Session.DraftAi" xml:space="preserve"><value>טיוטה עם בינה מלאכותית</value></data>
   <data name="Session.MentionHint" xml:space="preserve"><value>הזכירו מישהו עם @, מקום עם # או פריט עם $; השחקנים קוראים רק את השמות שהם מכירים.</value></data>

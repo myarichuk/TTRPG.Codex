@@ -292,7 +292,7 @@ Players follow the same initiative order and see changes the moment you make the
 
 Open [[ui:Page.Campaign.Section.Sessions]] and choose the session. Everything that happened at the table is in its event log: rolls, damage, conditions, turns. Game terms in the lines, such as damage types, conditions and feature names, read in each person's own language where the system or its translation has them.
 
-- **Recap.** Write what the party should remember, or press [[ui:Session.Prefill]] to start from the log. Once it is saved, the players can read it.
+- **Recap.** Write what the party should remember, or press [[ui:Session.Prefill]] to start from the log. If you have already written something, it asks before it replaces it. Once it is saved, the players can read it.
 - **DM summary.** A separate, secret summary for you. It can include things the players never saw.
 - **Table notes** can be private to their author or shared with the party.
 - **My journal** is each person's private notebook, one entry per session or free-standing. Nobody else sees it, not even the DM.

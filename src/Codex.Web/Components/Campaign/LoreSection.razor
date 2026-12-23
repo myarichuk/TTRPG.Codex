@@ -269,16 +269,19 @@
 
     private async Task LoadAsync()
     {
-        facts = (await FactRepo.GetVisibleForCampaignAsync(Ctx.Access, Ctx.OwnedActorIds)).OrderBy(f => f.Summary, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var loaded = (await FactRepo.GetVisibleForCampaignAsync(Ctx.Access, Ctx.OwnedActorIds)).OrderBy(f => f.Summary, StringComparer.CurrentCultureIgnoreCase).ToList();
         pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList();
         mentions = await MentionSources.DirectoryAsync(Ctx.Campaign, Ctx.Access, Ctx.AllActors);
         mentionsJson = Ctx.IsDm ? MentionLinks.Json(mentions, Ctx.AllActors) : "[]";
         var firstActor = PlayerCharacters.Concat(OtherActors).FirstOrDefault()?.Id ?? string.Empty;
-        foreach (var fact in facts)
+        foreach (var fact in loaded)
         {
             revealActorId.TryAdd(fact.Id, firstActor);
             revealLevel.TryAdd(fact.Id, KnowledgeLevel.Full);
         }
+
+        // Shown last: the page can be drawn during any wait above, and a fact without its reveal choices ended the page.
+        facts = loaded;
     }
 
     /// <summary>The characters players play, first in the reveal picker: a reveal is nearly always to one of them.</summary>

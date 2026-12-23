@@ -32,6 +32,9 @@
   <data name="Session.PlayersCanRead" xml:space="preserve"><value>Игроки могут это прочитать</value></data>
   <data name="Session.RecapPlaceholder" xml:space="preserve"><value>Что произошло на сессии — так, как это прочитают игроки…</value></data>
   <data name="Session.Prefill" xml:space="preserve"><value>Заполнить по событиям</value></data>
+  <data name="Session.PrefillConfirm.Title" xml:space="preserve"><value>Заменить пересказ?</value></data>
+  <data name="Session.PrefillConfirm.Body" xml:space="preserve"><value>В пересказе уже есть текст. Заполнение поставит на его место журнал событий.</value></data>
+  <data name="Session.PrefillConfirm.Replace" xml:space="preserve"><value>Заменить</value></data>
   <data name="Session.Drafting" xml:space="preserve"><value>Составляется черновик…</value></data>
   <data name="Session.DraftAi" xml:space="preserve"><value>Черновик от ИИ</value></data>
   <data name="Session.MentionHint" xml:space="preserve"><value>Упомяните персонажа через @, место через # или предмет через $; игроки видят только известные им имена.</value></data>

@@ -425,7 +425,8 @@ h3 { font-size: var(--fs-base); }
 }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; transition: color var(--transition); }
 a:hover { color: var(--accent-hover); }
-code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+/* What is typed as it stands (":::dm") keeps its order inside Hebrew text. */
+code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; direction: ltr; unicode-bidi: isolate; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 hr { border-color: var(--border); opacity: 1; }
 
@@ -1512,13 +1513,21 @@ dialog.codex-dialog-wide { width: min(680px, 94vw); }
 /* An open modal stays fixed to the viewport (relative would make it scroll away with the page); fixed still anchors the corners. */
 dialog.codex-dialog { position: relative; }
 dialog.codex-dialog:modal { position: fixed; }
-dialog.codex-dialog::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+/* Two strips of no height of their own, stuck to the top and the bottom edge: a dialog taller than the screen scrolls inside, and one layer over the
+   whole of it went along with the text. */
+dialog.codex-dialog::before, dialog.codex-dialog::after {
+    content: ""; display: block; position: sticky; height: var(--corner-size); pointer-events: none; z-index: 1;
     background: var(--border-strong);
-    -webkit-mask: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
-                  var(--corner-br) bottom right / var(--corner-size) no-repeat, var(--corner-bl) bottom left / var(--corner-size) no-repeat;
-    mask: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat,
-          var(--corner-br) bottom right / var(--corner-size) no-repeat, var(--corner-bl) bottom left / var(--corner-size) no-repeat;
+}
+dialog.codex-dialog::before {
+    top: 0; margin-bottom: calc(-1 * var(--corner-size));
+    -webkit-mask: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat;
+    mask: var(--corner-tl) top left / var(--corner-size) no-repeat, var(--corner-tr) top right / var(--corner-size) no-repeat;
+}
+dialog.codex-dialog::after {
+    bottom: 0; margin-top: calc(-1 * var(--corner-size));
+    -webkit-mask: var(--corner-br) bottom right / var(--corner-size) no-repeat, var(--corner-bl) bottom left / var(--corner-size) no-repeat;
+    mask: var(--corner-br) bottom right / var(--corner-size) no-repeat, var(--corner-bl) bottom left / var(--corner-size) no-repeat;
 }
 
 .panel > .panel-title:first-child h2, .panel > .panel-title:first-child h3 { font-size: var(--fs-base); }
