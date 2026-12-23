@@ -480,6 +480,14 @@
           "type": "boolean",
           "description": "For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one."
         },
+        "countFrom": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer."
+        },
         "category": {
           "type": [
             "string",
@@ -6568,7 +6576,7 @@
               "boolean"
             ]
           },
-          "description": "For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes."
+          "description": "For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes; for `entry`, those listed under the picked entry's name."
         },
         "groupBy": {
           "type": [
@@ -6593,6 +6601,14 @@
             "boolean"
           ],
           "description": "For `modifiers`: the target whose modifiers it lists, each with whether it counted."
+        },
+        "method": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "For `attributes` in a step of `creation`: the method (one of `sheetRules.attributes.methods`) the guide sets a character on whose attributes nobody has touched. None: the system's default method."
         },
         "label": {
           "type": [

@@ -41,6 +41,16 @@
     {
         <div class="entry-picked" data-testid="@("entry-" + Field.Key + "-picked")">
             <h3 class="h6">@picked.Name</h3>
+            @if (Facts?.Invoke(picked).ToList() is { Count: > 0 } facts)
+            {
+                <dl class="prop-list mb-2" data-testid="@("entry-" + Field.Key + "-facts")">
+                    @foreach (var (label, text) in facts)
+                    {
+                        <dt>@label</dt>
+                        <dd>@text</dd>
+                    }
+                </dl>
+            }
             @if (!string.IsNullOrWhiteSpace(picked.Description))
             {
                 <div class="rules-text">@((MarkupString)SecretRender.Html(picked.Description, TextFormatting.ToHtml, null))</div>
@@ -77,6 +87,9 @@
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public string? Problem { get; set; }
     [Parameter] public string LibraryPath { get; set; } = string.Empty;
+
+    /// <summary>What to list of the picked entry before its text, by label (an ancestry's hit points and speed).</summary>
+    [Parameter] public Func<ContentEntry, IEnumerable<(string Label, string Text)>>? Facts { get; set; }
 
     /// <summary>Said when there is nothing to pick from.</summary>
     [Parameter] public RenderFragment? Empty { get; set; }

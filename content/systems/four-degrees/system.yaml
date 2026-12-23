@@ -63,7 +63,7 @@ actorFields:
   - { key: ancestrySize,  label: Size, type: Dropdown, options: [Tiny, Small, Medium, Large, Huge, Gargantuan], category: General, description: "Copied from your ancestry when you choose it. It changes how much you can carry (see Gear): larger sizes carry more, Tiny less." }
   - { key: ancestryLanguages, label: Languages, type: TagList, category: General, description: "The languages every member of your ancestry speaks, copied when you choose it." }
   - { key: ancestryExtraLanguages, label: Ancestry's extra languages, type: Number, defaultValue: 0, category: General, description: "Copied from your ancestry when you choose it: the languages it lets you choose, before your Intelligence modifier. It is part of Languages to choose, which is the number to read." }
-  - { key: chosenLanguages, label: Chosen languages, type: EntityReference, targetEntityType: language, multiple: true, category: General, description: "The languages you chose beyond your ancestry's. Pick them from the list; the sheet shows how many you may choose (Languages to choose) but does not stop you picking more or fewer." }
+  - { key: chosenLanguages, label: Chosen languages, type: EntityReference, targetEntityType: language, multiple: true, countFrom: languagesToChoose, category: General, description: "The languages you chose beyond your ancestry's. Pick them from the list; the sheet shows how many you may choose (Languages to choose) but does not stop you picking more or fewer." }
   # The coins carried (sheetRules.inventory.coins adds up their Bulk). The sheet's inventory is a tab of its own, not a category, so these sit in a "Gear" group of the fields tab, named as the inventory is.
   - { key: cp, label: Copper,   type: Number, defaultValue: 0, min: 0, category: Gear }
   - { key: sp, label: Silver,   type: Number, defaultValue: 0, min: 0, category: Gear }
@@ -1447,6 +1447,40 @@ sheetKinds:
         type: trinket
     features:
       - { list: trinkets }
+    # The guided creation, in the order of the rules entries `step-3-select-an-ancestry` to `step-10-finishing-details`, with the skills after the attributes: how many a character trains counts the Intelligence modifier.
+    creation:
+      - section: Ancestry
+        icon: users
+        hint: The people your character comes from, and the heritage that sets them apart. They bring hit points, speed, size and languages.
+        widgets: [{ widget: entry, key: ancestry, columns: [hp, size, speed, boosts] }, { widget: entry, key: heritage }, { widget: choices, keys: [ancestry, heritage] }]
+      - section: Background
+        icon: scroll-text
+        hint: What your character did before adventuring. It trains a skill and a Lore, gives a skill feat, and raises two attributes.
+        widgets: [{ widget: entry, key: background }, { widget: choices, keys: [background] }]
+      - section: Class
+        icon: swords
+        hint: What your character does best. It sets hit points, training, class feats and spells.
+        widgets: [{ widget: entry, key: class, columns: [hp, keyAttribute] }, { widget: entry, key: subclass }, { widget: choices, keys: [class, subclass] }]
+      - section: Attributes
+        icon: zap
+        hint: Your ancestry, background and class each raise some attributes, and you raise four more. Put your class's key attribute first.
+        widgets: [{ widget: attributes, method: boosts }]
+      - section: Skills
+        icon: target
+        hint: Train the skills your class leaves to you. Those your background and class already gave you are marked.
+        widgets: [{ widget: skills }]
+      - section: Feats and spells
+        icon: sparkles
+        hint: An ancestry feat for everyone, and the feats and spells your class gives at this level.
+        widgets: [{ widget: picks, keys: [ancestryFeats, classFeats, skillFeats, generalFeats, cantrips, spells] }, { widget: choices }]
+      - section: Gear
+        icon: package
+        hint: You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.
+        widgets: [{ widget: inventory }, { widget: fields, keys: [gp, sp, cp] }]
+      - section: Story
+        icon: feather
+        hint: Which languages your character speaks, what they believe in, and who they are.
+        widgets: [{ widget: fields, keys: [chosenLanguages] }, { widget: fields, keys: [faith, faithVows, faithTaboos] }, { widget: history }]
 
   # An animal companion (docs/COMPANIONS_DESIGN.md): a creature of its own, owned by a character, not a party member. Its numbers come from its type (a `companion` entry),
   # its stage and specialization (the player sets both; they are not checked against the owner's feats) and the owner's level. Ranks are 0 untrained to 4 legendary

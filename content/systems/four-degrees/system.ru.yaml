@@ -116,7 +116,7 @@ entityTypes:
     fields:
       hp: { label: Очки здоровья }
       boosts: { label: Повышения характеристик }
-      size: { label: Размер }
+      size: { label: Размер, options: { Small: Маленький, Medium: Средний } }
       speed: { label: Скорость }
       languages: { label: Языки }
       extraLanguages: { label: Дополнительные языки }
@@ -134,7 +134,7 @@ entityTypes:
     pluralLabel: Предыстории
     fields:
       boosts: { label: Повышения характеристик }
-      skills: { label: Обученные навыки }
+      skills: { label: Обученные навыки, options: { acrobatics: Акробатика, arcana: Магия, athletics: Атлетика, crafting: Ремесло, deception: Обман, diplomacy: Дипломатия, intimidation: Запугивание, medicine: Медицина, nature: Природа, occultism: Оккультизм, performance: Выступление, religion: Религия, society: Общество, stealth: Скрытность, survival: Выживание, thievery: Воровство } }
       lore: { label: Знание }
       skillFeat: { label: Черта навыка }
       traits: { label: Свойства }
@@ -345,6 +345,20 @@ entityTypes:
       spellcasting: { label: Заклинания, description: "По строке на набор заклинаний: традиция, вид (prepared, spontaneous, innate, focus или ritual), СЛ, атака и ранги. В строке ранга: ранг, cantrips (true для заговоров, сотворяемых на этом ранге), constant (true для постоянных заклинаний) и spells — список ключей заклинаний: просто ключ или строка из spell, uses и note. Название, которое не совпадает ни с одним заклинанием, остаётся как написано и показывается текстом." }
 
 values:
+  # The steps of the guided creation (system.yaml, creation) and what each says under its title.
+  "Ancestry": "Происхождение"
+  "Background": "Предыстория"
+  "Class": "Класс"
+  "Feats and spells": "Черты и заклинания"
+  "Story": "История"
+  "The people your character comes from, and the heritage that sets them apart. They bring hit points, speed, size and languages.": "Народ, из которого вышел персонаж, и наследие, которое его отличает. От них зависят очки здоровья, скорость, размер и языки."
+  "What your character did before adventuring. It trains a skill and a Lore, gives a skill feat, and raises two attributes.": "Чем персонаж занимался до приключений. Предыстория обучает навыку и Знанию, даёт черту навыка и повышает две характеристики."
+  "What your character does best. It sets hit points, training, class feats and spells.": "Что персонаж умеет лучше всего. Класс определяет очки здоровья, обучение, черты класса и заклинания."
+  "Your ancestry, background and class each raise some attributes, and you raise four more. Put your class's key attribute first.": "Происхождение, предыстория и класс повышают некоторые характеристики, и ещё четыре повышаете вы. Начните с ключевой характеристики класса."
+  "Train the skills your class leaves to you. Those your background and class already gave you are marked.": "Выберите навыки, которые класс оставляет на ваш выбор. Навыки от предыстории и класса уже отмечены."
+  "An ancestry feat for everyone, and the feats and spells your class gives at this level.": "Черта происхождения есть у каждого, а черты и заклинания класса зависят от уровня."
+  "You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.": "У вас есть 15 золотых на покупки. Добавьте купленное, наденьте доспех, возьмите оружие и запишите, сколько монет осталось."
+  "Which languages your character speaks, what they believe in, and who they are.": "На каких языках говорит персонаж, во что верит и кто он такой."
   Trained skills: Обученные навыки
   Bulk: ед. объёма
   Raise a Shield: Поднять щит

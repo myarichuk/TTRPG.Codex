@@ -111,6 +111,7 @@ One field of a schema-driven form. A plain class (not a positional record) so it
 | `isRequired` | true or false | Marks the field as required in the form. Only a mark: nothing refuses an empty value. |
 | `targetEntityType` | text (a number is text too) | For EntityReference: the content type the field points at. |
 | `multiple` | true or false | For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one. |
+| `countFrom` | text (a number is text too) | For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer. |
 | `category` | text (a number is text too) | Grouping heading in the rendered form. |
 | `min` | number | Lower bound for Number. |
 | `max` | number | Upper bound for Number. |
@@ -1667,10 +1668,11 @@ One widget in a section. Generic widgets: `values` (Keys), `track` (Key, which m
 | `widget` | text (a number is text too) | Required: the widget's name: a generic widget (listed with this type), a widget the host builds in, or one of the system's own `widgets`. |
 | `key` | text (a number is text too) | The key a `track`, `list`, `table` or `text` widget shows; for a `track`, a prefix ending in `*` shows every generated track it starts. For `entry` and `entry-text`, the reference field whose entry is picked or quoted. |
 | `keys` | list of text (a number is text too) | The keys a `values` widget shows: values, attributes, `{track}_Max` or a keyed-list entry (`list.id`). They narrow three built-in widgets: `fields` to these actor fields, `picks` to these lists, and `choices` to what the entries in these reference fields leave to the player (none: every choice no other step asks for). |
-| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes. |
+| `columns` | list of text (a number is text too) | For `list` and `table`: the columns after each row's name, as per-pick fields (editable in place), entry properties or derived values. For `entry-text`: the properties of the entry it quotes; for `entry`, those listed under the picked entry's name. |
 | `groupBy` | text (a number is text too) | For `list` and `table`: the property rows are grouped under headings by (`group`). None: no headings. |
 | `roll` | text (a number is text too) | For `roll`: the key of the roll in `rolls` its button makes. |
 | `target` | text (a number is text too) | For `modifiers`: the target whose modifiers it lists, each with whether it counted. |
+| `method` | text (a number is text too) | For `attributes` in a step of `creation`: the method (one of `sheetRules.attributes.methods`) the guide sets a character on whose attributes nobody has touched. None: the system's default method. |
 | `label` | text (a number is text too) | The text a `roll` button or a `text` field shows, or the label handed to one of the system's own widgets, in place of its default. |
 
 ## CampaignObjectsDefinition

@@ -116,7 +116,7 @@ entityTypes:
     fields:
       hp: { label: נקודות חיים }
       boosts: { label: הגברות תכונה }
-      size: { label: גודל }
+      size: { label: גודל, options: { Small: קטן, Medium: בינוני } }
       speed: { label: מהירות }
       languages: { label: שפות }
       extraLanguages: { label: שפות נוספות }
@@ -134,7 +134,7 @@ entityTypes:
     pluralLabel: רקעים
     fields:
       boosts: { label: הגברות תכונה }
-      skills: { label: מיומנויות מאומנות }
+      skills: { label: מיומנויות מאומנות, options: { acrobatics: אקרובטיקה, arcana: מאגיה, athletics: אתלטיקה, crafting: מלאכה, deception: הונאה, diplomacy: דיפלומטיה, intimidation: הפחדה, medicine: רפואה, nature: טבע, occultism: אוקולטיזם, performance: הופעה, religion: דת, society: חברה, stealth: התגנבות, survival: הישרדות, thievery: גניבה } }
       lore: { label: ידע }
       skillFeat: { label: כשרון מיומנות }
       traits: { label: תכונות }
@@ -345,6 +345,20 @@ entityTypes:
       spellcasting: { label: הטלת לחשים, description: "שורה לכל מקור לחשים: מסורת, סוג (prepared, spontaneous, innate, focus או ritual), דרגת קושי, תקיפה ודרגות. בכל שורת דרגה: דרגה, cantrips (true ללחשונים שמוטלים בדרגה הזו), constant (true ללחשים קבועים), ולבסוף spells: רשימת מפתחות של לחשים, כל אחד מפתח פשוט או שורה של spell, uses ו-note. שם שאינו תואם אף לחש נשאר כפי שנכתב ומוצג כטקסט." }
 
 values:
+  # The steps of the guided creation (system.yaml, creation) and what each says under its title.
+  "Ancestry": "מוצא"
+  "Background": "רקע"
+  "Class": "מקצוע"
+  "Feats and spells": "כשרונות ולחשים"
+  "Story": "סיפור"
+  "The people your character comes from, and the heritage that sets them apart. They bring hit points, speed, size and languages.": "העם שממנו באה הדמות, והמורשת שמייחדת אותה. הם קובעים נקודות חיים, מהירות, גודל ושפות."
+  "What your character did before adventuring. It trains a skill and a Lore, gives a skill feat, and raises two attributes.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מאמן מיומנות וידע, נותן כשרון מיומנות ומעלה שתי תכונות."
+  "What your character does best. It sets hit points, training, class feats and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, אימון, כשרונות מקצוע ולחשים."
+  "Your ancestry, background and class each raise some attributes, and you raise four more. Put your class's key attribute first.": "המוצא, הרקע והמקצוע מעלים כל אחד כמה תכונות, ואתם מעלים עוד ארבע. התחילו בתכונת המפתח של המקצוע."
+  "Train the skills your class leaves to you. Those your background and class already gave you are marked.": "בחרו את המיומנויות שהמקצוע משאיר לכם. אלה שהרקע והמקצוע כבר נתנו מסומנות."
+  "An ancestry feat for everyone, and the feats and spells your class gives at this level.": "כשרון מוצא לכל דמות, והכשרונות והלחשים שהמקצוע נותן בדרגה הזו."
+  "You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.": "יש לכם 15 מטבעות זהב לקניות. הוסיפו את מה שקניתם, לבשו את השריון, קחו את הנשק ורשמו כמה מטבעות נשארו."
+  "Which languages your character speaks, what they believe in, and who they are.": "אילו שפות הדמות דוברת, במה היא מאמינה ומי היא."
   Trained skills: מיומנויות מאומנות
   Bulk: יח׳ נפח
   Raise a Shield: הרמת מגן

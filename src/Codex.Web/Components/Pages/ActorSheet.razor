@@ -644,7 +644,7 @@ else
         "level-up" => CanEdit && HasLevel,
         "choices" => evaluation != null,
         "history" => CanEdit,
-        "entry" => schema?.Fields.Any(f => f.Key == widget.Key) == true,
+        "entry" => schema?.Fields.Any(f => f.Key == widget.Key) == true && (evaluation == null || CharacterCreation.Offers(widget, editSheet, evaluation)),
         "entry-text" => EntryTexts(widget).Any(),
         // A vault character belongs to no campaign: there is no actor to link to, and nobody links to it.
         "link" => !Vault && sheetView?.Shows(widget) == true,
@@ -678,6 +678,26 @@ else
         {
             if (EntryCards.ValueOf(shown, type, key) is { Length: > 0 } text) yield return (shown.Name, type.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key, text);
         }
+    }
+
+    /// <summary>The numbers an <c>entry</c> widget lists for the picked entry (<see cref="LayoutWidget.Columns"/>); attributes written as keys (<c>dex|str</c>, <c>-con</c>) are read out.</summary>
+    private IEnumerable<(string Label, string Text)> EntryFacts(LayoutWidget widget, ContentEntry entry)
+    {
+        var type = system?.FindType(entry.Type);
+        var boosts = Rules?.Attributes?.Boosts;
+        foreach (var key in widget.Columns)
+        {
+            var text = EntryCards.ValueOf(entry, type, key);
+            if (text.Length == 0) continue;
+            if (key == boosts?.Property || boosts?.Sources.Any(s => s.KeyAlso?.Property == key) == true) text = string.Join(", ", text.Split(", ").Select(AttributeWords));
+            yield return (type?.Fields.FirstOrDefault(f => f.Key == key)?.Label ?? key, text);
+        }
+
+        string Name(string word) => system!.Attributes.FirstOrDefault(a => a.Key == word)?.Label ?? word;
+        string AttributeWords(string word) =>
+            word == BoostKinds.Free ? L["Actor.Sheet.BoostFree"]
+            : word.StartsWith('-') ? L["Actor.Sheet.BoostFlaw", Name(word[1..])]
+            : string.Join(L["Actor.Sheet.Or"], word.Split('|').Select(Name));
     }
 
     private RenderFragment HistoryEditor => __builder =>
@@ -716,7 +736,7 @@ else
         <section class="panel">
             <SchemaForm GmWords="gmWords" Schema="schema!" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" ShowGroupHeadings="false"
                         HiddenKeys="HiddenNow.Concat(schema!.Fields.Select(f => f.Key).Except(keys)).ToHashSet(StringComparer.OrdinalIgnoreCase)"
-                        ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@(access?.IsDm == true)" Preview="PreviewMentions" Problems="FieldProblems">
+                        ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@(access?.IsDm == true)" Preview="PreviewMentions" Problems="FieldProblems" Counts="FieldCounts">
                 <EmptyReference>
                     <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
                 </EmptyReference>
@@ -735,7 +755,7 @@ else
                     @if (schema != null)
                     {
                         <SchemaForm GmWords="gmWords" Schema="schema" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" HiddenKeys="HiddenNow" ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@access.IsDm" Preview="PreviewMentions"
-                                    Problems="FieldProblems">
+                                    Problems="FieldProblems" Counts="FieldCounts">
                             <EmptyReference>
                                 <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
                             </EmptyReference>
@@ -799,17 +819,21 @@ else
                     {
                         <AttributesPanel Definition="system" Evaluation="evaluation" Sheet="editSheet" CanEdit="CanEdit" IsDm="access?.IsDm == true" ShowTray="ShowTray" ShowSums="showSums"
                                          Problems="@(Problems(v => !IsIncrease(v) && (system.Attributes.Any(a => a.Key == v.FieldKey) || v.FieldKey == SheetRuleEngine.MethodKey || v.FieldKey.StartsWith(SheetRuleEngine.BonusPrefix, StringComparison.Ordinal) || v.FieldKey == "boosts" || v.FieldKey.StartsWith(SheetRuleEngine.BoostKeyPrefix, StringComparison.Ordinal))))"
-                                         IncreaseProblems="@(Problems(IsIncrease))" Describe="Describe" Changed="OnRulesInputChanged" OnRoll="RollAsync" />
+                                         IncreaseProblems="@(Problems(IsIncrease))" SaysOpenBoosts="@(!Creating)" Describe="Describe" Changed="OnRulesInputChanged" OnRoll="RollAsync" />
                     }
 
                 break;
             case "skills":
                     @if (Rules?.Skills is { } skillRules && evaluation is { Skills.Count: > 0 })
                     {
-                        <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
-                                      OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
+                        @* In the guided creation the steps say where the choices are made (their choices widgets). *@
+                        @if (!Creating)
+                        {
+                            <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
+                                          OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
+                        }
                         <SkillsPanel Rules="skillRules" Evaluation="evaluation" Sheet="editSheet" Attributes="system!.Attributes" CanEdit="CanEdit" Changed="OnRulesInputChanged" OnRoll="RollAsync"
-                                     ShowSums="showSums" ShowSumsChanged="value => showSums = value" />
+                                     ShowSaves="@(!Creating)" ShowSums="showSums" ShowSumsChanged="value => showSums = value" />
                     }
 
                 break;
@@ -827,7 +851,7 @@ else
                     @if (schema?.Fields.FirstOrDefault(f => f.Key == widget.Key) is { } entryField)
                     {
                         <EntryCards GmWords="gmWords" @key="entryField.Key" Field="entryField" Options="EntriesFor(entryField)" Type="system?.FindType(entryField.TargetEntityType!)" Picked="@YamlValues.GetString(editSheet, entryField.Key)"
-                                    Level="CurrentLevel" ReadOnly="@(!CanEdit)" Problem="@FieldProblems.GetValueOrDefault(entryField.Key)" LibraryPath="@LibraryPath" OnPick="id => PickEntryAsync(entryField.Key, id)">
+                                    Level="CurrentLevel" ReadOnly="@(!CanEdit)" Facts="entry => EntryFacts(widget, entry)" Problem="@FieldProblems.GetValueOrDefault(entryField.Key)" LibraryPath="@LibraryPath" OnPick="id => PickEntryAsync(entryField.Key, id)">
                             <Empty>
                                 <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@(entryField.TargetEntityType!)" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
                             </Empty>
@@ -917,7 +941,7 @@ else
                                     <EntryListPicker GmWords="gmWords" Rule="list"
                                                      Picks="evaluation.ListPicks.GetValueOrDefault(list.Key) ?? Array.Empty<SheetPick>()"
                                                      Missing="evaluation.ListMissing.GetValueOrDefault(list.Key) ?? Array.Empty<MissingPick>()"
-                                                     Options="evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()"
+                                                     Options="@(Creating ? CharacterCreation.OptionsFor(system!, list, evaluation, CurrentLevel) : evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>())"
                                                      Limit="evaluation.ListLimits.GetValueOrDefault(list.Key)"
                                                      Slot="evaluation.Slots.FirstOrDefault(s => s.List == list.Key)"
                                                      ReadOnly="@(!CanEdit)"
@@ -1217,7 +1241,7 @@ else
             {
                 foreach (var key in list.Keys())
                 {
-                    if (evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (string.IsNullOrEmpty(key.Label) ? key.Key : key.Label, list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty);
+                    if (evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (system!.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label), list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty);
                 }
             }
         }
@@ -1322,7 +1346,13 @@ else
     private string RuleTarget(RuleViolation violation) =>
         IsIncrease(violation) ? "increases"
         : violation.FieldKey == SheetRuleEngine.MethodKey || violation.FieldKey.StartsWith(SheetRuleEngine.BonusPrefix, StringComparison.Ordinal) ? "attributes"
+        : Rules?.Skills?.SkillRanks().Any(r => r.SheetKey == violation.FieldKey) == true ? CharacterCreation.SkillsKey
         : violation.FieldKey;
+
+    /// <summary>How many entries each field that says so asks for (a character's extra languages).</summary>
+    private IReadOnlyDictionary<string, int> FieldCounts =>
+        evaluation == null || system == null ? new Dictionary<string, int>()
+            : system.ActorFields.Select(f => (f.Key, Count: CharacterCreation.CountOf(f, evaluation))).Where(f => f.Count != null).ToDictionary(f => f.Key, f => f.Count!.Value);
 
     /// <summary>Each sheet field's problems, said under the field.</summary>
     private IReadOnlyDictionary<string, string> FieldProblems =>

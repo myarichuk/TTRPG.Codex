@@ -190,6 +190,9 @@ public static class SheetLayout
             case "picks":
                 foreach (var key in widget.Keys.Where(k => system.SheetRules?.Lists.Any(l => l.Key == k) != true)) yield return $"picks: {key} is not a list of sheetRules.";
                 break;
+            case "attributes":
+                if (widget.Method is { } method && system.SheetRules?.Attributes?.Methods.Contains(method) != true) yield return $"attributes: {method} is not one of sheetRules.attributes.methods.";
+                break;
             case "choices":
                 foreach (var key in widget.Keys.Where(k => !Reference(k))) yield return $"choices: {key} is not an actor field that holds one entry.";
                 break;

@@ -107,8 +107,17 @@ public class CharacterCreationTests
     [InlineData("{ widget: fields, keys: [nope] }", "nope")]
     [InlineData("{ widget: picks, keys: [nope] }", "nope")]
     [InlineData("{ widget: choices, keys: [level] }", "level")]
+    [InlineData("{ widget: attributes, method: boosts }", "boosts")]
     public void AStepThatNamesWhatTheSystemLacks_IsAProblem(string widget, string said) =>
         Assert.Contains(SheetLayout.Problems(System($"[{{ section: Broken, widgets: [{widget}] }}]")), p => p.StartsWith("creation.Broken", StringComparison.Ordinal) && p.Contains(said, StringComparison.Ordinal));
+
+    [Fact]
+    public void ACountTheSystemDoesNotWorkOut_IsAProblem()
+    {
+        var system = System(Steps);
+        system.ActorFields.Single(f => f.Key == "tongues").CountFrom = "nope";
+        Assert.Contains(SystemDefinitionLoader.Validate(system), p => p.Contains("countFrom 'nope'", StringComparison.Ordinal));
+    }
 
     [Fact]
     public void AWellFormedGuide_HasNoProblems() => Assert.Empty(SheetLayout.Problems(System(Steps)));

@@ -4,7 +4,7 @@
 @* Saving throws, skills, passive scores and spell save DC / attack. The numbers come from the rule
    engine; this only records which skills the character is proficient in and has expertise in. *@
 
-<section class="panel" aria-labelledby="@(id)-heading" data-testid="skills-panel">
+<section class="panel" aria-labelledby="@(id)-heading" data-rule-key="@CharacterCreation.SkillsKey" data-testid="skills-panel">
     <div class="panel-title">
         <h2 id="@(id)-heading" class="h5"><LucideIcon IconName="target" Size="18" Class="title-icon" /> @Rules.Label</h2>
         @* Each number with what makes it up (U4): the score's modifier and the proficiency bonus the engine added. *@
@@ -32,7 +32,7 @@
         </dl>
     }
 
-    @if (Evaluation.SavingThrows.Count > 0)
+    @if (ShowSaves && Evaluation.SavingThrows.Count > 0)
     {
         <h3 class="label-caps mb-1">@L["Actor.Skills.SavingThrows"]</h3>
         <ul class="list-unstyled skill-list mb-3" data-testid="saving-throws">
@@ -118,6 +118,9 @@
 @code {
     /// <summary>Raised when a roll button is pressed; leave unset to hide the buttons.</summary>
     [Parameter] public EventCallback<RollRequest> OnRoll { get; set; }
+    /// <summary>Whether the saving throws are listed over the skills; the guided creation has nothing to choose in them.</summary>
+    [Parameter] public bool ShowSaves { get; set; } = true;
+
     [Parameter, EditorRequired] public SkillRules Rules { get; set; } = null!;
     [Parameter, EditorRequired] public SheetEvaluation Evaluation { get; set; } = null!;
     [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = new();
