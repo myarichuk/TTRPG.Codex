@@ -216,13 +216,13 @@
                                   EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
                                   Localized="entry => ContentRegistry.Show(entry, L.Culture.Name)"
                                   Spend="SpendAsync"
-                                  OnRoll="RollAsync"
+                                  OnRoll="RollAsync" Result="@(lastRoll is { Printed: false } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
                                   OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
                 }
 
                 @if (Blueprint != null && MonsterCard.CanShow(Blueprint))
                 {
-                    <MonsterCard Entry="Blueprint" Definition="Definition" OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" />
+                    <MonsterCard Entry="Blueprint" Definition="Definition" OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" Result="@(lastRoll is { Printed: true } ? RollResult?.Invoke(lastRoll.EntryId) : null)" />
                 }
                 else if (ShowsCreatureCard)
                 {
@@ -271,6 +271,13 @@
     /// <summary>The creature's turn as the combat console names it (round and place), or null while it is not their turn. Passed to the Actions panel.</summary>
     [Parameter] public string? TurnKey { get; set; }
     [Parameter, EditorRequired] public Func<IRuntimeCommand, Task> Send { get; set; } = _ => Task.CompletedTask;
+
+    /// <summary>Draws a roll of the table's log by its id. The card puts its last roll under the button that asked for it: on a phone the log is a screen or two further down.</summary>
+    [Parameter] public RenderFragment<string>? RollResult { get; set; }
+
+    // The card's last roll: its id in the log, and whether a stat block's own text asked for it.
+    private sealed record CardRoll(string EntryId, bool Printed);
+    private CardRoll? lastRoll;
 
     private readonly string id = $"table-card-{Guid.NewGuid():N}";
 
@@ -600,6 +607,8 @@
 
     protected override void OnParametersSet()
     {
+        // A folded card forgets its last roll, so opening it later does not show an old one as if it were new.
+        if (!Expanded) lastRoll = null;
         bonusOffers = Array.Empty<RollOptIn>();
         if (Engine != null && Full && CanAct && Evaluation is { Actions.Count: > 0 })
         {
@@ -639,6 +648,7 @@
 
     private async Task RollAsync(ActionRoll roll)
     {
+        lastRoll = null;
         var bonus = roll.CheckBonus ?? 0;
         var expression = roll.Expression ?? CheckDie + (bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString());
         var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, null, roll.Action), expression, roll.Label,
@@ -649,7 +659,9 @@
         tray.Used(built.Applied);
         // The attack and the damage of a weapon with the system's nonlethal trait are noted in the log, so the damage input that follows starts with its Nonlethal tick set.
         var nonlethal = roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && Definition?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true;
-        await Send(new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical));
+        var command = new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical);
+        await Send(command);
+        if (command.EntryId is { } entryId) lastRoll = new CardRoll(entryId, roll.Action == null);
         // A bonus that ends a condition takes it off the creature, when it has it.
         foreach (var condition in RollBonusLive.ToEnd(built.Applied, State)) await Send(new RemoveStatusEffectCommand(Actor.Id, condition));
     }

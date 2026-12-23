@@ -164,6 +164,10 @@
                             }
                         </div>
                     }
+                    @if (Result != null && rolledKey == entryKey)
+                    {
+                        @Result
+                    }
                     @if (action.CriticalEffect is { } criticalEffect)
                     {
                         @* What a critical success of this weapon may add (the player may always decide not to), with what the sheet cannot know; the text folds out. *@
@@ -219,6 +223,18 @@
     [Parameter, EditorRequired] public Func<(string Key, int Delta, string Label), Task<bool>> Spend { get; set; } = _ => Task.FromResult(false);
 
     [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
+
+    /// <summary>What the last roll asked for here came to, drawn under the row that asked; null while there is none, or where the host shows it elsewhere.</summary>
+    [Parameter] public RenderFragment? Result { get; set; }
+
+    // The row the last roll came from.
+    private string? rolledKey;
+
+    private Task AskAsync(ActionRoll roll)
+    {
+        rolledKey = roll.Action!.Entry.Type + "-" + roll.Action.Entry.Id;
+        return OnRoll.InvokeAsync(roll);
+    }
 
     /// <summary>Puts an effect on the creature that took the action, anchored to itself (the table's). Without it there is no raise-a-shield button: a sheet with
     /// no turns shows what raising would give in its armor class breakdown instead.</summary>
@@ -441,17 +457,17 @@
             var dc = ChecksAgainstDc ? against : null;
             // What the roll was against is the next target's to say: the box is emptied once it is used.
             if (dc != null) against = null;
-            await OnRoll.InvokeAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc, dc == null ? null : EffectOf(action)));
+            await AskAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc, dc == null ? null : EffectOf(action)));
         }
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {
-            await OnRoll.InvokeAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action));
+            await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action));
         }
     }
 
     private Task RollDamageAsync(SheetAction action, string dice, string? alternative)
     {
         var label = DamageLabel(action, Name(action));
-        return OnRoll.InvokeAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action));
+        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action));
     }
 }

@@ -331,6 +331,48 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(attributes).ToHaveAttributeAsync("aria-current", "page");
     }
 
+    /// <summary>The result of a roll shows where the button was tapped: under it on a table card, above the tab bar on a sheet, never only in the log further down the page.</summary>
+    [Fact]
+    public async Task ARoll_OnAPhone_ShowsItsResultWhereItWasTapped()
+    {
+        var (context, page, campaignId) = await SignInAsDmAsync("Phone Rolls");
+        await using var _ = context;
+        var actorId = "phone-roller-" + Guid.NewGuid();
+        await _app.SeedActorsAsync(new[] { new TestSeedActor { Id = actorId, CampaignId = campaignId, Name = "Mira", Kind = ActorKind.PlayerCharacter, Visibility = ActorVisibility.Known, Hp = 12, HpMax = 20 } });
+
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "table");
+        await page.GetByTestId("start-table").ClickAsync();
+        await page.Locator("#monster-search").FillAsync("Ogre");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add Ogre to the encounter", Exact = true }).ClickAsync();
+        await SetInitiativeAsync(page, "Ogre", 15);
+        var card = page.GetByTestId("table-card").Filter(new() { HasText = "Ogre" });
+        await card.GetByTestId("table-card-toggle").ClickAsync();
+        var row = card.Locator(".ref-row", new() { Has = page.GetByTestId("ref-rolls") }).First;
+        await row.GetByRole(AriaRole.Button).First.ClickAsync();
+        var beside = row.GetByTestId("roll-beside");
+        await Assertions.Expect(beside.Locator(".dice-total")).ToBeVisibleAsync();
+        await AssertOnTopInViewAsync(beside, "The roll's result");
+        // The next roll takes its place, and folding the card forgets it.
+        await row.GetByRole(AriaRole.Button).Nth(1).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("roll-log-entry")).ToHaveCountAsync(2);
+        await Assertions.Expect(page.GetByTestId("roll-beside")).ToHaveCountAsync(1);
+        await card.GetByTestId("table-card-toggle").ClickAsync();
+        await card.GetByTestId("table-card-toggle").ClickAsync();
+        await Assertions.Expect(row).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("roll-beside")).ToHaveCountAsync(0);
+
+        await E2EHelpers.GotoInteractiveAsync(page, $"/campaigns/{campaignId}/actors/{actorId}");
+        await page.GetByTestId("tab-attributes").ClickAsync();
+        await page.GetByTestId("roll-save-wis").ClickAsync();
+        var last = page.GetByTestId("plate-roll");
+        await AssertOnTopInViewAsync(last, "The sheet's last roll");
+        var strip = (await last.BoundingBoxAsync())!;
+        var bar = (await page.Locator(".ws-tabbar").BoundingBoxAsync())!;
+        Assert.True(strip.Y + strip.Height <= bar.Y + 1, "the last roll runs under the tab bar");
+        await page.GetByTestId("plate-roll-close").ClickAsync();
+        await Assertions.Expect(last).ToHaveCountAsync(0);
+    }
+
     private static async Task SetInitiativeAsync(IPage dm, string actorName, int roll)
     {
         // Outside an encounter the order is a bar; the GM opens it to add the first creature.

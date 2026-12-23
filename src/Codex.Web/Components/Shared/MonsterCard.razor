@@ -51,14 +51,19 @@
                     @((MarkupString)TextFormatting.Inline(RefCard.Cell(row, "description") ?? string.Empty))
                     @if (OnRoll.HasDelegate && PrintedRolls.Read(RefCard.Cell(row, "name"), RefCard.Cell(row, "description")) is { Count: > 0 } rolls)
                     {
+                        var rowKey = $"{section.Key}-{section.Rows.IndexOf(row)}";
                         var name = PrintedRolls.ShortName(RefCard.Cell(row, "name") ?? string.Empty);
                         <div class="ref-rolls" dir="@SupportedCultures.Direction(L.Culture.Name)" role="group" aria-label="@L["Actor.Card.RollsOf", name]" data-testid="ref-rolls">
                             @foreach (var roll in rolls)
                             {
                                 var shown = Shown(roll);
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" aria-label="@($"{name}: {shown}")" OnClick="() => OnRoll.InvokeAsync(Ask(name, roll))">@shown</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" aria-label="@($"{name}: {shown}")" OnClick="() => AskAsync(rowKey, Ask(name, roll))">@shown</CodexButton>
                             }
                         </div>
+                        @if (Result != null && rolledRow == rowKey)
+                        {
+                            @Result
+                        }
                     }
                 </div>
             }
@@ -76,6 +81,18 @@
 
     /// <summary>Set where a roll has somewhere to go (the table, the sheet): each action then has a button for every roll its text prints.</summary>
     [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
+
+    /// <summary>What the last roll asked for here came to, drawn under the action that asked; null while there is none, or where the host shows it elsewhere.</summary>
+    [Parameter] public RenderFragment? Result { get; set; }
+
+    // The action the last roll came from.
+    private string? rolledRow;
+
+    private Task AskAsync(string row, ActionRoll roll)
+    {
+        rolledRow = row;
+        return OnRoll.InvokeAsync(roll);
+    }
 
     private string Shown(PrintedRoll roll) => roll.Kind switch
     {
