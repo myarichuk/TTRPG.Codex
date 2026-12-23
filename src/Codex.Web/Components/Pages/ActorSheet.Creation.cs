@@ -191,7 +191,8 @@ public partial class ActorSheet
         var taken = false;
         foreach (var key in CreationSteps[at].Widgets.Where(w => Is(w, "fields")).SelectMany(w => w.Keys))
         {
-            if (evaluation.AllowedOptions.GetValueOrDefault(key) is not { Count: 1 } only || YamlValues.GetString(editSheet, key) == only[0].Id) continue;
+            if (evaluation.AllowedOptions.GetValueOrDefault(key) is not { Count: 1 } only || YamlValues.GetString(editSheet, key) == only[0].Id
+                || gmWords?.Refuses(only[0].Type, only[0].Id) == true) continue;
             editSheet[key] = only[0].Id;
             taken = true;
         }

@@ -1419,4 +1419,7 @@
   <data name="Campaign.Cast.CreateGuided" xml:space="preserve"><value>בנייה שלב אחר שלב</value></data>
   <data name="Campaign.Cast.CreateSheet" xml:space="preserve"><value>פתיחת דף ריק</value></data>
   <data name="Campaign.Cast.GuideHint" xml:space="preserve"><value>הבנייה שלב אחר שלב עוברת איתכם על כל בחירה. בדף ריק ממלאים הכול לבד.</value></data>
+  <data name="Campaign.Settings.CharacterNote" xml:space="preserve"><value>הערה לדמויות חדשות</value></data>
+  <data name="Campaign.Settings.CharacterNoteHint" xml:space="preserve"><value>השחקנים קוראים אותה בתחילת יצירת הדמות שלב אחר שלב: האווירה, מה מתאים, מה עוד חסר לחבורה. כדי להמליץ על מקצוע, לחש או פריט, או להוציא אותם מחוץ לתחום, פתחו אותם בספרייה.</value></data>
+  <data name="Campaign.Settings.CharacterNoteLibrary" xml:space="preserve"><value>פתיחת הספרייה</value></data>
 </root>

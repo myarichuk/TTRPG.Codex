@@ -23,13 +23,14 @@
             {
                 var box = $"{id}-{original.Id}";
                 <label class="entry-card" for="@box" data-option="@original.Id">
-                    <input id="@box" type="radio" name="@id" class="field-box" checked="@IsPicked(original)" @onchange="() => OnPick.InvokeAsync(original.Id)" data-testid="@("entry-pick-" + original.Id)" />
+                    <input id="@box" type="radio" name="@id" class="field-box" checked="@IsPicked(original)" disabled="@(GmWords?.Refuses(original.Type, original.Id) == true && !IsPicked(original))" @onchange="() => OnPick.InvokeAsync(original.Id)" data-testid="@("entry-pick-" + original.Id)" />
                     <span class="entry-card-body">
                         <span class="fw-semibold">@entry.Name</span>
                         @if (Summary(entry) is { Length: > 0 } summary)
                         {
                             <span class="small-muted">@summary</span>
                         }
+                        <EntryWordBadge Word="GmWords?.On(original.Type, original.Id)" />
                     </span>
                 </label>
             }
@@ -62,6 +63,9 @@
 
 @code {
     private const int FilterFrom = 15;
+
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
 
     [Parameter, EditorRequired] public FieldDefinition Field { get; set; } = null!;
     [Parameter, EditorRequired] public IReadOnlyList<ContentEntry> Options { get; set; } = Array.Empty<ContentEntry>();
@@ -97,7 +101,8 @@
     // The picked card stays in sight whatever the filter says; a translated list still finds an entry by its English name.
     private List<(ContentEntry Original, ContentEntry Shown)> Matching =>
         shown.Where(o => query.Length == 0 || IsPicked(o.Original) || o.Shown.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                         || o.Original.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+                         || o.Original.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(o => GmWords?.Rank(o.Original.Type, o.Original.Id)).ToList();
 
     private string Summary(ContentEntry entry) =>
         string.Join(" · ", (Type?.SummaryFields ?? new List<string>()).Select(key => ValueOf(entry, Type, key, id => ReferenceName(entry, key, id))).Where(v => v.Length > 0));

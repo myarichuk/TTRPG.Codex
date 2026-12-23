@@ -66,7 +66,19 @@ along with a new one.
 
 The suggested history waits beside the box until the player puts it in, with an undo. On the sheet's History tab the text replaces the box at once.
 
-Next: the GM's recommendations, then homebrew that waits for the GM's approval.
+## The GM's word
+
+What the GM wants for the campaign's characters. It is read without an AI.
+
+- `CampaignDocument.CharacterNote` is a plain text for whoever makes a character, written in Settings and shown at the head of the first step. Players read it, so it holds no secrets.
+- `CampaignDocument.EntryWords` holds, by `type/id`, whether an entry is recommended or off limits, with one line on why. The GM sets it on the entry's page in the
+  campaign's Library, for the types characters pick (reference fields, lists, the inventory).
+- A player character's sheet hands `GmWords` to every picker: cards, lists, choices over entries, dropdowns, classes and level up. Recommended entries come
+  first and those off limits last. A player can't pick what is off limits; the GM can. A character who already has it keeps it. An NPC's sheet and the vault have no `GmWords`.
+- It guides the pickers and is not a sheet rule: the engine does not check it, so a mark made later never turns a character invalid.
+- The AI reads the note and the marks with the sheet. The sheet assistant can't propose or highlight for a player what is off limits, and a character it drafts is not offered it.
+
+Next: homebrew that waits for the GM's approval.
 
 ## Getting in and out
 

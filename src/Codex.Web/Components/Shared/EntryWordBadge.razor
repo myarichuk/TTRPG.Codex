@@ -1,0 +1,20 @@
+@using Codex.Runtime
+
+@* The GM's word on a Library entry: recommended or off limits, with why. *@
+@if (Word != null)
+{
+    <span class="entry-word" data-testid="entry-word">
+        <span class="pill @(Word.OffLimits ? "pill-warning" : "pill-success")"><LucideIcon IconName="@(Word.OffLimits ? "circle-x" : "star")" Size="12" /> @(Word.OffLimits ? L["Library.Word.OffLimits"] : L["Library.Word.Recommended"])</span>
+        @if (WithReason && Word.Reason is { } reason)
+        {
+            <span class="entry-word-why" dir="auto">@reason</span>
+        }
+    </span>
+}
+
+@code {
+    [Parameter] public EntryWord? Word { get; set; }
+
+    /// <summary>False where only the badge has room (a row of the Library's list).</summary>
+    [Parameter] public bool WithReason { get; set; } = true;
+}

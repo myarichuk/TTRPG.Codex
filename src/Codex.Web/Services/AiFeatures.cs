@@ -116,7 +116,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         var subclasses = classEntry == null || subclassType == null
             ? new List<string>()
             : registry.GetEntries(campaign.SystemId, subclassType, registry.Active(campaign))
-                .Where(s => string.Equals(YamlValues.GetString(s.Properties, subclassOf), classId, StringComparison.OrdinalIgnoreCase))
+                .Where(s => string.Equals(YamlValues.GetString(s.Properties, subclassOf), classId, StringComparison.OrdinalIgnoreCase) && campaign.WordOn(s.Type, s.Id) is not { OffLimits: true })
                 .Select(s => $"{s.Name}: {TextFormatting.Summary(YamlValues.GetString(s.Properties, "summary") ?? s.Description, 120)}")
                 .ToList();
 
@@ -254,6 +254,16 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         Func<string, Task<IReadOnlyList<ContentEntry>>>? itemsFor = null, CancellationToken ct = default, Func<Task<IEntryResolver>>? entriesFor = null, WriteEntries write = WriteEntries.Off)
     {
         system = system?.Canonical; // the prompt names fields in one language, whatever the reader sees
+        if (kind == ActorKind.PlayerCharacter && campaign.EntryWords.Count > 0)
+        {
+            // What the GM put off limits is not offered to the model at all.
+            var (allOptions, allItems, allEntries) = (optionsFor, itemsFor, entriesFor);
+            bool Allowed(string type, string id) => campaign.WordOn(type, id) is not { OffLimits: true };
+            optionsFor = async type => (await allOptions(type)).Where(o => Allowed(type, o.Id)).ToList();
+            if (allItems != null) itemsFor = async type => (await allItems(type)).Where(e => Allowed(type, e.Id)).ToList();
+            if (allEntries != null) entriesFor = async () => new WithoutOffLimits(await allEntries(), campaign);
+        }
+
         var assistant = await providers.AssistantForAsync(userId);
         var draft = await DraftAsync(assistant, concept, kind, campaign, system, optionsFor, itemsFor, ct);
         if (system?.SheetRules != null && entriesFor != null)

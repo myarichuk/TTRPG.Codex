@@ -950,4 +950,5 @@
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>Use this text</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>Replace my text with this</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>Drop it</value></data>
+  <data name="Actor.Guide.FromGm" xml:space="preserve"><value>From the GM</value></data>
 </root>

@@ -78,12 +78,15 @@
     @if (!ReadOnly)
     {
         var canAdd = !Limit.HasValue || Picks.Count < Limit;
-        <EntryBrowser Options="Options" Type="Type" Label="@Rule.Label" TestId="@($"list-{Rule.Key}")" Disabled="@(!canAdd)" DisabledText="@L["Layout.Picker.LimitReached"]"
+        <EntryBrowser GmWords="GmWords" Options="Options" Type="Type" Label="@Rule.Label" TestId="@($"list-{Rule.Key}")" Disabled="@(!canAdd)" DisabledText="@L["Layout.Picker.LimitReached"]"
                       EmptyText="@L["Layout.Picker.EmptyOptions"]" OnAdd="Added" />
     }
 </div>
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     [Parameter, EditorRequired] public ListRule Rule { get; set; } = null!;
     [Parameter, EditorRequired] public IReadOnlyList<SheetPick> Picks { get; set; } = Array.Empty<SheetPick>();
     [Parameter, EditorRequired] public IReadOnlyList<ContentEntry> Options { get; set; } = Array.Empty<ContentEntry>();

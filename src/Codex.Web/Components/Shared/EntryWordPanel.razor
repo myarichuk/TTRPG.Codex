@@ -1,0 +1,33 @@
+@using Codex.Runtime
+
+@* On an entry's page in a campaign's Library: the GM recommends it for characters or puts it off limits, and says why. A player reads the word. *@
+@if (CanEdit)
+{
+    <section class="entry-word-panel" aria-labelledby="entry-word-heading" data-testid="entry-word-panel">
+        <h3 id="entry-word-heading" class="field-label">@L["Library.Word.Title"]</h3>
+        <div class="segmented flex-wrap" role="group" aria-labelledby="entry-word-heading">
+            <button type="button" class="chip" aria-pressed="@Pressed(Word == null)" @onclick="() => OnChange.InvokeAsync(null)" data-testid="entry-word-none">@L["Library.Word.None"]</button>
+            <button type="button" class="chip" aria-pressed="@Pressed(Word is { OffLimits: false })" @onclick="() => OnChange.InvokeAsync(new EntryWord(false, Word?.Reason))" data-testid="entry-word-recommend"><LucideIcon IconName="star" Size="14" /> @L["Library.Word.Recommended"]</button>
+            <button type="button" class="chip" aria-pressed="@Pressed(Word is { OffLimits: true })" @onclick="() => OnChange.InvokeAsync(new EntryWord(true, Word?.Reason))" data-testid="entry-word-off"><LucideIcon IconName="circle-x" Size="14" /> @L["Library.Word.OffLimits"]</button>
+        </div>
+        @if (Word != null)
+        {
+            <label for="entry-word-reason" class="field-label mt-3">@L["Library.Word.Reason"]</label>
+            <input id="entry-word-reason" class="field-input" dir="auto" maxlength="@EntryWord.MaxReason" autocomplete="off" value="@Word.Reason" aria-describedby="entry-word-hint"
+                   @onchange="e => OnChange.InvokeAsync(Word with { Reason = e.Value?.ToString() })" data-testid="entry-word-reason" />
+        }
+        <p id="entry-word-hint" class="field-hint mb-0">@(Word is { OffLimits: true } ? L["Library.Word.HintOff"] : Word != null ? L["Library.Word.HintOn"] : L["Library.Word.Hint"])</p>
+    </section>
+}
+else if (Word != null)
+{
+    <p><EntryWordBadge Word="Word" /></p>
+}
+
+@code {
+    [Parameter] public EntryWord? Word { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback<EntryWord?> OnChange { get; set; }
+
+    private static string Pressed(bool on) => on ? "true" : "false";
+}
