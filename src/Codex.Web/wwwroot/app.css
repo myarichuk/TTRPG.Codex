@@ -773,8 +773,8 @@ hr { border-color: var(--border); opacity: 1; }
     padding: var(--space-2) var(--space-7); border-radius: 999px; font-size: var(--fs-md); font-weight: 500; cursor: pointer;
     transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
-/* A chip that is a link (the Cast section's views). */
-a.chip { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; }
+/* A chip that is a link (the Cast section's views), and the party's Page and party tabs. */
+a.chip, .party-tabs .chip { display: inline-flex; align-items: center; gap: var(--space-3); text-decoration: none; }
 .chip:hover { border-color: var(--border-strong); color: var(--text); }
 .chip:active { transform: scale(0.96); }
 .chip[aria-pressed="true"], .chip.active {
@@ -2363,6 +2363,18 @@ html:has(.md-full) { overflow: hidden; }
 main .party-card h3, main .party-card li { unicode-bidi: isolate; }
 .party-gap svg { flex: none; margin-top: 0.2em; }
 @media (max-width: 900px) { .party-card-body { grid-template-columns: minmax(0, 1fr); } }
+/* A page written beside the cards: two columns where the section has the room, the cards scrolling on their own; else one at a time, picked from tabs. */
+.page:has(.party-panes) { max-width: min(1880px, 100%); }
+.party-panes { display: grid; gap: var(--space-8); }
+.party-panes .party-card-body { grid-template-columns: minmax(0, 1fr); }
+.party-panes .row > [class*="col-lg-"] { flex: 0 0 auto; width: 100%; }
+.party-panes[data-pane="page"] > .party-cards, .party-panes[data-pane="cards"] > .party-page { display: none; }
+@container main (min-width: 52rem) {
+    .party-panes { grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr); align-items: start; }
+    .party-tabs { display: none; }
+    .party-panes[data-pane] > :is(.party-cards, .party-page) { display: block; min-width: 0; }
+    .party-cards { position: sticky; top: calc(var(--header-h) + var(--space-6)); max-height: calc(100dvh - var(--header-h) - 2 * var(--space-6)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
 .art-compact { max-width: 22rem; margin-bottom: 0; }
 
 /* ---------------------------------------------------------------------------

@@ -1462,6 +1462,10 @@
   <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{רעיון אחד מחכה לתשובה שלך} two{שני רעיונות מחכים לתשובה שלך} other{# רעיונות מחכים לתשובה שלך}}</value></data>
   <data name="Campaign.Party.Write" xml:space="preserve"><value>לכתוב דף</value></data>
   <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>לכתוב דף על {0}</value></data>
+  <data name="Campaign.Party.Panes" xml:space="preserve"><value>הדף והקבוצה</value></data>
+  <data name="Campaign.Party.Pane.Page" xml:space="preserve"><value>הדף</value></data>
+  <data name="Campaign.Party.Mention" xml:space="preserve"><value>לאזכר</value></data>
+  <data name="Campaign.Party.MentionLabel" xml:space="preserve"><value>לאזכר בדף את {0}</value></data>
   <data name="Campaign.Party.Build" xml:space="preserve"><value>לבנות סביב {0}</value></data>
   <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>לבנות סביב הקבוצה</value></data>
   <data name="Campaign.Party.AiNote" xml:space="preserve"><value>בנייה עם בינה מלאכותית שולחת את ההיסטוריות למודל שהגדרת, אבל לא הערות פרטיות של אף אחד. שום דבר לא נשמר עד שמחילים את ההצעה.</value></data>

@@ -1462,6 +1462,10 @@
   <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{# idea waits for your answer} other{# ideas wait for your answer}}</value></data>
   <data name="Campaign.Party.Write" xml:space="preserve"><value>Write a page</value></data>
   <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>Write a page about {0}</value></data>
+  <data name="Campaign.Party.Panes" xml:space="preserve"><value>Page and party</value></data>
+  <data name="Campaign.Party.Pane.Page" xml:space="preserve"><value>Page</value></data>
+  <data name="Campaign.Party.Mention" xml:space="preserve"><value>Mention</value></data>
+  <data name="Campaign.Party.MentionLabel" xml:space="preserve"><value>Mention {0} in the page</value></data>
   <data name="Campaign.Party.Build" xml:space="preserve"><value>Build around {0}</value></data>
   <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>Build around the party</value></data>
   <data name="Campaign.Party.AiNote" xml:space="preserve"><value>Building with AI sends the histories to the model you set up, but nobody's private notes. Nothing is saved until you apply it.</value></data>

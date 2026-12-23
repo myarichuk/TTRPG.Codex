@@ -22,7 +22,10 @@
 
 <div class="page-header mb-3">
     <div>
-        <nav aria-label="@L["Campaign.Wiki.Breadcrumb"]" class="breadcrumb-nav mb-1"><a href="@Ctx.BasePath/wiki">@L["Campaign.Wiki.Title"]</a>@if (current != null) { <span class="crumb-sep" aria-hidden="true">/</span><a href="@Ctx.BasePath/wiki/@current.Slug">@current.Title</a> }</nav>
+        @if (Beside == null)
+        {
+            <nav aria-label="@L["Campaign.Wiki.Breadcrumb"]" class="breadcrumb-nav mb-1"><a href="@Ctx.BasePath/wiki">@L["Campaign.Wiki.Title"]</a>@if (current != null) { <span class="crumb-sep" aria-hidden="true">/</span><a href="@Ctx.BasePath/wiki/@current.Slug">@current.Title</a> }</nav>
+        }
         <h2 class="mb-0">@(current == null ? L["Campaign.Wiki.NewPage"] : L["Campaign.Wiki.EditPage", current.Title])</h2>
     </div>
 </div>
@@ -89,7 +92,7 @@
                 <SaveBar Dirty="IsDirty()" TestId="wiki-save-bar">
                     <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" data-testid="wiki-save" data-save-shortcut="" title="@L["Common.SaveShortcut"]"><LucideIcon IconName="check" Size="18" /> @L["Campaign.Wiki.SavePage"]</CodexButton>
                     <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-arcane" Icon="sparkles" OnClick="ExpandAsync" Busy="@expanding" data-testid="wiki-expand">@L["Campaign.Wiki.ExpandWithAi"]</CodexButton>
-                    <a href="@(current == null ? $"{Ctx.BasePath}/wiki" : $"{Ctx.BasePath}/wiki/{current.Slug}")" class="cx-btn cx-etched">@L["Campaign.Wiki.Cancel"]</a>
+                    <a href="@(Beside ?? (current == null ? $"{Ctx.BasePath}/wiki" : $"{Ctx.BasePath}/wiki/{current.Slug}"))" class="cx-btn cx-etched">@L["Campaign.Wiki.Cancel"]</a>
                     @if (current != null)
                     {
                         <CodexButton Variant="CodexButtonVariant.Blood" Class="ms-auto" OnClick="DeleteAsync">@L["Campaign.Wiki.DeletePage"]</CodexButton>
@@ -188,6 +191,10 @@
     [Parameter] public (RegionDocument Region, LocationDocument Place)? Linked { get; set; }
     [Parameter, EditorRequired] public MentionDirectory Mentions { get; set; } = MentionDirectory.Empty;
     [Parameter] public string MentionsJson { get; set; } = "[]";
+    /// <summary>The address of the page the editor stands on when it is beside something (the party's cards): Save and Cancel go there instead of to the wiki.</summary>
+    [Parameter] public string? Beside { get; set; }
+    /// <summary>A character a new page is about: its text starts with their mention, so the page counts as one about them.</summary>
+    [Parameter] public ActorDocument? About { get; set; }
 
     // The page the draft replaces: the one opened, or the latest stored after a Save found it changed.
     private WikiPageDocument? current;
@@ -240,12 +247,7 @@
         if (current == null)
         {
             draft = new WikiPageDocument { CampaignId = Ctx.Campaign.Id, Title = query.TryGetValue("title", out var t) ? t.ToString() : string.Empty, Kind = asPlace ? WikiPageKind.Place : WikiPageKind.General };
-            // "?about=actor:ID" (the party view's "Write a page") starts the text with that character's mention, so the page counts as one about them.
-            if (query.TryGetValue("about", out var about) && about.ToString() is var key && key.StartsWith("actor:", StringComparison.Ordinal)
-                && Ctx.AllActors.Any(a => key == "actor:" + a.Id))
-            {
-                draft.Body = Mentions.ForEditing($"[[{key}]]") + " ";
-            }
+            if (About != null) draft.Body = MentionOf(About, Mentions);
 
             savedDraft = DraftSnapshot();
         }
@@ -270,6 +272,9 @@
 
         templates = await TemplateRepo.GetAsync(Ctx.Access, L);
     }
+
+    /// <summary>A character's mention as the text box holds it, with room to type on.</summary>
+    public static string MentionOf(ActorDocument actor, MentionDirectory mentions) => mentions.ForEditing(SessionMentions.Token(MentionKind.Actor, actor.Id)) + " ";
 
     private static RenderFragment Rich(string text) => RichText.Code(text);
     private string KindLabel(WikiPageKind kind) => WikiPageText.KindLabel(L, kind);
@@ -331,7 +336,7 @@
         pendingArt = null;
         removeArt = false;
         savedDraft = DraftSnapshot();
-        Nav.NavigateTo($"{Ctx.BasePath}/wiki/{draft.Slug}");
+        Nav.NavigateTo(Beside ?? $"{Ctx.BasePath}/wiki/{draft.Slug}");
     }
 
     /// <summary>The page was saved (or a block revealed or hidden) since the editor opened it: the editor keeps what the DM typed,

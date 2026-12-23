@@ -169,7 +169,7 @@ else
                                 @* cast/party: the GM's view of the player characters with their histories. Anyone else gets the cast. *@
                                 @if (Arg1 == "party" && access.IsDm)
                                 {
-                                    <PartySection />
+                                    <PartySection WriteAbout="@Arg2" />
                                 }
                                 else
                                 {
