@@ -144,4 +144,23 @@ public class SheetLayoutTests
             "sheetKinds.hero.layout.Play: the section has no widgets."
         }, problems);
     }
+
+    [Theory]
+    [InlineData("creation: [{ section: Start, asks: [{ label: Dots, left: 7 - grit }], widgets: [{ widget: text, key: notes }] }]", null)]
+    [InlineData("creation: [{ section: Start, asks: [{ label: Dots, left: 7 - ( }], widgets: [{ widget: text, key: notes }] }]", "asks (Dots)")]
+    [InlineData("creation: [{ section: Start, asks: [{ label: Dots }], widgets: [{ widget: text, key: notes }] }]", "needs a label and left")]
+    [InlineData("layout: [{ section: Start, asks: [{ label: Dots, left: 7 - grit }], widgets: [{ widget: text, key: notes }] }]", "asks is for creation")]
+    public void WhatAStepAsksFor_IsAFormulaOfACreationStep(string steps, string? problem)
+    {
+        var problems = SheetLayout.Problems(SystemDefinitionLoader.Parse($$"""
+            id: asks-test
+            name: Asks
+            sheetKinds:
+              - kind: hero
+                values: [{ key: grit, input: true, default: 0 }]
+                {{steps}}
+            """)).ToList();
+        if (problem == null) Assert.Empty(problems);
+        else Assert.Contains(problems, p => p.Contains(problem, StringComparison.Ordinal));
+    }
 }

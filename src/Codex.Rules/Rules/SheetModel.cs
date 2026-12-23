@@ -38,6 +38,9 @@ public sealed class SheetModelResult
     /// <summary>Formulas that could not be worked out: the GM's to fix, never the player's.</summary>
     public List<RuleViolation> Warnings { get; } = new();
 
+    /// <summary>What each step of the kind's guided creation still asks for (<see cref="LayoutSection.Asks"/>), by the step's name: the label and how many are left. Only those with something left.</summary>
+    public Dictionary<string, IReadOnlyList<(string Label, int Left)>> StepAsks { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>For each value with modifiers, every modifier that reached it, for the working breakdown.</summary>
     public Dictionary<string, IReadOnlyList<AppliedModifier>> Modifiers { get; } = new(StringComparer.Ordinal);
 }
@@ -248,6 +251,12 @@ public sealed class SheetModel
         if (_checkPrerequisites)
         {
             foreach (var list in Kind.Lists.Where(l => l.Prerequisites != null)) CheckPrerequisites(list);
+        }
+
+        foreach (var step in Kind.Creation.Where(s => s.Asks.Count > 0))
+        {
+            var left = step.Asks.Select(a => (a.Label, Left: Guard($"creation.{step.Section}.{a.Label}", a.Label, () => Run(a.Left)) is double count ? (int)Math.Ceiling(count) : 0)).Where(a => a.Left > 0).ToList();
+            if (left.Count > 0) _result.StepAsks[step.Section] = left;
         }
 
         return _result;

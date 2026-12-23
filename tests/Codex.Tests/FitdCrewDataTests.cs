@@ -215,4 +215,25 @@ public class FitdCrewDataTests : IAsyncLifetime
         Assert.Equal(2, Action(sheet, null, "skirmish").Dice.Count);
         Assert.Equal(3, Action(sheet, null, "skirmish", offered.Id).Dice.Count);
     }
+
+    /// <summary>The guided creation asks for the four dots a player places on top of a playbook's three, none past two in one action, and for one special ability.</summary>
+    [Fact]
+    public void TheGuide_AsksForTheDotsStillToPlace_AndOneAbility()
+    {
+        Dictionary<string, object> Dots(params (string Action, long Rating)[] dots) =>
+            Scoundrel(("actions", dots.ToDictionary(d => d.Action, d => (object)new Dictionary<string, object> { ["rating"] = d.Rating })));
+        int[] Left(Dictionary<string, object> sheet)
+        {
+            var evaluation = new SheetRuleEngine(_system, _resolver).Recompute(sheet);
+            return CharacterCreation.StepsFor(_system, sheet).Select(s => CharacterCreation.Gaps(_system, s, sheet, evaluation).Sum(g => g.Count)).ToArray();
+        }
+
+        Assert.Equal(new[] { 0, 5, 1, 0, 0 }, Left(Dots(("hunt", 1), ("prowl", 1))));
+        // Three in one action count for two.
+        Assert.Equal(1, Left(Dots(("hunt", 3), ("prowl", 2), ("sway", 2)))[1]);
+        var done = Dots(("hunt", 2), ("prowl", 2), ("sway", 2), ("wreck", 1));
+        done["abilities"] = Picks("alchemist");
+        Assert.All(Left(done), left => Assert.Equal(0, left));
+        Assert.Empty(CharacterCreation.StepsFor(_system, Crew(Array.Empty<string>())));
+    }
 }

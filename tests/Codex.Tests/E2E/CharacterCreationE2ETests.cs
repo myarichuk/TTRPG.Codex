@@ -486,4 +486,44 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("guide-finish").ClickAsync();
         await Assertions.Expect(page.GetByTestId("creation-guide")).ToHaveCountAsync(0);
     }
+
+    /// <summary>A system of sheet kinds alone: its steps are made of the sheet's own widgets, and what they ask for is the system's data.</summary>
+    [Fact]
+    public async Task AScoundrelsGuide_CountsTheDotsToPlace_AndShowsWhatAnAbilitySays()
+    {
+        const string password = "Correct-Horse-1";
+        var id = "cs-" + Guid.NewGuid().ToString("N")[..12];
+        await _app.SeedUserAsync(id, "u_" + id, password, "Player", "GameMaster");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var page = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(page, "u_" + id, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(page, "Score Campaign", "fitd-srd");
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "cast");
+        await page.GetByTestId("create-character").ClickAsync();
+        await page.GetByTestId("create-character-kind").SelectOptionAsync("PlayerCharacter");
+        await page.GetByTestId("create-character-name").FillAsync("Aria");
+        await page.GetByTestId("create-character-guided").ClickAsync();
+
+        // Nothing is asked for in the first step, but nothing is written in it either.
+        var left = page.GetByTestId("guide-left");
+        await Assertions.Expect(page.GetByTestId("guide-title")).ToHaveTextAsync("Who they are");
+        await page.GetByTestId("text-heritage").FillAsync("Ore miners, now war refugees.");
+        await page.GetByTestId("guide-next").ClickAsync();
+        await Assertions.Expect(left).ToContainTextAsync("Action dots: 7 to choose");
+        await page.GetByTestId("cell-actions-prowl-rating-2").CheckAsync();
+        await Assertions.Expect(left).ToContainTextAsync("Action dots: 5 to choose");
+
+        await page.GetByTestId("guide-step-3").ClickAsync();
+        await page.GetByTestId("add-abilities").SelectOptionAsync("alchemist");
+        await Assertions.Expect(page.GetByTestId("add-abilities-text")).ToContainTextAsync("special formula already known");
+        await page.GetByTestId("add-abilities-go").ClickAsync();
+        await Assertions.Expect(left).ToBeEmptyAsync();
+
+        await page.GetByTestId("guide-step-6").ClickAsync();
+        await page.GetByTestId("guide-finish").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("creation-guide")).ToHaveCountAsync(0);
+        await page.ReloadAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Profile" }).ClickAsync();
+        await Assertions.Expect(page.GetByTestId("text-heritage")).ToHaveValueAsync("Ore miners, now war refugees.");
+    }
 }

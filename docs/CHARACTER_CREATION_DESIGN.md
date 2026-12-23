@@ -33,6 +33,9 @@ creation:
 These read `sheetRules`, so they are for a system without `sheetKinds`, or for a kind that `sheetRules.kinds` names. Every other sheet widget works too; on any
 other sheet kind the `features` widget holds the choices. The app adds the review as the last step. Step names and hints are translated under `values` in `system.<locale>.yaml`.
 
+A step of a sheet kind may also have `asks`: what it asks for that no widget knows. Each has a `label` and `left`, a formula over the sheet for how many are still to choose (`"7 - sum(actions, a => min(a.rating, 2))"`). A dot past the starting limit does not
+count there, so the guide keeps asking until the dots are placed as the rules have it. The guide opens at the first step that asks for something, or whose `text` fields are all empty.
+
 ## Steps from the rules
 
 A system or kind that lists no `creation` gets its steps from `sheetRules`, when those apply to the sheet (`CharacterCreation.Derived`). As with `layout`, a written list replaces them whole.
@@ -141,4 +144,4 @@ a kind, a name and a few sentences. Every system gets it, and no AI is needed.
 
 ## Systems
 
-`srd5e`, `four-degrees` and `bfrd` list their steps. `fitd-srd` has sheet kinds alone, so it has no guide until its steps are written.
+`srd5e`, `four-degrees`, `bfrd` and `fitd-srd` list their steps. `fitd-srd` has sheet kinds alone: its steps are made of the generic widgets (`text`, `table`, `list`, `link`), and `asks` counts its action dots and special ability.

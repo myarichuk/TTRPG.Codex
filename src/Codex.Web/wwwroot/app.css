@@ -1436,6 +1436,13 @@ dialog.codex-dialog-wide { width: min(680px, 94vw); }
 .track-box:disabled { opacity: 0.85; cursor: default; }
 .sheet-widget + .sheet-widget { margin-top: var(--space-3); }
 .track-box:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+.dot-rating { display: inline-flex; align-items: center; }
+.dot-rating input { appearance: none; width: 1.75rem; height: 1.75rem; margin: 0; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.dot-rating input::before { content: ""; width: 1.1rem; height: 1.1rem; border: 2px solid var(--accent); border-radius: 50%; }
+.dot-rating .dot-full::before { background: var(--accent); }
+.dot-rating .dot-none::before { height: 0; width: 0.7rem; border-width: 1px 0; border-radius: 0; opacity: 0.7; }
+.dot-rating input:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: -1px; }
+@media (forced-colors: active) { .dot-rating .dot-full::before { background: Highlight; forced-color-adjust: none; } }
 .pill-empty { opacity: 0.6; min-width: 2.5rem; justify-content: center; }
 .table-group th { font-variant: small-caps; padding-top: var(--space-2); }
 

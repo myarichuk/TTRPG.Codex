@@ -1507,7 +1507,7 @@ A field each pick or keyed entry carries (`classLevel`, `equipped`, `points`).
 | `min` | number | Lower bound for a number: an intent's change stops at it, and a campaign table reports a value below it. |
 | `max` | number | Upper bound for a number: an intent's change stops at it, and a campaign table reports a value above it. |
 | `options` | list of text (a number is text too) | The values a text field may take. Not checked; this version uses them only to type the field in the generated `codex.d.ts`. |
-| `display` | text (a number is text too) | How the field is drawn (`dots`). Reserved; not read by this version. |
+| `display` | text (a number is text too) | How the field is drawn (`dots`): a `Number` from 0 to a `max` of at most 10 is then a row of dots to press. None: a number box. |
 
 ## ModifiersFromDefinition
 
@@ -1656,8 +1656,18 @@ A section of a sheet's layout: a tab of its own, or with Aside a column shown be
 | `label` | text (a number is text too) | What the tab says; none is the host's word for a section it knows, else Section. |
 | `icon` | text (a number is text too) | A Lucide icon name for the tab. |
 | `hint` | text (a number is text too) | For a step of `creation`: a sentence under the step's title saying what is chosen in it. A layout's tab shows none. |
+| `asks` | list of [StepAsk](#stepask) | For a step of a sheet kind's `creation`: what it asks for that its widgets do not know (four action dots to place). The guide says each one until nothing is left of it; it never blocks the way on. |
 | `aside` | true or false | Shown beside every tab rather than as a tab. |
 | `widgets` | list of [LayoutWidget](#layoutwidget) | The section's widgets, top to bottom; a section needs at least one. |
+
+## StepAsk
+
+Something a step of the guided creation asks for (Asks).
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: what is asked for, as the guide names it (`Action dots`). |
+| `left` | text (a number is text too) | Required: a formula over the sheet, how many are still to choose (`"7 - sum(actions, a => a.rating)"`). Zero or less: nothing. |
 
 ## LayoutWidget
 

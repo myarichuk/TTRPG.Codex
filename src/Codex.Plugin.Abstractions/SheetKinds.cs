@@ -105,11 +105,24 @@ public sealed class LayoutSection
     /// <summary>For a step of <c>creation</c>: a sentence under the step's title saying what is chosen in it. A layout's tab shows none.</summary>
     public string? Hint { get; set; }
 
+    /// <summary>For a step of a sheet kind's <c>creation</c>: what it asks for that its widgets do not know (four action dots to place). The guide says each one until nothing is left of it; it never blocks the way on.</summary>
+    public List<StepAsk> Asks { get; set; } = new();
+
     /// <summary>Shown beside every tab rather than as a tab.</summary>
     public bool Aside { get; set; }
 
     /// <summary>The section's widgets, top to bottom; a section needs at least one.</summary>
     public List<LayoutWidget> Widgets { get; set; } = new();
+}
+
+/// <summary>Something a step of the guided creation asks for (<see cref="LayoutSection.Asks"/>).</summary>
+public sealed class StepAsk
+{
+    /// <summary>Required: what is asked for, as the guide names it (<c>Action dots</c>).</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Required: a formula over the sheet, how many are still to choose (<c>"7 - sum(actions, a => a.rating)"</c>). Zero or less: nothing.</summary>
+    public string Left { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -283,7 +296,7 @@ public sealed class ItemFieldDefinition
     /// <summary>The values a text field may take. Not checked; this version uses them only to type the field in the generated
     /// <c>codex.d.ts</c>.</summary>
     public List<string>? Options { get; set; }
-    /// <summary>How the field is drawn (<c>dots</c>). Reserved; not read by this version.</summary>
+    /// <summary>How the field is drawn (<c>dots</c>): a <c>Number</c> from 0 to a <c>max</c> of at most 10 is then a row of dots to press. None: a number box.</summary>
     public string? Display { get; set; }
 }
 

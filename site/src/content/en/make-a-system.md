@@ -290,7 +290,7 @@ The first line has no `to`, so it adds nothing to the sheet: it is only a value 
 
 ### Walk a new character through it {#creation}
 
-A new player character can be built one step at a time. A system with `sheetRules` gets the steps from its rules: one for the class and for each other field that holds one Library entry, then the attributes, the lists, the inventory and the character's story. To choose the steps yourself, or for a system built on sheet kinds alone, list them in `creation`, beside `layout`. Your list replaces the app's. A step is a section, with a `hint` under its title:
+A new player character can be built one step at a time. A system with `sheetRules` gets the steps from its rules: one for the class and for each other field that holds one Library entry, then the attributes, the lists, the inventory and the character's story. To choose the steps yourself, or for a system built on sheet kinds alone, list them in `creation`, beside `layout`. Your list replaces the app's. On a sheet kind, a step can also have `asks`: a `label` and `left`, a formula for how many are still to choose, such as `asks: [{ label: Dots, left: "4 - sum(skills, s => s.rating)" }]`. A step is a section, with a `hint` under its title:
 
 ```yaml
     creation:

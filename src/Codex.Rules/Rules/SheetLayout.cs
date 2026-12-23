@@ -163,6 +163,14 @@ public static class SheetLayout
             if (string.IsNullOrWhiteSpace(section.Section)) yield return $"{where}: a section needs a name.";
             else if (!seen.Add(section.Section)) yield return $"{where}: there are two sections of that name.";
             if (section.Widgets.Count == 0) yield return $"{where}: the section has no widgets.";
+            if (section.Asks.Count > 0 && kind == null) yield return $"{where}: asks reads a sheet kind's keys, and the system has no sheet kinds; it asks for nothing.";
+            if (section.Asks.Count > 0 && !at.EndsWith("creation", StringComparison.Ordinal)) yield return $"{where}: asks is for creation; a layout's section asks for nothing.";
+            foreach (var ask in section.Asks)
+            {
+                if (string.IsNullOrWhiteSpace(ask.Label) || string.IsNullOrWhiteSpace(ask.Left)) yield return $"{where}: an ask needs a label and left, the formula of how many are still to choose.";
+                else if (SheetFormulas.For(system).Check(ask.Left) is { } error) yield return $"{where}: asks ({ask.Label}): {error}";
+            }
+
             foreach (var widget in section.Widgets)
             {
                 // The sheet has its own History tab, so only a step of the guided creation places it.
