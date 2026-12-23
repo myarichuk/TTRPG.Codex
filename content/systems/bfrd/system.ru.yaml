@@ -419,6 +419,20 @@ entityTypes:
       category: { label: Категория, description: 'История, религия, фракция, легенда...' }
 
 values:
+  # The steps of the guided creation (system.yaml, creation) and what each says under its title.
+  "Lineage": "Родословная"
+  "Ability scores": "Характеристики"
+  "Heritage": "Наследие"
+  "Spells and options": "Заклинания и варианты"
+  "Story": "История"
+  "What your character does best. It sets hit points, training and spells.": "Что персонаж умеет лучше всего. Класс определяет очки здоровья, владения и заклинания."
+  "The family your character was born into. Size, speed and inborn traits come with it.": "Семья, в которой родился персонаж. Отсюда размер, скорость и врождённые особенности."
+  "The people your character grew up with. It teaches languages, skills and other traits.": "Люди, среди которых вырос персонаж. Отсюда языки, навыки и другие особенности."
+  "What your character did before adventuring. It trains two skills and offers a talent.": "Чем персонаж занимался до приключений. Предыстория даёт два навыка и предлагает талант."
+  "Set the six scores. Put the best one in the ability your class relies on most.": "Задайте шесть значений. Лучшее поставьте в характеристику, на которую класс опирается больше всего."
+  "What your class lets you learn at this level. Some classes learn nothing here.": "Чему класс позволяет научиться на этом уровне. Некоторым классам здесь учиться нечему."
+  "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "Класс и предыстория указывают, с чем вы начинаете. Добавьте это здесь и наденьте то, что носите и держите в руках."
+  "Which languages your character speaks, and who they are.": "На каких языках говорит персонаж и кто он такой."
   Class: Класс
   Background: Предыстория
   Abilities: Характеристики

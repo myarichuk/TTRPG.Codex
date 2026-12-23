@@ -399,6 +399,40 @@ sheetKinds:
       - { section: vitals, icon: heart, aside: true, widgets: [{ widget: hit-points }, { widget: armor-class }] }
       - { section: luck, label: Luck, icon: star, aside: true, widgets: [{ widget: track, key: luck }, { widget: moments }] }
       - { section: features, icon: sparkles, aside: true, widgets: [{ widget: slots }, { widget: features }, { widget: level-up }] }
+    # The guided creation. The lists a feature fills (grantedSpells, grantedTalents) are left out: at level 1 the choices of the entry that gives them ask for them.
+    creation:
+      - section: Class
+        icon: swords
+        hint: What your character does best. It sets hit points, training and spells.
+        widgets: [{ widget: entry, key: class }, { widget: entry, key: subclass }, { widget: choices, keys: [class, subclass] }]
+      - section: Lineage
+        icon: users
+        hint: The family your character was born into. Size, speed and inborn traits come with it.
+        widgets: [{ widget: entry, key: lineage }, { widget: choices, keys: [lineage] }]
+      - section: Heritage
+        icon: home
+        hint: The people your character grew up with. It teaches languages, skills and other traits.
+        widgets: [{ widget: entry, key: heritage }, { widget: choices, keys: [heritage] }]
+      - section: Background
+        icon: scroll
+        hint: What your character did before adventuring. It trains two skills and offers a talent.
+        widgets: [{ widget: entry, key: background }, { widget: entry, key: backgroundTalent }, { widget: choices, keys: [background, backgroundTalent] }]
+      - section: Ability scores
+        icon: zap
+        hint: Set the six scores. Put the best one in the ability your class relies on most.
+        widgets: [{ widget: attributes }]
+      - section: Spells and options
+        icon: sparkles
+        hint: What your class lets you learn at this level. Some classes learn nothing here.
+        widgets: [{ widget: picks, keys: [cantrips, spells, rituals, classOptions, improvements] }, { widget: choices }]
+      - section: Equipment
+        icon: package
+        hint: Your class and background each say what you start with. Add it here, and put on what you wear and wield.
+        widgets: [{ widget: entry-text, key: class, columns: [startingEquipment] }, { widget: entry-text, key: background, columns: [equipment] }, { widget: inventory }]
+      - section: Story
+        icon: feather
+        hint: Which languages your character speaks, and who they are.
+        widgets: [{ widget: fields, keys: [languages] }, { widget: history }]
   - kind: creature
     label: Creature
     role: creature

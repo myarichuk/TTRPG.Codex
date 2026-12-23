@@ -448,4 +448,42 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await page.GetByTestId("guide-finish").ClickAsync();
         await Assertions.Expect(page.GetByTestId("creation-guide")).ToHaveCountAsync(0);
     }
+
+    [Fact]
+    public async Task BlackFlagGuide_AsksForTheBackgroundsTalent_AndQuotesWhatACharacterStartsWith()
+    {
+        const string password = "Correct-Horse-1";
+        var id = "cb-" + Guid.NewGuid().ToString("N")[..12];
+        await _app.SeedUserAsync(id, "u_" + id, password, "Player", "GameMaster");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var page = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(page, "u_" + id, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(page, "Flag Campaign", "bfrd");
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "cast");
+        await page.GetByTestId("create-character").ClickAsync();
+        await page.GetByTestId("create-character-kind").SelectOptionAsync("PlayerCharacter");
+        await page.GetByTestId("create-character-name").FillAsync("Aria");
+        await page.GetByTestId("create-character-guided").ClickAsync();
+
+        var left = page.GetByTestId("guide-left");
+        await page.GetByTestId("entry-pick-wizard").CheckAsync();
+        await Assertions.Expect(page.GetByTestId("entry-subclass")).ToHaveCountAsync(0);
+
+        await page.GetByTestId("guide-step-4").ClickAsync();
+        await page.GetByTestId("entry-pick-soldier").CheckAsync();
+        await Assertions.Expect(left).ToContainTextAsync("Background Talent");
+        await page.GetByTestId("entry-pick-field-medic").CheckAsync();
+        await Assertions.Expect(left).Not.ToContainTextAsync("Background Talent");
+
+        // The lists a feature fills are not a new character's to pick from.
+        await page.GetByTestId("guide-step-6").ClickAsync();
+        await Assertions.Expect(left).ToContainTextAsync("Cantrips: 3 to choose");
+        await Assertions.Expect(page.Locator("[data-rule-key=grantedSpells], [data-rule-key=grantedTalents]")).ToHaveCountAsync(0);
+        await page.GetByTestId("guide-step-7").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("creation-guide")).ToContainTextAsync("A symbol of rank");
+        await Assertions.Expect(page.GetByTestId("entry-text-class").GetByRole(AriaRole.Listitem)).ToHaveCountAsync(4);
+        await page.GetByTestId("guide-step-9").ClickAsync();
+        await page.GetByTestId("guide-finish").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("creation-guide")).ToHaveCountAsync(0);
+    }
 }

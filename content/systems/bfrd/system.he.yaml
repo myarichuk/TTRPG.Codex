@@ -357,6 +357,20 @@ entityTypes:
       category: { label: קטגוריה, description: 'היסטוריה, דת, פלג, אגדה...' }
 
 values:
+  # The steps of the guided creation (system.yaml, creation) and what each says under its title.
+  "Lineage": "שושלת"
+  "Ability scores": "תכונות"
+  "Heritage": "מורשת"
+  "Spells and options": "לחשים ואפשרויות"
+  "Story": "סיפור"
+  "What your character does best. It sets hit points, training and spells.": "מה הדמות עושה הכי טוב. המקצוע קובע נקודות חיים, מיומנויות ולחשים."
+  "The family your character was born into. Size, speed and inborn traits come with it.": "המשפחה שהדמות נולדה אליה. מכאן מגיעים הגודל, המהירות והתכונות המולדות."
+  "The people your character grew up with. It teaches languages, skills and other traits.": "האנשים שהדמות גדלה ביניהם. מכאן מגיעות שפות, מיומנויות ותכונות אחרות."
+  "What your character did before adventuring. It trains two skills and offers a talent.": "מה הדמות עשתה לפני ההרפתקאות. הרקע מעניק שתי מיומנויות ומציע כשרון."
+  "Set the six scores. Put the best one in the ability your class relies on most.": "קובעים את ששת הערכים. את הגבוה ביותר כדאי לשים בתכונה שהמקצוע נשען עליה יותר מכול."
+  "What your class lets you learn at this level. Some classes learn nothing here.": "מה המקצוע מאפשר ללמוד בדרגה הזו. יש מקצועות שאין להם כאן מה ללמוד."
+  "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "המקצוע והרקע מפרטים עם מה מתחילים. מוסיפים את הציוד כאן, ומסמנים מה לובשים ומה מחזיקים."
+  "Which languages your character speaks, and who they are.": "אילו שפות הדמות מדברת, ומי היא."
   Class: מקצוע
   Background: רקע
   Abilities: מאפיינים

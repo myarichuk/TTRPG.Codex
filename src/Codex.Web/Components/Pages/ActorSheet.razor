@@ -881,7 +881,7 @@ else
                     {
                         <section class="panel" data-testid="@("entry-text-" + widget.Key)">
                             <div class="label-caps">@entryName · @label</div>
-                            <p class="mb-0">@text</p>
+                            <div class="rules-text">@((MarkupString)SecretRender.Html(text, TextFormatting.ToHtml, null))</div>
                         </section>
                     }
 
