@@ -127,6 +127,18 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         .Add(x => x.Definition, t.System));
 
     [Fact]
+    public async Task ARollInTheDiceBox_IsNamedByTheCharacterItsPlayerPlays()
+    {
+        var t = await OpenAsync();
+        var runtime = await Services.GetRequiredService<CampaignRuntimeManager>().GetOrStartAsync(t.Campaign, t.Dm);
+        await runtime.EnqueueAsync(new RollDiceCommand("1d20+2", null, "player-1", false));
+
+        var cut = Draw(t, new[] { t.Pc }, new[] { t.Pc, t.Stone });
+
+        cut.WaitForAssertion(() => Assert.Contains(cut.FindAll(Id("roll-log-entry")), e => e.QuerySelector("strong")!.TextContent == "Mira"), Patience);
+    }
+
+    [Fact]
     public async Task TheGms_RollLog_NamesARetiredActorsRoll_NotItsId()
     {
         var t = await OpenAsync();

@@ -1071,7 +1071,11 @@ else
     private string ResolveRollerName(RollLogEntry entry) =>
         entry.ActorId != null
             ? TableVisibility.RollerName(entry.ActorId, KnownById, Access.IsDm, L["Combat.SomeoneUnseen"])
-            : (entry.RollerUserId == CurrentUserId ? L["Combat.You"] : CampaignAccessResolver.RoleOf(Campaign, entry.RollerUserId) == CampaignRole.DM ? L["Combat.Dm"] : L["Combat.Player"]);
+            : (entry.RollerUserId == CurrentUserId ? L["Combat.You"] : CampaignAccessResolver.RoleOf(Campaign, entry.RollerUserId) == CampaignRole.DM ? L["Combat.Dm"] : PlayedBy(entry.RollerUserId) ?? L["Combat.Player"]);
+
+    /// <summary>The character a player plays, to say who rolled in the dice box; null when they play none or several, or the viewer cannot see it by name.</summary>
+    private string? PlayedBy(string userId) =>
+        KnownById.Values.Where(a => a.Kind == ActorKind.PlayerCharacter && a.OwnerUserId == userId).Take(2).ToList() is [var only] && (Access.IsDm || only.Visibility == ActorVisibility.Known) ? only.Name : null;
 
     // Set first when the page closes: what it queued for its dispatcher can still run after that, and an attach then would never be detached.
     private bool disposed;

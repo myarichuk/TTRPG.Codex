@@ -72,7 +72,7 @@ else
                         }
                         else
                         {
-                            <h3 id="region-@region.Id">@region.Name
+                            <h3 id="region-@region.Id"><bdi>@region.Name</bdi>
                                 @if (region.Kind != RegionKind.General)
                                 {
                                     <span class="pill ms-2" data-testid="region-kind">@L[$"Campaign.Regions.Kind.{region.Kind}"]</span>
@@ -117,7 +117,7 @@ else
                                     <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="map-pin" Size="18" /></span>
                                 }
                                 <div class="row-main">
-                                    <div class="row-title">@location.Name
+                                    <div class="row-title"><bdi>@location.Name</bdi>
                                         <span class="pill ms-2" data-testid="location-kind">@L[$"Campaign.Places.Kind.{location.Kind}"]</span>
                                         @if (Ctx.IsDm && location.Visibility != ActorVisibility.Known)
                                         {
@@ -244,8 +244,8 @@ else
                             {
                                 <li class="list-row">
                                     <div class="row-main">
-                                        <div class="row-title">@location.Name</div>
-                                        <div class="row-sub">@location.Description</div>
+                                        <div class="row-title"><bdi>@location.Name</bdi></div>
+                                        <div class="row-sub" dir="auto">@location.Description</div>
                                     </div>
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AddFromPackAsync(location)" disabled="@(regions.Count == 0)" aria-label="@L["Campaign.World.AddToRegionLabel", location.Name]">@L["Campaign.World.Add"]</CodexButton>
                                 </li>

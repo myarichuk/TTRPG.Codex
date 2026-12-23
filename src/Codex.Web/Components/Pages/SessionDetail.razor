@@ -112,7 +112,7 @@ else
                                     DescribedBy="mention-hint" Preview="PreviewRecap" Secrets="true" TestId="session-recap"
                                     Busy="@(drafting == AiAudience.Players)" BusyText="@L["Session.Drafting"]" OnStop="aiCall.Stop" />
                     <div class="d-flex gap-2 flex-wrap align-items-center">
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="PreFillRecap">@L["Session.Prefill"]</CodexButton>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="PreFillRecapAsync" data-testid="session-prefill">@L["Session.Prefill"]</CodexButton>
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Class="cx-arcane" Icon="sparkles" OnClick="() => DraftAsync(AiAudience.Players)" Disabled="@(drafting != null)" Busy="@(drafting == AiAudience.Players)" aria-describedby="ai-help">
                             @L["Session.DraftAi"]
                         </CodexButton>
@@ -419,9 +419,11 @@ else
     // An event type the log has no label for (one recorded by an older version) shows as stored.
     private string TypeLabel(string type) => L.Has("Event.Type." + type) ? L.Get("Event.Type." + type) : type;
 
-    private void PreFillRecap()
+    private async Task PreFillRecapAsync()
     {
         if (session == null) return;
+        // It takes the place of what is written: a recap someone typed is never replaced unasked.
+        if (!string.IsNullOrWhiteSpace(editRecap) && (confirm == null || !await confirm.ShowAsync(L["Session.PrefillConfirm.Title"], L["Session.PrefillConfirm.Body"], L["Session.PrefillConfirm.Replace"], isDestructive: true))) return;
         editRecap = SerializeEvents();
         flash = Flash.Info(L["Session.Flash.Prefilled"]);
     }

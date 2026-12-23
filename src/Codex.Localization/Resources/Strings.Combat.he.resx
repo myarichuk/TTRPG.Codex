@@ -100,7 +100,7 @@
   <data name="Combat.HazardAdded" xml:space="preserve"><value>{0} בסדר היוזמה. רק אתם רואים את הסכנה.</value></data>
   <data name="Combat.AddToEncounterFor" xml:space="preserve"><value>הוספת {0} למפגש הקרב</value></data>
   <data name="Combat.AddToEncounter" xml:space="preserve"><value>הוספה למפגש הקרב</value></data>
-  <data name="Combat.QuickAddHint" xml:space="preserve"><value>הקלידו לחיפוש. יצורים מופיעים מיד בשולחן החי. השחקנים רואים אותם, בלי שם ופרטים, עד שתתנו להם שם או תסתירו אותם. סכנה נכנסת לסדר היוזמה בלי שאיש יראה: רק אתם רואים אותה.</value></data>
+  <data name="Combat.QuickAddHint" xml:space="preserve"><value>הקלידו לחיפוש. יצורים מופיעים מיד בשולחן החי. השחקנים רואים מה כל יצור (למשל גובלין), בלי פרטים, עד שתתנו לו שם או תסתירו אותו. סכנה נכנסת לסדר היוזמה בלי שאיש יראה: רק אתם רואים אותה.</value></data>
   <data name="Combat.PartyRest" xml:space="preserve"><value>מנוחת הצוות</value></data>
   <data name="Combat.PartyRestHint" xml:space="preserve"><value>כל דמויות השחקנים נחות בבת אחת. קוביות חיים מנוצלות לכל דמות בנפרד מהשורה שלה.</value></data>
   <data name="Combat.PartyRestButton" xml:space="preserve"><value>{0} לצוות</value></data>
@@ -352,7 +352,7 @@
   <data name="Combat.Card.Rules" xml:space="preserve"><value>מה זה עושה</value></data>
   <data name="Combat.Prepared.Open" xml:space="preserve"><value>התחלת מפגש קרב מוכן</value></data>
   <data name="Combat.Prepared.ListLabel" xml:space="preserve"><value>מפגשי קרב מוכנים</value></data>
-  <data name="Combat.Prepared.None" xml:space="preserve"><value>אין מפגשי קרב מוכנים להתחלה.</value></data>
+  <data name="Combat.Prepared.None" xml:space="preserve"><value>אין מפגשי קרב מוכנים להתחלה. מפגש קרב מופיע כאן אחרי שמצבו שונה ל״מוכן״.</value></data>
   <data name="Combat.Prepared.Manage" xml:space="preserve"><value>הכנת מפגש קרב</value></data>
   <data name="Combat.Prepared.StartLabel" xml:space="preserve"><value>התחלת {0}</value></data>
   <data name="Combat.Prepared.ConfirmTitle" xml:space="preserve"><value>התחלת מפגש קרב מוכן</value></data>

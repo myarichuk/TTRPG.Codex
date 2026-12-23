@@ -87,6 +87,14 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
         await page.ReloadAsync();
         await E2EHelpers.WaitForInteractiveAsync(page);
         await Assertions.Expect(recap).ToHaveValueAsync("The bell rang twice.");
+
+        // Filling the recap from the log takes the place of what is written, so it asks first.
+        await page.GetByTestId("session-prefill").ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Assertions.Expect(recap).ToHaveValueAsync("The bell rang twice.");
+        await page.GetByTestId("session-prefill").ClickAsync();
+        await page.GetByTestId("confirm-accept").ClickAsync();
+        await Assertions.Expect(recap).Not.ToHaveValueAsync("The bell rang twice.");
     }
 
     [Fact]

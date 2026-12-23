@@ -24,7 +24,7 @@
         <div class="table-card-badges">
             @if (Dead)
             {
-                <span class="pill pill-danger">@DownRules.DeadCondition</span>
+                <span class="pill pill-danger">@(Definition?.DisplayCondition(DownRules.DeadCondition) ?? DownRules.DeadCondition)</span>
             }
             else if (Down)
             {
@@ -419,7 +419,7 @@
                     : $"{summaryField.Label} {p.Value}"
                 : p.Value!));
 
-    private static string Signed(object value) => YamlValues.ToNumber(value) is { } number ? (number >= 0 ? "+" : "") + number.ToString(System.Globalization.CultureInfo.InvariantCulture) : value.ToString() ?? string.Empty;
+    private static string Signed(object value) => YamlValues.ToNumber(value) is { } number ? Bidi.Ltr((number >= 0 ? "+" : "") + number.ToString(System.Globalization.CultureInfo.InvariantCulture)) : value.ToString() ?? string.Empty;
 
     /// <summary>One number of the card. <c>Title</c> is what a condition did to it, printed under it; <c>Why</c> is how it was worked out, in its tooltip.</summary>
     private sealed record TableStat(string Label, string Value, string? Title = null, string? Why = null);

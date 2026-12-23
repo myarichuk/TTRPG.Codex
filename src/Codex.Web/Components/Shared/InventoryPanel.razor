@@ -141,7 +141,10 @@
     {
         var raw = SheetRuleEngine.RawList(Sheet, Rules.Key);
         if (item.Index < 0 || item.Index >= raw.Count) return;
-        raw[item.Index] = SheetRuleEngine.FormatItem(Rules, item.Entry.Id, quantity ?? item.Quantity, equipped ?? item.Equipped, raw[item.Index]);
+        // What is not being changed is read off the sheet, not off the row that was drawn: a number typed and then a tap on "equipped" arrive together on a
+        // slow connection, before the row is drawn again, and the tap then put the old number back.
+        var held = SheetRuleEngine.ParsePick(raw[item.Index]).Choices;
+        raw[item.Index] = SheetRuleEngine.FormatItem(Rules, item.Entry.Id, quantity ?? held.GetValueOrDefault(Rules.QuantityChoice, 1), equipped ?? held.GetValueOrDefault(Rules.EquippedChoice) > 0, raw[item.Index]);
         await StoreAsync(raw);
     }
 

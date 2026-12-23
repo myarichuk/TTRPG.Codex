@@ -383,7 +383,7 @@
 
     private string AttributeName(string key) => Definition?.Attributes.FirstOrDefault(a => a.Key == key) is { } attribute ? attribute.Abbreviation ?? attribute.Label : key;
 
-    private static string Signed(int value) => value >= 0 ? $"+{value}" : value.ToString();
+    private static string Signed(int value) => Bidi.Ltr(value >= 0 ? $"+{value}" : value.ToString());
 
     /// <summary>A group's display word with a capital when it is written in Latin letters (English "Sword"); other scripts are left as written.</summary>
     private static string Capitalized(string word) => word.Length > 0 && word[0] is >= 'a' and <= 'z' ? char.ToUpperInvariant(word[0]) + word[1..] : word;
