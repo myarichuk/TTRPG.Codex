@@ -240,6 +240,13 @@
         if (current == null)
         {
             draft = new WikiPageDocument { CampaignId = Ctx.Campaign.Id, Title = query.TryGetValue("title", out var t) ? t.ToString() : string.Empty, Kind = asPlace ? WikiPageKind.Place : WikiPageKind.General };
+            // "?about=actor:ID" (the party view's "Write a page") starts the text with that character's mention, so the page counts as one about them.
+            if (query.TryGetValue("about", out var about) && about.ToString() is var key && key.StartsWith("actor:", StringComparison.Ordinal)
+                && Ctx.AllActors.Any(a => key == "actor:" + a.Id))
+            {
+                draft.Body = Mentions.ForEditing($"[[{key}]]") + " ";
+            }
+
             savedDraft = DraftSnapshot();
         }
         else

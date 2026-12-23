@@ -66,6 +66,8 @@ Use [[ui:Campaign.Cast.Stranger]], [[ui:Campaign.Cast.Reveal]] and [[ui:Campaign
 
 To turn a Library creature into someone the story can remember, open it in the [[ui:Page.Campaign.Section.Library]] and press [[ui:Campaign.Library.AddNamed]]. Type a name, and you get a hidden NPC with that creature's stat block and a sheet of their own. The Library entry never changes.
 
+**See the party in one place.** Press [[ui:Campaign.Party.Title]] at the top of the cast. Each player's character gets a card: their history, best attributes and skills, and the wiki pages that mention them. A character your world says nothing about yet is marked, and [[ui:Campaign.Party.Write]] starts a page that already mentions them. With an AI model set up, [[ui:Campaign.Party.BuildAll]] opens the [[ui:Page.Campaign.Section.Build]] and asks for people, places and secrets that grow out of the histories, or you start from one character. Only the DM sees this page. The model reads the histories, never your notes or a player's journal.
+
 The [[ui:Page.Campaign.Section.Bestiary]] is a shortlist of Library creatures you expect to need, each with a note and a count. When the fight starts, add them to the cast in one click.
 
 ## The character sheet {#sheet}

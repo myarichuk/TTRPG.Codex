@@ -221,4 +221,8 @@
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>Сейчас список пуст.</value></data>
   <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>Запись {0} удалена, но осталась в списках: {1}. Уберите её оттуда вручную.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>Будет убрано из списков: {0}</value></data>
+  <data name="WorldChat.Starter.party.Label" xml:space="preserve"><value>Вокруг персонажей игроков</value></data>
+  <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>Прочитай истории группы и предложи дополнения к миру, которые учитывают персонажей: людей, места, фракции и тайны, вырастающие из того, что их истории оставляют открытым. Дай каждому персонажу что-то своё и поищи нить, которая связывает двоих из них.</value></data>
+  <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>Прочитай историю персонажа {0} и предложи дополнения к миру, которые из неё вырастают: людей, места, фракции или тайну, которые история оставляет открытыми. Свяжи их с тем, что уже есть в кампании.</value></data>
+  <data name="WorldChat.Tool.Party" xml:space="preserve"><value>Прочитаны персонажи группы</value></data>
 </root>

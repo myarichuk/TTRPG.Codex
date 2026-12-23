@@ -45,6 +45,11 @@
     </div>
 </div>
 
+@if (Ctx.IsDm)
+{
+    <CastViews />
+}
+
 <VaultRequests @ref="vaultRequests" />
 
 <div class="row g-3">
@@ -293,16 +298,11 @@
 
         var parts = new List<string>();
         var hp = ActorSheetSync.PrimaryResource(actor, Ctx.System);
-        // The fields the system lists for a summary (FieldRoles): the level as "Level 3", an entry by its name.
-        var roles = Ctx.System?.FieldRoles;
-        foreach (var key in roles?.Summary ?? new List<string>())
+        if (Ctx.System is { } system)
         {
-            var value = SheetView.Text(actor.Sheet, key, L.Culture);
-            if (string.IsNullOrWhiteSpace(value)) continue;
-            var type = Ctx.System!.ActorFields.FirstOrDefault(f => f.Key == key)?.TargetEntityType;
-            parts.Add(key == roles!.Level ? L["Campaign.Cast.Level", value]
-                : type != null ? Registry.GetEntry(Ctx.Campaign.SystemId, type, value) is { } entry ? Registry.Name(entry, L.Culture.Name) : value
-                : Ctx.System.ActorFields.FirstOrDefault(f => f.Key == key)?.Display(value) ?? value);
+            // The level as "Level 3", an entry by its name.
+            parts.AddRange(PartyCards.Summary(system, actor.Sheet, L.Culture, (type, id) => Registry.GetEntry(Ctx.Campaign.SystemId, type, id) is { } entry ? Registry.Name(entry, L.Culture.Name) : null)
+                .Select(p => p.Key == system.FieldRoles.Level ? L["Campaign.Cast.Level", p.Value] : p.Value));
         }
 
         if (hp.Max > 0 && (Ctx.IsDm || actor.OwnerUserId == Ctx.UserId))
