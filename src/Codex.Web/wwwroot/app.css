@@ -2366,7 +2366,7 @@ main .party-card h3, main .party-card li { unicode-bidi: isolate; }
 /* A page written beside the cards: two columns where the section has the room, the cards scrolling on their own; else one at a time, picked from tabs. */
 .page:has(.party-panes) { max-width: min(1880px, 100%); }
 .party-panes { display: grid; gap: var(--space-8); }
-.party-panes .party-card-body { grid-template-columns: minmax(0, 1fr); }
+.party-panes .party-card-body, .party-panel .party-card-body { grid-template-columns: minmax(0, 1fr); }
 .party-panes .row > [class*="col-lg-"] { flex: 0 0 auto; width: 100%; }
 .party-panes[data-pane="page"] > .party-cards, .party-panes[data-pane="cards"] > .party-page { display: none; }
 @container main (min-width: 52rem) {
@@ -2862,6 +2862,10 @@ dialog.wb-raw-dialog { width: min(880px, 96vw); }
 
 /* The proposal: a journal of entries, each with a diamond that keeps it in or leaves it out. */
 .wb-ledger-inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.wb-ledger-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.wb-ledger-pane[hidden] { display: none; }
+.wb-ledger-tabs { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--border); }
+.wb-ledger-tabs > [role="tablist"] { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--space-2); }
 .wb-ledger-body { padding: var(--space-7) var(--space-8) var(--space-8); }
 .wb-summary { margin-bottom: var(--space-3); font-size: var(--fs-base); color: var(--text); }
 .wb-warnings > summary { cursor: pointer; font-size: var(--fs-md); color: var(--warning); }

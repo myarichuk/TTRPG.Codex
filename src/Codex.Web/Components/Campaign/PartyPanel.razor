@@ -1,0 +1,46 @@
+@using Codex.Runtime
+@inject PartyCardSource Party
+
+@* The party's cards beside the conversation with the world builder, to look at while asking and reviewing. Read when the tab opens, and again when the campaign changes. *@
+<div class="wb-scroll wb-ledger-body party-panel" data-testid="world-party">
+    @if (party == null)
+    {
+        <LoadingSkeleton />
+    }
+    else if (party.Cards.Count == 0)
+    {
+        <div class="wb-empty">
+            <p class="wb-empty-title">@L["Campaign.Party.Empty.Title"]</p>
+            <p class="small-muted">@L["Campaign.Party.Empty.Body"]</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var card in party.Cards)
+        {
+            var actor = card.Actor;
+            <PartyMemberCard @key="actor.Id" Card="card" Mentions="party.Mentions" PlayedBy="@(actor.OwnerUserId == null ? null : party.Players.GetValueOrDefault(actor.OwnerUserId))">
+                <Actions>
+                    <button type="button" class="cx-btn cx-etched cx-sm cx-arcane" @onclick="() => OnBuild.InvokeAsync(actor)" data-testid="world-party-build"><LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Party.Build", actor.Name]</button>
+                </Actions>
+            </PartyMemberCard>
+        }
+    }
+</div>
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    /// <summary>The GM asks to build around a character.</summary>
+    [Parameter] public EventCallback<ActorDocument> OnBuild { get; set; }
+
+    private PartyView? party;
+    private CampaignContext? loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(loadedFor, Ctx)) return;
+        loadedFor = Ctx;
+        party = await Party.LoadAsync(Ctx);
+    }
+}
