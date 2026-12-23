@@ -5994,7 +5994,7 @@
             "number",
             "boolean"
           ],
-          "description": "How the field is drawn (`dots`). Reserved; not read by this version."
+          "description": "How the field is drawn (`dots`): a `Number` from 0 to a `max` of at most 10 is then a row of dots to press. None: a number box."
         }
       },
       "additionalProperties": false
@@ -6522,6 +6522,13 @@
           ],
           "description": "For a step of `creation`: a sentence under the step's title saying what is chosen in it. A layout's tab shows none."
         },
+        "asks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StepAsk"
+          },
+          "description": "For a step of a sheet kind's `creation`: what it asks for that its widgets do not know (four action dots to place). The guide says each one until nothing is left of it; it never blocks the way on."
+        },
         "aside": {
           "type": "boolean",
           "description": "Shown beside every tab rather than as a tab."
@@ -6532,6 +6539,29 @@
             "$ref": "#/$defs/LayoutWidget"
           },
           "description": "The section's widgets, top to bottom; a section needs at least one."
+        }
+      },
+      "additionalProperties": false
+    },
+    "StepAsk": {
+      "description": "Something a step of the guided creation asks for (Asks).",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: what is asked for, as the guide names it (`Action dots`)."
+        },
+        "left": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: a formula over the sheet, how many are still to choose (`\"7 - sum(actions, a => a.rating)\"`). Zero or less: nothing."
         }
       },
       "additionalProperties": false

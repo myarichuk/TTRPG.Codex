@@ -81,6 +81,10 @@ public partial class ActorSheet
             case "skills":
                 yield return new GuidePlace(CharacterCreation.SkillsKey, Rules!.Skills!.Label, evaluation!.Skills.Select(s => new GuideOption(s.Key, s.Label)).ToList());
                 break;
+            case "list" or "table" or "text":
+                var name = sheetView?.Kind?.Lists.FirstOrDefault(l => l.Key == widget.Key)?.Label ?? sheetView?.Kind?.KeyedLists.FirstOrDefault(l => l.Key == widget.Key)?.Label ?? widget.Label ?? widget.Key!;
+                yield return new GuidePlace(widget.Key!, CreationText(name), Array.Empty<GuideOption>(), sheetView?.ListType(widget.Key!));
+                break;
             case "history":
                 yield return new GuidePlace("history", L["Actor.Sheet.History"], Array.Empty<GuideOption>());
                 break;
@@ -155,14 +159,17 @@ public partial class ActorSheet
         StateHasChanged();
     }
 
-    /// <summary>Opens the guide at the first step that still asks for something.</summary>
+    /// <summary>Opens the guide at the first step that still asks for something, or that is only words and has none of them yet.</summary>
     private void StartCreation()
     {
         if (CharacterCreation.Begin(system!, editSheet)) Reevaluate();
-        var first = CreationSteps.ToList().FindIndex(s => CharacterCreation.Gaps(system!, s, editSheet, evaluation!).Count > 0);
+        var first = CreationSteps.ToList().FindIndex(s => CharacterCreation.Gaps(system!, s, editSheet, evaluation!).Count > 0 || Unwritten(s));
         creationReached = 0;
         GoToCreationStep(first < 0 ? CreationSteps.Count : first);
     }
+
+    private bool Unwritten(LayoutSection step) =>
+        step.Widgets.Where(w => Is(w, "text")).ToList() is { Count: > 0 } texts && texts.All(w => string.IsNullOrWhiteSpace(YamlValues.GetString(editSheet, w.Key!)));
 
     private void GoToCreationStep(int step)
     {

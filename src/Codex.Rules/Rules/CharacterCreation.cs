@@ -120,6 +120,8 @@ public static class CharacterCreation
             }
         }
 
+        gaps.AddRange((evaluation.Model?.StepAsks.GetValueOrDefault(step.Section) ?? []).Select(a => new CreationGap(CreationGapKind.More, system.DisplayValue(a.Label), a.Left, step.Section)));
+
         // A feature that leaves several choices (a spell list, its cantrips, its spell) is said once, with all it asks for.
         return gaps.GroupBy(g => (g.Kind, g.Label)).Select(g => g.First() with { Count = g.Sum(x => x.Count) }).ToList();
     }

@@ -67,6 +67,25 @@ sheetRules:
     "an action rating is above {actionCap}.": דירוג פעולה גבוה מ-{actionCap}.
 
 values:
+  # The steps of the guided creation, what each says under its title, and the words about a character
+  "Who they are": "מי הדמות"
+  "Special ability": "יכולת מיוחדת"
+  "Ties": "קשרים"
+  "Story": "סיפור"
+  "Action dots": "נקודות פעולה"
+  "Profile": "פרופיל"
+  "Playbook": "פלייבוק"
+  "Heritage": "מוצא"
+  "Background": "רקע"
+  "Look": "מראה"
+  "Close friend": "חבר קרוב"
+  "Rival": "יריב"
+  "Vice": "יצר"
+  "What kind of scoundrel your character is, and where they come from.": "איזה מין נוכל הדמות, ומאין היא באה."
+  "Your character starts with seven dots: three that show what kind of scoundrel they are, one for their heritage, one for their background, and two anywhere. No action starts above two dots.": "הדמות מתחילה עם שבע נקודות: שלוש שמראות איזה מין נוכל היא, אחת למוצא, אחת לרקע ושתיים בכל מקום שתרצו. אף פעולה לא מתחילה עם יותר משתי נקודות."
+  "Choose the one thing your character does that others can't.": "בחרו את הדבר האחד שהדמות עושה ואחרים לא יכולים."
+  "Who your character trusts, who wishes them harm, how they deal with stress, and the crew they run with.": "על מי הדמות סומכת, מי רוצה ברעתה, איך היא מתמודדת עם לחץ, ועם איזה צוות היא פועלת."
+  "Where your character has been, and what they want.": "איפה הדמות הייתה, ומה היא רוצה."
   # Sheet kinds, lists and layout sections
   Scoundrel: נוכל
   Crew: צוות

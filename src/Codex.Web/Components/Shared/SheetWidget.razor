@@ -174,7 +174,7 @@
     case "table":
         var rows = View.Rows(Widget);
         var keyed = View.IsKeyedList(Widget.Key!);
-        <div class="table-scroll" data-testid="@($"widget-{Widget.Key}")" data-rule-key="@(keyed ? null : Widget.Key)">
+        <div class="table-scroll" data-testid="@($"widget-{Widget.Key}")" data-rule-key="@Widget.Key">
             <table class="table table-sm small mb-1">
                 <thead><tr><th scope="col">@L["Actor.Widget.Name"]</th>@foreach (var column in Widget.Columns) { <th scope="col">@ColumnLabel(column)</th> }@if (!keyed && CanEdit) { <th scope="col"><span class="visually-hidden">@L["Actor.Widget.Remove"]</span></th> }</tr></thead>
                 <tbody>
@@ -200,6 +200,19 @@
                                             {
                                                 <input type="checkbox" checked="@(cell.Value is true)" aria-label="@($"{rowName}: {ColumnLabel(cell.Column)}")"
                                                        @onchange="e => SetFieldAsync(shownRow, field, e.Value is true)" data-testid="@($"cell-{Widget.Key}-{row.Id}-{cell.Column}")" />
+                                            }
+                                            else if (DotsOf(field) is { } dots)
+                                            {
+                                                @* Radio buttons drawn as dots: one stop for the Tab key, the arrows move between them, and the first is none. *@
+                                                var held = YamlValues.ToNumber(cell.Value) ?? 0;
+                                                <span class="dot-rating" role="radiogroup" aria-label="@($"{rowName}: {ColumnLabel(cell.Column)}")" data-testid="@($"cell-{Widget.Key}-{row.Id}-{cell.Column}")">
+                                                    @for (var i = 0; i <= dots; i++)
+                                                    {
+                                                        var dot = i;
+                                                        <input type="radio" name="@($"{id}-{row.Id}-{cell.Column}")" value="@dot" class="@(dot == 0 ? "dot-none" : dot <= held ? "dot-full" : null)" checked="@(dot == held)" aria-label="@dot"
+                                                               @onchange="() => SetFieldAsync(shownRow, field, dot.ToString(CultureInfo.InvariantCulture))" data-testid="@($"cell-{Widget.Key}-{row.Id}-{cell.Column}-{dot}")" />
+                                                    }
+                                                </span>
                                             }
                                             else
                                             {
@@ -249,6 +262,13 @@
                         }
                     </select>
                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@string.IsNullOrEmpty(adding)" OnClick="AddAsync" data-testid="@($"add-{Widget.Key}-go")">@L["Actor.Widget.Add"]</CodexButton>
+                </div>
+                @* What the entry says, read before it is added. *@
+                <div aria-live="polite">
+                    @if (candidates.FirstOrDefault(c => c.Id == adding) is { Description: { Length: > 0 } text })
+                    {
+                        <div class="rules-text mt-2" data-testid="@($"add-{Widget.Key}-text")">@((MarkupString)SecretRender.Html(text, TextFormatting.ToHtml, null))</div>
+                    }
                 </div>
             }
         </div>
@@ -335,11 +355,11 @@
             var chosen = LinkWidgets.Chosen(Actors, stored, ViewerIsDm);
             var linkId = $"{id}-link-{link.Key}";
             <div class="sheet-link mb-2" data-testid="@($"link-{link.Key}")">
-                <label for="@linkId" class="field-label">@link.Label</label>
+                <label for="@linkId" class="field-label">@Say(link.Label ?? link.Key)</label>
                 @if (CanEdit)
                 {
                     <select id="@linkId" class="field-select field-sm" @onchange="e => SetLinkAsync(link.Key, e.Value?.ToString())" data-testid="@($"link-{link.Key}-select")">
-                        <option value="" selected="@(stored == null)">@L["Actor.Link.NoneNamed", link.Label]</option>
+                        <option value="" selected="@(stored == null)">@L["Actor.Link.NoneNamed", Say(link.Label ?? link.Key)]</option>
                         @foreach (var option in LinkWidgets.Options(Actors, link, ActorId, stored, ViewerIsDm))
                         {
                             <option value="@option.Id" selected="@(option.Id == stored)">@option.Name</option>
@@ -352,7 +372,7 @@
                 }
                 else if (stored == null)
                 {
-                    <div data-testid="@($"link-{link.Key}-value")">@L["Actor.Link.NoneNamed", link.Label]</div>
+                    <div data-testid="@($"link-{link.Key}-value")">@L["Actor.Link.NoneNamed", Say(link.Label ?? link.Key)]</div>
                 }
 
                 @if (chosen != null)
@@ -399,9 +419,9 @@
         break;
 
     case "text":
-        <div class="mb-2">
-            <label for="@($"{id}-{Widget.Key}")" class="field-label">@(Widget.Label ?? Widget.Key)</label>
-            <textarea id="@($"{id}-{Widget.Key}")" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="3" disabled="@(!CanEdit)" value="@TextOf(Widget.Key)"
+        <div class="mb-2" data-rule-key="@Widget.Key">
+            <label for="@($"{id}-{Widget.Key}")" class="field-label">@Say(Widget.Label ?? Widget.Key!)</label>
+            <textarea id="@($"{id}-{Widget.Key}")" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input" rows="2" disabled="@(!CanEdit)" value="@TextOf(Widget.Key)"
                       @onchange="e => SetValueAsync(Widget.Key!, e.Value?.ToString(), true)" data-testid="@($"text-{Widget.Key}")"></textarea>
         </div>
         break;
@@ -621,6 +641,10 @@
         SheetEdits.SetValue(Sheet, key, text, isChoice);
         await Changed.InvokeAsync();
     }
+
+    // The most dots a field drawn as dots can hold; null for one that is a number box.
+    private static int? DotsOf(ItemFieldDefinition field) =>
+        string.Equals(field.Display, "dots", StringComparison.OrdinalIgnoreCase) && field.Max is > 0 and <= 10 and var max && (field.Min ?? 0) == 0 ? (int)max : null;
 
     private async Task SetFieldAsync(SheetRowView row, ItemFieldDefinition field, object? value)
     {

@@ -1791,6 +1791,11 @@ public static class SystemDefinitionLoader
             foreach (var rule in list.Rules) yield return ($"lists.{list.Key}.rules", rule.Check);
             if (list.ModifiersFrom?.When != null) yield return ($"lists.{list.Key}.modifiersFrom", list.ModifiersFrom.When);
         }
+
+        foreach (var step in kind.Creation)
+        {
+            foreach (var ask in step.Asks) yield return ($"creation.{step.Section}.asks", ask.Left);
+        }
     }
 
     /// <summary>The open skills (<c>sheetRules.skills.open</c>), the background's feat and <c>sheetRules.progression</c>.</summary>

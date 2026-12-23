@@ -68,6 +68,25 @@ sheetRules:
     "an action rating is above {actionCap}.": рейтинг действия выше {actionCap}.
 
 values:
+  # The steps of the guided creation, what each says under its title, and the words about a character
+  "Who they are": "Кто это"
+  "Special ability": "Особое умение"
+  "Ties": "Связи"
+  "Story": "История"
+  "Action dots": "Точки действий"
+  "Profile": "Профиль"
+  "Playbook": "Плейбук"
+  "Heritage": "Происхождение"
+  "Background": "Прошлое"
+  "Look": "Внешность"
+  "Close friend": "Близкий друг"
+  "Rival": "Соперник"
+  "Vice": "Порок"
+  "What kind of scoundrel your character is, and where they come from.": "Что за проходимец ваш персонаж и откуда он."
+  "Your character starts with seven dots: three that show what kind of scoundrel they are, one for their heritage, one for their background, and two anywhere. No action starts above two dots.": "Персонаж начинает с семью точками: три показывают, что он за проходимец, одна отражает происхождение, одна прошлое, и ещё две ставятся куда угодно. Ни одно действие не начинается выше двух точек."
+  "Choose the one thing your character does that others can't.": "Выберите то, что умеет ваш персонаж, а другие нет."
+  "Who your character trusts, who wishes them harm, how they deal with stress, and the crew they run with.": "Кому персонаж доверяет, кто желает ему зла, как он справляется со стрессом и с какой командой работает."
+  "Where your character has been, and what they want.": "Где персонаж побывал и чего он хочет."
   # Sheet kinds, lists and layout sections
   Scoundrel: Проходимец
   Crew: Команда
