@@ -282,6 +282,13 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>רגיל</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>יתרון</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>חיסרון</value></data>
+  <data name="Actor.Sheet.RollBySheet" xml:space="preserve"><value>לפי הדף</value></data>
+  <data name="Actor.Sheet.RollPlain" xml:space="preserve"><value>קובייה אחת, בלי קשר לדף</value></data>
+  <data name="Actor.Edge.Advantage" xml:space="preserve"><value>יתרון</value></data>
+  <data name="Actor.Edge.Disadvantage" xml:space="preserve"><value>חיסרון</value></data>
+  <data name="Actor.Edge.Chosen" xml:space="preserve"><value>לפי בחירה</value></data>
+  <data name="Actor.Edge.AdvantageOn" xml:space="preserve"><value>יתרון {0}: {1}</value></data>
+  <data name="Actor.Edge.DisadvantageOn" xml:space="preserve"><value>חיסרון {0}: {1}</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>משותף עם השולחן.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>רק אתם רואים זאת: השולחן לא פעיל.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} לבדיקות</value></data>
@@ -318,6 +325,7 @@
   <data name="Actor.Bonus.On.SaveOf" xml:space="preserve"><value>בהצלות של {0}</value></data>
   <data name="Actor.Bonus.On.CheckOf" xml:space="preserve"><value>בבדיקות של {0}</value></data>
   <data name="Actor.Bonus.On.CheckSkill" xml:space="preserve"><value>בבדיקות של {0}</value></data>
+  <data name="Actor.Bonus.On.Initiative" xml:space="preserve"><value>ביוזמה</value></data>
   <data name="Actor.Grants.OptIn" xml:space="preserve"><value>השחקן בוחר בהטלה</value></data>
   <data name="Actor.Grants.OptInOf" xml:space="preserve"><value>פרטי בחירה בהטלה לשינוי {0}</value></data>
   <data name="Actor.Grants.OptInLabel" xml:space="preserve"><value>כיתוב התיבה</value></data>

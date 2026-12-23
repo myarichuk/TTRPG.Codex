@@ -141,7 +141,7 @@
   <data name="Encounters.Hazards.PendingRemove" xml:space="preserve"><value>לא להציב: {0}</value></data>
   <data name="Encounters.Hazards.PendingCleared" xml:space="preserve"><value>{0} לא נוספה: כבר יש סכנה במקום {1}.</value></data>
   <data name="Encounters.Add.Hazards" xml:space="preserve"><value>סכנות</value></data>
-  <data name="Encounters.Add.HazardsChoosePlace" xml:space="preserve"><value>בחרו קודם מקום</value></data>
+  <data name="Encounters.Add.HazardsChoosePlace" xml:space="preserve"><value>כדי להוסיף סכנות, בחרו קודם מקום.</value></data>
   <data name="Encounters.Add.SearchHazards" xml:space="preserve"><value>חיפוש סכנות מורכבות בספרייה ובתכנים שלכם</value></data>
   <data name="Encounters.Add.Hazard" xml:space="preserve"><value>הוספה למקום: {0}</value></data>
   <data name="Encounters.Add.HazardPlaced" xml:space="preserve"><value>{0}: תוצב במקום {1} בעת השמירה.</value></data>

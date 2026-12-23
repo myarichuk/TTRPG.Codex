@@ -197,6 +197,24 @@ public class CheckServiceTests : IClassFixture<RavenDbFixture>, IDisposable
     // ---- The live sheet ----
 
     [Fact]
+    public async Task ADisadvantageFromACondition_RollsTwoDice_UnlessTheGmPickedTheDice_Async()
+    {
+        var table = await TableAsync();
+        await using var _ = table.Runtime;
+        for (var i = 0; i < 3; i++) table.Dice.Faces.Enqueue(12);
+        await table.Runtime.EnqueueAsync(new AddStatusEffectCommand(table.Hero.Id, "Poisoned", table.Hero.Id, 0, EffectExpiry.EndOfTurn, table.Hero.Id));
+
+        var check = await MakeAsync(table, Skill(table.Hero));
+        var save = await MakeAsync(table, new CheckRequest { ActorId = table.Hero.Id, Check = "Dexterity", Kind = CheckKind.Save, Dc = 15 });
+        var picked = await MakeAsync(table, Skill(table.Hero) with { Dice = "1d20" });
+
+        Assert.Equal(new[] { "dis+5", "1d20+6", "1d20+5" }, table.Dice.Expressions);
+        Assert.Equal(("Perception (disadvantage: Poisoned)", "Perception"), (check.Logged!.Label, check.Logged.Name));
+        Assert.Equal("Dexterity", save.Logged!.Label);
+        Assert.Equal("Perception", picked.Logged!.Label);
+    }
+
+    [Fact]
     public async Task ACondition_HeldAtTheTable_NotOnTheStoredSheet_ChangesTheBonus_Async()
     {
         var table = await TableAsync();

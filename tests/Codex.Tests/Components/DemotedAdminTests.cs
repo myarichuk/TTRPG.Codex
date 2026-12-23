@@ -16,7 +16,8 @@ using NSubstitute;
 
 namespace Codex.Tests.Components;
 
-/// <summary>An admin who is demoted keeps their open tabs; nothing in one of those may still act as an admin.</summary>
+/// <summary>The admin page and the first-time setup. An admin who is demoted keeps their open tabs; nothing in one of those may still act as
+/// an admin. And what an admin chose and did not save yet stays while they work on the accounts above it.</summary>
 public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private readonly RavenDbService db;
@@ -51,6 +52,8 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
         Services.AddSingleton<IUserRepository>(users);
         Services.AddSingleton<IServerSettingsStore>(settings);
         Services.AddSingleton(new AccountCheck(users));
+        JSInterop.Setup<string>("codexTimeZone").SetResult("UTC"); // the log's times ask the browser for its zone
+        Services.AddSingleton(new ViewerClock());
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         Services.AddSingleton<AuthenticationStateProvider>(new Signed(UserPrincipal.For(actor)));
         Services.AddSingleton(new AccountDeletion(db, campaigns, vault, users));
@@ -80,6 +83,55 @@ public sealed class DemotedAdminTests : ComponentTestBase, IClassFixture<RavenDb
         await Task.Delay(2000);
 
         Assert.Equal(AccountStatus.Pending, (await users.GetUserByIdAsync(waiting.Id))!.Status);
+    }
+
+    [Fact]
+    public async Task ServerSettingsNotSavedYet_StayWhenAnAccountChanges_AndASaveStoresThem()
+    {
+        var actor = await AccountAsync(AccountStatus.Approved, UserRoles.ServerAdmin);
+        var waiting = await AccountAsync(AccountStatus.Pending, UserRoles.Player);
+        var settings = Page(actor);
+        var page = Render<Admin>();
+        page.WaitForElement(Id("admin-storage-limit"), TimeSpan.FromSeconds(30)).Change("777");
+
+        page.Find(Id("account-" + waiting.Username) + " " + Id("account-approve")).Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(Id("account-" + waiting.Username) + " " + Id("account-approve"))), TimeSpan.FromSeconds(30));
+        Assert.Equal("777", page.Find(Id("admin-storage-limit")).GetAttribute("value"));
+        Assert.Null((await settings.GetAsync()).StorageLimitMb);
+
+        page.Find(Id("admin-settings-form")).Submit();
+        page.WaitForAssertion(() => Assert.Equal(777, settings.GetAsync().GetAwaiter().GetResult().StorageLimitMb), TimeSpan.FromSeconds(30));
+    }
+
+    [Fact]
+    public async Task AnAccountsLimitWithNoNumber_IsRefusedInsideTheDialog()
+    {
+        var actor = await AccountAsync(AccountStatus.Approved, UserRoles.ServerAdmin);
+        Page(actor);
+        var page = Render<Admin>();
+        page.WaitForElement(Id("account-" + actor.Username) + " " + Id("account-limit"), TimeSpan.FromSeconds(30)).Click();
+
+        page.WaitForElement(Id("limit-own"), TimeSpan.FromSeconds(30)).Change(true);
+        page.Find(Id("limit-mb")).Change("");
+        page.Find(Id("account-limit-dialog") + " form").Submit();
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(Id("account-limit-dialog") + " " + Id("limit-error"))), TimeSpan.FromSeconds(30));
+        Assert.Equal("true", page.Find(Id("limit-mb")).GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public async Task TheNextSetupStep_TakesTheFocusToItsHeading()
+    {
+        Page(await AccountAsync(AccountStatus.Approved, UserRoles.ServerAdmin));
+        var page = Render<SetupServer>();
+        page.WaitForElement(Id("setup-next"), TimeSpan.FromSeconds(30));
+        Assert.Empty(JSInterop.Invocations["codex.focus"]);
+
+        page.Find(Id("setup-next")).Click();
+
+        // Asked for after the last render, so there is no later render for WaitForAssertion to check on.
+        Assert.True(SpinWait.SpinUntil(() => JSInterop.Invocations["codex.focus"].Count > 0, TimeSpan.FromSeconds(30)));
+        Assert.Equal("setup-heading", Assert.Single(JSInterop.Invocations["codex.focus"]).Arguments[0]);
     }
 
     [Fact]

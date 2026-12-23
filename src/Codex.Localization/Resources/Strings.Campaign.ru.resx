@@ -1403,7 +1403,6 @@
   <data name="Campaign.Issues.DismissFailed" xml:space="preserve"><value>Эта проблема уже не открыта, поэтому её нельзя отклонить.</value></data>
   <data name="Campaign.Issues.DismissalsFull" xml:space="preserve"><value>Это максимальное число отклонённых проблем, которое хранит кампания ({0}). Восстановите несколько из списка отклонённых, прежде чем отклонять новые.</value></data>
   <data name="Campaign.Issues.Open" xml:space="preserve"><value>Открыть</value></data>
-  <data name="Campaign.Issues.From" xml:space="preserve"><value>Нашла проверка {0}</value></data>
   <data name="Campaign.Issues.DismissedTitle" xml:space="preserve"><value>Отклонённые ({0})</value></data>
   <data name="Campaign.Issues.DismissedHint" xml:space="preserve"><value>Отложены намеренно и не учитываются. Восстановите одну, чтобы снова её увидеть.</value></data>
   <data name="Campaign.Issues.Restore" xml:space="preserve"><value>Восстановить</value></data>

@@ -34,6 +34,7 @@ public static class ConditionGuide
                           $"Targets: {string.Join(", ", targets)}. " +
                           (types.Count > 0 ? $"Types: {string.Join(", ", types)}; without a type the amount is added. " : "A modifier has no type here; the amount is added. ") +
                           $"A formula reads the sheet's numbers ({string.Join(", ", vocabulary.FormulaNames)}) and mod(attribute); \"value\" only in a condition that has one.");
+            if (targets.Count > 0 && vocabulary.Targets.Any(t => RollEdges.Reaches(system, t.Key))) sb.AppendLine("  " + RollEdges.Guide);
         }
         else
         {

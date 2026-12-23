@@ -258,6 +258,7 @@
   <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>אי אפשר לקרוא את '{0}': {1}</value></data>
   <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>'{0}' קורא את value, אבל למצב הזה אין ערך.</value></data>
   <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>'{0}' הן קוביות, אבל אף הטלה בכללי הדף לא קוראת את '{1}' כקוביות, ולכן זה לא ישפיע על דבר.</value></data>
+  <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>'{0}' פועל רק על התקפה, הצלה, בדיקה או יוזמה, ולא על '{1}'.</value></data>
   <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>'{0}' אינו אחד מסוגי המתאמים של המערכת הזאת.</value></data>
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' נכתב בצורה {{ rounds, turn }} או {{ moment, times }}; '{0}' אינו חלק מזה.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>לקמפיין עדיין אין לוח שנה, ולכן 'ends' לא מקבל '{0}'. יש להשתמש בסבבים או באירוע כמו מנוחה.</value></data>

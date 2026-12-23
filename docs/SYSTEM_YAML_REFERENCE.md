@@ -1472,7 +1472,7 @@ A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source:
 | Key | Type | What it is |
 |---|---|---|
 | `target` | text (a number is text too) | A value key, a keyed-list entry (`skills.balance`) or a group (`'@armorPenalty'`). |
-| `amount` | text (a number is text too) | A number or a formula. |
+| `amount` | text (a number is text too) | A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md). |
 | `type` | text (a number is text too) | The modifier type; none is `untyped`. |
 | `source` | text (a number is text too) | Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry. |
 | `when` | text (a number is text too) | A formula; the modifier counts only while it holds. |

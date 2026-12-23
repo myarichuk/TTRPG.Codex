@@ -8,6 +8,7 @@
 @inject IConfiguration Configuration
 @inject AuthenticationStateProvider Auth
 @inject IUserRepository Users
+@inject IJSRuntime JS
 
 @* The first-time setup after the admin's account (docs/SERVER_ACCESS_AND_VAULT.md 2): one choice a step, each already set to the safe
    default the account was made with. Leaving halfway keeps those; "Skip" finishes with them. *@
@@ -155,13 +156,29 @@
 
     private async Task NextAsync()
     {
-        if (await SaveAsync(done: false)) step++;
+        if (await SaveAsync(done: false)) GoTo(step + 1);
     }
 
     private Task BackAsync()
     {
-        step--;
+        GoTo(step - 1);
         return Task.CompletedTask;
+    }
+
+    // The pressed button is redrawn for the next step and drops the focus; the new step's heading takes it, so the step is read out from its top.
+    private bool focusHeading;
+
+    private void GoTo(int next)
+    {
+        step = next;
+        focusHeading = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusHeading) return;
+        focusHeading = false;
+        await JS.InvokeVoidAsync("codex.focus", "setup-heading");
     }
 
     private async Task SkipAsync()

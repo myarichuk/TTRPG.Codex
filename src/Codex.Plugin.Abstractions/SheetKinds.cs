@@ -183,7 +183,8 @@ public sealed class ModifierDefinition
     /// <summary>A value key, a keyed-list entry (<c>skills.balance</c>) or a group (<c>'@armorPenalty'</c>).</summary>
     public string Target { get; set; } = string.Empty;
 
-    /// <summary>A number or a formula.</summary>
+    /// <summary>A number or a formula. On a roll of <c>sheetRules</c> also dice (<c>1d4</c>), and on an attack, a save, a check or the initiative bonus the
+    /// word <c>advantage</c> or <c>disadvantage</c> (docs/ROLL_ADVANTAGE_DESIGN.md).</summary>
     public string Amount { get; set; } = "0";
 
     /// <summary>The modifier type; none is <c>untyped</c>.</summary>

@@ -171,7 +171,7 @@ else
                 @if (Access.IsDm && orderOpen)
                 {
                     <InitiativeAddPanel Candidates="Actors.Where(a => encounter == null || encounter.Participants.All(p => p.ActorId != a.Id))" InitiativeDice="@InitiativeDice"
-                                        BonusText="InitiativeBonusText" OnRoll="RollInitiativeAsync" OnSet="SetInitiativeAsync" OnMessage="OnMessage" />
+                                        BonusText="InitiativeBonusText" EdgeText="InitiativeEdgeText" OnRoll="RollInitiativeAsync" OnSet="SetInitiativeAsync" OnMessage="OnMessage" />
                 }
             </section>
 
@@ -688,8 +688,24 @@ else
     private int TieBreak(string actorId) =>
         ActorsById.GetValueOrDefault(actorId) is { } actor ? TableInitiative.TieBreak(Definition, actor.Sheet) : 0;
 
-    private Task RollInitiativeAsync((string ActorId, string Expression) roll) =>
-        SendAsync(new RollInitiativeCommand(roll.ActorId, TableInitiative.Expression(roll.Expression, InitiativeBonus(roll.ActorId)), CurrentUserId, TieBreak(roll.ActorId)));
+    /// <summary>The advantages and disadvantages the actor's conditions and features give their initiative roll.</summary>
+    private IReadOnlyList<RollEdgeSource> InitiativeEdges(string actorId) =>
+        ActorsById.GetValueOrDefault(actorId) is { } actor ? TableInitiative.Edges(Definition, engine, () => LiveSheetOf(actor), Linked) : Array.Empty<RollEdgeSource>();
+
+    private string InitiativeEdgeText(string actorId)
+    {
+        var edges = InitiativeEdges(actorId);
+        if (edges.Count == 0) return "";
+        var names = RollBonusNames.For(ContentRegistry, Definition, L.Culture.Name, L);
+        return RollEdges.Why(edges.Select(e => (names.Source(e.Source), e.Edge)), names.Edge);
+    }
+
+    private Task RollInitiativeAsync((string ActorId, RollMode Mode) roll)
+    {
+        var edge = RollEdges.Net(roll.Mode, InitiativeEdges(roll.ActorId).Select(e => e.Edge));
+        var expression = RollEdges.Apply(TableInitiative.Expression(InitiativeDice, InitiativeBonus(roll.ActorId)), edge);
+        return SendAsync(new RollInitiativeCommand(roll.ActorId, expression, CurrentUserId, TieBreak(roll.ActorId)));
+    }
 
     private Task SetInitiativeAsync((string ActorId, int Total) set) => SendAsync(new SetInitiativeCommand(set.ActorId, set.Total, TieBreak(set.ActorId)));
 

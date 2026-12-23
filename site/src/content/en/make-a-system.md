@@ -207,6 +207,18 @@ properties:
     amount: 2
 ```
 
+The `amount` of an attack, a saving throw, a check or initiative can also be a word. This is how the SRD system makes a poisoned creature roll badly:
+
+```yaml
+conditionEffects:
+  Poisoned:
+    modifiers:
+      - { target: attack, amount: disadvantage }
+      - { target: check, amount: disadvantage }
+```
+
+The app rolls two dice, cancels an advantage against a disadvantage, and tells the player where each came from. The words work in a feature's `modifiers` too, for systems whose check is a single die.
+
 ### Give something to spend: `uses` {#uses}
 
 A **use** is a counter on the sheet that a feature gives, such as "once per camp". The `recovers` part says when it refills:

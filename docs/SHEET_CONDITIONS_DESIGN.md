@@ -184,6 +184,7 @@ sheet being built, where table conditions do not apply.
 - Bless, Bane and Guided in the new `effects:` list (decision 1).
 - **Stays text.** Most SRD conditions work through advantage, disadvantage, auto-fail or "can't act", which the engine has no word for:
   Blinded, Frightened (5e), Poisoned, Prone, Restrained and the rest. This design does not make them work, and the release note says so.
+  (Since 2026-12-23 advantage and disadvantage are data: `ROLL_ADVANTAGE_DESIGN.md`.)
 
 ## Tests
 
@@ -227,7 +228,7 @@ Every brief starts with the Serena line in `PF2E_HAZARDS_IMPLEMENTATION_PLAN.md`
 
 ## Not in this design
 
-- Advantage and disadvantage, auto-fail, and "can't take actions".
+- Auto-fail and "can't take actions". Advantage and disadvantage came later: `ROLL_ADVANTAGE_DESIGN.md`.
 - **Printed creatures.** A monster's stat block is not evaluated and its attacks are prose, so no condition effect reaches a monster's
   numbers. The GM applies them, as today.
 - `implies` (Unconscious brings Incapacitated and Prone; PF2e's unconscious brings blinded and off-guard). It is a small later step in

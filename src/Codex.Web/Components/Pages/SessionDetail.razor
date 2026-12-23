@@ -202,7 +202,7 @@ else
                             <option value="@CommentVisibility.Private">@L["Session.VisPrivate"]</option>
                             <option value="@CommentVisibility.Public">@L["Session.VisParty"]</option>
                         </select>
-                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true">@L["Session.AddNote"]</CodexButton>
+                        <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true" data-testid="add-note">@L["Session.AddNote"]</CodexButton>
                     </div>
                 </form>
             </section>
@@ -320,9 +320,14 @@ else
 
     protected override async Task OnParametersSetAsync() => await ReloadAsync();
 
+    /// <summary>Reads the session again. The page around this one renders for reasons of its own (the notes drawer, the table starting),
+    /// so once the session is on the page a box keeps what was typed in it; only a box left alone takes the stored text.</summary>
     private async Task ReloadAsync()
     {
-        loading = true;
+        // Another session (or the first read) starts over behind the skeleton; the same one stays on the page while it is read.
+        var same = session != null && session.Id == SessionId;
+        loading = !same;
+        var was = same ? Stored() : null;
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         currentUserId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -335,15 +340,10 @@ else
             session = await SessionRepo.GetVisibleAsync(SessionId, access);
             if (session != null)
             {
-                editTitle = session.Title;
-                editStatus = session.Status;
                 campaignActors = (await ActorRepo.GetVisibleForCampaignAsync(access)).ToList();
                 (places, items) = await MentionSources.LoadAsync(campaign, access);
                 mentions = new MentionDirectory(campaignActors, places, items, access.IsDm) { Words = MentionSources.Words(L) };
                 mentionsJson = MentionLinks.Json(mentions, campaignActors);
-                // The boxes hold the text as typed (@Name); the stored text holds ids.
-                editRecap = mentions.ForEditing(session.Recap ?? "");
-                editDmSummary = access.IsDm ? mentions.ForEditing(session.DmSummary ?? "") : "";
                 // Only for the DM's own summary: the recap is the players' to read, and a template can hold the DM's secrets.
                 templates = access.IsDm ? await TemplateRepo.GetAsync(access, L) : null;
                 // Notes left here and quick notes typed at the live table, as one timeline. Secret table notes are the DM's alone.
@@ -373,13 +373,26 @@ else
                 terms = EventTerms.For(Catalog.GetDefinition(campaign.SystemId), L, memberUsernames, ContentRegistry);
 
                 journal = (await JournalRepo.GetMineAsync(access)).FirstOrDefault(j => j.SessionId == SessionId);
-                journalBody = mentions.ForEditing(journal?.Body ?? "");
                 journalSavedAt = journal?.UpdatedAt;
+
+                var now = Stored();
+                if (was == null || editTitle == was.Title) editTitle = now.Title;
+                if (was == null || editStatus == was.Status) editStatus = now.Status;
+                if (was == null) editDate = null;
+                if (was == null || editRecap == was.Recap) editRecap = now.Recap;
+                if (was == null || editDmSummary == was.DmSummary) editDmSummary = now.DmSummary;
+                if (was == null || journalBody == was.Journal) journalBody = now.Journal;
             }
         }
 
         loading = false;
     }
+
+    private sealed record Boxes(string Title, SessionStatus Status, string Recap, string DmSummary, string Journal);
+
+    /// <summary>What the boxes hold when nothing is typed in them: the stored text as it is edited (@Name; the store holds ids).</summary>
+    private Boxes Stored() => new(session!.Title, session.Status, mentions.ForEditing(session.Recap ?? ""),
+        access is { IsDm: true } ? mentions.ForEditing(session.DmSummary ?? "") : "", mentions.ForEditing(journal?.Body ?? ""));
 
     private string StatusLabel(SessionStatus status) => status switch
     {
@@ -544,9 +557,16 @@ else
     {
         if (access == null) return false;
         var entry = journal ?? new JournalEntryDocument { CampaignId = CampaignId, SessionId = SessionId, Title = Title ?? "Session" };
+        var (body, title) = (entry.Body, entry.Title);
         entry.Body = mentions.Encode(journalBody);
         entry.Title = Title ?? entry.Title;
-        if (!await JournalRepo.TrySaveAsync(entry, access)) return false;
+        if (!await JournalRepo.TrySaveAsync(entry, access))
+        {
+            // Nothing was stored: what was typed still counts as unsaved.
+            (entry.Body, entry.Title) = (body, title);
+            return false;
+        }
+
         journal = entry;
         journalSavedAt = entry.UpdatedAt;
         return true;

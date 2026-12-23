@@ -176,8 +176,8 @@ Conditions (SHEET_CONDITIONS_DESIGN.md, built in C1 to C7):
   level off per Long Rest, death at 6.
 - The GM raises and lowers a level with − and + at the table. Away from a live table, the GM sets conditions on the sheet page;
   players see them read-only.
-- Most SRD conditions still change no numbers: they work through advantage, disadvantage, auto-fail or "can't act", which the
-  engine has no word for (Blinded, Frightened, Poisoned, Prone, Restrained and the rest).
+- The SRD conditions that give advantage or disadvantage on the creature's own rolls do so (`ROLL_ADVANTAGE_DESIGN.md`). What a condition does to
+  rolls against the creature, auto-fail and "can't act" are still text.
 - A monster's numbers are not changed by conditions; its stat block is not evaluated.
 - A condition set on the sheet page shows on the initiative row and the card, and the GM's × takes it off the sheet too (undoable).
   The sheet page does not redraw when the table changes; it shows the change on its next render.

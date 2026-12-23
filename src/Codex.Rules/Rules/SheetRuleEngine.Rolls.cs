@@ -56,6 +56,10 @@ public sealed partial class SheetRuleEngine
     public RollSite SpellAttackSite() =>
         new(RollKind.SpellAttack, new[] { RollSiteTargets.Attack, $"{RollSiteTargets.Attack}.{RollSiteTargets.Spell}" });
 
+    /// <summary>An attack printed on a creature's stat block, with no action of the sheet's behind it: <c>attack</c> and <c>attack.weapon</c>.</summary>
+    public RollSite PrintedAttackSite() =>
+        new(RollKind.WeaponAttack, new[] { RollSiteTargets.Attack, $"{RollSiteTargets.Attack}.{RollSiteTargets.Weapon}" });
+
     private string AttributeKey(string attribute) =>
         system.Attributes.FirstOrDefault(a => a.Key.Equals(attribute, StringComparison.OrdinalIgnoreCase))?.Key ?? attribute;
 
@@ -88,20 +92,25 @@ public sealed partial class SheetRuleEngine
     {
         var numbers = new List<(ActiveFeature Feature, FeatureModifier Modifier)>();
         var dice = new List<RollDice>();
+        var edges = new List<RollEdgeSource>();
         foreach (var feature in features.Where(f => !f.OnKind))
         {
             foreach (var modifier in feature.Modifiers.Where(m => m.OptIn == null && site.Reads(m.Target)))
             {
-                if (!SheetModel.DiceAmount(modifier.Amount)) numbers.Add((feature, modifier));
+                if (RollEdges.Parse(modifier.Amount) is { } edge)
+                {
+                    if (Amount(feature, "1", modifier.When, derived, warn) != null) edges.Add(new RollEdgeSource(feature.Name, edge, modifier.Target));
+                }
+                else if (!SheetModel.DiceAmount(modifier.Amount)) numbers.Add((feature, modifier));
                 else if (Amount(feature, "1", modifier.When, derived, warn) != null) dice.Add(new RollDice(feature.Name, RollSiteTargets.SignedDice(modifier.Amount)));
             }
         }
 
-        if (numbers.Count == 0 && dice.Count == 0) return RollSiteBonus.None;
+        if (numbers.Count == 0 && dice.Count == 0 && edges.Count == 0) return RollSiteBonus.None;
         var working = new List<GrantedModifier>();
         var total = WithModifiers(0, ModifierAmounts(numbers, derived, warn), site.Kind.ToString(), working);
         var bonuses = working.Where(g => g.Counted).Select(g => new RollBonus(null, g.Feature.Name, g.Feature.Name, g.Amount, false)).ToList();
-        return new RollSiteBonus(total, bonuses, dice);
+        return new RollSiteBonus(total, bonuses, dice) { Edges = edges };
     }
 
     /// <summary><see cref="SiteBonus(IEnumerable{ActiveFeature}, RollSite, IReadOnlyDictionary{string, double}, Action{string}?)"/> for the evaluation in
@@ -118,6 +127,24 @@ public sealed partial class SheetRuleEngine
         Apart(sheet) is { } apart ? apart.Bonuses(sheet, site, linked)
             // The worn items' penalties are the rules' (a kind they do not apply to has no attribute rules to work the wearer's modifier out with, and no worn items).
             : SiteBonus(ActiveFeatures(sheet, linked).Concat(ConditionModifiers(sheet).Select(c => c.Feature)).Concat(Rules == null ? Array.Empty<ActiveFeature>() : WornPenaltyFeatures(sheet, TotalModifierOf(sheet))), site, DerivedNumbers(WorkedOutDerived(sheet)), null);
+
+    /// <summary>Every always-on advantage and disadvantage that holds on <paramref name="sheet"/>, for any roll, so a page can say which rolls are affected before
+    /// one is made. Tick boxes are not in it (<see cref="AllOptIns"/>).</summary>
+    public IReadOnlyList<RollEdgeSource> AllEdges(IReadOnlyDictionary<string, object> sheet, ILinkedSheets? linked = null)
+    {
+        if (Apart(sheet) is { } apart) return apart.AllEdges(sheet, linked);
+        var found = ActiveFeatures(sheet, linked).Where(f => !f.OnKind).Concat(ConditionModifiers(sheet).Select(c => c.Feature))
+            .SelectMany(f => f.Modifiers.Where(m => m.OptIn == null && RollEdges.Parse(m.Amount) != null && RollEdges.Reaches(system, m.Target)).Select(m => (Feature: f, Modifier: m)))
+            .ToList();
+        if (found.Count == 0) return Array.Empty<RollEdgeSource>();
+        var derived = DerivedNumbers(WorkedOutDerived(sheet));
+        return found.Where(x => Amount(x.Feature, "1", x.Modifier.When, derived, null) != null)
+            .Select(x => new RollEdgeSource(x.Feature.Name, RollEdges.Parse(x.Modifier.Amount)!.Value, x.Modifier.Target)).ToList();
+    }
+
+    /// <summary>The advantages and disadvantages on this sheet's initiative roll: the ones written on the derived value <see cref="DiceConventions.InitiativeBonus"/> names.</summary>
+    public IReadOnlyList<RollEdgeSource> InitiativeEdges(IReadOnlyDictionary<string, object> sheet, ILinkedSheets? linked = null) =>
+        system.Dice.InitiativeBonus is { } key ? AllEdges(sheet, linked).Where(e => e.Target == key).ToList() : Array.Empty<RollEdgeSource>();
 
     /// <summary>The tick boxes <paramref name="site"/> offers on <paramref name="sheet"/>: each opt-in modifier of the sheet's features whose target the
     /// site reads and whose <c>when</c> holds, with the id <see cref="OptInIds"/> gives it (the index counts every modifier of the source entry, across
@@ -175,6 +202,7 @@ public sealed partial class SheetRuleEngine
         // The amount a tick box shows, or null when it is off (its when does not hold) or its formula cannot be worked out.
         string? TextOf(ActiveFeature feature, FeatureModifier modifier)
         {
+            if (RollEdges.Parse(modifier.Amount) is { } edge) return Amount(feature, "1", modifier.When, derived, null) == null ? null : RollEdges.Word(edge);
             if (SheetModel.DiceAmount(modifier.Amount)) return Amount(feature, "1", modifier.When, derived, null) == null ? null : RollSiteTargets.SignedDice(modifier.Amount);
             return Amount(feature, modifier.Amount, modifier.When, derived, null) is { } amount ? (amount >= 0 ? "+" : string.Empty) + amount.ToString(CultureInfo.InvariantCulture) : null;
         }

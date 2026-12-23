@@ -2,7 +2,8 @@ using Microsoft.Playwright;
 
 namespace Codex.Tests.E2E;
 
-/// <summary>Leaving campaign settings or AI settings with something unsaved asks first, and each save covers only its own part.</summary>
+/// <summary>Leaving campaign settings or AI settings with something unsaved asks first, and each save covers only its own part. On a session's
+/// page, adding a note leaves an unsaved recap as it is.</summary>
 [Collection("RavenDb")]
 public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
 {
@@ -60,6 +61,35 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task ASessionsUnsavedRecap_StaysWhenANoteIsAdded()
+    {
+        var (context, page) = await SignInAsync();
+        await using var _ = context;
+        var campaignId = await E2EHelpers.CreateCampaignAsync(page, "Recap Campaign", "srd5e");
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "sessions");
+        await page.GetByTestId("new-session-title").FillAsync("Session one");
+        await page.GetByTestId("new-session-add").ClickAsync();
+        var link = page.GetByTestId("session-list").GetByRole(AriaRole.Link, new() { Name = "Session one" });
+        await E2EHelpers.GotoInteractiveAsync(page, (await link.GetAttributeAsync("href"))!);
+        var recap = page.GetByTestId("session-recap");
+
+        await recap.FillAsync("The bell rang twice.");
+        await page.GetByTestId("new-note").FillAsync("Ask about the rope");
+        await page.GetByTestId("add-note").ClickAsync();
+
+        await Assertions.Expect(page.GetByTestId("session-note")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.GetByTestId("new-note")).ToHaveValueAsync("");
+        await Assertions.Expect(recap).ToHaveValueAsync("The bell rang twice.");
+
+        // Still counted as unsaved, and the save stores it.
+        await page.GetByTestId("session-save").ClickAsync();
+        await E2EHelpers.ExpectStatusAsync(page, "Saved");
+        await page.ReloadAsync();
+        await E2EHelpers.WaitForInteractiveAsync(page);
+        await Assertions.Expect(recap).ToHaveValueAsync("The bell rang twice.");
+    }
+
+    [Fact]
     public async Task AiSettings_TypedWork_IsAskedAbout_ButLookingThroughTheServicesIsNot()
     {
         var (context, page) = await SignInAsync();
@@ -84,6 +114,13 @@ public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
         await page.GetByRole(AriaRole.Button, new() { Name = "Keep editing" }).ClickAsync();
         await page.GetByTestId("ai-save").ClickAsync();
         await Assertions.Expect(page.GetByTestId("ai-provider-list")).ToBeVisibleAsync();
+
+        // An address without http(s) is refused, though "localhost:11434" reads as one.
+        await page.Locator("#ai-url").CommitAsync("localhost:11434/v1");
+        await page.GetByTestId("ai-key").CommitAsync("sk-or-test");
+        await page.GetByTestId("ai-save").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("ai-form-error")).ToContainTextAsync("base URL");
+        await E2EHelpers.GotoInteractiveAsync(page, "/settings/ai");
 
         // The picture style has its own save, and is asked about on its own.
         await page.GetByTestId("ai-image-style-text").FillAsync("Ink and wash");

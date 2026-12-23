@@ -113,7 +113,7 @@ srd5e would not do, because `rerolls` can only spend a numeric track of a sheet 
 | "+1 and a talent" at Improvement | **Should work as data, needs a test**; see the first proof below |
 | Luck | **Partly closed**: `rerolls`, tracks and scripts exist. The rest is G1 and G2 |
 | Hazards and traps "stay text" | **Closed**: hazards are an entry type with notice, disable, effect and complex routines |
-| Exhaustion effects "stay text" | **Partly closed**: `conditionEffects` can halve or stop speed. BFRD's other levels mostly give disadvantage (G3) |
+| Exhaustion effects "stay text" | **Partly closed**: `conditionEffects` can halve or stop speed. Disadvantage came with G3. Halving the hit point maximum is still text |
 | Ability bonus tied to the method | Open: G4 |
 | Size Small or Medium | Open: G5 |
 | Stat blocks that print modifiers | Open: G6 |
@@ -218,8 +218,8 @@ to the result.
 - *Also useful for:* Four Degrees' hero points (moved to the new key in the same PR), and srd5e features that add a die to a
   roll after seeing it.
 
-**G3. Advantage and disadvantage as data.** Modifiers can add numbers and dice, but nothing can say "roll twice". Most 5E-shaped
-conditions therefore stay text.
+**G3. Advantage and disadvantage as data.** *Built in step 8: `ROLL_ADVANTAGE_DESIGN.md`.* Modifiers could add numbers and dice, but nothing could say "roll twice". Most 5E-shaped
+conditions therefore stayed text.
 - A modifier on a roll target may say `advantage` or `disadvantage`. Any number of both cancel to a normal roll. The roll panel
   shows why, and the player or GM can override it.
 - Effects on rolls *against* a creature (attacks on someone Prone) need the target, so they are a second step.
@@ -340,7 +340,7 @@ Each step is one PR or a few. Steps 1 and 2 do not depend on each other.
 | 5 (done) | **Luck:** G1, then G2 | Luck is gained, spent, rerolled and undone at a live table. Hero points still work |
 | 6 (done) | **The rest, chapter by chapter:** classes, talents, spells, equipment, magic items, creatures, rules. G4 and G5 where they fit | Counts match the document, and the CI check runs |
 | 7 (done) | **Release:** Russian and Hebrew system labels, the card's words, remove from `unreleased.txt` | The app's list and the website both offer BFRD |
-| 8 | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
+| 8 (done) | **G3, advantage and disadvantage**, with its own design | srd5e and BFRD conditions both use it |
 
 **Result (step 4).** `ContentImport bfrd` writes 257 entries: 2 classes, 2 subclasses, 2 lineages, 2 heritages, 3 backgrounds,
 30 talents, 2 improvements, 16 conditions, all 188 Arcane spells (38 of them rituals) and 10 creatures. The readers also parse the
@@ -419,6 +419,11 @@ release is published, with its words from `site.json`.
 half-built system.
 
 **Entry text stays English** in the first release, as in Four Degrees. Translating the packs is separate work.
+
+**Result (step 8).** `amount: advantage` or `disadvantage` works on an attack, a save, a check or initiative. srd5e and BFRD use it for
+Blinded, Frightened, Invisible, Poisoned, Prone and Restrained, srd5e also for Grappled and Incapacitated, and BFRD for exhaustion
+levels 1 and 3. The design and what it leaves out are in `ROLL_ADVANTAGE_DESIGN.md`. Traits such as "advantage on saves against
+poison" are still text, because nothing on the sheet says what a save is against.
 
 ## 6. Decisions
 

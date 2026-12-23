@@ -203,7 +203,7 @@ else
 
                 @* The keys are map-view.js's: it calls PlacingKey only while placing, so other keys never reach the server. The picture's
                    alt text names the map; the viewport is named for what it is, so the name isn't read twice. *@
-                <div @key="@($"{scene.Map.Id}:{image.Version}")" @ref="viewport" id="map-viewport" class="map-viewport @(placing != null ? "is-placing" : "")" dir="ltr" tabindex="0"
+                <div @key="@($"{scene.Map.Id}:{image.Version}")" @ref="viewport" id="map-viewport" class="map-viewport @(placing != null ? "is-placing" : "")" style="--map-shape: @image.Width / @image.Height" dir="ltr" tabindex="0"
                      role="group" aria-label="@L["Map.Viewport"]" aria-describedby="@(placing != null ? "map-placing-help" : "map-keys-hint")"
                      data-placing="@(placing != null ? "true" : "false")" data-testid="map-viewport">
                     <div class="map-stage" @ref="stage">
@@ -221,6 +221,7 @@ else
                                         var middle = Middle(marker);
                                         <g class="@("map-marker map-area" + hiddenCss + selectedCss)" data-marker="@place.Id" role="img" aria-label="@label" data-testid="map-marker">
                                             <title>@label</title>
+                                            <polygon class="map-area-rim" points="@Points(marker.Points)" />
                                             <polygon points="@Points(marker.Points)" />
                                             <g transform="translate(@N(middle.X) @N(middle.Y))">
                                                 <g class="map-marker-shape">

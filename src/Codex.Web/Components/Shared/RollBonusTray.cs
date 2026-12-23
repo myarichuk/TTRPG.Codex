@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using Codex.Localization;
+using Codex.Plugin.Abstractions;
 using Codex.Rules;
 
 namespace Codex.Web.Components.Shared;
@@ -42,11 +44,13 @@ public sealed class RollBonusTray
 
     /// <summary>Takes a roll's base expression and label and adds what the sheet's features give the roll at <paramref name="site"/>: the always-on dice,
     /// and the ticked opt-ins that fit (dice or numbers, as each says). <paramref name="addNumber"/> adds the always-on numbers too, for a roll whose
-    /// own bonus does not hold them already (the sheet's spell attack). Nothing changes without an engine, a sheet or a site.</summary>
-    public BuiltRoll Build(SheetRuleEngine? engine, IReadOnlyDictionary<string, object>? sheet, RollSite? site, string expression, string label, bool addNumber = false, ILinkedSheets? linked = null, RollBonusNames? names = null)
+    /// own bonus does not hold them already (the sheet's spell attack). <paramref name="mode"/> is what the roller chose for a roll of the check die, which the
+    /// sheet's advantages and disadvantages then join; null for a roll that is not one (damage), which they never touch. Nothing changes without an engine, a sheet or a site.</summary>
+    public BuiltRoll Build(SheetRuleEngine? engine, IReadOnlyDictionary<string, object>? sheet, RollSite? site, string expression, string label, bool addNumber = false, ILinkedSheets? linked = null, RollBonusNames? names = null, RollMode? mode = null)
     {
         names ??= RollBonusNames.English;
-        if (engine == null || sheet == null || site == null) return new BuiltRoll(expression, label, Array.Empty<RollOptIn>());
+        RollEdge? chosen = mode switch { RollMode.Advantage => RollEdge.Advantage, RollMode.Disadvantage => RollEdge.Disadvantage, _ => null };
+        if (engine == null || sheet == null || site == null) return new BuiltRoll(RollEdges.Apply(expression, chosen), label, Array.Empty<RollOptIn>());
 
         var always = engine.Bonuses(sheet, site, linked);
         var text = new StringBuilder(expression);
@@ -66,13 +70,30 @@ public sealed class RollBonusTray
         var applied = _ticked.Count == 0
             ? new List<RollOptIn>()
             : engine.OptIns(sheet, site, linked).Where(o => _ticked.Contains(o.Id) && o.CanPay).ToList();
+        var edges = mode is null or RollMode.Plain ? new List<(string Source, RollEdge Edge)>() : always.Edges.Select(e => (names.Source(e.Source), e.Edge)).ToList();
         foreach (var optIn in applied)
         {
+            if (RollEdges.Parse(optIn.Amount) is { } edge)
+            {
+                if (mode is not (null or RollMode.Plain)) edges.Add((names.Label(optIn.Label, optIn.Source), edge));
+                continue;
+            }
+
             text.Append(optIn.Amount);
             parts.Add($"{optIn.Amount} {names.Label(optIn.Label, optIn.Source)}");
         }
 
-        return new BuiltRoll(text.ToString(), parts.Count == 0 ? label : $"{label} ({string.Join(", ", parts)})", applied);
+        var why = new List<string>();
+        if (parts.Count > 0) why.Add(string.Join(", ", parts));
+        if (edges.Count > 0)
+        {
+            // The roller's own choice is named only beside others, where it says why they cancel or agree.
+            if (chosen is { } own) edges.Add((names.Chosen, own));
+            why.Add(RollEdges.Why(edges, names.Edge));
+        }
+
+        var net = edges.Count > 0 ? RollEdges.Net(edges.Select(e => e.Edge)) : chosen;
+        return new BuiltRoll(RollEdges.Apply(text.ToString(), net), why.Count == 0 ? label : $"{label} ({string.Join("; ", why)})", applied);
     }
 
     /// <summary>Pays what the applied opt-ins spend, one after the other, through the host's own spend (the sheet's, or the live table's command).
@@ -108,6 +129,7 @@ public sealed class RollBonusTray
         {
             RollKind.WeaponAttack or RollKind.SpellAttack when action != null => engine.AttackSite(action),
             RollKind.SpellAttack => engine.SpellAttackSite(),
+            RollKind.WeaponAttack => engine.PrintedAttackSite(),
             RollKind.Damage when action != null => engine.DamageSite(action),
             RollKind.Save when key != null => engine.SaveSite(key),
             RollKind.Check when key != null => engine.CheckSite(key),
@@ -131,6 +153,22 @@ public sealed class RollBonusTray
         if (parts.Length >= 3 && parts[0] == RollSiteTargets.Check && parts[1] == RollSiteTargets.Skill) return (prefix + "CheckSkill", string.Join('.', parts[2..]));
         if (parts.Length == 2 && parts[0] is RollSiteTargets.Save or RollSiteTargets.Check && parts[1] is not (RollSiteTargets.Weapon or RollSiteTargets.Spell)) return (prefix + Pascal(parts[0]) + "Of", parts[1]);
         return (prefix + string.Concat(parts.Select(Pascal)), null);
+    }
+
+    /// <summary><see cref="AppliesTo"/> in words: "on ranged weapon attack rolls", "on Dexterity saving throws", "on initiative".</summary>
+    /// <param name="entryName">Names a Library entry (the id of <c>attack.entry.{id}</c>); the id itself when it cannot.</param>
+    public static string AppliesText(Localizer l, SystemDefinition? definition, string target, Func<string, string?>? entryName = null)
+    {
+        if (target == definition?.Dice.InitiativeBonus) return l["Actor.Bonus.On.Initiative"];
+        var (key, argument) = AppliesTo(target);
+        if (argument == null) return l[key];
+        var name = key switch
+        {
+            "Actor.Bonus.On.SaveOf" or "Actor.Bonus.On.CheckOf" => definition?.Attributes.FirstOrDefault(a => a.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.Label,
+            "Actor.Bonus.On.CheckSkill" => definition?.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.Label,
+            _ => entryName?.Invoke(argument)
+        };
+        return l[key, string.IsNullOrWhiteSpace(name) ? argument : name];
     }
 
     private static string Pascal(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..];
