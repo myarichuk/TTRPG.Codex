@@ -133,7 +133,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         // A click on the second heading's page puts the cursor on that heading.
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+Home");
-        await preview.Locator("h2", new() { HasText = "Second marker" }).ClickAsync();
+        await E2EHelpers.ClickInPagesAsync(preview.Locator("h2", new() { HasText = "Second marker" }));
         await Assertions.Expect(dm.Locator(".cm-activeLine")).ToContainTextAsync("Second marker");
 
         // With following off, a click leaves the cursor where it was.
@@ -141,7 +141,7 @@ public class BookSourceE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-follow")).ToHaveAttributeAsync("aria-pressed", "false");
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+Home");
-        await preview.Locator("h2", new() { HasText = "Second marker" }).ClickAsync();
+        await E2EHelpers.ClickInPagesAsync(preview.Locator("h2", new() { HasText = "Second marker" }));
         await Assertions.Expect(dm.Locator(".cm-activeLine")).Not.ToContainTextAsync("Second marker");
         Assert.Empty(errors);
     }
