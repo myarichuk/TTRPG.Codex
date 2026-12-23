@@ -475,12 +475,29 @@ else
     // A second Save (a double click, Ctrl+S twice) while one is still being written does nothing.
     private readonly SaveGate saveGate = new();
 
+    private CampaignRuntime? LiveTable() => session != null && RuntimeManager.TryGet(CampaignId) is { } live && live.ActiveSession?.Id == session.Id ? live : null;
+
     private Task SaveAsync() => saveGate.RunAsync(SaveNowAsync);
 
     /// <summary>Stores whatever changed: the DM's details, recap and summary in one write, the journal in its own (U6).</summary>
     private async Task SaveNowAsync()
     {
         if (session == null || access == null) return;
+        // A finished session has no table: closing it here closes the table too, or it would go on taking rolls nobody sees. During a fight the table keeps
+        // its session open (the order is stored with it), so the fight is ended first.
+        var closing = access.IsDm && editStatus == SessionStatus.Completed && session.Status != SessionStatus.Completed ? LiveTable() : null;
+        if (closing != null)
+        {
+            if (closing.Snapshot.Encounter is { Participants.Count: > 0 })
+            {
+                flash = Flash.Error(L["Session.Flash.FightRunning"]);
+                return;
+            }
+
+            if (confirm == null || !await confirm.ShowAsync(L["Session.CloseTableTitle"], L["Combat.EndTableIdle"], L["Session.CloseTable"])) return;
+            await RuntimeManager.EvictAsync(CampaignId);
+        }
+
         if (SessionChanged)
         {
             // Only what was changed here: the table may have made the session Live, or a co-GM saved the recap, since this page loaded.

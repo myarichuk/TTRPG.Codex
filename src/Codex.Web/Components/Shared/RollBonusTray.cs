@@ -3,12 +3,17 @@ using System.Text;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
+using Codex.Runtime;
 
 namespace Codex.Web.Components.Shared;
 
 /// <summary>A sheet-rules roll as the host will make it: the expression with the bonuses' dice and numbers appended, the label saying which came from
 /// dice or a tick (<c>Stealth check (+1d6 Lucky charm)</c>), and the ticked opt-ins that counted (<see cref="Applied"/>: they are paid for and unticked).</summary>
-public sealed record BuiltRoll(string Expression, string Label, IReadOnlyList<RollOptIn> Applied);
+public sealed record BuiltRoll(string Expression, string Label, IReadOnlyList<RollOptIn> Applied)
+{
+    /// <summary>What the label says in brackets, for readers in other languages (<see cref="RollLogEntry.Why"/>).</summary>
+    public IReadOnlyList<EventMessage> Why { get; init; } = Array.Empty<EventMessage>();
+}
 
 /// <summary>
 /// The sheet's "bonuses for the next roll" (docs/ROLL_BONUSES_DESIGN.md): which opt-ins the player ticked, and how a roll that reads a
@@ -55,32 +60,39 @@ public sealed class RollBonusTray
         var always = engine.Bonuses(sheet, site, linked);
         var text = new StringBuilder(expression);
         var parts = new List<string>();
+        var said = new List<EventMessage>(); // the same parts, as messages
         if (addNumber && always.Number != 0)
         {
             text.Append(Signed(always.Number));
             parts.AddRange(always.Bonuses.Select(b => $"{Signed(b.Amount)} {names.Source(b.Source)}"));
+            said.AddRange(always.Bonuses.Select(b => EventMessage.Of("Roll.Why.Part", Signed(b.Amount), EventTerm.Source(b.Source))));
         }
 
         foreach (var dice in always.Dice)
         {
             text.Append(dice.Dice);
             parts.Add($"{dice.Dice} {names.Source(dice.Source)}");
+            said.Add(EventMessage.Of("Roll.Why.Part", dice.Dice, EventTerm.Source(dice.Source)));
         }
 
         var applied = _ticked.Count == 0
             ? new List<RollOptIn>()
             : engine.OptIns(sheet, site, linked).Where(o => _ticked.Contains(o.Id) && o.CanPay).ToList();
         var edges = mode is null or RollMode.Plain ? new List<(string Source, RollEdge Edge)>() : always.Edges.Select(e => (names.Source(e.Source), e.Edge)).ToList();
+        List<(EventMessage Source, RollEdge Edge)> saidEdges = mode is null or RollMode.Plain ? new() : always.Edges.Select(e => (EventMessage.Of("Roll.Why.Source", EventTerm.Source(e.Source)), e.Edge)).ToList();
         foreach (var optIn in applied)
         {
             if (RollEdges.Parse(optIn.Amount) is { } edge)
             {
-                if (mode is not (null or RollMode.Plain)) edges.Add((names.Label(optIn.Label, optIn.Source), edge));
+                if (mode is null or RollMode.Plain) continue;
+                edges.Add((names.Label(optIn.Label, optIn.Source), edge));
+                saidEdges.Add((EventMessage.Of("Roll.Why.Source", EventTerm.Bonus(optIn.Label, optIn.Source)), edge));
                 continue;
             }
 
             text.Append(optIn.Amount);
             parts.Add($"{optIn.Amount} {names.Label(optIn.Label, optIn.Source)}");
+            said.Add(EventMessage.Of("Roll.Why.Part", optIn.Amount, EventTerm.Bonus(optIn.Label, optIn.Source)));
         }
 
         var why = new List<string>();
@@ -88,12 +100,21 @@ public sealed class RollBonusTray
         if (edges.Count > 0)
         {
             // The roller's own choice is named only beside others, where it says why they cancel or agree.
-            if (chosen is { } own) edges.Add((names.Chosen, own));
+            if (chosen is { } own)
+            {
+                edges.Add((names.Chosen, own));
+                saidEdges.Add((EventMessage.Of("Roll.Why.Chosen"), own));
+            }
+
             why.Add(RollEdges.Why(edges, names.Edge));
         }
 
         var net = edges.Count > 0 ? RollEdges.Net(edges.Select(e => e.Edge)) : chosen;
-        return new BuiltRoll(RollEdges.Apply(text.ToString(), net), why.Count == 0 ? label : $"{label} ({string.Join("; ", why)})", applied);
+        return new BuiltRoll(RollEdges.Apply(text.ToString(), net), why.Count == 0 ? label : $"{label} ({string.Join("; ", why)})", applied)
+        {
+            Why = (said.Count == 0 ? Enumerable.Empty<EventMessage>() : new[] { EventMessage.Of("Roll.Why.Parts").With(said) })
+                .Concat(saidEdges.GroupBy(e => e.Edge).OrderBy(g => g.Key).Select(g => EventMessage.Of("Roll.Why." + g.Key).With(g.Select(e => e.Source).DistinctBy(m => m.Kinds.FirstOrDefault() ?? m.Key)))).ToList()
+        };
     }
 
     /// <summary>Pays what the applied opt-ins spend, one after the other, through the host's own spend (the sheet's, or the live table's command).

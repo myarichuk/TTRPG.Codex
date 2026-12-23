@@ -1100,6 +1100,9 @@ passive passiveInvestigation 9
 spellcasting Cleric wis dc=17 attack=+9
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Aura of Life: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning choice__elf__keen-senses Actor.Rule.ChoicePending: Keen Senses (Elf): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -1227,6 +1230,9 @@ passive passiveInvestigation 9
 spellcasting Cleric wis dc=19 attack=+11
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Aura of Life: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning choice__elf__keen-senses Actor.Rule.ChoicePending: Keen Senses (Elf): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -1319,6 +1325,8 @@ passive passiveInvestigation 9
 spellcasting Cleric wis dc=15 attack=+7
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning choice__elf__keen-senses Actor.Rule.ChoicePending: Keen Senses (Elf): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -3277,6 +3285,8 @@ spellcasting Cleric wis dc=14 attack=+6
 spellcasting Wizard int dc=12 attack=+4
 violation cantrips Actor.Rule.LimitForClass: Cantrips: 5 for Wizard, but Wizard allows only 3 at this level.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning choice__wizard__scholar-2 Actor.Rule.ChoicePending: Scholar (Wizard): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -3391,6 +3401,7 @@ passive passiveInvestigation 9
 spellcasting Paladin cha dc=13 attack=+5
 spellcasting Sorcerer cha dc=13 attack=+5
 violation spells Actor.Rule.LimitForClass: Prepared spells: 5 for Sorcerer, but Sorcerer allows only 4 at this level.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Paladin): choose 1 more skills.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
@@ -3609,6 +3620,9 @@ violation cantrips Actor.Rule.LimitForClass: Cantrips: 5 for Sorcerer, but Sorce
 violation spells Actor.Rule.LimitForClass: Prepared spells: 7 for Sorcerer, but Sorcerer allows only 6 at this level.
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Burning Hands: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Alter Self: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Chromatic Orb: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
 
@@ -3794,6 +3808,8 @@ passive passiveInsight 14
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=14 attack=+6
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Dispel Magic: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
@@ -3922,6 +3938,8 @@ passive passiveInsight 16
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=18 attack=+10
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Dispel Magic: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
@@ -4021,6 +4039,7 @@ passive passiveInsight 13
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=13 attack=+5
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
@@ -4969,6 +4988,9 @@ passive passiveInvestigation 9
 spellcasting Sorcerer cha dc=16 attack=+8
 warning choice__draconic-sorcery__elemental-affinity Actor.Rule.ChoiceRowPending: Elemental Affinity (Draconic Sorcery): choose 1 more.
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
+warning spells Actor.Rule.PickTwice: Alter Self: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Chromatic Orb: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Charm Monster: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__sorcerer__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Sorcerer): your 2 skills already match this choice. Confirm them.
 
 ## sorcerer-20
@@ -5106,6 +5128,9 @@ passive passiveInvestigation 9
 spellcasting Sorcerer cha dc=19 attack=+11
 warning choice__draconic-sorcery__elemental-affinity Actor.Rule.ChoiceRowPending: Elemental Affinity (Draconic Sorcery): choose 1 more.
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
+warning spells Actor.Rule.PickTwice: Alter Self: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Chromatic Orb: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Charm Monster: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__sorcerer__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Sorcerer): your 2 skills already match this choice. Confirm them.
 
 ## sorcerer-5
@@ -5203,6 +5228,8 @@ passive passiveInsight 11
 passive passiveInvestigation 9
 spellcasting Sorcerer cha dc=14 attack=+6
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
+warning spells Actor.Rule.PickTwice: Alter Self: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
+warning spells Actor.Rule.PickTwice: Chromatic Orb: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__sorcerer__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Sorcerer): your 2 skills already match this choice. Confirm them.
 
 ## warlock-1
@@ -5390,6 +5417,7 @@ spellcasting Warlock cha dc=16 attack=+8
 warning choice__fiend-patron__fiendish-resilience Actor.Rule.ChoiceRowPending: Fiendish Resilience (Fiend Patron): choose 1 more.
 warning choice__warlock__mystic-arcanum-6 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Contact Other Plane: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
 
@@ -5518,6 +5546,7 @@ warning choice__warlock__mystic-arcanum-7 Actor.Rule.ChoicePending: Mystic Arcan
 warning choice__warlock__mystic-arcanum-8 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
 warning choice__warlock__mystic-arcanum-9 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
 warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning spells Actor.Rule.PickTwice: Contact Other Plane: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
 

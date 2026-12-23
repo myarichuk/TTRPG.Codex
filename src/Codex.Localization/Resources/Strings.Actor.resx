@@ -97,6 +97,14 @@
   <data name="Actor.Sheet.LevelPicks" xml:space="preserve"><value>Choices this level opens</value></data>
   <data name="Actor.Sheet.LevelLeftOpen" xml:space="preserve"><value>Still open: {0}. You can take the level now and make these later from the sheet.</value></data>
   <data name="Actor.Inv.Empty" xml:space="preserve"><value>Nothing carried yet.</value></data>
+  <data name="Actor.Kits.Title" xml:space="preserve"><value>Starting gear</value></data>
+  <data name="Actor.Kits.Letters" xml:space="preserve"><value>ABCDEF</value></data>
+  <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: kit {1}</value></data>
+  <data name="Actor.Kits.More" xml:space="preserve"><value>The kit has more, such as coins or something of your choice. See the text above.</value></data>
+  <data name="Actor.Kits.Take" xml:space="preserve"><value>Take kit</value></data>
+  <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>Take the starting gear of {0}, kit {1}</value></data>
+  <data name="Actor.Kits.Taken" xml:space="preserve"><value>You have it</value></data>
+  <data name="Actor.Kits.TakenLabel" xml:space="preserve"><value>You have the items of {0}, kit {1}</value></data>
   <data name="Actor.Inv.Carried" xml:space="preserve"><value>{0} carried</value></data>
   <data name="Actor.Inv.Quantity" xml:space="preserve"><value>Quantity of {0}</value></data>
   <data name="Actor.Inv.Equipped" xml:space="preserve"><value>Equipped</value></data>
@@ -609,6 +617,8 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: {1} can take only one flaw.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: at level {1}, a modifier runs from {2} to {3}, and this one is {4}.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: trained by more than one source ({1}). You become trained in another skill of your choice instead, so tick another skill.</value></data>
+  <data name="Actor.Rule.SkillPickedTwice" xml:space="preserve"><value>{0}: you have it from more than one source ({1}). The second one adds nothing, so you can pick another skill.</value></data>
+  <data name="Actor.Rule.PickTwice" xml:space="preserve"><value>{0}: it is in both {1} and {2}. The second one adds nothing, so you can pick something else.</value></data>
   <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>{0}: {1} taken, but only {2} earned by level {3}.</value></data>
   <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: this is a level {1} feat, and you are level {2}.</value></data>
   <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>{0}: needs {1} in {2}.</value></data>
@@ -734,6 +744,8 @@
   <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Actor.Features.Title" xml:space="preserve"><value>Features</value></data>
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Use, heal {0}</value></data>
+  <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Use {0}, heal {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Regain a use of {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: at least {1}</value></data>

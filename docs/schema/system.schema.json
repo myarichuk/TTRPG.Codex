@@ -2437,6 +2437,17 @@
             "boolean"
           ],
           "description": "The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy; a repeatable entry (RepeatableProperty, RepeatableWhen) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was."
+        },
+        "warnIfAlsoIn": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The keys of other lists of the same entry type where holding an entry of this list a second time adds nothing (a cantrip a feat grants and one picked for the class): an entry in both is a warning on the sheet, so the player can pick another. A repeatable entry is never warned about. Empty (the default): nothing is said."
         }
       },
       "additionalProperties": false
@@ -3775,6 +3786,13 @@
             "boolean"
           ],
           "description": "The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the choice `rune.{id}` (`\"ledge-axe|equipped:1,rune.edge-1:1\"`). While the item is equipped, the rune's `modifiers` reach the sheet as typed modifiers (on a weapon, `attack` and `damage` reach that weapon alone), its `extraDice` add copies of the weapon's damage dice, and its `slots`, `group` and `appliesTo` are checked. None: the item carries no runes."
+        },
+        "kits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InventoryKitSource"
+          },
+          "description": "Where the starting gear is printed as lettered options (`(a) Chain Mail, 8 Javelins, and 4 GP; or (b) 155 GP`): the guided creation offers each option as a kit to take with one press. Only names that match an item of Types are added. Empty (the default): the text is only shown."
         }
       },
       "additionalProperties": false
@@ -3922,6 +3940,29 @@
         "negligibleAsLight": {
           "type": "boolean",
           "description": "The weight words that count for nothing at the standard size (the dash) count as one light item instead. An empty or missing weight still counts nothing."
+        }
+      },
+      "additionalProperties": false
+    },
+    "InventoryKitSource": {
+      "description": "An entry's text that prints starting gear (Kits).",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the sheet field that references the entry (`class`, `background`)."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry's property that holds the text (`startingEquipment`)."
         }
       },
       "additionalProperties": false

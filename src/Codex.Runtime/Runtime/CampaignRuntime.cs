@@ -1728,7 +1728,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 live.TurnIndex,
                 live.Participants.Select(p => new ParticipantSnapshot(p.ActorId, p.InitiativeRoll, p.TieBreak, p.State, p.HasActed, p.TurnStartedAt)).ToArray(),
                 live.LocationId,
-                live.PreparedEncounterId);
+                live.PreparedEncounterId,
+                live.TakenOut.ToArray());
         }
 
         var actors = new Dictionary<string, ActorStateSnapshot>(_actorEntities.Count);

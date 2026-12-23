@@ -603,6 +603,7 @@ A list of entries picked on the sheet (`sheetRules.lists`): spells, feats, fight
 | `repeatableProperty` | text (a number is text too) | Candidate property that, when true, lets the same entry be picked more than once. |
 | `repeatableWhen` | [RepeatableWhen](#repeatablewhen) | For a pack that says a feat may be taken again only in its text: an entry is repeatable when this property's text matches the pattern (`{ property: special, matches: "more than once\|multiple times" }`). Read besides RepeatableProperty; either one makes an entry repeatable. Null (the default): no entry is repeatable by its text. |
 | `within` | text (a number is text too) | The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy; a repeatable entry (RepeatableProperty, RepeatableWhen) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was. |
+| `warnIfAlsoIn` | list of text (a number is text too) | The keys of other lists of the same entry type where holding an entry of this list a second time adds nothing (a cantrip a feat grants and one picked for the class): an entry in both is a warning on the sheet, so the player can pick another. A repeatable entry is never warned about. Empty (the default): nothing is said. |
 
 ## CountRule
 
@@ -920,6 +921,7 @@ The items a sheet carries, stored under Key as `"item-id|qty:2,equipped:1"`. Ite
 | `coins` | [InventoryCoins](#inventorycoins) | Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing. |
 | `sizes` | [InventorySizes](#inventorysizes) | How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs Weight (it converts the weights that item properties print as text). None (the default): every character carries by the same numbers. |
 | `runeType` | text (a number is text too) | The entity type of the runes an item may carry (docs/ITEM_RUNES_DESIGN.md). A rune is attached to an inventory pick as the choice `rune.{id}` (`"ledge-axe\|equipped:1,rune.edge-1:1"`). While the item is equipped, the rune's `modifiers` reach the sheet as typed modifiers (on a weapon, `attack` and `damage` reach that weapon alone), its `extraDice` add copies of the weapon's damage dice, and its `slots`, `group` and `appliesTo` are checked. None: the item carries no runes. |
+| `kits` | list of [InventoryKitSource](#inventorykitsource) | Where the starting gear is printed as lettered options (`(a) Chain Mail, 8 Javelins, and 4 GP; or (b) 155 GP`): the guided creation offers each option as a kit to take with one press. Only names that match an item of Types are added. Empty (the default): the text is only shown. |
 
 ## InventoryWeightRules
 
@@ -977,6 +979,15 @@ What one size changes. Thresholds are ordered, not exact: an item whose printed 
 | `light` | text (a number is text too) | The greatest printed weight that counts as one light item. None: no item is converted to light by its number. |
 | `negligible` | text (a number is text too) | The greatest printed weight that counts as nothing. None: no number counts as nothing. |
 | `negligibleAsLight` | true or false | The weight words that count for nothing at the standard size (the dash) count as one light item instead. An empty or missing weight still counts nothing. |
+
+## InventoryKitSource
+
+An entry's text that prints starting gear (Kits).
+
+| Key | Type | What it is |
+|---|---|---|
+| `field` | text (a number is text too) | Required: the sheet field that references the entry (`class`, `background`). |
+| `property` | text (a number is text too) | Required: the entry's property that holds the text (`startingEquipment`). |
 
 ## SkillRules
 

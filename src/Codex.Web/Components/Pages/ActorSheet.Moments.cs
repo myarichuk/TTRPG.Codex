@@ -224,6 +224,52 @@ public partial class ActorSheet
         return spent;
     }
 
+    private bool healing;
+
+    /// <summary>One use of a feature that heals (<see cref="FeatureCounter.Heals"/>): spent, rolled where the sheet's rolls go, and added to the hit points, at the live table when there is one.</summary>
+    private async Task HealFromAsync(FeatureCounter counter)
+    {
+        if (healing || actor == null || counter.Heals is not { } heals) return;
+        healing = true;
+        try
+        {
+            if (!await SpendOnSheet((counter.Key, -1, counter.Label)))
+            {
+                flash = Flash.Error(L["Actor.Bonus.CannotPay"]);
+                return;
+            }
+
+            var amount = 0;
+            if (SheetAction.HasDice(heals))
+            {
+                await RollExpressionAsync(heals, L["Actor.Actions.RollHealing", BonusNames.Source(counter.Label)], about: EventMessage.Of("Roll.Name.Healing", EventTerm.Source(counter.Label)));
+                if (lastRoll == null) return;
+                amount = lastRoll.Total;
+            }
+            else
+            {
+                amount = int.Parse(heals, System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            amount = Math.Max(1, amount);
+            var pool = SystemDefinition.PrimaryKeyOf(system);
+            if (TableOfActor() is { } live)
+            {
+                var (_, problem) = await SendFromSheetAsync(live, new ApplyHealingCommand(actor.Id, pool, amount, string.Empty));
+                if (problem != null) flash = problem;
+                return;
+            }
+
+            var max = YamlValues.GetInt(editSheet, SystemDefinition.PoolMaxKey(system, pool)) ?? 0;
+            editSheet[pool] = (long)Math.Min(max, (YamlValues.GetInt(editSheet, pool) ?? max) + amount);
+            Reevaluate();
+        }
+        finally
+        {
+            healing = false;
+        }
+    }
+
     // A rest is one rest wherever its button is: it refills the slot pools and the feature counters that name it.
     private Task RestFeatures(string rest) =>
         RestSlots((rest, editSheet.Keys.Where(k => !k.EndsWith("_Max", StringComparison.Ordinal)

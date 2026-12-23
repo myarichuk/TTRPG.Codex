@@ -10,12 +10,14 @@ public class SrdMappedGrantsTests : IAsyncLifetime
 {
     private static readonly IReadOnlySet<string> Packs = new HashSet<string> { "srd-5.2.1" };
 
+    private readonly Xunit.Abstractions.ITestOutputHelper output;
     private readonly ContentRegistry _registry = new();
     private readonly PluginLoader _loader;
     private SystemDefinition _system = null!;
 
-    public SrdMappedGrantsTests()
+    public SrdMappedGrantsTests(Xunit.Abstractions.ITestOutputHelper output)
     {
+        this.output = output;
         _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
     }
 
@@ -537,5 +539,88 @@ public class SrdMappedGrantsTests : IAsyncLifetime
 
         sheet["spells"] = new List<object> { "fly", "shield" };
         Assert.Contains(Run(sheet).Violations, v => v.Key == SheetRuleEngine.ChoiceStaleKey && v.FieldKey == open.Key);
+    }
+
+    [Fact]
+    public void SecondWind_SaysWhatAUseHeals_AndWholenessOfBodyFollowsTheMartialArtsDie()
+    {
+        Assert.Equal("1d10+3", Counter(Run(Sheet("fighter", 3)), "second-wind").Heals);
+        Assert.Equal("1d8+2", Counter(Run(Sheet("monk", 6, "warrior-of-the-open-hand")), "wholeness-of-body").Heals);
+        Assert.Equal("1d12+2", Counter(Run(Sheet("monk", 17, "warrior-of-the-open-hand")), "wholeness-of-body").Heals);
+        Assert.Null(Counter(Run(Sheet("barbarian", 1)), "rage").Heals);
+    }
+
+    [Fact]
+    public void ACantripGrantedAndPicked_IsWorthALook_AndADifferentOneIsNot()
+    {
+        var sheet = Sheet("wizard", 1);
+        sheet["cantrips"] = new List<object> { "light", "fire-bolt" };
+        sheet["grantedSpells"] = new List<object> { "light" };
+
+        var warning = Assert.Single(Run(sheet).Warnings, w => w.Key == SheetRuleEngine.PickTwiceKey);
+        Assert.StartsWith("Light:", warning.Message);
+
+        sheet["grantedSpells"] = new List<object> { "mending" };
+        Assert.DoesNotContain(Run(sheet).Warnings, w => w.Key == SheetRuleEngine.PickTwiceKey);
+    }
+
+    [Fact]
+    public void ASkillPickedTwice_IsWorthALook_WhicheverCameFirst()
+    {
+        var sheet = Sheet("wizard", 1, species: "elf");
+        string Choice(string skill, string other) => Run(sheet).PendingChoices.Single(c => c.Options.Any(o => o.Key == skill) && c.Options.Any(o => o.Key == other)).Key;
+        var senses = Choice("insight", "perception");
+        var trained = Choice("insight", "arcana");
+
+        sheet[senses] = new List<object> { "insight" };
+        sheet[trained] = new List<object> { "arcana", "insight" };
+        Assert.True(SaysTwice(), "the class's pick and the species' pick are one skill");
+
+        // The background was changed after the picks were made, and brings Insight too.
+        sheet[trained] = new List<object> { "arcana", "history" };
+        Assert.False(SaysTwice());
+        sheet["background"] = "acolyte";
+        Assert.True(SaysTwice(), "the background gives what was picked");
+
+        sheet[senses] = new List<object> { "perception" };
+        Assert.False(SaysTwice());
+
+        bool SaysTwice()
+        {
+            var result = Run(new Dictionary<string, object>(sheet));
+            output.WriteLine(string.Join("\n", result.Warnings.Concat(result.Violations).Select(w => w.Message)) + "\n--");
+            return result.Warnings.Any(w => w.Key == SheetRuleEngine.SkillPickedTwiceKey && w.Message.StartsWith("Insight"));
+        }
+    }
+
+    [Fact]
+    public void EveryClassAndBackground_PrintsAKitTheLibraryCanFill()
+    {
+        var items = _registry.GetEntries("srd5e", "equipment", Packs).ToList();
+        foreach (var (type, property) in new[] { ("class", "startingEquipment"), ("background", "equipment") })
+        {
+            foreach (var entry in _registry.GetEntries("srd5e", type, Packs)) Assert.NotEmpty(StartingKits.Read(entry, property, items));
+        }
+
+        IReadOnlyList<StartingKit> Kits(string type, string id, string property) => StartingKits.Read(_registry.GetEntry("srd5e", type, id)!, property, items);
+        static string Says(StartingKit kit) => kit.Letter + ": " + string.Join(", ", kit.Items.Select(i => $"{i.Quantity} {i.Item.Id}")) + (kit.HasMore ? " +" : "");
+
+        Assert.Equal(new[]
+        {
+            "A: 1 chain-mail, 1 greatsword, 1 flail, 8 javelin, 1 dungeoneer-pack +",
+            "B: 1 studded-leather-armor, 1 scimitar, 1 shortsword, 1 longbow, 20 arrows, 1 quiver, 1 dungeoneer-pack +"
+        }, Kits("class", "fighter", "startingEquipment").Select(Says));
+        Assert.Equal(new[] { "A: 2 dagger, 1 quarterstaff, 1 robe, 1 spellbook, 1 scholars-pack +" }, Kits("class", "wizard", "startingEquipment").Select(Says));
+        Assert.Equal(new[] { "A: 1 calligraphers-supplies, 1 book, 10 parchment, 1 robe +" }, Kits("background", "acolyte", "equipment").Select(Says));
+        Assert.Equal(new[] { "A: 2 dagger, 1 thieves-tools, 1 crowbar, 2 pouch, 1 clothes-travelers +" }, Kits("background", "criminal", "equipment").Select(Says));
+    }
+
+    [Fact]
+    public void WizardsMayPickNature_InEveryLanguage()
+    {
+        var wizard = _registry.GetEntry("srd5e", "class", "wizard")!;
+        Assert.Contains("Nature", wizard.Properties["skillChoices"].ToString());
+        Assert.Contains("טבע", _registry.Localize(wizard, "he").Properties["skillChoices"].ToString());
+        Assert.Contains("Природа", _registry.Localize(wizard, "ru").Properties["skillChoices"].ToString(), StringComparison.OrdinalIgnoreCase);
     }
 }

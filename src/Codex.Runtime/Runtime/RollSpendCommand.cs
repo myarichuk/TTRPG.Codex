@@ -291,6 +291,8 @@ public sealed record RollSpendCommand(string ActorId, string EntryId, string Rer
                     Total = result.Total,
                     IsSecret = old.IsSecret,
                     Label = old.Label,
+                    About = old.About,
+                    Why = old.Why.ToList(),
                     Kept = result.Kept.ToList(),
                     Dropped = result.Dropped.ToList(),
                     Modifier = result.Modifier,

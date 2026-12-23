@@ -453,6 +453,10 @@
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>{0, plural, one{מוזכר בהערה אחת} two{מוזכר בשתי הערות} other{מוזכר ב-# הערות}}</value></data>
   <data name="Campaign.World.Reveal" xml:space="preserve"><value>חשיפה</value></data>
   <data name="Campaign.World.RevealLabel" xml:space="preserve"><value>חשיפת {0} בפני השחקנים</value></data>
+  <data name="Campaign.World.Hide" xml:space="preserve"><value>הסתרה מחדש</value></data>
+  <data name="Campaign.World.HideLabel" xml:space="preserve"><value>הסתרת {0} מהשחקנים שוב</value></data>
+  <data name="Campaign.World.HiddenFromParty" xml:space="preserve"><value>״{0}״ מוסתר שוב מהשחקנים.</value></data>
+  <data name="Campaign.World.HiddenPageShared" xml:space="preserve"><value>״{0}״ מוסתר שוב מהשחקנים. דף הוויקי שלו עדיין משותף איתם: אפשר להסתיר אותו בדף עצמו.</value></data>
   <data name="Campaign.World.Edit" xml:space="preserve"><value>עריכה</value></data>
   <data name="Campaign.World.EditLabel" xml:space="preserve"><value>עריכת {0}</value></data>
   <data name="Campaign.World.NewPlaceIn" xml:space="preserve"><value>מקום חדש בתוך {0}</value></data>

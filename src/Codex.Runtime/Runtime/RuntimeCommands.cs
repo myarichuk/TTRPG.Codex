@@ -576,6 +576,7 @@ public sealed record SetInitiativeCommand(string ActorId, int InitiativeRoll, in
             encounter.Participants.Add(participant);
         }
 
+        encounter.TakenOut.Remove(ActorId);
         participant.InitiativeRoll = InitiativeRoll;
         participant.TieBreak = TieBreak;
         CampaignRuntime.SortParticipants(encounter);
@@ -601,15 +602,35 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
     private DiceRollResult? _result;
     private SetInitiativeCommand? _set;
 
+    /// <summary>The roll's id in the roll log, so whoever sent the command can show its result where it was asked for; null until it is made.</summary>
+    public string? EntryId { get; private set; }
+
+    /// <summary>A player rolling their own character in: only the character's owner, once, into a fight that has begun, and not after the GM took them out. Checked here, on the
+    /// table's one writer, so a second tap or a second phone rolls nothing. Off for the GM, who may add anyone and roll again.</summary>
+    public bool ByPlayer { get; init; }
+
+    /// <summary>Whether a player may roll the actor in now, for a page to offer it.</summary>
+    public static bool PlayerMay(IEnumerable<string>? inOrder, IEnumerable<string>? takenOut, string actorId, bool dead) =>
+        !dead && inOrder?.ToList() is { Count: > 0 } order && !order.Contains(actorId) && takenOut?.Contains(actorId) != true;
+
+    private bool _refused;
+
     public void Apply(CampaignRuntime runtime)
     {
+        if (ByPlayer && !(runtime.GetActorDocument(ActorId)?.OwnerUserId == RollerUserId
+            && PlayerMay(runtime.ActiveEncounter?.Participants.Select(p => p.ActorId), runtime.ActiveEncounter?.TakenOut, ActorId, runtime.GetEntity(ActorId) is { } e && TableRules.IsDead(runtime, e))))
+        {
+            _refused = true;
+            return;
+        }
+
         _result = runtime.DiceRoller.Roll(Expression);
 
         // Logged once the actor is in the order, so a set that fails leaves no roll for an actor that did not join. The entry is made after the set, so its time is
         // not earlier than the rolls the set's refill logged before it.
         _set = new SetInitiativeCommand(ActorId, _result.Total, TieBreak, RollerUserId);
         _set.Apply(runtime);
-        runtime.RecordRoll(new RollLogEntry
+        var entry = new RollLogEntry
         {
             ActorId = ActorId,
             RollerUserId = RollerUserId,
@@ -619,11 +640,15 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
             Kept = _result.Kept.ToList(),
             Dropped = _result.Dropped.ToList(),
             Modifier = _result.Modifier,
-            CheckDieIndex = _result.CheckDieIndex
-        });
+            CheckDieIndex = _result.CheckDieIndex,
+            About = EventMessage.Of("Roll.Name.Initiative")
+        };
+        runtime.RecordRoll(entry);
+        EntryId = entry.Id;
     }
 
     public SessionEvent Describe(CampaignRuntime runtime) =>
+        _refused ? SessionEvent.From("Initiative", new[] { EventMessage.Of("Initiative.Refused", runtime.ActorTerm(ActorId)) }, new[] { ActorId }) :
         _set?.Describe(runtime) ?? SessionEvent.From("Initiative", new[] { EventMessage.Of("Initiative.Rolled", runtime.ActorTerm(ActorId), 0) }, new[] { ActorId });
 }
 
@@ -800,7 +825,12 @@ public sealed record RemoveParticipantCommand(string ActorId) : IRuntimeCommand
 
     private bool _removed;
 
-    public void Apply(CampaignRuntime runtime) => _removed = runtime.RemoveParticipant(ActorId);
+    public void Apply(CampaignRuntime runtime)
+    {
+        _removed = runtime.RemoveParticipant(ActorId);
+        // Taken out on purpose: their player doesn't roll them straight back in.
+        if (_removed && runtime.ActiveEncounter is { } encounter && !encounter.TakenOut.Contains(ActorId)) encounter.TakenOut.Add(ActorId);
+    }
 
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("InitiativeRemoved",
         new[] { EventMessage.Of(_removed ? "Initiative.Removed" : "Initiative.NotIn", runtime.ActorTerm(ActorId)) },
@@ -956,6 +986,10 @@ public sealed record RemoveActorCommand(string ActorId) : IRuntimeCommand
 public sealed record RollDiceCommand(string Expression, string? ActorId, string RollerUserId, bool IsSecret, string? Label = null, int? Dc = null, bool Nonlethal = false,
     RollLogEffect? CriticalEffect = null, string? Kind = null, int? CriticalFrom = null) : IRuntimeCommand
 {
+    /// <summary><see cref="Label"/> for readers in other languages (<see cref="RollLogEntry.About"/>, <see cref="RollLogEntry.Why"/>).</summary>
+    public EventMessage? About { get; init; }
+    public IReadOnlyList<EventMessage> Why { get; init; } = Array.Empty<EventMessage>();
+
     /// <summary>Where a script handler's dice roll (null: at random); a test gives it a fixed sequence.</summary>
     public IDiceSource? Dice { get; init; }
 
@@ -977,6 +1011,8 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
             Total = _result.Total,
             IsSecret = IsSecret,
             Label = Label,
+            About = About,
+            Why = Why.ToList(),
             Kept = _result.Kept.ToList(),
             Dropped = _result.Dropped.ToList(),
             Modifier = _result.Modifier,
@@ -1004,13 +1040,18 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     /// <summary>The roll's id in the roll log, so whoever sent the command can show its result where it was asked for; null until it is made.</summary>
     public string? EntryId => _entry?.Id;
 
+    /// <summary>What the roll came to; null until it is made.</summary>
+    public int? Total => _entry?.Total;
+
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         object roller = ActorId != null ? runtime.ActorTerm(ActorId) : EventTerm.User(RollerUserId);
         var message = IsSecret
             ? EventMessage.Of("Roll.Secret", roller, Expression)
             : _entry is { Outcome: { } degree, Dc: { } against }
-                ? EventMessage.Of("Roll.Degree", roller, Label ?? Expression, Expression, _result?.Total, EventTerm.Degree(degree), against)
+                ? About != null ? EventMessage.Of("Roll.AboutDegree", roller, Expression, _result?.Total, EventTerm.Degree(degree), against).With(Why.Prepend(About)) : EventMessage.Of("Roll.Degree", roller, Label ?? Expression, Expression, _result?.Total, EventTerm.Degree(degree), against)
+            : About != null
+                ? EventMessage.Of("Roll.About", roller, Expression, _result?.Total).With(Why.Prepend(About))
             : Label != null
                 ? EventMessage.Of("Roll.Labeled", roller, Label, Expression, _result?.Total)
                 : EventMessage.Of("Roll.Plain", roller, Expression, _result?.Total);

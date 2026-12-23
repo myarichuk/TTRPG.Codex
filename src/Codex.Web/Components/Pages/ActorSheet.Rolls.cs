@@ -19,7 +19,7 @@ public partial class ActorSheet
         // A skill, save or check against a number the roller gave says its degree; the number is for this roll only.
         var dc = system?.Dice.CheckRoll != null ? checkAgainst : null;
         checkAgainst = null;
-        await RollWithBonusesAsync(CheckDie + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc, kind: request.Kind, mode: rollMode);
+        await RollWithBonusesAsync(CheckDie + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc, kind: request.Kind, mode: rollMode, about: request.About);
     }
 
     // The number the next skill, save or attribute check is against, when the system grades checks (dice.checkRoll).
@@ -89,7 +89,7 @@ public partial class ActorSheet
         RollWithBonusesAsync(roll.Expression ?? CheckDie + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
             // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
             roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true,
-            roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null);
+            roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null, roll.About);
 
     private string CheckDie => system?.Dice.Check ?? "1d20";
 
@@ -98,7 +98,7 @@ public partial class ActorSheet
     // The sheet's bonuses for the next roll (the tray's ticks) and the always-on dice join the roll; what a ticked one spends is paid first,
     // and a roll that cannot pay is not made. The ticks it took are cleared; one that did not fit stays.
     private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null,
-        RollKind? kind = null, int? criticalFrom = null, RollMode? mode = null)
+        RollKind? kind = null, int? criticalFrom = null, RollMode? mode = null, EventMessage? about = null)
     {
         var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames, mode);
         if (!await RollBonusTray.PayAsync(built.Applied, SpendOnSheet, BonusNames))
@@ -111,7 +111,7 @@ public partial class ActorSheet
         // What a ticked bonus spent may have emptied its pool: the boxes say so now, not at the next edit.
         bonusOffers = OptInsOfSheet();
         rollBonuses.Keep(bonusOffers);
-        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal, criticalEffect, kind, criticalFrom);
+        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal, criticalEffect, kind, criticalFrom, about, built.Why);
         await EndBonusConditionsAsync(built.Applied);
     }
 
@@ -143,7 +143,8 @@ public partial class ActorSheet
         }
     }
 
-    private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null, RollKind? kind = null, int? criticalFrom = null)
+    private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null, RollKind? kind = null, int? criticalFrom = null,
+        EventMessage? about = null, IReadOnlyList<EventMessage>? why = null)
     {
         if (actor == null || currentUserId == null) return;
         var request = new RollRequest(label, 0);
@@ -151,7 +152,7 @@ public partial class ActorSheet
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null)
         {
-            var (done, problem) = await SendFromSheetAsync(live, new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect, CheckGrading.KindOf(kind), criticalFrom));
+            var (done, problem) = await SendFromSheetAsync(live, new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect, CheckGrading.KindOf(kind), criticalFrom) { About = about, Why = why ?? Array.Empty<EventMessage>() });
             if (problem != null) flash = problem;
             if (!done) return;
             lastRoll = TableVisibility.OwnLast(live.Snapshot.RollLog, actor.Id, request.Label, currentUserId);

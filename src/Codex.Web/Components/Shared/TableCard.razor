@@ -120,6 +120,26 @@
         </div>
     }
 
+    @* A fight is under way and this character is not in its order yet: the player rolls them in, as they would at a table. *@
+    @if (RollInitiative != null || initiativeRoll != null)
+    {
+        <div class="table-card-initiative d-flex flex-wrap align-items-center gap-2 my-2" tabindex="-1" @ref="initiativeBox" data-testid="table-card-initiative">
+            @if (RollInitiative != null)
+            {
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="dices" Busy="@rollingInitiative" aria-label="@L["Combat.RollOwnInitiativeFor", Actor.Name, InitiativeText]"
+                             OnClick="RollInitiativeAsync" data-testid="table-roll-initiative">@L["Combat.RollOwnInitiative", InitiativeText]</CodexButton>
+                @if (!string.IsNullOrEmpty(InitiativeWhy))
+                {
+                    <span class="small-muted">@InitiativeWhy</span>
+                }
+            }
+            else if (initiativeRoll is { } rolled)
+            {
+                @RollResult?.Invoke(rolled)
+            }
+        </div>
+    }
+
     @if (Full)
     {
         var stats = Stats().ToList();
@@ -171,14 +191,18 @@
                                 @if (CanAct)
                                 {
                                     <span class="ms-auto d-flex gap-1">
-                                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0)" data-testid="@($"table-counter-use-{counter.Key}")"
-                                                     aria-label="@L["Actor.Features.UseOther", counterName]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, -1, counter.Label))">@L["Actor.Slots.Use"]</CodexButton>
+                                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || usingCounter || (counter.Heals != null && (Down || Dead)))" data-testid="@($"table-counter-use-{counter.Key}")"
+                                                     aria-label="@(counter.Heals is { } healed ? L["Actor.Features.UseHealsOther", counterName, healed] : L["Actor.Features.UseOther", counterName])" OnClick="() => UseCounterAsync(counter)">@(counter.Heals is { } heals ? L["Actor.Features.UseHeals", heals] : L["Actor.Slots.Use"])</CodexButton>
                                         @if (counter.CanRegain(IsDm))
                                         {
                                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current >= max)" data-testid="@($"table-counter-regain-{counter.Key}")"
                                                          aria-label="@L["Actor.Features.RegainOther", counterName]" OnClick="() => Send(new AdjustResourceCommand(Actor.Id, counter.Key, 1, counter.Label))">@L["Actor.Slots.Regain"]</CodexButton>
                                         }
                                     </span>
+                                }
+                                @if (lastRoll?.Counter == counter.Key)
+                                {
+                                    @RollResult?.Invoke(lastRoll.EntryId)
                                 }
                                 @if (!string.IsNullOrWhiteSpace(rules))
                                 {
@@ -216,7 +240,7 @@
                                   EntryName="entry => ContentRegistry.Name(entry, L.Culture.Name)"
                                   Localized="entry => ContentRegistry.Show(entry, L.Culture.Name)"
                                   Spend="SpendAsync"
-                                  OnRoll="RollAsync" Result="@(lastRoll is { Printed: false } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
+                                  OnRoll="RollAsync" Result="@(lastRoll is { Printed: false, Counter: null } ? RollResult?.Invoke(lastRoll.EntryId) : null)"
                                   OnApplyEffect="@(TurnKey != null ? ApplyEffectCallback : default)" />
                 }
 
@@ -275,8 +299,50 @@
     /// <summary>Draws a roll of the table's log by its id. The card puts its last roll under the button that asked for it: on a phone the log is a screen or two further down.</summary>
     [Parameter] public RenderFragment<string>? RollResult { get; set; }
 
-    // The card's last roll: its id in the log, and whether a stat block's own text asked for it.
-    private sealed record CardRoll(string EntryId, bool Printed);
+    /// <summary>Rolls this character into the fight's order and gives the roll's id in the log; null when there is no fight, they are in it already, or the viewer may not roll for them.</summary>
+    [Parameter] public Func<Task<string?>>? RollInitiative { get; set; }
+
+    /// <summary>What <see cref="RollInitiative"/> rolls (<c>1d20+2</c>), for its button, and why it has advantage or disadvantage, when it has.</summary>
+    [Parameter] public string InitiativeText { get; set; } = string.Empty;
+    [Parameter] public string? InitiativeWhy { get; set; }
+
+    private string? initiativeRoll;
+    private bool rollingInitiative;
+    private bool focusInitiative;
+    private ElementReference initiativeBox;
+
+    private async Task RollInitiativeAsync()
+    {
+        if (rollingInitiative || RollInitiative == null) return;
+        rollingInitiative = true;
+        try
+        {
+            initiativeRoll = await RollInitiative();
+            // The button goes once they are in the order, so its focus moves to the result that takes its place.
+            focusInitiative = initiativeRoll != null;
+        }
+        finally
+        {
+            rollingInitiative = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusInitiative || RollInitiative != null) return;
+        focusInitiative = false;
+        try
+        {
+            await initiativeBox.FocusAsync(preventScroll: true);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException or InvalidOperationException)
+        {
+            // Focus is a courtesy; the page may be going away.
+        }
+    }
+
+    // The card's last roll: its id in the log, whether a stat block's own text asked for it, and the counter whose use rolled it.
+    private sealed record CardRoll(string EntryId, bool Printed, string? Counter = null);
     private CardRoll? lastRoll;
 
     private readonly string id = $"table-card-{Guid.NewGuid():N}";
@@ -288,6 +354,44 @@
         var command = new AdjustResourceCommand(Actor.Id, change.Key, change.Delta, change.Label);
         await Send(command);
         return command.Succeeded;
+    }
+
+    private bool usingCounter;
+
+    /// <summary>One use of a feature: spent, and when the feature says what it heals (<see cref="FeatureCounter.Heals"/>), rolled in the open and healed. A refused spend heals nothing.</summary>
+    private async Task UseCounterAsync(FeatureCounter counter)
+    {
+        if (usingCounter) return;
+        usingCounter = true;
+        try
+        {
+            if (!await SpendAsync((counter.Key, -1, counter.Label)) || counter.Heals is not { } heals) return;
+            var amount = 0;
+            if (SheetAction.HasDice(heals))
+            {
+                lastRoll = null;
+                initiativeRoll = null;
+                var roll = new RollDiceCommand(heals, Actor.Id, CurrentUserId, false, L["Actor.Actions.RollHealing", BonusNames.Source(counter.Label)])
+                {
+                    About = EventMessage.Of("Roll.Name.Healing", EventTerm.Source(counter.Label))
+                };
+                await Send(roll);
+                if (roll.EntryId is not { } entryId) return;
+                amount = roll.Total ?? 0;
+                lastRoll = new CardRoll(entryId, false, counter.Key);
+            }
+            else
+            {
+                amount = int.Parse(heals, System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            // A use always gives at least one hit point back.
+            await Send(new ApplyHealingCommand(Actor.Id, PrimaryKey, Math.Max(1, amount), string.Empty));
+        }
+        finally
+        {
+            usingCounter = false;
+        }
     }
 
     /// <summary>An action's effect on the creature that took it (raising a shield): put on it, and counted down on its own turns.</summary>
@@ -649,6 +753,7 @@
     private async Task RollAsync(ActionRoll roll)
     {
         lastRoll = null;
+        initiativeRoll = null;
         var bonus = roll.CheckBonus ?? 0;
         var expression = roll.Expression ?? CheckDie + (bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString());
         var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, null, roll.Action), expression, roll.Label,
@@ -659,7 +764,7 @@
         tray.Used(built.Applied);
         // The attack and the damage of a weapon with the system's nonlethal trait are noted in the log, so the damage input that follows starts with its Nonlethal tick set.
         var nonlethal = roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && Definition?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true;
-        var command = new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical);
+        var command = new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical) { About = roll.About, Why = built.Why };
         await Send(command);
         if (command.EntryId is { } entryId) lastRoll = new CardRoll(entryId, roll.Action == null);
         // A bonus that ends a condition takes it off the creature, when it has it.

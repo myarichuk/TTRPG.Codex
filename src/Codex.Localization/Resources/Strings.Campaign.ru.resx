@@ -453,6 +453,10 @@
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>В {0, plural, one{# заметке} few{# заметках} many{# заметках} other{# заметках}}</value></data>
   <data name="Campaign.World.Reveal" xml:space="preserve"><value>Раскрыть</value></data>
   <data name="Campaign.World.RevealLabel" xml:space="preserve"><value>Раскрыть игрокам: {0}</value></data>
+  <data name="Campaign.World.Hide" xml:space="preserve"><value>Скрыть снова</value></data>
+  <data name="Campaign.World.HideLabel" xml:space="preserve"><value>Снова скрыть от игроков: {0}</value></data>
+  <data name="Campaign.World.HiddenFromParty" xml:space="preserve"><value>«{0}» снова скрыто от игроков.</value></data>
+  <data name="Campaign.World.HiddenPageShared" xml:space="preserve"><value>«{0}» снова скрыто от игроков. Страница вики о нём по-прежнему видна им: скройте её на самой странице.</value></data>
   <data name="Campaign.World.Edit" xml:space="preserve"><value>Изменить</value></data>
   <data name="Campaign.World.EditLabel" xml:space="preserve"><value>Изменить: {0}</value></data>
   <data name="Campaign.World.NewPlaceIn" xml:space="preserve"><value>Новое место в: {0}</value></data>

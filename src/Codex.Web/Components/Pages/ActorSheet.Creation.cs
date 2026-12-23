@@ -27,6 +27,20 @@ public partial class ActorSheet
     private IReadOnlyList<LayoutSection> CreationSteps =>
         CanEdit && actor?.Kind == ActorKind.PlayerCharacter && evaluation != null ? CharacterCreation.StepsFor(system, editSheet) : Array.Empty<LayoutSection>();
 
+    /// <summary>The kits the character's class and background print (<see cref="InventoryRules.Kits"/>), read off the entries as written, whatever the reader's language.</summary>
+    private IReadOnlyList<StartingKit> KitsOnOffer(InventoryRules rules)
+    {
+        var kits = new List<StartingKit>();
+        foreach (var from in rules.Kits)
+        {
+            if (system?.ActorFields.FirstOrDefault(f => f.Key == from.Field) is not { TargetEntityType: { } type } || editSheet.GetValueOrDefault(from.Field)?.ToString() is not { Length: > 0 } id
+                || resolver?.Resolve(type, id) is not { } entry) continue;
+            kits.AddRange(StartingKits.Read(entry, from.Property, rules.Types.SelectMany(t => inventoryOptions.GetValueOrDefault(t) ?? Array.Empty<ContentEntry>())));
+        }
+
+        return kits;
+    }
+
     private bool Creating => creationStep != null && CreationSteps.Count > 0;
 
     private IReadOnlyList<CreationGuide.StepView> CreationViews =>

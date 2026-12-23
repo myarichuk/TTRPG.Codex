@@ -604,10 +604,12 @@ else
             {
                 var actorId = actor.Id;
                 var full = CanSeeExact(actorId);
+                var mayJoin = MayRollIn(actor);
                 <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
                            Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
                            Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
-                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" RollResult="ResultBeside" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
+                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" RollResult="ResultBeside"
+                           RollInitiative="@(mayJoin ? () => RollOwnInitiativeAsync(actorId) : null)" InitiativeText="@(mayJoin ? InitiativeExpression(actorId) : "")" InitiativeWhy="@(mayJoin ? InitiativeEdgeText(actorId) : null)" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
             }
         </div>
     };
@@ -700,11 +702,22 @@ else
         return RollEdges.Why(edges.Select(e => (names.Source(e.Source), e.Edge)), names.Edge);
     }
 
-    private Task RollInitiativeAsync((string ActorId, RollMode Mode) roll)
+    private string InitiativeExpression(string actorId, RollMode mode = RollMode.Normal) =>
+        RollEdges.Apply(TableInitiative.Expression(InitiativeDice, InitiativeBonus(actorId)), RollEdges.Net(mode, InitiativeEdges(actorId).Select(e => e.Edge)));
+
+    private Task RollInitiativeAsync((string ActorId, RollMode Mode) roll) =>
+        SendAsync(new RollInitiativeCommand(roll.ActorId, InitiativeExpression(roll.ActorId, roll.Mode), CurrentUserId, TieBreak(roll.ActorId)));
+
+    /// <summary>A player rolls their own character into a fight that has begun; the GM has the add panel for everyone. The command checks it again on the table.</summary>
+    private bool MayRollIn(ActorDocument actor) =>
+        !Access.IsDm && IsOwnCard(actor) && RollInitiativeCommand.PlayerMay(snapshot.Encounter?.Participants.Select(p => p.ActorId), snapshot.Encounter?.TakenOut, actor.Id, IsDead(actor.Id));
+
+    private async Task<string?> RollOwnInitiativeAsync(string actorId)
     {
-        var edge = RollEdges.Net(roll.Mode, InitiativeEdges(roll.ActorId).Select(e => e.Edge));
-        var expression = RollEdges.Apply(TableInitiative.Expression(InitiativeDice, InitiativeBonus(roll.ActorId)), edge);
-        return SendAsync(new RollInitiativeCommand(roll.ActorId, expression, CurrentUserId, TieBreak(roll.ActorId)));
+        var command = new RollInitiativeCommand(actorId, InitiativeExpression(actorId), CurrentUserId, TieBreak(actorId)) { ByPlayer = true };
+        await SendAsync(command);
+        if (runtime != null) snapshot = runtime.Snapshot;
+        return command.EntryId;
     }
 
     private Task SetInitiativeAsync((string ActorId, int Total) set) => SendAsync(new SetInitiativeCommand(set.ActorId, set.Total, TieBreak(set.ActorId)));
@@ -1055,7 +1068,7 @@ else
             rollTerms = Codex.Web.Services.EventTerms.For(Definition, L, new Dictionary<string, string>(), ContentRegistry);
         }
 
-        return RollLogText.Label(entry, rollTerms);
+        return RollLogText.Label(entry, rollTerms, L);
     }
 
     // A word of the system a roll's line shows on its own (its outcome, a sheet roll's key), in the reader's language.

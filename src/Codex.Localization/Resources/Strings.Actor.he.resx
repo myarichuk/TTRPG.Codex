@@ -97,6 +97,14 @@
   <data name="Actor.Sheet.LevelPicks" xml:space="preserve"><value>בחירות שהרמה הזאת פותחת</value></data>
   <data name="Actor.Sheet.LevelLeftOpen" xml:space="preserve"><value>עדיין פתוח: {0}. אפשר לקחת את הרמה עכשיו ולבחור מאוחר יותר מהגיליון.</value></data>
   <data name="Actor.Inv.Empty" xml:space="preserve"><value>עדיין לא נושאים דבר.</value></data>
+  <data name="Actor.Kits.Title" xml:space="preserve"><value>ציוד התחלתי</value></data>
+  <data name="Actor.Kits.Letters" xml:space="preserve"><value>אבגדהו</value></data>
+  <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: ערכה {1}</value></data>
+  <data name="Actor.Kits.More" xml:space="preserve"><value>בערכה יש עוד, כמו מטבעות או פריט לבחירתכם. ראו בטקסט למעלה.</value></data>
+  <data name="Actor.Kits.Take" xml:space="preserve"><value>לקיחת הערכה</value></data>
+  <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>לקיחת הציוד ההתחלתי: {0}, ערכה {1}</value></data>
+  <data name="Actor.Kits.Taken" xml:space="preserve"><value>כבר אצלכם</value></data>
+  <data name="Actor.Kits.TakenLabel" xml:space="preserve"><value>הפריטים כבר אצלכם: {0}, ערכה {1}</value></data>
   <data name="Actor.Inv.Carried" xml:space="preserve"><value>{0} שנישא</value></data>
   <data name="Actor.Inv.Quantity" xml:space="preserve"><value>כמות של {0}</value></data>
   <data name="Actor.Inv.Equipped" xml:space="preserve"><value>מצויד</value></data>
@@ -609,6 +617,8 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: ל{1} יכולה להיות חולשה אחת בלבד.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: ברמה {1} המתאם נע בין &#x200E;{2}&#x200E; לבין &#x200E;{3}&#x200E;, והמתאם כאן הוא &#x200E;{4}&#x200E;.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>{0}: יותר ממקור אחד מקנה אימון במיומנות הזו ({1}). במקום זאת מתאמנים במיומנות אחרת לבחירה, ולכן יש לסמן מיומנות אחרת.</value></data>
+  <data name="Actor.Rule.SkillPickedTwice" xml:space="preserve"><value>{0}: יש לכם את המיומנות הזו מיותר ממקור אחד ({1}). הבחירה השנייה לא מוסיפה דבר, אז אפשר לבחור מיומנות אחרת.</value></data>
+  <data name="Actor.Rule.PickTwice" xml:space="preserve"><value>{0}: מופיע גם ב״{1}״ וגם ב״{2}״. ההופעה השנייה לא מוסיפה דבר, אז אפשר לבחור משהו אחר.</value></data>
   <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>{0}: נלקחו {1}, אבל עד דרגה {3} מגיעים רק {2}.</value></data>
   <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>{0}: זה כשרון של דרגה {1}, והדרגה הנוכחית היא {2}.</value></data>
   <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>{0}: נדרשת רמת מיומנות {1} במיומנות {2}.</value></data>
@@ -734,6 +744,8 @@
   <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>להסתיר</value></data>
   <data name="Actor.Features.Title" xml:space="preserve"><value>יכולות</value></data>
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>שימוש: {0}</value></data>
+  <data name="Actor.Features.UseHeals" xml:space="preserve"><value>שימוש וריפוי {0}</value></data>
+  <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>שימוש: {0}, ריפוי {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>החזרת שימוש: {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: לפחות {1}</value></data>

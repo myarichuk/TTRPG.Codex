@@ -100,6 +100,9 @@ public sealed partial class SheetRuleEngine
     /// <summary>The key of the warning for a skill two sources both make trained (<see cref="SkillRules.WarnRepeatedTraining"/>).</summary>
     public const string SkillTrainedTwiceKey = "Actor.Rule.SkillTrainedTwice";
 
+    /// <summary>The key of the warning for a skill the player picked that another source gives too, in a system without <see cref="SkillRules.WarnRepeatedTraining"/>.</summary>
+    public const string SkillPickedTwiceKey = "Actor.Rule.SkillPickedTwice";
+
     /// <summary>The key of the warning for a choice the player has not made (or made in part).</summary>
     public const string ChoicePendingKey = "Actor.Rule.ChoicePending";
 
@@ -654,6 +657,20 @@ public sealed partial class SheetRuleEngine
                 if (trained.Count < 2) continue;
                 result.Warnings.Add(new RuleViolation(skillRules.SkillRanks()[0].SheetKey, $"{key.Label}: trained by {string.Join(" and ", trained)}. You become trained in another skill of your choice instead; tick it yourself.",
                     SkillTrainedTwiceKey, new object?[] { key.Label, string.Join(", ", trained) }));
+            }
+        }
+
+        // Elsewhere, a pick of the player's own that lands on a skill they already have from another source is wasted: said, so they can pick another. Two fixed grants are nobody's pick.
+        else if (skillRules != null && skills != null)
+        {
+            foreach (var key in skills.Keys)
+            {
+                if (!skills.Sources.TryGetValue(key.Key, out var given)) continue;
+                var first = given.Where(s => s.Rank == 1 && s.Kind is RankSourceKinds.Background or RankSourceKinds.Feature or RankSourceKinds.Choice).ToList();
+                var names = first.Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (names.Count < 2 || first.All(s => s.Kind != RankSourceKinds.Choice)) continue;
+                result.Warnings.Add(new RuleViolation(skillRules.SkillRanks()[0].SheetKey, $"{key.Label}: you have it from more than one source ({string.Join(", ", names)}). The second one adds nothing, so you can pick another skill.",
+                    SkillPickedTwiceKey, new object?[] { key.Label, string.Join(", ", names) }));
             }
         }
 

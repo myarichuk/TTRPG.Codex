@@ -32,8 +32,9 @@
                         @if (!ReadOnly)
                         {
                             <span class="ms-auto d-flex gap-1">
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0)" data-testid="@($"feature-use-{counter.Key}")"
-                                             aria-label="@L["Actor.Features.UseOther", Shown.Source(counter.Label)]" OnClick="() => OnAdjust.InvokeAsync((counter.Key, -1, counter.Label))">@L["Actor.Slots.Use"]</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || (Heals(counter) != null && AtZero))" data-testid="@($"feature-use-{counter.Key}")"
+                                             aria-label="@(Heals(counter) is { } healed ? L["Actor.Features.UseHealsOther", Shown.Source(counter.Label), healed] : L["Actor.Features.UseOther", Shown.Source(counter.Label)])"
+                                             OnClick="() => Heals(counter) != null ? OnHeal.InvokeAsync(counter) : OnAdjust.InvokeAsync((counter.Key, -1, counter.Label))">@(Heals(counter) is { } heals ? L["Actor.Features.UseHeals", heals] : L["Actor.Slots.Use"])</CodexButton>
                                 @if (counter.CanRegain(IsDm))
                                 {
                                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current >= max)" data-testid="@($"feature-regain-{counter.Key}")"
@@ -100,6 +101,14 @@
 
     /// <summary>(key, delta, the feature's name) for a Use or Regain.</summary>
     [Parameter] public EventCallback<(string Key, int Delta, string Label)> OnAdjust { get; set; }
+
+    /// <summary>A use of a feature that says what it heals (<see cref="FeatureCounter.Heals"/>): the host spends, rolls and heals. Not given: a use only spends.</summary>
+    [Parameter] public EventCallback<FeatureCounter> OnHeal { get; set; }
+
+    private string? Heals(FeatureCounter counter) => OnHeal.HasDelegate ? counter.Heals : null;
+
+    // Down at zero, nobody takes the action that would heal them.
+    private bool AtZero => YamlValues.GetInt(Sheet, SystemDefinition.PrimaryKeyOf(Definition)) is <= 0;
 
     /// <summary>The viewer is the GM, who alone may regain a counter marked <c>regain: gm</c>.</summary>
     [Parameter] public bool IsDm { get; set; }

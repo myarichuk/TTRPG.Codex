@@ -1,5 +1,6 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Runtime
 @using Codex.Rules.Systems
 @inject IContentRegistry ContentRegistry
 
@@ -80,7 +81,7 @@
                     @if (ShowTray)
                     {
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="dices" Label="@L["Actor.Skills.Roll", checkLabel]" data-testid="@("roll-" + attr.Key)"
-                                     OnClick="() => OnRoll.InvokeAsync(new RollRequest(checkLabel, (modifier ?? 0) + (Evaluation?.CheckBonuses.GetValueOrDefault(attr.Key) ?? 0), RollKind.Check, attr.Key))" />
+                                     OnClick="@(() => OnRoll.InvokeAsync(new RollRequest(checkLabel, (modifier ?? 0) + (Evaluation?.CheckBonuses.GetValueOrDefault(attr.Key) ?? 0), RollKind.Check, attr.Key, About: EventMessage.Of("Roll.Name.Check", new EventTerm(EventTerm.AttributeKind, attr.Key, attr.Label)))))" />
                     }
                 }
                 @if (attr.IsModifier && (Boosting || !CanEdit))

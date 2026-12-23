@@ -238,6 +238,7 @@ sheetRules:
       label: Granted spells
       description: Spells a feature gives you outside your class's list (subclass spells, Magic Initiate, species lineage, Mystic Arcanum). They don't count against your prepared spells.
       targetEntityType: spell
+      warnIfAlsoIn: [cantrips, spells]
       category: Spellcasting
     - key: feats
       label: Feats
@@ -378,6 +379,9 @@ sheetRules:
     types: [equipment, magic-item]
     weightUnit: lb
     capacity: "str * 15"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Medium)
+    kits:                    # the guided creation offers each printed option as a kit to take
+      - { field: class, property: startingEquipment }
+      - { field: background, property: equipment }
 
   # Multiclassing: "class" is the first class, the others are listed with their levels, and "level"
   # stays the character level (proficiency bonus, feat minimums). Lookups above read each class's

@@ -153,6 +153,22 @@ public sealed record EventTerm(string Kind, string Key, string Text)
     /// (<see cref="SessionEventRedactor"/>).</summary>
     public const string GmOnlyKind = "gm";
 
+    /// <summary>A Library entry a roll was made with (a weapon, a spell), which the reader's language names as the pack's translation does. The key holds the English name too,
+    /// so an entry that is another one under the same id (homebrew) keeps its own name.</summary>
+    public const string EntryKind = "entry";
+
+    public static EventTerm Entry(string type, string id, string englishName) => new(EntryKind, string.Join(BonusSeparator, type, id, englishName), englishName);
+
+    /// <summary>A skill, or an attribute by its name or its short name, by its key in the system's sheet rules.</summary>
+    public const string SkillKind = "skill";
+    public const string AttributeKind = "attribute";
+    public const string AttributeShortKind = "attributeShort";
+
+    /// <summary>What a roll's number or advantage comes from: a feature or a condition, by its name.</summary>
+    public const string SourceKind = "source";
+
+    public static EventTerm Source(string name) => new(SourceKind, name, name);
+
     public static EventTerm GmOnly(string text) => new(GmOnlyKind, text, text);
 
     public static EventTerm Condition(string name) => new(ConditionKind, name, name);

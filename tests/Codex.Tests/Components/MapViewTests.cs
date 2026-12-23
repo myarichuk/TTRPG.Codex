@@ -341,4 +341,20 @@ public class MapViewTests : ComponentTestBase
         Assert.Contains("Winter", listed[1].TextContent);
         Assert.Contains("hidden from players", listed[1].TextContent);
     }
+
+    // Round 1 of the simulated players: a place revealed by mistake stayed revealed.
+    [Fact]
+    public void TheGm_HidesARevealedPlaceAgain()
+    {
+        var map = Map(markers: [Pin("mill", 100, 100)]);
+        regions.SetLocationVisibilityAsync(RegionId, "mill", ActorVisibility.Hidden, Arg.Any<CampaignAccess>()).Returns(true);
+
+        var cut = Draw(gm: true, map, Region(Mill()));
+        cut.Find(Id("map-hide")).Click();
+
+        regions.Received(1).SetLocationVisibilityAsync(RegionId, "mill", ActorVisibility.Hidden, Arg.Any<CampaignAccess>());
+    }
+
+    [Fact]
+    public void APlayer_HasNoHideButton() => Assert.Empty(Draw(gm: false, Map(markers: [Pin("mill", 100, 100)]), Region(Mill())).FindAll(Id("map-hide")));
 }

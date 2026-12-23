@@ -219,6 +219,7 @@ sheetRules:
       label: Granted spells
       description: Spells a feature or a talent gives you outside your class's source. They don't count against your other lists.
       targetEntityType: spell
+      warnIfAlsoIn: [cantrips, spells]
       category: Spellcasting
     # What some classes learn more and more of. One list for all: a character has at most one or two of the kinds.
     - key: classOptions

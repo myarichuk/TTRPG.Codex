@@ -113,6 +113,16 @@ Field types: `Text`, `LongText`, `Number` (honours `min`/`max`), `Boolean`, `Dro
 Any field may set `abbreviation` (its short name where space is tight, such as the sheet's plate: `AC`) and a number may
 set `unit` (written after it there: `ft`). A translation can set both for its language.
 
+### Healing features, starting kits and double picks
+
+Three small declarations, each optional:
+
+- A feature's `uses` may carry `heals: { count: 1, sides: 10, plus: classLevel }` (each a number or a formula). Using it
+  spends the use, rolls and heals the character. See `fighter.yaml`. A translation pack does not repeat it.
+- `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
+  ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
+- `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.
+
 ### AI vocabulary (`ai`)
 
 Prompts sent to an AI model carry no game's words of their own. A system names its things here, and every part is optional;

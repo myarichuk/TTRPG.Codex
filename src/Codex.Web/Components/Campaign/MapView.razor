@@ -361,7 +361,11 @@ else
                                 {
                                     @if (IsHidden(place))
                                     {
-                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="eye" Label="@L["Campaign.World.RevealLabel", place.Name]" title="@L["Campaign.World.Reveal"]" OnClick="() => RevealAsync(place)" data-testid="map-reveal" />
+                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="eye" Label="@L["Campaign.World.RevealLabel", place.Name]" title="@L["Campaign.World.Reveal"]" OnClick="() => SetVisibilityAsync(scene, place, ActorVisibility.Known)" data-testid="map-reveal" />
+                                    }
+                                    else
+                                    {
+                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="eye-off" Label="@L["Campaign.World.HideLabel", place.Name]" title="@L["Campaign.World.Hide"]" OnClick="() => SetVisibilityAsync(scene, place, ActorVisibility.Hidden)" data-testid="map-hide" />
                                     }
                                     <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="edit-3" Label="@L["Campaign.World.EditLabel", place.Name]" title="@L["Campaign.World.Edit"]" OnClick="() => OnEdit.InvokeAsync(place)" data-testid="map-edit" />
                                     <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="crosshair" Label="@L["Map.MoveLabel", place.Name]" title="@L["Map.Move"]" OnClick="() => StartPlacing(place.Id)" data-testid="map-move" />
@@ -908,14 +912,16 @@ else
         }
     }
 
-    private async Task RevealAsync(LocationDocument place)
+    private async Task SetVisibilityAsync(MapScene scene, LocationDocument place, ActorVisibility visibility)
     {
         if (gm == null) return;
-        if (await RegionRepo.SetLocationVisibilityAsync(gm.RegionId, place.Id, ActorVisibility.Known, Ctx.Access))
+        if (await RegionRepo.SetLocationVisibilityAsync(gm.RegionId, place.Id, visibility, Ctx.Access))
         {
-            // The Reveal button goes; its row's name keeps the focus.
+            // The button pressed goes (the other one takes its place); its row's name keeps the focus.
             focusField = RowNameId(place.Id);
-            Ctx.Notify(Flash.Success(L["Campaign.World.RevealedToParty"]));
+            // Hiding the place does not hide what the party can read elsewhere: a shared page stays shared, and the GM is told.
+            Ctx.Notify(Flash.Success(visibility == ActorVisibility.Known ? L["Campaign.World.RevealedToParty"]
+                : PageOf(scene, place) is { Visibility: WikiVisibility.Party } ? L["Campaign.World.HiddenPageShared", place.Name] : L["Campaign.World.HiddenFromParty", place.Name]));
             await OnPlacesChanged.InvokeAsync();
         }
         else

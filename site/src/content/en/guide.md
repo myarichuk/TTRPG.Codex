@@ -49,7 +49,7 @@ When a player opens the link they sign in or create an account and land in the c
 
 Open [[ui:Page.Campaign.Section.Cast]].
 
-- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. In the D&D SRD, Four Degrees, Black Flag and Forged in the Dark, [[ui:Campaign.Cast.CreateGuided]] walks through what the system builds a character from (class, people, background, scores, feats and spells, and equipment, or a scoundrel's action dots and special ability) one step at a time, says what each step still needs, and ends with a list of anything left open. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. With an AI model set up, [[ui:Actor.Advice.Title]] at the foot of each step takes your question, or one of a few ready ones. It is a conversation: you can ask on, and it stays open from step to step. Each answer marks what it means on the page above, such as a class card or a line of the rules. It never picks for you. The last step before the review can suggest a history, which you put in yourself. The DM can steer all of this: the [[ui:Campaign.Settings.CharacterNote]] in [[ui:Page.Campaign.Section.Settings]] opens the first step, and [marks in the Library](#library) show what is recommended or off limits. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
+- **Players** press [[ui:Campaign.Cast.NewPlayer]] and build their own character. In the D&D SRD, Four Degrees, Black Flag and Forged in the Dark, [[ui:Campaign.Cast.CreateGuided]] walks through what the system builds a character from (class, people, background, scores, feats and spells, and equipment, or a scoundrel's action dots and special ability) one step at a time, says what each step still needs, and ends with a list of anything left open. In the D&D SRD, the [[ui:Actor.Kits.Title]] panel in the equipment step adds a class or background kit to the inventory in one press; coins and "of your choice" items stay for you to add. A skill, cantrip or spell you picked twice gets a note, so you can pick something else. [[ui:Campaign.Cast.CreateSheet]] skips the steps. You can stop halfway: the sheet of an unfinished level 1 character offers [[ui:Actor.Guide.Resume]]. With an AI model set up, [[ui:Actor.Advice.Title]] at the foot of each step takes your question, or one of a few ready ones. It is a conversation: you can ask on, and it stays open from step to step. Each answer marks what it means on the page above, such as a class card or a line of the rules. It never picks for you. The last step before the review can suggest a history, which you put in yourself. The DM can steer all of this: the [[ui:Campaign.Settings.CharacterNote]] in [[ui:Page.Campaign.Section.Settings]] opens the first step, and [marks in the Library](#library) show what is recommended or off limits. Each player can keep their own characters and retire them with [[ui:Campaign.Cast.Retire]]. A retired character leaves the cast and the table, but notes and pages that mention it keep its name, and the DM can press [[ui:Campaign.Cast.Restore]] in the retired list at the foot of the cast to put it back.
 - **The DM** presses [[ui:Campaign.Cast.NewDm]] for an NPC or monster, or [[ui:Campaign.Cast.CreateWithAi]] to turn a one-line concept into a draft sheet that uses only classes, species and backgrounds in your Library.
 
 Every NPC and monster has a visibility, and this is how you keep secrets:
@@ -106,7 +106,7 @@ To add an action, press [[ui:Actor.Build.Open]], here or in the homebrew editor.
 
 ### Places {#places}
 
-[[ui:Page.Campaign.Section.Places]] holds regions and the places inside them, which can nest (a tavern inside a village inside a coast). New places start hidden; press [[ui:Campaign.World.Reveal]] to show one to the party. Setting packs can add ready-made places too.
+[[ui:Page.Campaign.Section.Places]] holds regions and the places inside them, which can nest (a tavern inside a village inside a coast). New places start hidden; press [[ui:Campaign.World.Reveal]] to show one to the party, and [[ui:Campaign.World.Hide]] if you showed it too soon. If its wiki page is still shared with the party, a message tells you. Setting packs can add ready-made places too.
 
 ![Regions and places, with Reveal and Edit buttons, plus places offered by packs.](shot:places)
 
@@ -270,7 +270,7 @@ To bring another prepared encounter into a fight that is already running, press 
 This is the part you use at the table.
 
 1. Open [[ui:Page.Campaign.Section.Table]] and press [[ui:Combat.Console.StartTable]]. Every player's page attaches to the running table; until then they see “[[ui:Combat.Console.WaitingDm]]”. Players press [[ui:Campaign.Overview.JoinTable]].
-2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)).
+2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. A player can also roll for their own character ([how](#players-view)). To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)).
 3. Press [[ui:Combat.NextTurn]] to move through the order ([[ui:Combat.Previous]] steps back). The active turn is highlighted, and the round counter advances.
 4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition and choose how long it lasts: a number of rounds that counts down by itself, until the creature's next rest, or until you remove it ([how that works](#conditions)). Death saves, hit dice, spell slots and exhaustion are tracked here as well. Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
 5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result.
@@ -285,6 +285,8 @@ This is the part you use at the table.
 
 Players follow the same initiative order and see changes the moment you make them. A player's own character comes first on the page, as a full card above the order. They see exact numbers for their own characters, while creatures show only how they look ([[ui:Combat.Hp.Healthy]], [[ui:Combat.Hp.Bloodied]] and so on), and hidden NPCs do not appear in the order at all. While a hidden creature acts, the turn banner reads “[[ui:Combat.SomeoneUnseen]]”, as a DM pauses behind the screen; its name, rolls and place in the order stay hidden. A roll made from a card shows its result right under the button, as well as in the dice log. On a phone the table is laid out for one hand.
 
+Once a fight has begun, a player whose character is not in the order yet has a button on the character's card that rolls its initiative and puts it in. It works once per fight, and never for a dead character. If the DM takes a character out of the order, only the DM can put it back in that fight. Features that heal, such as Second Wind in the D&D SRD, roll the healing and apply it when the player uses them.
+
 ![A player's phone: their own character's card first, above the initiative order.](shot:phone-table)
 ![A player's phone: the initiative order and a character sheet.](shot:phone-sheet)
 
@@ -296,6 +298,8 @@ Open [[ui:Page.Campaign.Section.Sessions]] and choose the session. Everything th
 - **DM summary.** A separate, secret summary for you. It can include things the players never saw.
 - **Table notes** can be private to their author or shared with the party.
 - **My journal** is each person's private notebook, one entry per session or free-standing. Nobody else sees it, not even the DM.
+
+Saving a session as finished while its table is still open asks first, then closes the table too. While a fight is running, end the fight first.
 
 One [[ui:Common.Save]] at the bottom of the page saves everything you changed here, the recap, the summary and your journal alike; Ctrl+S does the same. The DM can remove a session with [[ui:Session.Delete.Label]], though not while the table is running it.
 

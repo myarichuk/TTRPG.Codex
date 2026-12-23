@@ -17,6 +17,9 @@
   <data name="Session.Events" xml:space="preserve"><value>{0, plural, one{# событие} few{# события} many{# событий} other{# события}}</value></data>
   <data name="Session.GoToTable" xml:space="preserve"><value>Перейти к столу</value></data>
   <data name="Session.ReopenTable" xml:space="preserve"><value>Открыть снова за столом</value></data>
+  <data name="Session.CloseTableTitle" xml:space="preserve"><value>Завершить сессию и закрыть её стол?</value></data>
+  <data name="Session.CloseTable" xml:space="preserve"><value>Завершить и закрыть</value></data>
+  <data name="Session.Flash.FightRunning" xml:space="preserve"><value>За столом этой сессии идёт бой. Сначала завершите там столкновение, потом сессию.</value></data>
   <data name="Session.RunTable" xml:space="preserve"><value>Провести за столом</value></data>
   <data name="Session.Delete.Label" xml:space="preserve"><value>Удалить сессию</value></data>
   <data name="Session.Delete.Title" xml:space="preserve"><value>Удалить «{0}»?</value></data>

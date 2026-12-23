@@ -97,6 +97,14 @@
   <data name="Actor.Sheet.LevelPicks" xml:space="preserve"><value>Выбор, который открывает этот уровень</value></data>
   <data name="Actor.Sheet.LevelLeftOpen" xml:space="preserve"><value>Ещё не выбрано: {0}. Уровень можно взять сейчас, а выбрать позже на листе.</value></data>
   <data name="Actor.Inv.Empty" xml:space="preserve"><value>Пока ничего нет.</value></data>
+  <data name="Actor.Kits.Title" xml:space="preserve"><value>Начальное снаряжение</value></data>
+  <data name="Actor.Kits.Letters" xml:space="preserve"><value>АБВГДЕ</value></data>
+  <data name="Actor.Kits.Name" xml:space="preserve"><value>{0}: набор {1}</value></data>
+  <data name="Actor.Kits.More" xml:space="preserve"><value>В наборе есть и другое, например монеты или предмет на ваш выбор. Смотрите текст выше.</value></data>
+  <data name="Actor.Kits.Take" xml:space="preserve"><value>Взять набор</value></data>
+  <data name="Actor.Kits.TakeLabel" xml:space="preserve"><value>Взять начальное снаряжение: {0}, набор {1}</value></data>
+  <data name="Actor.Kits.Taken" xml:space="preserve"><value>Уже есть</value></data>
+  <data name="Actor.Kits.TakenLabel" xml:space="preserve"><value>Предметы уже есть: {0}, набор {1}</value></data>
   <data name="Actor.Inv.Carried" xml:space="preserve"><value>{0}: переносимые предметы</value></data>
   <data name="Actor.Inv.Quantity" xml:space="preserve"><value>Количество: {0}</value></data>
   <data name="Actor.Inv.Equipped" xml:space="preserve"><value>Надето</value></data>
@@ -609,6 +617,8 @@
   <data name="Actor.Rule.FlawTwice" xml:space="preserve"><value>{0}: у «{1}» может быть только одна слабость.</value></data>
   <data name="Actor.Rule.AttributeRange" xml:space="preserve"><value>{0}: на уровне {1} модификатор должен быть от {2} до {3}, а здесь он равен {4}.</value></data>
   <data name="Actor.Rule.SkillTrainedTwice" xml:space="preserve"><value>«{0}»: этот навык дают сразу несколько источников ({1}). Вместо повторного обучения вы обучаетесь другому навыку на ваш выбор: отметьте другой навык.</value></data>
+  <data name="Actor.Rule.SkillPickedTwice" xml:space="preserve"><value>«{0}»: этот навык уже есть из другого источника ({1}). Второй раз он ничего не даёт, можно выбрать другой навык.</value></data>
+  <data name="Actor.Rule.PickTwice" xml:space="preserve"><value>«{0}»: есть и в списке «{1}», и в списке «{2}». Второй раз это ничего не даёт, можно выбрать что-то другое.</value></data>
   <data name="Actor.Rule.SlotOver" xml:space="preserve"><value>«{0}»: взято {1}, а к {3} уровню положено только {2}.</value></data>
   <data name="Actor.Rule.FeatLevel" xml:space="preserve"><value>«{0}»: эта черта {1} уровня, а ваш уровень — {2}.</value></data>
   <data name="Actor.Rule.FeatPrerequisite" xml:space="preserve"><value>«{0}»: нужен ранг «{1}» в навыке: {2}.</value></data>
@@ -734,6 +744,8 @@
   <data name="Actor.Assist.Dismiss" xml:space="preserve"><value>Скрыть</value></data>
   <data name="Actor.Features.Title" xml:space="preserve"><value>Умения</value></data>
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Потратить: {0}</value></data>
+  <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Потратить и вылечить {0}</value></data>
+  <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Потратить: {0}, лечение {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Вернуть использование: {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: не меньше {1}</value></data>

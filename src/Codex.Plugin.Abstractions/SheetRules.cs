@@ -1556,6 +1556,20 @@ public class InventoryRules
     /// as typed modifiers (on a weapon, <c>attack</c> and <c>damage</c> reach that weapon alone), its <c>extraDice</c> add copies of the weapon's
     /// damage dice, and its <c>slots</c>, <c>group</c> and <c>appliesTo</c> are checked. None: the item carries no runes.</summary>
     public string? RuneType { get; set; }
+
+    /// <summary>Where the starting gear is printed as lettered options (<c>(a) Chain Mail, 8 Javelins, and 4 GP; or (b) 155 GP</c>): the guided creation offers each option as a kit to take
+    /// with one press. Only names that match an item of <see cref="Types"/> are added. Empty (the default): the text is only shown.</summary>
+    public List<InventoryKitSource> Kits { get; set; } = new();
+}
+
+/// <summary>An entry's text that prints starting gear (<see cref="InventoryRules.Kits"/>).</summary>
+public class InventoryKitSource
+{
+    /// <summary>Required: the sheet field that references the entry (<c>class</c>, <c>background</c>).</summary>
+    public string Field { get; set; } = string.Empty;
+
+    /// <summary>Required: the entry's property that holds the text (<c>startingEquipment</c>).</summary>
+    public string Property { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -2091,6 +2105,10 @@ public class ListRule
     /// <summary>The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives
     /// its features once, from the other list, not as a second copy; a repeatable entry (<see cref="RepeatableProperty"/>, <see cref="RepeatableWhen"/>) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was.</summary>
     public string? Within { get; set; }
+
+    /// <summary>The keys of other lists of the same entry type where holding an entry of this list a second time adds nothing (a cantrip a feat grants and one picked for the class): an entry
+    /// in both is a warning on the sheet, so the player can pick another. A repeatable entry is never warned about. Empty (the default): nothing is said.</summary>
+    public List<string> WarnIfAlsoIn { get; set; } = new();
 }
 
 /// <summary>A repeatable entry read from its text (<see cref="ListRule.RepeatableWhen"/>).</summary>

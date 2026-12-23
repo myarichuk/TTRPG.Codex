@@ -1,5 +1,6 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Runtime
 
 @* Saving throws, skills, passive scores and spell save DC / attack. The numbers come from the rule
    engine; this only records which skills the character is proficient in and has expertise in. *@
@@ -225,7 +226,15 @@
     {
         if (!OnRoll.HasDelegate) return;
         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Class="roll-btn" Icon="dices" Label="@L["Actor.Skills.Roll", label]" data-testid="@testId"
-                     OnClick="() => OnRoll.InvokeAsync(new RollRequest(label, bonus, kind, key, addNumber))" />
+                     OnClick="() => OnRoll.InvokeAsync(new RollRequest(label, bonus, kind, key, addNumber, AboutOf(kind, key)))" />
+    };
+
+    // The roll as a message, for the table's other readers. A skill of an open list (a Lore) has only the name it was given, so its label stays as written.
+    private EventMessage? AboutOf(RollKind kind, string? key) => kind switch
+    {
+        RollKind.Save when Attributes.FirstOrDefault(a => a.Key == key) is { } attribute => EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.AttributeKind, attribute.Key, attribute.Label)),
+        RollKind.SkillCheck when Rules.List.FirstOrDefault(s => s.Key == key) is { } skill => EventMessage.Of("Roll.Name.Check", new EventTerm(EventTerm.SkillKind, skill.Key, skill.Label)),
+        _ => null
     };
 
     private static string Signed(int value) => Bidi.Ltr(value >= 0 ? "+" + value : value.ToString());
