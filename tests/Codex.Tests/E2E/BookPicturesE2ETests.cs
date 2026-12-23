@@ -158,6 +158,8 @@ public class BookPicturesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(preview.Locator("[data-ghost]")).ToHaveCountAsync(0);
         await Assertions.Expect(preview.Locator("img[data-art]")).ToHaveCountAsync(2, new() { Timeout = 15_000 });
         await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved", new() { Timeout = 15_000 });
+        // How the run ended is what the line still says: putting the picture in the text, which may finish later, does not write over it.
+        await Assertions.Expect(dm.GetByTestId("book-chip-status")).ToContainTextAsync("Done: drew 1 of 1");
         // The chapter is still the generator's own: saved with the block, it shows no notice that the campaign moved on.
         await Assertions.Expect(dm.GetByTestId("book-draft-stale")).ToHaveCountAsync(0);
 

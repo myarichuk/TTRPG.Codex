@@ -83,6 +83,24 @@ public static class E2EHelpers
         await input.SetInputFilesAsync(file);
     }
 
+    /// <summary>Clicks something in the book's pages. Use this, not ClickAsync, there: when the pages move under a click (they follow the cursor),
+    /// Playwright tries again after a wait it runs inside the frame, and that frame runs no scripts, so from the second retry on the wait never ends.
+    /// Each try here is a new click, which starts without that wait.</summary>
+    public static async Task ClickInPagesAsync(ILocator target)
+    {
+        for (var tries = 10; ; tries--)
+        {
+            try
+            {
+                await target.ClickAsync(new() { Timeout = 3_000 });
+                return;
+            }
+            catch (TimeoutException) when (tries > 1)
+            {
+            }
+        }
+    }
+
     /// <summary>Creates a campaign through the New campaign dialog and returns its id (from the URL).</summary>
     public static async Task<string> CreateCampaignAsync(IPage dm, string name, string? systemId = null)
     {
