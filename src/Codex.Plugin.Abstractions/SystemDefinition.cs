@@ -812,7 +812,7 @@ public class SystemDefinition
 
     /// <summary>The steps that build a new player character, in order, for a system with no <see cref="SheetKinds"/> (each kind has its own).
     /// Each is a section with a <c>hint</c>, made of the sheet's own widgets, so the rules that limit a pick on the sheet limit it here; the
-    /// host adds the review at the end. Empty: no guided creation (Codex.Rules.CharacterCreation).</summary>
+    /// host adds the review at the end. Empty: the steps are worked out from the <c>sheetRules</c>, and a system without those has no guided creation (Codex.Rules.CharacterCreation).</summary>
     public List<LayoutSection> Creation { get; set; } = new();
 
     /// <summary>State the campaign owns rather than a sheet: clocks and tables (faction status, a party treasure). Null: none.

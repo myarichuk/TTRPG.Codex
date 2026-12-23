@@ -14,6 +14,7 @@ public static class WorldChatView
     {
         ["search_world"] = ("search", "WorldChat.Tool.Search"),
         ["get_page"] = ("file-text", "WorldChat.Tool.Page"),
+        ["read_party"] = ("users", "WorldChat.Tool.Party"),
         ["list_places"] = ("map-pin", "WorldChat.Tool.Places"),
         ["search_library"] = ("book-marked", "WorldChat.Tool.Library"),
         ["get_entry"] = ("scroll-text", "WorldChat.Tool.Entry"),

@@ -71,6 +71,11 @@ public sealed partial class WorldChat
                 "list_places",
                 "Lists every region and the places inside it as a tree, with the key a new place uses as its parent."),
             AIFunctionFactory.Create(
+                ([Description("A player character's name, to read that one in full; empty reads the whole party.")] string? character = null) =>
+                    Step("read_party", new { character }, string.IsNullOrWhiteSpace(character) ? null : character.Trim(), null, () => builder.PartyAsync(campaign, access, character)),
+                "read_party",
+                "Reads the player characters: who each one is, what they are best at, their history, the wiki pages that mention them and what their player asks the world to have. Read it before you build anything around them."),
+            AIFunctionFactory.Create(
                 ([Description("A name, or part of it; empty lists the type's entries.")] string query,
                     [Description("A content type to search (\"monster\", \"spell\", \"magic-item\", \"equipment\"); empty searches creatures.")] string? type) =>
                     Step("search_library", new { query, type }, query, null, () => builder.SearchLibraryAsync(campaign, access, query, type)),

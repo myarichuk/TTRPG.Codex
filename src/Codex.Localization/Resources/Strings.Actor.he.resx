@@ -956,6 +956,12 @@
   <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(הושלם)</value></data>
   <data name="Actor.Guide.Review" xml:space="preserve"><value>סיכום</value></data>
   <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>מה עוד חסר בכל שלב. אפשר לסיים עכשיו ולהשלים את הבחירות הפתוחות בדף הדמות בהמשך.</value></data>
+  <data name="Actor.Guide.Story" xml:space="preserve"><value>סיפור</value></data>
+  <data name="Actor.Guide.AttributesHint" xml:space="preserve"><value>קבעו את הערכים שאומרים במה הדמות שלכם טובה.</value></data>
+  <data name="Actor.Guide.SkillsHint" xml:space="preserve"><value>בחרו באילו מיומנויות הדמות שלכם מאומנת.</value></data>
+  <data name="Actor.Guide.PicksHint" xml:space="preserve"><value>מה שהבחירות הקודמות מאפשרות לבחור בדרגה הזאת. יש דמויות שאין להן מה לבחור כאן.</value></data>
+  <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>הוסיפו את הציוד ההתחלתי של הדמות, וסמנו מה היא לובשת ומחזיקה.</value></data>
+  <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>שאר הפרטים, ומי הדמות שלכם.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>לא נשאר מה לבחור</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>השלמה</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>שינוי</value></data>

@@ -1455,4 +1455,22 @@
   <data name="Campaign.Settings.CharacterNote" xml:space="preserve"><value>הערה לדמויות חדשות</value></data>
   <data name="Campaign.Settings.CharacterNoteHint" xml:space="preserve"><value>השחקנים קוראים אותה בתחילת יצירת הדמות שלב אחר שלב: האווירה, מה מתאים, מה עוד חסר לחבורה. כדי להמליץ על מקצוע, לחש או פריט, או להוציא אותם מחוץ לתחום, פתחו אותם בספרייה.</value></data>
   <data name="Campaign.Settings.CharacterNoteLibrary" xml:space="preserve"><value>פתיחת הספרייה</value></data>
+  <data name="Campaign.Party.Views" xml:space="preserve"><value>תצוגות של הדמויות</value></data>
+  <data name="Campaign.Party.Everyone" xml:space="preserve"><value>כולם</value></data>
+  <data name="Campaign.Party.Title" xml:space="preserve"><value>הקבוצה</value></data>
+  <data name="Campaign.Party.Subtitle" xml:space="preserve"><value>מי הן דמויות השחקנים, ומה כבר יש בשבילן בעולם שלך. רק מי שמנחה רואה את הדף הזה.</value></data>
+  <data name="Campaign.Party.PlayedBy" xml:space="preserve"><value>בגילום {0}</value></data>
+  <data name="Campaign.Party.Attributes" xml:space="preserve"><value>התכונות הבולטות</value></data>
+  <data name="Campaign.Party.Skills" xml:space="preserve"><value>המיומנויות הבולטות</value></data>
+  <data name="Campaign.Party.InWorld" xml:space="preserve"><value>בעולם שלך</value></data>
+  <data name="Campaign.Party.NoPages" xml:space="preserve"><value>אף דף בוויקי לא מזכיר עדיין את {0}.</value></data>
+  <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{רעיון אחד מחכה לתשובה שלך} two{שני רעיונות מחכים לתשובה שלך} other{# רעיונות מחכים לתשובה שלך}}</value></data>
+  <data name="Campaign.Party.Write" xml:space="preserve"><value>לכתוב דף</value></data>
+  <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>לכתוב דף על {0}</value></data>
+  <data name="Campaign.Party.Build" xml:space="preserve"><value>לבנות סביב {0}</value></data>
+  <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>לבנות סביב הקבוצה</value></data>
+  <data name="Campaign.Party.AiNote" xml:space="preserve"><value>בנייה עם בינה מלאכותית שולחת את ההיסטוריות למודל שהגדרת, אבל לא הערות פרטיות של אף אחד. שום דבר לא נשמר עד שמחילים את ההצעה.</value></data>
+  <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>עדיין אין דמויות שחקנים</value></data>
+  <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>אחרי שהשחקנים ייצרו דמויות, אפשר יהיה לקרוא כאן את ההיסטוריות שלהן ולבנות סביבן את העולם.</value></data>
+  <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>אל הדמויות</value></data>
 </root>

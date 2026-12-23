@@ -290,7 +290,7 @@ The first line has no `to`, so it adds nothing to the sheet: it is only a value 
 
 ### Walk a new character through it {#creation}
 
-A new player character can be built one step at a time. List the steps in `creation`, beside `layout`. A step is a section, with a `hint` under its title:
+A new player character can be built one step at a time. A system with `sheetRules` gets the steps from its rules: one for the class and for each other field that holds one Library entry, then the attributes, the lists, the inventory and the character's story. To choose the steps yourself, or for a system built on sheet kinds alone, list them in `creation`, beside `layout`. Your list replaces the app's. A step is a section, with a `hint` under its title:
 
 ```yaml
     creation:
@@ -298,7 +298,7 @@ A new player character can be built one step at a time. List the steps in `creat
       - { section: Talents, icon: sparkles, hint: What sets you apart., widgets: [{ widget: list, key: talents }, { widget: features }] }
 ```
 
-The steps use the same widgets as the sheet, so the same rules limit each pick, and `features` still holds the choices that `adds` asks for. A system with `sheetRules`, such as D&D, has three more: `entry` shows a field's Library entries as cards, `entry-text` quotes the entry that was picked, and `choices` holds the choices of the entries in its `keys`. Give `entry` some `columns` to list those properties of the picked entry, and `attributes` a `method` to start new characters on it. The app says what each step still needs and adds the review at the end. A system without `creation` opens the sheet as before.
+The steps use the same widgets as the sheet, so the same rules limit each pick, and `features` still holds the choices that `adds` asks for. A system with `sheetRules`, such as D&D, has three more: `entry` shows a field's Library entries as cards, `entry-text` quotes the entry that was picked, and `choices` holds the choices of the entries in its `keys`. Give `entry` some `columns` to list those properties of the picked entry, and `attributes` a `method` to start new characters on it. The app says what each step still needs and adds the review at the end. A system with neither `sheetRules` nor `creation` opens the sheet right away.
 
 ## Add a moment {#moments}
 

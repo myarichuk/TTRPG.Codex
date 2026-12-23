@@ -956,6 +956,12 @@
   <data name="Actor.Guide.StepDone" xml:space="preserve"><value>(done)</value></data>
   <data name="Actor.Guide.Review" xml:space="preserve"><value>Review</value></data>
   <data name="Actor.Guide.ReviewHint" xml:space="preserve"><value>What each step still asks for. You can finish now and make the open choices on the sheet later.</value></data>
+  <data name="Actor.Guide.Story" xml:space="preserve"><value>Story</value></data>
+  <data name="Actor.Guide.AttributesHint" xml:space="preserve"><value>Set the values that say what your character is good at.</value></data>
+  <data name="Actor.Guide.SkillsHint" xml:space="preserve"><value>Choose the skills your character is trained in.</value></data>
+  <data name="Actor.Guide.PicksHint" xml:space="preserve"><value>What your earlier choices let you pick at this level. Some characters pick nothing here.</value></data>
+  <data name="Actor.Guide.InventoryHint" xml:space="preserve"><value>Add what your character starts with, and put on what they wear and wield.</value></data>
+  <data name="Actor.Guide.StoryHint" xml:space="preserve"><value>The rest of the details, and who your character is.</value></data>
   <data name="Actor.Guide.NothingLeft" xml:space="preserve"><value>Nothing left to choose</value></data>
   <data name="Actor.Guide.Complete" xml:space="preserve"><value>Complete</value></data>
   <data name="Actor.Guide.Change" xml:space="preserve"><value>Change</value></data>

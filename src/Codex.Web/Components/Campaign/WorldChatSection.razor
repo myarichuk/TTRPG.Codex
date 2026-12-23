@@ -327,7 +327,7 @@ else if (chat != null)
     /// "with AI" buttons; it opens a new chat.</summary>
     [Parameter] public string? Starter { get; set; }
 
-    private static readonly string[] StarterKeys = { "settlement", "faction", "quest", "people", "homebrew", "variant", "revise", "tags", "encounter" };
+    private static readonly string[] StarterKeys = { "party", "settlement", "faction", "quest", "people", "homebrew", "variant", "revise", "tags", "encounter" };
 
     private WorldChat? chat;
     private IReadOnlyList<WorldChatSummary> chats = Array.Empty<WorldChatSummary>();
@@ -418,6 +418,8 @@ else if (chat != null)
         // The address's own query counts (an encounter at another place is another start).
         // Leaving the starter's address forgets it, so coming back to the same link fills the box again.
         if (Starter == null) startedWith = null;
+        // The address moves on before the parameter does (to the chat's own, after its first message): the old starter must not start again over the chat on show.
+        else if (!new Uri(Nav.Uri).AbsolutePath.EndsWith("/build/" + Starter, StringComparison.OrdinalIgnoreCase)) return;
         var startKey = Starter == null ? null : Starter + new Uri(Nav.Uri).Query;
         if (chat == null || Starter == null || startKey == startedWith) return;
         startedWith = startKey;
@@ -428,6 +430,14 @@ else if (chat != null)
             var place = QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue("place", out var p) ? p.ToString() : null;
             var placeName = string.IsNullOrWhiteSpace(place) ? null : await Builder.PlaceNameAsync(Ctx.Access, place);
             SetDraft(placeName == null ? L["WorldChat.Starter.encounter.Text"] : L["WorldChat.Starter.encounter.TextAt", placeName]);
+            return;
+        }
+
+        // One character of the party, from their card in the party view.
+        if (Starter == "party" && QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue("pc", out var pc)
+            && Ctx.Actors.FirstOrDefault(a => a.Id == pc.ToString() && a.Kind == ActorKind.PlayerCharacter) is { } member)
+        {
+            SetDraft(L["WorldChat.Starter.party.TextFor", member.Name]);
             return;
         }
 

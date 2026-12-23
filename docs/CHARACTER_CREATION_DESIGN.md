@@ -33,6 +33,21 @@ creation:
 These read `sheetRules`, so they are for a system without `sheetKinds`, or for a kind that `sheetRules.kinds` names. Every other sheet widget works too; on any
 other sheet kind the `features` widget holds the choices. The app adds the review as the last step. Step names and hints are translated under `values` in `system.<locale>.yaml`.
 
+## Steps from the rules
+
+A system or kind that lists no `creation` gets its steps from `sheetRules`, when those apply to the sheet (`CharacterCreation.Derived`). As with `layout`, a written list replaces them whole.
+
+1. A step for each actor field that holds one entry, the class (`fieldRoles.class`) first: its cards and the choices the entry leaves. A field that waits for another one listed before it (the subclass, or a field whose `constraints` read the other's
+   entry) is in that one's step. The step has the field's label and `description`, and its entity type's icon.
+2. The attributes, on the `boosts` method where the rules have it.
+3. The skills, when the rules train some at the first level (`firstLevel`).
+4. The lists, with every choice no step above asks for.
+5. The inventory.
+6. The story: the fields that hold several entries or a line of text, and the history.
+
+Numbers and dropdowns are left out, as most are worked out or copied from an entry. The rules cannot say which property holds the starting equipment, so a system that wants it quoted writes its steps.
+Scripts are not read. A kind without `sheetRules` has nothing that says what is chosen at creation and what is a play-time number, so it needs written steps.
+
 ## What is still open
 
 `CharacterCreation.Gaps` (Codex.Rules) reads a step's widgets against the evaluated sheet: an empty `entry` field, choices not made, lists below their
@@ -126,4 +141,4 @@ a kind, a name and a few sentences. Every system gets it, and no AI is needed.
 
 ## Systems
 
-`srd5e` and `four-degrees` have steps. `bfrd` and `fitd-srd` are to follow, one pull request each.
+`srd5e`, `four-degrees` and `bfrd` list their steps. `fitd-srd` has sheet kinds alone, so it has no guide until its steps are written.

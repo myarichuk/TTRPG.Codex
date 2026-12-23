@@ -221,4 +221,8 @@
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>הרשימה ריקה כרגע.</value></data>
   <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>הרשומה {0} נמחקה, אך עדיין מופיעה ברשימות: {1}. יש להסיר אותה משם ידנית.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>יוסר מהרשימות של: {0}</value></data>
+  <data name="WorldChat.Starter.party.Label" xml:space="preserve"><value>סביב דמויות השחקנים</value></data>
+  <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>קרא את ההיסטוריות של הקבוצה והצע תוספות לעולם שמתחשבות בדמויות: אנשים, מקומות, פלגים וסודות שצומחים ממה שההיסטוריות משאירות פתוח. תן לכל דמות משהו משלה, וחפש חוט שקושר בין שתיים מהן.</value></data>
+  <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>קרא את ההיסטוריה של {0} והצע תוספות לעולם שצומחות ממנה: אנשים, מקומות, פלגים או סוד שההיסטוריה משאירה פתוחים. קשר אותן למה שכבר יש במערכה.</value></data>
+  <data name="WorldChat.Tool.Party" xml:space="preserve"><value>נקראו דמויות הקבוצה</value></data>
 </root>

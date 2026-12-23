@@ -80,7 +80,8 @@
     public static IReadOnlyList<(ActorDocument Actor, WorldIdea Idea)> WaitingIn(IEnumerable<ActorDocument> actors) =>
         actors.Where(a => !a.Retired).SelectMany(a => a.WorldIdeas.Where(i => i.Waiting).Select(i => (a, i))).ToList();
 
-    private static WikiPageKind PageKind(WorldIdeaKind kind) => kind switch
+    /// <summary>The kind of page an idea becomes.</summary>
+    public static WikiPageKind PageKind(WorldIdeaKind kind) => kind switch
     {
         WorldIdeaKind.Person => WikiPageKind.Person,
         WorldIdeaKind.Faction => WikiPageKind.Faction,

@@ -221,4 +221,8 @@
   <data name="WorldChat.Proposal.ConditionsWasNone" xml:space="preserve"><value>The list now is empty.</value></data>
   <data name="WorldChat.DeletedStillListed" xml:space="preserve"><value>{0} was deleted, but it is still listed by {1}. Take it off those lists yourself.</value></data>
   <data name="WorldChat.Proposal.TakenOff" xml:space="preserve"><value>It will be taken off the list of: {0}</value></data>
+  <data name="WorldChat.Starter.party.Label" xml:space="preserve"><value>Around the player characters</value></data>
+  <data name="WorldChat.Starter.party.Text" xml:space="preserve"><value>Read the party's histories and suggest additions to the world that take the characters into account: people, places, factions and secrets that grow out of what their histories leave open. Give each character something of their own, and look for a thread that ties two of them together.</value></data>
+  <data name="WorldChat.Starter.party.TextFor" xml:space="preserve"><value>Read the history of {0} and suggest additions to the world that grow out of it: people, places, factions or a secret that the history leaves open. Tie them to what the campaign already has.</value></data>
+  <data name="WorldChat.Tool.Party" xml:space="preserve"><value>Read the party</value></data>
 </root>

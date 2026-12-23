@@ -55,6 +55,45 @@ public sealed partial class WorldBuilderService
         return new WorldChatParty(members.Count, levels.Order().ToList());
     }
 
+    // Most characters of a history read_party gives when it reads the whole party; one character's is given as get_page gives a text.
+    private const int PartyHistory = 2500;
+
+    /// <summary>The party as the model reads it (docs/WORLD_BUILDER.md): each player's character with their best attributes and skills, history, the pages that mention them and
+    /// their player's waiting ideas. Not in it: the GM's notes on them, anyone's journal, and who plays them.</summary>
+    /// <param name="name">One character's name, or null for all of them.</param>
+    public async Task<string> PartyAsync(CampaignDocument campaign, CampaignAccess access, string? name = null)
+    {
+        DmOnly(access);
+        var system = (await SystemOfAsync(campaign))?.Canonical;
+        var actors = (await actorRepository.GetVisibleForCampaignAsync(access)).ToList();
+        IEntryResolver resolver = system == null ? NullEntryResolver.Instance : await CachedEntryResolver.LoadAsync(library, campaign, access, system);
+        var party = PartyCards.Build(system, resolver, actors, (await wiki.GetVisibleForCampaignAsync(access)).ToList(), CultureInfo.InvariantCulture, entry => entry.Name);
+        if (party.Count == 0) return "The campaign has no player characters yet.";
+        var asked = name?.Trim() ?? string.Empty;
+        var chosen = asked.Length == 0 ? party : party.Where(c => c.Actor.Name.Contains(asked, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (chosen.Count == 0) return $"No player character is called \"{asked}\". The party: {string.Join(", ", party.Select(c => c.Actor.Name))}.";
+
+        var names = Names(actors, (await regions.GetVisibleForCampaignAsync(access)).ToList());
+        var sb = new StringBuilder();
+        foreach (var card in chosen)
+        {
+            sb.AppendLine($"# {card.Actor.Name}");
+            if (card.Summary.Count > 0) sb.AppendLine(string.Join("; ", card.Summary.Select(s => $"{s.Key}: {s.Value}")));
+            if (card.Attributes.Count > 0) sb.AppendLine("Best attributes: " + string.Join(", ", card.Attributes.Select(t => $"{t.Label} {t.Value}")));
+            if (card.Skills.Count > 0) sb.AppendLine("Best skills: " + string.Join(", ", card.Skills.Select(t => $"{t.Label} {t.Value}")));
+            sb.AppendLine(card.Pages.Count == 0 ? "No wiki page mentions them yet."
+                : "Pages that mention them: " + string.Join(", ", card.Pages.Take(ContextCap).Select(p => $"{p.Title} (existing:{p.Slug})")));
+            foreach (var idea in card.Ideas) sb.AppendLine($"Their player asks the world to have (not approved yet): {idea.Name}, a {idea.Kind.ToString().ToLowerInvariant()}: {idea.Text}");
+            var history = Plain(card.Actor.Biography, names).Trim();
+            var room = chosen.Count == 1 ? MaxPageText : PartyHistory;
+            sb.AppendLine(history.Length == 0 ? "History: none written yet."
+                : "History:\n" + (history.Length > room ? history[..room] + $"\n[...] (cut{(chosen.Count == 1 ? "" : "; read_party with this character's name gives more")})" : history));
+            sb.AppendLine();
+        }
+
+        return sb.ToString().TrimEnd();
+    }
+
     // The one line the prompt carries about hazards: the type, its level field and the columns of the system's scaling table (names only).
     private static WorldChatHazards? HazardsOf(SystemDefinition? system) =>
         HazardTypeOf(system) is { } key && system!.Canonical.FindType(key) is { Hazard: { } hazard }

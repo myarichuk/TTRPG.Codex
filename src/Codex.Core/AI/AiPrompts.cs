@@ -696,7 +696,9 @@ public static class AiPrompts
         if (r.Party is { Count: > 0 } party)
         {
             sb.Append($"The party has {party.Count} {(party.Count == 1 ? "character" : "characters")}" +
-                      (party.Levels.Count > 0 ? $", of {(party.Levels.Count == 1 ? "level" : "levels")} {string.Join(", ", party.Levels)}" : string.Empty) + ". ");
+                      (party.Levels.Count > 0 ? $", of {(party.Levels.Count == 1 ? "level" : "levels")} {string.Join(", ", party.Levels)}" : string.Empty) + ". " +
+                      "read_party tells you who they are and what their histories leave open. Read it before you build for the party, and tie what you make to a history where it fits, naming the character. " +
+                      "A character belongs to their player: never decide what they did, felt or will do, never contradict their history, and tell the game master when an idea would add to it. ");
         }
 
         var language = LanguageName(r.Language);

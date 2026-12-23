@@ -1455,4 +1455,22 @@
   <data name="Campaign.Settings.CharacterNote" xml:space="preserve"><value>Заметка для новых персонажей</value></data>
   <data name="Campaign.Settings.CharacterNoteHint" xml:space="preserve"><value>Игроки читают её в начале пошагового создания персонажа: тон, что подходит, чего ещё не хватает партии. Чтобы порекомендовать или запретить класс, заклинание или предмет, откройте его в библиотеке.</value></data>
   <data name="Campaign.Settings.CharacterNoteLibrary" xml:space="preserve"><value>Открыть библиотеку</value></data>
+  <data name="Campaign.Party.Views" xml:space="preserve"><value>Виды списка персонажей</value></data>
+  <data name="Campaign.Party.Everyone" xml:space="preserve"><value>Все</value></data>
+  <data name="Campaign.Party.Title" xml:space="preserve"><value>Группа</value></data>
+  <data name="Campaign.Party.Subtitle" xml:space="preserve"><value>Кто такие персонажи игроков и что для них уже есть в вашем мире. Эту страницу видит только мастер.</value></data>
+  <data name="Campaign.Party.PlayedBy" xml:space="preserve"><value>Игрок: {0}</value></data>
+  <data name="Campaign.Party.Attributes" xml:space="preserve"><value>Лучшие характеристики</value></data>
+  <data name="Campaign.Party.Skills" xml:space="preserve"><value>Лучшие навыки</value></data>
+  <data name="Campaign.Party.InWorld" xml:space="preserve"><value>В вашем мире</value></data>
+  <data name="Campaign.Party.NoPages" xml:space="preserve"><value>Ни одна страница вики пока не упоминает персонажа {0}.</value></data>
+  <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{# идея ждёт вашего ответа} few{# идеи ждут вашего ответа} many{# идей ждут вашего ответа} other{# идеи ждут вашего ответа}}</value></data>
+  <data name="Campaign.Party.Write" xml:space="preserve"><value>Написать страницу</value></data>
+  <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>Написать страницу о персонаже {0}</value></data>
+  <data name="Campaign.Party.Build" xml:space="preserve"><value>Развить мир вокруг персонажа {0}</value></data>
+  <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>Развить мир вокруг группы</value></data>
+  <data name="Campaign.Party.AiNote" xml:space="preserve"><value>При работе с ИИ истории отправляются настроенной вами модели, а личные заметки — нет. Ничего не сохраняется, пока вы не примените предложение.</value></data>
+  <data name="Campaign.Party.Empty.Title" xml:space="preserve"><value>Персонажей игроков пока нет</value></data>
+  <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Когда игроки создадут персонажей, здесь можно будет прочитать их истории и строить мир вокруг них.</value></data>
+  <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>К списку персонажей</value></data>
 </root>

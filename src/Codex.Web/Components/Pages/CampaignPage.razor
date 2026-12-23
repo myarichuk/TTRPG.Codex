@@ -166,7 +166,15 @@ else
                         @switch (CurrentSection)
                         {
                             case "cast":
-                                <CastSection />
+                                @* cast/party: the GM's view of the player characters with their histories. Anyone else gets the cast. *@
+                                @if (Arg1 == "party" && access.IsDm)
+                                {
+                                    <PartySection />
+                                }
+                                else
+                                {
+                                    <CastSection />
+                                }
                                 break;
                             case "world":
                                 @* world/map/{mapId}: a map of a place, inside the Places page (MAPS_DESIGN.md 9.5). *@

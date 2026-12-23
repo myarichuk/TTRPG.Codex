@@ -83,6 +83,7 @@ would pay the write premium for an entry nothing reads.
 | `search_world(query)` | Pages, places and cast members matching, one line each with the key a proposal uses (`existing:slug`, `existing:place:<id>`, `existing:actor:<id>`) |
 | `get_page(page)` | One page in full, a place's description or a cast member's history, mentions kept as `[[actor:id\|Name]]` |
 | `list_places()` | Every region and its places as a tree, with keys |
+| `read_party(character?)` | The player characters: class and level, best attributes and skills, history, the pages that mention them and their players' waiting ideas. A long history is cut when the whole party is read; one character's comes in full. Never the GM's notes, a journal, or who plays whom |
 | `search_library(query, type)` | `type/id: Name` lines, packs and homebrew; a homebrew line carries its key (`existing:homebrew:<type>/<id>`) and tags |
 | `get_entry(entry)` | One Library entry in full: where it comes from, its tags, every field as JSON, its rules text |
 | `homebrew_fields(type)` | The fields a homebrew entry of a type fills |
@@ -164,8 +165,11 @@ the workbench (the side rail and the notes dock change its width at a given scre
 - **Under 760px**: one pane at a time, picked from tabs (*Chats*, *Conversation*, *Proposal* with a count).
 
 The conversation sets the AI's words like a book's page and the GM's at the end side. Before the first message it offers
-numbered starters (a settlement, a faction, a quest, people, homebrew, a variant, revising a page, tagging for sharing, an encounter). The Encounters page's
-*Build with AI* opens `/build/encounter`, with `?place=<id>` from an editor whose plan has a place ("Prepare an encounter at ..."). Under
+numbered starters (the player characters, a settlement, a faction, a quest, people, homebrew, a variant, revising a page, tagging for sharing, an encounter). The Encounters page's
+*Build with AI* opens `/build/encounter`, with `?place=<id>` from an editor whose plan has a place ("Prepare an encounter at ..."). The party view of the Cast section
+(`/campaigns/{id}/cast/party`, GM only: `PartySection`, `PartyMemberCard`, built by `PartyCards`, which `read_party` uses too) opens
+`/build/party`, or `/build/party?pc=<id>` for one character. A starter counts only while its own address is open: after the first message the
+address becomes the chat's. Under
 each reply the steps fold into one line (*7 steps · 0.4 s · 1 needed another try*); opened, each step is a line with what it
 did, how it came out and how long it took, and opens to its arguments and result, and from there to the raw JSON
 (`WorldChatSteps`, the dialog). While the model works the steps show live with the one running, its reasoning, what it is
