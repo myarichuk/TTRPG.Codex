@@ -272,6 +272,7 @@ public sealed class CheckService(CampaignRuntime runtime)
         CheckBonus? bonus = null;
         List<RollBonus> ticked = new();
         var extraDice = new List<string>();
+        var edges = new List<(string Source, RollEdge Edge)>();
         if (request.Bonus is { } typed)
         {
             bonus = new CheckBonus(typed, CheckBonusSource.Typed, Array.Empty<RollBonus>());
@@ -295,12 +296,17 @@ public sealed class CheckService(CampaignRuntime runtime)
                 var added = 0;
                 var tickedHere = new List<RollBonus>();
                 var diceHere = new List<string>();
+                var edgesHere = new List<(string Source, RollEdge Edge)>();
                 foreach (var optIn in chosen)
                 {
                     if (int.TryParse(optIn.Amount, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var amount))
                     {
                         added += amount;
                         tickedHere.Add(new RollBonus(optIn.Id, optIn.Source, optIn.Label, amount, true));
+                    }
+                    else if (RollEdges.Parse(optIn.Amount) is { } edge)
+                    {
+                        edgesHere.Add((optIn.Label, edge));
                     }
                     else
                     {
@@ -310,7 +316,10 @@ public sealed class CheckService(CampaignRuntime runtime)
                     }
                 }
 
-                diceHere.AddRange(engine.Bonuses(liveSheet!, site, runtime.LinkedFor(actor.Sheet)).Dice.Select(d => d.Dice));
+                var always = engine.Bonuses(liveSheet!, site, runtime.LinkedFor(actor.Sheet));
+                diceHere.AddRange(always.Dice.Select(d => d.Dice));
+                // The dice the GM picked stand as they are: they already say how the roll leans.
+                if (request.Dice == null) edges.AddRange(always.Edges.Select(e => (e.Source, e.Edge)).Concat(edgesHere));
                 ticked.AddRange(tickedHere);
                 extraDice.AddRange(diceHere);
                 bonus = bonus with { Value = bonus.Value + added, Parts = bonus.Parts.Concat(tickedHere).ToList() };
@@ -330,7 +339,7 @@ public sealed class CheckService(CampaignRuntime runtime)
             return new CheckResult(request.ActorId, spec, bonus, null, bonus.Value, request.Dc, outcome, null, CheckFailure.None);
         }
 
-        var expression = (request.Dice ?? system.Dice.Check) + bonus.Value.ToString("+#;-#;+0", CultureInfo.InvariantCulture) + string.Concat(extraDice);
+        var expression = (request.Dice ?? RollEdges.Apply(system.Dice.Check, RollEdges.Net(edges.Select(e => e.Edge)))) + bonus.Value.ToString("+#;-#;+0", CultureInfo.InvariantCulture) + string.Concat(extraDice);
         DiceRollResult rolled;
         try
         {
@@ -344,6 +353,7 @@ public sealed class CheckService(CampaignRuntime runtime)
         int? natural = rolled.CheckDieIndex is { } at && at >= 0 && at < rolled.Kept.Count ? rolled.Kept[at] : null;
         var graded = request.Dc is { } dc ? ActorChecks.Grade(system, runtime.Resolver, liveSheet ?? actor.Sheet, rolled.Total, natural, dc, spec.Kind == CheckKind.Save ? CheckGrading.Save : CheckGrading.Check) : null;
         var label = ticked.Count == 0 ? spec.Label : RollBonusLabel.Of(spec.Label, ticked, false);
+        if (edges.Count > 0) label = $"{label} ({RollEdges.Why(edges)})";
         var entry = new RollLogEntry
         {
             ActorId = request.ActorId,

@@ -43,6 +43,9 @@ public sealed record RollDice(string Source, string Dice);
 public sealed record RollSiteBonus(int Number, IReadOnlyList<RollBonus> Bonuses, IReadOnlyList<RollDice> Dice)
 {
     public static readonly RollSiteBonus None = new(0, Array.Empty<RollBonus>(), Array.Empty<RollDice>());
+
+    /// <summary>The always-on advantages and disadvantages (<see cref="RollEdges"/>), each with who gives it. The host changes the roll's die by what they come to.</summary>
+    public IReadOnlyList<RollEdgeSource> Edges { get; init; } = Array.Empty<RollEdgeSource>();
 }
 
 /// <summary>What one source added to an action's attack bonus or damage: <see cref="Roll"/> is <see cref="SheetAction.AttackRoll"/> or

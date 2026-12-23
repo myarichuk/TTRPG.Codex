@@ -208,6 +208,7 @@ public partial class ActorSheet
         if (LiveView() is { } live) evaluation = engine.Recompute(live, linkedSheets);
         // The tray's bonuses for the next roll follow the sheet: one whose feature went, or whose pool ran dry, is no longer ticked.
         bonusOffers = OptInsOfSheet();
+        rollEdges = EdgesOfSheet();
         rollBonuses.Keep(bonusOffers);
         sheetView = system is { SheetKinds.Count: > 0 } && resolver != null ? new SheetView(system, resolver, editSheet, linkedSheets) : null;
         fieldOptions = evaluation.AllowedOptions.ToDictionary(

@@ -258,6 +258,7 @@
   <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>'{0}' cannot be read: {1}</value></data>
   <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>'{0}' reads value, but this condition has no value.</value></data>
   <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>'{0}' is dice, but no roll of the sheet rules reads '{1}' as dice, so it would count for nothing.</value></data>
+  <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>'{0}' only works on an attack, a saving throw, a check or initiative, not on '{1}'.</value></data>
   <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>'{0}' is not one of this system's modifier types.</value></data>
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>A campaign has no calendar yet, so 'ends' cannot take '{0}'. Use rounds, or a moment such as a rest.</value></data>

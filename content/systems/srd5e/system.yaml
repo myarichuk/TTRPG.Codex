@@ -91,7 +91,8 @@ conditions:
 effects: [Bless, Bane, Guided]
 
 # What a condition or a spell effect adds to the sheet while it holds (SRD 5.2.1 rules text, CC BY 4.0).
-# Most conditions work through advantage, disadvantage, auto-fail or "can't act", which this data has no word for, so they stay text.
+# Advantage and disadvantage on the creature's own rolls are amounts too. What a condition does to rolls against the creature, a save that fails by itself
+# and "can't act" have no word here, so they stay text.
 conditionEffects:
   # SRD 5.2.1, Exhaustion: a D20 Test is reduced by 2 times your Exhaustion level, and your Speed by 5 feet times it. A level 6 dies
   # (vitals.exhaustion). The level, its maximum and its pool key come from vitals.exhaustion; this file writes only what drops it.
@@ -104,6 +105,34 @@ conditionEffects:
       - { target: check,      amount: "-2 * value" }
       - { target: initiative, amount: "-2 * value" }
       - { target: speed,      amount: "-5 * value" }
+  # SRD 5.2.1, the conditions that give advantage or disadvantage. Initiative is a Dexterity check, so what is on every check is on it as well.
+  Blinded:
+    modifiers: [{ target: attack, amount: disadvantage }]
+  # Only while the source of the fear is within line of sight: the player picks "one die" for a roll made out of its sight.
+  Frightened:
+    modifiers:
+      - { target: attack,     amount: disadvantage }
+      - { target: check,      amount: disadvantage }
+      - { target: initiative, amount: disadvantage }
+  Grappled:
+    modifiers: [{ target: attack, amount: disadvantage, optIn: { label: Target is not the grappler } }]
+  Incapacitated:
+    modifiers: [{ target: initiative, amount: disadvantage }]
+  Invisible:
+    modifiers:
+      - { target: attack,     amount: advantage }
+      - { target: initiative, amount: advantage }
+  Poisoned:
+    modifiers:
+      - { target: attack,     amount: disadvantage }
+      - { target: check,      amount: disadvantage }
+      - { target: initiative, amount: disadvantage }
+  Prone:
+    modifiers: [{ target: attack, amount: disadvantage }]
+  Restrained:
+    modifiers:
+      - { target: attack,   amount: disadvantage }
+      - { target: save.dex, amount: disadvantage }
   # SRD 5.2.1: Paralyzed, Petrified, Stunned and Unconscious each include Incapacitated, and Unconscious also includes Prone, which it leaves behind
   # when it ends (`stays`). The rest of those entries is not a number, so they carry only this.
   Paralyzed:

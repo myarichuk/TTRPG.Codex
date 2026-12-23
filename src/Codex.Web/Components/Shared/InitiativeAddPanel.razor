@@ -1,3 +1,4 @@
+@using Codex.Rules
 @using Codex.Runtime
 
 @* The DM's way into the order: pick someone not in it, then roll for them or type the total they rolled. The console adds
@@ -15,10 +16,14 @@
     </div>
     <div>
         <label for="initiative-mode" class="field-label">@L["Combat.Roll"]</label>
-        <select id="initiative-mode" class="field-select field-sm" @bind="mode">
-            <option value="normal">@L["Combat.Roll.Normal"]</option>
-            <option value="adv">@L["Combat.Roll.Advantage"]</option>
-            <option value="dis">@L["Combat.Roll.Disadvantage"]</option>
+        <select id="initiative-mode" class="field-select field-sm" @bind="mode" aria-describedby="@(Note.Length > 0 ? "initiative-edges" : null)">
+            <option value="@RollMode.Normal">@(Note.Length > 0 ? L["Actor.Sheet.RollBySheet"] : L["Combat.Roll.Normal"])</option>
+            <option value="@RollMode.Advantage">@L["Combat.Roll.Advantage"]</option>
+            <option value="@RollMode.Disadvantage">@L["Combat.Roll.Disadvantage"]</option>
+            @if (Note.Length > 0 || mode == RollMode.Plain)
+            {
+                <option value="@RollMode.Plain">@L["Actor.Sheet.RollPlain"]</option>
+            }
         </select>
     </div>
     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="roll-initiative-btn" OnClick="RollAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.RollInitiative", InitiativeDice + (string.IsNullOrEmpty(actorId) ? "" : BonusText(actorId))]</CodexButton>
@@ -30,6 +35,10 @@
                @onchange="e => totals[actorId] = int.TryParse(e.Value?.ToString(), out var value) ? value : null" />
     </div>
     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="set-initiative-btn" OnClick="SetAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.Set"]</CodexButton>
+    @if (Note.Length > 0)
+    {
+        <p class="field-hint w-100 mb-0" id="initiative-edges" data-testid="initiative-edges">@Note</p>
+    }
 </div>
 
 @code {
@@ -38,14 +47,17 @@
     [Parameter] public string InitiativeDice { get; set; } = "1d20";
     /// <summary>The bonus as the roll button shows it (" + 2"), or blank.</summary>
     [Parameter] public Func<string, string> BonusText { get; set; } = _ => "";
-    /// <summary>Rolls for someone: their id and the die to roll ("1d20", "adv" or "dis"), before the bonus.</summary>
-    [Parameter] public EventCallback<(string ActorId, string Expression)> OnRoll { get; set; }
+    /// <summary>What the actor's conditions do to the roll ("disadvantage: Poisoned"), or blank.</summary>
+    [Parameter] public Func<string, string> EdgeText { get; set; } = _ => "";
+    /// <summary>Rolls for someone: their id and how the GM chose to roll it.</summary>
+    [Parameter] public EventCallback<(string ActorId, RollMode Mode)> OnRoll { get; set; }
     /// <summary>Puts someone in at the total typed for them.</summary>
     [Parameter] public EventCallback<(string ActorId, int Total)> OnSet { get; set; }
     [Parameter] public EventCallback<Flash> OnMessage { get; set; }
 
     private string actorId = "";
-    private string mode = "normal";
+    private RollMode mode;
+    private string Note => string.IsNullOrEmpty(actorId) ? "" : EdgeText(actorId);
     // Blank until a total is typed: a Set with nothing typed says so rather than putting the creature in at 0 (U5).
     private readonly Dictionary<string, int?> totals = new();
 
@@ -56,7 +68,7 @@
         if (string.IsNullOrEmpty(actorId)) return;
         var rolling = actorId;
         actorId = "";
-        await OnRoll.InvokeAsync((rolling, mode == "normal" ? InitiativeDice : mode));
+        await OnRoll.InvokeAsync((rolling, mode));
     }
 
     private async Task SetAsync()

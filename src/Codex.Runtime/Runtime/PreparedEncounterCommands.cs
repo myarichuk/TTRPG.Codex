@@ -137,7 +137,8 @@ public sealed record StartPreparedEncounterCommand(
             try
             {
                 var bonus = TableInitiative.Bonus(system, engine, () => runtime.LiveSheetOf(doc), () => runtime.LinkedFor(doc.Sheet));
-                roll = new RollInitiativeCommand(id, TableInitiative.Expression(die, bonus), RollerUserId, TableInitiative.TieBreak(system, doc.Sheet));
+                var edge = RollEdges.Net(TableInitiative.Edges(system, engine, () => runtime.LiveSheetOf(doc), () => runtime.LinkedFor(doc.Sheet)).Select(e => e.Edge));
+                roll = new RollInitiativeCommand(id, RollEdges.Apply(TableInitiative.Expression(die, bonus), edge), RollerUserId, TableInitiative.TieBreak(system, doc.Sheet));
                 roll.Apply(runtime);
                 _rolls.Add(roll);
             }

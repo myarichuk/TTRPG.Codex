@@ -34,7 +34,8 @@ After this:
 ### Non-goals
 - Conditions applied automatically by a place, an encounter, a hazard or a script.
 - A campaign condition that changes a book condition, or a book condition that implies a campaign one.
-- Advantage, disadvantage, auto-fail or "cannot act". The engine has no word for these (`SHEET_CONDITIONS_DESIGN.md`, "Not in this design").
+- Auto-fail or "cannot act". The engine has no word for these (`SHEET_CONDITIONS_DESIGN.md`, "Not in this design"). Advantage and disadvantage
+  work since `ROLL_ADVANTAGE_DESIGN.md`: the words go in a modifier's amount.
 - Translating a campaign condition's name or description.
 - Ending on an in-world date. The app has no campaign calendar (section 4.6).
 - Campaign conditions in a content pack. A pack may hold `condition` entries, but those are book text; a homebrew export of a campaign

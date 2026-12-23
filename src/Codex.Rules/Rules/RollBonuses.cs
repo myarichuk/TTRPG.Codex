@@ -56,7 +56,7 @@ public static class RollBonusLabel
     }
 }
 
-/// <summary>A tick box a roll offers. <see cref="Amount"/> is text as the box shows it (<c>+1</c>, <c>+1d4</c>, or the formula when it cannot be
+/// <summary>A tick box a roll offers. <see cref="Amount"/> is text as the box shows it (<c>+1</c>, <c>+1d4</c>, <c>advantage</c>, or the formula when it cannot be
 /// worked out yet). <see cref="Spends"/> is what ticking it costs, and <see cref="CanPay"/> whether the pool holds that much (true when it
 /// costs nothing). <see cref="Ends"/> is the condition rolling with it ticked removes (the name), or null. <see cref="Target"/> is the roll
 /// target the modifier reaches (<c>check</c>, <c>attack.weapon</c>), so a page can say which rolls a tick box fits.</summary>
@@ -79,6 +79,11 @@ public static partial class OptInChecks
         if (amount != null && DiceAmount().IsMatch(amount) && RollTargets.PoolTargets(system).Contains(target))
         {
             yield return $"{where}: \"{amount}\" is dice, but \"{target}\" is read by a pool roll, where an amount is a number of dice.";
+        }
+
+        if (RollEdges.Parse(amount) != null && !RollEdges.Reaches(system, target))
+        {
+            yield return $"{where}: \"{amount}\" only works on a roll of the check die (attack, save, check, or the initiative bonus), not on \"{target}\".";
         }
 
         if (optIn == null) yield break;

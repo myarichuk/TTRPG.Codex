@@ -263,6 +263,13 @@
   <data name="Actor.Sheet.RollNormal" xml:space="preserve"><value>Обычный</value></data>
   <data name="Actor.Sheet.RollAdv" xml:space="preserve"><value>Преимущество</value></data>
   <data name="Actor.Sheet.RollDis" xml:space="preserve"><value>Помеха</value></data>
+  <data name="Actor.Sheet.RollBySheet" xml:space="preserve"><value>Как говорит лист</value></data>
+  <data name="Actor.Sheet.RollPlain" xml:space="preserve"><value>Один кубик, что бы ни говорил лист</value></data>
+  <data name="Actor.Edge.Advantage" xml:space="preserve"><value>преимущество</value></data>
+  <data name="Actor.Edge.Disadvantage" xml:space="preserve"><value>помеха</value></data>
+  <data name="Actor.Edge.Chosen" xml:space="preserve"><value>по выбору</value></data>
+  <data name="Actor.Edge.AdvantageOn" xml:space="preserve"><value>Преимущество {0}: {1}</value></data>
+  <data name="Actor.Edge.DisadvantageOn" xml:space="preserve"><value>Помеха {0}: {1}</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>Виден всему столу.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Это видите только вы: стол не запущен.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} к проверкам</value></data>
@@ -299,6 +306,7 @@
   <data name="Actor.Bonus.On.SaveOf" xml:space="preserve"><value>к спасброскам ({0})</value></data>
   <data name="Actor.Bonus.On.CheckOf" xml:space="preserve"><value>к проверкам ({0})</value></data>
   <data name="Actor.Bonus.On.CheckSkill" xml:space="preserve"><value>к проверкам: {0}</value></data>
+  <data name="Actor.Bonus.On.Initiative" xml:space="preserve"><value>к инициативе</value></data>
   <data name="Actor.Grants.OptIn" xml:space="preserve"><value>Игрок выбирает при броске</value></data>
   <data name="Actor.Grants.OptInOf" xml:space="preserve"><value>Выбор при броске для модификатора {0}</value></data>
   <data name="Actor.Grants.OptInLabel" xml:space="preserve"><value>Подпись флажка</value></data>

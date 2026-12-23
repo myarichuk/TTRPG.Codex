@@ -1,0 +1,46 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* How the next check rolls: as the sheet says, with an advantage or disadvantage of the roller's own, or one die whatever the sheet says
+   (docs/ROLL_ADVANTAGE_DESIGN.md). What the conditions and features that hold do to rolls is listed beside it, before anything is rolled. *@
+<label for="@Id" class="field-label mb-0">@L["Actor.Sheet.RollWith"]</label>
+<select id="@Id" class="field-select field-sm" value="@Value" @onchange="ChangeAsync" aria-describedby="@(Edges.Count > 0 ? Id + "-edges" : null)" data-testid="@Id">
+    <option value="@RollMode.Normal">@(Edges.Count > 0 ? L["Actor.Sheet.RollBySheet"] : L["Actor.Sheet.RollNormal"])</option>
+    <option value="@RollMode.Advantage">@L["Actor.Sheet.RollAdv"]</option>
+    <option value="@RollMode.Disadvantage">@L["Actor.Sheet.RollDis"]</option>
+    @if (Edges.Count > 0 || Value == RollMode.Plain)
+    {
+        <option value="@RollMode.Plain">@L["Actor.Sheet.RollPlain"]</option>
+    }
+</select>
+@if (Edges.Count > 0)
+{
+    <ul class="roll-edges list-unstyled mb-0" id="@(Id + "-edges")" data-testid="@(Id + "-edges")">
+        @foreach (var line in Edges.GroupBy(e => (e.Edge, e.Target)).OrderBy(g => g.Key.Edge))
+        {
+            <li>@L[line.Key.Edge == RollEdge.Advantage ? "Actor.Edge.AdvantageOn" : "Actor.Edge.DisadvantageOn", RollBonusTray.AppliesText(L, Definition, line.Key.Target, EntryName), string.Join(", ", line.Select(e => Shown.Source(e.Source)).Distinct())]</li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>The select's id (and test id), unique on the page.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "roll-mode";
+
+    [Parameter] public RollMode Value { get; set; }
+    [Parameter] public EventCallback<RollMode> ValueChanged { get; set; }
+
+    /// <summary>The advantages and disadvantages that hold on the sheet for the rolls this select is for (<see cref="SheetRuleEngine.AllEdges"/>).</summary>
+    [Parameter] public IReadOnlyList<RollEdgeSource> Edges { get; set; } = Array.Empty<RollEdgeSource>();
+
+    /// <summary>The system as the reader reads it.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    [Parameter] public RollBonusNames? Names { get; set; }
+
+    [Parameter] public Func<string, string?>? EntryName { get; set; }
+
+    private RollBonusNames Shown => Names ?? RollBonusNames.English;
+
+    private Task ChangeAsync(ChangeEventArgs e) => ValueChanged.InvokeAsync(Enum.TryParse<RollMode>(e.Value?.ToString(), out var mode) ? mode : RollMode.Normal);
+}

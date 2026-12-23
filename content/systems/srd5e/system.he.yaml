@@ -404,6 +404,7 @@ values:
   "Your class and background each say what you start with. Add it here, and put on what you wear and wield.": "המקצוע והרקע מפרטים עם מה מתחילים. מוסיפים את הציוד כאן, ומסמנים מה לובשים ומה מחזיקים."
   "Which languages your character speaks, what they believe in, and who they are.": "אילו שפות הדמות מדברת, במה היא מאמינה ומי היא."
   Guidance (the chosen skill): הדרכה (המיומנות שנבחרה)
+  Target is not the grappler: המטרה אינה מי שאוחז
   # A hazard's severity (the words of hazards.scaling), as the guide's warnings name it.
   Nuisance: מטרד
   Deadly: קטלנית

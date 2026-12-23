@@ -258,6 +258,7 @@
   <data name="Wizard.Condition.AmountUnreadable" xml:space="preserve"><value>«{0}» не удаётся прочитать: {1}</value></data>
   <data name="Wizard.Condition.AmountValueUnvalued" xml:space="preserve"><value>«{0}» использует value, но у этого состояния нет значения.</value></data>
   <data name="Wizard.Condition.AmountDiceUnread" xml:space="preserve"><value>«{0}» — это кубики, но ни один бросок правил листа не читает «{1}» как кубики, так что это ни на что не повлияет.</value></data>
+  <data name="Wizard.Condition.AmountEdgeUnread" xml:space="preserve"><value>«{0}» действует только на атаку, спасбросок, проверку или инициативу, а не на «{1}».</value></data>
   <data name="Wizard.Condition.TypeUnknown" xml:space="preserve"><value>«{0}» — не тип модификатора этой системы.</value></data>
   <data name="Wizard.Condition.EndsShape" xml:space="preserve"><value>«ends» записывается как {{ rounds, turn }} или {{ moment, times }}; «{0}» в это не входит.</value></data>
   <data name="Wizard.Condition.EndsDate" xml:space="preserve"><value>У кампании пока нет календаря, поэтому «ends» не принимает «{0}». Используйте раунды или момент, например отдых.</value></data>

@@ -29,6 +29,21 @@ public static class TableInitiative
         }
     }
 
+    /// <summary>The advantages and disadvantages the sheet's conditions and features give the initiative roll (<see cref="SheetRuleEngine.InitiativeEdges"/>). None where
+    /// <see cref="Bonus"/> would be zero for want of a sheet or rules.</summary>
+    public static IReadOnlyList<RollEdgeSource> Edges(SystemDefinition? system, SheetRuleEngine? engine, Func<Dictionary<string, object>> liveSheet, Func<ILinkedSheets?>? linked = null)
+    {
+        if (engine == null || system?.Dice.InitiativeBonus == null) return Array.Empty<RollEdgeSource>();
+        try
+        {
+            return engine.InitiativeEdges(liveSheet(), linked?.Invoke());
+        }
+        catch (Exception)
+        {
+            return Array.Empty<RollEdgeSource>();
+        }
+    }
+
     /// <summary>The tie-break score: the attribute <see cref="DiceConventions.InitiativeTieBreak"/> names, read off the stored sheet, else that attribute's
     /// default, else 0. Zero when the system names none.</summary>
     public static int TieBreak(SystemDefinition? system, IReadOnlyDictionary<string, object> sheet)

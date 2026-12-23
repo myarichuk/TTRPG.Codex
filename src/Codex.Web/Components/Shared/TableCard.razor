@@ -195,6 +195,14 @@
 
                 <FeatureSpenders Evaluation="Evaluation" Definition="Definition" Names="BonusNames" Value="key => State?.Pool(key)" ReadOnly="@(!CanAct)" Spend="SpendAsync" TestPrefix="table-card" />
 
+                @if (ShowsRollMode)
+                {
+                    <div class="card-roll-mode">
+                        <RollModeSelect Id="@($"roll-mode-{Actor.Id}")" @bind-Value="rollMode" Edges="attackEdges" Definition="Definition" Names="BonusNames"
+                                        EntryName="@(entryId => Evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? ContentRegistry.Name(found.Entry, L.Culture.Name) : null)" />
+                    </div>
+                }
+
                 @* A creature with a shield and no weapons or spells still gets the panel, for its raise-a-shield button. *@
                 @if (Evaluation is { } && (Evaluation.Actions.Count > 0 || (CanAct && TurnKey != null && Evaluation.ArmorClass is { Active: true, ShieldRaisable: true })))
                 {
@@ -576,8 +584,15 @@
     private readonly RollBonusTray tray = new();
 
     /// <summary>What a roll bonus is called in the viewer's language (a tick box's label, the feature that gives a bonus).</summary>
-    private RollBonusNames BonusNames => RollBonusNames.For(ContentRegistry, Definition, L.Culture.Name);
+    private RollBonusNames BonusNames => RollBonusNames.For(ContentRegistry, Definition, L.Culture.Name, L);
     private IReadOnlyList<RollOptIn> bonusOffers = Array.Empty<RollOptIn>();
+
+    // How the card's attacks roll, and what the creature's conditions and features do to them.
+    private RollMode rollMode;
+    private IReadOnlyList<RollEdgeSource> attackEdges = Array.Empty<RollEdgeSource>();
+
+    /// <summary>The card offers attacks to roll (the sheet's actions, or the ones printed on a stat block) in a system whose check is one die.</summary>
+    private bool ShowsRollMode => Full && CanAct && RollEdges.Fits(Definition) && (Evaluation is { Actions.Count: > 0 } || (Blueprint != null && MonsterCard.CanShow(Blueprint)));
 
     protected override void OnParametersSet()
     {
@@ -595,6 +610,19 @@
             }
         }
 
+        attackEdges = Array.Empty<RollEdgeSource>();
+        if (Engine != null && ShowsRollMode)
+        {
+            try
+            {
+                attackEdges = Engine.AllEdges(LiveSheet(), Linked).Where(e => e.Target == RollSiteTargets.Attack || e.Target.StartsWith(RollSiteTargets.Attack + ".", StringComparison.Ordinal)).ToList();
+            }
+            catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
+            {
+                // No note: the attack itself still rolls.
+            }
+        }
+
         tray.Keep(bonusOffers);
     }
 
@@ -609,7 +637,9 @@
     {
         var bonus = roll.CheckBonus ?? 0;
         var expression = roll.Expression ?? CheckDie + (bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString());
-        var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, null, roll.Action), expression, roll.Label, linked: Linked, names: BonusNames);
+        var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, null, roll.Action), expression, roll.Label,
+            // An attack printed on a stat block holds none of the numbers a condition gives (Exhaustion's), so they join it here; an action's bonus has them already.
+            addNumber: roll is { Kind: RollKind.WeaponAttack, Action: null }, linked: Linked, names: BonusNames, mode: roll.Expression == null ? rollMode : null);
         // What a ticked bonus spends is the table's to take; a refused spend rolls nothing.
         if (!await RollBonusTray.PayAsync(built.Applied, SpendAsync, BonusNames)) return;
         tray.Used(built.Applied);
