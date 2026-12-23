@@ -141,4 +141,4 @@ a kind, a name and a few sentences. Every system gets it, and no AI is needed.
 
 ## Systems
 
-`srd5e` and `four-degrees` list their steps. `bfrd` lists none yet and gets them from its rules. `fitd-srd` has sheet kinds alone, so it has no guide until its steps are written.
+`srd5e`, `four-degrees` and `bfrd` list their steps. `fitd-srd` has sheet kinds alone, so it has no guide until its steps are written.
