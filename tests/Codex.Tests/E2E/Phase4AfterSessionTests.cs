@@ -141,6 +141,7 @@ public class Phase4AfterSessionTests : IClassFixture<AppFixture>
         // itself has to arrive another way: "Pre-fill from events" replaces what is there.
         await dm.Locator("#recap").FillAsync("P4 scratch text");
         await dm.GetByRole(AriaRole.Button, new() { Name = "Pre-fill from events" }).ClickAsync();
+        await dm.GetByTestId("confirm-accept").ClickAsync(); // it asks before it replaces what is written
         await Assertions.Expect(dm.Locator("#recap")).Not.ToHaveValueAsync("P4 scratch text");
 
         // ---- Payload half: secrets never crossed the wire to players. ----
