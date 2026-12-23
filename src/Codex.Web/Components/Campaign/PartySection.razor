@@ -10,7 +10,8 @@
 @* The Cast section's second view, for the GM: every player's character with their history and highlights in one place, to build the world around them.
    It works without AI; with a text model set up, the world builder can start from the party or from one character.
    "Write a page" opens the wiki's editor beside the cards. *@
-<div class="page-header mb-3">
+@* While a page is written the section's own title is for screen readers only, so the editor and the cards get the height. *@
+<div class="@(writing == null ? "page-header mb-3" : "visually-hidden")">
     <div>
         <h2 class="mb-0">@L["Campaign.Party.Title"]</h2>
         <p class="page-subtitle">@L["Campaign.Party.Subtitle"]</p>

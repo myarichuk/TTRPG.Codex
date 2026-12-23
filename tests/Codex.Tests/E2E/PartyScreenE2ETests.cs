@@ -68,6 +68,12 @@ public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await Assertions.Expect(title).ToBeFocusedAsync();
         await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm ");
         await Assertions.Expect(gm.GetByTestId("party-card").First).ToContainTextAsync("Aria Stonehelm");
+        // Each side scrolls by itself: at the end of the cards the page being written has not moved.
+        await card.HoverAsync();
+        await gm.Mouse.WheelAsync(0, 4000);
+        await Assertions.Expect(gm.GetByTestId("party-card").Last.GetByTestId("party-world")).ToBeInViewportAsync();
+        await Assertions.Expect(title).ToBeInViewportAsync();
+        Assert.Equal(0, await gm.EvaluateAsync<double>("() => window.scrollY + document.querySelector('.party-page').scrollTop"));
         await title.FillAsync("The Garrison");
         await other.GetByTestId("party-mention").ClickAsync();
         await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm @Bram Quickfoot ");

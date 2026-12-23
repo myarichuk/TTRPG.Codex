@@ -2363,17 +2363,17 @@ html:has(.md-full) { overflow: hidden; }
 main .party-card h3, main .party-card li { unicode-bidi: isolate; }
 .party-gap svg { flex: none; margin-top: 0.2em; }
 @media (max-width: 900px) { .party-card-body { grid-template-columns: minmax(0, 1fr); } }
-/* A page written beside the cards: two columns where the section has the room, the cards scrolling on their own; else one at a time, picked from tabs. */
+/* A page written beside the cards: two columns where the section has the room; else one at a time, picked from tabs. */
 .page:has(.party-panes) { max-width: min(1880px, 100%); }
 .party-panes { display: grid; gap: var(--space-8); }
 .party-panes .party-card-body, .party-panel .party-card-body { grid-template-columns: minmax(0, 1fr); }
 .party-panes .row > [class*="col-lg-"] { flex: 0 0 auto; width: 100%; }
 .party-panes[data-pane="page"] > .party-cards, .party-panes[data-pane="cards"] > .party-page { display: none; }
 @container main (min-width: 52rem) {
-    .party-panes { grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr); align-items: start; }
+    /* As tall as the screen under the header, like the world builder: each side scrolls by itself, so reading down the cards never moves the page being written. */
+    .party-panes { grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); height: calc(100dvh - var(--header-h) - 3.25rem); min-height: 26rem; }
     .party-tabs { display: none; }
-    .party-panes[data-pane] > :is(.party-cards, .party-page) { display: block; min-width: 0; }
-    .party-cards { position: sticky; top: calc(var(--header-h) + var(--space-6)); max-height: calc(100dvh - var(--header-h) - 2 * var(--space-6)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .party-panes[data-pane] > :is(.party-cards, .party-page) { display: block; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 }
 .art-compact { max-width: 22rem; margin-bottom: 0; }
 
