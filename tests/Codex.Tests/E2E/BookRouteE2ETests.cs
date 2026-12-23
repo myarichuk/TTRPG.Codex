@@ -531,8 +531,16 @@ public class BookAiPanelE2ETests : IClassFixture<AppFixture>
         Assert.DoesNotContain("Vera", prompt);
         await Assertions.Expect(dm.GetByTestId("book-art-draw-totals")).ToContainTextAsync("Pictures drawn for this book so far: 1. Cost so far: 0.050 USD.");
 
+        // The picture can show a moment before the tick it was drawn from is taken off: a new tick waits for that, or it would be the old one.
+        async Task TickAgainAsync()
+        {
+            var again = vera.GetByRole(AriaRole.Checkbox, new() { Name = "Draw again Vera" });
+            await Assertions.Expect(again).Not.ToBeCheckedAsync();
+            await again.CheckAsync();
+        }
+
         // Draw again (28.3, item 3): the pre-flight says the picture in use is kept, and after the run the slot has two versions to choose from.
-        await vera.GetByRole(AriaRole.Checkbox, new() { Name = "Draw again Vera" }).CheckAsync();
+        await TickAgainAsync();
         await Assertions.Expect(dm.GetByTestId("book-art-draw-replaces")).ToContainTextAsync("kept as an earlier version: Vera");
         await dm.GetByTestId("book-art-draw-start").ClickAsync();
         // The progress line reads "Done" from the first run too: the versions button is what says the second picture is in.
@@ -568,13 +576,13 @@ public class BookAiPanelE2ETests : IClassFixture<AppFixture>
         // Two more draws make three versions; ticking a fourth says first, in the pre-flight, that it deletes a paid one.
         foreach (var count in new[] { 2, 3 })
         {
-            await vera.GetByRole(AriaRole.Checkbox, new() { Name = "Draw again Vera" }).CheckAsync();
+            await TickAgainAsync();
             await Assertions.Expect(dm.GetByTestId("book-art-draw-start")).ToContainTextAsync("Draw selected (1)");
             await dm.GetByTestId("book-art-draw-start").ClickAsync();
             await Assertions.Expect(vera.GetByRole(AriaRole.Button, new() { Name = $"Versions ({count})" })).ToBeVisibleAsync();
         }
 
-        await vera.GetByRole(AriaRole.Checkbox, new() { Name = "Draw again Vera" }).CheckAsync();
+        await TickAgainAsync();
         await Assertions.Expect(dm.GetByTestId("book-art-draw-drops")).ToContainTextAsync("deletes the oldest earlier one, which was paid for: Vera");
         await Assertions.Expect(dm.GetByTestId("book-art-draw-replaces")).ToHaveCountAsync(0);
         await vera.GetByRole(AriaRole.Checkbox, new() { Name = "Draw again Vera" }).UncheckAsync();
