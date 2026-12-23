@@ -84,8 +84,10 @@ public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
 
         // An action rolls what its text prints, and the table's log says what it was.
         await card.GetByRole(AriaRole.Button, new() { Name = "Rend: Attack +16" }).ClickAsync();
-        await Assertions.Expect(gm.GetByText("Rend: attack")).ToBeVisibleAsync();
+        // The result is under the button that asked for it, and in the log.
+        await Assertions.Expect(gm.GetByTestId("roll-beside").GetByText("Rend: attack")).ToBeVisibleAsync();
+        await Assertions.Expect(gm.GetByTestId("roll-log-entry").GetByText("Rend: attack")).ToBeVisibleAsync();
         await card.GetByRole(AriaRole.Button, new() { Name = "Tidal Lightning: 15d10 lightning" }).ClickAsync();
-        await Assertions.Expect(gm.GetByText("Tidal Lightning: lightning damage")).ToBeVisibleAsync();
+        await Assertions.Expect(gm.GetByTestId("roll-beside").GetByText("Tidal Lightning: lightning damage")).ToBeVisibleAsync();
     }
 }
