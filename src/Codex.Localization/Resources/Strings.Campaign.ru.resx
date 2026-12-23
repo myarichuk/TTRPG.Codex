@@ -1462,6 +1462,10 @@
   <data name="Campaign.Party.Ideas" xml:space="preserve"><value>{0, plural, one{# идея ждёт вашего ответа} few{# идеи ждут вашего ответа} many{# идей ждут вашего ответа} other{# идеи ждут вашего ответа}}</value></data>
   <data name="Campaign.Party.Write" xml:space="preserve"><value>Написать страницу</value></data>
   <data name="Campaign.Party.WriteLabel" xml:space="preserve"><value>Написать страницу о персонаже {0}</value></data>
+  <data name="Campaign.Party.Panes" xml:space="preserve"><value>Страница и группа</value></data>
+  <data name="Campaign.Party.Pane.Page" xml:space="preserve"><value>Страница</value></data>
+  <data name="Campaign.Party.Mention" xml:space="preserve"><value>Упомянуть</value></data>
+  <data name="Campaign.Party.MentionLabel" xml:space="preserve"><value>Упомянуть на странице: {0}</value></data>
   <data name="Campaign.Party.Build" xml:space="preserve"><value>Развить мир вокруг персонажа {0}</value></data>
   <data name="Campaign.Party.BuildAll" xml:space="preserve"><value>Развить мир вокруг группы</value></data>
   <data name="Campaign.Party.AiNote" xml:space="preserve"><value>При работе с ИИ истории отправляются настроенной вами модели, а личные заметки — нет. Ничего не сохраняется, пока вы не примените предложение.</value></data>

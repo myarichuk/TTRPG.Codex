@@ -39,13 +39,18 @@ public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
         {
             new TestSeedActor
             {
+                Id = "bram-" + run, CampaignId = campaignId, Name = "Bram Quickfoot", Kind = ActorKind.PlayerCharacter, Hp = 10, HpMax = 10
+            },
+            new TestSeedActor
+            {
                 Id = "aria-" + run, CampaignId = campaignId, Name = "Aria Stonehelm", Kind = ActorKind.PlayerCharacter, OwnerUserId = "pl-" + run, Hp = 10, HpMax = 10,
                 Biography = "Her brother vanished from the garrison.", Sheet = new Dictionary<string, object> { ["str"] = 17, ["dex"] = 12, ["level"] = 3 }
             }
         });
         await E2EHelpers.GoToSectionAsync(gm, campaignId, "cast");
         await gm.GetByTestId("cast-view-party").ClickAsync();
-        var card = gm.GetByTestId("party-card");
+        var card = gm.Locator($"[data-testid=party-card][data-actor-id='aria-{run}']");
+        var other = gm.Locator($"[data-testid=party-card][data-actor-id='bram-{run}']");
         await Assertions.Expect(card.GetByTestId("party-history")).ToContainTextAsync("vanished from the garrison");
         await Assertions.Expect(card.GetByTestId("party-attributes")).ToContainTextAsync("17 (+3)");
         await Assertions.Expect(card.GetByTestId("party-facts")).ToContainTextAsync("pl_" + run);
@@ -55,13 +60,33 @@ public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await Assertions.Expect(gm.GetByTestId("party-build-one")).ToHaveCountAsync(0);
         Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(gm));
 
-        // A page started from the card mentions the character already, and closes the gap.
+        // A page is written beside the cards, starting with the character's mention; a card's Mention puts another one in at the caret.
+        await gm.SetViewportSizeAsync(1280, 800);
         await card.GetByTestId("party-write").ClickAsync();
-        await gm.GetByTestId("wiki-title").FillAsync("The Garrison");
+        var title = gm.GetByTestId("wiki-title");
+        var text = gm.Locator("#wiki-body");
+        await Assertions.Expect(title).ToBeFocusedAsync();
+        await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm ");
+        await Assertions.Expect(gm.GetByTestId("party-card").First).ToContainTextAsync("Aria Stonehelm");
+        await title.FillAsync("The Garrison");
+        await other.GetByTestId("party-mention").ClickAsync();
+        await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm @Bram Quickfoot ");
+        Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(gm));
+
+        // On a phone one of the two shows at a time, and what was typed stays.
+        await gm.SetViewportSizeAsync(390, 844);
+        await Assertions.Expect(card).ToBeHiddenAsync();
+        await gm.GetByTestId("party-pane-cards").ClickAsync();
+        await Assertions.Expect(card).ToBeVisibleAsync();
+        await Assertions.Expect(title).ToBeHiddenAsync();
+        await gm.GetByTestId("party-pane-page").ClickAsync();
+        await Assertions.Expect(title).ToHaveValueAsync("The Garrison");
+
+        // Saving goes back to the cards, which have the page now, and to the button it started from.
         await gm.GetByTestId("wiki-save").ClickAsync();
-        await Assertions.Expect(gm.GetByTestId("wiki-page")).ToContainTextAsync("Aria Stonehelm");
-        await E2EHelpers.GotoInteractiveAsync(gm, party);
         await Assertions.Expect(card.GetByTestId("party-pages")).ToContainTextAsync("The Garrison");
+        await Assertions.Expect(other.GetByTestId("party-pages")).ToContainTextAsync("The Garrison");
+        await Assertions.Expect(card.GetByTestId("party-write")).ToBeFocusedAsync();
         await Assertions.Expect(card.GetByTestId("party-gap")).ToHaveCountAsync(0);
 
         await E2EHelpers.GotoInteractiveAsync(player, party);
