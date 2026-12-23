@@ -163,6 +163,15 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
                 }
             }
 
+            if (actor.WorldIdeas.Count > 0)
+            {
+                sb.AppendLine().AppendLine("People, factions and places of the character's life the player made up. The world has only the approved ones:");
+                foreach (var idea in actor.WorldIdeas)
+                {
+                    sb.AppendLine($"- {idea.Name} ({idea.Kind.ToString().ToLowerInvariant()}, {(idea.PageSlug != null ? "approved" : idea.TurnedDown ? "turned down" : "waiting for the game master")}): {TextFormatting.Summary(idea.Text, 200)}");
+                }
+            }
+
             if (s.Campaign.EntryWords.Count > 0)
             {
                 sb.AppendLine().AppendLine("Library entries the game master recommends for characters, or puts off limits:");

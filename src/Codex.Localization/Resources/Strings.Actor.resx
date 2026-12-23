@@ -124,6 +124,22 @@
   <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>Leave empty what you are not sure about: the GM can fill it in.</value></data>
   <data name="Actor.Own.Send" xml:space="preserve"><value>Ask the GM</value></data>
   <data name="Actor.Own.Failed" xml:space="preserve"><value>That could not be saved. Reload the page and try again.</value></data>
+  <data name="Actor.Ideas.Heading" xml:space="preserve"><value>Part of the world</value></data>
+  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>Someone your character owes, the group they left, the street they grew up on. The GM can put it in the world.</value></data>
+  <data name="Actor.Ideas.Add" xml:space="preserve"><value>Add a person, faction or place</value></data>
+  <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>Suggest from my history</value></data>
+  <data name="Actor.Ideas.Title" xml:space="preserve"><value>An idea for the world</value></data>
+  <data name="Actor.Ideas.Hint" xml:space="preserve"><value>A few sentences are enough. The GM can approve it, change it or turn it down, and it joins the wiki only once approved. Until then only you and the GM see it.</value></data>
+  <data name="Actor.Ideas.Text" xml:space="preserve"><value>Who or what is it, and what ties your character to it?</value></data>
+  <data name="Actor.Ideas.TextPlaceholder" xml:space="preserve"><value>Old Marrek taught me to pick locks. I left him behind when the watch came.</value></data>
+  <data name="Actor.Ideas.InWorld" xml:space="preserve"><value>In the world</value></data>
+  <data name="Actor.Ideas.OffList" xml:space="preserve"><value>Take {0} off this list</value></data>
+  <data name="Actor.Ideas.Found" xml:space="preserve"><value>{0, plural, one{# idea from your history. Ask the GM for it, or skip it.} other{# ideas from your history. Ask the GM for the ones you like, and skip the rest.}}</value></data>
+  <data name="Actor.Ideas.Suggested" xml:space="preserve"><value>Suggested ideas</value></data>
+  <data name="Actor.Ideas.OfferLabel" xml:space="preserve"><value>Ask the GM for {0}</value></data>
+  <data name="Actor.Ideas.Drop" xml:space="preserve"><value>Skip</value></data>
+  <data name="Actor.Ideas.DropLabel" xml:space="preserve"><value>Skip {0}</value></data>
+  <data name="Actor.Ideas.NothingFound" xml:space="preserve"><value>No new ideas this time. Write a little more history and try again.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>Armor Class</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>Hit Points</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>Speed</value></data>

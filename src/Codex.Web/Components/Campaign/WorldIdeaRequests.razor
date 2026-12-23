@@ -1,0 +1,223 @@
+@using Codex.Persistence
+@using Codex.Runtime
+@inject IActorRepository ActorRepo
+@inject IWikiRepository WikiRepo
+@inject AiFeatures Ai
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@* People, factions and places players made up from their characters' histories (docs/CHARACTER_CREATION_DESIGN.md, "The player's ideas for the world"). Approved, one
+   becomes a wiki page, which its player alone or the whole party may read; turned down, it stays on the character with the GM's answer. *@
+@if (Waiting.Count > 0)
+{
+    <section class="panel mb-3" aria-labelledby="ideas-heading" data-testid="idea-requests">
+        <div class="panel-title">
+            <h3 id="ideas-heading"><LucideIcon IconName="globe" Size="18" Class="title-icon" /> @L["Campaign.Ideas.Heading", Waiting.Count]</h3>
+        </div>
+        <ul class="list-unstyled mb-0">
+            @foreach (var (actor, idea) in Waiting)
+            {
+                var (from, asked) = (actor, idea);
+                <li class="list-row flex-wrap" @key="idea.Id" data-testid="idea-request">
+                    @if (approving?.Id == idea.Id)
+                    {
+                        @ApproveForm(from)
+                    }
+                    else
+                    {
+                        <div class="row-main">
+                            <div class="row-title"><bdi>@idea.Name</bdi> <span class="pill"><LucideIcon IconName="@WikiPageText.KindIcon(PageKind(idea.Kind))" Size="14" /> @WikiPageText.KindLabel(L, PageKind(idea.Kind))</span></div>
+                            <div class="row-sub">@L["Campaign.Ideas.From"] <a href="@Ctx.BasePath/actors/@actor.Id"><bdi>@actor.Name</bdi></a></div>
+                            <p class="mb-1" dir="auto" style="white-space: pre-line">@idea.Text</p>
+                            @if (PageNamed(idea.Name) is { } same)
+                            {
+                                @* The player may not know of the page: only the GM is told. *@
+                                <p class="small-muted mb-0" data-testid="idea-request-same"><LucideIcon IconName="alert-triangle" Size="14" /> @L["Campaign.Ideas.Same"] <a href="@Ctx.BasePath/wiki/@same.Slug"><bdi>@same.Title</bdi></a></p>
+                            }
+                        </div>
+                        @if (refusing == idea.Id)
+                        {
+                            <form class="w-100" @onsubmit="() => gate.RunAsync(() => RefuseAsync(from, asked))" @onsubmit:preventDefault="true">
+                                <label for="idea-answer" class="field-label">@L["Campaign.Own.Why", actor.Name]</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input id="idea-answer" class="field-input flex-fill" style="width:auto;min-width:12rem" dir="auto" @bind="answer" maxlength="@HomebrewProposal.MaxAnswer" autocomplete="off" data-testid="idea-request-answer" />
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => refusing = null">@L["Common.Cancel"]</CodexButton>
+                                    <CodexButton Type="submit" Variant="CodexButtonVariant.Blood" Small="true" Busy="@gate.IsBusy" data-testid="idea-request-refuse-send">@L["Campaign.Own.TurnDown"]</CodexButton>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="row-actions">
+                                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" OnClick="() => Open(asked)" aria-label="@L["Campaign.Own.ApproveLabel", idea.Name]" data-testid="idea-request-approve">@L["Campaign.Ideas.Approve"]</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => AskWhy(asked)" aria-label="@L["Campaign.Own.TurnDownLabel", idea.Name]" data-testid="idea-request-refuse">@L["Campaign.Own.TurnDown"]</CodexButton>
+                            </div>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    private readonly SaveGate gate = new();
+    private IReadOnlyList<WikiPageDocument> pages = Array.Empty<WikiPageDocument>();
+    private bool aiReady;
+
+    // The idea being approved, as the GM changes it.
+    private WorldIdea? approving;
+    private bool party;
+    private string? refusing;
+    private string? answer;
+    private string? focus;
+
+    private IReadOnlyList<(ActorDocument Actor, WorldIdea Idea)> Waiting => WaitingIn(Ctx.Actors);
+
+    /// <summary>What waits for the GM's answer, on the characters in play.</summary>
+    public static IReadOnlyList<(ActorDocument Actor, WorldIdea Idea)> WaitingIn(IEnumerable<ActorDocument> actors) =>
+        actors.Where(a => !a.Retired).SelectMany(a => a.WorldIdeas.Where(i => i.Waiting).Select(i => (a, i))).ToList();
+
+    private static WikiPageKind PageKind(WorldIdeaKind kind) => kind switch
+    {
+        WorldIdeaKind.Person => WikiPageKind.Person,
+        WorldIdeaKind.Faction => WikiPageKind.Faction,
+        _ => WikiPageKind.Place
+    };
+
+    private WikiPageDocument? PageNamed(string name) => string.IsNullOrWhiteSpace(name) ? null : WikiLinks.TargetOfTitle(name.Trim(), pages);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Ctx.IsDm) return;
+        aiReady = await Ai.IsConfiguredAsync(Ctx.UserId);
+        await LoadPagesAsync();
+    }
+
+    private async Task LoadPagesAsync() => pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList();
+
+    private RenderFragment ApproveForm(ActorDocument actor) => __builder =>
+    {
+        <form class="w-100" @onsubmit="() => gate.RunAsync(() => ApproveAsync(actor, false))" @onsubmit:preventDefault="true" aria-label="@L["Campaign.Own.ApproveLabel", approving!.Name]" data-testid="idea-form">
+            <div class="field-grid mb-3">
+                <div>
+                    <label for="idea-form-name" class="field-label">@L["Wizard.Name"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
+                    <input id="idea-form-name" class="field-input" dir="auto" @bind="approving.Name" @bind:event="oninput" required maxlength="@WorldIdea.MaxName" autocomplete="off" aria-describedby="idea-form-same" data-testid="idea-form-name" />
+                </div>
+                <div>
+                    <label for="idea-form-kind" class="field-label">@L["Campaign.Wiki.Field.Kind"]</label>
+                    <select id="idea-form-kind" class="field-select" @bind="approving.Kind" data-testid="idea-form-kind">
+                        @foreach (var kind in Enum.GetValues<WorldIdeaKind>())
+                        {
+                            <option value="@kind">@WikiPageText.KindLabel(L, PageKind(kind))</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <p id="idea-form-same" class="@(PageNamed(approving.Name) == null ? "visually-hidden" : "text-danger")" role="status" data-testid="idea-form-same">@(PageNamed(approving.Name) == null ? null : L["Campaign.Ideas.SameName"])</p>
+            <label for="idea-form-text" class="field-label">@L["Campaign.Wiki.Field.Text"]</label>
+            <textarea id="idea-form-text" class="field-input mb-3" rows="5" dir="auto" @bind="approving.Text" data-testid="idea-form-text"></textarea>
+            <fieldset class="mb-3">
+                <legend class="field-label">@L["Campaign.Wiki.Field.WhoCanRead"]</legend>
+                <div class="field-check mb-2">
+                    <input id="idea-form-player" type="radio" class="field-box" name="idea-form-readers" checked="@(!party)" @onchange="() => party = false" data-testid="idea-form-player" />
+                    <label for="idea-form-player">@L["Campaign.Ideas.OnlyPlayer", actor.Name]</label>
+                </div>
+                <div class="field-check mb-2">
+                    <input id="idea-form-party" type="radio" class="field-box" name="idea-form-readers" checked="@party" @onchange="() => party = true" data-testid="idea-form-party" />
+                    <label for="idea-form-party">@L["Campaign.Wiki.Vis.Party"]</label>
+                </div>
+            </fieldset>
+            <div class="d-flex flex-wrap gap-2">
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" Busy="@gate.IsBusy" data-testid="idea-form-save">@L["Campaign.Ideas.Save"]</CodexButton>
+                @if (aiReady)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-arcane" Small="true" Icon="sparkles" Disabled="@gate.IsBusy" OnClick="() => gate.RunAsync(() => ApproveAsync(actor, true))" data-testid="idea-form-build">@L["Campaign.Ideas.SaveAndBuild"]</CodexButton>
+                }
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => approving = null">@L["Common.Cancel"]</CodexButton>
+            </div>
+        </form>
+    };
+
+    private void Open(WorldIdea idea)
+    {
+        approving = new WorldIdea { Id = idea.Id, Kind = idea.Kind, Name = idea.Name, Text = idea.Text };
+        (party, refusing, focus) = (false, null, "idea-form-name");
+    }
+
+    /// <summary>Stores the idea as a wiki page, and leaves the character a link to it.</summary>
+    /// <param name="build">Go on to the world builder with the page.</param>
+    private async Task ApproveAsync(ActorDocument actor, bool build)
+    {
+        if (approving is not { } idea || string.IsNullOrWhiteSpace(idea.Name)) return;
+        // The page may be older than the request: the player may have changed it or taken it back, and someone may have written a page by this name.
+        if ((await ActorRepo.GetVisibleAsync(actor.Id, Ctx.Access))?.WorldIdeas.Any(i => i.Id == idea.Id && i.Waiting) != true)
+        {
+            approving = null;
+            Ctx.Notify(Flash.Error(L["Campaign.Own.Gone", idea.Name]));
+            await Ctx.ReloadAsync();
+            return;
+        }
+
+        await LoadPagesAsync();
+        if (PageNamed(idea.Name) != null)
+        {
+            focus = "idea-form-name";
+            return;
+        }
+
+        var page = new WikiPageDocument
+        {
+            Title = idea.Name.Trim(),
+            Body = idea.Text.Trim(),
+            Kind = PageKind(idea.Kind),
+            Visibility = party ? WikiVisibility.Party : WikiVisibility.DmOnly,
+            KnownTo = party ? new() : new() { actor.Id },
+            AuthorUserId = Ctx.UserId
+        };
+        if (await WikiRepo.TrySaveAsync(page, Ctx.Access) != SaveOutcome.Saved)
+        {
+            Ctx.Notify(Flash.Error(L["Campaign.Wiki.OnlyDm"]));
+            return;
+        }
+
+        await ActorRepo.TryChangeWorldIdeasAsync(actor, list =>
+        {
+            if (list.FirstOrDefault(i => i.Id == idea.Id) is { } stored) (stored.Kind, stored.Name, stored.PageSlug) = (idea.Kind, page.Title, page.Slug);
+        }, Ctx.Access);
+        approving = null;
+        if (build)
+        {
+            Nav.NavigateTo($"{Ctx.BasePath}/build/revise?page={Uri.EscapeDataString(page.Slug)}");
+            return;
+        }
+
+        Ctx.Notify(Flash.Success(party ? L["Campaign.Ideas.SavedParty", page.Title] : L["Campaign.Ideas.SavedPlayer", page.Title, actor.Name]));
+        await LoadPagesAsync();
+        await Ctx.ReloadAsync();
+    }
+
+    private void AskWhy(WorldIdea idea) => (refusing, answer, approving, focus) = (idea.Id, null, null, "idea-answer");
+
+    private async Task RefuseAsync(ActorDocument actor, WorldIdea idea)
+    {
+        var found = false;
+        var saved = await ActorRepo.TryChangeWorldIdeasAsync(actor, list =>
+        {
+            if (list.FirstOrDefault(i => i.Id == idea.Id && i.Waiting) is not { } stored) return;
+            (stored.TurnedDown, stored.Answer, found) = (true, string.IsNullOrWhiteSpace(answer) ? null : answer.Trim(), true);
+        }, Ctx.Access);
+        refusing = null;
+        Ctx.Notify(saved && found ? Flash.Success(L["Campaign.Own.TurnedDown", idea.Name]) : Flash.Error(L["Campaign.Own.Gone", idea.Name]));
+        await Ctx.ReloadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is not { } target) return;
+        focus = null;
+        await JS.InvokeVoidAsync("codex.focus", target);
+    }
+}

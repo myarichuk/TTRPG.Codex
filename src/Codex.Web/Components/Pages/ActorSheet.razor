@@ -411,6 +411,7 @@ else
                     </div>
                 }
             </section>
+            @Ideas
             @if (!Vault)
             {
                 <LoreAbout Access="access" OwnedActorIds="OwnedActorIds" BasePath="@($"/campaigns/{CampaignId}")" TestId="actor-lore"
@@ -700,6 +701,15 @@ else
             : string.Join(L["Actor.Sheet.Or"], word.Split('|').Select(Name));
     }
 
+    // Under the history, in the guide and on the sheet: who and what of it the player offers the GM for the world.
+    private RenderFragment Ideas => __builder =>
+    {
+        @if (!Vault && actor!.Kind == ActorKind.PlayerCharacter && (access!.IsDm || actor.OwnerUserId == currentUserId))
+        {
+            <WorldIdeas Actor="actor" Access="access" Campaign="campaign!" Definition="system" UserId="@(currentUserId ?? "")" CanEdit="CanEdit" Character="AssistCharacter" Mentions="noteMentions" />
+        }
+    };
+
     private RenderFragment HistoryEditor => __builder =>
     {
             <label for="actor-bio" class="visually-hidden">@L["Actor.Sheet.History"]</label>
@@ -864,6 +874,7 @@ else
                     <h3 class="field-label">@L["Actor.Sheet.History"]</h3>
                     @HistoryEditor
                 </section>
+                @Ideas
                 break;
             case "entry-text":
                     @foreach (var (entryName, label, text) in EntryTexts(widget))
@@ -973,7 +984,7 @@ else
                                 <Own>
                                     @if (!Vault && actor!.Kind == ActorKind.PlayerCharacter)
                                     {
-                                        <HomebrewProposals Actor="actor" Access="access!" Types="inventoryRules.Types" FindType="type => system?.FindType(type)" CanEdit="CanEdit" ReviewHref="@($"/campaigns/{CampaignId}/items")" />
+                                        <HomebrewProposals Actor="actor" Access="access!" Types="inventoryRules.Types" FindType="type => system?.FindType(type)" CanEdit="CanEdit" ReviewHref="@($"/campaigns/{CampaignId}/requests")" />
                                     }
                                 </Own>
                             </InventoryPanel>
@@ -1610,7 +1621,7 @@ else
 
     /// <summary>The character as the sheet now has it, for drawing its portrait.</summary>
     private ActorDocument PortraitDraft() =>
-        ForAi(ApplyEdits(new ActorDocument { Id = actor!.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Proposals = actor.Proposals, Name = actor.Name, Biography = actor.Biography, PublicDescription = actor.PublicDescription }));
+        ForAi(ApplyEdits(new ActorDocument { Id = actor!.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Proposals = actor.Proposals, WorldIdeas = actor.WorldIdeas, Name = actor.Name, Biography = actor.Biography, PublicDescription = actor.PublicDescription }));
 
     /// <summary>The model reads names, not stored mention ids.</summary>
     private ActorDocument ForAi(ActorDocument snapshot)
@@ -1697,7 +1708,7 @@ else
 
     /// <summary>The character as the AI reads it for a change: the sheet's edits so far, mentions as plain names.</summary>
     private ActorDocument AssistCharacter() =>
-        ForAi(ApplyEdits(new ActorDocument { Id = actor!.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Proposals = actor.Proposals, Name = actor.Name, Biography = actor.Biography, DmNotes = actor.DmNotes }));
+        ForAi(ApplyEdits(new ActorDocument { Id = actor!.Id, CampaignId = actor.CampaignId, Kind = actor.Kind, OwnerUserId = actor.OwnerUserId, Proposals = actor.Proposals, WorldIdeas = actor.WorldIdeas, Name = actor.Name, Biography = actor.Biography, DmNotes = actor.DmNotes }));
 
     /// <summary>Changes taken from the AI go on the sheet unsaved, as typed edits do; Save stores them.</summary>
     private void TakeAssist(Dictionary<string, object> sheet)

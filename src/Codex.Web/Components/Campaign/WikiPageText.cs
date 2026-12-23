@@ -15,6 +15,18 @@ public static class WikiPageText
     public static string PlacePath((RegionDocument Region, LocationDocument Place) on) =>
         string.Join(" › ", PlaceTree.Ancestors(on.Region.Locations, on.Place).Select(p => p.Name).Prepend(on.Region.Name));
 
+    /// <summary>Who may read a page, for the GM: the party, the GM alone, or the GM and the players of the characters it is known to. A character who is gone is left out.</summary>
+    public static string Audience(Localizer l, WikiPageDocument page, IEnumerable<ActorDocument> actors)
+    {
+        if (page.Visibility == WikiVisibility.Party) return l["Campaign.Wiki.Party"];
+        var names = KnownTo(page, actors);
+        return names.Length == 0 ? l["Campaign.Wiki.DmOnly"] : l["Campaign.Wiki.KnownTo", names];
+    }
+
+    /// <summary>The names of the characters whose players may read the page, though the party may not.</summary>
+    public static string KnownTo(WikiPageDocument page, IEnumerable<ActorDocument> actors) =>
+        string.Join(", ", actors.Where(a => page.KnownTo.Contains(a.Id)).Select(a => a.Name));
+
     public static string KindIcon(WikiPageKind kind) => kind switch
     {
         WikiPageKind.Person => "user",

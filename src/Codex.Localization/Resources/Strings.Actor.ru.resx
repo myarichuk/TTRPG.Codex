@@ -124,6 +124,22 @@
   <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>Если не уверены, оставьте пустым: мастер может заполнить сам.</value></data>
   <data name="Actor.Own.Send" xml:space="preserve"><value>Попросить мастера</value></data>
   <data name="Actor.Own.Failed" xml:space="preserve"><value>Не удалось сохранить. Обновите страницу и попробуйте снова.</value></data>
+  <data name="Actor.Ideas.Heading" xml:space="preserve"><value>Часть мира</value></data>
+  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>Тот, кому персонаж должен, покинутая им гильдия, улица, где прошло детство. Мастер может сделать это частью мира.</value></data>
+  <data name="Actor.Ideas.Add" xml:space="preserve"><value>Добавить человека, фракцию или место</value></data>
+  <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>Предложить по моей истории</value></data>
+  <data name="Actor.Ideas.Title" xml:space="preserve"><value>Идея для мира</value></data>
+  <data name="Actor.Ideas.Hint" xml:space="preserve"><value>Хватит пары предложений. Мастер может одобрить идею, изменить или отклонить. В вики она попадёт только после одобрения, а до того её видите лишь вы и мастер.</value></data>
+  <data name="Actor.Ideas.Text" xml:space="preserve"><value>Кто или что это и что связывает с ним вашего персонажа?</value></data>
+  <data name="Actor.Ideas.TextPlaceholder" xml:space="preserve"><value>Старый Маррек научил меня вскрывать замки. Он остался там, когда пришла стража.</value></data>
+  <data name="Actor.Ideas.InWorld" xml:space="preserve"><value>В мире</value></data>
+  <data name="Actor.Ideas.OffList" xml:space="preserve"><value>Убрать из списка: {0}</value></data>
+  <data name="Actor.Ideas.Found" xml:space="preserve"><value>{0, plural, one{# идея из вашей истории. Попросите её у мастера или пропустите.} few{# идеи из вашей истории. Попросите у мастера те, что нравятся, остальные пропустите.} many{# идей из вашей истории. Попросите у мастера те, что нравятся, остальные пропустите.} other{# идеи из вашей истории. Попросите у мастера те, что нравятся, остальные пропустите.}}</value></data>
+  <data name="Actor.Ideas.Suggested" xml:space="preserve"><value>Предложенные идеи</value></data>
+  <data name="Actor.Ideas.OfferLabel" xml:space="preserve"><value>Попросить мастера: {0}</value></data>
+  <data name="Actor.Ideas.Drop" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="Actor.Ideas.DropLabel" xml:space="preserve"><value>Пропустить: {0}</value></data>
+  <data name="Actor.Ideas.NothingFound" xml:space="preserve"><value>На этот раз новых идей нет. Добавьте немного истории и попробуйте снова.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>Класс брони</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>Очки здоровья</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>Скорость</value></data>

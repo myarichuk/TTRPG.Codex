@@ -155,6 +155,15 @@ public sealed record EquipmentOption(string Id, string Name);
 /// <param name="Character">Who they are, in a line or a paragraph.</param>
 public sealed record EquipRequest(string Character, string SystemName, IReadOnlyList<EquipmentOption> Items, bool OneArmorAndShield);
 
+/// <summary>People, factions and places a character's history could put in the world, for the player to offer the GM.</summary>
+/// <param name="Character">Who they are: name, sheet facts and history.</param>
+/// <param name="Known">What the player may read of the world, a line each. Nothing else of it may be in the request: the player reads the reply.</param>
+/// <param name="Made">What the player offered already, so it is not offered again.</param>
+public sealed record WorldIdeasRequest(string Character, string Campaign, IReadOnlyList<string> Known, IReadOnlyList<string> Made, string? Language = null);
+
+/// <summary>One idea of a <see cref="WorldIdeasRequest"/>'s reply. <see cref="Kind"/> is "person", "faction" or "place".</summary>
+public sealed record WorldIdeaDraft(string Kind, string Name, string Text);
+
 /// <summary>A choice the rules leave to the player and the sheet still has open: a list to fill (prepared spells, feats) or a
 /// field whose options depend on the rest of the sheet (a subclass of the chosen class).</summary>
 /// <param name="Max">How many entries it takes at most; 1 for a field.</param>
@@ -721,6 +730,23 @@ public static class AiPrompts
         var sb = new StringBuilder();
         sb.AppendLine("Character: " + r.Character.Trim());
         AppendItems(sb, r.Items);
+        return (system, sb.ToString());
+    }
+
+    /// <summary>Two or three things a character's history could add to the world. They are the player's to offer and the GM's to accept.</summary>
+    public static (string System, string User) WorldIdeas(WorldIdeasRequest r)
+    {
+        var system = "You help a player of a tabletop role-playing campaign tie their character to its world. Suggest two or three people, factions or places from this character's life " +
+                     "that the game master could use: someone they owe, a group they left, the street they grew up on. Reply with ONE JSON object and nothing else, shaped exactly like " +
+                     "{\"ideas\": [{\"kind\": \"person\" or \"faction\" or \"place\", \"name\": \"...\", \"text\": \"...\"}]}. " +
+                     "Take them from the history first: what it names and nobody wrote about yet. The text is two or three plain sentences: who or what it is, and what ties the character to it. " +
+                     "Leave the game master room: no secrets, plots, rules or numbers. Agree with what the player knows of the world, and suggest nothing that is there already. " +
+                     $"Write the names and texts in {LanguageName(r.Language)}; keep names already given as they are spelled, and the kinds as they are written here.";
+        var sb = new StringBuilder();
+        sb.AppendLine("Campaign: " + r.Campaign.Trim());
+        sb.AppendLine().AppendLine("Character:").AppendLine(r.Character.Trim());
+        AppendList(sb, "What the player knows of the world", r.Known);
+        AppendList(sb, "Already offered by the player", r.Made);
         return (system, sb.ToString());
     }
 

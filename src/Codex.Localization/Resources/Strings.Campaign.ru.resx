@@ -393,6 +393,8 @@
   <data name="Campaign.Wiki.BackToWiki" xml:space="preserve"><value>Назад к вики</value></data>
   <data name="Campaign.Wiki.Party" xml:space="preserve"><value>Группа</value></data>
   <data name="Campaign.Wiki.DmOnly" xml:space="preserve"><value>Только мастер</value></data>
+  <data name="Campaign.Wiki.KnownTo" xml:space="preserve"><value>Мастер и {0}</value></data>
+  <data name="Campaign.Wiki.KnownToYou" xml:space="preserve"><value>Только вы и мастер</value></data>
   <data name="Campaign.Wiki.SharePage" xml:space="preserve"><value>Поделиться с группой</value></data>
   <data name="Campaign.Wiki.Edit" xml:space="preserve"><value>Изменить</value></data>
   <data name="Campaign.Wiki.PageEmpty" xml:space="preserve"><value>Эта страница пуста.</value></data>
@@ -1133,6 +1135,20 @@
   <data name="Campaign.Own.TurnedDown" xml:space="preserve"><value>Отклонено: {0}.</value></data>
   <data name="Campaign.Own.Gone" xml:space="preserve"><value>{0} больше не ждёт ответа: игрок изменил просьбу или отозвал её.</value></data>
   <data name="Campaign.Own.NotCarried" xml:space="preserve"><value>{0} теперь в Библиотеке, но предметы этого типа нельзя носить с собой, поэтому просьба ещё ждёт ответа.</value></data>
+  <data name="Campaign.Requests.Subtitle" xml:space="preserve"><value>Что игроки придумали для своих персонажей и мира и что ждёт вашего ответа.</value></data>
+  <data name="Campaign.Requests.Waiting" xml:space="preserve"><value>{0, plural, one{# просьба ждёт ответа} few{# просьбы ждут ответа} many{# просьб ждут ответа} other{# просьбы ждут ответа}}</value></data>
+  <data name="Campaign.Requests.Empty.Title" xml:space="preserve"><value>Ничего не ждёт ответа</value></data>
+  <data name="Campaign.Requests.Empty.Body" xml:space="preserve"><value>Игроки могут попросить свой предмет в инвентаре персонажа, а человека, фракцию или место — под его историей.</value></data>
+  <data name="Campaign.Ideas.Heading" xml:space="preserve"><value>{0, plural, one{# идея для мира} few{# идеи для мира} many{# идей для мира} other{# идеи для мира}}</value></data>
+  <data name="Campaign.Ideas.From" xml:space="preserve"><value>Из истории персонажа</value></data>
+  <data name="Campaign.Ideas.Same" xml:space="preserve"><value>В вики уже есть страница с таким названием, и игрок может о ней не знать:</value></data>
+  <data name="Campaign.Ideas.SameName" xml:space="preserve"><value>В вики уже есть страница с таким названием. Выберите другое.</value></data>
+  <data name="Campaign.Ideas.Approve" xml:space="preserve"><value>Одобрить…</value></data>
+  <data name="Campaign.Ideas.OnlyPlayer" xml:space="preserve"><value>Только игрок персонажа {0}</value></data>
+  <data name="Campaign.Ideas.Save" xml:space="preserve"><value>Добавить в вики</value></data>
+  <data name="Campaign.Ideas.SaveAndBuild" xml:space="preserve"><value>Добавить и развить в «Строителе мира»</value></data>
+  <data name="Campaign.Ideas.SavedPlayer" xml:space="preserve"><value>{0} теперь в вики. Страницу может читать игрок персонажа {1}.</value></data>
+  <data name="Campaign.Ideas.SavedParty" xml:space="preserve"><value>{0} теперь в вики. Страницу может читать вся группа.</value></data>
   <data name="Campaign.Book.Ai.Reason.storage" xml:space="preserve"><value>у владельца кампании не осталось места</value></data>
   <data name="Campaign.Book.Art.StorageFull" xml:space="preserve"><value>У владельца кампании не осталось места для этого изображения. Удалите часть изображений или файлов или попросите у администратора сервера больше места.</value></data>
   <data name="Campaign.Book.Draft.Fit" xml:space="preserve"><value>Разбить на страницы</value></data>

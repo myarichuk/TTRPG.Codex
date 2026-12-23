@@ -114,6 +114,10 @@ public interface IActorRepository
     /// latest, so what else is edited on it can still be saved. What a player writes never holds a GM's block. False when the caller may not, or too many wait already.</summary>
     Task<bool> TryChangeProposalsAsync(ActorDocument actor, Action<List<HomebrewProposal>> change, CampaignAccess access);
 
+    /// <summary>Changes a character's ideas for the world (<see cref="ActorDocument.WorldIdeas"/>), as <see cref="TryChangeProposalsAsync"/> does its items.
+    /// Only the GM may say what became of one: what a player adds or changes waits for them.</summary>
+    Task<bool> TryChangeWorldIdeasAsync(ActorDocument actor, Action<List<WorldIdea>> change, CampaignAccess access);
+
     /// <summary>
     /// The dashboard's "recent archives" list: a user's own actors across every campaign they're
     /// in, most-recent first. Scoped to <paramref name="ownerUserId"/> rather than every actor in

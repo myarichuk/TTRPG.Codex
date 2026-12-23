@@ -41,7 +41,7 @@ public sealed class MentionWritings
         _comments = comments.Where(c => isDm || c.Visibility == CommentVisibility.Public || c.AuthorId == userId).ToList();
         _journals = journals.Where(j => j.OwnerUserId == userId).ToList();
         _actors = actors.ToList();
-        _wikiPages = wikiPages.Where(p => isDm || p.Visibility == WikiVisibility.Party).ToList();
+        _wikiPages = wikiPages.Where(p => isDm || p.Visibility == WikiVisibility.Party || actors.Any(a => a.OwnerUserId == userId && p.KnownTo.Contains(a.Id))).ToList();
     }
 
     /// <summary>Whether anything here mentions anything, so a page can skip building a directory when nothing does.</summary>

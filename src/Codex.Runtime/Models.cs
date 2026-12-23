@@ -259,6 +259,9 @@ public class ActorDocument
     /// <summary>Items its player made up and asks the GM for (<see cref="HomebrewProposal"/>). Beside the sheet, not in it: no rule reads them. Another player is not given them.</summary>
     public List<HomebrewProposal> Proposals { get; set; } = new();
 
+    /// <summary>People, factions and places its player made up for the world (<see cref="WorldIdea"/>). Another player is not given them.</summary>
+    public List<WorldIdea> WorldIdeas { get; set; } = new();
+
     /// <summary>A character in its owner's vault, outside every campaign.</summary>
     [Newtonsoft.Json.JsonIgnore]
     public bool IsVault => string.IsNullOrEmpty(CampaignId);

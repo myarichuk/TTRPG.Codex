@@ -88,11 +88,28 @@ A player can make up an item for their character and ask the GM for it, in the g
 - It waits in `ActorDocument.Proposals` (`HomebrewProposal`), beside the sheet and not in it. No rule reads it, so it changes no number, and strict rules don't refuse
   the save over an item the Library lacks. It is stored at once; the page's unsaved edits stay unsaved and can still be saved. Another player is not given it.
 - The player says what it is in words and may fill in the type's plain fields. What links to other entries is the GM's to add.
-- The GM answers in the campaign's Items section. **Approve** and **Change and approve** (the homebrew editor) store it as the campaign's published homebrew, with an id
+- The GM answers in the campaign's Requests section, where the ideas for the world wait too. **Approve** and **Change and approve** (the homebrew editor) store it as the campaign's published homebrew, with an id
   no item has, and then hand one to the character as the GM's own giving does (`TryMoveItemAsync`). The request goes off the character in that same save.
 - **Turn down** leaves it on the character with the GM's reason, until the player changes it and asks again or takes it back.
 - The AI is told what waits, so it doesn't count on it.
 - A vault character has no GM and so no such button. Only the inventory has it: a feat or a class of one's own is still the GM's to write.
+
+## The player's ideas for the world
+
+Under the history, in the guide's Story step and on the sheet's History tab, a player can offer the GM a person, a faction or a place from their character's life:
+a kind, a name and a few sentences. Every system gets it, and no AI is needed.
+
+- It waits in `ActorDocument.WorldIdeas` (`WorldIdea`), stored at once like the item above and shown to its player and the GM only. Nothing of it is in the wiki.
+- With an AI provider, **Suggest from my history** brings two or three. The player asks the GM for each, changes it first, or skips it: the AI offers nothing by itself.
+  The request holds the sheet, the history and the wiki pages as *this player* reads them (`AiFeatures.WorldIdeasAsync`). The World builder's own tools stay the GM's alone.
+- The GM answers in the Requests section. **Approve** opens a short form: the name, kind and text to change, and who may read it: *only the player* (the default) or the whole
+  party. It makes a plain wiki page. A person joins the cast, and a place goes on the map, only when the GM does that from the page. With an AI provider the GM can go
+  straight on to the World builder with the new page.
+- A page that already has the name is pointed out to the GM, and the name must change before the idea is approved. The player is not told, since the page may be hidden.
+- *Only the player* is `WikiPageDocument.KnownTo`: the characters whose players may open a page that is not shared with the party. Their player sees it marked "Only you and
+  the GM"; the GM can take it back under "Who can read it" in the page's editor. Reads for anyone else, "view as players" included, are as for any GM-only page.
+- An approved idea stays on the character as a link to its page. One turned down stays with the GM's reason, as an item does.
+- Not in it: classes and feats of one's own, maps, and changes to pages that exist.
 
 ## Getting in and out
 

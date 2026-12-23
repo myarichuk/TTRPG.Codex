@@ -8,6 +8,7 @@
 @inject WorldBuilderService Builder
 @inject IssueRecheckLog Rechecks
 @inject IRegionRepository RegionRepo
+@inject IWikiRepository WikiRepo
 @inject AiFeatures Ai
 @inject NavigationManager Nav
 @inject IJSRuntime JS
@@ -427,6 +428,14 @@ else if (chat != null)
             var place = QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue("place", out var p) ? p.ToString() : null;
             var placeName = string.IsNullOrWhiteSpace(place) ? null : await Builder.PlaceNameAsync(Ctx.Access, place);
             SetDraft(placeName == null ? L["WorldChat.Starter.encounter.Text"] : L["WorldChat.Starter.encounter.TextAt", placeName]);
+            return;
+        }
+
+        // The page to work on: the one an idea of a player's became.
+        if (Starter == "revise" && QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue("page", out var slug)
+            && await WikiRepo.GetVisibleBySlugAsync(slug.ToString(), Ctx.Access) is { } about)
+        {
+            SetDraft(L["WorldChat.Starter.revise.Text"] + $"[[{about.Title}]]");
             return;
         }
 

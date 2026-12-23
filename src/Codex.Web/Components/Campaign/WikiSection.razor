@@ -67,10 +67,14 @@ else if (Slug != null)
                     {
                         <span class="pill" data-testid="wiki-kind"><LucideIcon IconName="@KindIcon(current.Kind)" Size="14" /> @KindLabel(current.Kind)</span>
                     }
-                    @* Everything a player can open is shared with the party, so only the DM is told who can read a page. *@
+                    @* A player is told only of a page the rest of the party can't read. *@
                     @if (Ctx.IsDm)
                     {
-                        <span class="pill @(current.Visibility == WikiVisibility.Party ? "pill-success" : "pill-warning")"><LucideIcon IconName="@(current.Visibility == WikiVisibility.Party ? "users" : "eye-off")" Size="14" /> @(current.Visibility == WikiVisibility.Party ? L["Campaign.Wiki.Party"] : L["Campaign.Wiki.DmOnly"])</span>
+                        <span class="pill @(current.Visibility == WikiVisibility.Party ? "pill-success" : "pill-warning")"><LucideIcon IconName="@(current.Visibility == WikiVisibility.Party ? "users" : "eye-off")" Size="14" /> @WikiPageText.Audience(L, current, Ctx.AllActors)</span>
+                    }
+                    else if (current.Visibility == WikiVisibility.DmOnly)
+                    {
+                        <span class="pill pill-warning" data-testid="wiki-known-to-you"><LucideIcon IconName="eye-off" Size="14" /> @L["Campaign.Wiki.KnownToYou"]</span>
                     }
                     @foreach (var tag in ShownTags(current))
                     {
@@ -244,7 +248,7 @@ else if (Slug != null)
 }
 else
 {
-    <WikiList Pages="pages" Mentions="mentions" IsDm="Ctx.IsDm" BasePath="@Ctx.BasePath" AiReady="aiReady" SeenPages="seenPages" IllustrationOf="IllustrationOf" />
+    <WikiList Pages="pages" Actors="Ctx.AllActors" Mentions="mentions" IsDm="Ctx.IsDm" BasePath="@Ctx.BasePath" AiReady="aiReady" SeenPages="seenPages" IllustrationOf="IllustrationOf" />
 }
 
 @code {
