@@ -1,0 +1,24 @@
+@inject IJSRuntime JS
+
+@* A roll's result under the button that asked for it. Drawn at the edge of a phone's screen it would land under the tab bar, so it is
+   brought into view once, when it appears. Not a live region: the table's log already says every roll. Give it the roll's id as its @key. *@
+<div class="roll-beside" id="@id" data-testid="roll-beside">@ChildContent</div>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    private readonly string id = $"roll-beside-{Guid.NewGuid():N}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            await JS.InvokeVoidAsync("codex.revealPanel", id);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Scrolling is a courtesy; the page may be going away.
+        }
+    }
+}

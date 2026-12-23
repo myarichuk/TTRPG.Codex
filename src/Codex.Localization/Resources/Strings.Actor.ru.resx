@@ -305,6 +305,7 @@
   <data name="Actor.Edge.Chosen" xml:space="preserve"><value>по выбору</value></data>
   <data name="Actor.Edge.AdvantageOn" xml:space="preserve"><value>Преимущество {0}: {1}</value></data>
   <data name="Actor.Edge.DisadvantageOn" xml:space="preserve"><value>Помеха {0}: {1}</value></data>
+  <data name="Actor.Sheet.HideRoll" xml:space="preserve"><value>Скрыть результат</value></data>
   <data name="Actor.Sheet.RollShared" xml:space="preserve"><value>Виден всему столу.</value></data>
   <data name="Actor.Sheet.RollPrivate" xml:space="preserve"><value>Это видите только вы: стол не запущен.</value></data>
   <data name="Actor.Sheet.FromFeatures" xml:space="preserve"><value>{0} к проверкам</value></data>

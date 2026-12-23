@@ -607,7 +607,7 @@ else
                 <TableCard @key="actorId" Campaign="Campaign" Actor="actor" State="snapshot.Actor(actorId)" Definition="Definition"
                            Evaluation="@(full ? EvaluationOf(actor) : null)" WorkedSheet="@(full ? workedSheets.GetValueOrDefault(actorId) : null)" Printed="@(full ? PrintedOf(actor) : null)" Blueprint="@(Access.IsDm ? BlueprintOf(actor) : null)"
                            Full="full" CanAct="CanTrackSlots(actorId)" IsDm="Access.IsDm" Expanded="IsCardOpen(actor)" OnToggle="() => ToggleCard(actorId)"
-                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
+                           CurrentUserId="@CurrentUserId" CheckDie="@(Definition?.Dice.Check ?? "1d20")" TurnKey="@TurnKeyOf(actorId)" Send="SendAsync" RollResult="ResultBeside" Engine="@(full ? engine : null)" Linked="@(full ? Linked() : null)" />
             }
         </div>
     };
@@ -1063,6 +1063,21 @@ else
 
     // The critical effect a roll carries, in this reader's language (the log keeps it canonical).
     private ShownEffect ShowRollEffect(RollLogEffect effect) => CriticalEffectWords.Show(effect, Definition, ContentRegistry, L.Culture.Name);
+
+    /// <summary>A roll of the log, drawn beside the button that asked for it. After a reroll it is the one that counts.</summary>
+    private RenderFragment<string> ResultBeside => entryId => __builder =>
+    {
+        var entry = snapshot.RollLog.FirstOrDefault(r => r.Id == entryId);
+        while (entry?.RerolledBy is { } nextId && !RerollCounts(entry) && snapshot.RollLog.FirstOrDefault(r => r.Id == nextId) is { } next) entry = next;
+        if (entry != null)
+        {
+            <RollBeside @key="entry.Id">
+                <DiceResult Compact="true" Label="@(RollLabel(entry) ?? entry.Label)" Expression="@RollWord(entry.Expression)" Kept="entry.Kept" Dropped="entry.Dropped"
+                            Modifier="entry.Modifier" Added="entry.Added" CheckDieIndex="entry.CheckDieIndex" Total="entry.Total" Text="@entry.Result"
+                            Outcome="@(entry.Outcome is { } outcome ? RollWord(outcome) : null)" Mark="@entry.Mark" Dc="entry.Dc" CriticalEffect="entry.CriticalEffect" ShowEffect="ShowRollEffect" />
+            </RollBeside>
+        }
+    };
 
     private IEnumerable<RollLogEntry> VisibleRollLog() =>
         TableVisibility.Rolls(snapshot.RollLog, Access.IsDm, KnownIds);

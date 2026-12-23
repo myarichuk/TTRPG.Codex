@@ -1001,6 +1001,9 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     private RollLogEntry? _entry;
     private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
 
+    /// <summary>The roll's id in the roll log, so whoever sent the command can show its result where it was asked for; null until it is made.</summary>
+    public string? EntryId => _entry?.Id;
+
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         object roller = ActorId != null ? runtime.ActorTerm(ActorId) : EventTerm.User(RollerUserId);

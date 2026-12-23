@@ -875,8 +875,10 @@ window.codex = {
         const el = document.getElementById(id);
         if (!el) return;
         const r = el.getBoundingClientRect();
-        if (r.top >= 0 && r.bottom <= window.innerHeight) return;
-        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        // An element that must clear the phone's tab bar says so with a scroll margin.
+        const under = parseFloat(getComputedStyle(el).scrollMarginBottom) || 0;
+        if (r.top >= 0 && r.bottom + under <= window.innerHeight) return;
+        el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     },
     // MarkdownEditor's toolbar: wrap the selection (or the word "text" when nothing is selected) in a marker, or start
     // each selected line with a prefix. "input" is raised so Blazor's oninput sees the new value, and Undo still works
