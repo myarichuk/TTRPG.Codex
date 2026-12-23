@@ -59,13 +59,16 @@
             </div>
         }
 
-        <EntryBrowser @key="browseType" Options="@(browseType != null && Options.TryGetValue(browseType, out var browsable) ? browsable : Array.Empty<ContentEntry>())" Type="TypeOf(browseType)" Label="@((TypeOf(browseType)?.PluralLabel ?? L["Actor.Inv.Items"]))"
+        <EntryBrowser GmWords="GmWords" @key="browseType" Options="@(browseType != null && Options.TryGetValue(browseType, out var browsable) ? browsable : Array.Empty<ContentEntry>())" Type="TypeOf(browseType)" Label="@((TypeOf(browseType)?.PluralLabel ?? L["Actor.Inv.Items"]))"
                       TestId="inventory" EmptyText="@L["Actor.Inv.NoneInLibrary"]" OnAdd="AddAsync"
                       EmptyContent="@(EmptyFor != null && browseType != null ? EmptyFor(browseType) : null)" />
     }
 </section>
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
     [Parameter] public IReadOnlyList<InventoryItem> Items { get; set; } = Array.Empty<InventoryItem>();
 

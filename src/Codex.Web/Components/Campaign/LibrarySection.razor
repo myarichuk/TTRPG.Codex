@@ -5,6 +5,7 @@
 @using Codex.Rules
 @using Codex.Runtime
 @inject IHomebrewRepository Homebrew
+@inject ICampaignRepository Campaigns
 @inject IContentRegistry Registry
 @inject CastService Cast
 @inject HomebrewImportService Importer
@@ -52,6 +53,10 @@
 <LibraryBrowser Campaign="Ctx.Campaign" Access="Ctx.Access" BasePath="@($"{Ctx.BasePath}/library")"
                 RouteType="@RouteType" RouteId="@RouteId" RouteHomebrew="@(RouteHomebrew == "1")" Version="version" OnNewHomebrew="NewHomebrew">
     <DetailArt Context="item">
+        @if (GmWords.IsPickedByCharacters(Ctx.System, item.Entry.Type))
+        {
+            <EntryWordPanel @key="item.Entry" Word="Ctx.Campaign.WordOn(item.Entry.Type, item.Entry.Id)" CanEdit="Ctx.IsDm" OnChange="word => SetWordAsync(item, word)" />
+        }
         <ArtSlot ImageUrl="@ArtService.Url(Ctx.Campaign, item)" CanEdit="Ctx.IsDm" Landscape="@(!IsCreatureType(item.Entry.Type))"
                  Label="@(IsCreatureType(item.Entry.Type) ? L["Campaign.Library.Portrait"] : L["Campaign.Library.Art"])" Alt="@L["Campaign.Library.ArtFor", item.Entry.Name]" Class="entry-art" TestId="entry-art"
                  OnPicked="img => StoreArtAsync(item, img)" OnRemove="() => RemoveArtAsync(item)" Generate="ct => GenerateArtAsync(item, ct)" />
@@ -292,6 +297,15 @@
     }
 
     private bool IsCreatureType(string type) => Ctx.System?.FindType(type)?.ActorBlueprint == true;
+
+    /// <summary>Stores the GM's word on an entry at once. The page's own copy of the campaign takes it too, so the list and the entry show it without a reload.</summary>
+    private async Task SetWordAsync(LibraryItem item, EntryWord? word)
+    {
+        void Set(CampaignDocument campaign) => campaign.SetWord(item.Entry.Type, item.Entry.Id, word);
+        if (!await Ctx.WithCurrentRoleAsync(() => Campaigns.UpdateAsDmAsync(Ctx.Access, Set))) return;
+        Set(Ctx.Campaign);
+        Ctx.Notify(Flash.Success(L["Common.Saved"]));
+    }
 
     private async Task StoreArtAsync(LibraryItem item, ArtImage image)
     {

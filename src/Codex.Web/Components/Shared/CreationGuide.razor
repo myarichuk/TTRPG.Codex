@@ -82,7 +82,9 @@
         }
         else
         {
-            <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="() => OnGo.InvokeAsync(Current + 1)" data-testid="guide-next">@L["Actor.Guide.Next", Current + 1 == Steps.Count ? L["Actor.Guide.Review"] : Steps[Current + 1].Name]</CodexButton>
+            // Worked out here: the button may draw its text again after the step has changed, before this guide does.
+            var nextStep = Current + 1 == Steps.Count ? L["Actor.Guide.Review"] : Steps[Current + 1].Name;
+            <CodexButton Variant="CodexButtonVariant.Plaque" OnClick="() => OnGo.InvokeAsync(Current + 1)" data-testid="guide-next">@L["Actor.Guide.Next", nextStep]</CodexButton>
         }
     </div>
 </div>

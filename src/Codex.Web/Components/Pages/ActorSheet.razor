@@ -292,6 +292,13 @@ else
                 }
             </Advice>
             <ChildContent>
+                @if (at == 0 && !string.IsNullOrWhiteSpace(campaign.CharacterNote))
+                {
+                    <section class="guide-gm-note" aria-labelledby="gm-note-heading" data-testid="guide-gm-note">
+                        <h3 id="gm-note-heading" class="label-caps">@L["Actor.Guide.FromGm"]</h3>
+                        <p class="gm-note-text mb-0" dir="auto">@campaign.CharacterNote</p>
+                    </section>
+                }
                 @if (at < CreationSteps.Count)
                 {
                     <div @key="at">
@@ -531,6 +538,8 @@ else
 
     private bool loading = true;
     private CampaignDocument? campaign;
+    // What the GM recommends or puts off limits: said on a player character's sheet only.
+    private GmWords? gmWords;
 
     /// <summary>Where an empty picker's links go: the campaign. A vault character has no campaign, no GM and no Settings, so nothing to link to.</summary>
     private string? EmptyBasePath => string.IsNullOrEmpty(CampaignId) ? null : $"/campaigns/{CampaignId}";
@@ -705,7 +714,7 @@ else
     private RenderFragment FieldsNamed(IReadOnlyCollection<string> keys) => __builder =>
     {
         <section class="panel">
-            <SchemaForm Schema="schema!" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" ShowGroupHeadings="false"
+            <SchemaForm GmWords="gmWords" Schema="schema!" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" ShowGroupHeadings="false"
                         HiddenKeys="HiddenNow.Concat(schema!.Fields.Select(f => f.Key).Except(keys)).ToHashSet(StringComparer.OrdinalIgnoreCase)"
                         ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@(access?.IsDm == true)" Preview="PreviewMentions" Problems="FieldProblems">
                 <EmptyReference>
@@ -725,7 +734,7 @@ else
                     </div>
                     @if (schema != null)
                     {
-                        <SchemaForm Schema="schema" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" HiddenKeys="HiddenNow" ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@access.IsDm" Preview="PreviewMentions"
+                        <SchemaForm GmWords="gmWords" Schema="schema" Values="editSheet" ReferenceOptions="referenceOptions" FieldOptions="fieldOptions" HiddenKeys="HiddenNow" ReadOnly="@(!CanEdit)" ValuesChanged="OnSheetChanged" Secrets="@access.IsDm" Preview="PreviewMentions"
                                     Problems="FieldProblems">
                             <EmptyReference>
                                 <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -797,7 +806,7 @@ else
             case "skills":
                     @if (Rules?.Skills is { } skillRules && evaluation is { Skills.Count: > 0 })
                     {
-                        <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
+                        <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
                                       OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
                         <SkillsPanel Rules="skillRules" Evaluation="evaluation" Sheet="editSheet" Attributes="system!.Attributes" CanEdit="CanEdit" Changed="OnRulesInputChanged" OnRoll="RollAsync"
                                      ShowSums="showSums" ShowSumsChanged="value => showSums = value" />
@@ -817,7 +826,7 @@ else
             case "entry":
                     @if (schema?.Fields.FirstOrDefault(f => f.Key == widget.Key) is { } entryField)
                     {
-                        <EntryCards @key="entryField.Key" Field="entryField" Options="EntriesFor(entryField)" Type="system?.FindType(entryField.TargetEntityType!)" Picked="@YamlValues.GetString(editSheet, entryField.Key)"
+                        <EntryCards GmWords="gmWords" @key="entryField.Key" Field="entryField" Options="EntriesFor(entryField)" Type="system?.FindType(entryField.TargetEntityType!)" Picked="@YamlValues.GetString(editSheet, entryField.Key)"
                                     Level="CurrentLevel" ReadOnly="@(!CanEdit)" Problem="@FieldProblems.GetValueOrDefault(entryField.Key)" LibraryPath="@LibraryPath" OnPick="id => PickEntryAsync(entryField.Key, id)">
                             <Empty>
                                 <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@(entryField.TargetEntityType!)" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -845,7 +854,7 @@ else
             case "choices":
                     @if (evaluation != null && system != null)
                     {
-                        <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync" Filter="c => CharacterCreation.Asks(system, editSheet, widget, c)"
+                        <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync" Filter="c => CharacterCreation.Asks(system, editSheet, widget, c)"
                                       OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
                     }
 
@@ -853,7 +862,7 @@ else
             case "classes":
                     @if (Rules?.Multiclass is { } multiclass && evaluation != null)
                     {
-                        <ClassesPanel Multiclass="multiclass" Evaluation="evaluation" LibraryPath="@LibraryPath" CurrentLevel="CurrentLevel" CanEdit="CanEdit" EntryName="Nm" Describe="Describe"
+                        <ClassesPanel GmWords="gmWords" Multiclass="multiclass" Evaluation="evaluation" LibraryPath="@LibraryPath" CurrentLevel="CurrentLevel" CanEdit="CanEdit" EntryName="Nm" Describe="Describe"
                                       Problems="Problems(v => v.FieldKey == multiclass.Key)" SubclassOptions="SubclassOptions"
                                       OnSetLevel="change => SetClassLevel(multiclass, change.ClassId, change.Level)" OnRemove="classId => RemoveClass(multiclass, classId)"
                                       OnSetSubclass="change => SetClassSubclass(multiclass, change.ClassId, change.SubclassId)" OnAdd="classId => AddClass(multiclass, classId)" />
@@ -905,7 +914,7 @@ else
                             @foreach (var list in lists)
                             {
                                 <div class="mb-3" data-rule-key="@list.Key">
-                                    <EntryListPicker Rule="list"
+                                    <EntryListPicker GmWords="gmWords" Rule="list"
                                                      Picks="evaluation.ListPicks.GetValueOrDefault(list.Key) ?? Array.Empty<SheetPick>()"
                                                      Missing="evaluation.ListMissing.GetValueOrDefault(list.Key) ?? Array.Empty<MissingPick>()"
                                                      Options="evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()"
@@ -932,7 +941,7 @@ else
                             {
                                 <CarriedSummary Evaluation="evaluation" Rules="inventoryRules" Definition="system" />
                             }
-                            <InventoryPanel Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
+                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
                                 <EmptyFor>
                                     <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />
@@ -1006,7 +1015,7 @@ else
                         @* A system with no skills has no skills panel to hold the choices a feature leaves open: they are here. *@
                         @if (Rules?.Skills == null && evaluation != null)
                         {
-                            <ChoicesBlock Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
+                            <ChoicesBlock GmWords="gmWords" Evaluation="evaluation" CanEdit="CanEdit" TargetLabel="ChoiceTargetLabel" Describe="Describe" OnEdit="EditChoiceAsync"
                                           OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OpenKeys="openChoices" />
                         }
 
@@ -1035,7 +1044,7 @@ else
                             }
                             else if (levelUpPlan is { } plan)
                             {
-                                <LevelUpStepper Plan="plan" Evaluation="evaluation" Rules="Rules" ClassId="@levelUpClassId" Roll="levelUpRoll" EntryName="Nm" Describe="Describe"
+                                <LevelUpStepper GmWords="gmWords" Plan="plan" Evaluation="evaluation" Rules="Rules" ClassId="@levelUpClassId" Roll="levelUpRoll" EntryName="Nm" Describe="Describe"
                                                 TargetLabel="ChoiceTargetLabel" OptionText="ChoiceOptionText" MomentLabel="MomentName" Entries="EntryChoices" Names="BonusNames" OnPick="PickForLevelUp"
                                                 OnClassChosen="ChooseLevelUpClass" OnRollTyped="SetLevelUpRoll" OnRollDie="RollLevelUpHitDie" OnApply="ApplyLevelUp" OnCancel="CloseLevelUp" />
                             }

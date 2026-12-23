@@ -563,17 +563,25 @@
     // description cannot ride along under a new suggestion.
     private readonly Dictionary<string, (string Visual, string From)> picks = new(StringComparer.Ordinal);
     private BookDrawPreview? drawPreview;
+    private int previewsAsked;
     private BookRun? drawing;
+    // The run whose end is being read, or was: the last row and the end are told apart, and both can be heard after the end.
+    private BookRun? drawingEnded;
+    private bool readingDrawn;
     private string? drawError;
 
-    private bool DrawRunning => drawing?.Running == true;
+    // Busy until what a finished run drew is read: a tick made before that would be taken back by the read.
+    private bool DrawRunning => readingDrawn || drawing is { } run && (run.Running || !ReferenceEquals(run, drawingEnded));
 
     private List<BookDrawPick> Picks() => picks.Select(p => new BookDrawPick(p.Key, p.Value.Visual)).ToList();
 
     private async Task PreviewDrawingAsync()
     {
         Prune();
-        drawPreview = await Drawing.PreviewAsync(Access, Edition, Picks(), Language);
+        // Two reads can be under way at once (the tray read again as a place is ticked): only the last one asked for counts.
+        var asked = ++previewsAsked;
+        var preview = await Drawing.PreviewAsync(Access, Edition, Picks(), Language);
+        if (asked == previewsAsked) drawPreview = preview;
     }
 
     private void Prune()
@@ -664,18 +672,31 @@
         if (ReferenceEquals(found, drawing)) return;
         if (drawing != null) drawing.Changed -= OnDrawingChanged;
         drawing = found;
-        if (drawing != null) drawing.Changed += OnDrawingChanged;
+        if (drawing == null) return;
+        drawing.Changed += OnDrawingChanged;
+        // Already over when it is found: nobody will tell of its end.
+        if (!drawing.Running) OnDrawingChanged();
     }
 
     private void OnDrawingChanged() => _ = InvokeAsync(async () =>
     {
         // A finished run stored pictures: the slots, the preview and the book read them again, and what was drawn is no longer ticked.
-        if (!DrawRunning)
+        if (drawing is { Running: false } ended && !ReferenceEquals(ended, drawingEnded))
         {
-            foreach (var row in drawing!.Snapshot().Rows.Where(r => r.Status == BookRowStatus.Refined)) picks.Remove(row.Id);
-            tray = await Art.TrayAsync(Access, Edition, Language);
-            await ReloadVersionsAsync();
-            await PreviewDrawingAsync();
+            drawingEnded = ended;
+            readingDrawn = true;
+            try
+            {
+                foreach (var row in ended.Snapshot().Rows.Where(r => r.Status == BookRowStatus.Refined)) picks.Remove(row.Id);
+                tray = await Art.TrayAsync(Access, Edition, Language);
+                await ReloadVersionsAsync();
+                await PreviewDrawingAsync();
+            }
+            finally
+            {
+                readingDrawn = false;
+            }
+
             await Changed.InvokeAsync();
         }
 

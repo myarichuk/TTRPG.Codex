@@ -86,6 +86,7 @@ public partial class ActorSheet
         {
             if (access.IsDm) memberNames = await MemberNames.LoadAsync(UserRepo, campaign);
             actor = Vault ? own : await ActorRepo.GetVisibleAsync(ActorId, access);
+            gmWords = actor?.Kind == ActorKind.PlayerCharacter ? new GmWords(campaign, access.IsDm) : null;
             if (actor != null)
             {
                 // The sheet shows the system in the reader's language; the rules engine still matches the original words (see AttributeDefinition.CanonicalLabel).

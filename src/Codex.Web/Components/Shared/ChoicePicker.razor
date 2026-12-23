@@ -70,7 +70,7 @@
                     var info = InfoOf(option);
                     <li class="choice-entry" data-option="@key" data-testid="@("choice-row-" + key)">
                         <input id="@box" type="@(EntryRadio ? "radio" : "checkbox")" name="@(EntryRadio ? id : null)" class="field-box mt-1" checked="@ticked"
-                               disabled="@(Disabled || (!EntryRadio && Full && !ticked))" aria-describedby="@(string.IsNullOrWhiteSpace(option.Description) ? null : box + "-text")"
+                               disabled="@(Disabled || (!ticked && (Refused(option) || (!EntryRadio && Full))))" aria-describedby="@(string.IsNullOrWhiteSpace(option.Description) ? null : box + "-text")"
                                data-testid="@("choice-pick-" + key)" @onchange="e => OnPicks.InvokeAsync(EntryChoiceWords.Toggled(Choice, key, EntryRadio || (bool)e.Value!))" />
                         <span class="choice-entry-body">
                             <label for="@box" class="mb-0 fw-semibold">@info.Name</label>
@@ -79,6 +79,7 @@
                             {
                                 <a href="@info.Href" class="small ms-2" target="_blank" rel="noopener" data-testid="@("choice-card-" + key)">@L["Actor.Choice.Card"]<span class="visually-hidden">: @info.Name</span></a>
                             }
+                            <EntryWordBadge Word="GmWords?.On(EntityType, key)" />
                             @if (!string.IsNullOrWhiteSpace(option.Description)) { <span id="@(box)-text" class="d-block small">@option.Description</span> }
                         </span>
                     </li>
@@ -151,6 +152,12 @@
 </fieldset>
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
+    // Only an entry can carry the GM's word; a value or a row of a feature has none.
+    private bool Refused(ChoiceOption option) => GmWords?.Refuses(EntityType, option.Key) == true;
+
     [Parameter, EditorRequired] public PendingChoice Choice { get; set; } = null!;
 
     /// <summary>Raised with the picks as they would stand after a tick, or with the adopted picks when they are confirmed.</summary>
@@ -213,7 +220,8 @@
         Choice.Options.FirstOrDefault(o => o.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } option ? InfoOf(option).Name : key;
 
     /// <summary>The options the search leaves, by the names the reader sees.</summary>
-    private IReadOnlyList<ChoiceOption> Shown => EntryChoiceWords.Filter(Choice.Options, search, o => InfoOf(o).Name);
+    private IReadOnlyList<ChoiceOption> Shown => EntryChoiceWords.Filter(Choice.Options, search, o => InfoOf(o).Name)
+        .OrderBy(o => GmWords?.Rank(EntityType, o.Key)).ToList();
 
     /// <summary>The title says what the choice wants, built from its count and conditions: "Magic Initiate: choose 1 level-1 spell".</summary>
     private string EntryLegend(string who)

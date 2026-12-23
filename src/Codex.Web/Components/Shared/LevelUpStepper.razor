@@ -19,7 +19,7 @@
                 }
                 @foreach (var option in Evaluation.MulticlassOptions)
                 {
-                    <option value="@option.Id">@L["Actor.Sheet.ClassNewOption", EntryName(option)]</option>
+                    <option value="@option.Id" disabled="@(GmWords?.Refuses(option.Type, option.Id) == true)">@L["Actor.Sheet.ClassNewOption", GmWords?.Named(L, option.Type, option.Id, EntryName(option)) ?? EntryName(option)]</option>
                 }
             </select>
         </div>
@@ -105,7 +105,7 @@
         <div data-testid="levelup-picks">
             @foreach (var pick in picks)
             {
-                <ChoicePicker Choice="pick" TargetLabel="TargetLabel" OptionText="OptionText" MomentLabel="MomentLabel" Entries="Entries" Names="Names" OnPicks="chosen => OnPick.InvokeAsync(new ChoiceEdit(pick.Key, pick.Label, chosen, false))" />
+                <ChoicePicker GmWords="GmWords" Choice="pick" TargetLabel="TargetLabel" OptionText="OptionText" MomentLabel="MomentLabel" Entries="Entries" Names="Names" OnPicks="chosen => OnPick.InvokeAsync(new ChoiceEdit(pick.Key, pick.Label, chosen, false))" />
             }
         </div>
         @if (picks.Where(p => p.Remaining > 0 || p.Adopted).Select(p => p.Label).ToList() is { Count: > 0 } open)
@@ -129,6 +129,9 @@
     </div>
 </div>
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     [Parameter, EditorRequired] public LevelUpPlan Plan { get; set; } = null!;
     [Parameter] public SheetEvaluation? Evaluation { get; set; }
     [Parameter] public SheetRules? Rules { get; set; }
