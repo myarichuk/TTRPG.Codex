@@ -81,9 +81,9 @@ else
                             {
                                 <span class="pill pill-success nav-badge" title="@L["Page.Campaign.TableRunning"]"><span class="live-dot" aria-hidden="true"></span>@L["Page.Campaign.Live"]</span>
                             }
-                            @if (section.Key == "items")
+                            @if (section.Key == "requests")
                             {
-                                @ItemsWaiting
+                                @RequestsWaiting
                             }
                         </a>
                     }
@@ -117,7 +117,7 @@ else
                         {
                             var href = section.Key == "overview" ? BasePath : BasePath + "/" + section.Key;
                             var label = section.Key == "bestiary" && !access.IsDm ? L["Page.Campaign.Section.Creatures"] : SectionLabel(section.Key);
-                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@(section.Icon)" Size="18" />@label @(section.Key == "items" ? ItemsWaiting : null)</a>
+                            <a class="menu-item" href="@href" aria-current="@(NavSection == section.Key ? "page" : null)"><LucideIcon IconName="@(section.Icon)" Size="18" />@label @(section.Key == "requests" ? RequestsWaiting : null)</a>
                         }
                     }
                 </div>
@@ -215,6 +215,10 @@ else
                             case "items":
                                 <ItemsSection />
                                 break;
+                            case "requests":
+                                @* Draws nothing for anyone but the game master. *@
+                                <RequestsSection />
+                                break;
                             case "table":
                                 <TableSection />
                                 break;
@@ -254,6 +258,7 @@ else
             ("table", "Table", "dices"),
             ("sessions", "Sessions", "calendar"),
             ("items", "Items", "package"),
+            ("requests", "Requests", "hourglass"),
             ("journal", "My journal", "notebook-pen")
         }),
         ("World", new[]
@@ -277,9 +282,9 @@ else
 
     private static readonly (string Key, string Label, string Icon)[] Sections = Groups.SelectMany(g => g.Sections).ToArray();
 
-    /// <summary>The sections only the game master is offered: the world builder, the book, the Issues panel and the prepared encounters. A player is not shown them in the
+    /// <summary>The sections only the game master is offered: what players ask for, the world builder, the book, the Issues panel and the prepared encounters. A player is not shown them in the
     /// rail or the menu, and reaching one by its address shows an empty page.</summary>
-    public static bool IsDmOnly(string section) => section is "build" or "book" or "issues" or "encounters";
+    public static bool IsDmOnly(string section) => section is "requests" or "build" or "book" or "issues" or "encounters";
 
     // The phone tab bar (U7): what each role reaches for at the table; everything else is under More. A player reads their
     // journal and the places the party knows; the DM runs the table with the cast and the wiki at hand.
@@ -296,9 +301,9 @@ else
     private Flash? flash;
     private CampaignContext? context;
 
-    /// <summary>How many items players made up and wait for the GM's answer, beside the section that has them.</summary>
-    private RenderFragment? ItemsWaiting => access?.IsDm == true && HomebrewRequests.WaitingIn(actors).Count is > 0 and var count
-        ? @<span class="pill pill-warning nav-badge" data-testid="items-waiting"><span aria-hidden="true">@count</span><span class="visually-hidden">@L["Campaign.Own.Heading", count]</span></span>
+    /// <summary>How many items and ideas of players wait for the GM's answer, beside the section that has them.</summary>
+    private RenderFragment? RequestsWaiting => access?.IsDm == true && RequestsSection.CountIn(actors) is > 0 and var count
+        ? @<span class="pill pill-warning nav-badge" data-testid="requests-waiting"><span aria-hidden="true">@count</span><span class="visually-hidden">@L["Campaign.Requests.Waiting", count]</span></span>
         : null;
     // Whether the session notes drawer is open; kept here so it stays open while moving between sections.
     private bool notesOpen;
@@ -316,6 +321,7 @@ else
         "table" => L["Page.Campaign.Section.Table"],
         "sessions" => L["Page.Campaign.Section.Sessions"],
         "items" => L["Page.Campaign.Section.Items"],
+        "requests" => L["Page.Campaign.Section.Requests"],
         "journal" => L["Page.Campaign.Section.Journal"],
         "cast" => L["Page.Campaign.Section.Cast"],
         "bestiary" => L["Page.Campaign.Section.Bestiary"],

@@ -3,12 +3,13 @@ using Codex.Rules;
 using Codex.Runtime;
 using Raven.Client.Documents;
 using Raven.Client.Documents.Indexes;
+using Raven.Client.Documents.Linq;
 
 namespace Codex.Persistence;
 
 public enum WikiVisibility
 {
-    /// <summary>Only the DM can open the page. Links to it from party pages render as plain text for players.</summary>
+    /// <summary>Only the DM can open the page, and the players of the characters in <see cref="WikiPageDocument.KnownTo"/>. Links to it from party pages render as plain text for players.</summary>
     DmOnly,
 
     /// <summary>Every campaign member can read it.</summary>
@@ -43,6 +44,10 @@ public class WikiPageDocument
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public WikiVisibility Visibility { get; set; } = WikiVisibility.DmOnly;
+
+    /// <summary>The characters (<see cref="ActorDocument.Id"/>) whose players may read a page that is not shared with the party: one made from an idea of theirs
+    /// (<see cref="WorldIdea"/>). Means nothing on a <see cref="WikiVisibility.Party"/> page.</summary>
+    public List<string> KnownTo { get; set; } = new();
     public List<string> Tags { get; set; } = new();
     public WikiPageKind Kind { get; set; } = WikiPageKind.General;
 
@@ -69,7 +74,7 @@ public class WikiPageDocument
 
 public interface IWikiRepository
 {
-    /// <summary>Pages the caller may read: all of them for the DM, Party ones for everyone else.</summary>
+    /// <summary>Pages the caller may read: all of them for the DM; for everyone else, Party ones and those known to a character of theirs.</summary>
     Task<IEnumerable<WikiPageDocument>> GetVisibleForCampaignAsync(CampaignAccess access);
 
     Task<WikiPageDocument?> GetVisibleBySlugAsync(string slug, CampaignAccess access);
@@ -128,6 +133,7 @@ public class WikiByCampaignIndex : AbstractIndexCreationTask<WikiPageDocument>
                            page.CampaignId,
                            page.Slug,
                            page.Visibility,
+                           page.KnownTo,
                            page.Links,
                            page.UpdatedAt
                        };
@@ -142,20 +148,20 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         var query = session.Query<WikiPageDocument, WikiByCampaignIndex>()
             .Customize(x => x.WaitForNonStaleResults())
             .Where(p => p.CampaignId == access.CampaignId);
-        if (!access.IsDm)
+        var owned = access.IsDm ? null : await OwnedActors.OfAsync(session, access);
+        if (owned != null)
         {
-            query = query.Where(p => p.Visibility == WikiVisibility.Party);
+            query = OpenTo(query, owned);
         }
 
         var pages = (await query.ToListAsync()).OrderBy(p => p.Title, StringComparer.OrdinalIgnoreCase).ToList();
-        if (access.IsDm)
+        if (owned == null)
         {
             pages.ForEach(p => DocumentVersions.Track(session, p));
         }
         else
         {
             var visible = pages.ToList();
-            var owned = await OwnedActors.OfAsync(session, access);
             foreach (var page in pages)
             {
                 RedactForPlayer(page, visible, owned);
@@ -164,6 +170,11 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
 
         return pages;
     }
+
+    /// <summary>The pages a player owning <paramref name="ownedActorIds"/> may open.</summary>
+    private static IRavenQueryable<WikiPageDocument> OpenTo(IRavenQueryable<WikiPageDocument> pages, IReadOnlySet<string> ownedActorIds) =>
+        ownedActorIds.Count == 0 ? pages.Where(p => p.Visibility == WikiVisibility.Party)
+            : pages.Where(p => p.Visibility == WikiVisibility.Party || p.KnownTo.ContainsAny(ownedActorIds));
 
     // Pages handed to a player with their secret blocks taken out. A page in here is never saved, which would write the
     // player's copy over the DM's text; only the DM saves, and the DM is never given one, so this only guards the future.
@@ -198,16 +209,16 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
             return DocumentVersions.Track(session, page);
         }
 
-        if (page.Visibility != WikiVisibility.Party)
+        var owned = await OwnedActors.OfAsync(session, access);
+        if (page.Visibility != WikiVisibility.Party && !page.KnownTo.Any(owned.Contains))
         {
             return null;
         }
 
         // Links are kept only to pages the player may open, as in the list fetch (F27).
-        var visible = await session.Query<WikiPageDocument, WikiByCampaignIndex>()
-            .Where(p => p.CampaignId == access.CampaignId && p.Visibility == WikiVisibility.Party)
+        var visible = await OpenTo(session.Query<WikiPageDocument, WikiByCampaignIndex>().Where(p => p.CampaignId == access.CampaignId), owned)
             .ToListAsync();
-        RedactForPlayer(page, visible, await OwnedActors.OfAsync(session, access));
+        RedactForPlayer(page, visible, owned);
         return page;
     }
 
@@ -256,6 +267,7 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
             existing.Title = page.Title;
             existing.Body = page.Body;
             existing.Visibility = page.Visibility;
+            existing.KnownTo = page.KnownTo;
             existing.Tags = page.Tags;
             existing.Kind = page.Kind;
             existing.ActorId = page.ActorId;

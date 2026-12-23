@@ -141,6 +141,31 @@ public sealed class AiAssistant(IChatClient chat)
         return ParseEquipment(doc.RootElement, request.Items) ?? new List<DraftItem>();
     }
 
+    /// <summary>The most ideas one reply may give (<see cref="WorldIdeasAsync"/>).</summary>
+    private const int MaxIdeas = 3;
+
+    /// <summary>What a character's history could add to the world; empty when the model had nothing usable.</summary>
+    public Task<IReadOnlyList<WorldIdeaDraft>> WorldIdeasAsync(WorldIdeasRequest request, CancellationToken ct = default) =>
+        JsonAsync(AiPrompts.WorldIdeas(request), text => ParseWorldIdeas(text, request.Made), 0.8f, ct);
+
+    public static IReadOnlyList<WorldIdeaDraft> ParseWorldIdeas(string text, IReadOnlyList<string> made)
+    {
+        using var doc = FieldCoercion.ParseObject(text);
+        var ideas = new List<WorldIdeaDraft>();
+        if (!doc.RootElement.TryGetProperty("ideas", out var list) || list.ValueKind != JsonValueKind.Array) return ideas;
+        foreach (var item in list.EnumerateArray().Where(i => i.ValueKind == JsonValueKind.Object))
+        {
+            string Read(string key) => item.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()!.Trim() : string.Empty;
+            var idea = new WorldIdeaDraft(Read("kind").ToLowerInvariant(), Read("name"), Read("text"));
+            if (idea.Kind is not ("person" or "faction" or "place") || idea.Name.Length == 0 || idea.Text.Length == 0) continue;
+            if (made.Concat(ideas.Select(i => i.Name)).Contains(idea.Name, StringComparer.OrdinalIgnoreCase)) continue;
+            ideas.Add(idea);
+            if (ideas.Count == MaxIdeas) break;
+        }
+
+        return ideas;
+    }
+
     /// <summary>Makes the choices a drafted character still has open. Each answer holds only ids that choice listed, in the
     /// model's order, no more than the choice takes; a choice the model skipped is absent.</summary>
     public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> ChooseAsync(ChoicesRequest request, CancellationToken ct = default)

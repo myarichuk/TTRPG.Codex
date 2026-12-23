@@ -1,3 +1,4 @@
+@using Codex.Runtime
 @using Codex.Persistence
 @using Codex.Rules
 
@@ -82,7 +83,11 @@ else
                     <h3 id="wiki-@wp.Id" class="h6"><a href="@BasePath/wiki/@wp.Slug">@wp.Title</a></h3>
                     @if (IsDm)
                     {
-                        <span class="pill @(wp.Visibility == WikiVisibility.Party ? "pill-success" : "pill-warning")">@(wp.Visibility == WikiVisibility.Party ? L["Campaign.Wiki.Party"] : L["Campaign.Wiki.DmOnly"])</span>
+                        <span class="pill @(wp.Visibility == WikiVisibility.Party ? "pill-success" : "pill-warning")">@WikiPageText.Audience(L, wp, Actors)</span>
+                    }
+                    else if (wp.Visibility == WikiVisibility.DmOnly)
+                    {
+                        <span class="pill pill-warning">@L["Campaign.Wiki.KnownToYou"]</span>
                     }
                 </div>
                 @if (!IsDm && WikiPageText.LatestReveal(wp) is { } revealedAt && SeenPages.TryGetValue(wp.Id, out var seen) && revealedAt > seen)
@@ -114,6 +119,8 @@ else
 
 @code {
     [Parameter, EditorRequired] public List<WikiPageDocument> Pages { get; set; } = new();
+    /// <summary>The campaign's characters, to name those a page is known to.</summary>
+    [Parameter] public IReadOnlyList<ActorDocument> Actors { get; set; } = Array.Empty<ActorDocument>();
     [Parameter] public MentionDirectory Mentions { get; set; } = MentionDirectory.Empty;
     [Parameter] public bool IsDm { get; set; }
     [Parameter] public string BasePath { get; set; } = string.Empty;

@@ -76,6 +76,7 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
         RedactSheet(actor, owned);
         actor.DmNotes = null;
         actor.Proposals = new();
+        actor.WorldIdeas = new();
         actor.Biography = actor.Biography == null ? null : SecretText.ForPlayers(actor.Biography, owned);
         ReadOnly.AddOrUpdate(actor, actor);
         return actor;
@@ -264,7 +265,15 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
         return true;
     }
 
-    public async Task<bool> TryChangeProposalsAsync(ActorDocument actor, Action<List<HomebrewProposal>> change, CampaignAccess access)
+    public Task<bool> TryChangeProposalsAsync(ActorDocument actor, Action<List<HomebrewProposal>> change, CampaignAccess access) =>
+        TryChangeAskedAsync(actor, a => a.Proposals, (a, list) => a.Proposals = list, change, HomebrewProposal.MaxPerCharacter, p => p.Entry = RavenHomebrewRepository.ForPlayers(p.Entry), access);
+
+    public Task<bool> TryChangeWorldIdeasAsync(ActorDocument actor, Action<List<WorldIdea>> change, CampaignAccess access) =>
+        TryChangeAskedAsync(actor, a => a.WorldIdeas, (a, list) => a.WorldIdeas = list, change, WorldIdea.MaxPerCharacter, idea => idea.Text = SecretText.ForPlayers(idea.Text), access);
+
+    /// <summary>Changes one of the lists of what a character's player asks the GM for. <paramref name="fromPlayer"/> takes a GM's blocks out of what a player wrote.</summary>
+    private async Task<bool> TryChangeAskedAsync<T>(ActorDocument actor, Func<ActorDocument, List<T>> of, Action<ActorDocument, List<T>> set, Action<List<T>> change, int most, Action<T> fromPlayer,
+        CampaignAccess access)
     {
         if (await RavenCampaignAccess.NowAsync(dbService.Store, access) is not { } current) return false;
         access = current;
@@ -277,15 +286,16 @@ public class ActorRepository(RavenDbService dbService) : IActorRepository
             allowed = !doc.IsVault && doc.CampaignId == access.CampaignId && doc.Kind == ActorKind.PlayerCharacter && (access.IsDm || doc.OwnerUserId == access.UserId);
             if (!allowed) return false;
             wasCurrent = known != null && known == version;
-            var before = doc.Proposals.Count;
-            change(doc.Proposals);
-            if (doc.Proposals.Count > before && doc.Proposals.Count > HomebrewProposal.MaxPerCharacter) return allowed = false;
-            if (!access.IsDm) doc.Proposals.ForEach(p => p.Entry = RavenHomebrewRepository.ForPlayers(p.Entry));
+            var asked = of(doc);
+            var before = asked.Count;
+            change(asked);
+            if (asked.Count > before && asked.Count > most) return allowed = false;
+            if (!access.IsDm) asked.ForEach(fromPlayer);
             return true;
         });
         if (stored is not { } saved || !allowed) return false;
 
-        actor.Proposals = saved.Document.Proposals;
+        set(actor, of(saved.Document));
         if (wasCurrent && saved.Version != null) DocumentVersions.Set(actor, saved.Version);
         return true;
     }

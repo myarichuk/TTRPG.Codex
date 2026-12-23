@@ -1,0 +1,29 @@
+@using Codex.Runtime
+
+@* What players made up and ask the GM for, in one place (docs/CHARACTER_CREATION_DESIGN.md): ideas for the world, and items for their characters. *@
+@if (Ctx.IsDm)
+{
+    <div class="page-header mb-3">
+        <div>
+            <h2 class="mb-0">@L["Page.Campaign.Section.Requests"]</h2>
+            <p class="page-subtitle">@L["Campaign.Requests.Subtitle"]</p>
+        </div>
+    </div>
+    @if (CountIn(Ctx.Actors) == 0)
+    {
+        <div class="empty" data-testid="requests-empty">
+            <div class="empty-icon"><LucideIcon IconName="hourglass" Size="28" /></div>
+            <h3>@L["Campaign.Requests.Empty.Title"]</h3>
+            <p>@L["Campaign.Requests.Empty.Body"]</p>
+        </div>
+    }
+    <WorldIdeaRequests />
+    <HomebrewRequests />
+}
+
+@code {
+    [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
+
+    /// <summary>How much waits for the GM's answer.</summary>
+    public static int CountIn(IReadOnlyList<ActorDocument> actors) => WorldIdeaRequests.WaitingIn(actors).Count + HomebrewRequests.WaitingIn(actors).Count;
+}

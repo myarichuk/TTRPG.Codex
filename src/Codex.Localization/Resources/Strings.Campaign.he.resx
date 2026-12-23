@@ -393,6 +393,8 @@
   <data name="Campaign.Wiki.BackToWiki" xml:space="preserve"><value>חזרה לוויקי</value></data>
   <data name="Campaign.Wiki.Party" xml:space="preserve"><value>הקבוצה</value></data>
   <data name="Campaign.Wiki.DmOnly" xml:space="preserve"><value>שליט המבוך בלבד</value></data>
+  <data name="Campaign.Wiki.KnownTo" xml:space="preserve"><value>שליט המבוך, {0}</value></data>
+  <data name="Campaign.Wiki.KnownToYou" xml:space="preserve"><value>גלוי רק לך ולשליט המבוך</value></data>
   <data name="Campaign.Wiki.SharePage" xml:space="preserve"><value>שיתוף עם הקבוצה</value></data>
   <data name="Campaign.Wiki.Edit" xml:space="preserve"><value>עריכה</value></data>
   <data name="Campaign.Wiki.PageEmpty" xml:space="preserve"><value>הדף הזה ריק.</value></data>
@@ -1133,6 +1135,20 @@
   <data name="Campaign.Own.TurnedDown" xml:space="preserve"><value>הבקשה ל{0} נדחתה.</value></data>
   <data name="Campaign.Own.Gone" xml:space="preserve"><value>{0} כבר לא בהמתנה: הבקשה שונתה או בוטלה.</value></data>
   <data name="Campaign.Own.NotCarried" xml:space="preserve"><value>{0} נמצא בספרייה, אבל דמויות לא יכולות לשאת פריט מהסוג הזה, ולכן הבקשה עדיין ממתינה.</value></data>
+  <data name="Campaign.Requests.Subtitle" xml:space="preserve"><value>מה שהשחקנים המציאו לדמויות שלהם ולעולם, וממתין לתשובה שלך.</value></data>
+  <data name="Campaign.Requests.Waiting" xml:space="preserve"><value>{0, plural, one{בקשה אחת ממתינה} two{שתי בקשות ממתינות} other{# בקשות ממתינות}}</value></data>
+  <data name="Campaign.Requests.Empty.Title" xml:space="preserve"><value>שום דבר לא ממתין לך</value></data>
+  <data name="Campaign.Requests.Empty.Body" xml:space="preserve"><value>שחקנים יכולים לבקש פריט משלהם בציוד של הדמות, ואדם, פלג או מקום מתחת לרקע שלה.</value></data>
+  <data name="Campaign.Ideas.Heading" xml:space="preserve"><value>{0, plural, one{רעיון אחד לעולם} two{שני רעיונות לעולם} other{# רעיונות לעולם}}</value></data>
+  <data name="Campaign.Ideas.From" xml:space="preserve"><value>מהרקע של</value></data>
+  <data name="Campaign.Ideas.Same" xml:space="preserve"><value>בוויקי כבר יש דף בשם הזה, וייתכן שלא כל השחקנים יודעים עליו:</value></data>
+  <data name="Campaign.Ideas.SameName" xml:space="preserve"><value>בוויקי כבר יש דף בשם הזה. יש לבחור שם אחר.</value></data>
+  <data name="Campaign.Ideas.Approve" xml:space="preserve"><value>לאשר…</value></data>
+  <data name="Campaign.Ideas.OnlyPlayer" xml:space="preserve"><value>רק מי שמגלם את {0}</value></data>
+  <data name="Campaign.Ideas.Save" xml:space="preserve"><value>להוסיף לוויקי</value></data>
+  <data name="Campaign.Ideas.SaveAndBuild" xml:space="preserve"><value>להוסיף ולהרחיב בבונה העולם</value></data>
+  <data name="Campaign.Ideas.SavedPlayer" xml:space="preserve"><value>{0} נוסף לוויקי. מי שמגלם את {1} יכול לקרוא אותו.</value></data>
+  <data name="Campaign.Ideas.SavedParty" xml:space="preserve"><value>{0} נוסף לוויקי, וכל הקבוצה יכולה לקרוא אותו.</value></data>
   <data name="Campaign.Book.Ai.Reason.storage" xml:space="preserve"><value>לבעל הקמפיין לא נשאר אחסון</value></data>
   <data name="Campaign.Book.Art.StorageFull" xml:space="preserve"><value>לבעל הקמפיין לא נשאר אחסון לתמונה הזו. הסירו חלק מהתמונות או הקבצים, או בקשו ממנהל השרת עוד מקום.</value></data>
   <data name="Campaign.Book.Draft.Fit" xml:space="preserve"><value>התאמת עמודים</value></data>

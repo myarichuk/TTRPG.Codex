@@ -393,6 +393,8 @@
   <data name="Campaign.Wiki.BackToWiki" xml:space="preserve"><value>Back to the wiki</value></data>
   <data name="Campaign.Wiki.Party" xml:space="preserve"><value>Party</value></data>
   <data name="Campaign.Wiki.DmOnly" xml:space="preserve"><value>GM only</value></data>
+  <data name="Campaign.Wiki.KnownTo" xml:space="preserve"><value>GM and {0}</value></data>
+  <data name="Campaign.Wiki.KnownToYou" xml:space="preserve"><value>Only you and the GM</value></data>
   <data name="Campaign.Wiki.SharePage" xml:space="preserve"><value>Share with party</value></data>
   <data name="Campaign.Wiki.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Campaign.Wiki.PageEmpty" xml:space="preserve"><value>This page is empty.</value></data>
@@ -1133,6 +1135,20 @@
   <data name="Campaign.Own.TurnedDown" xml:space="preserve"><value>{0} was turned down.</value></data>
   <data name="Campaign.Own.Gone" xml:space="preserve"><value>{0} is no longer waiting: the player changed it or took it back.</value></data>
   <data name="Campaign.Own.NotCarried" xml:space="preserve"><value>{0} is in the Library, but characters can't carry this type, so it still waits here.</value></data>
+  <data name="Campaign.Requests.Subtitle" xml:space="preserve"><value>What your players made up for their characters and the world, waiting for your answer.</value></data>
+  <data name="Campaign.Requests.Waiting" xml:space="preserve"><value>{0, plural, one{# request waiting} other{# requests waiting}}</value></data>
+  <data name="Campaign.Requests.Empty.Title" xml:space="preserve"><value>Nothing is waiting for you</value></data>
+  <data name="Campaign.Requests.Empty.Body" xml:space="preserve"><value>Players can ask for an item of their own on their character's inventory, and for a person, faction or place under its history.</value></data>
+  <data name="Campaign.Ideas.Heading" xml:space="preserve"><value>{0, plural, one{# idea for the world} other{# ideas for the world}}</value></data>
+  <data name="Campaign.Ideas.From" xml:space="preserve"><value>From the history of</value></data>
+  <data name="Campaign.Ideas.Same" xml:space="preserve"><value>The wiki already has a page by this name, which the player may not know of:</value></data>
+  <data name="Campaign.Ideas.SameName" xml:space="preserve"><value>The wiki already has a page by this name. Choose another one.</value></data>
+  <data name="Campaign.Ideas.Approve" xml:space="preserve"><value>Approve…</value></data>
+  <data name="Campaign.Ideas.OnlyPlayer" xml:space="preserve"><value>Only the player of {0}</value></data>
+  <data name="Campaign.Ideas.Save" xml:space="preserve"><value>Add to the wiki</value></data>
+  <data name="Campaign.Ideas.SaveAndBuild" xml:space="preserve"><value>Add and expand in the World builder</value></data>
+  <data name="Campaign.Ideas.SavedPlayer" xml:space="preserve"><value>{0} is in the wiki. The player of {1} can read it.</value></data>
+  <data name="Campaign.Ideas.SavedParty" xml:space="preserve"><value>{0} is in the wiki, and the whole party can read it.</value></data>
   <data name="Campaign.Book.Ai.Reason.storage" xml:space="preserve"><value>the campaign's owner has no storage left</value></data>
   <data name="Campaign.Book.Art.StorageFull" xml:space="preserve"><value>The campaign's owner has no storage left for this picture. Remove some pictures or files, or ask the server's admin for more.</value></data>
   <data name="Campaign.Book.Draft.Fit" xml:space="preserve"><value>Fit pages</value></data>

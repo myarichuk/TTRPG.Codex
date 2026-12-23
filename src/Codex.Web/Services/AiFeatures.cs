@@ -67,6 +67,33 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
             Language: Lang), ct);
     }
 
+    /// <summary>The most pages of the world a request for ideas lists.</summary>
+    private const int MaxKnownPages = 60;
+
+    /// <summary>People, factions and places the character's history could add to the world, for its player to offer the GM or drop.</summary>
+    /// <param name="known">The wiki pages as this player reads them (<see cref="IWikiRepository.GetVisibleForCampaignAsync"/> with their own access): the ideas are theirs to read,
+    /// so nothing hidden from them may be here.</param>
+    public async Task<IReadOnlyList<WorldIdea>> WorldIdeasAsync(ActorDocument actor, CampaignDocument campaign, SystemDefinition? system, IReadOnlyCollection<WikiPageDocument> known,
+        MentionDirectory mentions, string userId, CancellationToken ct = default)
+    {
+        var assistant = await providers.AssistantForAsync(userId);
+        var character = new List<string> { $"{actor.Name} ({KindLabel(actor.Kind, system)})" };
+        character.AddRange(SheetFacts(actor, campaign.SystemId, system));
+        character.Add("History: " + (string.IsNullOrWhiteSpace(actor.Biography) ? "(none written yet)" : TextFormatting.Summary(SecretText.ForPlayers(actor.Biography), 6000)));
+        var ideas = await assistant.WorldIdeasAsync(new WorldIdeasRequest(
+            string.Join("\n", character),
+            WithSetting(campaign, $"{campaign.Name} ({catalog.GetDisplayName(campaign.SystemId)}){(campaign.Blurb(300) is { Length: > 0 } blurb ? ": " + blurb : "")}"),
+            known.OrderByDescending(p => p.UpdatedAt).Take(MaxKnownPages).Select(p => $"{p.Title} ({p.Kind.ToString().ToLowerInvariant()}): {WikiRender.Summary(p.Body, known, mentions, 200)}").ToList(),
+            actor.WorldIdeas.Select(i => i.Name).ToList(),
+            Language: Lang), ct);
+        return ideas.Select(i => new WorldIdea
+        {
+            Kind = Enum.Parse<WorldIdeaKind>(i.Kind, ignoreCase: true),
+            Name = TextFormatting.Summary(i.Name, WorldIdea.MaxName),
+            Text = i.Text.Length > WorldIdea.MaxText ? i.Text[..WorldIdea.MaxText] : i.Text
+        }).ToList();
+    }
+
     /// <summary>The campaign line with the system's setting after it (<see cref="AiPrompts.WithSetting"/>). The catalog's definition
     /// is the original, so the setting reaches the model in the language system.yaml wrote it in, like the rest of a prompt.</summary>
     private string WithSetting(CampaignDocument campaign, string line) =>

@@ -162,9 +162,9 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await player.GetByTestId("guide-finish").ClickAsync();
         await Assertions.Expect(player.GetByTestId("creation-guide")).ToHaveCountAsync(0);
 
-        await E2EHelpers.GotoInteractiveAsync(gm, $"/campaigns/{campaignId}/items");
+        await E2EHelpers.GotoInteractiveAsync(gm, $"/campaigns/{campaignId}/requests");
         await Assertions.Expect(gm.GetByTestId("own-request")).ToHaveCountAsync(2);
-        await Assertions.Expect(gm.GetByTestId("items-waiting").First).ToContainTextAsync("2");
+        await Assertions.Expect(gm.GetByTestId("requests-waiting").First).ToContainTextAsync("2");
         var crown = gm.GetByTestId("own-request").Filter(new() { HasText = "Crown of Everything" });
         await crown.GetByTestId("own-request-refuse").ClickAsync();
         await crown.GetByTestId("own-request-answer").FillAsync("Not at level 1.");
@@ -175,8 +175,9 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await gm.GetByTestId("homebrew-name").FillAsync("Drake Coat of the Deep");
         await gm.GetByTestId("homebrew-save").ClickAsync();
         await Assertions.Expect(gm.GetByTestId("own-requests")).ToHaveCountAsync(0);
+        await Assertions.Expect(gm.GetByTestId("requests-empty")).ToBeVisibleAsync();
+        await E2EHelpers.GoToSectionAsync(gm, campaignId, "items");
         await Assertions.Expect(gm.GetByTestId("items-row")).ToContainTextAsync("Drake Coat of the Deep");
-        await Assertions.Expect(gm.GetByTestId("give-search")).ToBeEnabledAsync(); // the section can give again
 
         await E2EHelpers.GotoInteractiveAsync(player, player.Url);
         await player.GetByTestId("creation-resume").ClickAsync();
@@ -184,6 +185,76 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.GetByTestId("inventory-item")).ToContainTextAsync("Drake Coat of the Deep");
         await Assertions.Expect(player.GetByTestId("own-item")).ToContainTextAsync("Not at level 1.");
         Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(player));
+    }
+
+    [Fact]
+    public async Task IdeasForTheWorld_WaitForTheGm_AndAnApprovedOneIsAPageOnlyItsPlayerReads()
+    {
+        const string password = "Correct-Horse-1";
+        var id = Guid.NewGuid().ToString("N")[..12];
+        async Task<IPage> SignInAsync(string user)
+        {
+            await _app.SeedUserAsync(user, "u_" + user, password, "Player");
+            var page = await (await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl })).NewPageAsync();
+            await E2EHelpers.LoginAsync(page, "u_" + user, password);
+            return page;
+        }
+
+        var gm = await SignInAsync("wg-" + id);
+        var player = await SignInAsync("wp-" + id);
+        await using var gmContext = gm.Context;
+        await using var playerContext = player.Context;
+        var campaignId = await E2EHelpers.CreateCampaignAsync(gm, "Ideas", "srd5e");
+        await E2EHelpers.JoinAsync(player, await E2EHelpers.ReadInviteLinkAsync(gm, campaignId));
+        await E2EHelpers.GoToSectionAsync(player, campaignId, "cast");
+        await player.GetByTestId("create-character").ClickAsync();
+        await player.GetByTestId("create-character-name").FillAsync("Mara");
+        await player.GetByTestId("create-character-guided").ClickAsync();
+        await player.GetByTestId("entry-pick-fighter").CheckAsync();
+        await player.GetByTestId("guide-step-7").ClickAsync();
+
+        async Task AskAsync(string kind, string name)
+        {
+            await player.GetByTestId("world-idea-add").ClickAsync();
+            await player.GetByTestId("world-idea-kind").SelectOptionAsync(kind);
+            await player.GetByTestId("world-idea-name").FillAsync(name);
+            await player.GetByTestId("world-idea-text").FillAsync("From my old life.");
+            await player.GetByTestId("world-idea-send").ClickAsync();
+            await Assertions.Expect(player.GetByTestId("world-idea").Filter(new() { HasText = name })).ToContainTextAsync("Waiting for the GM");
+        }
+
+        // No AI is set up: the player writes the ideas, and is offered no suggestions.
+        await AskAsync("Person", "Old Marrek");
+        await AskAsync("Place", "Tallow Street");
+        await Assertions.Expect(player.GetByTestId("world-ideas-suggest")).ToHaveCountAsync(0);
+        Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(player));
+        await player.GetByTestId("guide-step-8").ClickAsync();
+        await player.GetByTestId("guide-finish").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("creation-guide")).ToHaveCountAsync(0);
+
+        await E2EHelpers.GotoInteractiveAsync(gm, $"/campaigns/{campaignId}/requests");
+        await Assertions.Expect(gm.GetByTestId("requests-waiting").First).ToContainTextAsync("2");
+        var street = gm.GetByTestId("idea-request").Filter(new() { HasText = "Tallow Street" });
+        await street.GetByTestId("idea-request-refuse").ClickAsync();
+        await gm.GetByTestId("idea-request-answer").FillAsync("The town has no docks.");
+        await gm.GetByTestId("idea-request-refuse-send").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("idea-request")).ToHaveCountAsync(1);
+        await gm.GetByTestId("idea-request-approve").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("idea-form-player")).ToBeCheckedAsync();
+        await gm.GetByTestId("idea-form-name").FillAsync("Marrek the Lame");
+        Assert.Empty(await E2EHelpers.UnlabelledControlsAsync(gm));
+        await gm.GetByTestId("idea-form-save").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("requests-empty")).ToBeVisibleAsync();
+        await E2EHelpers.GoToSectionAsync(gm, campaignId, "wiki");
+        await Assertions.Expect(gm.Locator(".wiki-card")).ToContainTextAsync("GM and Mara");
+
+        await E2EHelpers.GotoInteractiveAsync(player, player.Url);
+        await player.GetByTestId("creation-resume").ClickAsync();
+        await player.GetByTestId("guide-step-7").ClickAsync();
+        await Assertions.Expect(player.GetByTestId("world-idea").Filter(new() { HasText = "Tallow Street" })).ToContainTextAsync("The town has no docks.");
+        await player.GetByTestId("world-idea").Filter(new() { HasText = "Marrek the Lame" }).GetByRole(AriaRole.Link).ClickAsync();
+        await Assertions.Expect(player.GetByTestId("wiki-page")).ToContainTextAsync("From my old life.");
+        await Assertions.Expect(player.GetByTestId("wiki-known-to-you")).ToBeVisibleAsync();
     }
 
     [Fact]

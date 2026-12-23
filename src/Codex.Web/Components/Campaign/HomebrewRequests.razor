@@ -10,7 +10,7 @@
    stored as the campaign's homebrew and handed to the character; turned down, it stays on the character with the GM's answer. *@
 @if (Waiting.Count > 0)
 {
-    <section id="requests" class="panel mb-3" aria-labelledby="own-requests-heading" data-testid="own-requests">
+    <section class="panel mb-3" aria-labelledby="own-requests-heading" data-testid="own-requests">
         <div class="panel-title">
             <h3 id="own-requests-heading"><LucideIcon IconName="hourglass" Size="18" Class="title-icon" /> @L["Campaign.Own.Heading", Waiting.Count]</h3>
         </div>
@@ -61,11 +61,8 @@
 @code {
     [CascadingParameter] public CampaignContext Ctx { get; set; } = null!;
 
-    /// <summary>The content types an inventory holds: an approved item gets an id none of them has.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<string> Types { get; set; } = Array.Empty<string>();
-
-    /// <summary>Hands the stored entry to the character and takes the request off it, in one save.</summary>
-    [Parameter, EditorRequired] public Func<ActorDocument, HomebrewProposal, HomebrewEntryDocument, Task> Give { get; set; } = null!;
+    // The content types an inventory holds: an approved item gets an id none of them has.
+    private IReadOnlyList<string> Types => Ctx.System?.SheetRules?.Inventory?.Types ?? new List<string>();
 
     private readonly SaveGate gate = new();
     private HomebrewWizard wizard = null!;
@@ -110,7 +107,7 @@
         // The page may be older than the request: the player may have taken it back or changed it since.
         if (!await IsCurrentAsync(actor, proposal)) return;
         var entry = await EntryOfAsync(proposal);
-        if (await Homebrew.TrySaveAsync(entry, Ctx.Access)) await Give(actor, proposal, entry);
+        if (await Homebrew.TrySaveAsync(entry, Ctx.Access)) await GiveAsync(actor, proposal, entry);
         else Ctx.Notify(Flash.Error(L["Wizard.Error.OnlyDm"]));
     }
 
@@ -124,7 +121,33 @@
     {
         if (editing is not var (actor, proposal)) return;
         editing = null;
-        if (await IsCurrentAsync(actor, proposal)) await Give(actor, proposal, saved);
+        if (await IsCurrentAsync(actor, proposal)) await GiveAsync(actor, proposal, saved);
+    }
+
+    /// <summary>The approved item goes to the character who asked, and the request goes off them in the same save.</summary>
+    private async Task GiveAsync(ActorDocument actor, HomebrewProposal proposal, HomebrewEntryDocument entry)
+    {
+        if (!Types.Contains(entry.Type, StringComparer.OrdinalIgnoreCase))
+        {
+            Ctx.Notify(Flash.Error(L["Campaign.Own.NotCarried", entry.Name]));
+            return;
+        }
+
+        // Its player has to see it, or their sheet says it is missing.
+        if (!entry.IsPublished)
+        {
+            entry.IsPublished = true;
+            await Homebrew.TrySaveAsync(entry, Ctx.Access);
+        }
+
+        var resolver = await CachedEntryResolver.LoadAsync(Library, Ctx.Campaign, Ctx.Access, Ctx.System!);
+        var given = await ActorRepo.TryMoveItemAsync(new ItemMove(null, actor.Id, entry.EntryId, 1), Ctx.System!.SheetRules!.Inventory!, Ctx.Access, to =>
+        {
+            to.Proposals.RemoveAll(p => p.Id == proposal.Id);
+            ItemsSection.SettleLoad(to, Ctx.System, resolver);
+        });
+        Ctx.Notify(given == ItemMoveResult.Moved ? Flash.Success(L["Campaign.Items.Handed", 1, entry.Name, actor.Name]) : Flash.Error(L["Campaign.Items.NotAllowed"]));
+        await Ctx.ReloadAsync();
     }
 
     private async Task<bool> IsCurrentAsync(ActorDocument actor, HomebrewProposal proposal)

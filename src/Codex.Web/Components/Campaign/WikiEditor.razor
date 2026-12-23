@@ -47,8 +47,12 @@
                     </div>
                     <div>
                         <label for="wiki-visibility" class="field-label">@L["Campaign.Wiki.Field.WhoCanRead"]</label>
-                        <select id="wiki-visibility" class="field-select" @bind="draft.Visibility" data-testid="wiki-visibility">
+                        <select id="wiki-visibility" class="field-select" @bind="Readers" data-testid="wiki-visibility">
                             <option value="@WikiVisibility.DmOnly">@L["Campaign.Wiki.Vis.DmOnly"]</option>
+                            @if (KnownNames is { Length: > 0 } names)
+                            {
+                                <option value="@KnownToSome">@L["Campaign.Wiki.KnownTo", names]</option>
+                            }
                             <option value="@WikiVisibility.Party">@L["Campaign.Wiki.Vis.Party"]</option>
                         </select>
                     </div>
@@ -192,6 +196,20 @@
     // Where the page's place goes (or is): its region, the place it is inside, and its kind. A page about a place gets one on Save.
     private bool IsPlace => draft.Kind == WikiPageKind.Place || Linked != null;
     private string placeRegionId = string.Empty;
+
+    // Who may read the page, as the box says it. The characters a page is known to are the GM's to take away or give back here, not to add.
+    private const string KnownToSome = "KnownTo";
+    private string KnownNames => current == null ? string.Empty : WikiPageText.KnownTo(current, Ctx.AllActors);
+    private string Readers
+    {
+        get => draft.Visibility == WikiVisibility.DmOnly && draft.KnownTo.Count > 0 && KnownNames.Length > 0 ? KnownToSome : draft.Visibility.ToString();
+        set
+        {
+            draft.Visibility = value == nameof(WikiVisibility.Party) ? WikiVisibility.Party : WikiVisibility.DmOnly;
+            draft.KnownTo = value == KnownToSome && current != null ? new List<string>(current.KnownTo) : new();
+        }
+    }
+
     private string placeParentId = string.Empty;
     private PlaceKind placeKind = PlaceKind.Site;
     private RegionDocument? PlaceRegion => Linked?.Region ?? Regions.FirstOrDefault(r => r.Id == placeRegionId);
@@ -209,7 +227,7 @@
 
     private bool IsDirty() => DraftSnapshot() != savedDraft;
 
-    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, draft.Visibility, draft.Kind, string.Join(",", draft.Tags), placeParentId, placeKind, pendingArt != null, removeArt);
+    private string DraftSnapshot() => string.Join('\u0001', draft.Title, draft.Body, Readers, draft.Kind, string.Join(",", draft.Tags), placeParentId, placeKind, pendingArt != null, removeArt);
 
     protected override async Task OnInitializedAsync()
     {
@@ -230,7 +248,7 @@
             draft = DocumentVersions.Carry(new WikiPageDocument
             {
                 Id = current.Id, CampaignId = current.CampaignId, Slug = current.Slug, Title = current.Title,
-                Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
+                Body = Mentions.ForEditing(current.Body), Visibility = current.Visibility, KnownTo = new List<string>(current.KnownTo), Tags = new List<string>(current.Tags), AuthorUserId = current.AuthorUserId,
                 PlaceId = current.PlaceId, Kind = current.Kind, ActorId = current.ActorId
             }, current);
             if (Linked is { } on)

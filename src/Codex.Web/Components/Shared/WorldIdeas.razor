@@ -1,0 +1,277 @@
+@using Codex.Persistence
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+@implements IDisposable
+@inject IActorRepository ActorRepo
+@inject IWikiRepository WikiRepo
+@inject AiFeatures Ai
+@inject IJSRuntime JS
+@inject ILogger<WorldIdeas> Logger
+
+@* The people, factions and places of a character's life its player offers the GM for the world (docs/CHARACTER_CREATION_DESIGN.md, "The player's ideas for the
+   world"). They are stored at once, apart from the sheet. With an AI provider it can suggest some from the history; the player offers each one or drops it. *@
+@if (Ideas.Count > 0 || CanAsk)
+{
+    <section class="panel" aria-labelledby="@(id)-heading" data-testid="world-ideas">
+        <h3 id="@(id)-heading" class="field-label" tabindex="-1">@L["Actor.Ideas.Heading"]</h3>
+        @if (CanAsk)
+        {
+            <p class="field-hint">@L["Actor.Ideas.Intro"]</p>
+        }
+        @if (Ideas.Count > 0)
+        {
+            <ul class="list-unstyled mb-2" aria-labelledby="@(id)-heading">
+                @foreach (var idea in Ideas)
+                {
+                    var shown = idea;
+                    <li class="list-row py-1 flex-wrap" @key="idea.Id" data-testid="world-idea">
+                        <span class="row-main">
+                            <LucideIcon IconName="@Icon(idea.Kind)" Size="14" /> <span class="visually-hidden">@KindLabel(idea.Kind):</span>
+                            @if (idea.PageSlug != null)
+                            {
+                                <a href="@BasePath/wiki/@idea.PageSlug"><bdi>@idea.Name</bdi></a>
+                                <span class="pill pill-success ms-2" data-testid="world-idea-state"><LucideIcon IconName="circle-check" Size="14" /> @L["Actor.Ideas.InWorld"]</span>
+                            }
+                            else
+                            {
+                                <bdi>@idea.Name</bdi>
+                                @if (idea.TurnedDown)
+                                {
+                                    <span class="pill pill-danger ms-2" data-testid="world-idea-state"><LucideIcon IconName="circle-x" Size="14" /> @L["Actor.Own.TurnedDown"]</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill-warning ms-2" data-testid="world-idea-state"><LucideIcon IconName="hourglass" Size="14" /> @L["Actor.Own.Waiting"]</span>
+                                }
+                                <span class="d-block small-muted" dir="auto">@idea.Text</span>
+                                @if (!string.IsNullOrWhiteSpace(idea.Answer))
+                                {
+                                    <span class="d-block small-muted" dir="auto">@L["Actor.Own.Answer", idea.Answer]</span>
+                                }
+                            }
+                        </span>
+                        @if (Access.IsDm)
+                        {
+                            if (idea.Waiting)
+                            {
+                                <a href="@BasePath/requests" class="cx-btn cx-etched cx-sm" aria-label="@L["Actor.Own.ReviewLabel", idea.Name]" data-testid="world-idea-review">@L["Actor.Own.Review"]</a>
+                            }
+                        }
+                        else if (CanEdit)
+                        {
+                            <span class="d-flex gap-2">
+                                @if (idea.PageSlug == null)
+                                {
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OpenAsync(shown)" aria-label="@L["Actor.Own.ChangeLabel", idea.Name]" data-testid="world-idea-change">@L["Actor.Own.Change"]</CodexButton>
+                                }
+                                <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(idea.PageSlug == null ? L["Actor.Own.TakeBackLabel", idea.Name] : L["Actor.Ideas.OffList", idea.Name])" OnClick="() => TakeBackAsync(shown)" data-testid="world-idea-take-back" />
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <div role="status">
+            @if (suggested.Count > 0)
+            {
+                <p class="small mb-2" data-testid="world-ideas-found">@L["Actor.Ideas.Found", suggested.Count]</p>
+            }
+            else if (notice != null)
+            {
+                <p class="small-muted mb-2" data-testid="world-ideas-notice">@notice</p>
+            }
+        </div>
+        @if (suggested.Count > 0)
+        {
+            <ul class="list-unstyled mb-2" aria-label="@L["Actor.Ideas.Suggested"]">
+                @foreach (var idea in suggested)
+                {
+                    var shown = idea;
+                    <li class="ai-output mb-2" @key="idea.Id" data-testid="suggested-idea">
+                        <strong><LucideIcon IconName="@Icon(idea.Kind)" Size="14" /> <bdi>@idea.Name</bdi></strong> <span class="pill">@KindLabel(idea.Kind)</span>
+                        <p class="mb-2" dir="auto">@idea.Text</p>
+                        <span class="d-flex flex-wrap gap-2">
+                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="send" Disabled="@(gate.IsBusy || !HasRoom)" OnClick="() => gate.RunAsync(() => OfferAsync(shown))" aria-label="@L["Actor.Ideas.OfferLabel", idea.Name]" data-testid="suggested-idea-offer">@L["Actor.Own.Send"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OpenAsync(shown)" aria-label="@L["Actor.Own.ChangeLabel", idea.Name]" data-testid="suggested-idea-change">@L["Actor.Own.Change"]</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => DropAsync(shown)" aria-label="@L["Actor.Ideas.DropLabel", idea.Name]" data-testid="suggested-idea-drop">@L["Actor.Ideas.Drop"]</CodexButton>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (CanAsk && HasRoom)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="feather" OnClick="() => OpenAsync(null)" data-testid="world-idea-add">@L["Actor.Ideas.Add"]</CodexButton>
+                @if (aiReady)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Class="cx-arcane" Small="true" Icon="sparkles" Busy="@aiCall.IsRunning" Disabled="@aiCall.IsRunning" OnClick="SuggestAsync" data-testid="world-ideas-suggest">@L["Actor.Ideas.Suggest"]</CodexButton>
+                    @if (aiCall.IsRunning)
+                    {
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="aiCall.Stop">@L["Common.Ai.Stop"]</CodexButton>
+                    }
+                }
+            </div>
+        }
+        @if (failed && draft == null)
+        {
+            <p class="text-danger mt-2 mb-0" role="alert">@L["Actor.Own.Failed"]</p>
+        }
+    </section>
+
+    <dialog id="@id" class="codex-dialog" aria-labelledby="@(id)-title" aria-describedby="@(id)-hint" @onclose="() => draft = null" data-testid="world-idea-dialog">
+        @if (draft != null)
+        {
+            <form @onsubmit="() => gate.RunAsync(SendAsync)" @onsubmit:preventDefault="true">
+                <div class="dialog-body">
+                    <h2 id="@(id)-title"><LucideIcon IconName="globe" Size="18" Class="title-icon" /> @L["Actor.Ideas.Title"]</h2>
+                    <p id="@(id)-hint" class="field-hint">@L["Actor.Ideas.Hint"]</p>
+                    <div class="field-grid mb-3">
+                        <div>
+                            <label for="@(id)-kind" class="field-label">@L["Campaign.Wiki.Field.Kind"]</label>
+                            <select id="@(id)-kind" class="field-select" @bind="draft.Kind" data-testid="world-idea-kind">
+                                @foreach (var kind in Enum.GetValues<WorldIdeaKind>())
+                                {
+                                    <option value="@kind">@KindLabel(kind)</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <label for="@(id)-name" class="field-label">@L["Wizard.Name"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
+                            <input id="@(id)-name" class="field-input" dir="auto" @bind="draft.Name" required maxlength="@WorldIdea.MaxName" autocomplete="off" data-testid="world-idea-name" />
+                        </div>
+                    </div>
+                    <label for="@(id)-text" class="field-label">@L["Actor.Ideas.Text"] <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">@L["Wizard.Required"]</span></label>
+                    <textarea id="@(id)-text" class="field-input" rows="4" dir="auto" @bind="draft.Text" required maxlength="@WorldIdea.MaxText" placeholder="@L["Actor.Ideas.TextPlaceholder"]" data-testid="world-idea-text"></textarea>
+                    @if (failed)
+                    {
+                        <p class="text-danger mt-3 mb-0" role="alert">@L["Actor.Own.Failed"]</p>
+                    }
+                </div>
+                <div class="dialog-actions">
+                    <CodexButton Variant="CodexButtonVariant.Etched" OnClick="CloseAsync">@L["Common.Cancel"]</CodexButton>
+                    <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Icon="send" Busy="@gate.IsBusy" data-testid="world-idea-send">@L["Actor.Own.Send"]</CodexButton>
+                </div>
+            </form>
+        }
+    </dialog>
+}
+
+@code {
+    /// <summary>The character as the page holds it. Its ideas are changed in the store and here at once; the rest of it is left alone.</summary>
+    [Parameter, EditorRequired] public ActorDocument Actor { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+    [Parameter, EditorRequired] public CampaignDocument Campaign { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition? Definition { get; set; }
+    [Parameter, EditorRequired] public string UserId { get; set; } = string.Empty;
+    [Parameter] public bool CanEdit { get; set; }
+
+    /// <summary>The character with the page's unsaved edits, for the AI to read.</summary>
+    [Parameter, EditorRequired] public Func<ActorDocument> Character { get; set; } = null!;
+    [Parameter] public MentionDirectory Mentions { get; set; } = MentionDirectory.Empty;
+
+    private readonly string id = "ideas-" + Guid.NewGuid().ToString("N")[..6];
+    private readonly SaveGate gate = new();
+    private readonly AiCall aiCall = new();
+    private List<WorldIdea> suggested = new();
+    private WorldIdea? draft;
+    private bool failed;
+    private bool aiReady;
+    private string? notice;
+
+    private List<WorldIdea> Ideas => Actor.WorldIdeas;
+    // The GM writes the page itself.
+    private bool CanAsk => CanEdit && !Access.IsDm;
+    private bool HasRoom => Ideas.Count < WorldIdea.MaxPerCharacter;
+    private string BasePath => $"/campaigns/{Campaign.Id}";
+
+    private static string Icon(WorldIdeaKind kind) => WikiPageText.KindIcon(Enum.Parse<WikiPageKind>(kind.ToString()));
+    private string KindLabel(WorldIdeaKind kind) => WikiPageText.KindLabel(L, Enum.Parse<WikiPageKind>(kind.ToString()));
+
+    protected override async Task OnInitializedAsync() => aiReady = CanAsk && UserId.Length > 0 && await Ai.IsConfiguredAsync(UserId);
+
+    private async Task OpenAsync(WorldIdea? idea)
+    {
+        failed = false;
+        draft = idea == null ? new WorldIdea() : new WorldIdea { Id = idea.Id, Kind = idea.Kind, Name = idea.Name, Text = idea.Text };
+        StateHasChanged();
+        await JS.InvokeVoidAsync("codex.showModal", id);
+        await JS.InvokeVoidAsync("codex.focus", $"{id}-name");
+    }
+
+    private Task CloseAsync() => JS.InvokeVoidAsync("codex.closeModal", id).AsTask();
+
+    private async Task SendAsync()
+    {
+        if (draft is not { } idea || string.IsNullOrWhiteSpace(idea.Name) || string.IsNullOrWhiteSpace(idea.Text)) return;
+        if (await StoreAsync(idea)) await CloseAsync();
+    }
+
+    private async Task OfferAsync(WorldIdea idea)
+    {
+        if (await StoreAsync(idea)) await FocusHeadingAsync();
+    }
+
+    /// <summary>Asks for <paramref name="idea"/>, in place of the one it was made from. It gets an id of its own: an answer to what it was is not an answer to this.</summary>
+    private async Task<bool> StoreAsync(WorldIdea idea)
+    {
+        var asked = new WorldIdea { Kind = idea.Kind, Name = idea.Name.Trim(), Text = idea.Text.Trim() };
+        failed = !await ActorRepo.TryChangeWorldIdeasAsync(Actor, list =>
+        {
+            var at = list.FindIndex(i => i.Id == idea.Id && i.PageSlug == null);
+            if (at < 0) list.Add(asked);
+            else list[at] = asked;
+        }, Access);
+        if (!failed) suggested.RemoveAll(i => i.Id == idea.Id);
+        return !failed;
+    }
+
+    private async Task TakeBackAsync(WorldIdea idea)
+    {
+        failed = !await ActorRepo.TryChangeWorldIdeasAsync(Actor, list => list.RemoveAll(i => i.Id == idea.Id), Access);
+        await FocusHeadingAsync();
+    }
+
+    private Task DropAsync(WorldIdea idea)
+    {
+        suggested.Remove(idea);
+        return FocusHeadingAsync();
+    }
+
+    // The button pressed is gone with its row.
+    private Task FocusHeadingAsync() => JS.InvokeVoidAsync("codex.focus", $"{id}-heading").AsTask();
+
+    private async Task SuggestAsync()
+    {
+        (notice, failed) = (null, false);
+        var ct = aiCall.Begin();
+        try
+        {
+            // Read with the player's own access: the ideas are written from what they may know, and nothing hidden reaches the model.
+            var known = (await WikiRepo.GetVisibleForCampaignAsync(Access)).ToList();
+            suggested = (await Ai.WorldIdeasAsync(Character(), Campaign, Definition, known, Mentions, UserId, ct)).ToList();
+            if (suggested.Count == 0) notice = L["Actor.Ideas.NothingFound"];
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            notice = L["Common.Ai.Stopped"];
+        }
+        catch (AiNotConfiguredException)
+        {
+            notice = L["Actor.Sheet.NoAiProvider"];
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Suggesting ideas for the world failed for actor {ActorId}", Actor.Id);
+            notice = L["Actor.Sheet.AiDraftFailed", AiFailureText.For(L, ex)];
+        }
+        finally
+        {
+            aiCall.End(ct);
+        }
+    }
+
+    public void Dispose() => aiCall.Dispose();
+}

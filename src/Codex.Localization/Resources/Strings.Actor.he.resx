@@ -124,6 +124,22 @@
   <data name="Actor.Own.NumbersHint" xml:space="preserve"><value>אפשר להשאיר ריק מה שלא בטוח: שליט המבוך יכול להשלים.</value></data>
   <data name="Actor.Own.Send" xml:space="preserve"><value>לבקש משליט המבוך</value></data>
   <data name="Actor.Own.Failed" xml:space="preserve"><value>לא ניתן היה לשמור. יש לטעון את הדף מחדש ולנסות שוב.</value></data>
+  <data name="Actor.Ideas.Heading" xml:space="preserve"><value>חלק מהעולם</value></data>
+  <data name="Actor.Ideas.Intro" xml:space="preserve"><value>מישהו שהדמות חייבת לו, חבורה שהיא עזבה, הרחוב שבו גדלה. שליט המבוך יכול להכניס את זה לעולם.</value></data>
+  <data name="Actor.Ideas.Add" xml:space="preserve"><value>להוסיף אדם, פלג או מקום</value></data>
+  <data name="Actor.Ideas.Suggest" xml:space="preserve"><value>להציע לפי הרקע שלי</value></data>
+  <data name="Actor.Ideas.Title" xml:space="preserve"><value>רעיון לעולם</value></data>
+  <data name="Actor.Ideas.Hint" xml:space="preserve"><value>כמה משפטים מספיקים. שליט המבוך יכול לאשר את הרעיון, לשנות אותו או לדחות אותו, ורק אחרי האישור הוא נכנס לוויקי. עד אז הוא גלוי רק לך ולשליט המבוך.</value></data>
+  <data name="Actor.Ideas.Text" xml:space="preserve"><value>מי או מה זה, ומה הקשר לדמות שלך?</value></data>
+  <data name="Actor.Ideas.TextPlaceholder" xml:space="preserve"><value>מארק הזקן לימד אותי לפרוץ מנעולים. השארתי אותו מאחור כשהמשמר הגיע.</value></data>
+  <data name="Actor.Ideas.InWorld" xml:space="preserve"><value>בעולם</value></data>
+  <data name="Actor.Ideas.OffList" xml:space="preserve"><value>להוריד את {0} מהרשימה</value></data>
+  <data name="Actor.Ideas.Found" xml:space="preserve"><value>{0, plural, one{רעיון אחד מהרקע שלך. אפשר לבקש אותו משליט המבוך או לדלג עליו.} two{שני רעיונות מהרקע שלך. אפשר לבקש משליט המבוך את מה שמתאים ולדלג על השאר.} other{# רעיונות מהרקע שלך. אפשר לבקש משליט המבוך את מה שמתאים ולדלג על השאר.}}</value></data>
+  <data name="Actor.Ideas.Suggested" xml:space="preserve"><value>רעיונות מוצעים</value></data>
+  <data name="Actor.Ideas.OfferLabel" xml:space="preserve"><value>לבקש משליט המבוך את {0}</value></data>
+  <data name="Actor.Ideas.Drop" xml:space="preserve"><value>לדלג</value></data>
+  <data name="Actor.Ideas.DropLabel" xml:space="preserve"><value>לדלג על {0}</value></data>
+  <data name="Actor.Ideas.NothingFound" xml:space="preserve"><value>אין רעיונות חדשים הפעם. אפשר להוסיף עוד קצת רקע ולנסות שוב.</value></data>
   <data name="Actor.Card.ArmorClass" xml:space="preserve"><value>דרגת שריון</value></data>
   <data name="Actor.Card.HitPoints" xml:space="preserve"><value>נקודות חיים</value></data>
   <data name="Actor.Card.Speed" xml:space="preserve"><value>מהירות</value></data>
