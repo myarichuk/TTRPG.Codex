@@ -1,5 +1,7 @@
+using Codex.Web.Components.Campaign;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Codex.Localization;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
@@ -123,4 +125,21 @@ public static class PartyCards
 
     private static bool Named(string text, string name, RegexOptions options) =>
         Regex.IsMatch(text, $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(name)}(?![\p{{L}}\p{{N}}])", options | RegexOptions.CultureInvariant);
+}
+
+/// <summary>What the party's cards need, read together.</summary>
+/// <param name="Players">The players' usernames by their ids.</param>
+public sealed record PartyView(IReadOnlyList<PartyCard> Cards, IReadOnlyDictionary<string, string> Players, MentionDirectory Mentions, List<WikiPageDocument> Pages);
+
+/// <summary>Reads the party for the screens that show its cards: the GM's party view, and the world builder's party tab.</summary>
+public sealed class PartyCardSource(IWikiRepository wiki, IUserRepository users, MentionSources mentionSources, CampaignLibrary library, IContentRegistry registry, Localizer L)
+{
+    public async Task<PartyView> LoadAsync(CampaignContext ctx)
+    {
+        var players = await MemberNames.LoadAsync(users, ctx.Campaign);
+        var mentions = await mentionSources.DirectoryAsync(ctx.Campaign, ctx.Access, ctx.AllActors);
+        var pages = (await wiki.GetVisibleForCampaignAsync(ctx.Access)).ToList();
+        IEntryResolver resolver = ctx.System == null ? NullEntryResolver.Instance : await CachedEntryResolver.LoadAsync(library, ctx.Campaign, ctx.Access, ctx.System);
+        return new PartyView(PartyCards.Build(ctx.System, resolver, ctx.AllActors, pages, L.Culture, entry => registry.Name(entry, L.Culture.Name)), players, mentions, pages);
+    }
 }

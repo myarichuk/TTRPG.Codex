@@ -181,6 +181,9 @@ out a place leaves out what is inside it), and opens one at a time in a reader w
 next entry waiting. An edit shows its changes word by word (`TextDiff`, pure and unit-tested), the new text or the current
 one; a homebrew edit its new name, the fields that change (old → new) and its tags; a variant every field it will have; a
 tags entry what each target has now. What the proposal's texts mention that nothing is called can be asked for in one click.
+The panel has a second tab, *The party* (`PartyPanel`): the cards of the party view, to read while asking and reviewing. A card's
+*Build around ...* puts that request in the message box, after what is typed there. The party shows while nothing waits; a new
+proposal brings its own tab forward.
 After applying, the panel and the conversation link to everything made or changed.
 
 ## 6. Code shape

@@ -45,7 +45,7 @@ else if (chat != null)
             <div class="wb-tabs" role="tablist" aria-label="@L["WorldChat.Title"]">
                 <button type="button" role="tab" class="wb-tab" aria-selected="@(pane == "chats" ? "true" : "false")" @onclick='() => pane = "chats"' data-testid="world-tab-chats"><LucideIcon IconName="message-square" Size="16" /> @L["WorldChat.Chats"]</button>
                 <button type="button" role="tab" class="wb-tab" aria-selected="@(pane == "talk" ? "true" : "false")" @onclick='() => pane = "talk"' data-testid="world-tab-talk"><LucideIcon IconName="sparkles" Size="16" /> @L["WorldChat.Conversation"]</button>
-                <button type="button" role="tab" class="wb-tab" aria-selected="@(pane == "ledger" ? "true" : "false")" @onclick='() => pane = "ledger"' data-testid="world-tab-proposal">
+                <button type="button" role="tab" class="wb-tab" aria-selected="@(pane == "ledger" ? "true" : "false")" @onclick="ShowLedgerPane" data-testid="world-tab-proposal">
                     <LucideIcon IconName="clipboard-check" Size="16" /> @L["WorldChat.Proposal.Title"]
                     @if (proposal != null)
                     {
@@ -274,15 +274,34 @@ else if (chat != null)
             </section>
 
             @* ---- The proposal ---- *@
-            <aside class="wb-ledger panel" id="world-proposal" aria-labelledby="world-proposal-heading">
+            <aside class="wb-ledger panel" id="world-proposal" aria-label="@L["WorldChat.Ledger"]">
+                <div class="wb-ledger-tabs">
+                    <div role="tablist" aria-label="@L["WorldChat.Ledger"]">
+                        <button type="button" role="tab" class="wb-tab" aria-selected="@(partyTab ? "false" : "true")" aria-controls="world-ledger-proposal" @onclick="() => partyTab = false" data-testid="world-ledger-tab-proposal"><LucideIcon IconName="clipboard-check" Size="16" /> @L["WorldChat.Proposal.Title"]</button>
+                        <button type="button" role="tab" class="wb-tab" aria-selected="@(partyTab ? "true" : "false")" aria-controls="world-ledger-party" @onclick="() => partyTab = true" data-testid="world-ledger-tab-party"><LucideIcon IconName="users" Size="16" /> @L["Campaign.Party.Title"]</button>
+                    </div>
+                    <span class="wb-ledger-ctl">
+                        <button type="button" class="wb-icon-btn" aria-pressed="@(pinned ? "true" : "false")" @onclick="TogglePinAsync" title="@(pinned ? L["WorldChat.Ledger.Unpin"] : L["WorldChat.Ledger.Pin"])"
+                                aria-label="@(pinned ? L["WorldChat.Ledger.Unpin"] : L["WorldChat.Ledger.Pin"])" data-testid="world-ledger-pin"><LucideIcon IconName="pin" Size="16" /></button>
+                        <button type="button" class="wb-icon-btn" @onclick="CloseLedgerAsync" title="@L["WorldChat.Ledger.Hide"]" aria-label="@L["WorldChat.Ledger.Hide"]" data-testid="world-ledger-hide"><LucideIcon IconName="panel-right-close" Size="16" /></button>
+                    </span>
+                </div>
                 @if (lastRecheck != null)
                 {
                     <ApplyRecheckNote Recheck="lastRecheck" IssuesHref="@(Ctx.BasePath + "/issues")" OnHide="() => lastRecheck = null" />
                 }
+                @* The proposal stays drawn behind the party, so the entry being read is still open on the way back. *@
+                <div class="wb-ledger-pane" id="world-ledger-proposal" role="tabpanel" aria-label="@L["WorldChat.Proposal.Title"]" hidden="@partyTab">
                 <WorldProposalPanel @ref="panel" Proposal="proposal" Warnings="chat.ProposalWarnings" Decided="chat.Decided" Missing="missing" PlaceNames="placeNames"
-                                    Locked="@(chat.IsBusy || applying)" Applying="applying" ApplyError="@applyError" Pinned="pinned"
-                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync"
-                                    OnPin="TogglePinAsync" OnClose="CloseLedgerAsync" />
+                                    Locked="@(chat.IsBusy || applying)" Applying="applying" ApplyError="@applyError"
+                                    OnApply="ApplyAsync" OnDiscard="DiscardAsync" OnFill="FillAsync" OnDecided="DecidedAsync" />
+                </div>
+                <div class="wb-ledger-pane" id="world-ledger-party" role="tabpanel" aria-label="@L["Campaign.Party.Title"]" hidden="@(!partyTab)">
+                    @if (partyTab)
+                    {
+                        <PartyPanel OnBuild="BuildAround" />
+                    }
+                </div>
             </aside>
             @* Folded away, the proposal leaves a rail at the edge: it shows how many entries wait, and opens the panel. *@
             <button type="button" class="wb-rail" @onclick="OpenLedger" aria-expanded="false" aria-controls="world-proposal"
@@ -368,11 +387,18 @@ else if (chat != null)
     private bool peek;
     private bool folded;
     private bool hadProposal;
+    // Which of its two tabs the panel shows: the party while nothing waits, a new proposal as it comes.
+    private bool partyTab = true;
 
     private void SyncLedger(WorldBundle? proposal)
     {
         // A new proposal opens the panel again; a finished one (applied or discarded) folds it away.
-        if (proposal != null && !hadProposal) folded = false;
+        if (proposal != null && !hadProposal)
+        {
+            folded = false;
+            partyTab = false;
+        }
+
         if (proposal == null && hadProposal) peek = false;
         hadProposal = proposal != null;
     }
@@ -383,6 +409,7 @@ else if (chat != null)
     {
         peek = true;
         folded = false;
+        partyTab = chat?.Proposal == null;
     }
 
     private async Task CloseLedgerAsync()
@@ -431,6 +458,13 @@ else if (chat != null)
             var placeName = string.IsNullOrWhiteSpace(place) ? null : await Builder.PlaceNameAsync(Ctx.Access, place);
             SetDraft(placeName == null ? L["WorldChat.Starter.encounter.Text"] : L["WorldChat.Starter.encounter.TextAt", placeName]);
             return;
+        }
+
+        // From the party view: the cards stay beside the conversation, where there is room for both.
+        if (Starter == "party")
+        {
+            peek = true;
+            partyTab = true;
         }
 
         // One character of the party, from their card in the party view.
@@ -727,9 +761,26 @@ else if (chat != null)
         }
     }
 
+    private void ShowLedgerPane()
+    {
+        pane = "ledger";
+        partyTab = chat?.Proposal == null;
+    }
+
+    // A card's "Build around": the request goes in the message box, after anything typed there already.
+    private void BuildAround(ActorDocument member)
+    {
+        var request = L["WorldChat.Starter.party.TextFor", member.Name];
+        SetDraft(string.IsNullOrWhiteSpace(draft) ? request : draft.TrimEnd() + "\n\n" + request);
+        pane = "talk";
+        StateHasChanged();
+        _ = JS.InvokeVoidAsync("codex.focus", "world-chat-input");
+    }
+
     private void ShowProposal()
     {
         pane = "ledger";
+        partyTab = false;
         panel?.ReadNext();
     }
 

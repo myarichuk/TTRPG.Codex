@@ -68,6 +68,12 @@ public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await Assertions.Expect(title).ToBeFocusedAsync();
         await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm ");
         await Assertions.Expect(gm.GetByTestId("party-card").First).ToContainTextAsync("Aria Stonehelm");
+        // Each side scrolls by itself: at the end of the cards the page being written has not moved.
+        await card.HoverAsync();
+        await gm.Mouse.WheelAsync(0, 4000);
+        await Assertions.Expect(gm.GetByTestId("party-card").Last.GetByTestId("party-world")).ToBeInViewportAsync();
+        await Assertions.Expect(title).ToBeInViewportAsync();
+        Assert.Equal(0, await gm.EvaluateAsync<double>("() => window.scrollY + document.querySelector('.party-page').scrollTop"));
         await title.FillAsync("The Garrison");
         await other.GetByTestId("party-mention").ClickAsync();
         await Assertions.Expect(text).ToHaveValueAsync("@Aria Stonehelm @Bram Quickfoot ");
@@ -103,10 +109,24 @@ public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
         await gm.GetByTestId("ai-save").ClickAsync();
         await Assertions.Expect(gm.GetByTestId("ai-provider-list")).ToContainTextAsync("Scripted");
 
+        await gm.SetViewportSizeAsync(1280, 800);
         await E2EHelpers.GotoInteractiveAsync(gm, party);
         await card.GetByTestId("party-build-one").ClickAsync();
         var box = gm.GetByTestId("world-chat-input");
         await Assertions.Expect(box).ToHaveValueAsync(new Regex("Aria Stonehelm"));
+        // The cards stay beside the conversation, and one of them adds its request to what the box holds.
+        await Assertions.Expect(gm.GetByTestId("world-party").GetByTestId("party-card")).ToHaveCountAsync(2);
+        await other.GetByTestId("world-party-build").ClickAsync();
+        await Assertions.Expect(box).ToHaveValueAsync(new Regex("Aria Stonehelm[\\s\\S]*Bram Quickfoot"));
+        await Assertions.Expect(box).ToBeFocusedAsync();
+        await gm.GetByTestId("world-ledger-tab-proposal").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("world-proposal")).ToBeVisibleAsync();
+        await Assertions.Expect(gm.GetByTestId("world-party")).ToHaveCountAsync(0);
+        await gm.GetByTestId("world-ledger-tab-party").ClickAsync();
+        await gm.GetByTestId("world-ledger-hide").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("world-party")).ToBeHiddenAsync();
+        await gm.GetByTestId("world-ledger-rail").ClickAsync();
+        await Assertions.Expect(gm.GetByTestId("world-party")).ToBeVisibleAsync();
         await gm.GetByTestId("world-chat-send").ClickAsync();
         // The address moves on to the chat's own, and the chat stays on show with an empty box.
         await Assertions.Expect(gm).ToHaveURLAsync(new Regex(@"/build\?chat="));

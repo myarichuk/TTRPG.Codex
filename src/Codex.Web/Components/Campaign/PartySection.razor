@@ -1,26 +1,22 @@
 @using Codex.Core.AI
-@using Codex.Plugin.Abstractions
 @using Codex.Persistence
 @using Codex.Rules
 @using Codex.Runtime
-@inject IWikiRepository WikiRepo
+@inject PartyCardSource Party
 @inject IRegionRepository RegionRepo
 @inject IJSRuntime JS
-@inject IUserRepository UserRepo
-@inject IContentRegistry Registry
-@inject CampaignLibrary Library
-@inject MentionSources MentionSources
 @inject AiFeatures Ai
 
 @* The Cast section's second view, for the GM: every player's character with their history and highlights in one place, to build the world around them.
    It works without AI; with a text model set up, the world builder can start from the party or from one character.
    "Write a page" opens the wiki's editor beside the cards. *@
-<div class="page-header mb-3">
+@* While a page is written the section's own title is for screen readers only, so the editor and the cards get the height. *@
+<div class="@(writing == null ? "page-header mb-3" : "visually-hidden")">
     <div>
         <h2 class="mb-0">@L["Campaign.Party.Title"]</h2>
         <p class="page-subtitle">@L["Campaign.Party.Subtitle"]</p>
     </div>
-    @if (aiReady && writing == null && cards is { Count: > 0 })
+    @if (aiReady && writing == null && party is { Cards.Count: > 0 })
     {
         <div class="row-actions">
             <a href="@Ctx.BasePath/build/party" class="cx-btn cx-etched cx-arcane" aria-describedby="party-ai-note" data-testid="party-build"><LucideIcon IconName="sparkles" Size="18" /> @L["Campaign.Party.BuildAll"]</a>
@@ -31,11 +27,11 @@
 {
     <CastViews Party="true" />
 }
-@if (cards == null)
+@if (party == null)
 {
     <LoadingSkeleton />
 }
-else if (cards.Count == 0)
+else if (party.Cards.Count == 0)
 {
     <div class="empty" data-testid="party-empty">
         <div class="empty-icon"><LucideIcon IconName="users" Size="28" /></div>
@@ -63,7 +59,7 @@ else
             </div>
             <section class="party-cards" aria-label="@L["Campaign.Party.Title"]">@Cards</section>
             <section class="party-page" aria-label="@L["Campaign.Party.Pane.Page"]">
-                <WikiEditor @key="writing.Id" Pages="pages" Regions="regions" Mentions="mentions" MentionsJson="@mentionsJson" About="writing" Beside="@PartyPath" />
+                <WikiEditor @key="writing.Id" Pages="party.Pages" Regions="regions" Mentions="party.Mentions" MentionsJson="@mentionsJson" About="writing" Beside="@PartyPath" />
             </section>
         </div>
     }
@@ -75,11 +71,8 @@ else
     /// <summary>The id of the character a page is being written about (the address after "party/"), or null for the cards alone.</summary>
     [Parameter] public string? WriteAbout { get; set; }
 
-    private IReadOnlyList<PartyCard>? cards;
-    private List<WikiPageDocument> pages = new();
+    private PartyView? party;
     private List<RegionDocument> regions = new();
-    private Dictionary<string, string> players = new();
-    private MentionDirectory mentions = MentionDirectory.Empty;
     private string mentionsJson = "[]";
     private bool aiReady;
     private CampaignContext? loadedFor;
@@ -94,10 +87,10 @@ else
     // The cards, the one being written about first so that their history is in view beside the page.
     private RenderFragment Cards => __builder =>
     {
-        @foreach (var card in cards!.OrderByDescending(c => c.Actor.Id == writing?.Id))
+        @foreach (var card in party!.Cards.OrderByDescending(c => c.Actor.Id == writing?.Id))
         {
             var actor = card.Actor;
-            <PartyMemberCard @key="actor.Id" Card="card" Mentions="mentions" PlayedBy="@(actor.OwnerUserId == null ? null : players.GetValueOrDefault(actor.OwnerUserId))">
+            <PartyMemberCard @key="actor.Id" Card="card" Mentions="party.Mentions" PlayedBy="@(actor.OwnerUserId == null ? null : party.Players.GetValueOrDefault(actor.OwnerUserId))">
                 <Actions>
                     @if (writing != null)
                     {
@@ -136,19 +129,15 @@ else
         loadedFor = Ctx;
         var ctx = Ctx;
         aiReady = await Ai.IsConfiguredAsync(ctx.UserId);
-        players = await MemberNames.LoadAsync(UserRepo, ctx.Campaign);
-        mentions = await MentionSources.DirectoryAsync(ctx.Campaign, ctx.Access, ctx.AllActors);
-        mentionsJson = MentionLinks.Json(mentions, ctx.AllActors);
-        pages = (await WikiRepo.GetVisibleForCampaignAsync(ctx.Access)).ToList();
         regions = (await RegionRepo.GetVisibleForCampaignAsync(ctx.Access)).ToList();
-        IEntryResolver resolver = ctx.System == null ? NullEntryResolver.Instance : await CachedEntryResolver.LoadAsync(Library, ctx.Campaign, ctx.Access, ctx.System);
-        cards = PartyCards.Build(ctx.System, resolver, ctx.AllActors, pages, L.Culture, entry => Registry.Name(entry, L.Culture.Name));
+        party = await Party.LoadAsync(ctx);
+        mentionsJson = MentionLinks.Json(party.Mentions, ctx.AllActors);
     }
 
     // Opening the editor starts at its title; closing it goes back to the button that opened it.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (focus is not { } target || cards == null) return;
+        if (focus is not { } target || party == null) return;
         focus = null;
         await JS.InvokeVoidAsync("codex.focus", target);
     }
@@ -158,6 +147,6 @@ else
     {
         pane = "page";
         StateHasChanged();
-        await JS.InvokeVoidAsync("codex.mdInsert", "wiki-body", WikiEditor.MentionOf(actor, mentions));
+        await JS.InvokeVoidAsync("codex.mdInsert", "wiki-body", WikiEditor.MentionOf(actor, party!.Mentions));
     }
 }
