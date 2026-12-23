@@ -322,7 +322,7 @@
     // A hazard's ways, damage and conditions say more than a name: the check and its DC, the dice, how long it lasts. By field, one row for each; null for any other list.
     private List<Dictionary<string, object>>? HazardRows(string key)
     {
-        if (Type?.Hazard is not { } hazard || Catalog.GetDefinition(Item.Entry.SystemId) is not { } system) return null;
+        if (Type?.Hazard is not { } hazard || Catalog.GetDefinition(Item.Entry.SystemId)?.Localize(L.Culture.Name) is not { } system) return null;
         var entry = Item.Entry.Properties;
         var notice = HazardNumbers.NoticeRoutes(entry, hazard);
         IEnumerable<(string Name, string Text)> Routes(IEnumerable<HazardRoute> routes) => routes.Select(r => (r.Shown, HazardWords.Route(r, notice, system, L, t => t)));

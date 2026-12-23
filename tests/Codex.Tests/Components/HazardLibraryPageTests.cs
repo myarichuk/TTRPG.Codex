@@ -1,4 +1,5 @@
 using Bunit;
+using Codex.Localization;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Systems;
@@ -13,6 +14,32 @@ namespace Codex.Tests.Components;
 /// show a check or a damage roll as an empty row.</summary>
 public class HazardLibraryPageTests : ComponentTestBase
 {
+    [Fact]
+    public void AHazardsCheckAndCondition_AreNamedInTheReadersLanguage()
+    {
+        var system = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+        Services.AddSingleton<IContentRegistry>(new ContentRegistry());
+        var catalog = Substitute.For<ISystemCatalog>();
+        catalog.GetDefinition("srd5e").Returns(system);
+        Services.AddSingleton(catalog);
+        Services.AddSingleton(Localizer.For("ru"));
+        var entry = new ContentEntry
+        {
+            Id = "test-wire", Type = "hazard", Name = "Test wire", SystemId = "srd5e", PackId = "test",
+            Properties = new Dictionary<string, object>
+            {
+                ["detect"] = new List<object> { new Dictionary<string, object> { ["name"] = "The wire", ["check"] = "Perception", ["dc"] = 11L } },
+                ["conditions"] = new List<object> { new Dictionary<string, object> { ["name"] = "Prone" } },
+            },
+        };
+
+        var page = Render<EntryDetail>(p => p.Add(c => c.Item, new LibraryItem(entry, null, null)).Add(c => c.Type, system.Localize("ru").EntityTypes.Single(t => t.Type == "hazard")));
+
+        var rows = string.Join(' ', page.FindAll(".feature-list li").Select(li => li.TextContent));
+        Assert.Contains("Внимательность", rows);
+        Assert.Contains("Лежащий ничком", rows);
+    }
+
     [Fact]
     public void AHazard_ShowsItsTexts_ItsChecksAndItsDamage()
     {
