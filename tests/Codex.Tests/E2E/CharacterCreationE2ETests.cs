@@ -24,6 +24,16 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         var page = await context.NewPageAsync();
         await E2EHelpers.LoginAsync(page, "u_" + id, password);
         var campaignId = await E2EHelpers.CreateCampaignAsync(page, "Guided Campaign", "srd5e");
+        // The GM's word: a note for whoever makes a character, and a class they recommend.
+        await E2EHelpers.GoToSectionAsync(page, campaignId, "settings");
+        await page.GetByTestId("settings-character-note").FillAsync("The party has no healer.");
+        await page.GetByTestId("settings-save").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("settings-save-bar")).Not.ToContainTextAsync("Not saved yet");
+        await page.GotoAsync($"/campaigns/{campaignId}/library/class/cleric");
+        await page.GetByTestId("entry-word-recommend").ClickAsync();
+        await page.GetByTestId("entry-word-reason").FillAsync("Heals.");
+        await page.GetByTestId("entry-word-reason").BlurAsync();
+        await Assertions.Expect(page.GetByTestId("library-results").GetByTestId("entry-word")).ToHaveCountAsync(1);
         await E2EHelpers.GoToSectionAsync(page, campaignId, "cast");
 
         await page.GetByTestId("create-character").ClickAsync();
@@ -38,6 +48,8 @@ public class CharacterCreationE2ETests : IClassFixture<AppFixture>
         var next = page.GetByTestId("guide-next");
         await Assertions.Expect(title).ToContainTextAsync("Class");
         await Assertions.Expect(title).ToBeFocusedAsync();
+        await Assertions.Expect(page.GetByTestId("guide-gm-note")).ToContainTextAsync("The party has no healer.");
+        await Assertions.Expect(page.Locator(".entry-card").First).ToContainTextAsync("Heals.");
         await page.GetByTestId("entry-pick-wizard").CheckAsync();
         await Assertions.Expect(left).ToContainTextAsync("Skill Proficiencies");
 

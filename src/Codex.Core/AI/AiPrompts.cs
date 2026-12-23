@@ -352,6 +352,7 @@ public static class AiPrompts
         "and at a passage of the open text when it answers the question. If the tool answers with errors, fix them and call it again with the whole list. " +
         "Then answer in two to five short plain sentences, without Markdown, and write a mark's number in square brackets, such as [1], right after the words it is about. " +
         "Say what speaks for each option and what it costs, not only which is best. " +
+        "Where the character's data has the game master's note, or entries they recommend or put off limits, advise within it and say so when it matters; never recommend what is off limits. " +
         $"Write the reasons and the answer in {LanguageName(language)}, and name things as the guide names them; keys and ids stay as they are given.";
 
     /// <summary>How to keep a secret in a text the players may read, as a prompt says it. See <c>SecretText</c>.</summary>

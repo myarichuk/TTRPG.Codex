@@ -256,6 +256,35 @@ public class CharacterAssistTests
     }
 
     [Fact]
+    public async Task TheGmsWord_IsRead_AndWhatIsOffLimits_IsNotProposedToAPlayer()
+    {
+        var service = Service();
+        var campaign = new CampaignDocument { Id = "c1", SystemId = "test5e", Name = "Salt", CharacterNote = "Low magic." };
+        campaign.SetWord("class", "wizard", new EntryWord(true, "outlawed"));
+        campaign.SetWord("equipment", "rope", new EntryWord(false));
+        var player = (await service.StartAsync(Actor(), Sheet(), campaign, Player))!;
+
+        var read = service.ReadSheet(player);
+        Assert.Contains("Low magic.", read);
+        Assert.Contains("class/wizard: off limits (outlawed)", read);
+        Assert.Contains("equipment/rope: recommended", read);
+        Assert.Contains("off limits (outlawed)", await service.SearchLibraryAsync(player, "wizard", "class"));
+        Assert.Contains("off limits (outlawed)", await service.EntryAsync(player, "class/wizard"));
+        var refused = await service.ProposeAsync(player, new ChangesInput { Changes = new() { Change("class", "set", "wizard") } });
+        Assert.Contains("put Wizard off limits", refused);
+        Assert.Null(player.Proposal);
+        Assert.Contains("put Wizard off limits", await service.HighlightAsync(player, new HighlightsInput { Highlights = new() { new() { Field = "class", Value = "wizard", Reason = "books" } } }));
+
+        // The GM may take it, and an NPC is not one of the campaign's characters.
+        var gm = (await service.StartAsync(Actor(), Sheet(), campaign, Gm))!;
+        await service.ProposeAsync(gm, new ChangesInput { Changes = new() { Change("class", "set", "wizard") } });
+        Assert.Single(gm.Proposal!);
+        var npc = Actor();
+        npc.Kind = ActorKind.NonPlayerCharacter;
+        Assert.DoesNotContain("Low magic.", service.ReadSheet((await service.StartAsync(npc, Sheet(), campaign, Gm))!));
+    }
+
+    [Fact]
     public async Task Highlights_PointAtRealEntriesAndSkills_AndChangeNothing()
     {
         var service = Service();

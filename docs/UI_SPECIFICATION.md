@@ -93,7 +93,7 @@ rings and the HP bar's fill against its track need 3:1.
 |---|---|
 | `/` | The campaigns you own or play in, as cards with cover art. New campaign dialog (name, system, description). |
 | `/campaigns/{id}` | Overview: description, your characters (or the cast), table status, members, invite link. |
-| `/campaigns/{id}/cast` | Player characters, NPCs and monsters with portraits. Players create (step by step where the system lists the steps, on a blank sheet, or from an AI concept), edit and retire their own character; the GM reveals/hides and deletes anything. |
+| `/campaigns/{id}/cast` | Player characters, NPCs and monsters with portraits. Players create (step by step where the system lists the steps, with the GM's note and what they recommend or put off limits, on a blank sheet, or from an AI concept), edit and retire their own character; the GM reveals/hides and deletes anything. |
 | `/campaigns/{id}/bestiary` | GM: a shortlist of Library creatures for upcoming encounters (note, count, "to cast"), plus monsters in play. Players: the creatures they have met. |
 | `/campaigns/{id}/world` | Regions (each with a type: realm, wilderness, city, dungeon, vessel, plane) and the places inside them, nested to any depth: area › settlement › district › site › section › room › feature. A feature (a chest, a safe behind a false wall, a mimic) carries GM-only notes on its lock, trap, hiding place, contents and creature. Reveal to party, add places from setting packs. |
 | `/campaigns/{id}/items` | Handing items over. GM: give from the Library to any character, or move items between any characters. Player: hand what their own character carries to another player's character. Only sheets change; the receiver gets the item unequipped. |

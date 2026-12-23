@@ -58,4 +58,14 @@
   <data name="Library.Detail.LoreText" xml:space="preserve"><value>Lore text:</value></data>
   <data name="Library.Detail.Translation" xml:space="preserve"><value>Translation:</value></data>
   <data name="Library.Detail.LicenceName" xml:space="preserve"><value>licence {0}</value></data>
+  <data name="Library.Word.Title" xml:space="preserve"><value>For this campaign's characters</value></data>
+  <data name="Library.Word.None" xml:space="preserve"><value>No mark</value></data>
+  <data name="Library.Word.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Library.Word.OffLimits" xml:space="preserve"><value>Off limits</value></data>
+  <data name="Library.Word.RecommendedNamed" xml:space="preserve"><value>{0} (recommended)</value></data>
+  <data name="Library.Word.OffLimitsNamed" xml:space="preserve"><value>{0} (off limits)</value></data>
+  <data name="Library.Word.Reason" xml:space="preserve"><value>Why, in a line the players will read</value></data>
+  <data name="Library.Word.Hint" xml:space="preserve"><value>Mark it to guide players who are making a character.</value></data>
+  <data name="Library.Word.HintOn" xml:space="preserve"><value>Players see it first in the list when they pick.</value></data>
+  <data name="Library.Word.HintOff" xml:space="preserve"><value>Players see it but can't pick it. A character who already has it keeps it, and you can still give it to anyone.</value></data>
 </root>

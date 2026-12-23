@@ -950,4 +950,5 @@
   <data name="Actor.Guide.UseText" xml:space="preserve"><value>להשתמש בטקסט הזה</value></data>
   <data name="Actor.Guide.ReplaceText" xml:space="preserve"><value>להחליף בזה את הטקסט שלי</value></data>
   <data name="Actor.Guide.DropText" xml:space="preserve"><value>לוותר עליו</value></data>
+  <data name="Actor.Guide.FromGm" xml:space="preserve"><value>משליט המבוך</value></data>
 </root>

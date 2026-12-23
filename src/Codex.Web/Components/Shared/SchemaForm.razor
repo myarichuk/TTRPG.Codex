@@ -57,6 +57,9 @@ else
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    /// <summary>What the campaign's GM recommends or puts off limits; null outside a player character's sheet.</summary>
+    [Parameter] public GmWords? GmWords { get; set; }
+
     private ConfirmDialog confirm = null!;
 
     [Parameter, EditorRequired]
@@ -191,9 +194,9 @@ else
                                                value="@(GetValue(field)?.ToString() ?? string.Empty)"
                                                @onchange="@(e => SetValueAsync(field, e.Value?.ToString()))">
             <option value="">@L["Actor.Form.None"]</option>
-            @foreach (var option in OptionsFor(field))
+            @foreach (var option in OptionsFor(field).OrderBy(o => GmWords?.Rank(field.TargetEntityType, o.Id)))
             {
-                <option value="@option.Id">@option.Name</option>
+                <option value="@option.Id" disabled="@(GmWords?.Refuses(field.TargetEntityType, option.Id) == true && option.Id != GetValue(field)?.ToString())">@Named(field, option)</option>
             }
         </select>,
 
@@ -255,9 +258,9 @@ else
             <select id="@(controlId)-add" class="field-select" aria-label="@L["Actor.Form.ReferenceAdd", field.Label]" value=""
                     @onchange="@(e => AddReferenceAsync(field, e.Value?.ToString()))">
                 <option value="">@L["Actor.Form.ReferenceAddOption"]</option>
-                @foreach (var option in open)
+                @foreach (var option in open.OrderBy(o => GmWords?.Rank(field.TargetEntityType, o.Id)))
                 {
-                    <option value="@option.Id">@option.Name</option>
+                    <option value="@option.Id" disabled="@(GmWords?.Refuses(field.TargetEntityType, option.Id) == true)">@Named(field, option)</option>
                 }
             </select>
         }
@@ -416,6 +419,8 @@ else
 
     /// <summary>"Actions" -> "Action", "Bonus Actions" -> "Bonus Action": the label of one row.</summary>
     private static string Singular(string label) => label.EndsWith("ies") ? label[..^3] + "y" : label.EndsWith('s') ? label[..^1] : label;
+
+    private string Named(FieldDefinition field, (string Id, string Name) option) => GmWords?.Named(L, field.TargetEntityType, option.Id, option.Name) ?? option.Name;
 
     private IReadOnlyList<(string Id, string Name)> OptionsFor(FieldDefinition field)
     {
