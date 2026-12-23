@@ -124,8 +124,8 @@ To update, install the newer package over the old one. To uninstall, use *Apps &
 
 The app comes with the SRD game system. Other systems are released beside each version as separate downloads, so you install only the ones you use. The [Game systems](../systems/) page shows what there is.
 
-1. Sign in as the server administrator. Open [[ui:Page.Systems.GetLink]], from the link under the game system list when you make a campaign, or from the [[ui:Page.About.Title]] page.
-2. The page lists the systems released for your version. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown under [[ui:Page.Systems.Review]] with what it will add.
+1. Sign in as the server administrator and press [[ui:Page.Home.New]]. The systems you do not have are listed under the game system. The [[ui:Page.Library.Title]] lists them too, and [[ui:Page.Systems.GetLink]] on the [[ui:Page.About.Title]] page has them all, with updates.
+2. Press [[ui:Page.Systems.Install]] beside one. It is downloaded and checked, and then shown with what it will add.
 3. Press [[ui:Page.About.InstallConfirm]]. A campaign can use the system from then on.
 
 The list is read from the project's release page, so it needs an internet connection. With no connection, download the system from the [Game systems](../systems/) page on another computer, and use [[ui:Page.Systems.FileHeading]] on the same page. Installing a system never touches your campaigns. To make a system of your own, see [Make a system](../make-a-system/).

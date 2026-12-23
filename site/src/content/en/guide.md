@@ -30,7 +30,7 @@ Inside a campaign, a side rail holds the sections. On a phone it becomes a strip
 
 ## Create your campaign {#start}
 
-1. Sign in and press [[ui:Page.Home.New]]. Give the campaign a name and choose a game system. The system decides which character sheet, conditions and Library content you get.
+1. Sign in and press [[ui:Page.Home.New]]. Give the campaign a name and choose a game system. Systems you do not have yet are listed under it, with [[ui:Page.Systems.Install]] beside each for a server administrator. The system decides which character sheet, conditions and Library content you get.
 2. Open [[ui:Page.Campaign.Section.Settings]] to add a tagline, a description players will see on the overview, and cover art.
 3. Copy the **invite link** from the Overview (or from Settings) and send it to your players.
 
@@ -303,11 +303,13 @@ With an AI model set up, [[ui:Session.DraftAi]] writes a first draft of the reca
 
 ## Print your campaign as a book {#book}
 
-[[ui:Page.Campaign.Section.Book]], the last item under World in the campaign's side rail, opens the book on a page of its own, for the GM only (Settings has a link to it): players do not see the book, and its pages and files are refused to them. It turns the campaign into a book you can edit, then print as a PDF: a title page with the campaign cover, a contents page, and and chapters in the order of a published adventure: an introduction, the story so far (the sessions), the places, the lore and the wiki pages, then the people the party meets and the homebrew as appendices. The players' own characters are not in it. The book is built on the server's own machine from what the campaign holds. Nothing is sent anywhere unless you choose an AI step, and each of those shows its cost first.
+[[ui:Page.Campaign.Section.Book]], under [[ui:Page.Campaign.Group.Publish]] in the campaign's side rail, opens the book on a page of its own, for the GM only. The campaign's [[ui:Page.Campaign.Section.Overview]] shows it too, with a button that makes the PDF at once: players do not see the book, and its pages and files are refused to them. It turns the campaign into a book you can edit, then print as a PDF: a title page with the campaign cover, a contents page, and chapters in the order of a published adventure: an introduction, the story so far (the sessions), the places, the lore and the wiki pages, then the people the party meets and the homebrew as appendices. The players' own characters are not in it. The book is built on the server's own machine from what the campaign holds. Nothing is sent anywhere unless you choose an AI step, and each of those shows its cost first.
 
-The page has a bar on top, the chapters on the left, the chapter's text in the middle and the printed pages on the right, and a dock below with three tabs: **[[ui:Campaign.Book.Draft.Ai.Title]]**, **[[ui:Campaign.Book.Tab.Art]]** and **[[ui:Campaign.Book.Draft.Problems]]**. Drag the bar between the text and the pages to change their widths, or focus it and press Left or Right. The address names the edition and the chapter, so a reload or a link comes back to the same place.
+The book opens on its finished pages, as they print. **[[ui:Campaign.Book.Page.Edit]]** in the bar on top opens the editor, and **[[ui:Campaign.Book.Page.Read]]** goes back.
 
-![The Book page: the chapters, the chapter's text, the printed pages and the dock below.](shot:book-panel)
+The editor has the chapters on the left, the chapter's text in the middle and the printed pages on the right, and a dock below with three tabs: **[[ui:Campaign.Book.Draft.Ai.Title]]**, **[[ui:Campaign.Book.Tab.Art]]** and **[[ui:Campaign.Book.Draft.Problems]]**. Drag the bar between the text and the pages to change their widths, or focus it and press Left or Right. While you edit, the address names the edition and the chapter, so a reload or a link comes back to the same place.
+
+![The campaign book as it opens: the finished pages, with Edit and Download PDF above them.](shot:book-panel)
 
 ### Pick an edition {#book-editions}
 
@@ -318,13 +320,13 @@ Choose the edition in the bar at the top before anything else. Each edition is a
 
 ### Look, language and paper {#book-look}
 
-The theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
+Press [[ui:Campaign.Book.Page.Edit]]: the theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
 
-To change the words, type in the middle pane.
+To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle pane.
 
 ### Open the editor {#book-editor}
 
-1. Open [[ui:Page.Campaign.Section.Book]] and choose the edition.
+1. Open [[ui:Page.Campaign.Section.Book]], choose the edition and press [[ui:Campaign.Book.Page.Edit]].
 2. The page has three panes: the chapters on the left, the chapter's text in the middle and the printed pages on the right. Fold the chapters or the preview with the small button on their headers when you want more room.
 3. Type in the middle pane. It is Markdown, and the pages on the right follow as you type. Changes are saved on their own: the title says *Saved* when they are.
 4. Under the panes, the dock has three tabs: [[ui:Campaign.Book.Draft.Ai.Title]], [[ui:Campaign.Book.Tab.Art]] and [[ui:Campaign.Book.Draft.Problems]] (what needs your attention).

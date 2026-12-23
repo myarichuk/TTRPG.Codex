@@ -208,7 +208,7 @@
       "app": {
         "title": "From the app (easiest)",
         "steps": [
-          "Sign in as the server administrator and open “{{ui:Page.Systems.GetLink}}”. The link is on the “{{ui:Page.About.Title}}” page.",
+          "Sign in as the server administrator and press “{{ui:Page.Home.New}}”. The systems you do not have are listed under the game system.",
           "Press “{{ui:Page.Systems.Install}}” beside the system you want.",
           "Check what it adds, then press “{{ui:Page.About.InstallConfirm}}”."
         ],
