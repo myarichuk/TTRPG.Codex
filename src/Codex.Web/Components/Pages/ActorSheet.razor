@@ -228,12 +228,8 @@ else
                                 <label for="check-against" class="field-label mb-0">@L["Actor.Actions.Against"]</label>
                                 <input id="check-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm" data-testid="check-against" @bind="checkAgainst" />
                             }
-                            <label for="roll-mode" class="field-label mb-0">@L["Actor.Sheet.RollWith"]</label>
-                            <select id="roll-mode" class="field-select field-sm" @bind="rollMode" data-testid="roll-mode">
-                                <option value="1d20">@L["Actor.Sheet.RollNormal"]</option>
-                                <option value="adv">@L["Actor.Sheet.RollAdv"]</option>
-                                <option value="dis">@L["Actor.Sheet.RollDis"]</option>
-                            </select>
+                            <RollModeSelect Id="roll-mode" @bind-Value="rollMode" Edges="rollEdges" Definition="system" Names="BonusNames"
+                                            EntryName="@(entryId => evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? Nm(found.Entry) : null)" />
                         </div>
                     }
                 </div>
@@ -585,7 +581,9 @@ else
     private string levelUpClassId = "";
     private Flash? flash;
     private Dictionary<string, object> baselineSheet = new();
-    private string rollMode = "1d20";
+    private RollMode rollMode;
+    // The advantages and disadvantages the sheet's conditions and features give its rolls, listed beside the roll mode.
+    private IReadOnlyList<RollEdgeSource> rollEdges = Array.Empty<RollEdgeSource>();
     private bool showSums;
     private RollLogEntry? lastRoll;
     private bool lastRollShared;
@@ -1517,7 +1515,7 @@ else
     private string? Nm(ContentEntry? entry) => entry == null ? null : ContentRegistry.Name(entry, L.Culture.Name);
 
     /// <summary>What a roll bonus is called in the viewer's language (a tick box's label, the feature that gives a bonus).</summary>
-    private RollBonusNames BonusNames => RollBonusNames.For(ContentRegistry, system, L.Culture.Name);
+    private RollBonusNames BonusNames => RollBonusNames.For(ContentRegistry, system, L.Culture.Name, L);
 
     /// <summary>A rule message in the reader's language: the localized sentence when the engine named one, built from its arguments (entries by their
     /// translated names, rule texts and system words through the system's translation); else the engine's English.</summary>

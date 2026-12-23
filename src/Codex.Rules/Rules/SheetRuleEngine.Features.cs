@@ -790,8 +790,10 @@ public sealed partial class SheetRuleEngine
             // A roll target is worked out where its roll is made (EvaluateActions, EvaluateSkills, EvaluateChecks): its amounts may be dice.
             if (kind == TargetKind.Roll) continue;
 
+            // An advantage on the initiative value is for the roll (InitiativeEdges), not for the number.
+            var counted = group.Where(x => kind != TargetKind.Derived || RollEdges.Parse(x.Modifier.Amount) == null);
             // A field's amounts are worked out from the same derived values ApplyGranted used, so what is listed is what was applied.
-            var amounts = ModifierAmounts(group, kind == TargetKind.Field ? beforeFeatures : derived, Warn);
+            var amounts = ModifierAmounts(counted, kind == TargetKind.Field ? beforeFeatures : derived, Warn);
             if (amounts.Count == 0) continue;
 
             switch (kind)

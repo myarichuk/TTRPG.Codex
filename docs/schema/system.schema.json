@@ -5821,7 +5821,7 @@
             "number",
             "boolean"
           ],
-          "description": "A number or a formula."
+          "description": "A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md)."
         },
         "type": {
           "type": [

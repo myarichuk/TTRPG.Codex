@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using Codex.Localization;
 using Codex.Plugin.Abstractions;
+using Codex.Rules;
 
 namespace Codex.Web.Components.Shared;
 
@@ -25,6 +27,8 @@ public sealed class RollBonusNames
 
     private readonly string? _culture;
 
+    private Localizer? _words;
+
     private RollBonusNames(SystemDefinition? definition, IReadOnlyDictionary<string, string>? sources, string? culture = null)
     {
         _definition = definition;
@@ -41,15 +45,25 @@ public sealed class RollBonusNames
         return string.Equals(word, text, StringComparison.Ordinal) ? _definition.DisplayCondition(_culture, text) : word;
     }
 
+    /// <param name="words">Says advantage and disadvantage in the reader's language; none: in English.</param>
     /// <param name="definition">The system as the reader reads it (<see cref="SystemDefinition.Localize"/>), which holds the translated labels.</param>
-    public static RollBonusNames For(IContentRegistry? registry, SystemDefinition? definition, string? culture)
+    public static RollBonusNames For(IContentRegistry? registry, SystemDefinition? definition, string? culture, Localizer? words = null)
     {
         if (definition == null) return English;
-        if (registry == null || string.IsNullOrWhiteSpace(culture) || !registry.IsLocalized(culture)) return new RollBonusNames(definition, null);
+        if (registry == null || string.IsNullOrWhiteSpace(culture) || !registry.IsLocalized(culture)) return new RollBonusNames(definition, null) { _words = words };
         var byCulture = Indexes.GetOrCreateValue(definition);
         var index = byCulture.GetOrAdd(culture, c => Index(registry, definition.Id, c));
-        return new RollBonusNames(definition, index, culture);
+        return new RollBonusNames(definition, index, culture) { _words = words };
     }
+
+    /// <summary>"advantage" or "disadvantage" as the reader reads it, inside a sentence.</summary>
+    public string Edge(RollEdge edge) => _words?[edge == RollEdge.Advantage ? "Actor.Edge.Advantage" : "Actor.Edge.Disadvantage"] ?? RollEdges.Word(edge);
+
+    /// <summary>What a roll's label calls the advantage or disadvantage the roller chose themselves.</summary>
+    public string Chosen => _words?["Actor.Edge.Chosen"] ?? "chosen";
+
+    /// <summary>A tick box's amount: a number or dice as it is, the two words as the reader reads them.</summary>
+    public string Amount(string amount) => RollEdges.Parse(amount) is { } edge ? Edge(edge) : amount;
 
     /// <summary>The name of the feature a bonus comes from, as the reader reads it.</summary>
     public string Source(string source) => Translate(source);

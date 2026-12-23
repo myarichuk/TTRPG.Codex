@@ -19,7 +19,7 @@ public partial class ActorSheet
         // A skill, save or check against a number the roller gave says its degree; the number is for this roll only.
         var dc = system?.Dice.CheckRoll != null ? checkAgainst : null;
         checkAgainst = null;
-        await RollWithBonusesAsync(rollMode + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc, kind: request.Kind);
+        await RollWithBonusesAsync(CheckDie + Plus(request.Bonus), request.Label, RollBonusTray.SiteOf(engine, request.Kind, request.Key, null), request.AddSiteNumber, dc, kind: request.Kind, mode: rollMode);
     }
 
     // The number the next skill, save or attribute check is against, when the system grades checks (dice.checkRoll).
@@ -86,19 +86,21 @@ public partial class ActorSheet
 
     /// <summary>An action's roll: an attack is a check like any other (the sheet's roll mode counts); damage is its own dice.</summary>
     private Task RollActionAsync(ActionRoll roll) =>
-        RollWithBonusesAsync(roll.Expression ?? rollMode + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
+        RollWithBonusesAsync(roll.Expression ?? CheckDie + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
             // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
             roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true,
-            roll.CriticalEffect, roll.Kind, roll.Action?.Critical);
+            roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null);
+
+    private string CheckDie => system?.Dice.Check ?? "1d20";
 
     private static string Plus(int bonus) => bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString();
 
     // The sheet's bonuses for the next roll (the tray's ticks) and the always-on dice join the roll; what a ticked one spends is paid first,
     // and a roll that cannot pay is not made. The ticks it took are cleared; one that did not fit stays.
     private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null,
-        RollKind? kind = null, int? criticalFrom = null)
+        RollKind? kind = null, int? criticalFrom = null, RollMode? mode = null)
     {
-        var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames);
+        var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames, mode);
         if (!await RollBonusTray.PayAsync(built.Applied, SpendOnSheet, BonusNames))
         {
             flash = Flash.Error(L["Actor.Bonus.CannotPay"]);
@@ -124,6 +126,20 @@ public partial class ActorSheet
         catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
         {
             return Array.Empty<RollOptIn>();
+        }
+    }
+
+    // The advantages and disadvantages that hold on the sheet, for the roll-mode note.
+    private IReadOnlyList<RollEdgeSource> EdgesOfSheet()
+    {
+        if (engine == null || Rules?.Skills == null) return Array.Empty<RollEdgeSource>();
+        try
+        {
+            return engine.AllEdges(RulesSheet(), linkedSheets);
+        }
+        catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
+        {
+            return Array.Empty<RollEdgeSource>();
         }
     }
 

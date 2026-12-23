@@ -22,9 +22,9 @@
                     <input id="@boxId" type="checkbox" class="field-box mt-0" checked="@Tray.IsTicked(offer.Id)" disabled="@(!offer.CanPay)"
                            aria-describedby="@(offer.CanPay ? null : reasonId)" data-testid="@("roll-bonus-" + Slug(offer.Id))"
                            @onchange="e => TickAsync(shown, (bool)e.Value!)" />
-                    <label for="@boxId" class="mb-0">@Shown.Label(offer.Label, offer.Source): <bdi>@offer.Amount</bdi>@if (offer.Target != null)
+                    <label for="@boxId" class="mb-0">@Shown.Label(offer.Label, offer.Source): <bdi>@Shown.Amount(offer.Amount)</bdi>@if (offer.Target != null)
                         {
-                            <span class="small-muted">&nbsp;@AppliesText(offer.Target)</span>
+                            <span class="small-muted">&nbsp;@RollBonusTray.AppliesText(L, Definition, offer.Target, EntryName)</span>
                         }
                     </label>
                     @if (offer.Spends is { } cost)
@@ -73,24 +73,4 @@
         Tray.Set(offer.Id, on);
         await Changed.InvokeAsync();
     }
-
-    /// <summary>Which rolls a tick box fits, in words: "on ranged weapon attack rolls", "on Dexterity saving throws".</summary>
-    private string AppliesText(string target)
-    {
-        var (key, argument) = RollBonusTray.AppliesTo(target);
-        if (argument == null) return L[key];
-        var name = key switch
-        {
-            "Actor.Bonus.On.SaveOf" or "Actor.Bonus.On.CheckOf" => AttributeName(argument),
-            "Actor.Bonus.On.CheckSkill" => SkillName(argument),
-            _ => EntryName?.Invoke(argument) ?? argument
-        };
-        return L[key, name];
-    }
-
-    private string AttributeName(string key) => Definition?.Attributes.FirstOrDefault(a => a.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } attribute ? attribute.Label : key;
-
-    private string SkillName(string key) => Definition?.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } skill
-        ? (string.IsNullOrWhiteSpace(skill.Label) ? key : skill.Label)
-        : key;
 }

@@ -33,6 +33,10 @@ public static class FeatureGrantGuide
             {
                 sb.AppendLine("  - Some targets name one kind of roll (an attack, damage, a saving throw, a check, and the narrower ones listed, such as a ranged weapon attack or one skill's check). " +
                               "A modifier on one of those applies only to that roll, and an amount of dice (\"1d4\", \"-1d4\") is added to the roll's dice, not to the sheet's number.");
+                if (RollEdges.Fits(system))
+                {
+                    sb.AppendLine("  - " + RollEdges.Guide);
+                }
             }
 
             sb.AppendLine("  - \"optIn\": {\"label\": short text, \"spends\": {\"key\": pool key, \"amount\": number}} on a modifier makes it a box the player ticks at the roll, for a bonus that applies only when the story says so " +

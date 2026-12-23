@@ -42,6 +42,7 @@ public static class CampaignConditionProblems
     public const string AmountUnreadable = "Wizard.Condition.AmountUnreadable";
     public const string AmountValueUnvalued = "Wizard.Condition.AmountValueUnvalued";
     public const string AmountDiceUnread = "Wizard.Condition.AmountDiceUnread";
+    public const string AmountEdgeUnread = "Wizard.Condition.AmountEdgeUnread";
     public const string TypeUnknown = "Wizard.Condition.TypeUnknown";
     public const string EndsShape = "Wizard.Condition.EndsShape";
     public const string EndsDate = "Wizard.Condition.EndsDate";
@@ -102,6 +103,7 @@ public static class CampaignConditionProblems
         [AmountEmpty] = "A modifier needs an amount.",
         [AmountUnreadable] = "'{0}' cannot be read: {1}",
         [AmountValueUnvalued] = "'{0}' reads value, but this condition has no value.",
+        [AmountEdgeUnread] = "'{0}' only works on an attack, a saving throw, a check or initiative, not on '{1}'.",
         [AmountDiceUnread] = "'{0}' is dice, but no roll of the sheet rules reads '{1}' as dice, so it would count for nothing.",
         [TypeUnknown] = "'{0}' is not one of this system's modifier types.",
         [EndsShape] = "'ends' is written as {{ rounds, turn }} or {{ moment, times }}; '{0}' is not part of it.",
@@ -650,6 +652,11 @@ public static class CampaignConditions
         if (double.TryParse(amount, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
             return double.IsFinite(number) ? null : (CampaignConditionProblems.AmountUnreadable, new object?[] { amount, "it is not a finite number." });
+        }
+
+        if (RollEdges.Parse(amount) != null)
+        {
+            return RollEdges.Reaches(system, modifier.Target) ? null : (CampaignConditionProblems.AmountEdgeUnread, new object?[] { amount, modifier.Target });
         }
 
         if (OptInChecks.DiceAmount().IsMatch(amount))

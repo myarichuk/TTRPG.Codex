@@ -87,19 +87,45 @@ conditions:
 # Spell effects the table can put on a creature beside the conditions, each with what it does in conditionEffects.
 effects: [Bless, Bane]
 
-# What a condition adds to the sheet while it holds. Most conditions give advantage or disadvantage, which this data has no word for yet
-# (docs/BFRD_IMPORT_PLAN.md, G3), so they stay text.
+# What a condition adds to the sheet while it holds, advantage and disadvantage on the creature's own rolls included. What a condition does to
+# rolls against the creature, a save that fails by itself and "can't act" have no word here, so they stay text.
 conditionEffects:
-  # Levels 1 and 3 are disadvantage and stay text. So do 2 (speed halved) and 4 (hit point maximum halved): a modifier cannot halve the number
-  # it changes. Level 5 stops the creature; level 6 kills (vitals.exhaustion).
+  # Levels 1 and 3 are disadvantage. Levels 2 (speed halved) and 4 (hit point maximum halved) stay text: a modifier cannot halve the number it
+  # changes. Level 5 stops the creature; level 6 kills (vitals.exhaustion).
   Exhaustion:
     value: { decrease: { on: Long Rest, by: 1 } }
     modifiers:
+      - { target: check,      amount: disadvantage, when: "value >= 1" }
+      - { target: initiative, amount: disadvantage, when: "value >= 1" }
+      - { target: attack,     amount: disadvantage, when: "value >= 3" }
+      - { target: save,       amount: disadvantage, when: "value >= 3" }
       - { target: speed, amount: 0, type: lowest, when: "value >= 5" }
+  Blinded:
+    modifiers: [{ target: attack, amount: disadvantage }]
+  # Only while the source of the fear is in sight: the player picks "one die" for a roll made out of its sight.
+  Frightened:
+    modifiers:
+      - { target: attack,     amount: disadvantage }
+      - { target: check,      amount: disadvantage }
+      - { target: initiative, amount: disadvantage }
+  Invisible:
+    modifiers:
+      - { target: attack,              amount: advantage }
+      - { target: check.skill.stealth, amount: advantage }
+  Poisoned:
+    modifiers:
+      - { target: attack,     amount: disadvantage }
+      - { target: check,      amount: disadvantage }
+      - { target: initiative, amount: disadvantage }
+  Prone:
+    modifiers: [{ target: attack, amount: disadvantage }]
   Grappled:
     modifiers: [{ target: speed, amount: 0, type: lowest }]
   Restrained:
-    modifiers: [{ target: speed, amount: 0, type: lowest }]
+    modifiers:
+      - { target: speed,    amount: 0, type: lowest }
+      - { target: attack,   amount: disadvantage }
+      - { target: save.dex, amount: disadvantage }
   Paralyzed:
     implies: [Incapacitated]
   Petrified:

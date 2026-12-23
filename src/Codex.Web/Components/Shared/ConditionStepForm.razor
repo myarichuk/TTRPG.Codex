@@ -300,7 +300,8 @@
     private static readonly IReadOnlySet<string> TargetKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.TargetEmpty, CampaignConditionProblems.TargetUnknown };
     private static readonly IReadOnlySet<string> AmountKeys = new HashSet<string>(StringComparer.Ordinal)
     {
-        CampaignConditionProblems.AmountEmpty, CampaignConditionProblems.AmountUnreadable, CampaignConditionProblems.AmountValueUnvalued, CampaignConditionProblems.AmountDiceUnread
+        CampaignConditionProblems.AmountEmpty, CampaignConditionProblems.AmountUnreadable, CampaignConditionProblems.AmountValueUnvalued, CampaignConditionProblems.AmountDiceUnread,
+        CampaignConditionProblems.AmountEdgeUnread
     };
     private static readonly IReadOnlySet<string> TypeKeys = new HashSet<string>(StringComparer.Ordinal) { CampaignConditionProblems.TypeUnknown };
     private static readonly IReadOnlySet<string> ModifierFieldKeys = TargetKeys.Concat(AmountKeys).Concat(TypeKeys).ToHashSet(StringComparer.Ordinal);
