@@ -462,7 +462,8 @@ else
     private static string FormatNumber(object? value) => value switch
     {
         null => string.Empty,
-        double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        // The store hands whole numbers back as the decimal 8.0, and a number box shows nothing for the "8,0" of a Russian reader.
+        double or float or decimal => Convert.ToDouble(value).ToString(System.Globalization.CultureInfo.InvariantCulture),
         _ => value.ToString() ?? string.Empty
     };
 
