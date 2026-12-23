@@ -22,20 +22,23 @@ creation:
 
 | Widget | What it shows |
 |---|---|
-| `entry` | The Library entries a reference field may hold, as cards; the picked one is described in full. `key` is the field. |
+| `entry` | The Library entries a reference field may hold, as cards; the picked one is described in full, after the properties named in `columns`. `key` is the field. A field the rules leave nothing for (the subclass of a class without any) is left out of the step. |
 | `entry-text` | Properties of a picked entry, quoted. `key` is the field, `columns` are the properties. |
 | `choices` | The choices that the entries of `keys` leave to the player. Without `keys`: every choice no other step asks for. |
 | `history` | The character's history, with the AI's suggestion where there is a model. Only for `creation`: the sheet has a History tab. |
-| `fields`, `picks` | As on the sheet; `keys` narrows them to some fields or lists. |
+| `fields`, `picks` | As on the sheet; `keys` narrows them to some fields or lists. A list with slots shows only while there is a slot, and offers nothing above the character's level. |
+| `attributes` | As on the sheet. `method` is the way the guide builds them (`boosts`): it is set when the guide opens on a level 1 character whose attributes nobody has touched. |
+| `skills` | As on the sheet, without the saving throws. |
 
-These read `sheetRules`, so they are for a system without `sheetKinds`. Every other sheet widget works too, in both; on a sheet kind the `features`
-widget holds the choices. The app adds the review as the last step. Step names and hints are translated under `values` in `system.<locale>.yaml`.
+These read `sheetRules`, so they are for a system without `sheetKinds`, or for a kind that `sheetRules.kinds` names. Every other sheet widget works too; on any
+other sheet kind the `features` widget holds the choices. The app adds the review as the last step. Step names and hints are translated under `values` in `system.<locale>.yaml`.
 
 ## What is still open
 
 `CharacterCreation.Gaps` (Codex.Rules) reads a step's widgets against the evaluated sheet: an empty `entry` field, choices not made, lists below their
-limit, ability points not spent and background bonuses not placed. A step says its gaps; it never blocks the way on. A field with exactly one allowed
-entry (the origin feat a background fixes) is filled in when the entry that fixes it is picked.
+limit, ability points not spent, bonuses and boosts not placed, skills the class still lets the player train at level 1 (`firstLevel`), and entries missing
+from a field that says how many it takes (`countFrom`). A step says its gaps; it never blocks the way on. A field with exactly one allowed
+entry (the origin feat a background fixes) is filled in when the entry that fixes it is picked. An `entry` that no longer fits (the old class's subclass) is taken off.
 
 ## Advice
 
@@ -106,4 +109,4 @@ A player can make up an item for their character and ask the GM for it, in the g
 
 ## Systems
 
-`srd5e` has steps. `four-degrees`, `bfrd` and `fitd-srd` are to follow, one pull request each.
+`srd5e` and `four-degrees` have steps. `bfrd` and `fitd-srd` are to follow, one pull request each.

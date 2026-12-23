@@ -246,6 +246,7 @@ public sealed partial class SheetRuleEngine
                 + first.PlusByClass.FirstOrDefault(p => p.Key.Equals(cls.Id, StringComparison.OrdinalIgnoreCase)).Value
                 + (subclass == null ? 0 : first.PlusBySubclass.FirstOrDefault(p => p.Key.Equals(subclass, StringComparison.OrdinalIgnoreCase)).Value)
                 + (skillRules.WarnRepeatedTraining ? skills.RepeatedTraining() : 0);
+            result.FirstLevelSkills = new SkillTraining(allowance, trained);
             var unspent = Math.Max(earned - steps, 0);
             if (trained > allowance + unspent)
             {

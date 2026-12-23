@@ -417,6 +417,11 @@ public static class SystemDefinitionLoader
                 yield return $"actor field '{field.Key}' collides with an attribute or resource key.";
             }
 
+            if (field.CountFrom is { } count && (!field.Multiple || definition.SheetRules?.Derived.Any(d => d.Key == count) != true))
+            {
+                yield return $"actor field '{field.Key}': countFrom '{count}' must be a value of sheetRules.derived, on a field with multiple.";
+            }
+
             if (field.Type == FieldType.EntityReference)
             {
                 if (string.IsNullOrWhiteSpace(field.TargetEntityType))

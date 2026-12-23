@@ -78,6 +78,10 @@ public class FieldDefinition
     /// <summary>For <see cref="FieldType.EntityReference"/>: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one.</summary>
     public bool Multiple { get; set; }
 
+    /// <summary>For an actor field with <see cref="Multiple"/>: the key of the <c>sheetRules.derived</c> value that says how many entries the character may choose (<c>languagesToChoose</c>). The form counts them
+    /// and the guided creation asks for the rest; nothing refuses more or fewer.</summary>
+    public string? CountFrom { get; set; }
+
     /// <summary>Grouping heading in the rendered form.</summary>
     public string? Category { get; set; } = "General";
 

@@ -73,6 +73,12 @@ public sealed record SlotUse(string Key, string Label, string? List, int Earned,
     public int Left => Math.Max(Earned - Used, 0);
 }
 
+/// <summary>The skills a character may train of the player's own choice at the first level, and those the player trained that no source gave.</summary>
+public sealed record SkillTraining(int Allowed, int Trained)
+{
+    public int Left => Math.Max(Allowed - Trained, 0);
+}
+
 /// <summary>A picked entry that grants score increases, and what the player did with them.</summary>
 public sealed record IncreaseGrant(SheetPick Pick, int Points, IReadOnlyList<string> Options, int? Cap);
 
@@ -166,6 +172,9 @@ public sealed class SheetEvaluation
 
     /// <summary>What each progression slot (<see cref="ProgressionRules"/>) has earned at the character's level and how much of it the sheet holds. Empty without progression rules.</summary>
     public List<SlotUse> Slots { get; } = new();
+
+    /// <summary>The skills the class lets the player train at the first level (<see cref="SlotRule.FirstLevel"/>), and how many the player has trained. Null without such a rule, or before there is a class.</summary>
+    public SkillTraining? FirstLevelSkills { get; set; }
 
     public AttributeSummary? Attributes { get; set; }
 

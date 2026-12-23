@@ -97,6 +97,10 @@ else
     [Parameter]
     public IReadOnlyDictionary<string, string>? Problems { get; set; }
 
+    /// <summary>How many entries a list field asks for (<see cref="FieldDefinition.CountFrom"/>), by field key: said over its picks.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, int>? Counts { get; set; }
+
     [Parameter]
     public bool ReadOnly { get; set; }
 
@@ -233,11 +237,15 @@ else
             var options = OptionsFor(field);
             var open = options.Where(o => !chosen.Contains(o.Id, StringComparer.Ordinal)).ToList();
         }
-        @if (chosen.Count == 0)
+        @if (Counts?.TryGetValue(field.Key, out var asked) == true)
+        {
+            <p class="small-muted mb-1" role="status" data-testid="@("reference-count-" + field.Key)">@L["Actor.Form.ReferenceCount", chosen.Count, asked]</p>
+        }
+        else if (chosen.Count == 0)
         {
             <p class="small-muted mb-1" data-testid="@("reference-none-" + field.Key)">@L["Actor.Form.ReferenceNone"]</p>
         }
-        else
+        @if (chosen.Count > 0)
         {
             <ul class="list-unstyled mb-1">
                 @foreach (var id in chosen)

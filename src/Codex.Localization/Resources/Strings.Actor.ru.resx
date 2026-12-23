@@ -237,6 +237,7 @@
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>Удалить: {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>Удалить эту строку?</value></data>
   <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>Всё, что в ней написано, пропадёт после сохранения листа.</value></data>
+  <data name="Actor.Form.ReferenceCount" xml:space="preserve"><value>Выбрано {0} из {1}</value></data>
   <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>Пока ничего не выбрано.</value></data>
   <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>Убрать: {0}</value></data>
   <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>Добавить в поле «{0}»</value></data>
@@ -342,6 +343,7 @@
   <data name="Actor.Sheet.MethodPrinted" xml:space="preserve"><value>Как в описании</value></data>
   <data name="Actor.Sheet.MethodBoosts" xml:space="preserve"><value>Повышения</value></data>
   <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>Фиксированные: {0}</value></data>
+  <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>одна на ваш выбор</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>Слабость: {0}</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: повышение {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: повышение {1} ({2})</value></data>

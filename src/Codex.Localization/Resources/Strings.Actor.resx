@@ -237,6 +237,7 @@
   <data name="Actor.Form.RowRemove" xml:space="preserve"><value>Remove {0} {1}</value></data>
   <data name="Actor.Form.RowRemoveTitle" xml:space="preserve"><value>Remove this row?</value></data>
   <data name="Actor.Form.RowRemoveBody" xml:space="preserve"><value>What is written in it is lost once the sheet is saved.</value></data>
+  <data name="Actor.Form.ReferenceCount" xml:space="preserve"><value>{0} of {1} chosen</value></data>
   <data name="Actor.Form.ReferenceNone" xml:space="preserve"><value>Nothing chosen yet.</value></data>
   <data name="Actor.Form.ReferenceRemove" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Actor.Form.ReferenceAdd" xml:space="preserve"><value>Add to {0}</value></data>
@@ -342,6 +343,7 @@
   <data name="Actor.Sheet.MethodPrinted" xml:space="preserve"><value>As printed</value></data>
   <data name="Actor.Sheet.MethodBoosts" xml:space="preserve"><value>Boosts</value></data>
   <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>Fixed: {0}</value></data>
+  <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>one of your choice</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>Flaw: {0}</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: boost {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: boost {1} ({2})</value></data>

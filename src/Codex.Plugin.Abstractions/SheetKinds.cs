@@ -132,7 +132,8 @@ public sealed class LayoutWidget
     /// <c>choices</c> to what the entries in these reference fields leave to the player (none: every choice no other step asks for).</summary>
     public List<string> Keys { get; set; } = new();
     /// <summary>For <c>list</c> and <c>table</c>: the columns after each row's name, as per-pick fields (editable in place),
-    /// entry properties or derived values. For <c>entry-text</c>: the properties of the entry it quotes.</summary>
+    /// entry properties or derived values. For <c>entry-text</c>: the properties of the entry it quotes; for
+    /// <c>entry</c>, those listed under the picked entry's name.</summary>
     public List<string> Columns { get; set; } = new();
     /// <summary>For <c>list</c> and <c>table</c>: the property rows are grouped under headings by (<c>group</c>). None: no
     /// headings.</summary>
@@ -141,6 +142,9 @@ public sealed class LayoutWidget
     public string? Roll { get; set; }
     /// <summary>For <c>modifiers</c>: the target whose modifiers it lists, each with whether it counted.</summary>
     public string? Target { get; set; }
+    /// <summary>For <c>attributes</c> in a step of <c>creation</c>: the method (one of <c>sheetRules.attributes.methods</c>) the guide sets a character on whose attributes nobody has touched.
+    /// None: the system's default method.</summary>
+    public string? Method { get; set; }
     /// <summary>The text a <c>roll</c> button or a <c>text</c> field shows, or the label handed to one of the system's own
     /// widgets, in place of its default.</summary>
     public string? Label { get; set; }

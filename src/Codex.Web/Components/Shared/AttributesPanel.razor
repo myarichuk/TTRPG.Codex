@@ -306,7 +306,7 @@
                 foreach (var key in list.Keys())
                 {
                     if (!Evaluation.Derived.TryGetValue(key.Key, out var published)) continue;
-                    <dt>@(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label)</dt>
+                    <dt>@Definition.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label)</dt>
                     <dd><bdi dir="ltr" data-testid="derived-@key.Key">@(list.Base == 0 ? FormatSigned(published) : published.ToString())</bdi></dd>
                 }
             }
@@ -329,6 +329,9 @@
     [Parameter] public IReadOnlyList<RuleViolation> IncreaseProblems { get; set; } = Array.Empty<RuleViolation>();
     [Parameter, EditorRequired] public Func<RuleViolation, string> Describe { get; set; } = null!;
     [Parameter] public EventCallback Changed { get; set; }
+
+    /// <summary>Whether the panel lists the boosts still to place; off where the page says it (the guided creation).</summary>
+    [Parameter] public bool SaysOpenBoosts { get; set; } = true;
     [Parameter] public EventCallback<RollRequest> OnRoll { get; set; }
 
     // The character rules only on a sheet of a kind they apply to (sheetRules.kinds): a companion's attributes are plain.
@@ -341,7 +344,7 @@
     private static bool IsBoostProblem(RuleViolation v) => v.FieldKey == "boosts" || v.FieldKey.StartsWith(SheetRuleEngine.BoostKeyPrefix, StringComparison.Ordinal);
 
     /// <summary>The boosts' problems, each once: the rules broken, and the boosts still to place (a warning, so a sheet in progress saves).</summary>
-    private IReadOnlyList<RuleViolation> BoostProblems => Problems.Where(IsBoostProblem).Concat(CanEdit ? Evaluation?.Warnings.Where(IsBoostProblem) ?? Enumerable.Empty<RuleViolation>() : Enumerable.Empty<RuleViolation>()).ToList();
+    private IReadOnlyList<RuleViolation> BoostProblems => Problems.Where(IsBoostProblem).Concat(CanEdit && SaysOpenBoosts ? Evaluation?.Warnings.Where(IsBoostProblem) ?? Enumerable.Empty<RuleViolation>() : Enumerable.Empty<RuleViolation>()).ToList();
 
     private string AttributeLabel(string key) => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.Label ?? key;
 

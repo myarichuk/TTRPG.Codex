@@ -60,7 +60,7 @@ public partial class ActorSheet
             case "picks":
                 foreach (var list in CharacterCreation.ListsOf(system!, widget, evaluation!))
                 {
-                    yield return new GuidePlace(list.Key, list.Label, (evaluation!.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>()).Select(Entry).ToList(), list.TargetEntityType);
+                    yield return new GuidePlace(list.Key, list.Label, CharacterCreation.OptionsFor(system!, list, evaluation!, CurrentLevel).Select(Entry).ToList(), list.TargetEntityType);
                 }
 
                 break;
@@ -77,6 +77,9 @@ public partial class ActorSheet
                 break;
             case "inventory":
                 yield return new GuidePlace(Rules!.Inventory!.Key, Rules.Inventory.Label, Array.Empty<GuideOption>());
+                break;
+            case "skills":
+                yield return new GuidePlace(CharacterCreation.SkillsKey, Rules!.Skills!.Label, evaluation!.Skills.Select(s => new GuideOption(s.Key, s.Label)).ToList());
                 break;
             case "history":
                 yield return new GuidePlace("history", L["Actor.Sheet.History"], Array.Empty<GuideOption>());
@@ -113,6 +116,7 @@ public partial class ActorSheet
         {
             "attributes" => target is "attributes" or "increases" or "boosts" || target.StartsWith(SheetRuleEngine.BoostKeyPrefix, StringComparison.Ordinal) || attributeKeys.Contains(target),
             "inventory" => target == Rules?.Inventory?.Key,
+            "skills" => target == CharacterCreation.SkillsKey,
             "choices" => choice != null && CharacterCreation.Asks(system!, editSheet, w, choice),
             _ => w.Key == target || w.Keys.Contains(target)
         }));
@@ -133,6 +137,7 @@ public partial class ActorSheet
     /// <summary>Opens the guide at the first step that still asks for something.</summary>
     private void StartCreation()
     {
+        if (CharacterCreation.Begin(system!, editSheet)) Reevaluate();
         var first = CreationSteps.ToList().FindIndex(s => CharacterCreation.Gaps(system!, s, editSheet, evaluation!).Count > 0);
         creationReached = 0;
         GoToCreationStep(first < 0 ? CreationSteps.Count : first);
@@ -180,8 +185,18 @@ public partial class ActorSheet
     {
         editSheet[field] = entryId;
         Reevaluate();
+        DropOutgrownEntries(field);
         TakeOnlyOptions();
         return Task.CompletedTask;
+    }
+
+    /// <summary>An entry picked for the one just replaced (the old class's subclass) no longer fits: a card list has no "none" to go back to, so it is taken off, and the guide asks again.</summary>
+    private void DropOutgrownEntries(string changed)
+    {
+        var outgrown = CreationSteps.SelectMany(s => s.Widgets).Where(w => Is(w, "entry") && w.Key != changed)
+            .Where(w => YamlValues.GetString(editSheet, w.Key!) is { Length: > 0 } held && evaluation!.AllowedOptions.TryGetValue(w.Key!, out var allowed) && allowed.All(e => e.Id != held)).ToList();
+        foreach (var widget in outgrown) editSheet.Remove(widget.Key!);
+        if (outgrown.Count > 0) Reevaluate();
     }
 
     /// <summary>A field of the open step the rules leave exactly one entry for (the feat a background grants) takes it: there is nothing to choose.</summary>
