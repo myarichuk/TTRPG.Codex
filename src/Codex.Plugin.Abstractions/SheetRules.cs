@@ -367,7 +367,8 @@ public class MultipleAttackVariant
 /// <item><c>attack</c>: <c>melee</c> or <c>ranged</c>: the action starts with an attack roll (<see cref="AttackBonus"/>).</item>
 /// <item><c>abilities</c>: the attributes the attack may use; the best one is <c>abilityMod</c> in the formulas.</item>
 /// <item><c>save</c>: the attribute of the saving throw it asks for, against <see cref="SaveDc"/>.</item>
-/// <item><c>damage</c>: the dice (<c>8d6</c>, <c>1d4+1</c>), <c>damageType</c> their kind, <c>heals: true</c> when they heal.</item>
+/// <item><c>damage</c>: the dice (<c>8d6</c>, <c>1d4+1</c>), <c>damageType</c> their kind, <c>heals: true</c> when they heal. Damage of several types names the type of each part in square brackets
+/// (<c>"1d12[electricity]+1d4[sonic]"</c>, in quotes), and each part meets the target's resistances by itself; <c>perSlot</c> and <c>alternatives</c> may do the same.</item>
 /// <item><c>addAbility: true</c>: the dice add <see cref="AbilityBonus"/>.</item>
 /// <item><c>perSlot</c>: dice added for each slot level above the entry's own (<c>slotStep: 2</c>: for every two of them); <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
 /// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll, and

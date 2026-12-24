@@ -26,6 +26,21 @@ public class DiceExpressionTests
         Assert.Equal(modifier, parsed.Modifier);
     }
 
+    [Fact]
+    public void ATermMayNameItsKind_AndTheRollSaysHowMuchIsOfEach()
+    {
+        var rolled = new StandardDiceRoller(new Random(3)).Roll("2*(1d12[electricity]+1d4[sonic]+3)+2[sonic]");
+        var (electricity, sonic) = (rolled.Kept[0] * 2, rolled.Kept[2] * 2 + 2);
+        Assert.Equal(new[] { ("electricity", electricity), ("sonic", sonic) }, rolled.Kinds);
+        Assert.Equal(electricity + sonic + 6, rolled.Total);
+        Assert.Empty(StandardDiceRoller.Instance.Roll("2d6+3").Kinds);
+        Assert.Throws<FormatException>(() => DiceExpressionParser.Parse("1d4[fire"));
+
+        Assert.Equal("1d12 ELECTRICITY + 1d4 SONIC", DiceExpressionParser.Say("1d12[electricity]+1d4[sonic]", w => w.ToUpperInvariant()));
+        Assert.Equal("+1d4", DiceExpressionParser.Say("+1d4[fire]", null));
+        Assert.Equal("2d6+3", DiceExpressionParser.Say("2d6+3", w => w));
+    }
+
     [Theory]
     [InlineData("adv", 2, 20, 'h', 1)]
     [InlineData("dis", 2, 20, 'l', 1)]

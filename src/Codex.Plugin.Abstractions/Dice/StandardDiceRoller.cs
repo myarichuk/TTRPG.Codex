@@ -28,6 +28,7 @@ public sealed class StandardDiceRoller : IDiceRoller
         var dropped = new List<int>();
         int? checkIndex = null;
         int? successes = null;
+        var kinds = new List<(string Label, int Amount)>();
 
         foreach (var term in parsed.Dice)
         {
@@ -63,11 +64,16 @@ public sealed class StandardDiceRoller : IDiceRoller
 
             // A die that counts twice is listed twice, for the same reason.
             for (var i = 0; i < term.Times; i++) kept.AddRange(keptHere.Select(d => d * term.Sign));
+            if (term is { Label: { } kind, SuccessAt: null }) kinds.Add((kind, keptHere.Sum() * term.Sign * term.Times));
             dropped.AddRange(droppedHere.Select(d => d * term.Sign));
         }
 
         var total = (successes ?? kept.Sum()) + parsed.Modifier;
-        return new DiceRollResult(expression, kept, dropped, parsed.Modifier, total) { CheckDieIndex = checkIndex, Successes = successes };
+        return new DiceRollResult(expression, kept, dropped, parsed.Modifier, total) {
+            CheckDieIndex = checkIndex,
+            Successes = successes,
+            Kinds = kinds.Concat(parsed.LabeledNumbers).GroupBy(k => k.Label, StringComparer.OrdinalIgnoreCase).Select(g => (g.Key, g.Sum(k => k.Amount))).ToList()
+        };
     }
 
     private static (List<int> Kept, List<int> Dropped) Keep(DiceTerm term, List<int> rolls)

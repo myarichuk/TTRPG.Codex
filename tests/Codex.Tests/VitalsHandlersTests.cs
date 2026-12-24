@@ -41,6 +41,16 @@ public class VitalsHandlersTests
         intents.Select(i => i.Kind + (i.Fields.Count == 0 ? "" : " " + string.Join(" ", i.Fields.Select(f => $"{f.Key}={f.Value}"))));
 
     [Fact]
+    public void ABlowOfTwoTypes_MeetsTheListsPartByPart_AndIsOneBlow()
+    {
+        // 10 fire, resisted, and 6 cold: 5 + 6.
+        var mixed = VitalsHandlers.Damage(System, Creature(5, true), "HP", 16, "fire", false, also: new[] { new DamagePart("cold", 6) });
+        Assert.Equal((11, "resisted"), (mixed.Report.Dealt, mixed.Report.Modifier));
+        Assert.True(mixed.Report.WentDown);
+        Assert.Equal(0, mixed.Report.FailuresAdded); // one blow, not a second one on a creature that is down
+    }
+
+    [Fact]
     public void Damage_IsAbsorbedByTemporaryPoints_ResistedByType_AndOweAConcentrationSave()
     {
         var result = VitalsHandlers.Damage(System, With(20, true, new() { ["TempHP"] = 3 }, "Concentrating"), "HP", 30, "fire", false);

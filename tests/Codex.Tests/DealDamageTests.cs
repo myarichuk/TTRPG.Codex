@@ -32,6 +32,11 @@ public class DealDamageTests
         await t.Runtime.EnqueueAsync(new RollDiceCommand("2d6", t.Grog.Id, ChallengeTests.Gm, false, "Burn") { Harm = new RollHarm { DamageType = "Fire", Save = "dex", SaveDc = 13, OnSave = "half" } });
         Assert.Equal(("dex", 13, "half"), t.Runtime.Snapshot.RollLog[^1].Harm is { } harm ? (harm.Save, harm.SaveDc, harm.OnSave) : default);
 
+        var typed = new RollDiceCommand("4d6[fire]+2d6[spirit]+3", t.Grog.Id, ChallengeTests.Gm, false, "Light") { Harm = new RollHarm() };
+        typed.Harm.TypesOf(new Codex.Plugin.Abstractions.Dice.DiceRollResult("", Array.Empty<int>(), Array.Empty<int>(), 3, 24) { Kinds = new[] { ("Fire", 14), ("spirit", 7), ("sparkly", 0) } }, System("four-degrees"));
+        Assert.Equal("fire", typed.Harm.DamageType); // the first type named, and what names none
+        Assert.Equal(new DamagePart("spirit", 7), Assert.Single(typed.Harm.Also));
+
         t.Dice.Next.Enqueue(15);
         var save = new MakeCheckCommand(new CheckRequest { ActorId = t.Snik.Id, Check = "dex", Kind = CheckKind.Save, Dc = 13 }, ChallengeTests.Gm) { Fallback = true };
         await t.Runtime.EnqueueAsync(save);

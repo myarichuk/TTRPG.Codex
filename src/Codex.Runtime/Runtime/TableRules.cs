@@ -94,9 +94,9 @@ internal static class TableRules
     // ---- Damage ----
 
     /// <summary>Damage by the vitals rules (<see cref="VitalsHandlers.Damage"/>), applied to the creature.</summary>
-    public static DamageReport ApplyDamage(CampaignRuntime runtime, string actorId, Entity entity, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0) =>
+    public static DamageReport ApplyDamage(CampaignRuntime runtime, string actorId, Entity entity, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0, IReadOnlyList<DamagePart>? also = null) =>
         View(runtime, actorId, entity) is { } view
-            ? Run(runtime, actorId, entity, VitalsHandlers.Damage(runtime.System, view, poolName, amount, damageType, isCritical, nonlethal, blocked))
+            ? Run(runtime, actorId, entity, VitalsHandlers.Damage(runtime.System, view, poolName, amount, damageType, isCritical, nonlethal, blocked, also))
             : DamageReport.Nothing;
 
     // ---- Healing and temporary hit points ----

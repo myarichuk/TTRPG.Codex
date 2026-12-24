@@ -247,7 +247,7 @@ else
                     @if (lastRoll != null)
                     {
                         <div class="plate-roll" data-testid="plate-roll">
-                            <DiceResult Compact="@(lastRoll.CriticalEffect == null)" Label="@lastRoll.Label" Expression="@lastRoll.Expression" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" Added="lastRoll.Added" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
+                            <DiceResult Compact="@(lastRoll.CriticalEffect == null)" Label="@lastRoll.Label" Expression="@DiceWords.Say(system, lastRoll.Expression)" Kept="lastRoll.Kept" Dropped="lastRoll.Dropped" Modifier="lastRoll.Modifier" Added="lastRoll.Added" CheckDieIndex="lastRoll.CheckDieIndex" Total="lastRoll.Total" Text="@lastRoll.Result" Outcome="@LastRollOutcome" Mark="@lastRoll.Mark" Dc="lastRoll.Dc" CriticalEffect="lastRoll.CriticalEffect" ShowEffect="ShowRollEffect" />
                             <button type="button" class="icon-btn plate-roll-close" data-testid="plate-roll-close" aria-label="@L["Actor.Sheet.HideRoll"]" @onclick="() => lastRoll = null"><LucideIcon IconName="x" Size="18" /></button>
                             <div class="plate-roll-foot">
                                 <span class="field-hint" data-testid="roll-where">@(lastRollShared ? L["Actor.Sheet.RollShared"] : L["Actor.Sheet.RollPrivate"])</span>

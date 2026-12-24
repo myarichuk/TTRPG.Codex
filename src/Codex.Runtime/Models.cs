@@ -676,6 +676,19 @@ public class RollHarm
 {
     public string? DamageType { get; set; }
 
+    /// <summary>The parts of the roll's total that are of other types than <see cref="DamageType"/>; empty when it is all of one, and for older entries.</summary>
+    public List<Codex.Rules.DamagePart> Also { get; set; } = new();
+
+    /// <summary>Reads how much of the roll is of each type its dice name (<c>1d12[electricity]+1d4[sonic]</c>). What names none, or a word that is no type of the system's, is of
+    /// <see cref="DamageType"/>, or of the first type named when there is none.</summary>
+    internal void TypesOf(Codex.Plugin.Abstractions.Dice.DiceRollResult rolled, Codex.Plugin.Abstractions.SystemDefinition? system)
+    {
+        var typed = rolled.Kinds.Select(k => (Type: system?.Vitals?.Damage?.Types.FirstOrDefault(t => string.Equals(t, k.Label, StringComparison.OrdinalIgnoreCase)), k.Amount)).Where(k => k.Type != null).ToList();
+        if (typed.Count == 0) return;
+        DamageType ??= typed[0].Type;
+        Also = typed.Where(k => k.Type != DamageType && k.Amount > 0).Select(k => new Codex.Rules.DamagePart(k.Type!, k.Amount)).ToList();
+    }
+
     /// <summary>The attribute the target saves with, and the number to reach; null when nothing is saved against (a weapon's hit).</summary>
     public string? Save { get; set; }
     public int? SaveDc { get; set; }

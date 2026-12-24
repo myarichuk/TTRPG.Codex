@@ -190,6 +190,7 @@ public sealed record ActionDiceOffer(string Id, string Label, string Amount, str
 public sealed partial class SheetRuleEngine
 {
     private static readonly Regex DieWithOptionalCount = new(@"^(?<count>[0-9]*)[dD](?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
+    private static readonly Regex LabeledTerm = new(@"(?<count>[0-9]+)d(?<die>[0-9]+\[[^\]]+\])", RegexOptions.Compiled);
     private static readonly Regex LeadingDice =new(@"^(?<count>[0-9]+)d(?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
 
     /// <summary>The sources of a sheet kind's own actions (<see cref="SheetKindDefinition.Actions"/>), for a sheet the rules do not apply to: the kind-only engine reads these where the
@@ -638,6 +639,20 @@ public sealed partial class SheetRuleEngine
     /// 1d6 is 10d6, and 1d4+1 with one more 1d4+1 is 2d4+2; dice of another size are added as their own term.</summary>
     public static string MoreDice(string dice, string? per, int times)
     {
+        // Dice that name their kind of damage grow each on its own: 1d12[electricity]+1d4[sonic] and as much again is 2d12[electricity]+2d4[sonic].
+        if (times > 0 && per != null && LabeledTerm.Matches(per.Replace(" ", "")) is { Count: > 0 } kinds)
+        {
+            foreach (Match kind in kinds)
+            {
+                var grown = int.Parse(kind.Groups["count"].Value, CultureInfo.InvariantCulture) * times;
+                var die = $"d{kind.Groups["die"].Value}";
+                var there = Regex.Match(dice, $@"(?<![0-9])(?<count>[0-9]+){Regex.Escape(die)}");
+                dice = there.Success ? $"{dice[..there.Index]}{int.Parse(there.Groups["count"].Value, CultureInfo.InvariantCulture) + grown}{die}{dice[(there.Index + there.Length)..]}" : $"{dice}+{grown}{die}";
+            }
+
+            return dice;
+        }
+
         if (times <= 0 || per == null || LeadingDice.Match(per.Replace(" ", "")) is not { Success: true } step) return dice;
         var flat = 0;
         if (step.Groups["rest"].Value is { Length: > 0 } rest && !int.TryParse(rest, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out flat)) return dice;

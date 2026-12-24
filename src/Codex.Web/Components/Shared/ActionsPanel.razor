@@ -434,7 +434,9 @@
         }
 
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
-        if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        // Dice of several types say them themselves.
+        if (damage != null && damage.Contains('[')) parts.Add(DiceWords.Say(Definition, damage));
+        else if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
         if (lasting != null && LastingDamage.ConditionOf(Definition) is { } condition)
         {
             parts.Add($"{Definition!.DisplayCondition(condition)}: {lasting.Dice} {(lasting.Type is { } ofType ? Definition.DisplayValue(ofType) : null)}".TrimEnd());
@@ -504,7 +506,9 @@
 
     private Task RollDamageAsync(SheetAction action, string dice, string? alternative)
     {
-        var label = DamageLabel(action, Name(action));
-        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
+        // Dice that name their types say them, so the roll's name does not name one of them.
+        var named = dice.Contains('[') ? action with { DamageType = null } : action;
+        var label = DamageLabel(named, Name(action));
+        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(named, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
     }
 }

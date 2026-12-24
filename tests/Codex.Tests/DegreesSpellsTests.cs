@@ -329,6 +329,10 @@ public class DegreesSpellsTests
     [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold, onSave: half, lasting: { damage: 1d4, type: cold, perSlot: 1d4 } }")]
     [InlineData("It deals your choice of 2d6 cold damage or 2d6 fire damage.", "{ damage: 2d6, onSave: half }")]
     [InlineData("The target regains 2d8 Hit Points.\n\n**Heightened (+1).** The healing increases by 2d8.", "{ damage: 2d8, heals: true, perSlot: 2d8 }")]
+    [InlineData("It cracks, dealing 1d12 electricity damage and 1d4 sonic damage to the target.\n\n**Heightened (+1).** The damage increases by 1d12 electricity and 1d4 sonic.",
+        "{ damage: \"1d12[electricity]+1d4[sonic]\", onSave: half, perSlot: \"1d12[electricity]+1d4[sonic]\" }")]
+    [InlineData("The ray deals 5d6 fire damage. If the target has the unholy trait, you deal an extra 5d6 spirit damage.\n\n**Heightened (+1).** The fire damage increases by 2d6, and the spirit damage against unholy creatures increases by 2d6.",
+        "{ damage: 5d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { Unholy target: \"5d6[fire]+5d6[spirit]\" }, alternativesPerSlot: { Unholy target: \"2d6[fire]+2d6[spirit]\" } }")]
     public void ASpellsDice_AreReadFromTheSentencesThatFit(string text, string use) => Assert.Equal((use, null), (Roll(text).Use, Roll(text).LeftOut));
 
     [Theory]

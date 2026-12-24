@@ -10,7 +10,7 @@ public sealed record SpellRoll(string? Use, string? LeftOut);
 
 /// <summary>
 /// Reads the damage or healing of a spell, and what a higher rank adds, from the spell's own text, by a few fixed sentence shapes. A number the sheet rolls has to be right, so a text that does not fit is left as
-/// text: a spell with two kinds of damage, one whose dice are for later (an aura, a weapon it strengthens, a battle form), and one whose "Heightened" line this does not understand all get no dice,
+/// text: a spell with two amounts in words this does not know, one whose dice are for later (an aura, a weapon it strengthens, a battle form), and one whose "Heightened" line this does not understand all get no dice,
 /// never the dice without their heightening. Persistent damage is not part of the roll: it is written beside it (<c>lasting</c>), with the outcomes that give another part of it than usual.
 /// </summary>
 public static class SpellRolls
@@ -50,6 +50,7 @@ public static class SpellRolls
     {
         if (kind is not ("spell" or "cantrip" or "focus") || !AnyDice.IsMatch(description)) return new SpellRoll(null, null);
         if (traits.Contains("polymorph")) return new SpellRoll(null, "a battle form");
+        if (Several(defense, description) is { } several) return new SpellRoll(several, null);
 
         var labels = Label.Matches(description);
         var body = labels.Count == 0 ? description : description[..labels[0].Index];
@@ -119,6 +120,69 @@ public static class SpellRolls
 
         if (!heals && Lasting(body, Degree, labels.Where(l => l.Groups["rank"].Success).Select(l => (l.Groups["rank"].Value, Part(labels.ToList().IndexOf(l)))).ToList()) is { } lasting) parts.Add($"lasting: {lasting}");
         return new SpellRoll("{ " + string.Join(", ", parts) + " }", null);
+    }
+
+    // "dealing 1d12 electricity damage and 1d4 sonic damage", and what each gains.
+    private static readonly Regex Both = new($@"\b(?:deal|dealing) (?<a>{Dice}) (?<at>{Types}) damage and (?<b>{Dice}) (?<bt>{Types}) damage\b", Options);
+    private static readonly Regex BothMore = new($@"^(?:The damage increases by (?<a>{Dice}) (?:{Types}) and (?<b>{Dice}) (?:{Types})|The (?:{Types}) damage and (?:{Types}) damage each increase by (?<a>(?<b>{Dice})))\.", Options);
+
+    // "dealing 8d10 cold damage ..., plus an additional 8d4 void damage to living creatures"; "The ray deals 5d6 fire damage. If the target has the unholy trait, you deal an extra 5d6 spirit damage."
+    private static readonly Regex Extra = new($@"\b(?:deals|dealing) (?<a>{Dice}) (?<at>{Types}) damage(?: to (?:all )?creatures in the area, plus an additional|\. If the target has the (?<who>holy|unholy) trait, you deal an extra) (?<b>{Dice}) (?<bt>{Types}) damage(?: to (?<who>living|undead) creatures)?\.", Options);
+    private static readonly Regex ExtraMore = new($@"^The (?:{Types}) damage increases by (?<a>{Dice}),? and the (?:{Types}) damage against [a-z ]+ increases by (?<b>{Dice})\.", Options);
+
+    // "that deal 6d6 mental damage, or 6d8 mental damage if it can cast divine spells".
+    private static readonly Regex Caster = new($@"\bdeal (?<a>{Dice}) (?<at>{Types}) damage, or (?<b>{Dice}) (?:{Types}) damage if it can cast divine spells\.", Options);
+    private static readonly Regex CasterMore = new($@"^The damage increases by (?<a>{Dice}) \(or by (?<b>{Dice}) if the target is a divine spellcaster\)\.", Options);
+
+    // "On a hit, the target takes 2d6 fire damage ... If you spend 2 or more actions Casting the Spell, the damage increases to 4d6 fire damage".
+    private static readonly Regex Rays = new($@"\bOn a hit, the target takes (?<a>{Dice}) (?<at>{Types}) damage, [^\n]*\n[^\n]*If you spend 2 or more actions Casting the Spell, the damage increases to (?<b>{Dice}) ", Options);
+    private static readonly Regex RaysMore = new($@"^The damage to each target increases by (?<a>{Dice}) for the 1-action version, or by (?<b>{Dice}) for the 2- and 3-action versions\.", Options);
+
+    // "The ray deals 2d6 fire damage on a hit (or double damage on a critical hit). ... dealing 1d6 fire damage to each creature that ends its turn in one of the squares": the burning ground is for later.
+    private static readonly Regex Ground = new($@"\bdeals (?<a>{Dice}) (?<at>{Types}) damage on a hit \(or double damage on a critical hit\)\.", Options);
+    private static readonly Regex GroundMore = new($@"^The ray's initial damage increases by (?<a>{Dice}), and ", Options);
+
+    /// <summary>The names of the dice for one kind of target, as the system's translations know them.</summary>
+    private static readonly Dictionary<string, string> Against = new(StringComparer.Ordinal)
+    {
+        ["living"] = "Living target", ["undead"] = "Undead target", ["holy"] = "Holy target", ["unholy"] = "Unholy target"
+    };
+
+    /// <summary>A spell that prints more than one amount for its casting, in one of the shapes above: two types of damage at once (each part names its type), or other dice for some targets or for more
+    /// actions, which are dice of their own to pick from (<c>alternatives</c>). Null when the text is in none of them, or its heightened line is not the one that goes with the shape.</summary>
+    private static string? Several(string? defense, string description)
+    {
+        var heightened = Regex.Match(description, @"\*\*Heightened \(\+(?<step>\d+)\)\.\*\* (?<text>[^\n]*)", Options);
+        if (!heightened.Success || Regex.Count(description, @"\*\*Heightened \(") != 1) return null;
+        var step = heightened.Groups["step"].Value == "1" ? string.Empty : $", slotStep: {heightened.Groups["step"].Value}";
+        var halves = BasicSave.IsMatch(defense ?? string.Empty) || BasicSave.IsMatch(description) || (description.Contains(" takes half damage", StringComparison.Ordinal) && description.Contains(" takes double damage", StringComparison.Ordinal)) ? ", onSave: half" : string.Empty;
+        (Match First, Match More)? Shape(Regex shape, Regex more) => shape.Match(description) is { Success: true } first && more.Match(heightened.Groups["text"].Value) is { Success: true } grows ? (first, grows) : null;
+        string Of(Match from, string dice) => from.Groups[dice].Value;
+
+        if (Shape(Both, BothMore) is var (both, bothMore))
+        {
+            string Joined(Match dice) => $"\"{Of(dice, "a")}[{Of(both, "at")}]+{Of(dice, "b")}[{Of(both, "bt")}]\"";
+            return $"{{ damage: {Joined(both)}{halves}, perSlot: {Joined(bothMore)}{step} }}";
+        }
+
+        if (Shape(Extra, ExtraMore) is var (extra, extraMore))
+        {
+            string Joined(Match dice) => $"{{ {Against[Of(extra, "who")]}: \"{Of(dice, "a")}[{Of(extra, "at")}]+{Of(dice, "b")}[{Of(extra, "bt")}]\" }}";
+            return $"{{ damage: {Of(extra, "a")}, damageType: {Of(extra, "at")}{halves}, perSlot: {Of(extraMore, "a")}{step}, alternatives: {Joined(extra)}, alternativesPerSlot: {Joined(extraMore)} }}";
+        }
+
+        if (Shape(Caster, CasterMore) is var (caster, casterMore))
+        {
+            return $"{{ damage: {Of(caster, "a")}, damageType: {Of(caster, "at")}{halves}, perSlot: {Of(casterMore, "a")}{step}, alternatives: {{ Divine spellcaster: {Of(caster, "b")} }}, alternativesPerSlot: {{ Divine spellcaster: {Of(casterMore, "b")} }} }}";
+        }
+
+        if (Shape(Rays, RaysMore) is var (rays, raysMore))
+        {
+            string Actions(Match dice) => $"{{ {TwoActions}: {Of(dice, "b")}, {ThreeActions}: {Of(dice, "b")} }}";
+            return $"{{ damage: {Of(rays, "a")}, damageType: {Of(rays, "at")}, perSlot: {Of(raysMore, "a")}{step}, alternatives: {Actions(rays)}, alternativesPerSlot: {Actions(raysMore)} }}";
+        }
+
+        return Shape(Ground, GroundMore) is var (ground, groundMore) ? $"{{ damage: {Of(ground, "a")}, damageType: {Of(ground, "at")}, perSlot: {Of(groundMore, "a")}{step} }}" : null;
     }
 
     /// <summary>The persistent damage a spell leaves (<c>use.lasting</c>). A target that saves takes none, one that fails takes it and one that fails critically takes it twice, as the sheet

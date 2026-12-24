@@ -426,6 +426,7 @@
     range: "60 feet"
     targets: "1 or more creatures"
     defense: "AC"
+    use: { damage: 2d6, damageType: fire, perSlot: 1d6, alternatives: { 2 actions: 4d6, 3 actions: 4d6 }, alternativesPerSlot: { 2 actions: 2d6, 3 actions: 2d6 } }
 - id: "bless"
   name: "Bless"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -795,6 +796,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "AC"
+    use: { damage: 5d6, damageType: cold, perSlot: 2d6, alternatives: { Holy target: "5d6[cold]+5d6[spirit]" }, alternativesPerSlot: { Holy target: "2d6[cold]+2d6[spirit]" } }
 - id: "clairaudience"
   name: "Clairaudience"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1246,6 +1248,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "Will"
+    use: { damage: 6d6, damageType: mental, onSave: half, perSlot: 2d6, alternatives: { Divine spellcaster: 6d8 }, alternativesPerSlot: { Divine spellcaster: 2d8 } }
 - id: "cry-of-destruction"
   name: "Cry of Destruction"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1971,6 +1974,7 @@
     range: "500 feet"
     area: "60-foot burst"
     defense: "Reflex"
+    use: { damage: 8d10, damageType: cold, onSave: half, perSlot: 1d10, alternatives: { Living target: "8d10[cold]+8d4[void]" }, alternativesPerSlot: { Living target: "1d10[cold]+1d4[void]" } }
 - id: "electric-arc"
   name: "Electric Arc"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2438,6 +2442,7 @@
     targets: "1 creature"
     defense: "AC"
     duration: "until the end of the target's next turn"
+    use: { damage: 2d6, damageType: fire, perSlot: 2d6 }
 - id: "fire-shield"
   name: "Fire Shield"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3046,6 +3051,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "AC"
+    use: { damage: 5d6, damageType: fire, perSlot: 2d6, alternatives: { Unholy target: "5d6[fire]+5d6[spirit]" }, alternativesPerSlot: { Unholy target: "2d6[fire]+2d6[spirit]" } }
 - id: "honeyed-words"
   name: "Honeyed Words"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3518,6 +3524,7 @@
     area: "10-foot burst"
     defense: "Will"
     duration: "sustained up to 1 minute"
+    use: { damage: "2d4[mental]+2d4[void]", onSave: half, perSlot: "1d4[mental]+1d4[void]", slotStep: 2 }
 - id: "item-facade"
   name: "Item Facade"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6517,6 +6524,7 @@
     range: "500 feet"
     area: "60-foot burst"
     defense: "Reflex"
+    use: { damage: 8d10, damageType: fire, perSlot: 1d10, alternatives: { Undead target: "8d10[fire]+8d10[vitality]" }, alternativesPerSlot: { Undead target: "1d10[fire]+1d10[vitality]" } }
 - id: "sure-footing"
   name: "Sure Footing"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6826,6 +6834,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "basic Reflex"
+    use: { damage: "1d12[electricity]+1d4[sonic]", onSave: half, perSlot: "1d12[electricity]+1d4[sonic]" }
 - id: "tidal-surge"
   name: "Tidal Surge"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"

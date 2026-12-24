@@ -296,6 +296,18 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
         Assert.Equal(new[] { "1d8+8", "2d8+16" }, heal.Costs.OrderBy(c => c.Level).Select(c => c.Alternatives!["2 actions"]));
     }
 
+    [Fact]
+    public void ASpellOfTwoTypes_GrowsInBoth_AndOneWithExtraForSomeTargets_HasDiceForThem()
+    {
+        var thunderstrike = CastBy("bard-class", 5, "spells", "thunderstrike");
+        Assert.Equal(new[] { "1d12[electricity]+1d4[sonic]", "2d12[electricity]+2d4[sonic]", "3d12[electricity]+3d4[sonic]" }, thunderstrike.Costs.OrderBy(c => c.Level).Select(c => c.Damage));
+        Assert.False(thunderstrike.PicksDice);
+
+        var light = CastBy("bard-class", 7, "spells", "holy-light");
+        Assert.Equal(new[] { "5d6", "7d6" }, light.Costs.OrderBy(c => c.Level).Select(c => c.Damage));
+        Assert.Equal("7d6[fire]+7d6[spirit]", light.Costs.Single(c => c.Level == 4).Alternatives!["Unholy target"]);
+    }
+
     [Theory]
     [InlineData(1, "2d4")]
     [InlineData(2, "2d4")]

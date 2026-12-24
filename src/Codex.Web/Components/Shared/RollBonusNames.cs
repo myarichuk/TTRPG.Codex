@@ -63,7 +63,7 @@ public sealed class RollBonusNames
     public string Chosen => _words?["Actor.Edge.Chosen"] ?? "chosen";
 
     /// <summary>A tick box's amount: a number or dice as it is, the two words as the reader reads them.</summary>
-    public string Amount(string amount) => RollEdges.Parse(amount) is { } edge ? Edge(edge) : amount;
+    public string Amount(string amount) => RollEdges.Parse(amount) is { } edge ? Edge(edge) : DiceWords.Say(_definition, amount);
 
     /// <summary>The name of the feature a bonus comes from, as the reader reads it.</summary>
     public string Source(string source) => Translate(source);

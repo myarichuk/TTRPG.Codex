@@ -34,12 +34,12 @@
   name: Flaming
   tags: [homebrew, runes]
   description: Heat shimmers along the weapon. Its Strikes deal 1d4 extra fire damage.
-  properties: { appliesTo: weapon, level: 6, worth: 365, modifiers: [{ target: damage, amount: 1d4, type: item }] }
+  properties: { appliesTo: weapon, level: 6, worth: 365, modifiers: [{ target: damage, amount: "1d4[fire]", type: item }] }
 - id: icy
   name: Icy
   tags: [homebrew, runes]
   description: Frost rimes the weapon. Its Strikes deal 1d4 extra cold damage.
-  properties: { appliesTo: weapon, level: 6, worth: 365, modifiers: [{ target: damage, amount: 1d4, type: item }] }
+  properties: { appliesTo: weapon, level: 6, worth: 365, modifiers: [{ target: damage, amount: "1d4[cold]", type: item }] }
 - id: jagged
   name: Jagged
   tags: [homebrew, runes]
