@@ -53,6 +53,7 @@ public static class ActionUseGuide
         if (sources.Any(s => s.Inventory != null)) sb.AppendLine("- \"bonus\": 1 for an item that adds that number to both its attack rolls and its damage (a +1 sword); never write it into the dice as well.");
         if (spends) sb.AppendLine("- \"perSlot\": dice added for each slot level above the entry's own, \"1d6\".");
         if (scaleBy != null) sb.AppendLine($"- \"atLevels\": {{\"5\": \"2d10\"}}: the dice from that value of \"{scaleBy}\" on, in place of \"damage\".");
+        if (attacks && scaleBy != null) sb.AppendLine($"- \"timesAtLevels\": {{\"5\": 2}}: how many separate attacks one use makes from that value of \"{scaleBy}\" on, each with the same dice.");
         sb.AppendLine("- \"alternatives\": {\"two-handed\": \"1d10\"}: other dice it may roll, by name.");
 
         foreach (var source in sources.Where(s => s.LevelProperty != null))

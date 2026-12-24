@@ -372,6 +372,7 @@ public class MultipleAttackVariant
 /// <item><c>perSlot</c>: dice added for each slot level above the entry's own (<c>slotStep: 2</c>: for every two of them); <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
 /// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll, and
 /// <c>alternativesPerSlot</c> what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which.</item>
+/// <item><c>timesAtLevels</c>: <c>{ 5: 2, 11: 3 }</c>, how many separate attacks one use makes from that value of <see cref="ScaleBy"/> on, each rolled by itself.</item>
 /// </list>
 /// The formulas read the sheet's numbers and derived values, and names of their own: <c>abilityMod</c>, <c>trained</c>
 /// (1 when the first class is trained with the item, see <see cref="ProficiencyRules"/>), and <c>castAttack</c>,
@@ -419,7 +420,7 @@ public class ActionSource
     /// <summary>Formula for the number added to the dice of an entry that says <c>addAbility</c>.</summary>
     public string? AbilityBonus { get; set; }
 
-    /// <summary>The sheet value an entry's <c>atLevels</c> is read by. Default: the system's level field.</summary>
+    /// <summary>The sheet value an entry's <c>atLevels</c> and <c>timesAtLevels</c> are read by. Default: the system's level field.</summary>
     public string? ScaleBy { get; set; }
 
     /// <summary>A derived value or formula for how many of this action a turn allows (<c>attacks</c>). The Actions panel shows
@@ -709,6 +710,9 @@ public class DamageAddition
 {
     /// <summary>Required: the name of a feature the sheet has now (a class feature at its level).</summary>
     public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of a choice of that feature over Library entries (<c>adds: [{ choice: cantrip, fromList: cantrips }]</c>): only the entry picked there gets the bonus. Empty: every entry of the action.</summary>
+    public string? Choice { get; set; }
 
     /// <summary>Required.</summary>
     public string Bonus { get; set; } = string.Empty;

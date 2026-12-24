@@ -115,6 +115,9 @@ public sealed record SheetAction(
     /// <summary>How many of this action a turn allows, from the source's <c>count</c>; null when it names none or fails.</summary>
     public int? Count { get; init; }
 
+    /// <summary>How many separate attacks one use makes at the sheet's level (the beams of a cantrip), from the entry's <c>timesAtLevels</c>; null for one. Each is rolled by itself.</summary>
+    public int? Times { get; init; }
+
     /// <summary>A line of text the action shows beside its numbers, from the row's own note field (<see cref="ActionRows.Note"/>); null when the source has no rows or the row has none.</summary>
     public string? Note { get; init; }
 
@@ -260,11 +263,7 @@ public sealed partial class SheetRuleEngine
                 }
 
                 var dice = use.GetValueOrDefault("damage")?.ToString()?.Replace(" ", "");
-                if (dice != null && use.GetValueOrDefault("atLevels") is Dictionary<string, object> steps && (source.ScaleBy ?? system.FieldRoles.Level) is { } scaleBy && names.TryGetValue(scaleBy, out var scale))
-                {
-                    var reached = steps.Select(s => (At: ToDouble(s.Key), Dice: s.Value?.ToString())).Where(s => s.At <= scale && s.Dice != null).OrderByDescending(s => s.At).FirstOrDefault();
-                    if (reached.Dice != null) dice = reached.Dice.Replace(" ", "");
-                }
+                if (dice != null && ReachedAt(use.GetValueOrDefault("atLevels"), source, names) is { } reached) dice = reached.Replace(" ", "");
 
                 if (dice != null && source.Inventory != null) dice = WeaponDice(result, entry, dice);
                 // The number of dice the sheet rolls for the entry (a creature's grows with its stage), in place of the count the entry names.
@@ -283,7 +282,8 @@ public sealed partial class SheetRuleEngine
                 var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
                 // An item's own bonus (a +1 sword) goes to its attack rolls and its damage.
                 var magic = source.Inventory == null ? 0 : (int)(ToDouble(use.GetValueOrDefault("bonus")) ?? 0);
-                var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
+                var additions = source.DamageAdditions.Where(a => a.Choice is { } choice ? ChoiceHolds(new ChoiceGate { Choice = choice, Is = entry.Id }, a.Feature, null, result)
+                    : result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
                 var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
                 var slotStep = Math.Max((int)(ToDouble(use.GetValueOrDefault("slotStep")) ?? 1), 1);
@@ -379,6 +379,7 @@ public sealed partial class SheetRuleEngine
                 {
                     Note = source.Rows != null && Property(entry, source.Rows.Note)?.ToString() is { Length: > 0 } note ? note : null,
                     Count = Number(source.Count, names),
+                    Times = attack == null ? null : (int?)ToDouble(ReachedAt(use.GetValueOrDefault("timesAtLevels"), source, names)),
                     Critical = Number(source.Critical, names),
                     RankFrom = rankFrom,
                     DamageDice = diceOffers,
@@ -392,6 +393,12 @@ public sealed partial class SheetRuleEngine
             }
         }
     }
+
+    /// <summary>What a map by level (<c>{ 5: 2d10, 11: 3d10 }</c>) holds at the sheet's level: the highest step reached, or null under the first.</summary>
+    private string? ReachedAt(object? map, ActionSource source, IReadOnlyDictionary<string, double> names) =>
+        map is Dictionary<string, object> steps && (source.ScaleBy ?? system.FieldRoles.Level) is { } scaleBy && names.TryGetValue(scaleBy, out var scale)
+            ? steps.Select(s => (At: ToDouble(s.Key), Value: s.Value?.ToString())).Where(s => s.At <= scale && s.Value != null).OrderByDescending(s => s.At).FirstOrDefault().Value
+            : null;
 
     /// <summary>The slots of each pool whose class prepares a spell into each (<see cref="SlotPool.Prepared"/>): the spell the sheet names for the slot (an entry of the source's lists; an id the lists no
     /// longer hold leaves the slot empty) and the spells that may go there, from the sources that spend the pool: an entry of a level of 1 or more, no higher than the slot's.</summary>

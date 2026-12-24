@@ -67,6 +67,10 @@
                         {
                             <span class="small-muted action-count" data-testid="action-count-@entryKey"><span aria-hidden="true">@L["Actor.Actions.Count", action.Count]</span><span class="visually-hidden">@L["Actor.Actions.CountOf", action.Count]</span></span>
                         }
+                        @if (action.Times is > 1)
+                        {
+                            <span class="small-muted" data-testid="action-times-@entryKey">@L["Actor.Actions.Times", action.Times]</span>
+                        }
                         @if (CritFrom(action) is { } critFrom)
                         {
                             var top = Definition!.Dice.CheckTopFace()!.Value;

@@ -1229,7 +1229,7 @@ A rank a FeatureGrant gives.
 
 ## ActionSource
 
-One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
+One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. `timesAtLevels`: `{ 5: 2, 11: 3 }`, how many separate attacks one use makes from that value of ScaleBy on, each rolled by itself. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
 
 | Key | Type | What it is |
 |---|---|---|
@@ -1246,7 +1246,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `saveDc` | text (a number is text too) | Formula for the DC of the saving throw. |
 | `damageBonus` | text (a number is text too) | Formula for a number added to every entry's dice. |
 | `abilityBonus` | text (a number is text too) | Formula for the number added to the dice of an entry that says `addAbility`. |
-| `scaleBy` | text (a number is text too) | The sheet value an entry's `atLevels` is read by. Default: the system's level field. |
+| `scaleBy` | text (a number is text too) | The sheet value an entry's `atLevels` and `timesAtLevels` are read by. Default: the system's level field. |
 | `count` | text (a number is text too) | A derived value or formula for how many of this action a turn allows (`attacks`). The Actions panel shows "×N" when it works out to more than one. Null: not shown. The formulas read the same names as AttackBonus. |
 | `rank` | [RankLookup](#ranklookup) | Reads a rank for each entry: the rank value of the entry's Property key in a `sheetRules.ranked` list (a weapon's category), as the name `rankValue` in this source's formulas (0 when the key has no rank). |
 | `critical` | text (a number is text too) | A derived value or formula for the lowest die face of the system's check die (`dice.check`) that is a critical hit (`critFrom`). The panel shows "crit 19–20" only when it is below the die's top face. Null: not shown. A critical's extra dice are not rolled. |
@@ -1324,6 +1324,7 @@ A number added to the damage while the sheet has a feature of that name (Feature
 | Key | Type | What it is |
 |---|---|---|
 | `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class feature at its level). |
+| `choice` | text (a number is text too) | The id of a choice of that feature over Library entries (`adds: [{ choice: cantrip, fromList: cantrips }]`): only the entry picked there gets the bonus. Empty: every entry of the action. |
 | `bonus` | text (a number is text too) | Required. |
 
 ## DamageDiceRule

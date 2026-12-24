@@ -427,7 +427,8 @@ feat:
 
 # The options of the Warlock's Eldritch Invocations (srd521-invocations.yaml). Those that let you cast a spell without a slot say so.
 invocation:
-  agonizing-blast: { text: other }
+  # The number itself is the cast action's (system.yaml, damageAdditions): it reads the cantrip chosen here.
+  agonizing-blast: { adds: [{ choice: cantrip, choose: 1, fromList: cantrips, where: [{ property: classes, contains: Warlock }, { property: damageType, in: [Acid, Bludgeoning, Cold, Fire, Force, Lightning, Necrotic, Piercing, Poison, Psychic, Radiant, Slashing, Thunder] }] }] }
   armor-of-shadows: { adds: [{ to: grantedSpells, entries: [mage-armor], free: atWill }] }
   ascendant-step: { adds: [{ to: grantedSpells, entries: [levitate], free: atWill }] }
   devils-sight: { text: sense }

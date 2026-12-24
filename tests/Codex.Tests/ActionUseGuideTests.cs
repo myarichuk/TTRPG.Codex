@@ -59,6 +59,7 @@ public class ActionUseGuideTests : IAsyncLifetime
         Assert.Contains("\"save\"", guide);
         Assert.Contains("\"perSlot\"", guide);
         Assert.Contains("\"atLevels\"", guide);
+        Assert.Contains("\"timesAtLevels\"", guide);
         Assert.Contains("Example: \"use\": {\"save\": \"dex\"", guide);
         Assert.DoesNotContain("tags include", guide);
     }

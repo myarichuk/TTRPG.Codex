@@ -39,3 +39,7 @@ properties:
     attack: ranged
     damage: 1d10
     damageType: Force
+    timesAtLevels:
+      5: 2
+      11: 3
+      17: 4

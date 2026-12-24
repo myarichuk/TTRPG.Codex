@@ -45,7 +45,7 @@ public class SrdGrantCoverageTests : IAsyncLifetime
     /// docs/SRD_GRANTS_IMPORT_DESIGN.md (section 7).</summary>
     [Theory]
     [InlineData("classes", 59, 3, 124, 72)]
-    [InlineData("invocations", 13, 0, 0, 15)]
+    [InlineData("invocations", 14, 0, 0, 14)]
     [InlineData("subclasses", 26, 1, 1, 30)]
     [InlineData("traits", 9, 0, 8, 13)]
     [InlineData("lineages", 24, 0, 0, 0)]

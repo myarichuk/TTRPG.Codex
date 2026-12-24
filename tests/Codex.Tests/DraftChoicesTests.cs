@@ -274,7 +274,7 @@ public class DraftChoicesTests : IAsyncLifetime
     public async Task AWrittenEntryTheRulesRefuse_IsDropped()
     {
         // Prepared spells: at most level 2 for this warlock, which the rule can only say in words, so the model's level 7 is refused.
-        var chat = new QueueChat("""{"choices": {"cantrips": ["eldritch-blast", "mage-hand"], "subclass": "fiend-patron", "spells": ["hex", "darkness", "bane"], "invocations": ["agonizing-blast", "devils-sight", "eldritch-mind"]}}""", SpellReply);
+        var chat = new QueueChat("""{"choices": {"cantrips": ["eldritch-blast", "mage-hand"], "subclass": "fiend-patron", "spells": ["hex", "darkness", "bane"], "invocations": ["armor-of-shadows", "devils-sight", "eldritch-mind"]}}""", SpellReply);
         var draft = Warlock(3);
 
         await Features().ChooseAsync(new AiAssistant(chat), draft, "a pirate", new CampaignDocument { SystemId = "srd5e" }, _loader.GetDefinition("srd5e")!, new RegistryResolver(_registry), CancellationToken.None, write: WriteEntries.WhenNothingFits);

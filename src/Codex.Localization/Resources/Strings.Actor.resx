@@ -1021,4 +1021,5 @@
   <data name="Actor.Why.Rank" xml:space="preserve"><value>Rank</value></data>
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# level} other{# levels}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>HP of {0}</value></data>
+  <data name="Actor.Actions.Times" xml:space="preserve"><value>{0} attacks, each with its own roll and damage</value></data>
 </root>

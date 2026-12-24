@@ -471,6 +471,41 @@ public class SrdMappedGrantsTests : IAsyncLifetime
         Assert.Contains(Run(sheet).Violations, v => v.Key == "Actor.Rule.Once");
     }
 
+    [Theory]
+    [InlineData(4, null)]
+    [InlineData(5, 2)]
+    [InlineData(11, 3)]
+    [InlineData(17, 4)]
+    public void EldritchBlast_MakesMoreAttacksAsTheWarlockGrows_EachOfOneDie(int level, int? beams)
+    {
+        var sheet = Sheet("warlock", level);
+        sheet["cantrips"] = new List<object> { "eldritch-blast" };
+        var blast = Run(sheet).Actions.Single(a => a.Entry.Id == "eldritch-blast");
+        Assert.Equal((beams, "1d10"), (blast.Times, blast.Damage));
+    }
+
+    [Fact]
+    public void AgonizingBlast_AddsCharismaToTheCantripItIsTakenFor_AndToNoOther()
+    {
+        var sheet = Sheet("warlock", 5);
+        sheet["cantrips"] = new List<object> { "eldritch-blast", "poison-spray", "minor-illusion" };
+        sheet["invocations"] = new List<object> { "agonizing-blast", "agonizing-blast" };
+        sheet[SheetRuleEngine.BasePrefix + "cha"] = 16L;
+        string? Damage(string id) => Run(sheet).Actions.Single(a => a.Entry.Id == id).Damage;
+
+        var open = Pick(Run(sheet), "choice__agonizing-blast__cantrip");
+        Assert.Equal(new[] { "eldritch-blast", "poison-spray" }, open.Options.Select(o => o.Key).Order()); // the ones that deal damage
+        Assert.Equal("1d10", Damage("eldritch-blast"));
+
+        SheetRuleEngine.SetChoice(sheet, open.Key, new[] { "eldritch-blast" });
+        var plain = Run(sheet).Actions.Single(a => a.Entry.Id == "poison-spray").Damage;
+        Assert.Equal("1d10+3", Damage("eldritch-blast"));
+        Assert.DoesNotContain("+", plain);
+
+        SheetRuleEngine.SetChoice(sheet, "choice__agonizing-blast#2__cantrip", new[] { "poison-spray" });
+        Assert.Equal((plain + "+3", "1d10+3"), (Damage("poison-spray"), Damage("eldritch-blast")));
+    }
+
     private ContentEntry PackSpell(string id) => _registry.GetEntries("srd5e", "spell", Packs).Single(s => s.Id == id);
 
     private static PendingChoice Pick(SheetEvaluation evaluation, string key) =>
