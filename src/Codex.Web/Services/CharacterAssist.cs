@@ -615,9 +615,40 @@ public sealed class CharacterAssist(CampaignLibrary library, ISystemCatalog cata
 
     /// <summary>What a change may name: the system's own fields (not its derived values, resources or images), the attributes'
     /// base scores, the pick lists, the inventory and the skills. Other classes are not offered.</summary>
-    private static IEnumerable<FieldSpec> Specs(SystemDefinition system)
+    private static IEnumerable<FieldSpec> Specs(SystemDefinition system) => SpecsOf(system.Canonical);
+
+    /// <summary>A field and a value of it in the reader's language: the model works with the canonical names, the person reads the ones on their sheet.</summary>
+    /// <param name="system">The definition as the page shows it, translated.</param>
+    /// <param name="value">The value as the sheet stores it; null when there is none.</param>
+    /// <param name="shown">What to show for a value that has no name of its own (a number, a text).</param>
+    public static (string Label, string? Shown) ForReader(SystemDefinition system, CharacterAssistSession s, string field, string? value, string? shown,
+        Func<ContentEntry, string> entryName, string expertise)
     {
-        var canonical = system.Canonical;
+        if (SpecsOf(system).FirstOrDefault(f => f.Key == field) is not { } spec) return (field, shown);
+        var label = spec.Kind switch
+        {
+            FieldKind.Attribute => spec.Attribute!.Label,
+            FieldKind.Skills when spec.Skills!.Ranks.Count == 0 && spec.Key != spec.Skills.SkillRanks()[0].SheetKey => $"{spec.Skills.Label} ({expertise})",
+            _ => spec.Label
+        };
+        if (value == null) return (label, shown);
+
+        var types = spec.Kind switch
+        {
+            FieldKind.List => new[] { spec.List!.TargetEntityType },
+            FieldKind.Inventory => spec.Inventory!.Types.ToArray(),
+            FieldKind.Scalar when spec.Field!.Type == FieldType.EntityReference => new[] { spec.Field.TargetEntityType! },
+            _ => Array.Empty<string>()
+        };
+        var name = types.Select(t => s.Resolver.Resolve(t, value)).FirstOrDefault(e => e != null) is { } entry ? entryName(entry)
+            : spec.Kind == FieldKind.Skills ? spec.Skills!.List.FirstOrDefault(k => k.Key == value)?.Label
+            : spec.Field?.Type == FieldType.Dropdown ? system.DisplayValue(value)
+            : null;
+        return (label, name ?? shown);
+    }
+
+    private static IEnumerable<FieldSpec> SpecsOf(SystemDefinition canonical)
+    {
         foreach (var field in canonical.ActorFields)
         {
             switch (field.Type)

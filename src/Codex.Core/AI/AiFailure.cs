@@ -21,7 +21,17 @@ public enum AiFailureKind
     /// <summary>The provider itself failed (5xx, overloaded).</summary>
     Server,
     /// <summary>The provider could not be reached at all.</summary>
-    Network
+    Network,
+    /// <summary>The model declined to answer (a safety refusal); asking again as it stands mostly brings the same.</summary>
+    Refused,
+    /// <summary>The model answered with nothing.</summary>
+    Empty
+}
+
+/// <summary>The call went through, and what came back is no answer: a refusal, or nothing at all.</summary>
+public sealed class AiReplyException(AiFailureKind kind, string message) : InvalidOperationException(message)
+{
+    public AiFailureKind Kind { get; } = kind;
 }
 
 /// <summary>
@@ -42,6 +52,7 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
         string DetailOf(List<Exception> errors) => Shorten(clean == null ? FullDetailOf(errors) : clean(FullDetailOf(errors)));
 
         var chain = Flatten(ex).ToList();
+        if (chain.OfType<AiReplyException>().FirstOrDefault() is { } reply) return new AiFailure(reply.Kind, DetailOf(chain));
 
         var status = chain.Select(Status).FirstOrDefault(s => s != 0);
         switch (status)
@@ -62,7 +73,24 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
         // which must not read as a network failure): what is left is its own message, a 400 for instance.
         if (status != 0)
         {
-            return new AiFailure(AiFailureKind.Other, DetailOf(chain));
+            // Anthropic answers a spent balance, and the spend limit someone set, with a plain 400.
+            var said = FullDetailOf(chain);
+            var spent = said.Contains("credit balance", StringComparison.OrdinalIgnoreCase) || said.Contains("usage limits", StringComparison.OrdinalIgnoreCase);
+            return new AiFailure(spent ? AiFailureKind.RateLimit : AiFailureKind.Other, DetailOf(chain));
+        }
+
+        // An error in the middle of a streamed reply comes after the 200, so only its type says what it was.
+        foreach (var type in chain.Select(e => StreamedError.Match(e.Message)).Where(m => m.Success).Select(m => m.Groups[1].Value))
+        {
+            AiFailureKind? kind = type switch
+            {
+                "overloaded_error" or "api_error" => AiFailureKind.Server,
+                "rate_limit_error" or "billing_error" => AiFailureKind.RateLimit,
+                "timeout_error" => AiFailureKind.Timeout,
+                "authentication_error" or "permission_error" => AiFailureKind.Auth,
+                _ => null
+            };
+            if (kind is { } known) return new AiFailure(known, DetailOf(chain));
         }
 
         if (chain.Any(e => e is OperationCanceledException or TimeoutException))
@@ -153,6 +181,8 @@ public sealed record AiFailure(AiFailureKind Kind, string Detail)
     // The OpenAI SDK's message is "HTTP 400 (invalid_request_error: )" with the provider's reason on a line of its own below it;
     // the reason is the part a person can act on, so it leads and the status follows.
     private static readonly System.Text.RegularExpressions.Regex StatusLine = new(@"^(HTTP \d{3})\b");
+
+    private static readonly System.Text.RegularExpressions.Regex StreamedError = new(@"\btype: (\w+_error)\b");
 
     private static string Shorten(string text)
     {

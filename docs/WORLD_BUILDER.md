@@ -42,6 +42,8 @@ keeps its steps, the model's reasoning (for models that share it) and a `WorldCh
 calls, the tokens in and out when the server reports them, and the time. While the model works, `WorldChat.Live` holds the
 steps so far (the last one maybe still running), the reply as it streams and the reasoning; `WorldChat.Changed` tells the
 page to redraw. *Stop* (or Escape) cancels the turn and the conversation is left as it was, message handed back.
+A model that declines to answer (`RefusalChatClient` turns that into an error for every AI feature) ends the turn the same way, with no
+second try, since asking again mostly brings the same. A reply stopped at `MaxReplyTokens` is kept and says so in the log, not in the history.
 
 The system prompt (`AiPrompts.WorldChat`) asks the model to look before inventing, to put related things in one proposal,
 never to claim something was saved, and to write usable pages: a place says what it looks, sounds and smells like, who is

@@ -99,6 +99,31 @@ public class CharacterAssistTests
     private static ChangeInput Change(string field, string op, string value, string reason = "fits") => new() { Field = field, Op = op, Value = value, Reason = reason };
 
     [Fact]
+    public async Task WhatThePersonReads_IsNamedAsOnTheirSheet_NotAsTheModelKnowsIt()
+    {
+        // The page's copy of the system, as a translation leaves it: the same keys under other names.
+        var page = new SystemDefinition
+        {
+            Id = "test5e", Name = "Test",
+            Attributes = { new AttributeDefinition { Key = "str", Label = "Сила" } },
+            SheetRules = new SheetRules
+            {
+                Lists = { new ListRule { Key = "spells", Label = "Заклинания", TargetEntityType = "spell" } },
+                Skills = new SkillRules { Label = "Навыки", List = { new SkillDefinition { Key = "stealth", Label = "Скрытность", Attribute = "str" } } }
+            }
+        };
+        var session = (await Service().StartAsync(Actor(), Sheet(), Campaign, Player))!;
+        (string, string?) Read(string field, string? value, string? shown) => CharacterAssist.ForReader(page, session, field, value, shown, e => e.Id == "fireball" ? "Огненный шар" : e.Name, "мастерство");
+        var ranks = page.SheetRules.Skills.SkillRanks();
+
+        Assert.Equal(("Сила", "16"), Read("base_str", "16", "16"));
+        Assert.Equal(("Заклинания", "Огненный шар"), Read("spells", "fireball", "Fireball"));
+        Assert.Equal(("Навыки", "Скрытность"), Read(ranks[0].SheetKey, "stealth", "Stealth"));
+        Assert.Equal(("Навыки (мастерство)", "Скрытность"), Read(ranks[1].SheetKey, "stealth", "Stealth"));
+        Assert.Equal(("Заклинания", null), Read("spells", null, null));
+    }
+
+    [Fact]
     public async Task TheSession_WorksFromThePagesDefinition_WhenGiven_ElseTheCatalogs()
     {
         var service = Service();

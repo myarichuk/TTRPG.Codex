@@ -426,6 +426,8 @@ The person running the server can also give the whole server a model and key in 
 
 What it can do: draft session recaps, write or rewrite a character's history or the DM's notes on an NPC, give level-up advice, build a character from a concept, expand rough wiki notes, and, in the [[ui:Page.Campaign.Section.Build]], hold named chats that read your campaign and Library and propose places, people, factions, quests, secrets, spells, items, creatures, [campaign conditions](#conditions) and [prepared encounters](#encounters-ai) (it can also change or delete the encounters you have). Each proposal is reviewed entry by entry, and **nothing is saved until you apply it**; everything starts hidden. Every tool call the model makes can be opened, down to the raw JSON.
 
+If the AI can't answer, the page says why in your language: the key was refused, the credit ran out, the provider is having trouble, or the model declined. What you typed stays, so you can send it again. An answer that reaches the model's length limit says that it is not finished.
+
 > [!NOTE]
 > The world builder needs a model that supports tool calls. Nothing is sent to any model until someone clicks an AI button, and the AI writes in the reader's language.
 

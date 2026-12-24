@@ -90,6 +90,7 @@
   <data name="WorldChat.Kind.fact" xml:space="preserve"><value>Secrets</value></data>
   <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>Homebrew</value></data>
   <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(The AI looked up a lot in one go and stopped before answering. Ask it to go on.)</value></data>
+  <data name="WorldChat.Unfinished" xml:space="preserve"><value>(The answer reached the length limit and stops here. Ask the AI to go on.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>Added {0} entries to the proposal</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Keep</value></data>

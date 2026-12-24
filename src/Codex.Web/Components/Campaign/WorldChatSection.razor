@@ -177,7 +177,7 @@ else if (chat != null)
                                             <div class="wb-reasoning-text">@line.Reasoning</div>
                                         </details>
                                     }
-                                    <div class="wb-msg-text rules-text">@((MarkupString)TextFormatting.ToHtml(line.Text))</div>
+                                    <div class="wb-msg-text rules-text">@((MarkupString)TextFormatting.ToHtml(TextFormatting.LinkNames(line.Text)))</div>
                                     @if (proposal != null && ReferenceEquals(line, proposalLine))
                                     {
                                         <button type="button" class="wb-proposal-card" @onclick="ShowProposal" data-testid="world-proposal-card">
@@ -224,7 +224,7 @@ else if (chat != null)
                             @if (reply.Length > 0)
                             {
                                 @* The reply as it is written; aria-live off so a screen reader hears it once, when it lands in the log. *@
-                                <div class="wb-msg-text rules-text" data-testid="world-chat-streaming">@((MarkupString)TextFormatting.ToHtml(reply))</div>
+                                <div class="wb-msg-text rules-text" data-testid="world-chat-streaming">@((MarkupString)TextFormatting.ToHtml(TextFormatting.LinkNames(reply)))</div>
                             }
                             else if (live.Aside is { } aside)
                             {

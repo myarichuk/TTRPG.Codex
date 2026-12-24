@@ -24,6 +24,8 @@ public static class AiFailureText
             AiFailureKind.RateLimit => l["Common.Ai.Problem.RateLimit"],
             AiFailureKind.Server => l["Common.Ai.Problem.Server"],
             AiFailureKind.Network => l["Common.Ai.Problem.Network"],
+            AiFailureKind.Refused => l["Common.Ai.Problem.Refused"],
+            AiFailureKind.Empty => l["Common.Ai.Problem.Empty"],
             _ => failure.Detail
         };
     }

@@ -2437,6 +2437,23 @@ public class WorldBuilderTests
     }
 
     [Fact]
+    public async Task Chat_AnAnswerStoppedAtTheLengthLimit_SaysSo_InTheLogOnly()
+    {
+        var model = new ScriptedModel(_ => new ChatMessage(ChatRole.Assistant, "The keeper lifts the lantern and"), _ => new ChatMessage(ChatRole.Assistant, "goes down."))
+        {
+            Finish = { [0] = ChatFinishReason.Length }
+        };
+        var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
+
+        await chat.SendAsync("Who keeps the light?", null, CancellationToken.None);
+        Assert.StartsWith("The keeper lifts the lantern and\n\n(", chat.Lines[^1].Text);
+
+        await chat.SendAsync("Go on.", null, CancellationToken.None);
+        Assert.Equal("goes down.", chat.Lines[^1].Text);
+        Assert.Contains(model.Calls[1], m => m.Role == ChatRole.Assistant && m.Text == "The keeper lifts the lantern and");
+    }
+
+    [Fact]
     public async Task Chat_ThatIsStopped_IsNotBusyAfterwards_AndKeepsNothingOfTheTurn()
     {
         var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(new SilentModel()), Campaign, Dm);

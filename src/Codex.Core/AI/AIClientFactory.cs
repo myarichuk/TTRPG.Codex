@@ -71,7 +71,7 @@ public static class AIClientFactory
 
     /// <summary>The client for these settings, or null when they are incomplete. Its errors never hold the key.</summary>
     public static IChatClient? CreateClient(AIConfiguration config) =>
-        CreateBareClient(config) is { } client ? new KeyGuardChatClient(client, new AiKeyGuard(config)) : null;
+        CreateBareClient(config) is { } client ? new RefusalChatClient(new KeyGuardChatClient(client, new AiKeyGuard(config))) : null;
 
     private static IChatClient? CreateBareClient(AIConfiguration config)
     {

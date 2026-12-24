@@ -90,6 +90,7 @@
   <data name="WorldChat.Kind.fact" xml:space="preserve"><value>Секреты</value></data>
   <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>Самоделки</value></data>
   <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(ИИ слишком много искал за один раз и остановился, не ответив. Попросите его продолжить.)</value></data>
+  <data name="WorldChat.Unfinished" xml:space="preserve"><value>(Ответ достиг предела длины и обрывается здесь. Попросите ИИ продолжить.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>Добавлено записей в предложение: {0}</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} из {1}</value></data>
   <data name="WorldChat.Review.Accept" xml:space="preserve"><value>Оставить</value></data>

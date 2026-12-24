@@ -90,6 +90,7 @@
   <data name="WorldChat.Kind.fact" xml:space="preserve"><value>סודות</value></data>
   <data name="WorldChat.Kind.homebrew" xml:space="preserve"><value>תוכן ביתי</value></data>
   <data name="WorldChat.TooManySteps" xml:space="preserve"><value>(הבינה המלאכותית חיפשה הרבה בבת אחת ועצרה לפני שענתה. בקשו ממנה להמשיך.)</value></data>
+  <data name="WorldChat.Unfinished" xml:space="preserve"><value>(התשובה הגיעה למגבלת האורך ונעצרת כאן. בקשו מהבינה המלאכותית להמשיך.)</value></data>
   <data name="WorldChat.Tool.Add" xml:space="preserve"><value>נוספו {0} רשומות להצעה</value></data>
   <data name="WorldChat.Review.Step" xml:space="preserve"><value>{0} מתוך {1}</value></data>
   <data name="WorldChat.Review.Accept" xml:space="preserve"><value>להשאיר</value></data>

@@ -29,6 +29,9 @@ public static class TextFormatting
     private static readonly Regex SummaryLink = new(@"\[\[([^\[\]|]+?)(?:\|([^\[\]]+?))?\]\]", RegexOptions.Compiled);
     private static readonly Regex UnderscoreItalic = new(@"(?<![\p{L}\p{N}_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\p{L}\p{N}_])", RegexOptions.Compiled);
 
+    /// <summary>The text with each <c>[[link|Name]]</c> as the name it shows, for a place that makes no links of them.</summary>
+    public static string LinkNames(string text) => SummaryLink.Replace(text, m => m.Groups[2].Success ? m.Groups[2].Value : m.Groups[1].Value);
+
     public static string ToHtml(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -247,7 +250,7 @@ public static class TextFormatting
         var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
         var content = lines.Where(l => !l.StartsWith('#')).ToList();
         var flat = string.Join(' ', (content.Count > 0 ? content : lines).Select(l => BulletMark.Replace(l.TrimStart('#').Trim(), string.Empty)));
-        if (!keepLinks) flat = SummaryLink.Replace(flat, m => m.Groups[2].Success ? m.Groups[2].Value : m.Groups[1].Value);
+        if (!keepLinks) flat = LinkNames(flat);
         flat = Italic.Replace(Bold.Replace(flat, "$1"), "$1");
         flat = UnderscoreItalic.Replace(flat, "$1").Replace("**", string.Empty);
         flat = Regex.Replace(flat, @"\s+", " ").Trim();

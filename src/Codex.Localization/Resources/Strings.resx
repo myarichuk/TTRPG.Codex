@@ -30,7 +30,9 @@
   <data name="Common.Ai.Problem.NotFound" xml:space="preserve"><value>The provider doesn't know that model or address. Check them in your AI settings.</value></data>
   <data name="Common.Ai.Problem.RateLimit" xml:space="preserve"><value>The provider reports too many requests, or the account is out of credit. Wait a moment and try again.</value></data>
   <data name="Common.Ai.Problem.Server" xml:space="preserve"><value>The provider is having trouble right now. Try again in a moment.</value></data>
-  <data name="Common.Ai.Problem.Network" xml:space="preserve"><value>Couldn't reach the provider. Check the address in your AI settings and your connection.</value></data>
+  <data name="Common.Ai.Problem.Network" xml:space="preserve"><value>Couldn't reach the provider, or the connection broke off partway. Try again; if it keeps happening, check your connection and the address in your AI settings.</value></data>
+  <data name="Common.Ai.Problem.Refused" xml:space="preserve"><value>The AI declined to answer this. Put it another way, or pick another model in your AI settings.</value></data>
+  <data name="Common.Ai.Problem.Empty" xml:space="preserve"><value>The AI returned nothing. Try again, or pick another model in your AI settings.</value></data>
   <data name="Common.Editor.Toolbar" xml:space="preserve"><value>Formatting</value></data>
   <data name="Common.Editor.Bold" xml:space="preserve"><value>Bold (Ctrl+B)</value></data>
   <data name="Common.Editor.Italic" xml:space="preserve"><value>Italic (Ctrl+I)</value></data>
