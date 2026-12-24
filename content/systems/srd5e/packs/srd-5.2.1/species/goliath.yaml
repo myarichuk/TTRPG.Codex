@@ -58,6 +58,17 @@ properties:
       - Long Rest
   - name: Powerful Build
     description: You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.
+    modifiers:
+    - target: carryMultiplier
+      amount: 1
+    - target: check.skill.athletics
+      amount: advantage
+      optIn:
+        label: Ending the Grappled condition
+    - target: check.skill.acrobatics
+      amount: advantage
+      optIn:
+        label: Ending the Grappled condition
   lineages:
   - name: "Giant Ancestry: Cloud's Jaunt"
     description: "**Giant Ancestry: Cloud's Jaunt.** As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see."

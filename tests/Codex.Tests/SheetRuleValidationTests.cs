@@ -84,6 +84,12 @@ public class SheetRuleValidationTests
     }
 
     [Fact]
+    public void ExtraTraining_NeedsATagListField() =>
+        Assert.Contains("proficiencies.extraField 'speed' is not a TagList actor field.", Errors("""
+            proficiencies: { extraField: speed }
+            """.Replace("\n", "\n  ")));
+
+    [Fact]
     public void InheritedValues_NeedAReferenceFieldAndAKeyOutsideTheActorFields()
     {
         var errors = Errors("""

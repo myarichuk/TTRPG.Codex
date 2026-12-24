@@ -469,8 +469,9 @@ entityTypes:
           columns: [{ key: type, label: Type }, { key: value, label: Value, type: Number }, { key: exception, label: Except }] }
       - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per kind of movement.",
           columns: [{ key: type, label: Type, type: Dropdown, options: [land, burrow, climb, fly, swim] }, { key: value, label: Feet, type: Number }, { key: note, label: Note }] }
-      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per way of casting. The spells themselves come with an imported creature (its ranks); for your own, name them in the description.",
-          columns: [{ key: tradition, label: Tradition, type: Dropdown, options: [arcane, divine, occult, primal, ritual] }, { key: kind, label: Kind, type: Dropdown, options: [prepared, spontaneous, innate, focus, ritual] }, { key: dc, label: DC, type: Number }, { key: attack, label: Attack bonus, type: Number }] }
+      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per way of casting, with its spells rank by rank.",
+          columns: [{ key: tradition, label: Tradition, type: Dropdown, options: [arcane, divine, occult, primal, ritual] }, { key: kind, label: Kind, type: Dropdown, options: [prepared, spontaneous, innate, focus, ritual] }, { key: dc, label: DC, type: Number }, { key: attack, label: Attack bonus, type: Number },
+            { key: ranks, label: Spells by rank, type: Collection, columns: [{ key: rank, label: Rank, type: Number, min: 1, max: 10 }, { key: cantrips, label: Cantrips, type: Boolean }, { key: constant, label: Always on, type: Boolean }, { key: spells, label: Spells, type: EntityReference, targetEntityType: spell, multiple: true }] }] }
       - { key: armorClass,      label: Armor Class,    type: Number, category: Defenses }
       - { key: hitPoints,       label: Hit Points,     type: Number, category: Defenses }
       - { key: saveCon,         label: Fortitude,       type: Number, category: Defenses }

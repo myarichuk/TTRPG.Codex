@@ -61,7 +61,11 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Words of Creation, spells: [power-word-heal, power-word-kill] }
   cleric:
-    - { row: Divine Order, text: training }
+    - row: Divine Order
+      choose: { id: divine-order }
+      options:
+        Protector: { adds: [{ to: training, entries: [Martial Weapons, Heavy Armor] }] }
+        Thaumaturge: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Cleric }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.religion, amount: "max(1, mod(wis))" }] }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Channel Divinity, uses: { key: cleric-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
     - { row: Cleric Subclass, already: the subclass field }
@@ -75,9 +79,13 @@ class:
     - { row: Greater Divine Intervention, text: other }
   druid:
     - { row: Druidic, spells: [speak-with-animals] }
-    - { row: Primal Order, text: training }
+    - row: Primal Order
+      choose: { id: primal-order }
+      options:
+        Magician: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Druid }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.nature, amount: "max(1, mod(wis))" }] }
+        Warden: { adds: [{ to: training, entries: [Martial Weapons, Medium Armor] }] }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Wild Shape, uses: { key: wild-shape, max: { column: wild_shape_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
+    - { row: Wild Shape, uses: { key: wild-shape, max: { column: wild_shape_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { plus: classLevel, temporary: true } } }
     - { row: Wild Companion, spends: { key: wild-shape, amount: 1 } }
     - { row: Druid Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
@@ -372,7 +380,7 @@ species:
     traits:
       - { row: Giant Ancestry, text: other }
       - { row: Large Form, gate: 5, uses: { key: large-form, max: 1, recoversOn: [Long Rest] } }
-      - { row: Powerful Build, text: advantage }
+      - { row: Powerful Build, modifiers: [{ target: carryMultiplier, amount: 1 }, { target: check.skill.athletics, amount: advantage, optIn: { label: Ending the Grappled condition } }, { target: check.skill.acrobatics, amount: advantage, optIn: { label: Ending the Grappled condition } }] }
     lineages:
       - { row: "Giant Ancestry: Cloud's Jaunt", uses: { $ref: giant-ancestry } }
       - { row: "Giant Ancestry: Fire's Burn", uses: { $ref: giant-ancestry } }
@@ -393,9 +401,9 @@ species:
       - { row: Versatile, already: extraOriginFeats }
   orc:
     traits:
-      - { row: Adrenaline Rush, uses: { key: adrenaline-rush, max: proficiencyBonus, recoversOn: [Short Rest, Long Rest] } }
+      - { row: Adrenaline Rush, uses: { key: adrenaline-rush, max: proficiencyBonus, recoversOn: [Short Rest, Long Rest], heals: { plus: proficiencyBonus, temporary: true } } }
       - { row: Darkvision (120 ft.), already: the darkvision field }
-      - { row: Relentless Endurance, uses: { key: relentless-endurance, max: 1, recoversOn: [Long Rest] } }
+      - { row: Relentless Endurance, uses: { key: relentless-endurance, max: 1, recoversOn: [Long Rest], heals: { plus: 1, atZero: true } } }
   tiefling:
     traits:
       - { row: Darkvision (60 ft.), already: the darkvision field }

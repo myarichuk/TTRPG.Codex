@@ -45,6 +45,32 @@ properties:
       Protector. Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.
 
       Thaumaturge. You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).
+    choose:
+      id: divine-order
+    options:
+    - name: Protector
+      adds:
+      - to: training
+        entries:
+        - Martial Weapons
+        - Heavy Armor
+      description: Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.
+    - name: Thaumaturge
+      modifiers:
+      - target: check.skill.arcana
+        amount: max(1, mod(wis))
+      - target: check.skill.religion
+        amount: max(1, mod(wis))
+      adds:
+      - to: grantedSpells
+        choice: extra-cantrip
+        choose: 1
+        where:
+        - property: classes
+          contains: Cleric
+        - property: level
+          equals: 0
+      description: You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).
   - name: Spellcasting
     level: 1
     description: >-

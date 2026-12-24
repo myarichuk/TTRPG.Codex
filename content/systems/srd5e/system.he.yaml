@@ -65,6 +65,10 @@ actorFields:
       Large: גדול
       Huge: עצום
       Gargantuan: אדיר
+  training:
+    label: שליטות נוספות
+    category: קרב
+    description: שריון ונשק שאתה מאומן בהם מעבר למה שהמקצוע שלך מעניק.
   darkvision:
     label: ראיית חושך (רגל)
     category: קרב
@@ -394,6 +398,7 @@ entityTypes:
         description: היסטוריה, דת, פלג, אגדה...
 
 values:
+  "Ending the Grappled condition": "השתחררות ממצב אחוז"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Class": "מקצוע"
   "Species": "גזע"
@@ -611,11 +616,13 @@ sheetRules:
     initiative: יוזמה
     attacks: התקפות
     critFrom: פגיעה קריטית מ־
+    carryMultiplier: מכפיל כושר הנשיאה
   derivedDescriptions:
     proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
     initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
     attacks: "מספר ההתקפות בפעולת התקפה אחת."
     critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
+    carryMultiplier: "במה מוכפל כושר הנשיאה שלך. מי שנחשב גדול בקטגוריית גודל אחת מוסיף 1 למכפיל של דמות קטנה או בינונית."
   lists:
     cantrips: לחשונים
     spells: לחשים מוכנים

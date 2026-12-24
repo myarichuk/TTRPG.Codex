@@ -768,6 +768,11 @@ public static class SystemDefinitionLoader
             yield return strengthError;
         }
 
+        if (rules.Proficiencies?.ExtraField is { } extraTraining && definition.ActorFields.All(f => f.Key != extraTraining || f.Type != FieldType.TagList))
+        {
+            yield return $"sheetRules.proficiencies.extraField '{extraTraining}' is not a TagList actor field.";
+        }
+
         if (rules.HitPoints?.PerLevelBonus is { } perLevel && !referenceFields.Contains(perLevel.Field))
         {
             yield return $"sheetRules.hitPoints.perLevelBonus field '{perLevel.Field}' is not an EntityReference actor field.";
@@ -2021,7 +2026,7 @@ public static class SystemDefinitionLoader
         if (field.Type != FieldType.Collection) yield return $"field '{field.Key}' on {owner} has columns, which only a Collection field can have.";
         if (columns.Any(c => string.IsNullOrWhiteSpace(c.Key))) yield return $"field '{field.Key}' on {owner} has a column without a key.";
         foreach (var duplicate in Duplicates(columns.Select(c => c.Key))) yield return $"field '{field.Key}' on {owner} declares column '{duplicate}' more than once.";
-        foreach (var error in columns.SelectMany(c => ValidateValueLabels(c, $"{owner}, column of '{field.Key}'"))) yield return error;
+        foreach (var error in columns.SelectMany(c => ValidateValueLabels(c, $"{owner}, column of '{field.Key}'").Concat(ValidateColumns(c, $"{owner}, column of '{field.Key}'")))) yield return error;
     }
 
     /// <summary>The problems with a field's <c>valueLabels</c>: only a Number or Dropdown names values, each key must read as the field's own kind of

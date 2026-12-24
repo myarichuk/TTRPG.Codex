@@ -961,7 +961,7 @@ The items a sheet carries, stored under Key as `"item-id|qty:2,equipped:1"`. Ite
 | `weightProperty` | text (a number is text too) | The item property holding one item's weight; the sheet adds them up, times their quantities. |
 | `weight` | [InventoryWeightRules](#inventoryweightrules) | How the weight of an item is read when the item property is text (a printed Bulk: `2`, `L`, `-`) rather than a number. None (the default): WeightProperty is a number and the sheet adds it up, as before. When set, it replaces WeightProperty. |
 | `weightUnit` | text (a number is text too) | The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone. |
-| `capacity` | text (a number is text too) | A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit. |
+| `capacity` | text (a number is text too) | A formula for how much a character can carry ("str * 15"); it may read derived values, so a feature can change it. Carrying more is a warning. None: no limit. |
 | `encumbered` | [InventoryEncumbrance](#inventoryencumbrance) | A limit under Capacity: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is at or below it. None: nothing is derived from what is carried. |
 | `coins` | [InventoryCoins](#inventorycoins) | Coins the sheet keeps as number fields, which weigh something when carried. None (the default): coins weigh nothing. |
 | `sizes` | [InventorySizes](#inventorysizes) | How the size of the character changes what is carried: the limits are scaled and some items count as lighter. Needs Weight (it converts the weights that item properties print as text). None (the default): every character carries by the same numbers. |
@@ -1127,6 +1127,7 @@ Warnings (never violations: a feat or feature may grant what the class lacks) fo
 | `armorProperty` | text (a number is text too) | The class entry property listing its armor training. Default `armorProficiencies`. |
 | `weaponProperty` | text (a number is text too) | The class entry property listing its weapon training, by weapon tag or name. Default `weaponProficiencies`. |
 | `classField` | text (a number is text too) | The sheet field naming the first class, whose training counts. Default `class`. |
+| `extraField` | text (a number is text too) | Optional: an actor field (a TagList) with armor and weapon training beyond the class's, by the same names. The player writes in it, and a feature adds to it (`adds: [{ to: <field>, entries: [Martial Weapons] }]`). |
 | `armorTraining` | map of text (a number is text too) | Equipment property → the training name that covers it: "light" → "Light Armor". |
 | `strengthProperty` | text (a number is text too) | Item property holding the Strength an armor needs, and the one flagging Stealth disadvantage. |
 | `strengthAttribute` | text (a number is text too) | The attribute an armor's Strength minimum is checked against (5e: "str"). No default: a system without strength minimums leaves it out and none is checked. |

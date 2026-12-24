@@ -255,8 +255,20 @@ public partial class ActorSheet
             var pool = SystemDefinition.PrimaryKeyOf(system);
             if (TableOfActor() is { } live)
             {
-                var (_, problem) = await SendFromSheetAsync(live, new ApplyHealingCommand(actor.Id, pool, amount, string.Empty));
+                IRuntimeCommand given = counter.HealsTemporary
+                    ? new GrantTemporaryHitPointsCommand(actor.Id, amount, string.Empty)
+                    : new ApplyHealingCommand(actor.Id, pool, amount, string.Empty);
+                var (_, problem) = await SendFromSheetAsync(live, given);
                 if (problem != null) flash = problem;
+                return;
+            }
+
+            if (counter.HealsTemporary)
+            {
+                // Temporary hit points do not add up: the higher number stays.
+                var temporary = SystemDefinition.TemporaryKeyOf(system);
+                editSheet[temporary] = (long)Math.Max(YamlValues.GetInt(editSheet, temporary) ?? 0, amount);
+                Reevaluate();
                 return;
             }
 

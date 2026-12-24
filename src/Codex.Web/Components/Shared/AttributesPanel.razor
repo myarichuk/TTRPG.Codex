@@ -196,7 +196,7 @@
                             var selectId = $"boost-{source.Key}-{slot.Id}";
                             <div>
                                 <label for="@selectId" class="field-label">@(slot.Kind == BoostKinds.OneOf ? L["Actor.Sheet.BoostChoiceOneOf", source.Label, n + 1, string.Join(L["Actor.Sheet.Or"], slot.Options.Select(AttributeLabel))] : L["Actor.Sheet.BoostChoice", source.Label, n + 1])</label>
-                                <select id="@selectId" class="field-select field-sm" value="@(slot.Picked ?? "")" data-testid="@selectId"
+                                <select id="@selectId" class="field-select field-sm" value="@(slot.Picked ?? "")" data-testid="@selectId" aria-describedby="@(slot.Assumed ? selectId + "-assumed" : null)"
                                         @onchange="e => SetBoost(slot, e.Value?.ToString())">
                                     <option value="">@L["Actor.Sheet.Choose"]</option>
                                     @foreach (var key in slot.Options)
@@ -204,6 +204,10 @@
                                         <option value="@key">@AttributeLabel(key)</option>
                                     }
                                 </select>
+                                @if (slot.Assumed)
+                                {
+                                    <div class="field-hint" id="@(selectId + "-assumed")" data-testid="@(selectId + "-assumed")">@L["Actor.Sheet.BoostAssumed", AttributeLabel(slot.Picked!)]</div>
+                                }
                             </div>
                         }
                     </div>

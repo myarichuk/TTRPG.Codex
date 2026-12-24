@@ -54,6 +54,7 @@ actorFields:
   - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your species when you choose it; change it here for features that alter it." }
   - { key: size,             label: Size,               type: Dropdown, category: Combat, options: [Tiny, Small, Medium, Large, Huge, Gargantuan] }
   - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your species when you choose it." }
+  - { key: training,         label: Other Training,     type: TagList, category: Combat, description: "Armor and weapon training beyond your class's, such as Martial Weapons or Heavy Armor. Features that give training fill it in; add what a feat gives you." }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
 # What AI prompts call this system's things. Prompts carry no game's words of their own; they take them from here.
@@ -203,6 +204,8 @@ sheetRules:
         description: "How many times you attack when you take the Attack action." }
     - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false,
         description: "The lowest number on the d20 that makes your attack a critical hit." }
+    - { key: carryMultiplier,  label: Carrying capacity multiplier, formula: "1",         category: Combat, signed: false, hidden: true,
+        description: "What your carrying capacity is multiplied by. Counting as one size larger adds 1 to a Small or Medium character." }
   constraints:
     - field: subclass
       where:
@@ -371,6 +374,7 @@ sheetRules:
 
   # Warnings, not rules: a feat or feature may grant training the class lacks.
   proficiencies:
+    extraField: training            # what a feature or a feat trains besides (Divine Order, Primal Order)
     strengthAttribute: str          # an armor's Strength minimum is checked against this
     armorTraining: { light: Light Armor, medium: Medium Armor, heavy: Heavy Armor, shield: Shields }
     allArmor: All armor             # a Fighter's "All armor" covers every armor but shields
@@ -389,7 +393,7 @@ sheetRules:
     label: Equipment
     types: [equipment, magic-item]
     weightUnit: lb
-    capacity: "str * 15"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Medium)
+    capacity: "str * 15 * carryMultiplier"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Small and Medium), x 30 one size larger (Powerful Build)
     kits:                    # the guided creation offers each printed option as a kit to take
       - { field: class, property: startingEquipment }
       - { field: background, property: equipment }

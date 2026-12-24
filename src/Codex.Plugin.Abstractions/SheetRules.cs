@@ -1401,6 +1401,9 @@ public class ProficiencyRules
     public string WeaponProperty { get; set; } = "weaponProficiencies";
     /// <summary>The sheet field naming the first class, whose training counts. Default <c>class</c>.</summary>
     public string ClassField { get; set; } = "class";
+    /// <summary>Optional: an actor field (a TagList) with armor and weapon training beyond the class's, by the same names. The player writes in it, and a feature
+    /// adds to it (<c>adds: [{ to: &lt;field&gt;, entries: [Martial Weapons] }]</c>).</summary>
+    public string? ExtraField { get; set; }
 
     /// <summary>Equipment property → the training name that covers it: "light" → "Light Armor".</summary>
     public Dictionary<string, string> ArmorTraining { get; set; } = new();
@@ -1701,7 +1704,7 @@ public class InventoryRules
     /// <summary>The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone.</summary>
     public string? WeightUnit { get; set; }
 
-    /// <summary>A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit.</summary>
+    /// <summary>A formula for how much a character can carry ("str * 15"); it may read derived values, so a feature can change it. Carrying more is a warning. None: no limit.</summary>
     public string? Capacity { get; set; }
 
     /// <summary>A limit under <see cref="Capacity"/>: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is

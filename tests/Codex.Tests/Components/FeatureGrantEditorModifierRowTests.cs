@@ -31,6 +31,22 @@ public class FeatureGrantEditorModifierRowTests : ComponentTestBase
     }
 
     [Fact]
+    public void ASkillIsAddedByPressingItsName_AndTakenOutTheSameWay()
+    {
+        FeatureGrantData? said = null;
+        var feature = new Dictionary<string, object> { ["adds"] = new List<object> { new Dictionary<string, object> { ["to"] = "skills", ["entries"] = new List<object> { "arcana" } } } };
+        var cut = Render<FeatureGrantEditor>(p => p.Add(x => x.Vocabulary, FeatureGrantVocabulary.For(Srd)!).Add(x => x.Feature, feature)
+            .Add(x => x.Changed, Microsoft.AspNetCore.Components.EventCallback.Factory.Create<FeatureGrantData>(this, d => said = d)));
+
+        Assert.Equal("true", cut.Find(Id("grant-key-arcana")).GetAttribute("aria-pressed"));
+        Assert.Equal("Athletics", cut.Find(Id("grant-key-athletics")).TextContent.Trim());
+        cut.Find(Id("grant-key-athletics")).Click();
+        Assert.Equal(new[] { "arcana", "athletics" }, said!.Adds.Single().Entries);
+        cut.Find(Id("grant-key-arcana")).Click();
+        Assert.Equal(new[] { "athletics" }, said!.Adds.Single().Entries);
+    }
+
+    [Fact]
     public void TheRowOffersTheVocabularysTargetsAndTypes_WithTheTypesWordsAndLabelledNames()
     {
         var vocabulary = FeatureGrantVocabulary.For(Srd)!;

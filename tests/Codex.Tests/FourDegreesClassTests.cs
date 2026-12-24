@@ -102,6 +102,36 @@ public class FourDegreesClassTests : IAsyncLifetime
         Assert.Equal(1, Rank(evaluation, "classDc", "classDc"));
     }
 
+    [Theory]
+    [InlineData("fighter-class", 1, "classFeats, skillFeats")]
+    [InlineData("fighter-class", 2, "generalFeats, skills")]
+    [InlineData("rogue-class", 1, "classFeats, skillFeats, skills")]
+    public void TheNextLevel_NamesTheFeatsAndSkillIncreasesItEarns(string cls, int level, string expected)
+    {
+        var rules = _system.SheetRules!;
+        var before = Engine().Recompute(Character(cls, null, level, string.Empty));
+        var after = Engine().Recompute(Character(cls, null, level + 1, string.Empty));
+
+        var plan = LevelUpPlan.Build(rules, before, after, level + 1, Entry("class", cls), level + 1, null, null);
+
+        var slots = plan.Choices.Where(c => !c.Key.StartsWith("boosts:", StringComparison.Ordinal)).ToList();
+        Assert.Equal(expected, string.Join(", ", slots.Select(c => c.Key)));
+        Assert.All(slots, c => Assert.Equal(1, c.Added));
+        Assert.All(slots, c => Assert.Contains(after.Slots, s => s.Place == c.Key && s.Label == c.Label));
+    }
+
+    [Fact]
+    public void ARogueWhoseRacketOffersAnotherKeyAttribute_IsToldThatDexterityIsAssumed_UntilOnePicks()
+    {
+        BoostSlot Key(string subclass, string pick) => Engine().Recompute(Character("rogue-class", subclass, 1, pick)).Attributes!.Boosts!.Sources.Single(s => s.Key == "class").Slots.First();
+
+        Assert.Equal(("dex", true), (Key("scoundrel", string.Empty).Picked, Key("scoundrel", string.Empty).Assumed));
+        Assert.Equal(("cha", false), (Key("scoundrel", "cha").Picked, Key("scoundrel", "cha").Assumed));
+        Assert.Equal(("dex", false), (Key("scoundrel", "dex").Picked, Key("scoundrel", "dex").Assumed));
+        // The thief's key attribute is Dexterity: a fixed boost, nothing to pick and nothing assumed.
+        Assert.Equal((BoostKinds.Fixed, false), (Key("thief", string.Empty).Kind, Key("thief", string.Empty).Assumed));
+    }
+
     [Fact]
     public void TheClassDcOfAClassWithAChoiceOfKeyAttribute_TakesTheHigherModifier()
     {

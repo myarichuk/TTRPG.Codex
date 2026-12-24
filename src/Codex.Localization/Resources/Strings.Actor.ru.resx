@@ -379,6 +379,7 @@
   <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>Фиксированные: {0}</value></data>
   <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>одна на ваш выбор</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>Слабость: {0}</value></data>
+  <data name="Actor.Sheet.BoostAssumed" xml:space="preserve"><value>Вы ещё не выбрали, поэтому считается: {0}.</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: повышение {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: повышение {1} ({2})</value></data>
   <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>Обмен: отдать постоянных повышений: {0}, получить свободных: {1}</value></data>
@@ -748,6 +749,10 @@
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Потратить: {0}</value></data>
   <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Потратить и вылечить {0}</value></data>
   <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Потратить: {0}, лечение {1}</value></data>
+  <data name="Actor.Features.UseTemporary" xml:space="preserve"><value>Потратить, временные {1}: {0}</value></data>
+  <data name="Actor.Features.UseTemporaryOther" xml:space="preserve"><value>Потратить: {0}, временные очки здоровья: {1}</value></data>
+  <data name="Actor.Features.UseAtZero" xml:space="preserve"><value>При 0 {1}: вылечить {0}</value></data>
+  <data name="Actor.Features.UseAtZeroOther" xml:space="preserve"><value>Потратить при 0 {2}: {0}, лечение {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Вернуть использование: {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: не меньше {1}</value></data>

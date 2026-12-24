@@ -119,6 +119,8 @@ Three small declarations, each optional:
 
 - A feature's `uses` may carry `heals: { count: 1, sides: 10, plus: classLevel }` (each a number or a formula). Using it
   spends the use, rolls and heals the character. See `fighter.yaml`. A translation pack does not repeat it.
+  `temporary: true` makes it temporary hit points (`druid.yaml`), which do not add up. `atZero: true` is for the moment the
+  character is at 0 hit points and only then (`orc.yaml`); without it the button waits until they are above 0.
 - `inventory.kits: [{ field: class, property: startingEquipment }]` offers the lettered packages of a chosen entry's text
   ("(A) ...; or (B) ...") in the guided creation. Lines it cannot match to the Library, coins and "of your choice" stay text.
 - `sheetRules.grantedSpells.warnIfAlsoIn: [cantrips, spells]` warns when a granted entry was also picked in one of those lists.

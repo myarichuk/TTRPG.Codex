@@ -98,8 +98,10 @@ public sealed class FeatureCollection
 public sealed record GrantedModifier(string Target, ActiveFeature Feature, string Type, int Amount, bool Counted);
 
 /// <summary>What a use of a feature heals its own character (<c>heals: { sides: 10, plus: classLevel }</c>): <see cref="Count"/> dice of <see cref="Sides"/> and
-/// <see cref="Plus"/>, each a number or a formula about the character. Without sides it is the plain number.</summary>
-public sealed record FeatureHealing(string Count, string? Sides, string Plus);
+/// <see cref="Plus"/>, each a number or a formula about the character. Without sides it is the plain number. <see cref="Temporary"/>: it gives temporary hit
+/// points instead (<c>temporary: true</c>, a Druid's Wild Shape). <see cref="AtZero"/>: it is for the moment the character is at 0 hit points, and only
+/// then (<c>atZero: true</c>, an Orc's Relentless Endurance); without it a character at 0 cannot use it.</summary>
+public sealed record FeatureHealing(string Count, string? Sides, string Plus, bool Temporary = false, bool AtZero = false);
 
 /// <summary>A feature's counter on this sheet: its keys, its worked-out maximum and the rests that refill it
 /// (<see cref="RecoversOn"/>: the rests among <see cref="Recovers"/>, never a moment such as initiative). <see cref="Recovers"/>
@@ -110,6 +112,15 @@ public sealed record FeatureCounter(ActiveFeature Feature, string Key, string Ma
 {
     /// <summary>What one use heals, worked out (<c>1d10+3</c>, or a plain number); null for a feature that heals nothing by itself.</summary>
     public string? Heals { get; init; }
+
+    /// <summary>What a use gives are temporary hit points (<see cref="FeatureHealing.Temporary"/>).</summary>
+    public bool HealsTemporary => Feature.Uses?.Heals?.Temporary == true;
+
+    /// <summary>The use is for a character at 0 hit points (<see cref="FeatureHealing.AtZero"/>).</summary>
+    public bool HealsAtZero => Feature.Uses?.Heals?.AtZero == true;
+
+    /// <summary>Whether a use heals and this is not the moment for it: at 0 hit points, or above 0 for one that is only for 0.</summary>
+    public bool HealsNotNow(bool atZero) => Heals != null && atZero != HealsAtZero;
 
     /// <summary>The counter's name on the sheet, the Table and the log: the feature's <c>uses.label</c> (a shared pool is named by what it is, not
     /// by the row that carries it), else the feature's name.</summary>
@@ -579,7 +590,8 @@ public sealed partial class SheetRuleEngine
                 .Where(r => r.On.Length > 0)
                 .ToList(),
             string.Equals(Text(map, "regain"), "gm", StringComparison.OrdinalIgnoreCase), Text(map, "label"),
-            Cell(map, "heals") is IDictionary<string, object> heals ? new FeatureHealing(Text(heals, "count") ?? "1", Text(heals, "sides"), Text(heals, "plus") ?? "0") : null),
+            Cell(map, "heals") is IDictionary<string, object> heals ? new FeatureHealing(Text(heals, "count") ?? "1", Text(heals, "sides"), Text(heals, "plus") ?? "0",
+                Cell(heals, "temporary") is true, Cell(heals, "atZero") is true) : null),
         // "uses: 2" is a counter of two with nothing that refills it but the GM.
         { } plain when ToDouble(plain) is > 0 => new FeatureUses(null, Convert.ToString(plain, CultureInfo.InvariantCulture)!, Array.Empty<string>()),
         _ => null

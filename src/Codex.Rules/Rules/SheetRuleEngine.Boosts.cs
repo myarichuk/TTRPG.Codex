@@ -4,8 +4,9 @@ namespace Codex.Rules;
 
 /// <summary>One boost a source gives. <see cref="Kind"/> is <see cref="BoostKinds"/>; <see cref="Options"/> the attribute keys a choice may
 /// take (all of them for a free boost; the one attribute for a fixed boost); <see cref="Picked"/> the attribute the boost goes to now, null
-/// while a choice is open; <see cref="Key"/> the sheet key a choice is stored under (null for a fixed boost).</summary>
-public sealed record BoostSlot(string Id, string Kind, IReadOnlyList<string> Options, string? Picked, string? Key);
+/// while a choice is open; <see cref="Key"/> the sheet key a choice is stored under (null for a fixed boost). <see cref="Assumed"/>: nobody picked, and
+/// the boost goes to the entry's own key attribute until someone does.</summary>
+public sealed record BoostSlot(string Id, string Kind, IReadOnlyList<string> Options, string? Picked, string? Key, bool Assumed = false);
 
 /// <summary>One source of boosts as the sheet shows it: its slots, its flaws (attribute keys; the entry's own that apply, not the voluntary ones, which are <see cref="Volunteered"/> and stored at <see cref="FlawsKey"/>), and the trade, when the source offers one
 /// (<see cref="TradeKey"/> is where the fixed boosts given up are stored; <see cref="Given"/> is what is stored there and <see cref="Traded"/> what was applied: they differ while the player has ticked too few).</summary>
@@ -167,7 +168,8 @@ public sealed partial class SheetRuleEngine
                 var raw = RawList(sheet, key).FirstOrDefault();
                 string? picked = null;
                 // An unpicked slot that a second entry widened stands for the key attribute the class names (the rogue's Dexterity), so a sheet made before the racket was read keeps its boost; picking another is the player's choice.
-                if (string.IsNullOrWhiteSpace(raw) && id == widenedId && widenedDefault != null) picked = widenedDefault;
+                var assumed = string.IsNullOrWhiteSpace(raw) && id == widenedId && widenedDefault != null;
+                if (assumed) picked = widenedDefault;
                 if (!string.IsNullOrWhiteSpace(raw))
                 {
                     var match = MatchAttribute(raw);
@@ -177,7 +179,7 @@ public sealed partial class SheetRuleEngine
 
                 if (picked == null) open++;
                 else used.Add(picked);
-                shown.Add(new BoostSlot(id, kind, options, picked, key));
+                shown.Add(new BoostSlot(id, kind, options, picked, key, assumed));
             }
 
             if (open > 0) warnings?.Add(new RuleViolation("boosts", $"{source.Label}: boosts still to place: {open}.", BoostOpenKey, new object?[] { source.Label, open }));

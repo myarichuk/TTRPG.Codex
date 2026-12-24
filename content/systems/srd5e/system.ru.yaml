@@ -65,6 +65,10 @@ actorFields:
       Large: Большой
       Huge: Огромный
       Gargantuan: Гигантский
+  training:
+    label: Дополнительные владения
+    category: Бой
+    description: Доспехи и оружие, которыми вы владеете помимо владений вашего класса.
   darkvision:
     label: Тёмное зрение (футы)
     category: Бой
@@ -394,6 +398,7 @@ entityTypes:
         description: История, религия, фракция, легенда...
 
 values:
+  "Ending the Grappled condition": "Избавление от состояния «Схваченный»"
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Class": "Класс"
   "Species": "Вид"
@@ -611,11 +616,13 @@ sheetRules:
     initiative: Инициатива
     attacks: Атаки
     critFrom: Критическое попадание от
+    carryMultiplier: Множитель грузоподъёмности
   derivedDescriptions:
     proficiencyBonus: "Прибавляется ко всему, чем персонаж владеет: атакам, проверкам, спасброскам и заклинаниям. Растёт с уровнем."
     initiative: "Прибавляется к броску, который определяет порядок ходов в бою."
     attacks: "Сколько атак входит в одно действие «Атака»."
     critFrom: "Наименьшее число на d20, при котором атака становится критическим попаданием."
+    carryMultiplier: "На что умножается ваша грузоподъёмность. Если вы считаетесь существом на один размер больше, к множителю Маленького или Среднего персонажа прибавляется 1."
   lists:
     cantrips: Заговоры
     spells: Подготовленные заклинания

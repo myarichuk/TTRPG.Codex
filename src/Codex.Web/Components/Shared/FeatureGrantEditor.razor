@@ -135,6 +135,7 @@
                                 @if (ranked != null)
                                 {
                                     <span id="@(id)-a@(n)-keys-hint" class="field-hint mt-0">@L["Actor.Grants.KeysHint", KeyExamples(ranked)]</span>
+                                    @KeyChips(ranked, add.Entries, keys => EditAddAsync(index, a => a.Entries = keys))
                                 }
                             </div>
                         }
@@ -192,6 +193,10 @@
                                            data-testid="grant-from-keys"
                                            @onchange="@(e => EditAddAsync(index, a => GrantAddEdit.SetFrom(a, fromKind, FeatureGrantData.SplitEntries(e.Value?.ToString()))))" />
                                     <span id="@(id)-a@(n)-keys-hint" class="field-hint mt-0">@L["Actor.Grants.KeysHint", KeyExamples(ranked)]</span>
+                                    @if (fromKind == GrantAddEdit.FromThese)
+                                    {
+                                        @KeyChips(ranked, GrantAddEdit.FromKeys(add), keys => EditAddAsync(index, a => GrantAddEdit.SetFrom(a, fromKind, keys)))
+                                    }
                                 </div>
                             }
                             <div class="grants-cell">
@@ -673,6 +678,21 @@
         Vocabulary.Lists.FirstOrDefault(l => l.IsRanked && l.Key.Equals(add.To, StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<(string Key, string Label)> RankOptions(GrantList list) => list.Ranks!.Select(r => (r.Key, r.Label));
+
+    /// <summary>The list's own keys by name, to press instead of typing: pressing one adds it to the box above or takes it out. The box stays for a key that is not listed (a Lore subject).</summary>
+    private RenderFragment KeyChips(GrantList list, IReadOnlyList<string> held, Func<List<string>, Task> set) => @<text>
+        @if (!ReadOnly && list.Keys is { Count: > 1 } keys)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-1" role="group" aria-label="@ListLabel(list)" data-testid="grant-keys">
+                @foreach (var key in keys)
+                {
+                    var on = held.Contains(key.Key, StringComparer.OrdinalIgnoreCase);
+                    <button type="button" class="chip" aria-pressed="@(on ? "true" : "false")" data-testid="@("grant-key-" + key.Key)"
+                            @onclick="@(() => set(on ? held.Where(k => !k.Equals(key.Key, StringComparison.OrdinalIgnoreCase)).ToList() : held.Append(key.Key).ToList()))">@(string.IsNullOrWhiteSpace(key.Label) ? key.Key : key.Label)</button>
+                }
+            </div>
+        }
+    </text>;
 
     /// <summary>A few of the list's keys, to show what to type.</summary>
     private static string KeyExamples(GrantList list) => string.Join(", ", (list.Keys ?? Array.Empty<GrantName>()).Take(3).Select(k => k.Key));

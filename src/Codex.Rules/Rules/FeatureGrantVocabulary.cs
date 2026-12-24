@@ -53,6 +53,9 @@ public sealed class FeatureGrantVocabulary
             }
         }
 
+        // Armor and weapon training beyond the class's: names, like a tag list.
+        if (rules.Proficiencies?.ExtraField is { Length: > 0 } extra) lists.Add(new GrantList(extra, FieldLabel(system, extra), null));
+
         // The ranked lists: a feature adds skills or saving throws at a rank, raises them, or leaves them to a choice.
         if (rules.Skills is { } skills)
         {

@@ -100,7 +100,7 @@ public sealed partial class SheetRuleEngine
         {
             try
             {
-                result.CarryingCapacity = ScaledLimit(rules, limits, EvaluateFormula(limits, FormulaContext(limits), rules.Capacity));
+                result.CarryingCapacity = ScaledLimit(rules, limits, EvaluateFormula(limits, WithDerived(FormulaContext(limits), result), rules.Capacity));
             }
             catch (Exception)
             {
@@ -127,6 +127,17 @@ public sealed partial class SheetRuleEngine
                 result.Violations.Add(new RuleViolation(rules.Key, $"{rules.Label}: only one shield can be carried in hand.", "Actor.Rule.OneShield", new object?[] { rules.Label }));
             }
         }
+    }
+
+    /// <summary>The names a limit's formula reads, with the derived values as they are after the features' modifiers.</summary>
+    private static Dictionary<string, double> WithDerived(Dictionary<string, double> values, SheetEvaluation result)
+    {
+        foreach (var (key, value) in result.Derived)
+        {
+            if (IsIdentifier(key) && YamlValues.ToNumber(value) is { } number) values.TryAdd(key, number);
+        }
+
+        return values;
     }
 
     /// <summary>The sheet value for an item with its quantity and equipped state, ready to store in the list.</summary>

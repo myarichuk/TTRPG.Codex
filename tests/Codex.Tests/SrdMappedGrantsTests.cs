@@ -684,6 +684,52 @@ public class SrdMappedGrantsTests : IAsyncLifetime
     }
 
     [Fact]
+    public void WildShape_GivesTemporaryHitPointsEqualToTheDruidLevel()
+    {
+        var shape = Counter(Run(Sheet("druid", 5, null, null, null, "fighter:3")), "wild-shape");
+        Assert.Equal(("5", true), (shape.Heals, shape.HealsTemporary));
+        Assert.True(shape.HealsNotNow(atZero: true));
+        Assert.False(shape.HealsNotNow(atZero: false));
+    }
+
+    [Fact]
+    public void RelentlessEndurance_BringsAnOrcBackToOne_OnlyAtZero()
+    {
+        var evaluation = Run(Sheet("fighter", 3, species: "orc"));
+        var endurance = Counter(evaluation, "relentless-endurance");
+        Assert.Equal(("1", false), (endurance.Heals, endurance.HealsTemporary));
+        Assert.False(endurance.HealsNotNow(atZero: true));
+        Assert.True(endurance.HealsNotNow(atZero: false));
+        Assert.True(Counter(evaluation, "second-wind").HealsNotNow(atZero: true));
+
+        var rush = Counter(evaluation, "adrenaline-rush");
+        Assert.Equal(("2", true), (rush.Heals, rush.HealsTemporary)); // the proficiency bonus
+    }
+
+    [Fact]
+    public void PowerfulBuild_CarriesAsOneSizeLarger_AndOffersAdvantageToEndAGrapple()
+    {
+        Assert.Equal(14 * 15, Run(Carrier("orc")).CarryingCapacity);
+        Assert.Equal(14 * 30, Run(Carrier("goliath")).CarryingCapacity);
+
+        var goliath = Carrier("goliath");
+        Run(goliath);
+        foreach (var skill in new[] { "athletics", "acrobatics" })
+        {
+            Assert.Equal("Ending the Grappled condition", Assert.Single(Engine.OptIns(goliath, Engine.SkillSite(skill))).Label);
+        }
+
+        Assert.Empty(Engine.OptIns(goliath, Engine.SkillSite("stealth")));
+
+        Dictionary<string, object> Carrier(string species)
+        {
+            var sheet = Sheet("fighter", 1, species: species);
+            sheet["inventory"] = new List<object> { "longsword" };
+            return sheet;
+        }
+    }
+
+    [Fact]
     public void SecondWind_SaysWhatAUseHeals_AndWholenessOfBodyFollowsTheMartialArtsDie()
     {
         Assert.Equal("1d10+3", Counter(Run(Sheet("fighter", 3)), "second-wind").Heals);
@@ -755,6 +801,57 @@ public class SrdMappedGrantsTests : IAsyncLifetime
         Assert.Equal(new[] { "A: 2 dagger, 1 quarterstaff, 1 robe, 1 spellbook, 1 scholars-pack +" }, Kits("class", "wizard", "startingEquipment").Select(Says));
         Assert.Equal(new[] { "A: 1 calligraphers-supplies, 1 book, 10 parchment, 1 robe +" }, Kits("background", "acolyte", "equipment").Select(Says));
         Assert.Equal(new[] { "A: 2 dagger, 1 thieves-tools, 1 crowbar, 2 pouch, 1 clothes-travelers +" }, Kits("background", "criminal", "equipment").Select(Says));
+    }
+
+    /// <summary>Divine Order and Primal Order: one role trains martial weapons and heavier armor, the other gives a cantrip and Wisdom on two skills.</summary>
+    [Theory]
+    [InlineData("cleric", "divine-order", "Protector", "chain-mail")]
+    [InlineData("druid", "primal-order", "Warden", "breastplate")]
+    public void TheWarriorsOrder_TrainsMartialWeaponsAndHeavierArmor(string cls, string order, string option, string armor)
+    {
+        var sheet = Sheet(cls, 1);
+        sheet["inventory"] = new List<object> { armor + "|equipped:1", "longsword|equipped:1" };
+        IEnumerable<string?> Untrained() => Run(sheet).Warnings.Select(w => w.Key).Where(k => k is "Actor.Rule.WeaponUntrained" or "Actor.Rule.ArmorUntrained");
+        Assert.Equal(2, Untrained().Count());
+        var before = Longsword();
+
+        var choice = Run(sheet).PendingChoices.Single(c => c.IsRow && c.Key.EndsWith(order, StringComparison.Ordinal));
+        Assert.All(choice.Options, o => Assert.False(string.IsNullOrWhiteSpace(o.Description))); // the picker says what each role does
+        sheet[choice.Key] = new List<object> { choice.Options.Single(o => o.Label == option).Key };
+
+        Assert.Empty(Untrained());
+        Assert.Equal(before + 2, Longsword()); // the proficiency bonus of level 1
+
+        int Longsword() => Run(sheet).Actions.Single(a => a.Entry.Id == "longsword").AttackBonus!.Value;
+    }
+
+    [Theory]
+    [InlineData("cleric", "Thaumaturge", "religion", "sacred-flame")]
+    [InlineData("druid", "Magician", "nature", "druidcraft")]
+    public void TheScholarsOrder_GivesACantripAndWisdomOnTwoSkills(string cls, string option, string skill, string cantrip)
+    {
+        foreach (var (wisdom, bonus) in new[] { (16L, 3), (8L, 1) })
+        {
+            var sheet = Sheet(cls, 1);
+            sheet[SheetRuleEngine.BasePrefix + "wis"] = wisdom;
+            var before = Run(sheet);
+            var choice = before.PendingChoices.Single(c => c.IsRow && c.Options.Any(o => o.Label == option));
+            sheet[choice.Key] = new List<object> { choice.Options.Single(o => o.Label == option).Key };
+
+            var after = Run(sheet);
+            foreach (var id in new[] { "arcana", skill })
+            {
+                Assert.Equal(SkillOf(before, id) + bonus, SkillOf(after, id));
+            }
+
+            var pick = after.PendingChoices.Single(c => c.Key.EndsWith("extra-cantrip", StringComparison.Ordinal) || c.Options.Any(o => o.Key == cantrip));
+            Assert.Equal(1, pick.Count);
+            Assert.DoesNotContain(pick.Options, o => o.Key == "fireball");
+            sheet[pick.Key] = new List<object> { cantrip };
+            Assert.DoesNotContain(Run(sheet).PendingChoices, c => c.Key == pick.Key);
+        }
+
+        static int SkillOf(SheetEvaluation evaluation, string key) => evaluation.Skills.Single(s => s.Key == key).Bonus;
     }
 
     [Fact]
