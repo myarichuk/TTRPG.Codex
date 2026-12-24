@@ -149,7 +149,7 @@ entityTypes:
       extraSkills: { label: Дополнительные навыки }
       features: { label: Умения класса }
       tradition: { label: Традиция }
-      casting: { label: Способ колдовства }
+      casting: { label: Способ колдовства, options: { prepared: подготовка, spontaneous: спонтанно } }
       focusPool: { label: Запас фокуса }
       spellcasting: { label: Заклинания на день }
   subclass:
@@ -173,7 +173,7 @@ entityTypes:
       wis: { label: Мудрость }
       cha: { label: Харизма }
       hp: { label: Очки здоровья }
-      skill: { label: Навык }
+      skill: { label: Навык, options: { acrobatics: Акробатика, arcana: Магия, athletics: Атлетика, crafting: Ремесло, deception: Обман, diplomacy: Дипломатия, intimidation: Запугивание, medicine: Медицина, nature: Природа, occultism: Оккультизм, performance: Выступление, religion: Религия, society: Общество, stealth: Скрытность, survival: Выживание, thievery: Воровство, lore: Знание } }
       senses: { label: Чувства }
       speed: { label: Скорость }
       attacks: { label: Безоружные атаки }
@@ -186,7 +186,7 @@ entityTypes:
     label: Способность фамильяра
     pluralLabel: Способности фамильяров
     fields:
-      kind: { label: Вид }
+      kind: { label: Вид, options: { familiar: фамильяра, master: хозяина } }
   archetype:
     label: Архетип
     pluralLabel: Архетипы
@@ -198,8 +198,8 @@ entityTypes:
     fields:
       vows: { label: Обеты }
       taboos: { label: Запреты }
-      font: { label: Божественный источник }
-      sanctification: { label: Освящение }
+      font: { label: Божественный источник, options: { heal: исцеление, harm: вред, either: на выбор } }
+      sanctification: { label: Освящение, options: { none: нет, holy: святое, unholy: нечестивое, either: на выбор } }
       favoredWeapon: { label: Любимое оружие }
       domains: { label: Домены }
       features: { label: Умения }
@@ -212,22 +212,56 @@ entityTypes:
     label: Черта
     pluralLabel: Черты
     fields:
+      level: { label: Уровень }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      prerequisites: { label: Требования }
+      frequency: { label: Частота }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      cost: { label: Цена }
+      special: { label: Особое }
       archetype: { label: Архетип }
   condition: { label: Состояние, pluralLabel: Состояния }
   trait: { label: Свойство, pluralLabel: Свойства }
-  creature-ability: { label: Способность существа, pluralLabel: Способности существ }
-  rule: { label: Правило, pluralLabel: Правила }
+  creature-ability:
+    label: Способность существа
+    pluralLabel: Способности существ
+    fields:
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+  rule:
+    label: Правило
+    pluralLabel: Правила
+    fields:
+      category: { label: Категория }
   action:
     label: Действие
     pluralLabel: Действия
     fields:
-      skill: { label: Навык }
-      proficiency: { label: Мастерство }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      frequency: { label: Частота }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      skill: { label: Навык, options: { acrobatics: Акробатика, arcana: Магия, athletics: Атлетика, crafting: Ремесло, deception: Обман, diplomacy: Дипломатия, intimidation: Запугивание, medicine: Медицина, nature: Природа, occultism: Оккультизм, performance: Выступление, religion: Религия, society: Общество, stealth: Скрытность, survival: Выживание, thievery: Воровство, lore: Знание } }
+      proficiency: { label: Мастерство, options: { untrained: без обучения, trained: обучен } }
   spell:
     label: Заклинание
     pluralLabel: Заклинания
     fields:
-      kind: { label: Вид }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      castTime: { label: Время сотворения }
+      cost: { label: Цена }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      range: { label: Дистанция }
+      area: { label: Область }
+      targets: { label: Цели }
+      defense: { label: Защита }
+      duration: { label: Длительность }
+      kind: { label: Вид, options: { spell: заклинание, cantrip: заговор, focus: заклинание фокуса, ritual: ритуал } }
       rank: { label: Ранг }
       traditions: { label: Традиции }
       focusGroup: { label: Группа фокуса }
@@ -240,7 +274,7 @@ entityTypes:
     fields:
       armorBase: { label: Базовый класс брони }
       armorDexCap: { label: Предел Ловкости }
-      armorCategory: { label: Категория }
+      armorCategory: { label: Категория, options: { unarmored: без доспеха, light: лёгкий, medium: средний, heavy: тяжёлый } }
       armorType: { label: Тип доспеха }
       armorClassBonus: { label: Бонус щита }
       hardness: { label: Твёрдость }
@@ -258,7 +292,7 @@ entityTypes:
     label: Оружие
     pluralLabel: Оружие
     fields:
-      weaponCategory: { label: Категория }
+      weaponCategory: { label: Категория, options: { unarmed: без оружия, simple: простое, martial: воинское, advanced: особое } }
       traits: { label: Свойства }
       damage: { label: Кости урона }
       damageType: { label: Вид урона }
@@ -311,7 +345,7 @@ entityTypes:
       attackBonus: { label: Бонус атаки }
       saveAttribute: { label: Спасбросок }
       saveDc: { label: Сложность спасброска }
-      onSave: { label: При успешном спасброске }
+      onSave: { label: При успешном спасброске, options: { half: половина, none: ничего } }
       damage: { label: Урон }
       area: { label: Область }
       effect: { label: Действие }
@@ -320,6 +354,12 @@ entityTypes:
     label: Существо
     pluralLabel: Существа
     fields:
+      str: { label: Сила }
+      dex: { label: Ловкость }
+      con: { label: Телосложение }
+      int: { label: Интеллект }
+      wis: { label: Мудрость }
+      cha: { label: Харизма }
       level: { label: Уровень }
       family: { label: Семейство }
       armorClass: { label: Класс брони }
@@ -349,6 +389,7 @@ values:
   arcane: арканная
   divine: сакральная
   occult: оккультная
+  primal: природная
   innate tradition: традиция врождённой магии
   archetype tradition: традиция архетипа
   archetype cantrips: заговоры архетипа
