@@ -25,6 +25,8 @@ public interface IRuntimeCommand
 /// <summary>A command that is the table's own housekeeping, not something that happened at it: it writes no line to the session's log (its <see cref="IRuntimeCommand.Describe"/> is never called).</summary>
 internal interface ISilentCommand
 {
+    /// <summary>False when this time there is something to tell.</summary>
+    bool IsSilent => true;
 }
 
 /// <summary>A command whose work is several of the table's usual log lines: its own event, then these, in this order and in the same session write. A prepared

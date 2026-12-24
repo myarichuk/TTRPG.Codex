@@ -24,7 +24,7 @@ public sealed record RuntimeSnapshot(
     IReadOnlyDictionary<string, object>? Campaign = null,
     IReadOnlyDictionary<string, PlacedHazard>? Hazards = null,
     IReadOnlyCollection<string>? UndoableHazards = null,
-    Improvisation? ImproviseAsked = null,
+    ImproviseRequest? ImproviseAsked = null,
     ImproviseOutcome? Improvised = null)
 {
     /// <summary>The hazards (<see cref="HazardLedger.KeyOf"/>) whose last change the table made and can offer to take back.</summary>

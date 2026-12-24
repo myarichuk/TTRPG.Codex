@@ -446,7 +446,7 @@
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Type dice such as 1d6 or 2d4+1, or a number above 0.</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>Improvise</value></data>
   <data name="Combat.Improvise.Tip" xml:space="preserve"><value>For a move the rules don't cover: you say what is rolled and what happens</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. One roll decides it, and one undo takes it all back.</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. You choose what is rolled, and one undo takes it all back.</value></data>
   <data name="Combat.Improvise.Name" xml:space="preserve"><value>The move</value></data>
   <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>Goblin fastball</value></data>
   <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>Improvised move</value></data>
@@ -480,4 +480,15 @@
   <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
   <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>
   <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>Break free: {0} {1}</value></data>
+  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Improvise.Then" xml:space="preserve"><value>Then they roll</value></data>
+  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>Add another roll</value></data>
+  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>For a move in steps, like running up and then leaping</value></data>
+  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>Remove roll {0}</value></data>
+  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>Rolled in this order. The first miss ends the move.</value></data>
+  <data name="Combat.Improvise.Step" xml:space="preserve"><value>Roll {0} of {1}</value></data>
+  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, made it!</value></data>
+  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>Left empty: everything under "If it works", with the damage times {0}.</value></data>
+  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>Left empty: the same as "If it works".</value></data>
+  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>Left empty: the same as "If it goes wrong".</value></data>
 </root>

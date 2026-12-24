@@ -291,6 +291,10 @@ A half-orc picks up a goblin and throws him at his friends. No rule says how, so
 
 The damage and conditions land at once, and the session log tells it as one line. [[ui:Combat.Improvise.UndoAll]] takes everything back together, as long as nothing else has changed those creatures since.
 
+A move can take up to four rolls: the monk runs, then leaps off the burning hobgoblin. Press [[ui:Combat.Improvise.AddRoll]] for each. They are made in order, a player presses once for each, and the first miss ends the move. The last roll decides the result.
+
+In a system with more outcomes than success and failure, such as Four Degrees, a critical success multiplies the damage as that system says. Below the form, each such outcome can have a result of its own. A homebrew system that declares its own outcomes gets them here too.
+
 A lasso or a net can hold someone until they get out: choose a check under [[ui:Combat.Improvise.Escape]] and the number to reach. The condition then has a button that rolls it, for you and for the character's player, and a success takes the condition off.
 
 ### What players see {#players-view}

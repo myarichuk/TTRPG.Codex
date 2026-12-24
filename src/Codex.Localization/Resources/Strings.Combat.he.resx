@@ -446,7 +446,7 @@
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>הקלידו קוביות, למשל 1d6 או 2d4+1, או מספר גדול מ־0.</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>אלתור</value></data>
   <data name="Combat.Improvise.Tip" xml:space="preserve"><value>למהלך שהחוקים לא מכסים: כאן קובעים מה מטילים ומה קורה</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>למהלכים שהחוקים לא מכסים, כמו זריקת גובלין על החברים שלו. הטלה אחת מכריעה, וביטול אחד מחזיר הכול.</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>למהלכים שהחוקים לא מכסים, כמו זריקת גובלין על החברים שלו. כאן קובעים מה מטילים, וביטול אחד מחזיר הכול.</value></data>
   <data name="Combat.Improvise.Name" xml:space="preserve"><value>המהלך</value></data>
   <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>גובלין מעופף</value></data>
   <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>מהלך מאולתר</value></data>
@@ -480,4 +480,15 @@
   <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. זה לא הצליח.</value></data>
   <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>ביטול הכול</value></data>
   <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>השתחררות: {0} {1}</value></data>
+  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>הטלה {0}</value></data>
+  <data name="Combat.Improvise.Then" xml:space="preserve"><value>ואז מטילים</value></data>
+  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>הוספת הטלה</value></data>
+  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>למהלך בכמה שלבים, כמו ריצה ואחריה קפיצה</value></data>
+  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>הסרת הטלה {0}</value></data>
+  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>ההטלות לפי הסדר. הכישלון הראשון מסיים את המהלך.</value></data>
+  <data name="Combat.Improvise.Step" xml:space="preserve"><value>הטלה {0} מתוך {1}</value></data>
+  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, הצליח!</value></data>
+  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>אם משאירים ריק: כל מה שמופיע תחת ״אם זה מצליח״, והנזק מוכפל פי {0}.</value></data>
+  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה מצליח״.</value></data>
+  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה נכשל״.</value></data>
 </root>

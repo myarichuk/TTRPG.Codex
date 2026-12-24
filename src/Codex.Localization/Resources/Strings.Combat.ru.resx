@@ -446,7 +446,7 @@
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Введите кубики, например 1d6 или 2d4+1, либо число больше 0.</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>Импровизация</value></data>
   <data name="Combat.Improvise.Tip" xml:space="preserve"><value>Для приёма, которого нет в правилах: вы решаете, что бросать и что произойдёт</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>Для приёмов, которых нет в правилах: например, швырнуть гоблина в его приятелей. Всё решает один бросок, и одна отмена возвращает всё назад.</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>Для приёмов, которых нет в правилах: например, швырнуть гоблина в его приятелей. Что бросать, решаете вы, а одна отмена возвращает всё назад.</value></data>
   <data name="Combat.Improvise.Name" xml:space="preserve"><value>Приём</value></data>
   <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>Бросок гоблином</value></data>
   <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>Импровизация</value></data>
@@ -480,4 +480,15 @@
   <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. Не получилось.</value></data>
   <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>Отменить всё</value></data>
   <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>Освободиться: {0} {1}</value></data>
+  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>Бросок {0}</value></data>
+  <data name="Combat.Improvise.Then" xml:space="preserve"><value>Затем бросок</value></data>
+  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>Добавить ещё бросок</value></data>
+  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>Для приёма в несколько шагов: например, разбежаться, а потом прыгнуть</value></data>
+  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>Убрать бросок {0}</value></data>
+  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>Броски идут по порядку. Первый провал завершает приём.</value></data>
+  <data name="Combat.Improvise.Step" xml:space="preserve"><value>Бросок {0} из {1}</value></data>
+  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, получилось!</value></data>
+  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>Если оставить пустым: всё, что указано в «Если получится», а урон ×{0}.</value></data>
+  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если получится».</value></data>
+  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если не получится».</value></data>
 </root>

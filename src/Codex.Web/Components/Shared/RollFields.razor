@@ -1,0 +1,47 @@
+@using Codex.Plugin.Abstractions
+
+@* One roll of an improvised action: the check, and the number or the roll of the target it has to beat. The fields stand in the caller's row. *@
+<div>
+    <label for="@(Id)-check" class="field-label">@Label</label>
+    <CheckSelect @ref="check" Id="@($"{Id}-check")" TestId="@($"{Id}-check")" Definition="Definition" @bind-Value="Roll.Check" />
+</div>
+<div>
+    <label for="@(Id)-against" class="field-label">@L["Combat.Improvise.Against"]</label>
+    <select id="@(Id)-against" class="field-select field-sm" data-testid="@(Id)-against" value="@(Roll.Opposed ? "roll" : "number")"
+            @onchange="@(e => Roll.Opposed = e.Value?.ToString() == "roll")">
+        <option value="number">@L["Combat.Improvise.AgainstNumber"]</option>
+        <option value="roll">@L["Combat.Improvise.AgainstRoll"]</option>
+    </select>
+</div>
+@if (Roll.Opposed)
+{
+    <div>
+        <label for="@(Id)-target-check" class="field-label">@L["Combat.Improvise.TargetCheck"]</label>
+        <CheckSelect Id="@($"{Id}-target-check")" TestId="@($"{Id}-target-check")" Definition="Definition" Value="@(Roll.TargetCheck.Length > 0 ? Roll.TargetCheck : Roll.Check)" ValueChanged="picked => Roll.TargetCheck = picked" />
+    </div>
+}
+else
+{
+    <div>
+        <label for="@(Id)-dc" class="field-label">@L["Combat.Improvise.Dc"]</label>
+        <input id="@(Id)-dc" type="number" min="1" inputmode="numeric" class="field-input field-sm w-5" data-testid="@(Id)-dc" value="@Roll.Dc"
+               @oninput="e => Roll.Dc = e.Value?.ToString() ?? string.Empty" aria-invalid="@(Roll.DcInvalid ? "true" : null)" aria-describedby="@(Roll.DcInvalid ? $"{Id}-dc-error" : null)" />
+        @if (Roll.DcInvalid)
+        {
+            <div id="@(Id)-dc-error" class="field-error" role="alert" data-testid="@(Id)-dc-error">@L["Combat.Improvise.NeedNumber"]</div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>What the fields' ids start with: the form has these once for each roll.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public RollDraft Roll { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    /// <summary>What the check's field is called: the first roll, or the one after it.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    private CheckSelect? check;
+
+    public ValueTask FocusAsync() => check?.FocusAsync() ?? ValueTask.CompletedTask;
+}

@@ -38,6 +38,25 @@ public sealed class HarmDraft
     }
 }
 
+/// <summary>One roll of the action as the GM types it.</summary>
+public sealed class RollDraft
+{
+    public string Check { get; set; } = string.Empty;
+    public bool Opposed { get; set; }
+    public string Dc { get; set; } = ImproviseDraft.UsualDc;
+    public string TargetCheck { get; set; } = string.Empty;
+    public bool DcInvalid { get; private set; }
+
+    /// <summary>The roll as the table takes it, or null when its number cannot be read (which is marked).</summary>
+    public ImprovisedRoll? Read()
+    {
+        var dc = ImproviseDraft.Number(Dc);
+        DcInvalid = !Opposed && dc == null;
+        if (DcInvalid || CheckWords.Parse(Check) is not { } check) return null;
+        return Opposed ? new ImprovisedRoll(check, null, CheckWords.Parse(TargetCheck) ?? check) : new ImprovisedRoll(check, dc);
+    }
+}
+
 /// <summary>The improvised action as the GM types it. <see cref="Read"/> turns it into a plan, or marks what is missing.</summary>
 public sealed class ImproviseDraft
 {
@@ -46,29 +65,30 @@ public sealed class ImproviseDraft
 
     public string Name { get; set; } = string.Empty;
     public string ActorId { get; set; } = string.Empty;
-    public string Check { get; set; } = string.Empty;
-    public bool Opposed { get; set; }
-    public string Dc { get; set; } = UsualDc;
-    public string TargetCheck { get; set; } = string.Empty;
+
+    /// <summary>Made in this order; there is always at least one.</summary>
+    public List<RollDraft> Rolls { get; } = new();
     public HashSet<string> Targets { get; } = new(StringComparer.Ordinal);
     public HarmDraft Works { get; } = new();
     public HarmDraft Fails { get; } = new();
-    public bool DcInvalid { get; private set; }
+
+    /// <summary>What an outcome of the system's own does (a critical success), by its key; left empty, the usual.</summary>
+    public Dictionary<string, HarmDraft> Degrees { get; } = new(StringComparer.Ordinal);
     public bool TargetsInvalid { get; private set; }
 
     public static int? Number(string text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n is > 0 and < 1000 ? n : null;
 
     public Improvisation? Read(SystemDefinition system, string fallbackName)
     {
-        var dc = Number(Dc);
+        var rolls = Rolls.Select(r => r.Read()).ToList();
         var targets = Targets.Where(id => id != ActorId).ToList();
-        DcInvalid = !Opposed && dc == null;
-        TargetsInvalid = Opposed && targets.Count == 0;
+        TargetsInvalid = Rolls.Any(r => r.Opposed) && targets.Count == 0;
         var works = Works.Read(system);
         var fails = Fails.Read(system);
-        if (DcInvalid || TargetsInvalid || works == null || fails == null || CheckWords.Parse(Check) is not { } check) return null;
-        return new Improvisation(Name.Trim().Length == 0 ? fallbackName : Name, ActorId, check, Opposed ? null : dc, Opposed ? CheckWords.Parse(TargetCheck) ?? check : null, targets,
-            works, fails.IsNothing ? null : fails);
+        var degrees = Degrees.ToDictionary(d => d.Key, d => d.Value.Read(system), StringComparer.Ordinal);
+        if (degrees.ContainsValue(null) || TargetsInvalid || works == null || fails == null || rolls.Contains(null)) return null;
+        return new Improvisation(Name.Trim().Length == 0 ? fallbackName : Name, ActorId, rolls.OfType<ImprovisedRoll>().ToList(), targets, works, fails.IsNothing ? null : fails,
+            degrees.Values.All(d => d!.IsNothing) ? null : degrees.Where(d => !d.Value!.IsNothing).ToDictionary(d => d.Key, d => d.Value!, StringComparer.Ordinal));
     }
 }
 

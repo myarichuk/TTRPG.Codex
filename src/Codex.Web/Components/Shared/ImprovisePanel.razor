@@ -21,38 +21,27 @@
                 }
             </select>
         </div>
-        <div>
-            <label for="improvise-check" class="field-label">@L["Combat.Improvise.Check"]</label>
-            <CheckSelect Id="improvise-check" TestId="improvise-check" Definition="Definition" @bind-Value="draft.Check" />
+        <RollFields Id="improvise" Roll="draft.Rolls[0]" Definition="Definition" Label="@L["Combat.Improvise.Check"]" />
+    </div>
+    @for (var i = 1; i < draft.Rolls.Count; i++)
+    {
+        var roll = draft.Rolls[i];
+        var number = i + 1;
+        <div class="console-row improvise-then" role="group" aria-label="@L["Combat.Improvise.RollNumber", number]" data-testid="improvise-then" @key="roll">
+            <RollFields @ref="lastAdded" Id="@($"improvise-{number}")" Roll="roll" Definition="Definition" Label="@L["Combat.Improvise.Then"]" />
+            <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Combat.Improvise.RemoveRoll", number]" data-testid="improvise-remove-roll" OnClick="() => RemoveRoll(roll)" />
         </div>
-        <div>
-            <label for="improvise-against" class="field-label">@L["Combat.Improvise.Against"]</label>
-            <select id="improvise-against" class="field-select field-sm" data-testid="improvise-against" value="@(draft.Opposed ? "roll" : "number")"
-                    @onchange="@(e => draft.Opposed = e.Value?.ToString() == "roll")">
-                <option value="number">@L["Combat.Improvise.AgainstNumber"]</option>
-                <option value="roll">@L["Combat.Improvise.AgainstRoll"]</option>
-            </select>
-        </div>
-        @if (draft.Opposed)
+    }
+    <div class="improvise-more">
+        @if (draft.Rolls.Count < Improvisation.MaxRolls)
         {
-            <div>
-                <label for="improvise-target-check" class="field-label">@L["Combat.Improvise.TargetCheck"]</label>
-                <CheckSelect Id="improvise-target-check" TestId="improvise-target-check" Definition="Definition" Value="@(draft.TargetCheck.Length > 0 ? draft.TargetCheck : draft.Check)" ValueChanged="picked => draft.TargetCheck = picked" />
-            </div>
+            <CodexButton Id="improvise-add-roll" Variant="CodexButtonVariant.Link" Small="true" Icon="plus" data-testid="improvise-add-roll" title="@L["Combat.Improvise.AddRollTip"]" OnClick="AddRoll">@L["Combat.Improvise.AddRoll"]</CodexButton>
         }
-        else
+        @if (draft.Rolls.Count > 1)
         {
-            <div>
-                <label for="improvise-dc" class="field-label">@L["Combat.Improvise.Dc"]</label>
-                <input id="improvise-dc" type="number" min="1" inputmode="numeric" class="field-input field-sm w-5" data-testid="improvise-dc" value="@draft.Dc"
-                       @oninput="e => draft.Dc = e.Value?.ToString() ?? string.Empty" aria-invalid="@(draft.DcInvalid ? "true" : null)" aria-describedby="@(draft.DcInvalid ? "improvise-dc-error" : null)" />
-            </div>
+            <span class="field-hint" data-testid="improvise-order-hint">@L["Combat.Improvise.InOrder"]</span>
         }
     </div>
-    @if (draft.DcInvalid)
-    {
-        <div id="improvise-dc-error" class="field-error" role="alert" data-testid="improvise-dc-error">@L["Combat.Improvise.NeedNumber"]</div>
-    }
 
     <fieldset class="field-group" aria-describedby="@(draft.TargetsInvalid ? "improvise-targets-error" : null)">
         <legend>@L["Combat.Improvise.Targets"]</legend>
@@ -83,6 +72,15 @@
         <HarmFields Id="improvise-fails" Harm="draft.Fails" Definition="Definition" />
     </details>
 
+    @foreach (var outcome in outcomes)
+    {
+        <details class="improvise-fails" @key="outcome.Key">
+            <summary data-testid="improvise-degree">@(DegreeWords.Of(L, Definition, outcome.Key) ?? Definition.DisplayValue(outcome.Key) ?? outcome.Key)</summary>
+            <p class="field-hint">@Usually(outcome)</p>
+            <HarmFields Id="@($"improvise-{outcome.Key}")" Harm="draft.Degrees[outcome.Key]" Definition="Definition" />
+        </details>
+    }
+
     <div class="d-flex flex-wrap gap-2">
         @if (AskedOfPlayer)
         {
@@ -107,12 +105,30 @@
 
     private readonly ImproviseDraft draft = new();
     private ElementReference nameField;
+    private RollFields? lastAdded;
+    private bool focusAdded, focusName;
 
     private ActorDocument? Actor => Actors.FirstOrDefault(a => a.Id == draft.ActorId);
     private IEnumerable<ActorDocument> Targets => Actors.Where(a => a.Id != draft.ActorId);
     private bool AskedOfPlayer => Actor is { Kind: ActorKind.PlayerCharacter, OwnerUserId: { Length: > 0 } owner } && owner != CurrentUserId;
 
-    protected override void OnInitialized() => draft.Check = CheckWords.Usual(Definition);
+    /// <summary>What a roll can come to on this system besides success and failure.</summary>
+    private IReadOnlyList<CheckOutcome> outcomes = Array.Empty<CheckOutcome>();
+
+    protected override void OnInitialized()
+    {
+        draft.Rolls.Add(new RollDraft { Check = CheckWords.Usual(Definition) });
+        outcomes = ActorChecks.OtherOutcomes(Definition);
+        foreach (var outcome in outcomes) draft.Degrees[outcome.Key] = new HarmDraft();
+    }
+
+    /// <summary>What the outcome does while its fields are empty.</summary>
+    private string Usually(CheckOutcome outcome) => outcome switch
+    {
+        { Passed: false } => L["Combat.Improvise.DegreeFails"],
+        { Mark: CheckGrading.CriticalMark } when Definition.Dice.CriticalDamage is { } factor => L["Combat.Improvise.DegreeCritical", factor],
+        _ => L["Combat.Improvise.DegreeWorks"]
+    };
 
     protected override void OnParametersSet()
     {
@@ -124,6 +140,22 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) await nameField.FocusAsync();
+        else if (focusAdded && lastAdded != null) await lastAdded.FocusAsync();
+        else if (focusName) await nameField.FocusAsync();
+        focusAdded = focusName = false;
+    }
+
+    private void AddRoll()
+    {
+        draft.Rolls.Add(new RollDraft { Check = CheckWords.Usual(Definition), Dc = draft.Rolls[^1].Dc });
+        focusAdded = true;
+    }
+
+    // The button pressed goes with its row, so the keyboard goes back to the top of the form.
+    private void RemoveRoll(RollDraft roll)
+    {
+        draft.Rolls.Remove(roll);
+        focusName = true;
     }
 
     private void Toggle(string id)

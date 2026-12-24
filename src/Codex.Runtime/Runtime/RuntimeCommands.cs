@@ -1315,7 +1315,7 @@ internal static class CheckMessages
         {
             var said = outcome.Key is ActorChecks.Success or ActorChecks.Failure
                 ? EventMessage.Of("Check.Outcome." + (outcome.Passed ? "Success" : "Failure"))
-                : EventMessage.Of("Check.Outcome.Other", new EventTerm(EventTerm.SystemKind, outcome.Key, runtime.System?.DisplayValue(outcome.Key) ?? outcome.Key));
+                : EventMessage.Of("Check.Outcome.Other", outcome.Key is "criticalSuccess" or "criticalFailure" ? EventTerm.Degree(outcome.Key) : new EventTerm(EventTerm.SystemKind, outcome.Key, runtime.System?.DisplayValue(outcome.Key) ?? outcome.Key));
             message = EventMessage.Of("Check.Made", actor, shown, result.Total, result.Dc).With(new[] { said });
         }
         else

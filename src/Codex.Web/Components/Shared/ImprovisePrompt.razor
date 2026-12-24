@@ -6,21 +6,32 @@
 <div aria-live="polite" class="improvise-live" data-testid="improvise-live">
     @if (Asked is { } asked)
     {
-        var check = CheckWords.Name(L, Definition, asked.Check);
-        <div class="status improvise-prompt" data-testid="improvise-prompt" @key="asked.Id" tabindex="-1" @ref="strip">
+        var plan = asked.Plan;
+        var check = CheckWords.Name(L, Definition, asked.Next.Check);
+        var made = asked.Totals.Count;
+        <div class="status improvise-prompt" data-testid="improvise-prompt" @key="@($"{plan.Id}-{made}")" tabindex="-1" @ref="strip">
             <LucideIcon IconName="dices" Size="18" />
             <span>
-                <strong><bdi>@asked.Name</bdi></strong><br />
-                @(IsDm ? L["Combat.Improvise.Waiting", ConditionWords.Isolate(NameOf(asked.ActorId)), WhatToRoll(asked, check)] : WhatToRoll(asked, check))
+                <strong><bdi>@plan.Name</bdi></strong>
+                @if (plan.Rolls.Count > 1)
+                {
+                    @(" ")<span class="field-hint" data-testid="improvise-step">@L["Combat.Improvise.Step", made + 1, plan.Rolls.Count]</span>
+                }
+                <br />
+                @if (made > 0)
+                {
+                    <span data-testid="improvise-so-far">@L["Combat.Improvise.SoFar", CheckWords.Name(L, Definition, plan.Rolls[made - 1].Check), asked.Totals[made - 1]]</span><br />
+                }
+                @(IsDm ? L["Combat.Improvise.Waiting", ConditionWords.Isolate(NameOf(plan.ActorId)), WhatToRoll(asked.Next, check)] : WhatToRoll(asked.Next, check))
             </span>
             @if (IsDm)
             {
-                <CodexButton Small="true" data-testid="improvise-roll-asked" OnClick="() => RollAsync(asked.Id)">@L["Combat.Improvise.RollHere"]</CodexButton>
-                <CodexButton Small="true" data-testid="improvise-cancel" OnClick="() => LeaveAsync(new CancelImproviseCommand(asked.Id))">@L["Common.Cancel"]</CodexButton>
+                <CodexButton Small="true" data-testid="improvise-roll-asked" OnClick="() => RollAsync(asked)">@L["Combat.Improvise.RollHere"]</CodexButton>
+                <CodexButton Small="true" data-testid="improvise-cancel" OnClick="() => LeaveAsync(new CancelImproviseCommand(plan.Id))">@L["Common.Cancel"]</CodexButton>
             }
             else
             {
-                <CodexButton Variant="CodexButtonVariant.Plaque" data-testid="improvise-roll-asked" OnClick="() => RollAsync(asked.Id)">@L["Combat.Improvise.Roll", check]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Plaque" data-testid="improvise-roll-asked" OnClick="() => RollAsync(asked)">@L["Combat.Improvise.Roll", check]</CodexButton>
             }
         </div>
     }
@@ -28,7 +39,7 @@
     {
         <div class="status improvise-prompt @(made.Worked ? "status-success" : "status-error")" data-testid="improvise-outcome" data-worked="@(made.Worked ? "true" : "false")" @key="@($"made-{made.Plan.Id}")" tabindex="-1" @ref="strip">
             <LucideIcon IconName="@(made.Worked ? "check" : "x")" Size="18" />
-            <span>@L[made.Worked ? "Combat.Improvise.Worked" : "Combat.Improvise.Failed", ConditionWords.Isolate(made.Plan.Name), made.Total]</span>
+            <span>@L[made.Worked ? "Combat.Improvise.Worked" : "Combat.Improvise.Failed", ConditionWords.Isolate(made.Plan.Name), Totals(made)]@(Degree(made) is { } degree ? $" {degree}." : null)</span>
             @if (IsDm && made.CanUndo)
             {
                 <CodexButton Small="true" data-testid="improvise-undo" Icon="undo-2" OnClick="() => LeaveAsync(new UndoImproviseCommand(made.Plan.Id))">@L["Combat.Improvise.UndoAll"]</CodexButton>
@@ -53,14 +64,21 @@
     private ElementReference strip;
     private bool focusNext;
 
-    private Improvisation? Asked => Snapshot.ImproviseAsked is { } asked && Mine(asked) ? asked : null;
+    private ImproviseRequest? Asked => Snapshot.ImproviseAsked is { } asked && Mine(asked.Plan) ? asked : null;
     private ImproviseOutcome? Made => Snapshot.Improvised is { } made && made.Plan.Id != dismissed && Mine(made.Plan) ? made : null;
 
     private bool Mine(Improvisation plan) => IsDm || ActorsById.GetValueOrDefault(plan.ActorId)?.OwnerUserId == CurrentUserId;
     private string NameOf(string actorId) => ActorsById.GetValueOrDefault(actorId)?.Name ?? L["Combat.SomeoneUnseen"];
 
-    private string WhatToRoll(Improvisation plan, string check) =>
-        plan.Dc is { } dc ? L["Combat.Improvise.Reach", check, dc] : L["Combat.Improvise.Contest", check];
+    /// <summary>The total, each with its check's name when there was more than one roll.</summary>
+    private string Totals(ImproviseOutcome made) => made.Plan.Rolls.Count == 1
+        ? $"{made.Totals[0]}"
+        : string.Join(", ", made.Totals.Select((total, i) => $"{CheckWords.Name(L, Definition, made.Plan.Rolls[i].Check)} {total}"));
+
+    private string? Degree(ImproviseOutcome made) => made.Degree == null ? null : DegreeWords.Of(L, Definition, made.Degree) ?? Definition?.DisplayValue(made.Degree) ?? made.Degree;
+
+    private string WhatToRoll(ImprovisedRoll roll, string check) =>
+        roll.Dc is { } dc ? L["Combat.Improvise.Reach", check, dc] : L["Combat.Improvise.Contest", check];
 
     // A page opened later is not told of a move that is long over, unless the GM can still take it back.
     protected override void OnInitialized()
@@ -88,9 +106,9 @@
         await OnGone.InvokeAsync();
     }
 
-    private async Task RollAsync(string id)
+    private async Task RollAsync(ImproviseRequest asked)
     {
-        await Send(new ImproviseCommand(CurrentUserId, IsDm, AskedId: id));
+        await Send(new ImproviseCommand(CurrentUserId, IsDm, AskedId: asked.Plan.Id, Made: asked.Totals.Count));
         FocusNext();
     }
 }
