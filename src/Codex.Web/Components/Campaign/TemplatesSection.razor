@@ -166,6 +166,8 @@ else
     {
         if (template.Id == selected?.Id || !await guard.ConfirmDiscardAsync()) return;
         Open(template);
+        // Drawn before the caret goes there, or what is typed at once lands in the last template's boxes and is lost with them.
+        await Task.Yield();
         // On a phone the editor is below the list: take the reader to it.
         await JS.InvokeVoidAsync("codex.focus", "template-name");
     }
@@ -174,6 +176,7 @@ else
     {
         if (!await guard.ConfirmDiscardAsync()) return;
         Open(null);
+        await Task.Yield();
         await JS.InvokeVoidAsync("codex.focus", "template-name");
     }
 

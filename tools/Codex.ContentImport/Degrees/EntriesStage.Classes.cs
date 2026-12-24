@@ -1019,9 +1019,10 @@ public static partial class EntriesStage
             throw new DegreesException($"The {cls.Name} has {scan.SpellTableHeaders} spells-per-day tables and {(spellcaster ? "a" : "no")} spell proficiency line: a spellcaster has one of each.");
         }
 
+        var spellRows = new List<SpellLevelRow>();
         if (spellcaster)
         {
-            var spellRows = ParseSpellTable(scan.SpellTable, cls.Name);
+            spellRows = ParseSpellTable(scan.SpellTable, cls.Name);
             CheckSpellRankRows(advancement, spellRows, cls.Features, cls.Name);
             AddSpellcastingFields(cls, ReadSpellcasting(cls.Features, spellRows, box.KeyAttribute, cls.Name, row.TraditionFromSubclass), spellRows);
         }
@@ -1048,6 +1049,13 @@ public static partial class EntriesStage
             if (tradition != null)
             {
                 entry.Raw.Add(new LabelledText("tradition", Quoted(tradition)));
+            }
+
+            // A school with a curriculum: one more cantrip, and one more slot (and so one more spell prepared) of each rank up to the 9th; the curriculum ends there, and the 10th rank's one slot is the class's.
+            if (spellRows.Count > 0 && rules.Parts.Any(p => p.Label == "Curriculum"))
+            {
+                entry.Raw.Add(new LabelledText("spellcasting", string.Concat(spellRows.Select(r => (r.Level, Ranks: Math.Min(r.MaxRank, 9))).Select(r => string.Create(CultureInfo.InvariantCulture,
+                    $"\n      - {{ level: {r.Level}, cantrips: 1, slots: \"{string.Join('/', Enumerable.Repeat(1, r.Ranks))}\", spells: {r.Ranks} }}")))));
             }
 
             var text = rules.Render();

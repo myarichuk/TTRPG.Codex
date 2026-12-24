@@ -119,6 +119,7 @@ One field of a schema-driven form. A plain class (not a positional record) so it
 | `max` | number | Upper bound for Number. |
 | `abbreviation` | text (a number is text too) | A short name where space is tight (the sheet's plate): "AC" for Armor Class. The label when unset. |
 | `unit` | text (a number is text too) | The unit a number is measured in ("ft"), written after it where it stands alone. |
+| `skillKeys` | true or false | For a TagList whose values are skill keys (`arcana`): each is shown by the skill's label in `sheetRules.skills`, in the reader's language. |
 | `valueLabels` | map of [ValueLabel](#valuelabel) | Names for particular stored values of a `Number` or `Dropdown` field, keyed by the value as text ("0"): a spell level of 0 is a "Cantrip", and a choice of two of them reads "choose 2 cantrips". A value with no entry is shown as it is. A Number's keys must be numbers and a Dropdown's must be among its options. The system's translation files can word each value (`fields: level: valueLabels: "0": { label, pluralLabel }`). |
 
 ## ValueLabel
@@ -737,6 +738,7 @@ One pool of expendable slots. For each of the sheet's classes, the class entry's
 | `levelLabel` | text (a number is text too) | The word the system uses for a slot's level (`Rank`), shown before the number on the slot rows, in the cast picker and in the table log ("Rank 2") in place of "Level 2"; translated like any system text. Null: "Level". |
 | `field` | text (a number is text too) | The sheet field naming the class entry, and the sheet value whose row is read (with multiclass rules, use their ClassLevelKey). |
 | `byField` | text (a number is text too) | The sheet value whose row of the table is read. Default `level`. |
+| `also` | list of text (a number is text too) | More sheet fields whose entries may add slots to the class's: an entry with the same table, by the same level, gives its row's slots besides the class's own (a wizard's school, with one more slot of each rank). An entry without the table adds none. |
 | `table` | text (a number is text too) | Required: the class entry property holding the table, one row per level (each row's `level` is its key). Default `spellcasting`. |
 | `column` | text (a number is text too) | Required: the row's column with the slots. Default `slots`. |
 | `slotLevelColumn` | text (a number is text too) | When set, the row's column giving the level of every slot, and `column` is then a plain count (pact magic). None: `column` reads `"4/3/2"`. |
@@ -1182,7 +1184,7 @@ What `sheetRules.grants` gives one feature: `{ feature, source, modifiers, adds,
 | `feature` | text (a number is text too) | Required: the feature's exact name, as the sheet has it (a feat, a class row at its level). |
 | `source` | text (a number is text too) | The id of the entry that carries the feature. Empty: any entry. |
 | `modifiers` | list of [ModifierDefinition](#modifierdefinition) | The numbers it changes, as a feature's own `modifiers`: `{ target, amount, type, when }`. The target may also be a value of the sheet's kind (a speed). |
-| `adds` | list of [GrantedRank](#grantedrank) | The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`. |
+| `adds` | list of [GrantedRank](#grantedrank) | The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`; or the entries it puts in one of the sheet's `lists` (a spell a heritage gives): `{ to: grantedSpells, entries: [detect-magic] }`, or a choice of them, `{ to: grantedSpells, choice: cantrip, choose: 1, where: [...] }`. |
 | `attributes` | map of text (a number is text too) | The attribute a `ranked` list uses because of this feature, by the list's key (`spellDc: wis`), when nothing but such grants gives the list a rank: an archetype's casting runs on its own attribute, and a class that casts keeps its own. The highest modifier counts when several do. |
 
 ## ModifierDefinition
@@ -1219,13 +1221,17 @@ What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (de
 
 ## GrantedRank
 
-A rank a FeatureGrant gives.
+A rank, or entries of a list, a FeatureGrant gives.
 
 | Key | Type | What it is |
 |---|---|---|
-| `to` | text (a number is text too) | Required: `skills`, `saves` or the key of a `ranked` list. |
+| `to` | text (a number is text too) | Required, but for a choice with From: `skills`, `saves`, the key of a `ranked` list or the key of one of the `lists`. |
 | `entries` | list of text (a number is text too) | The keys of the list that get the rank. Empty: the list has one key, its own. |
 | `rank` | text (a number is text too) | The rank, by its key. None: the first. |
+| `choice` | text (a number is text too) | Leaves the entries to the player: the id the pick is stored by, unique in the feature. |
+| `choose` | whole number | With Choice: how many to pick. Default 1. |
+| `from` | list of text (a number is text too) | With Choice and no To: the words to pick from (`[arcane, divine, occult]`), which a later choice's `containsChoice` reads. |
+| `where` | list of [RuleCondition](#rulecondition) | With Choice and a list: the conditions an entry must meet to be offered. Required for a choice over a list. |
 
 ## ActionSource
 

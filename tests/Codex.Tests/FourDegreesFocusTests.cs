@@ -72,6 +72,22 @@ public class FourDegreesFocusTests : IAsyncLifetime
         Assert.Equal(1, FocusMax(sheet));
     }
 
+    [Fact]
+    public void AFullPool_StaysFullWhenAFocusSpellArrives_AndASpentOneIsLeftAsItIs()
+    {
+        var sheet = Character("wizard-class", null, 1);
+        Engine().Recompute(sheet); // the pool is written: 0 of 0
+        sheet["subclass"] = "school-of-battle-magic"; // Force Bolt
+
+        Engine().Recompute(sheet);
+        Assert.Equal((1, 1), (YamlValues.GetInt(sheet, "focusPoints"), YamlValues.GetInt(sheet, "focusPoints_Max")));
+
+        sheet["focusPoints"] = 0L;
+        sheet["focusSpells"] = new List<object> { "force-bolt", "energy-absorption" };
+        Engine().Recompute(sheet);
+        Assert.Equal((0, 2), (YamlValues.GetInt(sheet, "focusPoints"), YamlValues.GetInt(sheet, "focusPoints_Max")));
+    }
+
     [Theory]
     [InlineData(1, 1)]
     [InlineData(2, 2)]

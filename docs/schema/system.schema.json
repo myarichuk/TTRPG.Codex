@@ -535,6 +535,10 @@
           ],
           "description": "The unit a number is measured in (\"ft\"), written after it where it stands alone."
         },
+        "skillKeys": {
+          "type": "boolean",
+          "description": "For a TagList whose values are skill keys (`arcana`): each is shown by the skill's label in `sheetRules.skills`, in the reader's language."
+        },
         "valueLabels": {
           "type": "object",
           "additionalProperties": {
@@ -2960,6 +2964,17 @@
           ],
           "description": "The sheet value whose row of the table is read. Default `level`."
         },
+        "also": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "More sheet fields whose entries may add slots to the class's: an entry with the same table, by the same level, gives its row's slots besides the class's own (a wizard's school, with one more slot of each rank). An entry without the table adds none."
+        },
         "table": {
           "type": [
             "string",
@@ -4745,7 +4760,7 @@
           "items": {
             "$ref": "#/$defs/GrantedRank"
           },
-          "description": "The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`."
+          "description": "The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`; or the entries it puts in one of the sheet's `lists` (a spell a heritage gives): `{ to: grantedSpells, entries: [detect-magic] }`, or a choice of them, `{ to: grantedSpells, choice: cantrip, choose: 1, where: [...] }`."
         },
         "attributes": {
           "type": "object",
@@ -4857,7 +4872,7 @@
       "additionalProperties": false
     },
     "GrantedRank": {
-      "description": "A rank a FeatureGrant gives.",
+      "description": "A rank, or entries of a list, a FeatureGrant gives.",
       "type": "object",
       "properties": {
         "to": {
@@ -4866,7 +4881,7 @@
             "number",
             "boolean"
           ],
-          "description": "Required: `skills`, `saves` or the key of a `ranked` list."
+          "description": "Required, but for a choice with From: `skills`, `saves`, the key of a `ranked` list or the key of one of the `lists`."
         },
         "entries": {
           "type": "array",
@@ -4886,6 +4901,36 @@
             "boolean"
           ],
           "description": "The rank, by its key. None: the first."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Leaves the entries to the player: the id the pick is stored by, unique in the feature."
+        },
+        "choose": {
+          "type": "integer",
+          "description": "With Choice: how many to pick. Default 1."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "With Choice and no To: the words to pick from (`[arcane, divine, occult]`), which a later choice's `containsChoice` reads."
+        },
+        "where": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleCondition"
+          },
+          "description": "With Choice and a list: the conditions an entry must meet to be offered. Required for a choice over a list."
         }
       },
       "additionalProperties": false

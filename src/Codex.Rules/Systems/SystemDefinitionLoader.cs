@@ -151,6 +151,7 @@ public static class SystemDefinitionLoader
         }
 
         FoldExhaustionValue(definition);
+        definition.LabelSkillKeys();
 
         if (unknownKeys != null)
         {

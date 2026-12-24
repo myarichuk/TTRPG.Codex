@@ -271,7 +271,8 @@ public sealed partial class SheetRuleEngine
             {
                 Modifiers = feature.Modifiers.Concat(grant.Modifiers.Where(m => KindOf(m.Target) != TargetKind.Unknown)
                     .Select(m => new FeatureModifier(m.Target, m.Amount, m.Type, m.When, m.OptIn))).ToList(),
-                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, null, a.Rank))).ToList()
+                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, null, a.Rank, Choice: a.Choice == null ? null
+                    : new FeatureChoice(a.Choice, true, a.Choose, a.From.Count == 0 ? null : a.From, null, null, null, a.Where.Count == 0 ? null : a.Where)))).ToList()
             };
         }
 

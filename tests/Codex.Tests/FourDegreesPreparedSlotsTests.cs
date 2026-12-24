@@ -84,6 +84,67 @@ public class FourDegreesPreparedSlotsTests : IAsyncLifetime
         Assert.DoesNotContain(bard.Keys, k => k.Contains("_s", StringComparison.Ordinal) && k.StartsWith("slots_", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("school-of-battle-magic", 6, 4, 3, 7)]
+    [InlineData("school-of-unified-magical-theory", 5, 3, 2, 5)] // it has no curriculum
+    public void AWizardsSchool_AddsACantripAndASlotOfEachRank(string school, int cantrips, int first, int second, int spells)
+    {
+        var wizard = Caster("wizard-class", school);
+        var evaluation = Engine().Recompute(wizard);
+
+        Assert.Equal((cantrips, spells), (evaluation.ListLimits["cantrips"]!.Value, evaluation.ListLimits["spells"]!.Value));
+        var slots = Assert.Single(evaluation.SlotPools).Max;
+        Assert.Equal((first, second), (slots[1], slots[2]));
+        Assert.Equal((long)first, wizard["slots_1"]);
+    }
+
+    [Theory]
+    [InlineData("en", "Religion", "Acrobatics / Athletics")]
+    [InlineData("ru", "Религия", "Акробатика / Атлетика")]
+    public void ABackgroundsSkills_AreShownByTheSkillsNames(string culture, string one, string either)
+    {
+        var skills = _system.Localize(culture).FindType("background")!.Fields.Single(f => f.Key == "skills");
+        Assert.Equal((one, either), (skills.Display("religion"), skills.Display("acrobatics|athletics")));
+    }
+
+    [Fact]
+    public void ASchoolAddsNoTenthRankSlot()
+    {
+        var wizard = Caster("wizard-class", "school-of-battle-magic");
+        wizard["level"] = 20L;
+        var slots = Assert.Single(Engine().Recompute(wizard).SlotPools).Max;
+        Assert.Equal((4, 1), (slots[9], slots[10]));
+    }
+
+    [Fact]
+    public void ASeerElf_CanCastDetectMagic()
+    {
+        var elf = Caster("fighter-class");
+        elf["ancestry"] = "elf-ancestry";
+        elf["heritage"] = "seer-elf";
+        Assert.Contains(Engine().Recompute(elf).Actions, a => a.Entry.Id == "detect-magic" && a.Source.Key == "castCantrip");
+    }
+
+    [Theory]
+    [InlineData("fighter-class", 15)] // 10, trained at level 3 (5), and Charisma, which is 0 here
+    [InlineData("wizard-class", 19)] // the wizard's own Intelligence of 4
+    public void AnInnateCantrip_IsPickedFromItsTradition_AndRunsOnCharismaForWhoDoesNotCast(string cls, int dc)
+    {
+        var gnome = Caster(cls);
+        gnome["ancestry"] = "gnome-ancestry";
+        gnome["heritage"] = "wellspring-gnome";
+        gnome[SheetRuleEngine.BasePrefix + "cha"] = 0L;
+        gnome[SheetRuleEngine.BasePrefix + "int"] = 4L;
+        var key = "choice__wellspring-gnome__innate-";
+        Assert.Empty(Engine().Recompute(gnome).PendingChoices.Single(c => c.Key == key + "cantrip").Options);
+
+        SheetRuleEngine.SetChoice(gnome, key + "tradition", new[] { "occult" });
+        Assert.Contains(Engine().Recompute(gnome).PendingChoices.Single(c => c.Key == key + "cantrip").Options, o => o.Key == "daze");
+        SheetRuleEngine.SetChoice(gnome, key + "cantrip", new[] { "daze" });
+
+        Assert.Equal(dc, Engine().Recompute(gnome).Actions.Single(a => a.Entry.Id == "daze").SaveDc);
+    }
+
     [Fact]
     public void ASpellPreparedNowhere_CannotBeCastFromSlots()
     {
