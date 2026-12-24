@@ -554,11 +554,20 @@ public class SessionEvent
     }
 }
 
+/// <summary>The one note on a roll: the words, who wrote them last, and whether they replaced earlier ones, which are not kept.</summary>
+public sealed record RollNoteText(string Text, string AuthorId, bool Edited)
+{
+    public const int MaxChars = 200;
+}
+
 /// <summary>One resolved dice roll (3.6), logged regardless of secrecy so the DM always has the
 /// full record; a Player-facing projection filters <see cref="IsSecret"/> entries that aren't
 /// theirs rather than never recording them.</summary>
 public class RollLogEntry
 {
+    /// <summary>What someone wrote beside the roll; null when nobody did. It is read by whoever may read the roll, and changes nothing about it.</summary>
+    public RollNoteText? Note { get; set; }
+
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
     /// <summary>The actor this roll was made for/by, if any (e.g. an attack roll) - null for a

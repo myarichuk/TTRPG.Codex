@@ -137,7 +137,7 @@ public sealed class BookSourceReader(
             if (party)
             {
                 session.EncounterIds = new List<string>();
-                session.RollLog.ForEach(roll => roll.RollerUserId = string.Empty);
+                session.RollLog.ForEach(roll => (roll.RollerUserId, roll.Note) = (string.Empty, null));
             }
 
             readSessions.Add(session);

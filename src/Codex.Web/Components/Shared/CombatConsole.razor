@@ -186,7 +186,7 @@ else
 
         <div class="col-lg-4">
             <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
-                            SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
+                            SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" NoteOf="NoteOf" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 
 
             @if (Access.IsDm)
@@ -1101,9 +1101,21 @@ else
                 <DiceResult Compact="true" Label="@(RollLabel(entry) ?? entry.Label)" Expression="@(entry.Name == null ? RollWord(entry.Expression) : "")" Kept="entry.Kept" Dropped="entry.Dropped"
                             Modifier="entry.Modifier" Added="entry.Added" CheckDieIndex="entry.CheckDieIndex" Total="entry.Total" Text="@entry.Result"
                             Outcome="@(entry.Outcome is { } outcome ? RollWord(outcome) : null)" Mark="@entry.Mark" Dc="entry.Dc" CriticalEffect="entry.CriticalEffect" ShowEffect="ShowRollEffect" />
+                @NoteOf(entry)
             </RollBeside>
         }
     };
+
+    private RenderFragment<RollLogEntry> NoteOf => entry => __builder =>
+    {
+        <RollNote Entry="entry" Author="@(entry.Note is { } note ? NoteAuthor(note.AuthorId) : "")" CanWrite="SetRollNoteCommand.MayWrite(entry, CurrentUserId, Access.IsDm)"
+                  OnSave="text => SendAsync(new SetRollNoteCommand(entry.Id, CurrentUserId, Access.IsDm, text))" />
+    };
+
+    // Whoever wrote a roll's note: the GM, or a player by the character they play.
+    private string NoteAuthor(string userId) =>
+        Campaign.OwnerId == userId || Campaign.Members.Any(m => m.UserId == userId && m.Role == CampaignRole.DM) ? L["Combat.RollNote.Gm"]
+        : Actors.FirstOrDefault(a => a.Kind == ActorKind.PlayerCharacter && a.OwnerUserId == userId)?.NameFor(Access.IsDm) ?? L["Combat.RollNote.Player"];
 
     private IEnumerable<RollLogEntry> VisibleRollLog() =>
         TableVisibility.Rolls(snapshot.RollLog, Access.IsDm, KnownIds);

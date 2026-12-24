@@ -231,6 +231,13 @@
   <data name="Combat.RerollCost" xml:space="preserve"><value>{0} ({2}: {1})</value></data>
   <data name="Combat.SpendAmount" xml:space="preserve"><value>Сколько добавить ({0}) к броску: {1}</value></data>
   <data name="Combat.RollCounts" xml:space="preserve"><value>засчитывается этот</value></data>
+  <data name="Combat.RollNote.Add" xml:space="preserve"><value>Добавить заметку к броску</value></data>
+  <data name="Combat.RollNote.Edit" xml:space="preserve"><value>Изменить заметку к броску</value></data>
+  <data name="Combat.RollNote.Label" xml:space="preserve"><value>Заметка к броску</value></data>
+  <data name="Combat.RollNote.Placeholder" xml:space="preserve"><value>К чему этот бросок? (пусто — убрать)</value></data>
+  <data name="Combat.RollNote.Edited" xml:space="preserve"><value>изменено</value></data>
+  <data name="Combat.RollNote.Gm" xml:space="preserve"><value>Мастер</value></data>
+  <data name="Combat.RollNote.Player" xml:space="preserve"><value>игрок</value></data>
   <data name="Combat.RolledAgain" xml:space="preserve"><value>Брошено ещё раз</value></data>
   <data name="Combat.RerollOf" xml:space="preserve"><value>Повторный бросок</value></data>
   <data name="Combat.You" xml:space="preserve"><value>Вы</value></data>

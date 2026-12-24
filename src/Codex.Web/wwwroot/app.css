@@ -961,6 +961,8 @@ dialog.codex-dialog::backdrop {
 .console-row .field-input, .console-row .field-select { width: auto; }
 .w-5 { width: 5.5rem !important; }
 .w-8 { width: 9rem !important; }
+.roll-note { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.roll-note-text { color: var(--text-2); font-style: italic; overflow-wrap: anywhere; }
 .log { max-height: 280px; overflow-y: auto; font-size: var(--fs-md); overscroll-behavior: contain; }
 .log .log-entry { padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); animation: rise var(--dur-slow) var(--ease-out) backwards; }
 .log .log-entry:last-child { border-bottom: 0; }
