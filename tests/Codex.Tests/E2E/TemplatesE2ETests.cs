@@ -116,9 +116,12 @@ public class TemplatesE2ETests : IClassFixture<AppFixture>
 
         // A new template saved with Ctrl+S held down: the key's repeats don't save it again, so there is one, not several.
         await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/templates");
+        await dm.EvaluateAsync("document.addEventListener('focusin', e => { if (e.target.id === 'template-name') window.bodyAtFocus = document.getElementById('template-body').value; })");
         await dm.GetByTestId("template-new").ClickAsync();
         // The new template's editor is ready once it has put the caret in the name; typed sooner, the name is wiped as it opens.
         await Assertions.Expect(dm.GetByTestId("template-name")).ToBeFocusedAsync();
+        // The last template's text is gone by then, so nothing typed from here on is wiped.
+        Assert.Equal("", await dm.EvaluateAsync<string>("window.bodyAtFocus"));
         await dm.GetByTestId("template-name").FillAsync("Gift");
         await dm.GetByTestId("template-abbreviation").FillAsync("gv");
         var templateBody = dm.Locator("#template-body");
