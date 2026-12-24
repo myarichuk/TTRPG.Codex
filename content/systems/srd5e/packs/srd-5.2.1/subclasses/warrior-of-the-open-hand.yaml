@@ -35,6 +35,9 @@ properties:
       max: max(1, mod(wis))
       recoversOn:
       - Long Rest
+      heals:
+        sides: 'classLevel >= 17 ? 12 : classLevel >= 11 ? 10 : classLevel >= 5 ? 8 : 6'
+        plus: mod(wis)
   - name: Fleet Step
     level: 11
     description: When you take a Bonus Action other than Step of the Wind, you can also use Step of the Wind immediately after that Bonus Action.

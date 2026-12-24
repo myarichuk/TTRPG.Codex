@@ -19,6 +19,8 @@
   <data name="Combat.Initiative" xml:space="preserve"><value>Initiative</value></data>
   <data name="Combat.InitiativeRound" xml:space="preserve"><value>Initiative - Round {0}</value></data>
   <data name="Combat.InitiativeTitle" xml:space="preserve"><value>Initiative {0}</value></data>
+  <data name="Combat.RollOwnInitiative" xml:space="preserve"><value>Roll initiative ({0})</value></data>
+  <data name="Combat.RollOwnInitiativeFor" xml:space="preserve"><value>Roll initiative for {0} ({1})</value></data>
   <data name="Combat.Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Combat.NextTurn" xml:space="preserve"><value>Next turn</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>End encounter</value></data>

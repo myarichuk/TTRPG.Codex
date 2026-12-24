@@ -90,7 +90,7 @@ class:
     - { row: Archdruid, text: moment-test }
   fighter:
     - { row: Fighting Style, already: the fightingStyles list }
-    - { row: Second Wind, uses: { key: second-wind, max: { column: second_wind_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
+    - { row: Second Wind, uses: { key: second-wind, max: { column: second_wind_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { sides: 10, plus: classLevel } } }
     - { row: Weapon Mastery, text: training }
     - { row: Action Surge, level: 2, uses: { key: action-surge, max: "classLevel >= 17 ? 2 : 1", recoversOn: [Short Rest, Long Rest] } }
     - { row: Action Surge, level: 17, covered: the level 2 row }
@@ -323,7 +323,7 @@ subclass:
     - { row: "Thief's Reflexes", text: other }
   warrior-of-the-open-hand:
     - { row: Open Hand Technique, text: per-use }
-    - { row: Wholeness of Body, uses: { key: wholeness-of-body, max: "max(1, mod(wis))", recoversOn: [Long Rest] } }
+    - { row: Wholeness of Body, uses: { key: wholeness-of-body, max: "max(1, mod(wis))", recoversOn: [Long Rest], heals: { sides: "classLevel >= 17 ? 12 : classLevel >= 11 ? 10 : classLevel >= 5 ? 8 : 6", plus: mod(wis) } } }
     - { row: Fleet Step, text: other }
     - { row: Quivering Palm, spends: { key: focus-points, amount: 4 } }
 

@@ -453,6 +453,10 @@
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>In {0, plural, one{# note} other{# notes}}</value></data>
   <data name="Campaign.World.Reveal" xml:space="preserve"><value>Reveal</value></data>
   <data name="Campaign.World.RevealLabel" xml:space="preserve"><value>Reveal {0} to players</value></data>
+  <data name="Campaign.World.Hide" xml:space="preserve"><value>Hide again</value></data>
+  <data name="Campaign.World.HideLabel" xml:space="preserve"><value>Hide {0} from players again</value></data>
+  <data name="Campaign.World.HiddenFromParty" xml:space="preserve"><value>“{0}” is hidden from players again.</value></data>
+  <data name="Campaign.World.HiddenPageShared" xml:space="preserve"><value>“{0}” is hidden from players again. Its wiki page is still shared with them: hide it on the page itself.</value></data>
   <data name="Campaign.World.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Campaign.World.EditLabel" xml:space="preserve"><value>Edit {0}</value></data>
   <data name="Campaign.World.NewPlaceIn" xml:space="preserve"><value>New place in {0}</value></data>

@@ -17,6 +17,9 @@
   <data name="Session.Events" xml:space="preserve"><value>{0, plural, one{אירוע #} two{# אירועים} other{# אירועים}}</value></data>
   <data name="Session.GoToTable" xml:space="preserve"><value>מעבר לשולחן</value></data>
   <data name="Session.ReopenTable" xml:space="preserve"><value>פתיחה מחדש בשולחן</value></data>
+  <data name="Session.CloseTableTitle" xml:space="preserve"><value>לסיים את המפגש ולסגור את השולחן שלו?</value></data>
+  <data name="Session.CloseTable" xml:space="preserve"><value>סיום וסגירה</value></data>
+  <data name="Session.Flash.FightRunning" xml:space="preserve"><value>יש קרב בשולחן של המפגש הזה. סיימו קודם את הקרב שם, ואז את המפגש.</value></data>
   <data name="Session.RunTable" xml:space="preserve"><value>הרצה בשולחן</value></data>
   <data name="Session.Delete.Label" xml:space="preserve"><value>מחיקת המפגש</value></data>
   <data name="Session.Delete.Title" xml:space="preserve"><value>למחוק את „{0}”?</value></data>

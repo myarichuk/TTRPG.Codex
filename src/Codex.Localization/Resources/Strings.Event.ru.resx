@@ -85,6 +85,7 @@
   <data name="Event.Turn.Readied" xml:space="preserve"><value>{0} готовит действие.</value></data>
   <data name="Event.Turn.Normal" xml:space="preserve"><value>{0} снова действует как обычно.</value></data>
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0} бросает инициативу: {1}.</value></data>
+  <data name="Event.Initiative.Refused" xml:space="preserve"><value>{0}: сейчас нельзя вступить в этот бой.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0} выходит из порядка инициативы.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0} не было в порядке инициативы.</value></data>
   <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: новое место в порядке инициативы, прямо перед текущим ходом.</value></data>
@@ -102,6 +103,25 @@
   <data name="Event.Roll.Secret" xml:space="preserve"><value>{0} делает тайный бросок ({1}).</value></data>
   <data name="Event.Roll.Plain" xml:space="preserve"><value>{0} бросает {1}: {2}.</value></data>
   <data name="Event.Roll.Labeled" xml:space="preserve"><value>{0} бросает {1} ({2}): {3}.</value></data>
+  <data name="Event.Roll.About" xml:space="preserve"><value>{0} бросает {3} ({1}): {2}.</value></data>
+  <data name="Event.Roll.AboutDegree" xml:space="preserve"><value>{0} бросает {5} ({1}) против {4}: {2} ({3}).</value></data>
+  <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>Инициатива</value></data>
+  <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: атака</value></data>
+  <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: атака {1}</value></data>
+  <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: атака {1} ({2})</value></data>
+  <data name="Event.Roll.Name.Damage" xml:space="preserve"><value>{0}: урон ({1})</value></data>
+  <data name="Event.Roll.Name.DamagePlain" xml:space="preserve"><value>{0}: урон</value></data>
+  <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: лечение</value></data>
+  <data name="Event.Roll.Name.Check" xml:space="preserve"><value>Проверка: {0}</value></data>
+  <data name="Event.Roll.Name.Save" xml:space="preserve"><value>Спасбросок: {0}</value></data>
+  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (спасбросок {0}, Сл {1})</value></data>
+  <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
+  <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Event.Roll.Why.Parts" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Source" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Chosen" xml:space="preserve"><value>по выбору</value></data>
+  <data name="Event.Roll.Why.Advantage" xml:space="preserve"><value>преимущество: {0}</value></data>
+  <data name="Event.Roll.Why.Disadvantage" xml:space="preserve"><value>помеха: {0}</value></data>
   <data name="Event.Roll.Rerolled" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}.</value></data>
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}. Остаётся больший результат.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0} тратит «{1}» на бросок «{2}»: {3}, было {4}. Оплачивает {5}: {7}, {6}.</value></data>

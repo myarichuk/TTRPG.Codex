@@ -59,6 +59,9 @@ properties:
       - on: Short Rest
         amount: 1
       - on: Long Rest
+      heals:
+        sides: 10
+        plus: classLevel
   - name: Weapon Mastery
     level: 1
     description: >-

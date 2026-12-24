@@ -85,6 +85,7 @@
   <data name="Event.Turn.Readied" xml:space="preserve"><value>{0}: הכנת פעולה.</value></data>
   <data name="Event.Turn.Normal" xml:space="preserve"><value>{0}: חזרה לפעולה רגילה.</value></data>
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0}: יוזמה {1}.</value></data>
+  <data name="Event.Initiative.Refused" xml:space="preserve"><value>{0}: אי אפשר להצטרף לקרב הזה עכשיו.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0}: יציאה מסדר היוזמה.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0}: לא בסדר היוזמה.</value></data>
   <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0}: מקום חדש בסדר היוזמה, ממש לפני התור הנוכחי.</value></data>
@@ -102,6 +103,25 @@
   <data name="Event.Roll.Secret" xml:space="preserve"><value>{0}: הטלה סודית ({1}).</value></data>
   <data name="Event.Roll.Plain" xml:space="preserve"><value>{0}: הטלת {1} — {2}.</value></data>
   <data name="Event.Roll.Labeled" xml:space="preserve"><value>{0}: הטלת {1} ({2}) — {3}.</value></data>
+  <data name="Event.Roll.About" xml:space="preserve"><value>{0}: הטלת {3} ({1}) — {2}.</value></data>
+  <data name="Event.Roll.AboutDegree" xml:space="preserve"><value>{0}: הטלת {5} ({1}) מול {4} — {2} ({3}).</value></data>
+  <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>יוזמה</value></data>
+  <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: התקפה</value></data>
+  <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: התקפה {1}</value></data>
+  <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: התקפה {1} ({2})</value></data>
+  <data name="Event.Roll.Name.Damage" xml:space="preserve"><value>{0}: נזק ({1})</value></data>
+  <data name="Event.Roll.Name.DamagePlain" xml:space="preserve"><value>{0}: נזק</value></data>
+  <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: ריפוי</value></data>
+  <data name="Event.Roll.Name.Check" xml:space="preserve"><value>בדיקת {0}</value></data>
+  <data name="Event.Roll.Name.Save" xml:space="preserve"><value>הצלה: {0}</value></data>
+  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (הצלת {0}, ד"ק {1})</value></data>
+  <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
+  <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Event.Roll.Why.Parts" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Source" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Chosen" xml:space="preserve"><value>לפי בחירה</value></data>
+  <data name="Event.Roll.Why.Advantage" xml:space="preserve"><value>יתרון: {0}</value></data>
+  <data name="Event.Roll.Why.Disadvantage" xml:space="preserve"><value>חיסרון: {0}</value></data>
   <data name="Event.Roll.Rerolled" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}).</value></data>
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}). התוצאה הגבוהה נשארת.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0}: {1} על {2} — {3} (היה {4}). תשלום על ידי {5}: {7}, {6}.</value></data>

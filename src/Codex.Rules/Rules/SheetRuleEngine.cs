@@ -630,6 +630,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             }
         }
 
+        WarnOfCopies(result);
         EvaluateRepeatLimits(sheet, result);
         EvaluateArchetypes(sheet, result);
         EvaluateSlotPools(views, result);
@@ -643,6 +644,25 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         EvaluatePreparedSlots(sheet, result);
         EvaluateActions(sheet, result);
         return result;
+    }
+
+    /// <summary>The key of the warning for an entry held in two lists where the second adds nothing (<see cref="ListRule.WarnIfAlsoIn"/>).</summary>
+    public const string PickTwiceKey = "Actor.Rule.PickTwice";
+
+    private void WarnOfCopies(SheetEvaluation result)
+    {
+        foreach (var list in Rules!.Lists.Where(l => l.WarnIfAlsoIn.Count > 0))
+        {
+            foreach (var other in Rules.Lists.Where(l => list.WarnIfAlsoIn.Contains(l.Key, StringComparer.OrdinalIgnoreCase) && l.TargetEntityType == list.TargetEntityType))
+            {
+                var there = result.ListPicks.GetValueOrDefault(other.Key) ?? new List<SheetPick>();
+                foreach (var pick in (result.ListPicks.GetValueOrDefault(list.Key) ?? new List<SheetPick>()).Where(p => there.Any(t => t.Entry.Id.Equals(p.Entry.Id, StringComparison.OrdinalIgnoreCase)) && !IsRepeatable(list, p.Entry)))
+                {
+                    result.Warnings.Add(new RuleViolation(other.Key, $"{pick.Entry.Name}: it is in both {other.Label} and {list.Label}. The second one adds nothing, so you can pick something else.",
+                        PickTwiceKey, new object?[] { pick.Entry, other.Label, list.Label }));
+                }
+            }
+        }
     }
 
     private bool IsRepeatable(ListRule list, ContentEntry entry) =>

@@ -574,6 +574,13 @@ public class RollLogEntry
     /// <summary>What the roll was for ("Athletics check"); null for a free-standing roll.</summary>
     public string? Label { get; set; }
 
+    /// <summary><see cref="Label"/> as a sentence each reader sees in their own language (the attack, damage, check or save, without what was added to it), beside the
+    /// roller's text. Null for a roll that has no such words, and for entries from before this existed.</summary>
+    public EventMessage? About { get; set; }
+
+    /// <summary>What was added to the roll and why it has advantage, which <see cref="Label"/> says in brackets after <see cref="About"/>.</summary>
+    public List<EventMessage> Why { get; set; } = new();
+
     /// <summary>The dice that counted, in the order rolled. Empty for entries that only have <see cref="Result"/> text (older rolls, death saves, hit dice).</summary>
     public List<int> Kept { get; set; } = new();
 
@@ -761,6 +768,9 @@ public class EncounterDocument
     public string? PreparedEncounterId { get; set; }
 
     public List<EncounterParticipant> Participants { get; set; } = new();
+
+    /// <summary>Actors the GM took out of the order. Their players can't roll them back in; the GM can, which takes them off this list.</summary>
+    public List<string> TakenOut { get; set; } = new();
     public int Round { get; set; } = 1;
     public int TurnIndex { get; set; }
 

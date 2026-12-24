@@ -53,7 +53,7 @@ public sealed record FeatureSpend(string Key, string Amount)
 /// <summary>A feature's counter of uses as its data states it. <see cref="Recovers"/> are the <c>recovers</c> rules;
 /// <see cref="RecoversOn"/> is the shorthand for a full refill on each rest named. <see cref="GmRegain"/>: <c>regain: gm</c>.</summary>
 public sealed record FeatureUses(string? Key, string Max, IReadOnlyList<string> RecoversOn, IReadOnlyList<FeatureRecover>? Recovers = null, bool GmRegain = false,
-    string? Label = null)
+    string? Label = null, FeatureHealing? Heals = null)
 {
     /// <summary>Every refill rule: <see cref="RecoversOn"/> as full refills, then <see cref="Recovers"/>.</summary>
     public IReadOnlyList<FeatureRecover> AllRecovers =>
@@ -97,6 +97,10 @@ public sealed class FeatureCollection
 /// <summary>One feature's contribution that reached a target, for the sheet's working.</summary>
 public sealed record GrantedModifier(string Target, ActiveFeature Feature, string Type, int Amount, bool Counted);
 
+/// <summary>What a use of a feature heals its own character (<c>heals: { sides: 10, plus: classLevel }</c>): <see cref="Count"/> dice of <see cref="Sides"/> and
+/// <see cref="Plus"/>, each a number or a formula about the character. Without sides it is the plain number.</summary>
+public sealed record FeatureHealing(string Count, string? Sides, string Plus);
+
 /// <summary>A feature's counter on this sheet: its keys, its worked-out maximum and the rests that refill it
 /// (<see cref="RecoversOn"/>: the rests among <see cref="Recovers"/>, never a moment such as initiative). <see cref="Recovers"/>
 /// are all its refill rules with amounts worked out. <see cref="GmRegain"/>: only the GM adds a use back by hand.
@@ -104,6 +108,9 @@ public sealed record GrantedModifier(string Target, ActiveFeature Feature, strin
 public sealed record FeatureCounter(ActiveFeature Feature, string Key, string MaxKey, int Max, IReadOnlyList<string> RecoversOn,
     IReadOnlyList<RecoverRule>? Recovers = null, bool GmRegain = false, IReadOnlyList<string>? LegacyKeys = null)
 {
+    /// <summary>What one use heals, worked out (<c>1d10+3</c>, or a plain number); null for a feature that heals nothing by itself.</summary>
+    public string? Heals { get; init; }
+
     /// <summary>The counter's name on the sheet, the Table and the log: the feature's <c>uses.label</c> (a shared pool is named by what it is, not
     /// by the row that carries it), else the feature's name.</summary>
     public string Label => string.IsNullOrWhiteSpace(Feature.Uses?.Label) ? Feature.Name : Feature.Uses!.Label!;
@@ -527,7 +534,8 @@ public sealed partial class SheetRuleEngine
                 .Select(r => new FeatureRecover(Text(r, "on") ?? string.Empty, Text(r, "amount") ?? FeatureRecovery.AllAmount, Text(r, "when")))
                 .Where(r => r.On.Length > 0)
                 .ToList(),
-            string.Equals(Text(map, "regain"), "gm", StringComparison.OrdinalIgnoreCase), Text(map, "label")),
+            string.Equals(Text(map, "regain"), "gm", StringComparison.OrdinalIgnoreCase), Text(map, "label"),
+            Cell(map, "heals") is IDictionary<string, object> heals ? new FeatureHealing(Text(heals, "count") ?? "1", Text(heals, "sides"), Text(heals, "plus") ?? "0") : null),
         // "uses: 2" is a counter of two with nothing that refills it but the GM.
         { } plain when ToDouble(plain) is > 0 => new FeatureUses(null, Convert.ToString(plain, CultureInfo.InvariantCulture)!, Array.Empty<string>()),
         _ => null
@@ -888,7 +896,7 @@ public sealed partial class SheetRuleEngine
             var legacy = group.Where(o => o.Feature.Uses!.Key != null).Select(o => UsesPrefix + Slug($"{o.Feature.Source.Id}_{o.Feature.Name}")).Where(k => k != winner.Key).Distinct(StringComparer.Ordinal).ToList();
             result.Counters.Add(new FeatureCounter(winner.Feature, winner.Key, winner.Key + UsesMaxSuffix, winner.Max,
                 rules.Select(r => r.On).Where(on => SystemMoments.IsRest(system, on)).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
-                rules, winner.Feature.Uses!.GmRegain, legacy));
+                rules, winner.Feature.Uses!.GmRegain, legacy) { Heals = Healing(winner.Feature, derived, Warn) });
         }
 
         foreach (var (feature, spellId, key) in casts)
@@ -918,6 +926,17 @@ public sealed partial class SheetRuleEngine
 
             result.Spenders.Add(new FeatureSpender(feature, cost, spend.Ask));
         }
+    }
+
+    /// <summary>The dice one use of the feature heals, with its formulas worked out; null when it heals nothing or a formula fails.</summary>
+    private string? Healing(ActiveFeature feature, IReadOnlyDictionary<string, double> derived, Action<string> warn)
+    {
+        if (feature.Uses?.Heals is not { } heals || Amount(feature, heals.Plus, null, derived, warn) is not { } plus) return null;
+        if (heals.Sides == null) return plus > 0 ? plus.ToString(CultureInfo.InvariantCulture) : null;
+        var count = Amount(feature, heals.Count, null, derived, warn) ?? 0;
+        var sides = Amount(feature, heals.Sides, null, derived, warn) ?? 0;
+        if (count <= 0 || sides <= 0) return null;
+        return string.Create(CultureInfo.InvariantCulture, $"{count}d{sides}{(plus == 0 ? "" : plus > 0 ? $"+{plus}" : $"{plus}")}");
     }
 
     /// <summary>A counter's refill rules with their amounts worked out on the sheet (a formula becomes a number, dice stay dice)

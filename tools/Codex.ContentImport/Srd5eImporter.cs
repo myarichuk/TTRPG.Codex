@@ -225,6 +225,8 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
             var armor = proficiencies.Where(p => p.Contains("armor", StringComparison.OrdinalIgnoreCase) || p.Equals("Shields", StringComparison.OrdinalIgnoreCase)).ToList();
             var weapons = proficiencies.Except(armor).ToList();
             var skillChoices = string.Join("; ", cls.Items("proficiency_choices").Select(c => c.Str("desc")).Where(s => s != null));
+            // The pinned data leaves Nature out of the wizard's list; the SRD 5.2.1 prints it.
+            if (!skillChoices.Contains("Nature")) skillChoices = skillChoices.Replace("Arcana, History, Insight, Investigation, Medicine, or Religion", "Arcana, History, Insight, Investigation, Medicine, Nature, or Religion");
             var equipment = string.Join("\n", cls.Items("starting_equipment_options").Select(c => c.Str("desc")).Where(s => s != null));
             var subclasses = cls.Names("subclasses");
 

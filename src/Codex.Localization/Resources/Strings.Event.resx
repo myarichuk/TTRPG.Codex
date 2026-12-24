@@ -85,6 +85,7 @@
   <data name="Event.Turn.Readied" xml:space="preserve"><value>{0} readied an action.</value></data>
   <data name="Event.Turn.Normal" xml:space="preserve"><value>{0} is acting normally again.</value></data>
   <data name="Event.Initiative.Rolled" xml:space="preserve"><value>{0} rolled {1} for initiative.</value></data>
+  <data name="Event.Initiative.Refused" xml:space="preserve"><value>{0} can't roll into this fight now.</value></data>
   <data name="Event.Initiative.Removed" xml:space="preserve"><value>{0} left the initiative order.</value></data>
   <data name="Event.Initiative.NotIn" xml:space="preserve"><value>{0} was not in the initiative order.</value></data>
   <data name="Event.Initiative.MovedUp" xml:space="preserve"><value>{0} takes a new place in the initiative order, directly before the current turn.</value></data>
@@ -102,6 +103,25 @@
   <data name="Event.Roll.Secret" xml:space="preserve"><value>{0} made a secret roll ({1}).</value></data>
   <data name="Event.Roll.Plain" xml:space="preserve"><value>{0} rolled {1}: {2}.</value></data>
   <data name="Event.Roll.Labeled" xml:space="preserve"><value>{0} rolled {1} {2}: {3}.</value></data>
+  <data name="Event.Roll.About" xml:space="preserve"><value>{0} rolled {3} {1}: {2}.</value></data>
+  <data name="Event.Roll.AboutDegree" xml:space="preserve"><value>{0} rolled {5} {1} against {4}: {2} ({3}).</value></data>
+  <data name="Event.Roll.Why.Advantage" xml:space="preserve"><value>advantage: {0}</value></data>
+  <data name="Event.Roll.Why.Disadvantage" xml:space="preserve"><value>disadvantage: {0}</value></data>
+  <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>Initiative</value></data>
+  <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: attack</value></data>
+  <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: attack {1}</value></data>
+  <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: attack {1} ({2})</value></data>
+  <data name="Event.Roll.Name.Damage" xml:space="preserve"><value>{0}: {1} damage</value></data>
+  <data name="Event.Roll.Name.DamagePlain" xml:space="preserve"><value>{0}: damage</value></data>
+  <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: healing</value></data>
+  <data name="Event.Roll.Name.Check" xml:space="preserve"><value>{0} check</value></data>
+  <data name="Event.Roll.Name.Save" xml:space="preserve"><value>{0} save</value></data>
+  <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} ({0} save DC {1})</value></data>
+  <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
+  <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Event.Roll.Why.Parts" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Source" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Roll.Why.Chosen" xml:space="preserve"><value>chosen</value></data>
   <data name="Event.Roll.Rerolled" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}.</value></data>
   <data name="Event.Roll.RerolledHigher" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}. The higher roll stands.</value></data>
   <data name="Event.Roll.RerolledFrom" xml:space="preserve"><value>{0} used {1} on {2}: {3}, was {4}. Paid by {5}: {7}, {6}.</value></data>

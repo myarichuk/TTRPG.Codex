@@ -130,6 +130,7 @@ public sealed class SheetRuleCheck : IConsistencyCheck
         ["Actor.Rule.NoSpellAbility"] = new[] { 0 }, ["Actor.Rule.NoSpellTable"] = new[] { 0 }, ["Actor.Rule.RuneNotFound"] = new[] { 1, 2 },
         ["Actor.Rule.RuneWrongItem"] = new[] { 1, 2 }, ["Actor.Rule.IncNone"] = new[] { 1 }, ["Actor.Rule.IncRemaining"] = new[] { 1 },
         ["Actor.Rule.IncGrants"] = new[] { 1 }, ["Actor.Rule.IncCant"] = new[] { 1 },
+        ["Actor.Rule.PickTwice"] = new[] { 0 }, ["Actor.Rule.SkillPickedTwice"] = new[] { 0 },
         ["Actor.Rule.RepeatCap"] = new[] { 0 }, ["Actor.Rule.RepeatLevel"] = new[] { 0, 1 },
         ["Actor.Rule.ArchetypeNeedsDedication"] = new[] { 0 }, ["Actor.Rule.ArchetypeOwnClass"] = new[] { 0 }, ["Actor.Rule.ArchetypeFinish"] = new[] { 0 }
     };

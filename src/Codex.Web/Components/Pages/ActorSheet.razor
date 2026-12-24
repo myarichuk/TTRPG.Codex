@@ -983,6 +983,10 @@ else
                             {
                                 <CarriedSummary Evaluation="evaluation" Rules="inventoryRules" Definition="system" />
                             }
+                            @if (Creating && CanEdit)
+                            {
+                                <StartingKitsPanel Rules="inventoryRules" Kits="KitsOnOffer(inventoryRules)" Items="evaluation.Inventory" Sheet="editSheet" Changed="OnRulesInputChanged" />
+                            }
                             <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
                                 <EmptyFor>
@@ -1070,7 +1074,7 @@ else
                         <FeaturesPanel Evaluation="evaluation" Sheet="editSheet" Rules="Rules" Definition="system" Names="BonusNames" ReadOnly="@(!CanEdit)"
                                        EntryName="@((type, id) => resolver?.Resolve(type, id)?.Name ?? id)"
                                        IsDm="@(access?.IsDm == true)" Spend="SpendOnSheet"
-                                       OnAdjust="AdjustSlot" OnRest="RestFeatures" />
+                                       OnAdjust="AdjustSlot" OnHeal="HealFromAsync" OnRest="RestFeatures" />
                     }
 
                 break;

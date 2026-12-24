@@ -34,6 +34,11 @@ public static class EventTerms
             EventTerm.RouteKind => Route(registry, system, culture, key, step: false),
             EventTerm.StepKind => Route(registry, system, culture, key, step: true),
             EventTerm.BonusKind => Bonus(bonuses, key),
+            EventTerm.EntryKind => Entry(registry, system, culture, key),
+            EventTerm.SkillKind => shown?.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key == key)?.Label,
+            EventTerm.AttributeKind => shown?.Attributes.FirstOrDefault(a => a.Key == key)?.Label,
+            EventTerm.AttributeShortKind => shown?.Attributes.FirstOrDefault(a => a.Key == key) is { } attribute ? attribute.Abbreviation ?? attribute.Label : null,
+            EventTerm.SourceKind => bonuses.Source(key),
             EventTerm.DegreeKind => l.Has("Actor.Degree." + key) ? l["Actor.Degree." + key] : shown?.DisplayValue(key),
             EventTerm.DiceKind => l["Actor.Bonus.PoolAmount", key],
             _ => null
@@ -92,6 +97,13 @@ public static class EventTerms
         var word = shown?.DisplayValue(key);
         if (word != null && !string.Equals(word, key, StringComparison.Ordinal)) return word;
         return features.Translate(key) ?? word;
+    }
+
+    // A pack's entry by its type and id, as long as it still has the name the roll was made under.
+    private static string? Entry(IContentRegistry? registry, SystemDefinition? system, string culture, string key)
+    {
+        var parts = key.Split(EventTerm.BonusSeparator);
+        return parts.Length == 3 && system != null && registry?.GetEntry(system.Id, parts[0], parts[1]) is { } entry && entry.Name == parts[2] ? registry.Name(entry, culture) : null;
     }
 
     // A roll bonus's key is its label and the feature it came from (EventTerm.Bonus).

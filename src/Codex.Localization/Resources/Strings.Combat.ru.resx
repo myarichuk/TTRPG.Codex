@@ -19,6 +19,8 @@
   <data name="Combat.Initiative" xml:space="preserve"><value>Инициатива</value></data>
   <data name="Combat.InitiativeRound" xml:space="preserve"><value>Инициатива — раунд {0}</value></data>
   <data name="Combat.InitiativeTitle" xml:space="preserve"><value>Инициатива {0}</value></data>
+  <data name="Combat.RollOwnInitiative" xml:space="preserve"><value>Бросить инициативу ({0})</value></data>
+  <data name="Combat.RollOwnInitiativeFor" xml:space="preserve"><value>Бросить инициативу: {0} ({1})</value></data>
   <data name="Combat.Previous" xml:space="preserve"><value>Назад</value></data>
   <data name="Combat.NextTurn" xml:space="preserve"><value>Следующий ход</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>Завершить столкновение</value></data>

@@ -1,0 +1,58 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@inject IContentRegistry Registry
+
+@* The starting gear a class or a background prints as text, as kits to take with one press while a character is made. What the Library has no item for
+   (coins, an instrument of your choice) stays in the text, and the panel says so. *@
+@if (Kits.Count > 0)
+{
+    <section class="panel" aria-labelledby="@(id)-heading" data-testid="starting-kits">
+        <div class="panel-title"><h2 id="@(id)-heading" class="h5"><LucideIcon IconName="package" Size="18" Class="title-icon" /> @L["Actor.Kits.Title"]</h2></div>
+        <ul class="list-unstyled mb-0">
+            @foreach (var kit in Kits)
+            {
+                var source = Registry.Name(kit.Source, L.Culture.Name);
+                var taken = kit.Items.All(i => Items.Where(h => h.Entry.Id == i.Item.Id).Sum(h => h.Quantity) >= i.Quantity);
+                <li class="list-row py-2" tabindex="-1" @ref="rows[RowKey(kit)]" data-testid="starting-kit">
+                    <span class="row-main">
+                        <strong>@L["Actor.Kits.Name", source, Letter(kit)]</strong>
+                        <span class="small-muted d-block">@string.Join(", ", kit.Items.Select(i => (i.Quantity > 1 ? i.Quantity + " × " : "") + Registry.Name(i.Item, L.Culture.Name)))</span>
+                        @if (kit.HasMore)
+                        {
+                            <span class="small-muted d-block">@L["Actor.Kits.More"]</span>
+                        }
+                    </span>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="@(taken ? "check" : "plus")" Disabled="taken" aria-label="@L[taken ? "Actor.Kits.TakenLabel" : "Actor.Kits.TakeLabel", source, Letter(kit)]"
+                                 OnClick="() => TakeAsync(kit)" data-testid="starting-kit-take">@L[taken ? "Actor.Kits.Taken" : "Actor.Kits.Take"]</CodexButton>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
+    [Parameter, EditorRequired] public IReadOnlyList<StartingKit> Kits { get; set; } = Array.Empty<StartingKit>();
+    [Parameter] public IReadOnlyList<InventoryItem> Items { get; set; } = Array.Empty<InventoryItem>();
+    [Parameter, EditorRequired] public Dictionary<string, object> Sheet { get; set; } = new();
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private readonly string id = "kits-" + Guid.NewGuid().ToString("N")[..6];
+
+    private readonly Dictionary<string, ElementReference> rows = new();
+
+    private static string RowKey(StartingKit kit) => kit.Source.Id + "/" + kit.Letter;
+
+    // The text above names its options in the reader's own alphabet (A, א, А), so the kit does too.
+    private string Letter(StartingKit kit) => L["Actor.Kits.Letters"] is string letters && kit.Letter is [var c] && c - 'A' is >= 0 and var i && i < letters.Length ? letters[i].ToString() : kit.Letter;
+
+    private async Task TakeAsync(StartingKit kit)
+    {
+        var raw = SheetRuleEngine.RawList(Sheet, Rules.Key);
+        foreach (var (item, quantity) in kit.Items) InventoryMoves.Add(raw, Rules, item.Id, quantity);
+        Sheet[Rules.Key] = raw.Cast<object>().ToList();
+        await Changed.InvokeAsync();
+        // The button is greyed out now, which would drop the keyboard's place on the page.
+        if (rows.TryGetValue(RowKey(kit), out var row)) await row.FocusAsync(preventScroll: true);
+    }
+}

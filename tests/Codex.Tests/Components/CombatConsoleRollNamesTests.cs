@@ -311,4 +311,56 @@ public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<Rave
         Assert.DoesNotContain("Rolling Stone", cut.Markup);
         Assert.DoesNotContain(t.Stone.Id, cut.Markup);
     }
+
+    // Round 1 of the simulated players: a player had to ask the GM to roll their initiative.
+    [Fact]
+    public async Task APlayer_RollsTheirOwnCharacterIn_OnceTheFightHasBegun_AndOnlyOnce()
+    {
+        var t = await OpenAsync(publicRolls: true); // the ambusher is in the order
+        var runtime = Services.GetRequiredService<CampaignRuntimeManager>().TryGet(t.Campaign.Id)!;
+        var cut = DrawForPlayer(t, new[] { t.Pc }, new[] { t.Pc });
+
+        cut.WaitForElement(Id("table-roll-initiative"), Patience).Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Empty(cut.FindAll(Id("table-roll-initiative")));
+            Assert.Single(cut.FindAll($"{Id("table-card-initiative")} {Id("roll-beside")}"));
+        }, Patience);
+        var roll = runtime.Snapshot.Encounter!.Participants.Single(p => p.ActorId == t.Pc.Id).InitiativeRoll;
+
+        // A second tap that was already on its way, or a second phone: refused by the table, whatever the page shows.
+        await runtime.EnqueueAsync(new RollInitiativeCommand(t.Pc.Id, "1d1+99", "player-1") { ByPlayer = true });
+        Assert.Equal(roll, runtime.Snapshot.Encounter!.Participants.Single(p => p.ActorId == t.Pc.Id).InitiativeRoll);
+    }
+
+    [Fact]
+    public async Task APlayer_CannotStartAFight_RollForSomeoneElse_OrRollBackInAfterTheGmTookThemOut()
+    {
+        var t = await OpenAsync(publicRolls: true);
+        var runtime = Services.GetRequiredService<CampaignRuntimeManager>().TryGet(t.Campaign.Id)!;
+        bool InOrder() => runtime.Snapshot.Encounter?.Participants.Any(p => p.ActorId == t.Pc.Id) == true;
+        Task Try(string user = "player-1") => runtime.EnqueueAsync(new RollInitiativeCommand(t.Pc.Id, "1d20", user) { ByPlayer = true });
+
+        await Try("player-2");
+        Assert.False(InOrder());
+
+        await Try();
+        Assert.True(InOrder());
+        await runtime.EnqueueAsync(new RemoveParticipantCommand(t.Pc.Id));
+        await Try();
+        Assert.False(InOrder());
+        var cut = DrawForPlayer(t, new[] { t.Pc }, new[] { t.Pc });
+        cut.WaitForElement(Id("table-card"), Patience);
+        Assert.Empty(cut.FindAll(Id("table-roll-initiative")));
+
+        // The GM puts them back; once that is so, the list forgets them.
+        await runtime.EnqueueAsync(new RollInitiativeCommand(t.Pc.Id, "1d20", "owner"));
+        Assert.True(InOrder());
+        Assert.Empty(runtime.Snapshot.Encounter!.TakenOut!);
+
+        await runtime.EnqueueAsync(new EndEncounterCommand());
+        await Try();
+        Assert.False(InOrder());
+    }
 }

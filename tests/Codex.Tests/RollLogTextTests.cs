@@ -116,4 +116,33 @@ public class RollLogTextTests : IAsyncLifetime
         Assert.Equal("Засада: Nobody's option", russian.Source("Ambush: Nobody's option"));
         Assert.Equal("Ambush", RollBonusNames.For(_registry, _loader.GetDefinition("fitd-srd"), "en").Source("Ambush"));
     }
+
+    [Fact]
+    public void AnAttackRolledInRussian_ReadsInHebrewAndEnglish_WithWhyItHasAdvantage()
+    {
+        var system = _loader.GetDefinition("srd5e")!;
+        var entry = new RollLogEntry
+        {
+            Label = "Длинный меч: атака (преимущество: по выбору)",
+            About = EventMessage.Of("Roll.Name.Attack", EventTerm.Entry("equipment", "longsword", "Longsword")),
+            Why = { EventMessage.Of("Roll.Why.Advantage").With(new[] { EventMessage.Of("Roll.Why.Chosen") }) }
+        };
+        string? In(string culture) => RollLogText.Label(entry, EventTerms.For(system, Localizer.For(culture), new Dictionary<string, string>(), _registry), Localizer.For(culture));
+
+        Assert.Equal("Longsword: attack (advantage: chosen)", In("en"));
+        Assert.Equal($"{_registry.Name(_registry.GetEntry("srd5e", "equipment", "longsword")!, "he")}: התקפה (יתרון: לפי בחירה)", In("he"));
+        Assert.Equal(entry.Label, In("ru"));
+    }
+
+    [Theory]
+    [InlineData("en", "Athletics check", "Longsword: Slashing damage")]
+    [InlineData("ru", "Проверка: Атлетика", null)]
+    public void ACheckAndItsDamage_ReadInTheReadersLanguage(string culture, string check, string? damage)
+    {
+        var terms = EventTerms.For(_loader.GetDefinition("srd5e"), Localizer.For(culture), new Dictionary<string, string>(), _registry);
+        string? Say(EventMessage about) => RollLogText.Label(new RollLogEntry { Label = "x", About = about }, terms, Localizer.For(culture));
+
+        Assert.Equal(check, Say(EventMessage.Of("Roll.Name.Check", new EventTerm(EventTerm.SkillKind, "athletics", "אתלטיקה"))));
+        if (damage != null) Assert.Equal(damage, Say(EventMessage.Of("Roll.Name.Damage", EventTerm.Entry("equipment", "longsword", "Longsword"), EventTerm.DamageType("Slashing"))));
+    }
 }

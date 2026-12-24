@@ -19,6 +19,8 @@
   <data name="Combat.Initiative" xml:space="preserve"><value>יוזמה</value></data>
   <data name="Combat.InitiativeRound" xml:space="preserve"><value>יוזמה - סבב {0}</value></data>
   <data name="Combat.InitiativeTitle" xml:space="preserve"><value>יוזמה {0}</value></data>
+  <data name="Combat.RollOwnInitiative" xml:space="preserve"><value>הטלת יוזמה ({0})</value></data>
+  <data name="Combat.RollOwnInitiativeFor" xml:space="preserve"><value>הטלת יוזמה עבור {0} ({1})</value></data>
   <data name="Combat.Previous" xml:space="preserve"><value>הקודם</value></data>
   <data name="Combat.NextTurn" xml:space="preserve"><value>התור הבא</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>סיום מפגש קרב</value></data>
