@@ -75,6 +75,7 @@
                     @(from.Count > 0 ? L["Combat.Condition.ImpliedBy", $"{ConditionName(condition.Name)} {level}", string.Join(", ", from.Select(ConditionName))] : $"{ConditionName(condition.Name)} {level}")
                     @ReasonText(valuedReason)
                     <ConditionCard Definition="Definition" Condition="@condition.Name" Value="level" Creature="@Actor.Name" Reason="@valuedReason" />
+                    <FlatCheckButton Condition="@condition.Name" Value="level" ActorId="@Actor.Id" Creature="@Actor.Name" Definition="Definition" IsHolder="CanAct" UserId="@CurrentUserId" OnRoll="Send" />
                 </li>
             }
             @foreach (var effect in Effects)
@@ -89,6 +90,7 @@
                     @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effect.EffectId" Live="LiveEnding.From(effect)" Creature="@Actor.Name" Reason="@effect.Reason" />
+                    <FlatCheckButton Condition="@effect.EffectId" ActorId="@Actor.Id" Creature="@Actor.Name" Definition="Definition" IsHolder="CanAct" UserId="@CurrentUserId" OnRoll="Send" />
                     @if (CanAct)
                     {
                         <BreakFreeButton Effect="effect" Creature="@Actor.Name" Definition="Definition" OnPress="condition => Send(new BreakFreeCommand(Actor.Id, condition, CurrentUserId, IsDm))" />
@@ -104,6 +106,7 @@
                     @ConditionName(sheetCondition)
                     @ReasonText(sheetReason)
                     <ConditionCard Definition="Definition" Condition="@sheetCondition" Creature="@Actor.Name" OnSheetList="true" Reason="@sheetReason" />
+                    <FlatCheckButton Condition="@sheetCondition" ActorId="@Actor.Id" Creature="@Actor.Name" Definition="Definition" IsHolder="CanAct" UserId="@CurrentUserId" OnRoll="Send" />
                 </li>
             }
             @* Brought by another condition: it ends with its source, so there is nothing to remove. One the GM set aside (waived) is still here, marked, and brings nothing. *@

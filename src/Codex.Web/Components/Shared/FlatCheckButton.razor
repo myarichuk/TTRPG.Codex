@@ -1,0 +1,33 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+
+@* On a condition that asks for a flat check (docs/SYSTEM_YAML_REFERENCE.md, conditionEffects.flatCheck): the check, rolled in one press. Whoever targets a concealed creature rolls it
+   themselves, so everybody has that button; a check of the holder's own is for its player and the GM. *@
+@if (Check is { } check && (ByOthers || IsHolder))
+{
+    <CodexButton Small="true" Class="cond-free" data-testid="flat-check" OnClick="Roll">@L["Combat.FlatCheck", Dc(check)]<span class="visually-hidden"> (@Creature, @(Definition?.DisplayCondition(Condition) ?? Condition))</span></CodexButton>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Condition { get; set; } = string.Empty;
+    [Parameter] public int Value { get; set; }
+    [Parameter, EditorRequired] public string ActorId { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Creature { get; set; } = string.Empty;
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    /// <summary>The viewer may roll for the creature itself.</summary>
+    [Parameter] public bool IsHolder { get; set; }
+    [Parameter] public string UserId { get; set; } = string.Empty;
+    [Parameter] public EventCallback<RollDiceCommand> OnRoll { get; set; }
+
+    private ConditionFlatCheckDefinition? Check =>
+        Definition?.ConditionEffects.FirstOrDefault(c => string.Equals(c.Key, Condition, StringComparison.OrdinalIgnoreCase)).Value?.FlatCheck;
+
+    private bool ByOthers => Check?.By == "others";
+
+    private int Dc(ConditionFlatCheckDefinition check) => check.Dc + (check.AddValue ? Value : 0);
+
+    private Task Roll() => Check is { } check
+        ? OnRoll.InvokeAsync(new RollDiceCommand("1d20", ByOthers ? null : ActorId, UserId, false, L["Combat.FlatCheck", Dc(check)], Dc(check)) { About = EventMessage.Of("Roll.Name.FlatCheck", EventTerm.Condition(Condition)) })
+        : Task.CompletedTask;
+}

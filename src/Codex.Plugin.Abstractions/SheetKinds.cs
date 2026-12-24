@@ -416,6 +416,24 @@ public sealed class ConditionEffectDefinition
     /// amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the
     /// higher amount stays. Not for a condition with a <c>value</c>. Null: it deals none.</summary>
     public ConditionDamageDefinition? Damage { get; set; }
+
+    /// <summary>A flat check the condition asks for while it holds (<c>flatCheck: { dc: 5, by: others }</c>), offered as a button on it at the table: a d20 with nothing added, rolled into
+    /// the log; what it decides is the table's. Null: none.</summary>
+    public ConditionFlatCheckDefinition? FlatCheck { get; set; }
+}
+
+/// <summary>The flat check a condition asks for (<c>conditionEffects.&lt;name&gt;.flatCheck</c>).</summary>
+public sealed class ConditionFlatCheckDefinition
+{
+    /// <summary>Required, 1 to 20: the number the die must show or beat.</summary>
+    public int Dc { get; set; }
+
+    /// <summary>True: the condition's value is added to the number (stupefied 2: 5 + 2).</summary>
+    public bool AddValue { get; set; }
+
+    /// <summary>Who rolls it: <c>holder</c> (the default: a grabbed creature that manipulates something) or <c>others</c> (whoever targets a concealed creature, so everybody at the table
+    /// has the button).</summary>
+    public string By { get; set; } = "holder";
 }
 
 /// <summary>How a condition's damage at the end of a turn ends (<c>conditionEffects.&lt;name&gt;.damage</c>).</summary>

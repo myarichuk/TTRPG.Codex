@@ -87,6 +87,20 @@ public class ConditionEffectChecksTests
     }
 
     [Fact]
+    public void Values_RefuseAFlatCheckThatCannotBeRolled()
+    {
+        var system = Shipped("four-degrees");
+        system.ConditionEffects["Zzz"] = new ConditionEffectDefinition { FlatCheck = new ConditionFlatCheckDefinition { By = "anyone", AddValue = true } };
+
+        Assert.Equal(new[]
+        {
+            "conditionEffects.Zzz.flatCheck.dc must be 1 to 20.",
+            "conditionEffects.Zzz.flatCheck.by 'anyone' must be holder or others.",
+            "conditionEffects.Zzz.flatCheck.addValue needs the condition to have a value."
+        }, ConditionEffectChecks.Values(system));
+    }
+
+    [Fact]
     public void Values_RefuseAKeyThatClashesWithAResource_AsTheLoaderDoes()
     {
         var system = Shipped("four-degrees");

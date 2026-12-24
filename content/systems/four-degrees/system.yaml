@@ -612,6 +612,8 @@ effects: [Heartened, Lesser cover, Standard cover, Greater cover, Shield raised]
 # here with no modifiers, holds a rule of actions, senses, damage or targeting, and its entry carries the text. Not modelled anywhere in
 # this block: the one-off loss of current hit points under Drained, the floor under a Speed penalty, and the conditions that override
 # another. A night's rest is the table's `dailyPrep` moment.
+# `flatCheck` is the check a condition's own text asks for, as a button on it: whoever targets a concealed or hidden creature rolls, else its holder does.
+# (Undetected has none: the GM rolls for it in secret, together with the attack.)
 conditionEffects:
   # A status penalty of its value on everything that runs on Dexterity: armor class, saves, skills and ranged attacks.
   Clumsy:
@@ -621,8 +623,15 @@ conditionEffects:
       - { target: save.dex,      amount: "-value", type: status }
       - { target: check.dex,     amount: "-value", type: status }
       - { target: attack.ranged, amount: "-value", type: status }
+  Concealed:
+    flatCheck: { dc: 5, by: others }
   Confused:
     implies: [Off-guard]
+    flatCheck: { dc: 11 }         # after damage from an attack or a spell: a success ends it, which the GM does
+  Dazzled:
+    flatCheck: { dc: 5 }          # everything is concealed from it
+  Deafened:
+    flatCheck: { dc: 5 }          # an action with the auditory trait
   Doomed:
     value: { decrease: { on: dailyPrep, by: 1 } }
   # Constitution-based penalty, and the maximum hit points drop by the value times the level (at least 1). The hit points lost at once are
@@ -673,6 +682,9 @@ conditionEffects:
       - { target: senseDc,    amount: "-value", type: status }
   Grabbed:
     implies: [Off-guard, Immobilized]
+    flatCheck: { dc: 5 }          # a manipulate action
+  Hidden:
+    flatCheck: { dc: 11, by: others }
   Invisible:
     implies: [Undetected]
   Off-guard:
@@ -712,6 +724,7 @@ conditionEffects:
   # Everything that runs on Intelligence, Wisdom or Charisma, spell attack modifiers and spell DCs among it (the entry's text names them); here Perception and the sense DC run on Wisdom.
   Stupefied:
     value: {}
+    flatCheck: { dc: 5, addValue: true }   # casting a spell
     modifiers:
       - { target: save.wis,   amount: "-value", type: status }
       - { target: save.int,   amount: "-value", type: status }

@@ -323,6 +323,7 @@
   <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0} left the order.</value></data>
   <data name="Event.Type.OrderJoined" xml:space="preserve"><value>Joined the order</value></data>
   <data name="Event.Type.OrderLeft" xml:space="preserve"><value>Left the order</value></data>
+  <data name="Event.Roll.Name.FlatCheck" xml:space="preserve"><value>Flat check: {0}</value></data>
   <data name="Event.Ongoing.Helped" xml:space="preserve"><value>{0} gets help.</value></data>
   <data name="Event.Ongoing.HelpedWell" xml:space="preserve"><value>{0} gets help that fits well.</value></data>
   <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: rolled {2}.</value></data>

@@ -7527,6 +7527,10 @@
         "damage": {
           "$ref": "#/$defs/ConditionDamageDefinition",
           "description": "The condition deals damage at the end of each of the creature's turns, then a flat check may end it (`damage: { flatCheck: 15 }`). The amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the higher amount stays. Not for a condition with a `value`. Null: it deals none."
+        },
+        "flatCheck": {
+          "$ref": "#/$defs/ConditionFlatCheckDefinition",
+          "description": "A flat check the condition asks for while it holds (`flatCheck: { dc: 5, by: others }`), offered as a button on it at the table: a d20 with nothing added, rolled into the log; what it decides is the table's. Null: none."
         }
       },
       "additionalProperties": false
@@ -7625,6 +7629,29 @@
             ]
           },
           "description": "Damage type -> the derived value (`sheetRules.derived`) added to both checks for damage of that type: a feat that makes bleeding easier to stop grants it -5 (`changes: { bleed: endBleed }`)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ConditionFlatCheckDefinition": {
+      "description": "The flat check a condition asks for (`conditionEffects.<name>.flatCheck`).",
+      "type": "object",
+      "properties": {
+        "dc": {
+          "type": "integer",
+          "description": "Required, 1 to 20: the number the die must show or beat."
+        },
+        "addValue": {
+          "type": "boolean",
+          "description": "True: the condition's value is added to the number (stupefied 2: 5 + 2)."
+        },
+        "by": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Who rolls it: `holder` (the default: a grabbed creature that manipulates something) or `others` (whoever targets a concealed creature, so everybody at the table has the button)."
         }
       },
       "additionalProperties": false

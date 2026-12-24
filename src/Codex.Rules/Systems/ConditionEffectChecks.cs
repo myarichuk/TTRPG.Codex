@@ -96,6 +96,13 @@ internal static class ConditionEffectChecks
         if (exhaustion is { } given && !string.IsNullOrWhiteSpace(exhaustionKey)) keys[exhaustionKey] = given.Name;
         foreach (var (name, effect) in definition.ConditionEffects)
         {
+            if (effect.FlatCheck is { } check)
+            {
+                if (check.Dc is < 1 or > 20) yield return $"conditionEffects.{name}.flatCheck.dc must be 1 to 20.";
+                if (check.By is not ("holder" or "others")) yield return $"conditionEffects.{name}.flatCheck.by '{check.By}' must be holder or others.";
+                if (check.AddValue && effect.Value == null) yield return $"conditionEffects.{name}.flatCheck.addValue needs the condition to have a value.";
+            }
+
             if (effect.Damage is { } dealt)
             {
                 if (dealt.FlatCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.flatCheck must be 2 to 20.";

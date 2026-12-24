@@ -1916,6 +1916,7 @@ What a condition does while it holds (`conditionEffects.<name>`).
 | `value` | [ConditionValueDefinition](#conditionvaluedefinition) | Makes the condition a valued one (Exhaustion 3, frightened 2): it holds while its value is above 0, and its modifiers read the value as `value`. Null: the condition has no value (`value` is 1 in its modifiers). For the condition `vitals.exhaustion` names, the loader fills in `key` and `max` from `vitals.exhaustion`; the file may write only `decrease` there. |
 | `implies` | list of [ConditionImplication](#conditionimplication) | Conditions that hold while this one holds (`implies: [Dazzled, { condition: Shaken, value: 2 }]`); never stored, read on every look at what holds (docs/CONDITION_IMPLIES_DESIGN.md). |
 | `damage` | [ConditionDamageDefinition](#conditiondamagedefinition) | The condition deals damage at the end of each of the creature's turns, then a flat check may end it (`damage: { flatCheck: 15 }`). The amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the higher amount stays. Not for a condition with a `value`. Null: it deals none. |
+| `flatCheck` | [ConditionFlatCheckDefinition](#conditionflatcheckdefinition) | A flat check the condition asks for while it holds (`flatCheck: { dc: 5, by: others }`), offered as a button on it at the table: a d20 with nothing added, rolled into the log; what it decides is the table's. Null: none. |
 
 ## ConditionValueDefinition
 
@@ -1955,6 +1956,16 @@ How a condition's damage at the end of a turn ends (`conditionEffects.<name>.dam
 | `flatCheck` | whole number | Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more. |
 | `helpedCheck` | whole number | The same check when somebody helps in a way that fits (water on a fire): 2 to 20. With it the table offers an extra check on the condition, plain and helped. Null: no extra check is offered. |
 | `changes` | map of text (a number is text too) | Damage type -> the derived value (`sheetRules.derived`) added to both checks for damage of that type: a feat that makes bleeding easier to stop grants it -5 (`changes: { bleed: endBleed }`). |
+
+## ConditionFlatCheckDefinition
+
+The flat check a condition asks for (`conditionEffects.<name>.flatCheck`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `dc` | whole number | Required, 1 to 20: the number the die must show or beat. |
+| `addValue` | true or false | True: the condition's value is added to the number (stupefied 2: 5 + 2). |
+| `by` | text (a number is text too) | Who rolls it: `holder` (the default: a grabbed creature that manipulates something) or `others` (whoever targets a concealed creature, so everybody at the table has the button). |
 
 ## HazardRules
 
