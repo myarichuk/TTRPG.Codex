@@ -118,7 +118,7 @@ public sealed partial class WorldChat
 
     private readonly Codex.Localization.ReaderEvent<Action> _changed = new();
 
-    // The proposal as the model wrote it, so add_entries can put more entries beside them without the model resending the rest.
+    // The proposal as the model wrote it, so an addition can put more entries beside them without the model resending the rest.
     private ProposalInput? Held
     {
         get => Document.ProposalInput is { } json ? JsonSerializer.Deserialize<ProposalInput>(json, ProposalJson) : null;
@@ -368,6 +368,7 @@ public sealed partial class WorldChat
                 if (used.AdditionalCounts is { } extra && extra.TryGetValue("CacheCreationInputTokens", out var written) && written > 0)
                 {
                     usage.CacheWriteTokens = (usage.CacheWriteTokens ?? 0) + written;
+                    usage.CacheWriteMultiplier = AiPrice.CacheWriteMultiplier;
                 }
             }
 

@@ -31,7 +31,7 @@ public class WorldChatDocument
     /// <summary>The proposal waiting for the DM, with what they have ticked so far; null when there is none.</summary>
     public WorldBundle? Proposal { get; set; }
 
-    /// <summary>The proposal as the model wrote it (JSON), so <c>add_entries</c> can put more beside it.</summary>
+    /// <summary>The proposal as the model wrote it (JSON), so an addition can put more beside it.</summary>
     public string? ProposalInput { get; set; }
 
     public List<string> ProposalWarnings { get; set; } = new();
@@ -53,7 +53,7 @@ public class WorldChatDocument
     /// <summary>The ids of the issues that were open before the first attempt to apply the waiting proposal, while it claimed some; null when no apply
     /// is half done. Kept with the proposal so an apply that is tried again after part of it was saved compares with the world as it was before any of
     /// it (the claims of the entries already saved are then still seen as issues that were open, and are gone). Cleared when the proposal is applied or discarded and when a fresh proposal replaces it (its claims were checked against the issues open then);
-    /// kept for <c>add_entries</c> (the same proposal) and across an apply cut short by a crash, whose retry is the case it exists for. A turn that is undone puts it back
+    /// kept for an addition (the same proposal) and across an apply cut short by a crash, whose retry is the case it exists for. A turn that is undone puts it back
     /// with the proposal it belonged to.</summary>
     public List<string>? ApplyBeforeIssueIds { get; set; }
 
@@ -186,6 +186,9 @@ public class WorldChatUsage
 
     /// <summary>Of <see cref="InputTokens"/>, what the provider wrote into its prompt cache (Anthropic bills that above the input price). Null when none was.</summary>
     public long? CacheWriteTokens { get; set; }
+
+    /// <summary>What those writes cost, as a multiple of the input price. Null for turns stored when the cache was kept for 5 minutes, at 1.25.</summary>
+    public decimal? CacheWriteMultiplier { get; set; }
 
     /// <summary>The prices that applied when the turn ran, per million tokens, kept with it: a price changed later must not rewrite
     /// what an old turn cost. Null when the user had entered none.</summary>

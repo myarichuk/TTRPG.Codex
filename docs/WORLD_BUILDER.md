@@ -61,10 +61,11 @@ Models that cannot call tools get a clear message (`WorldChat.Error.NoTools`).
 ### Prompt caching
 
 Every round of the tool loop sends the tools, the system prompt and the whole history again, so the chat (and the character
-assistant's tool loop) ask the model client for a prompt cache with `PromptCachingChatClient.WithPromptCaching`. Only the
-Anthropic client acts on it: `AIClientFactory` puts a `PromptCachingChatClient` beside it, which marks up to four
+assistant's tool loop) ask the model client for a prompt cache with `PromptCachingChatClient.WithPromptCaching`. For Anthropic, `AIClientFactory` puts a `PromptCachingChatClient` beside it, which marks up to four
 breakpoints (the last tool, the system prompt, the last plain user message before the final one, and the final message) on
-*copies* of the messages, never on the stored history. Other providers cache a repeated prompt start on their own (OpenAI,
+*copies* of the messages, never on the stored history. The entries live for an hour: a GM often takes more than the default
+5 minutes between two messages, and one such pause costs more than the dearer write. Claude through OpenRouter needs asking too:
+`OpenRouterClaudeCachingChatClient` sends one `cache_control` for the whole request, which marks its end. Other providers cache a repeated prompt start on their own (OpenAI,
 Groq, a local llama.cpp), so there the work is keeping the start of the prompt the same, which is also why:
 
 - `AiPrompts.WorldChat` puts everything that differs by campaign (the game system, the campaign's own words, the outlines,
@@ -74,8 +75,8 @@ Groq, a local llama.cpp), so there the work is keeping the start of the prompt t
 
 The input a client library reports counts what was read from and written to the cache as part of it. `WorldChatUsage` keeps
 `CacheReadTokens` and `CacheWriteTokens` beside `InputTokens`, and `AiPrice.Cost` prices them apart: reads at the optional
-*Cached input* price on the AI settings page (the input price when it is empty), writes at 1.25 times the input price
-(Anthropic's 5-minute rate). A one-shot call (rewrite, summary, the book's art director and editor) asks for no cache: it
+*Cached input* price on the AI settings page (the input price when it is empty), writes at 2 times the input price
+(Anthropic's 1-hour rate; turns stored before it keep the 5-minute rate, 1.25). A one-shot call (rewrite, summary, the book's art director and editor) asks for no cache: it
 would pay the write premium for an entry nothing reads.
 
 ## 3. Tools
@@ -95,8 +96,10 @@ would pay the write premium for an entry nothing reads.
 | `get_encounter(encounter)` | One plan in full: each line with its key (`type/id`, `existing:homebrew:type/id`, `existing:actor:<id>`), count, note and hidden; the notes; the hazards at its place; the readout |
 | `place_hazards(place)` | The hazards at a place and under it (entry, name, state in words, the place each is on, simple or complex) and the creatures its features name |
 | `rate_encounter(creatures)` | The readout for a draft lineup, or "this system declares no difficulty readout" |
-| `propose_changes(proposal)` | Checks the proposal: errors per entry for the model to fix, or "ready for review" |
-| `add_entries(entries)` | Puts more entries beside the waiting proposal, keeping the GM's ticks |
+| `propose_changes(proposal)` | Checks the proposal: errors per entry for the model to fix, or "ready for review". With `"add": true` it puts more entries beside the waiting proposal, keeping the GM's ticks |
+
+Adding was a tool of its own, `add_entries`, until 2026-12-24. Both tools carried the whole entry schema, about 2,600 tokens, on every call. The log still
+calls an addition `add_entries`, as the chats stored before do.
 
 Read tools return short text, capped; they never write.
 
@@ -427,8 +430,8 @@ because an issue id is built from them.
   A claim list is read whole or refused: more than 50 ids (`WorldBundleParser.MaxResolves`) or a member that is not text refuses the proposal (it used to cut at 50
   and skip the rest without a word, so the model believed it had claimed them). A revision of an edit (same ref, same target) keeps what the earlier one resolved
   (`WorldChat.CarryOver`) unless it lists its own `resolves`, even an empty list, which replaces them: that is how a claim is withdrawn (`WorldDraft.ResolvesGiven`; the
-  refusal for an unknown id says so). `add_entries` re-checks the waiting entries' claims together with the new ones, except that a claim on a waiting entry that
-  is no longer an open issue (dismissed or fixed meanwhile) is dropped, not held against the new entries (`add_entries` cannot change a waiting entry, so refusing
+  refusal for an unknown id says so). An addition (`"add": true`) re-checks the waiting entries' claims together with the new ones, except that a claim on a waiting entry that
+  is no longer an open issue (dismissed or fixed meanwhile) is dropped, not held against the new entries (an addition cannot change a waiting entry, so refusing
   would leave the model nothing to do); the result names the dropped ids, and the entry stays without them. A made-up id on a new entry is still refused whole.
 
 *Wired now (phase 3).*
@@ -436,7 +439,7 @@ because an issue id is built from them.
   before `WorldBuilderService.SaveAsync` and again just after (`WorldBuilderService.OpenIssuesAsync`, DM only: one full uncached snapshot each), and sets
   them side by side with `ConsistencyChecker.Compare`. The claim is only what is checked: the model's word that a fix worked decides nothing. An apply that is tried again after part of it was saved compares with the issues open before the first attempt
   (`WorldChatDocument.ApplyBeforeIssueIds`), so the claim of an entry already saved is `resolved`, not "not an issue". The ids belong to that one proposal: they are kept for
-  `add_entries` and across an apply cut short by a crash (its retry is the case they are for), and dropped when it is applied or discarded and when a fresh
+  an addition and across an apply cut short by a crash (its retry is the case they are for), and dropped when it is applied or discarded and when a fresh
   `propose_changes` replaces it (its claims were checked against the issues open then, so stale ids would read an issue fixed meanwhile as fixed by it and hide one it
   brings back); a turn that is undone puts them back with the proposal it restores.
   It runs only

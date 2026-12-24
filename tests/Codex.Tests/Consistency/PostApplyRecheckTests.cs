@@ -248,7 +248,7 @@ public class PostApplyRecheckTests
     {
         const string gamma = "broken-link:page:wikipages/3-A:body:gamma-keep";
         var (chat, pages, _) = await HalfAppliedAsync(
-            _ => WorldBuilderTests.Calls("c2", "add_entries", "{\"additions\": {\"entries\": [{\"ref\": \"g\", \"kind\": \"edit\", \"target\": \"existing:keep\", \"text\": \"Plain again.\", \"resolves\": [\"" + gamma + "\"]}]}}"),
+            _ => WorldBuilderTests.Calls("c2", "propose_changes", "{\"proposal\": {\"add\": true, \"entries\": [{\"ref\": \"g\", \"kind\": \"edit\", \"target\": \"existing:keep\", \"text\": \"Plain again.\", \"resolves\": [\"" + gamma + "\"]}]}}"),
             _ => new ChatMessage(ChatRole.Assistant, "Added."));
         pages[2].Body = "See [[Gamma Keep]].";
 
@@ -392,6 +392,8 @@ public class PromptCacheRegressionTests
         var prefix = Prefix(requests[0]);
         Assert.All(requests, r => Assert.Equal(prefix, Prefix(r)));
         Assert.True(requests[0].Tools.Count > 5);
+        // The entry schema is the largest thing in it, and goes out once: a second tool taking entries would double it on every call.
+        Assert.Single(Regex.Matches(prefix, "\"hazardsLeftOut\":"));
         // The tool order is the definition's own order, not one that depends on the data or the run.
         Assert.Equal(requests[0].Tools.Select(t => t.Name), requests[3].Tools.Select(t => t.Name));
         Assert.Equal(requests[0].Tools.Select(t => t.Name), requests[0].Tools.Select(t => t.Name).Distinct());

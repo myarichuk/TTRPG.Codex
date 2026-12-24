@@ -459,6 +459,8 @@ If the AI can't answer, the page says why in your language: the key was refused,
 > [!NOTE]
 > The world builder needs a model that supports tool calls. Nothing is sent to any model until someone clicks an AI button, and the AI writes in the reader's language.
 
+The game master's chats in the world builder send the same long instructions with every step. With Claude, directly or through OpenRouter, the provider keeps them for an hour and charges much less to read them again; OpenAI and Gemini do this by themselves. To see the real cost under each reply, fill in **[[ui:Page.AiSettings.PriceCached]]** beside the model's other prices.
+
 ## Campaign settings {#settings}
 
 [[ui:Page.Campaign.Section.Settings]] is for the DM and holds:
