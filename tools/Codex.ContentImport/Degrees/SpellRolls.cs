@@ -11,7 +11,7 @@ public sealed record SpellRoll(string? Use, string? LeftOut);
 /// <summary>
 /// Reads the damage or healing of a spell, and what a higher rank adds, from the spell's own text, by a few fixed sentence shapes. A number the sheet rolls has to be right, so a text that does not fit is left as
 /// text: a spell with two kinds of damage, one whose dice are for later (an aura, a weapon it strengthens, a battle form), and one whose "Heightened" line this does not understand all get no dice,
-/// never the dice without their heightening. Persistent damage is not part of the roll: the spell's text says it.
+/// never the dice without their heightening. Persistent damage is not part of the roll: it is written beside it (<c>lasting</c>), with the outcomes that give another part of it than usual.
 /// </summary>
 public static class SpellRolls
 {
@@ -32,6 +32,8 @@ public static class SpellRolls
     // "The damage increases by 2d6", "The initial damage increases by 1d4", "The amount of healing or damage increases by 1d8", "Increase the damage by 2d6".
     private static readonly Regex Increase = new($@"(?<!persistent )(?<!persistent (?:{Types}) )\b(?:damage|healing) increases by (?<dice>{Dice})|\bIncrease the (?:damage|healing) by (?<dice>{Dice})", Options);
     private static readonly Regex OnlyPersistent = new($@"^The persistent (?:(?:{Types}) )?damage increases by [^.,]*\.$", Options);
+    private static readonly Regex Persistent = new($@"(?<dice>\d+(?:d\d+)?) persistent (?<type>bleed|{Types}) damage\b", Options);
+    private static readonly Regex MorePersistent = new($@"\bpersistent (?:(?:bleed|{Types}) )?damage (?:on a critical (?:failure|hit) )?(?:increases )?by (?<dice>\d+(?:d\d+)?)", Options);
     private static readonly Regex MoreNumbers = new(@"\d+d\d+|\bdamage\b|\bheal|Hit Point|\badditional\b|-action", Options | RegexOptions.IgnoreCase);
 
     // A basic save by name, or by its degrees: half on a success and double on a critical failure. Any other set of results is only in the text.
@@ -115,7 +117,33 @@ public static class SpellRolls
             parts.Add($"alternativesPerSlot: {{ {TwoActions}: {perRank}+{twoActionStep} }}");
         }
 
+        if (!heals && Lasting(body, Degree, labels.Where(l => l.Groups["rank"].Success).Select(l => (l.Groups["rank"].Value, Part(labels.ToList().IndexOf(l)))).ToList()) is { } lasting) parts.Add($"lasting: {lasting}");
         return new SpellRoll("{ " + string.Join(", ", parts) + " }", null);
+    }
+
+    /// <summary>The persistent damage a spell leaves (<c>use.lasting</c>). A target that saves takes none, one that fails takes it and one that fails critically takes it twice, as the sheet
+    /// does by itself; <c>on</c> says where the text says something else. Null when the text prints none, or several, or heightens it in words this does not know.</summary>
+    private static string? Lasting(string body, Func<string, string> degree, IReadOnlyList<(string Rank, string Text)> heightened)
+    {
+        var (onHit, onFailure) = (degree("Critical Success"), degree("Critical Failure"));
+        var printed = new[] { body, onHit, onFailure }.SelectMany((text, at) => Persistent.Matches(text).Select(m => (Match: m, At: at, Text: text))).ToList();
+        if (printed.Count != 1) return null;
+        var (found, place, source) = printed[0];
+        var sentence = source[(source.LastIndexOf(". ", found.Index, StringComparison.Ordinal) + 1)..found.Index];
+        var on = place == 1 ? "{ hit: 0, criticalHit: 1 }"
+            : place == 2 || sentence.Contains("on a critical failure", StringComparison.Ordinal) ? "{ failure: 0, criticalFailure: 1 }"
+            : onFailure.Contains("full persistent damage", StringComparison.Ordinal) || (onFailure.StartsWith("As failure", StringComparison.Ordinal) && !onFailure.Contains("double", StringComparison.Ordinal)) ? "{ criticalFailure: 1 }"
+            : null;
+        var parts = new List<string> { $"damage: {found.Groups["dice"].Value}", $"type: {found.Groups["type"].Value}" };
+        foreach (var (rank, text) in heightened.Where(h => h.Text.Contains("persistent", StringComparison.Ordinal)))
+        {
+            if (!rank.StartsWith('+') || MorePersistent.Match(text) is not { Success: true } more) return null;
+            parts.Add($"perSlot: {more.Groups["dice"].Value}");
+            if (rank != "+1") parts.Add($"slotStep: {rank[1..]}");
+        }
+
+        if (on != null) parts.Add($"on: {on}");
+        return "{ " + string.Join(", ", parts) + " }";
     }
 
     // "your choice of 2d6 slashing damage or 2d6 piercing damage": one amount, of a type the caster picks.

@@ -236,7 +236,7 @@
                             @foreach (var (dice, type, first) in DamageRolls(damageText))
                             {
                                 var shown = $"{dice} {Word(type)}".Trim();
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once aria-label="@($"{strikeName}: {shown}")" OnClick="() => AskAsync(rowKey, DamageOf(strikeName, dice, type, first ? row : null))">@shown</CodexButton>
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once aria-label="@($"{strikeName}: {shown}")" OnClick="() => AskAsync(rowKey, DamageOf(strikeName, dice, type, first ? row : null, damageText))">@shown</CodexButton>
                             }
                         </div>
                         @if (Result != null && rolledRow == rowKey)
@@ -358,12 +358,14 @@
             About: attackNumber > 1 ? EventMessage.Of("Roll.Name.AttackNth", name, attackNumber) : EventMessage.Of("Roll.Name.Attack", name)) { BonusIsWhole = Printed != null });
     }
 
-    /// <summary>One damage roll. <paramref name="strike"/> is the row whose traits (deadly, fatal) a critical hit reads, for its first damage only.</summary>
-    private ActionRoll DamageOf(string name, string dice, string type, IReadOnlyDictionary<string, object>? strike) =>
+    /// <summary>One damage roll. <paramref name="strike"/> is the row whose traits (deadly, fatal) a critical hit reads, for its first damage only; <paramref name="printed"/>, the whole line.</summary>
+    private ActionRoll DamageOf(string name, string dice, string type, IReadOnlyDictionary<string, object>? strike, string printed) =>
         new(L["Actor.Actions.RollDamage", name, Word(type)], null, dice, RollKind.Damage, About: EventMessage.Of("Roll.Name.Damage", name, EventTerm.DamageType(type)))
         {
             CriticalDice = strike == null || Definition == null ? null : CriticalDamage.Of(Definition, Words(strike, "traits"), null),
-            DamageType = type
+            DamageType = type,
+            // The rest of the line may leave damage on whoever is hit ("plus 1d4 persistent fire"): it goes with the first damage.
+            Lasting = strike == null ? null : LastingDamage.InText(printed)
         };
 
     private static readonly System.Text.RegularExpressions.Regex PrintedDamage = new(@"(?<dice>\d+d\d+(?:\s*[+-]\s*\d+)?)\s+(?<type>(?:persistent\s+)?\p{L}+)", System.Text.RegularExpressions.RegexOptions.Compiled);

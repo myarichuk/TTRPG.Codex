@@ -452,6 +452,8 @@
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Half: {0}</value></data>
   <data name="Combat.Deal.Full" xml:space="preserve"><value>All of it: {0}</value></data>
   <data name="Combat.Deal.Double" xml:space="preserve"><value>Double: {0}</value></data>
+  <data name="Combat.Deal.NoLasting" xml:space="preserve"><value>No {0}</value></data>
+  <data name="Combat.Deal.LastingFor" xml:space="preserve"><value>{1} for {0}</value></data>
   <data name="Combat.Deal.Apply" xml:space="preserve"><value>Deal damage</value></data>
   <data name="Combat.Deal.Done" xml:space="preserve"><value>Dealt: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>Challenge</value></data>

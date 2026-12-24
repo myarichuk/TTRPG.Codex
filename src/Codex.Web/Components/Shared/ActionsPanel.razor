@@ -62,7 +62,7 @@
                 <li class="action-row" data-testid="action-@entryKey">
                     <div class="action-what">
                         <span class="action-name">@name</span>
-                        <span class="small-muted" data-testid="action-meta-@entryKey">@Meta(action, damage)</span>
+                        <span class="small-muted" data-testid="action-meta-@entryKey">@Meta(action, damage, rolls?.Lasting ?? action.Lasting)</span>
                         @if (action.Count is > 1)
                         {
                             <span class="small-muted action-count" data-testid="action-count-@entryKey"><span aria-hidden="true">@L["Actor.Actions.Count", action.Count]</span><span class="visually-hidden">@L["Actor.Actions.CountOf", action.Count]</span></span>
@@ -412,7 +412,7 @@
     /// <summary>A group's display word with a capital when it is written in Latin letters (English "Sword"); other scripts are left as written.</summary>
     private static string Capitalized(string word) => word.Length > 0 && word[0] is >= 'a' and <= 'z' ? char.ToUpperInvariant(word[0]) + word[1..] : word;
 
-    private string Meta(SheetAction action, string? damage)
+    private string Meta(SheetAction action, string? damage, LastingDamage? lasting)
     {
         var parts = new List<string>();
         if (action.Level > 0) parts.Add(action.Source.LevelLabel is { } levelWord ? $"{Definition?.DisplayValue(levelWord) ?? levelWord} {action.Level}" : L["Actor.Slots.Level", action.Level]);
@@ -428,6 +428,11 @@
 
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
         if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        if (lasting != null && LastingDamage.ConditionOf(Definition) is { } condition)
+        {
+            parts.Add($"{Definition!.DisplayCondition(condition)}: {lasting.Dice} {(lasting.Type is { } ofType ? Definition.DisplayValue(ofType) : null)}".TrimEnd());
+        }
+
         // What a hit adds that the numbers do not hold, as the row prints it (a type's attack row): shown as it is.
         if (action.Note != null) parts.Add(action.Note);
         return string.Join(" · ", parts);
@@ -486,13 +491,13 @@
         }
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {
-            await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action)));
+            await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action)) { Lasting = cost?.Lasting ?? action.Lasting });
         }
     }
 
     private Task RollDamageAsync(SheetAction action, string dice, string? alternative)
     {
         var label = DamageLabel(action, Name(action));
-        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action, alternative)));
+        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
     }
 }

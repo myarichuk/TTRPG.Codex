@@ -683,6 +683,9 @@ public class RollHarm
     /// <summary>What a passed save does (<see cref="Codex.Rules.SaveDamage"/>); null when only the spell's text says.</summary>
     public string? OnSave { get; set; }
 
+    /// <summary>The damage it leaves on whoever it hits, which the total does not hold (persistent fire); null for none.</summary>
+    public Codex.Rules.LastingDamage? Lasting { get; set; }
+
     /// <summary>The damage is a critical hit's, and the total is already that much.</summary>
     public bool Critical { get; set; }
 }

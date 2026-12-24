@@ -1243,9 +1243,9 @@ What is built, each rule cited in the comment above the Strike's `damageDice` in
 ## Built later: spell dice
 
 - **What is read.** `SpellRolls` (importer) reads a spell's damage or healing, and what "Heightened (+N)" adds, from the description by a few fixed sentence shapes, and `PackEmitter` writes them as the spell's `use` map: `damage`, `damageType`, `heals`, `perSlot`, `slotStep` (the N of a +N above 1), `alternatives` and `alternativesPerSlot` for the spells that change with the actions spent.
-- **What is not.** A spell whose text does not fit gets no dice, never dice that are wrong at a higher rank: two amounts at once, dice for later (an aura, a wall, a strengthened weapon, a battle form), a heightened line in other words or at a fixed rank. Persistent damage is not in the roll. 65 spells carry dice (pinned in `DegreesRulesPackTests`, with the check that every die stands in the text).
+- **What is not.** A spell whose text does not fit gets no dice, never dice that are wrong at a higher rank: two amounts at once, dice for later (an aura, a wall, a strengthened weapon, a battle form), a heightened line in other words or at a fixed rank. Persistent damage is not in the roll: it is written beside it as `lasting` (nine spells; `docs/ROLL_DEGREES_DESIGN.md`, 8), with the outcomes where the text gives another part of it than usual. 65 spells carry dice (pinned in `DegreesRulesPackTests`, with the check that every die stands in the text).
 - **What the sheet does.** A slot adds `perSlot` for each `slotStep` ranks above the spell's own. A cantrip and a focus spell are used at half the character's level, rounded up: `autoLevel: { property: rank, formula }` on the action source. A spell with a choice of actions spends the slot first and then shows a button for each choice.
-- **Not done:** the spells with several amounts, and doubling or halving by the target's degree of success (the table's damage step does that by hand).
+- **Not done:** the spells with several amounts. Doubling and halving by the degree is done by "Deal this damage".
 
 ## Built later: critical specialization
 

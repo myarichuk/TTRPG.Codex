@@ -31,6 +31,9 @@ public sealed record ActionRoll(string Label, int? CheckBonus, string? Expressio
     /// <summary>The type of the damage, for a roll with no <see cref="Action"/> (a stat block's).</summary>
     public string? DamageType { get; init; }
 
+    /// <summary>The damage it leaves on its target besides the roll (<see cref="RollHarm.Lasting"/>).</summary>
+    public LastingDamage? Lasting { get; init; }
+
     /// <summary>What the damage does to whoever it hits, for the roll log (<see cref="RollLogEntry.Harm"/>); null for a roll that is no damage, and for persistent damage, which a condition deals.</summary>
     public RollHarm? HarmOf(SystemDefinition? system, bool critical)
     {
@@ -44,6 +47,8 @@ public sealed record ActionRoll(string Label, int? CheckBonus, string? Expressio
             Save = Action is { SaveDc: not null } ? Action.SaveAttribute : null,
             SaveDc = Action is { SaveAttribute: not null } ? Action.SaveDc : null,
             OnSave = Action?.OnSave,
+            Lasting = Lasting is { } left && LastingDamage.ConditionOf(system) != null
+                ? left with { Type = system.Vitals?.Damage?.Types.FirstOrDefault(t => string.Equals(t, left.Type, StringComparison.OrdinalIgnoreCase)) } : null,
             Critical = critical
         };
     }

@@ -18,7 +18,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "Reflex"
-    use: { damage: 2d8, damageType: acid, onSave: half, perSlot: 2d8, slotStep: 2 }
+    use: { damage: 2d8, damageType: acid, onSave: half, perSlot: 2d8, slotStep: 2, lasting: { damage: 1d6, type: acid, perSlot: 1d6, slotStep: 2, on: { criticalFailure: 1 } } }
 - id: "aerial-form"
   name: "Aerial Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -701,7 +701,7 @@
     range: "30 feet"
     area: "5-foot burst"
     defense: "basic Reflex"
-    use: { damage: 1d8, damageType: acid, onSave: half, perSlot: 1d8, slotStep: 2 }
+    use: { damage: 1d8, damageType: acid, onSave: half, perSlot: 1d8, slotStep: 2, lasting: { damage: 1, type: acid, perSlot: 1, slotStep: 2, on: { failure: 0, criticalFailure: 1 } } }
 - id: "chain-lightning"
   name: "Chain Lightning"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1704,7 +1704,7 @@
     range: "120 feet"
     area: "20-foot burst"
     defense: "Reflex"
-    use: { damage: 6d6, damageType: fire, onSave: half, perSlot: 1d6 }
+    use: { damage: 6d6, damageType: fire, onSave: half, perSlot: 1d6, lasting: { damage: 2d6, type: fire, perSlot: 1d6 } }
 - id: "divine-inspiration"
   name: "Divine Inspiration"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2786,7 +2786,7 @@
     range: "touch"
     targets: "1 creature"
     defense: "AC"
-    use: { damage: 2d6, perSlot: 1d6 }
+    use: { damage: 2d6, perSlot: 1d6, lasting: { damage: 2, type: bleed, perSlot: 1 } }
 - id: "gravity-weapon"
   name: "Gravity Weapon"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -2833,7 +2833,7 @@
     traditions: ["arcane", "occult"]
     area: "30-foot line"
     defense: "Fortitude"
-    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 2d4 }
+    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 2d4, lasting: { damage: 1, type: bleed, perSlot: 1 } }
 - id: "guidance"
   name: "Guidance"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3253,7 +3253,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "AC"
-    use: { damage: 2d4, damageType: fire, perSlot: 1d4 }
+    use: { damage: 2d4, damageType: fire, perSlot: 1d4, lasting: { damage: 1d4, type: fire, perSlot: 1d4, on: { hit: 0, criticalHit: 1 } } }
 - id: "ill-omen"
   name: "Ill Omen"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4705,7 +4705,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "1 minute"
-    use: { damage: 2d4, damageType: mental, perSlot: 2d4 }
+    use: { damage: 2d4, damageType: mental, perSlot: 2d4, lasting: { damage: 1d4, type: mental, perSlot: 1d4, on: { criticalFailure: 1 } } }
 - id: "phase-familiar"
   name: "Phase Familiar"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -5560,7 +5560,7 @@
     range: "touch"
     targets: "1 creature"
     defense: "Will"
-    use: { damage: 1d4, damageType: mental, onSave: half, perSlot: 1d4 }
+    use: { damage: 1d4, damageType: mental, onSave: half, perSlot: 1d4, lasting: { damage: 1d4, type: mental, perSlot: 1d4 } }
 - id: "scholarly-recollection"
   name: "Scholarly Recollection"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -5887,7 +5887,7 @@
     area: "20-foot burst"
     defense: "Reflex"
     duration: "1 minute"
-    use: { damage: 3d6, damageType: piercing }
+    use: { damage: 3d6, damageType: piercing, lasting: { damage: 1d6, type: poison, perSlot: 1d6, slotStep: 2 } }
 - id: "slow"
   name: "Slow"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"

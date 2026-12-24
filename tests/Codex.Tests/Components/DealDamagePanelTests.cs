@@ -55,6 +55,29 @@ public class DealDamagePanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void PersistentDamage_GoesOnWithTheDamage_TwiceForACriticalHit_AndNotOnWhoSaved()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var burning = new Codex.Rules.LastingDamage("1d6", "fire");
+        var hit = Panel(new RollHarm { DamageType = "fire", Critical = true, Lasting = burning });
+        hit.Find(Id("deal-open")).Click();
+        hit.FindAll(Id("deal-target"))[1].Click();
+        hit.Find(Id("deal-apply")).Click();
+        Assert.IsType<ApplyDamageCommand>(_sent[0]);
+        Assert.True(Assert.IsType<AddStatusEffectCommand>(_sent[1]) is { ActorId: "snik", EffectId: "Persistent Damage", Damage: { Dice: "2d6", Type: "fire" }, SourceId: "ezren" });
+        Assert.Contains("2d6", hit.Find(Id("deal-done")).TextContent);
+
+        _sent.Clear();
+        var save = Panel(new RollHarm { DamageType = "fire", Save = "dex", SaveDc = 20, OnSave = "half", Lasting = burning });
+        save.Find(Id("deal-open")).Click();
+        save.FindAll(Id("deal-target"))[1].Click();
+        save.FindAll(Id("deal-target"))[2].Click();
+        save.FindAll(Id("deal-part"))[0].Change("0.5"); // saved: nothing stays on it
+        save.Find(Id("deal-apply")).Click();
+        Assert.Equal(new[] { ("snak", "1d6") }, _sent.OfType<AddStatusEffectCommand>().Select(c => (c.ActorId, c.Damage!.Dice)));
+    }
+
+    [Fact]
     public void ARefusalHalfway_LeavesOnlyWhoWasNotHit()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

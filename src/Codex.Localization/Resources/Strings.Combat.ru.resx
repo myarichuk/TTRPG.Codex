@@ -452,6 +452,8 @@
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Половина: {0}</value></data>
   <data name="Combat.Deal.Full" xml:space="preserve"><value>Полностью: {0}</value></data>
   <data name="Combat.Deal.Double" xml:space="preserve"><value>Вдвое: {0}</value></data>
+  <data name="Combat.Deal.NoLasting" xml:space="preserve"><value>{0}: нет</value></data>
+  <data name="Combat.Deal.LastingFor" xml:space="preserve"><value>{1}: {0}</value></data>
   <data name="Combat.Deal.Apply" xml:space="preserve"><value>Нанести урон</value></data>
   <data name="Combat.Deal.Done" xml:space="preserve"><value>Нанесено: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>Испытание</value></data>

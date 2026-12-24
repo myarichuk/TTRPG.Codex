@@ -37,6 +37,9 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     /// <summary>The entry's other dice (<see cref="SheetAction.Alternatives"/>) when paid this way; null: the action's own.</summary>
     public IReadOnlyDictionary<string, string>? Alternatives { get; init; }
 
+    /// <summary>The damage it leaves on its target when paid this way (<see cref="SheetAction.Lasting"/>).</summary>
+    public LastingDamage? Lasting { get; init; }
+
     /// <summary>The maximum to assume when the sheet holds none under <see cref="MaxKey"/> (a feature counter's evaluated
     /// maximum); null: 0, so a pool with no maximum on the sheet has nothing left.</summary>
     public int? FallbackMax { get; init; }
@@ -152,6 +155,9 @@ public sealed record SheetAction(
 
     /// <summary>What a saved throw does to the damage, from the entry's <c>use.onSave</c>: <see cref="SaveDamage.Half"/>, <see cref="SaveDamage.None"/>, or null when only the entry's text says.</summary>
     public string? OnSave { get; init; }
+
+    /// <summary>The damage it leaves on its target besides the roll, from the entry's <c>use.lasting</c> (persistent fire), with what the character's level adds; null for none.</summary>
+    public LastingDamage? Lasting { get; init; }
 
     /// <summary>What the weapon's traits do to the damage of a critical hit (<see cref="DiceConventions.TraitDice"/>); null when they do nothing.</summary>
     public CriticalDice? CriticalDice { get; init; }
@@ -316,6 +322,16 @@ public sealed partial class SheetRuleEngine
                         : new Dictionary<string, string>();
                 }
 
+                LastingDamage? LastingAt(int above)
+                {
+                    if (heals || LastingDamage.ConditionOf(system) == null || use.GetValueOrDefault("lasting") is not Dictionary<string, object> left || left.GetValueOrDefault("damage")?.ToString()?.Replace(" ", "") is not { Length: > 0 } own) return null;
+                    var step = Math.Max((int)(ToDouble(left.GetValueOrDefault("slotStep")) ?? slotStep), 1);
+                    var more = left.GetValueOrDefault("perSlot")?.ToString();
+                    return new LastingDamage(int.TryParse(more, NumberStyles.None, CultureInfo.InvariantCulture, out var flat) ? WithBonus(own, flat * (above / step)) : MoreDice(own, more, above / step),
+                        left.GetValueOrDefault("type")?.ToString(),
+                        left.GetValueOrDefault("on") is Dictionary<string, object> on ? on.ToDictionary(o => o.Key, o => ToDouble(o.Value) ?? 0) : null);
+                }
+
                 var costs = new List<ActionCost>();
                 var higherSlotsAllowed = source.HigherSlots is not { } rule
                     || (FirstClass(sheet, result, rule.Field) is { } casterClass && casterClass.Properties.GetValueOrDefault(rule.Property)?.ToString() is { } kind && kind.Equals(rule.Equals, StringComparison.OrdinalIgnoreCase));
@@ -328,7 +344,7 @@ public sealed partial class SheetRuleEngine
                         {
                             foreach (var slot in result.PreparedSlots.Where(s => s.Rule == pool.Rule && s.Level >= level && s.Spell != null && s.Spell.Type == entry.Type && s.Spell.Id == entry.Id))
                             {
-                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, DiceAt(slot.Level - level)) with { Alternatives = AlternativesAt(slot.Level - level) });
+                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, DiceAt(slot.Level - level)) with { Alternatives = AlternativesAt(slot.Level - level), Lasting = LastingAt(slot.Level - level) });
                             }
 
                             continue;
@@ -337,7 +353,7 @@ public sealed partial class SheetRuleEngine
                         foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
                         {
                             if (slotLevel < level || max <= 0 || (slotLevel > level && !higherSlotsAllowed)) continue;
-                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, DiceAt(slotLevel - level)) with { Alternatives = AlternativesAt(slotLevel - level) });
+                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, DiceAt(slotLevel - level)) with { Alternatives = AlternativesAt(slotLevel - level), Lasting = LastingAt(slotLevel - level) });
                         }
                     }
                 }
@@ -345,7 +361,7 @@ public sealed partial class SheetRuleEngine
                 // A source with a pool of its own (focus points) spends from it, whatever the entry's level.
                 if (source.SpendsPool is { Key.Length: > 0 } extra)
                 {
-                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, DiceAt(grown)) with { Alternatives = AlternativesAt(grown) });
+                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, DiceAt(grown)) with { Alternatives = AlternativesAt(grown), Lasting = LastingAt(grown) });
                 }
 
                 // A free casting (a feature's adds[].free) is one more way to pay, after the slots: the spell at its own level, no upcasting.
@@ -394,6 +410,7 @@ public sealed partial class SheetRuleEngine
                     Technique = TechniqueOf(source, entry, result, formula => Number(formula, names)),
                     CriticalDice = criticalDice,
                     OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
+                    Lasting = LastingAt(grown),
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });

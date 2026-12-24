@@ -452,6 +452,8 @@
   <data name="Combat.Deal.Half" xml:space="preserve"><value>חצי: {0}</value></data>
   <data name="Combat.Deal.Full" xml:space="preserve"><value>הכול: {0}</value></data>
   <data name="Combat.Deal.Double" xml:space="preserve"><value>כפול: {0}</value></data>
+  <data name="Combat.Deal.NoLasting" xml:space="preserve"><value>ללא {0}</value></data>
+  <data name="Combat.Deal.LastingFor" xml:space="preserve"><value>{1}: {0}</value></data>
   <data name="Combat.Deal.Apply" xml:space="preserve"><value>גרימת נזק</value></data>
   <data name="Combat.Deal.Done" xml:space="preserve"><value>נזק שנגרם: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>אתגר</value></data>
