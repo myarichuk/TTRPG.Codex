@@ -1463,7 +1463,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         await TryWrite(PersistCampaignObjectsAsync);
         var (leftOrReturned, inheritedTurn, inheritor) = Hazards.TakeSyncNotes();
         var hazardNotes = leftOrReturned.Concat(await Hazards.FlushAsync()).ToList();
-        if (command is not (null or ISilentCommand)) LogToSession(command);
+        if (command is not (null or ISilentCommand { IsSilent: true })) LogToSession(command);
         if (hazardNotes.Count > 0) LogToSession(new HazardNoteCommand(hazardNotes));
         // The creature who inherited the turn begins it as "Next turn" would have it: a turn event of its own, which a player sees like any other.
         if (inheritedTurn.Count > 0) LogToSession(new HazardNoteCommand(inheritedTurn, "TurnAdvance", inheritor));
@@ -1770,7 +1770,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             Codex.Rules.CampaignObjects.Copy(_campaignObjects),
             Hazards.Live(),
             Hazards.Undoable(),
-            Improvising.Asked,
+            Improvising.Request(),
             Improvising.Outcome());
     }
 

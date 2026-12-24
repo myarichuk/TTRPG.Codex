@@ -2,7 +2,7 @@
 @using Codex.Runtime
 
 @* One check of the system: a skill, a saving throw or an attribute on its own. *@
-<select id="@Id" class="field-select field-sm" data-testid="@TestId" value="@Value" @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+<select id="@Id" @ref="field" class="field-select field-sm" data-testid="@TestId" value="@Value" @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
     @if (None != null)
     {
         <option value="">@None</option>
@@ -35,6 +35,10 @@
     [Parameter] public string? None { get; set; }
     [Parameter] public string Value { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private ElementReference field;
+
+    public ValueTask FocusAsync() => field.FocusAsync();
 
     // As soon as one attribute's save has a name of its own (Fortitude), the attributes without one make no save.
     private IEnumerable<AttributeDefinition> Saves => Definition.Attributes.Any(a => a.Save != null) ? Definition.Attributes.Where(a => a.Save != null) : Definition.Attributes;

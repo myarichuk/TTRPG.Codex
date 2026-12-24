@@ -15,19 +15,48 @@ public sealed record ImprovisedHarm(EffectDamage? Damage = null, string? Conditi
     public bool IsNothing => Damage == null && string.IsNullOrWhiteSpace(Condition);
 }
 
+/// <summary>One roll of an improvised action, against a fixed number (<see cref="Dc"/>: it stands for every target), or against each target's own roll of <see cref="Against"/>
+/// (it goes on with those it beats; a tie does not beat).</summary>
+public sealed record ImprovisedRoll(CheckChoice Check, int? Dc, CheckChoice? Against = null);
+
 /// <summary>
 /// An action no rule covers, as the GM describes it (a half-orc throws a goblin at his friends): who tries it, what they roll, and what it does.
-/// The roll is made against a fixed number (<see cref="Dc"/>: all the targets are hit, or none), or against each target's own roll of <see cref="Against"/>
-/// (those it beats are hit; a tie does not beat). <see cref="OnFailure"/> happens to the one who tried, when nothing came of it.
+/// <see cref="Rolls"/> are made in order and the first one missed ends it (the monk runs, then leaps off the burning hobgoblin). <see cref="OnFailure"/> happens to the one who
+/// tried, when nothing came of it. The system's own check roll (<c>dice.checkRoll</c>) judges each roll; <see cref="Degrees"/> is what an outcome of the last one does when it is
+/// not to be the usual (by the outcome's key: <c>criticalSuccess</c>, or whatever the system declares). One left out works or fails like any other, with
+/// <c>dice.criticalDamage</c> on an outcome marked critical.
 /// </summary>
-public sealed record Improvisation(string Name, string ActorId, CheckChoice Check, int? Dc, CheckChoice? Against, IReadOnlyList<string> TargetIds,
-    ImprovisedHarm OnSuccess, ImprovisedHarm? OnFailure = null)
+public sealed record Improvisation(string Name, string ActorId, IReadOnlyList<ImprovisedRoll> Rolls, IReadOnlyList<string> TargetIds, ImprovisedHarm OnSuccess, ImprovisedHarm? OnFailure = null,
+    IReadOnlyDictionary<string, ImprovisedHarm>? Degrees = null)
 {
+    /// <summary>As many as anyone wants to wait for in the middle of a fight.</summary>
+    public const int MaxRolls = 4;
+
     public string Id { get; init; } = Guid.NewGuid().ToString();
 }
 
-/// <summary>What the last improvised action came to. <see cref="CanUndo"/>: nothing it changed has been changed since, so all of it can be taken back at once.</summary>
-public sealed record ImproviseOutcome(Improvisation Plan, bool Worked, int Total, bool CanUndo);
+/// <summary>An improvised action that waits for its player, and what the rolls made so far came to; all of those were made well.</summary>
+public sealed record ImproviseRequest(Improvisation Plan, IReadOnlyList<int> Totals)
+{
+    public ImprovisedRoll Next => Plan.Rolls[Totals.Count];
+}
+
+/// <summary>What the last improvised action came to, and the total of each roll it got to. <see cref="CanUndo"/>: nothing it changed has been changed since, so all of it can be
+/// taken back at once. <see cref="Degree"/>: the outcome of the last roll, when the system has more than success and failure and it was one of those.</summary>
+public sealed record ImproviseOutcome(Improvisation Plan, bool Worked, IReadOnlyList<int> Totals, bool CanUndo, string? Degree = null);
+
+/// <summary>An improvised action under way: its rolls so far, who is still going to be hit, and what the log will say once it is over.</summary>
+internal sealed class ImproviseRun(Improvisation plan, bool secret)
+{
+    public Improvisation Plan { get; set; } = plan;
+
+    /// <summary>A monster's roll, which is the GM's own.</summary>
+    public bool Secret { get; } = secret;
+    public List<int> Totals { get; } = new();
+    public List<string> Hit { get; set; } = plan.TargetIds.ToList();
+    public List<(EventMessage Said, bool Secret)> Said { get; } = new();
+    public List<(string ActorId, object Token)> Changes { get; } = new();
+}
 
 /// <summary>The improvised action that waits for its player's roll, and the undo of the last one made. Kept only while the table runs.</summary>
 internal sealed class ImproviseDesk(CampaignRuntime runtime)
@@ -36,7 +65,9 @@ internal sealed class ImproviseDesk(CampaignRuntime runtime)
     private IReadOnlyList<(string ActorId, object Token)> _changes = Array.Empty<(string, object)>();
 
     /// <summary>One at a time: a new one takes the place of one still waiting.</summary>
-    public Improvisation? Asked { get; set; }
+    public ImproviseRun? Asked { get; set; }
+
+    public ImproviseRequest? Request() => Asked == null ? null : new ImproviseRequest(Asked.Plan, Asked.Totals.ToArray());
 
     public ImproviseOutcome? Outcome() => _last == null ? null : _last with { CanUndo = CanUndo };
 
@@ -62,7 +93,7 @@ internal sealed class ImproviseDesk(CampaignRuntime runtime)
     /// <summary>The creature left the table: an action it was asked to roll for goes with it.</summary>
     public void Left(string actorId)
     {
-        if (Asked?.ActorId == actorId) Asked = null;
+        if (Asked?.Plan.ActorId == actorId) Asked = null;
     }
 }
 
@@ -71,7 +102,7 @@ public sealed record AskImproviseCommand(Improvisation Plan) : IRuntimeCommand, 
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
-    public void Apply(CampaignRuntime runtime) => runtime.Improvising.Asked = ImproviseCommand.Checked(runtime, Plan);
+    public void Apply(CampaignRuntime runtime) => runtime.Improvising.Asked = new ImproviseRun(ImproviseCommand.Checked(runtime, Plan), secret: false);
 
     // Never called (see ISilentCommand).
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Improvise", Array.Empty<EventMessage>());
@@ -84,7 +115,7 @@ public sealed record CancelImproviseCommand(string Id) : IRuntimeCommand, ISilen
 
     public void Apply(CampaignRuntime runtime)
     {
-        if (runtime.Improvising.Asked?.Id == Id) runtime.Improvising.Asked = null;
+        if (runtime.Improvising.Asked?.Plan.Id == Id) runtime.Improvising.Asked = null;
     }
 
     // Never called (see ISilentCommand).
@@ -92,38 +123,41 @@ public sealed record CancelImproviseCommand(string Id) : IRuntimeCommand, ISilen
 }
 
 /// <summary>
-/// Rolls an improvised action and does what it does, as one: one line in the log, one undo (<see cref="UndoImproviseCommand"/>). With a <see cref="Plan"/> the GM rolls at
-/// once; without one it is the roll for the request <see cref="AskedId"/>, which is spent by it, so two people pressing Roll make one roll.
+/// Rolls an improvised action and does what it does, as one: one line in the log, one undo (<see cref="UndoImproviseCommand"/>). With a <see cref="Plan"/> the GM makes all its
+/// rolls at once; without one it is one roll of the request <see cref="AskedId"/>, the one after <see cref="Made"/> others, so two people pressing Roll make one roll. The log waits
+/// for the last of them.
 /// </summary>
-public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? Plan = null, string? AskedId = null) : IRuntimeCommand
+public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? Plan = null, string? AskedId = null, int Made = 0) : IRuntimeCommand, ISilentCommand
 {
     private Improvisation _plan = null!;
-    private bool _secret;
+    private ImproviseRun _run = null!;
+    private bool _waits;
     private bool _worked;
-    private CheckRequest _request = null!;
-    private CheckResult? _result;
-    private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
-    private readonly List<(EventMessage Said, bool Secret)> _checks = new();
+    private CheckOutcome? _outcome;
     private readonly List<IUndoableCommand> _done = new();
 
     public IReadOnlyCollection<string> AffectedActorIds => _plan == null ? Array.Empty<string>() : _plan.TargetIds.Prepend(_plan.ActorId).ToArray();
 
+    bool ISilentCommand.IsSilent => _waits;
+
     /// <summary>The plan as the table can carry it out: what is not at the table left out, the text and dice cleaned. Refused (nothing has changed yet) without someone to try it,
-    /// a check the system knows, and something to roll against.</summary>
+    /// checks the system knows, and something to roll each against.</summary>
     internal static Improvisation Checked(CampaignRuntime runtime, Improvisation plan)
     {
         if (runtime.System is not { } system || runtime.GetEntity(plan.ActorId) == null) throw new LocalizedException("Combat.Improvise.Gone");
         var targets = plan.TargetIds.Where(id => id != plan.ActorId && runtime.GetEntity(id) != null).Distinct(StringComparer.Ordinal).ToList();
-        var known = ActorChecks.Resolve(system, plan.Check.Key, plan.Check.Kind) != null
-            && (plan.Against is { } against ? targets.Count > 0 && ActorChecks.Resolve(system, against.Key, against.Kind) != null : plan.Dc is > 0);
-        if (!known) throw new LocalizedException("Combat.Improvise.Incomplete");
+        bool Known(CheckChoice check) => ActorChecks.Resolve(system, check.Key, check.Kind) != null;
+        var ready = plan.Rolls.Count is > 0 and <= Improvisation.MaxRolls
+            && plan.Rolls.All(r => Known(r.Check) && (r.Against is { } against ? targets.Count > 0 && Known(against) : r.Dc is > 0));
+        if (!ready) throw new LocalizedException("Combat.Improvise.Incomplete");
         return plan with
         {
             Name = SheetConditions.CleanReason(plan.Name) ?? throw new LocalizedException("Combat.Improvise.Incomplete"),
-            Dc = plan.Against == null ? plan.Dc : null,
+            Rolls = plan.Rolls.Select(r => r.Against == null ? r : r with { Dc = null }).ToList(),
             TargetIds = targets,
             OnSuccess = Clean(plan.OnSuccess),
-            OnFailure = plan.OnFailure == null ? null : Clean(plan.OnFailure)
+            OnFailure = plan.OnFailure == null ? null : Clean(plan.OnFailure),
+            Degrees = plan.Degrees?.ToDictionary(d => d.Key, d => Clean(d.Value), StringComparer.Ordinal)
         };
     }
 
@@ -131,39 +165,59 @@ public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? P
 
     public void Apply(CampaignRuntime runtime)
     {
-        var plan = Plan ?? runtime.Improvising.Asked;
-        if (plan == null || (Plan == null && plan.Id != AskedId)) throw new LocalizedException("Combat.Improvise.Gone");
+        var asked = Plan == null ? runtime.Improvising.Asked : null;
+        if (Plan == null && (asked == null || asked.Plan.Id != AskedId || asked.Totals.Count != Made)) throw new LocalizedException("Combat.Improvise.Gone");
+        var plan = Plan ?? asked!.Plan;
         var actor = runtime.GetActorDocument(plan.ActorId);
         if (!AsGm && (Plan != null || actor?.OwnerUserId != UserId)) throw new LocalizedException("Combat.Improvise.Gone");
         plan = Checked(runtime, plan);
         _plan = plan;
-        if (Plan == null) runtime.Improvising.Asked = null;
 
         // What a player was asked for is rolled in the open, and so is any player character's; a monster's roll is the GM's own.
-        _secret = Plan != null && actor?.Kind != ActorKind.PlayerCharacter;
-        _request = new CheckRequest { ActorId = plan.ActorId, Check = plan.Check.Key, Kind = plan.Check.Kind, Dc = plan.Dc, Secret = _secret };
-        var changes = new List<(string ActorId, object Token)>();
-        var hit = new List<string>();
-        Change(runtime, plan.ActorId, changes, () =>
+        var run = _run = asked ?? new ImproviseRun(plan, actor?.Kind != ActorKind.PlayerCharacter);
+        run.Plan = plan;
+        run.Hit.RemoveAll(id => !plan.TargetIds.Contains(id));
+        Change(runtime, plan.ActorId, run.Changes, () =>
         {
-            _result = runtime.Checks.MakeWithFallback(_request, UserId);
-            _checks.Add((Sentence(runtime, _request, _result), _secret));
-            if (_result.Failed != CheckFailure.None) return;
-            hit.AddRange(plan.Against is { } against ? plan.TargetIds.Where(id => Beats(runtime, id, against)) : _result.Outcome?.Passed == true ? plan.TargetIds : Array.Empty<string>());
-            _worked = plan.Against != null ? hit.Count > 0 : _result.Outcome?.Passed == true;
-            if (_result.Logged is { IsSecret: false } logged)
-            {
-                logged.Dc = plan.Dc;
-                _heard = RolledEvents.Raise(runtime, logged, MakeCheckCommand.KindOf(_result), _worked, dc: plan.Dc);
-            }
-
-            if (!_worked && plan.OnFailure is { IsNothing: false } harm) Hurt(runtime, plan.ActorId, harm, Amount(runtime, harm));
+            do _worked = Roll(runtime, plan.Rolls[run.Totals.Count]);
+            while (_worked && asked == null && run.Totals.Count < plan.Rolls.Count);
+            _waits = _worked && run.Totals.Count < plan.Rolls.Count;
+            if (!_worked && (OwnHarm ?? plan.OnFailure) is { IsNothing: false } harm) Hurt(runtime, plan.ActorId, harm, Amount(runtime, harm));
         });
+        if (_waits) return;
+        if (asked != null) runtime.Improvising.Asked = null;
 
         // One throw of the damage dice for everyone it hits.
-        var amount = hit.Count > 0 ? Amount(runtime, plan.OnSuccess) : null;
-        foreach (var targetId in hit) Change(runtime, targetId, changes, () => Hurt(runtime, targetId, plan.OnSuccess, amount));
-        runtime.Improvising.Made(new ImproviseOutcome(plan, _worked, _result?.Total ?? 0, false), changes);
+        var hit = _worked ? run.Hit : new List<string>();
+        var critical = _outcome?.Mark == CheckGrading.CriticalMark;
+        var works = OwnHarm ?? plan.OnSuccess;
+        var amount = hit.Count > 0 ? Amount(runtime, works) : null;
+        if (critical && OwnHarm == null) amount *= runtime.System?.Dice.CriticalDamage ?? 1;
+        foreach (var targetId in hit) Change(runtime, targetId, run.Changes, () => Hurt(runtime, targetId, works, amount, critical));
+        runtime.Improvising.Made(new ImproviseOutcome(plan, _worked, run.Totals, false, _outcome?.Key is null or ActorChecks.Success or ActorChecks.Failure ? null : _outcome.Key), run.Changes);
+    }
+
+    /// <summary>What the GM said this very outcome does, or null: the usual.</summary>
+    private ImprovisedHarm? OwnHarm => _outcome == null ? null : _plan.Degrees?.GetValueOrDefault(_outcome.Key);
+
+    /// <summary>Makes one roll of the action. Whether the action goes on after it.</summary>
+    private bool Roll(CampaignRuntime runtime, ImprovisedRoll roll)
+    {
+        var request = new CheckRequest { ActorId = _plan.ActorId, Check = roll.Check.Key, Kind = roll.Check.Kind, Dc = roll.Dc, Secret = _run.Secret };
+        var result = runtime.Checks.MakeWithFallback(request, UserId);
+        _outcome = result.Outcome;
+        _run.Totals.Add(result.Total);
+        _run.Said.Add((Sentence(runtime, request, result), _run.Secret));
+        if (result.Failed != CheckFailure.None) return false;
+        if (roll.Against is { } against) _run.Hit = _run.Hit.Where(id => Beats(runtime, id, against, result.Total)).ToList();
+        var passed = roll.Against != null ? _run.Hit.Count > 0 : result.Outcome?.Passed == true;
+        if (result.Logged is { IsSecret: false } logged)
+        {
+            logged.Dc = roll.Dc;
+            _run.Said.AddRange(RolledEvents.Raise(runtime, logged, MakeCheckCommand.KindOf(result), passed, dc: roll.Dc).Select(heard => (heard, false)));
+        }
+
+        return passed;
     }
 
     /// <summary>One creature's part as one undoable change, kept when it changed anything (an earlier change's undo point is not this action's).</summary>
@@ -179,12 +233,12 @@ public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? P
     internal static EventMessage Sentence(CampaignRuntime runtime, CheckRequest request, CheckResult? result) =>
         EventMessage.Of("Improvise.Rolled").With(new[] { CheckMessages.Of(runtime, request with { Secret = false }, result) });
 
-    private bool Beats(CampaignRuntime runtime, string targetId, CheckChoice against)
+    private bool Beats(CampaignRuntime runtime, string targetId, CheckChoice against, int total)
     {
         var request = new CheckRequest { ActorId = targetId, Check = against.Key, Kind = against.Kind, Secret = runtime.GetActorDocument(targetId)?.Kind != ActorKind.PlayerCharacter };
         var roll = runtime.Checks.MakeWithFallback(request, UserId);
-        _checks.Add((Sentence(runtime, request, roll), request.Secret));
-        return roll.Failed != CheckFailure.None || _result!.Total > roll.Total;
+        _run.Said.Add((Sentence(runtime, request, roll), request.Secret));
+        return roll.Failed != CheckFailure.None || total > roll.Total;
     }
 
     private int? Amount(CampaignRuntime runtime, ImprovisedHarm harm)
@@ -194,15 +248,15 @@ public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? P
         var rolled = runtime.DiceRoller.Roll(damage.Dice);
         runtime.RecordRoll(new RollLogEntry
         {
-            ActorId = _plan.ActorId, RollerUserId = UserId, Expression = damage.Dice, Result = rolled.ToString(), Total = rolled.Total, IsSecret = _secret, Label = _plan.Name,
+            ActorId = _plan.ActorId, RollerUserId = UserId, Expression = damage.Dice, Result = rolled.ToString(), Total = rolled.Total, IsSecret = _run.Secret, Label = _plan.Name,
             About = EventMessage.Of("Improvise.Damage", _plan.Name), Kept = rolled.Kept.ToList(), Dropped = rolled.Dropped.ToList(), Modifier = rolled.Modifier
         });
         return Math.Max(0, rolled.Total);
     }
 
-    private void Hurt(CampaignRuntime runtime, string actorId, ImprovisedHarm harm, int? amount)
+    private void Hurt(CampaignRuntime runtime, string actorId, ImprovisedHarm harm, int? amount, bool critical = false)
     {
-        if (amount is > 0) Do(runtime, new ApplyDamageCommand(actorId, SystemDefinition.PrimaryKeyOf(runtime.System), amount.Value, string.Empty, harm.Damage?.Type));
+        if (amount is > 0) Do(runtime, new ApplyDamageCommand(actorId, SystemDefinition.PrimaryKeyOf(runtime.System), amount.Value, string.Empty, harm.Damage?.Type, critical));
         if (harm.Condition is not { } condition || runtime.GetEntity(actorId) is not { } entity || TableRules.IsDead(runtime, entity)) return;
         Do(runtime, TableRules.ValuedKeyOf(runtime.System, condition) != null
             ? new AdjustConditionCommand(actorId, condition, 1, _plan.Name)
@@ -223,10 +277,9 @@ public sealed record ImproviseCommand(string UserId, bool AsGm, Improvisation? P
         IEnumerable<EventMessage> Opening(bool forPlayers)
         {
             yield return EventMessage.Of("Improvise.Tried", runtime.ActorTerm(_plan.ActorId), _plan.Name);
-            foreach (var (said, _) in _checks.Where(c => !forPlayers || !c.Secret)) yield return said;
-            foreach (var heard in _heard) yield return heard;
-            // The check's own line says how it went, unless it had no number to reach or players do not get to read it.
-            if (_plan.Against != null || _secret) yield return EventMessage.Of(_worked ? "Improvise.Worked" : "Improvise.Failed");
+            foreach (var (said, _) in _run.Said.Where(c => !forPlayers || !c.Secret)) yield return said;
+            // The last check's own line says how it went, unless it had no number to reach or players do not get to read it.
+            if (_plan.Rolls[_run.Totals.Count - 1].Against != null || _run.Secret) yield return EventMessage.Of(_worked ? "Improvise.Worked" : "Improvise.Failed");
         }
 
         var events = _done.Select(c => c.Describe(runtime)).ToList();

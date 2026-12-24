@@ -221,6 +221,18 @@ public static class ActorChecks
 
         return Grade(total, natural ?? 0, dc);
     }
+
+    /// <summary>What a check against a number can come to on this system besides success and failure, in the order the system declares them. Found by grading rolls well under
+    /// and over a number, since an outcome's <c>when</c> may keep it for attacks (bfrd's natural 20). Empty without <c>dice.checkRoll</c>.</summary>
+    public static IReadOnlyList<CheckOutcome> OtherOutcomes(SystemDefinition system)
+    {
+        if (system.Rolls.FirstOrDefault(r => r.Key == system.Dice.CheckRoll) is not { } roll) return Array.Empty<CheckOutcome>();
+        const int dc = 30, margin = 20;
+        var sheet = new Dictionary<string, object>();
+        var top = system.Dice.CheckTopFace() ?? 20;
+        return new[] { 1, NeutralFace, top }.SelectMany(natural => Enumerable.Range(dc - margin, 2 * margin + 1).Select(total => Grade(system, NullEntryResolver.Instance, sheet, total, natural, dc)))
+            .Where(o => o.Key is not (Success or Failure)).Distinct().OrderBy(o => roll.Outcomes.FindIndex(x => x.Name == o.Key)).ToList();
+    }
 }
 
 /// <summary>The rolling half, on the command loop only (it reads entities and records rolls). <c>runtime.Checks</c>. It writes no

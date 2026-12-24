@@ -21,8 +21,8 @@ public class ImprovisePanelTests : ComponentTestBase
 
     private (Improvisation Plan, bool Ask)? _sent;
 
-    private IRenderedComponent<ImprovisePanel> Form(string acting) => Render<ImprovisePanel>(p => p
-        .Add(x => x.Actors, Actors).Add(x => x.Definition, Srd).Add(x => x.ActingId, acting).Add(x => x.CurrentUserId, "gm").Add(x => x.OnReady, ready => { _sent = ready; }));
+    private IRenderedComponent<ImprovisePanel> Form(string acting, SystemDefinition? system = null) => Render<ImprovisePanel>(p => p
+        .Add(x => x.Actors, Actors).Add(x => x.Definition, system ?? Srd).Add(x => x.ActingId, acting).Add(x => x.CurrentUserId, "gm").Add(x => x.OnReady, ready => { _sent = ready; }));
 
     [Fact]
     public void AGoblinFastball_IsAName_TwoTapsAndSomeDice()
@@ -35,10 +35,45 @@ public class ImprovisePanelTests : ComponentTestBase
 
         var (plan, ask) = _sent!.Value;
         Assert.True(ask);
-        Assert.Equal(("Goblin fastball", "grog", new CheckChoice(CheckKind.Skill, "athletics"), 15), (plan.Name, plan.ActorId, plan.Check, plan.Dc));
+        Assert.Equal(("Goblin fastball", "grog", new ImprovisedRoll(new CheckChoice(CheckKind.Skill, "athletics"), 15)), (plan.Name, plan.ActorId, plan.Rolls.Single()));
+        Assert.Null(plan.Degrees);
         Assert.Equal(new[] { "snak", "snik" }, plan.TargetIds.Order());
         Assert.Equal(new ImprovisedHarm(new EffectDamage("1d6")), plan.OnSuccess);
         Assert.Null(plan.OnFailure);
+    }
+
+    [Fact]
+    public void RollsInARow_AreAddedAndTakenOut_UpToAsManyAsTheTableTakes()
+    {
+        var cut = Form("grog");
+        while (cut.FindAll(Id("improvise-add-roll")).Count > 0) cut.Find(Id("improvise-add-roll")).Click();
+        Assert.Equal(Improvisation.MaxRolls - 1, cut.FindAll(Id("improvise-then")).Count);
+        foreach (var _ in new[] { 1, 2 }) cut.FindAll(Id("improvise-remove-roll"))[^1].Click();
+
+        cut.Find(Id("improvise-2-check")).Change("Skill:acrobatics");
+        cut.Find(Id("improvise-2-dc")).Input("");
+        cut.Find(Id("improvise-roll")).Click();
+        Assert.Null(_sent);
+        Assert.Single(cut.FindAll(Id("improvise-2-dc-error")));
+        Assert.Empty(cut.FindAll(Id("improvise-dc-error")));
+
+        cut.Find(Id("improvise-2-dc")).Input("12");
+        cut.Find(Id("improvise-roll")).Click();
+        Assert.Equal(new[] { ("athletics", 15), ("acrobatics", 12) }, _sent!.Value.Plan.Rolls.Select(r => (r.Check.Key, r.Dc!.Value)));
+    }
+
+    [Fact]
+    public void ASystemWithDegrees_OffersEachItsOwnResult_AndOthersDoNot()
+    {
+        Assert.Empty(Form("grog").FindAll(Id("improvise-degree")));
+
+        var cut = Form("grog", SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "four-degrees", "system.yaml")));
+        Assert.Equal(new[] { "Critical success", "Critical failure" }, cut.FindAll(Id("improvise-degree")).Select(d => d.TextContent));
+        Assert.Contains("times 2", cut.Markup);
+        cut.Find(Id("improvise-criticalSuccess-dice")).Input("4d6");
+        cut.Find(Id("improvise-roll")).Click();
+
+        Assert.Equal(new ImprovisedHarm(new EffectDamage("4d6")), Assert.Single(_sent!.Value.Plan.Degrees!).Value);
     }
 
     [Fact]
@@ -88,13 +123,13 @@ public class ImprovisePanelTests : ComponentTestBase
         .Add(x => x.Snapshot, snapshot).Add(x => x.Definition, Srd).Add(x => x.ActorsById, Actors.ToDictionary(a => a.Id)).Add(x => x.IsDm, dm).Add(x => x.CurrentUserId, user)
         .Add(x => x.Send, command => { sent?.Add(command); return Task.CompletedTask; }));
 
-    private static readonly Improvisation Plan = new("Goblin fastball", "grog", new CheckChoice(CheckKind.Skill, "athletics"), 15, null, new[] { "snik" }, new ImprovisedHarm(new EffectDamage("1d6")));
+    private static readonly Improvisation Plan = new("Goblin fastball", "grog", new[] { new ImprovisedRoll(new CheckChoice(CheckKind.Skill, "athletics"), 15) }, new[] { "snik" }, new ImprovisedHarm(new EffectDamage("1d6")));
 
     [Fact]
     public void TheAskedPlayer_IsToldWhatToRoll_AndNobodyElseSeesIt()
     {
         var sent = new List<IRuntimeCommand>();
-        var asked = RuntimeSnapshot.Empty with { ImproviseAsked = Plan };
+        var asked = RuntimeSnapshot.Empty with { ImproviseAsked = new ImproviseRequest(Plan, Array.Empty<int>()) };
         var cut = Strip(asked, "player", false, sent);
 
         Assert.Contains("Goblin fastball", cut.Markup);
@@ -107,9 +142,23 @@ public class ImprovisePanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void AfterTheFirstRoll_ThePlayerIsToldItWasMade_AndWhatComesNext()
+    {
+        var sent = new List<IRuntimeCommand>();
+        var leap = Plan with { Rolls = new[] { Plan.Rolls[0], new ImprovisedRoll(new CheckChoice(CheckKind.Skill, "acrobatics"), 12) } };
+        var cut = Strip(RuntimeSnapshot.Empty with { ImproviseAsked = new ImproviseRequest(leap, new[] { 18 }) }, "player", false, sent);
+
+        Assert.Equal("Roll 2 of 2", cut.Find(Id("improvise-step")).TextContent);
+        Assert.Equal("Athletics 18, made it!", cut.Find(Id("improvise-so-far")).TextContent);
+        Assert.Contains("Acrobatics, 12 or more", cut.Markup);
+        cut.Find(Id("improvise-roll-asked")).Click();
+        Assert.Equal(1, Assert.IsType<ImproviseCommand>(sent.Single()).Made);
+    }
+
+    [Fact]
     public void TheOutcome_IsShown_AndOnlyTheGmCanTakeItBack()
     {
-        var made = RuntimeSnapshot.Empty with { Improvised = new ImproviseOutcome(Plan, true, 18, true) };
+        var made = RuntimeSnapshot.Empty with { Improvised = new ImproviseOutcome(Plan, true, new[] { 18 }, true) };
         var player = Strip(RuntimeSnapshot.Empty, "player", false);
         player.Render(p => p.Add(x => x.Snapshot, made));
 

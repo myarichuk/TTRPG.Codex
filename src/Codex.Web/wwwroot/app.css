@@ -3313,6 +3313,9 @@ body.book-splitting.rows { cursor: row-resize; }
 .improvise-panel .field-label { display: block; }
 .cond-chip .cond-free { margin: var(--space-1) 0; margin-inline-start: var(--space-3); padding-block: var(--space-1); }
 .cond-chip:has(> .cond-free) { flex-wrap: wrap; padding-block: var(--space-2); }
+.improvise-then { align-items: flex-end; }
+.improvise-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); }
+.improvise-more .field-hint { margin: 0; }
 .improvise-name { flex: 1 1 14rem; }
 .improvise-name .field-input { width: 100%; }
 .improvise-fails { margin: var(--space-6) 0; }
