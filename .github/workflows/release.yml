@@ -3,6 +3,7 @@ name: Release
 # On demand (Actions > Release > Run workflow), or by pushing a v*.*.* tag.
 # Each platform is built and smoke-tested on its own runner by packaging/package.sh or
 # packaging/package.ps1, so a local build and a CI build are the same thing.
+# Nothing is built until the whole test suite (ci.yml) has passed for the commit being released.
 on:
   workflow_dispatch:
     inputs:
@@ -31,7 +32,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    # The whole suite takes about 45 minutes, and may only just have started. Its own limit is 75.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read # to read the result of the test run
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for the tests of this commit, and stop unless they passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: packaging/require-green-ci.sh "$GITHUB_SHA"
+
   version:
+    needs: tests
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.pick.outputs.version }}

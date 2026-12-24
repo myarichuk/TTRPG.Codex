@@ -229,7 +229,8 @@ written by hand. A key there that matches nothing in the document stops the impo
 ## Releases
 
 Run **Actions > Release > Run workflow** (optionally with a version, pre-release and draft flags), or
-push a tag such as `v0.2.0`. Each platform is built and smoke-tested on its own runner:
+push a tag such as `v0.2.0`. A release goes ahead only when the whole test suite passed for its commit: it waits while the
+tests are still running, and stops if they failed or never ran. Each platform is then built and smoke-tested on its own runner:
 
 | Platform | Installer | Portable |
 | --- | --- | --- |
