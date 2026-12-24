@@ -153,6 +153,23 @@
                     {
                         @Result
                     }
+                    @if (action.Technique is { } technique)
+                    {
+                        var rule = technique.Rule == null ? null : Localized?.Invoke(technique.Rule) ?? technique.Rule;
+                        var line = $"{Definition?.DisplayValue(technique.Label) ?? technique.Label}: {rule?.Name ?? technique.Word}"
+                            + (technique.Number is { } number ? $" · {Definition?.DisplayValue(technique.NumberLabel!) ?? technique.NumberLabel} {number}" : null);
+                        @if (rule != null)
+                        {
+                            <details class="action-effect" data-testid="action-technique-@entryKey">
+                                <summary>@line</summary>
+                                <p class="effect-text mb-0">@rule.Description</p>
+                            </details>
+                        }
+                        else
+                        {
+                            <p class="action-effect small mb-0" data-testid="action-technique-@entryKey">@line</p>
+                        }
+                    }
                     @if (action.CriticalEffect is { } criticalEffect)
                     {
                         @* What a critical success of this weapon may add (the player may always decide not to), with what the sheet cannot know; the text folds out. *@

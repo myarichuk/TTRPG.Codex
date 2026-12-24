@@ -27,6 +27,7 @@ public sealed class CachedEntryResolver : IEntryResolver
             .Concat(system.SheetRules?.Inventory?.Types ?? Enumerable.Empty<string>())
             // The entry a critical hit's text is read from (rules entries, in Four Degrees), which no field or list names.
             .Concat(system.SheetRules?.Actions.Select(a => a.CriticalEffects?.Text.Type ?? "") ?? Enumerable.Empty<string>())
+            .Concat(system.SheetRules?.Actions.Select(a => a.Technique?.Text.Type ?? "") ?? Enumerable.Empty<string>())
             // A sheet kind's pick lists, and what its slot tracks may hold (a 3.5 spell).
             .Concat(system.SheetKinds.SelectMany(k => k.Lists.Select(l => l.Type ?? "")))
             .Concat(system.SheetKinds.SelectMany(k => k.Tracks.Select(t => t.Holds?.Type ?? "")).Where(t => !t.Equals("text", StringComparison.OrdinalIgnoreCase)))

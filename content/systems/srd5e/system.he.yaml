@@ -139,6 +139,12 @@ entityTypes:
       invocationSlots:
         label: תאי קריאות
         description: 'שורה לכל דרגה: slots, כמה קריאות קמאיות יש לך עד אותה דרגה (הכשף).'
+      weaponMastery:
+        label: אומנות נשק
+        description: 'שורה לכל דרגה: kinds, בכמה סוגי נשק אפשר להשתמש בתכונת האומנות עד אז.'
+      masteryWeapons:
+        label: נשקים לאומנות
+        description: 'התגית שצריכה להיות לנשקים האלה, למשל weapons או melee weapons.'
 
   invocation:
     label: קריאה קמאית
@@ -565,6 +571,9 @@ values:
   "very rare": "נדיר מאוד"
   "weapon-mastery": "אומנות נשק"
   "weapon-property": "תכונת נשק"
+  "Weapon Mastery": "אומנות נשק"
+  "save DC": "דרגת קושי להצלה"
+  "damage on a miss": "נזק בהחטאה"
   "spell list": "רשימת לחשים"
 
 sheetRules:
@@ -578,6 +587,7 @@ sheetRules:
     grantedSpells: לחשים שיכולת מעניקה לך מחוץ לרשימת המקצוע (לחשי תת-מקצוע, חניך קסם, שושלת גזע, ארקנום מסתורי). הם אינם נספרים בלחשים המוכנים שלך.
     feats: כשרונות שמתקבלים מיכולות מקצוע (שיפור תכונות או כשרון אחר שאתה עומד בתנאיו). לכשרון המוצא של הרקע יש שדה משלו, ולסגנונות לחימה יש רשימה משלהם.
     invocations: הקריאות הקמאיות של הכשף, עד המספר שבטבלת המקצוע. דרישה שמזכירה קריאה אחרת או לחש קטן את בודק בעצמך.
+    masteries: סוגי נשק שאפשר להשתמש בתכונת האומנות שלהם, עד המספר שהמקצוע נותן. כדאי לבחור נשקים שיש לכם מיומנות בהם. אפשר להחליף אחרי מנוחה ארוכה.
     fightingStyles: כשרוני סגנון לחימה מיכולות מקצוע, כמו סגנון הלחימה של הלוחם וסגנון הלחימה הנוסף של האלוף.
     extraOriginFeats: כשרון מוצא מעבר לזה של הרקע שלך, כמו זה שמעניקה התכונה "רב-גוניות" של בן אנוש.
   messages:
@@ -589,6 +599,8 @@ sheetRules:
     "above the highest spell level you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאתה יכול להטיל.
     "fighting styles have their own list.": לסגנונות לחימה יש רשימה משלהם.
     "you are not high enough level for it.": הדרגה שלך אינה גבוהה מספיק בשביל זה.
+    "that has no mastery property.": לזה אין תכונת אומנות.
+    "your class can't master that kind of weapon.": המקצוע שלך לא יכול ללמוד אומנות של נשק כזה.
     "that is not a fighting style.": זה אינו סגנון לחימה.
     "only an origin feat can go here.": רק כשרון מוצא יכול להיכנס כאן.
     "that subclass belongs to another class.": תת-המקצוע הזה שייך למקצוע אחר.
@@ -610,6 +622,7 @@ sheetRules:
     grantedSpells: לחשים מוענקים
     feats: כשרונות
     invocations: קריאות קמאיות
+    masteries: אומנות נשק
     fightingStyles: סגנונות לחימה
     extraOriginFeats: כשרונות מוצא נוספים
   skills:

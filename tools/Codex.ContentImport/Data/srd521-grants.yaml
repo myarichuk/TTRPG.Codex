@@ -27,7 +27,7 @@ class:
   barbarian:
     - { row: Rage, uses: { key: rage, max: { column: rage_count }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
     - { row: Unarmored Defense, already: the class's unarmoredDefense }
-    - { row: Weapon Mastery, text: training }
+    - { row: Weapon Mastery, already: the masteries list }
     - { row: Danger Sense, text: advantage }
     - { row: Reckless Attack, text: advantage }
     - { row: Barbarian Subclass, already: the subclass field }
@@ -91,7 +91,7 @@ class:
   fighter:
     - { row: Fighting Style, already: the fightingStyles list }
     - { row: Second Wind, uses: { key: second-wind, max: { column: second_wind_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }], heals: { sides: 10, plus: classLevel } } }
-    - { row: Weapon Mastery, text: training }
+    - { row: Weapon Mastery, already: the masteries list }
     - { row: Action Surge, level: 2, uses: { key: action-surge, max: "classLevel >= 17 ? 2 : 1", recoversOn: [Short Rest, Long Rest] } }
     - { row: Action Surge, level: 17, covered: the level 2 row }
     - { row: Tactical Mind, spends: { key: second-wind, amount: 1 } }
@@ -134,7 +134,7 @@ class:
   paladin:
     - { row: Lay On Hands, uses: { key: lay-on-hands, max: "5 * classLevel", recoversOn: [Long Rest] }, spends: { key: lay-on-hands, amount: ask } }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Weapon Mastery, text: training }
+    - { row: Weapon Mastery, already: the masteries list }
     - { row: Fighting Style, already: the fightingStyles list }
     - { row: "Paladin's Smite", freeSpells: [divine-smite] }
     - { row: Channel Divinity, uses: { key: paladin-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
@@ -153,7 +153,7 @@ class:
   ranger:
     - { row: Favored Enemy, freeSpells: [hunters-mark], free: { max: { column: favored_enemies }, recoversOn: [Long Rest] } }
     - { row: Spellcasting, already: slot pools and lists }
-    - { row: Weapon Mastery, text: training }
+    - { row: Weapon Mastery, already: the masteries list }
     - { row: Deft Explorer, adds: [{ to: skills, choice: deft-explorer-2, choose: 1, minRank: proficient, rank: expert }] }
     - { row: Fighting Style, already: the fightingStyles list }
     - { row: Ranger Subclass, already: the subclass field }
@@ -174,7 +174,7 @@ class:
     - { row: Expertise, level: 6, adds: [{ to: skills, choice: expertise-6, choose: 2, minRank: proficient, rank: expert }] }
     - { row: Sneak Attack, text: die }
     - { row: "Thieves' Cant", text: training }
-    - { row: Weapon Mastery, text: training }
+    - { row: Weapon Mastery, already: the masteries list }
     - { row: Cunning Action, text: per-use }
     - { row: Rogue Subclass, already: the subclass field }
     - { row: Steady Aim, text: advantage }

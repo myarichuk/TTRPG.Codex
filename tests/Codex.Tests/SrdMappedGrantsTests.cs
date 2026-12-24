@@ -484,6 +484,57 @@ public class SrdMappedGrantsTests : IAsyncLifetime
         Assert.Equal((beams, "1d10"), (blast.Times, blast.Damage));
     }
 
+    [Theory]
+    [InlineData("barbarian", 1, 2)]
+    [InlineData("barbarian", 10, 4)]
+    [InlineData("fighter", 1, 3)]
+    [InlineData("fighter", 16, 6)]
+    [InlineData("rogue", 20, 2)]
+    [InlineData("wizard", 20, 0)]
+    public void WeaponMastery_IsForAsManyKindsAsTheClassGives(string cls, int level, int kinds) => Assert.Equal(kinds, Run(Sheet(cls, level)).ListLimits["masteries"]);
+
+    [Fact]
+    public void TwoClassesAddTheirMasteries_AndABarbariansAreMeleeWeapons()
+    {
+        var sheet = Sheet("barbarian", 1);
+        sheet["masteries"] = new List<object> { "longsword", "longbow", "backpack" };
+        var alone = Run(sheet).Violations.Where(v => v.FieldKey == "masteries").Select(v => v.Message).ToList();
+        Assert.Contains(alone, m => m.Contains("Longbow") && m.Contains("your class can't master"));
+        Assert.Contains(alone, m => m.Contains("Backpack") && m.Contains("no mastery property"));
+        Assert.DoesNotContain(alone, m => m.Contains("Longsword"));
+
+        sheet["multiclass"] = new List<object> { "fighter:1" };
+        sheet["level"] = 2L;
+        var both = Run(sheet);
+        Assert.Equal(5, both.ListLimits["masteries"]);
+        Assert.DoesNotContain(both.Violations, v => v.FieldKey == "masteries" && v.Message.Contains("Longbow"));
+    }
+
+    [Fact]
+    public void AMasteredWeapon_ShowsItsPropertyWithTheCharactersNumber_AndAnotherWeaponDoesNot()
+    {
+        var sheet = Sheet("fighter", 5);
+        sheet[SheetRuleEngine.BasePrefix + "str"] = 18L;
+        sheet["inventory"] = new List<object> { "maul|equipped:1", "greatsword|equipped:1", "longsword|equipped:1", "battleaxe|equipped:1" };
+        sheet["masteries"] = new List<object> { "maul", "greatsword", "longsword" };
+
+        var actions = Run(sheet).Actions;
+        ActionTechnique? Of(string id) => actions.Single(a => a.Entry.Id == id).Technique;
+
+        Assert.Equal(("Topple", "save DC", 15, "weapon-mastery-topple"), (Of("maul")!.Word, Of("maul")!.NumberLabel, Of("maul")!.Number, Of("maul")!.Rule?.Id));
+        Assert.Equal(("Graze", 4), (Of("greatsword")!.Word, Of("greatsword")!.Number));
+        Assert.Equal(("Sap", null), (Of("longsword")!.Word, Of("longsword")!.Number));
+        Assert.Null(Of("battleaxe"));
+    }
+
+    [Fact]
+    public void EveryWeaponsMastery_HasTheEntryThatExplainsIt()
+    {
+        var words = _registry.GetEntries("srd5e", "equipment", Packs).Select(e => e.Properties.GetValueOrDefault("mastery")?.ToString()).OfType<string>().Distinct().ToList();
+        Assert.Equal(8, words.Count);
+        Assert.All(words, w => Assert.Contains(_registry.GetEntries("srd5e", "rule", Packs), r => r.Id == "weapon-mastery-" + w.ToLowerInvariant()));
+    }
+
     [Fact]
     public void AgonizingBlast_AddsCharismaToTheCantripItIsTakenFor_AndToNoOther()
     {

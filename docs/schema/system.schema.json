@@ -5109,6 +5109,10 @@
         "criticalEffects": {
           "$ref": "#/$defs/CriticalEffectRules",
           "description": "An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given."
+        },
+        "technique": {
+          "$ref": "#/$defs/EntryTechnique",
+          "description": "What the character may do with an entry they have learned to use fully (a mastered weapon's property), shown on its action. Null: nothing."
         }
       },
       "additionalProperties": false
@@ -5600,6 +5604,102 @@
             "boolean"
           ],
           "description": "The widening's source, as written there; left out: any widening of that feature."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EntryTechnique": {
+      "description": "A special use some entries have, for a character who picked the entry in a list (Technique): the word in the entry's Property names it (`mastery: Topple`), and a content entry of its own says what it does. The action shows the name and folds the text out; what it does to a target is for the players and the GM to apply.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: what the technique is called in front of its name (`Weapon Mastery`). Translated like any system text."
+        },
+        "list": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the key of the `lists` list that holds the entries the character may use it with."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property that names the technique."
+        },
+        "text": {
+          "$ref": "#/$defs/TechniqueText",
+          "description": "Required: where its text is, as `{ type: rule, idPrefix: weapon-mastery- }`."
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TechniqueNumber"
+          },
+          "description": "The numbers some techniques work with, worked out for the character. The first that fits is shown."
+        }
+      },
+      "additionalProperties": false
+    },
+    "TechniqueText": {
+      "description": "The content entry that says what a technique does (Text): its id is IdPrefix and the technique's word in lower case, with dashes for spaces.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry's entity type."
+        },
+        "idPrefix": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the id starts with. Default: nothing."
+        }
+      },
+      "additionalProperties": false
+    },
+    "TechniqueNumber": {
+      "description": "A number of one technique (Numbers), as `{ value: Topple, label: save DC, formula: 8 + abilityMod + proficiencyBonus }`.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the technique's word, ignoring case."
+        },
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: what the number is. Translated like any system text."
+        },
+        "formula": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: read with the same names as AttackBonus."
         }
       },
       "additionalProperties": false
