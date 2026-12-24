@@ -108,7 +108,6 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>הגיבוי האחרון: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>עדיין אין גיבוי: הראשון נכתב דקה אחרי שהשרת עולה.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>הגיבוי האחרון נכשל: {0}. ניסיון נוסף מתבצע כל שעה.</value></data>
-  <data name="Page.About.BackupsRestore" xml:space="preserve"><value>כדי להחזיר קמפיין, פתחו את ההגדרות של קמפיין כלשהו, סמנו "שחזור כקמפיין חדש" ומזגו את campaign.json שלו. תמונות וחשבונות נשמרים כקבצים להעתקה ידנית.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>גם מסד הנתונים מבצע גיבוי יומי משלו באותה תיקייה.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>הגיבויים של מסד הנתונים עצמו כבויים: הרישיון החינמי שלו לא מאפשר אותם. על הגיבוי היומי שלמעלה אפשר לסמוך.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>לא ניתן היה להגדיר את הגיבויים של מסד הנתונים עצמו (ראו את יומן השרת). הגיבוי היומי שלמעלה ממשיך לפעול.</value></data>
@@ -370,4 +369,35 @@
   <data name="Page.Reset.Save" xml:space="preserve"><value>שמירת הסיסמה</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>קישור האיפוס הזה אינו פועל: כבר השתמשו בו, הוא הוחלף בחדש יותר או שפג תוקפו. בקשו ממנהל השרת קישור אחר.</value></data>
   <data name="Page.Login.ForgotHere" xml:space="preserve"><value>שכחתם את הסיסמה? אם אתם מפעילים את השרת, השתמשו ב„איפוס סיסמה” במשגר שלו. אחרת בקשו מהמנהל קישור לאיפוס.</value></data>
+  <data name="Page.About.Restore" xml:space="preserve"><value>שחזור מגיבוי</value></data>
+  <data name="Page.About.Restore.Intro" xml:space="preserve"><value>מחזיר קמפיינים עם התמונות והיומנים שלהם, חשבונות ודמויות מהכספת. שום דבר בשרת הזה לא משתנה ולא נדרס: חוזר רק מה שחסר, וקמפיין שעדיין נמצא כאן יכול לחזור כעותק נפרד.</value></data>
+  <data name="Page.About.Restore.None" xml:space="preserve"><value>עדיין אין כאן גיבוי. כדי להשתמש בגיבוי ממחשב אחר, העתיקו את התיקייה שלו (עם שם כמו 2026-12-24_081500) אל:</value></data>
+  <data name="Page.About.Restore.Look" xml:space="preserve"><value>בדיקה חוזרת</value></data>
+  <data name="Page.About.Restore.Which" xml:space="preserve"><value>גיבוי מתאריך</value></data>
+  <data name="Page.About.Restore.Partial" xml:space="preserve"><value>{0} (חלקי)</value></data>
+  <data name="Page.About.Restore.Open" xml:space="preserve"><value>מה אפשר להחזיר ממנו</value></data>
+  <data name="Page.About.Restore.Nothing" xml:space="preserve"><value>כל מה שבגיבוי הזה עדיין נמצא בשרת.</value></data>
+  <data name="Page.About.Restore.Campaigns" xml:space="preserve"><value>קמפיינים</value></data>
+  <data name="Page.About.Restore.AsItWas" xml:space="preserve"><value>לא נמצא בשרת הזה: יחזור כפי שהיה.</value></data>
+  <data name="Page.About.Restore.AsCopy" xml:space="preserve"><value>עדיין כאן: יחזור כעותק נפרד, והקמפיין הקיים יישאר כמו שהוא.</value></data>
+  <data name="Page.About.Restore.NoSystem" xml:space="preserve"><value>מערכת המשחק שלו ({0}) לא מותקנת כאן, ולכן הוא לקריאה בלבד עד שתותקן.</value></data>
+  <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>חשבונות שחסרים כאן</value></data>
+  <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>הכניסה היא עם הסיסמה שהייתה לחשבון כשהגיבוי נכתב.</value></data>
+  <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>דמויות מהכספת שחסרות כאן</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>לחשבון כאן יש אותו שם כמו לחשבון בגיבוי: {0}. הם נחשבים לאותו אדם, ולכן מה שהיה שלו בגיבוי, כולל יומנים פרטיים, יהיה שלו כאן.</value></data>
+  <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>מה לא חוזר:</value></data>
+  <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>כל מה שנוצר או השתנה אחרי {0}.</value></data>
+  <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>מפתחות AI: כל אחד מזין שוב את שלו בהגדרות הבינה המלאכותית.</value></data>
+  <data name="Page.About.Restore.NotBack.Systems" xml:space="preserve"><value>מערכות משחק וחבילות תוכן שהוספתם: יש להתקין אותן שוב.</value></data>
+  <data name="Page.About.Restore.NotBack.Invites" xml:space="preserve"><value>קישורי הזמנה: כל קמפיין משוחזר מקבל קישור חדש.</value></data>
+  <data name="Page.About.Restore.NotBack.Rest" xml:space="preserve"><value>יומן הניהול, הרישום של עלות עזרת ה-AI בספר, ועותקים של קובצי רשת שהספר משתמש בהם (יורדים שוב כשצריך).</value></data>
+  <data name="Page.About.Restore.Run" xml:space="preserve"><value>{0, plural, =0{שחזור} one{שחזור פריט אחד} two{שחזור שני פריטים} other{שחזור # פריטים}}</value></data>
+  <data name="Page.About.Restore.Working" xml:space="preserve"><value>השחזור בעיצומו. גיבוי גדול יכול לקחת כמה דקות; הוא ממשיך גם אם עוזבים את הדף.</value></data>
+  <data name="Page.About.Restore.Done" xml:space="preserve"><value>שוחזרו: {0, plural, one{קמפיין אחד} two{שני קמפיינים} other{# קמפיינים}}, {1, plural, one{תמונה אחת} two{שתי תמונות} other{# תמונות}}, {2, plural, one{חשבון אחד} two{שני חשבונות} other{# חשבונות}}, {3, plural, one{דמות אחת מהכספת} two{שתי דמויות מהכספת} other{# דמויות מהכספת}}.</value></data>
+  <data name="Page.About.Restore.Failed" xml:space="preserve"><value>חלק מהדברים לא שוחזרו.</value></data>
+  <data name="Page.About.Restore.Unreadable" xml:space="preserve"><value>את אלה לא ניתן לשחזר:</value></data>
+  <data name="Page.About.Restore.Gone" xml:space="preserve"><value>הגיבוי הזה כבר לא קיים, או ששחזור אחר פועל כרגע. נסו שוב בעוד רגע.</value></data>
+  <data name="Page.About.Restore.Error" xml:space="preserve"><value>השחזור נעצר: {0}</value></data>
+  <data name="Page.About.Restore.CopyName" xml:space="preserve"><value>{0} (גיבוי מ-{1})</value></data>
+  <data name="Page.Login.Restored" xml:space="preserve"><value>הכול חזר מהגיבוי. היכנסו עם השם והסיסמה שהיו לכם אז.</value></data>
 </root>

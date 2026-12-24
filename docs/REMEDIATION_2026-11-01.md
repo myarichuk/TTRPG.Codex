@@ -115,7 +115,8 @@ repo), only the parser's overflow cases; 0.8 moved the visibility rules into `Ta
 - **F14 (P2, R13 remainder).** The server-wide AI key is still spendable by every account on a LAN server, with no budget
   and no attribution, and the AI settings page does not say so. **Landed in part 8** (`ServerAiUsage`).
 - **F15 (P3, backups).** A backup's images and accounts have no restore path in the app (copied back by hand); campaigns
-  restore through "restore it as a new campaign". A ServerAdmin restore page would close it.
+  restore through "restore it as a new campaign". A ServerAdmin restore page would close it. **Landed 2026-12-24**
+  (SERVER_ACCESS_AND_VAULT.md, 18).
 - **F16 (P3, invites).** Invite codes made before D14 (8 hex characters) keep working until the DM makes a new link. The
   per-user and per-address limits make guessing one impractical, but a one-off upgrade (or a note on Settings) would end it. **Landed in part 9** (the one-off upgrade).
 - **F17 (P3, maintainability).** `ReconnectModal.razor.js` is the template's copy of the reconnect logic and is never

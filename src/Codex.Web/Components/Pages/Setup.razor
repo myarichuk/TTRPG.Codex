@@ -12,6 +12,9 @@
 @inject IServerSettingsStore Settings
 @inject NavigationManager NavManager
 @inject IConfiguration Configuration
+@inject BackupRestore Restore
+@inject Codex.Web.Services.BackupStatus Backups
+@inject ILogger<Setup> Log
 
 @* The first-time setup (docs/SERVER_ACCESS_AND_VAULT.md 2), step 1: the admin's account. Only while nobody has an account, and only on
    the server's own computer. The account is made with the safe settings (sign-up needs approval, only Game Masters create campaigns,
@@ -59,6 +62,37 @@
 
             <CodexButton Type="submit" Variant="CodexButtonVariant.Plaque" Class="w-100" data-testid="setup-create">@L["Admin.Setup.CreateAdmin"]</CodexButton>
         </EditForm>
+
+        @* A new computer, or a data folder that was lost: everything comes back, the accounts too, so no admin is made first. *@
+        <details class="mt-4" open="@(backups.Count > 0 || RestoreError != null)" data-testid="setup-restore">
+            <summary>@L["Admin.Setup.Restore"]</summary>
+            @if (RestoreError != null)
+            {
+                <div class="status status-error mt-3" role="alert" data-testid="setup-restore-error">
+                    <LucideIcon IconName="alert-triangle" Size="18" /><span>@RestoreError</span>
+                </div>
+            }
+            @if (backups.Count == 0)
+            {
+                <p class="mt-3 mb-0">@L["Admin.Setup.Restore.None"] <code dir="ltr">@Backups.Folder</code></p>
+            }
+            else
+            {
+                <p class="mt-3">@L["Admin.Setup.Restore.Intro"]</p>
+                <form method="post" @formname="RestoreForm" @onsubmit="RestoreAsync">
+                    <AntiforgeryToken />
+                    <label for="backup" class="field-label">@L["Page.About.Restore.Which"]</label>
+                    <select id="backup" name="BackupName" class="field-select mb-3" data-testid="setup-restore-backup">
+                        @foreach (var backup in backups)
+                        {
+                            var at = backup.At.ToLocalTime().ToString("d MMM yyyy HH:mm");
+                            <option value="@backup.Name">@(backup.Whole ? at : L["Page.About.Restore.Partial", at])</option>
+                        }
+                    </select>
+                    <CodexButton Type="submit" Class="w-100" Icon="rotate-ccw" data-testid="setup-restore-run">@L["Admin.Setup.Restore.Run"]</CodexButton>
+                </form>
+            }
+        </details>
     }
 </div>
 
@@ -71,6 +105,12 @@
 
     [SupplyParameterFromForm]
     public SetupModel? Model { get; set; }
+
+    [SupplyParameterFromForm(FormName = "RestoreForm")]
+    public string? BackupName { get; set; }
+
+    private IReadOnlyList<BackupEntry> backups = [];
+    private string? RestoreError { get; set; }
 
     private bool Allowed { get; set; }
     private string? ErrorMessage { get; set; }
@@ -85,6 +125,53 @@
         {
             NavManager.NavigateTo("/login");
         }
+
+        if (Allowed) backups = JsonBackups.List(Backups.Folder);
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (!await ServerAccess.MaySetUpAsync(UserRepository, Exposed, HttpContext))
+        {
+            Allowed = false;
+            return;
+        }
+
+        try
+        {
+            var plan = await Restore.PlanAsync(Backups.Folder, BackupName ?? string.Empty);
+            if (plan is not { HasAdmin: true })
+            {
+                RestoreError = L[plan == null ? "Page.About.Restore.Gone" : "Admin.Setup.Restore.NoAdmin"];
+                return;
+            }
+
+            if (await Restore.RestoreAsync(Backups.Folder, plan.Backup.Name, plan.Missing(), null, name => name) is not { } result)
+            {
+                RestoreError = L["Page.About.Restore.Gone"];
+                return;
+            }
+
+            await Settings.LogAsync(new AdminLogDocument
+            {
+                ByName = L["Admin.Setup.Title"], Action = AdminAction.Restored, TargetName = plan.Backup.Name,
+                Detail = string.Join("; ", plan.Unreadable.Concat(result.Failures).Prepend($"campaigns: {result.Campaigns}, accounts: {result.Accounts}, vault characters: {result.VaultCharacters}"))
+            });
+            foreach (var problem in plan.Unreadable.Concat(result.Failures)) Log.LogError("Not restored from {Backup}: {Problem}", plan.Backup.Name, problem);
+            if (plan.Unreadable.Count + result.Failures.Count > 0)
+            {
+                RestoreError = L["Admin.Setup.Restore.Partly", string.Join("; ", plan.Unreadable.Concat(result.Failures))];
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Raven.Client.Exceptions.RavenException)
+        {
+            Log.LogError(ex, "Restoring from the backup {Backup} failed", BackupName);
+            RestoreError = L["Page.About.Restore.Error", ex.Message];
+            return;
+        }
+
+        NavManager.NavigateTo("/login?restored=1");
     }
 
     private async Task CreateAsync()

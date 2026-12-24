@@ -65,9 +65,14 @@ The log then has a link that sets a new password, once, within 24 hours. Setting
 journals beside it, and the accounts with their AI settings but no API keys. It also
 holds the vaults, book art and themes, world-builder chats and server settings, and `backup.json` lists what is not
 covered (AI keys, for one). It keeps the newest 7
-(`Codex:Backups:Keep`; `Codex:Backups:Enabled` turns it off). To bring a campaign back, tick "restore it as a new
-campaign" in any campaign's Settings and merge its `campaign.json`; images and accounts are files to copy back by
-hand for now. `users.json` holds the accounts' password hashes, so keep the folder as private as the data folder.
+(`Codex:Backups:Keep`; `Codex:Backups:Enabled` turns it off), never drops the last one that holds campaigns while the
+newer ones hold none, and writes nothing while the server is empty.
+
+To restore, the server admin opens About, **Restore from a backup**, and picks what comes back: campaigns with their
+images and journals, accounts, vault characters. Nothing on the server is overwritten: only what is missing comes back,
+and a campaign that is still there comes back as a separate copy. On a new computer, copy the backup's folder into
+`<data>/Backups/` and choose "Or restore from a backup" on the first setup page, which brings back everything. AI keys,
+installed game systems and invite links do not come back; the page lists the rest. `users.json` holds the accounts' password hashes, so keep the folder as private as the data folder.
 The About page shows the server admin when the last backup ran. The database's own backup is
 also requested, but RavenDB's free licence refuses it, and About says so.
 

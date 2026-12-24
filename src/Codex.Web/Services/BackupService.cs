@@ -71,6 +71,8 @@ public sealed class BackupService(JsonBackups backups, BackupStatus status, ILog
 
         try
         {
+            // An empty server is one about to be set up, perhaps from a backup: an empty backup would only take a place among those kept.
+            if (await backups.NothingToKeepAsync()) return false;
             var result = await backups.WriteAsync(status.Folder, utcNow, ct);
             JsonBackups.Prune(status.Folder, status.Keep);
             foreach (var skip in result.Skipped)

@@ -194,13 +194,12 @@
         }
         else
         {
-            <p>@L["Page.About.BackupsWhere", Backups.Keep] <code>@Backups.Folder</code></p>
+            <p>@L["Page.About.BackupsWhere", Backups.Keep] <code dir="ltr">@Backups.Folder</code></p>
             <p class="@(Backups.LastError != null ? "text-danger" : "small-muted")">
                 @(Backups.LastError != null ? L["Page.About.BackupsFailed", Backups.LastError]
                   : Backups.LastWrittenAt is { } last ? L["Page.About.BackupsLast", last.ToString("yyyy-MM-dd HH:mm") + " UTC"]
                   : L["Page.About.BackupsNone"])
             </p>
-            <p class="small-muted mb-0">@L["Page.About.BackupsRestore"]</p>
         }
         <p class="small-muted mb-0 mt-2">@(Backups.Database switch
         {
@@ -209,6 +208,7 @@
             DatabaseBackups.Failed => L["Page.About.DatabaseBackupsFailed"],
             _ => L["Page.About.DatabaseBackupsUnknown"]
         })</p>
+        <Codex.Web.Components.Admin.RestorePanel />
     </section>
     </AuthorizeView>
 

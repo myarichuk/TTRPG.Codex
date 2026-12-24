@@ -76,6 +76,20 @@ public class CampaignExportService(
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
+    // Reading only: a value declared as object comes back as a plain value wherever it is (a clock, a roll's inputs, a carried item), never as a JsonElement.
+    internal static readonly JsonSerializerOptions ReadOptions = new() { Converters = { new PlainValues() } };
+
+    private sealed class PlainValues : System.Text.Json.Serialization.JsonConverter<object>
+    {
+        public override object Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            return ToClr(document.RootElement);
+        }
+
+        public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options) => throw new NotSupportedException();
+    }
+
     public async Task<CampaignBundle?> ExportAsync(CampaignAccess access)
     {
         if (!access.IsDm)
@@ -154,7 +168,7 @@ public class CampaignExportService(
         bundle.Actors.Count + bundle.Sessions.Count + bundle.Encounters.Count + bundle.Facts.Count + bundle.Notes.Count + bundle.Regions.Count
         + bundle.Homebrew.Count + bundle.Maps.Count + bundle.Wiki.Count + bundle.PreparedEncounters.Count > MaxDocuments;
 
-    private static IEnumerable<string> IdsIn(CampaignBundle bundle) =>
+    internal static IEnumerable<string> IdsIn(CampaignBundle bundle) =>
         new[] { bundle.Campaign!.Id }
             .Concat(bundle.Actors.Select(d => d.Id))
             .Concat(bundle.Sessions.Select(d => d.Id))
@@ -172,16 +186,25 @@ public class CampaignExportService(
     /// <summary>Replaces each id wherever it appears whole in <paramref name="json"/>: as a value, inside another id
     /// (<c>CampaignTemplates/{campaignId}</c>), in a target (<c>session:{id}</c>) or a mention (<c>[[actor:{id}|Name]]</c>).
     /// "Whole" means not inside a longer run of id characters, so <c>Notes/1-A</c> does not touch <c>Notes/11-A</c>.</summary>
-    internal static string WithNewIds(string json, IEnumerable<string> ids)
+    internal static string WithNewIds(string json, IEnumerable<string> ids) =>
+        WithIds(json, ids.ToDictionary(id => id, _ => Guid.NewGuid().ToString(), StringComparer.Ordinal));
+
+    /// <summary><see cref="WithNewIds"/> with the new ids chosen by the caller, for a campaign kept in several files.</summary>
+    internal static string WithIds(string json, IReadOnlyDictionary<string, string> map)
     {
-        var map = ids.ToDictionary(id => id, _ => Guid.NewGuid().ToString(), StringComparer.Ordinal);
-        if (map.Count == 0)
+        // The few ids the database made ("Notes/1-A") by name. The rest are single runs of id characters, so each such run is looked up once: naming
+        // thousands of them in one pattern took nine seconds on a long campaign.
+        var numbered = map.Keys.Where(id => !IsRun(id)).OrderByDescending(k => k.Length).Select(System.Text.RegularExpressions.Regex.Escape).ToList();
+        if (numbered.Count > 0)
         {
-            return json;
+            json = System.Text.RegularExpressions.Regex.Replace(json, "(?<![A-Za-z0-9_-])(?:" + string.Join("|", numbered) + ")(?![A-Za-z0-9_-])", m => map[m.Value]);
         }
 
-        var pattern = @"(?<![A-Za-z0-9_-])(?:" + string.Join("|", map.Keys.OrderByDescending(k => k.Length).Select(System.Text.RegularExpressions.Regex.Escape)) + @")(?![A-Za-z0-9_-])";
-        return System.Text.RegularExpressions.Regex.Replace(json, pattern, m => map[m.Value]);
+        if (numbered.Count == map.Count) return json;
+        var shortest = map.Keys.Where(IsRun).Min(id => id.Length);
+        return System.Text.RegularExpressions.Regex.Replace(json, "(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{" + shortest + ",}", m => map.GetValueOrDefault(m.Value, m.Value));
+
+        static bool IsRun(string id) => id.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
     }
 
     /// <summary>
@@ -359,7 +382,7 @@ public class CampaignExportService(
     {
         try
         {
-            var bundle = JsonSerializer.Deserialize<CampaignBundle>(json, JsonOptions);
+            var bundle = JsonSerializer.Deserialize<CampaignBundle>(json, ReadOptions);
             if (bundle == null)
             {
                 return null;

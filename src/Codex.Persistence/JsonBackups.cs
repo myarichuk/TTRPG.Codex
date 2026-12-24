@@ -26,7 +26,7 @@ public sealed record BackupFailure(string CampaignId, string CampaignName, Excep
 /// server-settings.json                     the admin's settings; they hold no secret
 /// vaults/&lt;user&gt;/vault.json                 a player's vault characters, for the Vault page's import (vault-2.json, ... past its limit)
 /// vaults/&lt;user&gt;/images/&lt;document&gt;/&lt;name&gt;.&lt;ext&gt;
-/// campaigns/&lt;id&gt;/campaign.json            restore with Settings → "restore it as a new campaign"
+/// campaigns/&lt;id&gt;/campaign.json            the campaign as its export has it
 /// campaigns/&lt;id&gt;/journals.json
 /// campaigns/&lt;id&gt;/book-drafts.json         the GM's edited book (drafts and chapters), which an export leaves out
 /// campaigns/&lt;id&gt;/book-art.json            which slot of the book each of its pictures is for; the pictures are under images/
@@ -35,7 +35,7 @@ public sealed record BackupFailure(string CampaignId, string CampaignName, Excep
 /// campaigns/&lt;id&gt;/character-requests.json  characters waiting for a GM to let them in
 /// campaigns/&lt;id&gt;/images/&lt;document&gt;/&lt;name&gt;.&lt;ext&gt;
 /// </code>
-/// A backup is written under a ".partial" name and renamed when complete, so a folder with the final name is whole. One campaign
+/// <see cref="BackupRestore"/> brings it back, from the About page or a new server's setup. A backup is written under a ".partial" name and renamed when complete, so a folder with the final name is whole. One campaign
 /// that fails does not stop the others: what could be written is then kept under an ".incomplete" name, with the failures in its
 /// backup.json. It counts neither as the last backup nor among those kept, so it never pushes out a whole one.
 /// </summary>
@@ -61,14 +61,15 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         "AI keys (each account enters its own again) and the key ring they are encrypted with",
         "copies of the web files a book or theme stylesheet names (fetched again from their addresses)",
         "what the book's AI help has cost, and the admin log",
+        "game systems and content packs added to this server (install them again; a campaign is read-only until its system is there)",
+        "invite links (each restored campaign gets a new one)",
         "campaigns named under Skipped or Failed"
     ];
 
     private static readonly string[] Notes =
     [
-        "campaign.json: in any campaign's Settings, tick \"restore it as a new campaign\" and merge it. Its maps come back without their pictures.",
-        "vault.json: import it on the Vault page, signed in as its owner.",
-        "Nothing restores the other files or the pictures: they are here to copy from by hand."
+        "To restore: put this folder in the server's Backups folder and open About, or the setup page of a server with no accounts yet.",
+        "One campaign.json can also be merged in any campaign's Settings (without pictures), and a vault.json on its owner's Vault page."
     ];
 
     public async Task<BackupResult> WriteAsync(string root, DateTime utcNow, CancellationToken ct = default)
@@ -244,7 +245,10 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
     /// newest backup, complete or not; returns what it deleted. Only folders this class names are touched.</summary>
     public static IReadOnlyList<string> Prune(string root, int keep)
     {
-        var doomed = Complete(root).Skip(Math.Max(1, keep)).Select(b => b.Path).ToList();
+        var complete = Complete(root).ToList();
+        var doomed = complete.Skip(Math.Max(1, keep)).Select(b => b.Path).ToList();
+        // A server that lost its data goes on writing backups with no campaign in them: they must not push out the last one that has any.
+        if (complete.Take(Math.Max(1, keep)).All(b => !HasCampaigns(b.Path)) && doomed.Find(HasCampaigns) is { } last) doomed.Remove(last);
         if (Directory.Exists(root))
         {
             doomed.AddRange(Directory.GetDirectories(root, "*" + Partial).Where(p => ParseName(Path.GetFileName(p)[..^Partial.Length]) != null));
@@ -261,6 +265,32 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
         }
 
         return doomed;
+    }
+
+    private static bool HasCampaigns(string path) => Directory.Exists(Path.Combine(path, "campaigns"));
+
+    /// <summary>The backups that can be restored from, newest first. An incomplete one holds what could be written.</summary>
+    public static IReadOnlyList<BackupEntry> List(string root) =>
+        Directory.Exists(root)
+            ? Directory.GetDirectories(root).Select(p => Find(root, Path.GetFileName(p))?.Backup).OfType<BackupEntry>().OrderByDescending(b => b.At).ToList()
+            : [];
+
+    /// <summary>A backup by its folder's name; null for anything but a folder this class names, so never a path elsewhere.</summary>
+    internal static (BackupEntry Backup, string Folder)? Find(string root, string name)
+    {
+        var whole = !name.EndsWith(Incomplete, StringComparison.Ordinal);
+        var folder = Path.Combine(root, name);
+        return ParseName(whole ? name : name[..^Incomplete.Length]) is { } at && File.Exists(Path.Combine(folder, "backup.json"))
+            ? (new BackupEntry(name, at, whole), folder)
+            : null;
+    }
+
+    /// <summary>Whether the database holds nothing a backup would keep: no account and no campaign.</summary>
+    public async Task<bool> NothingToKeepAsync()
+    {
+        using var session = db.Store.OpenAsyncSession();
+        return !await session.Query<UserDocument>().Customize(x => x.WaitForNonStaleResults()).AnyAsync()
+            && !await session.Query<CampaignDocument>().Customize(x => x.WaitForNonStaleResults()).AnyAsync();
     }
 
     private static IEnumerable<(string Path, DateTime At)> Complete(string root) =>
@@ -331,15 +361,19 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
     private static Task WriteJsonAsync<T>(string path, T value, CancellationToken ct) =>
         File.WriteAllTextAsync(path, JsonSerializer.Serialize(value, JsonOptions), ct);
 
-    private static string Safe(string value) => string.Concat(value.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_'));
+    internal static string Safe(string value) => string.Concat(value.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_'));
 
-    private static string Extension(string contentType) => contentType.ToLowerInvariant() switch
+    private static readonly Dictionary<string, string> Extensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        "image/png" => ".png",
-        "image/jpeg" => ".jpg",
-        "image/webp" => ".webp",
-        "image/gif" => ".gif",
-        "image/avif" => ".avif",
-        _ => ".bin"
+        ["image/png"] = ".png",
+        ["image/jpeg"] = ".jpg",
+        ["image/webp"] = ".webp",
+        ["image/gif"] = ".gif",
+        ["image/avif"] = ".avif"
     };
+
+    private static string Extension(string contentType) => Extensions.GetValueOrDefault(contentType, ".bin");
+
+    internal static string ContentType(string extension) =>
+        Extensions.FirstOrDefault(e => string.Equals(e.Value, extension, StringComparison.OrdinalIgnoreCase)).Key ?? "application/octet-stream";
 }

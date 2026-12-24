@@ -146,4 +146,11 @@
   <data name="Admin.Accounts.Reset.Copied" xml:space="preserve"><value>הועתק</value></data>
   <data name="Admin.Log.PasswordResetLink" xml:space="preserve"><value>{0} יצר/ה קישור לאיפוס הסיסמה של {1}</value></data>
   <data name="Admin.Log.PasswordReset" xml:space="preserve"><value>{0} קבע/ה סיסמה חדשה דרך קישור לאיפוס</value></data>
+  <data name="Admin.Setup.Restore" xml:space="preserve"><value>או שחזור מגיבוי</value></data>
+  <data name="Admin.Setup.Restore.None" xml:space="preserve"><value>העתיקו את תיקיית הגיבוי (עם שם כמו 2026-12-24_081500) לתיקייה הזאת, ואז טענו מחדש את הדף:</value></data>
+  <data name="Admin.Setup.Restore.Intro" xml:space="preserve"><value>מחזיר את כל הקמפיינים עם התמונות והיומנים שלהם, את כל החשבונות והכספות ואת הגדרות השרת. אחר כך נכנסים כמו קודם. מפתחות AI ומערכות משחק שהוספתם לא חוזרים: יש להזין ולהתקין אותם שוב.</value></data>
+  <data name="Admin.Setup.Restore.Run" xml:space="preserve"><value>שחזור הכול</value></data>
+  <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>בגיבוי הזה אין מנהל שרת שיוכל להיכנס אחר כך. צרו את חשבון המנהל למעלה, ואז שחזרו מדף ״אודות ורישיונות״.</value></data>
+  <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>חלק מהגיבוי לא שוחזר: {0}. כל השאר חזר: היכנסו כמו קודם, ונסו שוב מדף ״אודות ורישיונות״.</value></data>
+  <data name="Admin.Log.Restored" xml:space="preserve"><value>שחזור מהגיבוי {1} על ידי {0}</value></data>
 </root>
