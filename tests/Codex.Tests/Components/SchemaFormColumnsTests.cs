@@ -8,7 +8,7 @@ using Codex.Web.Components.Shared;
 
 namespace Codex.Tests.Components;
 
-/// <summary>A collection whose rows are not a name and a description asks for the fields its system declares. Every Pathfinder creature row used to get a name and a description, so a weakness
+/// <summary>A collection whose rows are not a name and a description asks for the fields its system declares. Every Four Degrees creature row used to get a name and a description, so a weakness
 /// typed by a GM went to keys that the stat block never reads.</summary>
 public class SchemaFormColumnsTests : ComponentTestBase
 {
