@@ -105,7 +105,8 @@ public sealed class HazardLedger(CampaignRuntime runtime)
         var now = Begin(site);
         if (!SameState(now, point.After)) return "CannotUndo";
         if (point.Damage.Any(d => !ReferenceEquals(runtime.UndoToken(d.ActorId), d.Token))) return "DamageChanged";
-        foreach (var (actorId, _) in point.Damage) runtime.Undo(actorId);
+        // The last hurt first: each may have moved the initiative order as the one before left it.
+        foreach (var (actorId, _) in point.Damage.Reverse()) runtime.Undo(actorId);
         _undo.Remove(key);
         Store(site, point.After, point.Before);
         return null;

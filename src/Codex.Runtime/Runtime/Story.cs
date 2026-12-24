@@ -11,8 +11,9 @@ public sealed record StoryNow(string Id, string? Name, bool PastTurn, IReadOnlyL
 /// <summary>The last improvised move that was closed. <see cref="CanUndo"/>: nothing it changed has been changed since, so all of it can be taken back at once.</summary>
 public sealed record StoryTold(string Id, string? Name, bool CanUndo);
 
-/// <summary>Changes to several creatures that go back together or not at all: each creature with the token of its own undo (<see cref="CampaignRuntime.UndoToken"/>).</summary>
-internal sealed class SharedUndo(CampaignRuntime runtime, IReadOnlyList<(string ActorId, object Token)> changes)
+/// <summary>Changes to several creatures that go back together or not at all: each creature with the token of its own undo (<see cref="CampaignRuntime.UndoToken"/>).
+/// <paramref name="restoreOrder"/> puts the initiative order back for all of them; without it each creature's undo puts back its own move in it.</summary>
+internal sealed class SharedUndo(CampaignRuntime runtime, IReadOnlyList<(string ActorId, object Token)> changes, Action? restoreOrder = null)
 {
     public static SharedUndo None(CampaignRuntime runtime) => new(runtime, Array.Empty<(string, object)>());
 
@@ -21,7 +22,8 @@ internal sealed class SharedUndo(CampaignRuntime runtime, IReadOnlyList<(string 
     /// <summary>Takes all of it back, the last first. The creatures it was taken back on.</summary>
     public IReadOnlyList<string> Undo()
     {
-        foreach (var (actorId, _) in changes.Reverse()) runtime.Undo(actorId);
+        restoreOrder?.Invoke();
+        foreach (var (actorId, _) in changes.Reverse()) runtime.Undo(actorId, withOrder: restoreOrder == null);
         return changes.Select(c => c.ActorId).ToList();
     }
 }
@@ -73,10 +75,10 @@ internal sealed class StoryDesk(CampaignRuntime runtime)
     {
         if (_open is not { } done) return null;
         _open = null;
-        var changes = runtime.CloseStory();
+        var undo = runtime.CloseStory();
         if (_lines.Count == 0) return null;
         _last = new StoryTold(done.Id, done.Name, false);
-        _undo = new SharedUndo(runtime, changes);
+        _undo = undo;
         var closing = SessionEvent.From("Story", new[] { done.Name == null ? EventMessage.Of("Story.Unnamed") : EventMessage.Of("Story.Named", done.Name) });
         closing.StoryId = done.Id;
         return closing;
