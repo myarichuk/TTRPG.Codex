@@ -272,8 +272,10 @@ public sealed partial class SheetRuleEngine
                 var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id), kindModel) : RollSiteBonus.None;
                 // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
                 var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
+                // An item's own bonus (a +1 sword) goes to its attack rolls and its damage.
+                var magic = source.Inventory == null ? 0 : (int)(ToDouble(use.GetValueOrDefault("bonus")) ?? 0);
                 var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
-                var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number;
+                var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
                 // Extra dice the roller ticks (a precision die): offered beside the roll, never part of the dice above.
                 var diceOffers = heals || dice == null || source.DamageDice.Count == 0
@@ -347,7 +349,7 @@ public sealed partial class SheetRuleEngine
                 // The first attack variant that fits the entry replaces the source's attack bonus (a finesse attack takes the better attribute).
                 var attackFormula = source.AttackVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.AttackBonus;
                 result.Actions.Add(new SheetAction(source, entry, level,
-                    attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number : null,
+                    attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number + magic : null,
                     saveAttribute, saveAttribute == null ? null : Number(source.SaveDc, names),
                     dice == null ? null : WithBonus(dice, bonus),
                     use.GetValueOrDefault("damageType")?.ToString(),

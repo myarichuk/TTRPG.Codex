@@ -125,4 +125,19 @@ public class CampaignConditionsServiceTests
         Assert.Null(await service.MergedAsync(campaign.Id, "gone"));
         Assert.Equal(0, Loads(repo));
     }
+
+    [Fact]
+    public async Task WhoseSheetNamesAnEntry_IsKnownBeforeItIsDeleted_Async()
+    {
+        ActorDocument Actor(string name, object value, bool retired = false) => new() { Id = name, CampaignId = "c1", Name = name, Retired = retired, Sheet = new Dictionary<string, object> { ["x"] = value } };
+        var actors = Substitute.For<IActorRepository>();
+        actors.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(new[]
+        {
+            Actor("Species", "cinder"), Actor("Carrier", new List<object> { "rope", "cinder|equipped:1" }), Actor("Other", "cinder-block"), Actor("Gone", "cinder", retired: true)
+        });
+        var service = new CampaignConditionsService(Substitute.For<ISystemCatalog>(), Substitute.For<IHomebrewRepository>(), NullLogger<CampaignConditionsService>.Instance, actors,
+            (campaignId, userId) => Task.FromResult<CampaignAccess?>(new CampaignAccess(campaignId, userId!, CampaignRole.DM)));
+
+        Assert.Equal(new[] { "Carrier", "Species" }, await service.UsedByAsync(new CampaignDocument { Id = "c1", OwnerId = "gm" }, "cinder"));
+    }
 }

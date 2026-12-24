@@ -294,4 +294,35 @@
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
   <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>הרשומה נמחקה, אך עדיין מופיעה ברשימות: {0}. יש להסיר אותה משם ידנית.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>הרשומה תיעלם מהספרייה ותוסר מהמקומות ומהמפגשים המוכנים שמפרטים אותה: {0}.</value></data>
+  <data name="Wizard.Step.Rolls" xml:space="preserve"><value>מה מטילים</value></data>
+  <data name="Wizard.Intro.Rolls" xml:space="preserve"><value>מה גיליון הדמות והשולחן מטילים כשמשתמשים בזה. התיאור לבדו לא מטיל דבר.</value></data>
+  <data name="Wizard.Sum.Rolls" xml:space="preserve"><value>מוטל מהגיליון</value></data>
+  <data name="Wizard.Sum.NoRolls" xml:space="preserve"><value>עדיין לא מוטל דבר</value></data>
+  <data name="Wizard.Rolls.Kind" xml:space="preserve"><value>בשימוש</value></data>
+  <data name="Wizard.Rolls.Kind.none" xml:space="preserve"><value>לא מוטל דבר</value></data>
+  <data name="Wizard.Rolls.Kind.melee" xml:space="preserve"><value>התקפה בטווח קרוב</value></data>
+  <data name="Wizard.Rolls.Kind.ranged" xml:space="preserve"><value>התקפה בטווח רחוק</value></data>
+  <data name="Wizard.Rolls.Kind.save" xml:space="preserve"><value>המטרה מטילה זריקת הצלה</value></data>
+  <data name="Wizard.Rolls.Kind.dice" xml:space="preserve"><value>קוביות בלבד, כמו ריפוי</value></data>
+  <data name="Wizard.Rolls.Dice" xml:space="preserve"><value>קוביות נזק או ריפוי</value></data>
+  <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>למשל 1d8, או 2d6+1d4 עם קוביות נוספות. את המתאם של הדמות הגיליון מוסיף בעצמו.</value></data>
+  <data name="Wizard.Rolls.DiceError" xml:space="preserve"><value>אי אפשר להטיל את זה. כתבו קוביות כמו 1d8 או 2d6+3.</value></data>
+  <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>סוג נזק</value></data>
+  <data name="Wizard.Rolls.NoType" xml:space="preserve"><value>לא צוין</value></data>
+  <data name="Wizard.Rolls.Bonus" xml:space="preserve"><value>תוסף קסם</value></data>
+  <data name="Wizard.Rolls.BonusHint" xml:space="preserve"><value>מתווסף להטלות ההתקפה ולנזק: 1 לחרב ⁦+1⁩.</value></data>
+  <data name="Wizard.Rolls.TwoHanded" xml:space="preserve"><value>קוביות בשתי ידיים</value></data>
+  <data name="Wizard.Rolls.Training" xml:space="preserve"><value>סוג הנשק</value></data>
+  <data name="Wizard.Rolls.TrainingNone" xml:space="preserve"><value>ללא סוג</value></data>
+  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>דמות שמיומנת בסוג הזה מוסיפה את תוסף השליטה.</value></data>
+  <data name="Wizard.Rolls.Save" xml:space="preserve"><value>זריקת הצלה</value></data>
+  <data name="Wizard.Rolls.Abilities" xml:space="preserve"><value>התכונה להתקפה</value></data>
+  <data name="Wizard.Rolls.AbilitiesHint" xml:space="preserve"><value>אם יש כמה, נבחרת הטובה ביותר של הדמות.</value></data>
+  <data name="Wizard.Rolls.PerSlot" xml:space="preserve"><value>תוספת לכל דרגת תא גבוהה יותר</value></data>
+  <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>קוביות ברמות דמות גבוהות</value></data>
+  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>ללחשון שגדל: הרמה, נקודתיים והקוביות, מופרדים בפסיקים.</value></data>
+  <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>כתבו כך: 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>הקוביות מרפאות במקום לפגוע</value></data>
+  <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>להוסיף את מתאם התכונה של מטיל הלחש</value></data>
+  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>הערך ייעלם מהספרייה, והציור שלו איתו. הגיליונות האלה משתמשים בו, והוא יחסר להם עד שתשנו אותם: {0}.</value></data>
 </root>

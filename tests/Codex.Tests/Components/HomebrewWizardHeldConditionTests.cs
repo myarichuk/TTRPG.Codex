@@ -96,6 +96,20 @@ public class HomebrewWizardHeldConditionTests : ComponentTestBase
         _homebrew.DidNotReceive().TryDeleteAsync(Arg.Any<string>(), Arg.Any<CampaignAccess>());
     }
 
+    /// <summary>The browser's Back used to drop a half-written entry without a word: only the editor's own Cancel asked.</summary>
+    [Fact]
+    public void LeavingThePage_WithAnUnsavedChange_AsksFirst()
+    {
+        var cut = Open();
+        var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        var start = navigation.Uri;
+        Rename(cut);
+
+        cut.InvokeAsync(() => navigation.NavigateTo("campaigns/c1/table"));
+        cut.WaitForElement("[data-testid=confirm-accept]");
+        Assert.Equal(start, navigation.Uri);
+    }
+
     [Fact]
     public void ARename_OfAHeldCondition_IsRefusedWithWhoHoldsIt_AndGoesThroughOnceNobodyDoes()
     {

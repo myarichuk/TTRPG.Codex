@@ -50,6 +50,7 @@ public static class ActionUseGuide
                       (damageTypes.Count > 0 ? $" \"damageType\": {string.Join(", ", damageTypes)}." : " \"damageType\": its kind.") +
                       " \"heals\": true when the dice heal instead.");
         if (addAbility) sb.AppendLine("- \"addAbility\": true when the dice add the casting ability's modifier.");
+        if (sources.Any(s => s.Inventory != null)) sb.AppendLine("- \"bonus\": 1 for an item that adds that number to both its attack rolls and its damage (a +1 sword); never write it into the dice as well.");
         if (spends) sb.AppendLine("- \"perSlot\": dice added for each slot level above the entry's own, \"1d6\".");
         if (scaleBy != null) sb.AppendLine($"- \"atLevels\": {{\"5\": \"2d10\"}}: the dice from that value of \"{scaleBy}\" on, in place of \"damage\".");
         sb.AppendLine("- \"alternatives\": {\"two-handed\": \"1d10\"}: other dice it may roll, by name.");

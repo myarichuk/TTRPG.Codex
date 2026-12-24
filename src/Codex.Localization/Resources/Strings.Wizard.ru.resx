@@ -294,4 +294,35 @@
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
   <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>Запись удалена, но осталась в списках: {0}. Уберите её оттуда вручную.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>Запись исчезнет из библиотеки и будет убрана из мест и подготовленных столкновений, где она указана: {0}.</value></data>
+  <data name="Wizard.Step.Rolls" xml:space="preserve"><value>Что бросается</value></data>
+  <data name="Wizard.Intro.Rolls" xml:space="preserve"><value>Что бросают лист персонажа и стол, когда этим пользуются. Само описание ничего не бросает.</value></data>
+  <data name="Wizard.Sum.Rolls" xml:space="preserve"><value>Бросается с листа</value></data>
+  <data name="Wizard.Sum.NoRolls" xml:space="preserve"><value>Пока ничего не бросается</value></data>
+  <data name="Wizard.Rolls.Kind" xml:space="preserve"><value>При использовании</value></data>
+  <data name="Wizard.Rolls.Kind.none" xml:space="preserve"><value>Ничего не бросается</value></data>
+  <data name="Wizard.Rolls.Kind.melee" xml:space="preserve"><value>Ближняя атака</value></data>
+  <data name="Wizard.Rolls.Kind.ranged" xml:space="preserve"><value>Дальняя атака</value></data>
+  <data name="Wizard.Rolls.Kind.save" xml:space="preserve"><value>Цель делает спасбросок</value></data>
+  <data name="Wizard.Rolls.Kind.dice" xml:space="preserve"><value>Только кости, например лечение</value></data>
+  <data name="Wizard.Rolls.Dice" xml:space="preserve"><value>Кости урона или лечения</value></data>
+  <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>Например, 1d8 или 2d6+1d4 с добавочными костями. Модификатор персонажа лист прибавит сам.</value></data>
+  <data name="Wizard.Rolls.DiceError" xml:space="preserve"><value>Это нельзя бросить. Напишите кости, например 1d8 или 2d6+3.</value></data>
+  <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>Вид урона</value></data>
+  <data name="Wizard.Rolls.NoType" xml:space="preserve"><value>Не указан</value></data>
+  <data name="Wizard.Rolls.Bonus" xml:space="preserve"><value>Магический бонус</value></data>
+  <data name="Wizard.Rolls.BonusHint" xml:space="preserve"><value>Прибавляется к броскам атаки и к урону: 1 для меча +1.</value></data>
+  <data name="Wizard.Rolls.TwoHanded" xml:space="preserve"><value>Кости в двух руках</value></data>
+  <data name="Wizard.Rolls.Training" xml:space="preserve"><value>Вид оружия</value></data>
+  <data name="Wizard.Rolls.TrainingNone" xml:space="preserve"><value>Без вида</value></data>
+  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>Персонаж, обученный этому виду, прибавляет бонус мастерства.</value></data>
+  <data name="Wizard.Rolls.Save" xml:space="preserve"><value>Спасбросок</value></data>
+  <data name="Wizard.Rolls.Abilities" xml:space="preserve"><value>Характеристика для атаки</value></data>
+  <data name="Wizard.Rolls.AbilitiesHint" xml:space="preserve"><value>Если их несколько, берётся лучшая у персонажа.</value></data>
+  <data name="Wizard.Rolls.PerSlot" xml:space="preserve"><value>Прибавка за каждый уровень ячейки выше</value></data>
+  <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>Кости на высоких уровнях персонажа</value></data>
+  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>Для растущего заговора: уровень, двоеточие и кости, через запятую.</value></data>
+  <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>Напишите так: 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>Кости лечат, а не ранят</value></data>
+  <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Прибавлять модификатор характеристики заклинателя</value></data>
+  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>Запись исчезнет из Библиотеки вместе с рисунком. Её используют эти листы, и им будет её не хватать, пока вы их не измените: {0}.</value></data>
 </root>

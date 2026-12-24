@@ -195,7 +195,7 @@ To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] un
 
 The DM can extend it:
 
-- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players.
+- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players. For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. Your own creatures can be added straight to a running fight by name, like any other.
 - [[ui:Campaign.Library.HomebrewCopy]] on any entry makes your own editable variant of it.
 - [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
 - [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another DM.

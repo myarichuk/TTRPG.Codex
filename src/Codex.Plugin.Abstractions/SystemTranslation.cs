@@ -65,6 +65,9 @@ public class LabelTranslation
     /// <summary>Stored value (as text, "0") -> its name and plural name, for a field that names values (<see cref="FieldDefinition.ValueLabels"/>).
     /// A value given here replaces the system's name for it whole, so the singular and plural are never mixed across languages.</summary>
     public Dictionary<string, ValueLabel> ValueLabels { get; set; } = new();
+
+    /// <summary>For a collection: the labels of its rows' fields (<see cref="FieldDefinition.Columns"/>), by key.</summary>
+    public Dictionary<string, LabelTranslation> Columns { get; set; } = new();
 }
 
 public class TypeTranslation

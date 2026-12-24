@@ -267,13 +267,13 @@ public static class SystemDefinitionLoader
 
             foreach (var field in type.Fields)
             {
-                foreach (var error in ValidateValueLabels(field, $"'{type.Type}'")) yield return error;
+                foreach (var error in ValidateValueLabels(field, $"'{type.Type}'").Concat(ValidateColumns(field, $"'{type.Type}'"))) yield return error;
             }
         }
 
         foreach (var field in definition.ActorFields)
         {
-            foreach (var error in ValidateValueLabels(field, "the actor")) yield return error;
+            foreach (var error in ValidateValueLabels(field, "the actor").Concat(ValidateColumns(field, "the actor"))) yield return error;
         }
 
         var actorFieldKeys = definition.ActorFields.Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -1999,6 +1999,16 @@ public static class SystemDefinitionLoader
             .GroupBy(k => k, StringComparer.OrdinalIgnoreCase)
             .Where(g => g.Count() > 1)
             .Select(g => g.Key);
+
+    /// <summary>The problems with a field's <c>columns</c>: only a Collection has rows, and each column is a field with a key of its own.</summary>
+    private static IEnumerable<string> ValidateColumns(FieldDefinition field, string owner)
+    {
+        if (field.Columns is not { Count: > 0 } columns) yield break;
+        if (field.Type != FieldType.Collection) yield return $"field '{field.Key}' on {owner} has columns, which only a Collection field can have.";
+        if (columns.Any(c => string.IsNullOrWhiteSpace(c.Key))) yield return $"field '{field.Key}' on {owner} has a column without a key.";
+        foreach (var duplicate in Duplicates(columns.Select(c => c.Key))) yield return $"field '{field.Key}' on {owner} declares column '{duplicate}' more than once.";
+        foreach (var error in columns.SelectMany(c => ValidateValueLabels(c, $"{owner}, column of '{field.Key}'"))) yield return error;
+    }
 
     /// <summary>The problems with a field's <c>valueLabels</c>: only a Number or Dropdown names values, each key must read as the field's own kind of
     /// value, and each needs a label.</summary>

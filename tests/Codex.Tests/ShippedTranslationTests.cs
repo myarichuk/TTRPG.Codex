@@ -41,6 +41,12 @@ public class ShippedTranslationTests
             {
                 var defined = system.EntityTypes.First(e => e.Type == type);
                 Check($"{type} field", translated.Fields.Keys, defined.EditorFields().Select(f => f.Key));
+                foreach (var field in defined.Fields.Where(f => f.Columns != null))
+                {
+                    var columns = translated.Fields.GetValueOrDefault(field.Key)?.Columns ?? new();
+                    Check($"{type}.{field.Key} column", columns.Keys, field.Columns!.Select(c => c.Key));
+                    Assert.All(field.Columns!, c => Assert.True(columns.ContainsKey(c.Key), $"{language}: column {c.Key} of {type}.{field.Key} untranslated"));
+                }
             }
 
             var rules = system.SheetRules;

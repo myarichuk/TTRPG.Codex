@@ -113,6 +113,7 @@ One field of a schema-driven form. A plain class (not a positional record) so it
 | `targetEntityType` | text (a number is text too) | For EntityReference: the content type the field points at. |
 | `multiple` | true or false | For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one. |
 | `countFrom` | text (a number is text too) | For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer. |
+| `columns` | list of [FieldDefinition](#fielddefinition) | For a Collection whose rows are not a name and a description: the fields of one row, written as any other field is (a creature's weakness has `type`, `value` and `exception`). The form then asks for these in every row, and leaves a key it does not list as it was. Without it a row is a `name` and a `description`. |
 | `category` | text (a number is text too) | Grouping heading in the rendered form. |
 | `min` | number | Lower bound for Number. |
 | `max` | number | Upper bound for Number. |

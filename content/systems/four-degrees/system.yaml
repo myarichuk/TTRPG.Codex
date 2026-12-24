@@ -445,7 +445,9 @@ entityTypes:
     summaryFields: [level, family]
     filterFields: [family, size, rarity]
     # The stat block's shape (docs/DEGREES_IMPORT_DESIGN.md, "The creature entry type"): the homebrew keys first, then the parts the book's stat block adds. Every key is
-    # optional; the creature card (CreatureCard) shows only the parts an entry has. A Collection's row keys are written in its description.
+    # optional; the creature card (CreatureCard) shows only the parts an entry has. A Collection's columns are what the editor asks for in each row; any other row key is listed here.
+    # A row of spellcasting also has ranks: each has rank, cantrips (true for cantrips cast at that rank), constant (true for constant spells) and spells, a list of spell ids, each a plain id or a row
+    # of spell, uses and note (a spell name that matches no spell entry stays as written and is shown as text). A row of abilities also has ability: the id of the creature-ability entry it names.
     fields:
       - { key: level,           label: Level,          type: Number, category: Profile }
       - { key: family,          label: Family,         type: Text,   category: Profile }
@@ -454,14 +456,20 @@ entityTypes:
       - { key: rarity,          label: Rarity,         type: Dropdown, options: [common, uncommon, rare, unique], category: Profile, description: "The rarity trait, repeated here for the Library's filter. Empty: common." }
       - { key: senses,          label: Senses,         type: Text,   category: Senses, description: "The senses after Perception, as text." }
       - { key: languages,       label: Languages,      type: EntityReference, targetEntityType: language, multiple: true, category: Senses, description: "The languages the creature speaks, picked from the Library's languages." }
-      - { key: printedSkills,   label: Skills,         type: Collection, category: Senses, description: "One row per skill: skill (a skill key, or lore:<subject>), bonus (the printed bonus) and note." }
+      - { key: printedSkills,   label: Skills,         type: Collection, category: Senses, description: "One row per skill: a skill key, or lore:<subject>, and the printed bonus.",
+          columns: [{ key: skill, label: Skill }, { key: bonus, label: Bonus, type: Number }, { key: note, label: Note }] }
       - { key: items,           label: Items,          type: Text,   category: Profile, description: "What the creature carries, as text." }
       - { key: saveNote,        label: Save note,      type: Text,   category: Defenses, description: "A note that applies to all saves." }
-      - { key: immunities,      label: Immunities,     type: Collection, category: Defenses, description: "One row per immunity: type, and exception when there is one." }
-      - { key: weaknesses,      label: Weaknesses,     type: Collection, category: Defenses, description: "One row per weakness: type, value and exception." }
-      - { key: resistances,     label: Resistances,    type: Collection, category: Defenses, description: "One row per resistance: type, value and exception." }
-      - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per speed: type (land, burrow, climb, fly or swim), value in feet, and note." }
-      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per spellcasting entry: tradition, kind (prepared, spontaneous, innate, focus or ritual), dc, attack, and ranks. Each rank row has rank, cantrips (true for cantrips cast at that rank), constant (true for constant spells) and spells: a list of spell ids, each a plain id or a row of spell, uses and note. A spell name that matches no spell entry stays as written and is shown as text." }
+      - { key: immunities,      label: Immunities,     type: Collection, category: Defenses, description: "One row per immunity: type, and exception when there is one.",
+          columns: [{ key: type, label: Type }, { key: exception, label: Except }] }
+      - { key: weaknesses,      label: Weaknesses,     type: Collection, category: Defenses, description: "One row per weakness: type, value and exception.",
+          columns: [{ key: type, label: Type }, { key: value, label: Value, type: Number }, { key: exception, label: Except }] }
+      - { key: resistances,     label: Resistances,    type: Collection, category: Defenses, description: "One row per resistance: type, value and exception.",
+          columns: [{ key: type, label: Type }, { key: value, label: Value, type: Number }, { key: exception, label: Except }] }
+      - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per kind of movement.",
+          columns: [{ key: type, label: Type, type: Dropdown, options: [land, burrow, climb, fly, swim] }, { key: value, label: Feet, type: Number }, { key: note, label: Note }] }
+      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per way of casting. The spells themselves come with an imported creature (its ranks); for your own, name them in the description.",
+          columns: [{ key: tradition, label: Tradition, type: Dropdown, options: [arcane, divine, occult, primal, ritual] }, { key: kind, label: Kind, type: Dropdown, options: [prepared, spontaneous, innate, focus, ritual] }, { key: dc, label: DC, type: Number }, { key: attack, label: Attack bonus, type: Number }] }
       - { key: armorClass,      label: Armor Class,    type: Number, category: Defenses }
       - { key: hitPoints,       label: Hit Points,     type: Number, category: Defenses }
       - { key: saveCon,         label: Fortitude,       type: Number, category: Defenses }
@@ -475,8 +483,10 @@ entityTypes:
       - { key: int, label: Intelligence, type: Number, category: Attribute modifiers }
       - { key: wis, label: Wisdom,       type: Number, category: Attribute modifiers }
       - { key: cha, label: Charisma,     type: Number, category: Attribute modifiers }
-      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike: name, bonus, range (melee or ranged), damage, traits (a list of trait keys; range and reach are written there) and riders (a list of what the hit adds besides its damage)." }
-      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability: name, description, actions (one, two, three, reaction, free, or a range such as one-three), traits (a list of trait keys), band (interaction, defense or offense; empty: offense) and ability (the id of the creature-ability entry a universal ability names; empty: none)." }
+      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike. Damage is dice and a type, such as 1d8+4 piercing. Range and reach go in the traits. The last box lists what the hit adds besides its damage, such as Grab.",
+          columns: [{ key: name, label: Name }, { key: bonus, label: Bonus, type: Number }, { key: range, label: Range, type: Dropdown, options: [melee, ranged] }, { key: damage, label: Damage }, { key: traits, label: Traits, type: TagList }, { key: riders, label: The hit also, type: TagList }] }
+      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability. Actions: one, two, three, reaction, free, or a range such as one-three. The place is the part of the stat block it stands in; offense when empty.",
+          columns: [{ key: name, label: Name }, { key: actions, label: Actions }, { key: band, label: Place, type: Dropdown, options: [interaction, defense, offense] }, { key: traits, label: Traits, type: TagList }, { key: description, label: Description, type: LongText }] }
     attributeProperties: { str: str, dex: dex, con: con, int: int, wis: wis, cha: cha }
 
 # Spending a hero point to roll a check again (hero-points): the second result must be used (keep: new), and the rule counts it as a fortune effect,

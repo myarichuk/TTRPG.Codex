@@ -1104,7 +1104,8 @@ public class SystemDefinition
             Abbreviation = x?.Abbreviation ?? (x?.Label == null ? f.Abbreviation : null),
             Unit = x?.Unit ?? (x?.Label == null ? f.Unit : null),
             OptionLabels = OptionLabelsFor(t, x),
-            ValueLabels = ValueLabelsFor(f, x)
+            ValueLabels = ValueLabelsFor(f, x),
+            Columns = f.Columns?.Select(c => Field(c, x == null ? null : Find(x.Columns, c.Key))).ToList()
         };
 
         static LabelTranslation? Find(Dictionary<string, LabelTranslation> map, string key) =>

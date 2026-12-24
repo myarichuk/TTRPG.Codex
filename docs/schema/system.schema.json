@@ -496,6 +496,13 @@
           ],
           "description": "For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer."
         },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "description": "For a Collection whose rows are not a name and a description: the fields of one row, written as any other field is (a creature's weakness has `type`, `value` and `exception`). The form then asks for these in every row, and leaves a key it does not list as it was. Without it a row is a `name` and a `description`."
+        },
         "category": {
           "type": [
             "string",
