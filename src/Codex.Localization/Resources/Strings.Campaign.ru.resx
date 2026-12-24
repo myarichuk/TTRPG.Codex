@@ -448,6 +448,9 @@
   <data name="Campaign.World.Rename" xml:space="preserve"><value>Переименовать</value></data>
   <data name="Campaign.World.RenameLabel" xml:space="preserve"><value>Переименовать: {0}</value></data>
   <data name="Campaign.World.NoPlaces" xml:space="preserve"><value>Мест здесь пока нет.</value></data>
+  <data name="Campaign.World.PlaceCount" xml:space="preserve"><value>{0, plural, one{# место} few{# места} many{# мест} other{# места}}</value></data>
+  <data name="Campaign.World.OpenAll" xml:space="preserve"><value>Раскрыть все</value></data>
+  <data name="Campaign.World.CloseAll" xml:space="preserve"><value>Свернуть все</value></data>
   <data name="Campaign.World.Hidden" xml:space="preserve"><value>Скрыто</value></data>
   <data name="Campaign.World.NoDescription" xml:space="preserve"><value>Описания пока нет.</value></data>
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>В {0, plural, one{# заметке} few{# заметках} many{# заметках} other{# заметках}}</value></data>

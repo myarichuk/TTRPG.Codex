@@ -448,6 +448,9 @@
   <data name="Campaign.World.Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Campaign.World.RenameLabel" xml:space="preserve"><value>Rename {0}</value></data>
   <data name="Campaign.World.NoPlaces" xml:space="preserve"><value>No places here yet.</value></data>
+  <data name="Campaign.World.PlaceCount" xml:space="preserve"><value>{0, plural, one{# place} other{# places}}</value></data>
+  <data name="Campaign.World.OpenAll" xml:space="preserve"><value>Open all</value></data>
+  <data name="Campaign.World.CloseAll" xml:space="preserve"><value>Close all</value></data>
   <data name="Campaign.World.Hidden" xml:space="preserve"><value>Hidden</value></data>
   <data name="Campaign.World.NoDescription" xml:space="preserve"><value>No description yet.</value></data>
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>In {0, plural, one{# note} other{# notes}}</value></data>

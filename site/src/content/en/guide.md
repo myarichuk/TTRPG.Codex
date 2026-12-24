@@ -106,7 +106,7 @@ To add an action, press [[ui:Actor.Build.Open]], here or in the homebrew editor.
 
 ### Places {#places}
 
-[[ui:Page.Campaign.Section.Places]] holds regions and the places inside them, which can nest (a tavern inside a village inside a coast). New places start hidden; press [[ui:Campaign.World.Reveal]] to show one to the party, and [[ui:Campaign.World.Hide]] if you showed it too soon. If its wiki page is still shared with the party, a message tells you. Setting packs can add ready-made places too.
+[[ui:Page.Campaign.Section.Places]] holds regions and the places inside them, which can nest (a tavern inside a village inside a coast). New places start hidden; press [[ui:Campaign.World.Reveal]] to show one to the party, and [[ui:Campaign.World.Hide]] if you showed it too soon. If its wiki page is still shared with the party, a message tells you. Setting packs can add ready-made places too. In a campaign with more than a hundred places the regions start closed: click a region to see its places, or press [[ui:Campaign.World.OpenAll]].
 
 ![Regions and places, with Reveal and Edit buttons, plus places offered by packs.](shot:places)
 

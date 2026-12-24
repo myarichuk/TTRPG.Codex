@@ -37,6 +37,11 @@ else
         <h2 class="mb-0">@L["Campaign.World.Title"]</h2>
         <p class="page-subtitle">@(Ctx.IsDm ? L["Campaign.World.Subtitle.Dm"] : L["Campaign.World.Subtitle.Player"])</p>
     </div>
+    @if (folds && regions != null)
+    {
+        var allOpen = regions.All(IsOpen);
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="@(allOpen ? "minimize-2" : "maximize-2")" OnClick="() => OpenAll(!allOpen)" data-testid="regions-open-all">@(allOpen ? L["Campaign.World.CloseAll"] : L["Campaign.World.OpenAll"])</CodexButton>
+    }
 </div>
 
 @if (regions == null)
@@ -59,7 +64,7 @@ else
             <RenderHold When="editingLocation != null">
             @foreach (var region in regions)
             {
-                <section class="panel" aria-labelledby="region-@region.Id">
+                <section class="panel @(IsOpen(region) ? null : "region-closed")" aria-labelledby="region-@region.Id" data-testid="region">
                     <div class="panel-title">
                         @if (renamingRegionId == region.Id)
                         {
@@ -74,7 +79,18 @@ else
                         }
                         else
                         {
-                            <h3 id="region-@region.Id"><bdi>@region.Name</bdi>
+                            <h3 id="region-@region.Id">
+                                @if (folds)
+                                {
+                                    <button type="button" class="region-toggle" aria-expanded="@(IsOpen(region) ? "true" : "false")" @onclick="() => ToggleRegion(region)" data-testid="region-toggle">
+                                        <LucideIcon IconName="@(IsOpen(region) ? "chevron-down" : "chevron-right")" Size="18" /> <bdi>@region.Name</bdi>
+                                    </button>
+                                    <span class="small-muted ms-2" data-testid="region-count">@L["Campaign.World.PlaceCount", region.Locations.Count]</span>
+                                }
+                                else
+                                {
+                                    <bdi>@region.Name</bdi>
+                                }
                                 @if (region.Kind != RegionKind.General)
                                 {
                                     <span class="pill ms-2" data-testid="region-kind">@L[$"Campaign.Regions.Kind.{region.Kind}"]</span>
@@ -101,109 +117,112 @@ else
                             }
                         }
                     </div>
-                    @if (region.Locations.Count == 0)
+                    @if (IsOpen(region))
                     {
-                        <p class="small-muted mb-0">@L["Campaign.World.NoPlaces"]</p>
-                    }
-                    <ul class="list-unstyled mb-0">
-                        @foreach (var (location, depth) in PlaceTree.Ordered(region.Locations))
+                        @if (region.Locations.Count == 0)
                         {
-                            var art = ArtService.Url(region, location);
-                            <li class="list-row align-items-start place-row" id="place-@location.Id" style="--depth: @depth" data-testid="location-row" data-depth="@depth">
-                                @if (art != null)
-                                {
-                                    <img class="place-thumb" src="@art" alt="" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="map-pin" Size="18" /></span>
-                                }
-                                <div class="row-main">
-                                    <div class="row-title"><bdi>@location.Name</bdi>
-                                        <span class="pill ms-2" data-testid="location-kind">@L[$"Campaign.Places.Kind.{location.Kind}"]</span>
-                                        @if (Ctx.IsDm && location.Visibility != ActorVisibility.Known)
-                                        {
-                                            <span class="pill pill-warning ms-2">@L["Campaign.World.Hidden"]</span>
-                                        }
-                                    </div>
-                                    @if (Ctx.IsDm && location.Feature is { IsEmpty: false } feature)
-                                    {
-                                        <PlaceFeatureNotes Feature="feature" Creature="@CreatureOf(feature)" CreatureHref="@(CreatureOf(feature) is { } creature ? $"{Ctx.BasePath}/actors/{creature.Id}" : null)"
-                                                           HazardName="@HazardNameOf(feature)" HazardHref="@HazardHrefOf(feature)" />
-                                    }
-                                    @if (!string.IsNullOrWhiteSpace(location.Description))
-                                    {
-                                        <LazyDetails Class="place-details" Summary="@WikiRender.Summary(location.Description, wikiPages, noteMentions, 140, Ctx.IsDm)">
-                                            <div class="rules-text mt-2">@((MarkupString)WikiRender.ToHtml(location.Description, wikiPages, noteMentions, Ctx.Campaign.Id, false, Ctx.IsDm ? DmView.From(L, noteMentions) : null))</div>
-                                        </LazyDetails>
-                                    }
-                                    else if (Ctx.IsDm)
-                                    {
-                                        <div class="row-sub">@L["Campaign.World.NoDescription"]</div>
-                                    }
-                                    @{ var mentioned = notesByToken[SessionMentions.Token(MentionKind.Place, location.Id)].ToList(); var written = noteWritings.Mentioning(MentionKind.Place, location.Id); var mentionCount = mentioned.Count + written.Count; }
-                                    @if (PageOf(location) is { } wikiPage)
-                                    {
-                                        <a class="row-sub d-inline-block mt-1" href="@Ctx.BasePath/wiki/@wikiPage.Slug" aria-label="@L["Campaign.World.OpenPageLabel", location.Name]" data-testid="place-page"><LucideIcon IconName="book-open" Size="14" /> @L["Campaign.World.OpenPage"]</a>
-                                    }
-                                    @if (mentionCount > 0)
-                                    {
-                                        <LazyDetails Class="place-details mt-1" TestId="place-mentions" Summary="@L["Campaign.World.InNotes", mentionCount]">
-                                            <NotesMentioning Lines="mentioned" Written="written" Mentions="noteMentions" Actors="noteActors" IsDm="Ctx.IsDm" CampaignId="@Ctx.Campaign.Id" />
-                                        </LazyDetails>
-                                    }
-                                </div>
-                                @if (!Ctx.IsDm && MapOf(region.Id, location.Id) is { } playerMap)
-                                {
-                                    <div class="row-actions">
-                                        <a class="cx-btn cx-rune cx-sm" href="@MapHref(playerMap)" aria-label="@L["Map.OpenLabel", location.Name]" title="@L["Map.Open"]" data-testid="open-place-map"><LucideIcon IconName="map" Size="14" /></a>
-                                    </div>
-                                }
-                                @if (Ctx.IsDm)
-                                {
-                                    <div class="row-actions">
-                                        @if (MapOf(region.Id, location.Id) is { } placeMap)
-                                        {
-                                            <a class="cx-btn cx-rune cx-sm" href="@MapHref(placeMap)" aria-label="@L["Map.OpenLabel", location.Name]" title="@L["Map.Open"]" data-testid="open-place-map"><LucideIcon IconName="map" Size="14" /></a>
-                                        }
-                                        else
-                                        {
-                                            <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="image-plus" Label="@L["Map.AddLabel", location.Name]" title="@L["Map.Add"]" Busy="@AddingMap(region, location)" OnClick="() => AddMapAsync(region, location)" data-testid="add-place-map" />
-                                        }
-                                        @if (PageOf(location) == null)
-                                        {
-                                            <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="plus" Label="@L["Campaign.World.CreatePageLabel", location.Name]" title="@L["Campaign.World.CreatePage"]" OnClick="() => CreatePageAsync(region, location)" data-testid="create-place-page" />
-                                        }
-                                        @{ var known = location.Visibility == ActorVisibility.Known; }
-                                        @* One button for both ways, so the focus stays on it when it is pressed. *@
-                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="@(known ? "eye-off" : "eye")" Label="@(known ? L["Campaign.World.HideLabel", location.Name] : L["Campaign.World.RevealLabel", location.Name])"
-                                                     title="@(known ? L["Campaign.World.Hide"] : L["Campaign.World.Reveal"])" OnClick="() => SetVisibilityAsync(region.Id, location, known ? ActorVisibility.Hidden : ActorVisibility.Known)"
-                                                     data-testid="@(known ? "hide-location" : "reveal-location")" />
-                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="edit-3" Label="@L["Campaign.World.EditLabel", location.Name]" title="@L["Campaign.World.Edit"]" OnClick="() => EditLocationAsync(region, location)" data-testid="edit-location" />
-                                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Class="cx-blood" Icon="trash-2" Label="@L["Campaign.World.DeletePlaceLabel", location.Name]" OnClick="() => DeletePlaceAsync(region, location)" data-testid="delete-location" />
-                                    </div>
-                                }
-                            </li>
+                            <p class="small-muted mb-0">@L["Campaign.World.NoPlaces"]</p>
                         }
-                    </ul>
-                    @if (Ctx.IsDm)
-                    {
-                        <form class="input-group input-group-sm mt-3" @onsubmit="() => AddLocationAsync(region.Id)" @onsubmit:preventDefault="true">
-                            <label for="loc-@region.Id" class="visually-hidden">@L["Campaign.World.NewPlaceIn", region.Name]</label>
-                            <input id="loc-@region.Id" class="field-input" placeholder="@L["Campaign.World.NewPlacePlaceholder"]" @bind="newLocationNames[region.Id]" />
-                            @if (region.Locations.Count > 0)
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var (location, depth) in PlaceTree.Ordered(region.Locations))
                             {
-                                <label for="loc-parent-@region.Id" class="visually-hidden">@L["Campaign.Places.Inside"]</label>
-                                <select id="loc-parent-@region.Id" class="field-select" @bind="newLocationParents[region.Id]" data-testid="new-location-parent">
-                                    <option value="">@L["Campaign.Places.InRegion", region.Name]</option>
-                                    @foreach (var (spot, depth) in PlaceTree.Ordered(region.Locations))
+                                var art = ArtService.Url(region, location);
+                                <li class="list-row align-items-start place-row" id="place-@location.Id" style="--depth: @depth" data-testid="location-row" data-depth="@depth">
+                                    @if (art != null)
                                     {
-                                        <option value="@spot.Id">@(new string(' ', depth))@L["Campaign.Places.InPlace", spot.Name]</option>
+                                        <img class="place-thumb" src="@art" alt="" loading="lazy" />
                                     }
-                                </select>
+                                    else
+                                    {
+                                        <span class="avatar avatar-md avatar-flat" aria-hidden="true"><LucideIcon IconName="map-pin" Size="18" /></span>
+                                    }
+                                    <div class="row-main">
+                                        <div class="row-title"><bdi>@location.Name</bdi>
+                                            <span class="pill ms-2" data-testid="location-kind">@L[$"Campaign.Places.Kind.{location.Kind}"]</span>
+                                            @if (Ctx.IsDm && location.Visibility != ActorVisibility.Known)
+                                            {
+                                                <span class="pill pill-warning ms-2">@L["Campaign.World.Hidden"]</span>
+                                            }
+                                        </div>
+                                        @if (Ctx.IsDm && location.Feature is { IsEmpty: false } feature)
+                                        {
+                                            <PlaceFeatureNotes Feature="feature" Creature="@CreatureOf(feature)" CreatureHref="@(CreatureOf(feature) is { } creature ? $"{Ctx.BasePath}/actors/{creature.Id}" : null)"
+                                                               HazardName="@HazardNameOf(feature)" HazardHref="@HazardHrefOf(feature)" />
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(location.Description))
+                                        {
+                                            <LazyDetails Class="place-details" Summary="@WikiRender.Summary(location.Description, wikiPages, noteMentions, 140, Ctx.IsDm)">
+                                                <div class="rules-text mt-2">@((MarkupString)WikiRender.ToHtml(location.Description, wikiPages, noteMentions, Ctx.Campaign.Id, false, Ctx.IsDm ? DmView.From(L, noteMentions) : null))</div>
+                                            </LazyDetails>
+                                        }
+                                        else if (Ctx.IsDm)
+                                        {
+                                            <div class="row-sub">@L["Campaign.World.NoDescription"]</div>
+                                        }
+                                        @{ var mentioned = notesByToken[SessionMentions.Token(MentionKind.Place, location.Id)].ToList(); var written = noteWritings.Mentioning(MentionKind.Place, location.Id); var mentionCount = mentioned.Count + written.Count; }
+                                        @if (PageOf(location) is { } wikiPage)
+                                        {
+                                            <a class="row-sub d-inline-block mt-1" href="@Ctx.BasePath/wiki/@wikiPage.Slug" aria-label="@L["Campaign.World.OpenPageLabel", location.Name]" data-testid="place-page"><LucideIcon IconName="book-open" Size="14" /> @L["Campaign.World.OpenPage"]</a>
+                                        }
+                                        @if (mentionCount > 0)
+                                        {
+                                            <LazyDetails Class="place-details mt-1" TestId="place-mentions" Summary="@L["Campaign.World.InNotes", mentionCount]">
+                                                <NotesMentioning Lines="mentioned" Written="written" Mentions="noteMentions" Actors="noteActors" IsDm="Ctx.IsDm" CampaignId="@Ctx.Campaign.Id" />
+                                            </LazyDetails>
+                                        }
+                                    </div>
+                                    @if (!Ctx.IsDm && MapOf(region.Id, location.Id) is { } playerMap)
+                                    {
+                                        <div class="row-actions">
+                                            <a class="cx-btn cx-rune cx-sm" href="@MapHref(playerMap)" aria-label="@L["Map.OpenLabel", location.Name]" title="@L["Map.Open"]" data-testid="open-place-map"><LucideIcon IconName="map" Size="14" /></a>
+                                        </div>
+                                    }
+                                    @if (Ctx.IsDm)
+                                    {
+                                        <div class="row-actions">
+                                            @if (MapOf(region.Id, location.Id) is { } placeMap)
+                                            {
+                                                <a class="cx-btn cx-rune cx-sm" href="@MapHref(placeMap)" aria-label="@L["Map.OpenLabel", location.Name]" title="@L["Map.Open"]" data-testid="open-place-map"><LucideIcon IconName="map" Size="14" /></a>
+                                            }
+                                            else
+                                            {
+                                                <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="image-plus" Label="@L["Map.AddLabel", location.Name]" title="@L["Map.Add"]" Busy="@AddingMap(region, location)" OnClick="() => AddMapAsync(region, location)" data-testid="add-place-map" />
+                                            }
+                                            @if (PageOf(location) == null)
+                                            {
+                                                <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="plus" Label="@L["Campaign.World.CreatePageLabel", location.Name]" title="@L["Campaign.World.CreatePage"]" OnClick="() => CreatePageAsync(region, location)" data-testid="create-place-page" />
+                                            }
+                                            @{ var known = location.Visibility == ActorVisibility.Known; }
+                                            @* One button for both ways, so the focus stays on it when it is pressed. *@
+                                            <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="@(known ? "eye-off" : "eye")" Label="@(known ? L["Campaign.World.HideLabel", location.Name] : L["Campaign.World.RevealLabel", location.Name])"
+                                                         title="@(known ? L["Campaign.World.Hide"] : L["Campaign.World.Reveal"])" OnClick="() => SetVisibilityAsync(region.Id, location, known ? ActorVisibility.Hidden : ActorVisibility.Known)"
+                                                         data-testid="@(known ? "hide-location" : "reveal-location")" />
+                                            <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="edit-3" Label="@L["Campaign.World.EditLabel", location.Name]" title="@L["Campaign.World.Edit"]" OnClick="() => EditLocationAsync(region, location)" data-testid="edit-location" />
+                                            <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Class="cx-blood" Icon="trash-2" Label="@L["Campaign.World.DeletePlaceLabel", location.Name]" OnClick="() => DeletePlaceAsync(region, location)" data-testid="delete-location" />
+                                        </div>
+                                    }
+                                </li>
                             }
-                            <CodexButton Type="submit" Variant="CodexButtonVariant.Etched">@L["Campaign.World.AddPlace"]</CodexButton>
-                        </form>
+                        </ul>
+                        @if (Ctx.IsDm)
+                        {
+                            <form class="input-group input-group-sm mt-3" @onsubmit="() => AddLocationAsync(region.Id)" @onsubmit:preventDefault="true">
+                                <label for="loc-@region.Id" class="visually-hidden">@L["Campaign.World.NewPlaceIn", region.Name]</label>
+                                <input id="loc-@region.Id" class="field-input" placeholder="@L["Campaign.World.NewPlacePlaceholder"]" @bind="newLocationNames[region.Id]" />
+                                @if (region.Locations.Count > 0)
+                                {
+                                    <label for="loc-parent-@region.Id" class="visually-hidden">@L["Campaign.Places.Inside"]</label>
+                                    <select id="loc-parent-@region.Id" class="field-select" @bind="newLocationParents[region.Id]" data-testid="new-location-parent">
+                                        <option value="">@L["Campaign.Places.InRegion", region.Name]</option>
+                                        @foreach (var (spot, depth) in PlaceTree.Ordered(region.Locations))
+                                        {
+                                            <option value="@spot.Id">@(new string(' ', depth))@L["Campaign.Places.InPlace", spot.Name]</option>
+                                        }
+                                    </select>
+                                }
+                                <CodexButton Type="submit" Variant="CodexButtonVariant.Etched">@L["Campaign.World.AddPlace"]</CodexButton>
+                            </form>
+                        }
                     }
                 </section>
             }
@@ -532,6 +551,26 @@ else
     private bool LocationDirty() => editingLocation != null && LocationSnapshot() != locationSnapshot;
 
     private List<RegionDocument>? regions;
+
+    // A campaign of hundreds of places starts with its regions closed, and a closed one is not drawn: the rows with their buttons are what takes
+    // the browser its time. Settled when Places opens, so the regions do not all shut as the hundred-and-first place is added.
+    private const int FoldAbove = 100;
+    private bool folds;
+    private readonly HashSet<string> openRegions = new();
+
+    private bool IsOpen(RegionDocument region) => !folds || openRegions.Contains(region.Id);
+
+    private void ToggleRegion(RegionDocument region)
+    {
+        if (!openRegions.Remove(region.Id)) openRegions.Add(region.Id);
+    }
+
+    private void OpenAll(bool open)
+    {
+        openRegions.Clear();
+        if (open) openRegions.UnionWith(regions!.Select(r => r.Id));
+    }
+
     private List<ILocationDefinition> packLocations = new();
     private string newRegionName = string.Empty;
     private RegionKind newRegionKind = RegionKind.General;
@@ -562,7 +601,9 @@ else
 
     private async Task LoadAsync()
     {
+        var first = regions == null;
         regions = (await RegionRepo.GetVisibleForCampaignAsync(Ctx.Access)).OrderBy(r => r.Name).ToList();
+        if (first) folds = regions.Count > 1 && regions.Sum(r => r.Locations.Count) > FoldAbove;
         foreach (var region in regions)
         {
             newLocationNames.TryAdd(region.Id, string.Empty);
@@ -629,19 +670,33 @@ else
         }
 
         // A link to a place (#place-ID) opens its row once the places are drawn, which is after the browser looked for the
-        // anchor (U2). A row the reader cannot see is left alone, and tried again on the next render.
+        // anchor (U2). A row the reader cannot see is left alone, and tried again on the next render. A closed region opens for it first.
         var uri = Nav.Uri;
-        if (regions != null && uri != revealedFor && uri.Contains("#place-", StringComparison.Ordinal)
-            && await JS.InvokeAsync<bool>("codex.revealPlace", uri[(uri.IndexOf('#') + 1)..]))
+        if (regions != null && MapId == null && uri != revealedFor && uri.IndexOf("#place-", StringComparison.Ordinal) is >= 0 and var hash)
         {
-            revealedFor = uri;
+            var row = uri[(hash + 1)..];
+            var id = Uri.UnescapeDataString(row["place-".Length..]);
+            if (regions.FirstOrDefault(r => r.Locations.Any(l => l.Id == id)) is { } holder && !IsOpen(holder))
+            {
+                openRegions.Add(holder.Id);
+                StateHasChanged();
+            }
+            else if (await JS.InvokeAsync<bool>("codex.revealPlace", row))
+            {
+                revealedFor = uri;
+            }
         }
     }
 
     private string? revealedFor;
 
     // Another place link followed while Places is open changes only the anchor: no new parameters, so render to reveal it.
-    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    // The same link followed again counts too: its region may have been closed since.
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => InvokeAsync(() =>
+    {
+        revealedFor = null;
+        StateHasChanged();
+    });
 
     public void Dispose()
     {
@@ -735,6 +790,7 @@ else
         if (await RegionRepo.SaveAsync(region, Ctx.Access))
         {
             Ctx.Notify(Flash.Success(L["Campaign.World.RegionAdded", region.Name]));
+            openRegions.Add(region.Id);
             newRegionName = string.Empty;
             newRegionKind = RegionKind.General;
             await LoadAsync();
@@ -781,6 +837,7 @@ else
         if (await RegionRepo.UpsertLocationAsync(packTargetRegionId, location, Ctx.Access))
         {
             await PlaceSync.CreatePageAsync(packTargetRegionId, location, L["WorldBuilder.Tag.place"], Ctx.Access);
+            openRegions.Add(packTargetRegionId);
             Ctx.Notify(Flash.Success(L["Campaign.World.PackPlaceAdded", location.Name]));
             await LoadAsync();
         }
