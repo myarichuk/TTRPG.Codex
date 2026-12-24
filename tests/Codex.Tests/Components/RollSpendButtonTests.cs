@@ -56,8 +56,8 @@ public sealed class RollSpendButtonTests : ComponentTestBase
         var cut = Panel(entry, e => TableVisibility.SpendsFor(System, e, isDm: false, isOwner: true, null, Hero(2)), r => sent = r);
 
         var button = cut.Find(Id("reroll-lucky-button"));
-        Assert.Equal("Lucky reroll (luck: 1)", button.TextContent.Trim());
-        Assert.Equal("Lucky reroll (luck: 1) for Vex, Strike, 24", button.GetAttribute("aria-label"));
+        Assert.Equal("Lucky reroll (spends luck: 1)", button.TextContent.Trim());
+        Assert.Equal("Lucky reroll (spends luck: 1) for Vex, Strike, 24", button.GetAttribute("aria-label"));
         Assert.Null(button.GetAttribute("aria-disabled"));
         Assert.Empty(cut.FindAll(Id("reroll-lucky-why")));
 

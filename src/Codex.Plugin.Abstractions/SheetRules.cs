@@ -100,6 +100,10 @@ public class SheetRules
     /// counter of its uses. Empty: features are text only.</summary>
     public List<FeatureSource> Features { get; set; } = new();
 
+    /// <summary>Numbers and ranks the system gives to features whose entries say them only in words (<c>Toughness</c>: "Increase your maximum Hit Points by your level"),
+    /// for a pack that is generated or not yours to edit. Each names its feature as the other blocks do; what the entry itself carries still counts.</summary>
+    public List<FeatureGrant> Grants { get; set; } = new();
+
     /// <summary>What a sheet can do with a roll: casting what it picked, attacking with what it holds. Each source names
     /// where the entries are and how their attack bonus, save DC and dice are worked out. Empty: the sheet has no actions.</summary>
     public List<ActionSource> Actions { get; set; } = new();
@@ -385,6 +389,9 @@ public class ActionSource
 
     /// <summary>Or the inventory: <c>equipped</c> for what is worn or wielded, <c>carried</c> for everything.</summary>
     public string? Inventory { get; set; }
+
+    /// <summary>With <c>inventory</c>: the entries offered while nothing the sheet holds gives this action, as <c>type/id</c> (<c>weapon/fist</c>, an unarmed Strike).</summary>
+    public List<string> Otherwise { get; set; } = new();
 
     /// <summary>Only inventory items with this tag (<c>weapons</c>). None: every item that has <see cref="Property"/>.</summary>
     public string? Tag { get; set; }
@@ -693,6 +700,39 @@ public class DamageAddition
     public string Bonus { get; set; } = string.Empty;
 }
 
+/// <summary>What <c>sheetRules.grants</c> gives one feature: <c>{ feature, source, modifiers, adds, attributes }</c>.</summary>
+public class FeatureGrant
+{
+    /// <summary>Required: the feature's exact name, as the sheet has it (a feat, a class row at its level).</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature. Empty: any entry.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>The numbers it changes, as a feature's own <c>modifiers</c>: <c>{ target, amount, type, when }</c>. The target may also be a value of the sheet's kind (a speed).</summary>
+    public List<ModifierDefinition> Modifiers { get; set; } = new();
+
+    /// <summary>The ranks it gives, as a feature's own <c>adds</c> on a ranked list: <c>{ to, entries, rank }</c>.</summary>
+    public List<GrantedRank> Adds { get; set; } = new();
+
+    /// <summary>The attribute a <c>ranked</c> list uses because of this feature, by the list's key (<c>spellDc: wis</c>), when nothing but such grants gives the
+    /// list a rank: an archetype's casting runs on its own attribute, and a class that casts keeps its own. The highest modifier counts when several do.</summary>
+    public Dictionary<string, string> Attributes { get; set; } = new();
+}
+
+/// <summary>A rank a <see cref="FeatureGrant"/> gives.</summary>
+public class GrantedRank
+{
+    /// <summary>Required: <c>skills</c>, <c>saves</c> or the key of a <c>ranked</c> list.</summary>
+    public string To { get; set; } = string.Empty;
+
+    /// <summary>The keys of the list that get the rank. Empty: the list has one key, its own.</summary>
+    public List<string> Entries { get; set; } = new();
+
+    /// <summary>The rank, by its key. None: the first.</summary>
+    public string? Rank { get; set; }
+}
+
 /// <summary>
 /// One place features come from. Either <see cref="Field"/> (the entry a reference field names) or <see cref="List"/> (every
 /// entry picked in a list). With <see cref="Property"/> the features are that property's rows (<c>name</c>, <c>description</c>,
@@ -790,6 +830,10 @@ public class FeatureSource
     /// <c>choose: { id, label, count, onChange, changesOn }</c> or, for the id alone, <c>choose: lineage</c>. The pick is stored on the sheet as
     /// <c>choice__{entryId}__{id}</c>, a list holding the rows' names as written in the entry's own language.</summary>
     public RowChoose? Choose { get; set; }
+
+    /// <summary>With <see cref="Field"/>: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives
+    /// "Magic Initiate (Cleric)" holds <c>featChoices: { spell-list: Cleric }</c>, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does.</summary>
+    public FieldProperty? FixedChoices { get; set; }
 }
 
 /// <summary>
@@ -938,6 +982,9 @@ public class RankedListRule
 
     /// <summary>Each key's score becomes a derived value under the key.</summary>
     public bool Publish { get; set; }
+
+    /// <summary>A published score is shown only once the sheet has a rank in it (a spell DC, which a character who casts nothing has no use for).</summary>
+    public bool HideUntrained { get; set; }
 
     /// <summary>The list's keys: <see cref="List"/>, or the one key a list without any stands for.</summary>
     public IReadOnlyList<RankedKeyDefinition> Keys() =>

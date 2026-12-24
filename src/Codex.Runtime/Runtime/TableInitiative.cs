@@ -15,7 +15,7 @@ public static class TableInitiative
     public static bool Used(SystemDefinition? system) =>
         SystemDefinition.HasLifeTrack(system) || system!.Dice.InitiativeBonus != null || system.Dice.Initiative != new DiceConventions().Initiative;
 
-    /// <summary>The system's initiative bonus for one sheet: the derived field <see cref="DiceConventions.InitiativeBonus"/> names, worked out on
+    /// <summary>The system's initiative bonus for one sheet: the derived field <see cref="DiceConventions.InitiativeBonus"/> names (and <see cref="DiceConventions.InitiativeExtra"/>), worked out on
     /// <paramref name="liveSheet"/> by <see cref="SheetRuleEngine.EvaluateLive"/>. Zero when the system names none, there is no engine, the field is missing,
     /// the sheet cannot be built, or the rules fail on it. <paramref name="liveSheet"/> must make a copy for evaluating each time (EvaluateLive changes it); it and
     /// <paramref name="linked"/> are asked for only when there is something to work out.</summary>
@@ -25,8 +25,12 @@ public static class TableInitiative
         try
         {
             // Building the sheet is inside the try, as it was in the console: a sheet that cannot be laid out gives no bonus, not a failed render or start.
-            var evaluation = engine.EvaluateLive(liveSheet(), linked?.Invoke());
-            return evaluation.Derived.TryGetValue(key, out var value) ? Convert.ToInt32(value) : 0;
+            var live = liveSheet();
+            var evaluation = engine.EvaluateLive(live, linked?.Invoke());
+            int Of(string? name) => name != null && evaluation.Derived.TryGetValue(name, out var value) ? Convert.ToInt32(value) : 0;
+            // A stat block's own number stands in place of the one worked out from its attributes.
+            var printed = engine.Printed(live).FirstOrDefault(p => p.Target == key);
+            return (printed?.Total ?? Of(key)) + Of(system.Dice.InitiativeExtra);
         }
         catch (Exception)
         {

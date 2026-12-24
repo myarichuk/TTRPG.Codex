@@ -283,6 +283,19 @@ public static partial class SheetRolls
             problems.Add(factor < 2 ? $"dice.criticalDamage is {factor}; a critical hit multiplies the damage by 2 or more." : "dice.criticalDamage needs dice.checkRoll, which says which outcome is a critical hit.");
         }
 
+        if (system.Dice.CriticalDice is { } times)
+        {
+            if (times < 2) problems.Add($"dice.criticalDice is {times}; a critical hit rolls the dice 2 times or more.");
+            if (system.Dice.CriticalDamage != null) problems.Add("dice.criticalDice and dice.criticalDamage exclude each other: a critical hit rolls more dice or multiplies the damage.");
+        }
+
+        foreach (var rule in system.Dice.TraitDice)
+        {
+            if (string.IsNullOrWhiteSpace(rule.Trait)) problems.Add("dice.traitDice: trait is required.");
+            if (rule.Alternative == null && rule.Critical == null) problems.Add($"dice.traitDice '{rule.Trait}' does nothing: give it an alternative or a critical.");
+            if (rule.Critical is not (null or TraitDieRule.Add or TraitDieRule.Replace)) problems.Add($"dice.traitDice '{rule.Trait}': critical is '{rule.Critical}'; it can be add or replace.");
+        }
+
         if (system.SheetRules?.MultipleAttack is { } multiple) problems.AddRange(MultipleAttack.Problems(multiple));
         return problems;
     }

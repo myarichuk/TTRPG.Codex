@@ -1,0 +1,305 @@
+@using System.Globalization
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* The step of the homebrew wizard that says what an entry rolls on a character's sheet: the roll map its system's actions read (sheetRules.actions, `use`). Without it a homebrew
+   sword has no attack button and a homebrew spell rolls nothing, whatever its text says. Only what some action of the system reads is asked. *@
+
+<div class="field-grid" data-testid="roll-step">
+    <div>
+        <label for="@(id)-kind" class="field-label">@L["Wizard.Rolls.Kind"]</label>
+        <select id="@(id)-kind" class="field-select" value="@Kind" @onchange="SetKindAsync" data-testid="roll-kind">
+            @foreach (var kind in Kinds)
+            {
+                <option value="@kind">@L[$"Wizard.Rolls.Kind.{kind}"]</option>
+            }
+        </select>
+    </div>
+    @if (Kind != Nothing)
+    {
+        <div>
+            <label for="@(id)-dice" class="field-label">@L["Wizard.Rolls.Dice"]</label>
+            <input id="@(id)-dice" class="field-input" dir="ltr" autocomplete="off" placeholder="1d8" value="@Text(EntryRolls.Damage)" @onchange="SetDiceAsync" data-testid="roll-dice"
+                   aria-invalid="@(badDice ? "true" : null)" aria-describedby="@(id)-dice-hint @(badDice ? id + "-dice-error" : null)" />
+            <div id="@(id)-dice-hint" class="field-hint">@L["Wizard.Rolls.DiceHint"]</div>
+            <FieldError Id="@(id + "-dice-error")" Message="@(badDice ? L["Wizard.Rolls.DiceError"].ToString() : null)" TestId="roll-dice-error" />
+        </div>
+        <div>
+            <label for="@(id)-type" class="field-label">@L["Wizard.Rolls.DamageType"]</label>
+            @if (DamageTypes.Count > 0)
+            {
+                <select id="@(id)-type" class="field-select" value="@KnownType" @onchange="e => SetAsync(EntryRolls.DamageType, e.Value?.ToString())" data-testid="roll-damage-type">
+                    <option value="">@L["Wizard.Rolls.NoType"]</option>
+                    @foreach (var type in DamageTypes)
+                    {
+                        <option value="@type">@System.DisplayValue(type)</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input id="@(id)-type" class="field-input" value="@Text(EntryRolls.DamageType)" @onchange="e => SetAsync(EntryRolls.DamageType, e.Value?.ToString())" data-testid="roll-damage-type" />
+            }
+        </div>
+        @if (Weapons)
+        {
+            <div>
+                <label for="@(id)-bonus" class="field-label">@L["Wizard.Rolls.Bonus"]</label>
+                <input id="@(id)-bonus" type="number" class="field-input" min="-9" max="9" value="@Text("bonus")" @onchange="SetBonusAsync" aria-describedby="@(id)-bonus-hint" data-testid="roll-bonus" />
+                <div id="@(id)-bonus-hint" class="field-hint">@L["Wizard.Rolls.BonusHint"]</div>
+            </div>
+            <div>
+                <label for="@(id)-two" class="field-label">@L["Wizard.Rolls.TwoHanded"]</label>
+                <input id="@(id)-two" class="field-input" dir="ltr" autocomplete="off" placeholder="1d10" value="@TwoHandedDice" @onchange="SetTwoHandedAsync" data-testid="roll-two-handed"
+                       aria-invalid="@(badTwoHanded ? "true" : null)" aria-describedby="@(badTwoHanded ? id + "-two-error" : null)" />
+                <FieldError Id="@(id + "-two-error")" Message="@(badTwoHanded ? L["Wizard.Rolls.DiceError"].ToString() : null)" TestId="roll-two-handed-error" />
+            </div>
+            @if (Training.Count > 0)
+            {
+                <div>
+                    <label for="@(id)-training" class="field-label">@L["Wizard.Rolls.Training"]</label>
+                    <select id="@(id)-training" class="field-select" value="@HeldTraining" @onchange="SetTrainingAsync" aria-describedby="@(id)-training-hint" data-testid="roll-training">
+                        <option value="">@L["Wizard.Rolls.TrainingNone"]</option>
+                        @foreach (var tag in Training)
+                        {
+                            <option value="@tag">@System.DisplayValue(tag)</option>
+                        }
+                    </select>
+                    <div id="@(id)-training-hint" class="field-hint">@L["Wizard.Rolls.TrainingHint"]</div>
+                </div>
+            }
+        }
+        @if (Kind == Save)
+        {
+            <div>
+                <label for="@(id)-save" class="field-label">@L["Wizard.Rolls.Save"]</label>
+                <select id="@(id)-save" class="field-select" value="@SaveKey" @onchange="e => SetAsync(Save, e.Value?.ToString())" data-testid="roll-save">
+                    @foreach (var ability in Saves)
+                    {
+                        <option value="@ability.Key">@ability.SaveLabel</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (AsksAbilities)
+        {
+            <fieldset class="field-wide">
+                <legend class="field-label">@L["Wizard.Rolls.Abilities"]</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var ability in System.Attributes)
+                    {
+                        <div class="field-check">
+                            <input id="@(id)-ab-@ability.Key" type="checkbox" class="field-box" checked="@Abilities.Contains(ability.Key)" @onchange="e => ToggleAsync(ability.Key, e.Value is true)" data-testid="roll-ability-@ability.Key" />
+                            <label for="@(id)-ab-@ability.Key">@ability.Label</label>
+                        </div>
+                    }
+                </div>
+                <div class="field-hint">@L["Wizard.Rolls.AbilitiesHint"]</div>
+            </fieldset>
+        }
+        @if (Spends)
+        {
+            <div>
+                <label for="@(id)-slot" class="field-label">@L["Wizard.Rolls.PerSlot"]</label>
+                <input id="@(id)-slot" class="field-input" dir="ltr" autocomplete="off" placeholder="1d6" value="@Text("perSlot")" @onchange="SetPerSlotAsync" data-testid="roll-per-slot"
+                       aria-invalid="@(badPerSlot ? "true" : null)" aria-describedby="@(badPerSlot ? id + "-slot-error" : null)" />
+                <FieldError Id="@(id + "-slot-error")" Message="@(badPerSlot ? L["Wizard.Rolls.DiceError"].ToString() : null)" TestId="roll-per-slot-error" />
+            </div>
+            <div>
+                <label for="@(id)-levels" class="field-label">@L["Wizard.Rolls.AtLevels"]</label>
+                <input id="@(id)-levels" class="field-input" dir="ltr" autocomplete="off" placeholder="5: 2d10, 11: 3d10" value="@LevelsText" @onchange="SetLevelsAsync" data-testid="roll-at-levels"
+                       aria-invalid="@(badLevels ? "true" : null)" aria-describedby="@(id)-levels-hint @(badLevels ? id + "-levels-error" : null)" />
+                <div id="@(id)-levels-hint" class="field-hint">@L["Wizard.Rolls.AtLevelsHint"]</div>
+                <FieldError Id="@(id + "-levels-error")" Message="@(badLevels ? L["Wizard.Rolls.LevelsError"].ToString() : null)" TestId="roll-at-levels-error" />
+            </div>
+            <div class="field-wide">
+                <div class="field-check">
+                    <input id="@(id)-heals" type="checkbox" class="field-box" checked="@Flag("heals")" @onchange="@(e => SetFlagAsync("heals", e.Value is true))" data-testid="roll-heals" />
+                    <label for="@(id)-heals">@L["Wizard.Rolls.Heals"]</label>
+                </div>
+                @if (Sources.Any(s => s.AbilityBonus != null))
+                {
+                    <div class="field-check">
+                        <input id="@(id)-add" type="checkbox" class="field-box" checked="@Flag("addAbility")" @onchange="@(e => SetFlagAsync("addAbility", e.Value is true))" data-testid="roll-add-ability" />
+                        <label for="@(id)-add">@L["Wizard.Rolls.AddAbility"]</label>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>The system as the reader sees it; what is stored are its canonical names.</summary>
+    [Parameter, EditorRequired] public SystemDefinition System { get; set; } = null!;
+    /// <summary>The actions of the system that read entries of this type.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ActionSource> Sources { get; set; } = [];
+    [Parameter, EditorRequired] public ContentTypeDefinition Type { get; set; } = null!;
+    [Parameter, EditorRequired] public Dictionary<string, object> Values { get; set; } = new();
+    /// <summary>The entry's tags: an action may take only the items that have its own.</summary>
+    [Parameter, EditorRequired] public List<string> Tags { get; set; } = new();
+    /// <summary>The kinds of weapon a class can be trained in, as tags; empty where the system says it another way.</summary>
+    [Parameter] public IReadOnlyList<string> Training { get; set; } = [];
+    [Parameter] public EventCallback<Dictionary<string, object>> ValuesChanged { get; set; }
+
+    private const string Nothing = "none", Melee = "melee", Ranged = "ranged", Save = "save", Dice = "dice", TwoHanded = "two-handed";
+
+    private readonly string id = "rolls-" + Guid.NewGuid().ToString("N")[..6];
+    private bool badDice, badTwoHanded, badPerSlot, badLevels;
+
+    private string Property => Sources[0].Property;
+    private Dictionary<string, object>? Map => EntryRolls.MapOf(Values, Property);
+    private bool Weapons => Sources.Any(s => s.Inventory != null);
+    private bool Spends => Sources.Any(s => s.Spends.Count > 0 && s.LevelProperty != null);
+    private bool AsksAbilities => Kind is Melee or Ranged && Sources.Any(s => new[] { s.AttackBonus, s.DamageBonus }.Any(f => f?.Contains("abilityMod", StringComparison.Ordinal) == true));
+    private IReadOnlyList<string> DamageTypes => System.Vitals?.Damage?.Types is { Count: > 0 } types ? types : Type.Fields.FirstOrDefault(f => f.Key == EntryRolls.DamageType)?.Options ?? new List<string>();
+    private List<AttributeDefinition> Saves => System.Attributes.Any(a => a.Save != null) ? System.Attributes.Where(a => a.Save != null).ToList() : System.Attributes.ToList();
+
+    private IEnumerable<string> Kinds
+    {
+        get
+        {
+            yield return Nothing;
+            if (Sources.Any(s => s.AttackBonus != null))
+            {
+                yield return Melee;
+                yield return Ranged;
+            }
+
+            if (Sources.Any(s => s.SaveDc != null)) yield return Save;
+            if (!Weapons) yield return Dice;
+        }
+    }
+
+    // What the player does with it, read back from the map: an attack before a save, as the sheet reads it.
+    private string Kind => Map is not { } map ? Nothing
+        : map.GetValueOrDefault("attack")?.ToString() is { } attack ? (attack == Ranged ? Ranged : Melee)
+        : map.ContainsKey(Save) ? Save : Weapons ? Nothing : Dice;
+
+    private string? Text(string key) => Map?.GetValueOrDefault(key) is { } value ? Convert.ToString(value, CultureInfo.InvariantCulture) : null;
+    private bool Flag(string key) => Map?.GetValueOrDefault(key) is true;
+    private string? KnownType => DamageTypes.FirstOrDefault(t => t.Equals(Text(EntryRolls.DamageType), StringComparison.OrdinalIgnoreCase));
+    private string? SaveKey => Listed(Save).FirstOrDefault();
+    private List<string> Abilities => Listed("abilities");
+    private string? HeldTraining => Training.FirstOrDefault(t => Tags.Contains(t, StringComparer.OrdinalIgnoreCase));
+    private string? TwoHandedDice => (Map?.GetValueOrDefault(EntryRolls.Alternatives) as Dictionary<string, object>)?.GetValueOrDefault(TwoHanded)?.ToString();
+    private string LevelsText => Map?.GetValueOrDefault(EntryRolls.AtLevels) is Dictionary<string, object> levels ? string.Join(", ", levels.Select(l => $"{l.Key}: {l.Value}")) : string.Empty;
+
+    private List<string> Listed(string key) => Map?.GetValueOrDefault(key) switch
+    {
+        string one => new List<string> { one },
+        IEnumerable<object> many => many.Select(m => m.ToString()!).ToList(),
+        _ => new List<string>()
+    };
+
+    private async Task SetKindAsync(ChangeEventArgs e)
+    {
+        var kind = e.Value?.ToString() ?? Nothing;
+        if (kind == Nothing)
+        {
+            Values.Remove(Property);
+            await ChangedAsync();
+            return;
+        }
+
+        var isNew = Map == null;
+        var map = EntryRolls.MapOf(Values, Property, create: true)!;
+        map.Remove("attack");
+        map.Remove(Save);
+        if (kind is Melee or Ranged) map["attack"] = kind;
+        if (kind == Save) map[Save] = Saves.FirstOrDefault()?.Key ?? string.Empty;
+        // What the entry's own damage line already says is not asked again.
+        if (isNew && EntryRolls.Read(Values.GetValueOrDefault(EntryRolls.Damage)?.ToString()) is { } line)
+        {
+            map[EntryRolls.Damage] = line.Dice;
+            if (line.Type != null) map[EntryRolls.DamageType] = line.Type;
+            if (line.Alternatives.Count > 0) map[EntryRolls.Alternatives] = line.Alternatives.ToDictionary(a => a.Key, a => (object)a.Value);
+        }
+
+        // The sheet offers an item for an action by its tag; nobody should have to know that.
+        foreach (var tag in Sources.Select(s => s.Tag).OfType<string>().Where(t => !Tags.Contains(t, StringComparer.OrdinalIgnoreCase)).Distinct()) Tags.Add(tag);
+        await ChangedAsync();
+    }
+
+    private async Task SetDiceAsync(ChangeEventArgs e)
+    {
+        var dice = e.Value?.ToString()?.Trim();
+        badDice = !string.IsNullOrEmpty(dice) && !EntryRolls.CanRoll(dice);
+        if (badDice) return;
+        await SetAsync(EntryRolls.Damage, dice);
+    }
+
+    private async Task SetPerSlotAsync(ChangeEventArgs e)
+    {
+        var dice = e.Value?.ToString()?.Trim();
+        badPerSlot = !string.IsNullOrEmpty(dice) && !EntryRolls.CanRoll(dice);
+        if (!badPerSlot) await SetAsync("perSlot", dice);
+    }
+
+    private async Task SetLevelsAsync(ChangeEventArgs e)
+    {
+        var levels = EntryRolls.ReadLevels(e.Value?.ToString());
+        badLevels = levels == null;
+        if (levels != null) await SetAsync(EntryRolls.AtLevels, levels.Count == 0 ? null : levels);
+    }
+
+    private async Task SetTwoHandedAsync(ChangeEventArgs e)
+    {
+        var dice = e.Value?.ToString()?.Trim();
+        badTwoHanded = !string.IsNullOrEmpty(dice) && !EntryRolls.CanRoll(dice);
+        if (badTwoHanded) return;
+        var others = Map?.GetValueOrDefault(EntryRolls.Alternatives) as Dictionary<string, object> ?? new Dictionary<string, object>();
+        if (string.IsNullOrEmpty(dice)) others.Remove(TwoHanded);
+        else others[TwoHanded] = dice;
+        await SetAsync(EntryRolls.Alternatives, others.Count == 0 ? null : others);
+    }
+
+    private Task SetBonusAsync(ChangeEventArgs e) =>
+        SetAsync("bonus", int.TryParse(e.Value?.ToString(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var bonus) && bonus != 0 ? (long)bonus : null);
+
+    private Task SetFlagAsync(string key, bool on) => SetAsync(key, on ? true : null);
+
+    private Task ToggleAsync(string key, bool on)
+    {
+        var picked = Abilities.Where(a => a != key).ToList();
+        if (on) picked.Add(key);
+        return SetAsync("abilities", picked.Count == 0 ? null : picked.Cast<object>().ToList());
+    }
+
+    private async Task SetTrainingAsync(ChangeEventArgs e)
+    {
+        Tags.RemoveAll(t => Training.Contains(t, StringComparer.OrdinalIgnoreCase));
+        if (e.Value?.ToString() is { Length: > 0 } tag) Tags.Add(tag);
+        await ChangedAsync();
+    }
+
+    private async Task SetAsync(string key, object? value)
+    {
+        if (Map is not { } map) return;
+        var before = LineOf(map);
+        if (value is null or "") map.Remove(key);
+        else map[key] = value;
+        // The entry's own fields of the same name say the same thing: its damage line, unless someone wrote more in it than the map holds.
+        if (key == EntryRolls.DamageType && Type.Fields.Any(f => f.Key == key))
+        {
+            if (value is null or "") Values.Remove(key);
+            else Values[key] = value;
+        }
+
+        var written = Values.GetValueOrDefault(EntryRolls.Damage)?.ToString();
+        if (Type.Fields.Any(f => f.Key == EntryRolls.Damage) && (string.IsNullOrWhiteSpace(written) || written == before || written == map.GetValueOrDefault(EntryRolls.Damage)?.ToString()))
+        {
+            if (LineOf(map) is { } line) Values[EntryRolls.Damage] = line;
+            else Values.Remove(EntryRolls.Damage);
+        }
+
+        await ChangedAsync();
+    }
+
+    // The type is on the line only where the entry has no field of its own for it.
+    private string? LineOf(Dictionary<string, object> map) => map.GetValueOrDefault(EntryRolls.Damage)?.ToString() is not { Length: > 0 } dice ? null
+        : EntryRolls.Write(dice, Type.Fields.Any(f => f.Key == EntryRolls.DamageType) ? null : map.GetValueOrDefault(EntryRolls.DamageType)?.ToString(),
+            (map.GetValueOrDefault(EntryRolls.Alternatives) as Dictionary<string, object> ?? new Dictionary<string, object>()).Select(a => KeyValuePair.Create(a.Key, a.Value.ToString()!)));
+
+    private Task ChangedAsync() => ValuesChanged.InvokeAsync(Values);
+}

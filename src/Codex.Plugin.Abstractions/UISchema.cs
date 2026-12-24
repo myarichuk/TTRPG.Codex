@@ -82,6 +82,11 @@ public class FieldDefinition
     /// and the guided creation asks for the rest; nothing refuses more or fewer.</summary>
     public string? CountFrom { get; set; }
 
+    /// <summary>For a <see cref="FieldType.Collection"/> whose rows are not a name and a description: the fields of one row, written as any other field is
+    /// (a creature's weakness has <c>type</c>, <c>value</c> and <c>exception</c>). The form then asks for these in every row, and leaves a key it does not list as it was.
+    /// Without it a row is a <c>name</c> and a <c>description</c>.</summary>
+    public List<FieldDefinition>? Columns { get; set; }
+
     /// <summary>Grouping heading in the rendered form.</summary>
     public string? Category { get; set; } = "General";
 
@@ -135,6 +140,8 @@ public class FieldDefinition
     public string Display(string value)
     {
         if (ValueLabelFor(value) is { } named) return named.Label;
+        // A tag that is a choice between two or more ("arcana|nature") is read as one.
+        if (Type == FieldType.TagList && value.Contains('|')) return string.Join(" / ", value.Split('|').Select(Display));
         if (OptionLabels == null) return value;
         if (OptionLabels.TryGetValue(value, out var shown)) return shown;
         // Pack data and the system's own values differ in case ("lawful evil" vs "Lawful Evil").

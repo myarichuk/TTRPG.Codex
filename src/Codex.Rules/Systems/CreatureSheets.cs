@@ -49,7 +49,7 @@ public static class CreatureSheets
         if (save)
         {
             var attribute = system.Attributes.FirstOrDefault(a => Same(a.Key, key));
-            names.AddRange(new[] { attribute?.Abbreviation, attribute?.CanonicalLabel, attribute?.CanonicalAbbreviation });
+            names.AddRange(new[] { attribute?.Abbreviation, attribute?.Label, attribute?.CanonicalLabel, attribute?.CanonicalAbbreviation, attribute?.Save });
         }
         else
         {

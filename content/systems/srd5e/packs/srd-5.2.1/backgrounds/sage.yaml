@@ -4,7 +4,7 @@ name: Sage
 description: >-
   **Ability Scores:** CON, INT, WIS  
 
-  **Feat:** Magic Initiate  
+  **Feat:** Magic Initiate (Wizard)  
 
   **Skill Proficiencies:** Arcana, History  
 
@@ -17,6 +17,8 @@ properties:
   - INT
   - WIS
   feat: magic-initiate
+  featChoices:
+    spell-list: Wizard
   skillProficiencies:
   - Arcana
   - History

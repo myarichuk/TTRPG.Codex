@@ -1060,6 +1060,9 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     /// <summary>What the roll came to; null until it is made.</summary>
     public int? Total => _entry?.Total;
 
+    /// <summary>The roll as the log keeps it, for whoever sent the command to read; null until it is made.</summary>
+    public RollLogEntry? Entry => _entry;
+
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         object roller = ActorId != null ? runtime.ActorTerm(ActorId) : EventTerm.User(RollerUserId);

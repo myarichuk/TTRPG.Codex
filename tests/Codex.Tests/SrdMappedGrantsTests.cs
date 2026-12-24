@@ -524,6 +524,62 @@ public class SrdMappedGrantsTests : IAsyncLifetime
     }
 
     [Fact]
+    public void ABackgroundsMagicInitiate_HasTheListTheBackgroundNames_AndTheOneTakenElsewhereStillAsks()
+    {
+        var sheet = Sheet("fighter", 1, species: "human");
+        sheet["background"] = "acolyte"; // "Magic Initiate (Cleric)"
+        sheet["originFeat"] = "magic-initiate";
+        sheet["choice__magic-initiate__spell-list"] = new List<object> { "Wizard" }; // picked before the background said it
+        sheet["extraOriginFeats"] = new List<object> { "magic-initiate" };
+
+        var evaluation = Run(sheet);
+
+        Assert.DoesNotContain(evaluation.PendingChoices.Concat(evaluation.MadeChoices), c => c.Key == "choice__magic-initiate__spell-list");
+        var spells = Pick(evaluation, "choice__magic-initiate__spell").Options.Select(o => o.Key).ToList();
+        Assert.Contains("cure-wounds", spells);
+        Assert.DoesNotContain("shield", spells);
+        Assert.Equal(3, Pick(evaluation, "choice__magic-initiate#2__spell-list").Options.Count);
+    }
+
+    [Fact]
+    public void ANewBackground_TakesBackTheBonusItDoesNotGive()
+    {
+        var sheet = Sheet("fighter", 1);
+        sheet["background"] = "soldier"; // Strength, Dexterity, Constitution
+        sheet[SheetRuleEngine.BonusPrefix + "str"] = 2L;
+        sheet[SheetRuleEngine.BonusPrefix + "con"] = 1L;
+        Run(sheet);
+        Assert.Equal(16L, sheet["str"]);
+
+        sheet["background"] = "sage"; // Constitution, Intelligence, Wisdom
+        Run(sheet);
+
+        Assert.Equal(14L, sheet["str"]);
+        Assert.False(sheet.ContainsKey(SheetRuleEngine.BonusPrefix + "str"));
+        Assert.Equal(15L, sheet["con"]);
+    }
+
+    /// <summary>"You gain the Ability Score Improvement feat or another feat of your choice for which you qualify": an origin feat has no prerequisite.</summary>
+    [Fact]
+    public void ALevel4Feat_MayBeAnOriginFeat_ButNotAFightingStyle()
+    {
+        var sheet = Sheet("wizard", 4);
+        sheet["feats"] = new List<object> { "alert" };
+        Assert.DoesNotContain(Run(sheet).Violations, v => v.FieldKey == "feats");
+
+        sheet["feats"] = new List<object> { "archery" };
+        Assert.Contains(Run(sheet).Violations, v => v.FieldKey == "feats");
+    }
+
+    [Fact]
+    public void AFighter_MayTakePersuasion() =>
+        Assert.Contains(Run(Sheet("fighter", 1)).PendingChoices.Single(c => c.Key == "choice__fighter__class-skills").Options, o => o.Key == "persuasion");
+
+    /// <summary>SRD 5.2.1, Long Rest: "You regain all lost Hit Points and all spent Hit Point Dice."</summary>
+    [Fact]
+    public void ALongRest_GivesBackEveryHitDie() => Assert.Equal("all", _system.Vitals!.FindRest("Long Rest")!.HitDiceRegain);
+
+    [Fact]
     public void AWizardAtLevel20_PicksTwoPreparedLevel3Spells_AndUnpreparingOneMakesItsPickStale()
     {
         var sheet = Sheet("wizard", 20);

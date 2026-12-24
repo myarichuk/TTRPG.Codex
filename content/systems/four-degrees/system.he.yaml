@@ -7,10 +7,10 @@ description: >-
 
 attributes:
   str: { label: כוח, abbreviation: כוח }
-  dex: { label: זריזות, abbreviation: זרי }
-  con: { label: חוסן, abbreviation: חוס }
+  dex: { label: זריזות, abbreviation: זרי, save: רפלקס }
+  con: { label: חוסן, abbreviation: חוס, save: עמידות }
   int: { label: תבונה, abbreviation: תבו }
-  wis: { label: חוכמה, abbreviation: חוכ }
+  wis: { label: חוכמה, abbreviation: חוכ, save: רצון }
   cha: { label: כריזמה, abbreviation: כרי }
 
 resources:
@@ -323,28 +323,44 @@ entityTypes:
       family: { label: משפחה }
       armorClass: { label: דרגת שריון }
       hitPoints: { label: נקודות חיים }
-      saveCon: { label: הצלת חוסן }
-      saveDex: { label: הצלת זריזות }
-      saveWis: { label: הצלת חוכמה }
+      saveCon: { label: הצלת עמידות }
+      saveDex: { label: הצלת רפלקס }
+      saveWis: { label: הצלת רצון }
       perceptionBonus: { label: תפיסה }
       classDcValue: { label: דרגת קושי מיוחדת }
-      strikes: { label: מכות, description: "שורה לכל מכה: שם, בונוס, טווח (melee או ranged), נזק, מאפיינים (רשימת מפתחות של מאפיינים; טווח והישג נכתבים שם) ותוספות (רשימה של מה שהפגיעה מוסיפה מעבר לנזק)." }
-      abilities: { label: יכולות, description: "שורה לכל יכולת: שם, תיאור, פעולות (one, two, three, reaction, free או טווח כמו one-three), מאפיינים (רשימת מפתחות של מאפיינים) ופס (interaction, defense או offense; ריק: offense)." }
+      strikes: { label: מכות, description: "שורה לכל מכה. נזק הוא קוביות וסוג, למשל 1d8+4 piercing. טווח והישג נכתבים בתכונות. בשדה האחרון: מה שהפגיעה מוסיפה מעבר לנזק, למשל Grab.", columns: { name: { label: שם }, bonus: { label: בונוס }, range: { label: טווח, options: { melee: קרב מגע, ranged: טווח } }, damage: { label: נזק }, traits: { label: תכונות }, riders: { label: הפגיעה גם } } }
+      abilities: { label: יכולות, description: "שורה לכל יכולת. פעולות: one, two, three, reaction, free או טווח כמו one-three. המיקום הוא החלק של בלוק הנתונים שבו היא מופיעה; ריק פירושו התקפה.", columns: { name: { label: שם }, actions: { label: פעולות }, band: { label: מיקום, options: { interaction: כללי, defense: הגנה, offense: התקפה } }, traits: { label: תכונות }, description: { label: תיאור } } }
       traits: { label: מאפיינים, description: "מפתחות המאפיינים כפי ששורת המאפיינים של גוש הנתונים נותנת אותם: נדירות, גודל ושאר המאפיינים." }
       size: { label: גודל, options: { tiny: זעיר, small: קטן, medium: בינוני, large: גדול, huge: ענק, gargantuan: עצום }, description: "תכונת הגודל, שחוזרת כאן לצורך הסינון בספרייה." }
       rarity: { label: נדירות, options: { common: נפוץ, uncommon: לא שכיח, rare: נדיר, unique: ייחודי }, description: "תכונת הנדירות, שחוזרת כאן לצורך הסינון בספרייה. ריק: נפוץ." }
       senses: { label: חושים, description: "החושים שאחרי התפיסה, כטקסט." }
       languages: { label: שפות, description: "השפות שהיצור דובר, לבחירה מתוך השפות שבספרייה." }
-      printedSkills: { label: מיומנויות, description: "שורה לכל מיומנות: מיומנות (מפתח מיומנות או lore:<נושא>), בונוס (כפי שמודפס) והערה." }
+      printedSkills: { label: מיומנויות, description: "שורה לכל מיומנות: מפתח מיומנות או lore:<נושא>, והבונוס המודפס.", columns: { skill: { label: מיומנות }, bonus: { label: בונוס }, note: { label: הערה } } }
       items: { label: חפצים, description: "מה שהיצור נושא, כטקסט." }
       saveNote: { label: הערה להצלות, description: "הערה שחלה על כל ההצלות." }
-      immunities: { label: חסינויות, description: "שורה לכל חסינות: סוג, וחריג אם יש." }
-      weaknesses: { label: חולשות, description: "שורה לכל חולשה: סוג, ערך וחריג." }
-      resistances: { label: עמידויות, description: "שורה לכל עמידות: סוג, ערך וחריג." }
-      speeds: { label: מהירויות, description: "שורה לכל מהירות: סוג (land, burrow, climb, fly או swim), ערך ברגל, והערה." }
-      spellcasting: { label: הטלת לחשים, description: "שורה לכל מקור לחשים: מסורת, סוג (prepared, spontaneous, innate, focus או ritual), דרגת קושי, תקיפה ודרגות. בכל שורת דרגה: דרגה, cantrips (true ללחשונים שמוטלים בדרגה הזו), constant (true ללחשים קבועים), ולבסוף spells: רשימת מפתחות של לחשים, כל אחד מפתח פשוט או שורה של spell, uses ו-note. שם שאינו תואם אף לחש נשאר כפי שנכתב ומוצג כטקסט." }
+      immunities: { label: חסינויות, description: "שורה לכל חסינות: סוג, וחריג אם יש.", columns: { type: { label: סוג }, exception: { label: למעט } } }
+      weaknesses: { label: חולשות, description: "שורה לכל חולשה: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
+      resistances: { label: עמידויות, description: "שורה לכל עמידות: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
+      speeds: { label: מהירויות, description: "שורה לכל סוג תנועה.", columns: { type: { label: סוג, options: { land: יבשה, burrow: חפירה, climb: טיפוס, fly: תעופה, swim: שחייה } }, value: { label: רגל }, note: { label: הערה } } }
+      spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה. הלחשים עצמם מגיעים עם יצור מיובא; ביצור משלך כתבו אותם בתיאור.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס תקיפה } } }
 
 values:
+  two-handed: בשתי ידיים
+  bludgeoning: מוחץ
+  piercing: דוקר
+  slashing: חותך
+  acid: חומצה
+  cold: קור
+  fire: אש
+  electricity: חשמל
+  sonic: קולי
+  poison: רעל
+  mental: נפשי
+  force: כוח
+  vitality: חיות
+  void: ריק
+  spirit: רוח
+  bleed: דימום
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Ancestry": "מוצא"
   "Background": "רקע"
@@ -504,6 +520,7 @@ sheetRules:
   derived:
     familiarAbilities: יכולות נוספות של יצור קשור
     languagesToChoose: שפות לבחירה
+    initiativeExtra: בונוס יוזמה
   boostSources:
     ancestry: מוצא
     background: רקע
@@ -583,5 +600,6 @@ sheetRules:
     expert: מומחה
     master: אמן
     legendary: אגדי
+  boostsLabel: הגברות
   skillsLabel: מיומנויות
   inventoryLabel: ציוד

@@ -7,10 +7,10 @@ description: >-
 
 attributes:
   str: { label: Сила, abbreviation: СИЛ }
-  dex: { label: Ловкость, abbreviation: ЛОВ }
-  con: { label: Телосложение, abbreviation: ТЕЛ }
+  dex: { label: Ловкость, abbreviation: ЛОВ, save: Реакция }
+  con: { label: Телосложение, abbreviation: ТЕЛ, save: Стойкость }
   int: { label: Интеллект, abbreviation: ИНТ }
-  wis: { label: Мудрость, abbreviation: МУД }
+  wis: { label: Мудрость, abbreviation: МУД, save: Воля }
   cha: { label: Харизма, abbreviation: ХАР }
 
 resources:
@@ -323,28 +323,44 @@ entityTypes:
       family: { label: Семейство }
       armorClass: { label: Класс брони }
       hitPoints: { label: Очки здоровья }
-      saveCon: { label: Спасбросок Телосложения }
-      saveDex: { label: Спасбросок Ловкости }
-      saveWis: { label: Спасбросок Мудрости }
+      saveCon: { label: Спасбросок Стойкости }
+      saveDex: { label: Спасбросок Реакции }
+      saveWis: { label: Спасбросок Воли }
       perceptionBonus: { label: Внимательность }
       classDcValue: { label: Особая СЛ }
-      strikes: { label: Удары, description: "По строке на удар: название, бонус, дальность (ближний или дальнобойный), урон, свойства (список ключей свойств; дальность и досягаемость пишутся там же) и дополнения (список того, что попадание добавляет помимо урона)." }
-      abilities: { label: Способности, description: "По строке на способность: название, описание, действия (одно, два, три, реакция, свободное или диапазон, например one-three), свойства (список ключей свойств) и полоса (interaction, defense или offense; пусто — offense)." }
+      strikes: { label: Удары, description: "По строке на удар. Урон — это кости и тип, например 1d8+4 piercing. Дальность и досягаемость пишутся в свойствах. В последнем поле — то, что попадание добавляет помимо урона, например Grab.", columns: { name: { label: Название }, bonus: { label: Бонус }, range: { label: Дальность, options: { melee: ближний, ranged: дальнобойный } }, damage: { label: Урон }, traits: { label: Свойства }, riders: { label: Попадание также } } }
+      abilities: { label: Способности, description: "По строке на способность. Действия: one, two, three, reaction, free или диапазон, например one-three. Место — часть блока характеристик, где стоит способность; если пусто, атака.", columns: { name: { label: Название }, actions: { label: Действия }, band: { label: Место, options: { interaction: общее, defense: защита, offense: атака } }, traits: { label: Свойства }, description: { label: Описание } } }
       traits: { label: Свойства, description: "Ключи свойств, как их даёт строка свойств блока характеристик: редкость, размер и остальные свойства." }
       size: { label: Размер, options: { tiny: крошечный, small: маленький, medium: средний, large: большой, huge: огромный, gargantuan: исполинский }, description: "Свойство размера, повторённое здесь для фильтра Библиотеки." }
       rarity: { label: Редкость, options: { common: обычный, uncommon: необычный, rare: редкий, unique: уникальный }, description: "Свойство редкости, повторённое здесь для фильтра Библиотеки. Пусто — обычный." }
       senses: { label: Чувства, description: "Чувства после Внимательности, текстом." }
       languages: { label: Языки, description: "Языки, на которых говорит существо, выбранные из языков Библиотеки." }
-      printedSkills: { label: Навыки, description: "По строке на навык: навык (ключ навыка или lore:<тема>), бонус (напечатанный) и примечание." }
+      printedSkills: { label: Навыки, description: "По строке на навык: ключ навыка или lore:<тема> и напечатанный бонус.", columns: { skill: { label: Навык }, bonus: { label: Бонус }, note: { label: Примечание } } }
       items: { label: Предметы, description: "Что существо носит при себе, текстом." }
       saveNote: { label: Примечание к спасброскам, description: "Примечание, которое относится ко всем спасброскам." }
-      immunities: { label: Иммунитеты, description: "По строке на иммунитет: тип и исключение, если оно есть." }
-      weaknesses: { label: Слабости, description: "По строке на слабость: тип, значение и исключение." }
-      resistances: { label: Сопротивления, description: "По строке на сопротивление: тип, значение и исключение." }
-      speeds: { label: Скорости, description: "По строке на скорость: тип (land, burrow, climb, fly или swim), значение в футах и примечание." }
-      spellcasting: { label: Заклинания, description: "По строке на набор заклинаний: традиция, вид (prepared, spontaneous, innate, focus или ritual), СЛ, атака и ранги. В строке ранга: ранг, cantrips (true для заговоров, сотворяемых на этом ранге), constant (true для постоянных заклинаний) и spells — список ключей заклинаний: просто ключ или строка из spell, uses и note. Название, которое не совпадает ни с одним заклинанием, остаётся как написано и показывается текстом." }
+      immunities: { label: Иммунитеты, description: "По строке на иммунитет: тип и исключение, если оно есть.", columns: { type: { label: Тип }, exception: { label: Кроме } } }
+      weaknesses: { label: Слабости, description: "По строке на слабость: тип, значение и исключение.", columns: { type: { label: Тип }, value: { label: Значение }, exception: { label: Кроме } } }
+      resistances: { label: Сопротивления, description: "По строке на сопротивление: тип, значение и исключение.", columns: { type: { label: Тип }, value: { label: Значение }, exception: { label: Кроме } } }
+      speeds: { label: Скорости, description: "По строке на вид передвижения.", columns: { type: { label: Тип, options: { land: по земле, burrow: копание, climb: лазание, fly: полёт, swim: плавание } }, value: { label: Футы }, note: { label: Примечание } } }
+      spellcasting: { label: Заклинания, description: "По строке на способ сотворения. Сами заклинания есть у импортированных существ; для своего существа назовите их в описании.", columns: { tradition: { label: Традиция, options: { arcane: магическая, divine: сакральная, occult: оккультная, primal: природная, ritual: ритуал } }, kind: { label: Вид, options: { prepared: подготовленные, spontaneous: спонтанные, innate: врождённые, focus: фокусные, ritual: ритуал } }, dc: { label: СЛ }, attack: { label: Бонус атаки } } }
 
 values:
+  two-handed: двумя руками
+  bludgeoning: дробящий
+  piercing: колющий
+  slashing: рубящий
+  acid: кислотный
+  cold: холод
+  fire: огонь
+  electricity: электричество
+  sonic: звук
+  poison: яд
+  mental: ментальный
+  force: сила
+  vitality: жизнь
+  void: пустота
+  spirit: дух
+  bleed: кровотечение
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Ancestry": "Происхождение"
   "Background": "Предыстория"
@@ -504,6 +520,7 @@ sheetRules:
   derived:
     familiarAbilities: Дополнительные способности фамильяра
     languagesToChoose: Языков на выбор
+    initiativeExtra: Бонус инициативы
   derivedDescriptions:
     languagesToChoose: "Сколько языков можно выбрать сверх тех, что даёт происхождение."
   lists:
@@ -583,5 +600,6 @@ sheetRules:
     expert: Эксперт
     master: Мастер
     legendary: Легендарный
+  boostsLabel: Повышения
   skillsLabel: Навыки
   inventoryLabel: Снаряжение

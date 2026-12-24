@@ -193,7 +193,7 @@ else
             {
                 <EncounterNotesPanel Campaign="Campaign" Access="Access" PreparedEncounterId="@snapshot.Encounter?.PreparedEncounterId" />
 
-                <QuickAddPanel RollsInitiative="UsesInitiative" SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" OnAdd="QuickAddMonsterAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
+                <QuickAddPanel RollsInitiative="UsesInitiative" SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" OnAdd="QuickAddMonsterAsync" LoadHomebrew="HomebrewCreaturesAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
 
                 <HazardsTable Campaign="Campaign" Access="Access" CurrentUserId="@CurrentUserId" Runtime="runtime" Snapshot="snapshot" Actors="Actors" Definition="Definition" />
 
@@ -916,6 +916,16 @@ else
 
     // ---- Quick add ----
 
+    // The campaign's own creatures as the last search read them; one of them has no blueprint a pack could answer for.
+    private IReadOnlyList<IActorDefinition> homebrewCreatures = Array.Empty<IActorDefinition>();
+
+    private async Task<IReadOnlyList<IActorDefinition>> HomebrewCreaturesAsync()
+    {
+        if (Definition is not { } system || system.EntityTypes.FirstOrDefault(t => t.ActorBlueprint) is not { } type) return homebrewCreatures;
+        return homebrewCreatures = (await Library.OptionsAsync(Campaign, Access, type.Type)).Where(i => i.IsHomebrew)
+            .Select(i => (IActorDefinition)YamlContentPackLoader.ToActorBlueprint(i.Entry, type, system.PrimaryResource)).ToList();
+    }
+
     private async Task<bool> QuickAddMonsterAsync(IActorDefinition definition)
     {
         // A second goblin at the table is "Goblin 2", so the order and the log say which one is meant.
@@ -927,7 +937,7 @@ else
             Id = Guid.NewGuid().ToString(),
             CampaignId = CampaignId,
             Kind = ActorKind.Monster,
-            BlueprintId = $"{definition.SystemId}:{definition.Id}",
+            BlueprintId = homebrewCreatures.Contains(definition) ? null : $"{definition.SystemId}:{definition.Id}",
             Name = name,
             // The players see a goblin join the fight, by what it is (R1); the DM hides or names it from its row.
             Visibility = ActorVisibility.Unknown,

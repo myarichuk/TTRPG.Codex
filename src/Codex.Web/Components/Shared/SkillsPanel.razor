@@ -232,7 +232,7 @@
     // The roll as a message, for the table's other readers. A skill of an open list (a Lore) has only the name it was given, so its label stays as written.
     private EventMessage? AboutOf(RollKind kind, string? key) => kind switch
     {
-        RollKind.Save when Attributes.FirstOrDefault(a => a.Key == key) is { } attribute => EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.AttributeKind, attribute.Key, attribute.Label)),
+        RollKind.Save when Attributes.FirstOrDefault(a => a.Key == key) is { } attribute => EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.SaveKind, attribute.Key, attribute.SaveLabel)),
         RollKind.SkillCheck when Rules.List.FirstOrDefault(s => s.Key == key) is { } skill => EventMessage.Of("Roll.Name.Check", new EventTerm(EventTerm.SkillKind, skill.Key, skill.Label)),
         _ => null
     };

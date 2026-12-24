@@ -25,33 +25,7 @@
 
         @if (!ReadOnly && (MapRules != null || ChecksAgainstDc))
         {
-            <div class="d-flex flex-wrap align-items-end gap-3 mb-2" data-testid="attack-controls">
-                @if (MapRules != null)
-                {
-                    <div>
-                        <label class="field-label d-block" for="@(id)-attack-number">@L["Actor.Actions.AttackNumber"]</label>
-                        <select id="@(id)-attack-number" class="field-select field-sm" data-testid="attack-number" aria-describedby="@(id)-attack-hint"
-                                @bind="attackNumber">
-                            @for (var n = 1; n <= MapRules.Penalties.Count; n++)
-                            {
-                                <option value="@n">@AttackOptionText(n)</option>
-                            }
-                        </select>
-                    </div>
-                }
-                @if (ChecksAgainstDc)
-                {
-                    <div>
-                        <label class="field-label d-block" for="@(id)-against">@L["Actor.Actions.Against"]</label>
-                        <input id="@(id)-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm action-against" data-testid="attack-against"
-                               @bind="against" />
-                    </div>
-                }
-            </div>
-            @if (MapRules != null)
-            {
-                <p class="small-muted" id="@(id)-attack-hint">@L["Actor.Actions.AttackNumberHint"]</p>
-            }
+            <AttackControls Id="@id" MapRules="MapRules" @bind-Number="attackNumber" AsksAgainst="ChecksAgainstDc" @bind-Against="against" PenaltyOf="ShownPenalty" />
         }
 
         @if (RaiseOffered)
@@ -94,7 +68,7 @@
                     </div>
                     @if (!ReadOnly)
                     {
-                        <div class="d-flex flex-wrap align-items-center gap-1 ms-auto">
+                        <div class="action-controls d-flex flex-wrap align-items-center gap-1 ms-auto">
                             @if (MapRules != null)
                             {
                                 @* A variant of the multiple attack penalty the player ticks when it holds (a hunted prey): its penalties replace the normal ones for the next attack roll of this weapon. *@
@@ -298,17 +272,9 @@
     /// <summary>Whether an attack here can say its degree: the system names a roll that grades checks against a DC.</summary>
     private bool ChecksAgainstDc => Definition?.Dice.CheckRoll != null && Actions.Any(a => a.Attack != null);
 
-    /// <summary>A signed number kept as one left-to-right run (U+2066 to U+2069), so "−5" stays "−5" inside a right-to-left line (an option cannot hold a bdi).</summary>
-    private static string SignedMinus(int value) => value > 0 ? $"⁦+{value}⁩" : value < 0 ? $"⁦−{-value}⁩" : "0";
-
-    /// <summary>One choice of the attack-number control: "Attack 2 (−5)", and for the last row "Attack 3 or later (−10)".</summary>
-    private string AttackOptionText(int n)
-    {
-        // With a variant box ticked the numbers in use are the first ticked weapon's, not the table's.
-        var penalty = Actions.FirstOrDefault(a => TickedOf(a).Count > 0) is { } ticked ? PenaltyFor(ticked, n) : MapRules!.Penalties[n - 1];
-        var text = penalty == 0 ? L["Actor.Actions.AttackNoPenalty"] : SignedMinus(penalty);
-        return n == MapRules.Penalties.Count && n > 1 ? L["Actor.Actions.AttackOptionLater", n, text] : L["Actor.Actions.AttackOption", n, text];
-    }
+    /// <summary>The penalty the attack-number control shows: with a variant box ticked the numbers in use are the first ticked weapon's, not the table's.</summary>
+    private int ShownPenalty(int n) =>
+        Actions.FirstOrDefault(a => TickedOf(a).Count > 0) is { } ticked ? PenaltyFor(ticked, n) : MapRules!.Penalties[n - 1];
 
     /// <summary>What the multiple attack penalty adds to this action's attack roll: the table's row for the attack number, or the weapon's variant of it.</summary>
     private int AttackPenaltyOf(SheetAction action) => PenaltyFor(action, attackNumber);
@@ -397,7 +363,7 @@
             ? new RollLogEffect { Group = effect.Group, RuleType = effect.Rule?.Type, RuleId = effect.Rule?.Id, Conditions = effect.Conditions.ToList() }
             : null;
 
-    private string AttributeName(string key) => Definition?.Attributes.FirstOrDefault(a => a.Key == key) is { } attribute ? attribute.Abbreviation ?? attribute.Label : key;
+    private string SaveName(string key) => Definition?.Attributes.FirstOrDefault(a => a.Key == key)?.SaveShortLabel ?? key;
 
     private static string Signed(int value) => Bidi.Ltr(value >= 0 ? $"+{value}" : value.ToString());
 
@@ -418,7 +384,7 @@
                 : from.Group is { } group ? L["Actor.Actions.RankFromGroup", from.RankLabel, Definition?.DisplayValue(group) ?? group] : L["Actor.Actions.RankFromEntry", from.RankLabel]);
         }
 
-        if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", AttributeName(action.SaveAttribute), dc] : AttributeName(action.SaveAttribute));
+        if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
         if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
         // What a hit adds that the numbers do not hold, as the row prints it (a type's attack row): shown as it is.
         if (action.Note != null) parts.Add(action.Note);
@@ -430,7 +396,7 @@
         var label = action.Heals ? L["Actor.Actions.RollHealing", name]
             : action.DamageType is { } type ? L["Actor.Actions.RollDamage", name, Definition?.DisplayValue(type) ?? type]
             : L["Actor.Actions.RollDamagePlain", name];
-        return action.SaveAttribute != null && action.SaveDc is { } dc ? L["Actor.Actions.SaveSuffix", label, AttributeName(action.SaveAttribute), dc] : label;
+        return action.SaveAttribute != null && action.SaveDc is { } dc ? L["Actor.Actions.SaveSuffix", label, SaveName(action.SaveAttribute), dc] : label;
     }
 
     // The labels of a roll as messages, for the table's other readers: they see the log in their own language.
@@ -441,7 +407,7 @@
         var about = action.Heals ? EventMessage.Of("Roll.Name.Healing", Said(action))
             : action.DamageType is { } type ? EventMessage.Of("Roll.Name.Damage", Said(action), EventTerm.DamageType(type))
             : EventMessage.Of("Roll.Name.DamagePlain", Said(action));
-        if (action.SaveAttribute is { } save && action.SaveDc is { } dc) about = EventMessage.Of("Roll.Name.WithSave", new EventTerm(EventTerm.AttributeShortKind, save, AttributeName(save)), dc).With(new[] { about });
+        if (action.SaveAttribute is { } save && action.SaveDc is { } dc) about = EventMessage.Of("Roll.Name.WithSave", new EventTerm(EventTerm.SaveShortKind, save, SaveName(save)), dc).With(new[] { about });
         return alternative == null ? about : EventMessage.Of("Roll.Name.WithDice", alternative).With(new[] { about });
     }
 

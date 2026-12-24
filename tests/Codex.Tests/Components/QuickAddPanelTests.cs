@@ -165,4 +165,29 @@ public class QuickAddPanelTests : ComponentTestBase
         Assert.All(cut.FindAll("button"), b => Assert.False(string.IsNullOrWhiteSpace(b.TextContent)));
         Assert.DoesNotContain("Combat.", cut.Markup);
     }
+
+    [Fact]
+    public void ACreatureTheTableWrote_IsFoundFirst_AndReadAgainAtEachNewSearch()
+    {
+        var registry = new ContentRegistry();
+        registry.RegisterActor(Goblin(), 0);
+        Services.AddSingleton<IContentRegistry>(registry);
+        Services.AddSingleton(Localizer.For("en"));
+        var brewed = new List<IActorDefinition>();
+        IActorDefinition? added = null;
+        var cut = Render<QuickAddPanel>(p => p.Add(x => x.SystemId, "t").Add(x => x.OnAdd, d => { added = d; return Task.FromResult(true); })
+            .Add(x => x.LoadHomebrew, () => Task.FromResult<IReadOnlyList<IActorDefinition>>(brewed.ToList())));
+
+        cut.Find("#monster-search").Input("gob");
+        Assert.DoesNotContain("Goblin Baker", cut.Markup);
+        cut.Find("#monster-search").Input("");
+        brewed.Add(new ActorDefinition { Id = "baker", SystemId = "t", Name = "Goblin Baker", Tags = new List<string>() });
+        cut.Find("#monster-search").Input("gob");
+
+        var first = cut.FindAll("ul[aria-labelledby=quick-add-creatures-heading] li")[0];
+        Assert.Contains("Goblin Baker", first.TextContent);
+        Assert.Contains("Homebrew", first.TextContent);
+        first.QuerySelector("button")!.Click();
+        Assert.Equal("baker", added?.Id);
+    }
 }

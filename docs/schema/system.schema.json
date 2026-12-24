@@ -337,6 +337,14 @@
           ],
           "description": "The abbreviation as system.yaml wrote it (see `canonicalLabel`). Normally left out: a localized copy fills it in from `abbreviation`."
         },
+        "save": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the system calls the saving throw this attribute makes, when it has a name of its own (\"Fortitude\" for Constitution): the sheet, the table and the log say it in place of the attribute. As soon as one attribute has it, the attributes without it make no saving throw. Rules and packs still name a save by its attribute (`save.con`). None: a saving throw is called by its attribute, and every attribute has one."
+        },
         "default": {
           "type": "integer",
           "description": "The score a sheet has until one is entered. Default 10."
@@ -487,6 +495,13 @@
             "boolean"
           ],
           "description": "For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "description": "For a Collection whose rows are not a name and a description: the fields of one row, written as any other field is (a creature's weakness has `type`, `value` and `exception`). The form then asks for these in every row, and leaves a key it does not list as it was. Without it a row is a `name` and a `description`."
         },
         "category": {
           "type": [
@@ -1037,13 +1052,32 @@
           "type": "integer",
           "description": "What a critical hit multiplies the damage by when the table rolls the damage itself (a hazard's attack), as a whole number of 2 or more (`2`: double damage). A hit is critical when the outcome of CheckRoll it reached is marked `critical`. Null: the table leaves the damage as rolled and only tells the system's damaged handler that the hit was critical. Has no effect without CheckRoll."
         },
+        "criticalDice": {
+          "type": "integer",
+          "description": "For a system whose critical hit rolls more dice instead of multiplying the damage: how many times the dice are rolled (`2`: every die twice, the numbers added once). A whole number of 2 or more; not together with CriticalDamage. Used where a player says the damage they roll is a critical hit's."
+        },
+        "traitDice": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TraitDieRule"
+          },
+          "description": "Traits of a weapon that name a die: another one to roll with (two hands), or what a critical hit adds. See TraitDieRule."
+        },
         "initiativeBonus": {
           "type": [
             "string",
             "number",
             "boolean"
           ],
-          "description": "The derived field (see `sheetRules.derived`) added to an initiative roll, e.g. an `initiative` field with the formula `mod(dex)`. Null: the bare die."
+          "description": "The derived field (see `sheetRules.derived`) added to an initiative roll, e.g. an `initiative` field with the formula `mod(dex)`, or the key of a published `sheetRules.ranked` score (`perception`). A creature whose stat block prints that number (`sheetRules.printed`) rolls with the printed one. Null: the bare die."
+        },
+        "initiativeExtra": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A second derived field added to InitiativeBonus: what changes initiative and not the score it is rolled with (a feat's \"+2 to initiative rolls\" beside a Perception). Features aim their modifiers at it. Null: none."
         },
         "initiativeTieBreak": {
           "type": [
@@ -1052,6 +1086,41 @@
             "boolean"
           ],
           "description": "Attribute whose score breaks initiative ties (higher first). Null: ties fall to actor id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "TraitDieRule": {
+      "description": "A weapon trait that names a die (`deadly d10`): `{ trait, alternative | critical, growsWithDice }`. The die is read from the trait (`deadly-d10`) or, when the weapon's traits hold the bare word, from its text.",
+      "type": "object",
+      "properties": {
+        "trait": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the trait's word (`deadly`, `two-hand`)."
+        },
+        "alternative": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The weapon may be rolled with this die instead of its own: the name of that way of using it (`two-handed`), as the button shows it."
+        },
+        "critical": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "On a critical hit: `add`, one die of the named size beside the doubled damage; `replace`, the weapon's own dice become that size as well."
+        },
+        "growsWithDice": {
+          "type": "boolean",
+          "description": "With Critical: one die fewer than the weapon rolls, and at least one, in place of a single die (a rapier with three dice adds two)."
         }
       },
       "additionalProperties": false
@@ -1736,6 +1805,13 @@
             "$ref": "#/$defs/FeatureSource"
           },
           "description": "Where a sheet's features come from (a class's and a subclass's feature rows, a species' traits, the feats picked), so what a feature says it grants reaches the sheet: numbers it changes, entries it adds to a list, and a counter of its uses. Empty: features are text only."
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeatureGrant"
+          },
+          "description": "Numbers and ranks the system gives to features whose entries say them only in words (`Toughness`: \"Increase your maximum Hit Points by your level\"), for a pack that is generated or not yours to edit. Each names its feature as the other blocks do; what the entry itself carries still counts."
         },
         "actions": {
           "type": "array",
@@ -2595,6 +2671,10 @@
         "publish": {
           "type": "boolean",
           "description": "Each key's score becomes a derived value under the key."
+        },
+        "hideUntrained": {
+          "type": "boolean",
+          "description": "A published score is shown only once the sheet has a rank in it (a spell DC, which a character who casts nothing has no use for)."
         }
       },
       "additionalProperties": false
@@ -4484,6 +4564,10 @@
         "choose": {
           "$ref": "#/$defs/RowChoose",
           "description": "Makes the player pick one row (or `count` rows) of the entry's Property: only the rows picked become features, the others give nothing, counters included. Needs a Property and a Field. Written `choose: { id, label, count, onChange, changesOn }` or, for the id alone, `choose: lineage`. The pick is stored on the sheet as `choice__{entryId}__{id}`, a list holding the rows' names as written in the entry's own language."
+        },
+        "fixedChoices": {
+          "$ref": "#/$defs/FieldProperty",
+          "description": "With Field: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives \"Magic Initiate (Cleric)\" holds `featChoices: { spell-list: Cleric }`, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does."
         }
       },
       "additionalProperties": false
@@ -4534,6 +4618,183 @@
       },
       "additionalProperties": false
     },
+    "FeatureGrant": {
+      "description": "What `sheetRules.grants` gives one feature: `{ feature, source, modifiers, adds, attributes }`.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the feature's exact name, as the sheet has it (a feat, a class row at its level)."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature. Empty: any entry."
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModifierDefinition"
+          },
+          "description": "The numbers it changes, as a feature's own `modifiers`: `{ target, amount, type, when }`. The target may also be a value of the sheet's kind (a speed)."
+        },
+        "adds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GrantedRank"
+          },
+          "description": "The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`."
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The attribute a `ranked` list uses because of this feature, by the list's key (`spellDc: wis`), when nothing but such grants gives the list a rank: an archetype's casting runs on its own attribute, and a class that casts keeps its own. The highest modifier counts when several do."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModifierDefinition": {
+      "description": "A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source: Dodge }`.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A value key, a keyed-list entry (`skills.balance`) or a group (`'@armorPenalty'`)."
+        },
+        "amount": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md)."
+        },
+        "type": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The modifier type; none is `untyped`."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry."
+        },
+        "when": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A formula; the modifier counts only while it holds."
+        },
+        "optIn": {
+          "$ref": "#/$defs/OptInDefinition",
+          "description": "Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "OptInDefinition": {
+      "description": "What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "What the tick box says. None: the modifier's source."
+        },
+        "spends": {
+          "$ref": "#/$defs/OptInSpendDefinition",
+          "description": "A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource)."
+        },
+        "ends": {
+          "type": "boolean",
+          "description": "Only on a condition's effects: rolling with it ticked removes the condition."
+        }
+      },
+      "additionalProperties": false
+    },
+    "OptInSpendDefinition": {
+      "description": "What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "amount": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "GrantedRank": {
+      "description": "A rank a FeatureGrant gives.",
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: `skills`, `saves` or the key of a `ranked` list."
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The keys of the list that get the rank. Empty: the list has one key, its own."
+        },
+        "rank": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The rank, by its key. None: the first."
+        }
+      },
+      "additionalProperties": false
+    },
     "ActionSource": {
       "description": "One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own; `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).",
       "type": "object",
@@ -4572,6 +4833,17 @@
             "boolean"
           ],
           "description": "Or the inventory: `equipped` for what is worn or wielded, `carried` for everything."
+        },
+        "otherwise": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "With `inventory`: the entries offered while nothing the sheet holds gives this action, as `type/id` (`weapon/fist`, an unarmed Strike)."
         },
         "tag": {
           "type": [
@@ -4980,50 +5252,6 @@
         "whenChoice": {
           "$ref": "#/$defs/ChoiceGate",
           "description": "The dice are offered only while the sheet's pick of a FeatureValueChoice is the word given (a hunter's edge): with no pick, or another one, nothing is offered. Left out: no condition."
-        }
-      },
-      "additionalProperties": false
-    },
-    "OptInDefinition": {
-      "description": "What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.",
-      "type": "object",
-      "properties": {
-        "label": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "What the tick box says. None: the modifier's source."
-        },
-        "spends": {
-          "$ref": "#/$defs/OptInSpendDefinition",
-          "description": "A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource)."
-        },
-        "ends": {
-          "type": "boolean",
-          "description": "Only on a condition's effects: rolling with it ticked removes the condition."
-        }
-      },
-      "additionalProperties": false
-    },
-    "OptInSpendDefinition": {
-      "description": "What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).",
-      "type": "object",
-      "properties": {
-        "key": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
-        },
-        "amount": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ]
         }
       },
       "additionalProperties": false
@@ -5856,57 +6084,6 @@
         },
         "default": {
           "description": "For an `input` value: its value until the player sets one."
-        }
-      },
-      "additionalProperties": false
-    },
-    "ModifierDefinition": {
-      "description": "A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source: Dodge }`.",
-      "type": "object",
-      "properties": {
-        "target": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "A value key, a keyed-list entry (`skills.balance`) or a group (`'@armorPenalty'`)."
-        },
-        "amount": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md)."
-        },
-        "type": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "The modifier type; none is `untyped`."
-        },
-        "source": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry."
-        },
-        "when": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "A formula; the modifier counts only while it holds."
-        },
-        "optIn": {
-          "$ref": "#/$defs/OptInDefinition",
-          "description": "Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md)."
         }
       },
       "additionalProperties": false

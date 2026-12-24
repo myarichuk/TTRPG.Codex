@@ -135,6 +135,9 @@ public sealed record SheetAction(
     /// a feature of the sheet gives it. Null when the sheet has none for this entry. Shown on the action and said in a graded critical success; nothing is applied.</summary>
     public CriticalEffect? CriticalEffect { get; init; }
 
+    /// <summary>What the weapon's traits do to the damage of a critical hit (<see cref="DiceConventions.TraitDice"/>); null when they do nothing.</summary>
+    public CriticalDice? CriticalDice { get; init; }
+
     /// <summary>The <see cref="ActionBonus.Roll"/> of a bonus to the attack roll.</summary>
     public const string AttackRoll = "attack";
 
@@ -269,8 +272,10 @@ public sealed partial class SheetRuleEngine
                 var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id), kindModel) : RollSiteBonus.None;
                 // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
                 var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
+                // An item's own bonus (a +1 sword) goes to its attack rolls and its damage.
+                var magic = source.Inventory == null ? 0 : (int)(ToDouble(use.GetValueOrDefault("bonus")) ?? 0);
                 var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
-                var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number;
+                var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
                 // Extra dice the roller ticks (a precision die): offered beside the roll, never part of the dice above.
                 var diceOffers = heals || dice == null || source.DamageDice.Count == 0
@@ -326,10 +331,25 @@ public sealed partial class SheetRuleEngine
                     ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => WithBonus(source.Inventory == null ? o.Value.ToString()!.Replace(" ", "") : WeaponDice(result, entry, o.Value.ToString()!.Replace(" ", "")), bonus))
                     : new Dictionary<string, string>();
 
+                // A trait may name the die of another way to hold the weapon (two hands), or what a critical hit adds: read from the entry, never from its translation.
+                var weaponTraits = dice == null || heals || system.Dice.TraitDice.Count == 0 ? null : Texts(YamlValues.Normalize(Property(entry, "traits")));
+                CriticalDice? criticalDice = null;
+                if (weaponTraits is { Count: > 0 } && DieWithOptionalCount.Match(dice!) is { Success: true } ownDice)
+                {
+                    foreach (var traitDie in system.Dice.TraitDice.Where(r => r.Alternative != null && !alternatives.ContainsKey(r.Alternative)))
+                    {
+                        if (CriticalDamage.Read(weaponTraits, entry.Description, traitDie.Trait) is not { } other) continue;
+                        alternatives[traitDie.Alternative!] = WithBonus(string.Create(CultureInfo.InvariantCulture, $"{ownDice.Groups["count"].Value}d{other.Sides}{ownDice.Groups["rest"].Value}"), bonus);
+                    }
+
+                    var rolled = ownDice.Groups["count"].Value is { Length: > 0 } written ? int.Parse(written, CultureInfo.InvariantCulture) : 1;
+                    criticalDice = CriticalDamage.Of(system, weaponTraits, entry.Description, rolled) is var found && found != CriticalDice.None ? found : null;
+                }
+
                 // The first attack variant that fits the entry replaces the source's attack bonus (a finesse attack takes the better attribute).
                 var attackFormula = source.AttackVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.AttackBonus;
                 result.Actions.Add(new SheetAction(source, entry, level,
-                    attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number : null,
+                    attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number + magic : null,
                     saveAttribute, saveAttribute == null ? null : Number(source.SaveDc, names),
                     dice == null ? null : WithBonus(dice, bonus),
                     use.GetValueOrDefault("damageType")?.ToString(),
@@ -343,6 +363,7 @@ public sealed partial class SheetRuleEngine
                     DamageDice = diceOffers,
                     AttackPenalties = attack == null ? Array.Empty<AttackPenaltyOffer>() : AttackPenaltyOffers(source, entry, attack, (int)names.GetValueOrDefault("rankIndex"), result),
                     CriticalEffect = criticalEffect,
+                    CriticalDice = criticalDice,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
@@ -409,6 +430,14 @@ public sealed partial class SheetRuleEngine
             if (source.Tag != null && !item.Entry.Tags.Contains(source.Tag, StringComparer.OrdinalIgnoreCase)) continue;
             if (Property(item.Entry, source.Property) == null) continue;
             if (seen.Add(item.Entry.Type + "/" + item.Entry.Id)) yield return item.Entry;
+        }
+
+        // What is left with nothing in hand (a fist). A printed creature has only the Strikes its stat block prints.
+        if (seen.Count > 0 || IsPrinted(sheet)) yield break;
+        foreach (var reference in source.Otherwise)
+        {
+            if (reference.Split('/', 2) is not [var type, var id] || resolver.Resolve(type, id) is not { } own || Property(own, source.Property) == null) continue;
+            if (seen.Add(own.Type + "/" + own.Id)) yield return own;
         }
     }
 

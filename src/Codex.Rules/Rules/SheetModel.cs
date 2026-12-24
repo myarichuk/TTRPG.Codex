@@ -867,6 +867,16 @@ public sealed class SheetModel
             }
         }
 
+        // What sheetRules.grants gives a value of the kind (a feat's speed); what it gives the rules' own numbers is counted there.
+        if (_system.SheetRules is { Grants.Count: > 0 } && SheetRuleEngine.AppliesTo(_system, Kind))
+        {
+            var given = 0;
+            foreach (var (feature, m) in new SheetRuleEngine(_system, _resolver).KindGrants(_sheet))
+            {
+                modifiers.Add(new Modifier(m.Target, m.Amount, m.Type ?? "untyped", feature.Name, m.When, null, OptInIds.Feature(feature.Source.Id, given++), m.OptIn));
+            }
+        }
+
         return _baseModifiers = modifiers;
     }
 

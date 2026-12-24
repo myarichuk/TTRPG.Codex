@@ -97,7 +97,9 @@ public sealed partial class SheetRuleEngine
     {
         var field = system.ActorFields.FirstOrDefault(f => f.Key == entry.From);
         if (field != null) return field.Label;
-        return Rules?.Derived.FirstOrDefault(d => d.Key == entry.From)?.Label ?? entry.From ?? string.Empty;
+        return Rules?.Derived.FirstOrDefault(d => d.Key == entry.From)?.Label
+            ?? system.EntityTypes.Where(t => t.ActorBlueprint).SelectMany(t => t.Fields).FirstOrDefault(f => f.Key == entry.From)?.Label
+            ?? entry.From ?? string.Empty;
     }
 
     /// <summary>A printed skill's name: the skill's label, an open subject as its family's label and the subject in words ("Lore (river trade)"), else the key as written.

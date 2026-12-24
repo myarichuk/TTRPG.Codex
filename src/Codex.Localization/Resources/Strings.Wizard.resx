@@ -294,4 +294,35 @@
   <data name="Wizard.Condition.Loader" xml:space="preserve"><value>{0}</value></data>
   <data name="Wizard.Condition.DeletedStillListed" xml:space="preserve"><value>Deleted, but still listed by {0}. Take it off those lists yourself.</value></data>
   <data name="Wizard.Condition.DeleteListed" xml:space="preserve"><value>It disappears from the Library, and is taken off the places and prepared encounters that list it: {0}.</value></data>
+  <data name="Wizard.Step.Rolls" xml:space="preserve"><value>What it rolls</value></data>
+  <data name="Wizard.Intro.Rolls" xml:space="preserve"><value>What the character sheet and the table roll when someone uses it. The description alone rolls nothing.</value></data>
+  <data name="Wizard.Sum.Rolls" xml:space="preserve"><value>It rolls on the sheet</value></data>
+  <data name="Wizard.Sum.NoRolls" xml:space="preserve"><value>Nothing rolls yet</value></data>
+  <data name="Wizard.Rolls.Kind" xml:space="preserve"><value>When used</value></data>
+  <data name="Wizard.Rolls.Kind.none" xml:space="preserve"><value>Nothing is rolled</value></data>
+  <data name="Wizard.Rolls.Kind.melee" xml:space="preserve"><value>A melee attack</value></data>
+  <data name="Wizard.Rolls.Kind.ranged" xml:space="preserve"><value>A ranged attack</value></data>
+  <data name="Wizard.Rolls.Kind.save" xml:space="preserve"><value>The target makes a saving throw</value></data>
+  <data name="Wizard.Rolls.Kind.dice" xml:space="preserve"><value>Dice only, such as healing</value></data>
+  <data name="Wizard.Rolls.Dice" xml:space="preserve"><value>Damage or healing dice</value></data>
+  <data name="Wizard.Rolls.DiceHint" xml:space="preserve"><value>Such as 1d8, or 2d6+1d4 for extra dice. The character’s own modifier is added by the sheet.</value></data>
+  <data name="Wizard.Rolls.DiceError" xml:space="preserve"><value>This cannot be rolled. Write dice such as 1d8 or 2d6+3.</value></data>
+  <data name="Wizard.Rolls.DamageType" xml:space="preserve"><value>Damage type</value></data>
+  <data name="Wizard.Rolls.NoType" xml:space="preserve"><value>Not said</value></data>
+  <data name="Wizard.Rolls.Bonus" xml:space="preserve"><value>Magic bonus</value></data>
+  <data name="Wizard.Rolls.BonusHint" xml:space="preserve"><value>Added to its attack rolls and its damage: 1 for a +1 sword.</value></data>
+  <data name="Wizard.Rolls.TwoHanded" xml:space="preserve"><value>Dice in two hands</value></data>
+  <data name="Wizard.Rolls.Training" xml:space="preserve"><value>Kind of weapon</value></data>
+  <data name="Wizard.Rolls.TrainingNone" xml:space="preserve"><value>No kind</value></data>
+  <data name="Wizard.Rolls.TrainingHint" xml:space="preserve"><value>A character trained in this kind adds the proficiency bonus.</value></data>
+  <data name="Wizard.Rolls.Save" xml:space="preserve"><value>Saving throw</value></data>
+  <data name="Wizard.Rolls.Abilities" xml:space="preserve"><value>Attribute for the attack</value></data>
+  <data name="Wizard.Rolls.AbilitiesHint" xml:space="preserve"><value>With more than one, the character’s best one counts.</value></data>
+  <data name="Wizard.Rolls.PerSlot" xml:space="preserve"><value>Added for each higher slot level</value></data>
+  <data name="Wizard.Rolls.AtLevels" xml:space="preserve"><value>Dice at higher character levels</value></data>
+  <data name="Wizard.Rolls.AtLevelsHint" xml:space="preserve"><value>For a cantrip that grows: the level, a colon and the dice, separated by commas.</value></data>
+  <data name="Wizard.Rolls.LevelsError" xml:space="preserve"><value>Write it like 5: 2d10, 11: 3d10.</value></data>
+  <data name="Wizard.Rolls.Heals" xml:space="preserve"><value>The dice heal instead of harm</value></data>
+  <data name="Wizard.Rolls.AddAbility" xml:space="preserve"><value>Add the caster’s ability modifier</value></data>
+  <data name="Wizard.DeleteUsed" xml:space="preserve"><value>It disappears from the Library, and its art with it. These sheets use it, and will miss it until you change them: {0}.</value></data>
 </root>

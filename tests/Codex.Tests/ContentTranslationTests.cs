@@ -221,6 +221,15 @@ public class ContentTranslationTests : IDisposable
         Assert.Equal("Poisoned", system.DisplayCondition("Poisoned"));
     }
 
+    [Fact]
+    public void Display_ATagThatIsAChoice_ReadsAsOne()
+    {
+        var skills = new FieldDefinition { Key = "skills", Type = FieldType.TagList, OptionLabels = new Dictionary<string, string> { ["arcana"] = "Магия" } };
+
+        Assert.Equal("Магия / nature", skills.Display("arcana|nature"));
+        Assert.Equal("a|b", new FieldDefinition { Key = "note", Type = FieldType.Text }.Display("a|b"));
+    }
+
     private const string SkillsYaml = """
         id: demo
         name: Demo

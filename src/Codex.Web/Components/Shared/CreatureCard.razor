@@ -1,5 +1,6 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Runtime
 @using Codex.Web.Services
 @inject IContentRegistry Registry
 
@@ -107,6 +108,20 @@
                 <div><dt>@FieldLabel(key)</dt><dd data-testid="@($"creature-{key}")">@Number(key, raw, key is not ("armorClass" or "classDcValue"))</dd></div>
             }
         </dl>
+        @if (OnRoll.HasDelegate && Checks.Count > 0)
+        {
+            <div class="ref-rolls" role="group" aria-label="@L["Actor.Creature.Checks"]" data-testid="creature-rolls">
+                @foreach (var check in Checks)
+                {
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once data-testid="@($"creature-roll-{check.Key}")" aria-label="@L["Actor.Skills.Roll", check.Label]"
+                                 OnClick="() => AskAsync(ChecksRow, check.Roll)">@check.Name <bdi dir="ltr">@Signed(check.Roll.CheckBonus!.Value)</bdi></CodexButton>
+                }
+            </div>
+            @if (Result != null && rolledRow == ChecksRow)
+            {
+                @Result
+            }
+        }
         @if (RefCard.Text(Entry, "saveNote") is { } saveNote)
         {
             <p class="small mb-1" data-testid="creature-save-note">@saveNote</p>
@@ -180,6 +195,10 @@
         var strikesId = $"{id}-strikes";
         <section class="ref-band" aria-labelledby="@strikesId" data-testid="creature-strikes">
             @Heading(strikesId, L["Actor.Creature.Strikes"])
+            @if (OnRoll.HasDelegate)
+            {
+                <AttackControls Id="@id" MapRules="Definition?.SheetRules?.MultipleAttack" @bind-Number="attackNumber" AsksAgainst="@(Definition?.Dice.CheckRoll != null)" @bind-Against="against" />
+            }
             @for (var i = 0; i < Strikes.Count; i++)
             {
                 var row = Strikes[i];
@@ -202,6 +221,28 @@
                     @if (damageText.Length > 0)
                     {
                         <span data-testid="creature-strike-damage">, @L["Actor.Card.Damage"] @damageText</span>
+                    }
+                    @if (OnRoll.HasDelegate)
+                    {
+                        var rowKey = $"strikes.{i}";
+                        var strikeName = RefCard.Cell(row, "name") ?? string.Empty;
+                        <div class="ref-rolls" role="group" aria-label="@L["Actor.Card.RollsOf", strikeName]" data-testid="creature-strike-rolls">
+                            @if (YamlValues.ToNumber(row.GetValueOrDefault("bonus")) is { } toHit)
+                            {
+                                var total = (Printed?.FirstOrDefault(p => p.Key == rowKey)?.Total ?? (int)toHit) + MultipleAttack.Penalty(Definition?.SheetRules?.MultipleAttack, attackNumber, key => row.GetValueOrDefault(key));
+                                var shown = L["Actor.Card.RollAttack", Signed(total)];
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once aria-label="@($"{strikeName}: {shown}")" OnClick="() => StrikeAsync(rowKey, strikeName, total)">@shown</CodexButton>
+                            }
+                            @foreach (var (dice, type, first) in DamageRolls(damageText))
+                            {
+                                var shown = $"{dice} {Word(type)}".Trim();
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once aria-label="@($"{strikeName}: {shown}")" OnClick="() => AskAsync(rowKey, DamageOf(strikeName, dice, type, first ? row : null))">@shown</CodexButton>
+                            }
+                        </div>
+                        @if (Result != null && rolledRow == rowKey)
+                        {
+                            @Result
+                        }
                     }
                 </div>
             }
@@ -249,6 +290,86 @@
     /// <summary>The numbers of a creature at the table, with the conditions that hold applied (<see cref="SheetRuleEngine.Printed"/>). Null in the Library: the
     /// card then shows the numbers as printed.</summary>
     [Parameter] public IReadOnlyList<PrintedNumber>? Printed { get; set; }
+
+    /// <summary>Set where a roll has somewhere to go (the table, the creature's sheet): the saves, Perception and the Strikes then have buttons.</summary>
+    [Parameter] public EventCallback<ActionRoll> OnRoll { get; set; }
+
+    /// <summary>What the last roll asked for here came to, drawn under the row that asked; null while there is none, or where the host shows it elsewhere.</summary>
+    [Parameter] public RenderFragment? Result { get; set; }
+
+    /// <summary>The turn the creature is acting in; when it changes, the attack number starts over.</summary>
+    [Parameter] public string? TurnKey { get; set; }
+
+    private const string ChecksRow = "checks";
+    private string? rolledRow;
+    private string? seenTurn;
+    private int attackNumber = 1;
+    private int? against;
+
+    protected override void OnParametersSet()
+    {
+        if (TurnKey == null || TurnKey == seenTurn) return;
+        seenTurn = TurnKey;
+        attackNumber = 1;
+        against = null;
+    }
+
+    private Task AskAsync(string row, ActionRoll roll)
+    {
+        rolledRow = row;
+        return OnRoll.InvokeAsync(roll);
+    }
+
+    /// <summary>The printed numbers that are a check of their own: Perception and the saves, as the table has them now.</summary>
+    private List<(string Key, string Name, string Label, ActionRoll Roll)> Checks
+    {
+        get
+        {
+            var found = new List<(string, string, string, ActionRoll)>();
+            foreach (var number in Definition?.SheetRules?.Printed.Where(p => p.From != null) ?? Enumerable.Empty<PrintedNumberDefinition>())
+            {
+                if (RefCard.Int(Entry, number.From!) is not { } raw) continue;
+                var bonus = Printed?.FirstOrDefault(p => p.Key == number.From)?.Total ?? raw;
+                if (number.Target.StartsWith("save.", StringComparison.Ordinal) && Definition!.Attributes.FirstOrDefault(a => a.Key == number.Target["save.".Length..]) is { } attribute)
+                {
+                    var label = L["Actor.Skills.Save", attribute.SaveLabel].ToString();
+                    found.Add((number.From!, attribute.SaveLabel, label, new ActionRoll(label, bonus, null, RollKind.Save,
+                        About: EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.SaveKind, attribute.Key, attribute.SaveLabel))) { Key = attribute.Key, BonusIsWhole = Printed != null }));
+                }
+                else if (Definition!.SheetRules!.Ranked.Where(l => l.Publish && l.Base == 0).SelectMany(l => l.Keys()).FirstOrDefault(k => k.Key == number.Target) is { } ranked)
+                {
+                    var name = Definition.DisplayValue(string.IsNullOrEmpty(ranked.Label) ? ranked.Key : ranked.Label);
+                    var label = L["Actor.Skills.Check", name].ToString();
+                    found.Add((number.From!, name, label, new ActionRoll(label, bonus, null) { BonusIsWhole = Printed != null }));
+                }
+            }
+
+            return found;
+        }
+    }
+
+    private async Task StrikeAsync(string row, string name, int bonus)
+    {
+        var dc = against;
+        // The number is the next target's to say: the box is emptied once it is used.
+        against = null;
+        var label = attackNumber > 1 ? L["Actor.Actions.RollAttackNth", name, attackNumber] : L["Actor.Actions.RollAttack", name];
+        await AskAsync(row, new ActionRoll(label, bonus, null, RollKind.WeaponAttack, null, attackNumber, dc,
+            About: attackNumber > 1 ? EventMessage.Of("Roll.Name.AttackNth", name, attackNumber) : EventMessage.Of("Roll.Name.Attack", name)) { BonusIsWhole = Printed != null });
+    }
+
+    /// <summary>One damage roll. <paramref name="strike"/> is the row whose traits (deadly, fatal) a critical hit reads, for its first damage only.</summary>
+    private ActionRoll DamageOf(string name, string dice, string type, IReadOnlyDictionary<string, object>? strike) =>
+        new(L["Actor.Actions.RollDamage", name, Word(type)], null, dice, RollKind.Damage, About: EventMessage.Of("Roll.Name.Damage", name, EventTerm.DamageType(type)))
+        {
+            CriticalDice = strike == null || Definition == null ? null : CriticalDamage.Of(Definition, Words(strike, "traits"), null)
+        };
+
+    private static readonly System.Text.RegularExpressions.Regex PrintedDamage = new(@"(?<dice>\d+d\d+(?:\s*[+-]\s*\d+)?)\s+(?<type>(?:persistent\s+)?\p{L}+)", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>The dice a Strike's damage line prints, each with its type ("1d8+11 piercing and 2d6 fire" is two rolls).</summary>
+    private static IEnumerable<(string Dice, string Type, bool First)> DamageRolls(string text) =>
+        PrintedDamage.Matches(text).Select((m, i) => (m.Groups["dice"].Value.Replace(" ", string.Empty), m.Groups["type"].Value, i == 0));
 
     /// <summary>The live sheet <see cref="Printed"/> was worked out from. Given, the card's Strikes and printed skills are its rows (a list number is keyed by its
     /// row on that sheet), not the Library entry's.</summary>

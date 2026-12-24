@@ -145,6 +145,10 @@
                         {
                             <div class="rules-text">@((MarkupString)SecretRender.Html(description, TextFormatting.ToHtml, DmLabels))</div>
                         }
+                        @if (ColumnsLine(group.Columns, row) is { Length: > 0 } line)
+                        {
+                            <div class="small-muted" data-testid="entry-row-columns">@line</div>
+                        }
                     </li>
                 }
             </ul>
@@ -335,18 +339,18 @@
         return rows?.Select(r => new Dictionary<string, object> { ["name"] = r.Name, ["description"] = r.Text }).ToList();
     }
 
-    private List<(string Label, List<Dictionary<string, object>> Rows)> CollectionProperties
+    private List<(string Label, List<Dictionary<string, object>> Rows, List<FieldDefinition>? Columns)> CollectionProperties
     {
         get
         {
-            var result = new List<(string, List<Dictionary<string, object>>)>();
+            var result = new List<(string, List<Dictionary<string, object>>, List<FieldDefinition>?)>();
             foreach (var (key, value) in Item.Entry.Properties)
             {
                 if (!IsRows(value) || IsConditionKey(key)) continue;
                 var fieldDef = Type?.Fields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
                 if (HazardRows(key) is { } hazardRows)
                 {
-                    result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), hazardRows));
+                    result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), hazardRows, null));
                     continue;
                 }
 
@@ -358,12 +362,18 @@
                     continue;
                 }
 
-                result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), rows));
+                result.Add((fieldDef?.Label ?? CampaignLibrary.Humanize(key), rows, fieldDef?.Columns));
             }
 
             return result;
         }
     }
+
+    /// <summary>What a row holds beyond its name and description, by the columns its field declares: "Type: cold iron, Value: 5".</summary>
+    private string ColumnsLine(List<FieldDefinition>? columns, Dictionary<string, object> row) =>
+        string.Join(", ", (columns ?? []).Where(c => c.Key is not ("name" or "description")).Select(c =>
+            (c, Values: row.GetValueOrDefault(c.Key) switch { null => [], IEnumerable<object> list => list.OfType<IConvertible>().Select(v => v.ToString()!), IConvertible one => new[] { Convert.ToString(one, L.Culture)! }, _ => Enumerable.Empty<string>() }))
+            .Where(x => x.Values.Any()).Select(x => $"{x.c.Label}: {string.Join(", ", x.Values.Select(x.c.Display))}"));
 
     /// <summary>A stored value as the reader should see it: dropdown and tag values are translated, never replaced.</summary>
     // A reference shows the entry's name ("Wizard"), not its id ("wizard"), when the system's content has it.

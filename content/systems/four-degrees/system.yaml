@@ -29,12 +29,13 @@ license:
     - "Modified from the upstream rules: the rules are restated as data in this project's own words and modelling. The text of the rules-core pack (the player book) and the rules-creatures pack (the monster book) is the books' Licensed Material with flavor, names and cross references removed or reworded; the homebrew-core pack is invented content."
 
 attributes:
+  # `save` is the name of the saving throw an attribute makes (rules entries on Fortitude, Reflex and Will); the other three attributes make none.
   # An attribute IS its modifier (`modifier: value`): it starts at +0, a boost adds 1, a flaw takes 1. Typed in by hand it runs -5 to +10.
   - { key: str, label: Strength,     abbreviation: STR, default: 0, min: -5, max: 10, modifier: value }
-  - { key: dex, label: Dexterity,    abbreviation: DEX, default: 0, min: -5, max: 10, modifier: value }
-  - { key: con, label: Constitution, abbreviation: CON, default: 0, min: -5, max: 10, modifier: value }
+  - { key: dex, label: Dexterity,    abbreviation: DEX, save: Reflex, default: 0, min: -5, max: 10, modifier: value }
+  - { key: con, label: Constitution, abbreviation: CON, save: Fortitude, default: 0, min: -5, max: 10, modifier: value }
   - { key: int, label: Intelligence, abbreviation: INT, default: 0, min: -5, max: 10, modifier: value }
-  - { key: wis, label: Wisdom,       abbreviation: WIS, default: 0, min: -5, max: 10, modifier: value }
+  - { key: wis, label: Wisdom,       abbreviation: WIS, save: Will, default: 0, min: -5, max: 10, modifier: value }
   - { key: cha, label: Charisma,     abbreviation: CHA, default: 0, min: -5, max: 10, modifier: value }
 
 resources:
@@ -444,7 +445,9 @@ entityTypes:
     summaryFields: [level, family]
     filterFields: [family, size, rarity]
     # The stat block's shape (docs/DEGREES_IMPORT_DESIGN.md, "The creature entry type"): the homebrew keys first, then the parts the book's stat block adds. Every key is
-    # optional; the creature card (CreatureCard) shows only the parts an entry has. A Collection's row keys are written in its description.
+    # optional; the creature card (CreatureCard) shows only the parts an entry has. A Collection's columns are what the editor asks for in each row; any other row key is listed here.
+    # A row of spellcasting also has ranks: each has rank, cantrips (true for cantrips cast at that rank), constant (true for constant spells) and spells, a list of spell ids, each a plain id or a row
+    # of spell, uses and note (a spell name that matches no spell entry stays as written and is shown as text). A row of abilities also has ability: the id of the creature-ability entry it names.
     fields:
       - { key: level,           label: Level,          type: Number, category: Profile }
       - { key: family,          label: Family,         type: Text,   category: Profile }
@@ -453,19 +456,25 @@ entityTypes:
       - { key: rarity,          label: Rarity,         type: Dropdown, options: [common, uncommon, rare, unique], category: Profile, description: "The rarity trait, repeated here for the Library's filter. Empty: common." }
       - { key: senses,          label: Senses,         type: Text,   category: Senses, description: "The senses after Perception, as text." }
       - { key: languages,       label: Languages,      type: EntityReference, targetEntityType: language, multiple: true, category: Senses, description: "The languages the creature speaks, picked from the Library's languages." }
-      - { key: printedSkills,   label: Skills,         type: Collection, category: Senses, description: "One row per skill: skill (a skill key, or lore:<subject>), bonus (the printed bonus) and note." }
+      - { key: printedSkills,   label: Skills,         type: Collection, category: Senses, description: "One row per skill: a skill key, or lore:<subject>, and the printed bonus.",
+          columns: [{ key: skill, label: Skill }, { key: bonus, label: Bonus, type: Number }, { key: note, label: Note }] }
       - { key: items,           label: Items,          type: Text,   category: Profile, description: "What the creature carries, as text." }
       - { key: saveNote,        label: Save note,      type: Text,   category: Defenses, description: "A note that applies to all saves." }
-      - { key: immunities,      label: Immunities,     type: Collection, category: Defenses, description: "One row per immunity: type, and exception when there is one." }
-      - { key: weaknesses,      label: Weaknesses,     type: Collection, category: Defenses, description: "One row per weakness: type, value and exception." }
-      - { key: resistances,     label: Resistances,    type: Collection, category: Defenses, description: "One row per resistance: type, value and exception." }
-      - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per speed: type (land, burrow, climb, fly or swim), value in feet, and note." }
-      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per spellcasting entry: tradition, kind (prepared, spontaneous, innate, focus or ritual), dc, attack, and ranks. Each rank row has rank, cantrips (true for cantrips cast at that rank), constant (true for constant spells) and spells: a list of spell ids, each a plain id or a row of spell, uses and note. A spell name that matches no spell entry stays as written and is shown as text." }
+      - { key: immunities,      label: Immunities,     type: Collection, category: Defenses, description: "One row per immunity: type, and exception when there is one.",
+          columns: [{ key: type, label: Type }, { key: exception, label: Except }] }
+      - { key: weaknesses,      label: Weaknesses,     type: Collection, category: Defenses, description: "One row per weakness: type, value and exception.",
+          columns: [{ key: type, label: Type }, { key: value, label: Value, type: Number }, { key: exception, label: Except }] }
+      - { key: resistances,     label: Resistances,    type: Collection, category: Defenses, description: "One row per resistance: type, value and exception.",
+          columns: [{ key: type, label: Type }, { key: value, label: Value, type: Number }, { key: exception, label: Except }] }
+      - { key: speeds,          label: Speeds,         type: Collection, category: Profile, description: "One row per kind of movement.",
+          columns: [{ key: type, label: Type, type: Dropdown, options: [land, burrow, climb, fly, swim] }, { key: value, label: Feet, type: Number }, { key: note, label: Note }] }
+      - { key: spellcasting,    label: Spellcasting,   type: Collection, category: Actions, description: "One row per way of casting. The spells themselves come with an imported creature (its ranks); for your own, name them in the description.",
+          columns: [{ key: tradition, label: Tradition, type: Dropdown, options: [arcane, divine, occult, primal, ritual] }, { key: kind, label: Kind, type: Dropdown, options: [prepared, spontaneous, innate, focus, ritual] }, { key: dc, label: DC, type: Number }, { key: attack, label: Attack bonus, type: Number }] }
       - { key: armorClass,      label: Armor Class,    type: Number, category: Defenses }
       - { key: hitPoints,       label: Hit Points,     type: Number, category: Defenses }
-      - { key: saveCon,         label: Con save,       type: Number, category: Defenses }
-      - { key: saveDex,         label: Dex save,       type: Number, category: Defenses }
-      - { key: saveWis,         label: Wis save,       type: Number, category: Defenses }
+      - { key: saveCon,         label: Fortitude,       type: Number, category: Defenses }
+      - { key: saveDex,         label: Reflex,       type: Number, category: Defenses }
+      - { key: saveWis,         label: Will,       type: Number, category: Defenses }
       - { key: perceptionBonus, label: Perception,     type: Number, category: Senses }
       - { key: classDcValue,    label: Special DC,     type: Number, category: Senses }
       - { key: str, label: Strength,     type: Number, category: Attribute modifiers }
@@ -474,8 +483,10 @@ entityTypes:
       - { key: int, label: Intelligence, type: Number, category: Attribute modifiers }
       - { key: wis, label: Wisdom,       type: Number, category: Attribute modifiers }
       - { key: cha, label: Charisma,     type: Number, category: Attribute modifiers }
-      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike: name, bonus, range (melee or ranged), damage, traits (a list of trait keys; range and reach are written there) and riders (a list of what the hit adds besides its damage)." }
-      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability: name, description, actions (one, two, three, reaction, free, or a range such as one-three), traits (a list of trait keys), band (interaction, defense or offense; empty: offense) and ability (the id of the creature-ability entry a universal ability names; empty: none)." }
+      - { key: strikes,         label: Strikes,        type: Collection, category: Actions, description: "One row per Strike. Damage is dice and a type, such as 1d8+4 piercing. Range and reach go in the traits. The last box lists what the hit adds besides its damage, such as Grab.",
+          columns: [{ key: name, label: Name }, { key: bonus, label: Bonus, type: Number }, { key: range, label: Range, type: Dropdown, options: [melee, ranged] }, { key: damage, label: Damage }, { key: traits, label: Traits, type: TagList }, { key: riders, label: The hit also, type: TagList }] }
+      - { key: abilities,       label: Abilities,      type: Collection, category: Actions, description: "One row per ability. Actions: one, two, three, reaction, free, or a range such as one-three. The place is the part of the stat block it stands in; offense when empty.",
+          columns: [{ key: name, label: Name }, { key: actions, label: Actions }, { key: band, label: Place, type: Dropdown, options: [interaction, defense, offense] }, { key: traits, label: Traits, type: TagList }, { key: description, label: Description, type: LongText }] }
     attributeProperties: { str: str, dex: dex, con: con, int: int, wis: wis, cha: cha }
 
 # Spending a hero point to roll a check again (hero-points): the second result must be used (keep: new), and the rule counts it as a fortune effect,
@@ -754,10 +765,20 @@ modifierTypes:
 # it by 10 one step down; a natural 20 then moves the result one step up and a natural 1 one step down, within 0 to 3.
 dice:
   initiative: 1d20
+  # Initiative is a Perception check (rules entry `initiative`); what raises initiative alone is a second number. A roll with another skill (Stealth, Deception) is the player's to type in.
+  initiativeBonus: perception
+  initiativeExtra: initiativeExtra
   check: 1d20
   checkRoll: degreeCheck
-  # A critical hit deals double damage (critical-hits; step-4-degree-of-success). The table applies it to the damage it rolls itself (a hazard's attack).
+  # A critical hit deals double damage (critical-hits; step-4-degree-of-success). The table applies it to the damage it rolls itself (a hazard's attack),
+  # and to a damage roll the player says is a critical hit's.
   criticalDamage: 2
+  # Weapon traits that name a die (rules entry `weapon-traits`). Two-hand: the weapon's dice are that size in two hands. Deadly: "Roll this after doubling the weapon's damage"; two dice with a greater striking
+  # rune (three weapon dice), three with a major one (four). Fatal: "the weapon's damage die increases to that die size ... and the weapon adds one additional damage die of the listed size", which is not doubled.
+  traitDice:
+    - { trait: two-hand, alternative: two-handed }
+    - { trait: deadly, critical: add, growsWithDice: true }
+    - { trait: fatal, critical: replace }
 
 functions:
   degree: { formula: "(total, dc, natural) => min(3, max(0, (total >= dc + 10 ? 3 : total >= dc ? 2 : total > dc - 10 ? 1 : 0) + (natural == 20 ? 1 : natural == 1 ? -1 : 0)))" }
@@ -791,6 +812,8 @@ sheetRules:
   # `familiarAbilities`, and the familiar kind reads the total through its link. Hidden: a character without a familiar has no use for it on the sheet.
   derived:
     - { key: familiarAbilities, label: Extra familiar abilities, formula: "0", signed: false, hidden: true }
+    # What adds to initiative rolls and not to Perception itself (Incredible Initiative, a fighter's Battlefield Surveyor): the grants below aim at it.
+    - { key: initiativeExtra, label: Initiative bonus, formula: "0", hidden: true }
     # The languages a character may choose beyond the ancestry's own (rules entries `ancestry-entries` and `languages`: "a number of additional languages equal to your Intelligence modifier" when it is positive;
     # the ancestry's own extra number, which only the human has, is added; rules entry `intelligence`).
     - { key: languagesToChoose, label: Languages to choose, formula: "ancestryExtraLanguages + max(0, mod(int))", signed: false,
@@ -823,7 +846,7 @@ sheetRules:
         - { key: lvl15,    label: Level 15, level: 15, free: 4 }
         - { key: lvl20,    label: Level 20, level: 20, free: 4 }
 
-  # Choosing an ancestry copies its speed onto the sheet once; the character's speed reads it. Only the ancestry's own number: a heritage's or a feat's change to it is not modelled.
+  # Choosing an ancestry copies its speed onto the sheet once; the character's speed reads it. A feat's change to it is a grant (below).
   # Its size (text), its fixed languages (a list) and the number of languages it lets a character choose are copied the same way (rules entry `ancestry-entries`); the size feeds the Bulk rules (inventory.sizes), the rest is shown only.
   inherits:
     - field: ancestry
@@ -899,10 +922,11 @@ sheetRules:
     - { key: perception, label: Perception, ranksOf: skills, attribute: wis, publish: true }
     # The class DC runs on the class's key attribute. A key attribute that is a choice (`str|dex`), and the one a subclass may add (a rogue's racket), count as a choice: the DC uses the one the class's boost went to (rules entry `class-key-attribute`); with scores typed in, or no boost placed yet, the higher modifier of them.
     - { key: classDc, label: Class DC, ranksOf: skills, base: 10, attributeFrom: { field: class, property: keyAttribute, also: { field: subclass, property: keyAttribute } }, publish: true }
+    # A character with no rank in them casts nothing, so they are not shown (`hideUntrained`).
     # A spellcaster's spell attack modifier and spell DC share one rank (the book's classes grant both together) and run on the class's key attribute, which the class's text says. A class that casts
     # no spells has no rank in them: they show the attribute alone.
-    - { key: spellAttack, label: Spell attack, ranksOf: skills, attributeFrom: { field: class, property: keyAttribute }, publish: true }
-    - { key: spellDc, label: Spell DC, ranksOf: skills, base: 10, attributeFrom: { field: class, property: keyAttribute }, publish: true }
+    - { key: spellAttack, label: Spell attack, ranksOf: skills, attributeFrom: { field: class, property: keyAttribute }, publish: true, hideUntrained: true }
+    - { key: spellDc, label: Spell DC, ranksOf: skills, base: 10, attributeFrom: { field: class, property: keyAttribute }, publish: true, hideUntrained: true }
     - key: armor
       label: Armor
       ranksOf: skills
@@ -952,6 +976,9 @@ sheetRules:
       label: Strike
       inventory: equipped
       tag: weapons
+      # "Almost all characters start out trained in unarmed attacks. You can Strike with your fist or another body part" (rules entry `unarmed-attacks`): the fist is there with empty hands.
+      # With a weapon in hand it is left out, so that a card at the table is not twice as long; a character who uses both equips the fist too.
+      otherwise: [weapon/fist]
       rank:
         list: weapons
         property: weaponCategory
@@ -1427,6 +1454,35 @@ sheetRules:
     - { list: classFeats }
     - { list: skillFeats }
     - { list: generalFeats }
+
+  # What feats, heritages and class rows say only in words: the pack is made from the books' text, which no program should guess numbers from, so each number is
+  # written here from the entry's own sentence. Only what always holds is here. A bonus against some things (mental effects, a poison) is the player's to add to the roll.
+  # Not here: Fighter Resiliency and Ranger Resiliency (3 Hit Points for each feat of the archetype, which needs a count of feats).
+  grants:
+    # "Increase your maximum Hit Points by your level."
+    - { feature: Toughness, source: toughness, modifiers: [{ target: HP_Max, amount: level }] }
+    - { feature: "Mountain's Stoutness", source: mountain-s-stoutness, modifiers: [{ target: HP_Max, amount: level }] }
+    # "You gain 10 Hit Points from your ancestry instead of 6", "10 ... instead of 8", "12 ... instead of 10".
+    - { feature: Unbreakable Goblin, source: unbreakable-goblin, modifiers: [{ target: HP_Max, amount: "4" }] }
+    - { feature: Root Leshy, source: root-leshy, modifiers: [{ target: HP_Max, amount: "2" }] }
+    - { feature: Hold-Scarred Orc, source: hold-scarred-orc, modifiers: [{ target: HP_Max, amount: "2" }] }
+    # "Your Speed increases by 5 feet." No type, so they add up.
+    - { feature: Fleet, source: fleet, modifiers: [{ target: speed, amount: "5" }] }
+    - { feature: Nimble Elf, source: nimble-elf, modifiers: [{ target: speed, amount: "5" }] }
+    - { feature: Nimble Hooves, source: nimble-hooves, modifiers: [{ target: speed, amount: "5" }] }
+    # "+2 circumstance bonus to initiative rolls", "+2 circumstance bonus to Perception checks for initiative": one type, so only one of them counts.
+    - { feature: Incredible Initiative, source: incredible-initiative, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
+    - { feature: Battlefield Surveyor, source: fighter-class, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
+    # The multiclass dedications: "You're trained in the spell attack modifier and spell DC statistics. Your key spellcasting attribute for ... archetype spells is ...", and the skills, armor and weapons
+    # each names. A choice of skill ("Acrobatics or Athletics", the deity's skill) is the player's to tick. The archetype's cantrips go in Granted spells.
+    - { feature: Bard Dedication, source: bard-dedication, attributes: { spellAttack: cha, spellDc: cha }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [occultism, performance], rank: trained }] }
+    - { feature: Cleric Dedication, source: cleric-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [religion], rank: trained }] }
+    - { feature: Druid Dedication, source: druid-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [nature], rank: trained }] }
+    - { feature: Witch Dedication, source: witch-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }] }
+    - { feature: Wizard Dedication, source: wizard-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [arcana], rank: trained }] }
+    - { feature: Fighter Dedication, source: fighter-dedication, adds: [{ to: weapons, entries: [martial], rank: trained }] }
+    - { feature: Ranger Dedication, source: ranger-dedication, adds: [{ to: skills, entries: [survival], rank: trained }] }
+    - { feature: Rogue Dedication, source: rogue-dedication, adds: [{ to: armor, entries: [light], rank: trained }] }
 
 # The play-time half: a DC and a speed the kind owns, and trinkets whose modifiers reach them through the kind's own feature source.
 sheetKinds:

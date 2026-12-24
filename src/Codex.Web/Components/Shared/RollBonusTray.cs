@@ -180,12 +180,13 @@ public sealed class RollBonusTray
     /// <param name="entryName">Names a Library entry (the id of <c>attack.entry.{id}</c>); the id itself when it cannot.</param>
     public static string AppliesText(Localizer l, SystemDefinition? definition, string target, Func<string, string?>? entryName = null)
     {
-        if (target == definition?.Dice.InitiativeBonus) return l["Actor.Bonus.On.Initiative"];
+        if (target.Length > 0 && (target == definition?.Dice.InitiativeBonus || target == definition?.Dice.InitiativeExtra)) return l["Actor.Bonus.On.Initiative"];
         var (key, argument) = AppliesTo(target);
         if (argument == null) return l[key];
         var name = key switch
         {
-            "Actor.Bonus.On.SaveOf" or "Actor.Bonus.On.CheckOf" => definition?.Attributes.FirstOrDefault(a => a.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.Label,
+            "Actor.Bonus.On.SaveOf" => definition?.Attributes.FirstOrDefault(a => a.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.SaveLabel,
+            "Actor.Bonus.On.CheckOf" => definition?.Attributes.FirstOrDefault(a => a.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.Label,
             "Actor.Bonus.On.CheckSkill" => definition?.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key.Equals(argument, StringComparison.OrdinalIgnoreCase))?.Label,
             _ => entryName?.Invoke(argument)
         };

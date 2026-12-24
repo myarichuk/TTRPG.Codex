@@ -226,7 +226,7 @@
             }
             else
             {
-                <p class="small-muted mb-2">@L["Actor.Sheet.SpreadLead"]<bdi>@string.Join(L["Actor.Sheet.Or"], bonusRules.Allocations.Select(a => string.Join("/", a.Select(v => "+" + v))))</bdi>@L["Actor.Sheet.SpreadMid"]@string.Join(", ", summary.EligibleBonusAttributes.Select(k => Definition.Attributes.First(a => a.Key == k).Label)).</p>
+                <p class="small-muted mb-2">@L["Actor.Sheet.SpreadLead"]<bdi>@string.Join(L["Actor.Sheet.Or"], bonusRules.Allocations.Select(a => Bidi.Ltr(string.Join("/", a.Select(v => "+" + v)))))</bdi>@L["Actor.Sheet.SpreadMid"]@string.Join(", ", summary.EligibleBonusAttributes.Select(k => Definition.Attributes.First(a => a.Key == k).Label)).</p>
                 <div class="d-flex flex-wrap gap-3">
                     @foreach (var key in summary.EligibleBonusAttributes)
                     {
@@ -238,7 +238,7 @@
                                 <option value="0">—</option>
                                 @foreach (var value in bonusRules.Allocations.SelectMany(a => a).Distinct().OrderBy(v => v))
                                 {
-                                    <option value="@value">+@value</option>
+                                    <option value="@value">@Bidi.Ltr("+" + value)</option>
                                 }
                             </select>
                         </div>
@@ -266,10 +266,12 @@
                         @for (var point = 0; point < grant.Points; point++)
                         {
                             var pointIndex = point;
+                            // One after the other: the pick keeps how many points each attribute has, not which box they were chosen in, so a second point
+                            // chosen first would move to the first box and be lost there.
                             var selectId = $"inc-{grant.Pick.Index}-{pointIndex}";
                             <div>
                                 <label for="@selectId" class="field-label">@L["Actor.Sheet.PlusOneTo"]<span class="visually-hidden">@L["Actor.Sheet.PointOf", ContentRegistry.Name(grant.Pick.Entry, L.Culture.Name), pointIndex + 1, grant.Points]</span></label>
-                                <select id="@selectId" class="field-select field-sm" value="@targets[pointIndex]" disabled="@(!CanEdit)" data-testid="@selectId"
+                                <select id="@selectId" class="field-select field-sm" value="@targets[pointIndex]" disabled="@(!CanEdit || (pointIndex > 0 && targets[pointIndex - 1].Length == 0))" data-testid="@selectId"
                                         @onchange="e => SetIncreasePoint(increaseRules, grant, pointIndex, e.Value?.ToString())">
                                     <option value="">@L["Actor.Sheet.Choose"]</option>
                                     @foreach (var key in grant.Options)
@@ -306,7 +308,7 @@
             {
                 foreach (var key in list.Keys())
                 {
-                    if (!Evaluation.Derived.TryGetValue(key.Key, out var published)) continue;
+                    if (!Evaluation.Shows(list, key.Key) || !Evaluation.Derived.TryGetValue(key.Key, out var published)) continue;
                     <dt>@Definition.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label)</dt>
                     <dd><bdi dir="ltr" data-testid="derived-@key.Key">@(list.Base == 0 ? FormatSigned(published) : published.ToString())</bdi></dd>
                 }

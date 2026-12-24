@@ -166,8 +166,8 @@ else
 
     private RenderFragment RenderField(FieldDefinition field, string controlId) => field.Type switch
     {
-        FieldType.Number => @<input id="@controlId" type="number" class="field-input" inputmode="numeric"
-                                     min="@field.Min" max="@field.Max" step="1" disabled="@ReadOnly"
+        FieldType.Number => @<input id="@controlId" type="number" class="field-input" inputmode="decimal"
+                                     min="@field.Min" max="@field.Max" step="any" disabled="@ReadOnly"
                                      aria-describedby="@Describe(field, controlId)"
                                      value="@FormatNumber(GetValue(field))"
                                      @onchange="@(e => SetNumberAsync(field, e.Value?.ToString()))" />,
@@ -312,6 +312,18 @@ else
         {
             var index = i;
             var row = rows[index];
+            if (field.Columns is { Count: > 0 } columns)
+            {
+                <div class="collection-row" role="group" aria-label="@L["Actor.Form.RowName", field.Label, index + 1]" data-testid="@("row-" + field.Key)">
+                    <SchemaForm Schema="@(new UISchema(field.Key, PreferredEditor.Form, columns))" Values="row" ShowGroupHeadings="false" ReadOnly="ReadOnly" ReferenceOptions="ReferenceOptions"
+                                ValuesChanged="@(changed => ReplaceRowAsync(field, index, changed))" />
+                    @if (!ReadOnly)
+                    {
+                        <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Actor.Form.RowRemove", field.Label, index + 1]" OnClick="() => RemoveRowAsync(field, index)" />
+                    }
+                </div>
+                continue;
+            }
             <div class="collection-row">
                 <div class="collection-row-head">
                     @if (levelled)
@@ -363,7 +375,7 @@ else
     private async Task AddRowAsync(FieldDefinition field)
     {
         var rows = GetRows(field);
-        rows.Add(new Dictionary<string, object> { ["name"] = string.Empty });
+        rows.Add(field.Columns is { Count: > 0 } ? new() : new Dictionary<string, object> { ["name"] = string.Empty });
         await SetValueAsync(field, rows.Cast<object>().ToList());
     }
 
@@ -407,6 +419,14 @@ else
         await SetValueAsync(field, rows.Cast<object>().ToList());
     }
 
+    private async Task ReplaceRowAsync(FieldDefinition field, int index, Dictionary<string, object> row)
+    {
+        var rows = GetRows(field);
+        if (index < 0 || index >= rows.Count) return;
+        rows[index] = row;
+        await SetValueAsync(field, rows.Cast<object>().ToList());
+    }
+
     private async Task UpdateRowGrantsAsync(FieldDefinition field, int index, FeatureGrantData grants)
     {
         var rows = GetRows(field);
@@ -426,7 +446,7 @@ else
     // ---- Helpers ----
 
     /// <summary>"Actions" -> "Action", "Bonus Actions" -> "Bonus Action": the label of one row.</summary>
-    private static string Singular(string label) => label.EndsWith("ies") ? label[..^3] + "y" : label.EndsWith('s') ? label[..^1] : label;
+    private static string Singular(string label) => label.EndsWith("ies") ? label[..^3] + "y" : label.EndsWith("sses") ? label[..^2] : label.EndsWith('s') ? label[..^1] : label;
 
     private string Named(FieldDefinition field, (string Id, string Name) option) => GmWords?.Named(L, field.TargetEntityType, option.Id, option.Name) ?? option.Name;
 

@@ -448,6 +448,7 @@ dice:
   checkRoll: check
   initiativeBonus: initiative
   initiativeTieBreak: dex
+  criticalDice: 2 # a critical hit rolls the damage dice twice
 
 # A check against a number (Determining Success or Failure). Only an attack hits on a 20 and misses on a 1 whatever the total; a feature's critical
 # range (19 or 20) still has to hit.

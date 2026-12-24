@@ -72,7 +72,6 @@ public class RaiseShieldTableCardTests : ComponentTestBase, IClassFixture<FourDe
     {
         var cut = Card(new List<IRuntimeCommand>(), canAct: false);
         Assert.Empty(cut.FindAll(Id("raise-shield")));
-        Assert.Empty(cut.FindAll(Id("actions-panel")));
     }
 
     [Fact]
@@ -80,7 +79,6 @@ public class RaiseShieldTableCardTests : ComponentTestBase, IClassFixture<FourDe
     {
         var cut = Card(new List<IRuntimeCommand>(), turn: null);
         Assert.Empty(cut.FindAll(Id("raise-shield")));
-        Assert.Empty(cut.FindAll(Id("actions-panel")));
     }
 
     [Fact]
@@ -138,7 +136,7 @@ public class RaiseShieldButtonTests(FourDegreesShieldContent content) : Componen
     {
         var cut = Draw(new[] { "buckler|equipped:1" }, callback: true);
         Assert.NotEmpty(cut.FindAll(Id("actions-panel")));
-        Assert.Empty(cut.FindAll(".action-list"));
+        Assert.Single(cut.FindAll(".action-list li")); // the fist of empty hands
         Assert.Single(cut.FindAll(Id("raise-shield-button")));
     }
 

@@ -39,6 +39,8 @@ public static class EventTerms
             EventTerm.SkillKind => shown?.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key == key)?.Label,
             EventTerm.AttributeKind => shown?.Attributes.FirstOrDefault(a => a.Key == key)?.Label,
             EventTerm.AttributeShortKind => shown?.Attributes.FirstOrDefault(a => a.Key == key) is { } attribute ? attribute.Abbreviation ?? attribute.Label : null,
+            EventTerm.SaveKind => shown?.Attributes.FirstOrDefault(a => a.Key == key)?.SaveLabel,
+            EventTerm.SaveShortKind => shown?.Attributes.FirstOrDefault(a => a.Key == key)?.SaveShortLabel,
             EventTerm.SourceKind => bonuses.Source(key),
             EventTerm.DegreeKind => l.Has("Actor.Degree." + key) ? l["Actor.Degree." + key] : shown?.DisplayValue(key),
             EventTerm.DiceKind => l["Actor.Bonus.PoolAmount", key],

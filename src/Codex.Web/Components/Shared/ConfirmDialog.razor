@@ -30,10 +30,9 @@
 
     public async Task<bool> ShowAsync(string dialogTitle, string dialogBody, string? confirm = null, bool isDestructive = false, string? cancel = null)
     {
-        if (pending != null)
-        {
-            Finish(false);
-        }
+        // Asked again while open (the browser's Back pressed at "Leave this page?"): the first question is answered no, and the dialog stays open for the second.
+        // Closing it here would send a close event that empties the second question and leaves the page dimmed.
+        pending?.TrySetResult(false);
 
         title = dialogTitle;
         body = dialogBody;

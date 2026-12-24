@@ -309,6 +309,10 @@ public sealed class SheetEvaluation
     /// <summary>The name of a saving throw's bonus in <see cref="WorkedOut"/>: <c>saves.</c> and the save's key.</summary>
     public const string SavesPrefix = "saves.";
 
+    /// <summary>Whether a published score of <paramref name="list"/> is worth showing: always, unless the list hides what the sheet has no rank in.</summary>
+    public bool Shows(RankedListRule list, string key) =>
+        !list.HideUntrained || (Ranked.TryGetValue(list.Key, out var scores) && scores.Any(s => s.Key == key && (s.Printed || s.Rank > 0)));
+
     /// <summary>
     /// The numbers the rules worked out that a sheet does not store, by the name a <c>link()</c> in a formula reads them by (docs/COMPANIONS_DESIGN.md), and
     /// the names the system checker's expectations use: each derived number (<see cref="Derived"/>: the system's derived values, and the scores of a
@@ -978,6 +982,13 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                     if (MatchAttribute(key) is { } attribute) increases[attribute.Key] = increases.GetValueOrDefault(attribute.Key) + amount;
                 }
             }
+        }
+
+        // Another background raises other abilities: what the old one gave to an ability the new one does not raise goes with it (it has no box left to take it back
+        // in). While no background is known the bonuses stay as they are.
+        if (rules.Bonuses is { } bonusRules && !printed && !boosting && EligibleBonusAttributes(bonusRules, sheet) is { Count: > 0 } eligible)
+        {
+            foreach (var attribute in system.Attributes.Where(a => !eligible.Contains(a.Key))) sheet.Remove(BonusPrefix + attribute.Key);
         }
 
         // A sheet that keeps base scores, missing one the system gained after it was made: that attribute starts at its default,

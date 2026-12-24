@@ -32,9 +32,9 @@ public sealed record FeatureAdd(string To, IReadOnlyList<string> Entries, int? L
 /// <see cref="Id"/> names it within its entry (<see cref="IdGiven"/>: the data said so; else it is the row's slug and level);
 /// <see cref="Choose"/> is how many keys; <see cref="From"/> the keys it offers (null: any), narrowed by <see cref="Filter"/> (a key's own
 /// field, such as its attribute, against the values listed); <see cref="MinRank"/> and <see cref="MaxRank"/> the ranks (key or number) a
-/// key must already hold to be offered. Where its picks are stored: see <see cref="SheetRuleEngine.ChoiceKey"/>.</summary>
+/// key must already hold to be offered. <see cref="Made"/>: another entry has made it (<see cref="FeatureSource.FixedChoices"/>), so nothing is asked. Where its picks are stored: see <see cref="SheetRuleEngine.ChoiceKey"/>.</summary>
 public sealed record FeatureChoice(string Id, bool IdGiven, int Choose, IReadOnlyList<string>? From, IReadOnlyDictionary<string, IReadOnlyList<string>>? Filter,
-    string? MinRank, string? MaxRank, IReadOnlyList<RuleCondition>? Where = null, string? FromList = null);
+    string? MinRank, string? MaxRank, IReadOnlyList<RuleCondition>? Where = null, string? FromList = null, bool Made = false);
 
 /// <summary>One refill rule of a feature's counter as its data states it: <c>{ on, amount, when }</c>. <see cref="On"/> is a rest's
 /// name or a moment (<see cref="FeatureRecovery.Initiative"/>, <see cref="FeatureRecovery.Dawn"/>, <see cref="FeatureRecovery.Manual"/>);
@@ -254,7 +254,38 @@ public sealed partial class SheetRuleEngine
         if (Rules?.Inventory is { RuneType: not null }) found.AddRange(InventoryFeatures(sheet, ClassViews(sheet, new List<ClassLevel>())[0]));
         // A sheet kind's own sources come after sheetRules': the same selection, over the kind's lists.
         found.AddRange(KindFeatures(system, resolver, sheet, collected, copies, linked));
+        if (Rules is { Grants.Count: > 0 } granting)
+        {
+            for (var i = 0; i < found.Count; i++) found[i] = WithGrants(found[i], granting.Grants);
+        }
+
         return found;
+    }
+
+    /// <summary>The feature with what <see cref="SheetRules.Grants"/> gives it. A modifier on a value of the sheet's kind is left out: <see cref="KindGrants"/> hands it to the kind's model.</summary>
+    private ActiveFeature WithGrants(ActiveFeature feature, IReadOnlyList<FeatureGrant> grants)
+    {
+        foreach (var grant in grants.Where(g => IsNamedFeature(feature, g.Feature, g.Source)))
+        {
+            feature = feature with
+            {
+                Modifiers = feature.Modifiers.Concat(grant.Modifiers.Where(m => KindOf(m.Target) != TargetKind.Unknown)
+                    .Select(m => new FeatureModifier(m.Target, m.Amount, m.Type, m.When, m.OptIn))).ToList(),
+                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, null, a.Rank))).ToList()
+            };
+        }
+
+        return feature;
+    }
+
+    /// <summary>The granted modifiers (<see cref="SheetRules.Grants"/>) that aim at a value of the sheet's kind (a speed), each with the feature it comes from, for <see cref="SheetModel"/>.
+    /// It reads the sheet as stored, never a worked-out value, so the model can call it while it works values out.</summary>
+    internal IReadOnlyList<(ActiveFeature Feature, ModifierDefinition Modifier)> KindGrants(IReadOnlyDictionary<string, object> sheet)
+    {
+        if (Rules is not { Grants.Count: > 0 } rules || !rules.Grants.Any(g => g.Modifiers.Any(m => KindOf(m.Target) == TargetKind.Unknown))) return Array.Empty<(ActiveFeature, ModifierDefinition)>();
+        return CollectFeatures(sheet, null)
+            .SelectMany(f => rules.Grants.Where(g => IsNamedFeature(f, g.Feature, g.Source)).SelectMany(g => g.Modifiers).Where(m => KindOf(m.Target) == TargetKind.Unknown).Select(m => (f, m)))
+            .ToList();
     }
 
     /// <summary>
@@ -383,11 +414,23 @@ public sealed partial class SheetRuleEngine
             {
                 foreach (var view in perClass.Contains(source.Field) && !source.FirstOnly ? views : views.Take(1))
                 {
-                    if (ReferencedEntry(source.Field, view) is { } entry) AddFeatures(found, source, entry, view, sheet, collected);
+                    if (ReferencedEntry(source.Field, view) is not { } entry) continue;
+                    var first = found.Count;
+                    AddFeatures(found, source, entry, view, sheet, collected);
+                    // The background's Skilled is copy 1: the one taken from a list later is copy 2, with choices of its own.
+                    if (!perClass.Contains(source.Field)) copies.TryAdd(entry.Id, 1);
+                    if (source.FixedChoices is not { } from || ReferencedEntry(from.Field, view)?.Properties.GetValueOrDefault(from.Property) is not IDictionary<string, object> made) continue;
+                    for (var i = first; i < found.Count; i++) found[i] = found[i] with { Adds = found[i].Adds.Select(a => Fixed(a, made)).ToList() };
                 }
             }
         }
     }
+
+    /// <summary>A choice of a value that is already made (<see cref="FeatureSource.FixedChoices"/>); any other item as it is.</summary>
+    private static FeatureAdd Fixed(FeatureAdd add, IDictionary<string, object> made) =>
+        add is { IsValueChoice: true, Choice: { } choice } && made.TryGetValue(choice.Id, out var value) && value?.ToString() is { Length: > 0 } word
+            ? add with { Choice = choice with { From = new[] { word }, Choose = 1, Made = true } }
+            : add;
 
     private static void AddFeatures(List<ActiveFeature> found, FeatureSource source, ContentEntry entry, IReadOnlyDictionary<string, object> view,
         IReadOnlyDictionary<string, object> sheet, FeatureCollection? collected, int copy = 1, bool onKind = false)

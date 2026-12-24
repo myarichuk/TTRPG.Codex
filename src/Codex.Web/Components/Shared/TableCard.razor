@@ -231,6 +231,23 @@
                     </div>
                 }
 
+                @if (CanAct && Printed is not { Count: > 0 } && Evaluation is { SavingThrows.Count: > 0 })
+                {
+                    @* The saving throws, where the game master asks for them. A creature's are on its stat block. *@
+                    <div class="ref-rolls" role="group" aria-label="@L["Actor.Skills.SavingThrows"]" data-testid="card-saves">
+                        @foreach (var save in Evaluation.SavingThrows)
+                        {
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once data-testid="@($"card-save-{save.Key}")" aria-label="@L["Actor.Skills.Roll", L["Actor.Skills.Save", save.Label]]"
+                                         OnClick="() => RollAsync(SaveRoll(save.Key, save.Label, save.Bonus))">@save.Label <bdi dir="ltr">@Signed(save.Bonus)</bdi></CodexButton>
+                        }
+                    </div>
+                }
+
+                @if (ShowsCritical)
+                {
+                    <div class="mb-2"><CriticalHitTick Id="@($"critical-{Actor.Id}")" Next="criticalNext" /></div>
+                }
+
                 @* A creature with a shield and no weapons or spells still gets the panel, for its raise-a-shield button. *@
                 @if (Evaluation is { } && (Evaluation.Actions.Count > 0 || (CanAct && TurnKey != null && Evaluation.ArmorClass is { Active: true, ShieldRaisable: true })))
                 {
@@ -256,6 +273,7 @@
                 {
                     @* A creature of a system whose attributes are modifiers: its stat block, with the numbers after the conditions that hold. *@
                     <CreatureCard Entry="Blueprint!" Definition="Definition!" Printed="Printed" Sheet="LiveSheet()" HeadingLevel="5" Dm="@(IsDm ? DmView.From(L) : null)"
+                                  OnRoll="@(CanAct ? EventCallback.Factory.Create<ActionRoll>(this, RollAsync) : default)" Result="@(lastRoll is { Printed: true } ? RollResult?.Invoke(lastRoll.EntryId) : null)" TurnKey="TurnKey"
                                   Link="@((type, entryId) => MentionLinks.Href(Campaign.Id, MentionKind.Item, $"{type}/{entryId}"))" />
                 }
             </div>
@@ -590,7 +608,8 @@
                     shown.Add(printedDerived);
                     yield return new(derived.Label, derived.Signed ? Signed(printedDerived.Total) : printedDerived.Total.ToString(), PrintedTitle(printedDerived));
                 }
-                else if (Evaluation.Derived.TryGetValue(derived.Key, out var value))
+                // How many languages a character may still choose is no number of a creature's.
+                else if ((Printed is not { Count: > 0 } || Definition.ActorFields.All(f => f.CountFrom != derived.Key)) && Evaluation.Derived.TryGetValue(derived.Key, out var value))
                 {
                     yield return new(derived.Label, derived.Signed ? Signed(value) : value.ToString() ?? string.Empty, null, words!.Derived(derived));
                 }
@@ -600,13 +619,14 @@
             {
                 foreach (var key in list.Keys())
                 {
-                    var label = string.IsNullOrEmpty(key.Label) ? key.Key : key.Label;
+                    var label = Definition.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label);
                     if (PrintedAt(key.Key) is { } printedRank)
                     {
                         shown.Add(printedRank);
                         yield return new(label, list.Base == 0 ? Signed(printedRank.Total) : printedRank.Total.ToString(), PrintedTitle(printedRank));
                     }
-                    else if (Evaluation.Derived.TryGetValue(key.Key, out var published))
+                    // A creature has no class: a Class DC it does not print is not worked out for it.
+                    else if (Printed is not { Count: > 0 } && Evaluation.Shows(list, key.Key) && Evaluation.Derived.TryGetValue(key.Key, out var published))
                     {
                         yield return new(label, list.Base == 0 ? Signed(published) : published.ToString() ?? string.Empty, null, words!.Ranked(list, key.Key));
                     }
@@ -708,6 +728,13 @@
 
     // How the card's attacks roll, and what the creature's conditions and features do to them.
     private RollMode rollMode;
+
+    // Whether the next damage roll is a critical hit's.
+    private readonly CriticalNext criticalNext = new();
+
+    /// <summary>The card has an attack to roll damage for: an action of the sheet's, or a stat block's.</summary>
+    private bool ShowsCritical => CanAct && CriticalNext.Offered(Definition)
+        && (Evaluation?.Actions.Any(a => a.Attack != null) == true || ShowsCreatureCard || (Blueprint != null && MonsterCard.CanShow(Blueprint)));
     private IReadOnlyList<RollEdgeSource> attackEdges = Array.Empty<RollEdgeSource>();
 
     /// <summary>The card offers attacks to roll (the sheet's actions, or the ones printed on a stat block) in a system whose check is one die.</summary>
@@ -754,22 +781,29 @@
             ? new Dictionary<string, object>(Actor.Sheet)
             : State?.LiveView(Definition, Actor.Sheet) ?? SheetConditions.LiveView(Definition, Actor.Sheet, null, null);
 
+    private ActionRoll SaveRoll(string attribute, string name, int bonus) =>
+        new(L["Actor.Skills.Save", name], bonus, null, RollKind.Save, About: EventMessage.Of("Roll.Name.Save", new EventTerm(EventTerm.SaveKind, attribute, name))) { Key = attribute, BonusIsWhole = true };
+
     private async Task RollAsync(ActionRoll roll)
     {
         lastRoll = null;
         initiativeRoll = null;
         var bonus = roll.CheckBonus ?? 0;
         var expression = roll.Expression ?? CheckDie + (bonus == 0 ? "" : bonus > 0 ? $"+{bonus}" : bonus.ToString());
-        var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, null, roll.Action), expression, roll.Label,
+        var built = tray.Build(Engine, LiveSheet(), RollBonusTray.SiteOf(Engine, roll.Kind, roll.Key, roll.Action), expression, roll.Label,
             // An attack printed on a stat block holds none of the numbers a condition gives (Exhaustion's), so they join it here; an action's bonus has them already.
-            addNumber: roll is { Kind: RollKind.WeaponAttack, Action: null }, linked: Linked, names: BonusNames, mode: roll.Expression == null ? rollMode : null);
+            addNumber: roll is { Kind: RollKind.WeaponAttack, Action: null, BonusIsWhole: false }, linked: Linked, names: BonusNames, mode: roll.Expression == null ? rollMode : null);
         // What a ticked bonus spends is the table's to take; a refused spend rolls nothing.
         if (!await RollBonusTray.PayAsync(built.Applied, SpendAsync, BonusNames)) return;
         tray.Used(built.Applied);
         // The attack and the damage of a weapon with the system's nonlethal trait are noted in the log, so the damage input that follows starts with its Nonlethal tick set.
         var nonlethal = roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && Definition?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true;
-        var command = new RollDiceCommand(built.Expression, Actor.Id, CurrentUserId, false, built.Label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical) { About = roll.About, Why = built.Why };
+        // A critical hit's damage: every bonus is in it by now, so all of it is doubled (or its dice are).
+        var critical = criticalNext.Take(Definition, roll, built.Expression);
+        var label = critical == null ? built.Label : L["Actor.Actions.CriticalLabel", built.Label];
+        var command = new RollDiceCommand(critical ?? built.Expression, Actor.Id, CurrentUserId, false, label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical) { About = critical == null ? roll.About : CriticalNext.About(roll.About), Why = built.Why };
         await Send(command);
+        criticalNext.After(Definition, roll, command.Entry);
         if (command.EntryId is { } entryId) lastRoll = new CardRoll(entryId, roll.Action == null);
         // A bonus that ends a condition takes it off the creature, when it has it.
         foreach (var condition in RollBonusLive.ToEnd(built.Applied, State)) await Send(new RemoveStatusEffectCommand(Actor.Id, condition));

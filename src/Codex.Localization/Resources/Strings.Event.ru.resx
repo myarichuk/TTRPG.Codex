@@ -117,6 +117,7 @@
   <data name="Event.Roll.Name.Save" xml:space="preserve"><value>Спасбросок: {0}</value></data>
   <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (спасбросок {0}, Сл {1})</value></data>
   <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
+  <data name="Event.Roll.Name.Critical" xml:space="preserve"><value>{0}, критическое попадание</value></data>
   <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Event.Roll.Why.Parts" xml:space="preserve"><value>{0}</value></data>
   <data name="Event.Roll.Why.Source" xml:space="preserve"><value>{0}</value></data>

@@ -217,6 +217,24 @@ public sealed class CampaignConditionsService
     /// <summary>The refusal when some of the holders are retired actors: it names them as retired, and says to restore them first (a retired actor is out of the table's lists, so it would not be found to end it on).</summary>
     public const string HeldRetiredKey = "Wizard.Condition.HeldByRetired";
 
+    /// <summary>The characters and creatures whose sheet names <paramref name="entryId"/> (a species, a feat, an item carried), for the question asked before the entry is deleted: a sheet
+    /// that points at an entry that is gone shows its key and breaks a rule. Retired ones are left out.</summary>
+    public async Task<IReadOnlyList<string>> UsedByAsync(CampaignDocument campaign, string entryId)
+    {
+        if (actors == null || access == null || await access(campaign.Id, campaign.OwnerId) is not { IsDm: true } gm) return Array.Empty<string>();
+        return (await actors.GetVisibleForCampaignAsync(gm)).Where(a => !a.Retired && a.Sheet.Values.Any(v => Names(v, entryId))).Select(a => a.Name).Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    // A pick is stored as its entry's id, with what the sheet keeps about it after a bar (longsword|equipped:1).
+    private static bool Names(object? value, string entryId) => value switch
+    {
+        string text => text == entryId || text.StartsWith(entryId + "|", StringComparison.Ordinal),
+        IDictionary<string, object> map => map.Values.Any(v => Names(v, entryId)),
+        System.Collections.IEnumerable many => many.Cast<object?>().Any(v => Names(v, entryId)),
+        _ => false
+    };
+
     /// <summary>The refusal's resource key and arguments for <paramref name="holders"/> (what <see cref="HoldersAsync"/> or <see cref="HeldAgainstChangeAsync"/> returned): <see cref="HeldKey"/> with the
     /// names, or <see cref="HeldRetiredKey"/> with the names and then the retired ones among them.</summary>
     public async Task<(string Key, object?[] Args)> HeldMessageAsync(CampaignDocument campaign, IReadOnlyList<string> holders)

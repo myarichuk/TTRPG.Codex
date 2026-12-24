@@ -61,7 +61,8 @@ public sealed class StandardDiceRoller : IDiceRoller
                 successes = (successes ?? 0) + term.Sign * keptHere.Count(d => d >= at);
             }
 
-            kept.AddRange(keptHere.Select(d => d * term.Sign));
+            // A die that counts twice is listed twice, for the same reason.
+            for (var i = 0; i < term.Times; i++) kept.AddRange(keptHere.Select(d => d * term.Sign));
             dropped.AddRange(droppedHere.Select(d => d * term.Sign));
         }
 

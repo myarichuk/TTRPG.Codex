@@ -78,6 +78,7 @@ A character attribute (ability score, characteristic, stat) the system tracks pe
 | `abbreviation` | text (a number is text too) | A short name ("STR") the sheet shows in place of the label. Text that names attributes (a background's eligible scores, `"STR 13+"`) may use the key, this or the label. |
 | `canonicalLabel` | text (a number is text too) | The label and abbreviation as system.yaml wrote them. A localized copy shows translated text in Label, but sheet data and pack entries refer to the original words ("STR 13+", "Strength"), so rules match on these as well. |
 | `canonicalAbbreviation` | text (a number is text too) | The abbreviation as system.yaml wrote it (see `canonicalLabel`). Normally left out: a localized copy fills it in from `abbreviation`. |
+| `save` | text (a number is text too) | What the system calls the saving throw this attribute makes, when it has a name of its own ("Fortitude" for Constitution): the sheet, the table and the log say it in place of the attribute. As soon as one attribute has it, the attributes without it make no saving throw. Rules and packs still name a save by its attribute (`save.con`). None: a saving throw is called by its attribute, and every attribute has one. |
 | `default` | whole number | The score a sheet has until one is entered. Default 10. |
 | `min` | whole number | The lowest score that can be typed in on a sheet when the system has no `sheetRules.attributes`; also given to the AI as the attribute's range. None: no floor. |
 | `max` | whole number | The highest score that can be typed in on a sheet when the system has no `sheetRules.attributes` (which caps scores with its own `max`); also given to the AI as the attribute's range. None: no cap. |
@@ -112,6 +113,7 @@ One field of a schema-driven form. A plain class (not a positional record) so it
 | `targetEntityType` | text (a number is text too) | For EntityReference: the content type the field points at. |
 | `multiple` | true or false | For EntityReference: the field holds a list of references (a background's two feats), not one. The editor then shows the chosen entries, each with a remove button, and a select to add one. |
 | `countFrom` | text (a number is text too) | For an actor field with Multiple: the key of the `sheetRules.derived` value that says how many entries the character may choose (`languagesToChoose`). The form counts them and the guided creation asks for the rest; nothing refuses more or fewer. |
+| `columns` | list of [FieldDefinition](#fielddefinition) | For a Collection whose rows are not a name and a description: the fields of one row, written as any other field is (a creature's weakness has `type`, `value` and `exception`). The form then asks for these in every row, and leaves a key it does not list as it was. Without it a row is a `name` and a `description`. |
 | `category` | text (a number is text too) | Grouping heading in the rendered form. |
 | `min` | number | Lower bound for Number. |
 | `max` | number | Upper bound for Number. |
@@ -241,8 +243,22 @@ Dice conventions the runtime uses when it needs to roll something for a system.
 | `check` | text (a number is text too) | The dice for an ordinary check. The sheet's check buttons roll a d20; the Actions panel reads this die's top face to decide whether an action's `critical` face is worth showing. |
 | `checkRoll` | text (a number is text too) | The key of a `rolls:` entry that grades a check against a DC (its inputs `bonus` and `target`): the outcome its `outcomes` reach for the total and the natural die is the check's degree (`criticalSuccess`, `success`...). Null: a check has no degree, and a roll against a DC is only a pass or a miss. |
 | `criticalDamage` | whole number | What a critical hit multiplies the damage by when the table rolls the damage itself (a hazard's attack), as a whole number of 2 or more (`2`: double damage). A hit is critical when the outcome of CheckRoll it reached is marked `critical`. Null: the table leaves the damage as rolled and only tells the system's damaged handler that the hit was critical. Has no effect without CheckRoll. |
-| `initiativeBonus` | text (a number is text too) | The derived field (see `sheetRules.derived`) added to an initiative roll, e.g. an `initiative` field with the formula `mod(dex)`. Null: the bare die. |
+| `criticalDice` | whole number | For a system whose critical hit rolls more dice instead of multiplying the damage: how many times the dice are rolled (`2`: every die twice, the numbers added once). A whole number of 2 or more; not together with CriticalDamage. Used where a player says the damage they roll is a critical hit's. |
+| `traitDice` | list of [TraitDieRule](#traitdierule) | Traits of a weapon that name a die: another one to roll with (two hands), or what a critical hit adds. See TraitDieRule. |
+| `initiativeBonus` | text (a number is text too) | The derived field (see `sheetRules.derived`) added to an initiative roll, e.g. an `initiative` field with the formula `mod(dex)`, or the key of a published `sheetRules.ranked` score (`perception`). A creature whose stat block prints that number (`sheetRules.printed`) rolls with the printed one. Null: the bare die. |
+| `initiativeExtra` | text (a number is text too) | A second derived field added to InitiativeBonus: what changes initiative and not the score it is rolled with (a feat's "+2 to initiative rolls" beside a Perception). Features aim their modifiers at it. Null: none. |
 | `initiativeTieBreak` | text (a number is text too) | Attribute whose score breaks initiative ties (higher first). Null: ties fall to actor id. |
+
+## TraitDieRule
+
+A weapon trait that names a die (`deadly d10`): `{ trait, alternative | critical, growsWithDice }`. The die is read from the trait (`deadly-d10`) or, when the weapon's traits hold the bare word, from its text.
+
+| Key | Type | What it is |
+|---|---|---|
+| `trait` | text (a number is text too) | Required: the trait's word (`deadly`, `two-hand`). |
+| `alternative` | text (a number is text too) | The weapon may be rolled with this die instead of its own: the name of that way of using it (`two-handed`), as the button shows it. |
+| `critical` | text (a number is text too) | On a critical hit: `add`, one die of the named size beside the doubled damage; `replace`, the weapon's own dice become that size as well. |
+| `growsWithDice` | true or false | With Critical: one die fewer than the weapon rolls, and at least one, in place of a single die (a rapier with three dice adds two). |
 
 ## AiVocabulary
 
@@ -411,6 +427,7 @@ The rules a system applies to a character sheet, declared in `system.yaml` so a 
 | `proficiencies` | [ProficiencyRules](#proficiencyrules) | Armor and weapon training, checked against what the sheet equips. Null: no warnings. |
 | `inherits` | list of [InheritRule](#inheritrule) | Values copied from a referenced entry onto the sheet when the reference changes (a species' speed and size). Null: nothing is copied. |
 | `features` | list of [FeatureSource](#featuresource) | Where a sheet's features come from (a class's and a subclass's feature rows, a species' traits, the feats picked), so what a feature says it grants reaches the sheet: numbers it changes, entries it adds to a list, and a counter of its uses. Empty: features are text only. |
+| `grants` | list of [FeatureGrant](#featuregrant) | Numbers and ranks the system gives to features whose entries say them only in words (`Toughness`: "Increase your maximum Hit Points by your level"), for a pack that is generated or not yours to edit. Each names its feature as the other blocks do; what the entry itself carries still counts. |
 | `actions` | list of [ActionSource](#actionsource) | What a sheet can do with a roll: casting what it picked, attacking with what it holds. Each source names where the entries are and how their attack bonus, save DC and dice are worked out. Empty: the sheet has no actions. |
 | `multipleAttack` | [MultipleAttackRules](#multipleattackrules) | The penalty on each attack of a turn after the first. Null: every attack has the same bonus. |
 | `progression` | [ProgressionRules](#progressionrules) | How many feats and skill increases a character has earned by its level, and the checks on them (ProgressionRules). Null: nothing is counted. |
@@ -651,6 +668,7 @@ A general ranked list (`sheetRules.ranked`): a set of keys that each hold one ra
 | `attributeFrom` | [FieldProperty](#fieldproperty) | The attribute named by a property of a referenced entry (the class's key attribute), when no fixed one is given. |
 | `base` | whole number | A number added to every published score (10 for a DC). |
 | `publish` | true or false | Each key's score becomes a derived value under the key. |
+| `hideUntrained` | true or false | A published score is shown only once the sheet has a rank in it (a spell DC, which a character who casts nothing has no use for). |
 
 ## RankDefinition
 
@@ -1116,6 +1134,7 @@ One place features come from. Either Field (the entry a reference field names) o
 | `byField` | text (a number is text too) | The sheet value a row's level is compared with (`classLevel`, `level`). None: rows are not gated. |
 | `entries` | list of text (a number is text too) | Only the entries with these ids carry features through this source. Empty: every entry the source reaches. Lets a Choose apply to one species and not the others whose entries have the same property. |
 | `choose` | [RowChoose](#rowchoose) | Makes the player pick one row (or `count` rows) of the entry's Property: only the rows picked become features, the others give nothing, counters included. Needs a Property and a Field. Written `choose: { id, label, count, onChange, changesOn }` or, for the id alone, `choose: lineage`. The pick is stored on the sheet as `choice__{entryId}__{id}`, a list holding the rows' names as written in the entry's own language. |
+| `fixedChoices` | [FieldProperty](#fieldproperty) | With Field: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives "Magic Initiate (Cleric)" holds `featChoices: { spell-list: Cleric }`, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does. |
 
 ## RowChoose
 
@@ -1129,6 +1148,60 @@ How the player picks among rows: of a feature source's property (Choose) or of a
 | `onChange` | text (a number is text too) | What happens to counters when the pick changes: `keep` (default), `refill` or `empty`. A change is never blocked, and is logged at a live table. |
 | `changesOn` | list of text (a number is text too) | Moments (a rest, a moment the system declares in `moments`, `initiative` or `dawn`) at which the pick is usually changed. The picker says so, and the rest flow offers the change after that rest. Never a limit. |
 
+## FeatureGrant
+
+What `sheetRules.grants` gives one feature: `{ feature, source, modifiers, adds, attributes }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the feature's exact name, as the sheet has it (a feat, a class row at its level). |
+| `source` | text (a number is text too) | The id of the entry that carries the feature. Empty: any entry. |
+| `modifiers` | list of [ModifierDefinition](#modifierdefinition) | The numbers it changes, as a feature's own `modifiers`: `{ target, amount, type, when }`. The target may also be a value of the sheet's kind (a speed). |
+| `adds` | list of [GrantedRank](#grantedrank) | The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`. |
+| `attributes` | map of text (a number is text too) | The attribute a `ranked` list uses because of this feature, by the list's key (`spellDc: wis`), when nothing but such grants gives the list a rank: an archetype's casting runs on its own attribute, and a class that casts keeps its own. The highest modifier counts when several do. |
+
+## ModifierDefinition
+
+A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source: Dodge }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `target` | text (a number is text too) | A value key, a keyed-list entry (`skills.balance`) or a group (`'@armorPenalty'`). |
+| `amount` | text (a number is text too) | A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md). |
+| `type` | text (a number is text too) | The modifier type; none is `untyped`. |
+| `source` | text (a number is text too) | Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry. |
+| `when` | text (a number is text too) | A formula; the modifier counts only while it holds. |
+| `optIn` | [OptInDefinition](#optindefinition) | Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md). |
+
+## OptInDefinition
+
+What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | What the tick box says. None: the modifier's source. |
+| `spends` | [OptInSpendDefinition](#optinspenddefinition) | A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource). |
+| `ends` | true or false | Only on a condition's effects: rolling with it ticked removes the condition. |
+
+## OptInSpendDefinition
+
+What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).
+
+| Key | Type | What it is |
+|---|---|---|
+| `key` | text (a number is text too) |  |
+| `amount` | text (a number is text too) |  |
+
+## GrantedRank
+
+A rank a FeatureGrant gives.
+
+| Key | Type | What it is |
+|---|---|---|
+| `to` | text (a number is text too) | Required: `skills`, `saves` or the key of a `ranked` list. |
+| `entries` | list of text (a number is text too) | The keys of the list that get the rank. Empty: the list has one key, its own. |
+| `rank` | text (a number is text too) | The rank, by its key. None: the first. |
+
 ## ActionSource
 
 One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own; `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
@@ -1139,6 +1212,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `label` | text (a number is text too) | The verb on the button ("Cast", "Attack"). |
 | `lists` | list of text (a number is text too) | Keys of lists in `lists` whose picked entries are actions of this kind. |
 | `inventory` | text (a number is text too) | Or the inventory: `equipped` for what is worn or wielded, `carried` for everything. |
+| `otherwise` | list of text (a number is text too) | With `inventory`: the entries offered while nothing the sheet holds gives this action, as `type/id` (`weapon/fist`, an unarmed Strike). |
 | `tag` | text (a number is text too) | Only inventory items with this tag (`weapons`). None: every item that has Property. |
 | `property` | text (a number is text too) | The entry property holding what it rolls. Default `use`. A picked entry without it is still listed (casting it spends a slot and rolls nothing); an item without it is not. |
 | `levelProperty` | text (a number is text too) | The entry property with its level; an entry of level 1 or more spends a slot of Spends. |
@@ -1231,25 +1305,6 @@ Extra damage dice an action source offers as a tick box (DamageDice): `{count}d{
 | `fits` | list of [DamageVariant](#damagevariant) | Required: the entries the dice fit; any one of these suffices, and each is read like a DamageVariant (its attack kind and its trait), all of its parts holding. Its `bonus` is not used. |
 | `widen` | list of [DamageDiceWidening](#damagedicewidening) | While the sheet also has another feature, entries that do not Fits may still get the dice, within a limit on the weapon's die. |
 | `whenChoice` | [ChoiceGate](#choicegate) | The dice are offered only while the sheet's pick of a FeatureValueChoice is the word given (a hunter's edge): with no pick, or another one, nothing is offered. Left out: no condition. |
-
-## OptInDefinition
-
-What makes a modifier a tick box: `optIn: { label, spends: { key, amount }, ends }`.
-
-| Key | Type | What it is |
-|---|---|---|
-| `label` | text (a number is text too) | What the tick box says. None: the modifier's source. |
-| `spends` | [OptInSpendDefinition](#optinspenddefinition) | A pool the roll spends from when this is ticked (a `uses_*` counter's key or a resource). |
-| `ends` | true or false | Only on a condition's effects: rolling with it ticked removes the condition. |
-
-## OptInSpendDefinition
-
-What a ticked opt-in spends: `{ key, amount }`. The amount is a whole number (default 1).
-
-| Key | Type | What it is |
-|---|---|---|
-| `key` | text (a number is text too) |  |
-| `amount` | text (a number is text too) |  |
 
 ## DamageDiceWidening
 
@@ -1476,19 +1531,6 @@ A number (or a choice) on the sheet: worked out by Formula, or entered (Input).
 | `input` | true or false | Entered by the player rather than worked out. |
 | `options` | list of text (a number is text too) | For an `input` value: the choices the sheet offers in a dropdown. Not checked: a value set another way is kept. |
 | `default` | any | For an `input` value: its value until the player sets one. |
-
-## ModifierDefinition
-
-A typed contribution to a target: `{ target: AC, amount: 2, type: dodge, source: Dodge }`.
-
-| Key | Type | What it is |
-|---|---|---|
-| `target` | text (a number is text too) | A value key, a keyed-list entry (`skills.balance`) or a group (`'@armorPenalty'`). |
-| `amount` | text (a number is text too) | A number or a formula. On a roll of `sheetRules` also dice (`1d4`), and on an attack, a save, a check or the initiative bonus the word `advantage` or `disadvantage` (docs/ROLL_ADVANTAGE_DESIGN.md). |
-| `type` | text (a number is text too) | The modifier type; none is `untyped`. |
-| `source` | text (a number is text too) | Where the modifier comes from, as the `modifiers` widget shows it. A condition's modifier without one is credited to the condition, a pick's to the entry. |
-| `when` | text (a number is text too) | A formula; the modifier counts only while it holds. |
-| `optIn` | [OptInDefinition](#optindefinition) | Makes the modifier a tick box: it never counts on the sheet, and counts in a roll that reads its target only when the player ticked it for that roll (docs/ROLL_BONUSES_DESIGN.md). |
 
 ## PickListDefinition
 

@@ -234,6 +234,10 @@ else
                                 <label for="check-against" class="field-label mb-0">@L["Actor.Actions.Against"]</label>
                                 <input id="check-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm" data-testid="check-against" @bind="checkAgainst" />
                             }
+                            @if (CriticalNext.Offered(system) && (evaluation?.Actions.Any(a => a.Attack != null) == true || Creature != null))
+                            {
+                                <CriticalHitTick Id="critical-hit" Next="criticalNext" />
+                            }
                             <RollModeSelect Id="roll-mode" @bind-Value="rollMode" Edges="rollEdges" Definition="system" Names="BonusNames"
                                             EntryName="@(entryId => evaluation?.Actions.FirstOrDefault(a => a.Entry.Id == entryId) is { } found ? Nm(found.Entry) : null)" />
                         </div>
@@ -1268,7 +1272,7 @@ else
             {
                 foreach (var key in list.Keys())
                 {
-                    if (evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (system!.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label), list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty, words?.Ranked(list, key.Key));
+                    if (evaluation.Shows(list, key.Key) && evaluation.Derived.TryGetValue(key.Key, out var published)) yield return (system!.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label), list.Base == 0 ? FormatSigned(published) : published.ToString() ?? string.Empty, words?.Ranked(list, key.Key));
                 }
             }
         }
