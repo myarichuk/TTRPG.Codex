@@ -1021,4 +1021,5 @@
   <data name="Actor.Why.Rank" xml:space="preserve"><value>רמת שליטה</value></data>
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{דרגה אחת} other{# דרגות}}: {2}</value></data>
   <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>נ״ח מתוך {0}</value></data>
+  <data name="Actor.Actions.Times" xml:space="preserve"><value>{0} התקפות, לכל אחת הטלה ונזק משלה</value></data>
 </root>

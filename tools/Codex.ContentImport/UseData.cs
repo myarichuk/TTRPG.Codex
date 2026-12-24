@@ -31,6 +31,7 @@ public static class UseData
     private static readonly Regex NoneOnSave = new($@"saving throw or (?:[^.]*? and )?takes? {Dice}|on a failed save, [^.,]*? takes {Dice}", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex PlusAbility = new($@"{Dice} (?:plus|\+) your spellcasting ability modifier", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex PerSlot = new($@"(?:damage|healing)[^.]*? increases by ({Dice}) for (?:each|every) (?:spell )?slot level above", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex Beams = new(@"creates two beams at level (\d+), three beams at level (\d+), and four beams at level (\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex AtLevels = new($@"levels? 5 \(({Dice})\), 11 \(({Dice})\),? and 17 \(({Dice})\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>A spell's use, or null when it rolls nothing. <paramref name="text"/> is its rules text with the
@@ -85,6 +86,11 @@ public static class UseData
             {
                 use["atLevels"] = new Dictionary<string, object> { ["5"] = levels.Groups[1].Value, ["11"] = levels.Groups[2].Value, ["17"] = levels.Groups[3].Value };
             }
+        }
+
+        if (use.ContainsKey("attack") && Beams.Match(text) is { Success: true } beams)
+        {
+            use["timesAtLevels"] = new Dictionary<string, object> { [beams.Groups[1].Value] = 2L, [beams.Groups[2].Value] = 3L, [beams.Groups[3].Value] = 4L };
         }
 
         return use.Count == 0 ? null : use;

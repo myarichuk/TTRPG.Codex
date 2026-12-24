@@ -16,3 +16,25 @@ properties:
   minLevel: 2
   prerequisites: Level 2+ Warlock, a Warlock Cantrip That Deals Damage
   repeatable: true
+  adds:
+  - choice: cantrip
+    choose: 1
+    fromList: cantrips
+    where:
+    - property: classes
+      contains: Warlock
+    - property: damageType
+      in:
+      - Acid
+      - Bludgeoning
+      - Cold
+      - Fire
+      - Force
+      - Lightning
+      - Necrotic
+      - Piercing
+      - Poison
+      - Psychic
+      - Radiant
+      - Slashing
+      - Thunder

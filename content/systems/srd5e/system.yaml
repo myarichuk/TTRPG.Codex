@@ -399,6 +399,9 @@ sheetRules:
       attackBonus: castAttack
       saveDc: castSave
       abilityBonus: castMod
+      # Agonizing Blast: Charisma to the damage of the one cantrip its choice names, on every beam.
+      damageAdditions:
+        - { feature: Agonizing Blast, choice: cantrip, bonus: "mod(cha)" }
     - key: attack
       label: Attack
       inventory: equipped
