@@ -129,6 +129,17 @@ public class FourDegreesPlayedNumbersTests : IAsyncLifetime
 
     // ---- Strikes ----
 
+    /// <summary>A creature has the Strikes its stat block prints, and its saves are named as the block names them.</summary>
+    [Fact]
+    public void ACreature_HasNoFistOfItsOwn_AndItsSavesHaveNames()
+    {
+        var sheet = new Dictionary<string, object> { [SheetRuleEngine.MethodKey] = SheetRuleEngine.PrintedMethod, ["str"] = 3L, ["saveCon"] = 6L };
+
+        Assert.DoesNotContain(Engine().Evaluate(sheet).Actions, a => a.Entry.Id == "fist");
+        Assert.Equal("Fortitude", Assert.Single(Engine().Printed(sheet), n => n.Key == "saveCon").Label);
+        Assert.Equal("Спасбросок Стойкости", Assert.Single(Engine("ru").Printed(sheet), n => n.Key == "saveCon").Label);
+    }
+
     [Fact]
     public void EmptyHands_StrikeWithTheFist()
     {

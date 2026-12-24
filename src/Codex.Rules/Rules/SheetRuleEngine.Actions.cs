@@ -430,8 +430,8 @@ public sealed partial class SheetRuleEngine
             if (seen.Add(item.Entry.Type + "/" + item.Entry.Id)) yield return item.Entry;
         }
 
-        // What is left with nothing in hand (a fist).
-        if (seen.Count > 0) yield break;
+        // What is left with nothing in hand (a fist). A printed creature has only the Strikes its stat block prints.
+        if (seen.Count > 0 || IsPrinted(sheet)) yield break;
         foreach (var reference in source.Otherwise)
         {
             if (reference.Split('/', 2) is not [var type, var id] || resolver.Resolve(type, id) is not { } own || Property(own, source.Property) == null) continue;

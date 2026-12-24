@@ -608,7 +608,8 @@
                     shown.Add(printedDerived);
                     yield return new(derived.Label, derived.Signed ? Signed(printedDerived.Total) : printedDerived.Total.ToString(), PrintedTitle(printedDerived));
                 }
-                else if (Evaluation.Derived.TryGetValue(derived.Key, out var value))
+                // How many languages a character may still choose is no number of a creature's.
+                else if ((Printed is not { Count: > 0 } || Definition.ActorFields.All(f => f.CountFrom != derived.Key)) && Evaluation.Derived.TryGetValue(derived.Key, out var value))
                 {
                     yield return new(derived.Label, derived.Signed ? Signed(value) : value.ToString() ?? string.Empty, null, words!.Derived(derived));
                 }
@@ -624,7 +625,8 @@
                         shown.Add(printedRank);
                         yield return new(label, list.Base == 0 ? Signed(printedRank.Total) : printedRank.Total.ToString(), PrintedTitle(printedRank));
                     }
-                    else if (Evaluation.Shows(list, key.Key) && Evaluation.Derived.TryGetValue(key.Key, out var published))
+                    // A creature has no class: a Class DC it does not print is not worked out for it.
+                    else if (Printed is not { Count: > 0 } && Evaluation.Shows(list, key.Key) && Evaluation.Derived.TryGetValue(key.Key, out var published))
                     {
                         yield return new(label, list.Base == 0 ? Signed(published) : published.ToString() ?? string.Empty, null, words!.Ranked(list, key.Key));
                     }
