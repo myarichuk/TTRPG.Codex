@@ -30,7 +30,10 @@ public static class TableSend
     {
         switch (ex)
         {
-            case FormatException or LocalizedException:
+            case FormatException:
+                // A mistyped dice expression. The parser's own sentence is English, for the log; the person reads it in their language.
+                return Flash.Error(L["Combat.DiceUnreadable"]);
+            case LocalizedException:
                 // The user's own input; nothing for the log.
                 return Flash.Error(L.Describe(ex));
             case TableClosedException or OperationCanceledException or ObjectDisposedException:

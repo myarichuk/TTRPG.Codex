@@ -12,7 +12,7 @@
     <div class="search mb-2">
         <LucideIcon IconName="search" Size="18" Class="search-icon" />
         <label for="monster-search" class="visually-hidden">@L["Combat.SearchCreatures"]</label>
-        <input id="monster-search" type="search" class="field-input field-sm" placeholder="@L["Combat.SearchPlaceholder"]" @bind="search" @bind:event="oninput" @bind:after="LoadHomebrewAsync" />
+        <input id="monster-search" type="search" class="field-input field-sm" accesskey="f" title="@L["Combat.AccessKeyTitle", L["Combat.SearchCreatures"], "F"]" placeholder="@L["Combat.SearchPlaceholder"]" @bind="search" @bind:event="oninput" @bind:after="LoadHomebrewAsync" />
     </div>
 
     @{

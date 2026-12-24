@@ -385,5 +385,9 @@ Players already bring their own key; this widens what it is for, always built fr
   settings come back only where none are stored.
 - **Backups themselves**: none is written while the server has no accounts and no campaigns, and pruning keeps the last one that holds
   campaigns while the newer ones hold none, so a wiped data folder cannot push out the backup it needs.
+- **What a backup left out** (2026-12-24): a campaign whose owner is not one of its GMs can't be exported, so it is in no backup. The About page
+  names such campaigns (`BackupStatus.LeftOut`, read from the newest backup's `backup.json` after a restart) instead of leaving it to the log.
+  A backup where a campaign failed is tried again every 6 hours, not every hour (a campaign that always fails would rewrite everything hourly);
+  a backup that failed as a whole is still tried again within the hour. "Back up now" on the About page writes one at once.
 - **Not done**: no upload; a backup from another computer is a folder to copy into `Backups`.
 - Tests: `BackupRestoreTests` (the round trip backs up, restores into an empty database, backs up again and compares the two).

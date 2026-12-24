@@ -3,7 +3,7 @@
 
 @* A challenge on its way: the player is told what to roll and has the button for it, the GM sees who is awaited, and then both see what came of it. Nobody else sees it. The
    region is always there, so a screen reader says what appears in it. *@
-<div aria-live="polite" class="challenge-live" data-testid="challenge-live">
+<div aria-live="polite" class="challenge-live @(Asked != null ? "challenge-waits" : null)" data-testid="challenge-live">
     @if (Asked is { } asked)
     {
         var plan = asked.Plan;
@@ -106,9 +106,22 @@
         await OnGone.InvokeAsync();
     }
 
+    // A second press while the first is on its way (a double tap) would only be told that the roll is no longer waiting.
+    private bool rolling;
+
     private async Task RollAsync(ChallengeRequest asked)
     {
-        await Send(new ChallengeCommand(CurrentUserId, IsDm, AskedId: asked.Plan.Id, Made: asked.Totals.Count));
+        if (rolling) return;
+        rolling = true;
+        try
+        {
+            await Send(new ChallengeCommand(CurrentUserId, IsDm, AskedId: asked.Plan.Id, Made: asked.Totals.Count));
+        }
+        finally
+        {
+            rolling = false;
+        }
+
         FocusNext();
     }
 }

@@ -337,6 +337,7 @@
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
   <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
   <data name="Event.Type.Improvise" xml:space="preserve"><value>אתגר</value></data>
+  <data name="Event.Type.Challenge" xml:space="preserve"><value>אתגר</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>זה הצליח.</value></data>

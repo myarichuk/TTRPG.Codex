@@ -89,6 +89,14 @@ internal sealed class ChallengeDesk(CampaignRuntime runtime)
         return undone;
     }
 
+    /// <summary>The encounter is over: nobody is waited for any more, and the last result is no longer shown.</summary>
+    public void Forget()
+    {
+        Asked = null;
+        _last = null;
+        _undo = SharedUndo.None(runtime);
+    }
+
     /// <summary>The creature left the table: an action it was asked to roll for goes with it.</summary>
     public void Left(string actorId)
     {

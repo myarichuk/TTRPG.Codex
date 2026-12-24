@@ -1943,6 +1943,16 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .participant > :not(.participant-token) { grid-column: 2; min-width: 0; }
 /* The table's cards: one per character, and per creature in the order. The top is always there; the rest opens. */
 .encounter-bar { --panel-pad-y: var(--space-5); }
+/* Names to tick, in even columns: wrapped in a row they made a ragged block. */
+.who-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-5); }
+/* On a phone a player rolls far more often than they read the rest of the table: their own card, then the dice, then everyone else. */
+@media (max-width: 991px) {
+    .table-player { display: flex; flex-direction: column; flex-wrap: nowrap; margin-inline: 0; }
+    .table-player > .table-main, .table-player > .table-side { display: contents; }
+    .table-player > * > * { order: 3; min-width: 0; }
+    .table-player .story-panel, .table-player .challenge-live, .table-player .own-cards { order: 1; }
+    .table-player .dice-panel { order: 2; }
+}
 .table-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--space-5); align-items: start; }
 .own-cards { margin-bottom: var(--space-5); }
 .own-cards .table-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
@@ -3335,7 +3345,7 @@ body.book-splitting.rows { cursor: row-resize; }
 .prepared-challenges details { margin-top: var(--space-3); }
 .prepared-challenges details .chips { margin-top: var(--space-3); }
 .challenge-fails { margin: var(--space-6) 0; }
-.challenge-live { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 6; }
+.challenge-waits { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 6; }
 .challenge-prompt { flex-wrap: wrap; align-items: center; background: var(--surface); box-shadow: var(--frame), var(--shadow-3); }
 .challenge-prompt.status-success { background: linear-gradient(var(--success-soft), var(--success-soft)) var(--surface); }
 .challenge-prompt.status-error { background: linear-gradient(var(--danger-soft), var(--danger-soft)) var(--surface); }

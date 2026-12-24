@@ -6,6 +6,9 @@
 @inject IContentRegistry Registry
 @inject PluginLoader Loader
 @inject Codex.Web.Services.BackupStatus Backups
+@inject Codex.Web.Services.BackupService BackupRuns
+@inject Codex.Web.Services.ViewerClock Clock
+@inject IJSRuntime Js
 @inject SystemInstaller Installer
 @inject AuthenticationStateProvider AuthStateProvider
 
@@ -195,10 +198,18 @@
         else
         {
             <p>@L["Page.About.BackupsWhere", Backups.Keep] <code dir="ltr">@Backups.Folder</code></p>
-            <p class="@(Backups.LastError != null ? "text-danger" : "small-muted")">
-                @(Backups.LastError != null ? L["Page.About.BackupsFailed", Backups.LastError]
-                  : Backups.LastWrittenAt is { } last ? L["Page.About.BackupsLast", last.ToString("yyyy-MM-dd HH:mm") + " UTC"]
+            <p class="@(Backups.LastError != null ? "text-danger" : "small-muted")" data-testid="backup-last">
+                @(Backups.LastError != null ? L[Backups.LastIncompleteAt != null ? "Page.About.BackupsIncomplete" : "Page.About.BackupsFailed", Backups.LastError]
+                  : Backups.LastWrittenAt is { } last ? L["Page.About.BackupsLast", Clock.Format(last, "d MMM yyyy HH:mm")]
                   : L["Page.About.BackupsNone"])
+            </p>
+            @if (Backups.LeftOut.Count > 0)
+            {
+                <p class="text-danger" role="status" data-testid="backup-left-out">@L["Page.About.BackupsLeftOut", string.Join(", ", Backups.LeftOut.Select(ConditionWords.Isolate))]</p>
+            }
+            <p class="d-flex flex-wrap align-items-center gap-2">
+                <CodexButton Small="true" Icon="archive" Busy="@backingUp" data-testid="backup-now" OnClick="BackUpNowAsync">@L["Page.About.BackUpNow"]</CodexButton>
+                <span class="small-muted" role="status" data-testid="backup-now-result">@backedUp</span>
             </p>
         }
         <p class="small-muted mb-0 mt-2">@(Backups.Database switch
@@ -227,6 +238,32 @@
     private bool mayReload;
     private bool removing;
     private Flash? flash;
+    private bool backingUp;
+    private string? backedUp;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Clock.IsKnown) return;
+        await Clock.EnsureAsync(Js);
+        StateHasChanged();
+    }
+
+    /// <summary>A backup at once, before an upgrade or a risky evening. The server admin's button, checked again here: the page itself is open to anyone.</summary>
+    private async Task BackUpNowAsync()
+    {
+        if (backingUp || user?.IsInRole(ExposurePolicy.ServerAdminRole) != true) return;
+        backingUp = true;
+        backedUp = null;
+        try
+        {
+            var whole = await BackupRuns.RunNowAsync(DateTime.UtcNow);
+            backedUp = whole ? L["Page.About.BackedUp"] : Backups.LastError == null ? L["Page.About.BackupNothing"] : null;
+        }
+        finally
+        {
+            backingUp = false;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

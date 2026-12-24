@@ -11,7 +11,11 @@ namespace Codex.Persistence;
 public sealed record BackupResult(string Folder, int Campaigns, int Images, int Users, IReadOnlyList<BackupFailure> Failures, IReadOnlyList<BackupSkip> Skipped);
 
 /// <summary>A campaign a backup left out because the export has nothing to give for it, and why. Not a failure: trying again changes nothing.</summary>
-public sealed record BackupSkip(string CampaignId, string CampaignName, string Reason);
+public sealed record BackupSkip(string CampaignId, string CampaignName, string Reason)
+{
+    /// <summary>It was deleted while the backup ran: there is nothing to tell anyone about.</summary>
+    public bool Deleted { get; init; }
+}
 
 /// <summary>A campaign (or, with no <paramref name="CampaignId"/>, the vaults named) a backup could not write, or only in part.</summary>
 public sealed record BackupFailure(string CampaignId, string CampaignName, Exception Error);
@@ -93,9 +97,10 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
             {
                 if (await WriteCampaignAsync(campaign, working, ct) is not { } images)
                 {
-                    skipped.Add(new BackupSkip(campaign.Id, campaign.Name, await campaigns.GetAsync(campaign.Id) == null
+                    var deleted = await campaigns.GetAsync(campaign.Id) == null;
+                    skipped.Add(new BackupSkip(campaign.Id, campaign.Name, deleted
                         ? "It was deleted while the backup ran."
-                        : "It has no owner who is a GM of it, so there is no one to export it for."));
+                        : "It has no owner who is a GM of it, so there is no one to export it for.") { Deleted = deleted });
                     continue;
                 }
 
@@ -240,6 +245,26 @@ public sealed class JsonBackups(RavenDbService db, ICampaignRepository campaigns
 
     /// <summary>When the newest complete backup under <paramref name="root"/> was written; null when there is none.</summary>
     public static DateTime? LastWrittenAt(string root) => Complete(root).Select(b => (DateTime?)b.At).FirstOrDefault();
+
+    /// <summary>The campaigns the newest complete backup left out because they have no owner who is a GM of them, by name: they are in no backup until someone
+    /// gives them one. Read from the backup itself, so it is known after a restart too.</summary>
+    public static IReadOnlyList<string> LeftOut(string root)
+    {
+        if (Complete(root).Select(b => b.Path).FirstOrDefault() is not { } newest) return [];
+        try
+        {
+            using var written = JsonDocument.Parse(File.ReadAllText(Path.Combine(newest, "backup.json")));
+            return written.RootElement.TryGetProperty("Skipped", out var skipped) && skipped.ValueKind == JsonValueKind.Array
+                ? skipped.EnumerateArray()
+                    .Where(s => !(s.TryGetProperty("Deleted", out var deleted) && deleted.ValueKind == JsonValueKind.True))
+                    .Select(s => s.TryGetProperty("CampaignName", out var name) ? name.GetString() : null).OfType<string>().ToList()
+                : [];
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>Deletes all but the newest <paramref name="keep"/> complete backups, any left half-written, and any incomplete one older than the
     /// newest backup, complete or not; returns what it deleted. Only folders this class names are touched.</summary>

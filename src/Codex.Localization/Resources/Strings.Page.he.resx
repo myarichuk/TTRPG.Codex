@@ -108,6 +108,11 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>הגיבוי האחרון: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>עדיין אין גיבוי: הראשון נכתב דקה אחרי שהשרת עולה.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>הגיבוי האחרון נכשל: {0}. ניסיון נוסף מתבצע כל שעה.</value></data>
+  <data name="Page.About.BackupsIncomplete" xml:space="preserve"><value>הגיבוי האחרון לא נכתב במלואו: {0}. כל השאר נכתב. ניסיון נוסף מתבצע כל 6 שעות, או לחצו על ״גיבוי עכשיו״.</value></data>
+  <data name="Page.About.BackupsLeftOut" xml:space="preserve"><value>לא נמצא באף גיבוי: {0}. קמפיין מגובה רק כאשר הבעלים שלו הוא אחד ממנהלי המשחק שלו.</value></data>
+  <data name="Page.About.BackUpNow" xml:space="preserve"><value>גיבוי עכשיו</value></data>
+  <data name="Page.About.BackupNothing" xml:space="preserve"><value>דבר לא נכתב: גיבוי כבר מתבצע, או שעדיין אין בשרת מה לשמור.</value></data>
+  <data name="Page.About.BackedUp" xml:space="preserve"><value>הגיבוי נכתב זה עתה.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>גם מסד הנתונים מבצע גיבוי יומי משלו באותה תיקייה.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>הגיבויים של מסד הנתונים עצמו כבויים: הרישיון החינמי שלו לא מאפשר אותם. על הגיבוי היומי שלמעלה אפשר לסמוך.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>לא ניתן היה להגדיר את הגיבויים של מסד הנתונים עצמו (ראו את יומן השרת). הגיבוי היומי שלמעלה ממשיך לפעול.</value></data>

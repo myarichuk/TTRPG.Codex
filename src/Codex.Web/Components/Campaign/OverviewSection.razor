@@ -15,6 +15,15 @@
 
 <div class="row g-3">
     <div class="col-lg-8">
+        @* On a phone the table's card is far below this column, and a table that is running is what everyone came for. *@
+        @if (RuntimeManager.TryGet(Ctx.Campaign.Id) != null)
+        {
+            <div class="status status-success d-lg-none mb-3" data-testid="overview-live-strip">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span class="flex-grow-1">@L["Campaign.Overview.TableRunning"]</span>
+                <a href="@Ctx.BasePath/table" class="cx-btn cx-plaque cx-sm">@L["Campaign.Overview.JoinTable"]</a>
+            </div>
+        }
         @if (setup is { } steps)
         {
             <section class="panel setup-panel" aria-labelledby="setup-heading" data-testid="setup-checklist">
