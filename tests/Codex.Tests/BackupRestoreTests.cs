@@ -286,7 +286,7 @@ public class BackupRestoreTests : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
-    public async Task AnAccountMadeAnewWithTheSameName_GetsWhatWasItsOwn()
+    public async Task AnAccountWithTheSameName_ConfirmedAsTheSamePerson_GetsWhatWasItsOwn()
     {
         var (old, fresh) = (NewServer(), NewServer());
         var camp = await FillAsync(old);
@@ -295,9 +295,12 @@ public class BackupRestoreTests : IClassFixture<RavenDbFixture>, IDisposable
         await fresh.Users.TryReserveUsernameAsync("dana", "new-dana");
         await fresh.Users.CreateUserAsync(new UserDocument { Id = "new-dana", Username = "dana", PasswordHash = "new", Roles = ["Player", "GameMaster", "ServerAdmin"] });
 
-        var (plan, result) = await fresh.RestoreMissingAsync(old.Root, name);
+        var plan = (await fresh.Restore.PlanAsync(old.Root, name))!;
+        var same = Assert.Single(plan.SameName);
+        Assert.Equal(("gm-id", "new-dana", "dana"), (same.Id, same.HereId, same.Username));
+        var choice = plan.Missing() with { SamePeople = new Dictionary<string, string> { [same.Id] = same.HereId } };
+        var result = (await fresh.Restore.RestoreAsync(old.Root, name, choice, null, n => n))!;
 
-        Assert.Equal("Dana", Assert.Single(plan.SameName));
         Assert.Equal("Robin", Assert.Single(plan.Accounts).Username);
         Assert.Empty(result.Failures);
         var campaign = (await fresh.Campaigns.GetAsync(camp))!;
@@ -305,6 +308,33 @@ public class BackupRestoreTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(["new-dana", "pl-id"], campaign.Members.Select(m => m.UserId));
         Assert.Equal("new", (await fresh.Users.GetUserByIdAsync("new-dana"))!.PasswordHash);
         Assert.Null(await fresh.Users.GetUserByIdAsync("gm-id"));
+    }
+
+    /// <summary>Someone else may have taken the name: without the admin's word, or with a word about another account, nothing of the backup's person is theirs.</summary>
+    [Theory]
+    [InlineData(null, "new-robin")]
+    [InlineData("an-earlier-robin", "new-robin")]
+    [InlineData("new-robin", "robin-again")]
+    public async Task AnAccountWithTheSameName_NotConfirmed_GetsNothing(string? confirmed, string hereId)
+    {
+        var (old, fresh) = (NewServer(), NewServer());
+        var camp = await FillAsync(old);
+        var name = await old.BackUpAsync();
+        await fresh.Users.CreateUserAsync(new UserDocument { Id = hereId, Username = "robin", Roles = ["Player"] });
+        await fresh.Users.CreateUserAsync(new UserDocument { Id = "boss", Username = "Boss", Roles = ["ServerAdmin"] });
+
+        var plan = (await fresh.Restore.PlanAsync(old.Root, name))!;
+        Assert.Empty(plan.Missing().SamePeople);
+        var choice = confirmed == null ? plan.Missing() : plan.Missing() with { SamePeople = new Dictionary<string, string> { ["pl-id"] = confirmed } };
+        var result = (await fresh.Restore.RestoreAsync(old.Root, name, choice, "boss", n => n))!;
+
+        Assert.Empty(result.Failures);
+        Assert.Equal((1, 0), (result.Campaigns, result.VaultCharacters));
+        // The journal is kept, under the id nobody here has; no document of the backup names the account here.
+        var after = Path.Combine(fresh.Root, await fresh.BackUpAsync(), "campaigns", camp);
+        Assert.Contains("pl-id", await File.ReadAllTextAsync(Path.Combine(after, "journals.json")));
+        Assert.All(Directory.GetFiles(after, "*.json", SearchOption.AllDirectories), f => Assert.DoesNotContain(hereId, File.ReadAllText(f)));
+        Assert.DoesNotContain((await fresh.Campaigns.GetAsync(camp))!.Members, m => m.UserId == hereId);
     }
 
     [Fact]

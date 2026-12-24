@@ -384,7 +384,13 @@
   <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>Accounts missing here</value></data>
   <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>They sign in with the password they had when the backup was written.</value></data>
   <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>Vault characters missing here</value></data>
-  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>An account here has the same name as one in the backup: {0}. They count as the same person, so what was theirs in the backup, private journals too, becomes theirs here.</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>Same name here and in the backup</value></data>
+  <data name="Page.About.Restore.SameName.Hint" xml:space="preserve"><value>Is it the same person? Private journals, characters and campaigns in the backup go to the account here only if you say so. If you are not sure, ask them first.</value></data>
+  <data name="Page.About.Restore.SameName.Confirm" xml:space="preserve"><value>Yes, {0} is the same person</value></data>
+  <data name="Page.About.Restore.SameName.Made" xml:space="preserve"><value>In the backup since {0}, here since {1}.</value></data>
+  <data name="Page.About.Restore.SameName.Yes" xml:space="preserve"><value>What was theirs in the backup becomes theirs here, private journals too.</value></data>
+  <data name="Page.About.Restore.SameName.No" xml:space="preserve"><value>Not confirmed: their journals come back hidden from everyone, their characters have no player, and campaigns they ran go to you.</value></data>
+  <data name="Page.About.Restore.VaultWaits" xml:space="preserve"><value>Comes back only together with its owner's account.</value></data>
   <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>What does not come back:</value></data>
   <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>Anything made or changed after {0}.</value></data>
   <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>AI keys: everyone enters their own again in AI settings.</value></data>
