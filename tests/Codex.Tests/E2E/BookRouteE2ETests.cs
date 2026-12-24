@@ -788,6 +788,8 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
         // The Markdown file (41.24) is checked the same way: nothing is downloaded until Download anyway, which then gives the .md.
         await E2EHelpers.OpenBookMenuAsync(dm, "book-draft-markdown");
         await dm.GetByTestId("book-draft-markdown").ClickAsync();
+        // The PDF's warning stands until this one's check is done, and its button gives the PDF: wait for the Markdown file's own.
+        await Assertions.Expect(leaks).ToHaveAttributeAsync("data-file", "md");
         await Assertions.Expect(hit).ToHaveCountAsync(1);
         await Assertions.Expect(dm.GetByTestId("book-draft-download-anyway")).ToBeEnabledAsync();
         Assert.Equal(1, downloads);

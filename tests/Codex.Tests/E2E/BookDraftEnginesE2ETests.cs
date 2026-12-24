@@ -39,6 +39,22 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
     [InlineData("firefox")]
     public async Task ThePreview_Draws_Updates_ChangesTheme_AndSaysPagesRunOn_InEveryEngine(string engine)
     {
+        // Reading a page, opening one and closing a browser window have no time limit in Playwright. On Windows one of them never answered
+        // (twice, 2026-12-24), and the whole run was stopped 10 minutes later without a word on where. So the test stops itself and says it.
+        var at = "starting the browser";
+        var run = DrawAsync(engine, step => at = step);
+        try
+        {
+            await run.WaitAsync(TimeSpan.FromMinutes(4));
+        }
+        catch (TimeoutException) when (!run.IsCompleted)
+        {
+            throw new TimeoutException($"{engine} stopped answering while {at}.\nThe app's output:\n{_app.ServerOutput}");
+        }
+    }
+
+    private async Task DrawAsync(string engine, Action<string> step)
+    {
         if (await _app.EngineAsync(engine) is not { } browser) return;
         const string password = "Correct-Horse-1";
         var dmId = "bde-dm-" + Guid.NewGuid();
@@ -73,17 +89,20 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
 
         // A chapter that fills its first page and a half: the page under the chapter's title, with text in both columns, has its first column
         // full, as the PDF's has (the columns fill top to bottom in every engine; a balanced pair would show two half columns).
+        step("signing in and creating the campaign");
         await using var context = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
         var dm = await SignInAsync(context);
         var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
         await _app.SeedActorsAsync([
             new Codex.Web.TestSeedActor { Id = "bde-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Biography = "Keeps the lighthouse.", Visibility = Codex.Runtime.ActorVisibility.Known },
             new Codex.Web.TestSeedActor { Id = "bde-short-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Short", Biography = Story(30), Visibility = Codex.Runtime.ActorVisibility.Known }]);
+        step("opening the book");
         await OpenAsync(dm, campaignId);
         var preview = dm.FrameLocator("[data-testid=book-draft-preview]");
         await Assertions.Expect(preview.Locator(".page h1").First).ToHaveTextAsync("Saltmere Chronicle");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "Keeps the lighthouse." })).ToHaveCountAsync(1);
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeHiddenAsync();
+        step("reading the first pages");
         var gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
         Assert.True(gaps.Length == 1 && gaps[0] is >= 0 and < 60, "first columns end above the foot by: " + string.Join(", ", gaps));
 
@@ -97,7 +116,9 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         }));
         await _app.SeedActorsAsync([
             new Codex.Web.TestSeedActor { Id = "bde-long-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Long", Biography = Story(130), Visibility = Codex.Runtime.ActorVisibility.Known }]);
+        step("closing the first window");
         await context.CloseAsync();
+        step("signing in again");
         await using var fresh = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
         // Firefox now and then drops the page put in a new frame, and says "load" for the empty one the frame started with. Here every engine does.
         await fresh.AddInitScriptAsync(@"const shell = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc'), seen = new WeakSet();
@@ -107,16 +128,19 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
                 setTimeout(() => this.dispatchEvent(new Event('load')));
             } });");
         dm = await SignInAsync(fresh);
+        step("opening the long book");
         await OpenAsync(dm, campaignId);
         preview = dm.FrameLocator("[data-testid=book-draft-preview]");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "Line 129 of" })).ToHaveCountAsync(1);
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeVisibleAsync();
+        step("reading the long book's pages");
         gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
         Assert.True(gaps.Length >= 2 && gaps.All(g => g is >= 0 and < 60), "first columns end above the foot by: " + string.Join(", ", gaps));
 
         // The first drawing is measured in the theme's own faces: drawn again, nothing moves (Safari's engine measured the first in fallback
         // faces, and broke pages early).
         var first = await dm.EvaluateAsync<string>(PageStarts);
+        step("changing the theme");
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("plain");
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
@@ -128,6 +152,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         foreach (var theme in new[] { "ashen-vellum", "plain", "ashen-vellum", "plain" }) await dm.GetByTestId("book-draft-theme").SelectOptionAsync(theme);
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
         // From here on the pictures are slow, so the pages are drawn long after the editor is there: what is typed meanwhile is saved all the same.
+        step("changing the theme with slow pictures");
         await dm.RouteAsync("**/draft/*/art", async route => { await Task.Delay(4000); await route.ContinueAsync(); });
         // Two themes picked before the page could turn the list off: the last one counts (it was dropped, and the book kept the first).
         await dm.GetByTestId("book-draft-theme").EvaluateAsync("el => { for (const theme of ['ashen-vellum', 'plain']) { el.value = theme; el.dispatchEvent(new Event('change', { bubbles: true })); } }");
@@ -135,6 +160,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(preview.Locator("body.theme-plain")).ToHaveCountAsync(1);
         await Assertions.Expect(dm.Locator(".cm-content")).ToHaveCountAsync(1);
 
+        step("typing in a chapter");
         await dm.Locator("[data-testid=book-draft-chapter][data-section=cast]").ClickAsync();
         await dm.Locator(".cm-content").ClickAsync();
         await dm.Keyboard.PressAsync("ControlOrMeta+End");
@@ -142,12 +168,14 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.Locator("[data-testid=book-draft-chapter][data-section=cast] .book-draft-badge-edited")).ToBeVisibleAsync();
         await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
+        step("drawing the book once more");
         await dm.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 
         await dm.GetByTestId("book-draft-theme").SelectOptionAsync("ashen-vellum");
         await Assertions.Expect(preview.Locator("body.theme-ashen-vellum")).ToHaveCountAsync(1);
         await Assertions.Expect(preview.Locator(".page", new() { HasText = "PUBLIC_GM_LINE" })).ToHaveCountAsync(1);
 
+        step("closing the window");
         Assert.True(errors.Count == 0, string.Join("\n----\n", errors));
     }
 }
