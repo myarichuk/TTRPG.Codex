@@ -13,6 +13,9 @@ public sealed record VitalsView(IReadOnlyDictionary<string, int> Pools, IReadOnl
 /// <summary>What a vitals handler returns: the intents for the table to apply, in order, and what they came to, for the log.</summary>
 public sealed record VitalsResult<T>(IReadOnlyList<SheetIntent> Intents, T Report);
 
+/// <summary>A part of a blow that is of another type than the rest of it (the sonic damage of a thunderstrike), before the creature's resistances.</summary>
+public sealed record DamagePart(string Type, int Amount);
+
 /// <param name="ConcentrationDc">The save a concentrating creature now owes to keep concentrating; null when it was not.</param>
 /// <param name="ConcentrationLost">It was concentrating and went down or died, which ends it.</param>
 public sealed record DamageReport(int Amount, int Dealt, int Absorbed, string? Modifier, bool WentDown, bool Died, int FailuresAdded,
@@ -73,11 +76,12 @@ public static class VitalsHandlers
     /// damage while already at zero is a failed save (two for a critical hit). A concentrating creature that is hurt owes a save
     /// (half the damage, within the rule's bounds), unless it went down or died, which ends its concentration.
     /// </summary>
-    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0)
+    /// <param name="also">The parts of <paramref name="amount"/> that are of other types than <paramref name="damageType"/>: each meets the creature's lists by itself, and what is left is one blow.</param>
+    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0, IReadOnlyList<DamagePart>? also = null)
     {
         var s = new Scratch(system, view);
         var concentrating = s.IsConcentrating;
-        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal, blocked);
+        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal, blocked, also);
         if (!concentrating || report.Dealt <= 0 || poolName != s.Primary) return s.Done(report);
 
         if (report.Died || report.WentDown || s.IsDown)
@@ -97,11 +101,11 @@ public static class VitalsHandlers
     /// <param name="blocked">What a shield takes off the blow, after immunities, weaknesses and resistances and before the temporary pool.</param>
     /// <param name="nonlethal">A nonlethal blow (<c>vitals.nonlethal</c>) knocks out a creature that would die at zero (<see cref="DownRules.NonPlayersDieAtZero"/>): it is
     /// left down, with the down condition, as a player character is. Damage past the maximum still kills when <see cref="DownRules.InstantDeathAtMax"/> says so.</param>
-    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal, int blocked)
+    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal, int blocked, IReadOnlyList<DamagePart>? also)
     {
         if (amount <= 0) return DamageReport.Nothing;
 
-        var (dealt, modifier) = Modify(s, amount, damageType);
+        var (dealt, modifier) = also is { Count: > 0 } ? ModifyParts(s, amount, damageType, also) : Modify(s, amount, damageType);
         dealt -= blocked;
         if (dealt <= 0) return new DamageReport(amount, 0, 0, modifier, false, false, 0);
 
@@ -150,6 +154,17 @@ public static class VitalsHandlers
         s.AddCondition(down.Condition, "zero hit points");
         s.ResetDeathSaves();
         return new DamageReport(amount, dealt, absorbed, modifier, true, false, 0);
+    }
+
+    /// <summary>A blow of several types: each part after the creature's lists for its own type. Immune is said only when it is immune to all of it.</summary>
+    private static (int Dealt, string? Modifier) ModifyParts(Scratch s, int amount, string? damageType, IReadOnlyList<DamagePart> also)
+    {
+        var parts = also.Select(p => (p.Type, p.Amount)).Prepend((Type: damageType, Amount: amount - also.Sum(p => p.Amount))).Where(p => p.Amount > 0)
+            .Select(p => Modify(s, p.Amount, p.Type)).ToList();
+        if (parts.All(p => p.Modifier == "immune")) return (0, "immune");
+        var resisted = parts.Any(p => p.Modifier is "immune" or "resisted" or "resisted and vulnerable");
+        var vulnerable = parts.Any(p => p.Modifier is "vulnerable" or "resisted and vulnerable");
+        return (parts.Sum(p => p.Dealt), resisted && vulnerable ? "resisted and vulnerable" : resisted ? "resisted" : vulnerable ? "vulnerable" : null);
     }
 
     /// <summary>The damage after the creature's immunities, resistances and vulnerabilities to <paramref name="damageType"/>.</summary>

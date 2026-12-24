@@ -52,7 +52,7 @@
         <ul class="list-unstyled mb-0 action-list">
             @foreach (var action in Actions)
             {
-                var entryKey = action.Entry.Type + "-" + action.Entry.Id;
+                var entryKey = KeyOf(action);
                 var cost = SelectedCost(action);
                 // The dice follow the cost last paid (the slot just spent is no longer offered, and its damage is rolled after the attack), until another is picked.
                 var rolls = PaidCost(action) ?? cost;
@@ -62,7 +62,7 @@
                 <li class="action-row" data-testid="action-@entryKey">
                     <div class="action-what">
                         <span class="action-name">@name</span>
-                        <span class="small-muted" data-testid="action-meta-@entryKey">@Meta(action, damage)</span>
+                        <span class="small-muted" data-testid="action-meta-@entryKey">@Meta(action, damage, rolls?.Lasting ?? action.Lasting)</span>
                         @if (action.Count is > 1)
                         {
                             <span class="small-muted action-count" data-testid="action-count-@entryKey"><span aria-hidden="true">@L["Actor.Actions.Count", action.Count]</span><span class="visually-hidden">@L["Actor.Actions.CountOf", action.Count]</span></span>
@@ -236,7 +236,7 @@
 
     private Task AskAsync(ActionRoll roll)
     {
-        rolledKey = roll.Action!.Entry.Type + "-" + roll.Action.Entry.Id;
+        rolledKey = KeyOf(roll.Action!);
         return OnRoll.InvokeAsync(roll);
     }
 
@@ -281,7 +281,7 @@
     private readonly Dictionary<string, string> paid = new(StringComparer.Ordinal);
 
     private ActionCost? PaidCost(SheetAction action) =>
-        paid.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var id) ? action.Costs.FirstOrDefault(c => c.Id == id) : null;
+        paid.TryGetValue(KeyOf(action), out var id) ? action.Costs.FirstOrDefault(c => c.Id == id) : null;
 
     private void Choose(string entryKey, string? id)
     {
@@ -324,7 +324,7 @@
     /// <summary>The variant boxes ticked for this weapon.</summary>
     private List<AttackPenaltyOffer> TickedOf(SheetAction action)
     {
-        var entryKey = action.Entry.Type + "-" + action.Entry.Id;
+        var entryKey = KeyOf(action);
         return action.AttackPenalties.Where(o => variantsTicked.Contains(VariantKey(entryKey, o))).ToList();
     }
 
@@ -353,7 +353,14 @@
         Evaluation?.Actions.OrderBy(a => Evaluation.Actions.FindIndex(x => x.Source == a.Source)).ThenBy(a => a.Level).ThenBy(a => Name(a), StringComparer.CurrentCultureIgnoreCase).ToList()
         ?? (IReadOnlyList<SheetAction>)Array.Empty<SheetAction>();
 
-    private string Name(SheetAction action) => EntryName?.Invoke(action.Entry) ?? action.Entry.Name;
+    private string Name(SheetAction action)
+    {
+        var name = EntryName?.Invoke(action.Entry) ?? action.Entry.Name;
+        return action.Way is { } way ? $"{name} ({Definition?.DisplayValue(way) ?? way})" : name;
+    }
+
+    /// <summary>The key of an action's row: its entry, and the other way it is used when it is one (a hatchet thrown).</summary>
+    private static string KeyOf(SheetAction action) => action.Entry.Type + "-" + action.Entry.Id + (action.Way is { } way ? "-" + way.Replace(' ', '-') : string.Empty);
 
     /// <summary>A cost as the picker shows it: a slot by its level, any other pool by its name and amount, or free.</summary>
     private string CostText(SheetAction action, ActionCost cost)
@@ -384,7 +391,7 @@
     {
         var costs = Offered(action);
         if (costs.Count == 0) return null;
-        if (chosen.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var key) && costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
+        if (chosen.TryGetValue(KeyOf(action), out var key) && costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
         return costs.FirstOrDefault(c => c.Slot == null && c.CanPay(Value)) ?? costs.FirstOrDefault(c => c.CanPay(Value)) ?? costs[0];
     }
 
@@ -412,7 +419,7 @@
     /// <summary>A group's display word with a capital when it is written in Latin letters (English "Sword"); other scripts are left as written.</summary>
     private static string Capitalized(string word) => word.Length > 0 && word[0] is >= 'a' and <= 'z' ? char.ToUpperInvariant(word[0]) + word[1..] : word;
 
-    private string Meta(SheetAction action, string? damage)
+    private string Meta(SheetAction action, string? damage, LastingDamage? lasting)
     {
         var parts = new List<string>();
         if (action.Level > 0) parts.Add(action.Source.LevelLabel is { } levelWord ? $"{Definition?.DisplayValue(levelWord) ?? levelWord} {action.Level}" : L["Actor.Slots.Level", action.Level]);
@@ -427,7 +434,14 @@
         }
 
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
-        if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        // Dice of several types say them themselves.
+        if (damage != null && damage.Contains('[')) parts.Add(DiceWords.Say(Definition, damage));
+        else if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        if (lasting != null && LastingDamage.ConditionOf(Definition) is { } condition)
+        {
+            parts.Add($"{Definition!.DisplayCondition(condition)}: {lasting.Dice} {(lasting.Type is { } ofType ? Definition.DisplayValue(ofType) : null)}".TrimEnd());
+        }
+
         // What a hit adds that the numbers do not hold, as the row prints it (a type's attack row): shown as it is.
         if (action.Note != null) parts.Add(action.Note);
         return string.Join(" · ", parts);
@@ -468,7 +482,7 @@
             if (!await Spend((key, -cost.Amount, label))) return;
         }
 
-        if (cost != null && (action.Attack != null || action.PicksDice)) paid[action.Entry.Type + "-" + action.Entry.Id] = cost.Id;
+        if (cost != null && (action.Attack != null || action.PicksDice)) paid[KeyOf(action)] = cost.Id;
         // Which of its dice it rolls is the player's to say (how many actions the casting took).
         if (action.PicksDice) return;
 
@@ -486,13 +500,15 @@
         }
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {
-            await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action)));
+            await AskAsync(new ActionRoll(DamageLabel(action, name), null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action)) { Lasting = cost?.Lasting ?? action.Lasting });
         }
     }
 
     private Task RollDamageAsync(SheetAction action, string dice, string? alternative)
     {
-        var label = DamageLabel(action, Name(action));
-        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(action, alternative)));
+        // Dice that name their types say them, so the roll's name does not name one of them.
+        var named = dice.Contains('[') ? action with { DamageType = null } : action;
+        var label = DamageLabel(named, Name(action));
+        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(named, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
     }
 }

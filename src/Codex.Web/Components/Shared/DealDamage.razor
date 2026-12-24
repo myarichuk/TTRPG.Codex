@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
+@using Codex.Rules.Components
 @using Codex.Runtime
 @inject IJSRuntime JS
 
@@ -48,12 +49,22 @@
                         var part = parts[target.Id];
                         <li data-testid="deal-row" @key="target.Id">
                             <label for="@($"{id}-{target.Id}")"><bdi>@target.Name</bdi>@if (part.Outcome is { } outcome) {<span class="small-muted" data-testid="deal-outcome"> · @Said(outcome, part.Total)</span>}</label>
-                            <select id="@($"{id}-{target.Id}")" class="field-select field-sm" data-testid="deal-part" value="@Text(part.Factor)" @onchange="e => part.Factor = Number(e.Value)">
+                            <select id="@($"{id}-{target.Id}")" class="field-select field-sm" data-testid="deal-part" value="@Text(part.Factor)" @onchange="e => SetPart(part, Number(e.Value))">
                                 @foreach (var factor in Factors(part.Factor))
                                 {
                                     <option value="@Text(factor)">@Words(factor)</option>
                                 }
                             </select>
+                            @if (Lasting is { } left)
+                            {
+                                <select class="field-select field-sm" data-testid="deal-lasting" aria-label="@L["Combat.Deal.LastingFor", ConditionWords.Isolate(target.Name), LastingName]" value="@Text(part.Lasting)" @onchange="e => part.Lasting = Number(e.Value)">
+                                    <option value="0">@L["Combat.Deal.NoLasting", LastingName]</option>
+                                    @foreach (var times in new double[] { 1, 2 })
+                                    {
+                                        <option value="@Text(times)">@($"{LastingName}: {left.Times(times)} {TypeName(left.Type)}".TrimEnd())</option>
+                                    }
+                                </select>
+                            }
                             @if (Blockable(target.Id) is { } shield)
                             {
                                 <span class="field-check mb-0">
@@ -94,6 +105,9 @@
     private sealed class Part
     {
         public double Factor { get; set; } = 1;
+
+        /// <summary>How many times the damage the hit leaves it takes (<see cref="LastingDamage"/>).</summary>
+        public double Lasting { get; set; }
         public bool Rolled { get; set; }
         public bool Block { get; set; }
         public string? Outcome { get; set; }
@@ -132,7 +146,19 @@
 
     private void Toggle(string actorId)
     {
-        if (!parts.Remove(actorId)) parts[actorId] = new Part();
+        if (!parts.Remove(actorId)) parts[actorId] = new Part { Lasting = Lasting == null ? 0 : Harm.Save == null ? Lasting.PartOfHit(Definition, Harm.Critical) : Lasting.PartOfSave(Definition, ActorChecks.Failure, false) };
+    }
+
+    private LastingDamage? Lasting => Harm.Lasting;
+    private string LastingCondition => LastingDamage.ConditionOf(Definition) ?? string.Empty;
+    private string LastingName => Definition.DisplayCondition(LastingCondition);
+    private string? TypeName(string? type) => type == null ? null : Definition.DisplayValue(type);
+
+    // A target that takes less than all of it by hand made its save: what stays on it goes too, until the GM says otherwise.
+    private static void SetPart(Part part, double factor)
+    {
+        part.Factor = factor;
+        if (factor < 1) part.Lasting = 0;
     }
 
     // A shield stops an attack, not what a save is made against.
@@ -176,6 +202,7 @@
             if (save.Result is not { Outcome: { } outcome } result) continue;
             (part.Rolled, part.Outcome, part.Total) = (true, outcome.Key, result.Total);
             part.Factor = SaveDamage.Factor(Definition, Harm.OnSave, outcome.Key, outcome.Passed);
+            part.Lasting = Lasting?.PartOfSave(Definition, outcome.Key, outcome.Passed) ?? 0;
         }
     }
 
@@ -186,18 +213,27 @@
         {
             var part = parts[target.Id];
             var amount = SaveDamage.Of(Entry.Total, part.Factor);
+            var died = false;
             if (amount > 0)
             {
-                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Block = part.Block && Blockable(target.Id) != null };
+                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Also = Harm.Also.Select(a => a with { Amount = SaveDamage.Of(a.Amount, part.Factor) }).Where(a => a.Amount > 0).ToList(), Block = part.Block && Blockable(target.Id) != null };
                 if (!await Send(hit)) break;
                 // What reached it, after a shield or a resistance; a system that takes damage by its own rules reports nothing back.
                 if (hit.Report.Amount > 0) amount = hit.Dealt;
+                died = hit.Report.Died;
                 if (hit.ConcentrationDc is { } dc) await OnMessage.InvokeAsync(Flash.Info(L["Combat.ConcentrationSave", target.Name, dc]));
             }
 
             // Dealt: a refusal further down the list never deals it to this one twice.
             parts.Remove(target.Id);
-            said.Add($"{ConditionWords.Isolate(target.Name)} {amount}");
+            var line = $"{ConditionWords.Isolate(target.Name)} {amount}";
+            if (!died && Lasting?.Times(part.Lasting) is { } dice
+                && await Send(new AddStatusEffectCommand(target.Id, LastingCondition, Entry.ActorId ?? string.Empty, ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, target.Id, Damage: new EffectDamage(dice, Lasting.Type))))
+            {
+                line += $" + {dice} ({LastingName})";
+            }
+
+            said.Add(line);
         }
 
         if (said.Count > 0) dealt = L["Combat.Deal.Done", string.Join(", ", said)];

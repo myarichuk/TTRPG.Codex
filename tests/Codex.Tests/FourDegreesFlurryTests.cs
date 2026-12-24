@@ -56,7 +56,7 @@ public class FourDegreesFlurryTests : IAsyncLifetime
         return Engine().Recompute(sheet);
     }
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike" && a.Way == null);
 
     private static int[] Offered(SheetEvaluation evaluation, string weapon) => Assert.Single(Strike(evaluation, weapon).AttackPenalties).Penalties.ToArray();
 

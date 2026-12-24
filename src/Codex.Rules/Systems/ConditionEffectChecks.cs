@@ -96,9 +96,22 @@ internal static class ConditionEffectChecks
         if (exhaustion is { } given && !string.IsNullOrWhiteSpace(exhaustionKey)) keys[exhaustionKey] = given.Name;
         foreach (var (name, effect) in definition.ConditionEffects)
         {
+            if (effect.FlatCheck is { } check)
+            {
+                if (check.Dc is < 1 or > 20) yield return $"conditionEffects.{name}.flatCheck.dc must be 1 to 20.";
+                if (check.By is not ("holder" or "others")) yield return $"conditionEffects.{name}.flatCheck.by '{check.By}' must be holder or others.";
+                if (check.AddValue && effect.Value == null) yield return $"conditionEffects.{name}.flatCheck.addValue needs the condition to have a value.";
+            }
+
             if (effect.Damage is { } dealt)
             {
                 if (dealt.FlatCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.flatCheck must be 2 to 20.";
+                if (dealt.HelpedCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.helpedCheck must be 2 to 20.";
+                foreach (var change in dealt.Changes.Where(c => definition.SheetRules?.Derived.Any(d => d.Key == c.Value) != true))
+                {
+                    yield return $"conditionEffects.{name}.damage.changes.{change.Key} names '{change.Value}', which is no sheetRules.derived value.";
+                }
+
                 if (effect.Value != null) yield return $"conditionEffects.{name}.damage: a condition with a value cannot deal damage at the end of a turn; its amount is given when it is added.";
             }
 

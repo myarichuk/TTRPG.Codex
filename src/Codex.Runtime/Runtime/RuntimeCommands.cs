@@ -1,3 +1,4 @@
+using Codex.Localization;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
@@ -14,6 +15,12 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
 {
     /// <summary>How the creature's own save against this damage came out, by the outcome's key; the amount already counts it. The system's <c>damaged</c> handler hears it.</summary>
     public string? SaveOutcome { get; init; }
+
+    /// <summary>The parts of <see cref="Amount"/> that are of other types than <see cref="DamageType"/>; null or empty when it is all of one.</summary>
+    public IReadOnlyList<Codex.Rules.DamagePart>? Also { get; init; }
+
+    // The type of the whole blow, for the log and the system's `damaged` event: none when it is of several.
+    private string? OneType => Also is { Count: > 0 } ? null : DamageType;
 
     /// <summary>The creature blocks with its raised shield: the hardness comes off, and the shield takes what is left. Ignored when it cannot block.</summary>
     public bool Block { get; init; }
@@ -63,12 +70,12 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
         {
             var before = AfterDamageEvents.Pool(runtime, ActorId, PoolName);
             var shield = Block ? runtime.BlockingShield(ActorId, DamageType) : null;
-            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal, shield?.Hardness ?? 0);
+            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal, shield?.Hardness ?? 0, Also);
             // An immunity left nothing to block.
             if (shield != null && _outcome.Modifier != "immune") _blocked = (runtime.WearShield(ActorId, shield, _outcome.Dealt), _outcome.Dealt);
             if (RaiseAfter)
             {
-                _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, SaveOutcome, SourceId, DamageType,
+                _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, SaveOutcome, SourceId, OneType,
                     _outcome.WentDown, _outcome.Died, nonlethal, location);
             }
         }
@@ -78,11 +85,13 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
     {
         if (_raised is { } raised) return RaiseEventCommand.Describe(runtime, "Damage", ActorId, raised);
         var name = runtime.ActorTerm(ActorId);
-        var type = string.IsNullOrWhiteSpace(DamageType) ? null : EventTerm.DamageType(DamageType.ToLowerInvariant());
+        var type = string.IsNullOrWhiteSpace(OneType) ? null : EventTerm.DamageType(OneType.ToLowerInvariant());
         var source = LogTerms.Source(runtime, SourceId);
         var parts = new List<EventMessage>();
         if (_outcome.Modifier == "immune")
         {
+            // Immune to all of it: the blow's first type stands for the rest.
+            type ??= string.IsNullOrWhiteSpace(DamageType) ? null : EventTerm.DamageType(DamageType.ToLowerInvariant());
             parts.Add(source == null ? EventMessage.Of("Damage.Immune", name, type, Amount) : EventMessage.Of("Damage.ImmuneFrom", name, type, Amount, source));
         }
         else
@@ -543,6 +552,34 @@ public sealed record AdvanceTurnCommand(string ActorId) : IRuntimeCommand
 /// <summary>Removes every instance of a status effect from an actor (3.7 "remove conditions") -
 /// the counterpart <see cref="AddStatusEffectCommand"/> never got, since B6's fix only needed
 /// "add without clobbering." With <paramref name="Damage"/> only the one that deals that damage goes: a creature may burn and bleed at once.</summary>
+/// <summary>Help against a condition that deals damage (assisted recovery): one more flat check at once, against the lower number when the help fits well
+/// (<c>conditionEffects.&lt;name&gt;.damage.helpedCheck</c>). For the creature's own player and the GM; how often in a round is theirs to keep.</summary>
+public sealed record HelpToEndCommand(string ActorId, string EffectId, EffectDamage? Damage, bool Fitting, string UserId, bool AsGm) : IUndoableCommand
+{
+    /// <summary>The table's dice when null; tests give their own.</summary>
+    public IDiceSource? Dice { get; init; }
+
+    private EventMessage? _line;
+    private bool _ended;
+
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "StatusEffect";
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        var held = runtime.GetEntity(ActorId) is { } entity && entity.Has<ActiveEffectsComponent>()
+            ? entity.Get<ActiveEffectsComponent>().Effects.Find(e => e.Damage == Damage && string.Equals(e.EffectId, EffectId, StringComparison.OrdinalIgnoreCase)) : null;
+        if (held == null || TableRules.ChecksToEnd(runtime, ActorId, held.EffectId, held.Damage) is not { } checks
+            || (!AsGm && runtime.GetActorDocument(ActorId)?.OwnerUserId != UserId)) throw new LocalizedException("Combat.Ongoing.Gone");
+        (_ended, _line) = TableRules.RollToEnd(runtime, runtime.GetEntity(ActorId)!.Value, ActorId, held.EffectId, Fitting ? checks.Helped : checks.Plain, held,
+            Dice == null ? runtime.DiceRoller : new StandardDiceRoller(Dice));
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime) =>
+        SessionEvent.From(_ended ? "StatusEffectRemoved" : "StatusEffect", new[] { EventMessage.Of(Fitting ? "Ongoing.HelpedWell" : "Ongoing.Helped", runtime.ActorTerm(ActorId)), _line! }, new[] { ActorId });
+}
+
 public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId, EffectDamage? Damage = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
@@ -1100,6 +1137,7 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     public void Apply(CampaignRuntime runtime)
     {
         _result = runtime.DiceRoller.Roll(Expression);
+        Harm?.TypesOf(_result, runtime.System);
         var entry = new RollLogEntry
         {
             ActorId = ActorId,
@@ -1151,17 +1189,19 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
         object roller = ActorId != null ? runtime.ActorTerm(ActorId) : EventTerm.User(RollerUserId);
+        // The kinds of damage are the system's words, which the log's own line cannot translate inside a text: the roll itself says them.
+        var dice = DiceExpressionParser.Say(Expression, null);
         var message = IsSecret
-            ? EventMessage.Of("Roll.Secret", roller, Expression)
+            ? EventMessage.Of("Roll.Secret", roller, dice)
             : _entry is { Outcome: { } degree, Dc: { } against }
-                ? About != null ? EventMessage.Of("Roll.AboutDegree", roller, Expression, _result?.Total, EventTerm.Degree(degree), against).With(Why.Prepend(About)) : EventMessage.Of("Roll.Degree", roller, Label ?? Expression, Expression, _result?.Total, EventTerm.Degree(degree), against)
+                ? About != null ? EventMessage.Of("Roll.AboutDegree", roller, dice, _result?.Total, EventTerm.Degree(degree), against).With(Why.Prepend(About)) : EventMessage.Of("Roll.Degree", roller, Label ?? dice, dice, _result?.Total, EventTerm.Degree(degree), against)
             : About != null
-                ? EventMessage.Of("Roll.About", roller, Expression, _result?.Total).With(Why.Prepend(About))
+                ? EventMessage.Of("Roll.About", roller, dice, _result?.Total).With(Why.Prepend(About))
             : Label != null && Told
-                ? EventMessage.Of("Story.SaidDice", roller, Label, Expression, _result?.Total)
+                ? EventMessage.Of("Story.SaidDice", roller, Label, dice, _result?.Total)
             : Label != null
-                ? EventMessage.Of("Roll.Labeled", roller, Label, Expression, _result?.Total)
-                : EventMessage.Of("Roll.Plain", roller, Expression, _result?.Total);
+                ? EventMessage.Of("Roll.Labeled", roller, Label, dice, _result?.Total)
+                : EventMessage.Of("Roll.Plain", roller, dice, _result?.Total);
         return SessionEvent.From("DiceRoll", _heard.Prepend(message), ActorId != null ? new[] { ActorId } : null);
     }
 }

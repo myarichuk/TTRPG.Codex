@@ -612,6 +612,8 @@ effects: [Heartened, Lesser cover, Standard cover, Greater cover, Shield raised]
 # here with no modifiers, holds a rule of actions, senses, damage or targeting, and its entry carries the text. Not modelled anywhere in
 # this block: the one-off loss of current hit points under Drained, the floor under a Speed penalty, and the conditions that override
 # another. A night's rest is the table's `dailyPrep` moment.
+# `flatCheck` is the check a condition's own text asks for, as a button on it: whoever targets a concealed or hidden creature rolls, else its holder does.
+# (Undetected has none: the GM rolls for it in secret, together with the attack.)
 conditionEffects:
   # A status penalty of its value on everything that runs on Dexterity: armor class, saves, skills and ranged attacks.
   Clumsy:
@@ -621,8 +623,16 @@ conditionEffects:
       - { target: save.dex,      amount: "-value", type: status }
       - { target: check.dex,     amount: "-value", type: status }
       - { target: attack.ranged, amount: "-value", type: status }
+      - { target: attack.dex,    amount: "-value", type: status }
+  Concealed:
+    flatCheck: { dc: 5, by: others }
   Confused:
     implies: [Off-guard]
+    flatCheck: { dc: 11 }         # after damage from an attack or a spell: a success ends it, which the GM does
+  Dazzled:
+    flatCheck: { dc: 5 }          # everything is concealed from it
+  Deafened:
+    flatCheck: { dc: 5 }          # an action with the auditory trait
   Doomed:
     value: { decrease: { on: dailyPrep, by: 1 } }
   # Constitution-based penalty, and the maximum hit points drop by the value times the level (at least 1). The hit points lost at once are
@@ -643,12 +653,14 @@ conditionEffects:
     implies: [{ condition: Clumsy, value: 1 }]
     modifiers:
       - { target: speed, amount: -10 }
-  # Strength-based rolls. The pack entry also names melee attacks, but only those that use Strength, which a target cannot tell, so they are left out.
+  # Strength-based rolls: saves, checks, the attacks made with Strength (a finesse weapon goes over to Dexterity when that is better) and the damage it adds to.
   Enfeebled:
     value: {}
     modifiers:
       - { target: save.str,  amount: "-value", type: status }
       - { target: check.str, amount: "-value", type: status }
+      - { target: attack.str, amount: "-value", type: status }
+      - { target: damage.str, amount: "-value", type: status }
   Fascinated:
     modifiers:
       - { target: check,      amount: -2, type: status }
@@ -673,6 +685,9 @@ conditionEffects:
       - { target: senseDc,    amount: "-value", type: status }
   Grabbed:
     implies: [Off-guard, Immobilized]
+    flatCheck: { dc: 5 }          # a manipulate action
+  Hidden:
+    flatCheck: { dc: 11, by: others }
   Invisible:
     implies: [Undetected]
   Off-guard:
@@ -682,7 +697,8 @@ conditionEffects:
     implies: [Off-guard]
   # The amount and type are given when it is put on a creature. The damage comes at the end of its turns, and a flat check may then end it.
   Persistent Damage:
-    damage: { flatCheck: 15 }
+    # Help gives one more check at once, DC 10 when it fits well (rules `assisted-recovery`); two entries make a type easier to end (the grants of `endBleed` and `endFire`).
+    damage: { flatCheck: 15, helpedCheck: 10, changes: { bleed: endBleed, fire: endFire } }
   Prone:
     implies: [Off-guard]
     modifiers:
@@ -711,6 +727,7 @@ conditionEffects:
   # Everything that runs on Intelligence, Wisdom or Charisma, spell attack modifiers and spell DCs among it (the entry's text names them); here Perception and the sense DC run on Wisdom.
   Stupefied:
     value: {}
+    flatCheck: { dc: 5, addValue: true }   # casting a spell
     modifiers:
       - { target: save.wis,   amount: "-value", type: status }
       - { target: save.int,   amount: "-value", type: status }
@@ -824,6 +841,9 @@ sheetRules:
     - { key: familiarAbilities, label: Extra familiar abilities, formula: "0", signed: false, hidden: true }
     # What adds to initiative rolls and not to Perception itself (Incredible Initiative, a fighter's Battlefield Surveyor): the grants below aim at it.
     - { key: initiativeExtra, label: Initiative bonus, formula: "0", hidden: true }
+    # What changes the flat checks that end persistent bleed and fire damage: the grants below aim at them.
+    - { key: endBleed, label: Flat check to end bleed damage, formula: "0", hidden: true }
+    - { key: endFire, label: Flat check to end fire damage, formula: "0", hidden: true }
     # The languages a character may choose beyond the ancestry's own (rules entries `ancestry-entries` and `languages`: "a number of additional languages equal to your Intelligence modifier" when it is positive;
     # the ancestry's own extra number, which only the human has, is added; rules entry `intelligence`).
     - { key: languagesToChoose, label: Languages to choose, formula: "ancestryExtraLanguages + max(0, mod(int))", signed: false,
@@ -1039,10 +1059,14 @@ sheetRules:
           - { feature: Orc Weapon Familiarity, source: orc-weapon-familiarity, fits: &orc-fits [{ property: traits, has: orc }], entries: &orc-entries [falchion, greataxe], map: { martial: simple, advanced: martial } }
       attackBonus: "abilityMod + rankValue"
       damageBonus: "0"
+      # "You can throw this weapon as a ranged attack; it is a ranged weapon when thrown" (trait `thrown`), so a melee weapon that has it is a second row: a ranged attack, which is made with Dexterity
+      # (rules entry on ranged attack rolls), and Strength still adds to the damage (the variant below).
+      ways:
+        - { label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }
       damageVariants:
-        - { attack: melee, bonus: "mod(str)" }
-        - { property: traits, has: thrown, bonus: "mod(str)" }
-        - { property: traits, has: propulsive, bonus: "mod(str) > 0 ? floor(mod(str) / 2) : mod(str)" }
+        - { attack: melee, attribute: str, bonus: "mod(str)" }
+        - { property: traits, has: thrown, attribute: str, bonus: "mod(str)" }
+        - { property: traits, has: propulsive, attribute: str, bonus: "mod(str) > 0 ? floor(mod(str) / 2) : mod(str)" }
       damageAdditions:
         - { feature: Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
         - { feature: Greater Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
@@ -1488,6 +1512,9 @@ sheetRules:
     - { feature: Unbreakable Goblin, source: unbreakable-goblin, modifiers: [{ target: HP_Max, amount: "4" }] }
     - { feature: Root Leshy, source: root-leshy, modifiers: [{ target: HP_Max, amount: "2" }] }
     - { feature: Hold-Scarred Orc, source: hold-scarred-orc, modifiers: [{ target: HP_Max, amount: "2" }] }
+    # "Your DC on flat checks to end persistent bleed damage is reduced from 15 to 10, or from 10 to 5"; the same for fire.
+    - { feature: Scar-Thick Skin, source: scar-thick-skin, modifiers: [{ target: endBleed, amount: "-5" }] }
+    - { feature: Fire-Resistant Goblin, source: fire-resistant-goblin, modifiers: [{ target: endFire, amount: "-5" }] }
     # "You gain 3 additional Hit Points for each ... archetype class feat you have": the dedication and the feat itself are two of them.
     - { feature: Fighter Resiliency, source: fighter-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"fighter-archetype\") + count(feats, f => f.archetype == \"fighter-archetype\"))" }] }
     - { feature: Ranger Resiliency, source: ranger-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"ranger-archetype\") + count(feats, f => f.archetype == \"ranger-archetype\"))" }] }

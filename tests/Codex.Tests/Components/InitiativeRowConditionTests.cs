@@ -53,6 +53,49 @@ public class InitiativeRowConditionTests : ComponentTestBase
     }
 
     [Fact]
+    public void ConditionThatDealsDamage_OffersHelp_WithTheCreaturesOwnChecks()
+    {
+        var helped = new List<bool>();
+        var state = new ActorStateSnapshot(new Dictionary<string, int>(), new[]
+        {
+            new EffectSnapshot("Persistent Damage", "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, Damage: new EffectDamage("1d6", "fire"), Checks: new EndChecks(10, 5)),
+            new EffectSnapshot("Bless", "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn)
+        });
+        var cut = Draw(state);
+        cut.Render(p => p.Add(x => x.OnHelpToEnd, EventCallback.Factory.Create<(EffectSnapshot Effect, bool Fitting)>(this, h => helped.Add(h.Fitting))));
+
+        Assert.Equal("Help: DC 10 (Ash, Persistent Damage 1d6 fire)", cut.Find("[data-testid='help-to-end']").TextContent.Trim());
+        cut.Find("[data-testid='help-to-end-well']").Click();
+
+        Assert.Equal(new[] { true }, helped);
+        Assert.Single(cut.FindAll("[data-testid='help-to-end']"));
+    }
+
+    [Fact]
+    public void AFlatCheck_IsForWhoeverTargetsIt_OrForTheHolderOnly()
+    {
+        var degrees = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "four-degrees", "system.yaml"));
+        var rolled = new List<RollDiceCommand>();
+        var state = new ActorStateSnapshot(new Dictionary<string, int> { [SheetConditions.DefaultKey("Stupefied")] = 2 },
+            new[] { "Hidden", "Grabbed" }.Select(c => new EffectSnapshot(c, "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn)).ToArray(), SheetConditions: new[] { "Concealed" });
+        var cut = Draw(state, dm: false);
+        cut.Render(p => p.Add(x => x.Definition, degrees).Add(x => x.CurrentUserId, "pat").Add(x => x.OnRoll, EventCallback.Factory.Create<RollDiceCommand>(this, rolled.Add)));
+        string[] Buttons() => cut.FindAll("[data-testid='flat-check']").Select(b => b.TextContent.Trim()).ToArray();
+
+        // Another creature's: only the checks of those who target it.
+        Assert.Equal(new[] { "Flat check: DC 11 (Ash, Hidden)", "Flat check: DC 5 (Ash, Concealed)" }, Buttons());
+        cut.FindAll("[data-testid='flat-check']")[0].Click();
+
+        // Its own player's and the GM's: the holder's too, stupefied 2 adding its value.
+        cut.Render(p => p.Add(x => x.CanRollDeathSave, true));
+        Assert.Equal(new[] { "Flat check: DC 7 (Ash, Stupefied)", "Flat check: DC 11 (Ash, Hidden)", "Flat check: DC 5 (Ash, Grabbed)", "Flat check: DC 5 (Ash, Concealed)" }, Buttons());
+        cut.FindAll("[data-testid='flat-check']")[0].Click();
+
+        Assert.Equal(new[] { ((string?)null, (int?)11, "1d20"), ("ash", (int?)7, "1d20") }, rolled.Select(r => (r.ActorId, r.Dc, r.Expression)));
+        Assert.All(rolled, r => Assert.Equal("pat", r.RollerUserId));
+    }
+
+    [Fact]
     public void TheGmsCross_RemovesItByTheRulesName()
     {
         var removed = new List<string>();

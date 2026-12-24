@@ -14,6 +14,9 @@ public sealed record DiceTerm(int Sign, int Count, int Sides, char? KeepMode, in
     /// <summary>How many times the term counts: more than once inside a group a number multiplies (<c>2*(1d8+4)</c>). The dice are rolled once.</summary>
     public int Times { get; init; } = 1;
 
+    /// <summary>What kind of damage the dice are (<c>1d4[sonic]</c>); null when the expression does not say.</summary>
+    public string? Label { get; init; }
+
     /// <summary>How many of <see cref="Count"/> rolled dice are kept: all of them unless
     /// <see cref="KeepMode"/> narrows it (e.g. <c>4d6kh3</c> keeps 3 of 4).</summary>
     public int EffectiveKeepCount => KeepMode is null ? Count : Math.Min(KeepCount, Count);
@@ -27,6 +30,9 @@ public sealed record DiceTerm(int Sign, int Count, int Sides, char? KeepMode, in
 /// <see cref="Modifier"/> the plain numbers summed; the single-term properties read the first dice term.</summary>
 public sealed record ParsedDiceExpression(IReadOnlyList<DiceTerm> Dice, int Modifier)
 {
+    /// <summary>The part of <see cref="Modifier"/> that is of a named kind (<c>+3[fire]</c>), by the kind.</summary>
+    public IReadOnlyList<(string Label, int Amount)> LabeledNumbers { get; init; } = Array.Empty<(string, int)>();
+
     public int Count => Dice[0].Count;
     public int Sides => Dice[0].Sides;
     public char? KeepMode => Dice[0].KeepMode;
@@ -46,11 +52,12 @@ public sealed record ParsedDiceExpression(IReadOnlyList<DiceTerm> Dice, int Modi
 /// count successes (<c>5d10&gt;=8</c>: the term is the number of dice at 8 or over). A roll that counts successes counts
 /// them in every dice term; mixing counted and added dice says nothing a player can read. A group in brackets may be multiplied by a whole
 /// number (<c>2*(1d8+4)+1d10</c>, a critical hit that doubles the damage and adds a die): its dice are rolled once and count that many times.
+/// A term may say what kind of damage it is, in square brackets (<c>1d12[electricity]+1d4[sonic]</c>); the total is the same, and the roll says how much of it is of each kind.
 /// </summary>
 public static class DiceExpressionParser
 {
     private static readonly Regex Term = new(
-        @"\G\s*(?<sign>[+-])?\s*(?:(?<prefix>adv|dis)(?![a-z0-9])|(?<count>\d+)?d(?<sides>\d+)(?<explode>!)?(?:k(?<keepMode>h|l)(?<keepCount>\d+))?(?:\s*>=\s*(?<success>\d+))?|(?<number>\d+)(?![d\d]))",
+        @"\G\s*(?<sign>[+-])?\s*(?:(?<prefix>adv|dis)(?![a-z0-9])|(?<count>\d+)?d(?<sides>\d+)(?<explode>!)?(?:k(?<keepMode>h|l)(?<keepCount>\d+))?(?:\s*>=\s*(?<success>\d+))?|(?<number>\d+)(?![d\d]))(?:\s*\[(?<label>[^\[\]()]+)\])?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex Group = new(@"\G\s*(?<sign>[+-])?\s*(?<times>\d+)\s*\*\s*\((?<inner>[^()]*)\)", RegexOptions.Compiled);
@@ -72,6 +79,7 @@ public static class DiceExpressionParser
         expression ??= string.Empty;
         var dice = new List<DiceTerm>();
         var modifier = 0L;
+        var labeled = new List<(string Label, int Amount)>();
         var terms = 0;
         var at = 0;
         while (at < expression.Length && expression[at..].Trim().Length > 0)
@@ -86,6 +94,7 @@ public static class DiceExpressionParser
                 var way = group.Groups["sign"].Value == "-" ? -1 : 1;
                 dice.AddRange(inner.Dice.Select(t => t with { Sign = t.Sign * way, Times = times }));
                 modifier += (long)way * times * inner.Modifier;
+                labeled.AddRange(inner.LabeledNumbers.Select(n => (n.Label, n.Amount * way * times)));
                 if (++terms > MaxTerms) throw new FormatException($"Too many terms in '{expression}'.");
                 at += group.Length;
                 continue;
@@ -105,7 +114,9 @@ public static class DiceExpressionParser
             var sign = match.Groups["sign"].Value == "-" ? -1 : 1;
             if (match.Groups["number"].Success)
             {
-                modifier += sign * (long)Number(match.Groups["number"].Value, expression);
+                var number = Number(match.Groups["number"].Value, expression);
+                modifier += sign * (long)number;
+                if (match.Groups["label"].Success && number <= MaxModifier) labeled.Add((match.Groups["label"].Value.Trim(), sign * number));
             }
             else
             {
@@ -135,8 +146,17 @@ public static class DiceExpressionParser
             throw new FormatException($"The modifier must be between -{MaxModifier} and {MaxModifier} in '{expression}'.");
         }
 
-        return new ParsedDiceExpression(dice, (int)modifier);
+        return new ParsedDiceExpression(dice, (int)modifier) { LabeledNumbers = labeled };
     }
+
+    private static readonly Regex Labels = new(@"\s*\[(?<label>[^\[\]()]+)\]", RegexOptions.Compiled);
+
+    /// <summary>The expression as a reader sees it, each kind of damage in their words (<c>1d12 electricity + 1d4 sonic</c>), or without the kinds when <paramref name="word"/> is null.
+    /// One that names no kind is left as it is.</summary>
+    public static string Say(string expression, Func<string, string>? word) =>
+        !expression.Contains('[', StringComparison.Ordinal) ? expression
+        : word == null ? Labels.Replace(expression, string.Empty)
+        : Labels.Replace(expression, m => " " + word(m.Groups["label"].Value.Trim())).TrimStart().Replace("+", " + ", StringComparison.Ordinal).Replace("  ", " ", StringComparison.Ordinal).Trim();
 
     private static DiceTerm DiceOf(Match match, int sign, string expression)
     {
@@ -171,6 +191,6 @@ public static class DiceExpressionParser
             throw new FormatException($"A success needs a face the die has in '{expression}'.");
         }
 
-        return new DiceTerm(sign, count, sides, keepMode, keepCount) { Explodes = match.Groups["explode"].Success, SuccessAt = successAt };
+        return new DiceTerm(sign, count, sides, keepMode, keepCount) { Explodes = match.Groups["explode"].Success, SuccessAt = successAt, Label = match.Groups["label"].Success ? match.Groups["label"].Value.Trim() : null };
     }
 }

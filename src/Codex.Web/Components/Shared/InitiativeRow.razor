@@ -124,6 +124,7 @@
                     @ConditionLabel(condition.Name, from.Count > 0 ? L["Combat.Condition.ImpliedBy", $"{ConditionName(condition.Name)} {level}", string.Join(", ", from.Select(ConditionName))] : $"{ConditionName(condition.Name)} {level}")
                     @ReasonText(valuedReason)
                     <ConditionCard Definition="Definition" Condition="@condition.Name" Value="level" Creature="@Name" Reason="@valuedReason" />
+                    <FlatCheckButton Condition="@condition.Name" Value="level" ActorId="@ActorId" Creature="@Name" Definition="Definition" IsHolder="IsDm || CanRollDeathSave" UserId="@CurrentUserId" OnRoll="OnRoll" />
                 </li>
             }
             @foreach (var effect in effects)
@@ -144,9 +145,11 @@
                     @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effectId" Live="LiveEnding.From(effect)" Creature="@Name" Reason="@effect.Reason" />
+                    <FlatCheckButton Condition="@effectId" ActorId="@ActorId" Creature="@Name" Definition="Definition" IsHolder="IsDm || CanRollDeathSave" UserId="@CurrentUserId" OnRoll="OnRoll" />
                     @if (IsDm)
                     {
                         <BreakFreeButton Effect="effect" Creature="@Name" Definition="Definition" OnPress="OnBreakFree" />
+                        <HelpToEndButtons Effect="effect" Creature="@Name" Definition="Definition" OnPress="fitting => OnHelpToEnd.InvokeAsync((effect, fitting))" />
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", $"{ConditionName(effectId)} {ConditionWords.DamageOf(L, Definition, effect.Damage)}".Trim(), Name])"
                                      OnClick="() => OnRemoveCondition.InvokeAsync((effectId, effect.Damage))" />
                     }
@@ -161,6 +164,7 @@
                     @ConditionLabel(sheetCondition, ConditionName(sheetCondition))
                     @ReasonText(sheetReason)
                     <ConditionCard Definition="Definition" Condition="@sheetCondition" Creature="@Name" OnSheetList="true" Reason="@sheetReason" />
+                    <FlatCheckButton Condition="@sheetCondition" ActorId="@ActorId" Creature="@Name" Definition="Definition" IsHolder="IsDm || CanRollDeathSave" UserId="@CurrentUserId" OnRoll="OnRoll" />
                     @if (IsDm)
                     {
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", ConditionName(sheetCondition), Name])" OnClick="() => OnRemoveCondition.InvokeAsync((sheetCondition, null))" />
@@ -216,6 +220,10 @@
     [Parameter] public EventCallback<(string Condition, EffectDamage? Damage)> OnRemoveCondition { get; set; }
     /// <summary>The check that ends this condition was asked for: the condition's name.</summary>
     [Parameter] public EventCallback<string> OnBreakFree { get; set; }
+    [Parameter] public EventCallback<(EffectSnapshot Effect, bool Fitting)> OnHelpToEnd { get; set; }
+    /// <summary>Whoever is looking, who a flat check pressed here is rolled by.</summary>
+    [Parameter] public string CurrentUserId { get; set; } = string.Empty;
+    [Parameter] public EventCallback<RollDiceCommand> OnRoll { get; set; }
     /// <summary>The GM waived a derived condition on this creature: the condition as the system names it, and the reason typed (null for none).</summary>
     [Parameter] public EventCallback<(string Condition, string? Reason)> OnWaiveCondition { get; set; }
     /// <summary>The GM lifted the waive of a derived condition on this creature.</summary>

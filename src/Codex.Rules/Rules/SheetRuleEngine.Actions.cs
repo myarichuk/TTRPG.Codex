@@ -37,6 +37,9 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     /// <summary>The entry's other dice (<see cref="SheetAction.Alternatives"/>) when paid this way; null: the action's own.</summary>
     public IReadOnlyDictionary<string, string>? Alternatives { get; init; }
 
+    /// <summary>The damage it leaves on its target when paid this way (<see cref="SheetAction.Lasting"/>).</summary>
+    public LastingDamage? Lasting { get; init; }
+
     /// <summary>The maximum to assume when the sheet holds none under <see cref="MaxKey"/> (a feature counter's evaluated
     /// maximum); null: 0, so a pool with no maximum on the sheet has nothing left.</summary>
     public int? FallbackMax { get; init; }
@@ -153,6 +156,16 @@ public sealed record SheetAction(
     /// <summary>What a saved throw does to the damage, from the entry's <c>use.onSave</c>: <see cref="SaveDamage.Half"/>, <see cref="SaveDamage.None"/>, or null when only the entry's text says.</summary>
     public string? OnSave { get; init; }
 
+    /// <summary>The damage it leaves on its target besides the roll, from the entry's <c>use.lasting</c> (persistent fire), with what the character's level adds; null for none.</summary>
+    public LastingDamage? Lasting { get; init; }
+
+    /// <summary>The label of the other way this attack is made (<see cref="ActionSource.Ways"/>: a hatchet <c>thrown</c>), the system's own word; null for the entry's own attack.</summary>
+    public string? Way { get; init; }
+
+    /// <summary>The attribute the attack is made with (the best of the entry's), and the one its damage runs on; null when the system names none.</summary>
+    public string? AttackAttribute { get; init; }
+    public string? DamageAttribute { get; init; }
+
     /// <summary>What the weapon's traits do to the damage of a critical hit (<see cref="DiceConventions.TraitDice"/>); null when they do nothing.</summary>
     public CriticalDice? CriticalDice { get; init; }
 
@@ -177,6 +190,7 @@ public sealed record ActionDiceOffer(string Id, string Label, string Amount, str
 public sealed partial class SheetRuleEngine
 {
     private static readonly Regex DieWithOptionalCount = new(@"^(?<count>[0-9]*)[dD](?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
+    private static readonly Regex LabeledTerm = new(@"(?<count>[0-9]+)d(?<die>[0-9]+\[[^\]]+\])", RegexOptions.Compiled);
     private static readonly Regex LeadingDice =new(@"^(?<count>[0-9]+)d(?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
 
     /// <summary>The sources of a sheet kind's own actions (<see cref="SheetKindDefinition.Actions"/>), for a sheet the rules do not apply to: the kind-only engine reads these where the
@@ -229,9 +243,16 @@ public sealed partial class SheetRuleEngine
                 }
             }
 
-            foreach (var entry in ActionEntries(source, result, sheet))
+            foreach (var (entry, way) in ActionEntries(source, result, sheet).SelectMany(e => WaysOf(source, e)))
             {
                 var use = YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object> ?? new Dictionary<string, object>();
+                if (way != null)
+                {
+                    use = new Dictionary<string, object>(use);
+                    if (way.As != null) use["attack"] = way.As;
+                    if (way.Abilities.Count > 0) use["abilities"] = way.Abilities.Cast<object>().ToList();
+                }
+
                 var names = new Dictionary<string, double>(values, StringComparer.Ordinal);
                 RankOrigin? rankFrom = null;
                 var abilities = AttributesNamedIn(use.GetValueOrDefault("abilities"));
@@ -282,10 +303,15 @@ public sealed partial class SheetRuleEngine
                 var heals = use.GetValueOrDefault("heals") is true;
                 // What features add to this action's attack and damage rolls (docs/ROLL_BONUSES_DESIGN.md): the always-on numbers are worked out here,
                 // the dice wait for the roll. Healing is not damage: the dice of a cure are not a damage roll, so the damage targets leave them alone.
-                var attackSite = attack == null ? RollSiteBonus.None : ActionSite(result, AttackSiteOf(source, attack, entry.Id), kindModel);
-                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id), kindModel) : RollSiteBonus.None;
+                // Of several attributes (finesse) the attack is made with the one that comes out best, what weakens one of them counted.
+                var (attackAttribute, attackSite) = attack == null ? (null, RollSiteBonus.None) : abilities.Cast<string?>().DefaultIfEmpty(null)
+                    .Select(a => (Attribute: a, Site: ActionSite(result, AttackSiteOf(source, attack, entry.Id, a), kindModel)))
+                    .MaxBy(a => (a.Attribute == null ? 0 : ModifierOf(sheet, result, a.Attribute)) + a.Site.Number);
+                if (attackAttribute != null) names["abilityMod"] = ModifierOf(sheet, result, attackAttribute);
                 // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
-                var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
+                var damageVariant = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack));
+                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id, damageVariant?.Attribute), kindModel) : RollSiteBonus.None;
+                var damageFormula = damageVariant?.Bonus ?? source.DamageBonus;
                 // An item's own bonus (a +1 sword) goes to its attack rolls and its damage.
                 var magic = source.Inventory == null ? 0 : (int)(ToDouble(use.GetValueOrDefault("bonus")) ?? 0);
                 var additions = source.DamageAdditions.Where(a => a.Choice is { } choice ? ChoiceHolds(new ChoiceGate { Choice = choice, Is = entry.Id }, a.Feature, null, result)
@@ -316,6 +342,16 @@ public sealed partial class SheetRuleEngine
                         : new Dictionary<string, string>();
                 }
 
+                LastingDamage? LastingAt(int above)
+                {
+                    if (heals || LastingDamage.ConditionOf(system) == null || use.GetValueOrDefault("lasting") is not Dictionary<string, object> left || left.GetValueOrDefault("damage")?.ToString()?.Replace(" ", "") is not { Length: > 0 } own) return null;
+                    var step = Math.Max((int)(ToDouble(left.GetValueOrDefault("slotStep")) ?? slotStep), 1);
+                    var more = left.GetValueOrDefault("perSlot")?.ToString();
+                    return new LastingDamage(int.TryParse(more, NumberStyles.None, CultureInfo.InvariantCulture, out var flat) ? WithBonus(own, flat * (above / step)) : MoreDice(own, more, above / step),
+                        left.GetValueOrDefault("type")?.ToString(),
+                        left.GetValueOrDefault("on") is Dictionary<string, object> on ? on.ToDictionary(o => o.Key, o => ToDouble(o.Value) ?? 0) : null);
+                }
+
                 var costs = new List<ActionCost>();
                 var higherSlotsAllowed = source.HigherSlots is not { } rule
                     || (FirstClass(sheet, result, rule.Field) is { } casterClass && casterClass.Properties.GetValueOrDefault(rule.Property)?.ToString() is { } kind && kind.Equals(rule.Equals, StringComparison.OrdinalIgnoreCase));
@@ -328,7 +364,7 @@ public sealed partial class SheetRuleEngine
                         {
                             foreach (var slot in result.PreparedSlots.Where(s => s.Rule == pool.Rule && s.Level >= level && s.Spell != null && s.Spell.Type == entry.Type && s.Spell.Id == entry.Id))
                             {
-                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, DiceAt(slot.Level - level)) with { Alternatives = AlternativesAt(slot.Level - level) });
+                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, DiceAt(slot.Level - level)) with { Alternatives = AlternativesAt(slot.Level - level), Lasting = LastingAt(slot.Level - level) });
                             }
 
                             continue;
@@ -337,7 +373,7 @@ public sealed partial class SheetRuleEngine
                         foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
                         {
                             if (slotLevel < level || max <= 0 || (slotLevel > level && !higherSlotsAllowed)) continue;
-                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, DiceAt(slotLevel - level)) with { Alternatives = AlternativesAt(slotLevel - level) });
+                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, DiceAt(slotLevel - level)) with { Alternatives = AlternativesAt(slotLevel - level), Lasting = LastingAt(slotLevel - level) });
                         }
                     }
                 }
@@ -345,7 +381,7 @@ public sealed partial class SheetRuleEngine
                 // A source with a pool of its own (focus points) spends from it, whatever the entry's level.
                 if (source.SpendsPool is { Key.Length: > 0 } extra)
                 {
-                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, DiceAt(grown)) with { Alternatives = AlternativesAt(grown) });
+                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, DiceAt(grown)) with { Alternatives = AlternativesAt(grown), Lasting = LastingAt(grown) });
                 }
 
                 // A free casting (a feature's adds[].free) is one more way to pay, after the slots: the spell at its own level, no upcasting.
@@ -394,6 +430,10 @@ public sealed partial class SheetRuleEngine
                     Technique = TechniqueOf(source, entry, result, formula => Number(formula, names)),
                     CriticalDice = criticalDice,
                     OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
+                    Lasting = LastingAt(grown),
+                    Way = way?.Label,
+                    AttackAttribute = attackAttribute,
+                    DamageAttribute = damageVariant?.Attribute,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
@@ -446,6 +486,14 @@ public sealed partial class SheetRuleEngine
     }
 
     /// <summary>The entries a source's actions come from, each once: a spell both prepared and granted is one action.</summary>
+    /// <summary>The entry's own attack, then each other way the source offers for it (thrown).</summary>
+    private static IEnumerable<(ContentEntry Entry, ActionWay? Way)> WaysOf(ActionSource source, ContentEntry entry)
+    {
+        yield return (entry, null);
+        var attack = (YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object>)?.GetValueOrDefault("attack")?.ToString();
+        foreach (var way in source.Ways.Where(w => VariantFits(new DamageVariant { Attack = w.Attack, Property = w.Property, Has = w.Has }, entry, attack))) yield return (entry, way);
+    }
+
     private IEnumerable<ContentEntry> ActionEntries(ActionSource source, SheetEvaluation result, IReadOnlyDictionary<string, object> sheet)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -591,6 +639,20 @@ public sealed partial class SheetRuleEngine
     /// 1d6 is 10d6, and 1d4+1 with one more 1d4+1 is 2d4+2; dice of another size are added as their own term.</summary>
     public static string MoreDice(string dice, string? per, int times)
     {
+        // Dice that name their kind of damage grow each on its own: 1d12[electricity]+1d4[sonic] and as much again is 2d12[electricity]+2d4[sonic].
+        if (times > 0 && per != null && LabeledTerm.Matches(per.Replace(" ", "")) is { Count: > 0 } kinds)
+        {
+            foreach (Match kind in kinds)
+            {
+                var grown = int.Parse(kind.Groups["count"].Value, CultureInfo.InvariantCulture) * times;
+                var die = $"d{kind.Groups["die"].Value}";
+                var there = Regex.Match(dice, $@"(?<![0-9])(?<count>[0-9]+){Regex.Escape(die)}");
+                dice = there.Success ? $"{dice[..there.Index]}{int.Parse(there.Groups["count"].Value, CultureInfo.InvariantCulture) + grown}{die}{dice[(there.Index + there.Length)..]}" : $"{dice}+{grown}{die}";
+            }
+
+            return dice;
+        }
+
         if (times <= 0 || per == null || LeadingDice.Match(per.Replace(" ", "")) is not { Success: true } step) return dice;
         var flat = 0;
         if (step.Groups["rest"].Value is { Length: > 0 } rest && !int.TryParse(rest, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out flat)) return dice;

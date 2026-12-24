@@ -897,6 +897,7 @@ A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`mel
 | `property` | text (a number is text too) | The entry property that lists traits (`traits`), read with Has. |
 | `has` | text (a number is text too) | A trait that the entry's Property must list (ignoring case). Left out: no trait is needed. |
 | `bonus` | text (a number is text too) | Required. |
+| `attribute` | text (a number is text too) | A damage variant only: the attribute this damage runs on (`str`), so the roll also reads `damage.str` and what weakens that attribute reaches it. Left out: none. |
 
 ## RaiseShieldRules
 
@@ -1236,7 +1237,7 @@ A rank, or entries of a list, a FeatureGrant gives.
 
 ## ActionSource
 
-One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. `timesAtLevels`: `{ 5: 2, 11: 3 }`, how many separate attacks one use makes from that value of ScaleBy on, each rolled by itself. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
+One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. Damage of several types names the type of each part in square brackets (`"1d12[electricity]+1d4[sonic]"`, in quotes), and each part meets the target's resistances by itself; `perSlot` and `alternatives` may do the same. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. `timesAtLevels`: `{ 5: 2, 11: 3 }`, how many separate attacks one use makes from that value of ScaleBy on, each rolled by itself. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
 
 | Key | Type | What it is |
 |---|---|---|
@@ -1265,6 +1266,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
 | `attackVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus. |
+| `ways` | list of [ActionWay](#actionway) | Other ways to attack with an entry, each a row of its own beside it (ActionWay). |
 | `diceCount` | text (a number is text too) | A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (`1d8` is `2d8` for 2), the rest of the dice kept. A plain number is left alone. Null: the entry's own count. |
 | `rows` | [ActionRows](#actionrows) | Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See ActionRows. Null: the entry is the action. |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
@@ -1311,6 +1313,19 @@ A pool an action spends from besides slots: the sheet's number under Key, up to 
 | `maxKey` | text (a number is text too) | Default `{key}_Max`. |
 | `amount` | whole number | How much one use spends. Default 1. |
 | `label` | text (a number is text too) | The pool's name as the system says it (translated like any system text). |
+
+## ActionWay
+
+Another way to make an action's attack with an entry it fits (a hatchet that can also be thrown): a row of its own beside the entry's own, the same in all but what this names. `ways: [{ label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }]`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: what the row says beside the entry's name (`thrown`), translated like any system word. |
+| `attack` | text (a number is text too) | The kind of attack the entry's own `use.attack` must be. Left out: any. |
+| `property` | text (a number is text too) | The entry property that lists traits, read with Has. |
+| `has` | text (a number is text too) | The trait the entry must list for this way to be offered. |
+| `as` | text (a number is text too) | The kind of attack made this way (`ranged`), in place of the entry's `use.attack`. Left out: the entry's own. |
+| `abilities` | list of text (a number is text too) | The attributes the attack is made with this way, in place of the entry's `use.abilities`. Empty: the entry's own. |
 
 ## ActionRows
 
@@ -1916,6 +1931,7 @@ What a condition does while it holds (`conditionEffects.<name>`).
 | `value` | [ConditionValueDefinition](#conditionvaluedefinition) | Makes the condition a valued one (Exhaustion 3, frightened 2): it holds while its value is above 0, and its modifiers read the value as `value`. Null: the condition has no value (`value` is 1 in its modifiers). For the condition `vitals.exhaustion` names, the loader fills in `key` and `max` from `vitals.exhaustion`; the file may write only `decrease` there. |
 | `implies` | list of [ConditionImplication](#conditionimplication) | Conditions that hold while this one holds (`implies: [Dazzled, { condition: Shaken, value: 2 }]`); never stored, read on every look at what holds (docs/CONDITION_IMPLIES_DESIGN.md). |
 | `damage` | [ConditionDamageDefinition](#conditiondamagedefinition) | The condition deals damage at the end of each of the creature's turns, then a flat check may end it (`damage: { flatCheck: 15 }`). The amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the higher amount stays. Not for a condition with a `value`. Null: it deals none. |
+| `flatCheck` | [ConditionFlatCheckDefinition](#conditionflatcheckdefinition) | A flat check the condition asks for while it holds (`flatCheck: { dc: 5, by: others }`), offered as a button on it at the table: a d20 with nothing added, rolled into the log; what it decides is the table's. Null: none. |
 
 ## ConditionValueDefinition
 
@@ -1953,6 +1969,18 @@ How a condition's damage at the end of a turn ends (`conditionEffects.<name>.dam
 | Key | Type | What it is |
 |---|---|---|
 | `flatCheck` | whole number | Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more. |
+| `helpedCheck` | whole number | The same check when somebody helps in a way that fits (water on a fire): 2 to 20. With it the table offers an extra check on the condition, plain and helped. Null: no extra check is offered. |
+| `changes` | map of text (a number is text too) | Damage type -> the derived value (`sheetRules.derived`) added to both checks for damage of that type: a feat that makes bleeding easier to stop grants it -5 (`changes: { bleed: endBleed }`). |
+
+## ConditionFlatCheckDefinition
+
+The flat check a condition asks for (`conditionEffects.<name>.flatCheck`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `dc` | whole number | Required, 1 to 20: the number the die must show or beat. |
+| `addValue` | true or false | True: the condition's value is added to the number (stupefied 2: 5 + 2). |
+| `by` | text (a number is text too) | Who rolls it: `holder` (the default: a grabbed creature that manipulates something) or `others` (whoever targets a concealed creature, so everybody at the table has the button). |
 
 ## HazardRules
 

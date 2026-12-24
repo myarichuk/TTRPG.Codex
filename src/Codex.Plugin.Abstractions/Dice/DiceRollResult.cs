@@ -21,6 +21,9 @@ public sealed record DiceRollResult(
     /// the modifier. Null for a roll that adds its dice.</summary>
     public int? Successes { get; init; }
 
+    /// <summary>How much of <see cref="Total"/> is of each kind the expression names (<c>1d12[electricity]+1d4[sonic]</c>), in its order; what names none is not here.</summary>
+    public IReadOnlyList<(string Label, int Amount)> Kinds { get; init; } = Array.Empty<(string, int)>();
+
     public override string ToString()
     {
         var kept = string.Join(", ", Kept);

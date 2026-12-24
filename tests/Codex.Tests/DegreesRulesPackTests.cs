@@ -472,15 +472,17 @@ public class DegreesRulesPackTests : IAsyncLifetime
     public void EveryDieASpellRolls_StandsInItsText_AndTheCountsAreThePinnedOnes()
     {
         var spells = Entries("spell", PackId).Where(s => s.Properties.ContainsKey("use")).ToList();
-        Assert.Equal(new[] { ("cantrip", 11), ("focus", 13), ("spell", 41) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
+        Assert.Equal(new[] { ("cantrip", 11), ("focus", 14), ("spell", 49) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
 
         Assert.All(spells, s =>
         {
             var use = Assert.IsAssignableFrom<IDictionary<string, object>>(Codex.Rules.YamlValues.Normalize(s.Properties["use"]));
-            Assert.Contains((string)use["damage"], s.Description);
+            // Dice that name their types are printed one by one: "1d12 electricity damage and 1d4 sonic damage".
+            Assert.All(((string)use["damage"]).Split('+').Where(part => part.EndsWith(']')), part => Assert.Contains(part.Replace("[", " ").Replace("]", " damage"), s.Description));
+            if (!((string)use["damage"]).Contains('[')) Assert.Contains((string)use["damage"], s.Description);
             if (use.TryGetValue("damageType", out var type)) Assert.Contains($"{use["damage"]} {type} damage", s.Description);
             // The step of a spell that fires one more missile is its own dice again, which the text says in words.
-            if (use.TryGetValue("perSlot", out var step)) Assert.Contains((string)step, s.Description);
+            if (use.TryGetValue("perSlot", out var step)) Assert.All(((string)step).Contains('[') ? ((string)step).Split('+') : new[] { (string)step }, part => Assert.Contains(part.Split('[')[0], s.Description));
             Assert.Equal(use.TryGetValue("slotStep", out var every) ? $"{every}" : "1", use.ContainsKey("perSlot") ? System.Text.RegularExpressions.Regex.Match(s.Description!, @"Heightened \(\+(\d+)\)").Groups[1].Value : "1");
         });
     }

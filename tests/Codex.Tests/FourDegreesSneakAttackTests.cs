@@ -60,7 +60,7 @@ public class FourDegreesSneakAttackTests : IAsyncLifetime
 
     private Dictionary<string, object> Rogue(int level, params string[] weapons) => Character("rogue-class", null, level, weapons);
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike" && a.Way == null);
 
     private static ActionDiceOffer Offered(SheetEvaluation evaluation, string weapon) => Assert.Single(Strike(evaluation, weapon).DamageDice);
 

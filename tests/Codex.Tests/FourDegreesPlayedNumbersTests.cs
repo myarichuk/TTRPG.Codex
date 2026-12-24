@@ -99,6 +99,19 @@ public class FourDegreesPlayedNumbersTests : IAsyncLifetime
         Assert.Equal(3 * counted, Derived(With(Character("wizard-class", 6), "classFeats", feats), "HP_Max") - Derived(With(Character("wizard-class", 6), "classFeats", without), "HP_Max"));
     }
 
+    [Theory]
+    [InlineData("ancestryFeats", "scar-thick-skin", "endBleed")] // "reduced from 15 to 10, or from 10 to 5"
+    [InlineData("heritage", "fire-resistant-goblin", "endFire")]
+    public void WhatMakesPersistentDamageEasierToEnd_TakesFiveOffItsCheck(string field, string entry, string key)
+    {
+        var character = Character("fighter-class", 5);
+        Assert.Equal(0, Derived(character, key));
+        if (field == "heritage") character[field] = entry;
+        else character = With(character, field, entry);
+
+        Assert.Equal(-5, Derived(character, key));
+    }
+
     [Fact]
     public void Fleet_AddsFiveFeet()
     {
@@ -157,6 +170,46 @@ public class FourDegreesPlayedNumbersTests : IAsyncLifetime
         // unarmed-attacks: "You can Strike with your fist or another body part".
         Assert.Equal("1d4+4", Assert.Single(Engine().Recompute(Character("fighter-class", 1)).Actions, a => a.Entry.Id == "fist").Damage);
         Assert.Equal(new[] { "longsword" }, Engine().Recompute(Character("fighter-class", 1, "longsword|equipped:1")).Actions.Select(a => a.Entry.Id));
+    }
+
+    private SheetAction[] Strikes(string weapon, int str, int dex, params (string Condition, int Value)[] held)
+    {
+        var sheet = Character("fighter-class", 1, weapon + "|equipped:1");
+        (sheet[SheetRuleEngine.BasePrefix + "str"], sheet[SheetRuleEngine.BasePrefix + "dex"]) = ((long)str, (long)dex);
+        foreach (var (condition, value) in held) sheet[SheetConditions.DefaultKey(condition)] = value;
+        return Engine().Recompute(sheet).Actions.Where(a => a.Entry.Id == weapon).ToArray();
+    }
+
+    [Fact]
+    public void AMeleeWeaponThatCanBeThrown_IsASecondRow_MadeWithDexterity_AndStrengthOnTheDamage()
+    {
+        // hatchet: melee, thrown 10 ft.; an expert fighter at level 1 (+5)
+        var strikes = Strikes("hatchet", 4, 1);
+
+        Assert.Equal(new[] { (null, "melee", (int?)9, "1d6+4"), ("thrown", "ranged", (int?)6, "1d6+4") }, strikes.Select(s => (s.Way, s.Attack!, s.AttackBonus, s.Damage!)));
+        Assert.Null(Assert.Single(Strikes("longsword", 4, 1)).Way);
+        // A javelin is a ranged weapon already.
+        Assert.Null(Assert.Single(Strikes("javelin", 4, 1)).Way);
+    }
+
+    [Theory]
+    [InlineData("longsword", 4, 1, "Enfeebled", 7, "1d8+2")]  // made with Strength: both lose 2
+    [InlineData("rapier", 4, 3, "Enfeebled", 8, "1d6+2")]     // finesse goes over to Dexterity, the damage stays Strength's
+    [InlineData("rapier", 1, 4, "Clumsy", 7, "1d6+1")]        // made with Dexterity
+    [InlineData("longsword", 4, 1, "Clumsy", 9, "1d8+4")]
+    [InlineData("longbow", 4, 1, "Enfeebled", 6, "1d8")]
+    [InlineData("longbow", 4, 1, "Clumsy", 4, "1d8")]         // one status penalty, not two
+    public void EnfeebledAndClumsy_ReachTheAttacksMadeWithTheirAttribute(string weapon, int str, int dex, string condition, int attack, string damage)
+    {
+        var strike = Strikes(weapon, str, dex, (condition, 2))[0];
+        Assert.Equal((attack, damage), (strike.AttackBonus!.Value, strike.Damage));
+    }
+
+    [Fact]
+    public void EnfeebledBesideFrightened_IsTheWorseStatusPenalty_NotBoth()
+    {
+        var strike = Strikes("longsword", 4, 1, ("Enfeebled", 2), ("Frightened", 1))[0];
+        Assert.Equal((7, "1d8+2"), (strike.AttackBonus!.Value, strike.Damage));
     }
 
     private SheetAction Strike(string weapon, int level = 1) => Engine().Recompute(Character("fighter-class", level, weapon + "|equipped:1")).Actions.Single(a => a.Entry.Id == weapon);

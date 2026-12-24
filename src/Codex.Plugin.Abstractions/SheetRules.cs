@@ -367,7 +367,8 @@ public class MultipleAttackVariant
 /// <item><c>attack</c>: <c>melee</c> or <c>ranged</c>: the action starts with an attack roll (<see cref="AttackBonus"/>).</item>
 /// <item><c>abilities</c>: the attributes the attack may use; the best one is <c>abilityMod</c> in the formulas.</item>
 /// <item><c>save</c>: the attribute of the saving throw it asks for, against <see cref="SaveDc"/>.</item>
-/// <item><c>damage</c>: the dice (<c>8d6</c>, <c>1d4+1</c>), <c>damageType</c> their kind, <c>heals: true</c> when they heal.</item>
+/// <item><c>damage</c>: the dice (<c>8d6</c>, <c>1d4+1</c>), <c>damageType</c> their kind, <c>heals: true</c> when they heal. Damage of several types names the type of each part in square brackets
+/// (<c>"1d12[electricity]+1d4[sonic]"</c>, in quotes), and each part meets the target's resistances by itself; <c>perSlot</c> and <c>alternatives</c> may do the same.</item>
 /// <item><c>addAbility: true</c>: the dice add <see cref="AbilityBonus"/>.</item>
 /// <item><c>perSlot</c>: dice added for each slot level above the entry's own (<c>slotStep: 2</c>: for every two of them); <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
 /// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll, and
@@ -464,6 +465,9 @@ public class ActionSource
     /// <summary>The first of these that fits the entry replaces <see cref="AttackBonus"/> for it, as <see cref="DamageVariants"/> do for the damage (a finesse attack takes the better attribute). Each
     /// <c>bonus</c> is a formula read like <see cref="AttackBonus"/>.</summary>
     public List<DamageVariant> AttackVariants { get; set; } = new();
+
+    /// <summary>Other ways to attack with an entry, each a row of its own beside it (<see cref="ActionWay"/>).</summary>
+    public List<ActionWay> Ways { get; set; } = new();
 
     /// <summary>A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (<c>1d8</c> is <c>2d8</c> for 2), the rest of the dice kept. A plain number is left alone. Null: the
     /// entry's own count.</summary>
@@ -750,6 +754,32 @@ public class DamageVariant
 
     /// <summary>Required.</summary>
     public string Bonus { get; set; } = string.Empty;
+
+    /// <summary>A damage variant only: the attribute this damage runs on (<c>str</c>), so the roll also reads <c>damage.str</c> and what weakens that attribute reaches it. Left out: none.</summary>
+    public string? Attribute { get; set; }
+}
+
+/// <summary>Another way to make an action's attack with an entry it fits (a hatchet that can also be thrown): a row of its own beside the entry's own, the same in all but
+/// what this names. <c>ways: [{ label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }]</c>.</summary>
+public class ActionWay
+{
+    /// <summary>Required: what the row says beside the entry's name (<c>thrown</c>), translated like any system word.</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The kind of attack the entry's own <c>use.attack</c> must be. Left out: any.</summary>
+    public string? Attack { get; set; }
+
+    /// <summary>The entry property that lists traits, read with <see cref="Has"/>.</summary>
+    public string? Property { get; set; }
+
+    /// <summary>The trait the entry must list for this way to be offered.</summary>
+    public string? Has { get; set; }
+
+    /// <summary>The kind of attack made this way (<c>ranged</c>), in place of the entry's <c>use.attack</c>. Left out: the entry's own.</summary>
+    public string? As { get; set; }
+
+    /// <summary>The attributes the attack is made with this way, in place of the entry's <c>use.abilities</c>. Empty: the entry's own.</summary>
+    public List<string> Abilities { get; set; } = new();
 }
 
 /// <summary>A number added to the damage while the sheet has a feature of that name (<see cref="Feature"/>, matched exactly: feature rows have no key to match by). The formula also reads <c>rankIndex</c>, the number of the rank the

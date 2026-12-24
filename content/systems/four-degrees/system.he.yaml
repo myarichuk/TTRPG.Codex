@@ -351,6 +351,12 @@ values:
   occult: נסתרת
   innate tradition: מסורת הקסם המולד
   two-handed: בשתי ידיים
+  thrown: בזריקה
+  Living target: מטרה חיה
+  Undead target: מטרה אל־מתה
+  Holy target: מטרה קדושה
+  Unholy target: מטרה טמאה
+  Divine spellcaster: מטיל לחשים אלוהי
   2 actions: 2 פעולות
   3 actions: 3 פעולות
   bludgeoning: מוחץ
@@ -527,6 +533,8 @@ sheetRules:
     familiarAbilities: יכולות נוספות של יצור קשור
     languagesToChoose: שפות לבחירה
     initiativeExtra: בונוס יוזמה
+    endBleed: "בדיקה שטוחה לסיום דימום"
+    endFire: "בדיקה שטוחה לסיום נזק אש"
   boostSources:
     ancestry: מוצא
     background: רקע

@@ -21,7 +21,7 @@ public sealed partial class SheetRuleEngine
 
     /// <summary>The attack roll of an action of <paramref name="source"/> that makes an attack of the range <paramref name="attack"/>
     /// (<c>use.attack</c>) with the entry <paramref name="entryId"/>.</summary>
-    internal static RollSite AttackSiteOf(ActionSource source, string? attack, string entryId)
+    internal static RollSite AttackSiteOf(ActionSource source, string? attack, string entryId, string? attribute = null)
     {
         var kind = KindWord(source);
         var range = RangeOf(attack);
@@ -32,25 +32,27 @@ public sealed partial class SheetRuleEngine
             targets.Add($"{RollSiteTargets.Attack}.{kind}.{range}");
         }
 
+        if (attribute != null) targets.Add($"{RollSiteTargets.Attack}.{attribute}");
         targets.Add($"{RollSiteTargets.Attack}.{RollSiteTargets.Entry}.{entryId}");
         return new RollSite(kind == RollSiteTargets.Weapon ? RollKind.WeaponAttack : RollKind.SpellAttack, targets);
     }
 
     /// <summary>The damage roll of an action of <paramref name="source"/>; <paramref name="attack"/> is its attack's range, when it makes an attack.</summary>
-    internal static RollSite DamageSiteOf(ActionSource source, string? attack, string entryId)
+    internal static RollSite DamageSiteOf(ActionSource source, string? attack, string entryId, string? attribute = null)
     {
         var range = RangeOf(attack);
         var targets = new List<string> { RollSiteTargets.Damage, $"{RollSiteTargets.Damage}.{KindWord(source)}" };
         if (range != null) targets.Add($"{RollSiteTargets.Damage}.{range}");
+        if (attribute != null) targets.Add($"{RollSiteTargets.Damage}.{attribute}");
         targets.Add($"{RollSiteTargets.Damage}.{RollSiteTargets.Entry}.{entryId}");
         return new RollSite(RollKind.Damage, targets);
     }
 
     /// <summary>The attack roll of <paramref name="action"/>: <c>attack</c>, its kind, its range (from <c>use.attack</c>), both together, and its entry.</summary>
-    public RollSite AttackSite(SheetAction action) => AttackSiteOf(action.Source, action.Attack, action.Entry.Id);
+    public RollSite AttackSite(SheetAction action) => AttackSiteOf(action.Source, action.Attack, action.Entry.Id, action.AttackAttribute);
 
     /// <summary>The damage roll of <paramref name="action"/>: <c>damage</c>, its kind, its range, and its entry.</summary>
-    public RollSite DamageSite(SheetAction action) => DamageSiteOf(action.Source, action.Attack, action.Entry.Id);
+    public RollSite DamageSite(SheetAction action) => DamageSiteOf(action.Source, action.Attack, action.Entry.Id, action.DamageAttribute);
 
     /// <summary>The sheet's own spell attack (the one the skills panel rolls, with no action behind it): <c>attack</c> and <c>attack.spell</c>.</summary>
     public RollSite SpellAttackSite() =>

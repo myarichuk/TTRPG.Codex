@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Codex.Localization;
 using Codex.Plugin.Abstractions;
+using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
 using Codex.Runtime;
 
@@ -71,8 +72,9 @@ public sealed class RollBonusTray
         foreach (var dice in always.Dice)
         {
             text.Append(dice.Dice);
-            parts.Add($"{dice.Dice} {names.Source(dice.Source)}");
-            said.Add(EventMessage.Of("Roll.Why.Part", dice.Dice, EventTerm.Source(dice.Source)));
+            var shown = DiceExpressionParser.Say(dice.Dice, null);
+            parts.Add($"{shown} {names.Source(dice.Source)}");
+            said.Add(EventMessage.Of("Roll.Why.Part", shown, EventTerm.Source(dice.Source)));
         }
 
         var applied = _ticked.Count == 0
@@ -91,8 +93,9 @@ public sealed class RollBonusTray
             }
 
             text.Append(optIn.Amount);
-            parts.Add($"{optIn.Amount} {names.Label(optIn.Label, optIn.Source)}");
-            said.Add(EventMessage.Of("Roll.Why.Part", optIn.Amount, EventTerm.Bonus(optIn.Label, optIn.Source)));
+            var ticked = DiceExpressionParser.Say(optIn.Amount, null);
+            parts.Add($"{ticked} {names.Label(optIn.Label, optIn.Source)}");
+            said.Add(EventMessage.Of("Roll.Why.Part", ticked, EventTerm.Bonus(optIn.Label, optIn.Source)));
         }
 
         var why = new List<string>();

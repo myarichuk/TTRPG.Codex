@@ -67,7 +67,7 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
 
     private static int Number(ContentEntry entry, string key) => Convert.ToInt32(entry.Properties[key], System.Globalization.CultureInfo.InvariantCulture);
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon);
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Way == null);
 
     private static List<string> Problems(SheetEvaluation evaluation) =>
         evaluation.Violations.Select(v => $"violation {v.Key}: {v.Message}").Concat(evaluation.Warnings.Select(v => $"warning {v.Key}: {v.Message}")).ToList();
@@ -194,7 +194,8 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
         _system.SheetRules!.Inventory!.Encumbered = null;
         var evaluation = Engine().Recompute(Warden(4, weapons.Select(w => $"{w.Id}|equipped:1").ToArray()));
 
-        Assert.Equal(83, evaluation.Actions.Count);
+        Assert.Equal(83, evaluation.Actions.Count(a => a.Way == null));
+        Assert.Equal(new[] { "club", "dagger", "filcher-s-fork", "hatchet", "light-hammer", "spear", "starknife", "trident" }, evaluation.Actions.Where(a => a.Way != null).Select(a => a.Entry.Id).Order());
         // Strength +2 and Dexterity +4; a rank is 5 in the categories the warden is trained in (unarmed, simple, martial) and nothing in the advanced one. The expectation is worked out from the
         // weapon's range, traits, category and damage fields (the book's attack rules), not from its `use` map, which is what the sheet reads: a ranged weapon uses Dexterity, a finesse one the better of
         // the two, any other Strength.

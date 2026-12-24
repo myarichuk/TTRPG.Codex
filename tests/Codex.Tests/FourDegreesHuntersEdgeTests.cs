@@ -60,7 +60,7 @@ public class FourDegreesHuntersEdgeTests : IAsyncLifetime
 
     private Dictionary<string, object> Ranger(int level, string? edge, params string[] weapons) => Character("ranger-class", level, edge, weapons.Length == 0 ? new[] { "longsword" } : weapons);
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike" && a.Way == null);
 
     private static List<string> Amounts(SheetEvaluation evaluation, string weapon) => Strike(evaluation, weapon).DamageDice.Select(d => d.Amount).ToList();
 

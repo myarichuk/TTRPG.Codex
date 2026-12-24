@@ -323,6 +323,9 @@
   <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0} выходит из порядка действий.</value></data>
   <data name="Event.Type.OrderJoined" xml:space="preserve"><value>Вступление в порядок</value></data>
   <data name="Event.Type.OrderLeft" xml:space="preserve"><value>Выход из порядка</value></data>
+  <data name="Event.Roll.Name.FlatCheck" xml:space="preserve"><value>Чистая проверка: {0}</value></data>
+  <data name="Event.Ongoing.Helped" xml:space="preserve"><value>{0} получает помощь.</value></data>
+  <data name="Event.Ongoing.HelpedWell" xml:space="preserve"><value>{0} получает подходящую к случаю помощь.</value></data>
   <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: выпало {2}.</value></data>
   <data name="Event.Ongoing.Fixed" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Ongoing.Ends" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2}: действие прекращается.</value></data>

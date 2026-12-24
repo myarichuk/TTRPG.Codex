@@ -87,8 +87,8 @@ public class RollSiteBonusTests : IAsyncLifetime
         Assert.Equal(Action(plain, "longbow").Damage, longbow.Damage);
         NoWarnings(evaluation);
 
-        // The roll site tells what read it: attack, weapon, ranged, both, and the entry.
-        Assert.Equal(new[] { "attack", "attack.weapon", "attack.ranged", "attack.weapon.ranged", "attack.entry.longbow" }, built.Engine.AttackSite(longbow).Targets);
+        // The roll site tells what read it: attack, weapon, ranged, both, the attribute it is made with, and the entry.
+        Assert.Equal(new[] { "attack", "attack.weapon", "attack.ranged", "attack.weapon.ranged", "attack.dex", "attack.entry.longbow" }, built.Engine.AttackSite(longbow).Targets);
         Assert.Equal(new[] { "attack", "attack.spell", "attack.ranged", "attack.spell.ranged", "attack.entry.fire-bolt" }, built.Engine.AttackSite(Action(evaluation, "fire-bolt")).Targets);
     }
 

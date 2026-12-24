@@ -416,6 +416,24 @@ public sealed class ConditionEffectDefinition
     /// amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the
     /// higher amount stays. Not for a condition with a <c>value</c>. Null: it deals none.</summary>
     public ConditionDamageDefinition? Damage { get; set; }
+
+    /// <summary>A flat check the condition asks for while it holds (<c>flatCheck: { dc: 5, by: others }</c>), offered as a button on it at the table: a d20 with nothing added, rolled into
+    /// the log; what it decides is the table's. Null: none.</summary>
+    public ConditionFlatCheckDefinition? FlatCheck { get; set; }
+}
+
+/// <summary>The flat check a condition asks for (<c>conditionEffects.&lt;name&gt;.flatCheck</c>).</summary>
+public sealed class ConditionFlatCheckDefinition
+{
+    /// <summary>Required, 1 to 20: the number the die must show or beat.</summary>
+    public int Dc { get; set; }
+
+    /// <summary>True: the condition's value is added to the number (stupefied 2: 5 + 2).</summary>
+    public bool AddValue { get; set; }
+
+    /// <summary>Who rolls it: <c>holder</c> (the default: a grabbed creature that manipulates something) or <c>others</c> (whoever targets a concealed creature, so everybody at the table
+    /// has the button).</summary>
+    public string By { get; set; } = "holder";
 }
 
 /// <summary>How a condition's damage at the end of a turn ends (<c>conditionEffects.&lt;name&gt;.damage</c>).</summary>
@@ -423,6 +441,14 @@ public sealed class ConditionDamageDefinition
 {
     /// <summary>Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more.</summary>
     public int FlatCheck { get; set; }
+
+    /// <summary>The same check when somebody helps in a way that fits (water on a fire): 2 to 20. With it the table offers an extra check on the condition, plain and helped. Null: no
+    /// extra check is offered.</summary>
+    public int? HelpedCheck { get; set; }
+
+    /// <summary>Damage type -> the derived value (<c>sheetRules.derived</c>) added to both checks for damage of that type: a feat that makes bleeding easier to stop grants it -5
+    /// (<c>changes: { bleed: endBleed }</c>).</summary>
+    public Dictionary<string, string> Changes { get; set; } = new();
 }
 
 /// <summary>A condition a campaign wrote itself (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.2): what a campaign's homebrew condition is besides its

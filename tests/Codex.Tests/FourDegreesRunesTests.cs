@@ -55,7 +55,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
         return sheet;
     }
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon);
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Way == null);
 
     private static List<string> Problems(SheetEvaluation evaluation) =>
         evaluation.Violations.Select(v => $"violation {v.Key}: {v.Message}").Concat(evaluation.Warnings.Select(v => $"warning {v.Key}: {v.Message}")).ToList();
@@ -105,7 +105,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
         Assert.Equal(8, strike.AttackBonus); // 7 plus the +1 item bonus
         Assert.Equal("2d10+2", strike.Damage); // one extra copy of the weapon's dice, and the Strength modifier
         var damage = engine.Bonuses(sheet, engine.DamageSite(strike));
-        Assert.Equal(new RollDice("Flaming", "+1d4"), Assert.Single(damage.Dice));
+        Assert.Equal(new RollDice("Flaming", "+1d4[fire]"), Assert.Single(damage.Dice));
         Assert.Equal(new[] { "Honed edge I" }, engine.Bonuses(sheet, engine.AttackSite(strike)).Bonuses.Select(b => b.Source).ToArray());
     }
 
@@ -234,7 +234,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
 
         // A property rune past the room, and a second rune of one group: reported, and only the first counts.
         var sheet = Warden("ledge-axe|equipped:1,rune.honed-edge-1:1,rune.flaming:1,rune.icy:1");
-        Assert.Equal(new RollDice("Flaming", "+1d4"), Assert.Single(engine.Bonuses(sheet, engine.DamageSite(Strike(engine.Recompute(sheet), "ledge-axe"))).Dice));
+        Assert.Equal(new RollDice("Flaming", "+1d4[fire]"), Assert.Single(engine.Bonuses(sheet, engine.DamageSite(Strike(engine.Recompute(sheet), "ledge-axe"))).Dice));
         var twice = engine.Recompute(Warden("ledge-axe|equipped:1,rune.honed-edge-1:1,rune.honed-edge-3:1"));
         Assert.Equal("Actor.Rule.RuneGroup", Assert.Single(twice.Violations).Key);
         Assert.Equal(8, Strike(twice, "ledge-axe").AttackBonus);
@@ -249,7 +249,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
         var dice = engine.Bonuses(sheet, engine.DamageSite(Strike(engine.Recompute(sheet), "ledge-axe"))).Dice.Select(d => d.Source + d.Dice).ToList();
 
         // Dice are listed, never stacked by type: both rolls are added.
-        Assert.Equal(new[] { "Flaming+1d4", "Icy+1d4" }, dice.OrderBy(d => d).ToArray());
+        Assert.Equal(new[] { "Flaming+1d4[fire]", "Icy+1d4[cold]" }, dice.OrderBy(d => d).ToArray());
     }
 
     [Fact]

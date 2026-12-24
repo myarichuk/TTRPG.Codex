@@ -68,6 +68,11 @@ condition modifiers. Nothing here changes a system that does not name the new ke
    says what each outcome does, so nothing is guessed. `SaveDamage` is the only reader, for hazards and for "Deal this damage" on a damage roll
    in the dice log (`DealDamage.razor`): the GM picks targets, rolls their saves, may change each one's part, and every target gets an
    `ApplyDamageCommand` of its own, with its own undo. A hazard's critical hit and a critically failed save do not double twice.
+8. **Damage that stays.** `use.lasting: { damage: 1d6, type: acid, perSlot: 1d6, slotStep: 2, on: { criticalFailure: 1 } }` is the persistent damage an
+   entry leaves on its target. It is never in the roll: "Deal this damage" puts the system's damaging condition (the one with
+   `conditionEffects.<name>.damage`) on each target with it. By itself a passed save takes none, a failed one takes it, and an outcome `saveDamage` doubles takes
+   twice the dice; a hit takes it and a critical hit takes `criticalDamage` times it. `on` names the part of an outcome (or of `hit` and `criticalHit`) that differs.
+   The GM may change it for each target. A stat block's Strike reads it from its line ("plus 1d4 persistent fire"). `LastingDamage` is the only reader.
 
 ## Not built
 

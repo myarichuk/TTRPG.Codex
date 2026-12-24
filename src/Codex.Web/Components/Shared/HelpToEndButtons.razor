@@ -1,0 +1,20 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+
+@* On a condition that deals damage each turn: help with it, one more flat check at once, plain or with help that fits well (assisted recovery). *@
+@if (Effect.Checks is { } checks)
+{
+    foreach (var (fitting, dc) in new[] { (false, checks.Plain), (true, checks.Helped) })
+    {
+        <CodexButton Small="true" Class="cond-free" data-testid="@(fitting ? "help-to-end-well" : "help-to-end")" OnClick="() => OnPress.InvokeAsync(fitting)">@L[fitting ? "Combat.Ongoing.FittingHelp" : "Combat.Ongoing.Help", dc]<span class="visually-hidden"> (@Creature, @(Definition?.DisplayCondition(Effect.EffectId) ?? Effect.EffectId) @ConditionWords.DamageOf(L, Definition, Effect.Damage))</span></CodexButton>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public EffectSnapshot Effect { get; set; } = null!;
+    [Parameter, EditorRequired] public string Creature { get; set; } = string.Empty;
+    [Parameter] public SystemDefinition? Definition { get; set; }
+
+    /// <summary>True: the help fits well.</summary>
+    [Parameter] public EventCallback<bool> OnPress { get; set; }
+}

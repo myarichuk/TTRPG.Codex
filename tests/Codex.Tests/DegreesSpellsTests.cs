@@ -326,10 +326,27 @@ public class DegreesSpellsTests
     [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The damage increases by 1d6.", "{ damage: 3d6, damageType: fire, onSave: half, perSlot: 1d6 }")]
     [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+2).** The damage increases by 2d6.", "{ damage: 3d6, damageType: fire, onSave: half, perSlot: 2d6, slotStep: 2 }")]
     [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The area increases by 5 feet.", "{ damage: 3d6, damageType: fire, onSave: half }")]
-    [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold, onSave: half }")]
+    [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold, onSave: half, lasting: { damage: 1d4, type: cold, perSlot: 1d4 } }")]
     [InlineData("It deals your choice of 2d6 cold damage or 2d6 fire damage.", "{ damage: 2d6, onSave: half }")]
     [InlineData("The target regains 2d8 Hit Points.\n\n**Heightened (+1).** The healing increases by 2d8.", "{ damage: 2d8, heals: true, perSlot: 2d8 }")]
+    [InlineData("It cracks, dealing 1d12 electricity damage and 1d4 sonic damage to the target.\n\n**Heightened (+1).** The damage increases by 1d12 electricity and 1d4 sonic.",
+        "{ damage: \"1d12[electricity]+1d4[sonic]\", onSave: half, perSlot: \"1d12[electricity]+1d4[sonic]\" }")]
+    [InlineData("The ray deals 5d6 fire damage. If the target has the unholy trait, you deal an extra 5d6 spirit damage.\n\n**Heightened (+1).** The fire damage increases by 2d6, and the spirit damage against unholy creatures increases by 2d6.",
+        "{ damage: 5d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { Unholy target: \"5d6[fire]+5d6[spirit]\" }, alternativesPerSlot: { Unholy target: \"2d6[fire]+2d6[spirit]\" } }")]
     public void ASpellsDice_AreReadFromTheSentencesThatFit(string text, string use) => Assert.Equal((use, null), (Roll(text).Use, Roll(text).LeftOut));
+
+    [Theory]
+    [InlineData("It deals 2d4 acid damage; on a critical failure, it also deals 1 persistent acid damage.\n\n**Heightened (+2).** The damage increases by 1d4, and the persistent damage on a critical failure increases by 1.", "basic Reflex",
+        "{ damage: 1, type: acid, perSlot: 1, slotStep: 2, on: { failure: 0, criticalFailure: 1 } }")]
+    [InlineData("It deals 2d4 fire damage on a hit.\n**Critical Success.** Double damage and 1d4 persistent fire damage.", "AC", "{ damage: 1d4, type: fire, on: { hit: 0, criticalHit: 1 } }")]
+    [InlineData("It deals 2d4 fire damage and 2 persistent bleed damage.\n**Critical Failure.** As failure, but the target is sickened 2.", "Will", "{ damage: 2, type: bleed, on: { criticalFailure: 1 } }")]
+    [InlineData("It deals 2d4 fire damage and 1d6 persistent fire damage.\n\n**Heightened (+1).** The damage increases by 1d6, and the persistent damage lasts longer.", "basic Reflex", null)]   // heightened in other words
+    [InlineData("It deals 2d4 fire damage, 1d6 persistent fire damage and 1 persistent bleed damage.", "basic Reflex", null)]                                 // two of them
+    public void PersistentDamage_IsWrittenBesideTheRoll_WithTheOutcomesThatDiffer(string text, string defense, string? lasting)
+    {
+        var use = Roll(text, defense).Use!;
+        Assert.Equal(lasting, use.Contains("lasting: ", StringComparison.Ordinal) ? use[(use.IndexOf("lasting: ", StringComparison.Ordinal) + 9)..^2] : null);
+    }
 
     [Theory]
     [InlineData("It deals 2d6 fire damage and 2d8 cold damage.", "basic Reflex")]                                                                  // two amounts

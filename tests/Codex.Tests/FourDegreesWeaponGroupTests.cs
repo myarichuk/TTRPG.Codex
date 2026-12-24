@@ -69,7 +69,7 @@ public class FourDegreesWeaponGroupTests : IAsyncLifetime
     private const string MasteryKey = "choice__fighter-class__weapon-mastery-group";
     private const string LegendKey = "choice__fighter-class__weapon-legend-group";
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike" && a.Way == null);
 
     // ---- Fighter Weapon Mastery (5th level) ----
 

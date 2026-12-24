@@ -351,6 +351,12 @@ values:
   occult: оккультная
   innate tradition: традиция врождённой магии
   two-handed: двумя руками
+  thrown: бросок
+  Living target: Живая цель
+  Undead target: Цель-нежить
+  Holy target: Святая цель
+  Unholy target: Нечестивая цель
+  Divine spellcaster: Заклинатель сакральной традиции
   2 actions: 2 действия
   3 actions: 3 действия
   bludgeoning: дробящий
@@ -527,6 +533,8 @@ sheetRules:
     familiarAbilities: Дополнительные способности фамильяра
     languagesToChoose: Языков на выбор
     initiativeExtra: Бонус инициативы
+    endBleed: Чистая проверка против кровотечения
+    endFire: Чистая проверка против урона огнём
   derivedDescriptions:
     languagesToChoose: "Сколько языков можно выбрать сверх тех, что даёт происхождение."
   lists:
