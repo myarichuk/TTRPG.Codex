@@ -44,7 +44,7 @@ public class SrdGrantCoverageTests : IAsyncLifetime
     /// <summary>Row counts by status, per group: grant, covered, already, text. Change them with the file, and say why in
     /// docs/SRD_GRANTS_IMPORT_DESIGN.md (section 7).</summary>
     [Theory]
-    [InlineData("classes", 61, 3, 129, 65)]
+    [InlineData("classes", 62, 3, 129, 64)]
     [InlineData("invocations", 14, 0, 0, 14)]
     [InlineData("subclasses", 26, 1, 1, 30)]
     [InlineData("traits", 10, 0, 8, 12)]

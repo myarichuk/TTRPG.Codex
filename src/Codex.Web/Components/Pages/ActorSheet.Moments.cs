@@ -54,24 +54,28 @@ public partial class ActorSheet
         // The slot pools that recover at this moment fill up, as the table's moment command does.
         SystemMoments.RefillSlots(system, editSheet, moment);
 
-        if (resolver != null && SheetEvents.Handles(system, moment) && SystemMoments.RunsHandler(system, editSheet))
-        {
-            try
-            {
-                var raised = SheetEvents.Raise(system, resolver, editSheet, new SheetEvent(moment, new Dictionary<string, object?>(StringComparer.Ordinal)), actor.Id, linked: linkedSheets);
-                await SayLeft(raised.Applied.Left);
-            }
-            catch (SheetEventException ex)
-            {
-                flash = Flash.Error(L["Actor.Sheet.RollFailed", ex.Message]);
-            }
-        }
+        await RaiseOnSheetAsync(moment, new Dictionary<string, object?>(StringComparer.Ordinal));
 
         // Off the table the sheet page lowers the conditions that fall at this moment itself, as the table does after the event (frightened 2 -> 1).
         if (flash == null && SheetConditions.IsDropMoment(system, moment)) SheetConditions.Drop(system, editSheet, moment);
         OfferChoicesAfter(moment);
         if (flash == null) SayMoment(moment, before);
         Reevaluate();
+    }
+
+    /// <summary>The system's own handler for a moment or a rest, run on the sheet being edited; what goes wrong is said in the status message.</summary>
+    private async Task RaiseOnSheetAsync(string name, Dictionary<string, object?> fields)
+    {
+        if (system == null || actor == null || resolver == null || !SheetEvents.Handles(system, name) || !SystemMoments.RunsHandler(system, editSheet)) return;
+        try
+        {
+            var raised = SheetEvents.Raise(system, resolver, editSheet, new SheetEvent(name, fields), actor.Id, linked: linkedSheets);
+            await SayLeft(raised.Applied.Left);
+        }
+        catch (SheetEventException ex)
+        {
+            flash = Flash.Error(L["Actor.Sheet.RollFailed", ex.Message]);
+        }
     }
 
     private async Task RunAtTableAsync(CampaignRuntime live, IRuntimeCommand command, string moment)
@@ -292,19 +296,18 @@ public partial class ActorSheet
         // At the live table the rest is the table's command (it refills, logs and can be undone); the sheet then takes the table's numbers.
         if (actor != null && TableOfActor() is { } live)
         {
-            await RunAtTableAsync(live, new RestCommand(actor.Id, rest.Name, rest.Keys, PoolsOnly: true), rest.Name);
+            await RunAtTableAsync(live, new RestCommand(actor.Id, rest.Name, rest.Keys), rest.Name);
             return;
         }
 
-        foreach (var key in rest.Keys)
-        {
-            if (YamlValues.GetInt(editSheet, SystemDefinition.PoolMaxKey(system, key)) is { } max) editSheet[key] = (long)max;
-        }
-
+        if (system == null || resolver == null) return;
+        flash = null;
+        SheetRest.Take(system, resolver, editSheet, rest.Name, rest.Keys, actor?.Kind == ActorKind.PlayerCharacter, linkedSheets);
         RefillFeatureCounters(rest.Name);
+        await RaiseOnSheetAsync("rest", new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = rest.Name });
         OfferChoicesAfter(rest.Name);
-
-        flash = Flash.Info(L["Actor.Sheet.SlotsRefilled", SlotTracker.RestName(system, rest.Name)]);
+        Reevaluate();
+        flash ??= Flash.Info(L["Actor.Sheet.SlotsRefilled", SlotTracker.RestName(system, rest.Name)]);
     }
 
     /// <summary>Refills the feature counters whose refill rules name <paramref name="moment"/> by those rules: all, a part, or

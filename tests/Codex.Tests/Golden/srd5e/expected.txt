@@ -22,6 +22,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={}
@@ -105,6 +106,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={str: 4}
@@ -209,6 +211,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={con: 5, str: 5}
@@ -317,6 +320,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={str: 2}
@@ -410,6 +414,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={}
@@ -503,6 +508,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 4}
@@ -619,6 +625,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 8
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 5, con: 4, dex: 1}
@@ -733,6 +740,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 2}
@@ -821,6 +829,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={}
@@ -898,6 +907,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=point-buy spent=0 budget=27 eligible=[]
 attributes bonuses={} increases={}
@@ -963,6 +973,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 1, wis: 2} increases={}
@@ -1064,6 +1075,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 1, wis: 2} increases={con: 1, wis: 3}
@@ -1186,6 +1198,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 1, wis: 2} increases={con: 5, dex: 2, wis: 3}
@@ -1304,6 +1317,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 1, wis: 2} increases={wis: 2}
@@ -1378,6 +1392,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1430,6 +1445,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 0
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1481,6 +1497,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1533,6 +1550,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1585,6 +1603,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1637,6 +1656,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1689,6 +1709,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1741,6 +1762,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1793,6 +1815,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -5
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1844,6 +1867,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=printed spent=0 budget=null eligible=[]
 attributes bonuses={} increases={}
@@ -1912,6 +1936,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 4
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={}
@@ -2015,6 +2040,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 4
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={wis: 4}
@@ -2137,6 +2163,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 4
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={con: 4, dex: 1, wis: 5}
@@ -2255,6 +2282,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 4
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={wis: 2}
@@ -2339,6 +2367,7 @@ derived attacks = 1
 derived carryMultiplier = 2
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={}
@@ -2428,6 +2457,7 @@ derived attacks = 3
 derived carryMultiplier = 2
 derived critFrom = 19
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={dex: 1, str: 5}
@@ -2531,6 +2561,7 @@ derived attacks = 4
 derived carryMultiplier = 2
 derived critFrom = 18
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={con: 3, dex: 6, str: 5}
@@ -2643,6 +2674,7 @@ derived attacks = 2
 derived carryMultiplier = 2
 derived critFrom = 19
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={str: 2}
@@ -2726,6 +2758,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 19
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={dex: 1, str: 2} increases={str: 2}
@@ -2802,6 +2835,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
+derived languagesKnown = 5
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={dex: 2}
@@ -2885,6 +2919,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=manual spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 1, int: 2} increases={}
@@ -2960,6 +2995,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={}
@@ -3038,6 +3074,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 9
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={dex: 3, wis: 1}
@@ -3128,6 +3165,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 11
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={con: 1, dex: 3, wis: 6}
@@ -3226,6 +3264,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 7
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={dex: 2}
@@ -3325,6 +3364,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 0
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=manual spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={}
@@ -3444,6 +3484,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=manual spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 1, str: 2} increases={str: 2}
@@ -3542,6 +3583,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 11
+derived languagesKnown = 7
 derived proficiencyBonus = 6
 attributes method=manual spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 1, dex: 2} increases={con: 6, dex: 3, wis: 1}
@@ -3664,6 +3706,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=manual spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={cha: 2}
@@ -3760,6 +3803,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={}
@@ -3859,6 +3903,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={str: 4}
@@ -3980,6 +4025,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 7
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={cha: 5, str: 5}
@@ -4103,6 +4149,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={str: 2}
@@ -4201,6 +4248,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 1, dex: 2} increases={}
@@ -4299,6 +4347,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 5
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 1, dex: 2} increases={dex: 3, wis: 1}
@@ -4419,6 +4468,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 5
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 1, dex: 2} increases={con: 1, dex: 3, wis: 6}
@@ -4537,6 +4587,7 @@ derived attacks = 2
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
+derived languagesKnown = 5
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 1, dex: 2} increases={dex: 2}
@@ -4619,6 +4670,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 5
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={}
@@ -4694,6 +4746,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 5
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={con: 1, dex: 5}
@@ -4787,6 +4840,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 5
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={con: 6, dex: 5, wis: 1}
@@ -4888,6 +4942,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
+derived languagesKnown = 5
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[int, wis, cha]
 attributes bonuses={cha: 1, wis: 2} increases={dex: 2}
@@ -4972,6 +5027,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={}
@@ -5072,6 +5128,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 4}
@@ -5202,6 +5259,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 8
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 5, con: 4, dex: 1}
@@ -5324,6 +5382,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[dex, con, int]
 attributes bonuses={con: 2, dex: 1} increases={cha: 2}
@@ -5409,6 +5468,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={}
@@ -5507,6 +5567,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={cha: 4}
@@ -5624,6 +5685,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={cha: 5, con: 4, dex: 1}
@@ -5742,6 +5804,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[con, int, wis]
 attributes bonuses={con: 2, wis: 1} increases={cha: 2}
@@ -5827,6 +5890,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 2
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={}
@@ -5914,6 +5978,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 4
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={int: 4}
@@ -6020,6 +6085,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 6
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={con: 4, dex: 1, int: 5}
@@ -6129,6 +6195,7 @@ derived attacks = 1
 derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
+derived languagesKnown = 3
 derived proficiencyBonus = 3
 attributes method=standard-array spent=0 budget=null eligible=[str, dex, con]
 attributes bonuses={con: 2, dex: 1} increases={int: 2}

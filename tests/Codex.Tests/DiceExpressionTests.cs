@@ -27,6 +27,17 @@ public class DiceExpressionTests
     }
 
     [Fact]
+    public void ADieMayCountForNoLessThanANumber()
+    {
+        var plain = new StandardDiceRoller(new Random(3)).Roll("40d6+2");
+        var least = new StandardDiceRoller(new Random(3)).Roll("40d6min3+2");
+        Assert.Contains(plain.Kept, d => d < 3);
+        Assert.Equal(plain.Kept.Select(d => Math.Max(d, 3)), least.Kept);
+        Assert.Equal(least.Kept.Sum() + 2, least.Total);
+        Assert.Throws<FormatException>(() => DiceExpressionParser.Parse("1d6min7"));
+    }
+
+    [Fact]
     public void ATermMayNameItsKind_AndTheRollSaysHowMuchIsOfEach()
     {
         var rolled = new StandardDiceRoller(new Random(3)).Roll("2*(1d12[electricity]+1d4[sonic]+3)+2[sonic]");

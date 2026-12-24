@@ -50,6 +50,12 @@ public sealed class StandardDiceRoller : IDiceRoller
                 }
             }
 
+            // A die that may not count for less is recorded as what it counts for, so the dice still add up to the total.
+            if (term.Least is { } least)
+            {
+                for (var i = 0; i < rolls.Count; i++) rolls[i] = Math.Max(rolls[i], least);
+            }
+
             if (ReferenceEquals(term, checkDie))
             {
                 checkIndex = kept.Count;

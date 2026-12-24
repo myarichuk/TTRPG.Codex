@@ -347,7 +347,8 @@ Damage types and the sheet lists that halve, cancel or double them.
 | `resistancesField` | text (a number is text too) | The sheet field listing the types the creature resists: that damage is halved, rounded down. Default `resistances`. |
 | `immunitiesField` | text (a number is text too) | The sheet field listing the types the creature is immune to: that damage does nothing. Default `immunities`. |
 | `vulnerabilitiesField` | text (a number is text too) | The sheet field listing the types the creature is vulnerable to: that damage is doubled. Default `vulnerabilities`. |
-| `flat` | true or false | The three fields hold rows of `type`, `value` and `exception`: a vulnerability adds its value to the damage and a resistance takes its value off (never below 0), the highest of each when several rows name the type. A row with an exception is left to the GM, since the table cannot tell whether it applies. Default false: lists of types, that halve and double. |
+| `flat` | true or false | The three fields hold rows of `type`, `value` and `exception`: a vulnerability adds its value to the damage and a resistance takes its value off (never below 0), the highest of each when several rows name the type. A row with an exception, or one that names no type of damage (a material), is the GM's: the table offers it as a tick where damage is dealt, and leaves it out of damage it deals by itself. Default false: lists of types, that halve and double. |
+| `groups` | map of list of text (a number is text too) | With Flat: words a row may use for several types at once, each with its types (`physical: [bludgeoning, piercing, slashing]`). |
 
 ## ExhaustionRules
 
@@ -1270,6 +1271,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `diceCount` | text (a number is text too) | A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (`1d8` is `2d8` for 2), the rest of the dice kept. A plain number is left alone. Null: the entry's own count. |
 | `rows` | [ActionRows](#actionrows) | Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See ActionRows. Null: the entry is the action. |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
+| `leastDice` | list of [LeastDiceRule](#leastdicerule) | What lets the entry's own damage dice count for no less than a number, while the sheet has the feature. The highest that fits counts; dice a feature adds to the roll are not the entry's. |
 | `damageDice` | list of [DamageDiceRule](#damagedicerule) | Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals. |
 | `criticalEffects` | [CriticalEffectRules](#criticaleffectrules) | An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given. |
 | `technique` | [EntryTechnique](#entrytechnique) | What the character may do with an entry they have learned to use fully (a mastered weapon's property), shown on its action. Null: nothing. |
@@ -1349,6 +1351,19 @@ A number added to the damage while the sheet has a feature of that name (Feature
 | `feature` | text (a number is text too) | Required: the name of a feature the sheet has now (a class feature at its level). |
 | `choice` | text (a number is text too) | The id of a choice of that feature over Library entries (`adds: [{ choice: cantrip, fromList: cantrips }]`): only the entry picked there gets the bonus. Empty: every entry of the action. |
 | `bonus` | text (a number is text too) | Required. |
+
+## LeastDiceRule
+
+A feature that lets the entry's own damage dice count for no less than a number: `{ feature: Great Weapon Fighting, least: 3, attack: melee, property: properties, has: Two-Handed }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of the feature the sheet must have. |
+| `least` | whole number | Required: a die that shows less counts as this. |
+| `attack` | text (a number is text too) | The kind of attack the entry's `use.attack` must be. Left out: any. |
+| `property` | text (a number is text too) | The entry property that lists traits, read with Has. |
+| `has` | text (a number is text too) | A trait the entry must list. Left out: no trait is needed. |
+| `alternative` | text (a number is text too) | The key of the entry's other dice this counts for (`two-handed`, a weapon held another way). Left out: the entry's own dice. |
 
 ## DamageDiceRule
 
@@ -1470,6 +1485,7 @@ The multiple attack penalty (`sheetRules.multipleAttack`): Penalties is what the
 |---|---|---|
 | `penalties` | list of whole number |  |
 | `variants` | list of [MultipleAttackVariant](#multipleattackvariant) |  |
+| `outOfTurn` | text (a number is text too) | The name of an attack made outside the creature's own turn (a reaction), which takes no penalty and does not count as one of the turn's attacks: the choice of the attack number offers it last. Left out: not offered. |
 
 ## MultipleAttackVariant
 

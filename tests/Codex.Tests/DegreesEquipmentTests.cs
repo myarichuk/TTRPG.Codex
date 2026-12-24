@@ -193,13 +193,13 @@ public class DegreesEquipmentTests
         Assert.Equal(new[] { "agile", "finesse", "thrown" }, dirk.Traits);
         Assert.Equal("A short blade for close work.\n**Traits.** agile, finesse, thrown 10 ft.", dirk.Description);
         Assert.Equal(new[] { "weaponCategory", "damage", "damageType", "hands", "bulk", "group", "price", "use" }, dirk.Raw.Select(r => r.Label));
-        Assert.Equal("{ attack: melee, abilities: [str, dex], damage: 1d4 }", dirk.Raw.Single(r => r.Label == "use").Text);
+        Assert.Equal("{ attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }", dirk.Raw.Single(r => r.Label == "use").Text);
         Assert.Equal("\"simple\"", dirk.Raw.Single(r => r.Label == "weaponCategory").Text);
         // A row under a rarity heading carries the rarity as a trait, a name with an item level has the level, and a trait's parameter stays in the printed line.
         var pike = result.Final.Single(e => e.Id == "pike");
         Assert.Equal(1, pike.Level);
         Assert.Equal(new[] { "deadly", "versatile", "uncommon" }, pike.Traits);
-        Assert.Equal("{ attack: melee, abilities: [str], damage: 1d10 }", pike.Raw.Single(r => r.Label == "use").Text);
+        Assert.Equal("{ attack: melee, abilities: [str], damage: 1d10, damageType: slashing }", pike.Raw.Single(r => r.Label == "use").Text);
         Assert.Contains("**Traits.** deadly d12, versatile piercing", pike.Description, StringComparison.Ordinal);
         // The row with no paragraph is an entry of its row alone; a hat is no weapon (excluded); and the pebble's paragraph is a rule, since it has no row.
         Assert.Equal("**Traits.** agile", result.Final.Single(e => e.Id == "fist").Description);

@@ -356,6 +356,38 @@ values:
   Undead target: Цель-нежить
   Holy target: Святая цель
   Unholy target: Нечестивая цель
+  As a reaction: "Реакцией"
+  physical: "физический"
+  all damage: "весь урон"
+  all: "весь урон"
+  cold iron: "холодное железо"
+  silver: "серебро"
+  holy: "святость"
+  unholy: "нечестивость"
+  area damage: "урон по области"
+  splash damage: "урон брызгами"
+  axes: "топоры"
+  water: "вода"
+  earth: "земля"
+  precision: "точность"
+  alchemical: "алхимия"
+  see blood contract: "см. кровавый договор"
+  see alchemical weakness: "см. алхимическую слабость"
+  except adamantine: "кроме адамантина"
+  except silver: "кроме серебра"
+  except cold iron: "кроме холодного железа"
+  except magical silver: "кроме магического серебра"
+  except adamantine or bludgeoning: "кроме адамантина и дробящего"
+  except slashing: "кроме рубящего"
+  except bludgeoning: "кроме дробящего"
+  except magical bludgeoning: "кроме магического дробящего"
+  "except cold, earth, or water": "кроме холода, земли и воды"
+  except fire: "кроме огня"
+  except sonic: "кроме звука"
+  except acid and spells that cause rust: "кроме кислоты и заклинаний, вызывающих ржавчину"
+  "except force, ghost touch, or spirit; double resistance vs. non-magical": "кроме силы, призрачного касания и духа; от немагического вдвое больше"
+  "except force, ghost touch, spirit, or vitality; double resistance vs. non-magical": "кроме силы, призрачного касания, духа и жизни; от немагического вдвое больше"
+  "except force, ghost touch, spirit, or vitality; double resistance against non-magical": "кроме силы, призрачного касания, духа и жизни; от немагического вдвое больше"
   Divine spellcaster: Заклинатель сакральной традиции
   2 actions: 2 действия
   3 actions: 3 действия

@@ -11,6 +11,9 @@ public sealed record DiceTerm(int Sign, int Count, int Sides, char? KeepMode, in
     public bool Explodes { get; init; }
     public int? SuccessAt { get; init; }
 
+    /// <summary>The least each die counts for (<c>2d6min3</c>: a 1 or a 2 is a 3); null when a die counts what it shows.</summary>
+    public int? Least { get; init; }
+
     /// <summary>How many times the term counts: more than once inside a group a number multiplies (<c>2*(1d8+4)</c>). The dice are rolled once.</summary>
     public int Times { get; init; } = 1;
 
@@ -52,12 +55,12 @@ public sealed record ParsedDiceExpression(IReadOnlyList<DiceTerm> Dice, int Modi
 /// count successes (<c>5d10&gt;=8</c>: the term is the number of dice at 8 or over). A roll that counts successes counts
 /// them in every dice term; mixing counted and added dice says nothing a player can read. A group in brackets may be multiplied by a whole
 /// number (<c>2*(1d8+4)+1d10</c>, a critical hit that doubles the damage and adds a die): its dice are rolled once and count that many times.
-/// A term may say what kind of damage it is, in square brackets (<c>1d12[electricity]+1d4[sonic]</c>); the total is the same, and the roll says how much of it is of each kind.
+/// A die may count for no less than a number (<c>2d6min3</c>). A term may say what kind of damage it is, in square brackets (<c>1d12[electricity]+1d4[sonic]</c>); the total is the same, and the roll says how much of it is of each kind.
 /// </summary>
 public static class DiceExpressionParser
 {
     private static readonly Regex Term = new(
-        @"\G\s*(?<sign>[+-])?\s*(?:(?<prefix>adv|dis)(?![a-z0-9])|(?<count>\d+)?d(?<sides>\d+)(?<explode>!)?(?:k(?<keepMode>h|l)(?<keepCount>\d+))?(?:\s*>=\s*(?<success>\d+))?|(?<number>\d+)(?![d\d]))(?:\s*\[(?<label>[^\[\]()]+)\])?",
+        @"\G\s*(?<sign>[+-])?\s*(?:(?<prefix>adv|dis)(?![a-z0-9])|(?<count>\d+)?d(?<sides>\d+)(?<explode>!)?(?:k(?<keepMode>h|l)(?<keepCount>\d+))?(?:min(?<least>\d+))?(?:\s*>=\s*(?<success>\d+))?|(?<number>\d+)(?![d\d]))(?:\s*\[(?<label>[^\[\]()]+)\])?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex Group = new(@"\G\s*(?<sign>[+-])?\s*(?<times>\d+)\s*\*\s*\((?<inner>[^()]*)\)", RegexOptions.Compiled);
@@ -191,6 +194,12 @@ public static class DiceExpressionParser
             throw new FormatException($"A success needs a face the die has in '{expression}'.");
         }
 
-        return new DiceTerm(sign, count, sides, keepMode, keepCount) { Explodes = match.Groups["explode"].Success, SuccessAt = successAt, Label = match.Groups["label"].Success ? match.Groups["label"].Value.Trim() : null };
+        int? least = match.Groups["least"].Success ? Number(match.Groups["least"].Value, expression) : null;
+        if (least is { } floor && (floor < 1 || floor > sides))
+        {
+            throw new FormatException($"The least a die counts for needs to be a face it has in '{expression}'.");
+        }
+
+        return new DiceTerm(sign, count, sides, keepMode, keepCount) { Least = least, Explodes = match.Groups["explode"].Success, SuccessAt = successAt, Label = match.Groups["label"].Success ? match.Groups["label"].Value.Trim() : null };
     }
 }

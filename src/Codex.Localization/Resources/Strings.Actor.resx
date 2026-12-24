@@ -770,6 +770,7 @@
   <data name="Actor.Actions.RollAttack" xml:space="preserve"><value>{0}: attack</value></data>
   <data name="Actor.Actions.RollAttackNth" xml:space="preserve"><value>{0}: attack {1}</value></data>
   <data name="Actor.Actions.RollAttackNthVia" xml:space="preserve"><value>{0}: attack {1} ({2})</value></data>
+  <data name="Actor.Actions.RollAttackVia" xml:space="preserve"><value>{0}: attack ({1})</value></data>
   <data name="Actor.Actions.AttackNumber" xml:space="preserve"><value>Attack this turn</value></data>
   <data name="Actor.Actions.AttackOption" xml:space="preserve"><value>Attack {0} ({1})</value></data>
   <data name="Actor.Actions.AttackOptionLater" xml:space="preserve"><value>Attack {0} or later ({1})</value></data>

@@ -528,10 +528,9 @@ public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
     }
 
     [Fact]
-    public async Task ARestFromTheSheet_RefillsItsSlotsAndCounters_ButHealsNothing_Async()
+    public async Task ARestFromTheSheet_IsTheTablesRest_Async()
     {
-        // The sheet's own rest button, pressed while the table runs: what it does off the table (slots and feature uses), through the
-        // table, and nothing of a full rest (hit points stay as they are).
+        // The sheet's own rest button, pressed while the table runs: slots, feature uses and hit points, through the table.
         var campaignId = Guid.NewGuid().ToString();
         var hero = await SeedAsync(campaignId, "Aria", 12, ActorKind.PlayerCharacter, s =>
         {
@@ -547,9 +546,9 @@ public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
         runtime.Hydrate(new[] { hero });
         await runtime.EnqueueAsync(new ApplyDamageCommand(hero.Id, "HP", 5, "ogre"));
 
-        await runtime.EnqueueAsync(new RestCommand(hero.Id, "Long Rest", new[] { "slots_1" }, PoolsOnly: true));
+        await runtime.EnqueueAsync(new RestCommand(hero.Id, "Long Rest", new[] { "slots_1" }));
 
-        Assert.Equal(7, Hp(runtime, hero.Id));
+        Assert.Equal(12, Hp(runtime, hero.Id));
         Assert.Equal(2, runtime.Snapshot.Actor(hero.Id)!.Pool("uses_wild"));
         Assert.Equal(3, runtime.Snapshot.Actor(hero.Id)!.Pool("slots_1"));
     }

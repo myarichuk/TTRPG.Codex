@@ -528,10 +528,12 @@ vitals:
   nonlethal:
     trait: nonlethal
   # Damage types and what a creature's immunities, weaknesses and resistances do (rules immunity, weakness, resistance): a weakness adds its value and a resistance takes its
-  # value off, the highest of each. A row with an exception ("except silver") stays the GM's, and so does one that names no damage type (area damage, a material).
+  # value off, the highest of each. A row with an exception ("except silver"), or one that names no damage type (area damage, a material), is a tick for the GM where the
+  # damage is dealt. Physical damage is bludgeoning, piercing, slashing and bleed (rules `damage-types`); resistance to all damage applies to each type separately (rules resistance).
   damage:
-    types: [acid, bleed, bludgeoning, cold, electricity, fire, force, mental, piercing, poison, slashing, sonic, spirit, vitality, void]
+    types: &damage-types [acid, bleed, bludgeoning, cold, electricity, fire, force, mental, piercing, poison, slashing, sonic, spirit, vitality, void]
     flat: true
+    groups: { physical: [bludgeoning, piercing, slashing, bleed], all damage: *damage-types, all: *damage-types }
     vulnerabilitiesField: weaknesses
 
 # Events the table raises. The recovery check at the start of a turn of a dying creature is a script (dying-rule): it rolls a flat check,
@@ -1215,6 +1217,8 @@ sheetRules:
   # The multiple attack penalty: what the 1st, 2nd and 3rd or later attack of a turn adds. A weapon with the agile trait lowers it.
   multipleAttack:
     penalties: [0, -5, -10]
+    # "The multiple attack penalty doesn't apply to attacks you make when it isn't your turn (such as attacks made as part of a reaction, like Reactive Strike)" (rules `multiple-attack-penalty`).
+    outOfTurn: As a reaction
     variants:
       - { property: traits, has: agile, penalties: [0, -4, -8] }
       # The ranger's Flurry hunter's edge (class row "Hunter's Edge", level 1): "Your multiple attack penalty for attacks against your hunted prey is -3 (-2 with an agile attack) on your second attack of the turn

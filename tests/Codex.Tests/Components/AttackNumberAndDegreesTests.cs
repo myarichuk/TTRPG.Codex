@@ -294,6 +294,26 @@ public class ActionsPanelAttackNumberTests : ComponentTestBase
     }
 
     [Fact]
+    public void AnAttackOutsideTheTurn_TakesNoPenalty_AndSaysWhatItIs()
+    {
+        var rolled = new List<ActionRoll>();
+        var rules = content.System.SheetRules!.MultipleAttack!;
+        rules.OutOfTurn = "As a reaction";
+        try
+        {
+            var cut = Draw("en", rolled);
+            Assert.Equal("As a reaction (no penalty)", cut.Find(Id("attack-number")).QuerySelectorAll("option").Last().TextContent);
+            cut.Find(Id("attack-number")).Change("0");
+            cut.Find(Id("action-use-weapon-oak-staff")).Click();
+            Assert.Equal((10, "Oak staff: attack (as a reaction)"), (rolled[0].CheckBonus, rolled[0].Label));
+        }
+        finally
+        {
+            rules.OutOfTurn = null;
+        }
+    }
+
+    [Fact]
     public void TheAttackNumberReachesTheRoll_AndAWeaponTraitLowersThePenalty()
     {
         var rolled = new List<ActionRoll>();

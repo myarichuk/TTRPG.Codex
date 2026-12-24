@@ -395,6 +395,15 @@ public static class SystemDefinitionLoader
             yield return concentrationError;
         }
 
+        if (definition.Vitals?.Damage is { Groups.Count: > 0 } damage)
+        {
+            if (!damage.Flat) yield return "vitals.damage.groups is only read with flat: true.";
+            foreach (var (group, type) in damage.Groups.SelectMany(g => g.Value.Where(t => !damage.Types.Contains(t, StringComparer.OrdinalIgnoreCase)).Select(t => (g.Key, t))))
+            {
+                yield return $"vitals.damage.groups.{group} '{type}' is not one of vitals.damage.types.";
+            }
+        }
+
         if (definition.Setting is { } setting)
         {
             foreach (var error in ValidateSetting(setting))

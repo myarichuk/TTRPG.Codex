@@ -78,7 +78,7 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Greater Divine Intervention, text: other }
   druid:
-    - { row: Druidic, spells: [speak-with-animals] }
+    - { row: Druidic, spells: [speak-with-animals], modifiers: [{ target: languagesKnown, amount: 1 }] }
     - row: Primal Order
       choose: { id: primal-order }
       options:
@@ -162,7 +162,7 @@ class:
     - { row: Favored Enemy, freeSpells: [hunters-mark], free: { max: { column: favored_enemies }, recoversOn: [Long Rest] } }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Weapon Mastery, already: the masteries list }
-    - { row: Deft Explorer, adds: [{ to: skills, choice: deft-explorer-2, choose: 1, minRank: proficient, rank: expert }] }
+    - { row: Deft Explorer, adds: [{ to: skills, choice: deft-explorer-2, choose: 1, minRank: proficient, rank: expert }], modifiers: [{ target: languagesKnown, amount: 2 }] }
     - { row: Fighting Style, already: the fightingStyles list }
     - { row: Ranger Subclass, already: the subclass field }
     - { row: Ability Score Improvement, already: feat slots }
@@ -181,7 +181,7 @@ class:
     - { row: Expertise, level: 1, adds: [{ to: skills, choice: expertise-1, choose: 2, minRank: proficient, rank: expert }] }
     - { row: Expertise, level: 6, adds: [{ to: skills, choice: expertise-6, choose: 2, minRank: proficient, rank: expert }] }
     - { row: Sneak Attack, text: die }
-    - { row: "Thieves' Cant", text: training }
+    - { row: "Thieves' Cant", modifiers: [{ target: languagesKnown, amount: 2 }] }
     - { row: Weapon Mastery, already: the masteries list }
     - { row: Cunning Action, text: per-use }
     - { row: Rogue Subclass, already: the subclass field }

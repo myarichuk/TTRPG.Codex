@@ -57,6 +57,25 @@ public class DealDamagePanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void WhatHangsOnTheWeapon_IsATick_ThatStartsAsItUsuallyIs()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        static object Row(string type, long value, string? except = null) => except == null ? new Dictionary<string, object> { ["type"] = type, ["value"] = value } : new Dictionary<string, object> { ["type"] = type, ["value"] = value, ["exception"] = except };
+        var devil = new ActorDocument { Id = "devil", Name = "Devil", Kind = ActorKind.Monster, Sheet = { ["weaknesses"] = new List<object> { Row("holy", 5), Row("cold", 5) }, ["resistances"] = new List<object> { Row("physical", 5, "except silver"), Row("fire", 10) } } };
+        var cut = Render<DealDamage>(p => p.Add(x => x.Entry, new RollLogEntry { Total = 21, Harm = new RollHarm { DamageType = "slashing" } }).Add(x => x.Definition, Degrees).Add(x => x.Targets, new[] { devil })
+            .Add(x => x.CurrentUserId, "gm").Add(x => x.Send, command => { _sent.Add(command); return Task.FromResult(true); }));
+        cut.Find(Id("deal-open")).Click();
+        cut.Find(Id("deal-target")).Click();
+        // Fire and cold are not dealt, so nobody asks about them.
+        var ticks = cut.FindAll(Id("damage-trait"));
+        Assert.Equal(new[] { false, true }, ticks.Select(t => t.HasAttribute("checked")));
+        Assert.Contains("except silver", ticks[1].ParentElement!.TextContent);
+        ticks[0].Change(true);
+        cut.Find(Id("deal-apply")).Click();
+        Assert.Equal(new[] { "Weakness:0", "Resistance:0" }, Assert.IsType<ApplyDamageCommand>(Assert.Single(_sent)).Counted);
+    }
+
+    [Fact]
     public void AHit_OffersNoSaves_AndSaysItWasCritical()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

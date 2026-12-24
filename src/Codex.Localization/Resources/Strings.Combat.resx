@@ -460,6 +460,9 @@
   <data name="Combat.Deal.LastingFor" xml:space="preserve"><value>{1} for {0}</value></data>
   <data name="Combat.Deal.Apply" xml:space="preserve"><value>Deal damage</value></data>
   <data name="Combat.Deal.Done" xml:space="preserve"><value>Dealt: {0}</value></data>
+  <data name="Combat.Trait.Immunity" xml:space="preserve"><value>Immunity: {0}</value></data>
+  <data name="Combat.Trait.Weakness" xml:space="preserve"><value>Weakness: {0} {1}</value></data>
+  <data name="Combat.Trait.Resistance" xml:space="preserve"><value>Resistance: {0} {1}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>Challenge</value></data>
   <data name="Combat.Challenge.Tip" xml:space="preserve"><value>Plan a move the rules don't cover: who rolls what, and what happens</value></data>
   <data name="Combat.Challenge.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. You choose what is rolled, and one undo takes it all back.</value></data>
