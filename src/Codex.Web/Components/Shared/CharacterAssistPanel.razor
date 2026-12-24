@@ -9,6 +9,7 @@
 @inject CharacterAssist Assist
 @inject AiFeatures Ai
 @inject AiProviderService Providers
+@inject IContentRegistry ContentRegistry
 @inject ILogger<CharacterAssistPanel> Logger
 
 @if (ready)
@@ -52,7 +53,7 @@
                         var change = shown.Changes[i];
                         <div class="mb-2" data-testid="assist-change">
                             <CodexCheck Id="@($"assist-change-{index}")" Class="align-items-start" Checked="@ticked.Contains(index)" OnChange="e => Tick(index, e.Value is true)">
-                                <strong>@change.Label:</strong> @What(change)
+                                <strong>@Named(change).Label:</strong> @What(change)
                                 <span class="d-block small-muted">@change.Reason</span>
                             </CodexCheck>
                         </div>
@@ -85,7 +86,7 @@
                         {
                             var target = highlight.Field;
                             <li class="mb-2" data-testid="assist-highlight-item">
-                                <strong>@highlight.Label@(highlight.Shown is { } what ? ": " + what : "")</strong>
+                                <strong>@Named(highlight.Field, highlight.Value, highlight.Shown).Label@(Named(highlight.Field, highlight.Value, highlight.Shown).Shown is { } what ? ": " + what : "")</strong>
                                 <span class="d-block small-muted">@highlight.Reason</span>
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => OnGoThere.InvokeAsync(target)">@L["Actor.Assist.GoThere"]</CodexButton>
                             </li>
@@ -157,7 +158,8 @@
             ticked.Clear();
             for (var i = 0; i < answer.Changes.Count; i++) ticked.Add(i);
             Recheck();
-            if (answer.Changes.Count == 0 && answer.Highlights.Count == 0) message = L["Actor.Assist.Nothing"];
+            // What the AI said instead is the better answer; without it, say that nothing came.
+            if (answer.Changes.Count == 0 && answer.Highlights.Count == 0 && answer.Note == null) message = L["Actor.Assist.Nothing"];
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -181,11 +183,16 @@
 
     private string What(SheetChange change) => change.Op switch
     {
-        SheetChangeOp.Set => L["Actor.Assist.Set", change.BeforeShown ?? L["Actor.Assist.Empty"], change.Shown],
+        SheetChangeOp.Set => L["Actor.Assist.Set", Named(change.Field, change.Before, change.BeforeShown).Shown ?? L["Actor.Assist.Empty"], Named(change).Shown!],
         SheetChangeOp.Append => L["Actor.Assist.Append", change.Shown],
-        SheetChangeOp.Add => change.Quantity > 1 ? L["Actor.Assist.AddMany", change.Shown, change.Quantity] : L["Actor.Assist.Add", change.Shown],
-        _ => L["Actor.Assist.Remove", change.Shown]
+        SheetChangeOp.Add => change.Quantity > 1 ? L["Actor.Assist.AddMany", Named(change).Shown!, change.Quantity] : L["Actor.Assist.Add", Named(change).Shown!],
+        _ => L["Actor.Assist.Remove", Named(change).Shown!]
     };
+
+    private (string Label, string? Shown) Named(SheetChange change) => Named(change.Field, change.Value, change.Shown);
+
+    private (string Label, string? Shown) Named(string field, string? value, string? shown) =>
+        CharacterAssist.ForReader(System, session!, field, value, shown, entry => ContentRegistry.Name(entry, L.Culture.Name), L["Actor.Skills.Expertise"]);
 
     private void Tick(int index, bool on)
     {
@@ -218,7 +225,7 @@
         await OnTake.InvokeAsync(sheet);
         message = skipped.Count == 0
             ? L["Actor.Assist.Taken", chosen.Count]
-            : L["Actor.Assist.TakenSome", chosen.Count - skipped.Count, string.Join(", ", skipped.Select(c => $"{c.Label} ({c.Shown})"))];
+            : L["Actor.Assist.TakenSome", chosen.Count - skipped.Count, string.Join(", ", skipped.Select(c => $"{Named(c).Label} ({Named(c).Shown})"))];
         failed = false;
         (result, session) = (null, null);
         ticked.Clear();

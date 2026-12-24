@@ -4,6 +4,17 @@ namespace Codex.Tests;
 
 public class AiPromptsTests
 {
+    [Theory]
+    [InlineData(AiAudience.Players)]
+    [InlineData(AiAudience.Dm)]
+    public void ARecapInAnotherLanguage_KeepsTheLogsNames_AsTheLastWord(AiAudience audience)
+    {
+        var none = Array.Empty<string>();
+        var (system, _) = AiPrompts.SessionSummary(new SessionSummaryRequest("Salt", "Test", "One", audience, none, none, none, Language: "ru"));
+        Assert.Contains("Write the entire reply in Russian", system);
+        Assert.EndsWith("never translated or respelled in another alphabet.", system);
+    }
+
     [Fact]
     public void WikiPage_AboutAPerson_AsksForTheirHistory_AgreesWithTheCast_AndKeepsSecretsInDmBlocks()
     {

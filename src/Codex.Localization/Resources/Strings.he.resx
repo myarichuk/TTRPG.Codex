@@ -30,7 +30,9 @@
   <data name="Common.Ai.Problem.NotFound" xml:space="preserve"><value>הספק לא מכיר את המודל או את הכתובת. בדקו אותם בהגדרות הבינה המלאכותית.</value></data>
   <data name="Common.Ai.Problem.RateLimit" xml:space="preserve"><value>הספק מדווח על יותר מדי בקשות, או שהאשראי בחשבון נגמר. חכו רגע ונסו שוב.</value></data>
   <data name="Common.Ai.Problem.Server" xml:space="preserve"><value>לספק יש בעיה כרגע. נסו שוב בעוד רגע.</value></data>
-  <data name="Common.Ai.Problem.Network" xml:space="preserve"><value>לא ניתן להגיע לספק. בדקו את הכתובת בהגדרות הבינה המלאכותית ואת החיבור שלכם.</value></data>
+  <data name="Common.Ai.Problem.Network" xml:space="preserve"><value>לא ניתן להגיע לספק, או שהחיבור נקטע באמצע. נסו שוב; אם זה חוזר, בדקו את החיבור ואת הכתובת בהגדרות הבינה המלאכותית.</value></data>
+  <data name="Common.Ai.Problem.Refused" xml:space="preserve"><value>הבינה המלאכותית סירבה לענות על הבקשה הזו. נסחו אותה אחרת, או בחרו מודל אחר בהגדרות הבינה המלאכותית.</value></data>
+  <data name="Common.Ai.Problem.Empty" xml:space="preserve"><value>הבינה המלאכותית לא החזירה תשובה. נסו שוב, או בחרו מודל אחר בהגדרות הבינה המלאכותית.</value></data>
   <data name="Common.Editor.Toolbar" xml:space="preserve"><value>עיצוב</value></data>
   <data name="Common.Editor.Bold" xml:space="preserve"><value>מודגש (Ctrl+B)</value></data>
   <data name="Common.Editor.Italic" xml:space="preserve"><value>נטוי (Ctrl+I)</value></data>

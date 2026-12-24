@@ -214,7 +214,7 @@ public sealed partial class WorldChat
             if (await builder.IssueSummaryAsync(campaign, access) is { } summary) history.Add(new AppNoteMessage(summary));
 
             // Each round of the tool loop sends the tools, the system prompt and the whole history again: worth a prompt cache.
-            var (reply, cutShort) = await RunTurnAsync(client, system,
+            var (reply, cutShort, unfinished) = await RunTurnAsync(client, system,
                 PromptCachingChatClient.WithPromptCaching(new ChatOptions { Tools = Tools(OnStep), Temperature = 0.8f, MaxOutputTokens = MaxReplyTokens }),
                 () => !ReferenceEquals(Proposal, heldProposal), OnDelta, usage, ct);
             var l = Localizer.For(Lang);
@@ -229,6 +229,8 @@ public sealed partial class WorldChat
             // Nothing even after the nudge: not an answer, so not a line in the log or a turn in the history. The message goes back
             // to the DM (the Undo below), instead of a placeholder the model would then read as its own last word.
             if (reply.Length == 0 && !cutShort) throw new LocalizedException("WorldChat.Error.Empty");
+            // The note is for the log only: the model reads its own words, not the app's.
+            if (unfinished && reply.Length > 0) reply += "\n\n" + l["WorldChat.Unfinished"];
             usage.DurationMs = watch.ElapsedMilliseconds;
             var thought = live.Reasoning.Trim();
             Document.Lines.Add(new WorldChatLine(WorldChatSpeaker.Model, reply.Length > 0 ? reply : l["WorldChat.TooManySteps"], trail.ToList())
@@ -348,7 +350,7 @@ public sealed partial class WorldChat
     /// guessing. So does one whose only words came before its last tool call (as likely a "let me look" as a summary): the
     /// nudge asks for the answer, and those words stand in only if it brings nothing. Returns an empty reply when there is
     /// nothing at all.</summary>
-    private async Task<(string Reply, bool CutShort)> RunTurnAsync(IChatClient client, ChatMessage system, ChatOptions options, Func<bool> proposed,
+    private async Task<(string Reply, bool CutShort, bool Unfinished)> RunTurnAsync(IChatClient client, ChatMessage system, ChatOptions options, Func<bool> proposed,
         Action<WorldChatDelta> stream, WorldChatUsage usage, CancellationToken ct)
     {
         var earlier = string.Empty;
@@ -371,13 +373,13 @@ public sealed partial class WorldChat
 
             var cutShort = KeepAnswered(response.Messages);
             var reply = FinalAnswer(response.Messages);
-            if (reply.Length > 0 || cutShort) return (reply, cutShort);
+            if (reply.Length > 0 || cutShort) return (reply, cutShort, response.FinishReason == ChatFinishReason.Length);
 
             // Not when the round limit cut it off: what it said along the way is only preamble then.
             var said = response.Messages.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text.Trim()).LastOrDefault(t => t.Length > 0) ?? string.Empty;
             if (said.Length > 0) earlier = said;
             // A proposal is an answer of a kind: nudging a model that just made one invites it to make another over the first.
-            if (attempt == 1 || proposed()) return (earlier, false);
+            if (attempt == 1 || proposed()) return (earlier, false, false);
             history.Add(new ChatMessage(ChatRole.User, response.FinishReason == ChatFinishReason.Length ? CutOffNudge
                 : said.Length > 0 ? PreambleNudge : EmptyNudge));
         }

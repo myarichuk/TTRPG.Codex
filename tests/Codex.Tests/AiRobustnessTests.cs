@@ -120,6 +120,48 @@ public class AiRobustnessTests
     public void AnOpenAiError_LeadsWithTheProvidersReason(string message, string expected) =>
         Assert.Equal(expected, AiFailure.From(new System.ClientModel.ClientResultException(message)).Detail);
 
+    [Theory]
+    [InlineData("Overloaded (path: /v1/messages, type: overloaded_error)", AiFailureKind.Server)]
+    [InlineData("Slow down (path: /v1/messages, type: rate_limit_error)", AiFailureKind.RateLimit)]
+    [InlineData("Bad input (path: /v1/messages, type: invalid_request_error)", AiFailureKind.Other)]
+    public void AnErrorInTheMiddleOfAStream_IsReadByItsType(string message, AiFailureKind kind) =>
+        Assert.Equal(kind, AiFailure.From(new InvalidOperationException(message)).Kind);
+
+    [Theory]
+    [InlineData("Your credit balance is too low to access the Anthropic API.", AiFailureKind.RateLimit)]
+    [InlineData("You have reached your specified API usage limits.", AiFailureKind.RateLimit)]
+    [InlineData("messages: at least one message is required", AiFailureKind.Other)]
+    public void ASpentBalance_IsOutOfCredit_ThoughItComesAsA400(string message, AiFailureKind kind) =>
+        Assert.Equal(kind, AiFailure.From(new HttpRequestException(message, null, System.Net.HttpStatusCode.BadRequest)).Kind);
+
+    [Fact]
+    public async Task ARefusal_IsAnErrorOfItsOwn_StreamedOrNot()
+    {
+        var messages = new[] { new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, "Hello") };
+        RefusalChatClient Refusing() => new(new WorldBuilderTests.ScriptedModel(_ => new(Microsoft.Extensions.AI.ChatRole.Assistant, "I ca")) { Finish = { [0] = Microsoft.Extensions.AI.ChatFinishReason.ContentFilter } });
+
+        var whole = await Assert.ThrowsAsync<AiReplyException>(() => Refusing().GetResponseAsync(messages));
+        var streamed = await Assert.ThrowsAsync<AiReplyException>(async () => { await foreach (var _ in Refusing().GetStreamingResponseAsync(messages)) { } });
+
+        Assert.All(new[] { whole, streamed }, ex => Assert.Equal(AiFailureKind.Refused, AiFailure.From(ex).Kind));
+    }
+
+    [Fact]
+    public async Task ADraftStoppedAtTheLengthLimit_EndsInDots_AndAnEmptyOneIsAnError()
+    {
+        var request = new TidyRequest("the pier was empty");
+        var cut = new WorldBuilderTests.ScriptedModel(_ => new(Microsoft.Extensions.AI.ChatRole.Assistant, "The pier was")) { Finish = { [0] = Microsoft.Extensions.AI.ChatFinishReason.Length } };
+        Assert.Equal("The pier was …", await new AiAssistant(cut).TidyAsync(request, CancellationToken.None));
+
+        var empty = new WorldBuilderTests.ScriptedModel(_ => new(Microsoft.Extensions.AI.ChatRole.Assistant, " "));
+        var error = await Assert.ThrowsAsync<AiReplyException>(() => new AiAssistant(empty).TidyAsync(request, CancellationToken.None));
+        Assert.Equal(AiFailureKind.Empty, AiFailure.From(error).Kind);
+    }
+
+    [Fact]
+    public void ALinkTheModelCopied_ReadsAsItsName() =>
+        Assert.Equal("Ask Wendel Tarr about Old Brindle.", TextFormatting.LinkNames("Ask [[actor:a-wendel|Wendel Tarr]] about [[Old Brindle]]."));
+
     [Fact]
     public void A408_IsATimeout() =>
         Assert.Equal(AiFailureKind.Timeout, AiFailure.From(new HttpRequestException("Request Timeout", null, System.Net.HttpStatusCode.RequestTimeout)).Kind);

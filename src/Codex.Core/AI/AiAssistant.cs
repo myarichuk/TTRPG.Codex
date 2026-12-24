@@ -289,9 +289,10 @@ public sealed class AiAssistant(IChatClient chat)
         var text = response.Text?.Trim() ?? string.Empty;
         if (text.Length == 0)
         {
-            throw new InvalidOperationException("The model returned an empty reply.");
+            throw new AiReplyException(AiFailureKind.Empty, "The model returned an empty reply.");
         }
 
-        return text;
+        // Stopped at the length limit: the text goes to a box the person edits, and the dots say it is not whole.
+        return response.FinishReason == ChatFinishReason.Length ? text + " …" : text;
     }
 }
