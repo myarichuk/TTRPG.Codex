@@ -18,6 +18,7 @@ resources:
 
 actorFields:
   level: { label: Уровень, category: Общее }
+  experience: { label: Очки опыта, category: Общее, description: "На 1000 ваш уровень повышается на 1. Отнимите тогда 1000; остаток идёт в счёт следующего уровня." }
   ancestry: { label: Происхождение, category: Общее }
   heritage: { label: Наследие, category: Общее }
   background: { label: Предыстория, category: Общее }
@@ -474,6 +475,13 @@ values:
   First hit on your hunted prey this round: Первое попадание по вашей добыче в этом раунде
   Second hit on your hunted prey this round: Второе попадание по вашей добыче в этом раунде
   Third hit on your hunted prey this round: Третье попадание по вашей добыче в этом раунде
+  arcane thesis: диссертация по магии
+  Arcane Thesis: Диссертация по магии
+  Experimental Spellshaping: Экспериментальное изменение заклинаний
+  Improved Familiar Attunement: Улучшенная связь с фамильяром
+  Spell Blending: Слияние заклинаний
+  Spell Substitution: Замена заклинаний
+  Staff Nexus: Связь с посохом
   hunter's edge: преимущество охотника
   Hunter's Edge: Преимущество охотника
   Masterful Hunter: Искусный охотник

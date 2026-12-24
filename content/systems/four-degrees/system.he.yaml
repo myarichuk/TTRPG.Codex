@@ -18,6 +18,7 @@ resources:
 
 actorFields:
   level: { label: דרגה, category: כללי }
+  experience: { label: נקודות ניסיון, category: כללי, description: "ב-1,000 הדרגה עולה ב-1. מפחיתים אז 1,000, והיתרה נספרת לדרגה הבאה." }
   ancestry: { label: מוצא, category: כללי }
   heritage: { label: מורשת, category: כללי }
   background: { label: רקע, category: כללי }
@@ -474,6 +475,13 @@ values:
   First hit on your hunted prey this round: הפגיעה הראשונה בטרף הנצוד בסבב הזה
   Second hit on your hunted prey this round: הפגיעה השנייה בטרף הנצוד בסבב הזה
   Third hit on your hunted prey this round: הפגיעה השלישית בטרף הנצוד בסבב הזה
+  arcane thesis: תזה ארקנית
+  Arcane Thesis: תזה ארקנית
+  Experimental Spellshaping: עיצוב לחשים ניסיוני
+  Improved Familiar Attunement: קשר משופר ליצור הקשור
+  Spell Blending: מיזוג לחשים
+  Spell Substitution: החלפת לחשים
+  Staff Nexus: זיקה למטה
   hunter's edge: יתרון הצייד
   Hunter's Edge: יתרון הצייד
   Masterful Hunter: צייד אומן

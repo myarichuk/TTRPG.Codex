@@ -1284,6 +1284,10 @@ Rules entry `spellcasting-archetypes`. The five dedications ask for the cantrips
 
 **Not done:** the list does not check the tradition; two preparing archetypes share one list and one pool; a class that casts keeps its own attribute for the spell attack and DC (the sheet has one of each); signature spells.
 
+### The arcane thesis
+
+The wizard's class row "Arcane Thesis" is one more `featureChoices` pick: its five topics, as the row's own headings name them. The sheet keeps the pick; the topic's benefit stays text (a feat it gives goes in the Feats list, which takes no slot).
+
 ## Spell slots at the table
 
 Most of it was built already by the generic pieces; this step checked it end to end, pinned it with tests and closed one gap in wording. No engine behaviour was added.

@@ -43,6 +43,8 @@ resources:
 
 actorFields:
   - { key: level,       label: Level,       type: Number,          defaultValue: 1, min: 1, max: 20, category: General }
+  # Rules entry `leveling-up`: at 1,000 the level goes up by one and 1,000 is taken off; the rest counts toward the next level.
+  - { key: experience,  label: Experience Points, type: Number,    defaultValue: 0, min: 0, category: General, description: "At 1,000 your level goes up by 1. Take 1,000 off then; what is left counts toward the next level." }
   - { key: ancestry,    label: Ancestry,    type: EntityReference, targetEntityType: ancestry,   category: General }
   - { key: heritage,    label: Heritage,    type: EntityReference, targetEntityType: heritage,   category: General }
   - { key: background,  label: Background,  type: EntityReference, targetEntityType: background, category: General }
@@ -1537,6 +1539,8 @@ sheetRules:
   # above reads it); Outwit (circumstance bonuses against the prey, and to its attacks' AC) is kept as the pick, so the sheet records which one the character has.
   featureChoices:
     - { feature: "Hunter's Edge", source: ranger-class, choice: hunters-edge, label: hunter's edge, options: [Flurry, Outwit, Precision] }
+    # Arcane Thesis (classes, wizard, level 1): "You gain a special benefit depending on the topic". The five topics are the row's own headings. The sheet records which; its benefit is in the text (a feat it gives goes in Feats, where it takes no slot).
+    - { feature: Arcane Thesis, source: wizard-class, choice: arcane-thesis, label: arcane thesis, options: [Experimental Spellshaping, Improved Familiar Attunement, Spell Blending, Spell Substitution, Staff Nexus] }
 
   features:
     - { field: ancestry }

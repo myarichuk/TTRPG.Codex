@@ -140,4 +140,19 @@ public class FourDegreesArchetypeSlotsTests : IAsyncLifetime
     public void TheFeatsRaiseTheSpellDc(int level, int rank, params string[] feats) =>
         // 10, the level, two for each rank, and Intelligence +2.
         Assert.Equal(10 + level + 2 * rank + 2, Convert.ToInt32(Engine().Recompute(Character("fighter-class", level, feats)).Derived["spellDc"]));
+
+    [Fact]
+    public void AWizardPicksAnArcaneThesis_AmongTheTopicsOfTheClassRow()
+    {
+        var engine = Engine();
+        var sheet = Character("wizard-class", 1);
+        var thesis = engine.Recompute(sheet).PendingChoices.Single(c => c.Key == "choice__wizard-class__arcane-thesis");
+        var row = new PackResolver(_registry).Resolve("class", "wizard-class")!.Properties["features"] as IEnumerable<object>;
+        var text = row!.Cast<Dictionary<string, object>>().Single(f => f["name"].ToString() == "Arcane Thesis")["description"].ToString()!;
+        Assert.Equal(5, thesis.Options.Count);
+        Assert.All(thesis.Options, o => Assert.Contains($"**{o.Key}.**", text));
+
+        SheetRuleEngine.SetChoice(sheet, thesis.Key, new[] { "Spell Blending" });
+        Assert.DoesNotContain(engine.Recompute(sheet).PendingChoices, c => c.Key == thesis.Key);
+    }
 }
