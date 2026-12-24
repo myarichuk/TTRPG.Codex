@@ -1,10 +1,10 @@
 @using Codex.Plugin.Abstractions
 @using Codex.Rules
 
-@* What an improvised action does to whoever it lands on: damage, a condition, and how the condition ends. *@
+@* What a challenge does to whoever it lands on: damage, a condition, and how the condition ends. *@
 <div class="console-row">
     <div>
-        <label for="@(Id)-dice" class="field-label">@L["Combat.Improvise.Damage"]</label>
+        <label for="@(Id)-dice" class="field-label">@L["Combat.Challenge.Damage"]</label>
         <input id="@(Id)-dice" class="field-input field-sm w-5" dir="ltr" autocomplete="off" maxlength="20" placeholder="1d6" data-testid="@(Id)-dice" @bind="Harm.Dice" @bind:event="oninput"
                aria-invalid="@(Harm.DiceInvalid ? "true" : null)" aria-describedby="@(Harm.DiceInvalid ? $"{Id}-dice-error" : null)" />
     </div>
@@ -39,13 +39,13 @@
                    value="@Harm.Rounds" @oninput="e => Harm.Rounds = e.Value?.ToString() ?? string.Empty" />
         </div>
         <div>
-            <label for="@(Id)-escape" class="field-label">@L["Combat.Improvise.Escape"]</label>
-            <CheckSelect Id="@($"{Id}-escape")" TestId="@($"{Id}-escape")" Definition="Definition" None="@L["Combat.Improvise.EscapeNone"]" @bind-Value="Harm.Escape" />
+            <label for="@(Id)-escape" class="field-label">@L["Combat.Challenge.Escape"]</label>
+            <CheckSelect Id="@($"{Id}-escape")" TestId="@($"{Id}-escape")" Definition="Definition" None="@L["Combat.Challenge.EscapeNone"]" @bind-Value="Harm.Escape" />
         </div>
         @if (Harm.Escape.Length > 0)
         {
             <div>
-                <label for="@(Id)-escape-dc" class="field-label">@L["Combat.Improvise.Dc"]</label>
+                <label for="@(Id)-escape-dc" class="field-label">@L["Combat.Challenge.Dc"]</label>
                 <input id="@(Id)-escape-dc" type="number" min="1" inputmode="numeric" class="field-input field-sm w-5" data-testid="@(Id)-escape-dc"
                        value="@Harm.EscapeDc" @oninput="e => Harm.EscapeDc = e.Value?.ToString() ?? string.Empty"
                        aria-invalid="@(Harm.EscapeInvalid ? "true" : null)" aria-describedby="@(Harm.EscapeInvalid ? $"{Id}-escape-error" : null)" />
@@ -59,7 +59,7 @@
 }
 @if (Harm.EscapeInvalid)
 {
-    <div id="@(Id)-escape-error" class="field-error" role="alert">@L["Combat.Improvise.NeedNumber"]</div>
+    <div id="@(Id)-escape-error" class="field-error" role="alert">@L["Combat.Challenge.NeedNumber"]</div>
 }
 
 @code {

@@ -256,6 +256,10 @@ public class ActorDocument
     /// <summary>On a vault character: Library entries of its own, which no pack has (<see cref="CarriedEntry"/>).</summary>
     public List<CarriedEntry> Carried { get; set; } = new();
 
+    /// <summary>What this actor's sheet is read with: the campaign's Library, and the entries of its own.</summary>
+    public Codex.Rules.IEntryResolver Reading(Codex.Rules.IEntryResolver library, SystemDefinition system) =>
+        Carried.Count == 0 ? library : new Codex.Rules.WithProposed(library, Carried.Select(c => c.ToEntry(system.Id)).ToArray());
+
     /// <summary>Items its player made up and asks the GM for (<see cref="HomebrewProposal"/>). Beside the sheet, not in it: no rule reads them. Another player is not given them.</summary>
     public List<HomebrewProposal> Proposals { get; set; } = new();
 
@@ -528,6 +532,9 @@ public class SessionEvent
 
     /// <summary>The messages behind <see cref="PlayerDescription"/>.</summary>
     public List<EventMessage>? PlayerParts { get; set; }
+
+    /// <summary>The improvised move this happened in: lines with the same id are told as one story, under the one of type "Story" that closes it. Null for most lines.</summary>
+    public string? StoryId { get; set; }
 
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 

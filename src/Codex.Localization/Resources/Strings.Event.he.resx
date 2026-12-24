@@ -333,7 +333,7 @@
   <data name="Event.Status.DealsTyped" xml:space="preserve"><value>נזק בסוף כל תור: {0} ({1}).</value></data>
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
   <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
-  <data name="Event.Type.Improvise" xml:space="preserve"><value>אלתור</value></data>
+  <data name="Event.Type.Improvise" xml:space="preserve"><value>אתגר</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>זה הצליח.</value></data>
@@ -341,4 +341,16 @@
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: נזק</value></data>
   <data name="Event.Improvise.Undone" xml:space="preserve"><value>בוטל: {0}.</value></data>
   <data name="Event.Improvise.TriedFree" xml:space="preserve"><value>{0}: ניסיון להשתחרר ({1}).</value></data>
+  <data name="Event.Type.Story" xml:space="preserve"><value>אלתור</value></data>
+  <data name="Event.Type.Items" xml:space="preserve"><value>ציוד</value></data>
+  <data name="Event.Story.Named" xml:space="preserve"><value>מהלך מאולתר: {0}.</value></data>
+  <data name="Event.Story.Unnamed" xml:space="preserve"><value>מהלך מאולתר.</value></data>
+  <data name="Event.Story.Line" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Story.LineRolled" xml:space="preserve"><value>{0} ({1} בקוביות אמיתיות)</value></data>
+  <data name="Event.Story.Said" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Event.Story.SaidRolled" xml:space="preserve"><value>{0}: {1} ({2} בקוביות אמיתיות)</value></data>
+  <data name="Event.Story.SaidDice" xml:space="preserve"><value>{0}: {1} ({2}: {3})</value></data>
+  <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>בוטל: המהלך המאולתר.</value></data>
+  <data name="Event.Items.Got" xml:space="preserve"><value>{0}: תוספת לציוד, {1} × {2}.</value></data>
+  <data name="Event.Items.Lost" xml:space="preserve"><value>{0}: הורדה מהציוד, {1} × {2}.</value></data>
 </root>

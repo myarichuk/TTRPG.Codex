@@ -444,51 +444,77 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>סוג הנזק</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>קוביות או מספר.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>הקלידו קוביות, למשל 1d6 או 2d4+1, או מספר גדול מ־0.</value></data>
+  <data name="Combat.Challenge" xml:space="preserve"><value>אתגר</value></data>
+  <data name="Combat.Challenge.Tip" xml:space="preserve"><value>תכנון מהלך שהחוקים לא מכסים: מי מטיל מה, ומה קורה</value></data>
+  <data name="Combat.Challenge.Hint" xml:space="preserve"><value>למהלכים שהחוקים לא מכסים, כמו זריקת גובלין על החברים שלו. כאן קובעים מה מטילים, וביטול אחד מחזיר הכול.</value></data>
+  <data name="Combat.Challenge.Name" xml:space="preserve"><value>המהלך</value></data>
+  <data name="Combat.Challenge.NameExample" xml:space="preserve"><value>גובלין מעופף</value></data>
+  <data name="Combat.Challenge.NameFallback" xml:space="preserve"><value>אתגר</value></data>
+  <data name="Combat.Challenge.Who" xml:space="preserve"><value>מי מנסה</value></data>
+  <data name="Combat.Challenge.Targets" xml:space="preserve"><value>על מי זה משפיע</value></data>
+  <data name="Combat.Challenge.NoTargets" xml:space="preserve"><value>עדיין אין אף אחד אחר בסדר התורות.</value></data>
+  <data name="Combat.Challenge.Check" xml:space="preserve"><value>מה מטילים</value></data>
+  <data name="Combat.Challenge.Against" xml:space="preserve"><value>מול מה</value></data>
+  <data name="Combat.Challenge.AgainstNumber" xml:space="preserve"><value>מספר קבוע</value></data>
+  <data name="Combat.Challenge.AgainstRoll" xml:space="preserve"><value>הטלה של המטרה</value></data>
+  <data name="Combat.Challenge.Dc" xml:space="preserve"><value>התוצאה הדרושה</value></data>
+  <data name="Combat.Challenge.TargetCheck" xml:space="preserve"><value>מה המטרה מטילה</value></data>
+  <data name="Combat.Challenge.Works" xml:space="preserve"><value>אם זה מצליח</value></data>
+  <data name="Combat.Challenge.Fails" xml:space="preserve"><value>אם זה נכשל ({0})</value></data>
+  <data name="Combat.Challenge.Damage" xml:space="preserve"><value>נזק</value></data>
+  <data name="Combat.Challenge.Escape" xml:space="preserve"><value>הטלה כדי להשתחרר</value></data>
+  <data name="Combat.Challenge.EscapeNone" xml:space="preserve"><value>אין</value></data>
+  <data name="Combat.Challenge.Ask" xml:space="preserve"><value>בקשת הטלה: {0}</value></data>
+  <data name="Combat.Challenge.RollNow" xml:space="preserve"><value>הטלה עכשיו</value></data>
+  <data name="Combat.Challenge.NeedTarget" xml:space="preserve"><value>בחרו לפחות מטרה אחת, שתטיל בתגובה.</value></data>
+  <data name="Combat.Challenge.NeedNumber" xml:space="preserve"><value>הקלידו מספר, 1 ומעלה.</value></data>
+  <data name="Combat.Challenge.Incomplete" xml:space="preserve"><value>למהלך דרושים מי שמנסה, בדיקה להטלה ומשהו להטיל מולו.</value></data>
+  <data name="Combat.Challenge.Gone" xml:space="preserve"><value>ההטלה הזאת כבר לא ממתינה: היא בוצעה או בוטלה.</value></data>
+  <data name="Combat.Challenge.UndoGone" xml:space="preserve"><value>כבר אי אפשר לבטל הכול בבת אחת, כי משהו השתנה מאז. בטלו את השינוי אצל כל יצור בנפרד.</value></data>
+  <data name="Combat.Challenge.Waiting" xml:space="preserve"><value>ממתינים להטלה. {0}: {1}</value></data>
+  <data name="Combat.Challenge.RollHere" xml:space="preserve"><value>הטלה מכאן</value></data>
+  <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} ומעלה</value></data>
+  <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, מול ההטלה של כל מטרה</value></data>
+  <data name="Combat.Challenge.Roll" xml:space="preserve"><value>הטלה: {0}</value></data>
+  <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. זה הצליח!</value></data>
+  <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. זה לא הצליח.</value></data>
+  <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>ביטול הכול</value></data>
+  <data name="Combat.Challenge.BreakFree" xml:space="preserve"><value>השתחררות: {0} {1}</value></data>
+  <data name="Combat.Challenge.RollNumber" xml:space="preserve"><value>הטלה {0}</value></data>
+  <data name="Combat.Challenge.Then" xml:space="preserve"><value>ואז מטילים</value></data>
+  <data name="Combat.Challenge.AddRoll" xml:space="preserve"><value>הוספת הטלה</value></data>
+  <data name="Combat.Challenge.AddRollTip" xml:space="preserve"><value>למהלך בכמה שלבים, כמו ריצה ואחריה קפיצה</value></data>
+  <data name="Combat.Challenge.RemoveRoll" xml:space="preserve"><value>הסרת הטלה {0}</value></data>
+  <data name="Combat.Challenge.InOrder" xml:space="preserve"><value>ההטלות לפי הסדר. הכישלון הראשון מסיים את המהלך.</value></data>
+  <data name="Combat.Challenge.Step" xml:space="preserve"><value>הטלה {0} מתוך {1}</value></data>
+  <data name="Combat.Challenge.SoFar" xml:space="preserve"><value>{0} {1}, הצליח!</value></data>
+  <data name="Combat.Challenge.DegreeCritical" xml:space="preserve"><value>אם משאירים ריק: כל מה שמופיע תחת ״אם זה מצליח״, והנזק מוכפל פי {0}.</value></data>
+  <data name="Combat.Challenge.DegreeWorks" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה מצליח״.</value></data>
+  <data name="Combat.Challenge.DegreeFails" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה נכשל״.</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>אלתור</value></data>
-  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>למהלך שהחוקים לא מכסים: כאן קובעים מה מטילים ומה קורה</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>למהלכים שהחוקים לא מכסים, כמו זריקת גובלין על החברים שלו. כאן קובעים מה מטילים, וביטול אחד מחזיר הכול.</value></data>
-  <data name="Combat.Improvise.Name" xml:space="preserve"><value>המהלך</value></data>
-  <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>גובלין מעופף</value></data>
-  <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>מהלך מאולתר</value></data>
-  <data name="Combat.Improvise.Who" xml:space="preserve"><value>מי מנסה</value></data>
-  <data name="Combat.Improvise.Targets" xml:space="preserve"><value>על מי זה משפיע</value></data>
-  <data name="Combat.Improvise.NoTargets" xml:space="preserve"><value>עדיין אין אף אחד אחר בסדר התורות.</value></data>
-  <data name="Combat.Improvise.Check" xml:space="preserve"><value>מה מטילים</value></data>
-  <data name="Combat.Improvise.Against" xml:space="preserve"><value>מול מה</value></data>
-  <data name="Combat.Improvise.AgainstNumber" xml:space="preserve"><value>מספר קבוע</value></data>
-  <data name="Combat.Improvise.AgainstRoll" xml:space="preserve"><value>הטלה של המטרה</value></data>
-  <data name="Combat.Improvise.Dc" xml:space="preserve"><value>התוצאה הדרושה</value></data>
-  <data name="Combat.Improvise.TargetCheck" xml:space="preserve"><value>מה המטרה מטילה</value></data>
-  <data name="Combat.Improvise.Works" xml:space="preserve"><value>אם זה מצליח</value></data>
-  <data name="Combat.Improvise.Fails" xml:space="preserve"><value>אם זה נכשל ({0})</value></data>
-  <data name="Combat.Improvise.Damage" xml:space="preserve"><value>נזק</value></data>
-  <data name="Combat.Improvise.Escape" xml:space="preserve"><value>הטלה כדי להשתחרר</value></data>
-  <data name="Combat.Improvise.EscapeNone" xml:space="preserve"><value>אין</value></data>
-  <data name="Combat.Improvise.Ask" xml:space="preserve"><value>בקשת הטלה: {0}</value></data>
-  <data name="Combat.Improvise.RollNow" xml:space="preserve"><value>הטלה עכשיו</value></data>
-  <data name="Combat.Improvise.NeedTarget" xml:space="preserve"><value>בחרו לפחות מטרה אחת, שתטיל בתגובה.</value></data>
-  <data name="Combat.Improvise.NeedNumber" xml:space="preserve"><value>הקלידו מספר, 1 ומעלה.</value></data>
-  <data name="Combat.Improvise.Incomplete" xml:space="preserve"><value>למהלך דרושים מי שמנסה, בדיקה להטלה ומשהו להטיל מולו.</value></data>
-  <data name="Combat.Improvise.Gone" xml:space="preserve"><value>ההטלה הזאת כבר לא ממתינה: היא בוצעה או בוטלה.</value></data>
-  <data name="Combat.Improvise.UndoGone" xml:space="preserve"><value>כבר אי אפשר לבטל הכול בבת אחת, כי משהו השתנה מאז. בטלו את השינוי אצל כל יצור בנפרד.</value></data>
-  <data name="Combat.Improvise.Waiting" xml:space="preserve"><value>ממתינים להטלה. {0}: {1}</value></data>
-  <data name="Combat.Improvise.RollHere" xml:space="preserve"><value>הטלה מכאן</value></data>
-  <data name="Combat.Improvise.Reach" xml:space="preserve"><value>{0}, {1} ומעלה</value></data>
-  <data name="Combat.Improvise.Contest" xml:space="preserve"><value>{0}, מול ההטלה של כל מטרה</value></data>
-  <data name="Combat.Improvise.Roll" xml:space="preserve"><value>הטלה: {0}</value></data>
-  <data name="Combat.Improvise.Worked" xml:space="preserve"><value>{0}: {1}. זה הצליח!</value></data>
-  <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. זה לא הצליח.</value></data>
-  <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>ביטול הכול</value></data>
-  <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>השתחררות: {0} {1}</value></data>
-  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>הטלה {0}</value></data>
-  <data name="Combat.Improvise.Then" xml:space="preserve"><value>ואז מטילים</value></data>
-  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>הוספת הטלה</value></data>
-  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>למהלך בכמה שלבים, כמו ריצה ואחריה קפיצה</value></data>
-  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>הסרת הטלה {0}</value></data>
-  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>ההטלות לפי הסדר. הכישלון הראשון מסיים את המהלך.</value></data>
-  <data name="Combat.Improvise.Step" xml:space="preserve"><value>הטלה {0} מתוך {1}</value></data>
-  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, הצליח!</value></data>
-  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>אם משאירים ריק: כל מה שמופיע תחת ״אם זה מצליח״, והנזק מוכפל פי {0}.</value></data>
-  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה מצליח״.</value></data>
-  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>אם משאירים ריק: כמו ב״אם זה נכשל״.</value></data>
+  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>מתחילים מהלך ומשחקים אותו בכל סדר. ״סיום״ הופך אותו לסיפור אחד ביומן, עם ביטול אחד</value></data>
+  <data name="Combat.Improvise.Heading" xml:space="preserve"><value>מהלך מאולתר</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>כל מה שקורה עכשיו בשולחן שייך למהלך הזה: הטלות, נזק, מצבים, ציוד, אתגר.</value></data>
+  <data name="Combat.Improvise.PlayerHint" xml:space="preserve"><value>משחקים עכשיו מהלך שהחוקים לא מכסים. כתבו מה הדמות שלכם עושה, והטילו אם מנהל המשחק מבקש.</value></data>
+  <data name="Combat.Improvise.Name" xml:space="preserve"><value>שם (לא חובה)</value></data>
+  <data name="Combat.Improvise.Who" xml:space="preserve"><value>מי</value></data>
+  <data name="Combat.Improvise.Nobody" xml:space="preserve"><value>אף אחד, רק הסיפור</value></data>
+  <data name="Combat.Improvise.Text" xml:space="preserve"><value>מה עושים</value></data>
+  <data name="Combat.Improvise.TextExample" xml:space="preserve"><value>מתנדנדים על הנברשת</value></data>
+  <data name="Combat.Improvise.Dice" xml:space="preserve"><value>קוביות או תוצאה</value></data>
+  <data name="Combat.Improvise.DiceHint" xml:space="preserve"><value>קוביות להטלה כאן, כמו 2d6+3, או התוצאה מקוביות אמיתיות. בלי הטלה, השאירו ריק.</value></data>
+  <data name="Combat.Improvise.Add" xml:space="preserve"><value>הוספה</value></data>
+  <data name="Combat.Improvise.NeedText" xml:space="preserve"><value>כתבו מה קורה, או הקלידו קוביות להטלה.</value></data>
+  <data name="Combat.Improvise.Lines" xml:space="preserve"><value>מה קרה עד עכשיו</value></data>
+  <data name="Combat.Improvise.Change" xml:space="preserve"><value>שינוי נקודות פגיעה, מצבים או ציוד של</value></data>
+  <data name="Combat.Improvise.Pick" xml:space="preserve"><value>בחרו מישהו</value></data>
+  <data name="Combat.Improvise.KeepGoing" xml:space="preserve"><value>להמשיך גם כשהתור נגמר</value></data>
+  <data name="Combat.Improvise.Done" xml:space="preserve"><value>סיום</value></data>
+  <data name="Combat.Improvise.Told" xml:space="preserve"><value>{0}: עכשיו זה סיפור אחד ביומן.</value></data>
+  <data name="Combat.Improvise.Closed" xml:space="preserve"><value>המהלך הזה כבר הסתיים, ולכן דבר לא נוסף.</value></data>
+  <data name="Combat.Items" xml:space="preserve"><value>ציוד</value></data>
+  <data name="Combat.Items.Of" xml:space="preserve"><value>ציוד: {0}</value></data>
+  <data name="Combat.Items.None" xml:space="preserve"><value>אין פריטים.</value></data>
+  <data name="Combat.Items.More" xml:space="preserve"><value>{1}: עוד אחד, {0}</value></data>
+  <data name="Combat.Items.Less" xml:space="preserve"><value>{1}: להוריד אחד, {0}</value></data>
 </root>

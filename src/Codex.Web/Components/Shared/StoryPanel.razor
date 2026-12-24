@@ -1,0 +1,218 @@
+@using Codex.Persistence
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+
+@* An improvised move under way ("Improvise"): what has happened in it, a line for anyone to add to it (words, dice to roll, or what real dice came to), and for the GM the way to
+   change anybody at the table. Everyone sees it, each in what they may read. Once it is over the GM can take all of it back from here. *@
+@if (Snapshot.Story is { } story)
+{
+    var lines = SessionEventRedactor.ForViewer(story.Lines, Access, ActorsById.Values);
+    <section class="panel story-panel" aria-labelledby="story-heading" data-testid="story-panel">
+        <div class="panel-title">
+            <h3 id="story-heading" class="mb-0" tabindex="-1" data-testid="story-heading" @ref="heading">@L["Combat.Improvise.Heading"]@if (!Access.IsDm && story.Name != null) {<text>: <bdi>@story.Name</bdi></text>}</h3>
+            @if (Access.IsDm)
+            {
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" Icon="check" data-testid="story-done" OnClick="() => FinishAsync(story)">@L["Combat.Improvise.Done"]</CodexButton>
+            }
+        </div>
+        <p class="small-muted">@L[Access.IsDm ? "Combat.Improvise.Hint" : "Combat.Improvise.PlayerHint"]</p>
+        @if (Access.IsDm)
+        {
+            <div class="console-row">
+                <div class="challenge-name">
+                    <label for="story-name" class="field-label">@L["Combat.Improvise.Name"]</label>
+                    <input id="story-name" class="field-input field-sm" maxlength="@Codex.Rules.SheetConditions.MaxReasonLength" autocomplete="off" placeholder="@L["Combat.Challenge.NameExample"]" data-testid="story-name"
+                           value="@story.Name" @onchange="e => Send(new ChangeStoryCommand(story.Id, e.Value?.ToString(), story.PastTurn))" />
+                </div>
+                @if (Snapshot.Encounter is { Participants.Count: > 0 })
+                {
+                    <div class="field-check pb-1">
+                        <input type="checkbox" class="field-box" id="story-past-turn" data-testid="story-past-turn" checked="@story.PastTurn" @onchange="e => Send(new ChangeStoryCommand(story.Id, story.Name, e.Value is true))" />
+                        <label class="small" for="story-past-turn">@L["Combat.Improvise.KeepGoing"]</label>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="log story-lines" role="log" aria-label="@L["Combat.Improvise.Lines"]" data-testid="story-lines">
+            <div>
+                @foreach (var line in lines)
+                {
+                    <div class="log-entry">@line.Text(L, Terms)</div>
+                }
+            </div>
+        </div>
+
+        @if (Access.IsDm || Mine.Count > 0)
+        {
+            <form class="console-row" @onsubmit="AddAsync" @onsubmit:preventDefault="true" data-testid="story-form">
+                @if (Access.IsDm || Mine.Count > 1)
+                {
+                    <div>
+                        <label for="story-who" class="field-label">@L["Combat.Improvise.Who"]</label>
+                        <select id="story-who" class="field-select field-sm" data-testid="story-who" value="@Who" @onchange="e => who = e.Value?.ToString()">
+                            @if (Access.IsDm)
+                            {
+                                <option value="">@L["Combat.Improvise.Nobody"]</option>
+                            }
+                            @foreach (var actor in Mine)
+                            {
+                                <option value="@actor.Id">@actor.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="challenge-name">
+                    <label for="story-text" class="field-label">@L["Combat.Improvise.Text"]</label>
+                    <input id="story-text" class="field-input field-sm" maxlength="@TellStoryCommand.MaxChars" autocomplete="off" placeholder="@L["Combat.Improvise.TextExample"]" data-testid="story-text"
+                           aria-invalid="@(needsText ? "true" : null)" aria-describedby="@(needsText ? "story-text-error" : null)" value="@text" @oninput="e => { text = e.Value?.ToString() ?? string.Empty; needsText = false; }" />
+                    @if (needsText)
+                    {
+                        <div id="story-text-error" class="field-error" role="alert" data-testid="story-text-error">@L["Combat.Improvise.NeedText"]</div>
+                    }
+                </div>
+                <div>
+                    <label for="story-dice" class="field-label">@L["Combat.Improvise.Dice"]</label>
+                    <input id="story-dice" class="field-input field-sm" dir="ltr" maxlength="40" autocomplete="off" placeholder="2d6+3" aria-describedby="story-dice-hint" data-testid="story-dice"
+                           value="@dice" @oninput="e => { dice = e.Value?.ToString() ?? string.Empty; needsText = false; }" />
+                </div>
+                <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" Small="true" data-testid="story-add">@L["Combat.Improvise.Add"]</CodexButton>
+            </form>
+            <div id="story-dice-hint" class="field-hint">@L["Combat.Improvise.DiceHint"]</div>
+        }
+
+        @if (Access.IsDm)
+        {
+            <div class="console-row">
+                <div>
+                    <label for="story-change" class="field-label">@L["Combat.Improvise.Change"]</label>
+                    <select id="story-change" class="field-select field-sm" data-testid="story-change" value="@(ChangingId ?? "")" @onchange="e => OnChangeSomeone.InvokeAsync(e.Value?.ToString() is { Length: > 0 } id ? id : null)">
+                        <option value="">@L["Combat.Improvise.Pick"]</option>
+                        @foreach (var actor in People)
+                        {
+                            <option value="@actor.Id">@actor.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            @if (ChangingId is { } changing)
+            {
+                @Knobs(changing)
+            }
+        }
+    </section>
+}
+else if (Access.IsDm && Snapshot.StoryTold is { CanUndo: true } told && told.Id != dismissed)
+{
+    <div class="status status-success challenge-prompt mb-3" data-testid="story-told" tabindex="-1" role="status" @ref="heading">
+        <LucideIcon IconName="check" Size="18" />
+        <span>@L["Combat.Improvise.Told", ConditionWords.Isolate(told.Name ?? L["Combat.Improvise.Heading"])]</span>
+        <CodexButton Small="true" Icon="undo-2" data-testid="story-undo" OnClick="() => UndoAsync(told)">@L["Combat.Challenge.UndoAll"]</CodexButton>
+        <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Common.Dismiss"]" data-testid="story-dismiss" OnClick="() => { dismissed = told.Id; return OnGone.InvokeAsync(); }" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public RuntimeSnapshot Snapshot { get; set; } = RuntimeSnapshot.Empty;
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+    [Parameter] public string CurrentUserId { get; set; } = string.Empty;
+
+    /// <summary>The actors this viewer may see.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, ActorDocument> ActorsById { get; set; } = new Dictionary<string, ActorDocument>();
+
+    /// <summary>The terms of a log line in the viewer's language.</summary>
+    [Parameter] public EventTermText? Terms { get; set; }
+
+    /// <summary>The console's way to the runtime, which turns a failure into a message; whether it was done.</summary>
+    [Parameter, EditorRequired] public Func<IRuntimeCommand, Task<bool>> Send { get; set; } = null!;
+
+    /// <summary>Whose controls are open (<see cref="Knobs"/>): the GM's commands for one creature, the same as in the order.</summary>
+    [Parameter] public string? ChangingId { get; set; }
+    [Parameter] public EventCallback<string?> OnChangeSomeone { get; set; }
+    [Parameter] public RenderFragment<string> Knobs { get; set; } = _ => _ => { };
+
+    /// <summary>A press of a button here took the panel away: the page says where the keyboard goes on.</summary>
+    [Parameter] public EventCallback OnGone { get; set; }
+
+    private ElementReference heading;
+    private string? who;
+    private string text = string.Empty;
+    private string dice = string.Empty;
+    private bool needsText;
+    private string? dismissed;
+    private bool focusNext;
+
+    /// <summary>Whoever is at the table: those in the order first, as they stand in it, then the rest by name. Not a complex hazard.</summary>
+    private List<ActorDocument> People
+    {
+        get
+        {
+            var order = Snapshot.Encounter?.Participants.Select(p => p.ActorId).ToList() ?? new List<string>();
+            return ActorsById.Values.Where(a => !a.Retired && a.Hazard == null && Snapshot.Actor(a.Id) != null)
+                .OrderBy(a => order.IndexOf(a.Id) is >= 0 and var at ? at : int.MaxValue).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+    }
+
+    /// <summary>Who the viewer speaks for: the GM for anyone, a player for their own characters.</summary>
+    private List<ActorDocument> Mine => Access.IsDm ? People : People.Where(a => a.OwnerUserId == CurrentUserId).ToList();
+
+    /// <summary>Whoever was picked, else whoever's turn it is, else a player's first character.</summary>
+    private string Who
+    {
+        get
+        {
+            if (who != null && (who.Length == 0 || Mine.Any(a => a.Id == who))) return who;
+            var acting = Snapshot.Encounter?.Current?.ActorId;
+            return Mine.FirstOrDefault(a => a.Id == acting)?.Id ?? (Access.IsDm ? string.Empty : Mine[0].Id);
+        }
+    }
+
+    /// <summary>The button that led here is gone from the page, so the keyboard goes on from what took its place.</summary>
+    public void FocusNext()
+    {
+        focusNext = true;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusNext || (Snapshot.Story == null && Snapshot.StoryTold is not { CanUndo: true })) return;
+        focusNext = false;
+        await heading.FocusAsync();
+    }
+
+    private async Task AddAsync()
+    {
+        var said = text.Trim();
+        var rolled = dice.Trim();
+        var plain = int.TryParse(rolled, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var total);
+        // Words alone, or a total from real dice, say nothing without the words.
+        if (said.Length == 0 && (rolled.Length == 0 || plain))
+        {
+            needsText = true;
+            return;
+        }
+
+        var actorId = Who is { Length: > 0 } id ? id : null;
+        IRuntimeCommand command = rolled.Length == 0 || plain
+            ? new TellStoryCommand(CurrentUserId, Access.IsDm, actorId, said, plain ? total : null)
+            : new RollDiceCommand(rolled, actorId, CurrentUserId, IsSecret: false, said.Length == 0 ? null : said) { Told = true };
+        // Refused: what was typed stays.
+        if (!await Send(command)) return;
+        text = string.Empty;
+        dice = string.Empty;
+    }
+
+    private async Task FinishAsync(StoryNow story)
+    {
+        await Send(new FinishStoryCommand(story.Id));
+        if (story.Lines.Count == 0) await OnGone.InvokeAsync();
+        else FocusNext();
+    }
+
+    private async Task UndoAsync(StoryTold told)
+    {
+        await Send(new UndoStoryCommand(told.Id));
+        await OnGone.InvokeAsync();
+    }
+}

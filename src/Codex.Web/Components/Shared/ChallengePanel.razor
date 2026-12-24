@@ -1,0 +1,170 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+
+@* The GM's form for a move no rule covers: who tries it, what is rolled, and what comes of it. Every field has a start, so throwing a goblin at his friends is a name, a tap for each
+   friend and some dice. The player is only ever asked for the roll. *@
+<section id="challenge-panel" class="challenge-panel" data-testid="challenge-panel" aria-label="@L["Combat.Challenge"]">
+    <p id="challenge-hint" class="field-hint">@L["Combat.Challenge.Hint"]</p>
+    <div class="console-row mt-0">
+        <div class="challenge-name">
+            <label for="challenge-name" class="field-label">@L["Combat.Challenge.Name"]</label>
+            <input id="challenge-name" @ref="nameField" class="field-input field-sm" autocomplete="off" maxlength="@SheetConditions.MaxReasonLength" placeholder="@L["Combat.Challenge.NameExample"]"
+                   data-testid="challenge-name" aria-describedby="challenge-hint" @bind="draft.Name" @bind:event="oninput" />
+        </div>
+        <div>
+            <label for="challenge-actor" class="field-label">@L["Combat.Challenge.Who"]</label>
+            <select id="challenge-actor" class="field-select field-sm" data-testid="challenge-actor" @bind="draft.ActorId">
+                @foreach (var actor in Actors)
+                {
+                    <option value="@actor.Id">@actor.Name</option>
+                }
+            </select>
+        </div>
+        <RollFields Id="challenge" Roll="draft.Rolls[0]" Definition="Definition" Label="@L["Combat.Challenge.Check"]" />
+    </div>
+    @for (var i = 1; i < draft.Rolls.Count; i++)
+    {
+        var roll = draft.Rolls[i];
+        var number = i + 1;
+        <div class="console-row challenge-then" role="group" aria-label="@L["Combat.Challenge.RollNumber", number]" data-testid="challenge-then" @key="roll">
+            <RollFields @ref="lastAdded" Id="@($"challenge-{number}")" Roll="roll" Definition="Definition" Label="@L["Combat.Challenge.Then"]" />
+            <CodexButton Variant="CodexButtonVariant.Rune" Icon="x" Label="@L["Combat.Challenge.RemoveRoll", number]" data-testid="challenge-remove-roll" OnClick="() => RemoveRoll(roll)" />
+        </div>
+    }
+    <div class="challenge-more">
+        @if (draft.Rolls.Count < ChallengePlan.MaxRolls)
+        {
+            <CodexButton Id="challenge-add-roll" Variant="CodexButtonVariant.Link" Small="true" Icon="plus" data-testid="challenge-add-roll" title="@L["Combat.Challenge.AddRollTip"]" OnClick="AddRoll">@L["Combat.Challenge.AddRoll"]</CodexButton>
+        }
+        @if (draft.Rolls.Count > 1)
+        {
+            <span class="field-hint" data-testid="challenge-order-hint">@L["Combat.Challenge.InOrder"]</span>
+        }
+    </div>
+
+    <fieldset class="field-group" aria-describedby="@(draft.TargetsInvalid ? "challenge-targets-error" : null)">
+        <legend>@L["Combat.Challenge.Targets"]</legend>
+        <div class="chips">
+            @foreach (var target in Targets)
+            {
+                var id = target.Id;
+                <button type="button" class="chip" data-testid="challenge-target" aria-pressed="@(draft.Targets.Contains(id) ? "true" : "false")" @onclick="() => Toggle(id)"><bdi>@target.Name</bdi></button>
+            }
+        </div>
+        @if (!Targets.Any())
+        {
+            <p class="field-hint mb-0">@L["Combat.Challenge.NoTargets"]</p>
+        }
+        @if (draft.TargetsInvalid)
+        {
+            <div id="challenge-targets-error" class="field-error" role="alert" data-testid="challenge-targets-error">@L["Combat.Challenge.NeedTarget"]</div>
+        }
+    </fieldset>
+
+    <fieldset class="field-group">
+        <legend>@L["Combat.Challenge.Works"]</legend>
+        <HarmFields Id="challenge-works" Harm="draft.Works" Definition="Definition" />
+    </fieldset>
+
+    <details class="challenge-fails">
+        <summary data-testid="challenge-fails">@L["Combat.Challenge.Fails", ConditionWords.Isolate(Actor?.Name ?? string.Empty)]</summary>
+        <HarmFields Id="challenge-fails" Harm="draft.Fails" Definition="Definition" />
+    </details>
+
+    @foreach (var outcome in outcomes)
+    {
+        <details class="challenge-fails" @key="outcome.Key">
+            <summary data-testid="challenge-degree">@(DegreeWords.Of(L, Definition, outcome.Key) ?? Definition.DisplayValue(outcome.Key) ?? outcome.Key)</summary>
+            <p class="field-hint">@Usually(outcome)</p>
+            <HarmFields Id="@($"challenge-{outcome.Key}")" Harm="draft.Degrees[outcome.Key]" Definition="Definition" />
+        </details>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (AskedOfPlayer)
+        {
+            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="challenge-ask" OnClick="() => SubmitAsync(ask: true)">@L["Combat.Challenge.Ask", ConditionWords.Isolate(Actor!.Name)]</CodexButton>
+        }
+        <CodexButton Variant="@(AskedOfPlayer ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="challenge-roll" OnClick="() => SubmitAsync(ask: false)">@L["Combat.Challenge.RollNow"]</CodexButton>
+        <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="challenge-close" OnClick="() => OnCancel.InvokeAsync()">@L["Common.Cancel"]</CodexButton>
+    </div>
+</section>
+
+@code {
+    /// <summary>Everyone who can try something or be hit: the characters and whoever is in the order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ActorDocument> Actors { get; set; } = Array.Empty<ActorDocument>();
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    /// <summary>Whose turn it is, who most often is the one trying.</summary>
+    [Parameter] public string? ActingId { get; set; }
+    [Parameter] public string CurrentUserId { get; set; } = string.Empty;
+    /// <summary>The move is ready: ask the player to roll, or roll it at once.</summary>
+    [Parameter] public EventCallback<(ChallengePlan Plan, bool Ask)> OnReady { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly ChallengeDraft draft = new();
+    private ElementReference nameField;
+    private RollFields? lastAdded;
+    private bool focusAdded, focusName;
+
+    private ActorDocument? Actor => Actors.FirstOrDefault(a => a.Id == draft.ActorId);
+    private IEnumerable<ActorDocument> Targets => Actors.Where(a => a.Id != draft.ActorId);
+    private bool AskedOfPlayer => Actor is { Kind: ActorKind.PlayerCharacter, OwnerUserId: { Length: > 0 } owner } && owner != CurrentUserId;
+
+    /// <summary>What a roll can come to on this system besides success and failure.</summary>
+    private IReadOnlyList<CheckOutcome> outcomes = Array.Empty<CheckOutcome>();
+
+    protected override void OnInitialized()
+    {
+        draft.Rolls.Add(new RollDraft { Check = CheckWords.Usual(Definition) });
+        outcomes = ActorChecks.OtherOutcomes(Definition);
+        foreach (var outcome in outcomes) draft.Degrees[outcome.Key] = new HarmDraft();
+    }
+
+    /// <summary>What the outcome does while its fields are empty.</summary>
+    private string Usually(CheckOutcome outcome) => outcome switch
+    {
+        { Passed: false } => L["Combat.Challenge.DegreeFails"],
+        { Mark: CheckGrading.CriticalMark } when Definition.Dice.CriticalDamage is { } factor => L["Combat.Challenge.DegreeCritical", factor],
+        _ => L["Combat.Challenge.DegreeWorks"]
+    };
+
+    protected override void OnParametersSet()
+    {
+        // The one chosen may leave the table while the form is open.
+        if (Actor == null) draft.ActorId = (Actors.FirstOrDefault(a => a.Id == ActingId) ?? Actors.FirstOrDefault())?.Id ?? string.Empty;
+        draft.Targets.IntersectWith(Actors.Select(a => a.Id));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await nameField.FocusAsync();
+        else if (focusAdded && lastAdded != null) await lastAdded.FocusAsync();
+        else if (focusName) await nameField.FocusAsync();
+        focusAdded = focusName = false;
+    }
+
+    private void AddRoll()
+    {
+        draft.Rolls.Add(new RollDraft { Check = CheckWords.Usual(Definition), Dc = draft.Rolls[^1].Dc });
+        focusAdded = true;
+    }
+
+    // The button pressed goes with its row, so the keyboard goes back to the top of the form.
+    private void RemoveRoll(RollDraft roll)
+    {
+        draft.Rolls.Remove(roll);
+        focusName = true;
+    }
+
+    private void Toggle(string id)
+    {
+        if (!draft.Targets.Remove(id)) draft.Targets.Add(id);
+    }
+
+    private async Task SubmitAsync(bool ask)
+    {
+        if (draft.Read(Definition, L["Combat.Challenge.NameFallback"]) is { } plan) await OnReady.InvokeAsync((plan, ask));
+    }
+}

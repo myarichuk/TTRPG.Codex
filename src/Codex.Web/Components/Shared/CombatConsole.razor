@@ -68,7 +68,9 @@ else
                 var cards = CardActors(encounter);
                 var ownCards = Access.IsDm ? new List<ActorDocument>() : cards.Where(IsOwnCard).ToList();
             }
-            <ImprovisePrompt @ref="improvisePrompt" Snapshot="snapshot" Definition="Definition" ActorsById="ActorsById" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId" Send="SendAsync" OnGone="FocusOrderAsync" />
+            <StoryPanel @ref="storyPanel" Snapshot="snapshot" Access="Access" CurrentUserId="@CurrentUserId" ActorsById="ActorsById" Terms="StoryTerms" Send="TrySendAsync" OnGone="FocusOrderAsync"
+                        ChangingId="@changingId" OnChangeSomeone="ChangeSomeone" Knobs="@(id => CommandPanel(id, encounter?.Participants.FirstOrDefault(p => p.ActorId == id), () => ChangeSomeone(null)))" />
+            <ChallengePrompt @ref="challengePrompt" Snapshot="snapshot" Definition="Definition" ActorsById="ActorsById" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId" Send="SendAsync" OnGone="FocusOrderAsync" />
             @if (ownCards.Count > 0)
             {
                 <section class="own-cards" aria-labelledby="own-cards-heading" data-testid="own-cards">
@@ -92,7 +94,7 @@ else
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="start-prepared"
                                      aria-expanded="@(choosingPrepared ? "true" : "false")" aria-controls="prepared-encounters"
                                      OnClick="TogglePrepared">@(choosingPrepared ? L["Common.Cancel"] : L["Combat.Prepared.Open"])</CodexButton>
-                        @ImproviseButton
+                        @ImproviseButtons
                     }
                     @if (Access.IsDm && encounter is { Participants.Count: > 0 })
                     {
@@ -100,9 +102,10 @@ else
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="add-prepared"
                                          aria-expanded="@(choosingAdd ? "true" : "false")" aria-controls="prepared-encounters"
                                          OnClick="ToggleAdd">@(choosingAdd ? L["Common.Cancel"] : L["Combat.Prepared.OpenAdd"])</CodexButton>
-                            @ImproviseButton
+                            @ImproviseButtons
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="prev-turn-btn" OnClick="PreviousTurnAsync"><LucideIcon IconName="chevron-left" Size="14" /> @L["Combat.Previous"]</CodexButton>
-                            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="next-turn-btn" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
+                            @* While a move is played out, its Done is the next step. *@
+                            <CodexButton Variant="@(snapshot.Story == null ? CodexButtonVariant.Plaque : CodexButtonVariant.Etched)" Small="true" data-testid="next-turn-btn" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="end-encounter-btn" OnClick="EndEncounterAsync">@L["Combat.EndEncounter"]</CodexButton>
                         </div>
                     }
@@ -119,9 +122,9 @@ else
                     <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" AddToRunning="true" RollsInitiative="UsesInitiative" OnMessage="OnMessage" OnStarted="PreparedStarted" />
                 }
 
-                @if (improvising && Definition != null)
+                @if (challenging && Definition != null)
                 {
-                    <ImprovisePanel Actors="ImproviseActors(cards)" Definition="Definition" ActingId="@encounter?.Current?.ActorId" CurrentUserId="@CurrentUserId" OnReady="ImproviseAsync" OnCancel="CancelImproviseAsync" />
+                    <ChallengePanel Actors="ChallengeActors(cards)" Definition="Definition" ActingId="@encounter?.Current?.ActorId" CurrentUserId="@CurrentUserId" OnReady="ChallengeAsync" OnCancel="CancelChallengeAsync" />
                 }
 
                 @if (encounter is { Participants.Count: > 0 } && CurrentTurnName(encounter) is { } turnName)
@@ -167,10 +170,7 @@ else
                                            OnLiftWaive="condition => SendAsync(new LiftWaiveCommand(actorId, condition, CurrentUserId, Access.IsDm))">
                                 @if (isSelected)
                                 {
-                                    <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="down" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
-                                                       Definition="Definition" Scene="scene" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
-                                                       Send="SendAsync" OnMessage="OnMessage" OnClose="() => ToggleSelected(actorId)" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
-                                                       OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
+                                    @CommandPanel(actorId, participant, () => ToggleSelected(actorId))
                                 }
                             </InitiativeRow>
                         }
@@ -513,6 +513,7 @@ else
 
         snapshot = RuntimeSnapshot.Empty;
         selectedParticipantId = null;
+        changingId = null;
         choosingAdd = false;
     }
 
@@ -521,6 +522,7 @@ else
         if (runtime != null) snapshot = runtime.Snapshot;
         // The fight ended (or was emptied): an add picker left open goes with it, and does not come back with the next fight.
         if (snapshot.Encounter is not { Participants.Count: > 0 }) choosingAdd = false;
+        if (snapshot.Story == null) changingId = null;
         // The runtime names the actors whose sheets link to a changed actor too: their cards are worked out again.
         foreach (var id in changed)
         {
@@ -560,39 +562,73 @@ else
 
     private void ToggleAdd() => choosingAdd = !choosingAdd;
 
-    // A move no rule covers, being described by the GM (ImprovisePanel), and what the table shows of it afterwards.
-    private bool improvising;
-    private ImprovisePrompt? improvisePrompt;
+    // A move no rule covers, being described by the GM (ChallengePanel), and what the table shows of it afterwards.
+    private bool challenging;
+    private ChallengePrompt? challengePrompt;
 
-    private RenderFragment ImproviseButton => __builder =>
+    // An improvised move is played out in its own panel, above the order; whose controls are open in it. One creature's controls are open in one place at a time.
+    private StoryPanel? storyPanel;
+    private string? changingId;
+
+    private void ChangeSomeone(string? actorId)
     {
-        if (!Access.IsDm || !CheckWords.Offered(Definition)) return;
-        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="improvise" title="@L["Combat.Improvise.Tip"]" aria-expanded="@(improvising ? "true" : "false")" aria-controls="improvise-panel"
-                     OnClick="() => improvising = !improvising">@L["Combat.Improvise"]</CodexButton>
+        changingId = actorId;
+        if (actorId != null && selectedParticipantId == actorId) selectedParticipantId = null;
+    }
+
+    private async Task StartStoryAsync()
+    {
+        changingId = null;
+        if (await TrySendAsync(new StartStoryCommand())) storyPanel?.FocusNext();
+    }
+
+    /// <summary>The GM's commands for one creature, in the order under its row or in the improvised move's panel.</summary>
+    private RenderFragment CommandPanel(string actorId, ParticipantSnapshot? participant, Action close) => __builder =>
+    {
+        var name = ActorsById.GetValueOrDefault(actorId)?.Name ?? actorId;
+        var dead = IsDead(actorId);
+        <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="@(!dead && IsDown(actorId))" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
+                           Definition="Definition" Library="resolver" Scene="scene" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
+                           Send="SendAsync" OnMessage="OnMessage" OnClose="close" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
+                           OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
+    };
+
+    // The two ways in for what no rule covers: played as it comes, or planned with its rolls and results.
+    private RenderFragment ImproviseButtons => __builder =>
+    {
+        if (!Access.IsDm) return;
+        if (snapshot.Story == null)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="improvise" title="@L["Combat.Improvise.Tip"]" OnClick="StartStoryAsync">@L["Combat.Improvise"]</CodexButton>
+        }
+
+        if (!CheckWords.Offered(Definition)) return;
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="challenge" title="@L["Combat.Challenge.Tip"]" aria-expanded="@(challenging ? "true" : "false")" aria-controls="challenge-panel"
+                     OnClick="() => challenging = !challenging">@L["Combat.Challenge"]</CodexButton>
     };
 
     // The button pressed is gone with what it closed: the keyboard goes on from the order's heading.
     private async Task FocusOrderAsync() => await orderHeading.FocusAsync();
 
-    private Task CancelImproviseAsync()
+    private Task CancelChallengeAsync()
     {
-        improvising = false;
+        challenging = false;
         return FocusOrderAsync();
     }
 
     /// <summary>Who may try something or be hit by it: whoever is at the table and still alive, not a complex hazard in the order.</summary>
-    private List<ActorDocument> ImproviseActors(List<ActorDocument> cards) =>
+    private List<ActorDocument> ChallengeActors(List<ActorDocument> cards) =>
         cards.Where(a => a.Hazard == null && snapshot.Actor(a.Id) != null && !IsDead(a.Id)).ToList();
 
-    private async Task ImproviseAsync((Improvisation Plan, bool Ask) ready)
+    private async Task ChallengeAsync((ChallengePlan Plan, bool Ask) ready)
     {
-        IRuntimeCommand command = ready.Ask ? new AskImproviseCommand(ready.Plan) : new ImproviseCommand(CurrentUserId, AsGm: true, ready.Plan);
+        IRuntimeCommand command = ready.Ask ? new AskChallengeCommand(ready.Plan) : new ChallengeCommand(CurrentUserId, AsGm: true, ready.Plan);
         var (done, problem) = await runtime.TrySendAsync(command, L, Logger);
         if (problem != null) await OnMessage.InvokeAsync(problem);
         // Refused: the form stays, with what was typed.
         if (!done) return;
-        improvising = false;
-        improvisePrompt?.FocusNext();
+        challenging = false;
+        challengePrompt?.FocusNext();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -721,6 +757,7 @@ else
     private void ToggleSelected(string actorId)
     {
         selectedParticipantId = selectedParticipantId == actorId ? null : actorId;
+        if (changingId == actorId) changingId = null;
         // Opening a creature reads the scene's lists again: the GM may have edited the place or the plan since the fight began.
         if (selectedParticipantId != null && Access.IsDm) _ = InvokeAsync(async () => { await RefreshSceneAsync(force: true); StateHasChanged(); });
     }
@@ -1121,9 +1158,14 @@ else
         spend.Roll.ActorId is { } actorId ? SendAsync(new RollSpendCommand(actorId, spend.Roll.Id, spend.Key, CurrentUserId, Access.IsDm, Amount: spend.Amount)) : Task.CompletedTask;
 
     /// <summary>How every button here reaches the runtime: what goes wrong becomes a message (<see cref="TableSend"/>).</summary>
-    private async Task SendAsync(IRuntimeCommand command)
+    private Task SendAsync(IRuntimeCommand command) => TrySendAsync(command);
+
+    /// <summary>The same, for a form that keeps what was typed when it was refused: whether it was done.</summary>
+    private async Task<bool> TrySendAsync(IRuntimeCommand command)
     {
-        if ((await runtime.TrySendAsync(command, L, Logger)).Problem is { } problem) await OnMessage.InvokeAsync(problem);
+        var (done, problem) = await runtime.TrySendAsync(command, L, Logger);
+        if (problem != null) await OnMessage.InvokeAsync(problem);
+        return done;
     }
 
     // What a roll's line says in this viewer's language: the roll's name and the bonuses it counted (the stored English where there is no translation).
@@ -1131,7 +1173,13 @@ else
     private string? rollTermsCulture;
     private SystemDefinition? rollTermsDefinition;
 
-    private string? RollLabel(RollLogEntry entry)
+    private string? RollLabel(RollLogEntry entry) => RollLogText.Label(entry, RollTerms(), L);
+
+    // The log's terms, with whoever rolled for nobody in particular named as the dice box names them.
+    private string? StoryTerms(string kind, string key) =>
+        kind == EventTerm.UserKind ? ResolveRollerName(new RollLogEntry { RollerUserId = key }) : RollTerms()(kind, key);
+
+    private EventTermText RollTerms()
     {
         if (rollTerms == null || rollTermsCulture != L.Culture.Name || !ReferenceEquals(rollTermsDefinition, Definition))
         {
@@ -1140,7 +1188,7 @@ else
             rollTerms = Codex.Web.Services.EventTerms.For(Definition, L, new Dictionary<string, string>(), ContentRegistry);
         }
 
-        return RollLogText.Label(entry, rollTerms, L);
+        return rollTerms;
     }
 
     // A word of the system a roll's line shows on its own (its outcome, a sheet roll's key), in the reader's language.

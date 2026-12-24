@@ -161,10 +161,17 @@ actions are on the first screen. The GM's page opens on the order; every other c
 
 Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
 
-**Improvise** (GM only, in systems with `sheetRules.skills`) is the one way in for a move no rule covers; there are no buttons for particular moves. `ImprovisePanel` opens inside the order's panel: who tries it,
+**Improvise** (GM only, in every system) is the way in for a move no rule covers; there are no buttons for particular moves. One press opens the move, and whatever the table does until "Done" belongs to it, in any order. `StoryPanel`,
+above the order, is seen by everyone: the lines so far (redacted for each viewer), and one form that takes words, dice to roll, or the total from real dice. A player speaks for their own characters only. The GM also gets
+"Change…", which opens the very `TableCommandPanel` of the order for anyone at the table (without the turn row for someone not in it). That panel has the creature's equipment too (`ItemKnobs`, `ChangeItemCommand`), wherever it is open.
+Each thing is applied and logged at once; its log lines carry the move's id (`SessionEvent.StoryId`) and the session page tells them as one entry. Closing the move leaves every creature it changed with one undo point
+(`CampaignRuntime.CloseStory`), which `UndoStoryCommand` takes back together or not at all; while it is open, undo goes back change by change. "Next turn" closes it unless the GM ticked otherwise, and "Done" is the gold button while it is open.
+The open move lives in the table's memory: after a server restart its lines stay in the log as one entry without a name. Its undo covers creatures, not clocks, notes, or who was added to the table.
+
+**Challenge** (GM only, in systems with `sheetRules.skills`) is the same kind of move with its rolls and results set up first (it was called Improvise until 2026-12-24, and the log still stores that as its event type). `ChallengePanel` opens inside the order's panel: who tries it,
 up to four checks in a row, each against a number or against each target's own roll, what it does to every target, and what a failure does to the one who tried. The GM asks the character's player for the roll or
-makes it; `ImprovisePrompt`, a strip above the page, shows only the GM and that player what is asked and what came of it. `ImproviseCommand` makes it one line in the log and one undo point per creature,
-which `UndoImproviseCommand` takes back together or not at all. The player makes the rolls of a row one press at a time, the first miss ends the move, and the log waits for the end. The system's `dice.checkRoll` judges each roll:
+makes it; `ChallengePrompt`, a strip above the page, shows only the GM and that player what is asked and what came of it. `ChallengeCommand` makes it one line in the log and one undo point per creature,
+which `UndoChallengeCommand` takes back together or not at all. The player makes the rolls of a row one press at a time, the first miss ends the move, and the log waits for the end. The system's `dice.checkRoll` judges each roll:
 every outcome a check can reach besides success and failure has a folded section of its own in the form (`ActorChecks.OtherOutcomes`), and left empty it works or fails as usual, with
 `dice.criticalDamage` on one marked critical. The request lives in the table's memory, so a restarted server forgets it. A condition can carry the check that ends it
 (`ActiveEffect.Escape`); its chip then has a Break free button for the GM and the owner. The table has no positions: "dragged away" is the reason on a condition.
