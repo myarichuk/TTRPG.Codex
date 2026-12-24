@@ -17,6 +17,7 @@ namespace Codex.Tests.Components;
 public class EncountersSectionTests : ComponentTestBase
 {
     private readonly EncounterWorld _w = new();
+    private Codex.Plugin.Abstractions.SystemDefinition? _system;
 
     // The pages load and search off the render thread (the search is debounced), so every wait has room for a loaded test run.
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
@@ -40,7 +41,7 @@ public class EncountersSectionTests : ComponentTestBase
         _w.Campaign.Bestiary = shortlist.ToList();
         var ctx = new CampaignContext
         {
-            Campaign = _w.Campaign, Access = access, UserId = access.UserId, Actors = Array.Empty<ActorDocument>(), AllActors = Array.Empty<ActorDocument>(),
+            Campaign = _w.Campaign, System = _system, Access = access, UserId = access.UserId, Actors = Array.Empty<ActorDocument>(), AllActors = Array.Empty<ActorDocument>(),
             ReloadAsync = () => Task.CompletedTask, Notify = _ => { }, AccessChangedAsync = () => Task.CompletedTask
         };
         return Render<CascadingValue<CampaignContext>>(p => p.Add(x => x.Value, ctx).AddChildContent<EncountersSection>(c => c.Add(x => x.Route, route)));
@@ -52,6 +53,64 @@ public class EncountersSectionTests : ComponentTestBase
         plan.Status = status;
         Assert.True((await _w.Service.SaveAsync(_w.Campaign, _w.Gm, plan)).Saved);
         return plan;
+    }
+
+    // ---- Challenges ----
+
+    private static string At(string id) => $"[data-testid='{id}']";
+
+    [Fact]
+    public void AChallengeIsPrepared_WithoutAnyoneInIt_AndSavingTheEncounterKeepsWhatIsStillOpen()
+    {
+        _system = Codex.Rules.Systems.SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+        var cut = Draw("new");
+        cut.WaitForElement(At("encounter-name"), Patience).Input("The chasm");
+        cut.Find(At("encounter-challenge-add")).Click();
+        Assert.Empty(cut.FindAll(At("challenge-actor")));
+        Assert.Empty(cut.FindAll(At("challenge-ask")));
+
+        // Without a name it could not be found at the table: nothing is saved, and the form says why.
+        cut.Find("form" + At("encounter-editor")).Submit();
+        cut.WaitForElement(At("challenge-name-error"), Patience);
+        Assert.Empty(_w.Plans.Held);
+
+        cut.Find(At("challenge-name")).Input("Rope bridge");
+        Assert.Empty(cut.FindAll(At("challenge-name-error")));
+        cut.Find(At("challenge-against")).Change("roll");
+        cut.Find("form" + At("encounter-editor")).Submit();
+        cut.WaitForAssertion(() => Assert.Single(_w.Plans.Held), Patience);
+
+        var kept = Assert.Single(_w.Plans.Held.Values.Single().Challenges);
+        Assert.Equal(("Rope bridge", string.Empty, 0), (kept.Name, kept.ActorId, kept.TargetIds.Count));
+        Assert.NotNull(kept.Rolls.Single().Against);
+    }
+
+    [Fact]
+    public async Task TheTable_OffersTheRunningPlansChallengesFirst_FoldsTheOthers_AndShowsAPlayerNothing()
+    {
+        async Task<PreparedEncounterDocument> With(string plan, string? place, string challenge)
+        {
+            var document = _w.Plan(plan, place);
+            document.Challenges.Add(new ChallengePlan(challenge, string.Empty, [new ChallengeRoll(new CheckChoice(CheckKind.Skill, "athletics"), 12)], [], new ChallengeHarm()));
+            Assert.True((await _w.Service.SaveAsync(_w.Campaign, _w.Gm, document)).Saved);
+            return document;
+        }
+
+        var running = await With("Ambush", "cellar", "Runaway cart");
+        await With("Elsewhere", null, "Rope bridge");
+        await With("Same place", "cellar", "Falling shelf");
+
+        Assert.Equal([("Runaway cart", true), ("Falling shelf", true), ("Rope bridge", false)],
+            (await _w.Service.ChallengesAsync(_w.Gm, running.Id, "cellar")).Select(c => (c.Challenge.Name, c.Here)));
+        Assert.Empty(await _w.Service.ChallengesAsync(_w.Player, running.Id, "cellar"));
+
+        Services.AddSingleton(Localizer.For("en"));
+        ChallengePlan? picked = null;
+        var cut = Render<Codex.Web.Components.Shared.PreparedChallenges>(p => p.Add(x => x.Access, _w.Gm).Add(x => x.RunningPlanId, running.Id).Add(x => x.PlaceId, "cellar").Add(x => x.OnPick, c => { picked = c; }));
+        cut.WaitForElement(At("prepared-challenge"), Patience).Click();
+        Assert.Equal("Runaway cart", picked!.Name);
+        Assert.Equal("Rope bridge · Elsewhere", cut.Find("details " + At("prepared-challenge")).TextContent.Trim());
+        Assert.Empty(Render<Codex.Web.Components.Shared.PreparedChallenges>(p => p.Add(x => x.Access, _w.Player)).FindAll("button"));
     }
 
     // ---- Players ----

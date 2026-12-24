@@ -227,6 +227,46 @@ else
                     }
                 </form>
             </section>
+
+            @if (CheckWords.Offered(Ctx.System))
+            {
+                @* Outside the form above: Enter in one of these fields must not save the plan. *@
+                <section class="panel" aria-labelledby="encounter-challenges-heading" data-testid="encounter-challenges">
+                    <div class="panel-title">
+                        <h3 id="encounter-challenges-heading" class="h6" tabindex="-1"><LucideIcon IconName="dices" Size="18" Class="title-icon" /> @L["Encounters.Challenges"]</h3>
+                        @if (!challengeOpen)
+                        {
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" id="encounter-challenge-add" data-testid="encounter-challenge-add" OnClick="() => OpenChallenge(null)"><LucideIcon IconName="plus" Size="14" /> @L["Encounters.Challenges.Add"]</CodexButton>
+                        }
+                    </div>
+                    <p class="small-muted">@L["Encounters.Challenges.Hint"]</p>
+                    @if (draft.Challenges.Count > 0)
+                    {
+                        <ul class="list-unstyled mb-0" role="list" aria-labelledby="encounter-challenges-heading">
+                            @foreach (var challenge in draft.Challenges)
+                            {
+                                <li class="list-row" @key="challenge.Id" data-testid="encounter-challenge">
+                                    <div class="row-main">
+                                        <div class="row-title"><bdi>@challenge.Name</bdi></div>
+                                        <div class="row-sub">@CheckWords.Rolls(L, Ctx.System, challenge)</div>
+                                    </div>
+                                    @if (!challengeOpen)
+                                    {
+                                        <div class="row-actions">
+                                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="encounter-challenge-edit" aria-label="@L["Encounters.Challenges.EditLabel", challenge.Name]" OnClick="() => OpenChallenge(challenge)">@L["Campaign.Library.Edit"]</CodexButton>
+                                            <CodexButton Variant="CodexButtonVariant.Rune" Class="cx-blood" Icon="x" Label="@L["Encounters.Remove", challenge.Name]" data-testid="encounter-challenge-remove" OnClick="() => RemoveChallenge(challenge)" />
+                                        </div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (challengeOpen)
+                    {
+                        <ChallengePanel @ref="challengeForm" Preparing="true" Start="editedChallenge" Definition="Ctx.System!" OnReady="KeepChallenge" OnCancel="CloseChallenge" />
+                    }
+                </section>
+            }
         </div>
 
         <div class="col-lg-5">
@@ -480,6 +520,40 @@ else
     /// <summary>The most results the add panel lists; one more is asked for, to know there were more.</summary>
     private const int ResultCap = 30;
 
+    // The challenge form, open for a new one or for one of the list. What is in it is not in the draft until it is kept.
+    private bool challengeOpen;
+    private ChallengePlan? editedChallenge;
+    private ChallengePanel? challengeForm;
+
+    private void OpenChallenge(ChallengePlan? challenge)
+    {
+        editedChallenge = challenge;
+        challengeOpen = true;
+    }
+
+    private void CloseChallenge()
+    {
+        challengeOpen = false;
+        editedChallenge = null;
+        Focus("encounter-challenge-add");
+    }
+
+    private void KeepChallenge((ChallengePlan Plan, bool Ask) ready)
+    {
+        var at = editedChallenge == null ? -1 : draft!.Challenges.IndexOf(editedChallenge);
+        if (at >= 0) draft!.Challenges[at] = ready.Plan;
+        else draft!.Challenges.Add(ready.Plan);
+        announce = L["Encounters.Added", ready.Plan.Name];
+        CloseChallenge();
+    }
+
+    private void RemoveChallenge(ChallengePlan challenge)
+    {
+        draft!.Challenges.Remove(challenge);
+        announce = L["Encounters.Removed", challenge.Name];
+        Focus("encounter-challenges-heading");
+    }
+
     private bool startingPlan;
     private string? startProblem;
 
@@ -552,7 +626,7 @@ else
 
     private string Snapshot() => draft == null ? string.Empty : JsonSerializer.Serialize(draft);
 
-    private bool IsDirty() => draft != null && (pendingHazard != null || Snapshot() != savedJson);
+    private bool IsDirty() => draft != null && (pendingHazard != null || challengeOpen || Snapshot() != savedJson);
 
     // The list field changes the draft's list in place; being the receiver of its callback is what makes this page draw again, so the save bar and the unsaved-changes guard see it.
     private Task ConditionsChanged() => Task.CompletedTask;
@@ -941,6 +1015,8 @@ else
     private async Task SaveAsync()
     {
         if (draft == null || saving) return;
+        // A challenge still being written is part of what Save saves; with something missing, its form says so and nothing is saved.
+        if (challengeOpen && challengeForm != null && !await challengeForm.KeepAsync()) return;
         saving = true;
         try
         {

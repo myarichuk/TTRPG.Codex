@@ -25,6 +25,10 @@ public class PreparedEncounterDocument
     /// Empty: every one joins, and one placed later joins too. A plan never holds a hazard line; the hazard itself is placed on the place (ENCOUNTER_BUILDER_DESIGN.md 18).</summary>
     public List<string> HazardsLeftOut { get; set; } = new();
 
+    /// <summary>The challenges prepared for it, GM only: planned with nobody in them yet (no <see cref="ChallengePlan.ActorId"/>, no targets), since who tries it is known only at the table.
+    /// The table's Challenge form offers them. A plan may hold challenges and no creatures: a rope bridge is no fight.</summary>
+    public List<ChallengePlan> Challenges { get; set; } = new();
+
     /// <summary>The key of one placement in <see cref="HazardsLeftOut"/>: <c>{regionId}/{locationId}</c>, as <see cref="HazardActorLink"/> names a placement. A copy of the
     /// campaign renames the region id wherever it stands whole, so the key follows it.</summary>
     public static string HazardKey(string regionId, string locationId) => $"{regionId}/{locationId}";

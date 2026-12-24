@@ -124,7 +124,8 @@ else
 
                 @if (challenging && Definition != null)
                 {
-                    <ChallengePanel Actors="ChallengeActors(cards)" Definition="Definition" ActingId="@encounter?.Current?.ActorId" CurrentUserId="@CurrentUserId" OnReady="ChallengeAsync" OnCancel="CancelChallengeAsync" />
+                    <PreparedChallenges Access="Access" RunningPlanId="@encounter?.PreparedEncounterId" PlaceId="@encounter?.LocationId" Picked="pickedChallenge" OnPick="picked => pickedChallenge = picked" />
+                    <ChallengePanel @key="pickedChallenge" Start="pickedChallenge" Actors="ChallengeActors(cards)" Definition="Definition" ActingId="@encounter?.Current?.ActorId" CurrentUserId="@CurrentUserId" OnReady="ChallengeAsync" OnCancel="CancelChallengeAsync" />
                 }
 
                 @if (encounter is { Participants.Count: > 0 } && CurrentTurnName(encounter) is { } turnName)
@@ -564,6 +565,15 @@ else
 
     // A move no rule covers, being described by the GM (ChallengePanel), and what the table shows of it afterwards.
     private bool challenging;
+
+    // The one prepared before the session that the form was filled in with.
+    private ChallengePlan? pickedChallenge;
+
+    private void ShowChallenge(bool show)
+    {
+        challenging = show;
+        pickedChallenge = null;
+    }
     private ChallengePrompt? challengePrompt;
 
     // An improvised move is played out in its own panel, above the order; whose controls are open in it. One creature's controls are open in one place at a time.
@@ -604,7 +614,7 @@ else
 
         if (!CheckWords.Offered(Definition)) return;
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="challenge" title="@L["Combat.Challenge.Tip"]" aria-expanded="@(challenging ? "true" : "false")" aria-controls="challenge-panel"
-                     OnClick="() => challenging = !challenging">@L["Combat.Challenge"]</CodexButton>
+                     OnClick="() => ShowChallenge(!challenging)">@L["Combat.Challenge"]</CodexButton>
     };
 
     // The button pressed is gone with what it closed: the keyboard goes on from the order's heading.
@@ -612,7 +622,7 @@ else
 
     private Task CancelChallengeAsync()
     {
-        challenging = false;
+        ShowChallenge(false);
         return FocusOrderAsync();
     }
 
@@ -627,7 +637,7 @@ else
         if (problem != null) await OnMessage.InvokeAsync(problem);
         // Refused: the form stays, with what was typed.
         if (!done) return;
-        challenging = false;
+        ShowChallenge(false);
         challengePrompt?.FocusNext();
     }
 

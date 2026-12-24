@@ -77,6 +77,23 @@ public class ChallengePanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void OnePreparedBefore_FillsTheFormIn_AndNeedsOnlyThePeople()
+    {
+        var prepared = new ChallengePlan("Lasso", string.Empty, new[] { new ChallengeRoll(new CheckChoice(CheckKind.Skill, "acrobatics"), 12), new ChallengeRoll(new CheckChoice(CheckKind.Skill, "athletics"), null, new CheckChoice(CheckKind.Save, "Dexterity")) },
+            Array.Empty<string>(), new ChallengeHarm(new EffectDamage("1d6", "fire"), "Restrained", 3, new EffectEscape("Skill", "athletics", 13)), new ChallengeHarm(new EffectDamage("2")));
+        var cut = Render<ChallengePanel>(p => p.Add(x => x.Actors, Actors).Add(x => x.Definition, Srd).Add(x => x.ActingId, "grog").Add(x => x.CurrentUserId, "gm").Add(x => x.Start, prepared)
+            .Add(x => x.OnReady, ready => { _sent = ready; }));
+        cut.Find(Id("challenge-target")).Click();
+        cut.Find(Id("challenge-ask")).Click();
+
+        var plan = _sent!.Value.Plan;
+        Assert.NotEqual(prepared.Id, plan.Id); // each time it is run is a challenge of its own
+        Assert.Equal(("Lasso", "grog", "snik"), (plan.Name, plan.ActorId, plan.TargetIds.Single()));
+        Assert.Equal(prepared.Rolls, plan.Rolls);
+        Assert.Equal((prepared.OnSuccess, prepared.OnFailure), (plan.OnSuccess, plan.OnFailure));
+    }
+
+    [Fact]
     public void OnlyAPlayersCharacter_IsAsked_AndNobodyIsTheirOwnTarget()
     {
         var cut = Form("snik");

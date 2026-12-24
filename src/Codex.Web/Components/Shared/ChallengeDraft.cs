@@ -22,6 +22,16 @@ public sealed class HarmDraft
     /// <summary>Whether the condition has a level of its own, and so neither rounds nor a check to get out of it.</summary>
     public bool Valued(SystemDefinition system) => Condition.Trim().Length > 0 && ConditionLines.ValuedNamed(system, null, ConditionLines.Canonical(system, Condition)) != null;
 
+    public static HarmDraft From(SystemDefinition system, ChallengeHarm? harm) => harm == null ? new HarmDraft() : new HarmDraft
+    {
+        Dice = harm.Damage?.Dice ?? string.Empty,
+        DamageType = harm.Damage?.Type ?? string.Empty,
+        Condition = harm.Condition == null ? string.Empty : system.DisplayCondition(harm.Condition),
+        Rounds = harm.Rounds > 0 ? harm.Rounds.ToString(CultureInfo.InvariantCulture) : string.Empty,
+        Escape = harm.Escape == null ? string.Empty : $"{harm.Escape.Kind}:{harm.Escape.Check}",
+        EscapeDc = harm.Escape?.Dc.ToString(CultureInfo.InvariantCulture) ?? ChallengeDraft.UsualDc
+    };
+
     /// <summary>The outcome as the table takes it, or null when something typed cannot be read (which is marked).</summary>
     public ChallengeHarm? Read(SystemDefinition system)
     {
@@ -47,6 +57,14 @@ public sealed class RollDraft
     public string TargetCheck { get; set; } = string.Empty;
     public bool DcInvalid { get; private set; }
 
+    public static RollDraft From(ChallengeRoll roll) => new()
+    {
+        Check = CheckWords.ValueOf(roll.Check.Kind, roll.Check.Key),
+        Opposed = roll.Against != null,
+        Dc = roll.Dc?.ToString(CultureInfo.InvariantCulture) ?? ChallengeDraft.UsualDc,
+        TargetCheck = roll.Against == null ? string.Empty : CheckWords.ValueOf(roll.Against.Kind, roll.Against.Key)
+    };
+
     /// <summary>The roll as the table takes it, or null when its number cannot be read (which is marked).</summary>
     public ChallengeRoll? Read()
     {
@@ -69,24 +87,40 @@ public sealed class ChallengeDraft
     /// <summary>Made in this order; there is always at least one.</summary>
     public List<RollDraft> Rolls { get; } = new();
     public HashSet<string> Targets { get; } = new(StringComparer.Ordinal);
-    public HarmDraft Works { get; } = new();
-    public HarmDraft Fails { get; } = new();
+    public HarmDraft Works { get; private init; } = new();
+    public HarmDraft Fails { get; private init; } = new();
 
     /// <summary>What an outcome of the system's own does (a critical success), by its key; left empty, the usual.</summary>
     public Dictionary<string, HarmDraft> Degrees { get; } = new(StringComparer.Ordinal);
     public bool TargetsInvalid { get; private set; }
 
+    private bool _nameNeeded;
+
+    /// <summary>It was to be kept without a name, and still has none.</summary>
+    public bool NameInvalid => _nameNeeded && Name.Trim().Length == 0;
+
+    /// <summary>The form as it opens: with what was prepared, or with one roll of the usual kind. Who tries it and who it hits is never part of what was prepared.</summary>
+    public static ChallengeDraft From(SystemDefinition system, ChallengePlan? prepared)
+    {
+        var draft = new ChallengeDraft { Name = prepared?.Name ?? string.Empty, Works = HarmDraft.From(system, prepared?.OnSuccess), Fails = HarmDraft.From(system, prepared?.OnFailure) };
+        draft.Rolls.AddRange(prepared?.Rolls.Select(RollDraft.From) ?? new[] { new RollDraft { Check = CheckWords.Usual(system) } });
+        foreach (var outcome in ActorChecks.OtherOutcomes(system)) draft.Degrees[outcome.Key] = HarmDraft.From(system, prepared?.Degrees?.GetValueOrDefault(outcome.Key));
+        return draft;
+    }
+
     public static int? Number(string text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n is > 0 and < 1000 ? n : null;
 
-    public ChallengePlan? Read(SystemDefinition system, string fallbackName)
+    /// <summary>With <paramref name="preparing"/> it is kept for later: it needs a name to be found by, and nobody is in it yet.</summary>
+    public ChallengePlan? Read(SystemDefinition system, string fallbackName, bool preparing = false)
     {
         var rolls = Rolls.Select(r => r.Read()).ToList();
         var targets = Targets.Where(id => id != ActorId).ToList();
-        TargetsInvalid = Rolls.Any(r => r.Opposed) && targets.Count == 0;
+        _nameNeeded = preparing;
+        TargetsInvalid = !preparing && Rolls.Any(r => r.Opposed) && targets.Count == 0;
         var works = Works.Read(system);
         var fails = Fails.Read(system);
         var degrees = Degrees.ToDictionary(d => d.Key, d => d.Value.Read(system), StringComparer.Ordinal);
-        if (degrees.ContainsValue(null) || TargetsInvalid || works == null || fails == null || rolls.Contains(null)) return null;
+        if (degrees.ContainsValue(null) || NameInvalid || TargetsInvalid || works == null || fails == null || rolls.Contains(null)) return null;
         return new ChallengePlan(Name.Trim().Length == 0 ? fallbackName : Name, ActorId, rolls.OfType<ChallengeRoll>().ToList(), targets, works, fails.IsNothing ? null : fails,
             degrees.Values.All(d => d!.IsNothing) ? null : degrees.Where(d => !d.Value!.IsNothing).ToDictionary(d => d.Key, d => d.Value!, StringComparer.Ordinal));
     }
@@ -113,6 +147,10 @@ public static class CheckWords
         CheckKind.Save => system?.Attributes.FirstOrDefault(a => a.Key == check.Key) is { } saved ? SaveName(L, saved) : check.Key,
         _ => system?.Attributes.FirstOrDefault(a => a.Key == check.Key)?.Label ?? check.Key
     };
+
+    /// <summary>What a challenge asks for, roll by roll.</summary>
+    public static string Rolls(Localizer L, SystemDefinition? system, ChallengePlan plan) => string.Join(" · ", plan.Rolls.Select(r =>
+        r.Dc is { } dc ? L["Combat.Challenge.Reach", Name(L, system, r.Check), dc] : L["Combat.Challenge.Contest", Name(L, system, r.Check)]));
 
     public static string SaveName(Localizer L, AttributeDefinition attribute) => attribute.Save != null ? attribute.SaveLabel : L["Actor.Skills.Save", attribute.Label];
 }

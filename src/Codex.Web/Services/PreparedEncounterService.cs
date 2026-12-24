@@ -46,6 +46,9 @@ public sealed record EncounterHazard(string Name, HazardState State, string Plac
 /// <summary>A complex hazard to place on the plan's place when the plan is saved (ENCOUNTER_BUILDER_DESIGN.md 18): the Library entry as <c>type/id</c>, and whether it is the campaign's own.</summary>
 public sealed record HazardToPlace(string Entry, bool IsHomebrew);
 
+/// <summary>A challenge prepared in a plan, as the table's Challenge form offers it. <paramref name="Here"/>: its plan is the one being run, or is set at the place the table is at.</summary>
+public sealed record PreparedChallenge(ChallengePlan Challenge, string PlanName, bool Here);
+
 /// <summary>A place the picker offers: with its region, and how deep in the region's tree it sits.</summary>
 public sealed record EncounterPlaceChoice(string RegionId, string RegionName, string PlaceId, string PlaceName, int Depth)
 {
@@ -414,6 +417,15 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             .ThenBy(r => r.Plan.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
+
+    /// <summary>Every challenge prepared in the campaign's plans, Drafts too, since nothing starts by itself: those of the plan being run first, then those at its place, then the
+    /// most recently changed plans'. Empty for anyone but a GM.</summary>
+    public async Task<IReadOnlyList<PreparedChallenge>> ChallengesAsync(CampaignAccess access, string? runningPlanId, string? currentPlaceId) =>
+        (await PlansAsync(access))
+            .Select(p => (Plan: p, Running: p.Id == runningPlanId, At: !string.IsNullOrEmpty(currentPlaceId) && p.PlaceId == currentPlaceId))
+            .OrderByDescending(p => p.Running).ThenByDescending(p => p.At)
+            .SelectMany(p => p.Plan.Challenges.Select(c => new PreparedChallenge(c, p.Plan.Name, p.Running || p.At)))
+            .ToList();
 
     /// <summary>Starts a plan at the table (ENCOUNTER_BUILDER_DESIGN.md 4.2): its creatures are made on the cast (Unknown, or Hidden for a line that starts hidden),
     /// its cast members are named as they are, and on the loop the encounter takes the plan's place and everyone rolls initiative. Then the plan is marked as run.
