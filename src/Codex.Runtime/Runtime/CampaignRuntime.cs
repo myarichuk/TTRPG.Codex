@@ -88,6 +88,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <c>ActiveEffects</c> while one runs, to the place at once otherwise. A command on the loop only.</summary>
     internal HazardLedger Hazards { get; }
 
+    /// <summary>The improvised action waiting for its roll and the last one made (its undo). A command on the loop only; gone when the table ends.</summary>
+    internal ImproviseDesk Improvising { get; }
+
     /// <summary>Where a hazard's state is written back to its place (a patch of the placement alone, never the place); set by the host when the table starts.
     /// None: hazard state changes at the table and is not stored.</summary>
     public IRegionRepository? Places { get; set; }
@@ -186,6 +189,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _system = system;
         Checks = new CheckService(this);
         Hazards = new HazardLedger(this);
+        Improvising = new ImproviseDesk(this);
         _activeEncounter = activeEncounter is { EndedAt: null } ? activeEncounter : null;
         PublishSnapshot();
         _loop = Task.Run(RunLoopAsync);
@@ -863,6 +867,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _offers.Remove(actorId);
         _pendingOffers.Remove(actorId);
         _notedOffers.Remove(actorId);
+        Improvising.Left(actorId);
         // What it held up by concentrating, and what was counted on its turns, end with it leaving the table (R4).
         if (World.EndHeldBy(actorId).Count > 0)
         {
@@ -1744,7 +1749,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 ? new Dictionary<string, int>(entity.Get<ResourcePoolComponent>().Pools)
                 : null;
             IReadOnlyList<EffectSnapshot> effects = entity.Has<ActiveEffectsComponent>()
-                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt, e.Damage)).ToArray()
+                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt, e.Damage, e.Escape)).ToArray()
                 : Array.Empty<EffectSnapshot>();
             IReadOnlyList<string>? sheetConditions = _actorDocs.TryGetValue(actorId, out var doc)
                 ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey).ToArray()
@@ -1764,7 +1769,9 @@ public sealed class CampaignRuntime : IAsyncDisposable
             _rosterVersion,
             Codex.Rules.CampaignObjects.Copy(_campaignObjects),
             Hazards.Live(),
-            Hazards.Undoable());
+            Hazards.Undoable(),
+            Improvising.Asked,
+            Improvising.Outcome());
     }
 
     /// <summary>Write-through for the initiative tracker (3.5), mirroring

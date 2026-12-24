@@ -1,0 +1,41 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Runtime
+
+@* One check of the system: a skill, a saving throw or an attribute on its own. *@
+<select id="@Id" class="field-select field-sm" data-testid="@TestId" value="@Value" @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+    @if (None != null)
+    {
+        <option value="">@None</option>
+    }
+    <optgroup label="@L["Actor.Skills.Heading"]">
+        @foreach (var skill in Definition.SheetRules?.Skills?.List ?? new())
+        {
+            <option value="@CheckWords.ValueOf(CheckKind.Skill, skill.Key)">@skill.Label</option>
+        }
+    </optgroup>
+    <optgroup label="@L["Actor.Skills.SavingThrows"]">
+        @foreach (var ability in Saves)
+        {
+            <option value="@CheckWords.ValueOf(CheckKind.Save, ability.Key)">@CheckWords.SaveName(L, ability)</option>
+        }
+    </optgroup>
+    <optgroup label="@L["Actor.Sheet.Attributes"]">
+        @foreach (var ability in Definition.Attributes)
+        {
+            <option value="@CheckWords.ValueOf(CheckKind.Attribute, ability.Key)">@ability.Label</option>
+        }
+    </optgroup>
+</select>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string TestId { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    /// <summary>What the empty choice says; without it a check must be picked.</summary>
+    [Parameter] public string? None { get; set; }
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    // As soon as one attribute's save has a name of its own (Fortitude), the attributes without one make no save.
+    private IEnumerable<AttributeDefinition> Saves => Definition.Attributes.Any(a => a.Save != null) ? Definition.Attributes.Where(a => a.Save != null) : Definition.Attributes;
+}

@@ -376,6 +376,29 @@ public sealed class CheckService(CampaignRuntime runtime)
         return new CheckResult(request.ActorId, spec, bonus, natural, rolled.Total, request.Dc, graded, entry, CheckFailure.None);
     }
 
+    /// <summary>The check as <see cref="Make"/> makes it, with a number found where that asks the GM to type one (a stat block prints only the skills and saves it is good at):
+    /// the printed number, else the plain check of the attribute behind it, else nothing added. For a check nobody stops to look up.</summary>
+    public CheckResult MakeWithFallback(CheckRequest request, string rollerUserId)
+    {
+        var result = Make(request, rollerUserId);
+        if (result.Failed != CheckFailure.NeedsBonus || result.Spec is not { } spec || runtime.System is not { } system || runtime.GetActorDocument(request.ActorId) is not { } actor) return result;
+        var bonus = ActorChecks.Suggest(system, actor, spec);
+        var attribute = spec.Kind == CheckKind.Skill ? system.SheetRules?.Skills?.List.FirstOrDefault(s => s.Key == spec.Key)?.Attribute : spec.Key;
+        if (bonus == null && !string.IsNullOrEmpty(attribute))
+        {
+            try
+            {
+                bonus = new SheetRuleEngine(system, runtime.Resolver).EvaluateLive(runtime.LiveSheetOf(actor), runtime.LinkedFor(actor.Sheet)).AttributeModifiers.TryGetValue(attribute, out var modifier) ? modifier : null;
+            }
+            catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
+            {
+                // A sheet the rules cannot work out adds nothing.
+            }
+        }
+
+        return Make(request with { Bonus = bonus ?? 0 }, rollerUserId);
+    }
+
     /// <summary>The actor's rank in the skill the check is (or the skill a passive score is over), as the 1-based place in <c>sheetRules.skills.ranks</c> (0: untrained).
     /// Null when it cannot be known: the system has no ranks, the check is no skill, or the sheet is a printed stat block. A route's minimum rank is then the game master's call.</summary>
     public int? RankOf(string actorId, string check)

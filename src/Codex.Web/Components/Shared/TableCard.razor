@@ -89,6 +89,10 @@
                     @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effect.EffectId" Live="LiveEnding.From(effect)" Creature="@Actor.Name" Reason="@effect.Reason" />
+                    @if (CanAct)
+                    {
+                        <BreakFreeButton Effect="effect" Creature="@Actor.Name" Definition="Definition" OnPress="condition => Send(new BreakFreeCommand(Actor.Id, condition, CurrentUserId, IsDm))" />
+                    }
                 </li>
             }
             @foreach (var sheetCondition in OnlyOnSheet)

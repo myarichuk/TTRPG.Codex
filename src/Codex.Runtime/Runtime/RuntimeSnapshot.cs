@@ -12,7 +12,8 @@ namespace Codex.Runtime;
 /// killing that player's circuit. Render from a snapshot instead: nothing in it is ever mutated.
 /// <see cref="RosterVersion"/> changes whenever an actor joins or leaves the table or its document changes (a reveal), so a
 /// page knows to reload the list of who it may see. <see cref="Campaign"/> is the campaign's clocks and tables, whole: a page
-/// shows a player only what <c>CampaignObjects.Visible</c> leaves.
+/// shows a player only what <c>CampaignObjects.Visible</c> leaves. <see cref="ImproviseAsked"/> is the improvised action that waits for its roll and
+/// <see cref="Improvised"/> what the last one came to: a page shows them to the GM and to the owner of the one who rolls.
 /// </summary>
 public sealed record RuntimeSnapshot(
     EncounterSnapshot? Encounter,
@@ -22,7 +23,9 @@ public sealed record RuntimeSnapshot(
     int RosterVersion = 0,
     IReadOnlyDictionary<string, object>? Campaign = null,
     IReadOnlyDictionary<string, PlacedHazard>? Hazards = null,
-    IReadOnlyCollection<string>? UndoableHazards = null)
+    IReadOnlyCollection<string>? UndoableHazards = null,
+    Improvisation? ImproviseAsked = null,
+    ImproviseOutcome? Improvised = null)
 {
     /// <summary>The hazards (<see cref="HazardLedger.KeyOf"/>) whose last change the table made and can offer to take back.</summary>
     public IReadOnlyCollection<string> HazardUndo => UndoableHazards ?? Array.Empty<string>();
@@ -103,7 +106,7 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
 /// <summary>A condition on an actor; <see cref="RoundsRemaining"/> below zero means it lasts until removed. <see cref="EndsAt"/>: the rest or moment it lasts until, when it has one
 /// (it is indefinite in rounds then, so a page must read this before it says "until removed").</summary>
 public sealed record EffectSnapshot(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null,
-    EffectDamage? Damage = null)
+    EffectDamage? Damage = null, EffectEscape? Escape = null)
 {
     public bool IsIndefinite => RoundsRemaining < 0;
 }

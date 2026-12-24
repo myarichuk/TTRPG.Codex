@@ -68,6 +68,7 @@ else
                 var cards = CardActors(encounter);
                 var ownCards = Access.IsDm ? new List<ActorDocument>() : cards.Where(IsOwnCard).ToList();
             }
+            <ImprovisePrompt @ref="improvisePrompt" Snapshot="snapshot" Definition="Definition" ActorsById="ActorsById" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId" Send="SendAsync" OnGone="FocusOrderAsync" />
             @if (ownCards.Count > 0)
             {
                 <section class="own-cards" aria-labelledby="own-cards-heading" data-testid="own-cards">
@@ -91,6 +92,7 @@ else
                         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="start-prepared"
                                      aria-expanded="@(choosingPrepared ? "true" : "false")" aria-controls="prepared-encounters"
                                      OnClick="TogglePrepared">@(choosingPrepared ? L["Common.Cancel"] : L["Combat.Prepared.Open"])</CodexButton>
+                        @ImproviseButton
                     }
                     @if (Access.IsDm && encounter is { Participants.Count: > 0 })
                     {
@@ -98,6 +100,7 @@ else
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="add-prepared"
                                          aria-expanded="@(choosingAdd ? "true" : "false")" aria-controls="prepared-encounters"
                                          OnClick="ToggleAdd">@(choosingAdd ? L["Common.Cancel"] : L["Combat.Prepared.OpenAdd"])</CodexButton>
+                            @ImproviseButton
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="prev-turn-btn" OnClick="PreviousTurnAsync"><LucideIcon IconName="chevron-left" Size="14" /> @L["Combat.Previous"]</CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="next-turn-btn" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="end-encounter-btn" OnClick="EndEncounterAsync">@L["Combat.EndEncounter"]</CodexButton>
@@ -114,6 +117,11 @@ else
                 @if (Access.IsDm && inEncounter && choosingAdd)
                 {
                     <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" AddToRunning="true" RollsInitiative="UsesInitiative" OnMessage="OnMessage" OnStarted="PreparedStarted" />
+                }
+
+                @if (improvising && Definition != null)
+                {
+                    <ImprovisePanel Actors="ImproviseActors(cards)" Definition="Definition" ActingId="@encounter?.Current?.ActorId" CurrentUserId="@CurrentUserId" OnReady="ImproviseAsync" OnCancel="CancelImproviseAsync" />
                 }
 
                 @if (encounter is { Participants.Count: > 0 } && CurrentTurnName(encounter) is { } turnName)
@@ -154,6 +162,7 @@ else
                                            CanSeeExact="CanSeeExact(actorId)" CanRollDeathSave="Access.IsDm || IsOwnCharacter(actorId)"
                                            OnToggleSelected="() => ToggleSelected(actorId)" OnRollDeathSave="() => SendAsync(new RollDeathSaveCommand(actorId, CurrentUserId))"
                                            OnRemoveCondition="gone => SendAsync(new RemoveStatusEffectCommand(actorId, gone.Condition, gone.Damage))"
+                                           OnBreakFree="condition => SendAsync(new BreakFreeCommand(actorId, condition, CurrentUserId, Access.IsDm))"
                                            OnWaiveCondition="w => SendAsync(new WaiveConditionCommand(actorId, w.Condition, w.Reason, CurrentUserId, Access.IsDm))"
                                            OnLiftWaive="condition => SendAsync(new LiftWaiveCommand(actorId, condition, CurrentUserId, Access.IsDm))">
                                 @if (isSelected)
@@ -550,6 +559,41 @@ else
     }
 
     private void ToggleAdd() => choosingAdd = !choosingAdd;
+
+    // A move no rule covers, being described by the GM (ImprovisePanel), and what the table shows of it afterwards.
+    private bool improvising;
+    private ImprovisePrompt? improvisePrompt;
+
+    private RenderFragment ImproviseButton => __builder =>
+    {
+        if (!Access.IsDm || !CheckWords.Offered(Definition)) return;
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="improvise" title="@L["Combat.Improvise.Tip"]" aria-expanded="@(improvising ? "true" : "false")" aria-controls="improvise-panel"
+                     OnClick="() => improvising = !improvising">@L["Combat.Improvise"]</CodexButton>
+    };
+
+    // The button pressed is gone with what it closed: the keyboard goes on from the order's heading.
+    private async Task FocusOrderAsync() => await orderHeading.FocusAsync();
+
+    private Task CancelImproviseAsync()
+    {
+        improvising = false;
+        return FocusOrderAsync();
+    }
+
+    /// <summary>Who may try something or be hit by it: whoever is at the table and still alive, not a complex hazard in the order.</summary>
+    private List<ActorDocument> ImproviseActors(List<ActorDocument> cards) =>
+        cards.Where(a => a.Hazard == null && snapshot.Actor(a.Id) != null && !IsDead(a.Id)).ToList();
+
+    private async Task ImproviseAsync((Improvisation Plan, bool Ask) ready)
+    {
+        IRuntimeCommand command = ready.Ask ? new AskImproviseCommand(ready.Plan) : new ImproviseCommand(CurrentUserId, AsGm: true, ready.Plan);
+        var (done, problem) = await runtime.TrySendAsync(command, L, Logger);
+        if (problem != null) await OnMessage.InvokeAsync(problem);
+        // Refused: the form stays, with what was typed.
+        if (!done) return;
+        improvising = false;
+        improvisePrompt?.FocusNext();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

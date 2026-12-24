@@ -1,0 +1,72 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* What an improvised action does to whoever it lands on: damage, a condition, and how the condition ends. *@
+<div class="console-row">
+    <div>
+        <label for="@(Id)-dice" class="field-label">@L["Combat.Improvise.Damage"]</label>
+        <input id="@(Id)-dice" class="field-input field-sm w-5" dir="ltr" autocomplete="off" maxlength="20" placeholder="1d6" data-testid="@(Id)-dice" @bind="Harm.Dice" @bind:event="oninput"
+               aria-invalid="@(Harm.DiceInvalid ? "true" : null)" aria-describedby="@(Harm.DiceInvalid ? $"{Id}-dice-error" : null)" />
+    </div>
+    @if (Definition.Vitals?.Damage?.Types is { Count: > 0 } types)
+    {
+        <div>
+            <label for="@(Id)-type" class="field-label">@L["Combat.Ongoing.Type"]</label>
+            <select id="@(Id)-type" class="field-select field-sm" data-testid="@(Id)-type" @bind="Harm.DamageType">
+                <option value="">@L["Combat.Untyped"]</option>
+                @foreach (var type in types)
+                {
+                    <option value="@type">@Capitalize(Definition.DisplayValue(type) ?? type)</option>
+                }
+            </select>
+        </div>
+    }
+    <div>
+        <label for="@(Id)-condition" class="field-label">@L["Combat.Condition"]</label>
+        <input id="@(Id)-condition" class="field-input field-sm w-8" autocomplete="off" list="@(Id)-conditions" data-testid="@(Id)-condition" @bind="Harm.Condition" @bind:event="oninput" />
+        <datalist id="@(Id)-conditions">
+            @foreach (var option in ConditionLines.Options(Definition, null, L["Combat.SpellEffects"], (shown, level) => shown, L["Combat.CampaignCondition"]))
+            {
+                <option value="@option.Shown" label="@option.Value"></option>
+            }
+        </datalist>
+    </div>
+    @if (Harm.Condition.Trim().Length > 0 && !Harm.Valued(Definition))
+    {
+        <div>
+            <label for="@(Id)-rounds" class="field-label">@L["Combat.Rounds"]</label>
+            <input id="@(Id)-rounds" type="number" min="0" inputmode="numeric" class="field-input field-sm w-5" placeholder="∞" data-testid="@(Id)-rounds" title="@L["Combat.RoundsTitle"]"
+                   value="@Harm.Rounds" @oninput="e => Harm.Rounds = e.Value?.ToString() ?? string.Empty" />
+        </div>
+        <div>
+            <label for="@(Id)-escape" class="field-label">@L["Combat.Improvise.Escape"]</label>
+            <CheckSelect Id="@($"{Id}-escape")" TestId="@($"{Id}-escape")" Definition="Definition" None="@L["Combat.Improvise.EscapeNone"]" @bind-Value="Harm.Escape" />
+        </div>
+        @if (Harm.Escape.Length > 0)
+        {
+            <div>
+                <label for="@(Id)-escape-dc" class="field-label">@L["Combat.Improvise.Dc"]</label>
+                <input id="@(Id)-escape-dc" type="number" min="1" inputmode="numeric" class="field-input field-sm w-5" data-testid="@(Id)-escape-dc"
+                       value="@Harm.EscapeDc" @oninput="e => Harm.EscapeDc = e.Value?.ToString() ?? string.Empty"
+                       aria-invalid="@(Harm.EscapeInvalid ? "true" : null)" aria-describedby="@(Harm.EscapeInvalid ? $"{Id}-escape-error" : null)" />
+            </div>
+        }
+    }
+</div>
+@if (Harm.DiceInvalid)
+{
+    <div id="@(Id)-dice-error" class="field-error" role="alert">@L["Combat.Ongoing.DiceError"]</div>
+}
+@if (Harm.EscapeInvalid)
+{
+    <div id="@(Id)-escape-error" class="field-error" role="alert">@L["Combat.Improvise.NeedNumber"]</div>
+}
+
+@code {
+    /// <summary>What the fields' ids start with: the form has this twice.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public HarmDraft Harm { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+
+    private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+}

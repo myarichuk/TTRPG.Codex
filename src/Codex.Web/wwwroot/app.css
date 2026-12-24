@@ -3299,3 +3299,24 @@ body.book-splitting.rows { cursor: row-resize; }
 .choice-entry { display: flex; align-items: flex-start; gap: .5rem; padding-block: .35rem; border-block-end: 1px solid var(--rule); }
 .choice-entry:last-child { border-block-end: 0; }
 .choice-entry-body { min-inline-size: 0; flex: 1; }
+/* A move no rule covers: the GM's form inside the order's panel, and the strip that asks for the roll and says what came of it. */
+.improvise-panel { margin-block: var(--space-4) var(--space-6); padding: var(--space-6); background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.improvise-panel .console-row { margin-top: var(--space-4); }
+.improvise-panel fieldset.field-group { margin: var(--space-6) 0 0; }
+.improvise-panel fieldset.field-group legend { margin-bottom: var(--space-3); }
+.improvise-panel fieldset .console-row { margin-top: 0; }
+.improvise-panel .field-label { display: block; }
+.cond-chip .cond-free { margin: var(--space-1) 0; margin-inline-start: var(--space-3); padding-block: var(--space-1); }
+.cond-chip:has(> .cond-free) { flex-wrap: wrap; padding-block: var(--space-2); }
+.improvise-name { flex: 1 1 14rem; }
+.improvise-name .field-input { width: 100%; }
+.improvise-fails { margin: var(--space-6) 0; }
+.improvise-live { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 6; }
+.improvise-prompt { flex-wrap: wrap; align-items: center; background: var(--surface); box-shadow: var(--frame), var(--shadow-3); }
+.improvise-prompt.status-success { background: linear-gradient(var(--success-soft), var(--success-soft)) var(--surface); }
+.improvise-prompt.status-error { background: linear-gradient(var(--danger-soft), var(--danger-soft)) var(--surface); }
+.improvise-prompt > span { flex: 1 1 14rem; }
+@media (max-width: 720px) {
+    .improvise-panel .console-row > div { flex: 1 1 7rem; }
+    .improvise-panel .console-row .field-input, .improvise-panel .console-row .field-select { width: 100% !important; }
+}

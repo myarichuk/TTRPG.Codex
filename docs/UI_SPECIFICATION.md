@@ -161,6 +161,12 @@ actions are on the first screen. The GM's page opens on the order; every other c
 
 Above the order, a sticky banner names whose turn it is (and "Turn n of m"). Each row is a token (portrait or initials, ringed in the colour of the kind: brass for characters, verdigris for NPCs, blood for monsters), the name, an initiative plaque, state badges with the hit points among them, an HP bar (the numbers are on the badge only), and a strip of condition chips (icon, name, rounds left, and a remove button for the GM). Players see the bar only for characters they can see exactly; hostiles keep the coarse band text.
 
+**Improvise** (GM only, in systems with `sheetRules.skills`) is the one way in for a move no rule covers; there are no buttons for particular moves. `ImprovisePanel` opens inside the order's panel: who tries it,
+one check against a number or against each target's own roll, what it does to every target, and what a failure does to the one who tried. The GM asks the character's player for the roll or
+makes it; `ImprovisePrompt`, a strip above the page, shows only the GM and that player what is asked and what came of it. `ImproviseCommand` makes it one line in the log and one undo point per creature,
+which `UndoImproviseCommand` takes back together or not at all. The request lives in the table's memory, so a restarted server forgets it. A condition can carry the check that ends it
+(`ActiveEffect.Escape`); its chip then has a Break free button for the GM and the owner. The table has no positions: "dragged away" is the reason on a condition.
+
 ## Dice
 
 `DiceResult` draws one roll: what it was for, each die as a face (dropped dice dashed and struck
