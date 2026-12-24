@@ -242,11 +242,11 @@ sheetRules:
       category: Spellcasting
     - key: feats
       label: Feats
-      description: General and epic-boon feats gained from class features. Origin feats come from your background; fighting styles have their own list.
+      description: Feats gained from class features (Ability Score Improvement or another you qualify for). Your background's origin feat has its own field, and fighting styles have their own list.
       targetEntityType: feat
       category: Feats
       where:
-        - { property: category, in: [general, epic-boon], message: "origin feats come from your background and fighting styles have their own list." }
+        - { property: category, in: [general, epic-boon, origin], message: "fighting styles have their own list." }
         - { property: minLevel, lteField: level, message: "you are not high enough level for it." }
       maxCount: { lookup: { field: class, table: featSlots, byField: classLevel, column: slots } }
       repeatableProperty: repeatable
@@ -319,7 +319,8 @@ sheetRules:
     # what was spent.
     - { field: species,  property: lineages, byField: level, choose: { id: lineage, label: Lineage, onChange: keep } }
     # The background's origin feat is one feature carrying its own grants (Alert's initiative bonus).
-    - { field: originFeat }
+    # A background names the spell list of its Magic Initiate.
+    - { field: originFeat, fixedChoices: { field: background, property: featChoices } }
     - { list: feats }
     - { list: invocations }
     - { list: fightingStyles }
@@ -528,7 +529,7 @@ vitals:
   concentration: { condition: Concentrating, saveAttribute: con, minimumDc: 10, maximumDc: 30 }
   rests:
     - { name: Short Rest, spendHitDice: true }
-    - { name: Long Rest, restores: [HP], clears: [TempHP], hitDiceRegain: half }   # also lowers Exhaustion by 1: see conditionEffects
+    - { name: Long Rest, restores: [HP], clears: [TempHP], hitDiceRegain: all }   # also lowers Exhaustion by 1: see conditionEffects
 
 # How hard a new hazard of each level is, for the homebrew wizard and the world builder's checks. The SRD has no shared trap table and
 # none is copied: SRD 5.2.1 (CC BY 4.0), "Traps", pp. 199-201, only calls a trap a nuisance or deadly for a level range. The Nuisance

@@ -140,6 +140,8 @@ public class FieldDefinition
     public string Display(string value)
     {
         if (ValueLabelFor(value) is { } named) return named.Label;
+        // A tag that is a choice between two or more ("arcana|nature") is read as one.
+        if (Type == FieldType.TagList && value.Contains('|')) return string.Join(" / ", value.Split('|').Select(Display));
         if (OptionLabels == null) return value;
         if (OptionLabels.TryGetValue(value, out var shown)) return shown;
         // Pack data and the system's own values differ in case ("lawful evil" vs "Lawful Evil").

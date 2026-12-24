@@ -984,6 +984,13 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             }
         }
 
+        // Another background raises other abilities: what the old one gave to an ability the new one does not raise goes with it (it has no box left to take it back
+        // in). While no background is known the bonuses stay as they are.
+        if (rules.Bonuses is { } bonusRules && !printed && !boosting && EligibleBonusAttributes(bonusRules, sheet) is { Count: > 0 } eligible)
+        {
+            foreach (var attribute in system.Attributes.Where(a => !eligible.Contains(a.Key))) sheet.Remove(BonusPrefix + attribute.Key);
+        }
+
         // A sheet that keeps base scores, missing one the system gained after it was made: that attribute starts at its default,
         // as on a new sheet, instead of never reaching the sheet (F24).
         var keepsBases = system.Attributes.Any(a => sheet.ContainsKey(BasePrefix + a.Key));

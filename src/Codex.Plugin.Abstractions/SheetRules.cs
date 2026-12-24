@@ -830,6 +830,10 @@ public class FeatureSource
     /// <c>choose: { id, label, count, onChange, changesOn }</c> or, for the id alone, <c>choose: lineage</c>. The pick is stored on the sheet as
     /// <c>choice__{entryId}__{id}</c>, a list holding the rows' names as written in the entry's own language.</summary>
     public RowChoose? Choose { get; set; }
+
+    /// <summary>With <see cref="Field"/>: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives
+    /// "Magic Initiate (Cleric)" holds <c>featChoices: { spell-list: Cleric }</c>, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does.</summary>
+    public FieldProperty? FixedChoices { get; set; }
 }
 
 /// <summary>

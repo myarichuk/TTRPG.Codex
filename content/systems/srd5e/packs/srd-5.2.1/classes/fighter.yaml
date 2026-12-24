@@ -8,7 +8,7 @@ description: >-
 
   **Saving Throw Proficiencies:** STR, CON  
 
-  **Skill Proficiencies:** Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Perception, or Survival  
+  **Skill Proficiencies:** Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, or Survival  
 
   **Weapon Proficiencies:** Simple Weapons, Martial Weapons  
 
@@ -29,7 +29,7 @@ properties:
   weaponProficiencies:
   - Simple Weapons
   - Martial Weapons
-  skillChoices: 'Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Perception, or Survival'
+  skillChoices: 'Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, or Survival'
   startingEquipment: (a) Chain Mail, Greatsword, Flail, 8 Javelins, Dungeoneer’s Pack, and 4 GP; (b) Studded Leather Armor, Scimitar, Shortsword, Longbow, 20 Arrows, Quiver, Dungeoneer’s Pack, and 11 GP; or (c) 155 GP
   multiclassing: 'Prerequisite: STR 13+ or DEX 13+. Proficiencies gained: Light Armor, Medium Armor, Shields, Martial Weapons'
   multiclassPrerequisites:
@@ -256,5 +256,6 @@ properties:
     - history
     - insight
     - intimidation
+    - persuasion
     - perception
     - survival

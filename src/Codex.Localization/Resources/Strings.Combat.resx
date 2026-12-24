@@ -228,7 +228,7 @@
   <data name="Combat.RerollFor" xml:space="preserve"><value>{0} for {1}</value></data>
   <data name="Combat.RerollShort" xml:space="preserve"><value>Not enough {0} left.</value></data>
   <data name="Combat.RerollFrom" xml:space="preserve"><value>Paid by {0}: {1}, {2} left.</value></data>
-  <data name="Combat.RerollCost" xml:space="preserve"><value>{0} ({2}: {1})</value></data>
+  <data name="Combat.RerollCost" xml:space="preserve"><value>{0} (spends {2}: {1})</value></data>
   <data name="Combat.SpendAmount" xml:space="preserve"><value>How much {0} to add to {1}</value></data>
   <data name="Combat.RollCounts" xml:space="preserve"><value>this one counts</value></data>
   <data name="Combat.RollNote.Add" xml:space="preserve"><value>Add a note to this roll</value></data>

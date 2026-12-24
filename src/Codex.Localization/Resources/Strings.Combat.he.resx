@@ -228,7 +228,7 @@
   <data name="Combat.RerollFor" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Combat.RerollShort" xml:space="preserve"><value>אין מספיק {0}.</value></data>
   <data name="Combat.RerollFrom" xml:space="preserve"><value>תשלום על ידי {0}: {1}. נותרו: {2}.</value></data>
-  <data name="Combat.RerollCost" xml:space="preserve"><value>{0} ({2}: {1})</value></data>
+  <data name="Combat.RerollCost" xml:space="preserve"><value>{0} (מנצל {2}: {1})</value></data>
   <data name="Combat.SpendAmount" xml:space="preserve"><value>כמה {0} להוסיף ל{1}</value></data>
   <data name="Combat.RollCounts" xml:space="preserve"><value>זו הנספרת</value></data>
   <data name="Combat.RollNote.Add" xml:space="preserve"><value>הוספת הערה להטלה</value></data>

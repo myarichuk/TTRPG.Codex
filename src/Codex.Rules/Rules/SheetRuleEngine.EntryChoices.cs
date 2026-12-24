@@ -81,6 +81,13 @@ public sealed partial class SheetRuleEngine
                 // While the choice it reads has no pick, what this one holds is kept as stored: not valid, not granted, and not stale (it comes back with the pick).
                 var valid = new List<string>();
                 var stale = new List<string>();
+                if (choice.Made)
+                {
+                    // What the sheet stored before the entry said it does not count, and nothing is asked.
+                    picked[choice.Id] = options.Select(o => o.Key).ToList();
+                    continue;
+                }
+
                 foreach (var raw in blocked != null ? Array.Empty<string>() : RawList(sheet, key).ToArray())
                 {
                     var match = options.FirstOrDefault(o => o.Key.Equals(raw, StringComparison.OrdinalIgnoreCase));

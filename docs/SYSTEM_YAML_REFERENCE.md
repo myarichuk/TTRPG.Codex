@@ -1134,6 +1134,7 @@ One place features come from. Either Field (the entry a reference field names) o
 | `byField` | text (a number is text too) | The sheet value a row's level is compared with (`classLevel`, `level`). None: rows are not gated. |
 | `entries` | list of text (a number is text too) | Only the entries with these ids carry features through this source. Empty: every entry the source reaches. Lets a Choose apply to one species and not the others whose entries have the same property. |
 | `choose` | [RowChoose](#rowchoose) | Makes the player pick one row (or `count` rows) of the entry's Property: only the rows picked become features, the others give nothing, counters included. Needs a Property and a Field. Written `choose: { id, label, count, onChange, changesOn }` or, for the id alone, `choose: lineage`. The pick is stored on the sheet as `choice__{entryId}__{id}`, a list holding the rows' names as written in the entry's own language. |
+| `fixedChoices` | [FieldProperty](#fieldproperty) | With Field: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives "Magic Initiate (Cleric)" holds `featChoices: { spell-list: Cleric }`, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does. |
 
 ## RowChoose
 

@@ -31,7 +31,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -73,7 +73,8 @@ passive passivePerception 12
 passive passiveInsight 14
 passive passiveInvestigation 9
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__barbarian__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Barbarian): your 2 skills already match this choice. Confirm them.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
 
@@ -111,7 +112,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: path-of-the-berserker
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -165,7 +166,8 @@ passive passivePerception 12
 passive passiveInsight 16
 passive passiveInvestigation 9
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__barbarian__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Barbarian): your 2 skills already match this choice. Confirm them.
 warning choice__barbarian__primal-knowledge-3 Actor.Rule.ChoicePending: Primal Knowledge (Barbarian): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -212,7 +214,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: path-of-the-berserker
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -278,7 +280,8 @@ passive passivePerception 12
 passive passiveInsight 18
 passive passiveInvestigation 9
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__barbarian__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Barbarian): your 2 skills already match this choice. Confirm them.
 warning choice__barbarian__primal-knowledge-3 Actor.Rule.ChoicePending: Primal Knowledge (Barbarian): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -317,7 +320,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: path-of-the-berserker
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -364,7 +367,8 @@ passive passivePerception 12
 passive passiveInsight 15
 passive passiveInvestigation 9
 warning choice__dragonborn__lineage Actor.Rule.ChoiceRowPending: Lineage (Dragonborn): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__barbarian__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Barbarian): your 2 skills already match this choice. Confirm them.
 warning choice__barbarian__primal-knowledge-3 Actor.Rule.ChoicePending: Primal Knowledge (Barbarian): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -407,7 +411,7 @@ allowed originFeat = 1: alert
 allowed subclass = 0: 
 list cantrips picks=2 limit=2 options=8 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -498,7 +502,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: college-of-lore
 list cantrips picks=4 limit=4 options=6 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -612,7 +616,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: college-of-lore
 list cantrips picks=4 limit=4 options=6 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=2 limit=null options=337 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -724,7 +728,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: college-of-lore
 list cantrips picks=3 limit=3 options=7 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -810,7 +814,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=6 limit=3 options=2 missing=1
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -863,7 +867,8 @@ violation cantrips Actor.Rule.Limit: Cantrips: 7 picked, but only 3 allowed at t
 violation spells Actor.Rule.Pick: Prepared spells: Fireball - not on your class's spell list.
 violation spells Actor.Rule.Pick: Prepared spells: Fireball - above the highest spell level you can cast.
 violation inventory Actor.Rule.OneShield: Equipment: only one shield can be carried in hand.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning inventory Actor.Rule.ArmorUntrained: Plate Armor: Cleric isn't trained with heavy armor. Without training you have disadvantage on checks, attacks and saves that use Strength or Dexterity, and can't cast spells.
 warning inventory Actor.Rule.ArmorStealth: Plate Armor: gives disadvantage on Stealth checks.
@@ -881,7 +886,7 @@ allowed originFeat = 4: alert, magic-initiate, savage-attacker, skilled
 allowed subclass = 0: 
 list cantrips picks=0 limit=null options=0 missing=0
 list extraOriginFeats picks=0 limit=null options=4 missing=0
-list feats picks=0 limit=null options=0 missing=0
+list feats picks=0 limit=null options=4 missing=0
 list fightingStyles picks=0 limit=null options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=null options=0 missing=0
@@ -946,7 +951,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=3 limit=3 options=4 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -990,7 +995,8 @@ passive passiveInsight 15
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=13 attack=+5
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
 warning choice__elf__keen-senses Actor.Rule.ChoicePending: Keen Senses (Elf): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Stealth checks.
@@ -1043,7 +1049,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: life-domain
 list cantrips picks=5 limit=5 options=2 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=10 limit=null options=329 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -1099,7 +1105,8 @@ passive passiveInsight 19
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=17 attack=+9
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Aura of Life: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
@@ -1161,7 +1168,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: life-domain
 list cantrips picks=5 limit=5 options=2 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=10 limit=null options=329 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -1229,7 +1236,8 @@ passive passiveInsight 21
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=19 attack=+11
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Aura of Life: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
@@ -1275,7 +1283,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: life-domain
 list cantrips picks=4 limit=4 options=3 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=6 limit=null options=333 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -1324,7 +1332,8 @@ passive passiveInsight 17
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=15 attack=+7
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
@@ -1859,7 +1868,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 0: 
 list cantrips picks=2 limit=2 options=9 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -1959,7 +1968,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: circle-of-the-land
 list cantrips picks=4 limit=4 options=7 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2078,7 +2087,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: circle-of-the-land
 list cantrips picks=4 limit=4 options=7 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2193,7 +2202,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: circle-of-the-land
 list cantrips picks=3 limit=3 options=8 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2274,7 +2283,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2315,7 +2324,8 @@ passive passivePerception 12
 passive passiveInsight 14
 passive passiveInvestigation 9
 warning choice__goliath__lineage Actor.Rule.ChoiceRowPending: Lineage (Goliath): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__fighter__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Fighter): your 2 skills already match this choice. Confirm them.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
 
@@ -2360,7 +2370,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: champion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=3 limit=3 options=2 missing=0
+list feats picks=3 limit=3 options=6 missing=0
 list fightingStyles picks=2 limit=2 options=2 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2415,7 +2425,8 @@ passive passivePerception 12
 passive passiveInsight 16
 passive passiveInvestigation 9
 warning choice__goliath__lineage Actor.Rule.ChoiceRowPending: Lineage (Goliath): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__fighter__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Fighter): your 2 skills already match this choice. Confirm them.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
 
@@ -2460,7 +2471,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: champion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=7 limit=7 options=9 missing=0
+list feats picks=7 limit=7 options=13 missing=0
 list fightingStyles picks=2 limit=2 options=2 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2528,7 +2539,8 @@ passive passivePerception 12
 passive passiveInsight 18
 passive passiveInvestigation 9
 warning choice__goliath__lineage Actor.Rule.ChoiceRowPending: Lineage (Goliath): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__fighter__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Fighter): your 2 skills already match this choice. Confirm them.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
 
@@ -2569,7 +2581,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: champion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2615,7 +2627,8 @@ passive passivePerception 12
 passive passiveInsight 15
 passive passiveInvestigation 9
 warning choice__goliath__lineage Actor.Rule.ChoiceRowPending: Lineage (Goliath): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__fighter__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Fighter): your 2 skills already match this choice. Confirm them.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
 
@@ -2649,7 +2662,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: champion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2723,7 +2736,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: thief
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2804,7 +2817,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: evoker
 list cantrips picks=3 limit=3 options=12 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2847,7 +2860,8 @@ passive passiveInvestigation 16
 spellcasting Wizard int dc=16 attack=+8
 violation int Actor.Rule.ScoreMax: Intelligence: scores can't exceed 20.
 warning choice__gnome__lineage Actor.Rule.ChoiceRowPending: Lineage (Gnome): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__wizard__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Wizard): choose 2 more skills.
 warning choice__wizard__scholar-2 Actor.Rule.ChoicePending: Scholar (Wizard): choose 1 more skills.
 
@@ -2876,7 +2890,7 @@ allowed originFeat = 1: alert
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -2952,7 +2966,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: warrior-of-the-open-hand
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3040,7 +3054,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: warrior-of-the-open-hand
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3136,7 +3150,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: warrior-of-the-open-hand
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3235,7 +3249,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: life-domain
 list cantrips picks=6 limit=6 options=14 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=2 missing=0
+list feats picks=0 limit=0 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=4 limit=null options=335 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3284,7 +3298,8 @@ passive passiveInvestigation 11
 spellcasting Cleric wis dc=14 attack=+6
 spellcasting Wizard int dc=12 attack=+4
 violation cantrips Actor.Rule.LimitForClass: Cantrips: 5 for Wizard, but Wizard allows only 3 at this level.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Bless: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
@@ -3349,7 +3364,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: oath-of-devotion
 list cantrips picks=4 limit=4 options=12 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=6 limit=null options=333 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3445,7 +3460,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: thief
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3565,7 +3580,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: fiend-patron
 list cantrips picks=7 limit=7 options=10 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=10 limit=null options=329 missing=0
 list invocations picks=0 limit=5 options=22 missing=0
@@ -3619,7 +3634,8 @@ spellcasting Sorcerer cha dc=14 attack=+6
 violation cantrips Actor.Rule.LimitForClass: Cantrips: 5 for Sorcerer, but Sorcerer allows only 4 at this level.
 violation spells Actor.Rule.LimitForClass: Prepared spells: 7 for Sorcerer, but Sorcerer allows only 6 at this level.
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Burning Hands: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Alter Self: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Chromatic Orb: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
@@ -3657,7 +3673,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3699,7 +3715,8 @@ passive passivePerception 10
 passive passiveInsight 12
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=12 attack=+4
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
 warning inventory Actor.Rule.ArmorStealth: Chain Mail: gives disadvantage on Stealth checks.
@@ -3753,7 +3770,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: oath-of-devotion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=8 limit=null options=331 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3807,7 +3824,8 @@ passive passivePerception 10
 passive passiveInsight 14
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=14 attack=+6
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Dispel Magic: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
@@ -3871,7 +3889,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: oath-of-devotion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=12 limit=null options=327 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -3937,7 +3955,8 @@ passive passivePerception 10
 passive passiveInsight 16
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=18 attack=+10
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning spells Actor.Rule.PickTwice: Dispel Magic: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
@@ -3991,7 +4010,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: oath-of-devotion
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=1 limit=1 options=3 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=6 limit=null options=333 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4038,7 +4057,8 @@ passive passivePerception 10
 passive passiveInsight 13
 passive passiveInvestigation 9
 spellcasting Paladin cha dc=13 attack=+5
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning choice__paladin__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Paladin): your 2 skills already match this choice. Confirm them.
 warning choice__human__skillful Actor.Rule.ChoicePending: Skillful (Human): choose 1 more skills.
@@ -4086,7 +4106,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4182,7 +4202,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: hunter
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4300,7 +4320,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: hunter
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4416,7 +4436,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: hunter
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=1 limit=1 options=3 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4496,7 +4516,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4536,7 +4556,8 @@ passive passivePerception 12
 passive passiveInsight 14
 passive passiveInvestigation 9
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__rogue__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Rogue): choose 1 more skills.
 warning choice__rogue__expertise-1 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
 
@@ -4568,7 +4589,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: thief
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=3 limit=3 options=2 missing=0
+list feats picks=3 limit=3 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4621,7 +4642,8 @@ passive passivePerception 12
 passive passiveInsight 16
 passive passiveInvestigation 9
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__rogue__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Rogue): choose 1 more skills.
 warning choice__rogue__expertise-1 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
 warning choice__rogue__expertise-6 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
@@ -4658,7 +4680,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: thief
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=6 limit=6 options=9 missing=0
+list feats picks=6 limit=6 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4723,7 +4745,8 @@ passive passivePerception 13
 passive passiveInsight 19
 passive passiveInvestigation 9
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__rogue__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Rogue): choose 1 more skills.
 warning choice__rogue__expertise-1 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
 warning choice__rogue__expertise-6 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
@@ -4756,7 +4779,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: thief
 list cantrips picks=0 limit=0 options=0 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=1 limit=null options=338 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4801,7 +4824,8 @@ passive passivePerception 12
 passive passiveInsight 15
 passive passiveInvestigation 9
 warning choice__tiefling__lineage Actor.Rule.ChoiceRowPending: Lineage (Tiefling): choose 1 more.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__rogue__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Rogue): choose 1 more skills.
 warning choice__rogue__expertise-1 Actor.Rule.ChoicePending: Expertise (Rogue): choose 2 more skills.
 
@@ -4837,7 +4861,7 @@ allowed originFeat = 1: alert
 allowed subclass = 0: 
 list cantrips picks=4 limit=4 options=12 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -4935,7 +4959,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: draconic-sorcery
 list cantrips picks=6 limit=6 options=10 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=10 limit=null options=329 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5063,7 +5087,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: draconic-sorcery
 list cantrips picks=6 limit=6 options=10 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=10 limit=null options=329 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5183,7 +5207,7 @@ allowed originFeat = 1: alert
 allowed subclass = 1: draconic-sorcery
 list cantrips picks=5 limit=5 options=11 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=6 limit=null options=333 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5266,7 +5290,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 0: 
 list cantrips picks=2 limit=2 options=5 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=1 options=5 missing=0
@@ -5307,7 +5331,8 @@ passive passivePerception 11
 passive passiveInsight 11
 passive passiveInvestigation 9
 spellcasting Warlock cha dc=12 attack=+4
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
 
@@ -5361,7 +5386,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: fiend-patron
 list cantrips picks=4 limit=4 options=3 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=11 limit=null options=328 missing=0
 list invocations picks=0 limit=7 options=26 missing=0
@@ -5416,7 +5441,8 @@ passive passiveInvestigation 9
 spellcasting Warlock cha dc=16 attack=+8
 warning choice__fiend-patron__fiendish-resilience Actor.Rule.ChoiceRowPending: Fiendish Resilience (Fiend Patron): choose 1 more.
 warning choice__warlock__mystic-arcanum-6 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Contact Other Plane: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
@@ -5475,7 +5501,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: fiend-patron
 list cantrips picks=4 limit=4 options=3 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=11 limit=null options=328 missing=0
 list invocations picks=0 limit=10 options=28 missing=0
@@ -5545,7 +5571,8 @@ warning choice__warlock__mystic-arcanum-6 Actor.Rule.ChoicePending: Mystic Arcan
 warning choice__warlock__mystic-arcanum-7 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
 warning choice__warlock__mystic-arcanum-8 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
 warning choice__warlock__mystic-arcanum-9 Actor.Rule.ChoicePending: Mystic Arcanum (Warlock): choose 1 more granted spells.
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Contact Other Plane: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
@@ -5590,7 +5617,7 @@ allowed originFeat = 1: magic-initiate
 allowed subclass = 1: fiend-patron
 list cantrips picks=3 limit=3 options=4 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=6 limit=null options=333 missing=0
 list invocations picks=0 limit=5 options=22 missing=0
@@ -5636,7 +5663,8 @@ passive passivePerception 11
 passive passiveInsight 11
 passive passiveInvestigation 9
 spellcasting Warlock cha dc=14 attack=+6
-warning choice__magic-initiate__spell-list Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more spell list.
+warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
+warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning skillProficiencies -: Skills: "from Arcana" is not a skill this system has.
 warning choice__warlock__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Warlock): choose 1 more skills.
 
@@ -5672,7 +5700,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 0: 
 list cantrips picks=3 limit=3 options=12 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=0 limit=0 options=0 missing=0
+list feats picks=0 limit=0 options=4 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5757,7 +5785,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: evoker
 list cantrips picks=5 limit=5 options=10 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=2 limit=2 options=2 missing=0
+list feats picks=2 limit=2 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5861,7 +5889,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: evoker
 list cantrips picks=5 limit=5 options=10 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=5 limit=5 options=9 missing=0
+list feats picks=5 limit=5 options=13 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0
@@ -5968,7 +5996,7 @@ allowed originFeat = 1: savage-attacker
 allowed subclass = 1: evoker
 list cantrips picks=4 limit=4 options=11 missing=0
 list extraOriginFeats picks=0 limit=0 options=4 missing=0
-list feats picks=1 limit=1 options=2 missing=0
+list feats picks=1 limit=1 options=6 missing=0
 list fightingStyles picks=0 limit=0 options=4 missing=0
 list grantedSpells picks=0 limit=null options=339 missing=0
 list invocations picks=0 limit=0 options=0 missing=0

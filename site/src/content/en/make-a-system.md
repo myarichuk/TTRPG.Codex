@@ -288,7 +288,7 @@ A choice can also pick Library entries, and read an earlier choice. This is the 
       containsChoice: spell-list
 ```
 
-The first line has no `to`, so it adds nothing to the sheet: it is only a value other lines can read. Write it before the lines that depend on it.
+The first line has no `to`, so it adds nothing to the sheet: it is only a value other lines can read. Write it before the lines that depend on it. When something else on the sheet already settles the choice, as the Acolyte background gives Magic Initiate for the Cleric list, the feature source names where that is written with `fixedChoices`, and the sheet does not ask.
 
 ### Walk a new character through it {#creation}
 

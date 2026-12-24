@@ -227,6 +227,8 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
             var skillChoices = string.Join("; ", cls.Items("proficiency_choices").Select(c => c.Str("desc")).Where(s => s != null));
             // The pinned data leaves Nature out of the wizard's list; the SRD 5.2.1 prints it.
             if (!skillChoices.Contains("Nature")) skillChoices = skillChoices.Replace("Arcana, History, Insight, Investigation, Medicine, or Religion", "Arcana, History, Insight, Investigation, Medicine, Nature, or Religion");
+            // It leaves Persuasion out of the fighter's.
+            skillChoices = skillChoices.Replace("Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Perception, or Survival", "Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, or Survival");
             var equipment = string.Join("\n", cls.Items("starting_equipment_options").Select(c => c.Str("desc")).Where(s => s != null));
             var subclasses = cls.Names("subclasses");
 
@@ -645,11 +647,14 @@ public sealed class Srd5eImporter(string sourceDirectory, string edition = "2024
 
             entry.Properties["abilityScores"] = abilities.Cast<object>().ToList();
             if (feat != null) entry.Properties["feat"] = feat.Value.Str("index") ?? "";
+            // "Magic Initiate (Cleric)": the background makes the feat's choice of a spell list. The pinned data leaves the sage's out; the SRD 5.2.1 prints Wizard.
+            var featNote = feat?.Str("note") ?? (feat?.Str("index") == "magic-initiate" && entry.Id == "sage" ? "Wizard" : null);
+            if (feat?.Str("index") == "magic-initiate" && featNote is { Length: > 0 } list) entry.Properties["featChoices"] = new Dictionary<string, object> { ["spell-list"] = list };
             entry.Properties["skillProficiencies"] = skills.Cast<object>().ToList();
             if (tool != null) entry.Properties["toolProficiency"] = tool;
             entry.Properties["equipment"] = equipment;
 
-            var featLabel = feat == null ? null : feat.Value.Str("name") + (feat.Value.Str("note") is { } note ? $" ({note})" : "");
+            var featLabel = feat == null ? null : feat.Value.Str("name") + (featNote is { } note ? $" ({note})" : "");
             var sb = new StringBuilder();
             if (abilities.Count > 0) sb.AppendLine($"**Ability Scores:** {string.Join(", ", abilities)}  ");
             if (featLabel != null) sb.AppendLine($"**Feat:** {featLabel}  ");

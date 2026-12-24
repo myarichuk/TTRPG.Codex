@@ -4564,6 +4564,10 @@
         "choose": {
           "$ref": "#/$defs/RowChoose",
           "description": "Makes the player pick one row (or `count` rows) of the entry's Property: only the rows picked become features, the others give nothing, counters included. Needs a Property and a Field. Written `choose: { id, label, count, onChange, changesOn }` or, for the id alone, `choose: lineage`. The pick is stored on the sheet as `choice__{entryId}__{id}`, a list holding the rows' names as written in the entry's own language."
+        },
+        "fixedChoices": {
+          "$ref": "#/$defs/FieldProperty",
+          "description": "With Field: where an entry says what this source's own choices of a value come to, a map of the choice's id to its value. A background that gives \"Magic Initiate (Cleric)\" holds `featChoices: { spell-list: Cleric }`, so the feat it gives does not ask for the spell list, while the same feat taken elsewhere does."
         }
       },
       "additionalProperties": false
