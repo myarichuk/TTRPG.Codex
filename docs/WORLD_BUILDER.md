@@ -65,7 +65,8 @@ assistant's tool loop) ask the model client for a prompt cache with `PromptCachi
 breakpoints (the last tool, the system prompt, the last plain user message before the final one, and the final message) on
 *copies* of the messages, never on the stored history. The entries live for an hour: a GM often takes more than the default
 5 minutes between two messages, and one such pause costs more than the dearer write. Claude through OpenRouter needs asking too:
-`OpenRouterClaudeCachingChatClient` sends one `cache_control` for the whole request, which marks its end. Other providers cache a repeated prompt start on their own (OpenAI,
+`OpenRouterClaudeCachingChatClient` sends one `cache_control` for the whole request, which marks its end. With no marker of its own on the tools and the system prompt, a cut
+of old results (below) or a changed system prompt is paid for there as one whole new prompt. Other providers cache a repeated prompt start on their own (OpenAI,
 Groq, a local llama.cpp), so there the work is keeping the start of the prompt the same, which is also why:
 
 - `AiPrompts.WorldChat` puts everything that differs by campaign (the game system, the campaign's own words, the outlines,
