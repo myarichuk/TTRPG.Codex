@@ -1510,6 +1510,10 @@ public class ArmorClassRules
     /// Unset (the default): no button.</summary>
     public RaiseShieldRules? Raise { get; set; }
 
+    /// <summary>What a raised shield takes from a blow, and how it wears out. Needs <see cref="ShieldRaisedEffect"/> and an inventory. Unset (the default): shields
+    /// have no hit points and block nothing.</summary>
+    public ShieldBlockRules? Block { get; set; }
+
     /// <summary>Penalties the worn armor and shield put on checks and on Speed, and how a high enough attribute removes or eases them. Unset (the
     /// default): worn items add no such penalties.</summary>
     public ArmorPenaltyRules? Penalties { get; set; }
@@ -1528,6 +1532,40 @@ public class RaiseShieldRules
     /// <summary>Which of the creature's turn boundaries counts down: <c>startOfTurn</c> (the effect ends when the creature's next turn starts) or
     /// <c>endOfTurn</c>. Default <c>startOfTurn</c>.</summary>
     public string Expiry { get; set; } = "startOfTurn";
+}
+
+/// <summary>Blocking a blow with a raised shield (<see cref="ArmorClassRules.Block"/>). The shield takes its hardness off the damage; what is left hurts both the
+/// creature and the shield. A shield at or under its broken threshold gives no armor class and blocks nothing until it is repaired; at 0 it is destroyed.
+/// The hit points lost are kept on the inventory line of the shield.</summary>
+public class ShieldBlockRules
+{
+    /// <summary>Required: the words of the tick box on the damage, translated like the system's other words ("Shield Block").</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The shield's property with the damage it takes off a blow. Default <c>hardness</c>.</summary>
+    public string HardnessProperty { get; set; } = "hardness";
+
+    /// <summary>The shield's property with its hit points; a shield without them never wears out. Default <c>hp</c>.</summary>
+    public string HitPointsProperty { get; set; } = "hp";
+
+    /// <summary>The shield's property with the hit points at or under which it is broken. Default <c>brokenThreshold</c>.</summary>
+    public string BrokenProperty { get; set; } = "brokenThreshold";
+
+    /// <summary>The damage types that can be blocked, from <c>vitals.damage.types</c>. Empty (the default): all of them. Damage of no named type is the GM's to judge.</summary>
+    public List<string> DamageTypes { get; set; } = new();
+
+    /// <summary>Who can block: any one of these features. Empty (the default): whoever has a shield raised.</summary>
+    public List<FeatureReference> From { get; set; } = new();
+}
+
+/// <summary>A feature the sheet has now (a class row at its level, a picked feat), by its name.</summary>
+public class FeatureReference
+{
+    /// <summary>Required: the feature's name.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name.</summary>
+    public string? Source { get; set; }
 }
 
 /// <summary>

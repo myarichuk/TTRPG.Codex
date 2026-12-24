@@ -26,7 +26,7 @@ public sealed partial class SheetRuleEngine
         return FormatPick(id, choices);
     }
 
-    /// <summary>The pick as a new quantity or equipped state leaves it: <paramref name="previous"/>'s runes kept.</summary>
+    /// <summary>The pick as a new quantity or equipped state leaves it: <paramref name="previous"/>'s runes and damage kept.</summary>
     public static string FormatItem(InventoryRules rules, string id, int quantity, bool equipped, string previous)
     {
         var choices = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -34,7 +34,7 @@ public sealed partial class SheetRuleEngine
         if (equipped) choices[rules.EquippedChoice] = 1;
         foreach (var (key, value) in ParsePick(previous).Choices)
         {
-            if (key.StartsWith(RuneChoicePrefix, StringComparison.OrdinalIgnoreCase)) choices[key] = value;
+            if (key.StartsWith(RuneChoicePrefix, StringComparison.OrdinalIgnoreCase) || key.Equals(DamageChoice, StringComparison.OrdinalIgnoreCase)) choices[key] = value;
         }
 
         return FormatPick(id, choices);

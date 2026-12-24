@@ -904,12 +904,21 @@ sheetRules:
     shieldRaisedEffect: Shield raised
     shieldBonusType: circumstance
     raise: { label: Raise a Shield, rounds: 1, expiry: startOfTurn }
+    # Shield Block (feat `shield-block`; rules `shield-statistics`, `item-damage`): while the shield is raised, its Hardness comes off physical damage from an attack, and the
+    # creature and the shield both take the rest. A shield at its Broken Threshold or under gives no bonus and cannot block; at 0 it is destroyed. The fighter and the druid have
+    # the feat as a class feature, the warpriest in its First Doctrine. The table offers it on the damage; whether the reaction is still there is for the players to say.
+    block:
+      label: Shield Block
+      damageTypes: [bludgeoning, piercing, slashing]
+      from:
+        - { feature: Shield Block }
+        - { feature: First Doctrine, source: warpriest }
     # What worn armor and shields take away (rules entries `armor-statistics` and `shield-statistics`). Only equipped items count. The check penalty (each item's
     # checkPenalty) is untyped and reaches the Strength- and Dexterity-based skills one by one; meeting the item's strength value removes it, and eases the speed
     # penalty by 5 feet (-10 becomes -5, -5 becomes none). The flexible trait leaves Acrobatics and Athletics out of the check penalty; the noisy trait keeps it on
     # Stealth even when the strength value is met. A shield has a speed penalty at most (the tower shield) and no strength value, so it is never eased.
     # Not modelled: the exception for a skill check with the attack trait (the sheet cannot tell one apart), the 5-foot floor of a Speed with a penalty, the same penalty on the other movement types (climb, swim: the sheet has one Speed), shoddy items
-    # (their own penalty), the tower shield's Take Cover bonus, Shield Block, a shield's hit points and a broken shield.
+    # (their own penalty), and the tower shield's Take Cover bonus.
     penalties:
       checkProperty: checkPenalty
       speedProperty: speedPenalty

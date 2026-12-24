@@ -599,7 +599,7 @@ else
         var dead = IsDead(actorId);
         <TableCommandPanel @key="actorId" ActorId="@actorId" Name="@name" Participant="participant" Dead="dead" Down="@(!dead && IsDown(actorId))" Stable="IsStable(actorId)" IsDm="Access.IsDm" CurrentUserId="@CurrentUserId"
                            Definition="Definition" Library="resolver" Scene="scene" Snapshot="snapshot" ActorsById="ActorsById" Rests="Rests" RestLabel="RestLabel" HitDice="HitDicePool(actorId)" ConditionsLibraryHref="@ConditionsLibraryHref"
-                           Send="SendAsync" OnMessage="OnMessage" OnClose="close" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
+                           Shield="ShieldOf(actorId)" Send="SendAsync" OnMessage="OnMessage" OnClose="close" OnRemoveFromOrder="() => RemoveFromOrderAsync(actorId)"
                            OnMarkDead="() => MarkDeadAsync(actorId, name)" OnSetVisibility="visibility => SetVisibilityAsync(actorId, visibility)" OnRest="rest => RestAsync(actorId, rest)" />
     };
 
@@ -1228,8 +1228,13 @@ else
     private RenderFragment<RollLogEntry> DealOf => entry => __builder =>
     {
         if (!Access.IsDm || Definition is not { } system || entry is not { Harm: not null, Total: > 0, RerolledBy: null }) return;
-        <DealDamage Entry="entry" Definition="system" Targets="ChallengeActors(CardActors(snapshot.Encounter))" CurrentUserId="@CurrentUserId" Send="TrySendAsync" OnMessage="OnMessage" />
+        <DealDamage Entry="entry" Definition="system" Targets="ChallengeActors(CardActors(snapshot.Encounter))" CurrentUserId="@CurrentUserId" ShieldOf="ShieldOf" Send="TrySendAsync" OnMessage="OnMessage" />
     };
+
+    /// <summary>The raised shield a creature can block a blow with, named in the reader's language.</summary>
+    private ShieldState? ShieldOf(string actorId) =>
+        ActorsById.GetValueOrDefault(actorId) is { } actor && EvaluationOf(actor)?.ArmorClass is { CanBlock: true, Shield: { } shield }
+            ? shield with { Item = shield.Item with { Entry = ContentRegistry.Show(shield.Item.Entry, L.Culture.Name) } } : null;
 
     private RenderFragment<RollLogEntry> NoteOf => entry => __builder =>
     {

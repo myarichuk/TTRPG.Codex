@@ -15,6 +15,12 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
     /// <summary>How the creature's own save against this damage came out, by the outcome's key; the amount already counts it. The system's <c>damaged</c> handler hears it.</summary>
     public string? SaveOutcome { get; init; }
 
+    /// <summary>The creature blocks with its raised shield: the hardness comes off, and the shield takes what is left. Ignored when it cannot block.</summary>
+    public bool Block { get; init; }
+
+    // The shield that blocked, as the blow left it, and what it took.
+    private (Codex.Rules.ShieldState Shield, int Took)? _blocked;
+
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
     public string UndoKind => "Damage";
@@ -56,7 +62,10 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
         if (runtime.GetEntity(ActorId) is { } e)
         {
             var before = AfterDamageEvents.Pool(runtime, ActorId, PoolName);
-            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal);
+            var shield = Block ? runtime.BlockingShield(ActorId, DamageType) : null;
+            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal, shield?.Hardness ?? 0);
+            // An immunity left nothing to block.
+            if (shield != null && _outcome.Modifier != "immune") _blocked = (runtime.WearShield(ActorId, shield, _outcome.Dealt), _outcome.Dealt);
             if (RaiseAfter)
             {
                 _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, SaveOutcome, SourceId, DamageType,
@@ -88,6 +97,17 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
             if (_outcome.Modifier != null)
             {
                 parts.Add(EventMessage.Of(_outcome.Modifier == "resisted" ? "Damage.Resisted" : _outcome.Modifier == "vulnerable" ? "Damage.Vulnerable" : "Damage.ResistedVulnerable", Amount));
+            }
+
+            if (_blocked is { } blocked)
+            {
+                var shield = EventTerm.Entry(blocked.Shield.Item.Entry.Type, blocked.Shield.Item.Entry.Id, blocked.Shield.Item.Entry.Name);
+                parts.Add(EventMessage.Of("Damage.Blocked", shield, blocked.Shield.Hardness));
+                if (blocked.Shield.Max > 0 && blocked.Took > 0)
+                {
+                    parts.Add(EventMessage.Of(blocked.Shield.Destroyed ? "Damage.ShieldDestroyed" : blocked.Shield.Broken ? "Damage.ShieldBroken" : "Damage.ShieldTook",
+                        shield, blocked.Took, blocked.Shield.HitPoints, blocked.Shield.Max));
+                }
             }
 
             if (_outcome.Absorbed > 0) parts.Add(EventMessage.Of("Damage.Absorbed", _outcome.Absorbed));

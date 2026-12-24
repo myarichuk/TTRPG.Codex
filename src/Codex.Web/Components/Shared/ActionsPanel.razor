@@ -9,7 +9,7 @@
    live table (runtime commands). At a table, a creature with a shield also gets the system's raise-a-shield button
    (sheetRules.armorClass.raise), or the word that it is raised: the table gives the callback that puts the effect on the creature. *@
 
-@if (Actions.Count > 0 || RaiseOffered)
+@if (Actions.Count > 0 || RaiseOffered || Evaluation?.ArmorClass?.Shield is { Broken: true })
 {
     <section class="@(Bare ? null : "panel")" aria-labelledby="@(id)-heading" data-testid="actions-panel">
         <div class="@(Bare ? "field-label" : "panel-title")">
@@ -40,6 +40,11 @@
                     <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="raise-shield-button" OnClick="RaiseAsync">@Definition!.DisplayValue(Raise!.Value.Rules.Label)</CodexButton>
                 }
             </div>
+        }
+
+        @if (Evaluation?.ArmorClass?.Shield is { Max: > 0 } worn && (RaiseOffered || worn.Broken))
+        {
+            <p class="small-muted mb-2" data-testid="shield-state">@ShieldWords.State(L, worn, EntryName?.Invoke(worn.Item.Entry) ?? worn.Item.Entry.Name)</p>
         }
 
         @if (Actions.Count > 0)

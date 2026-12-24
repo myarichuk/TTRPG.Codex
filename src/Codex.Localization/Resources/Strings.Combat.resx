@@ -533,4 +533,8 @@
   <data name="Combat.Items.None" xml:space="preserve"><value>Carries nothing.</value></data>
   <data name="Combat.Items.More" xml:space="preserve"><value>Give {1} one more: {0}</value></data>
   <data name="Combat.Items.Less" xml:space="preserve"><value>Take one from {1}: {0}</value></data>
+  <data name="Combat.ShieldBlock" xml:space="preserve"><value>{0}: {1}, takes off {2}</value></data>
+  <data name="Combat.ShieldState" xml:space="preserve"><value>{0}: {1} of {2} hit points</value></data>
+  <data name="Combat.ShieldBroken" xml:space="preserve"><value>{0} is broken: {1} of {2} hit points. It gives nothing until it is repaired on the sheet.</value></data>
+  <data name="Combat.ShieldDestroyed" xml:space="preserve"><value>{0} is destroyed.</value></data>
 </root>

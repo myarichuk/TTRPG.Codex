@@ -385,6 +385,28 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// that moved as written, so the next persist stores it and an undo point takes it back with the change.</summary>
     internal void SettleSheet(string actorId) => ChangeSheet(actorId, SettleGranted);
 
+    /// <summary>The raised shield a creature can block this damage with now (<c>sheetRules.armorClass.block</c>); null when it cannot.</summary>
+    internal ShieldState? BlockingShield(string actorId, string? damageType)
+    {
+        if (System is not { SheetRules.ArmorClass.Block: { } rules } system || !SheetRuleEngine.Blocks(rules, damageType) || GetActorDocument(actorId) is not { } actor) return null;
+        return new SheetRuleEngine(system, Resolver).EvaluateLive(LiveSheetOf(actor), LinkedFor(actor.Sheet)).ArmorClass is { CanBlock: true, Shield: { } shield } ? shield : null;
+    }
+
+    /// <summary>Takes hit points off a shield on the creature's sheet; the shield as it is then.</summary>
+    internal ShieldState WearShield(string actorId, ShieldState shield, int damage)
+    {
+        var worn = shield with { HitPoints = Math.Max(shield.HitPoints - damage, 0) };
+        if (shield.Max == 0 || damage <= 0 || System?.SheetRules?.Inventory is not { } rules) return shield;
+        ChangeSheet(actorId, sheet =>
+        {
+            var raw = SheetRuleEngine.RawList(sheet, rules.Key);
+            if (shield.Item.Index >= raw.Count) return;
+            raw[shield.Item.Index] = SheetRuleEngine.WithDamage(raw[shield.Item.Index], worn.Max - worn.HitPoints);
+            sheet[rules.Key] = raw.Cast<object>().ToList();
+        });
+        return worn;
+    }
+
     /// <summary>Changes an actor's sheet at the table and marks each key that moved as written, so the next persist stores it.</summary>
     internal void ChangeSheet(string actorId, Action<Dictionary<string, object>> change)
     {

@@ -36,6 +36,12 @@ public sealed record ArmorClassLine(string Kind, string Label, int Value, Conten
 /// and not in the total.</param>
 public sealed record ArmorClassSummary(string Mode, bool Active, int Total, IReadOnlyList<ArmorClassLine> Parts, bool ShieldRaised = false, ArmorClassLine? ShieldWhenRaised = null)
 {
+    /// <summary>The equipped shield's wear, on a system whose shields block (<see cref="ArmorClassRules.Block"/>); null without one.</summary>
+    public ShieldState? Shield { get; init; }
+
+    /// <summary>The creature can block a blow now: the shield is raised and whole enough, and it has the feature.</summary>
+    public bool CanBlock { get; init; }
+
     public IReadOnlyList<string> Lines => Parts.Select(p => p.ToString()).ToList();
 
     /// <summary>A shield is equipped on a system that raises shields: the table may offer the action, and the sheet says which state it is in.</summary>
@@ -279,7 +285,9 @@ public sealed partial class SheetRuleEngine
         // On the primitives (overhaul step 6): typed modifiers on armor class, stacked by ModifierStacking. The base is the best
         // of its candidates (worn armor; else Unarmored Defense, each class's defense, or 10 + Dexterity); the rest are untyped and
         // add up. A line per modifier that counts, in this order.
-        var worn = result.Inventory.Where(i => i.Equipped).Select(i => i.Entry).ToList();
+        // A broken shield is as good as none: it gives nothing and cannot be raised.
+        var shield = result.Inventory.Where(i => i.Equipped).Select(i => ShieldOf(i, rules)).FirstOrDefault(s => s != null);
+        var worn = result.Inventory.Where(i => i.Equipped && ShieldOf(i, rules) is not { Broken: true }).Select(i => i.Entry).ToList();
         var body = worn.Where(e => IsBodyArmor(e, rules)).OrderByDescending(e => ToDouble(Property(e, rules.BaseProperty))).FirstOrDefault();
         var shielded = worn.Any(e => IsShield(e, rules));
         var dex = ModifierOf(sheet, rules.DexAttribute);
@@ -397,7 +405,12 @@ public sealed partial class SheetRuleEngine
         var total = (long)stacked.Where(s => s.Counted).Sum(s => s.Amount);
         var lines = stacked.Where(s => s.Counted).Select(s => s.Item).ToList();
 
-        result.ArmorClass = new ArmorClassSummary(mode, mode == "auto", (int)total, lines, rules.ShieldRaisedEffect != null && shielded && raised, whenRaised);
+        result.ArmorClass = new ArmorClassSummary(mode, mode == "auto", (int)total, lines, rules.ShieldRaisedEffect != null && shielded && raised, whenRaised)
+        {
+            Shield = shield,
+            CanBlock = raised && shield is { Broken: false }
+                && (rules.Block!.From.Count == 0 || rules.Block.From.Any(from => result.Features.Any(f => IsNamedFeature(f, from.Feature, from.Source))))
+        };
     }
 
     /// <summary>Writes the computed armor class to the sheet while the sheet follows the rules.</summary>
