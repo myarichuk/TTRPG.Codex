@@ -69,7 +69,7 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
         Assert.Empty(evaluation.Violations);
         Assert.Empty(evaluation.Warnings.Where(w => w.Key != SheetRuleEngine.AttributeRangeKey
             && !(w.Key == SheetRuleEngine.ChoicePendingKey && fighterGroupKeys.Contains(w.FieldKey))).Select(w => $"warning {w.Key}: {w.Message}"));
-        return evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike");
+        return evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Source.Key == "strike" && a.Way == null);
     }
 
     // A focus spell of the pack, picked by id (the druid order's cornucopia; its kind is checked in the test that casts it).

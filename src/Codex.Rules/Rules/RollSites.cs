@@ -104,6 +104,8 @@ public static class RollSiteTargets
 
         string? Rest(string prefix) => target.StartsWith(prefix + ".", StringComparison.Ordinal) && target.Length > prefix.Length + 1 ? target[(prefix.Length + 1)..] : null;
         if (rules.Actions.Count > 0 && (Rest($"{Attack}.{Entry}") != null || Rest($"{Damage}.{Entry}") != null)) return true;
+        // An attack made with an attribute, and damage that runs on one.
+        if (rules.Actions.Count > 0 && (Rest(Attack) ?? Rest(Damage)) is { } made && system.Attributes.Any(a => a.Key == made)) return true;
         if (rules.Skills is not { } skills) return false;
         if (Rest($"{Check}.{Skill}") is { } skill) return skills.List.Any(s => s.Key == skill);
         var attribute = Rest(Save) ?? Rest(Check);
@@ -111,7 +113,8 @@ public static class RollSiteTargets
     }
 
     /// <summary>Every name a feature of a sheet-rules system may use to reach a roll: the fixed ones, then each attribute's save and check, then each skill's
-    /// check. The <c>.entry.{id}</c> names are not listed: they name one entry of the Library.</summary>
+    /// check. The <c>.entry.{id}</c> names are not listed: they name one entry of the Library.
+    /// Neither are <c>attack.{attribute}</c> and <c>damage.{attribute}</c>, which are for a system's own conditions.</summary>
     public static IEnumerable<GrantName> Listed(SystemDefinition system, SheetRules rules)
     {
         foreach (var name in Fixed(rules)) yield return new GrantName(name, name);

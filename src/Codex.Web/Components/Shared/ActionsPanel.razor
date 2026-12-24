@@ -52,7 +52,7 @@
         <ul class="list-unstyled mb-0 action-list">
             @foreach (var action in Actions)
             {
-                var entryKey = action.Entry.Type + "-" + action.Entry.Id;
+                var entryKey = KeyOf(action);
                 var cost = SelectedCost(action);
                 // The dice follow the cost last paid (the slot just spent is no longer offered, and its damage is rolled after the attack), until another is picked.
                 var rolls = PaidCost(action) ?? cost;
@@ -236,7 +236,7 @@
 
     private Task AskAsync(ActionRoll roll)
     {
-        rolledKey = roll.Action!.Entry.Type + "-" + roll.Action.Entry.Id;
+        rolledKey = KeyOf(roll.Action!);
         return OnRoll.InvokeAsync(roll);
     }
 
@@ -281,7 +281,7 @@
     private readonly Dictionary<string, string> paid = new(StringComparer.Ordinal);
 
     private ActionCost? PaidCost(SheetAction action) =>
-        paid.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var id) ? action.Costs.FirstOrDefault(c => c.Id == id) : null;
+        paid.TryGetValue(KeyOf(action), out var id) ? action.Costs.FirstOrDefault(c => c.Id == id) : null;
 
     private void Choose(string entryKey, string? id)
     {
@@ -324,7 +324,7 @@
     /// <summary>The variant boxes ticked for this weapon.</summary>
     private List<AttackPenaltyOffer> TickedOf(SheetAction action)
     {
-        var entryKey = action.Entry.Type + "-" + action.Entry.Id;
+        var entryKey = KeyOf(action);
         return action.AttackPenalties.Where(o => variantsTicked.Contains(VariantKey(entryKey, o))).ToList();
     }
 
@@ -353,7 +353,14 @@
         Evaluation?.Actions.OrderBy(a => Evaluation.Actions.FindIndex(x => x.Source == a.Source)).ThenBy(a => a.Level).ThenBy(a => Name(a), StringComparer.CurrentCultureIgnoreCase).ToList()
         ?? (IReadOnlyList<SheetAction>)Array.Empty<SheetAction>();
 
-    private string Name(SheetAction action) => EntryName?.Invoke(action.Entry) ?? action.Entry.Name;
+    private string Name(SheetAction action)
+    {
+        var name = EntryName?.Invoke(action.Entry) ?? action.Entry.Name;
+        return action.Way is { } way ? $"{name} ({Definition?.DisplayValue(way) ?? way})" : name;
+    }
+
+    /// <summary>The key of an action's row: its entry, and the other way it is used when it is one (a hatchet thrown).</summary>
+    private static string KeyOf(SheetAction action) => action.Entry.Type + "-" + action.Entry.Id + (action.Way is { } way ? "-" + way.Replace(' ', '-') : string.Empty);
 
     /// <summary>A cost as the picker shows it: a slot by its level, any other pool by its name and amount, or free.</summary>
     private string CostText(SheetAction action, ActionCost cost)
@@ -384,7 +391,7 @@
     {
         var costs = Offered(action);
         if (costs.Count == 0) return null;
-        if (chosen.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var key) && costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
+        if (chosen.TryGetValue(KeyOf(action), out var key) && costs.FirstOrDefault(c => c.Id == key) is { } picked) return picked;
         return costs.FirstOrDefault(c => c.Slot == null && c.CanPay(Value)) ?? costs.FirstOrDefault(c => c.CanPay(Value)) ?? costs[0];
     }
 
@@ -473,7 +480,7 @@
             if (!await Spend((key, -cost.Amount, label))) return;
         }
 
-        if (cost != null && (action.Attack != null || action.PicksDice)) paid[action.Entry.Type + "-" + action.Entry.Id] = cost.Id;
+        if (cost != null && (action.Attack != null || action.PicksDice)) paid[KeyOf(action)] = cost.Id;
         // Which of its dice it rolls is the player's to say (how many actions the casting took).
         if (action.PicksDice) return;
 

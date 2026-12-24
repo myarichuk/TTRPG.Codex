@@ -11,11 +11,12 @@ internal static class KindActionChecks
     {
         // Built only when an action has a formula to read: building it reads the system's scripts, which a caller may add after the load (SystemDefinition.AddScript), and the scripts are cached by the first read.
         var formulas = new Lazy<SheetFormulas>(() => SheetFormulas.For(d));
+        var attributes = d.Attributes.Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
         if (d.SheetRules is { } rules)
         {
             foreach (var action in rules.Actions)
             {
-                foreach (var problem in SourceProblems(action, $"sheetRules.actions '{action.Key}'", formulas)) yield return problem;
+                foreach (var problem in SourceProblems(action, $"sheetRules.actions '{action.Key}'", formulas, attributes)) yield return problem;
             }
         }
 
@@ -48,13 +49,13 @@ internal static class KindActionChecks
                     yield return $"{where}: rank, spends, spendsPool, higherSlots, levelProperty, autoLevel, defense, criticalEffects, technique, damageDice and damageAdditions read the character build, which a sheet kind does not have; they are not read here.";
                 }
 
-                foreach (var problem in SourceProblems(action, where, formulas)) yield return problem;
+                foreach (var problem in SourceProblems(action, where, formulas, attributes)) yield return problem;
             }
         }
     }
 
     /// <summary>The problems every action source can have, wherever it is declared: its rows, its <c>where</c> conditions, its variants and its formulas.</summary>
-    private static IEnumerable<string> SourceProblems(ActionSource action, string where, Lazy<SheetFormulas> formulas)
+    private static IEnumerable<string> SourceProblems(ActionSource action, string where, Lazy<SheetFormulas> formulas, IReadOnlySet<string> attributes)
     {
         if (action.Rows is { } rows)
         {
@@ -79,6 +80,21 @@ internal static class KindActionChecks
         {
             if (string.IsNullOrWhiteSpace(variant.Bonus)) yield return $"{where} {name}: bonus is required (a formula).";
             if ((variant.Property == null) != (variant.Has == null)) yield return $"{where} {name}: property and has go together (the entry property that lists traits, and the trait).";
+        }
+
+        foreach (var (attribute, i) in action.DamageVariants.Select((v, i) => (v.Attribute, i)))
+        {
+            if (attribute != null && !attributes.Contains(attribute)) yield return $"{where} damageVariants[{i}]: attribute '{attribute}' is not one of the system's.";
+        }
+
+        if (action.AttackVariants.Any(v => v.Attribute != null)) yield return $"{where}: attribute is for damageVariants; an attack takes the entry's own abilities.";
+
+        foreach (var (way, i) in action.Ways.Select((w, i) => (w, i)))
+        {
+            if (string.IsNullOrWhiteSpace(way.Label)) yield return $"{where} ways[{i}]: label is required (what the row says beside the entry's name).";
+            if ((way.Property == null) != (way.Has == null)) yield return $"{where} ways[{i}]: property and has go together (the entry property that lists traits, and the trait).";
+            if (way.As == null && way.Abilities.Count == 0) yield return $"{where} ways[{i}]: needs as or abilities, or it is the entry's own attack again.";
+            foreach (var ability in way.Abilities.Where(a => !attributes.Contains(a))) yield return $"{where} ways[{i}]: abilities names '{ability}', which is not one of the system's attributes.";
         }
 
         var named = new[]

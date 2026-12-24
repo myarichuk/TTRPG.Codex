@@ -66,7 +66,7 @@ public class FourDegreesFlurryComponentTests : ComponentTestBase, IAsyncLifetime
         var cut = Draw(culture, Evaluate(culture, "Flurry"), new List<ActionRoll>());
 
         var boxes = cut.FindAll("input[type=checkbox]");
-        Assert.Equal(2, boxes.Count); // the dagger and the longsword
+        Assert.Equal(3, boxes.Count); // the dagger, the dagger thrown and the longsword
         foreach (var box in boxes) Assert.Equal(label, cut.Find($"label[for='{box.Id}']").TextContent.Trim());
     }
 
@@ -85,8 +85,8 @@ public class FourDegreesFlurryComponentTests : ComponentTestBase, IAsyncLifetime
         var evaluation = Evaluate("en", "Flurry");
         var rolled = new List<ActionRoll>();
         var cut = Draw("en", evaluation, rolled);
-        var longsword = evaluation.Actions.Single(a => a.Entry.Id == "longsword").AttackBonus!.Value;
-        var dagger = evaluation.Actions.Single(a => a.Entry.Id == "dagger").AttackBonus!.Value;
+        var longsword = evaluation.Actions.Single(a => a.Entry.Id == "longsword" && a.Way == null).AttackBonus!.Value;
+        var dagger = evaluation.Actions.Single(a => a.Entry.Id == "dagger" && a.Way == null).AttackBonus!.Value;
 
         cut.Find(Id("attack-number")).Change("2");
         cut.Find(Id("action-use-weapon-longsword")).Click();
@@ -134,7 +134,7 @@ public class FourDegreesFlurryComponentTests : ComponentTestBase, IAsyncLifetime
         var evaluation = Evaluate("en", "Flurry", 17);
         var rolled = new List<ActionRoll>();
         var cut = Draw("en", evaluation, rolled);
-        var longsword = evaluation.Actions.Single(a => a.Entry.Id == "longsword").AttackBonus!.Value;
+        var longsword = evaluation.Actions.Single(a => a.Entry.Id == "longsword" && a.Way == null).AttackBonus!.Value;
 
         cut.Find(Id("attack-number")).Change("3");
         cut.Find(Id("attack-variant-box-weapon-longsword-0")).Change(true);

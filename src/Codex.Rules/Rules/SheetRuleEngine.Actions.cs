@@ -159,6 +159,13 @@ public sealed record SheetAction(
     /// <summary>The damage it leaves on its target besides the roll, from the entry's <c>use.lasting</c> (persistent fire), with what the character's level adds; null for none.</summary>
     public LastingDamage? Lasting { get; init; }
 
+    /// <summary>The label of the other way this attack is made (<see cref="ActionSource.Ways"/>: a hatchet <c>thrown</c>), the system's own word; null for the entry's own attack.</summary>
+    public string? Way { get; init; }
+
+    /// <summary>The attribute the attack is made with (the best of the entry's), and the one its damage runs on; null when the system names none.</summary>
+    public string? AttackAttribute { get; init; }
+    public string? DamageAttribute { get; init; }
+
     /// <summary>What the weapon's traits do to the damage of a critical hit (<see cref="DiceConventions.TraitDice"/>); null when they do nothing.</summary>
     public CriticalDice? CriticalDice { get; init; }
 
@@ -235,9 +242,16 @@ public sealed partial class SheetRuleEngine
                 }
             }
 
-            foreach (var entry in ActionEntries(source, result, sheet))
+            foreach (var (entry, way) in ActionEntries(source, result, sheet).SelectMany(e => WaysOf(source, e)))
             {
                 var use = YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object> ?? new Dictionary<string, object>();
+                if (way != null)
+                {
+                    use = new Dictionary<string, object>(use);
+                    if (way.As != null) use["attack"] = way.As;
+                    if (way.Abilities.Count > 0) use["abilities"] = way.Abilities.Cast<object>().ToList();
+                }
+
                 var names = new Dictionary<string, double>(values, StringComparer.Ordinal);
                 RankOrigin? rankFrom = null;
                 var abilities = AttributesNamedIn(use.GetValueOrDefault("abilities"));
@@ -288,10 +302,15 @@ public sealed partial class SheetRuleEngine
                 var heals = use.GetValueOrDefault("heals") is true;
                 // What features add to this action's attack and damage rolls (docs/ROLL_BONUSES_DESIGN.md): the always-on numbers are worked out here,
                 // the dice wait for the roll. Healing is not damage: the dice of a cure are not a damage roll, so the damage targets leave them alone.
-                var attackSite = attack == null ? RollSiteBonus.None : ActionSite(result, AttackSiteOf(source, attack, entry.Id), kindModel);
-                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id), kindModel) : RollSiteBonus.None;
+                // Of several attributes (finesse) the attack is made with the one that comes out best, what weakens one of them counted.
+                var (attackAttribute, attackSite) = attack == null ? (null, RollSiteBonus.None) : abilities.Cast<string?>().DefaultIfEmpty(null)
+                    .Select(a => (Attribute: a, Site: ActionSite(result, AttackSiteOf(source, attack, entry.Id, a), kindModel)))
+                    .MaxBy(a => (a.Attribute == null ? 0 : ModifierOf(sheet, result, a.Attribute)) + a.Site.Number);
+                if (attackAttribute != null) names["abilityMod"] = ModifierOf(sheet, result, attackAttribute);
                 // The first variant that fits the entry replaces the source's damage bonus; each addition whose feature the sheet has adds to it.
-                var damageFormula = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack))?.Bonus ?? source.DamageBonus;
+                var damageVariant = source.DamageVariants.FirstOrDefault(v => VariantFits(v, entry, attack));
+                var damageSite = !heals && (dice != null || use.ContainsKey("alternatives")) ? ActionSite(result, DamageSiteOf(source, attack, entry.Id, damageVariant?.Attribute), kindModel) : RollSiteBonus.None;
+                var damageFormula = damageVariant?.Bonus ?? source.DamageBonus;
                 // An item's own bonus (a +1 sword) goes to its attack rolls and its damage.
                 var magic = source.Inventory == null ? 0 : (int)(ToDouble(use.GetValueOrDefault("bonus")) ?? 0);
                 var additions = source.DamageAdditions.Where(a => a.Choice is { } choice ? ChoiceHolds(new ChoiceGate { Choice = choice, Is = entry.Id }, a.Feature, null, result)
@@ -411,6 +430,9 @@ public sealed partial class SheetRuleEngine
                     CriticalDice = criticalDice,
                     OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
                     Lasting = LastingAt(grown),
+                    Way = way?.Label,
+                    AttackAttribute = attackAttribute,
+                    DamageAttribute = damageVariant?.Attribute,
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });
@@ -463,6 +485,14 @@ public sealed partial class SheetRuleEngine
     }
 
     /// <summary>The entries a source's actions come from, each once: a spell both prepared and granted is one action.</summary>
+    /// <summary>The entry's own attack, then each other way the source offers for it (thrown).</summary>
+    private static IEnumerable<(ContentEntry Entry, ActionWay? Way)> WaysOf(ActionSource source, ContentEntry entry)
+    {
+        yield return (entry, null);
+        var attack = (YamlValues.Normalize(Property(entry, source.Property)) as Dictionary<string, object>)?.GetValueOrDefault("attack")?.ToString();
+        foreach (var way in source.Ways.Where(w => VariantFits(new DamageVariant { Attack = w.Attack, Property = w.Property, Has = w.Has }, entry, attack))) yield return (entry, way);
+    }
+
     private IEnumerable<ContentEntry> ActionEntries(ActionSource source, SheetEvaluation result, IReadOnlyDictionary<string, object> sheet)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

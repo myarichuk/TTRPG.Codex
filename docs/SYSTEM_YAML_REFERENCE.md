@@ -897,6 +897,7 @@ A damage bonus for the entries it fits: Attack is the entry's `use.attack` (`mel
 | `property` | text (a number is text too) | The entry property that lists traits (`traits`), read with Has. |
 | `has` | text (a number is text too) | A trait that the entry's Property must list (ignoring case). Left out: no trait is needed. |
 | `bonus` | text (a number is text too) | Required. |
+| `attribute` | text (a number is text too) | A damage variant only: the attribute this damage runs on (`str`), so the roll also reads `damage.str` and what weakens that attribute reaches it. Left out: none. |
 
 ## RaiseShieldRules
 
@@ -1265,6 +1266,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
 | `attackVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus. |
+| `ways` | list of [ActionWay](#actionway) | Other ways to attack with an entry, each a row of its own beside it (ActionWay). |
 | `diceCount` | text (a number is text too) | A formula for how many dice the entry rolls: it replaces the count in front of the entry's first die (`1d8` is `2d8` for 2), the rest of the dice kept. A plain number is left alone. Null: the entry's own count. |
 | `rows` | [ActionRows](#actionrows) | Makes each row of a collection property of the entry an action of its own, instead of the entry (a creature type's attack rows). See ActionRows. Null: the entry is the action. |
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
@@ -1311,6 +1313,19 @@ A pool an action spends from besides slots: the sheet's number under Key, up to 
 | `maxKey` | text (a number is text too) | Default `{key}_Max`. |
 | `amount` | whole number | How much one use spends. Default 1. |
 | `label` | text (a number is text too) | The pool's name as the system says it (translated like any system text). |
+
+## ActionWay
+
+Another way to make an action's attack with an entry it fits (a hatchet that can also be thrown): a row of its own beside the entry's own, the same in all but what this names. `ways: [{ label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }]`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: what the row says beside the entry's name (`thrown`), translated like any system word. |
+| `attack` | text (a number is text too) | The kind of attack the entry's own `use.attack` must be. Left out: any. |
+| `property` | text (a number is text too) | The entry property that lists traits, read with Has. |
+| `has` | text (a number is text too) | The trait the entry must list for this way to be offered. |
+| `as` | text (a number is text too) | The kind of attack made this way (`ranged`), in place of the entry's `use.attack`. Left out: the entry's own. |
+| `abilities` | list of text (a number is text too) | The attributes the attack is made with this way, in place of the entry's `use.abilities`. Empty: the entry's own. |
 
 ## ActionRows
 

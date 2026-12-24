@@ -229,7 +229,7 @@ public class FourDegreesCompanionAttackTests : IAsyncLifetime
         sheet["inventory"] = new List<object> { "dagger|equipped:1" };
         var evaluation = Engine().Recompute(sheet);
 
-        Assert.Equal(new[] { "dagger" }, evaluation.Actions.Select(a => a.Entry.Id).ToArray());
+        Assert.Equal(new[] { ("dagger", null), ("dagger", "thrown") }, evaluation.Actions.Select(a => (a.Entry.Id, a.Way)).ToArray());
     }
 
     [Fact]

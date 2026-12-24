@@ -55,7 +55,7 @@ public class FourDegreesRunesTests : IAsyncLifetime
         return sheet;
     }
 
-    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon);
+    private static SheetAction Strike(SheetEvaluation evaluation, string weapon) => evaluation.Actions.Single(a => a.Entry.Id == weapon && a.Way == null);
 
     private static List<string> Problems(SheetEvaluation evaluation) =>
         evaluation.Violations.Select(v => $"violation {v.Key}: {v.Message}").Concat(evaluation.Warnings.Select(v => $"warning {v.Key}: {v.Message}")).ToList();

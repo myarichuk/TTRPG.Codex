@@ -3673,6 +3673,14 @@
             "boolean"
           ],
           "description": "Required."
+        },
+        "attribute": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A damage variant only: the attribute this damage runs on (`str`), so the roll also reads `damage.str` and what weakens that attribute reaches it. Left out: none."
         }
       },
       "additionalProperties": false
@@ -5133,6 +5141,13 @@
           },
           "description": "The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus."
         },
+        "ways": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ActionWay"
+          },
+          "description": "Other ways to attack with an entry, each a row of its own beside it (ActionWay)."
+        },
         "diceCount": {
           "type": [
             "string",
@@ -5292,6 +5307,64 @@
             "boolean"
           ],
           "description": "The pool's name as the system says it (translated like any system text)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ActionWay": {
+      "description": "Another way to make an action's attack with an entry it fits (a hatchet that can also be thrown): a row of its own beside the entry's own, the same in all but what this names. `ways: [{ label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }]`.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: what the row says beside the entry's name (`thrown`), translated like any system word."
+        },
+        "attack": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The kind of attack the entry's own `use.attack` must be. Left out: any."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The entry property that lists traits, read with Has."
+        },
+        "has": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The trait the entry must list for this way to be offered."
+        },
+        "as": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The kind of attack made this way (`ranged`), in place of the entry's `use.attack`. Left out: the entry's own."
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The attributes the attack is made with this way, in place of the entry's `use.abilities`. Empty: the entry's own."
         }
       },
       "additionalProperties": false

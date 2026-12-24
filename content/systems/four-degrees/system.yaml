@@ -623,6 +623,7 @@ conditionEffects:
       - { target: save.dex,      amount: "-value", type: status }
       - { target: check.dex,     amount: "-value", type: status }
       - { target: attack.ranged, amount: "-value", type: status }
+      - { target: attack.dex,    amount: "-value", type: status }
   Concealed:
     flatCheck: { dc: 5, by: others }
   Confused:
@@ -652,12 +653,14 @@ conditionEffects:
     implies: [{ condition: Clumsy, value: 1 }]
     modifiers:
       - { target: speed, amount: -10 }
-  # Strength-based rolls. The pack entry also names melee attacks, but only those that use Strength, which a target cannot tell, so they are left out.
+  # Strength-based rolls: saves, checks, the attacks made with Strength (a finesse weapon goes over to Dexterity when that is better) and the damage it adds to.
   Enfeebled:
     value: {}
     modifiers:
       - { target: save.str,  amount: "-value", type: status }
       - { target: check.str, amount: "-value", type: status }
+      - { target: attack.str, amount: "-value", type: status }
+      - { target: damage.str, amount: "-value", type: status }
   Fascinated:
     modifiers:
       - { target: check,      amount: -2, type: status }
@@ -1056,10 +1059,14 @@ sheetRules:
           - { feature: Orc Weapon Familiarity, source: orc-weapon-familiarity, fits: &orc-fits [{ property: traits, has: orc }], entries: &orc-entries [falchion, greataxe], map: { martial: simple, advanced: martial } }
       attackBonus: "abilityMod + rankValue"
       damageBonus: "0"
+      # "You can throw this weapon as a ranged attack; it is a ranged weapon when thrown" (trait `thrown`), so a melee weapon that has it is a second row: a ranged attack, which is made with Dexterity
+      # (rules entry on ranged attack rolls), and Strength still adds to the damage (the variant below).
+      ways:
+        - { label: thrown, attack: melee, property: traits, has: thrown, as: ranged, abilities: [dex] }
       damageVariants:
-        - { attack: melee, bonus: "mod(str)" }
-        - { property: traits, has: thrown, bonus: "mod(str)" }
-        - { property: traits, has: propulsive, bonus: "mod(str) > 0 ? floor(mod(str) / 2) : mod(str)" }
+        - { attack: melee, attribute: str, bonus: "mod(str)" }
+        - { property: traits, has: thrown, attribute: str, bonus: "mod(str)" }
+        - { property: traits, has: propulsive, attribute: str, bonus: "mod(str) > 0 ? floor(mod(str) / 2) : mod(str)" }
       damageAdditions:
         - { feature: Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }
         - { feature: Greater Weapon Specialization, bonus: "rankIndex >= 2 ? rankIndex : 0" }

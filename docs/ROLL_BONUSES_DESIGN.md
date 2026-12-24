@@ -74,9 +74,9 @@ from general to narrow:
 
 | Roll | Targets | Where it is rolled today |
 |---|---|---|
-| Weapon attack | `attack`, `attack.weapon`, `attack.melee` or `attack.ranged`, `attack.weapon.melee` or `attack.weapon.ranged`, `attack.entry.<entry id>` | `ActionsPanel.UseAsync`, `TableCard.RollAsync` |
+| Weapon attack | `attack`, `attack.weapon`, `attack.melee` or `attack.ranged`, `attack.weapon.melee` or `attack.weapon.ranged`, `attack.<attribute>` (the one it is made with), `attack.entry.<entry id>` | `ActionsPanel.UseAsync`, `TableCard.RollAsync` |
 | Spell attack | `attack`, `attack.spell`, `attack.melee` or `attack.ranged`, `attack.spell.melee` or `attack.spell.ranged`, `attack.entry.<entry id>` | Same, and `SkillsPanel` (spell attack) |
-| Damage | `damage`, `damage.weapon` or `damage.spell`, `damage.melee` or `damage.ranged`, `damage.entry.<entry id>` | `ActionsPanel.RollDamageAsync` |
+| Damage | `damage`, `damage.weapon` or `damage.spell`, `damage.melee` or `damage.ranged`, `damage.<attribute>` (a variant's `attribute`), `damage.entry.<entry id>` | `ActionsPanel.RollDamageAsync` |
 | Saving throw | `save`, `save.<attribute>` | `SkillsPanel` |
 | Ability check | `check`, `check.<attribute>` | `AttributesPanel` |
 | Skill check | `check`, `check.<attribute of the skill>`, `check.skill.<skill key>` | `SkillsPanel` |
