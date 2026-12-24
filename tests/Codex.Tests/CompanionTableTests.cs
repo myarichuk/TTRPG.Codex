@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// a session start gives its owner a hero point and the companion none, the daily preparations reach a familiar through its own sheet and leave its picks alone,
 /// and the owner's sheet lists the companion and the familiar linked to it.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CompanionTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private readonly RavenDbService _dbService;
@@ -35,7 +35,7 @@ public class CompanionTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

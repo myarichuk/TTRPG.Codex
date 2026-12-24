@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>The one note on a roll of the table's log: written by whoever rolled or the GM, kept with the stored roll, and never a change to the roll.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class RollNoteTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

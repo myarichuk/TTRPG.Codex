@@ -5,7 +5,7 @@ namespace Codex.Tests;
 
 /// <summary>The ids in an imported file are the file's claim: whoever may import into campaign A must not be able to write over campaign B's documents, or
 /// over another kind of document, by naming their ids. What the app exported itself must still come back, merged, restored and copied.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignImportIsolationTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>H5 (docs/HAZARDS_DESIGN.md 3.3, 11, 12.6): a complex hazard is an actor with a turn in initiative. Real srd5e Rolling Stone, a runtime with a scripted die and a real place.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ComplexHazardTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string Gm = "dm-user";
@@ -38,7 +38,7 @@ public class ComplexHazardTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

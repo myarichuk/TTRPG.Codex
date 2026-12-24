@@ -10,7 +10,7 @@ namespace Codex.Tests;
 
 /// <summary>Where a blow lands (<c>damageLocations</c>): the table's <c>damage</c> and <c>damaged</c> events carry the place the damage input named. The
 /// street fixture's scripted armor per location is the first system to use it; the rest are invented.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class DamageLocationTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

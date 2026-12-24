@@ -5,7 +5,7 @@ namespace Codex.Tests;
 
 /// <summary>Every sign-in with another service starts by looking its account up in the database; the other tests of that flow use an in-memory stand-in, which
 /// cannot tell that the database refuses the query.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ExternalLoginLookupTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     [Fact]

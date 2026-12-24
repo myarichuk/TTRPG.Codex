@@ -15,7 +15,7 @@ namespace Codex.Tests;
 /// <see cref="RestCommand"/> or <see cref="MomentCommand"/> ends it (or counts <c>times</c> down), a sheet-list campaign condition with a moment default leaves the list there,
 /// and undo brings it back. The real srd5e and four-degrees definitions with campaign conditions added by <see cref="SystemDefinition.WithCampaignConditions"/>; RavenDB underneath.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string Chill = "Otherworldly chill";

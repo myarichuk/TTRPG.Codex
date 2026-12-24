@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>H4a (docs/HAZARDS_DESIGN.md section 12): <see cref="CheckService"/> on a runtime with a scripted die. Runs on srd5e.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CheckServiceTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string Gm = "dm-user";

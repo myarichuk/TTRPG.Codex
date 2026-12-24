@@ -13,7 +13,7 @@ namespace Codex.Tests;
 
 /// <summary>The generic reroll at the table, on an invented system (a luck track and three kinds of roll): each kind of roll made again with seeded dice,
 /// what is kept, what is refused, and undo.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class RollSpendCommandTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

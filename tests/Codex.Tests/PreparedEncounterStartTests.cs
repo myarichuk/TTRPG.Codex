@@ -15,7 +15,7 @@ namespace Codex.Tests;
 /// Starting a prepared encounter at the table (ENCOUNTER_BUILDER_DESIGN.md 4.2, 15): the command that sets the place and plan and rolls each creature's initiative on the
 /// loop, and the service that makes the creatures, hands them over and marks the plan as run. Real runtime, real actor store (embedded Raven), the real SRD definition.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public partial class PreparedEncounterStartTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));

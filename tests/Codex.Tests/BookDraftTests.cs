@@ -12,7 +12,7 @@ namespace Codex.Tests;
 /// only, so it holds no <c>CANARY_*</c> string and not even the id of an actor the party knows only by a mask; the GM's edits are the GM's, and a
 /// chapter nobody edited follows the campaign by itself.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookDraftTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "draft_dm_user";

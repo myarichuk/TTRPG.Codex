@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// A Strike's critical effect at the table (the real four-degrees system): the roll that is a graded critical success carries the effect the attacker's card offered, in the roll log; a success, a failure
 /// and a roll with no number it was against do not; and a roll made again for a hero point carries it only if the new roll is the critical one. A scripted die stands in for the host's.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesCriticalEffectRollTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private readonly RavenDbService _dbService;
@@ -32,7 +32,7 @@ public class FourDegreesCriticalEffectRollTests : IClassFixture<RavenDbFixture>,
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(new ContentRegistry()));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(new ContentRegistry()));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

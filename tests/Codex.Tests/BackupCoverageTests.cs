@@ -10,7 +10,7 @@ namespace Codex.Tests;
 
 /// <summary>The daily backup is the only one a server on the free licence has, so whatever it leaves out is lost with the database: it holds what people made, or
 /// its backup.json says that it does not. Maps ride in the campaign's own file, so they come back with a restore; the other files are kept to copy from.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BackupCoverageTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly byte[] Picture = [0x89, 0x50, 0x4E, 0x47, 7];

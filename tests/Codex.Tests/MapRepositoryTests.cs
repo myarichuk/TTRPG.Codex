@@ -6,7 +6,7 @@ namespace Codex.Tests;
 
 /// <summary>Map pages, step 1 (MAPS_DESIGN.md 9.9, 9.10): the map document, its versions, its markers, its picture, and the rule that
 /// nothing hidden reaches a player.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class MapRepositoryTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

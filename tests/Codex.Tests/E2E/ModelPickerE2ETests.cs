@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// still takes any text. For OpenRouter the suggestions are its live list (here a fake one, so no test needs the internet) and a
 /// picked model brings the prices it lists.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ModelPickerE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

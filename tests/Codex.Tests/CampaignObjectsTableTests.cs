@@ -12,7 +12,7 @@ namespace Codex.Tests;
 /// The campaign's clocks and tables stored and at the live table (overhaul step 7): one document per campaign, changed by the
 /// GM or by events, written back by the table key by key, and logged so that a player never reads of what is kept for the GM.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignObjectsTableTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

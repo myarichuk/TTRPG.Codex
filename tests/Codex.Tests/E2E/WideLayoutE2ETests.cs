@@ -5,7 +5,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>The app on a laptop's screen: every section can be reached, the Library keeps its place and filter, and buttons fit their words.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class WideLayoutE2ETests : IClassFixture<AppFixture>
 {
     private const string Password = "Correct-Horse-1";

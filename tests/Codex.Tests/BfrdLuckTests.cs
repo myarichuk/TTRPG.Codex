@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// Luck on the real Black Flag system (Playing the Game, "Luck"): a failed attack or save gives it once per turn, spending it adds to the roll or makes it again, what a
 /// failure gave cannot pay for that roll, and undo takes each of these back. Scripted dice stand in for the host's.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BfrdLuckTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private readonly RavenDbService _dbService;
@@ -33,7 +33,7 @@ public class BfrdLuckTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDis
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

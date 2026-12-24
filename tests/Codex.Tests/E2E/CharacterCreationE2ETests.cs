@@ -7,7 +7,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>A new D&amp;D character built with the guide: a step says what it still asks for, and an unfinished character can be taken up again from its sheet.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CharacterCreationE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

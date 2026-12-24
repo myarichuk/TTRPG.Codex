@@ -11,7 +11,7 @@ namespace Codex.Tests;
 
 /// <summary>A database session allows 30 requests, and a document can hold far more pictures than that (a book, a campaign's pack art), so reading them all
 /// may not go through one session. And one campaign that cannot be backed up must not cost every other campaign its backup.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BackupManyAttachmentsTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const int Many = 40;

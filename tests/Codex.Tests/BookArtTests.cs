@@ -11,7 +11,7 @@ namespace Codex.Tests;
 /// whose it is: 1xx belongs to something the party may not see, 2xx to something it may. The party edition must hold none of the
 /// 1xx and all of the 2xx, and the media store must never even be asked for a picture the audience may not see.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public partial class BookArtTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "art_dm_user";

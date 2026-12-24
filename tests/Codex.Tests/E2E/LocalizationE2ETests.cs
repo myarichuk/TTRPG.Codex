@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// The app in Russian and Hebrew: the language switch, the right-to-left layout, that the choice follows a user to
 /// their next sign-in, and that no main page overflows sideways or leaves a control without an accessible name.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class LocalizationE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

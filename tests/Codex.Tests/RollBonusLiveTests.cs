@@ -11,7 +11,7 @@ namespace Codex.Tests;
 /// <summary>What a ticked roll bonus costs where the actor is live at a table (docs/ROLL_BONUSES_DESIGN.md): a spend from the sheet page is the table's
 /// command and the sheet takes the table's number, so the next save does not spend it again; an opt-in's <c>ends</c> removes a condition only
 /// when the actor has it. The hosts call these after paying and rolling.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class RollBonusLiveTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private CampaignAccess Dm => TestAccess.Member(_dbService, "camp", "dm", CampaignRole.DM);

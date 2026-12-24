@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>The book routes over HTTP, against the real app: who may ask, what they get back, and that the PDF is a PDF.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookRouteE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;
@@ -143,7 +143,7 @@ public class BookRouteE2ETests : IClassFixture<AppFixture>
 }
 
 /// <summary>The Book page: preview, a real PDF download, the cover slot, a refused print said on the page, and nothing at all for a player.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookPanelE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;
@@ -378,7 +378,7 @@ public class BookPanelE2ETests : IClassFixture<AppFixture>
 /// for it, and writes its own request log): the art director and drawing, priced first. Its <see cref="FakeModelServer"/> serves the draft's
 /// AI tests too.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookAiPanelE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;
@@ -625,7 +625,7 @@ public class BookAiPanelE2ETests : IClassFixture<AppFixture>
 
 /// <summary>The editable book in the real app (docs/BOOK_EXPORT.md 41): the editor opens on a draft made from the campaign, saves what the GM
 /// types, shows it in the preview, tells the GM when the campaign changed under an edited chapter, regenerates it, and prints the draft.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookDraftE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

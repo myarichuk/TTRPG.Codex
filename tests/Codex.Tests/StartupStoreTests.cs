@@ -7,7 +7,7 @@ namespace Codex.Tests;
 
 /// <summary>What happens to the database before the server takes requests: the one-time upgrades of older campaigns, which may not stop the start however many there
 /// are, and the plain message the launcher shows when the database cannot be used at all.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class StartupStoreTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     private RavenDbService Open() => fixture.Open("startup-" + Guid.NewGuid().ToString("N")[..8]);

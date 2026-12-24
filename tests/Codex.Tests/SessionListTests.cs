@@ -4,7 +4,7 @@ using Codex.Runtime;
 namespace Codex.Tests;
 
 /// <summary>A page that lists the campaign's sessions asks the database for what the list shows, not for every event and roll of every night played.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SessionListTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

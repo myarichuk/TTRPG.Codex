@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>A system that rolls no initiative (Forged in the Dark) still has an order at the table: who joined when, with no die and no word of initiative.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class NoInitiativeTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

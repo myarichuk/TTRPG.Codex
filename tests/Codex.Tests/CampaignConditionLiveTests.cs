@@ -17,14 +17,14 @@ namespace Codex.Tests;
 /// <see cref="CampaignConditionsService"/> when an entry changes), and a campaign condition that someone holds is neither renamed nor deleted, by the homebrew form's guard or the world builder's.
 /// The real srd5e system; RavenDB underneath.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionLiveTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
     private static readonly ContentRegistry Registry = new();
     private static readonly Lazy<Task<PluginLoader>> SharedLoader = new(async () =>
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(Registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(Registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         return loader;
     });
@@ -243,7 +243,7 @@ public class CampaignConditionLiveTests : IClassFixture<RavenDbFixture>, IAsyncL
     {
         var (campaign, gm) = await NewCampaignAsync();
         // The catalog the service reads is another load of the same system: the objects differ from the ones the table started with.
-        var reloaded = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(new ContentRegistry()));
+        var reloaded = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(new ContentRegistry()));
         await reloaded.LoadAndInitializeAsync(TestPaths.ContentRoot);
         var tableBase = _loader.GetPlugin("srd5e")!.Definition;
         Assert.NotSame(tableBase, reloaded.GetDefinition("srd5e"));

@@ -140,7 +140,7 @@ public class SheetConditionLiveViewTests
 /// holds there, as a table status and as a value in the table's pools, and the stored sheet never takes either. The real SRD system with a flat
 /// <c>Hexed</c> and a valued <c>Weary</c> (-2 to attacks, -5 speed, a level each) added, as the C2 tests do.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SheetConditionHostsTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
 {
     private const string WearyKey = "condition_weary";
@@ -159,7 +159,7 @@ public class SheetConditionHostsTests : IClassFixture<RavenDbFixture>, IAsyncLif
         _components = new ComponentRegistry();
         _components.Register<ResourcePoolComponent>();
         _components.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
         _dbService = new RavenDbService(fixture.DbPath, "LiveView_" + Guid.NewGuid(), runInMemory: true);
         _actors = new ActorRepository(_dbService);
         _sessions = new RavenSessionRepository(_dbService);

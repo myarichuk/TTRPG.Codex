@@ -14,7 +14,7 @@ namespace Codex.Tests.E2E;
 ///   5. Accessibility smoke: no unlabelled control on any main page, and the New campaign dialog
 ///      is fully operable with the keyboard.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignAndLibraryTests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

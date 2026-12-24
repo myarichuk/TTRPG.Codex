@@ -13,7 +13,7 @@ namespace Codex.Tests;
 
 /// <summary>P12 (docs/HAZARDS_DESIGN.md 11): hazards on the four-degrees system. A hazard check grades through <c>dice.checkRoll</c>, a route can need a rank and
 /// several successes, <c>triggersOn</c> reads outcome keys, and a set-off reaches the characters the game master chose. The real pack's three hazards, a scripted die.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string Gm = "dm-user";
@@ -38,7 +38,7 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

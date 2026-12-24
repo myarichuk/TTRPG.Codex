@@ -19,7 +19,7 @@ namespace Codex.Tests.Components;
 /// the table takes the entry's ending, and the monster's own rest button (the console hands every panel the table's rests: a full rest, not the party bar's) ends it. A condition with no
 /// <c>ends</c> is indefinite. RavenDB underneath, as <see cref="CombatConsoleMomentEndingTests"/>.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CombatConsoleCampaignConditionTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

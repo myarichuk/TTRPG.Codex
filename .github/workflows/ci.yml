@@ -1,6 +1,9 @@
 name: CI
 
+# A pull request gets a quick check: build, content checks and the tests that are not marked Slow, on Linux. Everything runs, on Linux and
+# Windows, on main after each merge, and on any branch by hand (Actions > CI > Run workflow).
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -10,6 +13,12 @@ on:
 
 permissions:
   contents: read
+
+# A new push to a pull request replaces its running check. A run on main or by hand has a group of its own (its run id), so nothing cancels it:
+# main is where the whole suite runs, and each merge must get its result.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   commit-lint:
@@ -36,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         # ubuntu-latest is now 26.04, for which Playwright has no browser packages yet (install --with-deps fails); 24.04 until it does.
-        os: [ubuntu-24.04, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "windows-latest"]') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -79,6 +88,7 @@ jobs:
 
       # WebKit (Safari's engine) and Firefox: the book editor's preview is drawn by the GM's own browser (BookDraftEnginesE2ETests).
       - name: Install Playwright browsers
+        if: github.event_name != 'pull_request'
         run: pwsh tests/Codex.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium webkit firefox
 
       # Run 709 on windows-latest: RavenDB's DiskFullException on C: (its temp folder) late in the suite, and the runner could not
@@ -104,7 +114,7 @@ jobs:
           CODEX_TEST_TEMP: ${{ runner.os == 'Windows' && runner.temp || '' }}
         # --blame-hang-timeout: a single test running longer than 10 minutes (the slowest healthy one takes ~35 s) is
         # killed and named in the log, instead of the whole job sitting silent until the job timeout.
-        run: dotnet test --configuration Release --no-build --verbosity normal --blame-hang-timeout 10m --blame-hang-dump-type none
+        run: dotnet test --configuration Release --no-build --verbosity normal --blame-hang-timeout 10m --blame-hang-dump-type none ${{ github.event_name == 'pull_request' && '--filter "Category!=Slow"' || '' }}
 
       - name: Disk space after the tests (Windows)
         if: always() && runner.os == 'Windows'

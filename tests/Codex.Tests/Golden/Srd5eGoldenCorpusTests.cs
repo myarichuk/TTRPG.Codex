@@ -35,7 +35,7 @@ public class Srd5eGoldenCorpusTests : IAsyncLifetime
 
     public Srd5eGoldenCorpusTests()
     {
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, _components, new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, _components, new ShippedPacks(_registry));
     }
 
     public async Task InitializeAsync()

@@ -12,7 +12,7 @@ namespace Codex.Tests.E2E;
 /// CC4 of docs/CAMPAIGN_CONDITIONS_DESIGN.md (3.7), as a page draws it: a campaign condition's entry changes while the GM's sheet page is open, and the number on the page follows
 /// with no reload. The change is made through the repository (the test seed), which is what the homebrew form and the world builder do underneath.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionLiveE2ETests : IClassFixture<AppFixture>
 {
     private const string Password = "Correct-Horse-1";
@@ -26,7 +26,7 @@ public class CampaignConditionLiveE2ETests : IClassFixture<AppFixture>
 
     private static readonly Lazy<Task<SystemDefinition>> Srd = new(async () =>
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(Registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(Registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         return loader.GetDefinition("srd5e")!;
     });

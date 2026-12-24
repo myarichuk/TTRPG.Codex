@@ -17,13 +17,13 @@ namespace Codex.Tests;
 /// the campaign (export, then import as a new campaign keeps the same entries named); and deleting a campaign condition takes it off every list that names it, in one server-side sweep that
 /// both the homebrew form and the world builder call, after the CC4 "held" refusal.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionListLiveTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
 {
     private static readonly ContentRegistry Registry = new();
     private static readonly Lazy<Task<PluginLoader>> SharedLoader = new(async () =>
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(Registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(Registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         return loader;
     });

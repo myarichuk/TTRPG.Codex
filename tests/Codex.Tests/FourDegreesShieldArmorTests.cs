@@ -22,7 +22,7 @@ public sealed class FourDegreesShieldContent : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         System = loader.GetDefinition(SystemId)!;
         Resolver = new Pack(_registry, _extra);

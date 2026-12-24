@@ -18,6 +18,7 @@ public sealed class ChromiumTheoryAttribute : TheoryAttribute
 
 /// <summary>The editable book printed through the real print browser: the bundled renderer lays it out in a page with no network, and the
 /// result is printed with script off (docs/BOOK_EXPORT.md 41.6).</summary>
+[Trait("Category", "Slow")]
 public class BookDraftPdfTests
 {
     private static readonly string Script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Web", "wwwroot", "lib", "book", "book-render.js"));

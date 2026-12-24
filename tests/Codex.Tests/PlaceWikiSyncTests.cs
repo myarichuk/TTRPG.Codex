@@ -7,7 +7,7 @@ using Codex.Web.Services;
 namespace Codex.Tests;
 
 /// <summary>A place on the map and its wiki page: created together, linked both ways, sharing a name, and the page revealing the place.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PlaceWikiSyncTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private CampaignAccess Dm => Access("camp", "dm", CampaignRole.DM);

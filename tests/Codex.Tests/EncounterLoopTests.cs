@@ -17,7 +17,7 @@ namespace Codex.Tests;
 /// conditions can last until removed and survive the table being ended. Runs against the real
 /// SRD system definition so the data in <c>vitals:</c> is what is being tested.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class EncounterLoopTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));

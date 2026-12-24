@@ -19,7 +19,7 @@ namespace Codex.Tests.Components;
 /// fight runs), the picker in add mode (its words, its confirm and the call it makes), the add picker going when the fight ends, and focus returning to the order's heading.
 /// A real table: a real runtime manager over the embedded database, so the messages are the ones a game master reads.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PreparedAddUiTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

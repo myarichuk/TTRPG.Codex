@@ -14,7 +14,7 @@ namespace Codex.Tests.E2E;
 /// The sheet page and the table's card show the lowered number (with and without a table running, and the same number in both places); the player of that
 /// creature sees the same number and the condition, never a GM secret in its text, and the player's Library does not list the entry.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionRenderE2ETests : IClassFixture<AppFixture>
 {
     private const string Password = "Correct-Horse-1";
@@ -45,7 +45,7 @@ public class CampaignConditionRenderE2ETests : IClassFixture<AppFixture>
 
     private static readonly Lazy<Task<SystemDefinition>> Srd = new(async () =>
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(Registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(Registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         return loader.GetDefinition("srd5e")!;
     });

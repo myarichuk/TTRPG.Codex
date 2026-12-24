@@ -18,7 +18,7 @@ public class Srd5eLanguagesFieldTests : ComponentTestBase
     private static async Task<(UISchema Schema, IReadOnlyDictionary<string, IReadOnlyList<(string Id, string Name)>> Options, int Count)> LoadAsync()
     {
         var registry = new ContentRegistry();
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
 
         var all = registry.GetEntries("srd5e", "language", new HashSet<string> { "srd-5.2.1" }).ToList();

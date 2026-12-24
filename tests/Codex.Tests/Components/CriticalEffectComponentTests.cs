@@ -25,7 +25,7 @@ public sealed class CriticalEffectContent : IAsyncLifetime
     public async Task InitializeAsync()
     {
         var registry = Registry = new ContentRegistry();
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         System = loader.GetDefinition("four-degrees")!;
         Resolver = new PackResolver(registry);

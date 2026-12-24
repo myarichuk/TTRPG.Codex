@@ -16,7 +16,7 @@ namespace Codex.Tests.Components;
 
 /// <summary>CC5 of docs/CAMPAIGN_CONDITIONS_DESIGN.md (4.2): a moment that is not a rest is the party bar's button, and a condition that ends at it matters to whoever holds it, a monster too.
 /// With no player character holding a dawn counter the bar had no Dawn button at all, and a goblin's "until dawn" never ended.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CombatConsoleMomentEndingTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

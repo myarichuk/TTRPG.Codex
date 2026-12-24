@@ -8,6 +8,7 @@ namespace Codex.Tests.E2E;
 /// browser against the same cases as the server's parser. It needs a Playwright browser, so it lives with the end-to-end
 /// tests and the unit-test filter (<c>FullyQualifiedName!~E2E</c>) leaves it out (T1).
 /// </summary>
+[Trait("Category", "Slow")]
 public class TemplateGrammarE2ETests
 {
     [Fact]

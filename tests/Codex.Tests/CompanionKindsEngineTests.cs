@@ -240,7 +240,7 @@ public class CompanionKindsEngineTests
 
         public async Task InitializeAsync()
         {
-            var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(new ContentRegistry()));
+            var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(new ContentRegistry()));
             await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
             System = loader.GetDefinition("four-degrees");
         }

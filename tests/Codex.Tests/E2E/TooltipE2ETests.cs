@@ -5,7 +5,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>The app's one tooltip (app-startup.js): a mouse, a keyboard and a finger each open it, and the browser's own never shows beside it.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class TooltipE2ETests(AppFixture app) : IClassFixture<AppFixture>
 {
     [Fact]

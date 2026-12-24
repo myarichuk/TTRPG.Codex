@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>The History tab's Preview shows the text as the reader will see it, with the Markdown a model writes rendered.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class HistoryPreviewE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

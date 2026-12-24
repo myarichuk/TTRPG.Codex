@@ -13,7 +13,7 @@ namespace Codex.Tests;
 /// runs only for a member of the party, wherever the moment is applied: the command, the party bar, the sheet's own button (all through
 /// <see cref="SystemMoments.RunsHandler"/>).
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CompanionMomentCommandTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

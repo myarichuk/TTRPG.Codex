@@ -4,7 +4,7 @@ namespace Codex.Tests.E2E;
 
 /// <summary>Leaving campaign settings or AI settings with something unsaved asks first, and each save covers only its own part. On a session's
 /// page, adding a note leaves an unsaved recap as it is.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class UnsavedSettingsE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

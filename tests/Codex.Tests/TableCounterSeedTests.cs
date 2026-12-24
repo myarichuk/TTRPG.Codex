@@ -13,7 +13,7 @@ namespace Codex.Tests;
 /// joins the live table full when the table loads the actor, so the table card's Use button spends it rather than doing nothing.
 /// What was already spent is left alone.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class TableCounterSeedTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

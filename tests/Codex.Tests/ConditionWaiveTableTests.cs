@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// for (docs/CONDITION_WAIVE_DESIGN.md): GM only, logged, undoable key by key, stored as a new map, and visible to the pages through the runtime's snapshot. Four Degrees' Encumbered
 /// (Speed -10, Clumsy 1) is the real derived condition; its Speed is a stored Number field the conditions grant, so a waive has to settle it too.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConditionWaiveTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string SystemId = "four-degrees";
@@ -41,7 +41,7 @@ public class ConditionWaiveTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
         _components.Register<ResourcePoolComponent>();
         _components.Register<AttributesComponent>();
         _components.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     private sealed class PackResolver(ContentRegistry registry) : IEntryResolver

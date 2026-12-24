@@ -8,7 +8,7 @@ namespace Codex.Tests;
 /// read the caller's role from the campaign as stored, as every other write does (F13): someone removed from the campaign, or a co-GM who no
 /// longer is one, writes nothing.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class NoteAndSessionAccessTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string Camp = "camp";

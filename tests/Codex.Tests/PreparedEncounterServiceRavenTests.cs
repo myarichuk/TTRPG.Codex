@@ -6,7 +6,7 @@ namespace Codex.Tests;
 /// <summary>The service over the real repository: the id a new plan is given reaches the editor, and a plan is found by the URL's argument whether it is stored under
 /// <c>preparedencounters/{guid}</c> or, as an imported copy of a campaign has it, under a bare GUID. The repository looks an id up in the plans' collection only, which is what makes
 /// trying the bare id safe.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PreparedEncounterServiceRavenTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

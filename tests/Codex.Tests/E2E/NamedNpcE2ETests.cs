@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// A Library creature becomes a named NPC: the GM names it in the dialog with the keyboard, lands on its sheet with the printed
 /// stat block and proficiency bonus, renames an action there, and reads that action on the creature's card at the table.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class NamedNpcE2ETests(AppFixture app) : IClassFixture<AppFixture>
 {
     [Fact]

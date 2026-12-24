@@ -12,7 +12,7 @@ namespace Codex.Tests;
 /// session page and the campaign settings page all used to store their own cached copy of a
 /// document whole, so whichever saved last silently reverted the others.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class WritePathTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private CampaignAccess Dm => Access("camp", "dm", CampaignRole.DM);

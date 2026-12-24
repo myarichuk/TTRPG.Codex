@@ -16,7 +16,7 @@ namespace Codex.Tests;
 /// instant-death and hero-points): damage and healing raise <c>damaged</c> and <c>healed</c>, a hazard raises one <c>damaged</c> for a whole blow,
 /// and heroic recovery is a button. A scripted die stands in for the host's.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string Gm = "dm-user";
@@ -41,7 +41,7 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

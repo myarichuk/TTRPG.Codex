@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// always printed by the server's Chromium; the preview is drawn by the GM's own browser, so it must draw, measure and update there too.
 /// An engine this machine does not have is passed over (only Chromium is required; <c>playwright install webkit firefox</c> adds the others).
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

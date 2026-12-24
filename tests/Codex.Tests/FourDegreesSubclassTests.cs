@@ -17,7 +17,7 @@ public class FourDegreesSubclassTests : IAsyncLifetime
 
     public FourDegreesSubclassTests()
     {
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(new ContentRegistry()));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(new ContentRegistry()));
     }
 
     public async Task InitializeAsync()

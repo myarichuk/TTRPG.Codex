@@ -18,7 +18,7 @@ public class JoinReviewEditTests : IAsyncLifetime, IClassFixture<RavenDbFixture>
     public JoinReviewEditTests(RavenDbFixture fixture)
     {
         _db = fixture.Open(fixture.DbName);
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

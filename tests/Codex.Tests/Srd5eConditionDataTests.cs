@@ -18,7 +18,7 @@ public class Srd5eConditionDataTests : IAsyncLifetime
 
     public Srd5eConditionDataTests()
     {
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
@@ -255,7 +255,7 @@ public class Srd5eConditionDataTests : IAsyncLifetime
 
 /// <summary>The real srd5e Exhaustion at the table (docs/SHEET_CONDITIONS_DESIGN.md, "Hosts"): a character's table card attack bonus drops while exhausted,
 /// a Long Rest takes one level off (not two), and Bless as a table status adds its die. On the shipped system, with nothing injected.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class Srd5eConditionTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
 {
     private readonly ContentRegistry _registry = new();
@@ -272,7 +272,7 @@ public class Srd5eConditionTableTests : IClassFixture<RavenDbFixture>, IAsyncLif
         _components = new ComponentRegistry();
         _components.Register<ResourcePoolComponent>();
         _components.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
         _dbService = new RavenDbService(fixture.DbPath, "Srd5eConditions_" + Guid.NewGuid(), runInMemory: true);
         _actors = new ActorRepository(_dbService);
         _sessions = new RavenSessionRepository(_dbService);

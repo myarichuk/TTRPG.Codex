@@ -8,7 +8,7 @@ namespace Codex.Tests.E2E;
 /// places a pin with the mouse and an area with the keyboard, and reveals the pin's place. A player opening the map sees the revealed
 /// place alone: the hidden one's area never reaches their page, and the picture of a hidden map, or of a hidden place's map, is a 404.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class MapPagesE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

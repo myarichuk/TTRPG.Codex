@@ -13,7 +13,7 @@ namespace Codex.Tests;
 /// the server (the slot is the edition's, the suggestion is the edition's and current, the visual passes the checks); the prompt is the
 /// code's; the picture is sanitised, tagged with the edition and counted once; a run shares the per-GM gate.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public partial class BookArtDrawingTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "draw_dm_user";

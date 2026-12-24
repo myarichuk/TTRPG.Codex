@@ -12,7 +12,7 @@ namespace Codex.Tests;
 /// campaign holds a <c>CANARY_*</c> string; the party edition is serialised whole and none may appear in it. The <c>PUBLIC_*</c>
 /// strings are positive controls: without them an empty source would pass.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public partial class BookSourceTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "CANARY_dm_user";

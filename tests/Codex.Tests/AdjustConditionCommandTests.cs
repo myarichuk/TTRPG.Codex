@@ -10,7 +10,7 @@ namespace Codex.Tests;
 
 /// <summary>C4 of docs/SHEET_CONDITIONS_DESIGN.md: <see cref="AdjustConditionCommand"/> raises and lowers a valued condition's value, and the
 /// turn, a rest or a moment lowers it through <c>value.decrease</c>. Runs on srd5e, which has no <c>events:</c>, with valued conditions injected.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class AdjustConditionCommandTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string FrightenedKey = "condition_frightened";

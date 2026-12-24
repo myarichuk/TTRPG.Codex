@@ -20,7 +20,7 @@ public class FourDegreesBulkTests : IAsyncLifetime
     private readonly PluginLoader _loader;
     private SystemDefinition _system = null!;
 
-    public FourDegreesBulkTests() => _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+    public FourDegreesBulkTests() => _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
 
     public async Task InitializeAsync()
     {

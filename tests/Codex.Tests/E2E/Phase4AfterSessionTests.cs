@@ -12,7 +12,7 @@ namespace Codex.Tests.E2E;
 ///   3. A player adds a private and a party note; the other player sees only the party one; the DM both.
 ///   4. The DM writes a recap; players can read it.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class Phase4AfterSessionTests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

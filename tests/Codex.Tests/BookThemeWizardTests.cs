@@ -9,7 +9,7 @@ namespace Codex.Tests;
 /// Themes the GM brings into a campaign with the theme wizard (docs/BOOK_EXPORT.md 41.22): a pasted stylesheet's faces read and measured for each
 /// language, stand-ins proposed and written for the scripts its faces lack, and the theme kept with the campaign, for its GM only.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookThemeWizardTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "theme_dm_user";
