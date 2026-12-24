@@ -12,14 +12,14 @@ public static class WikiLinks
 {
     /// <summary>Whether the stored link <paramref name="link"/> points at <paramref name="page"/>.</summary>
     public static bool Reaches(string link, WikiPageDocument page) =>
-        link == page.Slug || link == WikiText.Slugify(page.Title);
+        link == page.Slug || link == page.TitleSlug;
 
     /// <summary>The page a stored link points at among <paramref name="pages"/>: the one with that slug first, else the one whose
     /// title it names; null when none does.</summary>
     public static WikiPageDocument? Target(string link, IEnumerable<WikiPageDocument> pages)
     {
         var list = pages as IReadOnlyCollection<WikiPageDocument> ?? pages.ToList();
-        return list.FirstOrDefault(p => p.Slug == link) ?? list.FirstOrDefault(p => link == WikiText.Slugify(p.Title));
+        return list.FirstOrDefault(p => p.Slug == link) ?? list.FirstOrDefault(p => link == p.TitleSlug);
     }
 
     /// <summary>The page a <c>[[Title]]</c> link in some text points at.</summary>

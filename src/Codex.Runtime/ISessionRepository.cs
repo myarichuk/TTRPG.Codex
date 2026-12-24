@@ -38,12 +38,16 @@ public interface ISessionRepository
     Task<SessionDocument?> UpdateAsync(string sessionId, CampaignAccess access, Action<SessionDocument> mutate);
 
 
-    /// <summary>Every session of a campaign whole, with its log, rolls and notes: an export, or a search through the notes. A list of
-    /// sessions reads <see cref="ListForCampaignAsync"/>.</summary>
+    /// <summary>Every session of a campaign whole, with its log, rolls and notes: an export. A list of sessions reads
+    /// <see cref="ListForCampaignAsync"/>, a search through what was written in them <see cref="GetWritingForCampaignAsync"/>.</summary>
     Task<IEnumerable<SessionDocument>> GetAllForCampaignAsync(string campaignId);
 
     /// <summary>What a list of the campaign's sessions shows, the latest first. The database sends only that, however long the sessions' logs are.</summary>
     Task<IReadOnlyList<SessionSummary>> ListForCampaignAsync(string campaignId);
+
+    /// <summary>What people wrote in the campaign's sessions, the latest first: the recap, the DM's summary and the table notes, secret ones too.
+    /// The log and the rolls are left empty (after two years of play they are most of the campaign), so these copies can't be saved.</summary>
+    Task<IReadOnlyList<SessionDocument>> GetWritingForCampaignAsync(string campaignId);
 
     /// <summary>Deletes one session with its notes, log and rolls, and the encounters fought in it (U7). DM only; false for a
     /// session outside the campaign. The caller makes sure the table is not running it. Journal entries that named it keep

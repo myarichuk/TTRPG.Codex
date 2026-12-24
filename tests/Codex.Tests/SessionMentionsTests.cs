@@ -246,4 +246,20 @@ public class SessionMentionsTests
         Assert.Equal("p1: Follow The Drowned One", Assert.Single(dm.Notes));
         Assert.Equal("p1: Follow someone", Assert.Single(players.Notes));
     }
+
+    [Fact]
+    public void NotesByToken_ListsUnderEachMention_WhatAskingForItAloneLists()
+    {
+        var older = new SessionDocument { Id = "s1", Date = new DateTime(2026, 1, 1), Notes = [new() { Text = "[[actor:mara]] at [[place:docks]], then [[actor:mara]] again." }, new() { Text = "Secret: [[place:docks]].", IsSecret = true }] };
+        var newer = new SessionDocument { Id = "s2", Date = new DateTime(2026, 2, 1), Notes = [new() { Text = "Back at [[place:docks]]." }, new() { Text = "No one." }] };
+
+        foreach (var isDm in new[] { true, false })
+        {
+            var all = SessionMentions.NotesByToken(new[] { older, newer }, isDm);
+            foreach (var (kind, id) in new[] { (MentionKind.Place, "docks"), (MentionKind.Actor, "mara"), (MentionKind.Item, "none") })
+            {
+                Assert.Equal(SessionMentions.NotesMentioning(new[] { older, newer }, kind, id, isDm), all[SessionMentions.Token(kind, id)]);
+            }
+        }
+    }
 }

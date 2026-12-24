@@ -36,7 +36,9 @@
         }
         else
         {
-            @if (!Filtered.Any() && !WikiFiltered.Any())
+            var found = Filtered.ToList();
+            var inWiki = WikiFiltered.ToList();
+            @if (found.Count == 0 && inWiki.Count == 0)
             {
                 <div class="empty">
                     <div class="empty-icon"><LucideIcon IconName="book-marked" Size="28" /></div>
@@ -44,7 +46,7 @@
                     <p>@(Ctx.IsDm ? L["Campaign.Lore.Empty.Dm"] : L["Campaign.Lore.Empty.Player"])</p>
                 </div>
             }
-            @foreach (var fact in Filtered)
+            @foreach (var fact in found.Take(factsShown))
             {
                 <article class="panel" aria-labelledby="fact-@fact.Id" data-testid="fact-card">
                     @if (editingId == fact.Id)
@@ -155,7 +157,9 @@
                 </article>
             }
 
-            @if (WikiFiltered.Any())
+            <ShowMore Total="found.Count" @bind-Shown="factsShown" TestId="lore-more" />
+
+            @if (inWiki.Count > 0)
             {
                 <section class="panel" aria-labelledby="lore-wiki-heading" data-testid="lore-wiki">
                     <div class="panel-title">
@@ -163,7 +167,7 @@
                     </div>
                     <p class="field-hint">@(Ctx.IsDm ? L["Campaign.Lore.Wiki.DmHint"] : L["Campaign.Lore.Wiki.PlayerHint"])</p>
                     <ul class="secret-list mb-0">
-                        @foreach (var item in WikiFiltered)
+                        @foreach (var item in inWiki.Take(secretsShown))
                         {
                             <li class="secret-item secret-item-@item.Block.Marked.ToString().ToLowerInvariant()" data-testid="lore-wiki-item">
                                 <a class="secret-item-text" href="@Ctx.BasePath/wiki/@item.Page.Slug">@SecretPreview(item.Block)</a>
@@ -181,6 +185,7 @@
                             </li>
                         }
                     </ul>
+                    <ShowMore Total="inWiki.Count" @bind-Shown="secretsShown" TestId="lore-wiki-more" />
                 </section>
             }
         }
@@ -228,6 +233,8 @@
     private MentionDirectory mentions = MentionDirectory.Empty;
     private string mentionsJson = "[]";
     private string search = string.Empty;
+    private int factsShown = ShowMore.PageSize;
+    private int secretsShown = ShowMore.PageSize;
     private enum Chip { All, Party, Revealed, RevealedToMe, DmOnly }
     private Chip activeChip = Chip.All;
     private string newSummary = string.Empty;
@@ -271,6 +278,9 @@
     {
         var loaded = (await FactRepo.GetVisibleForCampaignAsync(Ctx.Access, Ctx.OwnedActorIds)).OrderBy(f => f.Summary, StringComparer.CurrentCultureIgnoreCase).ToList();
         pages = (await WikiRepo.GetVisibleForCampaignAsync(Ctx.Access)).ToList();
+        wikiSecrets = SecretsOf(pages).ToList();
+        PlayerCharacters = ActorsOf(ActorKind.PlayerCharacter);
+        OtherActors = ActorsOf(ActorKind.NonPlayerCharacter);
         mentions = await MentionSources.DirectoryAsync(Ctx.Campaign, Ctx.Access, Ctx.AllActors);
         mentionsJson = Ctx.IsDm ? MentionLinks.Json(mentions, Ctx.AllActors) : "[]";
         var firstActor = PlayerCharacters.Concat(OtherActors).FirstOrDefault()?.Id ?? string.Empty;
@@ -285,9 +295,11 @@
     }
 
     /// <summary>The characters players play, first in the reveal picker: a reveal is nearly always to one of them.</summary>
-    private List<ActorDocument> PlayerCharacters => Ctx.Actors.Where(a => a.Kind == ActorKind.PlayerCharacter).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    private List<ActorDocument> PlayerCharacters { get; set; } = new();
 
-    private List<ActorDocument> OtherActors => Ctx.Actors.Where(a => a.Kind == ActorKind.NonPlayerCharacter).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    private List<ActorDocument> OtherActors { get; set; } = new();
+
+    private List<ActorDocument> ActorsOf(ActorKind kind) => Ctx.Actors.Where(a => a.Kind == kind).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
     private IEnumerable<FactDocument> Filtered
     {
@@ -315,16 +327,18 @@
     /// was revealed to them, newest first: their copy of a page already holds only that, each revealed block marked with when
     /// (see <see cref="SecretText.ForPlayersMarked"/>), so nothing here is more than the pages themselves show.
     /// </summary>
-    private IEnumerable<WikiSecret> WikiSecrets => Ctx.IsDm
+    private IEnumerable<WikiSecret> SecretsOf(IEnumerable<WikiPageDocument> pages) => Ctx.IsDm
         ? pages.SelectMany(p => SecretText.Blocks(p.Body).Where(b => !b.UnderDm && b.Marked is SecretAudience.Dm or SecretAudience.Party or SecretAudience.Some).Select(b => new WikiSecret(p, b)))
         : pages.SelectMany(p => SecretText.Blocks(p.Body).Where(b => b.Marked == SecretAudience.Party && b.RevealedAt != null).Select(b => new WikiSecret(p, b)))
             .OrderByDescending(s => s.Block.RevealedAt);
+
+    private List<WikiSecret> wikiSecrets = new();
 
     private IEnumerable<WikiSecret> WikiFiltered
     {
         get
         {
-            var result = WikiSecrets;
+            IEnumerable<WikiSecret> result = wikiSecrets;
             result = activeChip switch
             {
                 Chip.Party => result.Where(s => s.Block.Marked == SecretAudience.Party),

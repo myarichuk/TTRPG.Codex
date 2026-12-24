@@ -43,7 +43,7 @@ public sealed class MentionSources(IRegionRepository regions, CampaignLibrary li
     public async Task<(IReadOnlyList<SessionDocument> Sessions, MentionWritings Writings, MentionDirectory Mentions)> NotesAsync(CampaignDocument campaign, CampaignAccess access, IEnumerable<ActorDocument> actors, bool forWriting = false)
     {
         var cast = actors.ToList();
-        var sessions = (await sessionRepo.GetAllForCampaignAsync(campaign.Id)).ToList();
+        var sessions = await sessionRepo.GetWritingForCampaignAsync(campaign.Id);
         var writings = new MentionWritings(sessions,
             await noteRepo.GetVisibleForCampaignAsync(access),
             await journalRepo.GetMineAsync(access),

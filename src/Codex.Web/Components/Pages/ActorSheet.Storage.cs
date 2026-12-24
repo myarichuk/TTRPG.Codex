@@ -113,7 +113,7 @@ public partial class ActorSheet
 
                 ActorSheetSync.ApplyStateToSheet(actor, system, Components);
                 wikiPage = string.IsNullOrEmpty(actor.WikiPageId) || access == null ? null
-                    : (await WikiRepo.GetVisibleForCampaignAsync(access)).FirstOrDefault(p => p.Id == actor.WikiPageId);
+                    : await WikiRepo.GetVisibleByIdAsync(actor.WikiPageId, access);
                 editName = actor.Name;
                 audience.Visibility = actor.Visibility;
                 audience.PublicName = actor.PublicName ?? "";

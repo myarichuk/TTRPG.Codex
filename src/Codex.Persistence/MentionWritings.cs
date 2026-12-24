@@ -42,6 +42,7 @@ public sealed class MentionWritings
         _journals = journals.Where(j => j.OwnerUserId == userId).ToList();
         _actors = actors.ToList();
         _wikiPages = wikiPages.Where(p => isDm || p.Visibility == WikiVisibility.Party || actors.Any(a => a.OwnerUserId == userId && p.KnownTo.Contains(a.Id))).ToList();
+        _byToken = new(() => All().ToLookup(m => m.Token, m => m.Written));
     }
 
     /// <summary>Whether anything here mentions anything, so a page can skip building a directory when nothing does.</summary>
@@ -53,53 +54,61 @@ public sealed class MentionWritings
         || _wikiPages.Any(p => Has(p.Body));
 
     /// <summary>Every piece of writing that mentions <paramref name="id"/>, newest first.</summary>
-    public IReadOnlyList<WrittenMention> Mentioning(MentionKind kind, string id)
+    public IReadOnlyList<WrittenMention> Mentioning(MentionKind kind, string id) =>
+        // A character's own sheet doesn't list itself.
+        _byToken.Value[SessionMentions.Token(kind, id)]
+            .Where(m => !(kind == MentionKind.Actor && m.Home == MentionHome.Character && m.HomeId == id))
+            .OrderByDescending(m => m.When).ToList();
+
+    // Every text read once for everything it mentions, however many characters or places a page then asks about.
+    private readonly Lazy<ILookup<string, WrittenMention>> _byToken;
+
+    private IEnumerable<(string Token, WrittenMention Written)> All()
     {
-        var token = SessionMentions.Token(kind, id);
-        bool Mentions(string? text) => text != null && text.Contains(token, StringComparison.Ordinal);
-        string Cut(string text) => SessionMentions.Excerpt(text, token);
-        var found = new List<WrittenMention>();
+        IEnumerable<(string, WrittenMention)> In(string? text, Func<string, WrittenMention> written) =>
+            SessionMentions.Tokens(text).Select(token => (token, written(SessionMentions.Excerpt(text!, token))));
+
         var sessionsById = _sessions.ToDictionary(s => s.Id);
+        var pagesById = _wikiPages.ToDictionary(p => p.Id);
 
         foreach (var s in _sessions)
         {
-            if (Mentions(s.Recap)) found.Add(new(WrittenIn.Recap, MentionHome.Session, s.Id, s.Title, s.Date, s.Date, Cut(s.Recap!), Private: false));
-            if (_isDm && Mentions(s.DmSummary)) found.Add(new(WrittenIn.DmSummary, MentionHome.Session, s.Id, s.Title, s.Date, s.Date, Cut(s.DmSummary!), Private: true));
+            foreach (var m in In(s.Recap, cut => new(WrittenIn.Recap, MentionHome.Session, s.Id, s.Title, s.Date, s.Date, cut, Private: false))) yield return m;
+            if (!_isDm) continue;
+            foreach (var m in In(s.DmSummary, cut => new(WrittenIn.DmSummary, MentionHome.Session, s.Id, s.Title, s.Date, s.Date, cut, Private: true))) yield return m;
         }
 
-        foreach (var c in _comments.Where(c => Mentions(c.Content)))
+        foreach (var c in _comments)
         {
             var isPrivate = c.Visibility == CommentVisibility.Private;
             if (c.TargetId.StartsWith("session:", StringComparison.Ordinal) && sessionsById.TryGetValue(c.TargetId["session:".Length..], out var session))
             {
-                found.Add(new(WrittenIn.Comment, MentionHome.Session, session.Id, session.Title, session.Date, c.CreatedAt, Cut(c.Content), isPrivate, c.AuthorId));
+                foreach (var m in In(c.Content, cut => new(WrittenIn.Comment, MentionHome.Session, session.Id, session.Title, session.Date, c.CreatedAt, cut, isPrivate, c.AuthorId))) yield return m;
             }
-            else if (c.TargetId.StartsWith("wiki:", StringComparison.Ordinal) && _wikiPages.FirstOrDefault(p => p.Id == c.TargetId["wiki:".Length..]) is { } page)
+            else if (c.TargetId.StartsWith("wiki:", StringComparison.Ordinal) && pagesById.TryGetValue(c.TargetId["wiki:".Length..], out var page))
             {
-                found.Add(new(WrittenIn.Comment, MentionHome.WikiPage, page.Slug, page.Title, c.CreatedAt, c.CreatedAt, Cut(c.Content), isPrivate, c.AuthorId));
+                foreach (var m in In(c.Content, cut => new(WrittenIn.Comment, MentionHome.WikiPage, page.Slug, page.Title, c.CreatedAt, c.CreatedAt, cut, isPrivate, c.AuthorId))) yield return m;
             }
         }
 
-        foreach (var j in _journals.Where(j => Mentions(j.Body)))
+        foreach (var j in _journals)
         {
             var title = !string.IsNullOrWhiteSpace(j.Title) ? j.Title
                 : j.SessionId != null && sessionsById.TryGetValue(j.SessionId, out var session) ? session.Title : string.Empty;
-            found.Add(new(WrittenIn.Journal, MentionHome.Journal, j.Id, title, j.CreatedAt, j.UpdatedAt, Cut(j.Body), Private: true));
+            foreach (var m in In(j.Body, cut => new(WrittenIn.Journal, MentionHome.Journal, j.Id, title, j.CreatedAt, j.UpdatedAt, cut, Private: true))) yield return m;
         }
 
-        // A character's own sheet doesn't list itself.
-        foreach (var a in _actors.Where(a => !(kind == MentionKind.Actor && a.Id == id)))
+        foreach (var a in _actors)
         {
-            if (Mentions(a.Biography)) found.Add(new(WrittenIn.Biography, MentionHome.Character, a.Id, a.NameFor(_isDm), a.UpdatedAt, a.UpdatedAt, Cut(a.Biography!), Private: false));
-            if (_isDm && Mentions(a.DmNotes)) found.Add(new(WrittenIn.DmNotes, MentionHome.Character, a.Id, a.NameFor(_isDm), a.UpdatedAt, a.UpdatedAt, Cut(a.DmNotes!), Private: true));
+            foreach (var m in In(a.Biography, cut => new(WrittenIn.Biography, MentionHome.Character, a.Id, a.NameFor(_isDm), a.UpdatedAt, a.UpdatedAt, cut, Private: false))) yield return m;
+            if (!_isDm) continue;
+            foreach (var m in In(a.DmNotes, cut => new(WrittenIn.DmNotes, MentionHome.Character, a.Id, a.NameFor(_isDm), a.UpdatedAt, a.UpdatedAt, cut, Private: true))) yield return m;
         }
 
-        foreach (var p in _wikiPages.Where(p => Mentions(p.Body)))
+        foreach (var p in _wikiPages)
         {
-            found.Add(new(WrittenIn.WikiBody, MentionHome.WikiPage, p.Slug, p.Title, p.UpdatedAt, p.UpdatedAt, Cut(p.Body), Private: p.Visibility == WikiVisibility.DmOnly));
+            foreach (var m in In(p.Body, cut => new(WrittenIn.WikiBody, MentionHome.WikiPage, p.Slug, p.Title, p.UpdatedAt, p.UpdatedAt, cut, Private: p.Visibility == WikiVisibility.DmOnly))) yield return m;
         }
-
-        return found.OrderByDescending(m => m.When).ToList();
     }
 
     public static string SourceLabel(WrittenIn source) => source switch

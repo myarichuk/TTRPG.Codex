@@ -159,7 +159,7 @@ public static class MediaEndpoints
             }
 
             var access = campaignId == null ? null : await resolver.ResolveAsync(campaignId, userId);
-            var visible = access == null ? null : (await wiki.GetVisibleForCampaignAsync(access)).FirstOrDefault(p => p.Id == pageId);
+            var visible = access == null ? null : await wiki.GetVisibleByIdAsync(pageId, access);
             if (visible?.HasArt != true)
             {
                 return Results.NotFound();

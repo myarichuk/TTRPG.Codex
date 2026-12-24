@@ -39,4 +39,36 @@ public class SessionListTests : IClassFixture<RavenDbFixture>, IDisposable
         Assert.True(await _sessions.CreateAsync(new SessionDocument { Id = "s2", Title = "Next", Date = played.AddDays(7) }, gm));
         Assert.Equal(new[] { "s2", "s1" }, (await _sessions.ListForCampaignAsync("camp")).Select(s => s.Id));
     }
+
+    [Fact]
+    public async Task ASearchThroughTheWriting_ReadsNoLog_AndItsCopiesAreNeverSaved_Async()
+    {
+        var played = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
+        await _sessions.SaveAsync(new SessionDocument
+        {
+            Id = "w1", CampaignId = "writing", Title = "Long night", Date = played, Status = SessionStatus.Completed, Recap = "They met [[actor:mara]].", DmSummary = "Mara lied.",
+            Notes = [new SessionNote { Id = "n1", AuthorId = "gm", Text = "A secret about [[actor:mara]].", IsSecret = true, SpeakerActorId = "mara", Timestamp = played }],
+            Events = [new SessionEvent { Type = "Combat", Description = "Hit" }], RollLog = [new RollLogEntry()]
+        });
+        await _sessions.SaveAsync(new SessionDocument { Id = "w2", CampaignId = "writing", Title = "Next", Date = played.AddDays(7) });
+
+        var asked = new List<string>();
+        _db.Store.OnBeforeQuery += (_, e) => asked.Add(e.QueryCustomization.ToString()!);
+        var read = await _sessions.GetWritingForCampaignAsync("writing");
+
+        // The log and the rolls stay in the database: the query names what it wants.
+        Assert.Contains("select", Assert.Single(asked), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(new[] { "w2", "w1" }, read.Select(s => s.Id));
+        var first = read[1];
+        Assert.Equal(("writing", "Long night", played, SessionStatus.Completed, "They met [[actor:mara]].", "Mara lied."),
+            (first.CampaignId, first.Title, first.Date, first.Status, first.Recap, first.DmSummary));
+        var note = Assert.Single(first.Notes);
+        Assert.Equal(("n1", "gm", "A secret about [[actor:mara]].", true, "mara", played), (note.Id, note.AuthorId, note.Text, note.IsSecret, note.SpeakerActorId, note.Timestamp));
+        Assert.Empty(first.Events);
+        Assert.Empty(first.RollLog);
+
+        // Saved, such a copy would empty the log.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sessions.SaveAsync(first));
+        Assert.Single((await _sessions.GetAsync("w1"))!.Events);
+    }
 }

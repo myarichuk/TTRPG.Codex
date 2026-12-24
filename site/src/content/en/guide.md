@@ -183,7 +183,7 @@ To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] un
 
 ### Lore {#lore}
 
-[[ui:Page.Campaign.Section.Lore]] is for facts. Each fact is visible to the DM only, revealed to one character who then knows it, or shared with the whole party. Add one with [[ui:Campaign.Lore.AddFact]]. Mention @characters and #places in its details, or link a `[[page]]`, and the fact shows on their pages and sheets too; a page or sheet has a button to write one more about it. The DM also finds every secret of the wiki here, with who it is revealed to, and players find what the wiki revealed to them, newest first.
+[[ui:Page.Campaign.Section.Lore]] is for facts. Each fact is visible to the DM only, revealed to one character who then knows it, or shared with the whole party. Add one with [[ui:Campaign.Lore.AddFact]]. Mention @characters and #places in its details, or link a `[[page]]`, and the fact shows on their pages and sheets too; a page or sheet has a button to write one more about it. The DM also finds every secret of the wiki here, with who it is revealed to, and players find what the wiki revealed to them, newest first. In a long campaign the page opens on the first 30 of each; the button below them shows more, and the search looks through all of them.
 
 ![The lore page: facts with their visibility.](shot:lore)
 

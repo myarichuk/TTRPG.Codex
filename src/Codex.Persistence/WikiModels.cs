@@ -42,6 +42,20 @@ public class WikiPageDocument
     public string Slug { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
+
+    private Tuple<string, string>? titleSlug;
+
+    /// <summary>The slug of <see cref="Title"/>, which a link may name the page by. Kept, because telling which page a link reaches asks it of
+    /// every page of the wiki, for every link.</summary>
+    internal string TitleSlug
+    {
+        get
+        {
+            if (titleSlug?.Item1 != Title) titleSlug = Tuple.Create(Title, WikiText.Slugify(Title));
+            return titleSlug!.Item2;
+        }
+    }
+
     public string Body { get; set; } = string.Empty;
     public WikiVisibility Visibility { get; set; } = WikiVisibility.DmOnly;
 
@@ -78,6 +92,10 @@ public interface IWikiRepository
     Task<IEnumerable<WikiPageDocument>> GetVisibleForCampaignAsync(CampaignAccess access);
 
     Task<WikiPageDocument?> GetVisibleBySlugAsync(string slug, CampaignAccess access);
+
+    /// <summary>One page by its id, under the same rules, without reading the rest of the wiki. So a player's copy comes with no
+    /// <see cref="WikiPageDocument.Links"/>: which of those they may open is told by the other pages.</summary>
+    Task<WikiPageDocument?> GetVisibleByIdAsync(string id, CampaignAccess access);
 
     /// <summary>Creates or updates a page. DM only. Assigns the slug on first save and refreshes <see cref="WikiPageDocument.Links"/>.</summary>
     /// <remarks>A page this repository handed out is saved only over the version it was handed out at (see <see cref="DocumentVersions"/>).</remarks>
@@ -219,6 +237,19 @@ public class RavenWikiRepository(RavenDbService dbService) : IWikiRepository
         var visible = await OpenTo(session.Query<WikiPageDocument, WikiByCampaignIndex>().Where(p => p.CampaignId == access.CampaignId), owned)
             .ToListAsync();
         RedactForPlayer(page, visible, owned);
+        return page;
+    }
+
+    public async Task<WikiPageDocument?> GetVisibleByIdAsync(string id, CampaignAccess access)
+    {
+        using var session = dbService.Store.OpenAsyncSession();
+        var page = await session.LoadAsync<WikiPageDocument>(id);
+        if (page == null || page.CampaignId != access.CampaignId) return null;
+        if (access.IsDm) return DocumentVersions.Track(session, page);
+
+        var owned = await OwnedActors.OfAsync(session, access);
+        if (page.Visibility != WikiVisibility.Party && !page.KnownTo.Any(owned.Contains)) return null;
+        RedactForPlayer(page, Array.Empty<WikiPageDocument>(), owned);
         return page;
     }
 
