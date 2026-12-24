@@ -108,7 +108,6 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>Последняя копия: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>Копий пока нет: первая создаётся через минуту после запуска сервера.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>Последняя копия не удалась: {0}. Новая попытка — каждый час.</value></data>
-  <data name="Page.About.BackupsRestore" xml:space="preserve"><value>Чтобы вернуть кампанию, откройте настройки любой кампании, отметьте «восстановить как новую кампанию» и слейте её campaign.json. Изображения и учётные записи хранятся файлами, их можно скопировать вручную.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>База данных также делает собственную ежедневную копию в той же папке.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>Собственные копии базы данных отключены: её бесплатная лицензия их не разрешает. Полагайтесь на ежедневную копию выше.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>Не удалось настроить собственные копии базы данных (см. журнал сервера). Ежедневная копия выше продолжает работать.</value></data>
@@ -370,4 +369,35 @@
   <data name="Page.Reset.Save" xml:space="preserve"><value>Сохранить пароль</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>Эта ссылка для сброса не работает: она уже использована, заменена новой или устарела. Попросите у администратора сервера другую.</value></data>
   <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Забыли пароль? Если сервер запускаете вы, нажмите «Сбросить пароль» в его лаунчере. Иначе попросите у администратора ссылку для сброса.</value></data>
+  <data name="Page.About.Restore" xml:space="preserve"><value>Восстановление из копии</value></data>
+  <data name="Page.About.Restore.Intro" xml:space="preserve"><value>Возвращает кампании с изображениями и журналами, учётные записи и персонажей из хранилищ. На этом сервере ничего не меняется и не перезаписывается: возвращается только то, чего нет, а кампания, которая ещё здесь, может вернуться отдельной копией.</value></data>
+  <data name="Page.About.Restore.None" xml:space="preserve"><value>Копий здесь пока нет. Чтобы взять копию с другого компьютера, скопируйте её папку (с именем вида 2026-12-24_081500) в:</value></data>
+  <data name="Page.About.Restore.Look" xml:space="preserve"><value>Проверить снова</value></data>
+  <data name="Page.About.Restore.Which" xml:space="preserve"><value>Копия от</value></data>
+  <data name="Page.About.Restore.Partial" xml:space="preserve"><value>{0} (неполная)</value></data>
+  <data name="Page.About.Restore.Open" xml:space="preserve"><value>Посмотреть, что можно вернуть</value></data>
+  <data name="Page.About.Restore.Nothing" xml:space="preserve"><value>Всё, что есть в этой копии, по-прежнему на сервере.</value></data>
+  <data name="Page.About.Restore.Campaigns" xml:space="preserve"><value>Кампании</value></data>
+  <data name="Page.About.Restore.AsItWas" xml:space="preserve"><value>Нет на этом сервере: вернётся такой, какой была.</value></data>
+  <data name="Page.About.Restore.AsCopy" xml:space="preserve"><value>Ещё здесь: вернётся отдельной копией, а нынешняя останется как есть.</value></data>
+  <data name="Page.About.Restore.NoSystem" xml:space="preserve"><value>Её игровая система ({0}) здесь не установлена, поэтому до установки кампания доступна только для чтения.</value></data>
+  <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>Учётные записи, которых здесь нет</value></data>
+  <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>Вход — с паролем, который был на момент создания копии.</value></data>
+  <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>Персонажи из хранилищ, которых здесь нет</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>Имя учётной записи здесь совпадает с именем в копии: {0}. Они считаются одним человеком, поэтому всё, что принадлежало ему в копии, включая личные журналы, станет его и здесь.</value></data>
+  <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>Что не вернётся:</value></data>
+  <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>Всё, что создано или изменено после {0}.</value></data>
+  <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>Ключи ИИ: каждый вводит свой заново в настройках ИИ.</value></data>
+  <data name="Page.About.Restore.NotBack.Systems" xml:space="preserve"><value>Добавленные вами игровые системы и наборы материалов: установите их снова.</value></data>
+  <data name="Page.About.Restore.NotBack.Invites" xml:space="preserve"><value>Ссылки-приглашения: каждая восстановленная кампания получает новую.</value></data>
+  <data name="Page.About.Restore.NotBack.Rest" xml:space="preserve"><value>Журнал администратора, учёт расходов на помощь ИИ в книге и копии веб-файлов, которые использует книга (загружаются снова при необходимости).</value></data>
+  <data name="Page.About.Restore.Run" xml:space="preserve"><value>{0, plural, =0{Восстановить} one{Восстановить # элемент} few{Восстановить # элемента} many{Восстановить # элементов} other{Восстановить # элемента}}</value></data>
+  <data name="Page.About.Restore.Working" xml:space="preserve"><value>Идёт восстановление. Большая копия может занять несколько минут; процесс продолжится, даже если уйти со страницы.</value></data>
+  <data name="Page.About.Restore.Done" xml:space="preserve"><value>Восстановлено: {0, plural, one{# кампания} few{# кампании} many{# кампаний} other{# кампании}}, {1, plural, one{# изображение} few{# изображения} many{# изображений} other{# изображения}}, {2, plural, one{# учётная запись} few{# учётные записи} many{# учётных записей} other{# учётной записи}}, {3, plural, one{# персонаж из хранилища} few{# персонажа из хранилищ} many{# персонажей из хранилищ} other{# персонажа из хранилищ}}.</value></data>
+  <data name="Page.About.Restore.Failed" xml:space="preserve"><value>Часть восстановить не удалось.</value></data>
+  <data name="Page.About.Restore.Unreadable" xml:space="preserve"><value>Это восстановить не удалось:</value></data>
+  <data name="Page.About.Restore.Gone" xml:space="preserve"><value>Этой копии больше нет, или уже идёт другое восстановление. Попробуйте чуть позже.</value></data>
+  <data name="Page.About.Restore.Error" xml:space="preserve"><value>Восстановление прервано: {0}</value></data>
+  <data name="Page.About.Restore.CopyName" xml:space="preserve"><value>{0} (копия от {1})</value></data>
+  <data name="Page.Login.Restored" xml:space="preserve"><value>Всё восстановлено из копии. Войдите с именем и паролем, которые были у вас тогда.</value></data>
 </root>

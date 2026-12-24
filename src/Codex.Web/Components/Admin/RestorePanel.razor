@@ -1,0 +1,237 @@
+@using System.Security.Claims
+@using Codex.Persistence
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@inject BackupRestore Restore
+@inject BackupStatus Backups
+@inject IServerSettingsStore Settings
+@inject IUserRepository Users
+@inject ISystemCatalog Catalog
+@inject AuthenticationStateProvider Auth
+@inject ViewerClock Clock
+@inject IJSRuntime Js
+@inject NavigationManager Nav
+@inject ILogger<RestorePanel> Log
+
+@* Restoring from the server's backups, for its admin. What this server lacks is ticked already; nothing it has is ever changed (BackupRestore). *@
+
+<div class="restore-panel" data-testid="restore-panel">
+    <h3 class="h6 mt-4">@L["Page.About.Restore"]</h3>
+    <p class="small-muted">@L["Page.About.Restore.Intro"]</p>
+    @if (backups.Count == 0)
+    {
+        <p class="mb-2" data-testid="restore-none">@L["Page.About.Restore.None"] <code dir="ltr">@Backups.Folder</code></p>
+        <CodexButton Small="true" Icon="refresh-cw" OnClick="Look" data-testid="restore-look">@L["Page.About.Restore.Look"]</CodexButton>
+    }
+    else
+    {
+        <label for="restore-backup" class="field-label">@L["Page.About.Restore.Which"]</label>
+        <div class="d-flex gap-2 flex-wrap">
+            <select id="restore-backup" class="field-select restore-which" disabled="@busy" value="@chosen" @onchange="Choose" data-testid="restore-backup">
+                @foreach (var backup in backups)
+                {
+                    <option value="@backup.Name">@(backup.Whole ? When(backup) : L["Page.About.Restore.Partial", When(backup)])</option>
+                }
+            </select>
+            @if (plan == null)
+            {
+                <CodexButton OnClick="OpenAsync" Busy="busy" data-testid="restore-open">@L["Page.About.Restore.Open"]</CodexButton>
+            }
+        </div>
+    }
+
+    @if (plan is { } p)
+    {
+        <div class="mt-3" data-testid="restore-plan">
+            @if (p.Missing().Count == 0)
+            {
+                <p data-testid="restore-nothing">@L["Page.About.Restore.Nothing"]</p>
+            }
+            @if (p.Campaigns.Count > 0)
+            {
+                <fieldset class="mb-3">
+                    <legend class="field-label">@L["Page.About.Restore.Campaigns"]</legend>
+                    @foreach (var c in p.Campaigns)
+                    {
+                        var hint = "restore-hint-" + c.Folder;
+                        <CodexCheck Checked="campaigns.Contains(c.Folder)" Disabled="busy" OnChange="e => Tick(campaigns, c.Folder, e)" aria-describedby="@hint" data-testid="restore-campaign"><bdi>@c.Name</bdi></CodexCheck>
+                        <div id="@hint" class="field-hint restore-hint">
+                            @L[c.IsHere ? "Page.About.Restore.AsCopy" : "Page.About.Restore.AsItWas"]
+                            @if (Catalog.GetDefinition(c.SystemId) == null)
+                            {
+                                @(" " + L["Page.About.Restore.NoSystem", c.SystemId])
+                            }
+                        </div>
+                    }
+                </fieldset>
+            }
+            @if (p.Accounts.Count > 0)
+            {
+                <fieldset class="mb-3">
+                    <legend class="field-label">@L["Page.About.Restore.Accounts"]</legend>
+                    @foreach (var a in p.Accounts)
+                    {
+                        <CodexCheck Checked="accounts.Contains(a.Id)" Disabled="busy" OnChange="e => Tick(accounts, a.Id, e)" data-testid="restore-account"><bdi>@a.Username</bdi>@if (a.IsAdmin) { <span class="pill ms-2">@L["Admin.Accounts.Admin"]</span> }</CodexCheck>
+                    }
+                    <p class="field-hint">@L["Page.About.Restore.AccountsHint"]</p>
+                </fieldset>
+            }
+            @if (p.Vaults.Count > 0)
+            {
+                <fieldset class="mb-3">
+                    <legend class="field-label">@L["Page.About.Restore.Vaults"]</legend>
+                    @foreach (var v in p.Vaults)
+                    {
+                        <CodexCheck Checked="vaults.Contains(v.Folder)" Disabled="busy" OnChange="e => Tick(vaults, v.Folder, e)" data-testid="restore-vault"><bdi>@v.Username</bdi>: <bdi>@string.Join(", ", v.Characters)</bdi></CodexCheck>
+                    }
+                </fieldset>
+            }
+            @if (p.SameName.Count > 0)
+            {
+                <p class="status" data-testid="restore-same-name"><LucideIcon IconName="info" Size="18" /><span>@L["Page.About.Restore.SameName", string.Join(", ", p.SameName)]</span></p>
+            }
+            <p class="mb-1">@L["Page.About.Restore.NotBack"]</p>
+            <ul class="small-muted" data-testid="restore-not-back">
+                <li>@L["Page.About.Restore.NotBack.Since", When(p.Backup)]</li>
+                <li>@L["Page.About.Restore.NotBack.AiKeys"]</li>
+                <li>@L["Page.About.Restore.NotBack.Systems"]</li>
+                <li>@L["Page.About.Restore.NotBack.Invites"]</li>
+                <li>@L["Page.About.Restore.NotBack.Rest"]</li>
+            </ul>
+            @if (p.Unreadable.Count > 0)
+            {
+                @Problems(p.Unreadable)
+            }
+            <div class="d-flex gap-2 flex-wrap">
+                <CodexButton Variant="CodexButtonVariant.Plaque" Icon="rotate-ccw" Busy="busy" Disabled="@(Choice.Count == 0)" OnClick="RestoreAsync" data-testid="restore-run">@L["Page.About.Restore.Run", Choice.Count]</CodexButton>
+                <CodexButton Disabled="busy" OnClick="Close">@L["Common.Cancel"]</CodexButton>
+            </div>
+            @if (busy)
+            {
+                <p class="small-muted mt-2 mb-0" role="status">@L["Page.About.Restore.Working"]</p>
+            }
+        </div>
+    }
+    <div class="mt-3"><StatusMessage Message="flash" OnDismiss="() => (flash, failures) = (null, [])" /></div>
+    @if (failures.Count > 0)
+    {
+        @Problems(failures)
+    }
+</div>
+
+@code {
+    private IReadOnlyList<BackupEntry> backups = [];
+    private string? chosen;
+    private RestorePlan? plan;
+    private HashSet<string> campaigns = [];
+    private HashSet<string> accounts = [];
+    private HashSet<string> vaults = [];
+    private IReadOnlyList<string> failures = [];
+    private bool busy;
+    private Flash? flash;
+
+    private RestoreChoice Choice => new(campaigns, accounts, vaults);
+
+    protected override void OnInitialized() => Look();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Clock.IsKnown) return;
+        await Clock.EnsureAsync(Js);
+        StateHasChanged();
+    }
+
+    private void Look()
+    {
+        backups = JsonBackups.List(Backups.Folder);
+        chosen = backups.FirstOrDefault()?.Name;
+    }
+
+    private string When(BackupEntry backup) => Clock.Format(backup.At, "d MMM yyyy HH:mm");
+
+    private void Choose(ChangeEventArgs e) => (chosen, plan, flash, failures) = (e.Value?.ToString(), null, null, []);
+
+    private void Close() => plan = null;
+
+    private static void Tick(HashSet<string> set, string key, ChangeEventArgs e)
+    {
+        if (e.Value is true) set.Add(key);
+        else set.Remove(key);
+    }
+
+    private Task OpenAsync() => RunAsync(async _ =>
+    {
+        plan = await Restore.PlanAsync(Backups.Folder, chosen ?? string.Empty);
+        if (plan == null)
+        {
+            Look();
+            flash = Flash.Error(L["Page.About.Restore.Gone"]);
+            return;
+        }
+
+        var missing = plan.Missing();
+        (campaigns, accounts, vaults) = ([.. missing.Campaigns], [.. missing.Accounts], [.. missing.Vaults]);
+    });
+
+    private Task RestoreAsync() => RunAsync(async me =>
+    {
+        if (plan is not { } from) return;
+        var day = Clock.Format(from.Backup.At, "d MMM yyyy");
+        var result = await Restore.RestoreAsync(Backups.Folder, from.Backup.Name, Choice, me.Id, name => L["Page.About.Restore.CopyName", name, day]);
+        if (result == null)
+        {
+            flash = Flash.Error(L["Page.About.Restore.Gone"]);
+            return;
+        }
+
+        plan = null;
+        failures = result.Failures;
+        var done = L["Page.About.Restore.Done", result.Campaigns, result.Images, result.Accounts, result.VaultCharacters];
+        flash = failures.Count == 0 ? Flash.Success(done) : Flash.Error(done + " " + L["Page.About.Restore.Failed"]);
+        await Settings.LogAsync(new AdminLogDocument
+        {
+            ByUserId = me.Id, ByName = me.Name, Action = AdminAction.Restored, TargetName = from.Backup.Name,
+            Detail = $"campaigns: {result.Campaigns}, accounts: {result.Accounts}, vault characters: {result.VaultCharacters}, failed: {result.Failures.Count}"
+        });
+    });
+
+    private async Task RunAsync(Func<(string Id, string Name), Task> work)
+    {
+        (busy, flash, failures) = (true, null, []);
+        try
+        {
+            // The page was opened by an admin; whether they still are is asked again before anything is read or changed.
+            var user = (await Auth.GetAuthenticationStateAsync()).User;
+            var id = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!await ServerAccess.IsAdminAsync(Users, id))
+            {
+                Nav.NavigateTo("/", forceLoad: true);
+                return;
+            }
+
+            await work((id!, user.Identity?.Name ?? string.Empty));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.LogError(ex, "Restoring from the backup {Backup} failed", chosen);
+            flash = Flash.Error(L["Page.About.Restore.Error", ex.Message]);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private RenderFragment Problems(IReadOnlyList<string> lines) => @<div class="status status-error" data-testid="restore-problems">
+        <LucideIcon IconName="alert-triangle" Size="18" />
+        <div>
+            @L["Page.About.Restore.Unreadable"]
+            <ul class="mb-0">
+                @foreach (var line in lines)
+                {
+                    <li dir="ltr">@line</li>
+                }
+            </ul>
+        </div>
+    </div>;
+}

@@ -365,3 +365,21 @@ Players already bring their own key; this widens what it is for, always built fr
   the new one twice. Wrong guesses count with the sign-in page's. It ends every other session and any unused reset link; this browser
   gets a new cookie. An account that signs in only elsewhere is told so.
 - **Left**: the Russian and Hebrew text wants a reader of each.
+
+## 18. Restoring a backup, as built (2026-12-24)
+
+- **Where**: the About page (`RestorePanel`, server admins only) shows what a backup holds that the server lacks, and the admin ticks
+  what comes back. A new server offers the same on `/setup` (this computer only, no accounts yet), all or nothing, then sends to the
+  sign-in page. Both use `BackupRestore`. The backup format did not change, so backups written before this can be restored.
+- **Never over anything**: every document is stored with an empty change vector, so RavenDB refuses one that exists. A campaign that is
+  still here, or shares an id with another campaign here, comes back as a copy with new ids. The campaign document is stored last: a
+  restore that was cut short leaves nothing in the lists, and running it again finishes it. A copy that fails removes what it stored.
+- **People**: a missing account comes back with its password hash and a new `SignInStamp`, so old cookies stay out. An account with the
+  same name but another id counts as the same person, and what was theirs in the backup becomes theirs here; the panel says so by name.
+  A campaign whose owner is gone goes to the admin who restores it.
+- **What stays away**: AI keys, installed systems and packs, invite codes (each restored campaign gets a new one), the admin log. Server
+  settings come back only where none are stored.
+- **Backups themselves**: none is written while the server has no accounts and no campaigns, and pruning keeps the last one that holds
+  campaigns while the newer ones hold none, so a wiped data folder cannot push out the backup it needs.
+- **Not done**: no upload; a backup from another computer is a folder to copy into `Backups`.
+- Tests: `BackupRestoreTests` (the round trip backs up, restores into an empty database, backs up again and compares the two).

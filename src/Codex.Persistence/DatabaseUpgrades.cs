@@ -13,6 +13,10 @@ namespace Codex.Persistence;
 /// An upgrade that could not finish (it needs a system that is not loaded) is not recorded, and runs again on the next
 /// start. Each upgrade must therefore be safe to run again on what it already changed.
 /// </para>
+/// <para>
+/// <see cref="BackupRestore"/> stores documents as they were when a backup was written, on a server whose ledger may already hold every upgrade.
+/// Every upgrade here is older than the restore. Whoever adds the next one: record the ledger in the backup, and run what it lacks after a restore.
+/// </para>
 /// </summary>
 public static class DatabaseUpgrades
 {

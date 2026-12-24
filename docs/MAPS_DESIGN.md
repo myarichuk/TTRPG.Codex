@@ -450,7 +450,7 @@ The place stays hidden, but the GM can let players know *something* is there.
   art), so map images stay out too, and the map comes back as "no picture yet". A map is worth little without its picture, though.
   Adding images to the export would help every kind of art, so it's a separate change, not part of M1.
 - The daily server backup (`BackupService`, `JsonBackups`) writes each document's attachments too, so map images are backed up from
-  day one.
+  day one, and a restore (About, *Restore from a backup*) brings them back.
 - Deleting a place drops its markers. Its own map goes with it, after the usual undo period, like its art (`RemovedArt`).
 - Deleting a region deletes its maps.
 

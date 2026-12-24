@@ -1011,7 +1011,7 @@ service's slot check skipped; the header placed without the title check.
 - No thumbnails in the tray; it shows each slot's state only.
 - There is no picture for a slot that no longer exists (it stays stored and the tray does not show it).
 - The Russian and Hebrew strings are written by the model.
-- Restoring a backup does not bring book pictures back. No backup image comes back automatically; a backup only copies them.
+- ~~Restoring a backup does not bring book pictures back.~~ It does since 2026-12-24, with every other picture (`BackupRestore`).
 
 ## 35. Art step 4: the style vocabulary and the code-built prompt (done)
 

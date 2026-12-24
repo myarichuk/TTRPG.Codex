@@ -253,6 +253,7 @@ builder.Services.AddSingleton<Codex.Runtime.CampaignRuntimeManager>();
 builder.Services.AddHostedService<IdleRuntimeEvictionService>();
 builder.Services.AddHostedService<SystemsWatchService>();
 builder.Services.AddSingleton<JsonBackups>();
+builder.Services.AddSingleton<BackupRestore>();
 builder.Services.AddSingleton(new BackupStatus
 {
     Folder = dataFolders.Backups,

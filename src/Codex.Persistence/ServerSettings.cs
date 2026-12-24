@@ -69,6 +69,9 @@ public class ServerSettingsDocument
     public SignUpRule SignUp { get; set; } = SignUpRule.Approval;
     public CampaignCreationRule CampaignCreation { get; set; } = CampaignCreationRule.GameMasters;
     public WebFetchRule WebFetch { get; set; } = WebFetchRule.Listed;
+
+    /// <summary>Replaced when read, not added to: the database's serializer would otherwise put every default the admin removed back on the list.</summary>
+    [Newtonsoft.Json.JsonProperty(ObjectCreationHandling = Newtonsoft.Json.ObjectCreationHandling.Replace)]
     public List<string> FetchSites { get; set; } = DefaultFetchSites.ToList();
 
     /// <summary>Who may use the server's AI key. Null on a server set up before this setting, which keeps the rule it had: everyone
@@ -153,7 +156,10 @@ public enum AdminAction
     PasswordResetLink,
 
     /// <summary>Someone set a new password with such a link.</summary>
-    PasswordReset
+    PasswordReset,
+
+    /// <summary>An admin brought something back from a backup; the detail says which backup and how much.</summary>
+    Restored
 }
 
 public class AdminLogDocument

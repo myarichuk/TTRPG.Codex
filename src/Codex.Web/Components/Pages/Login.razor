@@ -37,6 +37,13 @@
         </div>
     }
 
+    @if (QueryRestored == "1" && string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="status status-success" role="status" data-testid="login-restored">
+            <LucideIcon IconName="check" Size="18" /><span>@L["Page.Login.Restored"]</span>
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(ErrorMessage))
     {
         <div class="status status-error" role="alert">
@@ -100,6 +107,10 @@
     public string? QueryError { get; set; }
 
     // Set by deleting your own account (docs/SERVER_ACCESS_AND_VAULT.md 16); only "1" says anything.
+    /// <summary>Sent here by the setup page, which brought the accounts back from a backup.</summary>
+    [SupplyParameterFromQuery(Name = "restored")]
+    public string? QueryRestored { get; set; }
+
     [SupplyParameterFromQuery(Name = "deleted")]
     public string? QueryDeleted { get; set; }
 

@@ -146,4 +146,11 @@
   <data name="Admin.Accounts.Reset.Copied" xml:space="preserve"><value>Скопировано</value></data>
   <data name="Admin.Log.PasswordResetLink" xml:space="preserve"><value>{0} создал(а) ссылку для сброса пароля для {1}</value></data>
   <data name="Admin.Log.PasswordReset" xml:space="preserve"><value>{0} задал(а) новый пароль по ссылке для сброса</value></data>
+  <data name="Admin.Setup.Restore" xml:space="preserve"><value>Или восстановить из копии</value></data>
+  <data name="Admin.Setup.Restore.None" xml:space="preserve"><value>Скопируйте папку копии (с именем вида 2026-12-24_081500) в эту папку и обновите страницу:</value></data>
+  <data name="Admin.Setup.Restore.Intro" xml:space="preserve"><value>Возвращает все кампании с изображениями и журналами, все учётные записи и хранилища и настройки сервера. После этого входите как раньше. Ключи ИИ и добавленные вами игровые системы не вернутся: их нужно ввести и установить заново.</value></data>
+  <data name="Admin.Setup.Restore.Run" xml:space="preserve"><value>Восстановить всё</value></data>
+  <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>В этой копии нет администратора сервера, который смог бы потом войти. Создайте учётную запись администратора выше, а затем восстановите копию со страницы «О проекте и лицензии».</value></data>
+  <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>Часть копии восстановить не удалось: {0}. Остальное вернулось: войдите как раньше и попробуйте ещё раз со страницы «О проекте и лицензии».</value></data>
+  <data name="Admin.Log.Restored" xml:space="preserve"><value>{0}: восстановление из копии {1}</value></data>
 </root>

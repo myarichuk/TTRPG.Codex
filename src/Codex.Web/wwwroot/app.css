@@ -1655,6 +1655,9 @@ textarea.field-input { min-height: 6rem; resize: vertical; }
 .field-box:disabled { opacity: 0.6; cursor: not-allowed; }
 .field-box:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .field-check label { cursor: pointer; }
+/* A hint under a tick lines up with its label. */
+.restore-hint { margin: 0 0 var(--space-4); padding-inline-start: calc(1.3rem + var(--space-4)); }
+.restore-which { width: auto; max-width: 100%; }
 
 /* ---------------------------------------------------------------------------
    The sheet (step 5): a sticky plate, engraved ability plates, tabs, save bar.

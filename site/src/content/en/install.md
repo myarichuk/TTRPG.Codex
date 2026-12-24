@@ -113,7 +113,9 @@ Campaigns live in a database in your user folder, never inside the program folde
 
 The launcher menu opens these folders for you: [[ui:Launcher.Tray.Data]], [[ui:Launcher.Tray.ContentFolder]] and [[ui:Launcher.Tray.BackupsFolder]]. Your own game systems and content packs go in the `content` folder inside the data folder.
 
-Once a day, the server writes a backup into the Backups folder by itself, and keeps the last seven. Each one holds every campaign, with its pictures and the players' journals, and the accounts with their AI settings (never an API key). To bring a campaign back from one, use [[ui:Campaign.Settings.Import]] in any campaign's Settings and pick that campaign's `campaign.json`: it is restored as a new campaign. Pictures and accounts are copied back by hand. The [[ui:Page.About.Title]] page says when the last backup was written.
+Once a day, the server writes a backup into the Backups folder by itself, and keeps the last seven. Each one holds every campaign, with its pictures and the players' journals, and the accounts with their AI settings (never an API key). To bring something back, the server admin opens [[ui:Page.About.Title]] and, under *[[ui:Page.About.Restore]]*, picks what to restore: campaigns with their pictures and journals, accounts, vault characters. Nothing on the server is overwritten: only what is missing comes back, and a campaign that is still there comes back as a separate copy. The [[ui:Page.About.Title]] page says when the last backup was written.
+
+Moving to a new computer? Install TTRPG.Codex there, copy a backup's folder into its Backups folder, and choose *[[ui:Admin.Setup.Restore]]* on the first page. Then everyone signs in as before. AI keys, and game systems and content packs you added, do not come back: enter and install those again.
 
 > [!TIP]
 > Before a big change, also press [[ui:Campaign.Settings.Export]] in the campaign's Settings. It downloads the whole campaign (characters, sessions, lore, notes and homebrew) as one file you can keep anywhere.

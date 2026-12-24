@@ -108,7 +108,6 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>Last backup: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>No backup yet: the first is written a minute after the server starts.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>The last backup failed: {0}. It is tried again every hour.</value></data>
-  <data name="Page.About.BackupsRestore" xml:space="preserve"><value>To bring a campaign back, open any campaign's Settings, tick “restore it as a new campaign” and merge its campaign.json. Images and accounts are kept as files to copy back by hand.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>The database also makes its own daily backup in the same folder.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>The database's own backups are off: its free licence does not allow them. The daily backup above is the one to rely on.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>The database's own backups could not be set up (see the server log). The daily backup above still runs.</value></data>
@@ -370,4 +369,35 @@
   <data name="Page.Reset.Save" xml:space="preserve"><value>Save password</value></data>
   <data name="Page.Reset.Invalid" xml:space="preserve"><value>This reset link does not work: it was used already, replaced by a newer one, or is too old. Ask the server's admin for another.</value></data>
   <data name="Page.Login.ForgotHere" xml:space="preserve"><value>Forgot your password? If you run this server, use “Reset a password” in its launcher. Otherwise ask its admin for a reset link.</value></data>
+  <data name="Page.About.Restore" xml:space="preserve"><value>Restore from a backup</value></data>
+  <data name="Page.About.Restore.Intro" xml:space="preserve"><value>Brings back campaigns with their pictures and journals, accounts and vault characters. Nothing on this server is changed or overwritten: only what is missing comes back, and a campaign that is still here can come back as a separate copy.</value></data>
+  <data name="Page.About.Restore.None" xml:space="preserve"><value>There is no backup here yet. To use one from another computer, copy its folder (named like 2026-12-24_081500) into:</value></data>
+  <data name="Page.About.Restore.Look" xml:space="preserve"><value>Look again</value></data>
+  <data name="Page.About.Restore.Which" xml:space="preserve"><value>Backup from</value></data>
+  <data name="Page.About.Restore.Partial" xml:space="preserve"><value>{0} (incomplete)</value></data>
+  <data name="Page.About.Restore.Open" xml:space="preserve"><value>See what it can bring back</value></data>
+  <data name="Page.About.Restore.Nothing" xml:space="preserve"><value>Everything in this backup is still on this server.</value></data>
+  <data name="Page.About.Restore.Campaigns" xml:space="preserve"><value>Campaigns</value></data>
+  <data name="Page.About.Restore.AsItWas" xml:space="preserve"><value>Not on this server: comes back as it was.</value></data>
+  <data name="Page.About.Restore.AsCopy" xml:space="preserve"><value>Still here: comes back as a separate copy, and the one you have stays as it is.</value></data>
+  <data name="Page.About.Restore.NoSystem" xml:space="preserve"><value>Its game system ({0}) is not installed here, so it is read-only until you install it.</value></data>
+  <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>Accounts missing here</value></data>
+  <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>They sign in with the password they had when the backup was written.</value></data>
+  <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>Vault characters missing here</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>An account here has the same name as one in the backup: {0}. They count as the same person, so what was theirs in the backup, private journals too, becomes theirs here.</value></data>
+  <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>What does not come back:</value></data>
+  <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>Anything made or changed after {0}.</value></data>
+  <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>AI keys: everyone enters their own again in AI settings.</value></data>
+  <data name="Page.About.Restore.NotBack.Systems" xml:space="preserve"><value>Game systems and content packs you added: install them again.</value></data>
+  <data name="Page.About.Restore.NotBack.Invites" xml:space="preserve"><value>Invite links: each restored campaign gets a new one.</value></data>
+  <data name="Page.About.Restore.NotBack.Rest" xml:space="preserve"><value>The admin log, the record of what the book's AI help cost, and copies of web files a book uses (fetched again when needed).</value></data>
+  <data name="Page.About.Restore.Run" xml:space="preserve"><value>{0, plural, =0{Restore} one{Restore # item} other{Restore # items}}</value></data>
+  <data name="Page.About.Restore.Working" xml:space="preserve"><value>Restoring. A large backup can take a few minutes; it goes on even if you leave this page.</value></data>
+  <data name="Page.About.Restore.Done" xml:space="preserve"><value>Restored: {0, plural, one{# campaign} other{# campaigns}}, {1, plural, one{# picture} other{# pictures}}, {2, plural, one{# account} other{# accounts}}, {3, plural, one{# vault character} other{# vault characters}}.</value></data>
+  <data name="Page.About.Restore.Failed" xml:space="preserve"><value>Some of it could not be restored.</value></data>
+  <data name="Page.About.Restore.Unreadable" xml:space="preserve"><value>These could not be restored:</value></data>
+  <data name="Page.About.Restore.Gone" xml:space="preserve"><value>That backup is no longer there, or another restore is running. Look again in a moment.</value></data>
+  <data name="Page.About.Restore.Error" xml:space="preserve"><value>The restore stopped: {0}</value></data>
+  <data name="Page.About.Restore.CopyName" xml:space="preserve"><value>{0} (backup of {1})</value></data>
+  <data name="Page.Login.Restored" xml:space="preserve"><value>Everything is back from the backup. Sign in with the name and password you had then.</value></data>
 </root>

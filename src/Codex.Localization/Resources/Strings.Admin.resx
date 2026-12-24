@@ -146,4 +146,11 @@
   <data name="Admin.Accounts.Reset.Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Admin.Log.PasswordResetLink" xml:space="preserve"><value>{0} made a password reset link for {1}</value></data>
   <data name="Admin.Log.PasswordReset" xml:space="preserve"><value>{0} set a new password with a reset link</value></data>
+  <data name="Admin.Setup.Restore" xml:space="preserve"><value>Or restore from a backup</value></data>
+  <data name="Admin.Setup.Restore.None" xml:space="preserve"><value>Copy the backup's folder (named like 2026-12-24_081500) into this folder, then reload this page:</value></data>
+  <data name="Admin.Setup.Restore.Intro" xml:space="preserve"><value>Brings back every campaign with its pictures and journals, every account and vault, and the server's settings. Then you sign in as before. AI keys and game systems you added do not come back: enter and install those again.</value></data>
+  <data name="Admin.Setup.Restore.Run" xml:space="preserve"><value>Restore everything</value></data>
+  <data name="Admin.Setup.Restore.NoAdmin" xml:space="preserve"><value>This backup has no server admin who could sign in afterwards. Create the admin's account above, then restore from the About page.</value></data>
+  <data name="Admin.Setup.Restore.Partly" xml:space="preserve"><value>Some of the backup could not be restored: {0}. The rest is back: sign in as before, and try again from the About page.</value></data>
+  <data name="Admin.Log.Restored" xml:space="preserve"><value>{0} restored from the backup {1}</value></data>
 </root>
