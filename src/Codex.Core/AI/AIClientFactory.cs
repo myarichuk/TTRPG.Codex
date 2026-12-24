@@ -130,7 +130,11 @@ public static class AIClientFactory
         }
 
         var client = new OpenAIClient(new ApiKeyCredential(key!), options);
-        return new TemperatureFallbackChatClient(client.GetChatClient(config.ModelId.Trim()).AsIChatClient());
+        var model = config.ModelId.Trim();
+        var chat = client.GetChatClient(model).AsIChatClient();
+        // Every other model behind these endpoints caches a repeated prompt by itself or not at all; Claude only when asked.
+        if (kind == "openrouter" && OpenRouterClaudeCachingChatClient.IsClaude(model)) chat = new OpenRouterClaudeCachingChatClient(chat);
+        return new TemperatureFallbackChatClient(chat);
     }
 
     private static IChatClient? CreateAnthropicClient(AIConfiguration config)

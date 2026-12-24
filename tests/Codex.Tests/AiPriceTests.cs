@@ -20,7 +20,7 @@ public class AiPriceTests
     public void CachedInput_IsPartOfTheInput_ReadsAtTheCachedPrice_WritesAtAQuarterMoreThanInput()
     {
         // 1M input of which 600k came from the cache and 100k went into it; $2 in, $0.10 cached, $10 out.
-        var cost = AiPrice.Cost(2m, 10m, 0.10m, 1_000_000, 100_000, 600_000, 100_000);
+        var cost = AiPrice.Cost(2m, 10m, 0.10m, 1_000_000, 100_000, 600_000, 100_000, AiPrice.FiveMinuteCacheWriteMultiplier);
 
         // 300k at $2, 600k at $0.10, 100k at $2.50, 100k out at $10.
         Assert.Equal(0.6m + 0.06m + 0.25m + 1m, cost);

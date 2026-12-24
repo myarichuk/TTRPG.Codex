@@ -125,17 +125,15 @@ public sealed partial class WorldChat
                 "rate_encounter",
                 "Rates a draft lineup for the party, so you can try a lineup before you propose it. Says so when the system declares no difficulty."),
             AIFunctionFactory.Create(
-                (AdditionInput additions) =>
-                    Step("add_entries", additions, null, additions.Entries?.Count ?? 0, () => WithGearAsync(AddEntriesAsync(additions)), data: false),
-                "add_entries",
-                "Adds entries to the proposal already waiting for the game master, without resending it: pass ONLY the new entries, each with a ref the proposal does not use yet. " +
-                "They may use the refs already in the proposal as a place's parent, in \"links\" and as [[ref]]. The game master's ticks are kept. With no proposal waiting, it makes one."),
-            AIFunctionFactory.Create(
                 (ProposalInput proposal) =>
-                    Step("propose_changes", proposal, null, proposal.Entries?.Count ?? 0, () => WithGearAsync(ProposeAsync(proposal)), data: false),
+                    // An addition keeps the name of the tool it once was in the log, where chats stored before the two were one have it too.
+                    Step(proposal.Add == true ? "add_entries" : "propose_changes", proposal, null, proposal.Entries?.Count ?? 0,
+                        () => WithGearAsync(proposal.Add == true ? AddEntriesAsync(proposal) : ProposeAsync(proposal)), data: false),
                 "propose_changes",
                 "Proposes related entries to add to the campaign or changes to what it has, all in one proposal, for the game master to review and apply. Saves nothing. " +
-                "Returns errors to fix (then call it again with the whole corrected proposal) or confirms the proposal is ready for review.")
+                "Returns errors to fix (then call it again with the whole corrected proposal) or confirms the proposal is ready for review. " +
+                "To add to the proposal already waiting without resending it, set \"add\" to true and pass ONLY the new entries: they may use the refs already in the proposal as a place's parent, " +
+                "in \"links\" and as [[ref]], and the game master's ticks are kept. With no proposal waiting, that makes one.")
         };
     }
 
@@ -158,7 +156,7 @@ public sealed partial class WorldChat
 
     // New entries beside the waiting proposal's: checked together (a new place can sit inside an old one), then what the game master
     // did with the old entries (ticks, the cast box) and what saving already made of them are put back on them.
-    private async Task<string> AddEntriesAsync(AdditionInput additions)
+    private async Task<string> AddEntriesAsync(ProposalInput additions)
     {
         var added = additions.Entries ?? new List<ProposalEntry>();
         if (Proposal is not { } before || Held is not { } input) return await ProposeAsync(new ProposalInput { Entries = added });
@@ -171,7 +169,7 @@ public sealed partial class WorldChat
         {
             return "Nothing was added: every new entry needs its own \"ref\" that the proposal does not use yet (" +
                    (clash.Any(r => r.Length == 0) ? "one has none" : $"already used: {string.Join(", ", clash.Distinct(StringComparer.OrdinalIgnoreCase))}") +
-                   $"). The proposal has: {string.Join(", ", used)}. Call add_entries again.";
+                   $"). The proposal has: {string.Join(", ", used)}. Call propose_changes again with \"add\": true.";
         }
 
         var room = WorldBundleParser.MaxDrafts - before.Drafts.Count;
@@ -182,10 +180,10 @@ public sealed partial class WorldChat
         }
 
         // A claim on a waiting entry that is no longer an open issue (the game master dismissed it, or something fixed it, since) is dropped, not held
-        // against the new entries: add_entries cannot change a waiting entry, so refusing would leave the model nothing it could do. The result says which.
+        // against the new entries: an addition cannot change a waiting entry, so refusing would leave the model nothing it could do. The result says which.
         var (waiting, dropped) = await WithoutStaleClaimsAsync(input.Entries ?? new List<ProposalEntry>());
         var merged = new ProposalInput { Summary = input.Summary, Region = input.Region, RegionKind = input.RegionKind, Entries = waiting.Concat(added).ToList() };
-        var result = await ProposeAsync(merged, "add_entries", $"only the new entries (the {input.Entries?.Count ?? 0} waiting ones come first when errors are numbered, so your first new entry is entries[{input.Entries?.Count ?? 0}])", fresh: false);
+        var result = await ProposeAsync(merged, $"\"add\": true and only the new entries (the {input.Entries?.Count ?? 0} waiting ones come first when errors are numbered, so your first new entry is entries[{input.Entries?.Count ?? 0}])", fresh: false);
         if (!ReferenceEquals(Proposal, before) && Proposal != null)
         {
             CarryOver(before, Proposal, decisions: true);
@@ -303,7 +301,7 @@ public sealed partial class WorldChat
     private static bool SameLineup(List<DraftLine> a, List<DraftLine> b) =>
         a.Count == b.Count && a.Zip(b).All(p => string.Equals(p.First.Entry, p.Second.Entry, StringComparison.OrdinalIgnoreCase) && p.First.Count == p.Second.Count && p.First.Note == p.Second.Note && p.First.Hidden == p.Second.Hidden);
 
-    private async Task<string> ProposeAsync(ProposalInput input, string tool = "propose_changes", string with = "the whole proposal", bool fresh = true)
+    private async Task<string> ProposeAsync(ProposalInput input, string with = "the whole proposal", bool fresh = true)
     {
         var json = JsonSerializer.Serialize(input, ProposalJson);
         var check = await builder.CheckAsync(campaign, access, json);
@@ -311,10 +309,12 @@ public sealed partial class WorldChat
         {
             // The errors quote the campaign's own names (a page title, a place), which anyone who can write a page chose: fenced, as
             // every other result holding campaign text is (R14).
-            return $"Nothing was proposed. Fix these and call {tool} again with {with}:\n" +
+            return $"Nothing was proposed. Fix these and call propose_changes again with {with}:\n" +
                    Fenced("- " + string.Join("\n- ", check.Errors) + (check.Warnings.Count > 0 ? "\nAlso worth fixing:\n- " + string.Join("\n- ", check.Warnings) : ""));
         }
 
+        // A model that meant to add and left "add" out has just replaced the waiting proposal: it is told, so it can put the entries back.
+        var replaced = fresh && Proposal is { } old && !old.Drafts.Any(d => check.Bundle.Find(d.Ref) != null) ? old.Drafts.Count : 0;
         Held = input;
         if (fresh)
         {
@@ -332,6 +332,7 @@ public sealed partial class WorldChat
         // The difficulty of an encounter is information for the model to weigh, never a warning: nothing is wrong with a hard fight.
         var readouts = check.Bundle.Drafts.Where(d => d.Readout != null).Select(d => $"{d.Name}: {d.Readout}").ToList();
         return $"The proposal ({check.Bundle.Drafts.Count} entries) is ready for the game master to review and apply; nothing is saved yet. Tell them in a sentence or two what it adds." +
+               (replaced > 0 ? $"\nIt replaced the proposal that was waiting ({replaced} entries, none of them in this one). If you meant to add to that one, call propose_changes again with the entries of both." : "") +
                (check.Warnings.Count > 0 ? "\nWarnings (fix them with a new proposal if they matter):\n" + Fenced("- " + string.Join("\n- ", check.Warnings)) : "") +
                (readouts.Count > 0 ? "\nDifficulty readout for the party (information, not a problem):\n" + Fenced("- " + string.Join("\n- ", readouts)) : "");
     }

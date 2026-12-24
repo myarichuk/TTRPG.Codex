@@ -12,6 +12,9 @@ namespace Codex.Core.AI;
 /// tools, system, messages): the last tool; the last system block; the last plain user message before the final one (where the
 /// previous turn's request left its own breakpoint, so a new turn can read the conversation so far even when the turn between ran
 /// past the 20-block lookback); and the final message.</para>
+/// <para>The entries live for an hour (<see cref="Breakpoint"/>), not the default 5 minutes: a GM reads a proposal or plays on between two
+/// messages, and each entry that ran out is a full prompt paid for again. The longer life costs 2 times the input price to write instead
+/// of 1.25, which one such pause pays back.</para>
 /// <para>Nothing the caller passed in is touched. The history a chat keeps and stores is shared with the messages sent, and a
 /// marker left on a stored message would pile up round after round until the request carries more than four and is refused, so a
 /// message that gets a marker is copied first, with its own list and its own marked block.</para>
@@ -40,6 +43,8 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
         (options.AdditionalProperties ??= new AdditionalPropertiesDictionary())[OptInKey] = true;
         return options;
     }
+
+    private static CacheControlEphemeral Breakpoint() => new() { Ttl = Ttl.Ttl1h };
 
     private static (IEnumerable<ChatMessage> Messages, ChatOptions? Options) Prepare(IEnumerable<ChatMessage> messages, ChatOptions? options)
     {
@@ -77,7 +82,7 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
     //    a request without them matches nothing written before; marking it would only pay the write premium, on the largest
     //    request of the turn.
     //  - A caller that put breakpoints on something itself is managing them: adding ours could pass the four a request may carry.
-    private static bool WorthMarking(IList<ChatMessage> messages, IList<AITool>? tools)
+    internal static bool WorthMarking(IList<ChatMessage> messages, IList<AITool>? tools)
     {
         if (tools is not { Count: > 0 } && messages.Any(m => m.Contents.Any(c => c is FunctionCallContent or FunctionResultContent)))
         {
@@ -166,7 +171,7 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
                 continue;
             }
 
-            copy.WithCacheControl(new CacheControlEphemeral());
+            copy.WithCacheControl(Breakpoint());
             var contents = new List<AIContent>(message.Contents) { [i] = copy };
             var marked = message.Clone();
             marked.Contents = contents;
@@ -180,6 +185,6 @@ public sealed class PromptCachingChatClient(IChatClient inner) : DelegatingChatC
     private sealed class CachedTool(AIFunction inner) : DelegatingAIFunction(inner)
     {
         public override IReadOnlyDictionary<string, object?> AdditionalProperties { get; } =
-            new Dictionary<string, object?>(inner.AdditionalProperties) { [nameof(Tool.CacheControl)] = new CacheControlEphemeral() };
+            new Dictionary<string, object?>(inner.AdditionalProperties) { [nameof(Tool.CacheControl)] = Breakpoint() };
     }
 }

@@ -303,8 +303,8 @@ public class ListIssuesToolTests
         var saving = WorldBuilderTests.ServiceWithPages(new[] { Road(), Empty() });
         var model = new WorldBuilderTests.ScriptedModel(
             _ => WorldBuilderTests.Calls("c1", "propose_changes", $$$"""{"proposal": {"entries": [{"ref": "e", "kind": "edit", "target": "existing:road", "text": "Past the mere.", "resolves": ["{{{BrokenLink}}}"]}]}}"""),
-            _ => WorldBuilderTests.Calls("c2", "add_entries", """{"additions": {"entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}"""),
-            _ => WorldBuilderTests.Calls("c3", "add_entries", """{"additions": {"entries": [{"ref": "x", "kind": "edit", "target": "existing:empty", "text": "Something.", "resolves": ["nope"]}]}}"""),
+            _ => WorldBuilderTests.Calls("c2", "propose_changes", """{"proposal": {"add": true, "entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}"""),
+            _ => WorldBuilderTests.Calls("c3", "propose_changes", """{"proposal": {"add": true, "entries": [{"ref": "x", "kind": "edit", "target": "existing:empty", "text": "Something.", "resolves": ["nope"]}]}}"""),
             _ => new ChatMessage(ChatRole.Assistant, "Ready to review."));
         var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), WorldBuilderTests.Campaign, WorldBuilderTests.Dm);
 
@@ -331,7 +331,7 @@ public class ListIssuesToolTests
             _ =>
             {
                 road.Body = "Past the mere, already fixed by hand."; // the red link is gone while the proposal waits
-                return WorldBuilderTests.Calls("c2", "add_entries", """{"additions": {"entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}""");
+                return WorldBuilderTests.Calls("c2", "propose_changes", """{"proposal": {"add": true, "entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}""");
             },
             _ => new ChatMessage(ChatRole.Assistant, "Ready to review."));
         var chat = ChatOf(saving, model);
@@ -352,8 +352,8 @@ public class ListIssuesToolTests
         var saving = WorldBuilderTests.ServiceWithPages(new[] { Road(), Empty() });
         var model = new WorldBuilderTests.ScriptedModel(
             _ => WorldBuilderTests.Calls("c1", "propose_changes", $$$"""{"proposal": {"entries": [{"ref": "e", "kind": "edit", "target": "existing:road", "text": "Past the mere.", "resolves": ["{{{BrokenLink}}}"]}]}}"""),
-            _ => WorldBuilderTests.Calls("c2", "add_entries", """{"additions": {"entries": [{"ref": "x", "kind": "edit", "target": "existing:empty", "text": "Something.", "resolves": ["nope"]}]}}"""),
-            _ => WorldBuilderTests.Calls("c3", "add_entries", """{"additions": {"entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}"""),
+            _ => WorldBuilderTests.Calls("c2", "propose_changes", """{"proposal": {"add": true, "entries": [{"ref": "x", "kind": "edit", "target": "existing:empty", "text": "Something.", "resolves": ["nope"]}]}}"""),
+            _ => WorldBuilderTests.Calls("c3", "propose_changes", """{"proposal": {"add": true, "entries": [{"ref": "m", "kind": "wiki", "name": "The Mere", "text": "Water."}]}}"""),
             _ => new ChatMessage(ChatRole.Assistant, "Ready to review."));
         var chat = ChatOf(saving, model);
 

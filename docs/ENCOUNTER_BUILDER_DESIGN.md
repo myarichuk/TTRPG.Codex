@@ -329,7 +329,7 @@ Order: this design's B1 to B4 need neither. B5 (AI) works before H6 (it reads pl
 
 ## 8. Phase 2: MCP server (later)
 
-**What it exposes.** The same read tools (6.1) plus the world builder's (WORLD_BUILDER 3), and `propose_changes` / `add_entries`
+**What it exposes.** The same read tools (6.1) plus the world builder's (WORLD_BUILDER 3), and `propose_changes`
 with the encounter kind. They are plain methods on `WorldBuilderService` and `PreparedEncounterService`, so the MCP server
 (`ModelContextProtocol.AspNetCore`, not yet in the solution) wraps them; no logic of its own. A proposal from an outside client lands in a
 world builder chat of the campaign, titled with the token's own name and the date, where the GM reviews and applies it in the app as in WORLD_BUILDER 2.
@@ -725,7 +725,7 @@ never starts an encounter and never sets `Ran`.
 - *`CarryOver`.* A revised encounter edit counts as the same edit only when its place, lineup, status, tags and text are the same too, so a revision after a half-done apply is saved, not skipped. (This also compares tags for edits of homebrew entries.)
 - *The notes panel.* `EncounterNotesPanel` copes with a plan that was deleted after the fight started from it: the table keeps the plan's id, the read answers nothing, and the panel draws nothing (a test pins it). No change was needed.
 - *Prompt.* The two lines are in the fixed part, in the neutral words ("creature", no system's terms; `SystemNeutralityTests` still passes). The party (count, and levels where the sheets give whole ones) comes only when the campaign has
-  party members, at the end, so the start of the prompt is the same for every campaign. The four tools come after `list_issues` and before `add_entries`; the order inside the list is otherwise unchanged.
+  party members, at the end, so the start of the prompt is the same for every campaign. The four tools come after `list_issues` and before `propose_changes`; the order inside the list is otherwise unchanged.
 - *Strings.* Russian «столкновение», «мастер» only for the GM; Hebrew «מפגש קרב». The ru and he texts are drafts for native review.
 
 **Known limits**

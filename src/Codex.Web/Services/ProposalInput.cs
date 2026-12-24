@@ -8,6 +8,10 @@ namespace Codex.Web.Services;
 /// <summary>What <c>propose_changes</c> takes; the model reads this shape as the tool's schema.</summary>
 public sealed class ProposalInput
 {
+    // A switch on the one tool, not a tool of its own: a second tool would send the model the whole entry schema twice, on every call.
+    [JsonPropertyName("add"), Description("True to put these entries beside the ones in the proposal already waiting, which stay as they are: then \"entries\" holds ONLY the new ones, each with a ref the waiting proposal does not use, and region and summary are ignored. Leave it out to make a proposal, or to replace the waiting one with a whole revised one.")]
+    public bool? Add { get; set; }
+
     [JsonPropertyName("summary"), Description("What the proposal adds or changes, in one sentence.")]
     public string? Summary { get; set; }
 
@@ -18,13 +22,6 @@ public sealed class ProposalInput
     public string? RegionKind { get; set; }
 
     [JsonPropertyName("entries"), Description("Every entry of the proposal: about 8 is best for the game master to review, at most 30.")]
-    public List<ProposalEntry>? Entries { get; set; }
-}
-
-/// <summary>What <c>add_entries</c> takes: only the entries to put beside those already waiting.</summary>
-public sealed class AdditionInput
-{
-    [JsonPropertyName("entries"), Description("ONLY the new entries (a few at a time), each with a ref the waiting proposal does not use.")]
     public List<ProposalEntry>? Entries { get; set; }
 }
 

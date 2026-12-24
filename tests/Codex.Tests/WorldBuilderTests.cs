@@ -1149,7 +1149,7 @@ public class WorldBuilderTests
     public void Chat_StressedWhileItsToolsChangeTheProposal_ThePageNeverSeesItHalfChanged()
     {
         const string first = """{"proposal": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}, {"ref": "n", "kind": "npc", "name": "Ilse", "text": "A smith.", "cast": true}]}}""";
-        const string more = """{"additions": {"entries": [{"ref": "m", "kind": "npc", "name": "Bram", "text": "An innkeeper."}]}}""";
+        const string more = """{"proposal": {"add": true, "entries": [{"ref": "m", "kind": "npc", "name": "Bram", "text": "An innkeeper."}]}}""";
         var offContext = 0;
         var torn = new List<string>();
         for (var round = 0; round < 200; round++)
@@ -1162,7 +1162,7 @@ public class WorldBuilderTests
                 _ =>
                 {
                     if (Environment.CurrentManagedThreadId != circuit.ThreadId) Interlocked.Increment(ref offContext);
-                    return Calls("c2", "add_entries", more);
+                    return Calls("c2", "propose_changes", more);
                 },
                 _ => new ChatMessage(ChatRole.Assistant, "Added.")));
             circuit.Run(async () =>
@@ -1276,7 +1276,10 @@ public class WorldBuilderTests
         Assert.Equal(900_000, usage.CacheReadTokens);
         Assert.Equal(50_000, usage.CacheWriteTokens);
         Assert.Equal(0.1m, usage.CachedInputPricePerMTok);
-        // 50k at $2, 900k at $0.10, 50k written at $2.50.
+        // 50k at $2, 900k at $0.10, 50k written to the 1-hour cache at $4.
+        Assert.Equal(0.1m + 0.09m + 0.2m, Codex.Web.Components.Campaign.WorldChatView.Cost(usage));
+        // A turn stored before that cache wrote to the 5-minute one, at $2.50.
+        usage.CacheWriteMultiplier = null;
         Assert.Equal(0.1m + 0.09m + 0.125m, Codex.Web.Components.Campaign.WorldChatView.Cost(usage));
     }
 
@@ -1585,11 +1588,11 @@ public class WorldBuilderTests
     public async Task Chat_AddEntries_PutsNewEntriesBesideTheWaitingOnes_AndKeepsTheDmsChoices()
     {
         const string varr = """{"proposal": {"region": "The Coast", "entries": [{"ref": "t", "kind": "place", "placeKind": "settlement", "name": "Varr", "text": "South lies [[Amphail]]."}]}}""";
-        const string amphail = """{"additions": {"entries": [{"ref": "a", "kind": "place", "placeKind": "settlement", "name": "Amphail", "text": "A fishing town south of [[t]]."}]}}""";
+        const string amphail = """{"proposal": {"add": true, "entries": [{"ref": "a", "kind": "place", "placeKind": "settlement", "name": "Amphail", "text": "A fishing town south of [[t]]."}]}}""";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", varr),
             _ => new ChatMessage(ChatRole.Assistant, "Varr is ready."),
-            _ => Calls("c2", "add_entries", amphail),
+            _ => Calls("c2", "propose_changes", amphail),
             _ => new ChatMessage(ChatRole.Assistant, "Amphail is in too."));
         var saving = Service();
         var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
@@ -1663,15 +1666,15 @@ public class WorldBuilderTests
     public async Task Chat_AddEntries_RefusesARefTheProposalUsesOrNone_AndTooMany_WithoutChangingTheProposal()
     {
         const string varr = """{"proposal": {"region": "The Coast", "entries": [{"ref": "t", "kind": "place", "placeKind": "settlement", "name": "Varr", "text": "A town."}]}}""";
-        const string clash = """{"additions": {"entries": [{"ref": "T", "kind": "place", "placeKind": "settlement", "name": "Other", "text": "x"}]}}""";
-        const string none = """{"additions": {"entries": [{"kind": "place", "placeKind": "settlement", "name": "Other", "text": "x"}]}}""";
-        var many = "{\"additions\": {\"entries\": [" + string.Join(",", Enumerable.Range(0, 30).Select(i => $$"""{"ref": "n{{i}}", "kind": "wiki", "name": "Page {{i}}", "text": "x"}""")) + "]}}";
+        const string clash = """{"proposal": {"add": true, "entries": [{"ref": "T", "kind": "place", "placeKind": "settlement", "name": "Other", "text": "x"}]}}""";
+        const string none = """{"proposal": {"add": true, "entries": [{"kind": "place", "placeKind": "settlement", "name": "Other", "text": "x"}]}}""";
+        var many = "{\"proposal\": {\"add\": true, \"entries\": [" + string.Join(",", Enumerable.Range(0, 30).Select(i => $$"""{"ref": "n{{i}}", "kind": "wiki", "name": "Page {{i}}", "text": "x"}""")) + "]}}";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", varr),
             _ => new ChatMessage(ChatRole.Assistant, "Ready."),
-            _ => Calls("c2", "add_entries", clash),
-            _ => Calls("c3", "add_entries", none),
-            _ => Calls("c4", "add_entries", many),
+            _ => Calls("c2", "propose_changes", clash),
+            _ => Calls("c3", "propose_changes", none),
+            _ => Calls("c4", "propose_changes", many),
             _ => new ChatMessage(ChatRole.Assistant, "Sorry."));
         var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
         await chat.SendAsync("A town.", _ => { }, CancellationToken.None);
@@ -1689,14 +1692,36 @@ public class WorldBuilderTests
     }
 
     [Fact]
+    public async Task Chat_AProposalThatReplacesTheWaitingOne_SaysSo_SoAModelThatForgotAddCanPutItBack()
+    {
+        const string varr = """{"proposal": {"entries": [{"ref": "t", "kind": "wiki", "name": "Varr", "text": "A town."}]}}""";
+        const string other = """{"proposal": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
+        const string both = """{"proposal": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}, {"ref": "t", "kind": "wiki", "name": "Varr", "text": "A town."}]}}""";
+        var model = new ScriptedModel(
+            _ => Calls("c1", "propose_changes", varr),
+            _ => Calls("c2", "propose_changes", other),
+            _ => Calls("c3", "propose_changes", both),
+            _ => new ChatMessage(ChatRole.Assistant, "Ready."));
+        var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
+
+        await chat.SendAsync("Two towns.", _ => { }, CancellationToken.None);
+
+        var results = model.Calls[^1].SelectMany(m => m.Contents).OfType<FunctionResultContent>().Select(r => r.Result?.ToString() ?? string.Empty).ToList();
+        Assert.DoesNotContain("It replaced", results[0]);
+        Assert.Contains("It replaced the proposal that was waiting (1 entries", results[1]);
+        Assert.DoesNotContain("It replaced", results[2]); // a revision of the one waiting
+        Assert.Equal(2, chat.Proposal!.Drafts.Count);
+    }
+
+    [Fact]
     public async Task Chat_AddEntries_KeepsWhatSavingAlreadyMadeOfTheOldEntries()
     {
         const string varr = """{"proposal": {"region": "The Coast", "entries": [{"ref": "t", "kind": "place", "placeKind": "settlement", "name": "Varr", "text": "A town."}]}}""";
-        const string more = """{"additions": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
+        const string more = """{"proposal": {"add": true, "entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", varr),
             _ => new ChatMessage(ChatRole.Assistant, "Ready."),
-            _ => Calls("c2", "add_entries", more),
+            _ => Calls("c2", "propose_changes", more),
             _ => new ChatMessage(ChatRole.Assistant, "Added."));
         var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
         await chat.SendAsync("A town.", _ => { }, CancellationToken.None);
@@ -1740,11 +1765,11 @@ public class WorldBuilderTests
         var page = VarrPage();
         var saving = Service(new[] { page });
         const string edit = """{"proposal": {"entries": [{"ref": "e", "kind": "edit", "target": "existing:port-varr", "text": "New text."}]}}""";
-        const string more = """{"additions": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
+        const string more = """{"proposal": {"add": true, "entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", edit),
             _ => new ChatMessage(ChatRole.Assistant, "Ready."),
-            _ => Calls("c2", "add_entries", more),
+            _ => Calls("c2", "propose_changes", more),
             _ => new ChatMessage(ChatRole.Assistant, "Added."));
         var chat = new WorldChat(saving.Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
         await chat.SendAsync("Rewrite Varr.", _ => { }, CancellationToken.None);
@@ -1762,11 +1787,11 @@ public class WorldBuilderTests
     public async Task Chat_PicksGearWhenItProposes_AndKeepsThePicksWhenEntriesAreAddedOrTheSamePersonIsProposedAgain()
     {
         const string ilse = """{"proposal": {"entries": [{"ref": "n", "kind": "npc", "name": "Ilse", "text": "A smith.", "cast": true}]}}""";
-        const string more = """{"additions": {"entries": [{"ref": "m", "kind": "npc", "name": "Bram", "text": "An innkeeper."}]}}""";
+        const string more = """{"proposal": {"add": true, "entries": [{"ref": "m", "kind": "npc", "name": "Bram", "text": "An innkeeper."}]}}""";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", ilse),
             _ => new ChatMessage(ChatRole.Assistant, "Ready."),
-            _ => Calls("c2", "add_entries", more),
+            _ => Calls("c2", "propose_changes", more),
             _ => new ChatMessage(ChatRole.Assistant, "Added."),
             _ => Calls("c3", "propose_changes", ilse),
             _ => new ChatMessage(ChatRole.Assistant, "Again."));
@@ -1888,11 +1913,11 @@ public class WorldBuilderTests
     public async Task Chat_ThatAddedEntriesAndThenFailed_GetsItsWaitingProposalBack_AndItsEpoch()
     {
         const string varr = """{"proposal": {"region": "The Coast", "entries": [{"ref": "t", "kind": "place", "placeKind": "settlement", "name": "Varr", "text": "A town."}]}}""";
-        const string more = """{"additions": {"entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
+        const string more = """{"proposal": {"add": true, "entries": [{"ref": "a", "kind": "wiki", "name": "Amphail", "text": "A port."}]}}""";
         var model = new ScriptedModel(
             _ => Calls("c1", "propose_changes", varr),
             _ => new ChatMessage(ChatRole.Assistant, "Ready."),
-            _ => Calls("c2", "add_entries", more),
+            _ => Calls("c2", "propose_changes", more),
             _ => throw new IOException("connection lost"));
         var chat = new WorldChat(Service().Service, () => Task.FromResult<IChatClient>(model), Campaign, Dm);
         await chat.SendAsync("A town.", _ => { }, CancellationToken.None);

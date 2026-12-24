@@ -234,6 +234,8 @@ public class PromptCachingTests
         Assert.Equal(3, Count(server.Requests[0], "\"cache_control\""));
         Assert.Equal(4, Count(server.Requests[1], "\"cache_control\""));
         Assert.Contains("\"tool_result\"", server.Requests[1]);
+        // Every one of them for an hour: a longer-lived entry may not come after a shorter one.
+        Assert.Equal(4, Count(server.Requests[1], "\"ttl\":\"1h\""));
         Assert.All(server.Requests, body => Assert.DoesNotContain(PromptCachingChatClient.OptInKey, body));
 
         // The input the client reports is everything sent: what was read from the cache and what was written to it are inside it, not extra.
@@ -248,6 +250,57 @@ public class PromptCachingTests
         var server = new Server(AnswerReply);
 
         await Anthropic(server).GetResponseAsync([new ChatMessage(ChatRole.System, "SYSTEM"), new ChatMessage(ChatRole.User, "hi")], new ChatOptions { Tools = [Tool("lookup")] });
+
+        Assert.DoesNotContain("cache_control", server.Requests.Single());
+    }
+
+    // ---- Claude through OpenRouter ----
+
+    private static IChatClient OpenRouter(Server server, string model) => AIClientFactory.CreateClient(new AIConfiguration
+    {
+        Provider = "openrouter", ApiKey = "test", ModelId = model, Endpoint = "https://example.invalid/api/v1", Http = new HttpClient(server)
+    })!;
+
+    private const string OpenRouterReply = """{"id":"c","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1000,"completion_tokens":5,"total_tokens":1005,"prompt_tokens_details":{"cached_tokens":600,"cache_write_tokens":300}}}""";
+    private const string OpenRouterStream =
+        "data: {\"id\":\"c\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\n" +
+        "data: {\"id\":\"c\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"m\",\"choices\":[],\"usage\":{\"prompt_tokens\":1000,\"completion_tokens\":5,\"total_tokens\":1005,\"prompt_tokens_details\":{\"cached_tokens\":600,\"cache_write_tokens\":300}}}\n\ndata: [DONE]\n\n";
+
+    [Theory]
+    [InlineData("anthropic/claude-sonnet-5.6", false)]
+    [InlineData("~anthropic/claude-sonnet-latest", true)]
+    public async Task ClaudeThroughOpenRouter_IsAskedToCache_AndItsWritesAreCounted(string model, bool stream)
+    {
+        var server = new Server(stream ? OpenRouterStream : OpenRouterReply);
+        var options = PromptCachingChatClient.WithPromptCaching(new ChatOptions { Tools = [Tool("lookup")], MaxOutputTokens = 50 });
+        ChatMessage[] messages = [new(ChatRole.System, "SYSTEM"), new(ChatRole.User, "hi")];
+
+        var response = stream
+            ? await OpenRouter(server, model).GetStreamingResponseAsync(messages, options).ToChatResponseAsync()
+            : await OpenRouter(server, model).GetResponseAsync(messages, options);
+
+        using var body = System.Text.Json.JsonDocument.Parse(server.Requests.Single());
+        Assert.Equal("""{"type":"ephemeral","ttl":"1h"}""", body.RootElement.GetProperty("cache_control").GetRawText());
+        // The rest of the request is what it would have been.
+        Assert.Equal("lookup", body.RootElement.GetProperty("tools")[0].GetProperty("function").GetProperty("name").GetString());
+        Assert.Equal(50, body.RootElement.GetProperty("max_completion_tokens").GetInt32());
+        Assert.Equal(2, body.RootElement.GetProperty("messages").GetArrayLength());
+        Assert.DoesNotContain(PromptCachingChatClient.OptInKey, server.Requests.Single());
+        Assert.Equal(1000, response.Usage!.InputTokenCount);
+        Assert.Equal(600, response.Usage.CachedInputTokenCount);
+        Assert.Equal(300, response.Usage.AdditionalCounts!["CacheCreationInputTokens"]);
+    }
+
+    [Theory]
+    [InlineData("openai/gpt-4o-mini", true, true)] // caches by itself
+    [InlineData("anthropic/claude-sonnet-5.6", false, true)] // a one-shot call, which nothing would read back
+    [InlineData("anthropic/claude-sonnet-5.6", true, false)] // the tool loop's last round, which matches nothing written before
+    public async Task ThroughOpenRouter_NothingElseIsAskedToCache(string model, bool asked, bool tools)
+    {
+        var server = new Server(OpenRouterReply);
+        var options = new ChatOptions { Tools = tools ? [Tool("lookup")] : null };
+
+        await OpenRouter(server, model).GetResponseAsync(Conversation(out _), asked ? PromptCachingChatClient.WithPromptCaching(options) : options);
 
         Assert.DoesNotContain("cache_control", server.Requests.Single());
     }
