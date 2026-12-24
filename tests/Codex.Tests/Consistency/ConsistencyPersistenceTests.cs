@@ -73,7 +73,7 @@ public class ConsistencySnapshotMapperTests
     }
 }
 
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConsistencyDismissalTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

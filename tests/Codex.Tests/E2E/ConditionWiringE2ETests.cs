@@ -5,7 +5,7 @@ namespace Codex.Tests.E2E;
 
 /// <summary>CC3 of docs/CAMPAIGN_CONDITIONS_DESIGN.md, through the real app: the container hands the Library, the consistency checker and the world builder the one
 /// <c>CampaignConditionsService</c> (their optional constructor parameter is filled, not left at the catalog fallback), and the table starts with the host's delegate.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConditionWiringE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

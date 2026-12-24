@@ -101,6 +101,7 @@ public class BookBrowserTests
     }
 }
 
+[Trait("Category", "Slow")]
 public class BookPdfTests
 {
     /// <summary>A CI runner (GitHub sets CI=true) is a non-root Linux user on a distro that refuses Chromium its own sandbox ("No usable sandbox!"):

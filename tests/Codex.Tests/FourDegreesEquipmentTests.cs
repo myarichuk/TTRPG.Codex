@@ -16,13 +16,13 @@ public class FourDegreesEquipmentTests : IAsyncLifetime
     private static readonly IReadOnlySet<string> Packs = new HashSet<string> { "four-degrees-core", "four-degrees-rules" };
 
     private readonly ContentRegistry _registry = new();
-    private readonly YamlContentPackLoader _packs;
+    private readonly ShippedPacks _packs;
     private readonly PluginLoader _loader;
     private SystemDefinition _system = null!;
 
     public FourDegreesEquipmentTests()
     {
-        _packs = new YamlContentPackLoader(_registry);
+        _packs = new ShippedPacks(_registry);
         _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), _packs);
     }
 

@@ -9,7 +9,7 @@ namespace Codex.Tests;
 
 /// <summary>A handler at the live table reads the table's pools (resources and valued conditions) and writes a valued condition into the pool
 /// (<see cref="TableEvents"/>), says it as <c>Condition.Level</c> / <c>Condition.None</c>, and undo puts it back.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ValuedConditionTableTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

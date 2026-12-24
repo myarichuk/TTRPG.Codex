@@ -5,7 +5,7 @@ namespace Codex.Tests;
 
 /// <summary>Pictures are attachments of the stored documents and do not travel in an export. Restored where nothing is stored, a document has none; merged into the
 /// campaign it came from, the document still has its own, so its picture must not vanish from the pages while it goes on counting against the storage limit.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignMergeArtTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

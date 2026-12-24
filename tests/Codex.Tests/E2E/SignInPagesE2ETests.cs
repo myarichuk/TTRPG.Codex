@@ -5,7 +5,7 @@ namespace Codex.Tests.E2E;
 
 /// <summary>The pages before sign-in, in a browser: the links between them, and a password reset from the admin page to signing in,
 /// and changing your own password (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SignInPagesE2ETests(AppFixture app) : IClassFixture<AppFixture>
 {
     private async Task<IPage> PageAsync()

@@ -14,6 +14,7 @@ namespace Codex.Tests;
 /// face, asked of the browser itself (a screenshot would not show it: the Mac's system fonts look fine, and Linux has others); a Hebrew page reads
 /// from the right, the theme's sheets mirrored; and both languages print to a PDF whose words are the draft's.
 /// </summary>
+[Trait("Category", "Slow")]
 public class BookDraftScriptsTests
 {
     private static readonly string Script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Web", "wwwroot", "lib", "book", "book-render.js"));

@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>H4b (docs/HAZARDS_DESIGN.md 4.2, 11): <see cref="HazardCommand"/> on a runtime with a scripted die, the real srd5e traps and a real place in the database.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class HazardCommandTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string Gm = "dm-user";

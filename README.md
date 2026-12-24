@@ -196,7 +196,12 @@ dotnet test
 
 The Playwright scenarios under `tests/Codex.Tests/E2E` boot the real app and drive it with headless
 Chromium; install the browser once with `pwsh tests/Codex.Tests/bin/Debug/net10.0/playwright.ps1 install chromium`
-(CI does this). Run only the unit tests with `dotnet test --filter "FullyQualifiedName!~E2E"`.
+(CI does this).
+
+For a quick check, `dotnet test --filter "Category!=Slow"` leaves out the tests that need a database or a browser, and a few
+long ones. That is what CI runs on a pull request (on Linux). The whole suite runs on Linux and Windows for every push to
+`main`, or for any branch from Actions > CI > Run workflow. A new test class that needs a database or a browser is marked
+`[Trait("Category", "Slow")]`.
 
 ## Regenerating the SRD pack
 

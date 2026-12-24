@@ -17,7 +17,7 @@ namespace Codex.Tests;
 
 /// <summary>A sign-up claims its name, and perhaps the first admin's seat, before its account exists. One that ends without an account must not keep them: nobody
 /// could ever have that name, or, with the seat, no server without a configured admin could ever get one. But a claim whose sign-up is still under way is not free.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SignUpClaimsTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     private readonly string _name = "claims-" + Guid.NewGuid().ToString("N")[..8];

@@ -15,7 +15,7 @@ namespace Codex.Tests.Consistency;
 /// character through the runtime (<c>ReplaceActorCommand</c>), because the table holds the character's live state and writes it back on its
 /// next event; an edit written straight to the store was put back by that write. Real runtime, real actor store (embedded Raven).
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class LiveTableSheetEditTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService db;

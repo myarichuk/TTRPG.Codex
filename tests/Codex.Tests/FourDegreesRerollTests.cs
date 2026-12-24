@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// The hero point reroll on the real four-degrees system (rules hero-points and fortune-and-misfortune): one hero point makes a check again, the second
 /// result stands, the degree is worked out again against the same DC, and a check is rerolled once. A scripted die stands in for the host's.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private readonly RavenDbService _dbService;
@@ -33,7 +33,7 @@ public class FourDegreesRerollTests : IClassFixture<RavenDbFixture>, IAsyncLifet
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

@@ -5,7 +5,7 @@ namespace Codex.Tests;
 
 /// <summary>Two people changing one fact, or one region, at once: the write that loaded first and saves last must not put back what the other one changed.
 /// The second write is made to land exactly between the first one's load and its save, so this does not depend on timing.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class InterleavedWritesTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db;

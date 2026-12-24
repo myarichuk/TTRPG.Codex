@@ -7,7 +7,7 @@ using Codex.Runtime;
 namespace Codex.Tests;
 
 /// <summary>One-time upgrades of stored documents (<see cref="DatabaseUpgrades"/>).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class DatabaseUpgradesTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     private static readonly SystemDefinition Capped = SystemDefinitionLoader.Parse("""

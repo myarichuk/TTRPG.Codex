@@ -16,7 +16,7 @@ namespace Codex.Tests;
 /// companion's roll is offered, and takes its point from the owner's pool at the table; undoing it gives the point back; the log names whose point it was; and only
 /// the GM, or a player who can edit both actors, may spend it. A kind with a pool of its own is unchanged. On the real four-degrees system.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private readonly RavenDbService _dbService;
@@ -35,7 +35,7 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<AttributesComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);

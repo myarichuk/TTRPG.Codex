@@ -14,7 +14,7 @@ public class RankedListTests : IAsyncLifetime
 
     public RankedListTests()
     {
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
     }
 
     public async Task InitializeAsync()

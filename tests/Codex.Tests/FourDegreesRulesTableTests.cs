@@ -11,7 +11,7 @@ namespace Codex.Tests;
 
 /// <summary>The recovery check of the real four-degrees system at a live table: the start of a dying creature's turn writes its dying and wounded
 /// values into the pool, says the check, a death at the death value gives the dead status, and undo puts the numbers back.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly SystemDefinition System =

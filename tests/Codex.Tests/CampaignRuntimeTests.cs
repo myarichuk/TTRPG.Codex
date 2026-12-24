@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// singleton (B8), so it needs to prove it actually round-trips ECS state through real actor
 /// documents, not just against an in-memory fake.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

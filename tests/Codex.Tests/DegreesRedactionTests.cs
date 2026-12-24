@@ -674,7 +674,7 @@ public class DegreesRedactionTests : IDisposable
     public async Task TheGeneratedPacksPassBothChecks()
     {
         var registry = new ContentRegistry();
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         var system = loader.GetDefinition("four-degrees")!;
 

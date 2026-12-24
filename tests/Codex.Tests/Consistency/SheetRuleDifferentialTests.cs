@@ -13,12 +13,13 @@ namespace Codex.Tests.Consistency;
 /// and <see cref="SheetRuleCheck"/> yields byte for byte what it did before (CheckOracles.cs). Where working the options out could throw, they are still
 /// worked out, so a sheet that failed to evaluate before still does.
 /// </summary>
+[Trait("Category", "Slow")]
 public class SheetRuleDifferentialTests : IAsyncLifetime
 {
     private readonly ContentRegistry registry = new();
     private readonly PluginLoader loader;
 
-    public SheetRuleDifferentialTests() => loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(registry));
+    public SheetRuleDifferentialTests() => loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
 
     public async Task InitializeAsync() => await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
 

@@ -16,14 +16,14 @@ namespace Codex.Tests;
 /// its invalidation through <see cref="IHomebrewRepository.HomebrewChanged"/> by every write path, the unique ids of new condition entries, and the hosts that take
 /// the merged definition (a table that starts, the sheet page's choice, the Library). The real srd5e and fitd-srd systems; RavenDB underneath.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignConditionHostsTests : IClassFixture<RavenDbFixture>, IAsyncLifetime
 {
     // The shipped systems are loaded once for the class; nothing here changes a definition.
     private static readonly ContentRegistry Registry = new();
     private static readonly Lazy<Task<PluginLoader>> SharedLoader = new(async () =>
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(Registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(Registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         return loader;
     });

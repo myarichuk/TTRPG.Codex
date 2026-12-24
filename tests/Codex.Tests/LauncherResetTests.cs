@@ -5,7 +5,7 @@ using Codex.Launcher;
 namespace Codex.Tests;
 
 /// <summary>The launcher's "Reset a password" against a real server it started (docs/SERVER_ACCESS_AND_VAULT.md 17).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class LauncherResetTests
 {
     [Fact]

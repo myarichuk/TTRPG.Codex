@@ -20,7 +20,7 @@ namespace Codex.Tests.Components;
 /// The two places a prepared encounter is started from (the table's picker and the plan's editor), drawn against a real table: a real runtime manager over the embedded
 /// database, so the messages are the ones a game master reads, the buttons follow a start that is running, and the editor's button follows whether a table runs.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PreparedStartUiTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

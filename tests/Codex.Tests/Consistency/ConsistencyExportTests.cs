@@ -8,7 +8,7 @@ namespace Codex.Tests.Consistency;
 /// The DM's dismissals travel with the campaign (export, restore, import as a copy). They are the only consistency state there is: results are derived
 /// each time and never stored. An older bundle with none restores as it always did; an id whose problem is gone is kept, as in the app.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConsistencyExportTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService db;

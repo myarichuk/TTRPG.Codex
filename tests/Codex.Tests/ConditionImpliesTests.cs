@@ -11,7 +11,7 @@ namespace Codex.Tests;
 
 /// <summary>P4b (a) of docs/CONDITION_IMPLIES_DESIGN.md: <c>implies</c> loads and is checked, expands on read and is never stored, the turn-end drop is a
 /// Core rule, and an entry a sheet kind's feature source reads is warned about when it aims at a number only the sheet rules read.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConditionImpliesTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string Dread = """

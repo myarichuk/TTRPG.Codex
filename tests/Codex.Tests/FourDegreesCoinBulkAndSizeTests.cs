@@ -14,7 +14,7 @@ public class FourDegreesCoinBulkAndSizeTests : IAsyncLifetime
 {
     private const string SystemId = "four-degrees";
 
-    private readonly PluginLoader _loader = new(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(new ContentRegistry()));
+    private readonly PluginLoader _loader = new(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(new ContentRegistry()));
     private SystemDefinition _system = null!;
 
     public async Task InitializeAsync()

@@ -14,7 +14,7 @@ namespace Codex.Tests;
 /// slots and the sheet's conditions on the stored sheet, conditions as statuses), what is left for the table is logged, and
 /// undo puts all of it back.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class TableEventsTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

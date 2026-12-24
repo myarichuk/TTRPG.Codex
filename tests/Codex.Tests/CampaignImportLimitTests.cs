@@ -5,7 +5,7 @@ namespace Codex.Tests;
 
 /// <summary>A 20 MB file can list hundreds of thousands of tiny documents, each a write of its own. A file with more than any campaign has is refused before
 /// anything is written, in the way every other file that may not be imported is.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CampaignImportLimitTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     [Fact]

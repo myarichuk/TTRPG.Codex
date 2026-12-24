@@ -18,7 +18,7 @@ namespace Codex.Tests.Components;
 
 /// <summary>The table's roll log names whoever rolled, also an actor retired since: a complex hazard's actor is retired when its encounter ends, and the GM's log must still read
 /// "Rolling Stone" for its secret roll, not the actor's id. The console is drawn against a real table (a real runtime manager over the embedded database).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CombatConsoleRollNamesTests : ComponentTestBase, IClassFixture<RavenDbFixture>
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

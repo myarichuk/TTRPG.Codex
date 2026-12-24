@@ -9,7 +9,7 @@ namespace Codex.Tests.E2E;
 /// players' version beside it, which the player reads instead; and a block of Aria's history revealed to Aria is read by her
 /// player apart from the history they edit.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class StrangersAndLoreE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

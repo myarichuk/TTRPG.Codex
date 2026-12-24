@@ -9,7 +9,7 @@ namespace Codex.Tests.E2E;
 /// into one menu, campaign sections sit in a tab bar at the bottom, and details that sit beside a list on a wide
 /// screen (a Library entry, the journal editor, the combat command panel) open as sheets in view.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
 {
     private const int PhoneWidth = 375;

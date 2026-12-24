@@ -11,7 +11,7 @@ namespace Codex.Tests;
 /// A player's own book (docs/BOOK_EXPORT.md 45): the party draft with what that player's characters were told in <c>:::for</c> blocks and
 /// lore revealed to them, in notes under the entries they belong to. Never another player's, never the GM's, never a hidden name.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookPlayerBookTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "pb_dm_user";

@@ -22,7 +22,7 @@ public class FourDegreesWeaponGroupComponentTests : ComponentTestBase, IAsyncLif
 
     public async Task InitializeAsync()
     {
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(registry));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(registry));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         system = loader.GetDefinition("four-degrees")!;
     }

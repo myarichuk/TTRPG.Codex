@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Codex.Tests;
 
 /// <summary>The daily preparations at a live table, on a Four Degrees bard: one moment command fills the focus points and the spell slots, and one undo puts both back.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FourDegreesDailyPrepTableTests : IClassFixture<RavenDbFixture>, IAsyncLifetime, IDisposable
 {
     private const string SystemId = "four-degrees";
@@ -30,7 +30,7 @@ public class FourDegreesDailyPrepTableTests : IClassFixture<RavenDbFixture>, IAs
         _registry = new ComponentRegistry();
         _registry.Register<ResourcePoolComponent>();
         _registry.Register<ActiveEffectsComponent>();
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_content));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_content));
     }
 
     public async Task InitializeAsync()

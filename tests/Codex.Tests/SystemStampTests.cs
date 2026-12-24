@@ -9,7 +9,7 @@ namespace Codex.Tests;
 /// Versioning (overhaul section 4, rule 8, step 10): a campaign records the system it plays under, version and file hashes;
 /// a change to the loaded system is listed against that record until the GM accepts it.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public sealed class SystemStampTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>
 {
     /// <summary>A loaded catalog whose systems' fingerprints a test changes, as a reload would.</summary>

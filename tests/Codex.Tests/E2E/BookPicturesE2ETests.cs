@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// Pictures in the text (docs/BOOK_EXPORT.md 53): the chips under the entries' headings. Run against a fake model server: nothing here is a
 /// real model, and the test counts what was sent to prove that a chip sends nothing until its second click.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookPicturesE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

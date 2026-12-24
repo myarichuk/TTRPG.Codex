@@ -217,7 +217,7 @@ public class LegacyTypeNameTests
 }
 
 /// <summary>The same, through a real embedded store made by <see cref="RavenDbService"/>: documents whose stored names are an older build's.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class LegacyTypeNameStoreTests(RavenDbFixture fixture) : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _db = fixture.Open("LegacyTypeNames_" + Guid.NewGuid());

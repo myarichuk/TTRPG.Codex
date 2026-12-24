@@ -6,7 +6,7 @@ namespace Codex.Tests.E2E;
 /// Templates at the keyboard: a new page starts from the Person outline and Tab steps through its fields; ";", an abbreviation
 /// and Tab put a snippet in; the DM writes a template of their own whose field is used twice, and finds it after "/" in a page.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class TemplatesE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

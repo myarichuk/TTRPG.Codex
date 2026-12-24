@@ -17,7 +17,7 @@ public class NumberTipTests : ComponentTestBase, IAsyncLifetime
 
     async Task IAsyncLifetime.InitializeAsync()
     {
-        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+        _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
         await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
     }
 

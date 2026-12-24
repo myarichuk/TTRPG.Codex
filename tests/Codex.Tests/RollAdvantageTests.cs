@@ -15,7 +15,7 @@ public class RollAdvantageTests : IAsyncLifetime
     private readonly ContentRegistry _registry = new();
     private readonly PluginLoader _loader;
 
-    public RollAdvantageTests() => _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(_registry));
+    public RollAdvantageTests() => _loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(_registry));
 
     public async Task InitializeAsync() => await _loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
 

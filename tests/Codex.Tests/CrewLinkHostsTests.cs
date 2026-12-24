@@ -291,7 +291,7 @@ public class CrewLinkWidgetsTests
 
 /// <summary>The live table with links: the runtime resolves a member's linked sheet from its cached documents, keeps a reverse index of who links
 /// to whom, and names the linkers in <c>StateChanged</c>.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class CrewLinkRuntimeTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

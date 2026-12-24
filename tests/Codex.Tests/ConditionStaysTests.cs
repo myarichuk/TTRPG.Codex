@@ -10,7 +10,7 @@ namespace Codex.Tests;
 
 /// <summary>P4b review: <c>stays</c> (Prone after Unconscious) is written on every way the source ends, the drop runs once on a system with a <c>turnEnd</c> handler,
 /// a handler cannot clear a condition that only another brings, and undo takes a stay back.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class ConditionStaysTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

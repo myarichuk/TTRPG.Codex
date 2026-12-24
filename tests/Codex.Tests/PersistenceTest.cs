@@ -115,7 +115,7 @@ public class LoadedSystemCatalog(params string[] ids) : Codex.Plugin.Abstraction
 [CollectionDefinition("RavenDb", DisableParallelization = true)]
 public class RavenDbCollection;
 
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

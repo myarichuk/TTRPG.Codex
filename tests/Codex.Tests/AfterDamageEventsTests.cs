@@ -12,7 +12,7 @@ namespace Codex.Tests;
 /// healing, only when the system declares a handler, with the pool's numbers before and after. Written on invented systems that
 /// name no game.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class AfterDamageEventsTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

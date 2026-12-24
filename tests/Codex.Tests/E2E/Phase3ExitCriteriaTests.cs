@@ -20,7 +20,7 @@ namespace Codex.Tests.E2E;
 /// One scenario, one Fact: the setup (a real Codex.Web process plus a headless browser driving
 /// three separate logged-in circuits) is too expensive to pay seven times over.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class Phase3ExitCriteriaTests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

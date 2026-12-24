@@ -13,7 +13,7 @@ namespace Codex.Tests;
 
 /// <summary>P6: a roll made against a DC at the table says its degree in the roll log and in the session's event feed, and a system without a
 /// <c>dice.checkRoll</c> logs what it always did. The system is srd5e with a four-degree check roll added in memory; no shipped content changes.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class RollDegreeAtTheTableTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

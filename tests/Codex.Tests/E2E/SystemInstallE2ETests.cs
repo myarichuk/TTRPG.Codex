@@ -10,7 +10,7 @@ namespace Codex.Tests.E2E;
 /// version replaces it (the plan says one campaign uses it), the GM sees what changed until <i>Got it</i>, and removing it leaves
 /// the campaign read-only. The app this class starts installs into its own data folder, so no other test sees the system.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SystemInstallE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

@@ -10,7 +10,7 @@ namespace Codex.Tests;
 
 /// <summary>A slot pool whose <c>recoversOn</c> names a declared moment: the table's moment command and the sheet's moments panel refill it, and the system
 /// has no rest button named after the moment.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class SlotPoolMomentTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private readonly RavenDbService _dbService;

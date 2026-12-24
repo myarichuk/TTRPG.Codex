@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 namespace Codex.Tests.E2E;
 
 /// <summary>The Source pane's tabs and snippet bar, the outline tree and the GM's own chapters (docs/BOOK_EXPORT.md 52).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookSourceE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

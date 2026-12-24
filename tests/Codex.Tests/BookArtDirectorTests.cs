@@ -200,7 +200,7 @@ public class BookArtDirectorReplyTests
     }
 }
 
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class BookArtDirectionTests : IClassFixture<RavenDbFixture>
 {
     private const string DmUser = "dir_dm_user";

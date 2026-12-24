@@ -11,7 +11,7 @@ namespace Codex.Tests.E2E;
 /// The GM's party view (Cast, "The party"): the characters with their histories, a page written from a card, and the world builder started from it. A player who
 /// types the address gets the cast. The world builder's first message from a starter address keeps its chat on show.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PartyScreenE2ETests(AppFixture app) : IClassFixture<AppFixture>
 {
     [Fact]

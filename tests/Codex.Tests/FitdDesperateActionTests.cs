@@ -11,7 +11,7 @@ namespace Codex.Tests;
 
 /// <summary>"When you make a desperate action roll, mark 1 xp in the attribute for the action you rolled": the real Forged in the Dark system, with the roll made
 /// as the app makes it (not an event written by hand, which is how a handler for an event nobody raised once passed its test).</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class FitdDesperateActionTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private static readonly SystemDefinition Fitd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "fitd-srd", "system.yaml"));

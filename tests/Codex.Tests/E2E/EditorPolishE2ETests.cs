@@ -9,7 +9,7 @@ namespace Codex.Tests.E2E;
 /// "[[" offers pages and Ctrl+S saves; the wiki list filters by kind; and the hover previews say no more than the link
 /// would: a hidden NPC and a DM-only page are not found, a stranger is their mask, and a page comes without its DM blocks.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class EditorPolishE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

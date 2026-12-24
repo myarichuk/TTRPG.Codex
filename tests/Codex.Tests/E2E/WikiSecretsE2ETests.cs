@@ -7,7 +7,7 @@ namespace Codex.Tests.E2E;
 /// marked new; the DM reveals another to the player's character alone, which the party's view does not show; and hides the
 /// first again.
 /// </summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class WikiSecretsE2ETests : IClassFixture<AppFixture>
 {
     private readonly AppFixture _app;

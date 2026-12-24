@@ -8,7 +8,7 @@ namespace Codex.Tests;
 
 /// <summary>Encounter builder B1 (ENCOUNTER_BUILDER_DESIGN.md 3 and 9): the prepared encounter's storage, its GM-only access, and that it travels with the
 /// campaign but never reaches the book or the table's list of fights.</summary>
-[Collection("RavenDb")]
+[Collection("RavenDb"), Trait("Category", "Slow")]
 public class PreparedEncounterRepositoryTests : IClassFixture<RavenDbFixture>, IDisposable
 {
     private const string Canary = "CANARY_ambush_in_the_cellar";

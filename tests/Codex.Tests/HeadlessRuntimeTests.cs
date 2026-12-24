@@ -68,7 +68,7 @@ public class HeadlessRuntimeTests
     public async Task FourDegrees_RunsAtATable_OnInMemoryRepositories()
     {
         var content = new ContentRegistry();
-        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new YamlContentPackLoader(content));
+        var loader = new PluginLoader(NullLogger<PluginLoader>.Instance, new ComponentRegistry(), new ShippedPacks(content));
         await loader.LoadAndInitializeAsync(TestPaths.ContentRoot);
         var system = loader.GetDefinition("four-degrees")!;
 
