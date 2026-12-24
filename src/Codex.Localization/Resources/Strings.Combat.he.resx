@@ -428,4 +428,16 @@
   <data name="Combat.Scene.AddTo" xml:space="preserve"><value>הוספת {0} אל {1}</value></data>
   <data name="Combat.Scene.Added" xml:space="preserve"><value>בוצעה הוספה של {0} אל {1}.</value></data>
   <data name="Combat.Scene.Raised" xml:space="preserve"><value>הערך של {0} עלה ב-1 אצל {1}.</value></data>
+  <data name="Combat.Console.NotRunningHint.NoInitiative" xml:space="preserve"><value>הפעלת השולחן פותחת מפגש חי: כל השחקנים רואים את כרטיסי הדמויות מתעדכנים ברגע שאתם משנים אותם.</value></data>
+  <data name="Combat.Initiative.NoInitiative" xml:space="preserve"><value>סדר</value></data>
+  <data name="Combat.InitiativeRound.NoInitiative" xml:space="preserve"><value>סדר - סבב {0}</value></data>
+  <data name="Combat.NobodyInOrder.NoInitiative" xml:space="preserve"><value>עדיין אף אחד לא בסדר.</value></data>
+  <data name="Combat.AddToInitiative.NoInitiative" xml:space="preserve"><value>הוספה לסדר</value></data>
+  <data name="Combat.QuickAddHint.NoInitiative" xml:space="preserve"><value>הקלידו לחיפוש. יצורים מופיעים מיד בשולחן החי. השחקנים רואים מה כל יצור, בלי פרטים, עד שתתנו לו שם או תסתירו אותו.</value></data>
+  <data name="Combat.EndTableCombat.NoInitiative" xml:space="preserve"><value>המפגש נשאר פתוח כל עוד מפגש הקרב נמשך, כך שהסדר יחזור כשהשולחן יופעל שוב. דפי השולחן של השחקנים חוזרים להמתנה.</value></data>
+  <data name="Combat.EndEncounterText.NoInitiative" xml:space="preserve"><value>הסדר מתנקה ומצבים עם מספר סבבים פוקעים. מצבים שנמשכים עד להסרה נשארים.</value></data>
+  <data name="Combat.CreatureAdded.NoInitiative" xml:space="preserve"><value>נוסף יצור: {0}. השחקנים רואים אותו כזר בשם {1}. הוסיפו לסדר כשתהיו מוכנים.</value></data>
+  <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי לעקוב אחרי מי שפועל בו; הכרטיסים למטה פועלים בכל מקרה.</value></data>
+  <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>להתחיל את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}}</value></data>
+  <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>להוסיף את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}} מפגש הקרב נשאר במקומו.</value></data>
 </root>

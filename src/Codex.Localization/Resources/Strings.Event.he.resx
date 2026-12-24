@@ -318,4 +318,8 @@
   <data name="Event.Encounter.StartEmpty" xml:space="preserve"><value>מפגש הקרב {0} לא התחיל: אף אחד ממנו אינו ליד השולחן.</value></data>
   <data name="Event.Encounter.Added" xml:space="preserve"><value>מפגש הקרב {0} נוסף לקרב.</value></data>
   <data name="Event.Encounter.AddRefused" xml:space="preserve"><value>מפגש הקרב {0} לא נוסף: אין מפגש קרב מתנהל.</value></data>
+  <data name="Event.Initiative.JoinedOrder" xml:space="preserve"><value>{0}: הצטרפות לסדר.</value></data>
+  <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0}: יציאה מהסדר.</value></data>
+  <data name="Event.Type.OrderJoined" xml:space="preserve"><value>הצטרפות לסדר</value></data>
+  <data name="Event.Type.OrderLeft" xml:space="preserve"><value>יציאה מהסדר</value></data>
 </root>

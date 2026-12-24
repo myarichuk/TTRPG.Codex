@@ -245,6 +245,7 @@ builder.Services.AddSingleton(sp => new CampaignConditionsService(sp.GetRequired
     sp.GetRequiredService<IRegionRepository>(), sp.GetRequiredService<IPreparedEncounterRepository>()));
 builder.Services.AddSingleton<CampaignLibrary>();
 builder.Services.AddScoped<MentionSources>();
+builder.Services.AddScoped<TableNoteDrafts>();
 builder.Services.AddScoped<PartyCardSource>();
 builder.Services.AddScoped<VaultService>();
 builder.Services.AddScoped<WorldChatSessions>();

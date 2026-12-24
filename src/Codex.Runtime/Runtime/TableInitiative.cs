@@ -10,6 +10,11 @@ public static class TableInitiative
     /// <summary>The die the table rolls for initiative when nothing else is chosen: the system's, else <c>1d20</c>.</summary>
     public static string Die(SystemDefinition? system) => system?.Dice.Initiative ?? "1d20";
 
+    /// <summary>Whether the system rolls initiative at all. One with no life track that names no initiative bonus or die of its own (Forged in the Dark) does not: at its
+    /// table people stand in the order they joined, nothing is rolled for it, and no page speaks of initiative.</summary>
+    public static bool Used(SystemDefinition? system) =>
+        SystemDefinition.HasLifeTrack(system) || system!.Dice.InitiativeBonus != null || system.Dice.Initiative != new DiceConventions().Initiative;
+
     /// <summary>The system's initiative bonus for one sheet: the derived field <see cref="DiceConventions.InitiativeBonus"/> names, worked out on
     /// <paramref name="liveSheet"/> by <see cref="SheetRuleEngine.EvaluateLive"/>. Zero when the system names none, there is no engine, the field is missing,
     /// the sheet cannot be built, or the rules fail on it. <paramref name="liveSheet"/> must make a copy for evaluating each time (EvaluateLive changes it); it and

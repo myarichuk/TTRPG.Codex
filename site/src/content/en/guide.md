@@ -270,11 +270,11 @@ To bring another prepared encounter into a fight that is already running, press 
 This is the part you use at the table.
 
 1. Open [[ui:Page.Campaign.Section.Table]] and press [[ui:Combat.Console.StartTable]]. Every player's page attaches to the running table; until then they see “[[ui:Combat.Console.WaitingDm]]”. Players press [[ui:Campaign.Overview.JoinTable]].
-2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. A player can also roll for their own character ([how](#players-view)). To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)).
+2. Add combatants with [[ui:Combat.AddToInitiative]]: pick someone, then either roll a d20 for them or type their total and press [[ui:Combat.Set]]. Use [[ui:Combat.QuickAdd]] to search the Library and drop a monster straight in. A player can also roll for their own character ([how](#players-view)). To bring in a whole fight you prepared earlier, press [[ui:Combat.Prepared.Open]] instead ([how that works](#encounters-run)). In a system without initiative, such as Forged in the Dark, nothing is rolled: whoever you add joins at the end of the order.
 3. Press [[ui:Combat.NextTurn]] to move through the order ([[ui:Combat.Previous]] steps back). The active turn is highlighted, and the round counter advances.
 4. Click a combatant to open their controls. Apply damage or healing, add temporary hit points, and add a condition and choose how long it lasts: a number of rounds that counts down by itself, until the creature's next rest, or until you remove it ([how that works](#conditions)). Death saves, hit dice, spell slots and exhaustion are tracked here as well. Pressed the wrong button? The undo button in the same panel takes back the last change to that creature.
 5. The dice tray rolls any expression such as `1d20` or `2d6+3`. Tick **[[ui:Combat.SecretRoll]]** and only you see the result.
-6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log.
+6. The [[ui:Combat.Notes.Tab]] tab on the edge of the screen holds quick notes you can mention people and places in. They flow into the session log. An unfinished note in the notebook waits for you while you move between the campaign's pages.
 7. When the fight is over, press [[ui:Combat.EndEncounter]]. When the evening is over, press [[ui:Combat.EndTable]].
 
 ![The live table: initiative order, hit-point bars, condition badges and the dice tray.](shot:table)

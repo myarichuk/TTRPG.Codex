@@ -428,4 +428,16 @@
   <data name="Combat.Scene.AddTo" xml:space="preserve"><value>Add {0} to {1}</value></data>
   <data name="Combat.Scene.Added" xml:space="preserve"><value>{0} added to {1}.</value></data>
   <data name="Combat.Scene.Raised" xml:space="preserve"><value>{0} raised by 1 for {1}.</value></data>
+  <data name="Combat.Console.NotRunningHint.NoInitiative" xml:space="preserve"><value>Starting the table opens a live session: every player sees the characters' cards change as you change them.</value></data>
+  <data name="Combat.Initiative.NoInitiative" xml:space="preserve"><value>Order</value></data>
+  <data name="Combat.InitiativeRound.NoInitiative" xml:space="preserve"><value>Order - Round {0}</value></data>
+  <data name="Combat.NobodyInOrder.NoInitiative" xml:space="preserve"><value>Nobody is in the order yet.</value></data>
+  <data name="Combat.AddToInitiative.NoInitiative" xml:space="preserve"><value>Add to the order</value></data>
+  <data name="Combat.QuickAddHint.NoInitiative" xml:space="preserve"><value>Type to search. Creatures join the live table at once. Players see what each one is, but no details, until you name or hide it.</value></data>
+  <data name="Combat.EndTableCombat.NoInitiative" xml:space="preserve"><value>The session stays open while the encounter is on, so the order comes back when the table is started again. Players' table pages go back to waiting.</value></data>
+  <data name="Combat.EndEncounterText.NoInitiative" xml:space="preserve"><value>The order is cleared and conditions with a round count expire. Conditions that last until removed stay.</value></data>
+  <data name="Combat.CreatureAdded.NoInitiative" xml:space="preserve"><value>{0} added. Players see them as a stranger named {1}. Add them to the order when ready.</value></data>
+  <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>No encounter is running. Start one to keep track of who acts in it; the cards below work either way.</value></data>
+  <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>Start {0}? {1, plural, one{One creature joins.} other{# creatures join.}}</value></data>
+  <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>Add {0}? {1, plural, one{One creature joins.} other{# creatures join.}} The encounter keeps its place.</value></data>
 </root>

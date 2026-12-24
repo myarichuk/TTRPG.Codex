@@ -14,7 +14,7 @@ public static class SessionEventRedactor
     {
         "Damage", "Healing", "StatusEffect", "StatusEffectRemoved", "TurnAdvance", "Initiative", "TurnState",
         "DiceRoll", "ActorJoined", "ResourceSpent", "ResourceRegained", "Rest",
-        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "ActorLeft", "SheetEdited"
+        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "OrderJoined", "OrderLeft", "ActorLeft", "SheetEdited"
     };
 
     /// <summary>Event types whose account carries someone's exact numbers (hit points, dice spent). One without a players'

@@ -52,6 +52,9 @@
     [Parameter] public bool AddToRunning { get; set; }
 
     private IReadOnlyList<EncounterRow>? rows;
+    /// <summary>Off for a system without initiative, so the question does not promise a roll.</summary>
+    [Parameter] public bool RollsInitiative { get; set; } = true;
+
     private string? startingId;
     private ConfirmDialog confirm = null!;
 
@@ -116,8 +119,8 @@
         }
 
         var asked = AddToRunning
-            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, row.Plan.Name, n, hazards, already), L["Combat.Prepared.Add"])
-            : await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, row.Plan.Name, n, hazards), L["Combat.Prepared.Start"]);
+            ? await confirm.ShowAsync(L["Combat.Prepared.AddConfirmTitle"], PreparedConfirm.AddText(L, row.Plan.Name, n, hazards, already, RollsInitiative), L["Combat.Prepared.Add"])
+            : await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, row.Plan.Name, n, hazards, RollsInitiative), L["Combat.Prepared.Start"]);
         if (!asked) return;
 
         startingId = row.Plan.Id;

@@ -5,7 +5,7 @@
    the bonus and tie-break from their sheet. *@
 <div class="console-row mt-3 pt-3 border-top">
     <div>
-        <label for="add-to-initiative" class="field-label">@L["Combat.AddToInitiative"]</label>
+        <label for="add-to-initiative" class="field-label">@(Rolls ? L["Combat.AddToInitiative"] : L["Combat.AddToInitiative.NoInitiative"])</label>
         <select id="add-to-initiative" class="field-select field-sm" data-testid="add-to-initiative-select" @bind="actorId">
             <option value="">@L["Combat.ChooseSomeone"]</option>
             @foreach (var actor in Candidates)
@@ -14,28 +14,35 @@
             }
         </select>
     </div>
-    <div>
-        <label for="initiative-mode" class="field-label">@L["Combat.Roll"]</label>
-        <select id="initiative-mode" class="field-select field-sm" @bind="mode" aria-describedby="@(Note.Length > 0 ? "initiative-edges" : null)">
-            <option value="@RollMode.Normal">@(Note.Length > 0 ? L["Actor.Sheet.RollBySheet"] : L["Combat.Roll.Normal"])</option>
-            <option value="@RollMode.Advantage">@L["Combat.Roll.Advantage"]</option>
-            <option value="@RollMode.Disadvantage">@L["Combat.Roll.Disadvantage"]</option>
-            @if (Note.Length > 0 || mode == RollMode.Plain)
-            {
-                <option value="@RollMode.Plain">@L["Actor.Sheet.RollPlain"]</option>
-            }
-        </select>
-    </div>
-    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="roll-initiative-btn" OnClick="RollAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.RollInitiative", InitiativeDice + (string.IsNullOrEmpty(actorId) ? "" : BonusText(actorId))]</CodexButton>
-    <span class="small-muted pb-1">@L["Combat.Or"]</span>
-    <div>
-        <label for="manual-initiative" class="field-label">@L["Combat.EnterTotal"]</label>
-        <input id="manual-initiative" type="number" class="field-input field-sm" data-testid="manual-initiative-input"
-               value="@totals.GetValueOrDefault(actorId)"
-               @onchange="e => totals[actorId] = int.TryParse(e.Value?.ToString(), out var value) ? value : null" />
-    </div>
-    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="set-initiative-btn" OnClick="SetAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.Set"]</CodexButton>
-    @if (Note.Length > 0)
+    @if (!Rolls)
+    {
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="join-order-btn" OnClick="RollAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.Prepared.Add"]</CodexButton>
+    }
+    else
+    {
+        <div>
+            <label for="initiative-mode" class="field-label">@L["Combat.Roll"]</label>
+            <select id="initiative-mode" class="field-select field-sm" @bind="mode" aria-describedby="@(Note.Length > 0 ? "initiative-edges" : null)">
+                <option value="@RollMode.Normal">@(Note.Length > 0 ? L["Actor.Sheet.RollBySheet"] : L["Combat.Roll.Normal"])</option>
+                <option value="@RollMode.Advantage">@L["Combat.Roll.Advantage"]</option>
+                <option value="@RollMode.Disadvantage">@L["Combat.Roll.Disadvantage"]</option>
+                @if (Note.Length > 0 || mode == RollMode.Plain)
+                {
+                    <option value="@RollMode.Plain">@L["Actor.Sheet.RollPlain"]</option>
+                }
+            </select>
+        </div>
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="roll-initiative-btn" OnClick="RollAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.RollInitiative", InitiativeDice + (string.IsNullOrEmpty(actorId) ? "" : BonusText(actorId))]</CodexButton>
+        <span class="small-muted pb-1">@L["Combat.Or"]</span>
+        <div>
+            <label for="manual-initiative" class="field-label">@L["Combat.EnterTotal"]</label>
+            <input id="manual-initiative" type="number" class="field-input field-sm" data-testid="manual-initiative-input"
+                   value="@totals.GetValueOrDefault(actorId)"
+                   @onchange="e => totals[actorId] = int.TryParse(e.Value?.ToString(), out var value) ? value : null" />
+        </div>
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="set-initiative-btn" OnClick="SetAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.Set"]</CodexButton>
+    }
+    @if (Rolls && Note.Length > 0)
     {
         <p class="field-hint w-100 mb-0" id="initiative-edges" data-testid="initiative-edges">@Note</p>
     }
@@ -44,6 +51,8 @@
 @code {
     /// <summary>Who may still join the order.</summary>
     [Parameter, EditorRequired] public IEnumerable<ActorDocument> Candidates { get; set; } = Enumerable.Empty<ActorDocument>();
+    /// <summary>Off for a system without initiative: whoever is picked joins at the end of the order, with nothing to roll or type.</summary>
+    [Parameter] public bool Rolls { get; set; } = true;
     [Parameter] public string InitiativeDice { get; set; } = "1d20";
     /// <summary>The bonus as the roll button shows it (" + 2"), or blank.</summary>
     [Parameter] public Func<string, string> BonusText { get; set; } = _ => "";

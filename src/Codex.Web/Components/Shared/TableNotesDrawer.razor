@@ -1,5 +1,6 @@
 @using Codex.Persistence
 @using Codex.Runtime
+@inject Codex.Web.Services.TableNoteDrafts Drafts
 
 @* The live table's notebook: a panel that slides in from the right and stays open while the DM keeps
    running initiative and hit points behind it (it is not modal). Two ways to write: a note of some kind
@@ -39,9 +40,9 @@
                 </button>
             </div>
 
-            @* Both forms stay in the page (one hidden) so a half-typed note survives switching modes. Neither box's
-               value is written by the server: the browser empties it on submit (app-startup.js), and the server only
-               reads what is typed. A server-side clear would arrive late and wipe whatever was typed after Enter. *@
+            @* Both forms stay in the page (one hidden) so a half-typed note survives switching modes. The server
+               writes a box's value once, when the drawer is drawn (what was left half written on the last page); after
+               that the browser empties it on submit (app-startup.js) and the server only reads what is typed. A server-side clear would arrive late and wipe whatever was typed after Enter. *@
             <form class="notes-form" hidden="@dialogueMode" data-clear-on-submit="true" @onsubmit="AddNoteAsync" @onsubmit:preventDefault="true">
                 <div class="chips mb-2" role="group" aria-label="@L["Combat.Notes.KindOfNote"]" data-testid="note-kinds">
                     @foreach (var kind in SessionNotes.Kinds)
@@ -53,7 +54,7 @@
                     }
                 </div>
                 <label for="quick-note" class="visually-hidden">@KindLabel(noteKind)</label>
-                <textarea id="quick-note" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input field-sm mb-1" rows="3" @ref="noteInput" @oninput="e => noteText = e.Value as string ?? string.Empty"
+                <textarea id="quick-note" maxlength="@Codex.Runtime.TextLimits.MaxChars" class="field-input field-sm mb-1" rows="3" value="@startNote" @ref="noteInput" @oninput="e => noteText = e.Value as string ?? string.Empty"
                           placeholder="@KindPrompt(noteKind)" aria-describedby="quick-note-hint" data-mentions="@mentionsJson" data-clear-on-submit-field data-submit-on-mod-enter data-md-secrets="@(Access.IsDm ? "" : null)" data-testid="quick-note"></textarea>
                 <p id="quick-note-hint" class="field-hint mb-2">@MentionHint @L["Combat.Notes.SubmitHint"]@(Access.IsDm ? " " + L["Common.Note.SecretHint"] : "")</p>
                 <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
@@ -118,7 +119,7 @@
 
                 @{ var speaker = Speaker; }
                 <label for="dialogue-line" class="visually-hidden">@(speaker != null ? L["Combat.Notes.LineSaid", speaker.NameFor(Access.IsDm)] : L["Combat.Notes.LineGeneric"])</label>
-                <input id="dialogue-line" class="field-input field-sm mb-1" autocomplete="off" @ref="lineInput" @oninput="e => lineText = e.Value as string ?? string.Empty"
+                <input id="dialogue-line" class="field-input field-sm mb-1" autocomplete="off" value="@startLine" @ref="lineInput" @oninput="e => lineText = e.Value as string ?? string.Empty"
                        placeholder="@(speaker != null ? L["Combat.Notes.LinePlaceholder", speaker.NameFor(Access.IsDm)] : L["Combat.Notes.PickSpeakerFirst"])"
                        aria-describedby="dialogue-hint" @onkeydown="OnLineKeyDown" data-mentions="@mentionsJson" data-clear-on-submit-field data-testid="dialogue-line" />
                 <p id="dialogue-hint" class="field-hint mb-2">@L["Combat.Notes.DialogueHint"] @MentionHint</p>
@@ -259,14 +260,19 @@
     private bool focusInput;
     private bool focusTab;
 
-    private bool dialogueMode;
-    private NoteKind noteKind;
-    private string noteText = "";
-    private bool secret;
+    // What is being written outlives this page (TableNoteDrafts): the notebook is drawn anew on each page the GM opens.
+    private TableNoteDraft draft = new();
+    // What the boxes held when the drawer was drawn. Written once and never changed, so no later render touches what is typed.
+    private string startNote = "";
+    private string startLine = "";
 
-    private readonly List<ActorDocument> cast = new();
-    private string? speakerId;
-    private string lineText = "";
+    private List<ActorDocument> cast => draft.Cast;
+    private bool dialogueMode { get => draft.Dialogue; set => draft.Dialogue = value; }
+    private NoteKind noteKind { get => draft.Kind; set => draft.Kind = value; }
+    private bool secret { get => draft.Secret; set => draft.Secret = value; }
+    private string noteText { get => draft.Note; set => draft.Note = value; }
+    private string? speakerId { get => draft.SpeakerId; set => draft.SpeakerId = value; }
+    private string lineText { get => draft.Line; set => draft.Line = value; }
     private string? lineError;
 
     private string filter = "";
@@ -283,6 +289,13 @@
     private Dictionary<string, ActorDocument> ActorsById => actorsById;
     private IReadOnlyList<SessionNote> VisibleNotes => visibleNotes;
     private ActorDocument? Speaker => speakerId != null ? cast.FirstOrDefault(a => a.Id == speakerId) : null;
+
+    protected override void OnInitialized()
+    {
+        draft = Drafts.Of(CampaignId);
+        startNote = draft.Note;
+        startLine = draft.Line;
+    }
 
     protected override void OnParametersSet()
     {
