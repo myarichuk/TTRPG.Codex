@@ -55,6 +55,20 @@ public static partial class SessionMentions
             .ToList();
     }
 
+    /// <summary>The same for everything the notes mention at once, by <see cref="Token"/>: for a page that lists it under many things.</summary>
+    public static ILookup<string, (SessionDocument Session, SessionNote Note)> NotesByToken(IEnumerable<SessionDocument> sessions, bool isDm) =>
+        sessions
+            .OrderByDescending(s => s.Date)
+            .SelectMany(s => s.Notes
+                .Where(n => isDm || !n.IsSecret)
+                .OrderBy(n => n.Timestamp)
+                .SelectMany(n => Tokens(n.Text).Select(token => (Token: token, Session: s, Note: n))))
+            .ToLookup(x => x.Token, x => (x.Session, x.Note));
+
+    /// <summary>Every different mention in a text, as stored.</summary>
+    internal static IEnumerable<string> Tokens(string? text) =>
+        text == null || !HasMentions(text) ? [] : TokenPattern().Matches(text).Select(m => m.Value).Distinct();
+
     /// <summary>The ids of every <paramref name="kind"/> a note mentions.</summary>
     public static IReadOnlyList<string> MentionedIds(string text, MentionKind kind) =>
         TokenPattern().Matches(text)

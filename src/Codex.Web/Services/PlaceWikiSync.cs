@@ -24,7 +24,7 @@ public sealed class PlaceWikiSync(IRegionRepository regions, IWikiRepository wik
         // overwritten or made twice (F9). The stored place says which page it has; the caller's copy may predate it.
         var pageId = (await regions.GetAsync(regionId, access))?.Locations.FirstOrDefault(l => l.Id == location.Id)?.WikiPageId ?? location.WikiPageId;
         if (!string.IsNullOrEmpty(pageId)
-            && (await wiki.GetVisibleForCampaignAsync(access)).FirstOrDefault(p => p.Id == pageId) is { } existing)
+            && await wiki.GetVisibleByIdAsync(pageId, access) is { } existing)
         {
             location.WikiPageId = existing.Id;
             return existing;
@@ -120,7 +120,7 @@ public sealed class PlaceWikiSync(IRegionRepository regions, IWikiRepository wik
     public async Task RenamePageAsync(LocationDocument location, CampaignAccess access)
     {
         if (string.IsNullOrEmpty(location.WikiPageId)) return;
-        var page = (await wiki.GetVisibleForCampaignAsync(access)).FirstOrDefault(p => p.Id == location.WikiPageId);
+        var page = await wiki.GetVisibleByIdAsync(location.WikiPageId, access);
         if (page == null || page.Title == location.Name) return;
         page.Title = location.Name;
         await wiki.TrySaveAsync(page, access);

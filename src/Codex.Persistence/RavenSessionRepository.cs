@@ -28,14 +28,31 @@ public class RavenSessionRepository(RavenDbService dbService) : ISessionReposito
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<SessionDocument>> GetWritingForCampaignAsync(string campaignId)
+    {
+        using var session = dbService.Store.OpenAsyncSession();
+        var written = await session.Query<SessionDocument, SessionsByCampaignIndex>()
+            .Customize(x => x.WaitForNonStaleResults())
+            .Where(x => x.CampaignId == campaignId)
+            .OrderByDescending(x => x.Date)
+            .Select(x => new SessionDocument
+            {
+                Id = x.Id, CampaignId = x.CampaignId, Title = x.Title, Date = x.Date, Status = x.Status,
+                Recap = x.Recap, DmSummary = x.DmSummary, Notes = x.Notes
+            })
+            .ToListAsync();
+        foreach (var s in written) Partial.AddOrUpdate(s, s);
+        return written;
+    }
+
     public async Task<SessionDocument?> GetAsync(string sessionId)
     {
         using var session = dbService.Store.OpenAsyncSession();
         return await session.LoadAsync<SessionDocument>(sessionId);
     }
 
-    // Copies redacted for a player: saved whole, one would write the player's view over the DM's session.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionDocument, object> Redacted = new();
+    // Copies redacted for a player, or read without the log: saved whole, one would write what it holds over the DM's session.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SessionDocument, object> Partial = new();
 
     public async Task<SessionDocument?> GetVisibleAsync(string sessionId, CampaignAccess access)
     {
@@ -69,15 +86,15 @@ public class RavenSessionRepository(RavenDbService dbService) : ISessionReposito
 
         stored.Events = SessionEventRedactor.ForViewer(stored.Events, access, visible).ToList();
         stored.RollLog = stored.RollLog.Where(r => !r.IsSecret && (r.ActorId == null || visibleIds.Contains(r.ActorId))).ToList();
-        Redacted.AddOrUpdate(stored, stored);
+        Partial.AddOrUpdate(stored, stored);
         return stored;
     }
 
     public async Task SaveAsync(SessionDocument sessionDocument)
     {
-        if (Redacted.TryGetValue(sessionDocument, out _))
+        if (Partial.TryGetValue(sessionDocument, out _))
         {
-            throw new InvalidOperationException("A session redacted for a player cannot be saved.");
+            throw new InvalidOperationException("A session redacted for a player, or read without its log, cannot be saved.");
         }
 
         using var session = dbService.Store.OpenAsyncSession();

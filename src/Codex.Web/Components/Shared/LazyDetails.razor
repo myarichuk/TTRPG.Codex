@@ -1,0 +1,18 @@
+@* A <details> whose content is made when it is first opened, for a row of a long list: a campaign of hundreds of places would
+   otherwise send every description and every note about them to be hidden. Stays drawn once opened. *@
+<details class="@Class" data-testid="@TestId" @ontoggle="() => opened = true">
+    <summary class="row-sub">@Summary</summary>
+    @if (opened)
+    {
+        @ChildContent
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public string Summary { get; set; } = string.Empty;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool opened;
+}

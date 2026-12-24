@@ -136,6 +136,7 @@ same computer can reach it, which is fine for a desktop app, but anything runnin
 | `src/Codex.Web` | The Blazor Server UI. |
 | `src/Codex.Launcher` | The Avalonia tray app that starts and stops the server on a GM's computer. |
 | `tools/Codex.ContentImport` | Converts open rules data (5e-bits SRD JSON, the Black Flag PDF and others) into packs. |
+| `tools/Codex.LongCampaign` | Writes a campaign of two years' play, to measure the app with ([docs/LONG_CAMPAIGNS.md](docs/LONG_CAMPAIGNS.md)). |
 | `content/` | Shipped systems and packs. |
 | `tests/Codex.Tests` | xUnit unit tests and Playwright end-to-end scenarios. |
 

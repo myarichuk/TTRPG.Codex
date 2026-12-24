@@ -1730,6 +1730,37 @@ public class PersistenceTest : IClassFixture<RavenDbFixture>, IDisposable
         Assert.Equal(new[] { "the-cove", "the-lighthouse" }, (await _wikiRepository.GetVisibleBySlugAsync("saltmere", dm))!.Links);
     }
 
+    // A picture, a sheet and a place ask for one page by its id: the rules are the list's, and the rest of the wiki is not read, so a player's copy names no links.
+    [Fact]
+    public async Task Wiki_APageByItsId_FollowsTheSameRulesAsTheList()
+    {
+        var campaignId = "camp-wiki-id-" + Guid.NewGuid();
+        var dm = Access(campaignId, "dm", CampaignRole.DM);
+        var player = Access(campaignId, "p1", CampaignRole.Player);
+        var shared = new WikiPageDocument { Title = "Saltmere", Body = "Near [[The Lighthouse]].\n\n:::dm\nA lair.\n:::", Visibility = WikiVisibility.Party };
+        var secret = new WikiPageDocument { Title = "The Lighthouse", Body = "A lair.", Visibility = WikiVisibility.DmOnly };
+        Assert.Equal(SaveOutcome.Saved, await _wikiRepository.TrySaveAsync(shared, dm));
+        Assert.Equal(SaveOutcome.Saved, await _wikiRepository.TrySaveAsync(secret, dm));
+
+        Assert.Equal("A lair.", (await _wikiRepository.GetVisibleByIdAsync(secret.Id, dm))!.Body);
+        Assert.Null(await _wikiRepository.GetVisibleByIdAsync(secret.Id, player));
+        var seen = (await _wikiRepository.GetVisibleByIdAsync(shared.Id, player))!;
+        Assert.DoesNotContain("lair", seen.Body);
+        Assert.Empty(seen.Links);
+        // The player's copy is never written back, and another campaign's DM is no one here.
+        Assert.Equal(SaveOutcome.Refused, await _wikiRepository.TrySaveAsync(seen, dm));
+        Assert.Null(await _wikiRepository.GetVisibleByIdAsync(shared.Id, Access("another-campaign", "dm", CampaignRole.DM)));
+        Assert.Null(await _wikiRepository.GetVisibleByIdAsync("no-such-page", dm));
+
+        // A page known to one character: that character's player reads it, another does not.
+        await _actorRepository.SaveAsync(new ActorDocument { Id = "id-pc-" + campaignId, CampaignId = campaignId, Name = "Aria", Kind = ActorKind.PlayerCharacter, OwnerUserId = "p1" });
+        var known = (await _wikiRepository.GetVisibleByIdAsync(secret.Id, dm))!;
+        known.KnownTo.Add("id-pc-" + campaignId);
+        Assert.Equal(SaveOutcome.Saved, await _wikiRepository.TrySaveAsync(known, dm));
+        Assert.NotNull(await _wikiRepository.GetVisibleByIdAsync(secret.Id, player));
+        Assert.Null(await _wikiRepository.GetVisibleByIdAsync(secret.Id, Access(campaignId, "p2", CampaignRole.Player)));
+    }
+
     [Fact]
     public async Task Templates_AreTheDms_TakeOneAbbreviationEach_AndTravelWithTheCampaign()
     {

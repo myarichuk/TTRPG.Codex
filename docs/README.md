@@ -28,6 +28,9 @@ The Codex is designed to be **invisible but omnipresent**. It provides the GM wi
 9. [**Guided character creation**](CHARACTER_CREATION_DESIGN.md)
    - The step-by-step builder: how a system lists its steps, and how the app knows what is still open.
 
+10. [**Long campaigns**](LONG_CAMPAIGNS.md)
+   - Speed, memory and cold start after two years of play, how to measure them again, and what keeps the pages fast.
+
 ## Getting Started for Developers
 - The UI is Blazor (Interactive Server) with a small token-based stylesheet (light and dark themes) over a vendored Bootstrap.
 - Persistence is an embedded RavenDB.

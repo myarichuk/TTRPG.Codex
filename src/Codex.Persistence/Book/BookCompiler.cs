@@ -28,12 +28,16 @@ public static class BookCompiler
         var chapters = new List<BookSection>();
         var positions = new List<BookEntryPosition>();
         var current = string.Empty;
+        // How far into the chapter's text its lines are counted, and how many there are: text is only ever added, and counting from the top
+        // at every heading made the work grow with the square of the campaign.
+        var (counted, lines) = (0, 0);
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
         void Head(StringBuilder sb, string prefix, string name, string? kind = null, string owner = "", string sub = "", bool hasArt = false, string placement = "", string subject = "")
         {
-            var line = 2;
-            foreach (var c in sb.ToString().AsSpan()) if (c == '\n') line++;
+            lines += sb.ToString(counted, sb.Length - counted).Count(c => c == '\n');
+            counted = sb.Length;
+            var line = 2 + lines;
             var heading = prefix + Escape(name);
             sb.Append(heading).Append("\n\n");
             if (kind != null) positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, source.Audience));
@@ -43,6 +47,7 @@ public static class BookCompiler
         {
             var sb = new StringBuilder();
             current = id;
+            (counted, lines) = (0, 0);
             body(sb);
             if (sb.Length == 0) return false;
             chapters.Add(new BookSection(id, "# " + Escape(title()) + "\n\n" + sb));

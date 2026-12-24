@@ -1,0 +1,30 @@
+@* Under a long list that shows its first rows: how many of them are on the page, and a button for the next. The line stays when the last
+   rows are shown, and takes the focus the button had, so a keyboard keeps its place. *@
+@if (Total > PageSize)
+{
+    <div class="load-more d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4">
+        <span @ref="count" class="small-muted" role="status" tabindex="-1">@(Total > Shown ? L["Library.Browser.Showing", Shown, Total] : L["Library.Browser.Results", Total])</span>
+        @if (Total > Shown)
+        {
+            <CodexButton Variant="CodexButtonVariant.Etched" OnClick="MoreAsync" data-testid="@TestId">@L["Library.ShowMore", Math.Min(PageSize, Total - Shown)]</CodexButton>
+        }
+    </div>
+}
+
+@code {
+    public const int PageSize = 30;
+
+    [Parameter, EditorRequired] public int Total { get; set; }
+    [Parameter] public int Shown { get; set; } = PageSize;
+    [Parameter] public EventCallback<int> ShownChanged { get; set; }
+    [Parameter] public string? TestId { get; set; }
+
+    private ElementReference count;
+
+    private async Task MoreAsync()
+    {
+        var next = Shown + PageSize;
+        await ShownChanged.InvokeAsync(next);
+        if (next >= Total) await count.FocusAsync(preventScroll: true);
+    }
+}
