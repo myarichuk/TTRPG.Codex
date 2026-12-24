@@ -155,12 +155,13 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
 
     // ---- Persistent damage: the end-of-turn flat check (conditions persistent-damage) ----
 
-    private async Task<(CampaignRuntime Runtime, SessionDocument Session, ActorDocument Body)> BurningAsync(ActorKind kind, bool burning = true)
+    private async Task<(CampaignRuntime Runtime, SessionDocument Session, ActorDocument Body)> BurningAsync(ActorKind kind, bool burning = true, (string Key, object Value)? sheet = null)
     {
         var campaignId = Guid.NewGuid().ToString();
         var body = new ActorDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Name = "Ember", Kind = kind };
         body.Sheet["HP"] = 12L;
         body.Sheet["HP_Max"] = 20L;
+        if (sheet is { } more) body.Sheet[more.Key] = more.Value;
         ActorSheetSync.ApplySheetToState(body, System, _registry);
         await _actors.SaveAsync(body);
         var session = new SessionDocument { Id = Guid.NewGuid().ToString(), CampaignId = campaignId, Status = SessionStatus.Live };
@@ -175,22 +176,20 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
     private static bool Burning(CampaignRuntime runtime, ActorDocument body) => runtime.Snapshot.Actor(body.Id)!.Effects.Any(e => e.EffectId == "Persistent Damage");
 
     [Theory]
-    [InlineData(ActorKind.PlayerCharacter, 15, false, "Success")]
-    [InlineData(ActorKind.Monster, 15, false, "Success")]
-    [InlineData(ActorKind.PlayerCharacter, 14, true, "Failure")]
-    [InlineData(ActorKind.Monster, 14, true, "Failure")]
-    public async Task PersistentDamage_EndsOnASuccessfulFlatCheck_AndStaysOnAFailure(ActorKind kind, int face, bool stays, string degree)
+    [InlineData(ActorKind.PlayerCharacter, 15, false)]
+    [InlineData(ActorKind.Monster, 15, false)]
+    [InlineData(ActorKind.PlayerCharacter, 14, true)]
+    [InlineData(ActorKind.Monster, 14, true)]
+    public async Task PersistentDamageWithNoAmount_OnlyHasItsFlatCheck(ActorKind kind, int face, bool stays)
     {
         var (runtime, session, body) = await BurningAsync(kind);
         await using var _ = runtime;
 
-        await runtime.EnqueueAsync(new RaiseEventCommand(body.Id, "turnEnd", new Dictionary<string, object?>(), new SequenceDiceSource(new[] { face })));
+        await EndTurnAsync(runtime, body, face);
 
         Assert.Equal(stays, Burning(runtime, body));
-        var log = await LogAsync(session);
-        Assert.Contains(log, d => d.Contains($"rolled d20: {face}"));
-        Assert.Contains(log, d => d.Contains($"Persistent damage check DC 15, {degree}"));
-        Assert.Contains(log, d => d.Contains("the end of turn rule rolled")); // the English log says the turn event in words, not its key
+        Assert.Equal(12, runtime.Snapshot.Actor(body.Id)!.Pool("HP"));
+        Assert.Contains(await LogAsync(session), d => d.Contains($"Flat check DC 15: rolled {face}, and Persistent Damage {(stays ? "goes on" : "ends")}."));
     }
 
     [Fact]
@@ -199,16 +198,183 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
         var (runtime, session, body) = await BurningAsync(ActorKind.Monster, burning: false);
         await using var _ = runtime;
 
-        await runtime.EnqueueAsync(new RaiseEventCommand(body.Id, "turnEnd", new Dictionary<string, object?>(), new SequenceDiceSource(new[] { 15 })));
+        await EndTurnAsync(runtime, body, 15);
 
-        Assert.DoesNotContain(await LogAsync(session), d => d.Contains("rolled") || d.Contains("Persistent damage"));
+        Assert.DoesNotContain(await LogAsync(session), d => d.Contains("check") || d.Contains("Persistent Damage"));
     }
+
+    private static async Task EndTurnAsync(CampaignRuntime runtime, ActorDocument body, params int[] faces)
+    {
+        if (runtime.Snapshot.Encounter == null) await runtime.EnqueueAsync(new SetInitiativeCommand(body.Id, 15));
+        await runtime.EnqueueAsync(new NextTurnCommand { Dice = new SequenceDiceSource(faces) });
+    }
+
+    private static Task BurnAsync(CampaignRuntime runtime, ActorDocument body, string dice, string? type) =>
+        runtime.EnqueueAsync(new AddStatusEffectCommand(body.Id, "Persistent Damage", "", 0, EffectExpiry.EndOfTurn, body.Id, Damage: new EffectDamage(dice, type)));
+
+    private static IEnumerable<string> Held(CampaignRuntime runtime, ActorDocument body) =>
+        runtime.Snapshot.Actor(body.Id)!.Effects.Where(e => e.EffectId == "Persistent Damage").Select(e => $"{e.Damage?.Dice} {e.Damage?.Type}");
+
+    private static int Hp(CampaignRuntime runtime, ActorDocument body) => runtime.Snapshot.Actor(body.Id)!.Pool("HP") ?? 0;
+
+    [Fact]
+    public async Task TwoTypes_EachDealTheirOwn_AndEachHasItsOwnCheck()
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.PlayerCharacter, burning: false);
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "1d6", "Fire");
+        await BurnAsync(runtime, body, "2", "bleed");
+
+        await EndTurnAsync(runtime, body, 4, 15, 14); // the fire's damage, then the fire's check and the bleeding's
+
+        Assert.Equal(6, Hp(runtime, body));
+        Assert.Equal(new[] { "2 bleed" }, Held(runtime, body));
+        var line = Assert.Single(await LogAsync(session), d => d.Contains("Flat check"));
+        Assert.Contains("Persistent Damage, 1d6: rolled 4. Ember took 4 fire damage.", line);
+        Assert.Contains("Ember took 2 bleed damage. Flat check DC 15: rolled 15, and Persistent Damage (fire) ends. Flat check DC 15: rolled 14, and Persistent Damage (bleed) goes on.", line);
+
+        await runtime.EnqueueAsync(new UndoLastChangeCommand(body.Id));
+        Assert.Equal(12, Hp(runtime, body));
+        Assert.Equal(new[] { "1d6 fire", "2 bleed" }, Held(runtime, body));
+    }
+
+    [Theory]
+    [InlineData("1d6", "2d6", "2d6 fire")]
+    [InlineData("2d6", "1d6", "2d6 fire")]
+    [InlineData("1d4", "2", "1d4 fire")]
+    [InlineData("1d4", "3", "3 fire")]
+    public async Task OfTwoWithOneType_TheHigherStays(string first, string second, string left)
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.Monster, burning: false);
+        await using var _ = runtime;
+
+        await BurnAsync(runtime, body, first, "fire");
+        await BurnAsync(runtime, body, second, "fire");
+
+        Assert.Equal(new[] { left }, Held(runtime, body));
+        Assert.Equal(left.StartsWith(first + " ", StringComparison.Ordinal), (await LogAsync(session)).Any(d => d.Contains("so it stays")));
+    }
+
+    [Theory]
+    [InlineData("weaknesses", 5, null, 3)]
+    [InlineData("resistances", 3, null, 11)]
+    [InlineData("resistances", 10, null, 12)]
+    [InlineData("resistances", 3, "except silver", 8)]
+    [InlineData("immunities", null, null, 12)]
+    public async Task WeaknessResistanceAndImmunity_CountForIt(string field, int? value, string? exception, int hp)
+    {
+        var row = new Dictionary<string, object> { ["type"] = "fire" };
+        if (value is { } number) row["value"] = (long)number;
+        if (exception != null) row["exception"] = exception;
+        var (runtime, _, body) = await BurningAsync(ActorKind.Monster, burning: false, (field, new List<object> { new Dictionary<string, object> { ["type"] = "cold", ["value"] = 1L }, row }));
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "4", "fire");
+
+        await EndTurnAsync(runtime, body, 14);
+
+        Assert.Equal(hp, Hp(runtime, body));
+    }
+
+    [Fact]
+    public async Task ACreatureItKills_MakesNoCheck_AndTheDeadTakeNoMore()
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.Monster, burning: false);
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "20", "fire");
+
+        await EndTurnAsync(runtime, body);
+        await EndTurnAsync(runtime, body);
+
+        Assert.True(CodexWorld.HasStatus(runtime.GetEntity(body.Id)!.Value, "Dead"));
+        Assert.DoesNotContain(await LogAsync(session), d => d.Contains("Flat check"));
+        Assert.Single(await LogAsync(session), d => d.Contains("took 20 fire damage"));
+    }
+
+    [Fact]
+    public async Task ADyingCharacterWithTwoTypes_IsOneStepCloserToDeath_NotTwo()
+    {
+        var (runtime, _, hero) = await TableAsync(dying: 1, wounded: 0);
+        await using var _ = runtime;
+        await BurnAsync(runtime, hero, "1", "fire");
+        await BurnAsync(runtime, hero, "1", "bleed");
+        await runtime.EnqueueAsync(new SetInitiativeCommand(hero.Id, 10));
+
+        await runtime.EnqueueAsync(new NextTurnCommand { Dice = new SequenceDiceSource(new[] { 2, 2, 12 }) }); // two checks, then its own recovery check: 12 is a success
+
+        // 1, up once to 2 for the damage, down once for the recovery check at the start of its next turn.
+        Assert.Equal(1, runtime.GetEntity(hero.Id)!.Value.Get<ResourcePoolComponent>().Get("condition_dying"));
+    }
+
+    [Fact]
+    public async Task RemovingOne_LeavesTheOther()
+    {
+        var (runtime, _, body) = await BurningAsync(ActorKind.Monster, burning: false);
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "1d6", "fire");
+        await BurnAsync(runtime, body, "1d6", "bleed");
+
+        await runtime.EnqueueAsync(new RemoveStatusEffectCommand(body.Id, "Persistent Damage", new EffectDamage("1d6", "fire")));
+
+        Assert.Equal(new[] { "1d6 bleed" }, Held(runtime, body));
+    }
+
+    [Fact]
+    public async Task ThePlayersLine_HasNoNumbersOfTheDamage()
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.Monster, burning: false);
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "3", "fire");
+
+        await EndTurnAsync(runtime, body, 14);
+
+        var stored = await _sessions.GetAsync(session.Id);
+        var line = Assert.Single(stored!.Events, e => e.Type == "Damage");
+        Assert.Equal("Ember took damage. Flat check DC 15: rolled 14, and Persistent Damage (fire) goes on.", line.PlayerDescription);
+        Assert.Equal(new[] { body.Id }, line.ActorIds);
+    }
+
+    [Fact]
+    public async Task OnePutOnTheSheetBeforeTheTable_HasItsCheck_AndLeavesTheSheetWhenItEnds()
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.PlayerCharacter, burning: false, (SheetModel.ConditionsKey, new List<object> { "Persistent Damage" }));
+        await using var _ = runtime;
+
+        await EndTurnAsync(runtime, body, 14, 18);
+        Assert.True(runtime.GetActorDocument(body.Id)!.Sheet.ContainsKey(SheetModel.ConditionsKey));
+        await EndTurnAsync(runtime, body, 18);
+        Assert.Contains(await LogAsync(session), d => d.Contains("rolled 18, and Persistent Damage ends."));
+
+        Assert.False(runtime.GetActorDocument(body.Id)!.Sheet.ContainsKey(SheetModel.ConditionsKey));
+    }
+
+    [Fact]
+    public async Task WhatItDeals_SurvivesTheTableEnding()
+    {
+        var (runtime, _, body) = await BurningAsync(ActorKind.Monster, burning: false);
+        await using (runtime) await BurnAsync(runtime, body, "2D6", "fire");
+
+        var stored = await _actors.GetVisibleAsync(body.Id, new CampaignAccess(body.CampaignId, "dm", CampaignRole.DM));
+        await using var again = new CampaignRuntime(body.CampaignId, _actors, _registry, NullLogger.Instance, _sessions, null, system: System);
+        again.Hydrate(new[] { stored! });
+
+        Assert.Equal(new[] { "2d6 fire" }, Held(again, body));
+    }
+
+    [Theory]
+    [InlineData("1d6", true)]
+    [InlineData("2d4+1", true)]
+    [InlineData("5", true)]
+    [InlineData("0", false)]
+    [InlineData("-3", false)]
+    [InlineData("1d4-9", false)]
+    [InlineData("fire", false)]
+    [InlineData("", false)]
+    public void DiceThatCannotBeRead_AreNoDamage(string dice, bool read) => Assert.Equal(read, EffectDamage.Clean(new EffectDamage(dice)) != null);
 
     [Fact]
     public async Task NextTurn_RollsThePersistentDamageCheck_AndStillLowersAValuedCondition()
     {
-        // The real path: the combat console's next turn. The check ends the condition, and the built-in lowering of frightened runs after
-        // the script (declaring turnEnd keeps it).
+        // The check ends the condition, and the built-in lowering of frightened runs after it.
         var (runtime, session, body) = await BurningAsync(ActorKind.Monster);
         await using var _ = runtime;
         await runtime.EnqueueAsync(new SetInitiativeCommand(body.Id, 15));
@@ -219,8 +385,7 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
         Assert.Equal(1, runtime.Snapshot.Actor(body.Id)!.Pool("condition_frightened"));
         Assert.False(Burning(runtime, body));
         var log = await LogAsync(session);
-        Assert.Single(log, d => d.Contains("rolled d20"));
-        Assert.Contains(log, d => d.Contains("Persistent damage check DC 15, Success"));
+        Assert.Single(log, d => d.Contains("Flat check DC 15: rolled 16, and Persistent Damage ends."));
     }
 
     [Fact]

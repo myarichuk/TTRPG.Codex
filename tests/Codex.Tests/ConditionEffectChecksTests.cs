@@ -61,6 +61,19 @@ public class ConditionEffectChecksTests
     }
 
     [Fact]
+    public void Values_RefuseDamageWithAnImpossibleCheck_OrBesideAValue()
+    {
+        var system = Shipped("four-degrees");
+        system.ConditionEffects["Zzz"] = new ConditionEffectDefinition { Damage = new ConditionDamageDefinition(), Value = new ConditionValueDefinition() };
+
+        Assert.Equal(new[]
+        {
+            "conditionEffects.Zzz.damage.flatCheck must be 2 to 20.",
+            "conditionEffects.Zzz.damage: a condition with a value cannot deal damage at the end of a turn; its amount is given when it is added."
+        }, ConditionEffectChecks.Values(system));
+    }
+
+    [Fact]
     public void Values_RefuseAKeyThatClashesWithAResource_AsTheLoaderDoes()
     {
         var system = Shipped("four-degrees");

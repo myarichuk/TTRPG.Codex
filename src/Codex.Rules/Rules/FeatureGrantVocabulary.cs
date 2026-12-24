@@ -41,7 +41,8 @@ public sealed class FeatureGrantVocabulary
         FormulaNames = ComputeFormulaNames(system, rules).ToList();
 
         var lists = rules.Lists.Where(l => l.MaxCount == null).Select(l => new GrantList(l.Key, l.Label, l.TargetEntityType)).ToList();
-        if (system.Vitals?.Damage is { } damage)
+        // Rows with a number (vitals.damage.flat) are not lists a feature can add a plain type to.
+        if (system.Vitals?.Damage is { Flat: false } damage)
         {
             DamageTypes = damage.Types;
             foreach (var key in new[] { damage.ResistancesField, damage.ImmunitiesField, damage.VulnerabilitiesField })

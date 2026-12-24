@@ -78,6 +78,10 @@ public static class ConditionWords
         return new ConditionWordLines(campaign.Description, Effects(L, system, effect, value), Ending(L, system, name, live, creature, onSheetList));
     }
 
+    /// <summary>The damage a status deals at the end of each turn, as its chip says it: "2d6 fire", in the reader's words; null when it deals none.</summary>
+    public static string? DamageOf(Localizer L, SystemDefinition? system, EffectDamage? damage) =>
+        damage == null ? null : $"{Bidi.Ltr(damage.Dice, L.Culture)} {(damage.Type == null ? null : system?.DisplayValue(damage.Type) ?? damage.Type)}".Trim();
+
     /// <summary>What a condition's effect does, one line each: each modifier (a tick box that counts only when ticked is left out), a valued condition's highest value, and what it brings.</summary>
     public static IReadOnlyList<string> Effects(Localizer L, SystemDefinition system, ConditionEffectDefinition? effect, int? value = null)
     {

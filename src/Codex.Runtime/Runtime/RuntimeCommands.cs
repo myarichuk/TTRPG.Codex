@@ -398,8 +398,15 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 /// Nothing is taken from the campaign condition's own entry: what the GM saw in the "Lasts" control is exactly what is sent (the rounds and turn boundary, or the moment), so a page whose copy of the
 /// entry differs from the table's cannot make the table apply another ending. Rounds below one still mean until removed.</summary>
 public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null,
-    string? Reason = null, EffectEnd? EndsAt = null) : IUndoableCommand
+    string? Reason = null, EffectEnd? EndsAt = null, EffectDamage? Damage = null) : IUndoableCommand
 {
+    // Of two amounts of one type the higher stays: what was held and stayed, when this one was not added.
+    private EffectDamage? _kept;
+
+    /// <summary>The damage it is added with: only for a condition that deals damage (<c>conditionEffects.&lt;name&gt;.damage</c>), and only when its dice can be read.</summary>
+    private EffectDamage? Dealing(CampaignRuntime runtime) =>
+        runtime.System is { } system && SheetConditions.EffectOf(system, EffectId) is { Effect.Damage: not null } ? EffectDamage.Clean(Damage) : null;
+
     /// <summary>The ending as it is stored: the moment as the system writes its key, at most <see cref="CampaignConditions.MaxTimes"/> times; null for a moment that is none of the table's.</summary>
     private static EffectEnd? Canonical(CampaignRuntime runtime, EffectEnd? end)
     {
@@ -422,7 +429,21 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
             var concentration = TableRules.ConcentrationCondition(runtime);
             var holder = concentration != null && !string.IsNullOrEmpty(HeldBy) ? runtime.GetEntity(HeldBy) : null;
             var (rounds, expiry, ends) = Ending(runtime);
-            runtime.World.AddStatus(e, EffectId, SourceId, rounds, expiry, AnchorActorId, holder != null ? HeldBy : null, Reason, ends);
+            var damage = Dealing(runtime);
+            if (damage != null && e.Has<ActiveEffectsComponent>())
+            {
+                var held = e.Get<ActiveEffectsComponent>().Effects;
+                var same = held.Find(x => string.Equals(x.EffectId, EffectId, StringComparison.OrdinalIgnoreCase) && x.Damage != null && x.Damage.Type == damage.Type);
+                if (same != null && EffectDamage.AverageOf(same.Damage!.Dice) >= EffectDamage.AverageOf(damage.Dice))
+                {
+                    _kept = same.Damage;
+                    return;
+                }
+
+                if (same != null) held.Remove(same);
+            }
+
+            runtime.World.AddStatus(e, EffectId, SourceId, rounds, expiry, AnchorActorId, holder != null ? HeldBy : null, Reason, ends, damage);
             if (holder is { } concentrating && !TableRules.IsConcentrating(runtime, concentrating))
             {
                 runtime.World.AddStatus(concentrating, concentration!, "concentrating", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, HeldBy!);
@@ -434,20 +455,34 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
     {
         var name = runtime.ActorTerm(ActorId);
         var effect = EventTerm.Condition(EffectId);
+        if (_kept is { } kept)
+        {
+            return SessionEvent.From("StatusEffect", new[] { kept.Type is { } same ? EventMessage.Of("Status.HigherStaysTyped", name, effect, kept.Dice, EventTerm.DamageType(same)) : EventMessage.Of("Status.HigherStays", name, effect, kept.Dice) }, new[] { ActorId });
+        }
+
         var parts = new List<EventMessage>
         {
             LogTerms.Source(runtime, SourceId) is { } source ? EventMessage.Of("Status.GainedFrom", name, effect, source) : EventMessage.Of("Status.Gained", name, effect)
         };
         var (rounds, expiry, ends) = Ending(runtime);
         var start = expiry == EffectExpiry.StartOfTurn;
+        if (Dealing(runtime) is { } dealt)
+        {
+            parts.Add(dealt.Type is { } type ? EventMessage.Of("Status.DealsTyped", dealt.Dice, EventTerm.DamageType(type)) : EventMessage.Of("Status.Deals", dealt.Dice));
+        }
+
         // The turn is always named, even the creature's own: "their turn" has a gender in Hebrew. So is the creature a moment is counted for.
-        parts.Add(ends != null
-            ? ends.Times > 1
-                ? EventMessage.Of("Status.UntilMomentTimes", name, TableRules.MomentTerm(runtime, ends.Moment), ends.Times)
-                : EventMessage.Of("Status.UntilMoment", name, TableRules.MomentTerm(runtime, ends.Moment))
-            : rounds < 1
-                ? EventMessage.Of("Status.Indefinite")
-                : EventMessage.Of(start ? "Status.UntilStart" : "Status.UntilEnd", rounds, runtime.ActorTerm(AnchorActorId)));
+        // One that deals damage says how it goes on and ends by its check, so "until removed" would mislead.
+        if (ends != null || rounds >= 1 || Dealing(runtime) == null)
+        {
+            parts.Add(ends != null
+                ? ends.Times > 1
+                    ? EventMessage.Of("Status.UntilMomentTimes", name, TableRules.MomentTerm(runtime, ends.Moment), ends.Times)
+                    : EventMessage.Of("Status.UntilMoment", name, TableRules.MomentTerm(runtime, ends.Moment))
+                : rounds < 1
+                    ? EventMessage.Of("Status.Indefinite")
+                    : EventMessage.Of(start ? "Status.UntilStart" : "Status.UntilEnd", rounds, runtime.ActorTerm(AnchorActorId)));
+        }
         if (!string.IsNullOrEmpty(HeldBy) && TableRules.ConcentrationCondition(runtime) != null)
         {
             parts.Add(EventMessage.Of("Concentration.Holds", runtime.ActorTerm(HeldBy)));
@@ -484,8 +519,8 @@ public sealed record AdvanceTurnCommand(string ActorId) : IRuntimeCommand
 
 /// <summary>Removes every instance of a status effect from an actor (3.7 "remove conditions") -
 /// the counterpart <see cref="AddStatusEffectCommand"/> never got, since B6's fix only needed
-/// "add without clobbering."</summary>
-public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId) : IUndoableCommand
+/// "add without clobbering." With <paramref name="Damage"/> only the one that deals that damage goes: a creature may burn and bleed at once.</summary>
+public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId, EffectDamage? Damage = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -497,6 +532,17 @@ public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId) 
 
     public void Apply(CampaignRuntime runtime)
     {
+        if (Damage != null)
+        {
+            if (runtime.GetEntity(ActorId) is { } holding && holding.Has<ActiveEffectsComponent>()
+                && holding.Get<ActiveEffectsComponent>().Effects.Find(x => x.Damage == Damage && string.Equals(x.EffectId, EffectId, StringComparison.OrdinalIgnoreCase)) is { } one)
+            {
+                _stayed.AddRange(TableRules.RemoveEffectLeaving(runtime, holding, ActorId, one));
+            }
+
+            return;
+        }
+
         if (runtime.GetEntity(ActorId) is { } e)
         {
             _released = string.Equals(EffectId, TableRules.ConcentrationCondition(runtime), StringComparison.OrdinalIgnoreCase)
@@ -671,7 +717,7 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
 /// anchored to the participant whose turn just ended tick, then start-of-turn effects anchored
 /// to the one whose turn begins. Dead participants are skipped. Wraps to a new round (and resets
 /// who's acted) once every participant has gone.</summary>
-public sealed record NextTurnCommand : IRuntimeCommand
+public sealed record NextTurnCommand : IRuntimeCommand, IFollowedByEvents
 {
     /// <summary>Where a script handler's dice roll (null: at random); a test gives it a fixed sequence.</summary>
     public IDiceSource? Dice { get; init; }
@@ -696,7 +742,7 @@ public sealed record NextTurnCommand : IRuntimeCommand
         // When the turn comes round to the same creature (it is alone in the order), its start belongs in the same undo point, so one Undo takes back all of it.
         runtime.ApplyUndoably(current.ActorId, "TurnAdvance", () =>
         {
-            _raised.AddRange(runtime.TurnEndEvents(current, encounter, Dice));
+            _raised.AddRange(runtime.TurnEndEvents(current, encounter, Dice, _dealt));
 
             current.HasActed = true;
             runtime.MoveTurnOn(encounter, fromPointer: false);
@@ -713,6 +759,11 @@ public sealed record NextTurnCommand : IRuntimeCommand
     }
 
     private readonly List<EventMessage> _raised = new();
+
+    // The damage a condition dealt as the turn ended is a line of its own, so a player reads a creature's as they read any damage: without the numbers.
+    private readonly List<SessionEvent> _dealt = new();
+
+    IReadOnlyList<SessionEvent> IFollowedByEvents.EventsAfter(CampaignRuntime runtime) => _dealt;
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {

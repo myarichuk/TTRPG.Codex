@@ -137,12 +137,17 @@
                 <li class="cond-chip" data-testid="condition-badge" data-effect-id="@effectId" title="@tip">
                     <DomainIcon Domain="condition" Key="@effectId" Size="DomainIconSize.Small" />
                     @ConditionLabel(effectId, effect.IsIndefinite ? ConditionName(effectId) : $"{ConditionName(effectId)} ({effect.RoundsRemaining})")
+                    @if (ConditionWords.DamageOf(L, Definition, effect.Damage) is { } deals)
+                    {
+                        <span data-testid="condition-damage">@deals</span>
+                    }
                     @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effectId" Live="LiveEnding.From(effect)" Creature="@Name" Reason="@effect.Reason" />
                     @if (IsDm)
                     {
-                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", effectId, Name])" OnClick="() => OnRemoveCondition.InvokeAsync(effectId)" />
+                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", $"{ConditionName(effectId)} {ConditionWords.DamageOf(L, Definition, effect.Damage)}".Trim(), Name])"
+                                     OnClick="() => OnRemoveCondition.InvokeAsync((effectId, effect.Damage))" />
                     }
                 </li>
             }
@@ -157,7 +162,7 @@
                     <ConditionCard Definition="Definition" Condition="@sheetCondition" Creature="@Name" OnSheetList="true" Reason="@sheetReason" />
                     @if (IsDm)
                     {
-                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", ConditionName(sheetCondition), Name])" OnClick="() => OnRemoveCondition.InvokeAsync(sheetCondition)" />
+                        <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", ConditionName(sheetCondition), Name])" OnClick="() => OnRemoveCondition.InvokeAsync((sheetCondition, null))" />
                     }
                 </li>
             }
@@ -206,7 +211,8 @@
     [Parameter] public bool CanRollDeathSave { get; set; }
     [Parameter] public EventCallback OnToggleSelected { get; set; }
     [Parameter] public EventCallback OnRollDeathSave { get; set; }
-    [Parameter] public EventCallback<string> OnRemoveCondition { get; set; }
+    /// <summary>The × of a condition: its name, and the damage it deals when it deals some, since a creature may hold several.</summary>
+    [Parameter] public EventCallback<(string Condition, EffectDamage? Damage)> OnRemoveCondition { get; set; }
     /// <summary>The GM waived a derived condition on this creature: the condition as the system names it, and the reason typed (null for none).</summary>
     [Parameter] public EventCallback<(string Condition, string? Reason)> OnWaiveCondition { get; set; }
     /// <summary>The GM lifted the waive of a derived condition on this creature.</summary>

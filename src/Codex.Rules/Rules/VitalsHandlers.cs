@@ -154,6 +154,7 @@ public static class VitalsHandlers
     private static (int Dealt, string? Modifier) Modify(Scratch s, int amount, string? damageType)
     {
         if (string.IsNullOrWhiteSpace(damageType) || s.Sheet == null || s.Vitals?.Damage is not { } rules) return (amount, null);
+        if (rules.Flat) return ModifyFlat(s.Sheet, rules, amount, damageType.Trim());
         if (Lists(s.Sheet, rules.ImmunitiesField, damageType)) return (0, "immune");
 
         var resisted = Lists(s.Sheet, rules.ResistancesField, damageType);
@@ -163,6 +164,25 @@ public static class VitalsHandlers
         if (vulnerable) dealt *= 2;
         var modifier = resisted && vulnerable ? "resisted and vulnerable" : resisted ? "resisted" : vulnerable ? "vulnerable" : null;
         return (dealt, modifier);
+    }
+
+    /// <summary>The damage where the lists are rows with a number (<see cref="DamageTypeRules.Flat"/>): immunity first, then the highest vulnerability added, then the highest
+    /// resistance taken off.</summary>
+    private static (int Dealt, string? Modifier) ModifyFlat(IReadOnlyDictionary<string, object> sheet, DamageTypeRules rules, int amount, string damageType)
+    {
+        // A row with an exception ("except silver") is the GM's: the table does not know what dealt the damage.
+        List<int> Values(string field) => sheet.GetValueOrDefault(field) is System.Collections.IEnumerable rows and not string
+            ? rows.Cast<object?>().Select(YamlValues.Normalize).OfType<IDictionary<string, object>>()
+                .Where(r => string.Equals(r.TryGetValue("type", out var type) ? type?.ToString()?.Trim() : null, damageType, StringComparison.OrdinalIgnoreCase)
+                    && !(r.TryGetValue("exception", out var except) && !string.IsNullOrWhiteSpace(except?.ToString())))
+                .Select(r => (int)(YamlValues.ToNumber(r.TryGetValue("value", out var value) ? value : null) ?? 0)).ToList()
+            : new List<int>();
+
+        if (Values(rules.ImmunitiesField).Count > 0) return (0, "immune");
+        var more = Values(rules.VulnerabilitiesField).DefaultIfEmpty(0).Max();
+        var less = Values(rules.ResistancesField).DefaultIfEmpty(0).Max();
+        var modifier = more > 0 && less > 0 ? "resisted and vulnerable" : less > 0 ? "resisted" : more > 0 ? "vulnerable" : null;
+        return (Math.Max(0, amount + more - less), modifier);
     }
 
     /// <summary>True when the sheet's tag list names the damage type outright ("fire", "cold, lightning"). Whole words only,

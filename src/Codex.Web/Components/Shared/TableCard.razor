@@ -82,6 +82,10 @@
                 <li class="cond-chip" data-testid="table-card-condition" title="@EffectTitle(effect)">
                     <DomainIcon Domain="condition" Key="@effect.EffectId" Size="DomainIconSize.Small" />
                     @(effect.IsIndefinite ? ConditionName(effect.EffectId) : $"{ConditionName(effect.EffectId)} ({effect.RoundsRemaining})")
+                    @if (ConditionWords.DamageOf(L, Definition, effect.Damage) is { } deals)
+                    {
+                        <span data-testid="condition-damage">@deals</span>
+                    }
                     @EndingText(effect)
                     @ReasonText(effect.Reason)
                     <ConditionCard Definition="Definition" Condition="@effect.EffectId" Live="LiveEnding.From(effect)" Creature="@Actor.Name" Reason="@effect.Reason" />

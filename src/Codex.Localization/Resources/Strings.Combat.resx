@@ -440,4 +440,8 @@
   <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>No encounter is running. Start one to keep track of who acts in it; the cards below work either way.</value></data>
   <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>Start {0}? {1, plural, one{One creature joins.} other{# creatures join.}}</value></data>
   <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>Add {0}? {1, plural, one{One creature joins.} other{# creatures join.}} The encounter keeps its place.</value></data>
+  <data name="Combat.Ongoing.Dice" xml:space="preserve"><value>Damage each turn</value></data>
+  <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Damage type</value></data>
+  <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Dice or a number.</value></data>
+  <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Type dice such as 1d6 or 2d4+1, or a number above 0.</value></data>
 </root>

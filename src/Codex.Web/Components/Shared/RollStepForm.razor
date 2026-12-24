@@ -152,7 +152,8 @@
     private bool Weapons => Sources.Any(s => s.Inventory != null);
     private bool Spends => Sources.Any(s => s.Spends.Count > 0 && s.LevelProperty != null);
     private bool AsksAbilities => Kind is Melee or Ranged && Sources.Any(s => new[] { s.AttackBonus, s.DamageBonus }.Any(f => f?.Contains("abilityMod", StringComparison.Ordinal) == true));
-    private IReadOnlyList<string> DamageTypes => System.Vitals?.Damage?.Types is { Count: > 0 } types ? types : Type.Fields.FirstOrDefault(f => f.Key == EntryRolls.DamageType)?.Options ?? new List<string>();
+    // The entry type's own list first: a weapon may allow fewer types than the table knows.
+    private IReadOnlyList<string> DamageTypes => Type.Fields.FirstOrDefault(f => f.Key == EntryRolls.DamageType)?.Options is { Count: > 0 } own ? own : System.Vitals?.Damage?.Types ?? new List<string>();
     private List<AttributeDefinition> Saves => System.Attributes.Any(a => a.Save != null) ? System.Attributes.Where(a => a.Save != null).ToList() : System.Attributes.ToList();
 
     private IEnumerable<string> Kinds

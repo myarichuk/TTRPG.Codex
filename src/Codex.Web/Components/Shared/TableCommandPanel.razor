@@ -166,8 +166,36 @@
                 }
             </div>
         </div>
+        @* A condition that deals damage at the end of each turn asks how much and of what type, and lasts until its flat check ends it. *@
+        @if (DamagingChosen)
+        {
+            <div>
+                <label for="cond-dice-@ActorId" class="field-label">@L["Combat.Ongoing.Dice"]</label>
+                <input id="cond-dice-@ActorId" class="field-input field-sm" dir="ltr" autocomplete="off" maxlength="20" placeholder="1d6" data-testid="condition-dice-input" value="@ongoingDice"
+                       aria-describedby="@(ongoingInvalid ? $"cond-dice-hint-{ActorId} cond-dice-error-{ActorId}" : $"cond-dice-hint-{ActorId}")" aria-invalid="@(ongoingInvalid ? "true" : null)"
+                       @oninput="e => { ongoingInvalid = false; ongoingDice = e.Value?.ToString() ?? string.Empty; }" />
+                <div id="cond-dice-hint-@ActorId" class="field-hint">@L["Combat.Ongoing.Hint"]</div>
+                @if (ongoingInvalid)
+                {
+                    <div id="cond-dice-error-@ActorId" class="field-error" role="alert" data-testid="condition-dice-error">@L["Combat.Ongoing.DiceError"]</div>
+                }
+            </div>
+            @if (DamageTypes.Count > 0)
+            {
+                <div>
+                    <label for="cond-dice-type-@ActorId" class="field-label">@L["Combat.Ongoing.Type"]</label>
+                    <select id="cond-dice-type-@ActorId" class="field-select field-sm" data-testid="condition-dice-type-select" value="@ongoingType" @onchange="e => ongoingType = e.Value?.ToString() ?? string.Empty">
+                        <option value="">@L["Combat.Untyped"]</option>
+                        @foreach (var type in DamageTypes)
+                        {
+                            <option value="@type">@Capitalize(Definition?.DisplayValue(type) ?? type)</option>
+                        }
+                    </select>
+                </div>
+            }
+        }
         @* How long it lasts, in one control: for rounds, until a rest or moment of this creature's, or until removed. A valued condition lasts as long as its value, so it has none. *@
-        @if (!ValuedChosen)
+        else if (!ValuedChosen)
         {
             <div>
                 <label for="lasts-@ActorId" class="field-label">@L["Combat.Lasts.Label"]</label>
@@ -365,6 +393,10 @@
         set => timesText = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
     private bool lastsTouched;
+    // The damage at the end of each turn, for a condition that deals it.
+    private string ongoingDice = string.Empty;
+    private string ongoingType = string.Empty;
+    private bool ongoingInvalid;
     private string heldBy = string.Empty;
     private string conditionReason = string.Empty;
     private int diceToSpend = 1;
@@ -395,6 +427,11 @@
 
     /// <summary>The chosen condition is a valued one: its value is its ending, so it has no "Lasts".</summary>
     private bool ValuedChosen => !string.IsNullOrWhiteSpace(condition) && ConditionLines.ValuedNamed(Definition, LiveSheet, ConditionLines.Canonical(Definition, condition)) != null;
+
+    /// <summary>The chosen condition deals damage at the end of each turn (<c>conditionEffects.&lt;name&gt;.damage</c>).</summary>
+    private bool DamagingChosen => !string.IsNullOrWhiteSpace(condition) && Damaging(ConditionLines.Canonical(Definition, condition));
+
+    private bool Damaging(string effectId) => Definition != null && SheetConditions.EffectOf(Definition, effectId) is { Effect.Damage: not null };
 
     /// <summary>The moments a status may last until, for the control's options.</summary>
     private IReadOnlyList<GrantName> EndMoments => Definition == null ? Array.Empty<GrantName>() : ConditionWords.EndMoments(Definition);
@@ -449,6 +486,8 @@
     /// boundary, or until removed when it has none). Always sent as what it is: the table is never asked to look the entry up.</summary>
     private (int Rounds, EffectExpiry Expiry, EffectEnd? EndsAt) DefaultLasts(string effectId)
     {
+        // One that deals damage at the end of each turn stays until its flat check ends it.
+        if (Damaging(effectId)) return (0, EffectExpiry.EndOfTurn, null);
         if (ConditionWords.CampaignNamed(Definition, effectId) is not { } campaign) return (1, EffectExpiry.EndOfTurn, null);
         if (campaign.Ends is { Moment: { Length: > 0 } moment } ends) return (0, EffectExpiry.EndOfTurn, new EffectEnd(SystemMoments.Find(Definition, moment)?.Key ?? moment, ends.Times ?? 1));
         if (campaign.Ends is { Rounds: > 0 } byRounds) return (byRounds.Rounds!.Value, ExpiryOf(byRounds), null);
@@ -612,7 +651,7 @@
         }
 
         // A valued condition has no "Lasts", so the count only matters for a status.
-        if (lasting == Lasting.Moment && !ValuedChosen && (lastsTimes < 1 || lastsTimes > CampaignConditions.MaxTimes))
+        if (lasting == Lasting.Moment && !ValuedChosen && !DamagingChosen && (lastsTimes < 1 || lastsTimes > CampaignConditions.MaxTimes))
         {
             timesInvalid = true;
             return;
@@ -620,11 +659,22 @@
 
         // What is typed may be the name in the reader's language (the picker offers those): the rules know it by its own.
         var effectId = ConditionLines.Canonical(Definition, condition);
+        // With no amount it is still put on: the table then rolls only its check, and the damage is the GM's.
+        var damaging = Damaging(effectId);
+        var ongoing = damaging ? EffectDamage.Clean(new EffectDamage(ongoingDice, ongoingType)) : null;
+        if (damaging && ongoing == null && !string.IsNullOrWhiteSpace(ongoingDice))
+        {
+            ongoingInvalid = true;
+            return;
+        }
+
         var holder = heldBy;
         // Why it was set ("Fairy curse"): optional, one short line; the command cleans it again.
         var reason = SheetConditions.CleanReason(conditionReason);
-        var (sendRounds, sendExpiry, endsAt) = LastsToSend();
+        var (sendRounds, sendExpiry, endsAt) = damaging ? DefaultLasts(effectId) : LastsToSend();
         condition = string.Empty;
+        ongoingDice = string.Empty;
+        ongoingType = string.Empty;
         heldBy = string.Empty;
         conditionReason = string.Empty;
         // The next one starts at today's default again, until the GM touches "Lasts".
@@ -648,6 +698,6 @@
         }
 
         // Exactly what "Lasts" shows: the rounds and turn boundary, or the moment as EndsAt. The table takes nothing from its own copy of the entry.
-        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, sendRounds, sendExpiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason, endsAt));
+        await Send(new AddStatusEffectCommand(ActorId, effectId, NoSource, sendRounds, sendExpiry, ActorId, string.IsNullOrEmpty(holder) ? null : holder, reason, endsAt, ongoing));
     }
 }
