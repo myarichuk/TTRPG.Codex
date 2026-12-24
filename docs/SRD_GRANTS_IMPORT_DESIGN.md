@@ -253,7 +253,7 @@ another row), **already** (structured by an existing field or list), **text**.
 
 | Lvl | Row | Status | Grant |
 |---|---|---|---|
-| 1 | Divine Order | text | `training` / `skill-bonus` in both options; no option carries a grant |
+| 1 | Divine Order | grant | Row choice `divine-order`. Protector: `adds` to `training`. Thaumaturge: one more cantrip, and the Wisdom modifier (at least 1) on Arcana and Religion |
 | 2 | Channel Divinity | grant | pool `cleric-channel-divinity` |
 | 5 | Sear Undead | text | `rider` |
 | 7, 14 | Blessed Strikes, Improved Blessed Strikes | text | `rider`; no option carries a grant |
@@ -265,7 +265,7 @@ another row), **already** (structured by an existing field or list), **text**.
 | Lvl | Row | Status | Grant |
 |---|---|---|---|
 | 1 | Druidic | grant | `spells: [speak-with-animals]`. Language `training` |
-| 1 | Primal Order | text | `training` / `skill-bonus`; no option carries a grant |
+| 1 | Primal Order | grant | Row choice `primal-order`. Magician: one more cantrip, and the Wisdom modifier (at least 1) on Arcana and Nature. Warden: `adds` to `training` |
 | 2 | Wild Shape | grant | pool `wild-shape` |
 | 2 | Wild Companion | grant | `spends: { key: wild-shape, amount: 1 }` |
 | 5 | Wild Resurgence | grant | pool `wild-resurgence` (the slot exchange is text) |
@@ -658,7 +658,7 @@ Steps 2 to 10 suit Sonnet. Step 11 needs Opus or a person. Step 12's E2 wants an
    then map them, so existing sheets show Confirm. Otherwise they stay text for now.
 2. **Q2. New row choices** (Elemental Affinity, Fiendish Resilience). They grant a resistance, but row choices have no
    adoption, so existing Draconic 6+ and Fiend 10+ characters see a pending pick. Recommended: map them; the notice never
-   blocks a save and the pick is new information. Other build-time menus (Divine Order, Primal Order, Blessed Strikes, Elemental
+   blocks a save and the pick is new information. Other build-time menus (Blessed Strikes, Elemental
    Fury, Hunter's Prey, Defensive Tactics) stay text, since no option carries a grant.
 3. **Q3. Skilled.** Leave it text (skills or tools), or map it as three skills and accept that a tool pick leaves it pending?
    Recommended: text until tools are a list.

@@ -55,6 +55,32 @@ properties:
       Magician. You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1).
 
       Warden. Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.
+    choose:
+      id: primal-order
+    options:
+    - name: Magician
+      modifiers:
+      - target: check.skill.arcana
+        amount: max(1, mod(wis))
+      - target: check.skill.nature
+        amount: max(1, mod(wis))
+      adds:
+      - to: grantedSpells
+        choice: extra-cantrip
+        choose: 1
+        where:
+        - property: classes
+          contains: Druid
+        - property: level
+          equals: 0
+      description: You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1).
+    - name: Warden
+      adds:
+      - to: training
+        entries:
+        - Martial Weapons
+        - Medium Armor
+      description: Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.
   - name: Spellcasting
     level: 1
     description: >-

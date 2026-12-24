@@ -1127,6 +1127,7 @@ Warnings (never violations: a feat or feature may grant what the class lacks) fo
 | `armorProperty` | text (a number is text too) | The class entry property listing its armor training. Default `armorProficiencies`. |
 | `weaponProperty` | text (a number is text too) | The class entry property listing its weapon training, by weapon tag or name. Default `weaponProficiencies`. |
 | `classField` | text (a number is text too) | The sheet field naming the first class, whose training counts. Default `class`. |
+| `extraField` | text (a number is text too) | Optional: an actor field (a TagList) with armor and weapon training beyond the class's, by the same names. The player writes in it, and a feature adds to it (`adds: [{ to: <field>, entries: [Martial Weapons] }]`). |
 | `armorTraining` | map of text (a number is text too) | Equipment property → the training name that covers it: "light" → "Light Armor". |
 | `strengthProperty` | text (a number is text too) | Item property holding the Strength an armor needs, and the one flagging Stealth disadvantage. |
 | `strengthAttribute` | text (a number is text too) | The attribute an armor's Strength minimum is checked against (5e: "str"). No default: a system without strength minimums leaves it out and none is checked. |

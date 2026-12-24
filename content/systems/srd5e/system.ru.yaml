@@ -65,6 +65,10 @@ actorFields:
       Large: Большой
       Huge: Огромный
       Gargantuan: Гигантский
+  training:
+    label: Дополнительные владения
+    category: Бой
+    description: Доспехи и оружие, которыми вы владеете помимо владений вашего класса.
   darkvision:
     label: Тёмное зрение (футы)
     category: Бой

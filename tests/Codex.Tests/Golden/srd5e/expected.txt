@@ -876,6 +876,7 @@ violation cantrips Actor.Rule.Limit: Cantrips: 7 picked, but only 3 allowed at t
 violation spells Actor.Rule.Pick: Prepared spells: Fireball - not on your class's spell list.
 violation spells Actor.Rule.Pick: Prepared spells: Fireball - above the highest spell level you can cast.
 violation inventory Actor.Rule.OneShield: Equipment: only one shield can be carried in hand.
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning choice__cleric__class-skills Actor.Rule.ChoicePending: Skill Proficiencies (Cleric): choose 1 more skills.
@@ -1005,6 +1006,7 @@ passive passivePerception 13
 passive passiveInsight 15
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=13 attack=+5
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
@@ -1116,6 +1118,7 @@ passive passivePerception 15
 passive passiveInsight 19
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=17 attack=+9
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
@@ -1248,6 +1251,7 @@ passive passivePerception 15
 passive passiveInsight 21
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=19 attack=+11
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
@@ -1345,6 +1349,7 @@ passive passivePerception 14
 passive passiveInsight 17
 passive passiveInvestigation 9
 spellcasting Cleric wis dc=15 attack=+7
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__elf__lineage Actor.Rule.ChoiceRowPending: Lineage (Elf): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
@@ -1936,6 +1941,7 @@ passive passivePerception 12
 passive passiveInsight 12
 passive passiveInvestigation 9
 spellcasting Druid wis dc=12 attack=+4
+warning choice__druid__primal-order Actor.Rule.ChoiceRowPending: Primal Order (Druid): choose 1 more.
 warning choice__gnome__lineage Actor.Rule.ChoiceRowPending: Lineage (Gnome): choose 1 more.
 warning choice__druid__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Druid): your 2 skills already match this choice. Confirm them.
 
@@ -2049,6 +2055,7 @@ passive passivePerception 14
 passive passiveInsight 14
 passive passiveInvestigation 9
 spellcasting Druid wis dc=16 attack=+8
+warning choice__druid__primal-order Actor.Rule.ChoiceRowPending: Primal Order (Druid): choose 1 more.
 warning choice__circle-of-the-land__land Actor.Rule.ChoiceRowPending: Circle of the Land Spells (Circle of the Land): choose 1 more.
 warning choice__gnome__lineage Actor.Rule.ChoiceRowPending: Lineage (Gnome): choose 1 more.
 warning choice__druid__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Druid): your 2 skills already match this choice. Confirm them.
@@ -2181,6 +2188,7 @@ passive passivePerception 15
 passive passiveInsight 15
 passive passiveInvestigation 9
 spellcasting Druid wis dc=19 attack=+11
+warning choice__druid__primal-order Actor.Rule.ChoiceRowPending: Primal Order (Druid): choose 1 more.
 warning choice__circle-of-the-land__land Actor.Rule.ChoiceRowPending: Circle of the Land Spells (Circle of the Land): choose 1 more.
 warning choice__gnome__lineage Actor.Rule.ChoiceRowPending: Lineage (Gnome): choose 1 more.
 warning choice__druid__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Druid): your 2 skills already match this choice. Confirm them.
@@ -2278,6 +2286,7 @@ passive passivePerception 13
 passive passiveInsight 13
 passive passiveInvestigation 9
 spellcasting Druid wis dc=14 attack=+6
+warning choice__druid__primal-order Actor.Rule.ChoiceRowPending: Primal Order (Druid): choose 1 more.
 warning choice__circle-of-the-land__land Actor.Rule.ChoiceRowPending: Circle of the Land Spells (Circle of the Land): choose 1 more.
 warning choice__gnome__lineage Actor.Rule.ChoiceRowPending: Lineage (Gnome): choose 1 more.
 warning choice__druid__class-skills Actor.Rule.ChoiceConfirm: Skill Proficiencies (Druid): your 2 skills already match this choice. Confirm them.
@@ -3338,6 +3347,7 @@ passive passiveInvestigation 11
 spellcasting Cleric wis dc=14 attack=+6
 spellcasting Wizard int dc=12 attack=+4
 violation cantrips Actor.Rule.LimitForClass: Cantrips: 5 for Wizard, but Wizard allows only 3 at this level.
+warning choice__cleric__divine-order Actor.Rule.ChoiceRowPending: Divine Order (Cleric): choose 1 more.
 warning choice__magic-initiate__cantrips Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 2 more granted spells.
 warning choice__magic-initiate__spell Actor.Rule.ChoicePending: Magic Initiate (Magic Initiate): choose 1 more granted spells.
 warning spells Actor.Rule.PickTwice: Aid: it is in both Prepared spells and Granted spells. The second one adds nothing, so you can pick something else.

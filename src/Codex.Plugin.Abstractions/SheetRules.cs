@@ -1401,6 +1401,9 @@ public class ProficiencyRules
     public string WeaponProperty { get; set; } = "weaponProficiencies";
     /// <summary>The sheet field naming the first class, whose training counts. Default <c>class</c>.</summary>
     public string ClassField { get; set; } = "class";
+    /// <summary>Optional: an actor field (a TagList) with armor and weapon training beyond the class's, by the same names. The player writes in it, and a feature
+    /// adds to it (<c>adds: [{ to: &lt;field&gt;, entries: [Martial Weapons] }]</c>).</summary>
+    public string? ExtraField { get; set; }
 
     /// <summary>Equipment property → the training name that covers it: "light" → "Light Armor".</summary>
     public Dictionary<string, string> ArmorTraining { get; set; } = new();

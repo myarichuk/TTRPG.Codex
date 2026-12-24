@@ -44,6 +44,17 @@ public class RollBonusNamesTests : IAsyncLifetime
         Assert.Equal(name, names.Label("Sacred Weapon", "Sacred Weapon"));
     }
 
+    /// <summary>A picked option is named with its row, and both parts are translated.</summary>
+    [Theory]
+    [InlineData("ru", "Первобытный орден: Страж", "Божественный орден: Чудотворец")]
+    [InlineData("he", "סדר קדמוני: שומר", "סדר אלוהי: מופתן")]
+    public void APickedOption_TakesTheTranslationOfItsRowAndItsOwn(string culture, string warden, string thaumaturge)
+    {
+        var names = Names("srd5e", culture);
+        Assert.Equal(warden, names.Source("Primal Order: Warden"));
+        Assert.Equal(thaumaturge, names.Source("Divine Order: Thaumaturge"));
+    }
+
     [Fact]
     public void English_AndWhatHasNoTranslation_StayAsWritten()
     {

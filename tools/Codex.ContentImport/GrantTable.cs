@@ -284,6 +284,22 @@ public sealed class GrantTable
             if (row.TryGetValue("options", out var options)) written["options"] = options;
             Expand(entry, spec.Data, written, where, scope);
             foreach (var (key, value) in written) row[key] = value;
+            DescribeOptions(row);
+        }
+
+        /// <summary>An option with no text of its own takes the paragraph of its row that starts with its name ("Protector. Trained for battle, ..."), so
+        /// whoever picks can read what each one does.</summary>
+        private static void DescribeOptions(IDictionary<string, object> row)
+        {
+            if (row.TryGetValue("options", out var value) && value is List<object> options && row.TryGetValue("description", out var text) && text is string description)
+            {
+                var paragraphs = description.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                foreach (var option in options.OfType<Dictionary<string, object>>().Where(o => !o.ContainsKey("description")))
+                {
+                    var lead = NameOf(option) + ". ";
+                    if (paragraphs.FirstOrDefault(p => p.StartsWith(lead, StringComparison.OrdinalIgnoreCase)) is { } own) option["description"] = own[lead.Length..];
+                }
+            }
         }
 
         /// <summary>The class a subclass belongs to or the entry itself: the group of entries that may spend each other's pools.</summary>

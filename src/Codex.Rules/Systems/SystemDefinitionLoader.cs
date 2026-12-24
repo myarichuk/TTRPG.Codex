@@ -768,6 +768,11 @@ public static class SystemDefinitionLoader
             yield return strengthError;
         }
 
+        if (rules.Proficiencies?.ExtraField is { } extraTraining && definition.ActorFields.All(f => f.Key != extraTraining || f.Type != FieldType.TagList))
+        {
+            yield return $"sheetRules.proficiencies.extraField '{extraTraining}' is not a TagList actor field.";
+        }
+
         if (rules.HitPoints?.PerLevelBonus is { } perLevel && !referenceFields.Contains(perLevel.Field))
         {
             yield return $"sheetRules.hitPoints.perLevelBonus field '{perLevel.Field}' is not an EntityReference actor field.";

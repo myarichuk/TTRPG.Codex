@@ -207,7 +207,7 @@ public sealed partial class SheetRuleEngine
         values["castSave"] = caster?.SaveDc ?? 0;
         values["castMod"] = caster == null ? 0 : ModifierOf(sheet, result, caster.Attribute);
 
-        var trainedClass = Rules?.Proficiencies is { } training ? FirstClass(sheet, result, training.ClassField) : null;
+        var weaponTraining = Rules?.Proficiencies is { } training ? TrainingOf(sheet, FirstClass(sheet, result, training.ClassField), training.WeaponProperty, training) : null;
         // The group picks of the features the sheet has (asked for by an action's rank.byGroup): a pending choice each until the player picks.
         var groupPicks = sources.Any(a => a.Rank?.ByGroup != null) ? EvaluateGroupPicks(sheet, result) : new List<GroupPick>();
 
@@ -236,7 +236,7 @@ public sealed partial class SheetRuleEngine
                 RankOrigin? rankFrom = null;
                 var abilities = AttributesNamedIn(use.GetValueOrDefault("abilities"));
                 names["abilityMod"] = abilities.Count == 0 ? 0 : abilities.Max(a => ModifierOf(sheet, result, a));
-                names["trained"] = Rules?.Proficiencies is not { } proficiencies || (trainedClass != null && WeaponTrained(entry, trainedClass, proficiencies)) ? 1 : 0;
+                names["trained"] = Rules?.Proficiencies is not { } proficiencies || (weaponTraining != null && WeaponTrained(entry, weaponTraining, proficiencies)) ? 1 : 0;
                 // Bound for every action once any has a rank, so a formula naming it never fails on an action without one (it is 0 there).
                 if (sources.Any(a => a.Rank != null))
                 {
@@ -581,9 +581,8 @@ public sealed partial class SheetRuleEngine
     }
 
     /// <summary>Whether a class's weapon training covers an item, by one of its tags or by its name.</summary>
-    private static bool WeaponTrained(ContentEntry entry, ContentEntry cls, ProficiencyRules rules)
+    private static bool WeaponTrained(ContentEntry entry, HashSet<string> training, ProficiencyRules rules)
     {
-        var training = Names(cls.Properties.GetValueOrDefault(rules.WeaponProperty));
         var name = StemWords(entry.Name, rules.PluralSuffix);
         return entry.Tags.Any(training.Contains) || training.Any(t => StemWords(t, rules.PluralSuffix) == name);
     }

@@ -112,7 +112,16 @@ public sealed class RollBonusNames
                 if (ReferenceEquals(shown, entry)) continue; // not translated
                 Add(names, entry.Name, shown.Name);
                 if (Rows(entry) is not { } original || Rows(shown) is not { } translated || original.Count != translated.Count) continue;
-                for (var i = 0; i < original.Count; i++) Add(names, original[i], translated[i]);
+                for (var i = 0; i < original.Count; i++)
+                {
+                    Add(names, original[i].Name, translated[i].Name);
+                    if (original[i].Options.Count != translated[i].Options.Count) continue;
+                    // An option is named with its row ("Primal Order: Warden"): the same word can be something else elsewhere.
+                    for (var o = 0; o < original[i].Options.Count; o++)
+                    {
+                        Add(names, $"{original[i].Name}: {original[i].Options[o]}", $"{translated[i].Name}: {translated[i].Options[o]}");
+                    }
+                }
             }
         }
 
@@ -125,15 +134,18 @@ public sealed class RollBonusNames
         names.TryAdd(english, translated);
     }
 
-    /// <summary>The names of an entry's <c>features</c> rows, in order; null when it has none or they are not rows with names.</summary>
-    private static List<string?>? Rows(ContentEntry entry)
+    /// <summary>The names of an entry's <c>features</c> rows, in order, each with the names of its <c>options</c>; null when it has none or they are not rows with names.</summary>
+    private static List<(string? Name, List<string?> Options)>? Rows(ContentEntry entry) => NamesIn(entry.Properties.GetValueOrDefault("features"));
+
+    private static List<(string? Name, List<string?> Options)>? NamesIn(object? value)
     {
-        if (!entry.Properties.TryGetValue("features", out var value) || value is string || value is not IEnumerable<object> rows) return null;
-        var names = new List<string?>();
+        if (value is string || value is not IEnumerable<object> rows) return null;
+        var names = new List<(string? Name, List<string?> Options)>();
         foreach (var row in rows)
         {
             if (row is not IDictionary<string, object> map) return null;
-            names.Add(map.TryGetValue("name", out var name) ? name as string : null);
+            var options = map.TryGetValue("options", out var nested) ? NamesIn(nested) : null;
+            names.Add((map.TryGetValue("name", out var name) ? name as string : null, options?.Select(o => o.Name).ToList() ?? new List<string?>()));
         }
 
         return names;

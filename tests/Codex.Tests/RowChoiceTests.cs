@@ -165,7 +165,7 @@ public class RowChoiceTests : IAsyncLifetime
 
         var evaluation = engine.Recompute(sheet);
 
-        var pending = Assert.Single(evaluation.PendingChoices);
+        var pending = Assert.Single(evaluation.PendingChoices, c => c.Source != "Druid");
         Assert.Equal("choice__circle-of-the-land__land", pending.Key);
         Assert.Equal("Circle of the Land Spells", pending.Label);
         Assert.Equal(new[] { "Arid", "Polar", "Temperate", "Tropical" }, pending.Options.Select(o => o.Key));
@@ -186,7 +186,7 @@ public class RowChoiceTests : IAsyncLifetime
         var (engine, sheet) = Character("druid", 2, "halfling");
         sheet["subclass"] = "circle-of-the-land";
 
-        Assert.Empty(engine.Recompute(sheet).PendingChoices);
+        Assert.DoesNotContain(engine.Recompute(sheet).PendingChoices, c => c.Key.Contains("land"));
     }
 
     [Fact]

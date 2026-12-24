@@ -107,13 +107,22 @@ public sealed partial class SheetRuleEngine
             .Select(w => !string.IsNullOrEmpty(pluralSuffix) && w.EndsWith(pluralSuffix, StringComparison.OrdinalIgnoreCase) ? w[..^pluralSuffix.Length] : w)
             .Order(StringComparer.Ordinal));
 
+    /// <summary>What the class trains (one of its two lists), and what the sheet adds to it (<see cref="ProficiencyRules.ExtraField"/>).</summary>
+    private static HashSet<string> TrainingOf(IReadOnlyDictionary<string, object> sheet, ContentEntry? cls, string property, ProficiencyRules rules)
+    {
+        var training = Names(cls?.Properties.GetValueOrDefault(property));
+        if (rules.ExtraField is { } field) training.UnionWith(Names(sheet.GetValueOrDefault(field)));
+        return training;
+    }
+
     private void EvaluateProficiencies(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
     {
         if (Rules?.Proficiencies is not { } rules || result.Inventory.Count == 0) return;
         var cls = FirstClass(sheet, result, rules.ClassField);
         if (cls == null) return;
 
-        var armorTraining = Names(cls.Properties.GetValueOrDefault(rules.ArmorProperty));
+        var armorTraining = TrainingOf(sheet, cls, rules.ArmorProperty, rules);
+        var weaponTraining = TrainingOf(sheet, cls, rules.WeaponProperty, rules);
         var allArmor = rules.AllArmor is { Length: > 0 } every && armorTraining.Any(t => t.StartsWith(every, StringComparison.OrdinalIgnoreCase));
         var typeProperty = Rules.ArmorClass?.TypeProperty ?? "armorType";
         var strength = rules.StrengthAttribute;
@@ -146,7 +155,7 @@ public sealed partial class SheetRuleEngine
             }
 
             if (!entry.Tags.Contains(rules.WeaponTag, StringComparer.OrdinalIgnoreCase)) continue;
-            if (!WeaponTrained(entry, cls, rules))
+            if (!WeaponTrained(entry, weaponTraining, rules))
             {
                 result.Warnings.Add(new RuleViolation(Rules.Inventory!.Key, $"{entry.Name}: {cls.Name} isn't trained with it, so you don't add your proficiency bonus to its attacks.", "Actor.Rule.WeaponUntrained", new object?[] { entry, cls }));
             }

@@ -65,6 +65,10 @@ actorFields:
       Large: גדול
       Huge: עצום
       Gargantuan: אדיר
+  training:
+    label: שליטות נוספות
+    category: קרב
+    description: שריון ונשק שאתה מאומן בהם מעבר למה שהמקצוע שלך מעניק.
   darkvision:
     label: ראיית חושך (רגל)
     category: קרב

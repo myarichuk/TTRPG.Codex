@@ -61,7 +61,11 @@ class:
     - { row: Epic Boon, already: feat slots }
     - { row: Words of Creation, spells: [power-word-heal, power-word-kill] }
   cleric:
-    - { row: Divine Order, text: training }
+    - row: Divine Order
+      choose: { id: divine-order }
+      options:
+        Protector: { adds: [{ to: training, entries: [Martial Weapons, Heavy Armor] }] }
+        Thaumaturge: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Cleric }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.religion, amount: "max(1, mod(wis))" }] }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Channel Divinity, uses: { key: cleric-channel-divinity, max: { column: channel_divinity_charges }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
     - { row: Cleric Subclass, already: the subclass field }
@@ -75,7 +79,11 @@ class:
     - { row: Greater Divine Intervention, text: other }
   druid:
     - { row: Druidic, spells: [speak-with-animals] }
-    - { row: Primal Order, text: training }
+    - row: Primal Order
+      choose: { id: primal-order }
+      options:
+        Magician: { adds: [{ to: grantedSpells, choice: extra-cantrip, choose: 1, where: [{ property: classes, contains: Druid }, { property: level, equals: 0 }] }], modifiers: [{ target: check.skill.arcana, amount: "max(1, mod(wis))" }, { target: check.skill.nature, amount: "max(1, mod(wis))" }] }
+        Warden: { adds: [{ to: training, entries: [Martial Weapons, Medium Armor] }] }
     - { row: Spellcasting, already: slot pools and lists }
     - { row: Wild Shape, uses: { key: wild-shape, max: { column: wild_shape_uses }, recovers: [{ on: Short Rest, amount: 1 }, { on: Long Rest }] } }
     - { row: Wild Companion, spends: { key: wild-shape, amount: 1 } }

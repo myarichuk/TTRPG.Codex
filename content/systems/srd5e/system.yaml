@@ -54,6 +54,7 @@ actorFields:
   - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your species when you choose it; change it here for features that alter it." }
   - { key: size,             label: Size,               type: Dropdown, category: Combat, options: [Tiny, Small, Medium, Large, Huge, Gargantuan] }
   - { key: darkvision,       label: Darkvision (feet),  type: Number,  defaultValue: 0, category: Combat, description: "Copied from your species when you choose it." }
+  - { key: training,         label: Other Training,     type: TagList, category: Combat, description: "Armor and weapon training beyond your class's, such as Martial Weapons or Heavy Armor. Features that give training fill it in; add what a feat gives you." }
   - { key: notes,            label: Notes,              type: LongText, category: Notes }
 
 # What AI prompts call this system's things. Prompts carry no game's words of their own; they take them from here.
@@ -371,6 +372,7 @@ sheetRules:
 
   # Warnings, not rules: a feat or feature may grant training the class lacks.
   proficiencies:
+    extraField: training            # what a feature or a feat trains besides (Divine Order, Primal Order)
     strengthAttribute: str          # an armor's Strength minimum is checked against this
     armorTraining: { light: Light Armor, medium: Medium Armor, heavy: Heavy Armor, shield: Shields }
     allArmor: All armor             # a Fighter's "All armor" covers every armor but shields
