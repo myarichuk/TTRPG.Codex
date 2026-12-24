@@ -32,8 +32,8 @@ median of three or more. A page not listed took under 0.8 s before and after.
 | Page | Before | After |
 |---|---|---|
 | Lore, GM | 8,239 | 933 |
-| Places, GM | 5,299 | 2,231 |
-| Places, player | 2,487 | 888 |
+| Places, GM | 5,299 | 577 |
+| Places, player | 2,487 | 591 |
 | Campaign book | 3,739 | 1,266 |
 | Character sheet, GM / player | 1,830 / 1,569 | 758 / 557 |
 | Creature sheet, GM | 1,628 | 648 |
@@ -67,3 +67,10 @@ A cold start takes 17 to 21 s whatever the size of the campaign: about 10 s for 
 - **Work out what mentions what once a load** (`SessionMentions.NotesByToken`, `MentionWritings`), not once a row.
 - **`LazyDetails`** for a closed section of a row in a long list, **`ShowMore`** for a list of hundreds of cards, and **`RenderHold`**
   round a long list behind a dialog somebody types in.
+- **Places starts with its regions closed** when the campaign has more than 100 places, and a closed region is not drawn
+  (`WorldSection.FoldAbove`). Drawing all 600 took 2.0 to 2.4 s, 26,569 elements and 5 MB; closed it is 920 elements and 0.2 MB. A region
+  of 30 opens in 0.08 s. A link to a place opens its region.
+- **An icon is one `<path>`** (`LucideIcon`). The circles, lines and boxes it was made of were a third of the elements of Places.
+
+Tried and left out: a shared `<symbol>` with `<use>` for the icons takes the same elements off the page, and made Places 15% slower,
+because the browser builds and styles a hidden copy for every use. `content-visibility: auto` on the rows gained nothing.

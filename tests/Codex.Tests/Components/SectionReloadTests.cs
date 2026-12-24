@@ -163,4 +163,57 @@ public class SectionReloadTests : ComponentTestBase
         again(ctx);
         Assert.Equal(3, Loads(section));
     }
+
+    private IRenderedComponent<CascadingValue<CampaignContext>> Places(int perRegion)
+    {
+        RegionDocument Region(string id) => new()
+        {
+            Id = id, CampaignId = "c1", Name = $"Region {id}",
+            Locations = Enumerable.Range(1, perRegion).Select(i => new LocationDocument { Id = $"{id}{i}", Name = $"Place {id}{i}" }).ToList()
+        };
+        _regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns([Region("a"), Region("b")]);
+        JSInterop.Setup<bool>("codex.revealPlace", _ => true).SetResult(true);
+        return Render<CascadingValue<CampaignContext>>(p => p.Add(x => x.Value, Context())
+            .Add(x => x.ChildContent, b => { b.OpenComponent(0, typeof(WorldSection)); b.CloseComponent(); }));
+    }
+
+    [Fact]
+    public void Places_OfASmallCampaign_AreAllShown_WithNothingToOpen()
+    {
+        var cut = Places(perRegion: 50);
+        Assert.Equal(100, cut.FindAll("[data-testid=location-row]").Count);
+        Assert.Empty(cut.FindAll("[data-testid=region-toggle], [data-testid=regions-open-all]"));
+    }
+
+    [Fact]
+    public void Places_OfABigCampaign_AreDrawnWhenTheirRegionOpens()
+    {
+        var cut = Places(perRegion: 51);
+        Assert.Empty(cut.FindAll("[data-testid=location-row]"));
+        Assert.Equal(["51 places", "51 places"], cut.FindAll("[data-testid=region-count]").Select(c => c.TextContent));
+
+        cut.Find("[data-testid=region-toggle]").Click();
+        Assert.Equal(["true", "false"], cut.FindAll("[data-testid=region-toggle]").Select(b => b.GetAttribute("aria-expanded")));
+        Assert.Equal(51, cut.FindAll("[data-testid=location-row]").Count);
+
+        cut.Find("[data-testid=regions-open-all]").Click();
+        Assert.Equal(102, cut.FindAll("[data-testid=location-row]").Count);
+        cut.Find("[data-testid=regions-open-all]").Click();
+        Assert.Empty(cut.FindAll("[data-testid=location-row]"));
+    }
+
+    [Fact]
+    public void ALinkToAPlace_OpensItsRegion_AlsoTheSecondTime()
+    {
+        var nav = Services.GetRequiredService<NavigationManager>();
+        nav.NavigateTo("campaigns/c1/world#place-b7");
+        var cut = Places(perRegion: 51);
+        cut.WaitForAssertion(() => Assert.Equal("place-b7", Assert.Single(JSInterop.Invocations["codex.revealPlace"]).Arguments[0]));
+        Assert.Equal(["false", "true"], cut.FindAll("[data-testid=region-toggle]").Select(b => b.GetAttribute("aria-expanded")));
+
+        cut.FindAll("[data-testid=region-toggle]")[1].Click();
+        Assert.Empty(cut.FindAll("[data-testid=location-row]"));
+        nav.NavigateTo("campaigns/c1/world#place-b7");
+        cut.WaitForAssertion(() => Assert.Equal(51, cut.FindAll("[data-testid=location-row]").Count));
+    }
 }

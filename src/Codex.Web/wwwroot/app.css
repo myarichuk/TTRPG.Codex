@@ -2296,6 +2296,11 @@ html:has(.md-full) { overflow: hidden; }
 
 /* Places: a thumbnail of the art, and the full description behind a disclosure. */
 .place-thumb { width: 64px; height: 44px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); flex: none; }
+/* A region of a campaign with many places closes to its heading, and the whole name opens it. */
+.region-toggle { display: inline-flex; align-items: baseline; gap: var(--space-4); padding: var(--space-2) 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.region-toggle:hover { color: var(--accent); }
+.region-toggle .lucide-icon { flex: none; align-self: center; color: var(--text-3); }
+.region-closed > .panel-title { margin-bottom: 0; }
 /* A place inside another sits under it, indented by depth (capped so a deep tree still fits a phone), with a rule
    along the start edge to show what it belongs to. */
 .place-row { margin-inline-start: calc(min(var(--depth, 0), 4) * var(--space-8)); flex-wrap: nowrap; }

@@ -448,6 +448,9 @@
   <data name="Campaign.World.Rename" xml:space="preserve"><value>שינוי שם</value></data>
   <data name="Campaign.World.RenameLabel" xml:space="preserve"><value>שינוי שם: {0}</value></data>
   <data name="Campaign.World.NoPlaces" xml:space="preserve"><value>עדיין אין כאן מקומות.</value></data>
+  <data name="Campaign.World.PlaceCount" xml:space="preserve"><value>{0, plural, one{מקום אחד} two{שני מקומות} other{# מקומות}}</value></data>
+  <data name="Campaign.World.OpenAll" xml:space="preserve"><value>פתיחת הכול</value></data>
+  <data name="Campaign.World.CloseAll" xml:space="preserve"><value>סגירת הכול</value></data>
   <data name="Campaign.World.Hidden" xml:space="preserve"><value>מוסתר</value></data>
   <data name="Campaign.World.NoDescription" xml:space="preserve"><value>אין עדיין תיאור.</value></data>
   <data name="Campaign.World.InNotes" xml:space="preserve"><value>{0, plural, one{מוזכר בהערה אחת} two{מוזכר בשתי הערות} other{מוזכר ב-# הערות}}</value></data>

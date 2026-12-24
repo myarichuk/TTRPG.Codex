@@ -1,10 +1,11 @@
 using System.Text.RegularExpressions;
+using Bunit;
 using Codex.Web.Components.Layout;
 
 namespace Codex.Tests.Components;
 
 /// <summary>An icon name with no drawing shows a plain circle and says nothing, so every name the app uses is looked up here.</summary>
-public partial class LucideIconTests
+public partial class LucideIconTests : ComponentTestBase
 {
     [Fact]
     public void EveryIconNameTheAppUses_HasADrawing()
@@ -19,6 +20,17 @@ public partial class LucideIconTests
         Assert.True(names.Count > 100, $"only {names.Count} icon names were found, so the search no longer sees them");
         var missing = names.Where(n => !LucideIcon.Has(n.Name)).Select(n => $"{n.File}: {n.Name}").ToList();
         Assert.True(missing.Count == 0, string.Join(Environment.NewLine, missing));
+    }
+
+    [Fact]
+    public void AnIcon_IsOnePath_AndAnUnknownNameACircle()
+    {
+        string Drawing(string? name) => Render<LucideIcon>(p => p.Add(x => x.IconName, name)).Find("svg > path:only-child").GetAttribute("d")!;
+        var circle = Drawing("circle");
+        Assert.NotEqual(circle, Drawing("map-pin"));
+        Assert.Equal(Drawing("map-pin"), Drawing("Map-Pin"));
+        Assert.Equal(circle, Drawing("no-such-icon"));
+        Assert.Equal(circle, Drawing(null));
     }
 
     private static IEnumerable<string> Names(string source) =>
