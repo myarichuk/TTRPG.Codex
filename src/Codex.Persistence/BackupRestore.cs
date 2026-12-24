@@ -13,20 +13,25 @@ public sealed record RestorableCampaign(string Folder, string Name, string Syste
 /// <summary>An account in a backup that this server does not have.</summary>
 public sealed record RestorableAccount(string Id, string Username, bool IsAdmin);
 
-/// <summary>The vault characters of one person that this server does not have.</summary>
-public sealed record RestorableVault(string Folder, string Username, IReadOnlyList<string> Characters);
+/// <summary>The vault characters of one person that this server does not have. They come back only with their owner: an account that is here, comes
+/// back too, or is confirmed as the same person.</summary>
+public sealed record RestorableVault(string Folder, string? OwnerId, string Username, IReadOnlyList<string> Characters);
+
+/// <summary>An account here (<paramref name="HereId"/>) with the name, but not the id, of one in the backup (<paramref name="Id"/>), and when each was
+/// made. Only a person can tell whether they are the same person.</summary>
+public sealed record SameNameAccount(string Id, string HereId, string Username, DateTime? Made, DateTime? MadeHere);
 
 /// <summary>What a backup holds, beside what the server has now.</summary>
-/// <param name="SameName">Accounts here with the name, but not the id, of one in the backup: they count as the same person, so what was that
-/// person's in the backup becomes theirs.</param>
+/// <param name="SameName">Accounts to ask about: what was that person's in the backup, private journals too, becomes theirs only when the admin
+/// confirms it (<see cref="RestoreChoice.SamePeople"/>).</param>
 /// <param name="Settings">Whether the backup's server settings would be used: only on a server that has none.</param>
 /// <param name="Unreadable">Files that could not be read, with what is wrong; what they hold is not offered.</param>
 public sealed record RestorePlan(BackupEntry Backup, IReadOnlyList<RestorableCampaign> Campaigns, IReadOnlyList<RestorableAccount> Accounts,
-    IReadOnlyList<RestorableVault> Vaults, IReadOnlyList<string> SameName, bool Settings, IReadOnlyList<string> Unreadable)
+    IReadOnlyList<RestorableVault> Vaults, IReadOnlyList<SameNameAccount> SameName, bool Settings, IReadOnlyList<string> Unreadable)
 {
     public bool HasAdmin { get; init; }
 
-    /// <summary>Everything this server does not have; a campaign it has is left out.</summary>
+    /// <summary>Everything this server does not have; a campaign it has is left out, and nobody is confirmed as the same person.</summary>
     public RestoreChoice Missing() => new(Campaigns.Where(c => !c.IsHere).Select(c => c.Folder).ToHashSet(StringComparer.Ordinal),
         Accounts.Select(a => a.Id).ToHashSet(StringComparer.Ordinal), Vaults.Select(v => v.Folder).ToHashSet(StringComparer.Ordinal));
 }
@@ -34,6 +39,9 @@ public sealed record RestorePlan(BackupEntry Backup, IReadOnlyList<RestorableCam
 /// <summary>What to bring back: campaigns and vaults by folder, accounts by id.</summary>
 public sealed record RestoreChoice(IReadOnlySet<string> Campaigns, IReadOnlySet<string> Accounts, IReadOnlySet<string> Vaults)
 {
+    /// <summary>The accounts a person confirmed as the same: the id in the backup, and the id here.</summary>
+    public IReadOnlyDictionary<string, string> SamePeople { get; init; } = new Dictionary<string, string>();
+
     public int Count => Campaigns.Count + Accounts.Count + Vaults.Count;
 }
 
@@ -74,14 +82,15 @@ public sealed class BackupRestore(RavenDbService db, ICampaignRepository campaig
             var missing = characters.Where(c => !stored.ContainsKey(c.Id)).Select(c => c.Name).ToList();
             if (missing.Count == 0) continue;
             var owner = characters[0].OwnerUserId;
-            vaults.Add(new RestorableVault(Path.GetFileName(path), people.InBackup.FirstOrDefault(u => u.Id == owner)?.Username ?? string.Empty, missing));
+            vaults.Add(new RestorableVault(Path.GetFileName(path), owner, people.InBackup.FirstOrDefault(u => u.Id == owner)?.Username ?? string.Empty, missing));
         }
 
         return new RestorePlan(backup,
             inBackup.OrderBy(c => c.IsHere).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             people.Missing.Select(u => new RestorableAccount(u.Id, u.Username, u.Roles.Contains(UserRoles.ServerAdmin))).OrderBy(u => u.Username, StringComparer.OrdinalIgnoreCase).ToList(),
             vaults.OrderBy(v => v.Username, StringComparer.OrdinalIgnoreCase).ToList(),
-            people.InBackup.Where(u => people.Renumbered.ContainsKey(u.Id)).Select(u => u.Username).ToList(),
+            people.InBackup.Where(u => people.SameName.ContainsKey(u.Id)).Select(u => (Then: u, Here: people.SameName[u.Id]))
+                .Select(p => new SameNameAccount(p.Then.Id, p.Here.Id, p.Here.Username, p.Then.CreatedAt, p.Here.CreatedAt)).ToList(),
             File.Exists(Path.Combine(folder, "server-settings.json")) && !await HasSettingsAsync(ct),
             unreadable)
         {
@@ -129,8 +138,9 @@ public sealed class BackupRestore(RavenDbService db, ICampaignRepository campaig
                 }, failures);
             }
 
-            // Read again: the accounts just made are here now.
+            // Read again: the accounts just made are here now. One with the same name is somebody else unless the admin said otherwise, about this very account.
             var people = await PeopleAsync(folder, new List<string>(), ct);
+            people = people with { Renumbered = people.SameName.Where(p => choice.SamePeople.GetValueOrDefault(p.Key) == p.Value.Id).ToDictionary(p => p.Key, p => p.Value.Id, StringComparer.Ordinal) };
             foreach (var path in Folders(folder, "vaults").Where(p => choice.Vaults.Contains(Path.GetFileName(p))))
             {
                 await TryAsync(path, async () =>
@@ -320,15 +330,19 @@ public sealed class BackupRestore(RavenDbService db, ICampaignRepository campaig
         var inBackup = await TryAsync("users.json", () => ReadAsync<List<UserDocument>>(Path.Combine(folder, "users.json"), null, ct), unreadable) ?? new List<UserDocument>();
         var here = await users.ListAsync();
         var ids = here.Select(u => u.Id).ToHashSet(StringComparer.Ordinal);
-        var names = here.GroupBy(u => u.Username.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+        var names = here.GroupBy(u => u.Username.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         return new People(inBackup, ids, inBackup.Where(u => !ids.Contains(u.Id) && names.ContainsKey(u.Username.Trim())).ToDictionary(u => u.Id, u => names[u.Username.Trim()], StringComparer.Ordinal));
     }
 
-    /// <summary>The backup's accounts beside this server's. <paramref name="Renumbered"/>: the id here of an account that has the name of one in the
-    /// backup and another id, as when the admin made a new account on a new computer before restoring.</summary>
-    private sealed record People(List<UserDocument> InBackup, HashSet<string> Ids, Dictionary<string, string> Renumbered)
+    /// <summary>The backup's accounts beside this server's. <paramref name="SameName"/>: the account here that has the name of one in the backup and
+    /// another id, as when the admin made a new account on a new computer before restoring.</summary>
+    private sealed record People(List<UserDocument> InBackup, HashSet<string> Ids, Dictionary<string, UserDocument> SameName)
     {
-        public IEnumerable<UserDocument> Missing => InBackup.Where(u => !IsHere(u.Id));
+        /// <summary>The ids here of those confirmed as the same person; nobody until then.</summary>
+        public Dictionary<string, string> Renumbered { get; init; } = new();
+
+        /// <summary>Those that can come back: a name in use here can not be had twice.</summary>
+        public IEnumerable<UserDocument> Missing => InBackup.Where(u => !Ids.Contains(u.Id) && !SameName.ContainsKey(u.Id));
         public string Now(string id) => Renumbered.GetValueOrDefault(id, id);
         public bool IsHere(string id) => Ids.Contains(Now(id));
         public bool IsHereNow(string id) => Ids.Contains(id);

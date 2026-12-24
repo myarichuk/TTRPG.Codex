@@ -384,7 +384,13 @@
   <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>Учётные записи, которых здесь нет</value></data>
   <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>Вход — с паролем, который был на момент создания копии.</value></data>
   <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>Персонажи из хранилищ, которых здесь нет</value></data>
-  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>Имя учётной записи здесь совпадает с именем в копии: {0}. Они считаются одним человеком, поэтому всё, что принадлежало ему в копии, включая личные журналы, станет его и здесь.</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>Одинаковое имя здесь и в копии</value></data>
+  <data name="Page.About.Restore.SameName.Hint" xml:space="preserve"><value>Это один и тот же человек? Личные журналы, персонажи и кампании из копии перейдут к здешней учётной записи, только если вы это подтвердите. Если не уверены, сначала спросите.</value></data>
+  <data name="Page.About.Restore.SameName.Confirm" xml:space="preserve"><value>Да, {0} — тот же человек</value></data>
+  <data name="Page.About.Restore.SameName.Made" xml:space="preserve"><value>В копии с {0}, здесь с {1}.</value></data>
+  <data name="Page.About.Restore.SameName.Yes" xml:space="preserve"><value>Всё, что принадлежало этому человеку в копии, включая личные журналы, перейдёт к нему и здесь.</value></data>
+  <data name="Page.About.Restore.SameName.No" xml:space="preserve"><value>Не подтверждено: журналы вернутся, но их никто не увидит, персонажи останутся без игрока, а кампании, которые вёл этот человек, перейдут к вам.</value></data>
+  <data name="Page.About.Restore.VaultWaits" xml:space="preserve"><value>Вернётся только вместе с учётной записью владельца.</value></data>
   <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>Что не вернётся:</value></data>
   <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>Всё, что создано или изменено после {0}.</value></data>
   <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>Ключи ИИ: каждый вводит свой заново в настройках ИИ.</value></data>

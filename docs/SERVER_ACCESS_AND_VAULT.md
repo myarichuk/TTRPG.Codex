@@ -374,9 +374,13 @@ Players already bring their own key; this widens what it is for, always built fr
 - **Never over anything**: every document is stored with an empty change vector, so RavenDB refuses one that exists. A campaign that is
   still here, or shares an id with another campaign here, comes back as a copy with new ids. The campaign document is stored last: a
   restore that was cut short leaves nothing in the lists, and running it again finishes it. A copy that fails removes what it stored.
-- **People**: a missing account comes back with its password hash and a new `SignInStamp`, so old cookies stay out. An account with the
-  same name but another id counts as the same person, and what was theirs in the backup becomes theirs here; the panel says so by name.
-  A campaign whose owner is gone goes to the admin who restores it.
+- **People**: a missing account comes back with its password hash and a new `SignInStamp`, so old cookies stay out. A
+  campaign whose owner is gone goes to the admin who restores it.
+- **The same name, another id** (someone signed up again, or somebody else took the name): the panel asks the admin about each such
+  account, with nothing ticked, and shows when both were made. **Decided** (Michael, 2026-12-24): only a yes gives that account what was
+  the person's in the backup, private journals first of all. Without one the journals come back under the old id, which nobody here has,
+  the characters have no player and the vault stays away. The yes names both ids (`RestoreChoice.SamePeople`), so it never passes to an
+  account that took the name since, and the admin log records it.
 - **What stays away**: AI keys, installed systems and packs, invite codes (each restored campaign gets a new one), the admin log. Server
   settings come back only where none are stored.
 - **Backups themselves**: none is written while the server has no accounts and no campaigns, and pruning keeps the last one that holds

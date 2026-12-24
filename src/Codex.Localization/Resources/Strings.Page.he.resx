@@ -384,7 +384,13 @@
   <data name="Page.About.Restore.Accounts" xml:space="preserve"><value>חשבונות שחסרים כאן</value></data>
   <data name="Page.About.Restore.AccountsHint" xml:space="preserve"><value>הכניסה היא עם הסיסמה שהייתה לחשבון כשהגיבוי נכתב.</value></data>
   <data name="Page.About.Restore.Vaults" xml:space="preserve"><value>דמויות מהכספת שחסרות כאן</value></data>
-  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>לחשבון כאן יש אותו שם כמו לחשבון בגיבוי: {0}. הם נחשבים לאותו אדם, ולכן מה שהיה שלו בגיבוי, כולל יומנים פרטיים, יהיה שלו כאן.</value></data>
+  <data name="Page.About.Restore.SameName" xml:space="preserve"><value>אותו שם כאן ובגיבוי</value></data>
+  <data name="Page.About.Restore.SameName.Hint" xml:space="preserve"><value>האם זה אותו אדם? יומנים פרטיים, דמויות וקמפיינים מהגיבוי יעברו לחשבון שכאן רק אם תאשרו זאת. אם אין ודאות, כדאי לשאול קודם.</value></data>
+  <data name="Page.About.Restore.SameName.Confirm" xml:space="preserve"><value>כן, זה אותו אדם: {0}</value></data>
+  <data name="Page.About.Restore.SameName.Made" xml:space="preserve"><value>בגיבוי מאז {0}, כאן מאז {1}.</value></data>
+  <data name="Page.About.Restore.SameName.Yes" xml:space="preserve"><value>מה שהיה שייך לחשבון בגיבוי, כולל יומנים פרטיים, יהיה שייך לו גם כאן.</value></data>
+  <data name="Page.About.Restore.SameName.No" xml:space="preserve"><value>לא אושר: היומנים יחזרו מוסתרים מכולם, הדמויות יישארו בלי שחקן, וקמפיינים שהחשבון הזה ניהל יעברו אליכם.</value></data>
+  <data name="Page.About.Restore.VaultWaits" xml:space="preserve"><value>חוזר רק יחד עם החשבון של הבעלים.</value></data>
   <data name="Page.About.Restore.NotBack" xml:space="preserve"><value>מה לא חוזר:</value></data>
   <data name="Page.About.Restore.NotBack.Since" xml:space="preserve"><value>כל מה שנוצר או השתנה אחרי {0}.</value></data>
   <data name="Page.About.Restore.NotBack.AiKeys" xml:space="preserve"><value>מפתחות AI: כל אחד מזין שוב את שלו בהגדרות הבינה המלאכותית.</value></data>
