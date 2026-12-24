@@ -444,51 +444,77 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Тип урона</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Кубики или число.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Введите кубики, например 1d6 или 2d4+1, либо число больше 0.</value></data>
+  <data name="Combat.Challenge" xml:space="preserve"><value>Испытание</value></data>
+  <data name="Combat.Challenge.Tip" xml:space="preserve"><value>Спланируйте приём, которого нет в правилах: кто что бросает и что произойдёт</value></data>
+  <data name="Combat.Challenge.Hint" xml:space="preserve"><value>Для приёмов, которых нет в правилах: например, швырнуть гоблина в его приятелей. Что бросать, решаете вы, а одна отмена возвращает всё назад.</value></data>
+  <data name="Combat.Challenge.Name" xml:space="preserve"><value>Приём</value></data>
+  <data name="Combat.Challenge.NameExample" xml:space="preserve"><value>Бросок гоблином</value></data>
+  <data name="Combat.Challenge.NameFallback" xml:space="preserve"><value>Испытание</value></data>
+  <data name="Combat.Challenge.Who" xml:space="preserve"><value>Кто пробует</value></data>
+  <data name="Combat.Challenge.Targets" xml:space="preserve"><value>На кого подействует</value></data>
+  <data name="Combat.Challenge.NoTargets" xml:space="preserve"><value>В порядке хода пока больше никого нет.</value></data>
+  <data name="Combat.Challenge.Check" xml:space="preserve"><value>Что бросать</value></data>
+  <data name="Combat.Challenge.Against" xml:space="preserve"><value>Против чего</value></data>
+  <data name="Combat.Challenge.AgainstNumber" xml:space="preserve"><value>Заданное число</value></data>
+  <data name="Combat.Challenge.AgainstRoll" xml:space="preserve"><value>Бросок цели</value></data>
+  <data name="Combat.Challenge.Dc" xml:space="preserve"><value>Сколько нужно набрать</value></data>
+  <data name="Combat.Challenge.TargetCheck" xml:space="preserve"><value>Что бросает цель</value></data>
+  <data name="Combat.Challenge.Works" xml:space="preserve"><value>Если получится</value></data>
+  <data name="Combat.Challenge.Fails" xml:space="preserve"><value>Если не получится ({0})</value></data>
+  <data name="Combat.Challenge.Damage" xml:space="preserve"><value>Урон</value></data>
+  <data name="Combat.Challenge.Escape" xml:space="preserve"><value>Бросок, чтобы освободиться</value></data>
+  <data name="Combat.Challenge.EscapeNone" xml:space="preserve"><value>Нет</value></data>
+  <data name="Combat.Challenge.Ask" xml:space="preserve"><value>Попросить бросок: {0}</value></data>
+  <data name="Combat.Challenge.RollNow" xml:space="preserve"><value>Бросить сейчас</value></data>
+  <data name="Combat.Challenge.NeedTarget" xml:space="preserve"><value>Выберите хотя бы одну цель: она бросает в ответ.</value></data>
+  <data name="Combat.Challenge.NeedNumber" xml:space="preserve"><value>Введите число, 1 или больше.</value></data>
+  <data name="Combat.Challenge.Incomplete" xml:space="preserve"><value>Для приёма нужно выбрать, кто его пробует, что бросать и против чего.</value></data>
+  <data name="Combat.Challenge.Gone" xml:space="preserve"><value>Этот бросок больше не нужен: его уже сделали или отменили.</value></data>
+  <data name="Combat.Challenge.UndoGone" xml:space="preserve"><value>Отменить всё сразу уже нельзя: с тех пор что-то изменилось. Отмените изменение у каждого существа отдельно.</value></data>
+  <data name="Combat.Challenge.Waiting" xml:space="preserve"><value>Ждём бросок. {0}: {1}</value></data>
+  <data name="Combat.Challenge.RollHere" xml:space="preserve"><value>Бросить здесь</value></data>
+  <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} или больше</value></data>
+  <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0} против броска каждой цели</value></data>
+  <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Бросить: {0}</value></data>
+  <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. Получилось!</value></data>
+  <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. Не получилось.</value></data>
+  <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Отменить всё</value></data>
+  <data name="Combat.Challenge.BreakFree" xml:space="preserve"><value>Освободиться: {0} {1}</value></data>
+  <data name="Combat.Challenge.RollNumber" xml:space="preserve"><value>Бросок {0}</value></data>
+  <data name="Combat.Challenge.Then" xml:space="preserve"><value>Затем бросок</value></data>
+  <data name="Combat.Challenge.AddRoll" xml:space="preserve"><value>Добавить ещё бросок</value></data>
+  <data name="Combat.Challenge.AddRollTip" xml:space="preserve"><value>Для приёма в несколько шагов: например, разбежаться, а потом прыгнуть</value></data>
+  <data name="Combat.Challenge.RemoveRoll" xml:space="preserve"><value>Убрать бросок {0}</value></data>
+  <data name="Combat.Challenge.InOrder" xml:space="preserve"><value>Броски идут по порядку. Первый провал завершает приём.</value></data>
+  <data name="Combat.Challenge.Step" xml:space="preserve"><value>Бросок {0} из {1}</value></data>
+  <data name="Combat.Challenge.SoFar" xml:space="preserve"><value>{0} {1}, получилось!</value></data>
+  <data name="Combat.Challenge.DegreeCritical" xml:space="preserve"><value>Если оставить пустым: всё, что указано в «Если получится», а урон ×{0}.</value></data>
+  <data name="Combat.Challenge.DegreeWorks" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если получится».</value></data>
+  <data name="Combat.Challenge.DegreeFails" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если не получится».</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>Импровизация</value></data>
-  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>Для приёма, которого нет в правилах: вы решаете, что бросать и что произойдёт</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>Для приёмов, которых нет в правилах: например, швырнуть гоблина в его приятелей. Что бросать, решаете вы, а одна отмена возвращает всё назад.</value></data>
-  <data name="Combat.Improvise.Name" xml:space="preserve"><value>Приём</value></data>
-  <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>Бросок гоблином</value></data>
-  <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>Импровизация</value></data>
-  <data name="Combat.Improvise.Who" xml:space="preserve"><value>Кто пробует</value></data>
-  <data name="Combat.Improvise.Targets" xml:space="preserve"><value>На кого подействует</value></data>
-  <data name="Combat.Improvise.NoTargets" xml:space="preserve"><value>В порядке хода пока больше никого нет.</value></data>
-  <data name="Combat.Improvise.Check" xml:space="preserve"><value>Что бросать</value></data>
-  <data name="Combat.Improvise.Against" xml:space="preserve"><value>Против чего</value></data>
-  <data name="Combat.Improvise.AgainstNumber" xml:space="preserve"><value>Заданное число</value></data>
-  <data name="Combat.Improvise.AgainstRoll" xml:space="preserve"><value>Бросок цели</value></data>
-  <data name="Combat.Improvise.Dc" xml:space="preserve"><value>Сколько нужно набрать</value></data>
-  <data name="Combat.Improvise.TargetCheck" xml:space="preserve"><value>Что бросает цель</value></data>
-  <data name="Combat.Improvise.Works" xml:space="preserve"><value>Если получится</value></data>
-  <data name="Combat.Improvise.Fails" xml:space="preserve"><value>Если не получится ({0})</value></data>
-  <data name="Combat.Improvise.Damage" xml:space="preserve"><value>Урон</value></data>
-  <data name="Combat.Improvise.Escape" xml:space="preserve"><value>Бросок, чтобы освободиться</value></data>
-  <data name="Combat.Improvise.EscapeNone" xml:space="preserve"><value>Нет</value></data>
-  <data name="Combat.Improvise.Ask" xml:space="preserve"><value>Попросить бросок: {0}</value></data>
-  <data name="Combat.Improvise.RollNow" xml:space="preserve"><value>Бросить сейчас</value></data>
-  <data name="Combat.Improvise.NeedTarget" xml:space="preserve"><value>Выберите хотя бы одну цель: она бросает в ответ.</value></data>
-  <data name="Combat.Improvise.NeedNumber" xml:space="preserve"><value>Введите число, 1 или больше.</value></data>
-  <data name="Combat.Improvise.Incomplete" xml:space="preserve"><value>Для приёма нужно выбрать, кто его пробует, что бросать и против чего.</value></data>
-  <data name="Combat.Improvise.Gone" xml:space="preserve"><value>Этот бросок больше не нужен: его уже сделали или отменили.</value></data>
-  <data name="Combat.Improvise.UndoGone" xml:space="preserve"><value>Отменить всё сразу уже нельзя: с тех пор что-то изменилось. Отмените изменение у каждого существа отдельно.</value></data>
-  <data name="Combat.Improvise.Waiting" xml:space="preserve"><value>Ждём бросок. {0}: {1}</value></data>
-  <data name="Combat.Improvise.RollHere" xml:space="preserve"><value>Бросить здесь</value></data>
-  <data name="Combat.Improvise.Reach" xml:space="preserve"><value>{0}, {1} или больше</value></data>
-  <data name="Combat.Improvise.Contest" xml:space="preserve"><value>{0} против броска каждой цели</value></data>
-  <data name="Combat.Improvise.Roll" xml:space="preserve"><value>Бросить: {0}</value></data>
-  <data name="Combat.Improvise.Worked" xml:space="preserve"><value>{0}: {1}. Получилось!</value></data>
-  <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. Не получилось.</value></data>
-  <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>Отменить всё</value></data>
-  <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>Освободиться: {0} {1}</value></data>
-  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>Бросок {0}</value></data>
-  <data name="Combat.Improvise.Then" xml:space="preserve"><value>Затем бросок</value></data>
-  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>Добавить ещё бросок</value></data>
-  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>Для приёма в несколько шагов: например, разбежаться, а потом прыгнуть</value></data>
-  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>Убрать бросок {0}</value></data>
-  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>Броски идут по порядку. Первый провал завершает приём.</value></data>
-  <data name="Combat.Improvise.Step" xml:space="preserve"><value>Бросок {0} из {1}</value></data>
-  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, получилось!</value></data>
-  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>Если оставить пустым: всё, что указано в «Если получится», а урон ×{0}.</value></data>
-  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если получится».</value></data>
-  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если не получится».</value></data>
+  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>Начните приём и разыгрывайте его в любом порядке. «Готово» соберёт всё в одну историю в журнале с одной отменой</value></data>
+  <data name="Combat.Improvise.Heading" xml:space="preserve"><value>Импровизация</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>Всё, что сейчас происходит за столом, войдёт в этот приём: броски, урон, состояния, снаряжение, испытание.</value></data>
+  <data name="Combat.Improvise.PlayerHint" xml:space="preserve"><value>За столом разыгрывают приём, которого нет в правилах. Напишите, что делает ваш персонаж, и бросьте кости, если ведущий попросит.</value></data>
+  <data name="Combat.Improvise.Name" xml:space="preserve"><value>Название (необязательно)</value></data>
+  <data name="Combat.Improvise.Who" xml:space="preserve"><value>Кто</value></data>
+  <data name="Combat.Improvise.Nobody" xml:space="preserve"><value>Никто, просто рассказ</value></data>
+  <data name="Combat.Improvise.Text" xml:space="preserve"><value>Что делает</value></data>
+  <data name="Combat.Improvise.TextExample" xml:space="preserve"><value>Раскачивается на люстре</value></data>
+  <data name="Combat.Improvise.Dice" xml:space="preserve"><value>Кости или итог</value></data>
+  <data name="Combat.Improvise.DiceHint" xml:space="preserve"><value>Кости для броска здесь, например 2d6+3, или итог броска настоящих костей. Без броска оставьте пустым.</value></data>
+  <data name="Combat.Improvise.Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Combat.Improvise.NeedText" xml:space="preserve"><value>Напишите, что происходит, или укажите кости для броска.</value></data>
+  <data name="Combat.Improvise.Lines" xml:space="preserve"><value>Что уже произошло</value></data>
+  <data name="Combat.Improvise.Change" xml:space="preserve"><value>Изменить здоровье, состояния или снаряжение</value></data>
+  <data name="Combat.Improvise.Pick" xml:space="preserve"><value>Выберите, у кого</value></data>
+  <data name="Combat.Improvise.KeepGoing" xml:space="preserve"><value>Продолжать, когда ход закончится</value></data>
+  <data name="Combat.Improvise.Done" xml:space="preserve"><value>Готово</value></data>
+  <data name="Combat.Improvise.Told" xml:space="preserve"><value>{0}: теперь это одна история в журнале.</value></data>
+  <data name="Combat.Improvise.Closed" xml:space="preserve"><value>Этот приём уже закончен, поэтому ничего не добавлено.</value></data>
+  <data name="Combat.Items" xml:space="preserve"><value>Снаряжение</value></data>
+  <data name="Combat.Items.Of" xml:space="preserve"><value>Снаряжение: {0}</value></data>
+  <data name="Combat.Items.None" xml:space="preserve"><value>Ничего не несёт.</value></data>
+  <data name="Combat.Items.More" xml:space="preserve"><value>{1}: добавить ещё {0}</value></data>
+  <data name="Combat.Items.Less" xml:space="preserve"><value>{1}: убрать {0}, одну штуку</value></data>
 </root>

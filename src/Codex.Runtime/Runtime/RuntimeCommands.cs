@@ -732,6 +732,8 @@ public sealed record NextTurnCommand : IRuntimeCommand, IFollowedByEvents
             return;
         }
 
+        // An improvised move is over with the turn it was made in, before anything the turn's end does.
+        _closing = runtime.Stories.TurnEnds();
         var current = encounter.Participants[encounter.TurnIndex];
         // Everything here counts once a round for each creature, so a turn passed again after a step back, or handed back after someone acted in between, ends nothing twice.
         _raised.AddRange(runtime.TickTurnEnd(current, encounter));
@@ -763,7 +765,9 @@ public sealed record NextTurnCommand : IRuntimeCommand, IFollowedByEvents
     // The damage a condition dealt as the turn ended is a line of its own, so a player reads a creature's as they read any damage: without the numbers.
     private readonly List<SessionEvent> _dealt = new();
 
-    IReadOnlyList<SessionEvent> IFollowedByEvents.EventsAfter(CampaignRuntime runtime) => _dealt;
+    IReadOnlyList<SessionEvent> IFollowedByEvents.EventsAfter(CampaignRuntime runtime) => _closing == null ? _dealt : _dealt.Prepend(_closing).ToList();
+
+    private SessionEvent? _closing;
 
     public SessionEvent Describe(CampaignRuntime runtime)
     {
@@ -1105,6 +1109,9 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     private RollLogEntry? _entry;
     private IReadOnlyList<EventMessage> _heard = Array.Empty<EventMessage>();
 
+    /// <summary>The label is a sentence of an improvised move ("Swings from the chandelier"), not the name of a roll, and the log says it as one.</summary>
+    public bool Told { get; init; }
+
     /// <summary>The roll's id in the roll log, so whoever sent the command can show its result where it was asked for; null until it is made.</summary>
     public string? EntryId => _entry?.Id;
 
@@ -1123,6 +1130,8 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
                 ? About != null ? EventMessage.Of("Roll.AboutDegree", roller, Expression, _result?.Total, EventTerm.Degree(degree), against).With(Why.Prepend(About)) : EventMessage.Of("Roll.Degree", roller, Label ?? Expression, Expression, _result?.Total, EventTerm.Degree(degree), against)
             : About != null
                 ? EventMessage.Of("Roll.About", roller, Expression, _result?.Total).With(Why.Prepend(About))
+            : Label != null && Told
+                ? EventMessage.Of("Story.SaidDice", roller, Label, Expression, _result?.Total)
             : Label != null
                 ? EventMessage.Of("Roll.Labeled", roller, Label, Expression, _result?.Total)
                 : EventMessage.Of("Roll.Plain", roller, Expression, _result?.Total);

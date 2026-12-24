@@ -234,12 +234,28 @@ else
                     <p class="small-muted mb-0">@L["Session.EventsEmpty"]</p>
                 }
                 <div class="log">
-                    @foreach (var evt in visibleEvents.OrderByDescending(e => e.Timestamp))
+                    @* An improvised move is one entry: its closing line, and what happened in it in the order it happened. *@
+                    @foreach (var told in visibleEvents.OrderByDescending(e => e.Timestamp).GroupBy(e => e.StoryId ?? (object)e))
                     {
-                        <div class="log-entry">
+                        var closing = told.Key is string ? told.FirstOrDefault(IsClosing) : null;
+                        var evt = closing ?? told.First();
+                        <div class="log-entry" data-testid="@(told.Key is string ? "session-story" : null)">
                             <span class="small-muted"><LocalTime Value="evt.Timestamp" Format="HH:mm" /></span>
-                            <span class="pill ms-2">@TypeLabel(evt.Type)</span>
-                            <div>@evt.Text(L, terms)</div>
+                            <span class="pill ms-2">@TypeLabel(told.Key is string ? "Story" : evt.Type)</span>
+                            @if (told.Key is string)
+                            {
+                                <div>@(closing?.Text(L, terms) ?? L["Event.Story.Unnamed"])</div>
+                                <ul class="story-told">
+                                    @foreach (var line in told.Where(e => e != closing).Reverse())
+                                    {
+                                        <li>@line.Text(L, terms)</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div>@evt.Text(L, terms)</div>
+                            }
                         </div>
                     }
                 </div>
@@ -417,6 +433,9 @@ else
         SessionEventRedactor.ForPlayers(session!.Events, campaignActors).OrderBy(e => e.Timestamp).Select(e => $"{e.Timestamp:HH:mm} [{TypeLabel(e.Type)}] {e.Text(L, terms)}"));
 
     // An event type the log has no label for (one recorded by an older version) shows as stored.
+    // The line that closes an improvised move, which names it.
+    private static bool IsClosing(SessionEvent evt) => evt.Parts is [{ Key: "Story.Named" or "Story.Unnamed" }];
+
     private string TypeLabel(string type) => L.Has("Event.Type." + type) ? L.Get("Event.Type." + type) : type;
 
     private async Task PreFillRecapAsync()

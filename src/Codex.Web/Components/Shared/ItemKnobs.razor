@@ -1,0 +1,86 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@inject IContentRegistry Registry
+
+@* The GM's hand on what a creature carries, at the table: one more or one less of what it has, and anything of the Library added. Worn or loose is the sheet's business. *@
+<div class="item-knobs" data-testid="item-knobs">
+    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="package" data-testid="items-open" aria-expanded="@(open ? "true" : "false")" aria-controls="@($"items-{ActorId}")" aria-label="@L["Combat.Items.Of", Name]"
+                 OnClick="() => open = !open">@L["Combat.Items"]</CodexButton>
+    @if (open)
+    {
+        <div id="@($"items-{ActorId}")" class="item-knobs-body">
+            @if (Items.Count == 0)
+            {
+                <p class="small-muted mb-2">@L["Combat.Items.None"]</p>
+            }
+            <ul class="list-unstyled mb-2">
+                @foreach (var item in Items)
+                {
+                    <li class="list-row py-1" data-testid="carried-item" data-item="@item.Id" @key="item.Id">
+                        <span class="row-main"><bdi>@item.Name</bdi> <span class="small-muted">× @item.Quantity</span></span>
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="minus" data-testid="item-less" aria-label="@L["Combat.Items.Less", item.Name, Name]" OnClick="() => Change(item.Type, item.Id, -1)" />
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="plus" data-testid="item-more" aria-label="@L["Combat.Items.More", item.Name, Name]" OnClick="() => Change(item.Type, item.Id, 1)" />
+                    </li>
+                }
+            </ul>
+            @if (Rules.Types.Count > 1)
+            {
+                <label for="items-type-@ActorId" class="field-label">@L["Actor.Inv.Browse"]</label>
+                <select id="items-type-@ActorId" class="field-select field-sm mb-2" @bind="type" data-testid="items-type">
+                    @foreach (var each in Rules.Types)
+                    {
+                        <option value="@each">@(Definition.FindType(each)?.PluralLabel ?? each)</option>
+                    }
+                </select>
+            }
+            <EntryBrowser @key="Type" Options="Options" Type="Definition.FindType(Type)" Label="@(Definition.FindType(Type)?.PluralLabel ?? L["Actor.Inv.Items"])"
+                          TestId="items" EmptyText="@L["Actor.Inv.NoneInLibrary"]" OnAdd="id => Change(Type, id, 1)" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ActorId { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
+
+    /// <summary>The creature's inventory as the table has it (<see cref="ActorStateSnapshot.Carried"/>).</summary>
+    [Parameter] public IReadOnlyList<string> Carried { get; set; } = Array.Empty<string>();
+
+    /// <summary>What its sheet is read with: the campaign's Library and its own entries.</summary>
+    [Parameter, EditorRequired] public IEntryResolver Resolver { get; set; } = null!;
+    [Parameter, EditorRequired] public Func<IRuntimeCommand, Task> Send { get; set; } = null!;
+
+    private sealed record Held(string Type, string Id, string Name, int Quantity);
+
+    private bool open;
+    private string? type;
+    private string Type => type ?? Rules.Types[0];
+    private (string Type, IEntryResolver Resolver, IReadOnlyList<ContentEntry> Entries)? options;
+
+    /// <summary>One row per item, however many lines of the sheet hold it.</summary>
+    private IReadOnlyList<Held> Items => Carried.Select(line => SheetRuleEngine.ParsePick(line).Id).Distinct(StringComparer.OrdinalIgnoreCase)
+        .Select(id => Find(id) is { } entry
+            ? new Held(entry.Type, id, Registry.Show(entry, L.Culture.Name).Name, InventoryMoves.Count(Carried, Rules, id))
+            : new Held(Rules.Types[0], id, id, InventoryMoves.Count(Carried, Rules, id)))
+        .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    private IReadOnlyList<ContentEntry> Options
+    {
+        get
+        {
+            if (options is not { } made || made.Type != Type || !ReferenceEquals(made.Resolver, Resolver))
+            {
+                options = made = (Type, Resolver, Resolver.Candidates(Type).Select(e => Registry.Show(e, L.Culture.Name)).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList());
+            }
+
+            return made.Entries;
+        }
+    }
+
+    private ContentEntry? Find(string id) => Rules.Types.Select(t => Resolver.Resolve(t, id)).FirstOrDefault(e => e != null);
+
+    private Task Change(string itemType, string id, int count) => Send(new ChangeItemCommand(ActorId, itemType, id, Resolver.Resolve(itemType, id)?.Name ?? id, count));
+}

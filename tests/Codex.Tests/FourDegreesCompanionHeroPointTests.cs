@@ -153,6 +153,23 @@ public class FourDegreesCompanionHeroPointTests : IClassFixture<RavenDbFixture>,
     }
 
     [Fact]
+    public async Task ARerollInAnImprovisedMove_GivesTheOwnersPointBack_WithTheMovesOneUndo()
+    {
+        var table = await TableAsync(2, faces: new[] { 5, 19 });
+        await using var _ = table.Runtime;
+        await table.Runtime.EnqueueAsync(new StartStoryCommand());
+        var first = await RollAsync(table, table.Companion);
+        await table.Runtime.EnqueueAsync(new RollSpendCommand(table.Companion.Id, first.Id, "heroPoint", "player-brin"));
+        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(table.Owner.Id, "HP", 1, "dm"));
+        await table.Runtime.EnqueueAsync(new FinishStoryCommand(table.Runtime.Snapshot.Story!.Id));
+
+        await table.Runtime.EnqueueAsync(new UndoStoryCommand(table.Runtime.Snapshot.StoryTold!.Id));
+
+        Assert.Equal(2, HeroPoints(table, table.Owner));
+        Assert.Null(first.RerolledBy);
+    }
+
+    [Fact]
     public async Task UndoingTheCompanionsReroll_GivesTheOwnersPointBack_AndTheRollItsChanceAgain()
     {
         var table = await TableAsync(2, faces: new[] { 5, 19 });

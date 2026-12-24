@@ -88,8 +88,11 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <c>ActiveEffects</c> while one runs, to the place at once otherwise. A command on the loop only.</summary>
     internal HazardLedger Hazards { get; }
 
-    /// <summary>The improvised action waiting for its roll and the last one made (its undo). A command on the loop only; gone when the table ends.</summary>
-    internal ImproviseDesk Improvising { get; }
+    /// <summary>The challenge waiting for its roll and the last one made (its undo). A command on the loop only; gone when the table ends.</summary>
+    internal ChallengeDesk Challenges { get; }
+
+    /// <summary>The improvised move under way, and the undo of the last one. A command on the loop only; gone when the table ends.</summary>
+    internal StoryDesk Stories { get; }
 
     /// <summary>Where a hazard's state is written back to its place (a patch of the placement alone, never the place); set by the host when the table starts.
     /// None: hazard state changes at the table and is not stored.</summary>
@@ -189,7 +192,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _system = system;
         Checks = new CheckService(this);
         Hazards = new HazardLedger(this);
-        Improvising = new ImproviseDesk(this);
+        Challenges = new ChallengeDesk(this);
+        Stories = new StoryDesk(this);
         _activeEncounter = activeEncounter is { EndedAt: null } ? activeEncounter : null;
         PublishSnapshot();
         _loop = Task.Run(RunLoopAsync);
@@ -379,11 +383,14 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     /// <summary>A command changed a sheet key the conditions read (a waived condition): works out again what the conditions grant the sheet's Number fields and marks each key
     /// that moved as written, so the next persist stores it and an undo point takes it back with the change.</summary>
-    internal void SettleSheet(string actorId)
+    internal void SettleSheet(string actorId) => ChangeSheet(actorId, SettleGranted);
+
+    /// <summary>Changes an actor's sheet at the table and marks each key that moved as written, so the next persist stores it.</summary>
+    internal void ChangeSheet(string actorId, Action<Dictionary<string, object>> change)
     {
         if (!_actorDocs.TryGetValue(actorId, out var doc)) return;
         var before = new Dictionary<string, object>(doc.Sheet);
-        SettleGranted(doc.Sheet);
+        change(doc.Sheet);
         foreach (var key in doc.Sheet.Keys.Union(before.Keys).Where(k => !YamlValues.SameValue(doc.Sheet.GetValueOrDefault(k), before.GetValueOrDefault(k))).ToList())
         {
             SheetKeyWritten(actorId, key);
@@ -465,6 +472,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
     // The last change each creature took from an undoable command: its pools and conditions just before and just after.
     private readonly Dictionary<string, UndoPoint> _undo = new();
+
+    // Every change made while an improvised move is open, in order: closing it makes one undo point of a creature's (CloseStory). Source is the change it came from: itself, or the
+    // one that paid from this creature's pool.
+    private readonly List<(string ActorId, UndoPoint Point, UndoPoint Source)> _story = new();
 
     // Order: the initiative order as it was before and after the change, when the change moved someone in it (a knock-out takes its place before the turn it fell in), so
     // undoing the blow takes the move back too.
@@ -622,9 +633,61 @@ public sealed class CampaignRuntime : IAsyncDisposable
         foreach (var also in (point.Also ?? Array.Empty<Action>()).Reverse()) also();
 
         _undo.Remove(actorId);
+        // In an open move the change before this one can be taken back next: the GM steps back through what they tried.
+        if (_story.RemoveAll(c => ReferenceEquals(c.Source, point)) > 0 && _story.FindLast(c => c.ActorId == actorId && ReferenceEquals(c.Point, c.Source)) is { Point: { } earlier }) _undo[actorId] = earlier;
         _offers.Remove(actorId);
         _dirtyActorIds.Add(actorId);
         return kind;
+    }
+
+    /// <summary>Keeps a change as the creature's last one, and as part of the improvised move when one is open. <paramref name="since"/>: how long the move's list was when the change
+    /// began, so what was kept for the same creature inside it is not counted twice.</summary>
+    private void KeepUndo(string actorId, UndoPoint point, int since)
+    {
+        _undo[actorId] = point;
+        if (!Stories.IsOpen) return;
+        for (var i = _story.Count - 1; i >= since; i--)
+        {
+            if (_story[i].ActorId == actorId) _story.RemoveAt(i);
+        }
+
+        _story.Add((actorId, point, point));
+        if (point.Lender is { } lender) _story.Add((lender.ActorId, new UndoPoint(point.Kind, lender.Before, lender.After), point));
+    }
+
+    /// <summary>The improvised move is over: everything it changed on a creature becomes that creature's last change, from before the first to after the last. Pools and conditions go back whole;
+    /// of the sheet only the keys the move wrote, so what was edited on it meanwhile stays. Returns each creature it left changed with its undo's token, for the undo of all of it.</summary>
+    internal IReadOnlyList<(string ActorId, object Token)> CloseStory()
+    {
+        var changed = new List<(string, object)>();
+        foreach (var part in _story.GroupBy(c => c.ActorId, c => c.Point).ToList())
+        {
+            if (StateOf(part.Key) is not { } now) continue;
+            var sheet = now.Sheet == null ? null : new Dictionary<string, object>(now.Sheet);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (key, was) in part.SelectMany(p => p.After.SheetKeysChangedFrom(p.Before).Select(k => (k, p.Before.Sheet!.GetValueOrDefault(k)))))
+            {
+                if (sheet == null || !seen.Add(key)) continue;
+                if (was == null) sheet.Remove(key);
+                else sheet[key] = was;
+            }
+
+            var first = part.First().Before;
+            var before = new ActorState(first.Pools, first.Effects, sheet);
+            var orders = part.Select(p => p.Order).OfType<OrderChange>().ToList();
+            var order = orders.Count == 0 ? null
+                : new OrderChange(orders[0].Before, orders[^1].After, orders.SelectMany(o => o.Flags).GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(f => f.Key, f => f.First().Value, StringComparer.Ordinal));
+            var turns = part.Select(p => p.Turn).OfType<TurnChange>().ToList();
+            var also = part.SelectMany(p => p.Also ?? Array.Empty<Action>()).ToList();
+            if (now.SameAs(before) && now.SheetKeysChangedFrom(before).Count == 0 && order == null && also.Count == 0) continue;
+
+            var whole = new UndoPoint("Story", before, now, order, Turn: turns.Count == 0 ? null : new TurnChange(turns[0].Before, turns[^1].After), Also: also);
+            _undo[part.Key] = whole;
+            changed.Add((part.Key, whole));
+        }
+
+        _story.Clear();
+        return changed;
     }
 
     /// <summary>Puts the order back as a change found it, when nobody has been moved since (the order is still as the change left it). The turn stays with whoever is acting
@@ -796,6 +859,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var orderBefore = OrderNow();
         var flagsBefore = FlagsNow();
         var raisedBefore = TurnRaised(actorId);
+        var storyBefore = _story.Count;
         _undoInFlight.Clear();
         _lenderInFlight = null;
         _pendingOffers.Remove(actorId);
@@ -819,7 +883,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             {
                 var turn = raisedBefore is { } was && TurnRaised(actorId) is { } now && now != was ? new TurnChange(was, now) : null;
                 var point = new UndoPoint(kind, before, after, moved, lent, turn, also);
-                _undo[actorId] = point;
+                KeepUndo(actorId, point, storyBefore);
                 // An offer the change's event made rides on the point that is the creature's last change: the outer one, not a turn drop's that came first.
                 if (_pendingOffers.Remove(actorId, out var offer)) _offers[actorId] = (point, offer);
                 else _offers.Remove(actorId);
@@ -840,7 +904,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
         var messages = TableRules.DecreaseConditions(this, actorId, entity, moment, nested: false);
         if (messages.Count == 0) return messages;
         var after = ActorState.Of(entity, doc);
-        if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0) _undo[actorId] = new UndoPoint("TurnAdvance", before, after);
+        if (!after.SameAs(before) || after.SheetKeysChangedFrom(before).Count > 0) KeepUndo(actorId, new UndoPoint("TurnAdvance", before, after), _story.Count);
         _dirtyActorIds.Add(actorId);
         return messages;
     }
@@ -864,10 +928,11 @@ public sealed class CampaignRuntime : IAsyncDisposable
         _pendingSheetWrites.Remove(actorId);
         _pendingSheetKeys.Remove(actorId);
         _undo.Remove(actorId);
+        _story.RemoveAll(c => c.ActorId == actorId);
         _offers.Remove(actorId);
         _pendingOffers.Remove(actorId);
         _notedOffers.Remove(actorId);
-        Improvising.Left(actorId);
+        Challenges.Left(actorId);
         // What it held up by concentrating, and what was counted on its turns, end with it leaving the table (R4).
         if (World.EndHeldBy(actorId).Count > 0)
         {
@@ -893,6 +958,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
         if (!_pendingSheetKeys.TryGetValue(actorId, out var keys)) _pendingSheetKeys[actorId] = keys = new HashSet<string>(StringComparer.Ordinal);
         keys.Add(key);
         _dirtyActorIds.Add(actorId);
+        // What someone carries is worked out from the sheet a page loaded (armor class, load): the pages load it again.
+        if (key == System?.SheetRules?.Inventory?.Key) RosterChanged();
     }
 
     /// <summary>True once <paramref name="actorId"/> has been hydrated into this runtime; safe from any thread.</summary>
@@ -1678,10 +1745,12 @@ public sealed class CampaignRuntime : IAsyncDisposable
             }
         }
 
+        Stories.Logged(logged);
         _activeSession.Events.Add(logged);
         _pendingEvents.Add(logged);
         foreach (var after in followUps)
         {
+            Stories.Logged(after);
             _activeSession.Events.Add(after);
             _pendingEvents.Add(after);
         }
@@ -1758,7 +1827,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             var waived = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Waived(doc.Sheet), StringComparer.OrdinalIgnoreCase);
             var reasons = doc == null ? null : new Dictionary<string, string>(Codex.Rules.SheetConditions.Reasons(doc.Sheet), StringComparer.OrdinalIgnoreCase);
             actors[actorId] = new ActorStateSnapshot(pools, effects, UndoableKind(actorId, entity), TableRules.IsDead(this, entity), TableRules.IsDown(this, entity), sheetConditions,
-                OffersOf(actorId, entity), waived, reasons);
+                OffersOf(actorId, entity), waived, reasons, doc != null && System?.SheetRules?.Inventory is { } inventory ? SheetRuleEngine.RawList(doc.Sheet, inventory.Key).ToArray() : null);
         }
 
         _snapshot = new RuntimeSnapshot(
@@ -1770,8 +1839,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
             Codex.Rules.CampaignObjects.Copy(_campaignObjects),
             Hazards.Live(),
             Hazards.Undoable(),
-            Improvising.Request(),
-            Improvising.Outcome());
+            Challenges.Request(),
+            Challenges.Outcome(),
+            Stories.Now(),
+            Stories.Told());
     }
 
     /// <summary>Write-through for the initiative tracker (3.5), mirroring

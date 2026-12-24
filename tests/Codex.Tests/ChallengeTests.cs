@@ -10,14 +10,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Codex.Tests;
 
-/// <summary>An improvised move at the table: one roll, what it does to everyone it lands on, one line in the log and one undo. Runs on srd5e.</summary>
-public sealed class ImproviseTests
+/// <summary>A challenge at the table: one roll, what it does to everyone it lands on, one line in the log and one undo. Runs on srd5e.</summary>
+public sealed class ChallengeTests
 {
-    private const string Gm = "dm";
-    private const string Player = "player-1";
+    internal const string Gm = "dm";
+    internal const string Player = "player-1";
 
     /// <summary>Every expression comes to the total queued for it; a check's bonus is therefore not added again.</summary>
-    private sealed class Totals : IDiceRoller
+    internal sealed class Totals : IDiceRoller
     {
         public Queue<int> Next { get; } = new();
         public List<string> Expressions { get; } = new();
@@ -32,7 +32,7 @@ public sealed class ImproviseTests
 
     private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
 
-    private sealed record Table(CampaignRuntime Runtime, Totals Dice, ActorDocument Grog, ActorDocument Snik, ActorDocument Snak, SessionDocument Session) : IAsyncDisposable
+    internal sealed record Table(CampaignRuntime Runtime, Totals Dice, ActorDocument Grog, ActorDocument Snik, ActorDocument Snak, SessionDocument Session) : IAsyncDisposable
     {
         public int Hp(ActorDocument actor) => Runtime.Snapshot.Actor(actor.Id)!.Pool("HP")!.Value;
         public IReadOnlyList<EffectSnapshot> Effects(ActorDocument actor) => Runtime.Snapshot.Actor(actor.Id)!.Effects;
@@ -61,7 +61,7 @@ public sealed class ImproviseTests
         return system;
     }
 
-    private static Table Open(SystemDefinition? system = null)
+    internal static Table Open(SystemDefinition? system = null)
     {
         system ??= Srd;
         var components = new ComponentRegistry();
@@ -94,11 +94,11 @@ public sealed class ImproviseTests
         return new Table(runtime, dice, grog, snik, snak, session);
     }
 
-    private static readonly CheckChoice Athletics = new(CheckKind.Skill, "athletics");
+    internal static readonly CheckChoice Athletics = new(CheckKind.Skill, "athletics");
 
     /// <summary>The half-orc throws one goblin at two others.</summary>
-    private static Improvisation Fastball(Table t, int? dc = 15, ImprovisedHarm? fails = null) => new("Goblin fastball", t.Grog.Id, new[] { new ImprovisedRoll(Athletics, dc, dc == null ? Athletics : null) }, new[] { t.Snik.Id, t.Snak.Id },
-        new ImprovisedHarm(new EffectDamage("1d6", "bludgeoning"), "Prone", 0, new EffectEscape("Skill", "athletics", 14)), fails);
+    internal static ChallengePlan Fastball(Table t, int? dc = 15, ChallengeHarm? fails = null) => new("Goblin fastball", t.Grog.Id, new[] { new ChallengeRoll(Athletics, dc, dc == null ? Athletics : null) }, new[] { t.Snik.Id, t.Snak.Id },
+        new ChallengeHarm(new EffectDamage("1d6", "bludgeoning"), "Prone", 0, new EffectEscape("Skill", "athletics", 14)), fails);
 
     [Fact]
     public async Task OneRoll_HitsEveryTarget_InOneLogLine_AndOneUndoTakesItAllBack()
@@ -107,7 +107,7 @@ public sealed class ImproviseTests
         t.Dice.Next.Enqueue(18);
         t.Dice.Next.Enqueue(4);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
 
         Assert.Equal(new[] { "1d20+4", "1d6" }, t.Dice.Expressions); // the damage is thrown once for both
         Assert.Equal((3, 3, 30), (t.Hp(t.Snik), t.Hp(t.Snak), t.Hp(t.Grog)));
@@ -116,14 +116,14 @@ public sealed class ImproviseTests
         Assert.Equal("Improvise", line.Type);
         Assert.StartsWith("Grog tries something: Goblin fastball. Grog: Athletics 18 vs DC 15, success. Snik took 4 bludgeoning damage.", line.Description);
         Assert.DoesNotContain("Goblin fastball.", line.Description["Grog tries something: Goblin fastball.".Length..]);
-        Assert.True(t.Runtime.Snapshot.Improvised is { Worked: true, Totals: [18], Degree: null, CanUndo: true });
+        Assert.True(t.Runtime.Snapshot.ChallengeMade is { Worked: true, Totals: [18], Degree: null, CanUndo: true });
 
-        await t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id));
+        await t.Runtime.EnqueueAsync(new UndoChallengeCommand(t.Runtime.Snapshot.ChallengeMade!.Plan.Id));
 
         Assert.Equal((7, 7), (t.Hp(t.Snik), t.Hp(t.Snak)));
         Assert.Empty(t.Effects(t.Snik).Concat(t.Effects(t.Snak)));
         Assert.Equal(2, t.Session.Events.Count);
-        Assert.Null(t.Runtime.Snapshot.Improvised);
+        Assert.Null(t.Runtime.Snapshot.ChallengeMade);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class ImproviseTests
         t.Dice.Next.Enqueue(18);
         t.Dice.Next.Enqueue(4);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
 
         var read = t.LogFor("another-player");
         Assert.Contains("Goblin fastball", read);
@@ -164,7 +164,7 @@ public sealed class ImproviseTests
     {
         await using var t = Open();
         t.Dice.Next.Enqueue(16);
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, new Improvisation("Lasso", t.Snik.Id, new[] { new ImprovisedRoll(Athletics, 12) }, new[] { t.Grog.Id }, new ImprovisedHarm(Condition: "Restrained"))));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, new ChallengePlan("Lasso", t.Snik.Id, new[] { new ChallengeRoll(Athletics, 12) }, new[] { t.Grog.Id }, new ChallengeHarm(Condition: "Restrained"))));
 
         Assert.Contains(t.Session.Events.Single().Parts.SelectMany(p => p.Inner), m => m.Kinds.Contains("skill:athletics"));
         Assert.DoesNotContain("Athletics", t.LogFor(Player));
@@ -176,11 +176,11 @@ public sealed class ImproviseTests
         await using var t = Open();
         t.Dice.Next.Enqueue(9);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t, fails: new ImprovisedHarm(new EffectDamage("5", "fire")))));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t, fails: new ChallengeHarm(new EffectDamage("5", "fire")))));
 
         Assert.Equal((7, 7, 25), (t.Hp(t.Snik), t.Hp(t.Snak), t.Hp(t.Grog)));
         Assert.Contains("failure", t.Session.Events.Single().Description);
-        await t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id));
+        await t.Runtime.EnqueueAsync(new UndoChallengeCommand(t.Runtime.Snapshot.ChallengeMade!.Plan.Id));
         Assert.Equal(30, t.Hp(t.Grog));
     }
 
@@ -190,7 +190,7 @@ public sealed class ImproviseTests
         await using var t = Open();
         foreach (var total in new[] { 12, 12, 11, 3 }) t.Dice.Next.Enqueue(total);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t, dc: null)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t, dc: null)));
 
         // The stat block prints no Athletics, so the goblins roll the attribute behind it (Strength 8).
         Assert.Equal(new[] { "1d20+4", "1d20-1", "1d20-1", "1d6" }, t.Dice.Expressions);
@@ -206,18 +206,18 @@ public sealed class ImproviseTests
         t.Dice.Next.Enqueue(18);
         t.Dice.Next.Enqueue(2);
         var plan = Fastball(t);
-        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(plan));
 
-        Assert.Equal(plan.Id, t.Runtime.Snapshot.ImproviseAsked!.Plan.Id);
+        Assert.Equal(plan.Id, t.Runtime.Snapshot.ChallengeAsked!.Plan.Id);
         Assert.Empty(t.Session.Events);
-        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand("another-player", false, AskedId: plan.Id)));
-        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, plan))); // only the GM makes one up
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand("another-player", false, AskedId: plan.Id)));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, plan))); // only the GM makes one up
         Assert.Empty(t.Dice.Expressions);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, AskedId: plan.Id));
-        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, AskedId: plan.Id)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, AskedId: plan.Id)));
 
-        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+        Assert.Null(t.Runtime.Snapshot.ChallengeAsked);
         Assert.Equal((5, 5), (t.Hp(t.Snik), t.Hp(t.Snak)));
         Assert.All(t.Session.RollLog, r => Assert.Equal((Player, false), (r.RollerUserId, r.IsSecret)));
     }
@@ -225,8 +225,8 @@ public sealed class ImproviseTests
     private static readonly CheckChoice Acrobatics = new(CheckKind.Skill, "acrobatics");
 
     /// <summary>The monk runs at the burning goblin, then leaps off it to kick the other one.</summary>
-    private static Improvisation Leap(Table t) => new("Burning leap", t.Grog.Id, new[] { new ImprovisedRoll(Athletics, 12), new ImprovisedRoll(Acrobatics, 15) }, new[] { t.Snak.Id },
-        new ImprovisedHarm(new EffectDamage("1d6")), new ImprovisedHarm(new EffectDamage("2", "fire")));
+    private static ChallengePlan Leap(Table t) => new("Burning leap", t.Grog.Id, new[] { new ChallengeRoll(Athletics, 12), new ChallengeRoll(Acrobatics, 15) }, new[] { t.Snak.Id },
+        new ChallengeHarm(new EffectDamage("1d6")), new ChallengeHarm(new EffectDamage("2", "fire")));
 
     [Fact]
     public async Task RollsInARow_AllHaveToBeMade_AndAreOneLineAndOneUndo()
@@ -234,13 +234,13 @@ public sealed class ImproviseTests
         await using var t = Open();
         foreach (var total in new[] { 12, 15, 4 }) t.Dice.Next.Enqueue(total);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Leap(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Leap(t)));
 
         Assert.Equal((3, 30), (t.Hp(t.Snak), t.Hp(t.Grog)));
         var line = Assert.Single(t.Session.Events).Description;
         Assert.Contains("Athletics 12 vs DC 12, success. Grog: Acrobatics 15 vs DC 15, success.", line);
-        Assert.Equal(new[] { 12, 15 }, t.Runtime.Snapshot.Improvised!.Totals);
-        await t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id));
+        Assert.Equal(new[] { 12, 15 }, t.Runtime.Snapshot.ChallengeMade!.Totals);
+        await t.Runtime.EnqueueAsync(new UndoChallengeCommand(t.Runtime.Snapshot.ChallengeMade!.Plan.Id));
         Assert.Equal(7, t.Hp(t.Snak));
     }
 
@@ -250,7 +250,7 @@ public sealed class ImproviseTests
         await using var t = Open();
         t.Dice.Next.Enqueue(11);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Leap(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Leap(t)));
 
         Assert.Equal(new[] { "1d20+4" }, t.Dice.Expressions); // no second roll, no damage dice
         Assert.Equal((7, 28), (t.Hp(t.Snak), t.Hp(t.Grog)));
@@ -263,21 +263,21 @@ public sealed class ImproviseTests
         await using var t = Open();
         foreach (var total in new[] { 14, 16, 5 }) t.Dice.Next.Enqueue(total);
         var plan = Leap(t);
-        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(plan));
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, AskedId: plan.Id));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id));
 
-        var asked = t.Runtime.Snapshot.ImproviseAsked!;
+        var asked = t.Runtime.Snapshot.ChallengeAsked!;
         Assert.Equal((14, Acrobatics), (asked.Totals.Single(), asked.Next.Check));
         Assert.Empty(t.Session.Events);
-        Assert.Null(t.Runtime.Snapshot.Improvised);
+        Assert.Null(t.Runtime.Snapshot.ChallengeMade);
         // The other press of the first button: it does not make the second roll.
-        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, AskedId: plan.Id)));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, AskedId: plan.Id)));
         Assert.Single(t.Dice.Expressions);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, AskedId: plan.Id, Made: 1));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id, Made: 1));
 
-        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+        Assert.Null(t.Runtime.Snapshot.ChallengeAsked);
         Assert.Equal(2, t.Hp(t.Snak));
         var line = Assert.Single(t.Session.Events).Description;
         Assert.Contains("Athletics 14", line);
@@ -289,9 +289,9 @@ public sealed class ImproviseTests
     {
         await using var t = Open();
         foreach (var total in new[] { 13, 15, 10, 9, 5 }) t.Dice.Next.Enqueue(total); // the leap, the shove, both goblins, the damage
-        var plan = Fastball(t) with { Rolls = new[] { new ImprovisedRoll(Acrobatics, 10), new ImprovisedRoll(Athletics, null, Athletics) } };
+        var plan = Fastball(t) with { Rolls = new[] { new ChallengeRoll(Acrobatics, 10), new ChallengeRoll(Athletics, null, Athletics) } };
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, plan));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, plan));
 
         Assert.Equal((2, 2), (t.Hp(t.Snik), t.Hp(t.Snak)));
         Assert.Contains("It works.", t.Session.Events.Single().Description);
@@ -307,13 +307,13 @@ public sealed class ImproviseTests
         await using var t = Open(WithDegrees());
         t.Dice.Next.Enqueue(total);
         t.Dice.Next.Enqueue(2);
-        var plan = new Improvisation("Fastball", t.Grog.Id, new[] { new ImprovisedRoll(Athletics, 15) }, new[] { t.Snik.Id }, new ImprovisedHarm(new EffectDamage("1d6")),
-            Degrees: new Dictionary<string, ImprovisedHarm> { ["partial"] = new(new EffectDamage("1")) });
+        var plan = new ChallengePlan("Fastball", t.Grog.Id, new[] { new ChallengeRoll(Athletics, 15) }, new[] { t.Snik.Id }, new ChallengeHarm(new EffectDamage("1d6")),
+            Degrees: new Dictionary<string, ChallengeHarm> { ["partial"] = new(new EffectDamage("1")) });
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, plan));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, plan));
 
         Assert.Equal(left, t.Hp(t.Snik));
-        Assert.Equal((worked, degree), (t.Runtime.Snapshot.Improvised!.Worked, t.Runtime.Snapshot.Improvised.Degree));
+        Assert.Equal((worked, degree), (t.Runtime.Snapshot.ChallengeMade!.Worked, t.Runtime.Snapshot.ChallengeMade.Degree));
         Assert.DoesNotContain("criticalSuccess", t.Session.Events.Single().Description);
     }
 
@@ -329,13 +329,13 @@ public sealed class ImproviseTests
     {
         await using var t = Open();
         var plan = Fastball(t);
-        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
-        await t.Runtime.EnqueueAsync(new CancelImproviseCommand(plan.Id));
-        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(plan));
+        await t.Runtime.EnqueueAsync(new CancelChallengeCommand(plan.Id));
+        Assert.Null(t.Runtime.Snapshot.ChallengeAsked);
 
-        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(plan));
         await t.Runtime.EnqueueAsync(new RemoveActorCommand(t.Grog.Id));
-        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+        Assert.Null(t.Runtime.Snapshot.ChallengeAsked);
     }
 
     [Fact]
@@ -344,11 +344,11 @@ public sealed class ImproviseTests
         await using var t = Open();
         t.Dice.Next.Enqueue(18);
         t.Dice.Next.Enqueue(2);
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
         await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Snak.Id, "HP", 1, string.Empty));
 
-        Assert.False(t.Runtime.Snapshot.Improvised!.CanUndo);
-        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id)));
+        Assert.False(t.Runtime.Snapshot.ChallengeMade!.CanUndo);
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new UndoChallengeCommand(t.Runtime.Snapshot.ChallengeMade!.Plan.Id)));
 
         Assert.Equal((5, 4), (t.Hp(t.Snik), t.Hp(t.Snak)));
     }
@@ -360,9 +360,9 @@ public sealed class ImproviseTests
         await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Grog.Id, "HP", 3, string.Empty));
         t.Dice.Next.Enqueue(2);
 
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
 
-        Assert.False(t.Runtime.Snapshot.Improvised!.CanUndo);
+        Assert.False(t.Runtime.Snapshot.ChallengeMade!.CanUndo);
         Assert.Equal(27, t.Hp(t.Grog));
     }
 
@@ -371,9 +371,9 @@ public sealed class ImproviseTests
     {
         await using var t = Open();
         var plan = Fastball(t, dc: null);
-        foreach (var bad in new[] { plan with { TargetIds = new[] { t.Grog.Id } }, plan with { ActorId = "nobody" }, plan with { Rolls = new[] { new ImprovisedRoll(Athletics, null) } }, plan with { Rolls = Array.Empty<ImprovisedRoll>() }, plan with { Rolls = Enumerable.Repeat(new ImprovisedRoll(Athletics, 5), 5).ToArray() }, plan with { Name = " " }, plan with { Rolls = new[] { plan.Rolls[0], new ImprovisedRoll(new CheckChoice(CheckKind.Skill, "juggling"), 5) } } })
+        foreach (var bad in new[] { plan with { TargetIds = new[] { t.Grog.Id } }, plan with { ActorId = "nobody" }, plan with { Rolls = new[] { new ChallengeRoll(Athletics, null) } }, plan with { Rolls = Array.Empty<ChallengeRoll>() }, plan with { Rolls = Enumerable.Repeat(new ChallengeRoll(Athletics, 5), 5).ToArray() }, plan with { Name = " " }, plan with { Rolls = new[] { plan.Rolls[0], new ChallengeRoll(new CheckChoice(CheckKind.Skill, "juggling"), 5) } } })
         {
-            await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, bad)));
+            await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, bad)));
         }
 
         Assert.Empty(t.Dice.Expressions);
@@ -385,8 +385,8 @@ public sealed class ImproviseTests
     {
         await using var t = Open();
         t.Dice.Next.Enqueue(16);
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, new Improvisation("Lasso", t.Snik.Id, new[] { new ImprovisedRoll(Athletics, 12) }, new[] { t.Grog.Id },
-            new ImprovisedHarm(Condition: "Restrained", Escape: new EffectEscape("Skill", "athletics", 14)))));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, new ChallengePlan("Lasso", t.Snik.Id, new[] { new ChallengeRoll(Athletics, 12) }, new[] { t.Grog.Id },
+            new ChallengeHarm(Condition: "Restrained", Escape: new EffectEscape("Skill", "athletics", 14)))));
         Assert.True(t.Session.RollLog.Single().IsSecret); // the GM's roll for a monster
         Assert.Contains("It works.", t.LogFor("another-player"));
 
@@ -408,7 +408,7 @@ public sealed class ImproviseTests
         await using var t = Open();
         t.Dice.Next.Enqueue(16);
         t.Dice.Next.Enqueue(1);
-        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
 
         var stored = Newtonsoft.Json.JsonConvert.SerializeObject(t.Runtime.GetActorDocument(t.Snik.Id)!.State);
 

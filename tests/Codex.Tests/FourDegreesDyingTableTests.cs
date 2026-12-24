@@ -426,6 +426,25 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
     }
 
     [Fact]
+    public async Task AnImprovisedMove_ThatKnocksTwoOut_PutsTheOrderBackWithItsOneUndo()
+    {
+        var (table, a, b, c) = await TrioOnCsTurnAsync();
+        await using var _ = table.Runtime;
+        await table.Runtime.EnqueueAsync(new StartStoryCommand());
+        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(b.Id, "HP", 1, "dm"));
+        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(a.Id, "HP", 10, "dm"));
+        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(b.Id, "HP", 99, "dm"));
+        Assert.Equal("A,B,C", Order(table, a, b, c)); // A was put behind B, then B behind A
+        await table.Runtime.EnqueueAsync(new AddStatusEffectCommand(a.Id, "Prone", "", 0, EffectExpiry.EndOfTurn, a.Id));
+        await table.Runtime.EnqueueAsync(new FinishStoryCommand(table.Runtime.Snapshot.Story!.Id));
+
+        await table.Runtime.EnqueueAsync(new UndoStoryCommand(table.Runtime.Snapshot.StoryTold!.Id));
+
+        Assert.Equal(("A,B,C", "C", 10, 0), (Order(table, a, b, c), Acting(table, a, b, c), Hp(table, a), Dying(table, a)));
+        Assert.Equal(0, Dying(table, b));
+    }
+
+    [Fact]
     public async Task UndoAfterTheTurnMovedOn_StillPutsTheOrderBack_AndKeepsTheTurnWhereItIs()
     {
         var (table, a, b, c) = await TrioOnCsTurnAsync();

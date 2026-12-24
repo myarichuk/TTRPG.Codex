@@ -12,8 +12,9 @@ namespace Codex.Runtime;
 /// killing that player's circuit. Render from a snapshot instead: nothing in it is ever mutated.
 /// <see cref="RosterVersion"/> changes whenever an actor joins or leaves the table or its document changes (a reveal), so a
 /// page knows to reload the list of who it may see. <see cref="Campaign"/> is the campaign's clocks and tables, whole: a page
-/// shows a player only what <c>CampaignObjects.Visible</c> leaves. <see cref="ImproviseAsked"/> is the improvised action that waits for its roll and
-/// <see cref="Improvised"/> what the last one came to: a page shows them to the GM and to the owner of the one who rolls.
+/// shows a player only what <c>CampaignObjects.Visible</c> leaves. <see cref="ChallengeAsked"/> is the challenge that waits for its roll and
+/// <see cref="ChallengeMade"/> what the last one came to: a page shows them to the GM and to the owner of the one who rolls.
+/// <see cref="Story"/> is the improvised move under way and <see cref="StoryTold"/> the last one closed.
 /// </summary>
 public sealed record RuntimeSnapshot(
     EncounterSnapshot? Encounter,
@@ -24,8 +25,10 @@ public sealed record RuntimeSnapshot(
     IReadOnlyDictionary<string, object>? Campaign = null,
     IReadOnlyDictionary<string, PlacedHazard>? Hazards = null,
     IReadOnlyCollection<string>? UndoableHazards = null,
-    ImproviseRequest? ImproviseAsked = null,
-    ImproviseOutcome? Improvised = null)
+    ChallengeRequest? ChallengeAsked = null,
+    ChallengeOutcome? ChallengeMade = null,
+    StoryNow? Story = null,
+    StoryTold? StoryTold = null)
 {
     /// <summary>The hazards (<see cref="HazardLedger.KeyOf"/>) whose last change the table made and can offer to take back.</summary>
     public IReadOnlyCollection<string> HazardUndo => UndoableHazards ?? Array.Empty<string>();
@@ -56,10 +59,10 @@ public sealed record ParticipantSnapshot(string ActorId, int InitiativeRoll, int
 /// <see cref="IsDead"/> and <see cref="IsDown"/> are the table rules' own verdicts, so a page never works them out again.
 /// <see cref="SheetConditions"/> is the sheet's own conditions as the table has them (its cached copy of the
 /// sheet's <c>conditions</c>), which a page's copy of the sheet does not follow until it reloads: one the GM removed at the table is gone here at once.
-/// Null when the runtime has no copy of the sheet.</summary>
+/// Null when the runtime has no copy of the sheet. <see cref="Carried"/> is what it carries, as stored (<see cref="InventoryMoves"/>).</summary>
 public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools, IReadOnlyList<EffectSnapshot> Effects, string? UndoKind = null,
     bool IsDead = false, bool IsDown = false, IReadOnlyList<string>? SheetConditions = null, IReadOnlyList<string>? OfferedMoments = null,
-    IReadOnlyDictionary<string, string>? SheetWaived = null, IReadOnlyDictionary<string, string>? SheetReasons = null)
+    IReadOnlyDictionary<string, string>? SheetWaived = null, IReadOnlyDictionary<string, string>? SheetReasons = null, IReadOnlyList<string>? Carried = null)
 {
     /// <summary>The moments the creature's owner or the GM may take in place of its last change (a script's <c>offer</c>: avoiding death by spending hero points), while
     /// that change is still its last. Each is a declared moment of scope <c>offer</c>; its button is on the creature's table card.</summary>

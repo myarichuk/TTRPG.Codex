@@ -333,7 +333,7 @@
   <data name="Event.Status.DealsTyped" xml:space="preserve"><value>It deals {0} {1} damage at the end of each turn.</value></data>
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0} already has {1} {2}, which is as high or higher, so it stays.</value></data>
   <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0} already has {1} {2} ({3}), which is as high or higher, so it stays.</value></data>
-  <data name="Event.Type.Improvise" xml:space="preserve"><value>Improvised move</value></data>
+  <data name="Event.Type.Improvise" xml:space="preserve"><value>Challenge</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0} tries something: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>It works.</value></data>
@@ -341,4 +341,16 @@
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: damage</value></data>
   <data name="Event.Improvise.Undone" xml:space="preserve"><value>Undone: {0}.</value></data>
   <data name="Event.Improvise.TriedFree" xml:space="preserve"><value>{0} tries to break free: {1}.</value></data>
+  <data name="Event.Type.Story" xml:space="preserve"><value>Improvise</value></data>
+  <data name="Event.Type.Items" xml:space="preserve"><value>Equipment</value></data>
+  <data name="Event.Story.Named" xml:space="preserve"><value>Improvised move: {0}.</value></data>
+  <data name="Event.Story.Unnamed" xml:space="preserve"><value>Improvised move.</value></data>
+  <data name="Event.Story.Line" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Story.LineRolled" xml:space="preserve"><value>{0} ({1} with real dice)</value></data>
+  <data name="Event.Story.Said" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Event.Story.SaidRolled" xml:space="preserve"><value>{0}: {1} ({2} with real dice)</value></data>
+  <data name="Event.Story.SaidDice" xml:space="preserve"><value>{0}: {1} ({2}: {3})</value></data>
+  <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>Undone: the improvised move.</value></data>
+  <data name="Event.Items.Got" xml:space="preserve"><value>{0} gets {1} × {2}.</value></data>
+  <data name="Event.Items.Lost" xml:space="preserve"><value>{0} loses {1} × {2}.</value></data>
 </root>

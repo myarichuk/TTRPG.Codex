@@ -283,19 +283,31 @@ This is the part you use at the table.
 
 ### Moves the rules don't cover {#improvise}
 
-A half-orc picks up a goblin and throws him at his friends. No rule says how, so press [[ui:Combat.Improvise]] above the order. Only the DM has the button, in systems that roll skill checks (the D&D SRD, Four Degrees and Black Flag).
+A half-orc picks up a goblin and throws him at his friends. No rule says how, so the DM has two buttons above the order: [[ui:Combat.Improvise]] to play a move as it comes, and [[ui:Combat.Challenge]] to set up its rolls and results first.
+
+Press [[ui:Combat.Improvise]] and a panel opens for the whole table. From then on, everything that happens belongs to the move, in any order.
+
+- **Tell it.** You and the players add lines: what someone does, with dice to roll or the total from real dice if there was a roll. A player speaks for their own character.
+- **Change anyone.** Under [[ui:Combat.Improvise.Change]], pick anybody at the table, in the order or not. You get the same controls as in the order: damage and healing, conditions, rests, and what they carry. Only the DM has them.
+- **Take a step back.** While the move is open, a creature's undo button goes back one change at a time.
+
+Press [[ui:Combat.Improvise.Done]] and the session log tells the move as one story, under the name you gave it. One press on [[ui:Combat.Challenge.UndoAll]] takes back everything it changed, as long as nothing else has changed those creatures since. The move also ends with the turn, unless you tick [[ui:Combat.Improvise.KeepGoing]]. This works in every system.
+
+### Plan the rolls first: a challenge {#challenge}
+
+When you already know what has to be rolled, press [[ui:Combat.Challenge]]. The button is there in systems that roll skill checks (the D&D SRD, Four Degrees and Black Flag). A challenge made during an improvised move becomes part of it.
 
 1. Name the move, choose who tries it and what they roll: a skill, a saving throw or an attribute. They roll against a number you set, or against each target's own roll. On a tie the target holds.
-2. Tap everyone it hits, then say what happens [[ui:Combat.Improvise.Works]]: damage, a condition, or both. The damage is rolled once for all of them. Open the line below it to say what happens to the one who tries when it goes wrong.
-3. For a player's character, press the button that asks for the roll. The player sees the name of the move, what to roll and one button. For anyone else, or in a hurry, press [[ui:Combat.Improvise.RollNow]].
+2. Tap everyone it hits, then say what happens [[ui:Combat.Challenge.Works]]: damage, a condition, or both. The damage is rolled once for all of them. Open the line below it to say what happens to the one who tries when it goes wrong.
+3. For a player's character, press the button that asks for the roll. The player sees the name of the move, what to roll and one button. For anyone else, or in a hurry, press [[ui:Combat.Challenge.RollNow]].
 
-The damage and conditions land at once, and the session log tells it as one line. [[ui:Combat.Improvise.UndoAll]] takes everything back together, as long as nothing else has changed those creatures since.
+The damage and conditions land at once, and the session log tells it as one line. [[ui:Combat.Challenge.UndoAll]] takes everything back together, as long as nothing else has changed those creatures since.
 
-A move can take up to four rolls: the monk runs, then leaps off the burning hobgoblin. Press [[ui:Combat.Improvise.AddRoll]] for each. They are made in order, a player presses once for each, and the first miss ends the move. The last roll decides the result.
+A move can take up to four rolls: the monk runs, then leaps off the burning hobgoblin. Press [[ui:Combat.Challenge.AddRoll]] for each. They are made in order, a player presses once for each, and the first miss ends the move. The last roll decides the result.
 
 In a system with more outcomes than success and failure, such as Four Degrees, a critical success multiplies the damage as that system says. Below the form, each such outcome can have a result of its own. A homebrew system that declares its own outcomes gets them here too.
 
-A lasso or a net can hold someone until they get out: choose a check under [[ui:Combat.Improvise.Escape]] and the number to reach. The condition then has a button that rolls it, for you and for the character's player, and a success takes the condition off.
+A lasso or a net can hold someone until they get out: choose a check under [[ui:Combat.Challenge.Escape]] and the number to reach. The condition then has a button that rolls it, for you and for the character's player, and a success takes the condition off.
 
 ### What players see {#players-view}
 

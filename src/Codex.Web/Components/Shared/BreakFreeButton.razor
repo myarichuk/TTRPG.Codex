@@ -4,7 +4,7 @@
 @* On a condition that says how to get out of it: the check, rolled in one press. *@
 @if (Effect.Escape is { } escape && CheckWords.Parse($"{escape.Kind}:{escape.Check}") is { } check)
 {
-    <CodexButton Small="true" Class="cond-free" data-testid="break-free" OnClick="() => OnPress.InvokeAsync(Effect.EffectId)">@L["Combat.Improvise.BreakFree", CheckWords.Name(L, Definition, check), escape.Dc]<span class="visually-hidden"> (@Creature, @(Definition?.DisplayCondition(Effect.EffectId) ?? Effect.EffectId))</span></CodexButton>
+    <CodexButton Small="true" Class="cond-free" data-testid="break-free" OnClick="() => OnPress.InvokeAsync(Effect.EffectId)">@L["Combat.Challenge.BreakFree", CheckWords.Name(L, Definition, check), escape.Dc]<span class="visually-hidden"> (@Creature, @(Definition?.DisplayCondition(Effect.EffectId) ?? Effect.EffectId))</span></CodexButton>
 }
 
 @code {

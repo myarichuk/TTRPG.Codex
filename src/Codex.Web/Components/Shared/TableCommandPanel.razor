@@ -84,7 +84,10 @@
         <div class="console-row">
             <span class="small-muted pb-1">@L["Combat.IsDead", Name, DeadShown.ToLowerInvariant()]</span>
             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="revive-btn" OnClick="() => Send(new ReviveCommand(ActorId))" aria-label="@(L["Combat.ReviveTo", Name])">@L["Combat.Revive", DeadShown]</CodexButton>
-            <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="remove-participant-btn" OnClick="() => OnRemoveFromOrder.InvokeAsync()" aria-label="@(L["Combat.RemoveFromOrderTo", Name])">@L["Combat.RemoveFromOrder"]</CodexButton>
+            @if (Participant != null)
+            {
+                <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="remove-participant-btn" OnClick="() => OnRemoveFromOrder.InvokeAsync()" aria-label="@(L["Combat.RemoveFromOrderTo", Name])">@L["Combat.RemoveFromOrder"]</CodexButton>
+            }
         </div>
     }
     else if (Down && Vitals?.DeathSaves != null)
@@ -271,23 +274,33 @@
                            OnAdjust="step => Send(new AdjustConditionCommand(ActorId, step.Condition, step.Delta))" />
     </div>
 
-    <div class="console-row">
-        <span class="small-muted pb-1">@L["Combat.TurnLabel"]</span>
-        @if (Participant.State != TurnState.Normal)
-        {
-            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="act-now-btn" OnClick="() => Send(new ActNowCommand(ActorId))" aria-label="@(L["Combat.ActsNow", Name])">@L["Combat.ActNow"]</CodexButton>
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Normal))" aria-label="@(L["Combat.ClearTo", Name])">@L["Combat.Clear"]</CodexButton>
-        }
-        else
-        {
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Delayed))" aria-label="@(L["Combat.DelayTo", Name])">@L["Combat.Delay"]</CodexButton>
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Readied))" aria-label="@(L["Combat.ReadyTo", Name])">@L["Combat.Ready"]</CodexButton>
-        }
-        @if (!Dead)
-        {
-            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="remove-participant-btn" OnClick="() => OnRemoveFromOrder.InvokeAsync()" aria-label="@(L["Combat.RemoveFromOrderTo", Name])">@L["Combat.RemoveFromOrder"]</CodexButton>
-        }
-    </div>
+    @if (IsDm && Library != null && Definition?.SheetRules?.Inventory is { } inventory && ActorsById.GetValueOrDefault(ActorId) is { } carrier)
+    {
+        <div class="console-row">
+            <ItemKnobs ActorId="@ActorId" Name="@Name" Definition="Definition" Rules="inventory" Carried="Snapshot.Actor(ActorId)?.Carried ?? Array.Empty<string>()" Resolver="carrier.Reading(Library, Definition)" Send="Send" />
+        </div>
+    }
+
+    @if (Participant != null)
+    {
+        <div class="console-row">
+            <span class="small-muted pb-1">@L["Combat.TurnLabel"]</span>
+            @if (Participant.State != TurnState.Normal)
+            {
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="act-now-btn" OnClick="() => Send(new ActNowCommand(ActorId))" aria-label="@(L["Combat.ActsNow", Name])">@L["Combat.ActNow"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Normal))" aria-label="@(L["Combat.ClearTo", Name])">@L["Combat.Clear"]</CodexButton>
+            }
+            else
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Delayed))" aria-label="@(L["Combat.DelayTo", Name])">@L["Combat.Delay"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => Send(new SetTurnStateCommand(ActorId, TurnState.Readied))" aria-label="@(L["Combat.ReadyTo", Name])">@L["Combat.Ready"]</CodexButton>
+            }
+            @if (!Dead)
+            {
+                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="remove-participant-btn" OnClick="() => OnRemoveFromOrder.InvokeAsync()" aria-label="@(L["Combat.RemoveFromOrderTo", Name])">@L["Combat.RemoveFromOrder"]</CodexButton>
+            }
+        </div>
+    }
 
     @{
         var restsHere = RestsHere;
@@ -329,7 +342,12 @@
 @code {
     [Parameter, EditorRequired] public string ActorId { get; set; } = string.Empty;
     [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
-    [Parameter, EditorRequired] public ParticipantSnapshot Participant { get; set; } = null!;
+
+    /// <summary>The creature's place in the order; null for one that is not in it, which has no turn to change.</summary>
+    [Parameter] public ParticipantSnapshot? Participant { get; set; }
+
+    /// <summary>The campaign's Library, for changing what the creature carries; without it that is not offered.</summary>
+    [Parameter] public IEntryResolver? Library { get; set; }
     [Parameter] public bool Dead { get; set; }
     [Parameter] public bool Down { get; set; }
     [Parameter] public bool Stable { get; set; }

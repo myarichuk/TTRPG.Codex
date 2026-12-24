@@ -222,9 +222,7 @@ else
     internal static void SettleLoad(ActorDocument actor, SystemDefinition? system, IEntryResolver? resolver)
     {
         if (resolver == null || system == null) return;
-        // A vault character carries entries of its own, which no pack has; its sheet is read with them.
-        IEntryResolver reading = actor.Carried.Count == 0 ? resolver : new WithProposed(resolver, actor.Carried.Select(c => c.ToEntry(system.Id)).ToArray());
-        SheetRuleEngine.SettleCarried(system, reading, actor.Sheet);
+        SheetRuleEngine.SettleCarried(system, actor.Reading(resolver, system), actor.Sheet);
     }
 
     private async Task MoveAsync(ItemMove move, string itemName, string toName, Action done)

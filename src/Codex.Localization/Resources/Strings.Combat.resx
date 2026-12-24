@@ -444,51 +444,77 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Damage type</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Dice or a number.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Type dice such as 1d6 or 2d4+1, or a number above 0.</value></data>
+  <data name="Combat.Challenge" xml:space="preserve"><value>Challenge</value></data>
+  <data name="Combat.Challenge.Tip" xml:space="preserve"><value>Plan a move the rules don't cover: who rolls what, and what happens</value></data>
+  <data name="Combat.Challenge.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. You choose what is rolled, and one undo takes it all back.</value></data>
+  <data name="Combat.Challenge.Name" xml:space="preserve"><value>The move</value></data>
+  <data name="Combat.Challenge.NameExample" xml:space="preserve"><value>Goblin fastball</value></data>
+  <data name="Combat.Challenge.NameFallback" xml:space="preserve"><value>Challenge</value></data>
+  <data name="Combat.Challenge.Who" xml:space="preserve"><value>Who tries it</value></data>
+  <data name="Combat.Challenge.Targets" xml:space="preserve"><value>Who it hits</value></data>
+  <data name="Combat.Challenge.NoTargets" xml:space="preserve"><value>Nobody else is in the order yet.</value></data>
+  <data name="Combat.Challenge.Check" xml:space="preserve"><value>They roll</value></data>
+  <data name="Combat.Challenge.Against" xml:space="preserve"><value>Against</value></data>
+  <data name="Combat.Challenge.AgainstNumber" xml:space="preserve"><value>A set number</value></data>
+  <data name="Combat.Challenge.AgainstRoll" xml:space="preserve"><value>The target's own roll</value></data>
+  <data name="Combat.Challenge.Dc" xml:space="preserve"><value>Number to reach</value></data>
+  <data name="Combat.Challenge.TargetCheck" xml:space="preserve"><value>The target rolls</value></data>
+  <data name="Combat.Challenge.Works" xml:space="preserve"><value>If it works</value></data>
+  <data name="Combat.Challenge.Fails" xml:space="preserve"><value>If it goes wrong ({0})</value></data>
+  <data name="Combat.Challenge.Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="Combat.Challenge.Escape" xml:space="preserve"><value>Roll to break free</value></data>
+  <data name="Combat.Challenge.EscapeNone" xml:space="preserve"><value>None</value></data>
+  <data name="Combat.Challenge.Ask" xml:space="preserve"><value>Ask {0} to roll</value></data>
+  <data name="Combat.Challenge.RollNow" xml:space="preserve"><value>Roll it now</value></data>
+  <data name="Combat.Challenge.NeedTarget" xml:space="preserve"><value>Pick at least one target to roll against.</value></data>
+  <data name="Combat.Challenge.NeedNumber" xml:space="preserve"><value>Type a number, 1 or more.</value></data>
+  <data name="Combat.Challenge.Incomplete" xml:space="preserve"><value>This move needs someone to try it, a check to roll and something to roll against.</value></data>
+  <data name="Combat.Challenge.Gone" xml:space="preserve"><value>That roll is no longer waiting. It was already made, or it was taken back.</value></data>
+  <data name="Combat.Challenge.UndoGone" xml:space="preserve"><value>This can't be undone in one go any more, because something has changed since. Undo it on each creature instead.</value></data>
+  <data name="Combat.Challenge.Waiting" xml:space="preserve"><value>Waiting for {0} to roll {1}</value></data>
+  <data name="Combat.Challenge.RollHere" xml:space="preserve"><value>Roll it here</value></data>
+  <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} or more</value></data>
+  <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, against each target's own roll</value></data>
+  <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. It works!</value></data>
+  <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
+  <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>
+  <data name="Combat.Challenge.BreakFree" xml:space="preserve"><value>Break free: {0} {1}</value></data>
+  <data name="Combat.Challenge.RollNumber" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Challenge.Then" xml:space="preserve"><value>Then they roll</value></data>
+  <data name="Combat.Challenge.AddRoll" xml:space="preserve"><value>Add another roll</value></data>
+  <data name="Combat.Challenge.AddRollTip" xml:space="preserve"><value>For a move in steps, like running up and then leaping</value></data>
+  <data name="Combat.Challenge.RemoveRoll" xml:space="preserve"><value>Remove roll {0}</value></data>
+  <data name="Combat.Challenge.InOrder" xml:space="preserve"><value>Rolled in this order. The first miss ends the move.</value></data>
+  <data name="Combat.Challenge.Step" xml:space="preserve"><value>Roll {0} of {1}</value></data>
+  <data name="Combat.Challenge.SoFar" xml:space="preserve"><value>{0} {1}, made it!</value></data>
+  <data name="Combat.Challenge.DegreeCritical" xml:space="preserve"><value>Left empty: everything under "If it works", with the damage times {0}.</value></data>
+  <data name="Combat.Challenge.DegreeWorks" xml:space="preserve"><value>Left empty: the same as "If it works".</value></data>
+  <data name="Combat.Challenge.DegreeFails" xml:space="preserve"><value>Left empty: the same as "If it goes wrong".</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>Improvise</value></data>
-  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>For a move the rules don't cover: you say what is rolled and what happens</value></data>
-  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. You choose what is rolled, and one undo takes it all back.</value></data>
-  <data name="Combat.Improvise.Name" xml:space="preserve"><value>The move</value></data>
-  <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>Goblin fastball</value></data>
-  <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>Improvised move</value></data>
-  <data name="Combat.Improvise.Who" xml:space="preserve"><value>Who tries it</value></data>
-  <data name="Combat.Improvise.Targets" xml:space="preserve"><value>Who it hits</value></data>
-  <data name="Combat.Improvise.NoTargets" xml:space="preserve"><value>Nobody else is in the order yet.</value></data>
-  <data name="Combat.Improvise.Check" xml:space="preserve"><value>They roll</value></data>
-  <data name="Combat.Improvise.Against" xml:space="preserve"><value>Against</value></data>
-  <data name="Combat.Improvise.AgainstNumber" xml:space="preserve"><value>A set number</value></data>
-  <data name="Combat.Improvise.AgainstRoll" xml:space="preserve"><value>The target's own roll</value></data>
-  <data name="Combat.Improvise.Dc" xml:space="preserve"><value>Number to reach</value></data>
-  <data name="Combat.Improvise.TargetCheck" xml:space="preserve"><value>The target rolls</value></data>
-  <data name="Combat.Improvise.Works" xml:space="preserve"><value>If it works</value></data>
-  <data name="Combat.Improvise.Fails" xml:space="preserve"><value>If it goes wrong ({0})</value></data>
-  <data name="Combat.Improvise.Damage" xml:space="preserve"><value>Damage</value></data>
-  <data name="Combat.Improvise.Escape" xml:space="preserve"><value>Roll to break free</value></data>
-  <data name="Combat.Improvise.EscapeNone" xml:space="preserve"><value>None</value></data>
-  <data name="Combat.Improvise.Ask" xml:space="preserve"><value>Ask {0} to roll</value></data>
-  <data name="Combat.Improvise.RollNow" xml:space="preserve"><value>Roll it now</value></data>
-  <data name="Combat.Improvise.NeedTarget" xml:space="preserve"><value>Pick at least one target to roll against.</value></data>
-  <data name="Combat.Improvise.NeedNumber" xml:space="preserve"><value>Type a number, 1 or more.</value></data>
-  <data name="Combat.Improvise.Incomplete" xml:space="preserve"><value>This move needs someone to try it, a check to roll and something to roll against.</value></data>
-  <data name="Combat.Improvise.Gone" xml:space="preserve"><value>That roll is no longer waiting. It was already made, or it was taken back.</value></data>
-  <data name="Combat.Improvise.UndoGone" xml:space="preserve"><value>This can't be undone in one go any more, because something has changed since. Undo it on each creature instead.</value></data>
-  <data name="Combat.Improvise.Waiting" xml:space="preserve"><value>Waiting for {0} to roll {1}</value></data>
-  <data name="Combat.Improvise.RollHere" xml:space="preserve"><value>Roll it here</value></data>
-  <data name="Combat.Improvise.Reach" xml:space="preserve"><value>{0}, {1} or more</value></data>
-  <data name="Combat.Improvise.Contest" xml:space="preserve"><value>{0}, against each target's own roll</value></data>
-  <data name="Combat.Improvise.Roll" xml:space="preserve"><value>Roll {0}</value></data>
-  <data name="Combat.Improvise.Worked" xml:space="preserve"><value>{0}: {1}. It works!</value></data>
-  <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
-  <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>
-  <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>Break free: {0} {1}</value></data>
-  <data name="Combat.Improvise.RollNumber" xml:space="preserve"><value>Roll {0}</value></data>
-  <data name="Combat.Improvise.Then" xml:space="preserve"><value>Then they roll</value></data>
-  <data name="Combat.Improvise.AddRoll" xml:space="preserve"><value>Add another roll</value></data>
-  <data name="Combat.Improvise.AddRollTip" xml:space="preserve"><value>For a move in steps, like running up and then leaping</value></data>
-  <data name="Combat.Improvise.RemoveRoll" xml:space="preserve"><value>Remove roll {0}</value></data>
-  <data name="Combat.Improvise.InOrder" xml:space="preserve"><value>Rolled in this order. The first miss ends the move.</value></data>
-  <data name="Combat.Improvise.Step" xml:space="preserve"><value>Roll {0} of {1}</value></data>
-  <data name="Combat.Improvise.SoFar" xml:space="preserve"><value>{0} {1}, made it!</value></data>
-  <data name="Combat.Improvise.DegreeCritical" xml:space="preserve"><value>Left empty: everything under "If it works", with the damage times {0}.</value></data>
-  <data name="Combat.Improvise.DegreeWorks" xml:space="preserve"><value>Left empty: the same as "If it works".</value></data>
-  <data name="Combat.Improvise.DegreeFails" xml:space="preserve"><value>Left empty: the same as "If it goes wrong".</value></data>
+  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>Start a move and play it in any order. Done makes it one story in the log, with one undo</value></data>
+  <data name="Combat.Improvise.Heading" xml:space="preserve"><value>Improvised move</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>Everything that happens at the table now is part of this move: rolls, damage, conditions, equipment, a challenge.</value></data>
+  <data name="Combat.Improvise.PlayerHint" xml:space="preserve"><value>A move no rule covers is being played. Say what your character does, and roll if the GM asks.</value></data>
+  <data name="Combat.Improvise.Name" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="Combat.Improvise.Who" xml:space="preserve"><value>Who</value></data>
+  <data name="Combat.Improvise.Nobody" xml:space="preserve"><value>Nobody, just the story</value></data>
+  <data name="Combat.Improvise.Text" xml:space="preserve"><value>What they do</value></data>
+  <data name="Combat.Improvise.TextExample" xml:space="preserve"><value>Swings from the chandelier</value></data>
+  <data name="Combat.Improvise.Dice" xml:space="preserve"><value>Dice or total</value></data>
+  <data name="Combat.Improvise.DiceHint" xml:space="preserve"><value>Dice to roll here, like 2d6+3, or the total from real dice. Leave it empty for words alone.</value></data>
+  <data name="Combat.Improvise.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Combat.Improvise.NeedText" xml:space="preserve"><value>Say what happens, or type dice to roll.</value></data>
+  <data name="Combat.Improvise.Lines" xml:space="preserve"><value>What has happened so far</value></data>
+  <data name="Combat.Improvise.Change" xml:space="preserve"><value>Change hit points, conditions or equipment of</value></data>
+  <data name="Combat.Improvise.Pick" xml:space="preserve"><value>Pick someone</value></data>
+  <data name="Combat.Improvise.KeepGoing" xml:space="preserve"><value>Keep going when the turn ends</value></data>
+  <data name="Combat.Improvise.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Combat.Improvise.Told" xml:space="preserve"><value>{0}: now one story in the log.</value></data>
+  <data name="Combat.Improvise.Closed" xml:space="preserve"><value>That move is already over, so nothing was added.</value></data>
+  <data name="Combat.Items" xml:space="preserve"><value>Equipment</value></data>
+  <data name="Combat.Items.Of" xml:space="preserve"><value>Equipment of {0}</value></data>
+  <data name="Combat.Items.None" xml:space="preserve"><value>Carries nothing.</value></data>
+  <data name="Combat.Items.More" xml:space="preserve"><value>Give {1} one more: {0}</value></data>
+  <data name="Combat.Items.Less" xml:space="preserve"><value>Take one from {1}: {0}</value></data>
 </root>

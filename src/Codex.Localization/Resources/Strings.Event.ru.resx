@@ -333,7 +333,7 @@
   <data name="Event.Status.DealsTyped" xml:space="preserve"><value>Урон в конце каждого хода: {0} ({1}).</value></data>
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: уже действует «{1}» {2}, не меньше нового, поэтому остаётся прежнее.</value></data>
   <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: уже действует «{1}» {2} ({3}), не меньше нового, поэтому остаётся прежнее.</value></data>
-  <data name="Event.Type.Improvise" xml:space="preserve"><value>Импровизация</value></data>
+  <data name="Event.Type.Improvise" xml:space="preserve"><value>Испытание</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>Получилось.</value></data>
@@ -341,4 +341,16 @@
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: урон</value></data>
   <data name="Event.Improvise.Undone" xml:space="preserve"><value>Отменено: {0}.</value></data>
   <data name="Event.Improvise.TriedFree" xml:space="preserve"><value>{0}: попытка освободиться ({1}).</value></data>
+  <data name="Event.Type.Story" xml:space="preserve"><value>Импровизация</value></data>
+  <data name="Event.Type.Items" xml:space="preserve"><value>Снаряжение</value></data>
+  <data name="Event.Story.Named" xml:space="preserve"><value>Импровизация: {0}.</value></data>
+  <data name="Event.Story.Unnamed" xml:space="preserve"><value>Импровизация.</value></data>
+  <data name="Event.Story.Line" xml:space="preserve"><value>{0}</value></data>
+  <data name="Event.Story.LineRolled" xml:space="preserve"><value>{0} ({1} на настоящих костях)</value></data>
+  <data name="Event.Story.Said" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Event.Story.SaidRolled" xml:space="preserve"><value>{0}: {1} ({2} на настоящих костях)</value></data>
+  <data name="Event.Story.SaidDice" xml:space="preserve"><value>{0}: {1} ({2}: {3})</value></data>
+  <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>Отменено: импровизация.</value></data>
+  <data name="Event.Items.Got" xml:space="preserve"><value>{0} получает: {1} × {2}.</value></data>
+  <data name="Event.Items.Lost" xml:space="preserve"><value>{0} теряет: {1} × {2}.</value></data>
 </root>

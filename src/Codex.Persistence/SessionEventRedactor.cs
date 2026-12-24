@@ -14,7 +14,7 @@ public static class SessionEventRedactor
     {
         "Damage", "Healing", "StatusEffect", "StatusEffectRemoved", "TurnAdvance", "Initiative", "TurnState",
         "DiceRoll", "ActorJoined", "ResourceSpent", "ResourceRegained", "Rest",
-        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "OrderJoined", "OrderLeft", "ActorLeft", "SheetEdited", "Improvise"
+        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "OrderJoined", "OrderLeft", "ActorLeft", "SheetEdited", "Improvise", "Items"
     };
 
     /// <summary>Event types whose account carries someone's exact numbers (hit points, dice spent). One without a players'
@@ -73,6 +73,7 @@ public static class SessionEventRedactor
                 Type = evt.Type,
                 Timestamp = evt.Timestamp,
                 ActorIds = evt.ActorIds,
+                StoryId = evt.StoryId,
                 // Written again from the renamed messages, so no copy of the event holds a name this audience may not know.
                 Description = parts.Count > 0 ? string.Join(" ", parts.Select(p => p.Render(English))) : exact ? evt.Description : evt.PlayerDescription!,
                 Parts = parts,
