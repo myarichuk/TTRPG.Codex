@@ -49,4 +49,5 @@ properties:
     save: con
     damage: 8d8
     damageType: Necrotic
+    onSave: half
     perSlot: 1d8

@@ -49,3 +49,4 @@ properties:
     save: con
     damage: 6d8
     damageType: Radiant
+    onSave: half

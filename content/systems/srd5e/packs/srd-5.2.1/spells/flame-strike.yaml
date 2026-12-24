@@ -43,3 +43,4 @@ properties:
     save: dex
     damage: 5d6
     damageType: Fire
+    onSave: half

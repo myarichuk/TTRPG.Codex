@@ -12,6 +12,9 @@ namespace Codex.Runtime;
 public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amount, string SourceId, string? DamageType = null, bool IsCritical = false, bool RaiseAfter = true,
     bool Nonlethal = false, string? Location = null) : IUndoableCommand
 {
+    /// <summary>How the creature's own save against this damage came out, by the outcome's key; the amount already counts it. The system's <c>damaged</c> handler hears it.</summary>
+    public string? SaveOutcome { get; init; }
+
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
     public string UndoKind => "Damage";
@@ -56,7 +59,7 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
             _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal);
             if (RaiseAfter)
             {
-                _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, null, SourceId, DamageType,
+                _followed = AfterDamageEvents.Damaged(runtime, ActorId, PoolName, before, Amount, _outcome.Dealt, _outcome.Absorbed, IsCritical, SaveOutcome, SourceId, DamageType,
                     _outcome.WentDown, _outcome.Died, nonlethal, location);
             }
         }
@@ -1062,6 +1065,9 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
     public EventMessage? About { get; init; }
     public IReadOnlyList<EventMessage> Why { get; init; } = Array.Empty<EventMessage>();
 
+    /// <summary>What the damage rolled does to whoever it hits (<see cref="RollLogEntry.Harm"/>).</summary>
+    public RollHarm? Harm { get; init; }
+
     /// <summary>Where a script handler's dice roll (null: at random); a test gives it a fixed sequence.</summary>
     public IDiceSource? Dice { get; init; }
 
@@ -1089,7 +1095,8 @@ public sealed record RollDiceCommand(string Expression, string? ActorId, string 
             Dropped = _result.Dropped.ToList(),
             Modifier = _result.Modifier,
             CheckDieIndex = _result.CheckDieIndex,
-            Nonlethal = Nonlethal
+            Nonlethal = Nonlethal,
+            Harm = Harm
         };
         // Against a DC, the roll says its degree (the system's checkRoll); a system without one leaves the entry as it was.
         // On the sheet as the table has it, so a condition the table holds counts in the grade as it does in the bonus.
@@ -1249,6 +1256,9 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
 /// </summary>
 public sealed record MakeCheckCommand(CheckRequest Request, string RollerUserId) : IRuntimeCommand
 {
+    /// <summary>A stat block that does not print the number is read for the nearest one instead of asking the GM for it (<see cref="CheckService.MakeWithFallback"/>).</summary>
+    public bool Fallback { get; init; }
+
     // Changes no actor state (it only records a roll), as RollDiceCommand: the actor is not marked dirty or re-persisted.
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
@@ -1259,13 +1269,13 @@ public sealed record MakeCheckCommand(CheckRequest Request, string RollerUserId)
 
     public void Apply(CampaignRuntime runtime)
     {
-        _result = runtime.Checks.Make(Request, RollerUserId);
+        _result = Fallback ? runtime.Checks.MakeWithFallback(Request, RollerUserId) : runtime.Checks.Make(Request, RollerUserId);
         // The GM's check can be made again (a hazard's own step checks write no replay: the hazard's ledger holds what they decided).
         if (_result.Logged is { } logged)
         {
             logged.Replay = new RollReplay
             {
-                Kind = RollReplay.OfCheck, Check = Request.Check, CheckKind = Request.Kind?.ToString(), Dc = Request.Dc, Bonus = Request.Bonus, Dice = Request.Dice,
+                Kind = RollReplay.OfCheck, Check = Request.Check, CheckKind = Request.Kind?.ToString(), Dc = Request.Dc, Bonus = Request.Bonus ?? (_result.Bonus is { Source: CheckBonusSource.Typed } found ? found.Value : null), Dice = Request.Dice,
                 OptIns = Request.OptIns.ToList()
             };
             if (_result.Outcome is { } outcome && !logged.IsSecret && TableEvents.Handles(runtime, "rolled"))

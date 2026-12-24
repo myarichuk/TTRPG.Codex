@@ -141,6 +141,9 @@ public sealed record SheetAction(
     /// a feature of the sheet gives it. Null when the sheet has none for this entry. Shown on the action and said in a graded critical success; nothing is applied.</summary>
     public CriticalEffect? CriticalEffect { get; init; }
 
+    /// <summary>What a saved throw does to the damage, from the entry's <c>use.onSave</c>: <see cref="SaveDamage.Half"/>, <see cref="SaveDamage.None"/>, or null when only the entry's text says.</summary>
+    public string? OnSave { get; init; }
+
     /// <summary>What the weapon's traits do to the damage of a critical hit (<see cref="DiceConventions.TraitDice"/>); null when they do nothing.</summary>
     public CriticalDice? CriticalDice { get; init; }
 
@@ -382,6 +385,7 @@ public sealed partial class SheetRuleEngine
                     AttackPenalties = attack == null ? Array.Empty<AttackPenaltyOffer>() : AttackPenaltyOffers(source, entry, attack, (int)names.GetValueOrDefault("rankIndex"), result),
                     CriticalEffect = criticalEffect,
                     CriticalDice = criticalDice,
+                    OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
                         .Concat(damageSite.Bonuses.Select(b => new ActionBonus(SheetAction.DamageRoll, b.Source, (int)b.Amount))).ToList()
                 });

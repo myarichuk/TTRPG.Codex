@@ -391,6 +391,10 @@ public class DiceConventions
     /// added once). A whole number of 2 or more; not together with <see cref="CriticalDamage"/>. Used where a player says the damage they roll is a critical hit's.</summary>
     public int? CriticalDice { get; set; }
 
+    /// <summary>What part of the damage a creature takes when a save halves it, by the outcome of its save (<see cref="CheckRoll"/>): <c>{ criticalSuccess: 0, success: 0.5,
+    /// criticalFailure: 2 }</c>. An outcome left out takes half when it is a pass, and all of it otherwise, so a system with only success and failure needs none of this.</summary>
+    public Dictionary<string, double> SaveDamage { get; set; } = new();
+
     /// <summary>Traits of a weapon that name a die: another one to roll with (two hands), or what a critical hit adds. See <see cref="TraitDieRule"/>.</summary>
     public List<TraitDieRule> TraitDice { get; set; } = new();
 

@@ -51,3 +51,4 @@ properties:
     save: dex
     damage: 12d6
     damageType: Bludgeoning
+    onSave: half

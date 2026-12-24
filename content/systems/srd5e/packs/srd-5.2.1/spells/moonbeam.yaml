@@ -45,4 +45,5 @@ properties:
     save: con
     damage: 2d10
     damageType: Radiant
+    onSave: half
     perSlot: 1d10

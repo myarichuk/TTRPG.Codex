@@ -34,6 +34,11 @@ public static class SpellRolls
     private static readonly Regex OnlyPersistent = new($@"^The persistent (?:(?:{Types}) )?damage increases by [^.,]*\.$", Options);
     private static readonly Regex MoreNumbers = new(@"\d+d\d+|\bdamage\b|\bheal|Hit Point|\badditional\b|-action", Options | RegexOptions.IgnoreCase);
 
+    // A basic save by name, or by its degrees: half on a success and double on a critical failure. Any other set of results is only in the text.
+    private static readonly Regex BasicSave = new(@"\bbasic (?:Fortitude|Reflex|Will)\b", Options);
+    private static readonly Regex HalfDamage = new($@"\btakes half (?:the )?(?:(?:{Types}) )?damage\b", Options);
+    private static readonly Regex DoubleDamage = new($@"\btakes double (?:(?:{Types}) |initial and persistent )?damage\b", Options);
+
     private static readonly Regex TwoActionHealing = new(@"\[2 actions\][^\[]*?(?:increase the Hit Points restored by (?<more>\d+)|restores an additional (?<more>\d+) Hit Points)", Options);
     private static readonly Regex TwoActionStep = new(@"(?:extra|additional) healing for the 2-action version increases by (?<more>\d+)", Options);
     private static readonly Regex MissilePerAction = new(@"For each additional action [^.]*? by one, to a maximum of three \w+ for 3 actions\.", Options);
@@ -92,6 +97,8 @@ public static class SpellRolls
         var parts = new List<string> { $"damage: {dice}" };
         if (type != null) parts.Add($"damageType: {type}");
         if (heals) parts.Add("heals: true");
+        string Degree(string label) => Enumerable.Range(0, labels.Count).Where(i => labels[i].Groups["label"].Value == label).Select(Part).FirstOrDefault() ?? string.Empty;
+        if (!heals && (BasicSave.IsMatch(defense ?? string.Empty) || BasicSave.IsMatch(body) || (HalfDamage.IsMatch(Degree("Success")) && DoubleDamage.IsMatch(Degree("Critical Failure"))))) parts.Add("onSave: half");
         if (perRank != null) parts.Add($"perSlot: {perRank}");
         if (perRank != null && step != "1") parts.Add($"slotStep: {step}");
         if (missiles)

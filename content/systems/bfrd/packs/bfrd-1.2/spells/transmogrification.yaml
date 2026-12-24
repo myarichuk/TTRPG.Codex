@@ -42,3 +42,4 @@ properties:
   use:
     save: dex
     damage: 8d8
+    onSave: half

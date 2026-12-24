@@ -809,7 +809,7 @@
         // A critical hit's damage: every bonus is in it by now, so all of it is doubled (or its dice are).
         var critical = criticalNext.Take(Definition, roll, built.Expression);
         var label = critical == null ? built.Label : L["Actor.Actions.CriticalLabel", built.Label];
-        var command = new RollDiceCommand(critical ?? built.Expression, Actor.Id, CurrentUserId, false, label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical) { About = critical == null ? roll.About : CriticalNext.About(roll.About), Why = built.Why };
+        var command = new RollDiceCommand(critical ?? built.Expression, Actor.Id, CurrentUserId, false, label, roll.Dc, nonlethal, roll.CriticalEffect, CheckGrading.KindOf(roll.Kind), roll.Action?.Critical) { About = critical == null ? roll.About : CriticalNext.About(roll.About), Why = built.Why, Harm = roll.HarmOf(Definition, critical != null) };
         await Send(command);
         criticalNext.After(Definition, roll, command.Entry);
         if (command.EntryId is { } entryId) lastRoll = new CardRoll(entryId, roll.Action == null);

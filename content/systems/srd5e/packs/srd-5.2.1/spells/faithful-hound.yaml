@@ -45,3 +45,4 @@ properties:
     save: dex
     damage: 4d8
     damageType: Force
+    onSave: none

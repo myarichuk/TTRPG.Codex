@@ -37,3 +37,4 @@ properties:
     save: con
     damage: 5d6
     damageType: Bludgeoning
+    onSave: half

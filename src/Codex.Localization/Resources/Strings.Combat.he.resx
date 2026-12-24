@@ -444,6 +444,16 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>סוג הנזק</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>קוביות או מספר.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>הקלידו קוביות, למשל 1d6 או 2d4+1, או מספר גדול מ־0.</value></data>
+  <data name="Combat.Deal" xml:space="preserve"><value>גרימת הנזק הזה</value></data>
+  <data name="Combat.Deal.Again" xml:space="preserve"><value>גרימת הנזק שוב</value></data>
+  <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>הטלות הצלה: {0}, ד"ק {1}</value></data>
+  <data name="Combat.Deal.ByText" xml:space="preserve"><value>הטקסט של הלחש אומר מה עושה כל תוצאה. קבעו זאת לכל מטרה.</value></data>
+  <data name="Combat.Deal.None" xml:space="preserve"><value>ללא נזק</value></data>
+  <data name="Combat.Deal.Half" xml:space="preserve"><value>חצי: {0}</value></data>
+  <data name="Combat.Deal.Full" xml:space="preserve"><value>הכול: {0}</value></data>
+  <data name="Combat.Deal.Double" xml:space="preserve"><value>כפול: {0}</value></data>
+  <data name="Combat.Deal.Apply" xml:space="preserve"><value>גרימת נזק</value></data>
+  <data name="Combat.Deal.Done" xml:space="preserve"><value>נזק שנגרם: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>אתגר</value></data>
   <data name="Combat.Challenge.Tip" xml:space="preserve"><value>תכנון מהלך שהחוקים לא מכסים: מי מטיל מה, ומה קורה</value></data>
   <data name="Combat.Challenge.Hint" xml:space="preserve"><value>למהלכים שהחוקים לא מכסים, כמו זריקת גובלין על החברים שלו. כאן קובעים מה מטילים, וביטול אחד מחזיר הכול.</value></data>

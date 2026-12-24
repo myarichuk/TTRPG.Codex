@@ -604,6 +604,7 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
         {
             var who = Actor(runtime, targetId);
             var saved = false;
+            var factor = 1.0;
             string? saveOutcome = null;
             var critical = false;
             if (attack is { } bonus && Attacked != null && Attacked.TryGetValue(targetId, out var already))
@@ -652,7 +653,9 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
 
                 saved = result.Outcome?.Passed == true;
                 saveOutcome = result.Outcome?.Key;
-                if (saved) Say(half ? "SavedHalf" : "SavedNone", who);
+                factor = SaveDamage.Factor(_system, half ? SaveDamage.Half : SaveDamage.None, saveOutcome, saved);
+                if (critical) factor = Math.Min(factor, 1); // the attack doubled it already
+                if (saved) Say(factor > 0 ? "SavedHalf" : "SavedNone", who);
             }
 
             // All of a target's damage parts are one undoable change, so its Undo button takes every part back at once.
@@ -666,8 +669,8 @@ public sealed record HazardCommand(HazardSite Site, HazardAction Action, IReadOn
                 {
                     // A critical hit deals more damage when the system says how much (dice.criticalDamage: critical-hits, "double damage"); the roll was made once
                     // for every target, so each target's own degree decides. With no factor declared the damage is the GM's to judge, and only the flag is passed on.
-                    var rolled = critical && _system.Dice.CriticalDamage is { } factor and > 1 ? amount * factor : amount;
-                    var dealt = saved ? (half ? rolled / 2 : 0) : rolled;
+                    var rolled = critical && _system.Dice.CriticalDamage is { } times and > 1 ? amount * times : amount;
+                    var dealt = SaveDamage.Of(rolled, factor);
                     if (dealt <= 0) continue;
                     // The parts are one blow: each is applied without its own `damaged`, and one is raised below with their sum.
                     var damage = new ApplyDamageCommand(targetId, key, dealt, string.Empty, part.Type?.ToLowerInvariant(), critical, RaiseAfter: false);

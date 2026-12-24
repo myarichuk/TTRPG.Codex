@@ -362,7 +362,8 @@
     private ActionRoll DamageOf(string name, string dice, string type, IReadOnlyDictionary<string, object>? strike) =>
         new(L["Actor.Actions.RollDamage", name, Word(type)], null, dice, RollKind.Damage, About: EventMessage.Of("Roll.Name.Damage", name, EventTerm.DamageType(type)))
         {
-            CriticalDice = strike == null || Definition == null ? null : CriticalDamage.Of(Definition, Words(strike, "traits"), null)
+            CriticalDice = strike == null || Definition == null ? null : CriticalDamage.Of(Definition, Words(strike, "traits"), null),
+            DamageType = type
         };
 
     private static readonly System.Text.RegularExpressions.Regex PrintedDamage = new(@"(?<dice>\d+d\d+(?:\s*[+-]\s*\d+)?)\s+(?<type>(?:persistent\s+)?\p{L}+)", System.Text.RegularExpressions.RegexOptions.Compiled);

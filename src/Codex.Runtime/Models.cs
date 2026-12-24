@@ -621,6 +621,9 @@ public class RollLogEntry
     /// (<see cref="CheckGrading.AttachEffect"/>). Null for every other roll, degree and result, and for entries from before this existed.</summary>
     public RollLogEffect? CriticalEffect { get; set; }
 
+    /// <summary>What the damage just rolled does to whoever it hits (<see cref="RollHarm"/>), so the GM can deal it from the roll. Null for every other roll.</summary>
+    public RollHarm? Harm { get; set; }
+
     /// <summary>Which of the session's <see cref="SessionDocument.SystemStamps"/> the table ran under when this roll was made
     /// (its index; they are only ever appended to). Null for a roll made off the table, or before rolls were stamped.</summary>
     public int? SystemStamp { get; set; }
@@ -666,6 +669,22 @@ public class RollLogEntry
     public bool Nonlethal { get; set; }
 
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>The damage a roll deals: its type, and the saving throw against it.</summary>
+public class RollHarm
+{
+    public string? DamageType { get; set; }
+
+    /// <summary>The attribute the target saves with, and the number to reach; null when nothing is saved against (a weapon's hit).</summary>
+    public string? Save { get; set; }
+    public int? SaveDc { get; set; }
+
+    /// <summary>What a passed save does (<see cref="Codex.Rules.SaveDamage"/>); null when only the spell's text says.</summary>
+    public string? OnSave { get; set; }
+
+    /// <summary>The damage is a critical hit's, and the total is already that much.</summary>
+    public bool Critical { get; set; }
 }
 
 /// <summary>How a roll is made again: which kind of roll it was, and what it was made from (the request, not its numbers). A dice expression keeps the number

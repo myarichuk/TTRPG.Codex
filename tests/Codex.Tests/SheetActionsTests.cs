@@ -206,6 +206,7 @@ public class SheetActionsTests : IAsyncLifetime
         Assert.Equal("dex", fireball["save"]);
         Assert.Equal("8d6", fireball["damage"]);
         Assert.Equal("Fire", fireball["damageType"]);
+        Assert.Equal("half", fireball["onSave"]);
         Assert.Equal("1d6", fireball["perSlot"]);
         Assert.False(fireball.ContainsKey("attack"));
 
@@ -224,6 +225,9 @@ public class SheetActionsTests : IAsyncLifetime
         var missile = UseData.ForSpell("A dart deals 1d4 + 1 Force damage to its target.")!;
         Assert.Equal("1d4+1", missile["damage"]);
         Assert.Equal("Force", missile["damageType"]);
+
+        Assert.Equal("none", UseData.ForSpell("The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage.")!["onSave"]);
+        Assert.False(UseData.ForSpell("The target takes 1d6 Fire damage and then makes a Constitution saving throw. On a failed save, the spell continues.")!.ContainsKey("onSave"));
 
         Assert.Null(UseData.ForSpell("You touch one object that is no larger than 10 feet in any dimension. It sheds Bright Light."));
     }

@@ -42,3 +42,4 @@ properties:
     save: con
     damage: 7d8+30
     damageType: Necrotic
+    onSave: half

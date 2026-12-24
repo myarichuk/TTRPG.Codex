@@ -24,4 +24,5 @@ properties:
     save: wis
     damage: 4d10
     damageType: Psychic
+    onSave: none
     perSlot: 1d10

@@ -43,4 +43,5 @@ properties:
     save: dex
     damage: 6d12
     damageType: Radiant
+    onSave: half
     addAbility: true

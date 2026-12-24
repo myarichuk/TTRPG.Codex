@@ -53,6 +53,7 @@
                 {
                     <span class="small-muted ms-1" data-testid="roll-counts">@L["Combat.RollCounts"]</span>
                 }
+                @DealOf?.Invoke(entry)
                 @NoteOf?.Invoke(entry)
             </div>
         }
@@ -97,6 +98,9 @@
 
     /// <summary>The roll's note, and the way to write it (<see cref="RollNote"/>); none when not given.</summary>
     [Parameter] public RenderFragment<RollLogEntry>? NoteOf { get; set; }
+
+    /// <summary>The way to deal a damage roll to its targets (<see cref="DealDamage"/>); none when not given.</summary>
+    [Parameter] public RenderFragment<RollLogEntry>? DealOf { get; set; }
 
     private string expression = "1d20";
     private bool secret;

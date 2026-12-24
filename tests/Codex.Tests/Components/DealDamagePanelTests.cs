@@ -1,0 +1,77 @@
+using Bunit;
+using Codex.Plugin.Abstractions;
+using Codex.Rules.Systems;
+using Codex.Runtime;
+using Codex.Web.Components.Shared;
+
+namespace Codex.Tests.Components;
+
+/// <summary>Dealing a damage roll from the log: who it hits, their saves, and each one's part.</summary>
+public class DealDamagePanelTests : ComponentTestBase
+{
+    private static readonly SystemDefinition Degrees = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "four-degrees", "system.yaml"));
+
+    private static readonly ActorDocument[] Actors =
+    {
+        new() { Id = "ezren", Name = "Ezren", Kind = ActorKind.PlayerCharacter },
+        new() { Id = "snik", Name = "Snik", Kind = ActorKind.Monster },
+        new() { Id = "snak", Name = "Snak", Kind = ActorKind.Monster }
+    };
+
+    private readonly List<IRuntimeCommand> _sent = new();
+
+    private IRenderedComponent<DealDamage> Panel(RollHarm harm, Func<IRuntimeCommand, bool>? takes = null) => Render<DealDamage>(p => p
+        .Add(x => x.Entry, new RollLogEntry { ActorId = "ezren", Total = 21, Harm = harm }).Add(x => x.Definition, Degrees).Add(x => x.Targets, Actors).Add(x => x.CurrentUserId, "gm")
+        .Add(x => x.Send, command => { _sent.Add(command); return Task.FromResult(takes?.Invoke(command) ?? true); }));
+
+    [Fact]
+    public void EachTargetTakesThePartItsResultGives_SetByHand()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { DamageType = "fire", Save = "dex", SaveDc = 20, OnSave = "half" });
+        cut.Find(Id("deal-open")).Click();
+        Assert.True(cut.Find(Id("deal-apply")).HasAttribute("disabled"));
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.FindAll(Id("deal-target"))[2].Click();
+        cut.FindAll(Id("deal-part"))[0].Change("0.5");
+        cut.FindAll(Id("deal-part"))[1].Change("2");
+        cut.Find(Id("deal-apply")).Click();
+
+        Assert.Equal(new[] { ("snik", 10, "fire", "ezren"), ("snak", 42, "fire", "ezren") }, _sent.Cast<ApplyDamageCommand>().Select(c => (c.ActorId, c.Amount, c.DamageType!, c.SourceId)));
+        Assert.Contains("Snak", cut.Find(Id("deal-done")).TextContent);
+        Assert.Empty(cut.FindAll(Id("deal-apply")));
+    }
+
+    [Fact]
+    public void AHit_OffersNoSaves_AndSaysItWasCritical()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { DamageType = "slashing", Critical = true });
+        cut.Find(Id("deal-open")).Click();
+        Assert.Empty(cut.FindAll(Id("deal-saves")));
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.Find(Id("deal-apply")).Click();
+        Assert.True(Assert.IsType<ApplyDamageCommand>(Assert.Single(_sent)) is { Amount: 21, IsCritical: true });
+    }
+
+    [Fact]
+    public void ARefusalHalfway_LeavesOnlyWhoWasNotHit()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm(), command => command is ApplyDamageCommand { ActorId: "snik" });
+        cut.Find(Id("deal-open")).Click();
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.FindAll(Id("deal-target"))[2].Click();
+        cut.Find(Id("deal-apply")).Click();
+        Assert.Contains("Snak", Assert.Single(cut.FindAll(Id("deal-row"))).TextContent);
+    }
+
+    [Fact]
+    public void ASpellWhoseTextSaysWhatEachResultDoes_SaysSo()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { Save = "wis", SaveDc = 20 });
+        cut.Find(Id("deal-open")).Click();
+        Assert.Single(cut.FindAll(Id("deal-by-text")));
+    }
+}

@@ -1056,6 +1056,13 @@
           "type": "integer",
           "description": "For a system whose critical hit rolls more dice instead of multiplying the damage: how many times the dice are rolled (`2`: every die twice, the numbers added once). A whole number of 2 or more; not together with CriticalDamage. Used where a player says the damage they roll is a critical hit's."
         },
+        "saveDamage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "What part of the damage a creature takes when a save halves it, by the outcome of its save (CheckRoll): `{ criticalSuccess: 0, success: 0.5, criticalFailure: 2 }`. An outcome left out takes half when it is a pass, and all of it otherwise, so a system with only success and failure needs none of this."
+        },
         "traitDice": {
           "type": "array",
           "items": {

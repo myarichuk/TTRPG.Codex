@@ -39,4 +39,5 @@ properties:
   use:
     save: dex
     damage: 3d6
+    onSave: half
     perSlot: 1d6

@@ -29,3 +29,4 @@ properties:
     save: con
     damage: 12d6
     damageType: Radiant
+    onSave: half

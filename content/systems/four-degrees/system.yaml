@@ -779,6 +779,8 @@ dice:
   # A critical hit deals double damage (critical-hits; step-4-degree-of-success). The table applies it to the damage it rolls itself (a hazard's attack),
   # and to a damage roll the player says is a critical hit's.
   criticalDamage: 2
+  # A basic saving throw (rules entry `basic-saving-throws`), and a spell whose own degrees say the same. A plain failure takes all of it.
+  saveDamage: { criticalSuccess: 0, success: 0.5, criticalFailure: 2 }
   # Weapon traits that name a die (rules entry `weapon-traits`). Two-hand: the weapon's dice are that size in two hands. Deadly: "Roll this after doubling the weapon's damage"; two dice with a greater striking
   # rune (three weapon dice), three with a major one (four). Fatal: "the weapon's damage die increases to that die size ... and the weapon adds one additional damage die of the listed size", which is not doubled.
   traitDice:

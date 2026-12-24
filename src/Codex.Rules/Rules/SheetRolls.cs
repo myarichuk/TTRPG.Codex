@@ -289,6 +289,12 @@ public static partial class SheetRolls
             if (system.Dice.CriticalDamage != null) problems.Add("dice.criticalDice and dice.criticalDamage exclude each other: a critical hit rolls more dice or multiplies the damage.");
         }
 
+        foreach (var (outcome, part) in system.Dice.SaveDamage)
+        {
+            if (part < 0) problems.Add($"dice.saveDamage.{outcome} is {part}; it is a part of the damage, 0 or more.");
+            if (system.Rolls.FirstOrDefault(r => r.Key == system.Dice.CheckRoll)?.Outcomes.Any(o => o.Name == outcome) != true) problems.Add($"dice.saveDamage names '{outcome}', which is no outcome of dice.checkRoll.");
+        }
+
         foreach (var rule in system.Dice.TraitDice)
         {
             if (string.IsNullOrWhiteSpace(rule.Trait)) problems.Add("dice.traitDice: trait is required.");

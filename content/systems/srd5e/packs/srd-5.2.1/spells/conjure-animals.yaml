@@ -47,4 +47,5 @@ properties:
     save: str
     damage: 3d10
     damageType: Slashing
+    onSave: none
     perSlot: 1d10

@@ -28,3 +28,4 @@ properties:
     save: dex
     damage: 10d8
     damageType: Lightning
+    onSave: half

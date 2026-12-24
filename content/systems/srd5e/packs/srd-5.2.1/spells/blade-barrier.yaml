@@ -39,3 +39,4 @@ properties:
     save: dex
     damage: 6d10
     damageType: Force
+    onSave: half

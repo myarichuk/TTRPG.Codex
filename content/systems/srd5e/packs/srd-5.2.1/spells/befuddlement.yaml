@@ -49,3 +49,4 @@ properties:
     save: int
     damage: 10d12
     damageType: Psychic
+    onSave: half

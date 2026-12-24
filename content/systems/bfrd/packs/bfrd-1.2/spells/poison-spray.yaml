@@ -24,6 +24,7 @@ properties:
     save: con
     damage: 1d12
     damageType: Poison
+    onSave: none
     atLevels:
       5: 2d12
       11: 3d12

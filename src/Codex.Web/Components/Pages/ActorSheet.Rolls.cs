@@ -119,7 +119,7 @@ public partial class ActorSheet
         rollBonuses.Keep(bonusOffers);
         var critical = action == null ? null : criticalNext.Take(system, action, built.Expression);
         await RollExpressionAsync(critical ?? built.Expression, critical == null ? built.Label : L["Actor.Actions.CriticalLabel", built.Label], dc, nonlethal, criticalEffect, kind, criticalFrom,
-            critical == null ? about : CriticalNext.About(about), built.Why);
+            critical == null ? about : CriticalNext.About(about), built.Why, action?.HarmOf(system, critical != null));
         await EndBonusConditionsAsync(built.Applied);
     }
 
@@ -152,7 +152,7 @@ public partial class ActorSheet
     }
 
     private async Task RollExpressionAsync(string expression, string label, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null, RollKind? kind = null, int? criticalFrom = null,
-        EventMessage? about = null, IReadOnlyList<EventMessage>? why = null)
+        EventMessage? about = null, IReadOnlyList<EventMessage>? why = null, RollHarm? harm = null)
     {
         if (actor == null || currentUserId == null) return;
         var request = new RollRequest(label, 0);
@@ -160,7 +160,7 @@ public partial class ActorSheet
         var live = RuntimeManager.TryGet(CampaignId);
         if (live?.ActiveSession != null)
         {
-            var (done, problem) = await SendFromSheetAsync(live, new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect, CheckGrading.KindOf(kind), criticalFrom) { About = about, Why = why ?? Array.Empty<EventMessage>() });
+            var (done, problem) = await SendFromSheetAsync(live, new RollDiceCommand(expression, actor.Id, currentUserId, false, request.Label, dc, nonlethal, criticalEffect, CheckGrading.KindOf(kind), criticalFrom) { About = about, Why = why ?? Array.Empty<EventMessage>(), Harm = harm });
             if (problem != null) flash = problem;
             if (!done) return;
             lastRoll = TableVisibility.OwnLast(live.Snapshot.RollLog, actor.Id, request.Label, currentUserId);

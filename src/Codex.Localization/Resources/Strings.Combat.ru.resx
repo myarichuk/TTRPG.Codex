@@ -444,6 +444,16 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Тип урона</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Кубики или число.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Введите кубики, например 1d6 или 2d4+1, либо число больше 0.</value></data>
+  <data name="Combat.Deal" xml:space="preserve"><value>Нанести этот урон</value></data>
+  <data name="Combat.Deal.Again" xml:space="preserve"><value>Нанести ещё раз</value></data>
+  <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Спасброски: {0}, Сл {1}</value></data>
+  <data name="Combat.Deal.ByText" xml:space="preserve"><value>Что даёт каждый исход, сказано в тексте заклинания. Укажите это для каждой цели.</value></data>
+  <data name="Combat.Deal.None" xml:space="preserve"><value>Без урона</value></data>
+  <data name="Combat.Deal.Half" xml:space="preserve"><value>Половина: {0}</value></data>
+  <data name="Combat.Deal.Full" xml:space="preserve"><value>Полностью: {0}</value></data>
+  <data name="Combat.Deal.Double" xml:space="preserve"><value>Вдвое: {0}</value></data>
+  <data name="Combat.Deal.Apply" xml:space="preserve"><value>Нанести урон</value></data>
+  <data name="Combat.Deal.Done" xml:space="preserve"><value>Нанесено: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>Испытание</value></data>
   <data name="Combat.Challenge.Tip" xml:space="preserve"><value>Спланируйте приём, которого нет в правилах: кто что бросает и что произойдёт</value></data>
   <data name="Combat.Challenge.Hint" xml:space="preserve"><value>Для приёмов, которых нет в правилах: например, швырнуть гоблина в его приятелей. Что бросать, решаете вы, а одна отмена возвращает всё назад.</value></data>

@@ -28,4 +28,5 @@ properties:
     save: con
     damage: 4d10
     damageType: Piercing
+    onSave: half
     perSlot: 1d10

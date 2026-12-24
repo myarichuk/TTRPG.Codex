@@ -107,7 +107,7 @@
         PrintedRollKind.Attack => new ActionRoll(L["Actor.Actions.RollAttack", name], roll.Bonus, null, RollKind.WeaponAttack, About: EventMessage.Of("Roll.Name.Attack", name)),
         PrintedRollKind.Recharge => new ActionRoll($"{name}: {Shown(roll)}", null, roll.Dice),
         _ => new ActionRoll(roll.Detail == null ? name : L["Actor.Actions.RollDamage", name, roll.Detail], null, roll.Dice, RollKind.Damage,
-            About: roll.Detail == null ? null : EventMessage.Of("Roll.Name.Damage", name, EventTerm.DamageType(roll.Detail)))
+            About: roll.Detail == null ? null : EventMessage.Of("Roll.Name.Damage", name, EventTerm.DamageType(roll.Detail))) { DamageType = roll.Detail }
     };
 
     private (string Label, string Key)[] Abilities => new[]
