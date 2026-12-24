@@ -626,6 +626,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             }
 
             var limit = ResolveCount(list.MaxCount, views);
+            if (list.Where.Any(c => c.LteSlotsOf is { } pools && HighestSlot(pools, views[0]) == 0)) limit = 0;
             result.ListLimits[list.Key] = limit;
             if (limit.HasValue && picked.Count > limit.Value)
             {
@@ -1215,6 +1216,12 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
     {
         foreach (var rule in Rules!.SlotPools)
         {
+            if (rule.Sources.Count > 0)
+            {
+                if (SourceSlots(rule, views[0]) is { Count: > 0 } given) result.SlotPools.Add(new SlotPool(rule, given, rule.Prepared?.Always == true));
+                continue;
+            }
+
             var contributions = new List<(string? CasterType, int Level, Dictionary<int, int> Slots)>();
             var prepares = false;
             foreach (var view in views)
@@ -1258,6 +1265,28 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             if (max.Count > 0) result.SlotPools.Add(new SlotPool(rule, max, prepares));
         }
     }
+
+    /// <summary>The slots the sheet's picks give a pool with <see cref="SlotPoolRule.Sources"/>, by slot level. Read from the picks themselves, so a list's conditions can ask before the lists are evaluated.</summary>
+    private static Dictionary<int, int> SourceSlots(SlotPoolRule rule, IReadOnlyDictionary<string, object> sheet)
+    {
+        var slots = new Dictionary<int, int>();
+        if (ToDouble(sheet.GetValueOrDefault(rule.ByField)) is not { } level) return slots;
+        var held = rule.Lists.SelectMany(list => RawList(sheet, list)).Select(raw => ParsePick(raw).Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var source in rule.Sources)
+        {
+            var own = source.Entries.Where(e => held.Contains(e.Key)).SelectMany(e => e.Value).Where(s => s.Key <= level)
+                .GroupBy(s => s.Value).ToDictionary(g => g.Key, g => g.Count());
+            var more = source.OneMore.Count(held.Contains);
+            foreach (var lower in own.Keys.OrderDescending().Skip(source.ExceptTop).ToList()) own[lower] += more;
+            foreach (var (slotLevel, count) in own) slots[slotLevel] = slots.GetValueOrDefault(slotLevel) + count;
+        }
+
+        return slots;
+    }
+
+    /// <summary>The highest slot level the sheet has in the pools a condition names (<see cref="RuleCondition.LteSlotsOf"/>); 0 with no slot.</summary>
+    private int HighestSlot(List<string> pools, IReadOnlyDictionary<string, object> sheet) =>
+        Rules!.SlotPools.Where(p => pools.Contains(p.Key)).SelectMany(p => SourceSlots(p, sheet).Keys).DefaultIfEmpty(0).Max();
 
     private static int Round(double value, string rounding) => rounding.ToLowerInvariant() switch
     {
@@ -1588,6 +1617,8 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
 
             return true;
         }
+
+        if (condition.LteSlotsOf is { } slotPools) return ToDouble(value) is not { } slotLevel || slotLevel <= HighestSlot(slotPools, sheet);
 
         if (condition.LteLookup is { } lookup)
         {

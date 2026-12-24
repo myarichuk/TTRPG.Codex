@@ -40,7 +40,7 @@
                             <span class="small" data-testid="slot-count-@key"><span class="visually-hidden">@(word == null ? L["Actor.Slots.LevelHidden", PoolName(Definition, rule.Label), level] : L["Actor.Slots.LevelHiddenWord", PoolName(Definition, rule.Label), word.ToLowerInvariant(), level])</span>@L["Actor.Slots.Count", current, max]</span>
                             @if (prepared.Count > 0)
                             {
-                                var levelText = word == null ? L["Actor.Slots.Level", level].ToString() : $"{word} {level}";
+                                var levelText = (pools.Count > 1 ? PoolName(Definition, rule.Label) + ", " : "") + (word == null ? L["Actor.Slots.Level", level].ToString() : $"{word} {level}");
                                 <ul class="list-unstyled mb-0 w-100 slot-prepared" data-testid="slot-prepared-@key">
                                     @foreach (var slot in prepared)
                                     {

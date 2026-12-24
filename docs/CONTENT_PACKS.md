@@ -303,6 +303,16 @@ sheetRules:
       slotLevelColumn: maxSpellLevel          # ...all of the level in this column
       includeCasterTypes: [pact]
       recoversOn: [Short Rest, Long Rest]
+    - key: archetypeSlots                     # slots that feats give, not a class
+      label: Archetype spell slots
+      lists: [feats]                          # where the feats are picked
+      prepared: { always: true }              # a spell is prepared in each slot; leave out for casting from any slot
+      recoversOn: [Long Rest]
+      sources:                                # one for each way of casting
+        - entries: { basic-casting: { 4: 1, 6: 2 } }   # feat id: { character level: level of the slot it then gives }
+          oneMore: [wide-casting]             # with this feat, one more slot of each level...
+          exceptTop: 2                        # ...but the two highest (the default)
+      # a spell list for them: where: [{ property: level, lteSlotsOf: [archetypeSlots] }], closed while there are no such slots
   hitPoints:                                  # maximum hit points from the classes' hit dice
     key: HP_Max                               # sheet key written (the primary resource's max key)
     currentKey: HP                            # follows the maximum: a larger one arrives as health

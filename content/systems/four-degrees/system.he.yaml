@@ -18,6 +18,7 @@ resources:
 
 actorFields:
   level: { label: דרגה, category: כללי }
+  experience: { label: נקודות ניסיון, category: כללי, description: "ב-1,000 הדרגה עולה ב-1. מפחיתים אז 1,000, והיתרה נספרת לדרגה הבאה." }
   ancestry: { label: מוצא, category: כללי }
   heritage: { label: מורשת, category: כללי }
   background: { label: רקע, category: כללי }
@@ -149,7 +150,7 @@ entityTypes:
       extraSkills: { label: מיומנויות נוספות }
       features: { label: יכולות המקצוע }
       tradition: { label: מסורת }
-      casting: { label: אופן ההטלה }
+      casting: { label: אופן ההטלה, options: { prepared: בהכנה מראש, spontaneous: ספונטנית } }
       focusPool: { label: מאגר מיקוד }
       spellcasting: { label: לחשים ליום }
   subclass:
@@ -173,7 +174,7 @@ entityTypes:
       wis: { label: חוכמה }
       cha: { label: כריזמה }
       hp: { label: נקודות חיים }
-      skill: { label: מיומנות }
+      skill: { label: מיומנות, options: { acrobatics: אקרובטיקה, arcana: מאגיה, athletics: אתלטיקה, crafting: מלאכה, deception: הונאה, diplomacy: דיפלומטיה, intimidation: הפחדה, medicine: רפואה, nature: טבע, occultism: אוקולטיזם, performance: הופעה, religion: דת, society: חברה, stealth: התגנבות, survival: הישרדות, thievery: גניבה, lore: ידע } }
       senses: { label: חושים }
       speed: { label: מהירות }
       attacks: { label: התקפות ללא נשק }
@@ -186,7 +187,7 @@ entityTypes:
     label: יכולת של יצור קשור
     pluralLabel: יכולות של יצורים קשורים
     fields:
-      kind: { label: סוג }
+      kind: { label: סוג, options: { familiar: של היצור הקשור, master: של האדון } }
   archetype:
     label: ארכיטיפ
     pluralLabel: ארכיטיפים
@@ -198,8 +199,8 @@ entityTypes:
     fields:
       vows: { label: נדרים }
       taboos: { label: איסורים }
-      font: { label: מעיין אלוהי }
-      sanctification: { label: קידוש }
+      font: { label: מעיין אלוהי, options: { heal: ריפוי, harm: פגיעה, either: לבחירה } }
+      sanctification: { label: קידוש, options: { none: ללא, holy: קדוש, unholy: טמא, either: לבחירה } }
       favoredWeapon: { label: נשק מועדף }
       domains: { label: תחומים }
       features: { label: יכולות }
@@ -212,22 +213,56 @@ entityTypes:
     label: כשרון
     pluralLabel: כשרונות
     fields:
+      level: { label: רמה }
+      actions: { label: פעולות, options: { one: פעולה אחת, two: 2 פעולות, three: 3 פעולות, reaction: תגובה, free: פעולה חופשית } }
+      traits: { label: תכונות }
+      prerequisites: { label: דרישות קדם }
+      frequency: { label: תדירות }
+      trigger: { label: טריגר }
+      requirements: { label: תנאים }
+      cost: { label: עלות }
+      special: { label: מיוחד }
       archetype: { label: ארכיטיפ }
   condition: { label: מצב, pluralLabel: מצבים }
   trait: { label: מאפיין, pluralLabel: מאפיינים }
-  creature-ability: { label: יכולת של יצור, pluralLabel: יכולות של יצורים }
-  rule: { label: חוק, pluralLabel: חוקים }
+  creature-ability:
+    label: יכולת של יצור
+    pluralLabel: יכולות של יצורים
+    fields:
+      actions: { label: פעולות, options: { one: פעולה אחת, two: 2 פעולות, three: 3 פעולות, reaction: תגובה, free: פעולה חופשית } }
+      traits: { label: תכונות }
+  rule:
+    label: חוק
+    pluralLabel: חוקים
+    fields:
+      category: { label: קטגוריה }
   action:
     label: פעולה
     pluralLabel: פעולות
     fields:
-      skill: { label: מיומנות }
-      proficiency: { label: דרגת מיומנות }
+      actions: { label: פעולות, options: { one: פעולה אחת, two: 2 פעולות, three: 3 פעולות, reaction: תגובה, free: פעולה חופשית } }
+      traits: { label: תכונות }
+      frequency: { label: תדירות }
+      trigger: { label: טריגר }
+      requirements: { label: תנאים }
+      skill: { label: מיומנות, options: { acrobatics: אקרובטיקה, arcana: מאגיה, athletics: אתלטיקה, crafting: מלאכה, deception: הונאה, diplomacy: דיפלומטיה, intimidation: הפחדה, medicine: רפואה, nature: טבע, occultism: אוקולטיזם, performance: הופעה, religion: דת, society: חברה, stealth: התגנבות, survival: הישרדות, thievery: גניבה, lore: ידע } }
+      proficiency: { label: דרגת מיומנות, options: { untrained: בלי אימון, trained: מיומן } }
   spell:
     label: לחש
     pluralLabel: לחשים
     fields:
-      kind: { label: סוג }
+      actions: { label: פעולות, options: { one: פעולה אחת, two: 2 פעולות, three: 3 פעולות, reaction: תגובה, free: פעולה חופשית } }
+      traits: { label: תכונות }
+      castTime: { label: זמן הטלה }
+      cost: { label: עלות }
+      trigger: { label: טריגר }
+      requirements: { label: תנאים }
+      range: { label: טווח }
+      area: { label: שטח }
+      targets: { label: מטרות }
+      defense: { label: הגנה }
+      duration: { label: משך }
+      kind: { label: סוג, options: { spell: לחש, cantrip: לחשון, focus: לחש מיקוד, ritual: טקס } }
       rank: { label: דרגה }
       traditions: { label: מסורות }
       focusGroup: { label: קבוצת לחשי מיקוד }
@@ -240,7 +275,7 @@ entityTypes:
     fields:
       armorBase: { label: דרגת שריון בסיסית }
       armorDexCap: { label: תקרת זריזות }
-      armorCategory: { label: קטגוריה }
+      armorCategory: { label: קטגוריה, options: { unarmored: ללא שריון, light: קל, medium: בינוני, heavy: כבד } }
       armorType: { label: סוג שריון }
       armorClassBonus: { label: בונוס מגן }
       hardness: { label: קשיחות }
@@ -258,7 +293,7 @@ entityTypes:
     label: נשק
     pluralLabel: כלי נשק
     fields:
-      weaponCategory: { label: קטגוריה }
+      weaponCategory: { label: קטגוריה, options: { unarmed: ללא נשק, simple: פשוט, martial: קרבי, advanced: מתקדם } }
       traits: { label: תכונות נשק }
       damage: { label: קוביות נזק }
       damageType: { label: סוג נזק }
@@ -303,7 +338,7 @@ entityTypes:
     pluralLabel: סכנות
     fields:
       kind: { label: סוג }
-      level: { label: דרגה }
+      level: { label: רמה }
       detect: { label: זיהוי }
       disarm: { label: נטרול }
       trigger: { label: מה מפעיל אותה }
@@ -311,7 +346,7 @@ entityTypes:
       attackBonus: { label: בונוס תקיפה }
       saveAttribute: { label: הצלה }
       saveDc: { label: דרגת קושי להצלה }
-      onSave: { label: בהצלה מוצלחת }
+      onSave: { label: בהצלה מוצלחת, options: { half: חצי, none: כלום } }
       damage: { label: נזק }
       area: { label: אזור }
       effect: { label: השפעה }
@@ -320,7 +355,13 @@ entityTypes:
     label: יצור
     pluralLabel: יצורים
     fields:
-      level: { label: דרגה }
+      str: { label: כוח }
+      dex: { label: זריזות }
+      con: { label: חוסן }
+      int: { label: תבונה }
+      wis: { label: חוכמה }
+      cha: { label: כריזמה }
+      level: { label: רמה }
       family: { label: משפחה }
       armorClass: { label: דרגת שריון }
       hitPoints: { label: נקודות חיים }
@@ -349,7 +390,10 @@ values:
   arcane: ארקנית
   divine: אלוהית
   occult: נסתרת
+  primal: טבעית
   innate tradition: מסורת הקסם המולד
+  archetype tradition: מסורת הארכיטיפ
+  archetype cantrips: לחשוני הארכיטיפ
   two-handed: בשתי ידיים
   thrown: בזריקה
   Living target: מטרה חיה
@@ -431,6 +475,13 @@ values:
   First hit on your hunted prey this round: הפגיעה הראשונה בטרף הנצוד בסבב הזה
   Second hit on your hunted prey this round: הפגיעה השנייה בטרף הנצוד בסבב הזה
   Third hit on your hunted prey this round: הפגיעה השלישית בטרף הנצוד בסבב הזה
+  arcane thesis: תזה ארקנית
+  Arcane Thesis: תזה ארקנית
+  Experimental Spellshaping: עיצוב לחשים ניסיוני
+  Improved Familiar Attunement: קשר משופר ליצור הקשור
+  Spell Blending: מיזוג לחשים
+  Spell Substitution: החלפת לחשים
+  Staff Nexus: זיקה למטה
   hunter's edge: יתרון הצייד
   Hunter's Edge: יתרון הצייד
   Masterful Hunter: צייד אומן
@@ -442,6 +493,10 @@ values:
   Class DC: דרגת קושי של המקצוע
   Spell attack: התקפת לחש
   Spell DC: דרגת קושי של לחשים
+  Archetype spell slots: תאי לחשים של ארכיטיפ
+  archetype spell slot: תא לחשים של ארכיטיפ
+  Archetype repertoire slots: תאי רפרטואר של ארכיטיפ
+  archetype repertoire slot: תא רפרטואר של ארכיטיפ
   Spell slots: תאי לחשים
   spell slot: תא לחשים
   Armor: שריון
@@ -586,6 +641,7 @@ sheetRules:
     generalFeats: כשרונות כלליים
     cantrips: לחשונים
     spells: לחשים
+    archetypeSpells: לחשי ארכיטיפ
     focusSpells: לחשי מיקוד
     grantedSpells: לחשים מוענקים
   listDescriptions:
@@ -595,6 +651,7 @@ sheetRules:
     generalFeats: כל כשרון כללי, כולל כשרונות מיומנות. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות".
     cantrips: רק המסורת של המקצוע שלך, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
     spells: הלחשים שאתה מכיר או מכין. רק המסורת של המקצוע שלך, לא גבוהים מהתא הגבוה ביותר שלך, עד המספר שבטבלת המקצוע.
+    archetypeSpells: הלחשים שאתה מכיר או מכין בזכות כשרונות הארכיטיפ, מהמסורת שהארכיטיפ נותן. הם צורכים רק את התאים של הארכיטיפ עצמו.
     focusSpells: לחשי מיקוד שיכולת מקצוע, כשרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
     grantedSpells: לחשים ולחשונים שיכולת מעניקה לך מחוץ לרשימת המקצוע (לחש של מוזה, לחשון של יצירה). הם אינם נספרים בלחשים שלך.
   messages:
@@ -608,6 +665,7 @@ sheetRules:
     "that is not a focus spell.": זה אינו לחש מיקוד.
     "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.
     "cantrips go in the cantrips list.": לחשונים נכנסים לרשימת הלחשונים.
+    "above your highest archetype spell slot.": גבוה מתא הלחשים הגבוה ביותר של הארכיטיפ שלך.
     "above the highest spell rank you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאתה יכול להטיל.
     "a companion has one type.": לבן לוויה יש סוג אחד.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": התמחות דורשת בן לוויה זריז או פראי; לפני כן היא אינה נותנת דבר.
@@ -641,6 +699,8 @@ sheetRules:
     skillIncreases: העלאות מיומנות
   slotPools:
     slots: תאי לחשים
+    archetypeSlots: תאי לחשים של ארכיטיפ
+    repertoireSlots: תאי רפרטואר של ארכיטיפ
   ranks:
     trained: מיומן
     expert: מומחה

@@ -18,6 +18,7 @@ resources:
 
 actorFields:
   level: { label: Уровень, category: Общее }
+  experience: { label: Очки опыта, category: Общее, description: "На 1000 ваш уровень повышается на 1. Отнимите тогда 1000; остаток идёт в счёт следующего уровня." }
   ancestry: { label: Происхождение, category: Общее }
   heritage: { label: Наследие, category: Общее }
   background: { label: Предыстория, category: Общее }
@@ -149,7 +150,7 @@ entityTypes:
       extraSkills: { label: Дополнительные навыки }
       features: { label: Умения класса }
       tradition: { label: Традиция }
-      casting: { label: Способ колдовства }
+      casting: { label: Способ колдовства, options: { prepared: подготовка, spontaneous: спонтанно } }
       focusPool: { label: Запас фокуса }
       spellcasting: { label: Заклинания на день }
   subclass:
@@ -173,7 +174,7 @@ entityTypes:
       wis: { label: Мудрость }
       cha: { label: Харизма }
       hp: { label: Очки здоровья }
-      skill: { label: Навык }
+      skill: { label: Навык, options: { acrobatics: Акробатика, arcana: Магия, athletics: Атлетика, crafting: Ремесло, deception: Обман, diplomacy: Дипломатия, intimidation: Запугивание, medicine: Медицина, nature: Природа, occultism: Оккультизм, performance: Выступление, religion: Религия, society: Общество, stealth: Скрытность, survival: Выживание, thievery: Воровство, lore: Знание } }
       senses: { label: Чувства }
       speed: { label: Скорость }
       attacks: { label: Безоружные атаки }
@@ -186,7 +187,7 @@ entityTypes:
     label: Способность фамильяра
     pluralLabel: Способности фамильяров
     fields:
-      kind: { label: Вид }
+      kind: { label: Вид, options: { familiar: фамильяра, master: хозяина } }
   archetype:
     label: Архетип
     pluralLabel: Архетипы
@@ -198,8 +199,8 @@ entityTypes:
     fields:
       vows: { label: Обеты }
       taboos: { label: Запреты }
-      font: { label: Божественный источник }
-      sanctification: { label: Освящение }
+      font: { label: Божественный источник, options: { heal: исцеление, harm: вред, either: на выбор } }
+      sanctification: { label: Освящение, options: { none: нет, holy: святое, unholy: нечестивое, either: на выбор } }
       favoredWeapon: { label: Любимое оружие }
       domains: { label: Домены }
       features: { label: Умения }
@@ -212,22 +213,56 @@ entityTypes:
     label: Черта
     pluralLabel: Черты
     fields:
+      level: { label: Уровень }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      prerequisites: { label: Требования }
+      frequency: { label: Частота }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      cost: { label: Цена }
+      special: { label: Особое }
       archetype: { label: Архетип }
   condition: { label: Состояние, pluralLabel: Состояния }
   trait: { label: Свойство, pluralLabel: Свойства }
-  creature-ability: { label: Способность существа, pluralLabel: Способности существ }
-  rule: { label: Правило, pluralLabel: Правила }
+  creature-ability:
+    label: Способность существа
+    pluralLabel: Способности существ
+    fields:
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+  rule:
+    label: Правило
+    pluralLabel: Правила
+    fields:
+      category: { label: Категория }
   action:
     label: Действие
     pluralLabel: Действия
     fields:
-      skill: { label: Навык }
-      proficiency: { label: Мастерство }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      frequency: { label: Частота }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      skill: { label: Навык, options: { acrobatics: Акробатика, arcana: Магия, athletics: Атлетика, crafting: Ремесло, deception: Обман, diplomacy: Дипломатия, intimidation: Запугивание, medicine: Медицина, nature: Природа, occultism: Оккультизм, performance: Выступление, religion: Религия, society: Общество, stealth: Скрытность, survival: Выживание, thievery: Воровство, lore: Знание } }
+      proficiency: { label: Мастерство, options: { untrained: без обучения, trained: обучен } }
   spell:
     label: Заклинание
     pluralLabel: Заклинания
     fields:
-      kind: { label: Вид }
+      actions: { label: Действия, options: { one: 1 действие, two: 2 действия, three: 3 действия, reaction: реакция, free: свободное действие } }
+      traits: { label: Свойства }
+      castTime: { label: Время сотворения }
+      cost: { label: Цена }
+      trigger: { label: Триггер }
+      requirements: { label: Условия }
+      range: { label: Дистанция }
+      area: { label: Область }
+      targets: { label: Цели }
+      defense: { label: Защита }
+      duration: { label: Длительность }
+      kind: { label: Вид, options: { spell: заклинание, cantrip: заговор, focus: заклинание фокуса, ritual: ритуал } }
       rank: { label: Ранг }
       traditions: { label: Традиции }
       focusGroup: { label: Группа фокуса }
@@ -240,7 +275,7 @@ entityTypes:
     fields:
       armorBase: { label: Базовый класс брони }
       armorDexCap: { label: Предел Ловкости }
-      armorCategory: { label: Категория }
+      armorCategory: { label: Категория, options: { unarmored: без доспеха, light: лёгкий, medium: средний, heavy: тяжёлый } }
       armorType: { label: Тип доспеха }
       armorClassBonus: { label: Бонус щита }
       hardness: { label: Твёрдость }
@@ -258,7 +293,7 @@ entityTypes:
     label: Оружие
     pluralLabel: Оружие
     fields:
-      weaponCategory: { label: Категория }
+      weaponCategory: { label: Категория, options: { unarmed: без оружия, simple: простое, martial: воинское, advanced: особое } }
       traits: { label: Свойства }
       damage: { label: Кости урона }
       damageType: { label: Вид урона }
@@ -311,7 +346,7 @@ entityTypes:
       attackBonus: { label: Бонус атаки }
       saveAttribute: { label: Спасбросок }
       saveDc: { label: Сложность спасброска }
-      onSave: { label: При успешном спасброске }
+      onSave: { label: При успешном спасброске, options: { half: половина, none: ничего } }
       damage: { label: Урон }
       area: { label: Область }
       effect: { label: Действие }
@@ -320,6 +355,12 @@ entityTypes:
     label: Существо
     pluralLabel: Существа
     fields:
+      str: { label: Сила }
+      dex: { label: Ловкость }
+      con: { label: Телосложение }
+      int: { label: Интеллект }
+      wis: { label: Мудрость }
+      cha: { label: Харизма }
       level: { label: Уровень }
       family: { label: Семейство }
       armorClass: { label: Класс брони }
@@ -349,7 +390,10 @@ values:
   arcane: арканная
   divine: сакральная
   occult: оккультная
+  primal: природная
   innate tradition: традиция врождённой магии
+  archetype tradition: традиция архетипа
+  archetype cantrips: заговоры архетипа
   two-handed: двумя руками
   thrown: бросок
   Living target: Живая цель
@@ -431,6 +475,13 @@ values:
   First hit on your hunted prey this round: Первое попадание по вашей добыче в этом раунде
   Second hit on your hunted prey this round: Второе попадание по вашей добыче в этом раунде
   Third hit on your hunted prey this round: Третье попадание по вашей добыче в этом раунде
+  arcane thesis: диссертация по магии
+  Arcane Thesis: Диссертация по магии
+  Experimental Spellshaping: Экспериментальное изменение заклинаний
+  Improved Familiar Attunement: Улучшенная связь с фамильяром
+  Spell Blending: Слияние заклинаний
+  Spell Substitution: Замена заклинаний
+  Staff Nexus: Связь с посохом
   hunter's edge: преимущество охотника
   Hunter's Edge: Преимущество охотника
   Masterful Hunter: Искусный охотник
@@ -442,6 +493,10 @@ values:
   Class DC: СЛ класса
   Spell attack: Атака заклинанием
   Spell DC: СЛ заклинаний
+  Archetype spell slots: Ячейки заклинаний архетипа
+  archetype spell slot: ячейка заклинаний архетипа
+  Archetype repertoire slots: Ячейки репертуара архетипа
+  archetype repertoire slot: ячейка репертуара архетипа
   Spell slots: Ячейки заклинаний
   spell slot: ячейка заклинаний
   Armor: Доспехи
@@ -577,6 +632,7 @@ sheetRules:
     generalFeats: Общие черты
     cantrips: Заговоры
     spells: Заклинания
+    archetypeSpells: Заклинания архетипа
     focusSpells: Заклинания фокуса
     grantedSpells: Дарованные заклинания
   listDescriptions:
@@ -586,6 +642,7 @@ sheetRules:
     generalFeats: Любая общая черта, в том числе черта навыка. Черту, которую другое умение даёт по названию, записывайте в «Черты».
     cantrips: Только традиция вашего класса, не больше числа из таблицы класса. Заговор фокуса вносится в заклинания, которые даёт умение.
     spells: Заклинания, которые вы знаете или готовите. Только традиция вашего класса, не выше вашей самой высокой ячейки, не больше числа из таблицы класса.
+    archetypeSpells: Заклинания, которые вы знаете или готовите благодаря чертам архетипа, той традиции, что даёт архетип. Они тратят только ячейки самого архетипа.
     focusSpells: Заклинания фокуса, которые дают умение класса, черта или орден. Они не тратят ячейки; запас фокуса указан у класса.
     grantedSpells: Заклинания и заговоры, которые умение даёт вам вне списка класса (заклинание музы, заговор сочинения). Они не входят в число ваших заклинаний.
   boostSources:
@@ -608,6 +665,7 @@ sheetRules:
     "that is not a focus spell.": это не заклинание фокуса.
     "not on your class's spell list.": нет в списке заклинаний вашего класса.
     "cantrips go in the cantrips list.": заговоры вносятся в список заговоров.
+    "above your highest archetype spell slot.": выше вашей самой высокой ячейки заклинаний архетипа.
     "above the highest spell rank you can cast.": выше самого высокого ранга заклинаний, который вы можете наложить.
     "a companion has one type.": у спутника один тип.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": специализация нужна проворному или свирепому спутнику; раньше она ничего не даёт.
@@ -641,6 +699,8 @@ sheetRules:
     skillIncreases: Повышения навыков
   slotPools:
     slots: Ячейки заклинаний
+    archetypeSlots: Ячейки заклинаний архетипа
+    repertoireSlots: Ячейки репертуара архетипа
   ranks:
     trained: Обучен
     expert: Эксперт

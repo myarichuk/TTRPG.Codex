@@ -2069,6 +2069,13 @@ public class SlotPoolRule
     /// that matches): the pool counts its slots of each level and any slot of the spell's level or higher (<c>higherSlots</c> of the action) pays.</summary>
     public PreparedSlotsRule? Prepared { get; set; }
 
+    /// <summary>Slots that entries the character holds give, in place of a class's table (an archetype's spellcasting feats): each source is one way of casting with the entries that give its slots.
+    /// Set, the pool reads no class (<see cref="Field"/>, <see cref="Table"/> and the caster types are not used). Empty (the default): the class's table.</summary>
+    public List<SlotSourceRule> Sources { get; set; } = new();
+
+    /// <summary>With <see cref="Sources"/>, required: the lists whose picks give the slots (<c>[feats, classFeats]</c>).</summary>
+    public List<string> Lists { get; set; } = new();
+
     public string KeyFor(int slotLevel) => $"{Key}_{slotLevel}";
     public string MaxKeyFor(int slotLevel) => $"{Key}_{slotLevel}_Max";
 
@@ -2133,11 +2140,28 @@ public class SlotPoolRule
 /// <summary>When a slot pool's classes prepare a spell into each slot (<see cref="SlotPoolRule.Prepared"/>): the class entry's <see cref="Property"/> holds <see cref="Equals"/> (ignoring case).</summary>
 public class PreparedSlotsRule
 {
-    /// <summary>Required: the property of the class entry (the pool's own <c>field</c>) that tells a preparing caster from another (<c>casting</c>).</summary>
+    /// <summary>For a pool with <see cref="SlotPoolRule.Sources"/>, which has no class to ask: every slot of it is prepared. <see cref="Property"/> and <see cref="Equals"/> are then not needed.</summary>
+    public bool Always { get; set; }
+
+    /// <summary>Required (unless <see cref="Always"/>): the property of the class entry (the pool's own <c>field</c>) that tells a preparing caster from another (<c>casting</c>).</summary>
     public string Property { get; set; } = string.Empty;
 
-    /// <summary>Required: the value of that property that means the class prepares (<c>prepared</c>).</summary>
+    /// <summary>Required (unless <see cref="Always"/>): the value of that property that means the class prepares (<c>prepared</c>).</summary>
     public new string Equals { get; set; } = string.Empty;
+}
+
+/// <summary>One way of casting whose slots come from entries the character holds (<see cref="SlotPoolRule.Sources"/>), such as one archetype's spellcasting feats.</summary>
+public class SlotSourceRule
+{
+    /// <summary>Required: each entry's id, and the slots it gives: the level reached (the pool's <c>byField</c>) and the level of the one slot it then gives
+    /// (<c>{ basic-wizard-spellcasting: { 4: 1, 6: 2, 8: 3 } }</c>: a slot of the 1st rank at level 4, of the 2nd at 6 and of the 3rd at 8).</summary>
+    public Dictionary<string, Dictionary<int, int>> Entries { get; set; } = new();
+
+    /// <summary>The ids of entries that give one more slot of each level this source has, except the highest <see cref="ExceptTop"/> of them.</summary>
+    public List<string> OneMore { get; set; } = new();
+
+    /// <summary>How many of the source's highest slot levels <see cref="OneMore"/> leaves as they are. Default 2.</summary>
+    public int ExceptTop { get; set; } = 2;
 }
 
 /// <summary>How several classes' slots combine: each class adds its level times its caster type's
@@ -2425,6 +2449,10 @@ public class RuleCondition
 
     /// <summary>Candidate numeric value &lt;= a value looked up in a referenced entry's table.</summary>
     public LookupRule? LteLookup { get; set; }
+
+    /// <summary>Candidate numeric value &lt;= the highest slot level the sheet has in any of these slot pools, each one with <see cref="SlotPoolRule.Sources"/>
+    /// (a spell of an archetype is no higher than its slots). A list with this condition is closed while the sheet has no such slot.</summary>
+    public List<string>? LteSlotsOf { get; set; }
 
     /// <summary>Candidate property has a value (<c>true</c>: it is not absent, null or blank text, and not an empty list) or has none (<c>false</c>). A feat whose <c>archetype</c> is present belongs to an archetype.</summary>
     public bool? Present { get; set; }

@@ -537,6 +537,7 @@ public class FourDegreesClassTests : IAsyncLifetime
         Assert.Equal(cls == "wizard-class", entry.Properties.ContainsKey("tradition"));
 
         var sheet = Character(cls, subclass, 1, string.Empty);
+        if (cls == "wizard-class") SheetRuleEngine.SetChoice(sheet, "choice__wizard-class__arcane-thesis", new[] { "Spell Substitution" });
         var evaluation = Engine().Recompute(sheet);
 
         // A patron of faith trains Religion, which the background (Acolyte) trains too: the repeat is said, and nothing else.

@@ -815,7 +815,23 @@ public static class SystemDefinitionLoader
                 yield return "every sheetRules.slotPools entry needs a key, a table and a column.";
             }
 
-            if (!referenceFields.Contains(pool.Field))
+            if (pool.Sources.Count > 0 || pool.Lists.Count > 0)
+            {
+                if (pool.Lists.Count == 0 || pool.Sources.Count == 0) yield return $"sheetRules.slotPools '{pool.Key}' needs both sources and lists: the entries that give slots, and the lists they are picked in.";
+                foreach (var list in pool.Lists.Where(l => rules.Lists.All(r => r.Key != l))) yield return $"sheetRules.slotPools '{pool.Key}' reads list '{list}', which is not one of sheetRules.lists.";
+                if (pool.Sources.Any(s => s.Entries.Count == 0 || s.Entries.Values.Any(e => e.Count == 0 || e.Any(l => l.Key < 1 || l.Value < 1)) || s.ExceptTop < 0))
+                {
+                    yield return $"sheetRules.slotPools '{pool.Key}' sources need entries, each with the levels it gives a slot at and that slot's level, from 1 up.";
+                }
+
+                if (pool.Prepared is { Always: false }) yield return $"sheetRules.slotPools '{pool.Key}' has sources and no class, so its prepared can only be 'always: true'.";
+            }
+            else if (pool.Prepared?.Always == true)
+            {
+                yield return $"sheetRules.slotPools '{pool.Key}' prepared.always is for a pool with sources; name the class's property instead.";
+            }
+
+            if (pool.Sources.Count == 0 && !referenceFields.Contains(pool.Field))
             {
                 yield return $"sheetRules.slotPools '{pool.Key}' reads field '{pool.Field}', which is not an EntityReference actor field.";
             }
@@ -825,7 +841,7 @@ public static class SystemDefinitionLoader
                 yield return $"sheetRules.slotPools '{pool.Key}' combine.rounding must be up, down or nearest.";
             }
 
-            if (pool.Prepared is { } prepared && (string.IsNullOrWhiteSpace(prepared.Property) || string.IsNullOrWhiteSpace(prepared.Equals)))
+            if (pool.Prepared is { Always: false } prepared && pool.Sources.Count == 0 && (string.IsNullOrWhiteSpace(prepared.Property) || string.IsNullOrWhiteSpace(prepared.Equals)))
             {
                 yield return $"sheetRules.slotPools '{pool.Key}' prepared needs a property and an equals.";
             }
@@ -1059,6 +1075,11 @@ public static class SystemDefinitionLoader
         }
 
         var conditions = written.SelectMany(Chain).ToList();
+        foreach (var condition in conditions.Where(c => c.LteSlotsOf is { } pools && (pools.Count == 0 || pools.Any(k => !rules.SlotPools.Any(p => p.Key == k && p.Sources.Count > 0)))))
+        {
+            yield return $"a sheet rule on '{condition.Property}': lteSlotsOf names slot pools that have sources.";
+        }
+
         foreach (var condition in conditions)
         {
             var referencedFields = new[] { condition.EqualsField, condition.ContainsNameOfField, condition.LteField, condition.GteField, condition.EqualsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Field, condition.ContainsPropertyOfField?.Or?.Field, condition.ContainsPropertyOfField?.Also?.Field, condition.LteLookup?.Field }

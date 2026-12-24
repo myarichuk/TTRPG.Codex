@@ -592,6 +592,7 @@ One condition on a candidate entry. Exactly one comparison is set; Property name
 | `lteField` | text (a number is text too) | Candidate numeric value <= / >= a numeric sheet field. |
 | `gteField` | text (a number is text too) | Candidate numeric value >= this numeric sheet field. A candidate without the property passes. |
 | `lteLookup` | [LookupRule](#lookuprule) | Candidate numeric value <= a value looked up in a referenced entry's table. |
+| `lteSlotsOf` | list of text (a number is text too) | Candidate numeric value <= the highest slot level the sheet has in any of these slot pools, each one with Sources (a spell of an archetype is no higher than its slots). A list with this condition is closed while the sheet has no such slot. |
 | `present` | true or false | Candidate property has a value (`true`: it is not absent, null or blank text, and not an empty list) or has none (`false`). A feat whose `archetype` is present belongs to an archetype. |
 | `or` | [RuleCondition](#rulecondition) | An alternative: the condition holds when the comparison above holds or this one does (a class's own feats, or an archetype's). One level only; the alternative carries a property of its own and no message (this condition's is shown when neither holds). A condition with no comparison of its own holds whatever the alternative says. |
 | `message` | text (a number is text too) | Shown when the condition fails. |
@@ -749,6 +750,8 @@ One pool of expendable slots. For each of the sheet's classes, the class entry's
 | `combine` | [SlotCombineRule](#slotcombinerule) | How two or more contributing classes combine into one table. Null: each class's slots are added up level by level. |
 | `recoversOn` | list of text (a number is text too) | Rest names that refill this pool ("Short Rest", "Long Rest"); the table offers one button per name. A name may also be a moment the system declares in `moments`: the table's moment command and the sheet's moments panel then refill the pool, and no rest button is named after the moment. `dawn` refills it at the table only (the sheet's panel offers declared moments). |
 | `prepared` | [PreparedSlotsRule](#preparedslotsrule) | Opt-in: a class (any one of the pool's own classes) whose `prepared.property` equals `prepared.equals` prepares a spell into each slot at its daily preparations, and casts from the slot it prepared the spell in. The sheet then keeps, for each slot, the spell in it (`{key}_{level}_s{i}_Spell`) and whether it is spent (`{key}_{level}_s{i}`, a counter of 1 that this pool's moments refill), and an action that spends the pool offers only the unspent slots holding its spell. Null (or no class that matches): the pool counts its slots of each level and any slot of the spell's level or higher (`higherSlots` of the action) pays. |
+| `sources` | list of [SlotSourceRule](#slotsourcerule) | Slots that entries the character holds give, in place of a class's table (an archetype's spellcasting feats): each source is one way of casting with the entries that give its slots. Set, the pool reads no class (Field, Table and the caster types are not used). Empty (the default): the class's table. |
+| `lists` | list of text (a number is text too) | With Sources, required: the lists whose picks give the slots (`[feats, classFeats]`). |
 
 ## SlotCombineRule
 
@@ -766,8 +769,19 @@ When a slot pool's classes prepare a spell into each slot (Prepared): the class 
 
 | Key | Type | What it is |
 |---|---|---|
-| `property` | text (a number is text too) | Required: the property of the class entry (the pool's own `field`) that tells a preparing caster from another (`casting`). |
-| `equals` | text (a number is text too) | Required: the value of that property that means the class prepares (`prepared`). |
+| `always` | true or false | For a pool with Sources, which has no class to ask: every slot of it is prepared. Property and Equals are then not needed. |
+| `property` | text (a number is text too) | Required (unless Always): the property of the class entry (the pool's own `field`) that tells a preparing caster from another (`casting`). |
+| `equals` | text (a number is text too) | Required (unless Always): the value of that property that means the class prepares (`prepared`). |
+
+## SlotSourceRule
+
+One way of casting whose slots come from entries the character holds (Sources), such as one archetype's spellcasting feats.
+
+| Key | Type | What it is |
+|---|---|---|
+| `entries` | map of map of whole number | Required: each entry's id, and the slots it gives: the level reached (the pool's `byField`) and the level of the one slot it then gives (`{ basic-wizard-spellcasting: { 4: 1, 6: 2, 8: 3 } }`: a slot of the 1st rank at level 4, of the 2nd at 6 and of the 3rd at 8). |
+| `oneMore` | list of text (a number is text too) | The ids of entries that give one more slot of each level this source has, except the highest ExceptTop of them. |
+| `exceptTop` | whole number | How many of the source's highest slot levels OneMore leaves as they are. Default 2. |
 
 ## HitPointRules
 
