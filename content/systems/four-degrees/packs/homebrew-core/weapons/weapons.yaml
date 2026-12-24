@@ -5,25 +5,25 @@
   properties:
     weaponCategory: simple
     traits: []
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: piercing }
 - id: hook-knife
   name: Hook knife
   tags: [weapons, homebrew]
   properties:
     weaponCategory: simple
     traits: [agile]
-    use: { attack: melee, abilities: [dex], damage: 1d4 }
+    use: { attack: melee, abilities: [dex], damage: 1d4, damageType: slashing }
 - id: ledge-axe
   name: Ledge axe
   tags: [weapons, homebrew]
   properties:
     weaponCategory: martial
     traits: []
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: slashing }
 - id: cord-sling
   name: Cord sling
   tags: [weapons, homebrew]
   properties:
     weaponCategory: simple
     traits: []
-    use: { attack: ranged, abilities: [dex], damage: 1d4 }
+    use: { attack: ranged, abilities: [dex], damage: 1d4, damageType: bludgeoning }

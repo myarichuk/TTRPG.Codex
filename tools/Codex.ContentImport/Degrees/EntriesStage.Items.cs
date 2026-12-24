@@ -341,7 +341,8 @@ public static partial class EntriesStage
         var dice = damage.Groups["dice"].Value;
         Raw(entry, "weaponCategory", PackEmitter.Scalar(item.Category, 6));
         Raw(entry, "damage", PackEmitter.Scalar(dice, 6));
-        Raw(entry, "damageType", PackEmitter.Scalar(damage.Groups["type"].Value switch { "B" => "bludgeoning", "P" => "piercing", _ => "slashing" }, 6));
+        var type = damage.Groups["type"].Value switch { "B" => "bludgeoning", "P" => "piercing", _ => "slashing" };
+        Raw(entry, "damageType", PackEmitter.Scalar(type, 6));
         if (item.Attack == "ranged")
         {
             RawNumber(entry, "range", item.Cells["Range"], "range");
@@ -361,7 +362,7 @@ public static partial class EntriesStage
 
         // The abilities of a Strike, as the book's attack rules print them (Weapons, Attack Rolls): a melee attack roll uses Strength, or Dexterity for a weapon with the finesse trait, and a ranged one uses Dexterity.
         var abilities = item.Attack == "ranged" ? "dex" : entry.Traits.Contains("finesse") ? "str, dex" : "str";
-        Raw(entry, "use", $"{{ attack: {item.Attack}, abilities: [{abilities}], damage: {dice} }}");
+        Raw(entry, "use", $"{{ attack: {item.Attack}, abilities: [{abilities}], damage: {dice}, damageType: {type} }}");
         entry.Tags.Add("weapons");
     }
 }

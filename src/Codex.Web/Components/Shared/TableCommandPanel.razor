@@ -78,6 +78,7 @@
                 <label class="small" for="block-@ActorId">@ShieldWords.Block(L, Definition!, raised)</label>
             </div>
         }
+        <DamageTraitTicks @ref="traits" Id="@($"trait-{ActorId}")" Definition="Definition" Sheet="ActorsById.GetValueOrDefault(ActorId)?.Sheet" Types="@(new[] { damageType })" />
         <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="damage-btn" OnClick="ApplyDamageAsync" aria-label="@(L["Combat.DamageTo", Name])">@L["Combat.Damage"]</CodexButton>
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="heal-btn" OnClick="ApplyHealingAsync" aria-label="@(L["Combat.HealTo", Name])">@L["Combat.Heal"]</CodexButton>
         @if (Vitals?.TemporaryResource != null)
@@ -641,6 +642,7 @@
     }
 
     private bool block;
+    private DamageTraitTicks? traits;
 
     // The shield, while the damage as typed is of a kind it can block.
     private ShieldState? Blockable => Definition?.SheetRules?.ArmorClass?.Block is { } rules && SheetRuleEngine.Blocks(rules, damageType) ? Shield : null;
@@ -656,7 +658,8 @@
         damageLocation = null;
         var blocks = block && Blockable != null;
         block = false;
-        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal, Location: location) { Block = blocks };
+        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal, Location: location) { Block = blocks, Counted = traits?.Counted };
+        traits?.Reset();
         await Send(hit);
         if (hit.ConcentrationDc is { } dc)
         {

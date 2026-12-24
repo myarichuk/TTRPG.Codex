@@ -44,9 +44,9 @@ internal static class KindActionChecks
                 }
 
                 if (action.Rank != null || action.Spends.Count > 0 || action.SpendsPool != null || action.HigherSlots != null || action.LevelProperty != null || action.AutoLevel != null || action.Defense != null
-                    || action.CriticalEffects != null || action.Technique != null || action.DamageDice.Count > 0 || action.DamageAdditions.Count > 0)
+                    || action.CriticalEffects != null || action.Technique != null || action.DamageDice.Count > 0 || action.DamageAdditions.Count > 0 || action.LeastDice.Count > 0)
                 {
-                    yield return $"{where}: rank, spends, spendsPool, higherSlots, levelProperty, autoLevel, defense, criticalEffects, technique, damageDice and damageAdditions read the character build, which a sheet kind does not have; they are not read here.";
+                    yield return $"{where}: rank, spends, spendsPool, higherSlots, levelProperty, autoLevel, defense, criticalEffects, technique, damageDice, damageAdditions and leastDice read the character build, which a sheet kind does not have; they are not read here.";
                 }
 
                 foreach (var problem in SourceProblems(action, where, formulas, attributes)) yield return problem;

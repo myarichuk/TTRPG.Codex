@@ -1,0 +1,45 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+
+@* Under a blow, for the GM: the creature's weaknesses and resistances that hang on what dealt it (a silver weapon, a holy spell), each a tick. *@
+@foreach (var trait in Asked)
+{
+    <span class="field-check mb-0" @key="trait.Key">
+        <input id="@($"{Id}-{trait.Key}")" class="field-box" type="checkbox" checked="@Held(trait)" data-testid="damage-trait" @onchange="e => said[trait.Key] = e.Value is true" />
+        <label class="small" for="@($"{Id}-{trait.Key}")">@Words(trait)</label>
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public SystemDefinition? Definition { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, object>? Sheet { get; set; }
+
+    /// <summary>The types of the blow as it stands.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string?> Types { get; set; } = Array.Empty<string?>();
+
+    // What the GM ticked or unticked; the rest stand as they usually do.
+    private readonly Dictionary<string, bool> said = new(StringComparer.Ordinal);
+
+    private IReadOnlyList<DamageTrait> Asked => DamageTraits.Asked(Definition?.Vitals?.Damage, Sheet, Types);
+
+    private bool Held(DamageTrait trait) => said.TryGetValue(trait.Key, out var held) ? held : DamageTraits.Usual(Definition!.Vitals!.Damage!, trait, Types);
+
+    /// <summary>The keys of the rows that hold, for the command.</summary>
+    public IReadOnlyList<string> Counted => Asked.Where(Held).Select(t => t.Key).ToList();
+
+    /// <summary>A new blow starts from what is usual.</summary>
+    public void Reset() => said.Clear();
+
+    private string Words(DamageTrait trait)
+    {
+        var type = ConditionWords.Isolate(Definition!.DisplayValue(trait.Type));
+        var line = trait.Kind switch
+        {
+            DamageTraitKind.Immunity => L["Combat.Trait.Immunity", type],
+            DamageTraitKind.Weakness => L["Combat.Trait.Weakness", type, trait.Value],
+            _ => L["Combat.Trait.Resistance", type, trait.Value]
+        };
+        return trait.Exception == null ? line : $"{line} ({ConditionWords.Isolate(Definition.DisplayValue(trait.Exception))})";
+    }
+}

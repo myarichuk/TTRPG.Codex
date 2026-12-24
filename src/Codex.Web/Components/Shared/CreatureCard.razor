@@ -197,7 +197,7 @@
             @Heading(strikesId, L["Actor.Creature.Strikes"])
             @if (OnRoll.HasDelegate)
             {
-                <AttackControls Id="@id" MapRules="Definition?.SheetRules?.MultipleAttack" @bind-Number="attackNumber" AsksAgainst="@(Definition?.Dice.CheckRoll != null)" @bind-Against="against" />
+                <AttackControls Id="@id" MapRules="Definition?.SheetRules?.MultipleAttack" Definition="Definition" @bind-Number="attackNumber" AsksAgainst="@(Definition?.Dice.CheckRoll != null)" @bind-Against="against" />
             }
             @for (var i = 0; i < Strikes.Count; i++)
             {
@@ -353,9 +353,9 @@
         var dc = against;
         // The number is the next target's to say: the box is emptied once it is used.
         against = null;
-        var label = attackNumber > 1 ? L["Actor.Actions.RollAttackNth", name, attackNumber] : L["Actor.Actions.RollAttack", name];
+        var (label, about) = AttackControls.Named(L, Definition, name, name, attackNumber);
         await AskAsync(row, new ActionRoll(label, bonus, null, RollKind.WeaponAttack, null, attackNumber, dc,
-            About: attackNumber > 1 ? EventMessage.Of("Roll.Name.AttackNth", name, attackNumber) : EventMessage.Of("Roll.Name.Attack", name)) { BonusIsWhole = Printed != null });
+            About: about) { BonusIsWhole = Printed != null });
     }
 
     /// <summary>One damage roll. <paramref name="strike"/> is the row whose traits (deadly, fatal) a critical hit reads, for its first damage only; <paramref name="printed"/>, the whole line.</summary>

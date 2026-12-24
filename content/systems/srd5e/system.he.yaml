@@ -44,7 +44,7 @@ actorFields:
   languages:
     label: שפות
     category: כללי
-    description: השפות שהדמות יודעת. בחרו אותן מהרשימה.
+    description: "השפות שהדמות יודעת: המשותפת, עוד שתיים מהשפות הרגילות, ואלה שיכולת של המקצוע מוסיפה."
   armorClass: { label: דרגת שריון, category: קרב }
   armorClassMisc:
     label: בונוסים אחרים לדרגת שריון
@@ -617,12 +617,14 @@ sheetRules:
     attacks: התקפות
     critFrom: פגיעה קריטית מ־
     carryMultiplier: מכפיל כושר הנשיאה
+    languagesKnown: שפות ידועות
   derivedDescriptions:
     proficiencyBonus: "מתווסף לכל מה שיש בו שליטה: התקפות, בדיקות, גלגולי הצלה ולחשים. גדל עם הדרגה."
     initiative: "מתווסף לגלגול שקובע את סדר התורות בקרב."
     attacks: "מספר ההתקפות בפעולת התקפה אחת."
     critFrom: "המספר הנמוך ביותר בקוביית d20 שהופך התקפה לפגיעה קריטית."
     carryMultiplier: "במה מוכפל כושר הנשיאה שלך. מי שנחשב גדול בקטגוריית גודל אחת מוסיף 1 למכפיל של דמות קטנה או בינונית."
+    languagesKnown: "כמה שפות הדמות שלך יודעת."
   lists:
     cantrips: לחשונים
     spells: לחשים מוכנים

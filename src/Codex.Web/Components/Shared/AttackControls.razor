@@ -1,4 +1,5 @@
 @using Codex.Plugin.Abstractions
+@using Codex.Runtime
 
 @* What the next attack roll is: which attack of the turn (the multiple attack penalty) and the number it is against. The Actions panel and a creature's stat block both have it. *@
 <div class="d-flex flex-wrap align-items-end gap-3 mb-2" data-testid="attack-controls">
@@ -11,6 +12,10 @@
                 @for (var n = 1; n <= MapRules.Penalties.Count; n++)
                 {
                     <option value="@n">@OptionText(n)</option>
+                }
+                @if (OutOfTurn(Definition) is { } reaction)
+                {
+                    <option value="0">@reaction (@L["Actor.Actions.AttackNoPenalty"])</option>
                 }
             </select>
         </div>
@@ -30,11 +35,27 @@
 }
 
 @code {
+    private static string? OutOfTurn(SystemDefinition? system) => system?.SheetRules?.MultipleAttack?.OutOfTurn is { Length: > 0 } word ? system.DisplayValue(word) : null;
+
+    /// <summary>What the roll of an attack is called, for the button's label and for the log: which attack of the turn it is, and <paramref name="via"/>, a ticked variant that lowered its penalty.</summary>
+    public static (string Label, EventMessage About) Named(Localizer l, SystemDefinition? system, string name, object said, int number, string via = "")
+    {
+        if (number == 0) via = OutOfTurn(system)?.ToLowerInvariant() ?? string.Empty;
+        return (number, via.Length > 0) switch
+        {
+            (0, true) => (l["Actor.Actions.RollAttackVia", name, via], EventMessage.Of("Roll.Name.AttackVia", said, via)),
+            ( > 1, true) => (l["Actor.Actions.RollAttackNthVia", name, number, via], EventMessage.Of("Roll.Name.AttackNthVia", said, number, via)),
+            ( > 1, false) => (l["Actor.Actions.RollAttackNth", name, number], EventMessage.Of("Roll.Name.AttackNth", said, number)),
+            _ => (l["Actor.Actions.RollAttack", name], EventMessage.Of("Roll.Name.Attack", said))
+        };
+    }
+
     [Parameter, EditorRequired] public string Id { get; set; } = "attack";
 
     /// <summary>The system's multiple attack penalty; null hides the choice.</summary>
     [Parameter] public MultipleAttackRules? MapRules { get; set; }
 
+    /// <summary>The next attack roll: 1 for the turn's first; 0 for one made outside the turn (<see cref="MultipleAttackRules.OutOfTurn"/>).</summary>
     [Parameter] public int Number { get; set; } = 1;
     [Parameter] public EventCallback<int> NumberChanged { get; set; }
 
@@ -42,6 +63,9 @@
     [Parameter] public bool AsksAgainst { get; set; }
     [Parameter] public int? Against { get; set; }
     [Parameter] public EventCallback<int?> AgainstChanged { get; set; }
+
+    /// <summary>The system, for the word of an attack made outside the turn.</summary>
+    [Parameter] public SystemDefinition? Definition { get; set; }
 
     /// <summary>The penalty shown for the nth attack, when it is not the table's own (a variant the player ticked).</summary>
     [Parameter] public Func<int, int>? PenaltyOf { get; set; }

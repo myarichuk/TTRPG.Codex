@@ -14,6 +14,12 @@ internal static class ActionDiceChecks
     {
         if (d.SheetRules is not { } rules) yield break;
         var formulas = SheetFormulas.For(d);
+        foreach (var (action, rule) in rules.Actions.SelectMany(a => a.LeastDice.Select(r => (a, r))))
+        {
+            if (string.IsNullOrWhiteSpace(rule.Feature)) yield return $"sheetRules.actions '{action.Key}' leastDice: feature is required (the name of the feature that gives it).";
+            if (rule.Least < 2) yield return $"sheetRules.actions '{action.Key}' leastDice: least must be 2 or more.";
+        }
+
         foreach (var action in rules.Actions.Where(a => a.DamageDice.Count > 0))
         {
             if (action.Inventory == null && action.Lists.Count == 0)

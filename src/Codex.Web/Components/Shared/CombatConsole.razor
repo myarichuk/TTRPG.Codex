@@ -1204,7 +1204,7 @@ else
     }
 
     // A word of the system a roll's line shows on its own (its outcome, a sheet roll's key), in the reader's language.
-    private string RollWord(string word) => word.Contains('[') ? DiceWords.Say(Definition, word) : DegreeWords.Of(L, Definition, word) ?? Definition?.DisplayOption(L.Culture.Name, string.Empty, word) ?? word;
+    private string RollWord(string word) => DiceWords.Say(Definition, word) is var said && said != word ? said : DegreeWords.Of(L, Definition, word) ?? Definition?.DisplayOption(L.Culture.Name, string.Empty, word) ?? word;
 
     // The critical effect a roll carries, in this reader's language (the log keeps it canonical).
     private ShownEffect ShowRollEffect(RollLogEffect effect) => CriticalEffectWords.Show(effect, Definition, ContentRegistry, L.Culture.Name);

@@ -215,7 +215,13 @@ public sealed class AppFixture : IAsyncLifetime
             await Browser.CloseAsync();
         }
 
-        foreach (var engine in _engines.Values) await engine.CloseAsync();
+        foreach (var engine in _engines.Values)
+        {
+            // An engine that stopped answering doesn't answer this either; disposing Playwright below ends its process.
+            try { await engine.CloseAsync().WaitAsync(TimeSpan.FromSeconds(30)); }
+            catch (TimeoutException) { }
+        }
+
         await OpenRouter.DisposeAsync();
 
         _playwright?.Dispose();

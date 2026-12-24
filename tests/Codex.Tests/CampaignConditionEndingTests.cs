@@ -130,19 +130,6 @@ public class CampaignConditionEndingTests : IClassFixture<RavenDbFixture>, IDisp
     }
 
     [Fact]
-    public async Task APoolsOnlyRest_LeavesIt_Async()
-    {
-        var (runtime, hero, _, _) = await TableAsync(System("srd5e", "Long Rest"), Faint);
-        await using var _ = runtime;
-        await runtime.EnqueueAsync(Add(hero, Chill, new EffectEnd("Long Rest")));
-
-        await runtime.EnqueueAsync(new RestCommand(hero.Id, "Long Rest", Array.Empty<string>(), PoolsOnly: true));
-
-        Assert.Contains(Effects(runtime, hero), e => e.EffectId == Chill);
-        Assert.Contains(Faint, SheetList(runtime, hero)); // and the sheet's own list is left too
-    }
-
-    [Fact]
     public async Task OnFourDegrees_TheDailyPrepMoment_EndsIt_AndDawnEndsADawnOne_Async()
     {
         var (runtime, hero, goblin, session) = await TableAsync(System("four-degrees", "dailyPrep"));

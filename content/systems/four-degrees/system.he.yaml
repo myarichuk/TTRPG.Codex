@@ -356,6 +356,38 @@ values:
   Undead target: מטרה אל־מתה
   Holy target: מטרה קדושה
   Unholy target: מטרה טמאה
+  As a reaction: "כתגובה"
+  physical: "פיזי"
+  all damage: "כל נזק"
+  all: "כל נזק"
+  cold iron: "ברזל קר"
+  silver: "כסף"
+  holy: "קדוש"
+  unholy: "טמא"
+  area damage: "נזק אזורי"
+  splash damage: "נזק התזה"
+  axes: "גרזנים"
+  water: "מים"
+  earth: "אדמה"
+  precision: "דיוק"
+  alchemical: "אלכימי"
+  see blood contract: "ראו חוזה דם"
+  see alchemical weakness: "ראו חולשה אלכימית"
+  except adamantine: "למעט אדמנטין"
+  except silver: "למעט כסף"
+  except cold iron: "למעט ברזל קר"
+  except magical silver: "למעט כסף קסום"
+  except adamantine or bludgeoning: "למעט אדמנטין או מוחץ"
+  except slashing: "למעט חותך"
+  except bludgeoning: "למעט מוחץ"
+  except magical bludgeoning: "למעט מוחץ קסום"
+  "except cold, earth, or water": "למעט קור, אדמה או מים"
+  except fire: "למעט אש"
+  except sonic: "למעט קול"
+  except acid and spells that cause rust: "למעט חומצה ולחשים שגורמים חלודה"
+  "except force, ghost touch, or spirit; double resistance vs. non-magical": "למעט כוח, מגע רפאים או רוח; עמידות כפולה נגד לא־קסום"
+  "except force, ghost touch, spirit, or vitality; double resistance vs. non-magical": "למעט כוח, מגע רפאים, רוח או חיות; עמידות כפולה נגד לא־קסום"
+  "except force, ghost touch, spirit, or vitality; double resistance against non-magical": "למעט כוח, מגע רפאים, רוח או חיות; עמידות כפולה נגד לא־קסום"
   Divine spellcaster: מטיל לחשים אלוהי
   2 actions: 2 פעולות
   3 actions: 3 פעולות

@@ -18,7 +18,7 @@
     group: "crossbow"
     price: "8 gp"
     ammunition: "10 bolts, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d10 }
+    use: { attack: ranged, abilities: [dex], damage: 1d10, damageType: piercing }
 - id: "bastard-sword"
   name: "Bastard Sword"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -35,7 +35,7 @@
     bulk: "1"
     group: "sword"
     price: "4 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "battle-axe"
   name: "Battle Axe"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -52,7 +52,7 @@
     bulk: "1"
     group: "axe"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "blowgun"
   name: "Blowgun"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -72,7 +72,7 @@
     group: "dart"
     price: "1 sp"
     ammunition: "10 blowgun darts, 5 cp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1 }
+    use: { attack: ranged, abilities: [dex], damage: 1, damageType: piercing }
 - id: "bo-staff"
   name: "Bo Staff"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -89,7 +89,7 @@
     bulk: "2"
     group: "club"
     price: "2 sp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: bludgeoning }
 - id: "bola"
   name: "Bola"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -107,7 +107,7 @@
     bulk: "L"
     group: "sling"
     price: "5 sp"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: bludgeoning }
 - id: "clan-dagger"
   name: "Clan Dagger"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -124,7 +124,7 @@
     bulk: "L"
     group: "knife"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: piercing }
 - id: "club"
   name: "Club"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -141,7 +141,7 @@
     bulk: "1"
     group: "club"
     price: "0"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "composite-longbow"
   name: "Composite Longbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -162,7 +162,7 @@
     group: "bow"
     price: "20 gp"
     ammunition: "10 arrows, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d8 }
+    use: { attack: ranged, abilities: [dex], damage: 1d8, damageType: piercing }
 - id: "composite-shortbow"
   name: "Composite Shortbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -183,7 +183,7 @@
     group: "bow"
     price: "14 gp"
     ammunition: "10 arrows, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: piercing }
 - id: "crossbow"
   name: "Crossbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -200,7 +200,7 @@
     group: "crossbow"
     price: "3 gp"
     ammunition: "10 bolts, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d8 }
+    use: { attack: ranged, abilities: [dex], damage: 1d8, damageType: piercing }
 - id: "dagger"
   name: "Dagger"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -217,7 +217,7 @@
     bulk: "L"
     group: "knife"
     price: "2 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }
 - id: "dart"
   name: "Dart"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -235,7 +235,7 @@
     bulk: "L"
     group: "dart"
     price: "1 cp"
-    use: { attack: ranged, abilities: [dex], damage: 1d4 }
+    use: { attack: ranged, abilities: [dex], damage: 1d4, damageType: piercing }
 - id: "dogslicer"
   name: "Dogslicer"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -252,7 +252,7 @@
     bulk: "L"
     group: "sword"
     price: "1 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: slashing }
 - id: "dwarven-waraxe"
   name: "Dwarven Waraxe"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -269,7 +269,7 @@
     bulk: "2"
     group: "axe"
     price: "3 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "elven-curve-blade"
   name: "Elven Curve Blade"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -286,7 +286,7 @@
     bulk: "2"
     group: "sword"
     price: "4 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d8 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d8, damageType: slashing }
 - id: "falchion"
   name: "Falchion"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -303,7 +303,7 @@
     bulk: "2"
     group: "sword"
     price: "3 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: slashing }
 - id: "filcher-s-fork"
   name: "Filcher's Fork"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -320,7 +320,7 @@
     bulk: "L"
     group: "spear"
     price: "1 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }
 - id: "fist"
   name: "Fist"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -333,7 +333,7 @@
     damageType: "bludgeoning"
     hands: "1"
     group: "brawling"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: bludgeoning }
 - id: "flail"
   name: "Flail"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -350,7 +350,7 @@
     bulk: "1"
     group: "flail"
     price: "8 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "gauntlet"
   name: "Gauntlet"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -367,7 +367,7 @@
     bulk: "L"
     group: "brawling"
     price: "2 sp"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: bludgeoning }
 - id: "glaive"
   name: "Glaive"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -384,7 +384,7 @@
     bulk: "2"
     group: "polearm"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "gnome-flickmace"
   name: "Gnome Flickmace"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -401,7 +401,7 @@
     bulk: "1"
     group: "flail"
     price: "3 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "gnome-hooked-hammer"
   name: "Gnome Hooked Hammer"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -418,7 +418,7 @@
     bulk: "1"
     group: "hammer"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "greataxe"
   name: "Greataxe"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -435,7 +435,7 @@
     bulk: "2"
     group: "axe"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d12 }
+    use: { attack: melee, abilities: [str], damage: 1d12, damageType: slashing }
 - id: "greatclub"
   name: "Greatclub"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -452,7 +452,7 @@
     bulk: "2"
     group: "club"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: bludgeoning }
 - id: "greatpick"
   name: "Greatpick"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -469,7 +469,7 @@
     bulk: "2"
     group: "pick"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: piercing }
 - id: "greatsword"
   name: "Greatsword"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -486,7 +486,7 @@
     bulk: "2"
     group: "sword"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d12 }
+    use: { attack: melee, abilities: [str], damage: 1d12, damageType: slashing }
 - id: "guisarme"
   name: "Guisarme"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -503,7 +503,7 @@
     bulk: "2"
     group: "polearm"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: slashing }
 - id: "halberd"
   name: "Halberd"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -520,7 +520,7 @@
     bulk: "2"
     group: "polearm"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: piercing }
 - id: "halfling-sling-staff"
   name: "Halfling Sling Staff"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -540,7 +540,7 @@
     group: "sling"
     price: "5 gp"
     ammunition: "10 sling bullets, 1 cp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d10 }
+    use: { attack: ranged, abilities: [dex], damage: 1d10, damageType: bludgeoning }
 - id: "hand-crossbow"
   name: "Hand Crossbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -557,7 +557,7 @@
     group: "crossbow"
     price: "3 gp"
     ammunition: "10 bolts, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: piercing }
 - id: "hatchet"
   name: "Hatchet"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -574,7 +574,7 @@
     bulk: "L"
     group: "axe"
     price: "4 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: slashing }
 - id: "heavy-crossbow"
   name: "Heavy Crossbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -591,7 +591,7 @@
     group: "crossbow"
     price: "4 gp"
     ammunition: "10 bolts, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d10 }
+    use: { attack: ranged, abilities: [dex], damage: 1d10, damageType: piercing }
 - id: "horsechopper"
   name: "Horsechopper"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -608,7 +608,7 @@
     bulk: "2"
     group: "polearm"
     price: "9 sp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "javelin"
   name: "Javelin"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -626,7 +626,7 @@
     bulk: "L"
     group: "dart"
     price: "1 sp"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: piercing }
 - id: "kama"
   name: "Kama"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -643,7 +643,7 @@
     bulk: "L"
     group: "knife"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: slashing }
 - id: "katana"
   name: "Katana"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -660,7 +660,7 @@
     bulk: "1"
     group: "sword"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: slashing }
 - id: "katar"
   name: "Katar"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -677,7 +677,7 @@
     bulk: "L"
     group: "knife"
     price: "3 sp"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: piercing }
 - id: "khakkara"
   name: "Khakkara"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -694,7 +694,7 @@
     bulk: "1"
     group: "club"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "kukri"
   name: "Kukri"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -711,7 +711,7 @@
     bulk: "L"
     group: "knife"
     price: "6 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: slashing }
 - id: "lance"
   name: "Lance"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -728,7 +728,7 @@
     bulk: "2"
     group: "spear"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: piercing }
 - id: "light-hammer"
   name: "Light Hammer"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -745,7 +745,7 @@
     bulk: "L"
     group: "hammer"
     price: "3 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "light-mace"
   name: "Light Mace"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -762,7 +762,7 @@
     bulk: "L"
     group: "club"
     price: "4 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: bludgeoning }
 - id: "light-pick"
   name: "Light Pick"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -779,7 +779,7 @@
     bulk: "L"
     group: "pick"
     price: "4 sp"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: piercing }
 - id: "longbow"
   name: "Longbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -799,7 +799,7 @@
     group: "bow"
     price: "6 gp"
     ammunition: "10 arrows, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d8 }
+    use: { attack: ranged, abilities: [dex], damage: 1d8, damageType: piercing }
 - id: "longspear"
   name: "Longspear"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -816,7 +816,7 @@
     bulk: "2"
     group: "spear"
     price: "5 sp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: piercing }
 - id: "longsword"
   name: "Longsword"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -833,7 +833,7 @@
     bulk: "1"
     group: "sword"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "mace"
   name: "Mace"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -850,7 +850,7 @@
     bulk: "1"
     group: "club"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "main-gauche"
   name: "Main-Gauche"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -867,7 +867,7 @@
     bulk: "L"
     group: "knife"
     price: "5 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }
 - id: "maul"
   name: "Maul"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -884,7 +884,7 @@
     bulk: "2"
     group: "hammer"
     price: "3 gp"
-    use: { attack: melee, abilities: [str], damage: 1d12 }
+    use: { attack: melee, abilities: [str], damage: 1d12, damageType: bludgeoning }
 - id: "morningstar"
   name: "Morningstar"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -901,7 +901,7 @@
     bulk: "1"
     group: "club"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "nunchaku"
   name: "Nunchaku"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -918,7 +918,7 @@
     bulk: "L"
     group: "club"
     price: "2 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: bludgeoning }
 - id: "orc-knuckle-dagger"
   name: "Orc Knuckle Dagger"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -935,7 +935,7 @@
     bulk: "L"
     group: "knife"
     price: "7 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: piercing }
 - id: "orc-necksplitter"
   name: "Orc Necksplitter"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -952,7 +952,7 @@
     bulk: "1"
     group: "axe"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "pick"
   name: "Pick"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -969,7 +969,7 @@
     bulk: "1"
     group: "pick"
     price: "7 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: piercing }
 - id: "ranseur"
   name: "Ranseur"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -986,7 +986,7 @@
     bulk: "2"
     group: "polearm"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: piercing }
 - id: "rapier"
   name: "Rapier"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1003,7 +1003,7 @@
     bulk: "1"
     group: "sword"
     price: "2 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: piercing }
 - id: "sai"
   name: "Sai"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1020,7 +1020,7 @@
     bulk: "L"
     group: "knife"
     price: "6 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }
 - id: "sap"
   name: "Sap"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1037,7 +1037,7 @@
     bulk: "L"
     group: "club"
     price: "1 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "sawtooth-saber"
   name: "Sawtooth Saber"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1054,7 +1054,7 @@
     bulk: "L"
     group: "sword"
     price: "5 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: slashing }
 - id: "scimitar"
   name: "Scimitar"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1071,7 +1071,7 @@
     bulk: "1"
     group: "sword"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: slashing }
 - id: "scythe"
   name: "Scythe"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1088,7 +1088,7 @@
     bulk: "2"
     group: "polearm"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: slashing }
 - id: "shield-bash"
   name: "Shield Bash"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1100,7 +1100,7 @@
     damageType: "bludgeoning"
     hands: "1"
     group: "shield"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: bludgeoning }
 - id: "shield-boss"
   name: "Shield Boss"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1116,7 +1116,7 @@
     hands: "1"
     group: "shield"
     price: "5 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: bludgeoning }
 - id: "shield-spikes"
   name: "Shield Spikes"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1132,7 +1132,7 @@
     hands: "1"
     group: "shield"
     price: "5 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: piercing }
 - id: "shortbow"
   name: "Shortbow"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1152,7 +1152,7 @@
     group: "bow"
     price: "3 gp"
     ammunition: "10 arrows, 1 sp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: piercing }
 - id: "shortsword"
   name: "Shortsword"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1169,7 +1169,7 @@
     bulk: "L"
     group: "sword"
     price: "9 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: piercing }
 - id: "shuriken"
   name: "Shuriken"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1187,7 +1187,7 @@
     hands: "1"
     group: "dart"
     price: "1 cp"
-    use: { attack: ranged, abilities: [dex], damage: 1d4 }
+    use: { attack: ranged, abilities: [dex], damage: 1d4, damageType: piercing }
 - id: "sickle"
   name: "Sickle"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1204,7 +1204,7 @@
     bulk: "L"
     group: "knife"
     price: "2 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: slashing }
 - id: "sling"
   name: "Sling"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1224,7 +1224,7 @@
     group: "sling"
     price: "0"
     ammunition: "10 sling bullets, 1 cp, Bulk L"
-    use: { attack: ranged, abilities: [dex], damage: 1d6 }
+    use: { attack: ranged, abilities: [dex], damage: 1d6, damageType: bludgeoning }
 - id: "spear"
   name: "Spear"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1241,7 +1241,7 @@
     bulk: "1"
     group: "spear"
     price: "1 sp"
-    use: { attack: melee, abilities: [str], damage: 1d6 }
+    use: { attack: melee, abilities: [str], damage: 1d6, damageType: piercing }
 - id: "spiked-chain"
   name: "Spiked Chain"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1258,7 +1258,7 @@
     bulk: "1"
     group: "flail"
     price: "3 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d8 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d8, damageType: slashing }
 - id: "spiked-gauntlet"
   name: "Spiked Gauntlet"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1275,7 +1275,7 @@
     bulk: "L"
     group: "brawling"
     price: "3 sp"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: piercing }
 - id: "staff-weapon"
   name: "Staff"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1292,7 +1292,7 @@
     bulk: "1"
     group: "club"
     price: "0"
-    use: { attack: melee, abilities: [str], damage: 1d4 }
+    use: { attack: melee, abilities: [str], damage: 1d4, damageType: bludgeoning }
 - id: "starknife"
   name: "Starknife"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1309,7 +1309,7 @@
     bulk: "L"
     group: "knife"
     price: "2 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: piercing }
 - id: "sword-cane"
   name: "Sword Cane"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1326,7 +1326,7 @@
     bulk: "1"
     group: "sword"
     price: "5 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d6 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d6, damageType: piercing }
 - id: "temple-sword"
   name: "Temple Sword"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1343,7 +1343,7 @@
     bulk: "1"
     group: "sword"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: slashing }
 - id: "trident"
   name: "Trident"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1360,7 +1360,7 @@
     bulk: "1"
     group: "spear"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: piercing }
 - id: "wakizashi"
   name: "Wakizashi"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1377,7 +1377,7 @@
     bulk: "L"
     group: "sword"
     price: "1 gp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: slashing }
 - id: "war-flail"
   name: "War Flail"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1394,7 +1394,7 @@
     bulk: "2"
     group: "flail"
     price: "2 gp"
-    use: { attack: melee, abilities: [str], damage: 1d10 }
+    use: { attack: melee, abilities: [str], damage: 1d10, damageType: bludgeoning }
 - id: "warhammer"
   name: "Warhammer"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1411,7 +1411,7 @@
     bulk: "1"
     group: "hammer"
     price: "1 gp"
-    use: { attack: melee, abilities: [str], damage: 1d8 }
+    use: { attack: melee, abilities: [str], damage: 1d8, damageType: bludgeoning }
 - id: "whip"
   name: "Whip"
   source: "pc > Chapter 6: Equipment > Weapons > Weapon Descriptions"
@@ -1428,4 +1428,4 @@
     bulk: "1"
     group: "flail"
     price: "1 sp"
-    use: { attack: melee, abilities: [str, dex], damage: 1d4 }
+    use: { attack: melee, abilities: [str, dex], damage: 1d4, damageType: slashing }

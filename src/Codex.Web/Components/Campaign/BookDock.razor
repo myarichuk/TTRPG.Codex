@@ -115,7 +115,7 @@
             @if (leakReport is { Total: > 0 } leaks)
             {
                 @* The party leak check (docs/BOOK_EXPORT.md 41.19): a warning, not a refusal. Each hit opens its chapter. *@
-                <div class="field-error" role="alert" data-testid="book-draft-leaks">
+                <div class="field-error" role="alert" data-testid="book-draft-leaks" data-file="@(leaksForMarkdown ? "md" : "pdf")">
                     @L["Campaign.Book.Draft.Leak.Found", leaks.Total]
                     <ul class="mb-1 ps-3">
                         @foreach (var hit in leaks.Hits)

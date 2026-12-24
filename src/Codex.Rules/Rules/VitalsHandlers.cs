@@ -77,11 +77,12 @@ public static class VitalsHandlers
     /// (half the damage, within the rule's bounds), unless it went down or died, which ends its concentration.
     /// </summary>
     /// <param name="also">The parts of <paramref name="amount"/> that are of other types than <paramref name="damageType"/>: each meets the creature's lists by itself, and what is left is one blow.</param>
-    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0, IReadOnlyList<DamagePart>? also = null)
+    /// <param name="counted">The keys of the creature's rows the GM says hold for this blow (<see cref="DamageTraits.Asked"/>).</param>
+    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0, IReadOnlyList<DamagePart>? also = null, IReadOnlyCollection<string>? counted = null)
     {
         var s = new Scratch(system, view);
         var concentrating = s.IsConcentrating;
-        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal, blocked, also);
+        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal, blocked, also, counted);
         if (!concentrating || report.Dealt <= 0 || poolName != s.Primary) return s.Done(report);
 
         if (report.Died || report.WentDown || s.IsDown)
@@ -101,11 +102,11 @@ public static class VitalsHandlers
     /// <param name="blocked">What a shield takes off the blow, after immunities, weaknesses and resistances and before the temporary pool.</param>
     /// <param name="nonlethal">A nonlethal blow (<c>vitals.nonlethal</c>) knocks out a creature that would die at zero (<see cref="DownRules.NonPlayersDieAtZero"/>): it is
     /// left down, with the down condition, as a player character is. Damage past the maximum still kills when <see cref="DownRules.InstantDeathAtMax"/> says so.</param>
-    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal, int blocked, IReadOnlyList<DamagePart>? also)
+    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal, int blocked, IReadOnlyList<DamagePart>? also, IReadOnlyCollection<string>? counted)
     {
         if (amount <= 0) return DamageReport.Nothing;
 
-        var (dealt, modifier) = also is { Count: > 0 } ? ModifyParts(s, amount, damageType, also) : Modify(s, amount, damageType);
+        var (dealt, modifier) = also is { Count: > 0 } ? ModifyParts(s, amount, damageType, also, counted) : Modify(s, amount, damageType, counted);
         dealt -= blocked;
         if (dealt <= 0) return new DamageReport(amount, 0, 0, modifier, false, false, 0);
 
@@ -157,10 +158,10 @@ public static class VitalsHandlers
     }
 
     /// <summary>A blow of several types: each part after the creature's lists for its own type. Immune is said only when it is immune to all of it.</summary>
-    private static (int Dealt, string? Modifier) ModifyParts(Scratch s, int amount, string? damageType, IReadOnlyList<DamagePart> also)
+    private static (int Dealt, string? Modifier) ModifyParts(Scratch s, int amount, string? damageType, IReadOnlyList<DamagePart> also, IReadOnlyCollection<string>? counted)
     {
-        var parts = also.Select(p => (p.Type, p.Amount)).Prepend((Type: damageType, Amount: amount - also.Sum(p => p.Amount))).Where(p => p.Amount > 0)
-            .Select(p => Modify(s, p.Amount, p.Type)).ToList();
+        var parts = also.Select(p => (Type: (string?)p.Type, p.Amount)).Prepend((Type: damageType, Amount: amount - also.Sum(p => p.Amount))).Where(p => p.Amount > 0)
+            .Select((p, i) => Modify(s, p.Amount, p.Type, counted, i == 0, several: true)).ToList();
         if (parts.All(p => p.Modifier == "immune")) return (0, "immune");
         var resisted = parts.Any(p => p.Modifier is "immune" or "resisted" or "resisted and vulnerable");
         var vulnerable = parts.Any(p => p.Modifier is "vulnerable" or "resisted and vulnerable");
@@ -168,10 +169,11 @@ public static class VitalsHandlers
     }
 
     /// <summary>The damage after the creature's immunities, resistances and vulnerabilities to <paramref name="damageType"/>.</summary>
-    private static (int Dealt, string? Modifier) Modify(Scratch s, int amount, string? damageType)
+    private static (int Dealt, string? Modifier) Modify(Scratch s, int amount, string? damageType, IReadOnlyCollection<string>? counted, bool first = true, bool several = false)
     {
-        if (string.IsNullOrWhiteSpace(damageType) || s.Sheet == null || s.Vitals?.Damage is not { } rules) return (amount, null);
-        if (rules.Flat) return ModifyFlat(s.Sheet, rules, amount, damageType.Trim());
+        if (s.Sheet == null || s.Vitals?.Damage is not { } rules || (string.IsNullOrWhiteSpace(damageType) && counted is not { Count: > 0 })) return (amount, null);
+        if (rules.Flat) return ModifyFlat(s.Sheet, rules, amount, damageType?.Trim() ?? string.Empty, counted, first, several);
+        if (string.IsNullOrWhiteSpace(damageType)) return (amount, null);
         if (Lists(s.Sheet, rules.ImmunitiesField, damageType)) return (0, "immune");
 
         var resisted = Lists(s.Sheet, rules.ResistancesField, damageType);
@@ -185,19 +187,12 @@ public static class VitalsHandlers
 
     /// <summary>The damage where the lists are rows with a number (<see cref="DamageTypeRules.Flat"/>): immunity first, then the highest vulnerability added, then the highest
     /// resistance taken off.</summary>
-    private static (int Dealt, string? Modifier) ModifyFlat(IReadOnlyDictionary<string, object> sheet, DamageTypeRules rules, int amount, string damageType)
+    private static (int Dealt, string? Modifier) ModifyFlat(IReadOnlyDictionary<string, object> sheet, DamageTypeRules rules, int amount, string damageType, IReadOnlyCollection<string>? counted, bool first, bool several)
     {
-        // A row with an exception ("except silver") is the GM's: the table does not know what dealt the damage.
-        List<int> Values(string field) => sheet.GetValueOrDefault(field) is System.Collections.IEnumerable rows and not string
-            ? rows.Cast<object?>().Select(YamlValues.Normalize).OfType<IDictionary<string, object>>()
-                .Where(r => string.Equals(r.TryGetValue("type", out var type) ? type?.ToString()?.Trim() : null, damageType, StringComparison.OrdinalIgnoreCase)
-                    && !(r.TryGetValue("exception", out var except) && !string.IsNullOrWhiteSpace(except?.ToString())))
-                .Select(r => (int)(YamlValues.ToNumber(r.TryGetValue("value", out var value) ? value : null) ?? 0)).ToList()
-            : new List<int>();
-
-        if (Values(rules.ImmunitiesField).Count > 0) return (0, "immune");
-        var more = Values(rules.VulnerabilitiesField).DefaultIfEmpty(0).Max();
-        var less = Values(rules.ResistancesField).DefaultIfEmpty(0).Max();
+        var rows = DamageTraits.Against(rules, sheet, damageType, counted, first, several).ToList();
+        if (rows.Any(r => r.Kind == DamageTraitKind.Immunity)) return (0, "immune");
+        var more = rows.Where(r => r.Kind == DamageTraitKind.Weakness).Select(r => r.Value).DefaultIfEmpty(0).Max();
+        var less = rows.Where(r => r.Kind == DamageTraitKind.Resistance).Select(r => r.Value).DefaultIfEmpty(0).Max();
         var modifier = more > 0 && less > 0 ? "resisted and vulnerable" : less > 0 ? "resisted" : more > 0 ? "vulnerable" : null;
         return (Math.Max(0, amount + more - less), modifier);
     }

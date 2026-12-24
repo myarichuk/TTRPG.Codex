@@ -1505,7 +1505,21 @@
         },
         "flat": {
           "type": "boolean",
-          "description": "The three fields hold rows of `type`, `value` and `exception`: a vulnerability adds its value to the damage and a resistance takes its value off (never below 0), the highest of each when several rows name the type. A row with an exception is left to the GM, since the table cannot tell whether it applies. Default false: lists of types, that halve and double."
+          "description": "The three fields hold rows of `type`, `value` and `exception`: a vulnerability adds its value to the damage and a resistance takes its value off (never below 0), the highest of each when several rows name the type. A row with an exception, or one that names no type of damage (a material), is the GM's: the table offers it as a tick where damage is dealt, and leaves it out of damage it deals by itself. Default false: lists of types, that halve and double."
+        },
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "description": "With Flat: words a row may use for several types at once, each with its types (`physical: [bludgeoning, piercing, slashing]`)."
         }
       },
       "additionalProperties": false
@@ -5167,6 +5181,13 @@
           },
           "description": "Each of these that fits the sheet adds to the damage on top of the bonus above."
         },
+        "leastDice": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LeastDiceRule"
+          },
+          "description": "What lets the entry's own damage dice count for no less than a number, while the sheet has the feature. The highest that fits counts; dice a feature adds to the roll are not the entry's."
+        },
         "damageDice": {
           "type": "array",
           "items": {
@@ -5451,6 +5472,57 @@
             "boolean"
           ],
           "description": "Required."
+        }
+      },
+      "additionalProperties": false
+    },
+    "LeastDiceRule": {
+      "description": "A feature that lets the entry's own damage dice count for no less than a number: `{ feature: Great Weapon Fighting, least: 3, attack: melee, property: properties, has: Two-Handed }`.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of the feature the sheet must have."
+        },
+        "least": {
+          "type": "integer",
+          "description": "Required: a die that shows less counts as this."
+        },
+        "attack": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The kind of attack the entry's `use.attack` must be. Left out: any."
+        },
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The entry property that lists traits, read with Has."
+        },
+        "has": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A trait the entry must list. Left out: no trait is needed."
+        },
+        "alternative": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The key of the entry's other dice this counts for (`two-handed`, a weapon held another way). Left out: the entry's own dice."
         }
       },
       "additionalProperties": false
@@ -5845,6 +5917,14 @@
           "items": {
             "$ref": "#/$defs/MultipleAttackVariant"
           }
+        },
+        "outOfTurn": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The name of an attack made outside the creature's own turn (a reaction), which takes no penalty and does not count as one of the turn's attacks: the choice of the attack number offers it last. Left out: not offered."
         }
       },
       "additionalProperties": false

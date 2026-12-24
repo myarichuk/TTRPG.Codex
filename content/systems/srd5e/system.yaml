@@ -48,7 +48,7 @@ actorFields:
     category: General
     options: [Lawful Good, Neutral Good, Chaotic Good, Lawful Neutral, Neutral, Chaotic Neutral, Lawful Evil, Neutral Evil, Chaotic Evil, Unaligned]
   - { key: originFeat,       label: Origin Feat,        type: EntityReference, targetEntityType: feat,       category: General, description: "Your background grants a specific origin feat." }
-  - { key: languages,        label: Languages,          type: EntityReference, targetEntityType: language, multiple: true, category: General, description: "The languages your character knows. Pick them from the list." }
+  - { key: languages,        label: Languages,          type: EntityReference, targetEntityType: language, multiple: true, countFrom: languagesKnown, category: General, description: "The languages your character knows: Common, two more from the standard languages, and those a class feature adds." }
   - { key: armorClass,       label: Armor Class,        abbreviation: AC, type: Number,  defaultValue: 10, category: Combat }
   - { key: armorClassMisc,   label: Other Armor Class Bonuses, type: Number, defaultValue: 0, category: Combat, description: "Magic or spell effects that are not an item you carry." }
   - { key: speed,            label: Speed (feet),       unit: ft, type: Number,  defaultValue: 30, category: Combat, description: "Copied from your species when you choose it; change it here for features that alter it." }
@@ -206,6 +206,10 @@ sheetRules:
         description: "The lowest number on the d20 that makes your attack a critical hit." }
     - { key: carryMultiplier,  label: Carrying capacity multiplier, formula: "1",         category: Combat, signed: false, hidden: true,
         description: "What your carrying capacity is multiplied by. Counting as one size larger adds 1 to a Small or Medium character." }
+    # SRD 5.2.1, Choose Languages: "Your character knows at least three languages: Common plus two languages you roll or choose from the Standard Languages table. [...] Your class and other features
+    # might also give you languages." Those add to it (Druidic, Thieves' Cant, Deft Explorer).
+    - { key: languagesKnown,   label: Languages known,   formula: "3",                    category: Combat, signed: false, hidden: true,
+        description: "How many languages your character knows." }
   constraints:
     - field: subclass
       where:
@@ -424,6 +428,11 @@ sheetRules:
       damageBonus: abilityMod
       count: attacks
       critical: critFrom
+      # Great Weapon Fighting (feat): "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3.
+      # The weapon must have the Two-Handed or Versatile property to gain this benefit."
+      leastDice:
+        - { feature: Great Weapon Fighting, least: 3, attack: melee, property: properties, has: Two-Handed }
+        - { feature: Great Weapon Fighting, least: 3, attack: melee, property: properties, has: Versatile, alternative: two-handed }
       # The mastery property of a weapon picked in the masteries list, with the number the property works with.
       technique:
         label: Weapon Mastery

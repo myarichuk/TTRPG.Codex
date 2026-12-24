@@ -25,7 +25,7 @@
 
         @if (!ReadOnly && (MapRules != null || ChecksAgainstDc))
         {
-            <AttackControls Id="@id" MapRules="MapRules" @bind-Number="attackNumber" AsksAgainst="ChecksAgainstDc" @bind-Against="against" PenaltyOf="ShownPenalty" />
+            <AttackControls Id="@id" MapRules="MapRules" Definition="Definition" @bind-Number="attackNumber" AsksAgainst="ChecksAgainstDc" @bind-Against="against" PenaltyOf="ShownPenalty" />
         }
 
         @if (RaiseOffered)
@@ -436,7 +436,7 @@
         if (action.SaveAttribute != null) parts.Add(action.SaveDc is { } dc ? L["Actor.Actions.Save", SaveName(action.SaveAttribute), dc] : SaveName(action.SaveAttribute));
         // Dice of several types say them themselves.
         if (damage != null && damage.Contains('[')) parts.Add(DiceWords.Say(Definition, damage));
-        else if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{damage} {Definition?.DisplayValue(type) ?? type}" : damage);
+        else if (damage != null) parts.Add(action.Heals ? L["Actor.Actions.Heals", damage] : action.DamageType is { } type ? $"{DiceWords.Say(Definition, damage)} {Definition?.DisplayValue(type) ?? type}" : damage);
         if (lasting != null && LastingDamage.ConditionOf(Definition) is { } condition)
         {
             parts.Add($"{Definition!.DisplayCondition(condition)}: {lasting.Dice} {(lasting.Type is { } ofType ? Definition.DisplayValue(ofType) : null)}".TrimEnd());
@@ -491,12 +491,11 @@
             var number = MapRules == null ? 1 : attackNumber;
             // A ticked variant (a hunted prey) says so in the label, so the log shows which penalty was used.
             var via = number > 1 ? string.Join(", ", TickedOf(action).Select(o => (Definition?.DisplayValue(o.Label) ?? o.Label).ToLowerInvariant())) : string.Empty;
-            var label = number > 1 ? (via.Length > 0 ? L["Actor.Actions.RollAttackNthVia", name, number, via] : L["Actor.Actions.RollAttackNth", name, number]) : L["Actor.Actions.RollAttack", name];
+            var (label, about) = AttackControls.Named(L, Definition, name, Said(action), number, via);
             var dc = ChecksAgainstDc ? against : null;
             // What the roll was against is the next target's to say: the box is emptied once it is used.
             if (dc != null) against = null;
-            await AskAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc, dc == null ? null : EffectOf(action),
-                number > 1 ? EventMessage.Of(via.Length > 0 ? "Roll.Name.AttackNthVia" : "Roll.Name.AttackNth", Said(action), number, via) : EventMessage.Of("Roll.Name.Attack", Said(action))));
+            await AskAsync(new ActionRoll(label, (action.AttackBonus ?? 0) + AttackPenaltyOf(action), null, RollKind.WeaponAttack, action, number, dc, dc == null ? null : EffectOf(action), about));
         }
         else if ((cost?.Damage ?? action.Damage) is { } dice && SheetAction.HasDice(dice))
         {

@@ -72,6 +72,7 @@
                                     <label class="small" for="@($"{id}-b-{target.Id}")">@ShieldWords.Block(L, Definition, shield)</label>
                                 </span>
                             }
+                            <DamageTraitTicks @ref="part.Traits" Id="@($"{id}-t-{target.Id}")" Definition="Definition" Sheet="target.Sheet" Types="Types" />
                         </li>
                     }
                 </ul>
@@ -112,7 +113,10 @@
         public bool Block { get; set; }
         public string? Outcome { get; set; }
         public int Total { get; set; }
+        public DamageTraitTicks? Traits { get; set; }
     }
+
+    private IReadOnlyList<string?> Types => Harm.Also.Select(a => (string?)a.Type).Prepend(Harm.DamageType).ToList();
 
     private static readonly double[] UsualFactors = { 0, 0.5, 1, 2 };
 
@@ -216,7 +220,7 @@
             var died = false;
             if (amount > 0)
             {
-                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Also = Harm.Also.Select(a => a with { Amount = SaveDamage.Of(a.Amount, part.Factor) }).Where(a => a.Amount > 0).ToList(), Block = part.Block && Blockable(target.Id) != null };
+                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Also = Harm.Also.Select(a => a with { Amount = SaveDamage.Of(a.Amount, part.Factor) }).Where(a => a.Amount > 0).ToList(), Block = part.Block && Blockable(target.Id) != null, Counted = part.Traits?.Counted };
                 if (!await Send(hit)) break;
                 // What reached it, after a shield or a resistance; a system that takes damage by its own rules reports nothing back.
                 if (hit.Report.Amount > 0) amount = hit.Dealt;

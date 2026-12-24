@@ -455,7 +455,7 @@ public class CampaignConditionPickerTests : ComponentTestBase
     [Fact]
     public async Task ARestButton_OnAMonstersPanel_RaisesTheConsolesRestWithTheRestsName()
     {
-        // That the console turns this into a full rest (PoolsOnly false) that ends the status is proved at the whole console, in CombatConsoleCampaignConditionTests.
+        // That the console turns this into a rest that ends the status is proved at the whole console, in CombatConsoleCampaignConditionTests.
         await RestButtonRaisesRestAsync();
     }
 

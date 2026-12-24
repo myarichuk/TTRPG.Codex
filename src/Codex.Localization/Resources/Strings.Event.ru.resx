@@ -110,6 +110,7 @@
   <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: атака</value></data>
   <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: атака {1}</value></data>
   <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: атака {1} ({2})</value></data>
+  <data name="Event.Roll.Name.AttackVia" xml:space="preserve"><value>{0}: атака ({1})</value></data>
   <data name="Event.Roll.Name.Damage" xml:space="preserve"><value>{0}: урон ({1})</value></data>
   <data name="Event.Roll.Name.DamagePlain" xml:space="preserve"><value>{0}: урон</value></data>
   <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: лечение</value></data>
