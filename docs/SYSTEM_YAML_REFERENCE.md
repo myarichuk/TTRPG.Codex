@@ -1953,6 +1953,8 @@ How a condition's damage at the end of a turn ends (`conditionEffects.<name>.dam
 | Key | Type | What it is |
 |---|---|---|
 | `flatCheck` | whole number | Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more. |
+| `helpedCheck` | whole number | The same check when somebody helps in a way that fits (water on a fire): 2 to 20. With it the table offers an extra check on the condition, plain and helped. Null: no extra check is offered. |
+| `changes` | map of text (a number is text too) | Damage type -> the derived value (`sheetRules.derived`) added to both checks for damage of that type: a feat that makes bleeding easier to stop grants it -5 (`changes: { bleed: endBleed }`). |
 
 ## HazardRules
 

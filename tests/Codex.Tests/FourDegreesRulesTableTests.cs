@@ -173,6 +173,12 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
         return (runtime, session, body);
     }
 
+    private sealed class RegistryResolver(ContentRegistry registry) : IEntryResolver
+    {
+        public ContentEntry? Resolve(string type, string id) => registry.GetEntries(System.Id, type).FirstOrDefault(e => e.Id == id);
+        public IEnumerable<ContentEntry> Candidates(string type) => registry.GetEntries(System.Id, type);
+    }
+
     private static bool Burning(CampaignRuntime runtime, ActorDocument body) => runtime.Snapshot.Actor(body.Id)!.Effects.Any(e => e.EffectId == "Persistent Damage");
 
     [Theory]
@@ -316,6 +322,57 @@ public class FourDegreesRulesTableTests : IClassFixture<RavenDbFixture>, IDispos
         await runtime.EnqueueAsync(new RemoveStatusEffectCommand(body.Id, "Persistent Damage", new EffectDamage("1d6", "fire")));
 
         Assert.Equal(new[] { "1d6 bleed" }, Held(runtime, body));
+    }
+
+    [Theory]
+    [InlineData(false, 15, true)]
+    [InlineData(false, 14, false)]
+    [InlineData(true, 10, true)]
+    [InlineData(true, 9, false)]
+    public async Task Help_IsOneMoreCheckAtOnce_LowerWhenItFits_AndEndsOnlyThatOne(bool fitting, int face, bool ends)
+    {
+        var (runtime, session, body) = await BurningAsync(ActorKind.PlayerCharacter, burning: false);
+        await using var _ = runtime;
+        await BurnAsync(runtime, body, "1d6", "fire");
+        await BurnAsync(runtime, body, "2", "bleed");
+        Assert.Equal(new EndChecks(15, 10), runtime.Snapshot.Actor(body.Id)!.Effects[0].Checks);
+
+        await runtime.EnqueueAsync(new HelpToEndCommand(body.Id, "Persistent Damage", new EffectDamage("1d6", "fire"), fitting, "gm", true) { Dice = new SequenceDiceSource(new[] { face }) });
+
+        Assert.Equal(ends ? new[] { "2 bleed" } : new[] { "1d6 fire", "2 bleed" }, Held(runtime, body));
+        Assert.Equal(12, Hp(runtime, body));
+        Assert.Contains(await LogAsync(session), d => d.Contains($"Ember gets help{(fitting ? " that fits well" : "")}. Flat check DC {(fitting ? 10 : 15)}: rolled {face}, and Persistent Damage (fire) {(ends ? "ends" : "goes on")}."));
+
+        // A check that failed changed nothing, so there is nothing of it to take back.
+        if (!ends) return;
+        await runtime.EnqueueAsync(new UndoLastChangeCommand(body.Id));
+        Assert.Equal(new[] { "1d6 fire", "2 bleed" }, Held(runtime, body));
+    }
+
+    [Fact]
+    public async Task AHeritageThatEndsFireEasier_CountsAtTheTurnsEnd_AndWithHelp_ForFireOnly()
+    {
+        var content = new ContentRegistry();
+        new ShippedPacks(content).Commit();
+        var (runtime, _, body) = await BurningAsync(ActorKind.PlayerCharacter, burning: false, sheet: ("heritage", "fire-resistant-goblin"));
+        await using var _ = runtime;
+        runtime.Resolver = new RegistryResolver(content);
+        await BurnAsync(runtime, body, "1", "fire");
+        await BurnAsync(runtime, body, "1", "acid");
+
+        Assert.Equal(new[] { new EndChecks(10, 5), new EndChecks(15, 10) }, runtime.Snapshot.Actor(body.Id)!.Effects.Select(e => e.Checks!));
+
+        await EndTurnAsync(runtime, body, 10, 14);
+        Assert.Equal(new[] { "1 acid" }, Held(runtime, body));
+    }
+
+    [Fact]
+    public async Task HelpFromSomebodyElsesPlayer_IsRefused()
+    {
+        var (runtime, _, body) = await BurningAsync(ActorKind.PlayerCharacter);
+        await using var _ = runtime;
+
+        await Assert.ThrowsAsync<Codex.Localization.LocalizedException>(() => runtime.EnqueueAsync(new HelpToEndCommand(body.Id, "Persistent Damage", null, true, "another-player", false)));
     }
 
     [Fact]

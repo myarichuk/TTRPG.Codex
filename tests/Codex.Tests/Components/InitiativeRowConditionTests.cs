@@ -53,6 +53,25 @@ public class InitiativeRowConditionTests : ComponentTestBase
     }
 
     [Fact]
+    public void ConditionThatDealsDamage_OffersHelp_WithTheCreaturesOwnChecks()
+    {
+        var helped = new List<bool>();
+        var state = new ActorStateSnapshot(new Dictionary<string, int>(), new[]
+        {
+            new EffectSnapshot("Persistent Damage", "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, Damage: new EffectDamage("1d6", "fire"), Checks: new EndChecks(10, 5)),
+            new EffectSnapshot("Bless", "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn)
+        });
+        var cut = Draw(state);
+        cut.Render(p => p.Add(x => x.OnHelpToEnd, EventCallback.Factory.Create<(EffectSnapshot Effect, bool Fitting)>(this, h => helped.Add(h.Fitting))));
+
+        Assert.Equal("Help: DC 10 (Ash, Persistent Damage 1d6 fire)", cut.Find("[data-testid='help-to-end']").TextContent.Trim());
+        cut.Find("[data-testid='help-to-end-well']").Click();
+
+        Assert.Equal(new[] { true }, helped);
+        Assert.Single(cut.FindAll("[data-testid='help-to-end']"));
+    }
+
+    [Fact]
     public void TheGmsCross_RemovesItByTheRulesName()
     {
         var removed = new List<string>();

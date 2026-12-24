@@ -527,6 +527,8 @@ sheetRules:
     familiarAbilities: Дополнительные способности фамильяра
     languagesToChoose: Языков на выбор
     initiativeExtra: Бонус инициативы
+    endBleed: Чистая проверка против кровотечения
+    endFire: Чистая проверка против урона огнём
   derivedDescriptions:
     languagesToChoose: "Сколько языков можно выбрать сверх тех, что даёт происхождение."
   lists:

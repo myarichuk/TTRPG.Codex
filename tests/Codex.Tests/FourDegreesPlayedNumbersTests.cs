@@ -99,6 +99,19 @@ public class FourDegreesPlayedNumbersTests : IAsyncLifetime
         Assert.Equal(3 * counted, Derived(With(Character("wizard-class", 6), "classFeats", feats), "HP_Max") - Derived(With(Character("wizard-class", 6), "classFeats", without), "HP_Max"));
     }
 
+    [Theory]
+    [InlineData("ancestryFeats", "scar-thick-skin", "endBleed")] // "reduced from 15 to 10, or from 10 to 5"
+    [InlineData("heritage", "fire-resistant-goblin", "endFire")]
+    public void WhatMakesPersistentDamageEasierToEnd_TakesFiveOffItsCheck(string field, string entry, string key)
+    {
+        var character = Character("fighter-class", 5);
+        Assert.Equal(0, Derived(character, key));
+        if (field == "heritage") character[field] = entry;
+        else character = With(character, field, entry);
+
+        Assert.Equal(-5, Derived(character, key));
+    }
+
     [Fact]
     public void Fleet_AddsFiveFeet()
     {

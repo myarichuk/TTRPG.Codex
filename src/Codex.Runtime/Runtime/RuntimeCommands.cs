@@ -1,3 +1,4 @@
+using Codex.Localization;
 using Codex.Plugin.Abstractions;
 using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
@@ -543,6 +544,34 @@ public sealed record AdvanceTurnCommand(string ActorId) : IRuntimeCommand
 /// <summary>Removes every instance of a status effect from an actor (3.7 "remove conditions") -
 /// the counterpart <see cref="AddStatusEffectCommand"/> never got, since B6's fix only needed
 /// "add without clobbering." With <paramref name="Damage"/> only the one that deals that damage goes: a creature may burn and bleed at once.</summary>
+/// <summary>Help against a condition that deals damage (assisted recovery): one more flat check at once, against the lower number when the help fits well
+/// (<c>conditionEffects.&lt;name&gt;.damage.helpedCheck</c>). For the creature's own player and the GM; how often in a round is theirs to keep.</summary>
+public sealed record HelpToEndCommand(string ActorId, string EffectId, EffectDamage? Damage, bool Fitting, string UserId, bool AsGm) : IUndoableCommand
+{
+    /// <summary>The table's dice when null; tests give their own.</summary>
+    public IDiceSource? Dice { get; init; }
+
+    private EventMessage? _line;
+    private bool _ended;
+
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
+
+    public string UndoKind => "StatusEffect";
+
+    public void Apply(CampaignRuntime runtime)
+    {
+        var held = runtime.GetEntity(ActorId) is { } entity && entity.Has<ActiveEffectsComponent>()
+            ? entity.Get<ActiveEffectsComponent>().Effects.Find(e => e.Damage == Damage && string.Equals(e.EffectId, EffectId, StringComparison.OrdinalIgnoreCase)) : null;
+        if (held == null || TableRules.ChecksToEnd(runtime, ActorId, held.EffectId, held.Damage) is not { } checks
+            || (!AsGm && runtime.GetActorDocument(ActorId)?.OwnerUserId != UserId)) throw new LocalizedException("Combat.Ongoing.Gone");
+        (_ended, _line) = TableRules.RollToEnd(runtime, runtime.GetEntity(ActorId)!.Value, ActorId, held.EffectId, Fitting ? checks.Helped : checks.Plain, held,
+            Dice == null ? runtime.DiceRoller : new StandardDiceRoller(Dice));
+    }
+
+    public SessionEvent Describe(CampaignRuntime runtime) =>
+        SessionEvent.From(_ended ? "StatusEffectRemoved" : "StatusEffect", new[] { EventMessage.Of(Fitting ? "Ongoing.HelpedWell" : "Ongoing.Helped", runtime.ActorTerm(ActorId)), _line! }, new[] { ActorId });
+}
+
 public sealed record RemoveStatusEffectCommand(string ActorId, string EffectId, EffectDamage? Damage = null) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };

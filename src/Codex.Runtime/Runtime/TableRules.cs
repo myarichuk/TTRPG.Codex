@@ -311,15 +311,15 @@ internal static class TableRules
     internal static SessionEvent? DealAtTurnEnd(CampaignRuntime runtime, string actorId, Entity entity, IDiceRoller roller)
     {
         if (runtime.System is not { } system || CodexWorld.HasStatus(entity, (system.Vitals?.Down ?? new DownRules()).DeadCondition)) return null;
-        var held = new List<(string Name, int FlatCheck, ActiveEffect? Status)>();
+        var held = new List<(string Name, ConditionDamageDefinition Ends, ActiveEffect? Status)>();
         var listed = runtime.GetActorDocument(actorId) is { } doc ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey) : new List<string>();
         foreach (var (name, effect) in system.ConditionEffects)
         {
             if (effect.Damage is not { } ends) continue;
             var statuses = entity.Has<ActiveEffectsComponent>() ? entity.Get<ActiveEffectsComponent>().Effects.Where(e => string.Equals(e.EffectId, name, StringComparison.OrdinalIgnoreCase)).ToList() : new();
-            held.AddRange(statuses.Select(s => (name, ends.FlatCheck, (ActiveEffect?)s)));
+            held.AddRange(statuses.Select(s => (name, ends, (ActiveEffect?)s)));
             // Set on the sheet page before the table ran: no status, and no amount.
-            if (statuses.Count == 0 && listed.Contains(name, StringComparer.OrdinalIgnoreCase)) held.Add((name, ends.FlatCheck, null));
+            if (statuses.Count == 0 && listed.Contains(name, StringComparer.OrdinalIgnoreCase)) held.Add((name, ends, null));
         }
 
         if (held.Count == 0) return null;
@@ -355,24 +355,42 @@ internal static class TableRules
             }
         }
 
-        foreach (var (name, flatCheck, status) in held)
+        foreach (var (name, ends, status) in held)
         {
             // Dead of it: no check to make.
             if (CodexWorld.HasStatus(entity, (system.Vitals?.Down ?? new DownRules()).DeadCondition)) break;
-            var face = roller.Roll("1d20").Total;
-            var ended = face >= flatCheck;
-            var line = status?.Damage?.Type is { } type
-                ? EventMessage.Of(ended ? "Ongoing.EndsTyped" : "Ongoing.StaysTyped", flatCheck, face, EventTerm.Condition(name), EventTerm.DamageType(type))
-                : EventMessage.Of(ended ? "Ongoing.Ends" : "Ongoing.Stays", flatCheck, face, EventTerm.Condition(name));
+            var (_, line) = RollToEnd(runtime, entity, actorId, name, CheckToEnd(runtime, actorId, ends, ends.FlatCheck, status?.Damage?.Type), status, roller);
             parts.Add(line);
             players.Add(line);
-            if (!ended) continue;
+        }
+
+        return SessionEvent.From(hits.Count > 0 ? "Damage" : "StatusEffect", parts, touched.Distinct().ToArray(), players);
+    }
+
+    /// <summary>The flat check that ends this damage on this creature: the system's, with what the creature's sheet changes for the type (<c>damage.changes</c>).</summary>
+    private static int CheckToEnd(CampaignRuntime runtime, string actorId, ConditionDamageDefinition ends, int check, string? type) =>
+        type != null && ends.Changes.FirstOrDefault(c => string.Equals(c.Key, type, StringComparison.OrdinalIgnoreCase)).Value is { } key ? check + runtime.DerivedOf(actorId, key) : check;
+
+    /// <summary>The extra checks the table offers against a condition that deals damage; null when the condition deals none, or its system offers none (<c>damage.helpedCheck</c>).</summary>
+    internal static EndChecks? ChecksToEnd(CampaignRuntime runtime, string actorId, string condition, EffectDamage? damage) =>
+        runtime.System?.ConditionEffects.FirstOrDefault(c => string.Equals(c.Key, condition, StringComparison.OrdinalIgnoreCase)).Value?.Damage is { HelpedCheck: { } helped } ends
+            ? new EndChecks(CheckToEnd(runtime, actorId, ends, ends.FlatCheck, damage?.Type), CheckToEnd(runtime, actorId, ends, helped, damage?.Type)) : null;
+
+    /// <summary>The flat check itself, in words, and the condition off the creature when it succeeds.</summary>
+    internal static (bool Ended, EventMessage Line) RollToEnd(CampaignRuntime runtime, Entity entity, string actorId, string name, int check, ActiveEffect? status, IDiceRoller roller)
+    {
+        var face = roller.Roll("1d20").Total;
+        var ended = face >= check;
+        if (ended)
+        {
             if (status != null) RemoveEffectLeaving(runtime, entity, actorId, status);
             // The last of its name goes from the sheet's own list too, with its reason.
             if (!CodexWorld.HasStatus(entity, name)) new RemoveStatusEffectCommand(actorId, name).Apply(runtime);
         }
 
-        return SessionEvent.From(hits.Count > 0 ? "Damage" : "StatusEffect", parts, touched.Distinct().ToArray(), players);
+        return (ended, status?.Damage?.Type is { } type
+            ? EventMessage.Of(ended ? "Ongoing.EndsTyped" : "Ongoing.StaysTyped", check, face, EventTerm.Condition(name), EventTerm.DamageType(type))
+            : EventMessage.Of(ended ? "Ongoing.Ends" : "Ongoing.Stays", check, face, EventTerm.Condition(name)));
     }
 
     /// <summary>Takes this one status off the creature (another of the same name stays), and writes what it leaves as conditions of their own (<c>stays</c>) as statuses,

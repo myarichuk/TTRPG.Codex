@@ -99,6 +99,12 @@ internal static class ConditionEffectChecks
             if (effect.Damage is { } dealt)
             {
                 if (dealt.FlatCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.flatCheck must be 2 to 20.";
+                if (dealt.HelpedCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.helpedCheck must be 2 to 20.";
+                foreach (var change in dealt.Changes.Where(c => definition.SheetRules?.Derived.Any(d => d.Key == c.Value) != true))
+                {
+                    yield return $"conditionEffects.{name}.damage.changes.{change.Key} names '{change.Value}', which is no sheetRules.derived value.";
+                }
+
                 if (effect.Value != null) yield return $"conditionEffects.{name}.damage: a condition with a value cannot deal damage at the end of a turn; its amount is given when it is added.";
             }
 

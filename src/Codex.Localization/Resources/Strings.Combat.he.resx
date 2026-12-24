@@ -440,6 +440,9 @@
   <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>אין מפגש קרב פעיל. התחילו אחד כדי לעקוב אחרי מי שפועל בו; הכרטיסים למטה פועלים בכל מקרה.</value></data>
   <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>להתחיל את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}}</value></data>
   <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>להוסיף את {0}? {1, plural, one{יצור אחד מצטרף.} two{שני יצורים מצטרפים.} other{# יצורים מצטרפים.}} מפגש הקרב נשאר במקומו.</value></data>
+  <data name="Combat.Ongoing.Help" xml:space="preserve"><value>עזרה: בדיקה {0}</value></data>
+  <data name="Combat.Ongoing.FittingHelp" xml:space="preserve"><value>עזרה מתאימה: בדיקה {0}</value></data>
+  <data name="Combat.Ongoing.Gone" xml:space="preserve"><value>המצב הזה כבר נגמר, או שלא אתם יכולים לעזור בו.</value></data>
   <data name="Combat.Ongoing.Dice" xml:space="preserve"><value>נזק בכל תור</value></data>
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>סוג הנזק</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>קוביות או מספר.</value></data>

@@ -385,6 +385,22 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// that moved as written, so the next persist stores it and an undo point takes it back with the change.</summary>
     internal void SettleSheet(string actorId) => ChangeSheet(actorId, SettleGranted);
 
+    /// <summary>A derived value of a creature's sheet as the table has it now; 0 when it has none, or its sheet cannot be worked out.</summary>
+    internal int DerivedOf(string actorId, string key)
+    {
+        if (System is not { } system || GetActorDocument(actorId) is not { } actor) return 0;
+        try
+        {
+            return new SheetRuleEngine(system, Resolver).EvaluateLive(LiveSheetOf(actor), LinkedFor(actor.Sheet)).Derived.FirstOrDefault(d => d.Key == key).Value is { } value
+                ? Convert.ToInt32(value, global::System.Globalization.CultureInfo.InvariantCulture) : 0;
+        }
+        catch (Exception ex) when (ex is FormulaException or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "Could not work out {Key} of {ActorId}", key, actorId);
+            return 0;
+        }
+    }
+
     /// <summary>The raised shield a creature can block this damage with now (<c>sheetRules.armorClass.block</c>); null when it cannot.</summary>
     internal ShieldState? BlockingShield(string actorId, string? damageType)
     {
@@ -1856,7 +1872,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 ? new Dictionary<string, int>(entity.Get<ResourcePoolComponent>().Pools)
                 : null;
             IReadOnlyList<EffectSnapshot> effects = entity.Has<ActiveEffectsComponent>()
-                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt, e.Damage, e.Escape)).ToArray()
+                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt, e.Damage, e.Escape, TableRules.ChecksToEnd(this, actorId, e.EffectId, e.Damage))).ToArray()
                 : Array.Empty<EffectSnapshot>();
             IReadOnlyList<string>? sheetConditions = _actorDocs.TryGetValue(actorId, out var doc)
                 ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey).ToArray()

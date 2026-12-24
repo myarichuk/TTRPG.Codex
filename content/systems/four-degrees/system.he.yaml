@@ -527,6 +527,8 @@ sheetRules:
     familiarAbilities: יכולות נוספות של יצור קשור
     languagesToChoose: שפות לבחירה
     initiativeExtra: בונוס יוזמה
+    endBleed: "בדיקה שטוחה לסיום דימום"
+    endFire: "בדיקה שטוחה לסיום נזק אש"
   boostSources:
     ancestry: מוצא
     background: רקע

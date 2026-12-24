@@ -167,6 +167,7 @@ else
                                            OnToggleSelected="() => ToggleSelected(actorId)" OnRollDeathSave="() => SendAsync(new RollDeathSaveCommand(actorId, CurrentUserId))"
                                            OnRemoveCondition="gone => SendAsync(new RemoveStatusEffectCommand(actorId, gone.Condition, gone.Damage))"
                                            OnBreakFree="condition => SendAsync(new BreakFreeCommand(actorId, condition, CurrentUserId, Access.IsDm))"
+                                           OnHelpToEnd="help => SendAsync(new HelpToEndCommand(actorId, help.Effect.EffectId, help.Effect.Damage, help.Fitting, CurrentUserId, Access.IsDm))"
                                            OnWaiveCondition="w => SendAsync(new WaiveConditionCommand(actorId, w.Condition, w.Reason, CurrentUserId, Access.IsDm))"
                                            OnLiftWaive="condition => SendAsync(new LiftWaiveCommand(actorId, condition, CurrentUserId, Access.IsDm))">
                                 @if (isSelected)

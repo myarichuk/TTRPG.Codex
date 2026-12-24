@@ -106,10 +106,13 @@ public sealed record ActorStateSnapshot(IReadOnlyDictionary<string, int>? Pools,
     }
 }
 
+/// <summary>The flat checks that end a condition that deals damage, for the creature that holds it: the plain one, and the one with help that fits.</summary>
+public sealed record EndChecks(int Plain, int Helped);
+
 /// <summary>A condition on an actor; <see cref="RoundsRemaining"/> below zero means it lasts until removed. <see cref="EndsAt"/>: the rest or moment it lasts until, when it has one
 /// (it is indefinite in rounds then, so a page must read this before it says "until removed").</summary>
 public sealed record EffectSnapshot(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null,
-    EffectDamage? Damage = null, EffectEscape? Escape = null)
+    EffectDamage? Damage = null, EffectEscape? Escape = null, EndChecks? Checks = null)
 {
     public bool IsIndefinite => RoundsRemaining < 0;
 }

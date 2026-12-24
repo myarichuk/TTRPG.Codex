@@ -682,7 +682,8 @@ conditionEffects:
     implies: [Off-guard]
   # The amount and type are given when it is put on a creature. The damage comes at the end of its turns, and a flat check may then end it.
   Persistent Damage:
-    damage: { flatCheck: 15 }
+    # Help gives one more check at once, DC 10 when it fits well (rules `assisted-recovery`); two entries make a type easier to end (the grants of `endBleed` and `endFire`).
+    damage: { flatCheck: 15, helpedCheck: 10, changes: { bleed: endBleed, fire: endFire } }
   Prone:
     implies: [Off-guard]
     modifiers:
@@ -824,6 +825,9 @@ sheetRules:
     - { key: familiarAbilities, label: Extra familiar abilities, formula: "0", signed: false, hidden: true }
     # What adds to initiative rolls and not to Perception itself (Incredible Initiative, a fighter's Battlefield Surveyor): the grants below aim at it.
     - { key: initiativeExtra, label: Initiative bonus, formula: "0", hidden: true }
+    # What changes the flat checks that end persistent bleed and fire damage: the grants below aim at them.
+    - { key: endBleed, label: Flat check to end bleed damage, formula: "0", hidden: true }
+    - { key: endFire, label: Flat check to end fire damage, formula: "0", hidden: true }
     # The languages a character may choose beyond the ancestry's own (rules entries `ancestry-entries` and `languages`: "a number of additional languages equal to your Intelligence modifier" when it is positive;
     # the ancestry's own extra number, which only the human has, is added; rules entry `intelligence`).
     - { key: languagesToChoose, label: Languages to choose, formula: "ancestryExtraLanguages + max(0, mod(int))", signed: false,
@@ -1488,6 +1492,9 @@ sheetRules:
     - { feature: Unbreakable Goblin, source: unbreakable-goblin, modifiers: [{ target: HP_Max, amount: "4" }] }
     - { feature: Root Leshy, source: root-leshy, modifiers: [{ target: HP_Max, amount: "2" }] }
     - { feature: Hold-Scarred Orc, source: hold-scarred-orc, modifiers: [{ target: HP_Max, amount: "2" }] }
+    # "Your DC on flat checks to end persistent bleed damage is reduced from 15 to 10, or from 10 to 5"; the same for fire.
+    - { feature: Scar-Thick Skin, source: scar-thick-skin, modifiers: [{ target: endBleed, amount: "-5" }] }
+    - { feature: Fire-Resistant Goblin, source: fire-resistant-goblin, modifiers: [{ target: endFire, amount: "-5" }] }
     # "You gain 3 additional Hit Points for each ... archetype class feat you have": the dedication and the feat itself are two of them.
     - { feature: Fighter Resiliency, source: fighter-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"fighter-archetype\") + count(feats, f => f.archetype == \"fighter-archetype\"))" }] }
     - { feature: Ranger Resiliency, source: ranger-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"ranger-archetype\") + count(feats, f => f.archetype == \"ranger-archetype\"))" }] }

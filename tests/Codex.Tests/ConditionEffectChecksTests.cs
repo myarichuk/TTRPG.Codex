@@ -74,6 +74,19 @@ public class ConditionEffectChecksTests
     }
 
     [Fact]
+    public void Values_RefuseAnImpossibleHelpedCheck_AndAChangeThatIsNoDerivedValue()
+    {
+        var system = Shipped("four-degrees");
+        system.ConditionEffects["Zzz"] = new ConditionEffectDefinition { Damage = new ConditionDamageDefinition { FlatCheck = 15, HelpedCheck = 1, Changes = new() { ["acid"] = "zzz", ["fire"] = "endFire" } } };
+
+        Assert.Equal(new[]
+        {
+            "conditionEffects.Zzz.damage.helpedCheck must be 2 to 20.",
+            "conditionEffects.Zzz.damage.changes.acid names 'zzz', which is no sheetRules.derived value."
+        }, ConditionEffectChecks.Values(system));
+    }
+
+    [Fact]
     public void Values_RefuseAKeyThatClashesWithAResource_AsTheLoaderDoes()
     {
         var system = Shipped("four-degrees");
