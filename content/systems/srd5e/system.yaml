@@ -204,6 +204,8 @@ sheetRules:
         description: "How many times you attack when you take the Attack action." }
     - { key: critFrom,         label: Critical hit from, formula: "20",                   category: Combat, signed: false,
         description: "The lowest number on the d20 that makes your attack a critical hit." }
+    - { key: carryMultiplier,  label: Carrying capacity multiplier, formula: "1",         category: Combat, signed: false, hidden: true,
+        description: "What your carrying capacity is multiplied by. Counting as one size larger adds 1 to a Small or Medium character." }
   constraints:
     - field: subclass
       where:
@@ -391,7 +393,7 @@ sheetRules:
     label: Equipment
     types: [equipment, magic-item]
     weightUnit: lb
-    capacity: "str * 15"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Medium)
+    capacity: "str * 15 * carryMultiplier"     # 5.2.1 Carrying Capacity: Strength x 15 lb (Small and Medium), x 30 one size larger (Powerful Build)
     kits:                    # the guided creation offers each printed option as a kit to take
       - { field: class, property: startingEquipment }
       - { field: background, property: equipment }

@@ -684,6 +684,52 @@ public class SrdMappedGrantsTests : IAsyncLifetime
     }
 
     [Fact]
+    public void WildShape_GivesTemporaryHitPointsEqualToTheDruidLevel()
+    {
+        var shape = Counter(Run(Sheet("druid", 5, null, null, null, "fighter:3")), "wild-shape");
+        Assert.Equal(("5", true), (shape.Heals, shape.HealsTemporary));
+        Assert.True(shape.HealsNotNow(atZero: true));
+        Assert.False(shape.HealsNotNow(atZero: false));
+    }
+
+    [Fact]
+    public void RelentlessEndurance_BringsAnOrcBackToOne_OnlyAtZero()
+    {
+        var evaluation = Run(Sheet("fighter", 3, species: "orc"));
+        var endurance = Counter(evaluation, "relentless-endurance");
+        Assert.Equal(("1", false), (endurance.Heals, endurance.HealsTemporary));
+        Assert.False(endurance.HealsNotNow(atZero: true));
+        Assert.True(endurance.HealsNotNow(atZero: false));
+        Assert.True(Counter(evaluation, "second-wind").HealsNotNow(atZero: true));
+
+        var rush = Counter(evaluation, "adrenaline-rush");
+        Assert.Equal(("2", true), (rush.Heals, rush.HealsTemporary)); // the proficiency bonus
+    }
+
+    [Fact]
+    public void PowerfulBuild_CarriesAsOneSizeLarger_AndOffersAdvantageToEndAGrapple()
+    {
+        Assert.Equal(14 * 15, Run(Carrier("orc")).CarryingCapacity);
+        Assert.Equal(14 * 30, Run(Carrier("goliath")).CarryingCapacity);
+
+        var goliath = Carrier("goliath");
+        Run(goliath);
+        foreach (var skill in new[] { "athletics", "acrobatics" })
+        {
+            Assert.Equal("Ending the Grappled condition", Assert.Single(Engine.OptIns(goliath, Engine.SkillSite(skill))).Label);
+        }
+
+        Assert.Empty(Engine.OptIns(goliath, Engine.SkillSite("stealth")));
+
+        Dictionary<string, object> Carrier(string species)
+        {
+            var sheet = Sheet("fighter", 1, species: species);
+            sheet["inventory"] = new List<object> { "longsword" };
+            return sheet;
+        }
+    }
+
+    [Fact]
     public void SecondWind_SaysWhatAUseHeals_AndWholenessOfBodyFollowsTheMartialArtsDie()
     {
         Assert.Equal("1d10+3", Counter(Run(Sheet("fighter", 3)), "second-wind").Heals);

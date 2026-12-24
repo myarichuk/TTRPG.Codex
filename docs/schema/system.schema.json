@@ -3955,7 +3955,7 @@
             "number",
             "boolean"
           ],
-          "description": "A formula for how much a character can carry (\"str * 15\"); carrying more is a warning. None: no limit."
+          "description": "A formula for how much a character can carry (\"str * 15\"); it may read derived values, so a feature can change it. Carrying more is a warning. None: no limit."
         },
         "encumbered": {
           "$ref": "#/$defs/InventoryEncumbrance",

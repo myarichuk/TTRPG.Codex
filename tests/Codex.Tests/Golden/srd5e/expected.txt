@@ -19,6 +19,7 @@ sheet uses_rage_Max = 2
 sheet uses_rage_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -101,6 +102,7 @@ sheet uses_rage_Max = 4
 sheet uses_rage_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 4
@@ -204,6 +206,7 @@ sheet uses_rage_Max = 6
 sheet uses_rage_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 6
@@ -311,6 +314,7 @@ sheet uses_rage_Max = 3
 sheet uses_rage_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 3
@@ -403,6 +407,7 @@ sheet uses_stonecunning_Max = 2
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
 derived proficiencyBonus = 2
@@ -495,6 +500,7 @@ sheet uses_stonecunning_Max = 4
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
 derived proficiencyBonus = 4
@@ -610,6 +616,7 @@ sheet uses_stonecunning_Max = 6
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 8
 derived proficiencyBonus = 6
@@ -723,6 +730,7 @@ sheet uses_stonecunning_Max = 3
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 3
@@ -810,6 +818,7 @@ sheet uses_relentless_endurance_Max = 1
 sheet uses_relentless_endurance_Rest = Long Rest
 sheet wis = 17
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -886,6 +895,7 @@ warning inventory Actor.Rule.ArmorStealth: Plate Armor: gives disadvantage on St
 ## broken-no-class
 sheet armorClass = 9
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -1
 derived proficiencyBonus = 2
@@ -950,6 +960,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 17
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -1050,6 +1061,7 @@ sheet uses_divine_intervention_Max = 1
 sheet uses_divine_intervention_Rest = Long Rest
 sheet wis = 20
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 4
@@ -1171,6 +1183,7 @@ sheet uses_divine_intervention_Max = 1
 sheet uses_divine_intervention_Rest = Long Rest
 sheet wis = 20
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 6
@@ -1288,6 +1301,7 @@ sheet uses_cleric_channel_divinity_Max = 2
 sheet uses_cleric_channel_divinity_Rest = Short Rest=1|Long Rest
 sheet wis = 19
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 3
@@ -1361,6 +1375,7 @@ warning inventory Actor.Rule.ArmorStealth: Scale Mail: gives disadvantage on Ste
 
 ## creature-aboleth
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -1
 derived proficiencyBonus = 2
@@ -1412,6 +1427,7 @@ passive passiveInvestigation 14
 
 ## creature-badger
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 0
 derived proficiencyBonus = 2
@@ -1462,6 +1478,7 @@ passive passiveInvestigation 6
 
 ## creature-couatl
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 2
@@ -1513,6 +1530,7 @@ passive passiveInvestigation 14
 
 ## creature-ghoul
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -1564,6 +1582,7 @@ passive passiveInvestigation 8
 
 ## creature-gold-dragon-wyrmling
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -1615,6 +1634,7 @@ passive passiveInvestigation 12
 
 ## creature-lamia
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -1666,6 +1686,7 @@ passive passiveInvestigation 12
 
 ## creature-pit-fiend
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -1717,6 +1738,7 @@ passive passiveInvestigation 16
 
 ## creature-specter
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -1768,6 +1790,7 @@ passive passiveInvestigation 10
 
 ## creature-violet-fungus
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = -5
 derived proficiencyBonus = 2
@@ -1818,6 +1841,7 @@ passive passiveInvestigation 5
 
 ## creature-young-copper-dragon
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -1885,6 +1909,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 15
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -1987,6 +2012,7 @@ sheet uses_wild_shape_Max = 3
 sheet uses_wild_shape_Rest = Short Rest=1|Long Rest
 sheet wis = 19
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 4
@@ -2108,6 +2134,7 @@ sheet uses_wild_shape_Max = 4
 sheet uses_wild_shape_Rest = Short Rest=1|Long Rest
 sheet wis = 20
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 6
@@ -2225,6 +2252,7 @@ sheet uses_wild_shape_Max = 2
 sheet uses_wild_shape_Rest = Short Rest=1|Long Rest
 sheet wis = 17
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 3
@@ -2308,6 +2336,7 @@ sheet uses_second_wind_Max = 2
 sheet uses_second_wind_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 1
+derived carryMultiplier = 2
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -2333,7 +2362,7 @@ ac line Chain Mail: 16
 ac line Shield: +2
 item chain-mail x1 equipped
 item shield x1 equipped
-carried 61 of 225
+carried 61 of 450
 save str +4 proficient
 save dex +2
 save con +3 proficient
@@ -2396,6 +2425,7 @@ sheet uses_second_wind_Max = 4
 sheet uses_second_wind_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 3
+derived carryMultiplier = 2
 derived critFrom = 19
 derived initiative = 2
 derived proficiencyBonus = 4
@@ -2435,7 +2465,7 @@ ac line Shield: +2
 ac line Defense: +1
 item chain-mail x1 equipped
 item shield x1 equipped
-carried 61 of 300
+carried 61 of 600
 save str +9 proficient
 save dex +2
 save con +5 proficient
@@ -2498,6 +2528,7 @@ sheet uses_second_wind_Max = 4
 sheet uses_second_wind_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 4
+derived carryMultiplier = 2
 derived critFrom = 18
 derived initiative = 5
 derived proficiencyBonus = 6
@@ -2550,7 +2581,7 @@ ac line Shield: +2
 ac line Defense: +1
 item chain-mail x1 equipped
 item shield x1 equipped
-carried 61 of 300
+carried 61 of 600
 save str +11 proficient
 save dex +5
 save con +9 proficient
@@ -2609,6 +2640,7 @@ sheet uses_second_wind_Max = 3
 sheet uses_second_wind_Rest = Short Rest=1|Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 2
 derived critFrom = 19
 derived initiative = 2
 derived proficiencyBonus = 3
@@ -2639,7 +2671,7 @@ ac line Chain Mail: 16
 ac line Shield: +2
 item chain-mail x1 equipped
 item shield x1 equipped
-carried 61 of 255
+carried 61 of 510
 save str +6 proficient
 save dex +2
 save con +4 proficient
@@ -2691,6 +2723,7 @@ sheet uses_second_wind_Max = 3
 sheet uses_second_wind_Rest = Short Rest=1|Long Rest
 sheet wis = 12
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 19
 derived initiative = 5
 derived proficiencyBonus = 3
@@ -2766,6 +2799,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
 derived proficiencyBonus = 2
@@ -2848,6 +2882,7 @@ sheet uses_arcane_recovery_Max = 1
 sheet uses_arcane_recovery_Rest = Long Rest
 sheet wis = 9
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
 derived proficiencyBonus = 2
@@ -2922,6 +2957,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 14
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 2
@@ -2999,6 +3035,7 @@ sheet uses_wholeness_of_body_Max = 2
 sheet uses_wholeness_of_body_Rest = Long Rest
 sheet wis = 15
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 9
 derived proficiencyBonus = 4
@@ -3088,6 +3125,7 @@ sheet uses_wholeness_of_body_Max = 5
 sheet uses_wholeness_of_body_Rest = Long Rest
 sheet wis = 20
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 11
 derived proficiencyBonus = 6
@@ -3185,6 +3223,7 @@ sheet uses_uncanny_metabolism_Max = 1
 sheet uses_uncanny_metabolism_Rest = Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 7
 derived proficiencyBonus = 3
@@ -3283,6 +3322,7 @@ sheet uses_stonecunning_Max = 3
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 17
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 0
 derived proficiencyBonus = 3
@@ -3401,6 +3441,7 @@ sheet uses_sorcery_points_Max = 2
 sheet uses_sorcery_points_Rest = Long Rest
 sheet wis = 12
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
 derived proficiencyBonus = 3
@@ -3498,6 +3539,7 @@ sheet uses_free_hunters_mark_Max = 4
 sheet uses_free_hunters_mark_Rest = Long Rest
 sheet wis = 15
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 11
 derived proficiencyBonus = 6
@@ -3619,6 +3661,7 @@ sheet uses_sorcery_points_Max = 3
 sheet uses_sorcery_points_Rest = Long Rest
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 3
@@ -3714,6 +3757,7 @@ sheet uses_lay_on_hands_Max = 5
 sheet uses_lay_on_hands_Rest = Long Rest
 sheet wis = 11
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
 derived proficiencyBonus = 2
@@ -3812,6 +3856,7 @@ sheet uses_paladin_channel_divinity_Max = 3
 sheet uses_paladin_channel_divinity_Rest = Short Rest=1|Long Rest
 sheet wis = 11
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 4
@@ -3932,6 +3977,7 @@ sheet uses_paladin_channel_divinity_Max = 3
 sheet uses_paladin_channel_divinity_Rest = Short Rest=1|Long Rest
 sheet wis = 11
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 7
 derived proficiencyBonus = 6
@@ -4054,6 +4100,7 @@ sheet uses_paladin_channel_divinity_Max = 2
 sheet uses_paladin_channel_divinity_Rest = Short Rest=1|Long Rest
 sheet wis = 11
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
 derived proficiencyBonus = 3
@@ -4151,6 +4198,7 @@ sheet uses_relentless_endurance_Max = 1
 sheet uses_relentless_endurance_Rest = Long Rest
 sheet wis = 14
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
 derived proficiencyBonus = 2
@@ -4248,6 +4296,7 @@ sheet uses_tireless_Max = 2
 sheet uses_tireless_Rest = Long Rest
 sheet wis = 15
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 4
@@ -4367,6 +4416,7 @@ sheet uses_tireless_Max = 5
 sheet uses_tireless_Rest = Long Rest
 sheet wis = 20
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 6
@@ -4484,6 +4534,7 @@ sheet uses_relentless_endurance_Max = 1
 sheet uses_relentless_endurance_Rest = Long Rest
 sheet wis = 14
 derived attacks = 2
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
 derived proficiencyBonus = 3
@@ -4565,6 +4616,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 15
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -4639,6 +4691,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 15
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 4
@@ -4731,6 +4784,7 @@ sheet uses_stroke_of_luck_Max = 1
 sheet uses_stroke_of_luck_Rest = Short Rest|Long Rest
 sheet wis = 16
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 6
@@ -4831,6 +4885,7 @@ sheet speed = 30
 sheet str = 12
 sheet wis = 15
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 3
 derived proficiencyBonus = 3
@@ -4914,6 +4969,7 @@ sheet uses_innate_sorcery_Max = 2
 sheet uses_innate_sorcery_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 4
 derived proficiencyBonus = 2
@@ -5013,6 +5069,7 @@ sheet uses_sorcery_points_Max = 11
 sheet uses_sorcery_points_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 6
 derived proficiencyBonus = 4
@@ -5142,6 +5199,7 @@ sheet uses_sorcery_points_Max = 20
 sheet uses_sorcery_points_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 8
 derived proficiencyBonus = 6
@@ -5263,6 +5321,7 @@ sheet uses_sorcery_points_Max = 5
 sheet uses_sorcery_points_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 5
 derived proficiencyBonus = 3
@@ -5347,6 +5406,7 @@ sheet uses_stonecunning_Max = 2
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 2
@@ -5444,6 +5504,7 @@ sheet uses_stonecunning_Max = 4
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 4
@@ -5560,6 +5621,7 @@ sheet uses_stonecunning_Max = 6
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 6
@@ -5677,6 +5739,7 @@ sheet uses_stonecunning_Max = 3
 sheet uses_stonecunning_Rest = Long Rest
 sheet wis = 13
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 1
 derived proficiencyBonus = 3
@@ -5761,6 +5824,7 @@ sheet uses_arcane_recovery_Max = 1
 sheet uses_arcane_recovery_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 2
@@ -5847,6 +5911,7 @@ sheet uses_arcane_recovery_Max = 1
 sheet uses_arcane_recovery_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 4
@@ -5952,6 +6017,7 @@ sheet uses_arcane_recovery_Max = 1
 sheet uses_arcane_recovery_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 6
@@ -6060,6 +6126,7 @@ sheet uses_arcane_recovery_Max = 1
 sheet uses_arcane_recovery_Rest = Long Rest
 sheet wis = 12
 derived attacks = 1
+derived carryMultiplier = 1
 derived critFrom = 20
 derived initiative = 2
 derived proficiencyBonus = 3

@@ -749,6 +749,10 @@
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Потратить: {0}</value></data>
   <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Потратить и вылечить {0}</value></data>
   <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Потратить: {0}, лечение {1}</value></data>
+  <data name="Actor.Features.UseTemporary" xml:space="preserve"><value>Потратить, временные {1}: {0}</value></data>
+  <data name="Actor.Features.UseTemporaryOther" xml:space="preserve"><value>Потратить: {0}, временные очки здоровья: {1}</value></data>
+  <data name="Actor.Features.UseAtZero" xml:space="preserve"><value>При 0 {1}: вылечить {0}</value></data>
+  <data name="Actor.Features.UseAtZeroOther" xml:space="preserve"><value>Потратить при 0 {2}: {0}, лечение {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Вернуть использование: {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: не меньше {1}</value></data>

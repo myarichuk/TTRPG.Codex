@@ -266,7 +266,7 @@ another row), **already** (structured by an existing field or list), **text**.
 |---|---|---|---|
 | 1 | Druidic | grant | `spells: [speak-with-animals]`. Language `training` |
 | 1 | Primal Order | grant | Row choice `primal-order`. Magician: one more cantrip, and the Wisdom modifier (at least 1) on Arcana and Nature. Warden: `adds` to `training` |
-| 2 | Wild Shape | grant | pool `wild-shape` |
+| 2 | Wild Shape | grant | pool `wild-shape`, a use gives temporary hit points equal to the Druid level |
 | 2 | Wild Companion | grant | `spends: { key: wild-shape, amount: 1 }` |
 | 5 | Wild Resurgence | grant | pool `wild-resurgence` (the slot exchange is text) |
 | 7, 15 | Elemental Fury, Improved Elemental Fury | text | `rider` |
@@ -455,14 +455,14 @@ Two sources change in `system.yaml` (see E1): species traits and lineages are ga
 | Goliath | Giant Ancestry | text | The intro |
 | | 6 lineage rows | grant | pool `giant-ancestry` (shared). Effects text |
 | | Large Form | grant | row `level: 5`; pool `large-form` |
-| | Powerful Build | text | `advantage` |
+| | Powerful Build | grant | `carryMultiplier` +1 (one size larger), advantage to tick on Athletics and Acrobatics checks |
 | Halfling | Brave, Halfling Nimbleness, Luck, Naturally Stealthy | text | `advantage`, `other` |
 | Human | Resourceful | text | `other` (Heroic Inspiration) |
 | | Skillful | held (Q1) | `{ to: skills, choice: skillful, choose: 1 }` |
 | | Versatile | already | `extraOriginFeats` |
-| Orc | Adrenaline Rush | grant | pool `adrenaline-rush`. Temporary hit points text |
+| Orc | Adrenaline Rush | grant | pool `adrenaline-rush`, a use gives temporary hit points equal to the proficiency bonus |
 | | Darkvision (120 ft.) | already | |
-| | Relentless Endurance | grant | pool `relentless-endurance` |
+| | Relentless Endurance | grant | pool `relentless-endurance`, a use at 0 hit points heals 1 |
 | Tiefling | Darkvision (60 ft.) | already | |
 | | Fiendish Legacy | text | The intro |
 | | Otherworldly Presence | grant | `spells: [thaumaturgy]` |

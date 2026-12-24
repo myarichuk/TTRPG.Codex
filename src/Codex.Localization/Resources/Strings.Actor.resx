@@ -749,6 +749,10 @@
   <data name="Actor.Features.UseOther" xml:space="preserve"><value>Use {0}</value></data>
   <data name="Actor.Features.UseHeals" xml:space="preserve"><value>Use, heal {0}</value></data>
   <data name="Actor.Features.UseHealsOther" xml:space="preserve"><value>Use {0}, heal {1}</value></data>
+  <data name="Actor.Features.UseTemporary" xml:space="preserve"><value>Use, {0} temporary {1}</value></data>
+  <data name="Actor.Features.UseTemporaryOther" xml:space="preserve"><value>Use {0}: {1} temporary hit points</value></data>
+  <data name="Actor.Features.UseAtZero" xml:space="preserve"><value>At 0 {1}: heal {0}</value></data>
+  <data name="Actor.Features.UseAtZeroOther" xml:space="preserve"><value>Use {0} at 0 {2}: heal {1}</value></data>
   <data name="Actor.Features.RegainOther" xml:space="preserve"><value>Regain a use of {0}</value></data>
   <data name="Actor.Features.Adds" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Actor.Features.AtLeast" xml:space="preserve"><value>{0}: at least {1}</value></data>

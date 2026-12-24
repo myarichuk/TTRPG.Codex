@@ -1704,7 +1704,7 @@ public class InventoryRules
     /// <summary>The word the total is shown with ("lb"), translated like the system's other words. None shows the number alone.</summary>
     public string? WeightUnit { get; set; }
 
-    /// <summary>A formula for how much a character can carry ("str * 15"); carrying more is a warning. None: no limit.</summary>
+    /// <summary>A formula for how much a character can carry ("str * 15"); it may read derived values, so a feature can change it. Carrying more is a warning. None: no limit.</summary>
     public string? Capacity { get; set; }
 
     /// <summary>A limit under <see cref="Capacity"/>: while the carried weight is above it, a condition of the system holds by itself, and goes when the weight is

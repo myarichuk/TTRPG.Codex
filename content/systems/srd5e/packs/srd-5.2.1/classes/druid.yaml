@@ -148,6 +148,9 @@ properties:
       - on: Short Rest
         amount: 1
       - on: Long Rest
+      heals:
+        plus: classLevel
+        temporary: true
   - name: Wild Companion
     level: 2
     description: >-
