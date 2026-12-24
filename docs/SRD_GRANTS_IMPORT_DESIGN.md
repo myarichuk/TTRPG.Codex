@@ -195,7 +195,7 @@ another row), **already** (structured by an existing field or list), **text**.
 | Spellcasting, Pact Magic | already | Slot pools, lists, `spellcastingAbility` |
 | Fighting Style | already | The `fightingStyles` list |
 | Unarmored Defense (Barbarian, Monk) | already | The class's `unarmoredDefense` |
-| Weapon Mastery (Barbarian, Fighter, Paladin, Ranger, Rogue) | text | Masteries are not a list the sheet holds |
+| Weapon Mastery (Barbarian, Fighter, Paladin, Ranger, Rogue) | already | The `masteries` list holds the weapons picked (`weaponMastery` table of the class, `WeaponMastery.cs`); the attack shows the property (`technique` of the action) |
 
 ### Text reasons
 

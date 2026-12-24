@@ -84,6 +84,9 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     public bool CanPay(Func<string, int?> value) => Left(value) is not { } left || left >= Amount;
 }
 
+/// <summary>A technique of an action's entry (<see cref="EntryTechnique"/>): its label and word as the system writes them, the entry that explains it, and its number for this character.</summary>
+public sealed record ActionTechnique(string Label, string Word, ContentEntry? Rule, string? NumberLabel, int? Number);
+
 /// <summary>
 /// Something the sheet can do with a roll (<see cref="SheetRules.Actions"/>): cast a picked spell, attack with a held weapon.
 /// <see cref="Attack"/> is the kind of attack roll it starts with (null: none), <see cref="SaveAttribute"/> the saving throw it
@@ -143,6 +146,9 @@ public sealed record SheetAction(
     /// <summary>What the entry does on a critical success for this sheet (<see cref="ActionSource.CriticalEffects"/>): its weapon group's effect, and what the player must make true for it, when
     /// a feature of the sheet gives it. Null when the sheet has none for this entry. Shown on the action and said in a graded critical success; nothing is applied.</summary>
     public CriticalEffect? CriticalEffect { get; init; }
+
+    /// <summary>What the character may do with this entry because they picked it in the source's <c>technique</c> list (a weapon's mastery property); null for none.</summary>
+    public ActionTechnique? Technique { get; init; }
 
     /// <summary>What a saved throw does to the damage, from the entry's <c>use.onSave</c>: <see cref="SaveDamage.Half"/>, <see cref="SaveDamage.None"/>, or null when only the entry's text says.</summary>
     public string? OnSave { get; init; }
@@ -385,6 +391,7 @@ public sealed partial class SheetRuleEngine
                     DamageDice = diceOffers,
                     AttackPenalties = attack == null ? Array.Empty<AttackPenaltyOffer>() : AttackPenaltyOffers(source, entry, attack, (int)names.GetValueOrDefault("rankIndex"), result),
                     CriticalEffect = criticalEffect,
+                    Technique = TechniqueOf(source, entry, result, formula => Number(formula, names)),
                     CriticalDice = criticalDice,
                     OnSave = saveAttribute == null ? null : use.GetValueOrDefault("onSave")?.ToString(),
                     Bonuses = attackSite.Bonuses.Select(b => new ActionBonus(SheetAction.AttackRoll, b.Source, (int)b.Amount))
@@ -392,6 +399,15 @@ public sealed partial class SheetRuleEngine
                 });
             }
         }
+    }
+
+    /// <summary>The entry's technique, when the sheet's pick allows it. A word no entry explains (a homebrew one) is shown by itself.</summary>
+    private ActionTechnique? TechniqueOf(ActionSource source, ContentEntry entry, SheetEvaluation result, Func<string, int?> number)
+    {
+        if (source.Technique is not { } rules || Property(entry, rules.Property)?.ToString()?.Trim() is not { Length: > 0 } word
+            || result.ListPicks.GetValueOrDefault(rules.List)?.Any(p => p.Entry.Type == entry.Type && p.Entry.Id == entry.Id) != true) return null;
+        var shown = rules.Numbers.FirstOrDefault(n => n.Value.Equals(word, StringComparison.OrdinalIgnoreCase));
+        return new ActionTechnique(rules.Label, word, resolver.Resolve(rules.Text.Type, rules.Text.IdPrefix + word.ToLowerInvariant().Replace(' ', '-')), shown?.Label, shown == null ? null : number(shown.Formula));
     }
 
     /// <summary>What a map by level (<c>{ 5: 2d10, 11: 3d10 }</c>) holds at the sheet's level: the highest step reached, or null under the first.</summary>

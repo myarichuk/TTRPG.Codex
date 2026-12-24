@@ -752,6 +752,7 @@ public static class SystemDefinitionLoader
         foreach (var error in ActionDiceChecks.Problems(definition)) yield return error;
 
         foreach (var error in CriticalEffectChecks.Problems(definition)) yield return error;
+        foreach (var error in TechniqueChecks.Problems(definition)) yield return error;
 
         foreach (var error in GrantChecks.Problems(definition)) yield return error;
 

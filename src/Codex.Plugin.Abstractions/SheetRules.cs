@@ -483,6 +483,9 @@ public class ActionSource
     /// <summary>An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see <see cref="CriticalEffectRules"/>. It is
     /// shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given.</summary>
     public CriticalEffectRules? CriticalEffects { get; set; }
+
+    /// <summary>What the character may do with an entry they have learned to use fully (a mastered weapon's property), shown on its action. Null: nothing.</summary>
+    public EntryTechnique? Technique { get; set; }
 }
 
 /// <summary>
@@ -503,6 +506,51 @@ public class CriticalEffectRules
 
     /// <summary>Required, at least one: who gets the effect.</summary>
     public List<CriticalEffectGrant> From { get; set; } = new();
+}
+
+/// <summary>
+/// A special use some entries have, for a character who picked the entry in a list (<see cref="ActionSource.Technique"/>): the word in the entry's <see cref="Property"/> names it (<c>mastery: Topple</c>),
+/// and a content entry of its own says what it does. The action shows the name and folds the text out; what it does to a target is for the players and the GM to apply.
+/// </summary>
+public class EntryTechnique
+{
+    /// <summary>Required: what the technique is called in front of its name (<c>Weapon Mastery</c>). Translated like any system text.</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Required: the key of the <c>lists</c> list that holds the entries the character may use it with.</summary>
+    public string List { get; set; } = string.Empty;
+
+    /// <summary>Required: the entry property that names the technique.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: where its text is, as <c>{ type: rule, idPrefix: weapon-mastery- }</c>.</summary>
+    public TechniqueText Text { get; set; } = new();
+
+    /// <summary>The numbers some techniques work with, worked out for the character. The first that fits is shown.</summary>
+    public List<TechniqueNumber> Numbers { get; set; } = new();
+}
+
+/// <summary>The content entry that says what a technique does (<see cref="EntryTechnique.Text"/>): its id is <see cref="IdPrefix"/> and the technique's word in lower case, with dashes for spaces.</summary>
+public class TechniqueText
+{
+    /// <summary>Required: the entry's entity type.</summary>
+    public string Type { get; set; } = string.Empty;
+
+    /// <summary>What the id starts with. Default: nothing.</summary>
+    public string IdPrefix { get; set; } = string.Empty;
+}
+
+/// <summary>A number of one technique (<see cref="EntryTechnique.Numbers"/>), as <c>{ value: Topple, label: save DC, formula: 8 + abilityMod + proficiencyBonus }</c>.</summary>
+public class TechniqueNumber
+{
+    /// <summary>Required: the technique's word, ignoring case.</summary>
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>Required: what the number is. Translated like any system text.</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Required: read with the same names as <see cref="ActionSource.AttackBonus"/>.</summary>
+    public string Formula { get; set; } = string.Empty;
 }
 
 /// <summary>The content entry whose description holds the lines of an effect (<see cref="CriticalEffectRules.Text"/>).</summary>

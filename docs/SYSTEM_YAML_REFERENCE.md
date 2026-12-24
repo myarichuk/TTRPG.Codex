@@ -1263,6 +1263,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `damageAdditions` | list of [DamageAddition](#damageaddition) | Each of these that fits the sheet adds to the damage on top of the bonus above. |
 | `damageDice` | list of [DamageDiceRule](#damagedicerule) | Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the target). Each is a tick box on that entry's damage roll (target `damage.entry.{entry id}`), never part of the always-on damage; unticked, nothing is added. The dice take the damage type of the roll they join. Not offered on the attack roll, nor for an entry that heals. |
 | `criticalEffects` | [CriticalEffectRules](#criticaleffectrules) | An effect the action may add on a critical success (a weapon group's critical specialization), worked out per entry from the sheet: see CriticalEffectRules. It is shown on the action's card and said in the roll's result when an attack roll graded against a number is a critical success; nothing is applied to the sheet. Off when not given. |
+| `technique` | [EntryTechnique](#entrytechnique) | What the character may do with an entry they have learned to use fully (a mastered weapon's property), shown on its action. Null: nothing. |
 
 ## ActionDefense
 
@@ -1407,6 +1408,37 @@ The feature of a Widen item a critical effect follows (WidenedBy).
 |---|---|---|
 | `feature` | text (a number is text too) | Required: the widening's feature, as written in `damageDice[].widen[].feature`. |
 | `source` | text (a number is text too) | The widening's source, as written there; left out: any widening of that feature. |
+
+## EntryTechnique
+
+A special use some entries have, for a character who picked the entry in a list (Technique): the word in the entry's Property names it (`mastery: Topple`), and a content entry of its own says what it does. The action shows the name and folds the text out; what it does to a target is for the players and the GM to apply.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: what the technique is called in front of its name (`Weapon Mastery`). Translated like any system text. |
+| `list` | text (a number is text too) | Required: the key of the `lists` list that holds the entries the character may use it with. |
+| `property` | text (a number is text too) | Required: the entry property that names the technique. |
+| `text` | [TechniqueText](#techniquetext) | Required: where its text is, as `{ type: rule, idPrefix: weapon-mastery- }`. |
+| `numbers` | list of [TechniqueNumber](#techniquenumber) | The numbers some techniques work with, worked out for the character. The first that fits is shown. |
+
+## TechniqueText
+
+The content entry that says what a technique does (Text): its id is IdPrefix and the technique's word in lower case, with dashes for spaces.
+
+| Key | Type | What it is |
+|---|---|---|
+| `type` | text (a number is text too) | Required: the entry's entity type. |
+| `idPrefix` | text (a number is text too) | What the id starts with. Default: nothing. |
+
+## TechniqueNumber
+
+A number of one technique (Numbers), as `{ value: Topple, label: save DC, formula: 8 + abilityMod + proficiencyBonus }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `value` | text (a number is text too) | Required: the technique's word, ignoring case. |
+| `label` | text (a number is text too) | Required: what the number is. Translated like any system text. |
+| `formula` | text (a number is text too) | Required: read with the same names as AttackBonus. |
 
 ## MultipleAttackRules
 

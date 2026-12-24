@@ -271,6 +271,16 @@ sheetRules:
       maxCount:
         lookup: { field: class, table: featSlots, byField: classLevel, column: styles }
         also: [{ field: subclass, table: featSlots, byField: classLevel, column: styles }]
+    # Weapon Mastery: the kinds of weapons whose mastery property the character may use (the class table's column, or the feature's own number). The attack shows it.
+    - key: masteries
+      label: Weapon masteries
+      description: Kinds of weapons whose mastery property you can use, up to the number your class gives. Pick ones you are proficient with. You can change them when you finish a Long Rest.
+      targetEntityType: equipment
+      category: Feats
+      where:
+        - { property: mastery, present: true, message: "that has no mastery property." }
+        - { property: tags, containsPropertyOfField: { field: class, property: masteryWeapons }, message: "your class can't master that kind of weapon." }
+      maxCount: { lookup: { field: class, table: weaponMastery, byField: classLevel, column: kinds } }
     - key: extraOriginFeats
       label: Extra origin feats
       description: An origin feat beyond your background's, such as the one a Human's Versatile trait gives.
@@ -410,6 +420,15 @@ sheetRules:
       damageBonus: abilityMod
       count: attacks
       critical: critFrom
+      # The mastery property of a weapon picked in the masteries list, with the number the property works with.
+      technique:
+        label: Weapon Mastery
+        list: masteries
+        property: mastery
+        text: { type: rule, idPrefix: weapon-mastery- }
+        numbers:
+          - { value: Topple, label: save DC, formula: 8 + abilityMod + proficiencyBonus }
+          - { value: Graze, label: damage on a miss, formula: "max(abilityMod, 0)" }
 
   multiclass:
     key: multiclass
@@ -494,7 +513,7 @@ creation:
   - section: Spells and feats
     icon: star
     hint: What your class and species let you pick at this level. Some classes pick nothing here.
-    widgets: [{ widget: picks, keys: [cantrips, spells, invocations, fightingStyles, extraOriginFeats] }, { widget: choices }]
+    widgets: [{ widget: picks, keys: [cantrips, spells, invocations, fightingStyles, masteries, extraOriginFeats] }, { widget: choices }]
   - section: Equipment
     icon: package
     hint: Your class and background each say what you start with. Add it here, and put on what you wear and wield.
@@ -616,6 +635,8 @@ entityTypes:
       - { key: spellcasting,        label: Spellcasting Table,      type: Collection, description: "One row per level: cantrips, preparedSpells, maxSpellLevel, slots." }
       - { key: featSlots,           label: Feat Slots,              type: Collection, description: "One row per level: slots (ability-score-improvement or boon feats) and styles (fighting styles) you have by then." }
       - { key: invocationSlots,     label: Invocation Slots,        type: Collection, description: "One row per level: slots, how many Eldritch Invocations you know by then (the Warlock)." }
+      - { key: weaponMastery,       label: Weapon Mastery,          type: Collection, description: "One row per level: kinds, how many kinds of weapons you can use the mastery property of by then." }
+      - { key: masteryWeapons,      label: Weapons to Master,       type: Text, description: "The equipment tag those weapons must have, such as weapons or melee weapons." }
 
   - type: subclass
     label: Subclass

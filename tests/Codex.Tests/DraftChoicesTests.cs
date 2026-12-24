@@ -105,7 +105,7 @@ public class DraftChoicesTests : IAsyncLifetime
     public async Task ACharacterWithNothingToChoose_CostsNoCall_AndAFailedCallKeepsTheDraft()
     {
         var quiet = new QueueChat();
-        var fighter = new CharacterDraft("Brakka", new Dictionary<string, object> { ["class"] = "barbarian", ["level"] = 1L, ["background"] = "criminal", ["originFeat"] = "alert", ["choice__barbarian__class-skills"] = new List<object> { "athletics", "intimidation" } }, null, null);
+        var fighter = new CharacterDraft("Brakka", new Dictionary<string, object> { ["class"] = "barbarian", ["level"] = 1L, ["background"] = "criminal", ["originFeat"] = "alert", ["masteries"] = new List<object> { "greataxe", "handaxe" }, ["choice__barbarian__class-skills"] = new List<object> { "athletics", "intimidation" } }, null, null);
         await Features().ChooseAsync(new AiAssistant(quiet), fighter, "a smith", new CampaignDocument { SystemId = "srd5e" }, _loader.GetDefinition("srd5e")!, new RegistryResolver(_registry), CancellationToken.None);
         Assert.Empty(quiet.Prompts);
 
@@ -317,6 +317,7 @@ public class DraftChoicesTests : IAsyncLifetime
     {
         var system = _loader.GetDefinition("srd5e")!;
         var sheet = () => new Dictionary<string, object> { ["class"] = "barbarian", ["level"] = 3L, ["background"] = "criminal", ["originFeat"] = "alert",
+        ["masteries"] = new List<object> { "greataxe", "handaxe" },
         // Primal Knowledge is already picked, so the only thing left to write is the subclass.
         ["choice__barbarian__primal-knowledge-3"] = new List<object> { "nature" }, ["choice__barbarian__class-skills"] = new List<object> { "athletics", "intimidation" } };
         var chat = new QueueChat("""{"name": "Path of the Hollow Drum", "description": "Rage keeps time.", "properties": {"features": [{"name": "Beat", "level": 3, "description": "A pulse."}]}}""");

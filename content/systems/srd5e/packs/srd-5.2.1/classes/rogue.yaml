@@ -264,3 +264,45 @@ properties:
     - persuasion
     - sleight-of-hand
     - stealth
+  weaponMastery:
+  - level: 1
+    kinds: 2
+  - level: 2
+    kinds: 2
+  - level: 3
+    kinds: 2
+  - level: 4
+    kinds: 2
+  - level: 5
+    kinds: 2
+  - level: 6
+    kinds: 2
+  - level: 7
+    kinds: 2
+  - level: 8
+    kinds: 2
+  - level: 9
+    kinds: 2
+  - level: 10
+    kinds: 2
+  - level: 11
+    kinds: 2
+  - level: 12
+    kinds: 2
+  - level: 13
+    kinds: 2
+  - level: 14
+    kinds: 2
+  - level: 15
+    kinds: 2
+  - level: 16
+    kinds: 2
+  - level: 17
+    kinds: 2
+  - level: 18
+    kinds: 2
+  - level: 19
+    kinds: 2
+  - level: 20
+    kinds: 2
+  masteryWeapons: weapons
