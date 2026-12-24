@@ -1204,7 +1204,7 @@ A rank a FeatureGrant gives.
 
 ## ActionSource
 
-One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own; `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
+One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).
 
 | Key | Type | What it is |
 |---|---|---|
@@ -1229,6 +1229,7 @@ One kind of action and the entries that give it: the entries picked in Lists, or
 | `defense` | [ActionDefense](#actiondefense) | Reads what an entry is cast against from a text property of the entry, when its `use` map names no attack and no save. |
 | `levelLabel` | text (a number is text too) | The word the system uses for the entry's level (`Rank`), shown in place of "Level" on the action's line; translated like any system text. Null: "Level". |
 | `higherSlots` | [HigherSlotRule](#higherslotrule) | Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other character spends a slot of the entry's own level only. Null: a higher slot always works. |
+| `autoLevel` | [AutoLevel](#autolevel) | The level an entry that takes no slot is used at, when that grows with the character (a cantrip): its dice gain `perSlot` for each level above the entry's own. Null: the entry's own. |
 | `spendsPool` | [PoolSpend](#poolspend) | One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it. |
 | `damageVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces DamageBonus for it (a weapon's attribute to damage depends on its range and traits). |
 | `attackVariants` | list of [DamageVariant](#damagevariant) | The first of these that fits the entry replaces AttackBonus for it, as DamageVariants do for the damage (a finesse attack takes the better attribute). Each `bonus` is a formula read like AttackBonus. |
@@ -1257,6 +1258,15 @@ A class property that decides whether a slot above the entry's level may be spen
 | `field` | text (a number is text too) | Required: the sheet field naming the class. |
 | `property` | text (a number is text too) | Required: the class entry's property. |
 | `equals` | text (a number is text too) | Required: the value (ignoring case) that allows a higher slot. |
+
+## AutoLevel
+
+The level an entry is used at without a slot (see AutoLevel): `autoLevel: { property: rank, formula: "floor((level + 1) / 2)" }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `property` | text (a number is text too) | Required: the entry property with its own level. |
+| `formula` | text (a number is text too) | Required: a formula for the level it is used at, read like AttackBonus. Never below the entry's own. |
 
 ## PoolSpend
 

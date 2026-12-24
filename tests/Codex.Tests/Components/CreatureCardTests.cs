@@ -282,10 +282,10 @@ public class CreatureCardTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("en", "Armor Class", "Offensive abilities", "Level 4")]
-    [InlineData("ru", "Класс брони", "Способности: нападение", "Уровень 4")]
-    [InlineData("he", "דרגת שריון", "יכולות: התקפה", "רמה 4")]
-    public void TheLabels_AreInTheReadersLanguage(string culture, string armorClass, string offense, string level)
+    [InlineData("en", "Armor Class", "Offensive abilities", "Level 4", "swim")]
+    [InlineData("ru", "Класс брони", "Способности: нападение", "Уровень 4", "плавание")]
+    [InlineData("he", "דרגת שריון", "יכולות: התקפה", "רמה 4", "שחייה")]
+    public void TheLabels_AreInTheReadersLanguage(string culture, string armorClass, string offense, string level, string swim)
     {
         Services.AddSingleton(Localizer.For(culture));
         var cut = Card(Creature(FullYaml));
@@ -293,6 +293,8 @@ public class CreatureCardTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Equal(offense, cut.Find($"{Id("creature-band-offense")} h3").TextContent.Trim()), Wait);
         Assert.Equal(armorClass, cut.Find(Id("creature-defenses")).QuerySelector("dt")!.TextContent.Trim());
         Assert.Contains(level, Text(cut.Find(Id("creature-level"))));
+        Assert.Contains(swim, Text(cut.Find(Id("creature-speeds"))));
+        if (culture != "en") Assert.DoesNotMatch("[a-z]", cut.Find($"{Id("creature-spellcasting")} strong").TextContent);
     }
 
     [Fact]

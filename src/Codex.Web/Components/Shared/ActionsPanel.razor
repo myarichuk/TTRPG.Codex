@@ -49,7 +49,9 @@
             {
                 var entryKey = action.Entry.Type + "-" + action.Entry.Id;
                 var cost = SelectedCost(action);
-                var damage = cost?.Damage ?? action.Damage;
+                // The dice follow the cost last paid (the slot just spent is no longer offered, and its damage is rolled after the attack), until another is picked.
+                var rolls = PaidCost(action) ?? cost;
+                var damage = rolls?.Damage ?? action.Damage;
                 var verb = Definition?.DisplayValue(action.Source.Label) ?? action.Source.Label;
                 var name = Name(action);
                 <li class="action-row" data-testid="action-@entryKey">
@@ -92,7 +94,7 @@
                                 @if (offered.Count > 1)
                                 {
                                     <select class="field-select field-sm action-slot" aria-label="@(offered.All(c => c.Slot != null) ? L["Actor.Actions.SlotFor", name] : L["Actor.Actions.CostFor", name])" data-testid="action-slot-@entryKey"
-                                            value="@(cost?.Id)" @onchange="e => chosen[entryKey] = e.Value?.ToString() ?? string.Empty">
+                                            value="@(cost?.Id)" @onchange="e => Choose(entryKey, e.Value?.ToString())">
                                         @foreach (var option in offered)
                                         {
                                             <option value="@option.Id">@CostText(action, option)</option>
@@ -121,13 +123,13 @@
                                              aria-label="@($"{verb}: {name}")" OnClick="() => UseAsync(action, null)">@verb</CodexButton>
                             }
 
-                            @if (SheetAction.HasDice(damage) && (action.Attack != null || !action.Spends))
+                            @if (SheetAction.HasDice(damage) && (action.Attack != null || !action.Spends || action.PicksDice))
                             {
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-damage-{entryKey}")"
                                              aria-label="@DamageLabel(action, name)" OnClick="() => RollDamageAsync(action, damage!, null)">@(action.Heals ? L["Actor.Actions.Healing"] : L["Actor.Actions.Damage"])</CodexButton>
                             }
 
-                            @foreach (var (alternative, dice) in action.Alternatives)
+                            @foreach (var (alternative, dice) in rolls?.Alternatives ?? action.Alternatives)
                             {
                                 var other = Definition?.DisplayValue(alternative) ?? alternative;
                                 @if (SheetAction.HasDice(dice))
@@ -246,6 +248,18 @@
 
     private readonly string id = $"actions-{Guid.NewGuid():N}";
     private readonly Dictionary<string, string> chosen = new(StringComparer.Ordinal);
+
+    // The cost an entry was last paid with, by its id: only where the dice are rolled after it (an attack's damage, a choice of dice).
+    private readonly Dictionary<string, string> paid = new(StringComparer.Ordinal);
+
+    private ActionCost? PaidCost(SheetAction action) =>
+        paid.TryGetValue(action.Entry.Type + "-" + action.Entry.Id, out var id) ? action.Costs.FirstOrDefault(c => c.Id == id) : null;
+
+    private void Choose(string entryKey, string? id)
+    {
+        chosen[entryKey] = id ?? string.Empty;
+        paid.Remove(entryKey);
+    }
 
     // Which attack of the turn the next attack roll is (1 is the first), and the number it is against, when the roller gave one.
     private int attackNumber = 1;
@@ -425,6 +439,10 @@
                 : L["Actor.Actions.SpentFrom", name, cost.Amount, PoolName(cost)];
             if (!await Spend((key, -cost.Amount, label))) return;
         }
+
+        if (cost != null && (action.Attack != null || action.PicksDice)) paid[action.Entry.Type + "-" + action.Entry.Id] = cost.Id;
+        // Which of its dice it rolls is the player's to say (how many actions the casting took).
+        if (action.PicksDice) return;
 
         if (action.Attack != null)
         {

@@ -257,7 +257,7 @@
             @foreach (var casting in Spellcasting)
             {
                 <div class="ref-row" data-testid="creature-spell-entry">
-                    <strong>@L["Actor.Creature.SpellEntry", Word(RefCard.Cell(casting, "tradition")), Word(RefCard.Cell(casting, "kind"))]</strong>
+                    <strong>@L["Actor.Creature.SpellEntry", ColumnWord("spellcasting", "tradition", RefCard.Cell(casting, "tradition")), ColumnWord("spellcasting", "kind", RefCard.Cell(casting, "kind"))]</strong>
                     @SpellNumbers(casting)
                     <ul class="list-unstyled mb-1">
                         @foreach (var rank in Maps(casting.GetValueOrDefault("ranks")).OrderByDescending(r => YamlValues.ToNumber(r.GetValueOrDefault("rank")) ?? 0))
@@ -415,6 +415,10 @@
         string.IsNullOrWhiteSpace(Entry.SystemId) || Registry.GetEntry(Entry.SystemId, type, entryId) is not { } found ? null : Registry.Name(found, L.Culture.Name);
 
     /// <summary>A system word (a damage type, a tradition) in the reader's language; the word as written when the system has no translation of it.</summary>
+    /// <summary>A value of a table's dropdown column in the reader's words (a speed's kind, a spell list's tradition), else as <see cref="Word"/> has it.</summary>
+    private string ColumnWord(string field, string column, string? value) =>
+        value != null && Type?.Fields.FirstOrDefault(f => f.Key == field)?.Columns?.FirstOrDefault(c => c.Key == column) is { } type && type.Display(value) is var shown && shown != value ? shown : Word(value);
+
     private string Word(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : Shown.DisplayValue(value);
 
     private static string Signed(double value) =>
@@ -584,7 +588,7 @@
         var type = RefCard.Cell(row, "type");
         var value = RefCard.Cell(row, "value");
         var distance = value == null ? string.Empty : L["Actor.Creature.Feet", value];
-        var text = string.IsNullOrEmpty(type) || type.Equals("land", StringComparison.OrdinalIgnoreCase) ? distance : $"{Word(type)} {distance}".Trim();
+        var text = string.IsNullOrEmpty(type) || type.Equals("land", StringComparison.OrdinalIgnoreCase) ? distance : $"{ColumnWord("speeds", "type", type)} {distance}".Trim();
         return RefCard.Cell(row, "note") is { } note ? $"{text} ({note})" : text;
     }).Where(t => !string.IsNullOrWhiteSpace(t)));
 

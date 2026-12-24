@@ -229,7 +229,7 @@ fixture with our own numbers (5.4), before any Paizo text is involved.
 | Feats by slot (ancestry, class, skill, general at fixed levels) | **Fit** | One list per slot with `maxCount` by level lookup and `where` on the feat's traits and level, as srd5e does feats |
 | Prerequisites ("trained in Medicine", "Strength +2", "a feat") | **Partial** | List `where` conditions can test fields; testing a rank or another pick needs a rule condition over ranks |
 | Spell slots by rank; prepared and spontaneous; cantrips | **Fit** | `slotPools` from class tables |
-| Heightening (fixed and +N), cantrips heightened to half level | **Partial** | `perSlot` / `atLevels` cover dice; non-dice heightening (more targets, longer duration) stays text |
+| Heightening (fixed and +N), cantrips heightened to half level | **Partial** | `perSlot` / `slotStep` / `autoLevel` cover dice; non-dice heightening (more targets, longer duration) stays text |
 | Focus points (pool max 3, refocus) | **Fit** | A resource or `uses` counter; refocus is a moment (below) |
 | Hero points | **Fit** | A resource with a session-start refill (moment) |
 | Moments: daily preparations, refocus, session start, encounter start | **Fit (built in #299)** | `moments:` in `system.yaml` and `MomentCommand`; PF2e declares `dailyPreparations`, `refocus`, `sessionStart` |

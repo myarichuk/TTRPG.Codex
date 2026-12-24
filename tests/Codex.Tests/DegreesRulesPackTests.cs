@@ -469,6 +469,23 @@ public class DegreesRulesPackTests : IAsyncLifetime
     }
 
     [Fact]
+    public void EveryDieASpellRolls_StandsInItsText_AndTheCountsAreThePinnedOnes()
+    {
+        var spells = Entries("spell", PackId).Where(s => s.Properties.ContainsKey("use")).ToList();
+        Assert.Equal(new[] { ("cantrip", 11), ("focus", 13), ("spell", 41) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
+
+        Assert.All(spells, s =>
+        {
+            var use = Assert.IsAssignableFrom<IDictionary<string, object>>(Codex.Rules.YamlValues.Normalize(s.Properties["use"]));
+            Assert.Contains((string)use["damage"], s.Description);
+            if (use.TryGetValue("damageType", out var type)) Assert.Contains($"{use["damage"]} {type} damage", s.Description);
+            // The step of a spell that fires one more missile is its own dice again, which the text says in words.
+            if (use.TryGetValue("perSlot", out var step)) Assert.Contains((string)step, s.Description);
+            Assert.Equal(use.TryGetValue("slotStep", out var every) ? $"{every}" : "1", use.ContainsKey("perSlot") ? System.Text.RegularExpressions.Regex.Match(s.Description!, @"Heightened \(\+(\d+)\)").Groups[1].Value : "1");
+        });
+    }
+
+    [Fact]
     public void EverySpellCarriesItsKindRankAndTraditions_AndTheCountsAreThePinnedOnes()
     {
         // The spells of the four lists; the focus spells and the rituals are pinned below.

@@ -369,8 +369,9 @@ public class MultipleAttackVariant
 /// <item><c>save</c>: the attribute of the saving throw it asks for, against <see cref="SaveDc"/>.</item>
 /// <item><c>damage</c>: the dice (<c>8d6</c>, <c>1d4+1</c>), <c>damageType</c> their kind, <c>heals: true</c> when they heal.</item>
 /// <item><c>addAbility: true</c>: the dice add <see cref="AbilityBonus"/>.</item>
-/// <item><c>perSlot</c>: dice added for each slot level above the entry's own; <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
-/// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll.</item>
+/// <item><c>perSlot</c>: dice added for each slot level above the entry's own (<c>slotStep: 2</c>: for every two of them); <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
+/// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll, and
+/// <c>alternativesPerSlot</c> what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which.</item>
 /// </list>
 /// The formulas read the sheet's numbers and derived values, and names of their own: <c>abilityMod</c>, <c>trained</c>
 /// (1 when the first class is trained with the item, see <see cref="ProficiencyRules"/>), and <c>castAttack</c>,
@@ -448,6 +449,9 @@ public class ActionSource
     /// <summary>Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other
     /// character spends a slot of the entry's own level only. Null: a higher slot always works.</summary>
     public HigherSlotRule? HigherSlots { get; set; }
+
+    /// <summary>The level an entry that takes no slot is used at, when that grows with the character (a cantrip): its dice gain <c>perSlot</c> for each level above the entry's own. Null: the entry's own.</summary>
+    public AutoLevel? AutoLevel { get; set; }
 
     /// <summary>One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in <see cref="Spends"/>, whatever the entry's level:
     /// the action then costs <see cref="PoolSpend.Amount"/> of it.</summary>
@@ -614,6 +618,16 @@ public class ActionDefense
 
     /// <summary>Words (ignoring case) that name a saving throw, each with the attribute the sheet saves with.</summary>
     public Dictionary<string, string> Saves { get; set; } = new();
+}
+
+/// <summary>The level an entry is used at without a slot (see <see cref="ActionSource.AutoLevel"/>): <c>autoLevel: { property: rank, formula: "floor((level + 1) / 2)" }</c>.</summary>
+public class AutoLevel
+{
+    /// <summary>Required: the entry property with its own level.</summary>
+    public string Property { get; set; } = string.Empty;
+
+    /// <summary>Required: a formula for the level it is used at, read like <see cref="ActionSource.AttackBonus"/>. Never below the entry's own.</summary>
+    public string Formula { get; set; } = string.Empty;
 }
 
 /// <summary>A pool an action spends from besides slots: the sheet's number under <see cref="Key"/>, up to the number under <see cref="MaxKey"/> (default <c>{key}_Max</c>).</summary>

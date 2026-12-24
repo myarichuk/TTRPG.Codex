@@ -99,6 +99,12 @@ public static class PackEmitter
                     properties.Append("    ").Append(x.Label).Append(':').Append(x.Text.StartsWith('\n') ? x.Text : " " + x.Text).Append('\n');
                 }
 
+                // What the sheet rolls for a spell, read from the text above (a redacted text keeps its numbers).
+                if (e.Type == "spell" && SpellRolls.Read(e.Kind, e.Traits, e.Extracted.FirstOrDefault(x => x.Label == "defense")?.Text, e.Description).Use is { } use)
+                {
+                    properties.Append("    use: ").Append(use).Append('\n');
+                }
+
                 // A class's or a subclass's feature rows: a name, the level it applies from, its text and the grants it makes to the sheet's ranked lists.
                 // A creature's abilities: a name, its text, its action cost and traits, and its band.
                 if (e.Features.Count > 0 && e.Type == "creature")

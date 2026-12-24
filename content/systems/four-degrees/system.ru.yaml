@@ -346,6 +346,8 @@ entityTypes:
 
 values:
   two-handed: двумя руками
+  2 actions: 2 действия
+  3 actions: 3 действия
   bludgeoning: дробящий
   piercing: колющий
   slashing: рубящий

@@ -346,6 +346,8 @@ entityTypes:
 
 values:
   two-handed: בשתי ידיים
+  2 actions: 2 פעולות
+  3 actions: 3 פעולות
   bludgeoning: מוחץ
   piercing: דוקר
   slashing: חותך

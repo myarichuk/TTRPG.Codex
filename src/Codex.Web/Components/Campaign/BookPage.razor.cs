@@ -290,6 +290,11 @@ public partial class BookPage : IAsyncDisposable
                 return;
             }
 
+            var assist = await AssistAsync();
+            // The chips under the entries' headings (docs/BOOK_EXPORT.md 53): this edition's picture places, read as a drawing reads them.
+            var chipData = await ChipsForOpenAsync();
+            // A later opening went past this one while it read: opened now, this one would close the later editor and draw the theme before.
+            if (opening != openings) return;
             var opened = await module.InvokeAsync<string>("open", host, frame, new
             {
                 chapters = view.Chapters.Select(c => new { section = c.Section, markdown = c.Markdown }),
@@ -300,9 +305,8 @@ public partial class BookPage : IAsyncDisposable
                 rtl = BookThemes.IsRtl(language),
                 follow = followPreview,
                 zoom,
-                assist = await AssistAsync(),
-                // The chips under the entries' headings (docs/BOOK_EXPORT.md 53): this edition's picture places, read as a drawing reads them.
-                chips = await ChipsForOpenAsync()
+                assist,
+                chips = chipData
             }, self, new
             {
                 overflow = L["Campaign.Book.Draft.Overflow"].ToString(),

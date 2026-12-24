@@ -10429,7 +10429,8 @@
     resistances:
       - { type: "physical", value: 10, exception: "except adamantine" }
     speeds:
-      - { type: land, value: 20, note: "burrow 20 feet, earth glide" }
+      - { type: land, value: 20 }
+      - { type: burrow, value: 20, note: "earth glide" }
     strikes:
       - { name: "jaws", bonus: 29, range: melee, damage: "3d12+14 piercing", traits: ["magical"], riders: ["barbed maw"] }
     size: huge

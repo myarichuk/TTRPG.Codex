@@ -128,6 +128,33 @@ public class FourDegreesSlotsAtTableComponentTests : ComponentTestBase, IAsyncLi
         Assert.EndsWith(second, spent[1].Label);
     }
 
+    [Theory]
+    [InlineData("en", "2 actions", "3 actions")]
+    [InlineData("ru", "2 действия", "3 действия")]
+    [InlineData("he", "2 פעולות", "3 פעולות")]
+    public void ASpellWithAChoiceOfActions_SpendsTheSlot_ThenRollsTheDiceOfTheButtonPressed(string culture, string two, string three)
+    {
+        // heal: 1d8, or 1d8+8 with two actions; from a 2nd-rank slot 2d8 and 2d8+16.
+        var (evaluation, sheet) = Caster(culture, "bard-class", "maestro", s => s["spells"] = new List<object> { "heal", "force-barrage" });
+        var spent = new List<(string Key, int Delta, string Label)>();
+        var rolls = new List<string?>();
+        Services.AddSingleton(Localizer.For(culture));
+        var cut = Render<ActionsPanel>(p => p.Add(x => x.Evaluation, evaluation).Add(x => x.Definition, system.Localize(culture)).Add(x => x.Value, key => Read(sheet, key))
+            .Add(x => x.Spend, change => { spent.Add(change); return Task.FromResult(true); }).Add(x => x.OnRoll, (ActionRoll roll) => rolls.Add(roll.Expression)));
+
+        cut.Find(Id("action-slot-spell-heal")).Change("slots_2");
+        cut.Find(Id("action-use-spell-heal")).Click();
+        cut.WaitForAssertion(() => Assert.Equal("slots_2", Assert.Single(spent).Key), TimeSpan.FromSeconds(10));
+        Assert.Empty(rolls);
+
+        // That was the last slot of the rank, so the picker falls back to the first; the dice are still those of the slot spent.
+        sheet["slots_2"] = 0L;
+        cut.Render();
+        cut.FindAll("[data-testid^='action-'] button").Single(b => b.TextContent.Trim() == two && b.GetAttribute("data-testid")!.Contains("heal", StringComparison.Ordinal)).Click();
+        cut.WaitForAssertion(() => Assert.Equal("2d8+16", Assert.Single(rolls)), TimeSpan.FromSeconds(10));
+        Assert.Contains(cut.FindAll("button"), b => b.TextContent.Trim() == three);
+    }
+
     [Fact]
     public void ACastWithNoSlotLeft_IsRefused_AndASlotOfAnotherRankStillPays()
     {
