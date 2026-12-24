@@ -67,3 +67,4 @@ properties:
     save: con
     damage: 12d6
     damageType: Acid
+    onSave: half

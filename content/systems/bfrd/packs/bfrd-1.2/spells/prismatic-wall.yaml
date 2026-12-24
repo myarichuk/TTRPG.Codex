@@ -50,3 +50,4 @@ properties:
     save: con
     damage: 10d6
     damageType: Fire
+    onSave: half

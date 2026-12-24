@@ -29,4 +29,5 @@ properties:
     save: dex
     damage: 3d10
     damageType: Lightning
+    onSave: half
     perSlot: 1d10

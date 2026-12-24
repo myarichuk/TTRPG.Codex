@@ -53,3 +53,4 @@ properties:
     save: str
     damage: 2d8
     damageType: Bludgeoning
+    onSave: half

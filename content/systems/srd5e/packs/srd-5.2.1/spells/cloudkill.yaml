@@ -47,4 +47,5 @@ properties:
     save: con
     damage: 5d8
     damageType: Poison
+    onSave: half
     perSlot: 1d8

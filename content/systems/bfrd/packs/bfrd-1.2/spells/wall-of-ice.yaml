@@ -32,3 +32,4 @@ properties:
     save: dex
     damage: 10d6
     damageType: Cold
+    onSave: half

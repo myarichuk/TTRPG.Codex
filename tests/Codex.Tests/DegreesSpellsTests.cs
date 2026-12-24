@@ -323,11 +323,11 @@ public class DegreesSpellsTests
     private static SpellRoll Roll(string text, string? defense = "basic Reflex", string kind = "spell", params string[] traits) => SpellRolls.Read(kind, traits, defense, text);
 
     [Theory]
-    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The damage increases by 1d6.", "{ damage: 3d6, damageType: fire, perSlot: 1d6 }")]
-    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+2).** The damage increases by 2d6.", "{ damage: 3d6, damageType: fire, perSlot: 2d6, slotStep: 2 }")]
-    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The area increases by 5 feet.", "{ damage: 3d6, damageType: fire }")]
-    [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold }")]
-    [InlineData("It deals your choice of 2d6 cold damage or 2d6 fire damage.", "{ damage: 2d6 }")]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The damage increases by 1d6.", "{ damage: 3d6, damageType: fire, onSave: half, perSlot: 1d6 }")]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+2).** The damage increases by 2d6.", "{ damage: 3d6, damageType: fire, onSave: half, perSlot: 2d6, slotStep: 2 }")]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The area increases by 5 feet.", "{ damage: 3d6, damageType: fire, onSave: half }")]
+    [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold, onSave: half }")]
+    [InlineData("It deals your choice of 2d6 cold damage or 2d6 fire damage.", "{ damage: 2d6, onSave: half }")]
     [InlineData("The target regains 2d8 Hit Points.\n\n**Heightened (+1).** The healing increases by 2d8.", "{ damage: 2d8, heals: true, perSlot: 2d8 }")]
     public void ASpellsDice_AreReadFromTheSentencesThatFit(string text, string use) => Assert.Equal((use, null), (Roll(text).Use, Roll(text).LeftOut));
 

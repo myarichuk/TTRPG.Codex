@@ -45,4 +45,5 @@ properties:
     save: wis
     damage: 5d8
     damageType: Force
+    onSave: half
     perSlot: 1d8

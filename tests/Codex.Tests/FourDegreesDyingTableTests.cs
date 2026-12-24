@@ -271,8 +271,8 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
     {
         var (table, brin) = await OneAsync(8, 8);
         await using var _ = table.Runtime;
-        // Two damage parts (6 and 3), then the Constitution save: a 2 against DC 19 is a critical failure.
-        foreach (var face in new[] { 6, 3, 2 }) table.Dice.Faces.Enqueue(face);
+        // Two damage parts (3 and 1), then the Constitution save: a 2 against DC 19 is a critical failure, which doubles them.
+        foreach (var face in new[] { 3, 1, 2 }) table.Dice.Faces.Enqueue(face);
 
         await TriggerAsync(table, brin);
 

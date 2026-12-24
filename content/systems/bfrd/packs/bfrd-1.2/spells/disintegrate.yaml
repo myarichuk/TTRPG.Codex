@@ -35,4 +35,5 @@ properties:
     save: dex
     damage: 10d6+40
     damageType: Force
+    onSave: none
     perSlot: 3d6

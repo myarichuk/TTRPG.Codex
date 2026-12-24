@@ -47,3 +47,4 @@ properties:
     save: con
     damage: 2d6
     damageType: Thunder
+    onSave: half

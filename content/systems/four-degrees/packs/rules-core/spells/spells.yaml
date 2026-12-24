@@ -18,7 +18,7 @@
     range: "120 feet"
     targets: "1 creature"
     defense: "Reflex"
-    use: { damage: 2d8, damageType: acid, perSlot: 2d8, slotStep: 2 }
+    use: { damage: 2d8, damageType: acid, onSave: half, perSlot: 2d8, slotStep: 2 }
 - id: "aerial-form"
   name: "Aerial Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -247,7 +247,7 @@
     traditions: ["arcane", "primal"]
     area: "120-foot line"
     defense: "Fortitude"
-    use: { damage: 12d8, damageType: cold, perSlot: 1d8 }
+    use: { damage: 12d8, damageType: cold, onSave: half, perSlot: 1d8 }
 - id: "artistic-flourish"
   name: "Artistic Flourish"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -458,7 +458,7 @@
     area: "up to a 60-foot burst"
     defense: "Reflex"
     duration: "1 minute"
-    use: { damage: 7d8, damageType: force, perSlot: 1d8 }
+    use: { damage: 7d8, damageType: force, onSave: half, perSlot: 1d8 }
 - id: "blight"
   name: "Blight"
   source: "pc > Chapter 7: Spells > Spell Lists > Rituals > Rituals"
@@ -577,7 +577,7 @@
     traditions: ["arcane", "primal"]
     area: "15-foot cone"
     defense: "basic Reflex"
-    use: { damage: 2d6, damageType: fire, perSlot: 2d6 }
+    use: { damage: 2d6, damageType: fire, onSave: half, perSlot: 2d6 }
 - id: "cackle"
   name: "Cackle"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -645,7 +645,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "varies"
-    use: { damage: 10d6, damageType: mental }
+    use: { damage: 10d6, damageType: mental, onSave: half }
 - id: "captivating-adoration"
   name: "Captivating Adoration"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -701,7 +701,7 @@
     range: "30 feet"
     area: "5-foot burst"
     defense: "basic Reflex"
-    use: { damage: 1d8, damageType: acid, perSlot: 1d8, slotStep: 2 }
+    use: { damage: 1d8, damageType: acid, onSave: half, perSlot: 1d8, slotStep: 2 }
 - id: "chain-lightning"
   name: "Chain Lightning"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -717,7 +717,7 @@
     range: "500 feet"
     targets: "1 creature, plus any number of additional creatures"
     defense: "basic Reflex"
-    use: { damage: 8d12, damageType: electricity, perSlot: 1d12 }
+    use: { damage: 8d12, damageType: electricity, onSave: half, perSlot: 1d12 }
 - id: "charm"
   name: "Charm"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -884,7 +884,7 @@
     targets: "1 creature"
     defense: "Reflex"
     duration: "sustained up to 1 minute"
-    use: { damage: 1d4, damageType: cold, perSlot: 1d4 }
+    use: { damage: 1d4, damageType: cold, onSave: half, perSlot: 1d4 }
 - id: "cloak-of-shadow"
   name: "Cloak of Shadow"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1260,7 +1260,7 @@
     focusGroup: "Destruction"
     area: "15-foot cone"
     defense: "basic Fortitude"
-    use: { damage: 1d8, damageType: sonic, perSlot: 1d8 }
+    use: { damage: 1d8, damageType: sonic, onSave: half, perSlot: 1d8 }
 - id: "curse-of-death"
   name: "Curse of Death"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1360,7 +1360,7 @@
     targets: "1 creature"
     defense: "Will"
     duration: "1 round"
-    use: { damage: 1d6, damageType: mental, perSlot: 1d6, slotStep: 2 }
+    use: { damage: 1d6, damageType: mental, onSave: half, perSlot: 1d6, slotStep: 2 }
 - id: "dazzling-flash"
   name: "Dazzling Flash"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1457,7 +1457,7 @@
     range: "500 feet"
     targets: "any number of living creatures"
     defense: "basic Fortitude"
-    use: { damage: 10d10, damageType: void, perSlot: 1d10 }
+    use: { damage: 10d10, damageType: void, onSave: half, perSlot: 1d10 }
 - id: "destructive-aura"
   name: "Destructive Aura"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1528,7 +1528,7 @@
     range: "120 feet"
     targets: "1 magic item or spell effect"
     defense: "basic Reflex (see text)"
-    use: { damage: 8d6, damageType: force }
+    use: { damage: 8d6, damageType: force, onSave: half }
 - id: "dinosaur-form"
   name: "Dinosaur Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1629,7 +1629,7 @@
     range: "120 feet"
     targets: "1 creature, unattended object, or force construct"
     defense: "AC and basic Fortitude"
-    use: { damage: 12d10, perSlot: 2d10 }
+    use: { damage: 12d10, onSave: half, perSlot: 2d10 }
 - id: "dispel-magic"
   name: "Dispel Magic"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1684,7 +1684,7 @@
     area: "40-foot emanation"
     defense: "Fortitude"
     duration: "varies"
-    use: { damage: 7d10, damageType: spirit, perSlot: 1d10 }
+    use: { damage: 7d10, damageType: spirit, onSave: half, perSlot: 1d10 }
 - id: "divine-immolation"
   name: "Divine Immolation"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1704,7 +1704,7 @@
     range: "120 feet"
     area: "20-foot burst"
     defense: "Reflex"
-    use: { damage: 6d6, damageType: fire, perSlot: 1d6 }
+    use: { damage: 6d6, damageType: fire, onSave: half, perSlot: 1d6 }
 - id: "divine-inspiration"
   name: "Divine Inspiration"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1986,7 +1986,7 @@
     range: "30 feet"
     targets: "1 or 2 creatures"
     defense: "basic Reflex"
-    use: { damage: 2d4, damageType: electricity, perSlot: 1d4 }
+    use: { damage: 2d4, damageType: electricity, onSave: half, perSlot: 1d4 }
 - id: "elemental-betrayal"
   name: "Elemental Betrayal"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -2211,7 +2211,7 @@
     focusGroup: "Death"
     area: "30-foot cone"
     defense: "basic Fortitude"
-    use: { damage: 4d12, damageType: vitality, perSlot: 1d12 }
+    use: { damage: 4d12, damageType: vitality, onSave: half, perSlot: 1d12 }
 - id: "everlight"
   name: "Everlight"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2466,7 +2466,7 @@
     range: "500 feet"
     area: "20-foot burst"
     defense: "basic Reflex"
-    use: { damage: 6d6, damageType: fire, perSlot: 2d6 }
+    use: { damage: 6d6, damageType: fire, onSave: half, perSlot: 2d6 }
 - id: "flame-barrier"
   name: "Flame Barrier"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -2522,7 +2522,7 @@
     targets: "1 5-foot square"
     defense: "Reflex"
     duration: "sustained up to 1 minute"
-    use: { damage: 3d6, damageType: fire, perSlot: 1d6 }
+    use: { damage: 3d6, damageType: fire, onSave: half, perSlot: 1d6 }
 - id: "fly"
   name: "Fly"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2648,7 +2648,7 @@
     range: "60 feet"
     targets: "1 creature"
     defense: "basic Fortitude"
-    use: { damage: 2d4, damageType: cold, perSlot: 1d4 }
+    use: { damage: 2d4, damageType: cold, onSave: half, perSlot: 1d4 }
 - id: "gate"
   name: "Gate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2833,7 +2833,7 @@
     traditions: ["arcane", "occult"]
     area: "30-foot line"
     defense: "Fortitude"
-    use: { damage: 2d4, damageType: void, perSlot: 2d4 }
+    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 2d4 }
 - id: "guidance"
   name: "Guidance"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2916,7 +2916,7 @@
     castTime: "1 to 3 actions"
     range: "varies"
     targets: "1 living creature or 1 willing undead creature"
-    use: { damage: 1d8, damageType: void, perSlot: 1d8 }
+    use: { damage: 1d8, damageType: void, onSave: half, perSlot: 1d8 }
 - id: "haste"
   name: "Haste"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3083,7 +3083,7 @@
     castTime: "2 to 3 actions"
     area: "varies"
     defense: "basic Reflex"
-    use: { damage: 10d6, damageType: cold, perSlot: 2d6 }
+    use: { damage: 10d6, damageType: cold, onSave: half, perSlot: 2d6 }
 - id: "humanoid-form"
   name: "Humanoid Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3173,7 +3173,7 @@
     traditions: ["primal"]
     area: "60-foot line"
     defense: "Fortitude"
-    use: { damage: 8d6, damageType: bludgeoning, perSlot: 2d6 }
+    use: { damage: 8d6, damageType: bludgeoning, onSave: half, perSlot: 2d6 }
 - id: "hymn-of-healing"
   name: "Hymn of Healing"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -3662,7 +3662,7 @@
     traditions: ["arcane", "primal"]
     area: "120-foot line"
     defense: "basic Reflex"
-    use: { damage: 4d12, damageType: electricity, perSlot: 1d12 }
+    use: { damage: 4d12, damageType: electricity, onSave: half, perSlot: 1d12 }
 - id: "liminal-doorway"
   name: "Liminal Doorway"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3706,7 +3706,7 @@
     focusGroup: "Earth"
     area: "15-foot emanation or 15-foot cone"
     defense: "basic Reflex"
-    use: { damage: 4d6, damageType: bludgeoning, perSlot: 2d6 }
+    use: { damage: 4d6, damageType: bludgeoning, onSave: half, perSlot: 2d6 }
 - id: "locate"
   name: "Locate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4337,7 +4337,7 @@
     range: "30 feet"
     area: "10-foot burst"
     defense: "Fortitude"
-    use: { damage: 2d10, damageType: sonic, perSlot: 1d10 }
+    use: { damage: 2d10, damageType: sonic, onSave: half, perSlot: 1d10 }
 - id: "nudge-fate"
   name: "Nudge Fate"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -4655,7 +4655,7 @@
     range: "120 feet"
     targets: "any number of creatures"
     defense: "Will"
-    use: { damage: 16d6, damageType: mental }
+    use: { damage: 16d6, damageType: mental, onSave: half }
 - id: "phantasmal-calamity"
   name: "Phantasmal Calamity"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4672,7 +4672,7 @@
     range: "500 feet"
     area: "30-foot burst"
     defense: "Will"
-    use: { damage: 11d6, damageType: mental, perSlot: 2d6 }
+    use: { damage: 11d6, damageType: mental, onSave: half, perSlot: 2d6 }
 - id: "phantasmal-minion"
   name: "Phantasmal Minion"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5072,7 +5072,7 @@
     traditions: ["arcane", "primal"]
     area: "15-foot cone"
     defense: "Reflex"
-    use: { damage: 2d4, damageType: bludgeoning, perSlot: 2d4 }
+    use: { damage: 2d4, damageType: bludgeoning, onSave: half, perSlot: 2d4 }
 - id: "punishing-winds"
   name: "Punishing Winds"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5560,7 +5560,7 @@
     range: "touch"
     targets: "1 creature"
     defense: "Will"
-    use: { damage: 1d4, damageType: mental, perSlot: 1d4 }
+    use: { damage: 1d4, damageType: mental, onSave: half, perSlot: 1d4 }
 - id: "scholarly-recollection"
   name: "Scholarly Recollection"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -5679,7 +5679,7 @@
     range: "varies"
     area: "varies"
     defense: "basic Reflex or Will (target's choice)"
-    use: { damage: 6d8, perSlot: 1d8 }
+    use: { damage: 6d8, onSave: half, perSlot: 1d8 }
 - id: "shape-stone"
   name: "Shape Stone"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6119,7 +6119,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "basic Fortitude"
-    use: { damage: 16d6, damageType: spirit, perSlot: 2d6 }
+    use: { damage: 16d6, damageType: spirit, onSave: half, perSlot: 2d6 }
 - id: "spirit-link"
   name: "Spirit Link"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6783,7 +6783,7 @@
     range: "30 feet"
     targets: "1 creature"
     defense: "basic Reflex"
-    use: { damage: 1d12, damageType: electricity, perSlot: 1d12 }
+    use: { damage: 1d12, damageType: electricity, onSave: half, perSlot: 1d12 }
 - id: "tempt-fate"
   name: "Tempt Fate"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6895,7 +6895,7 @@
     targets: "1 living creature"
     defense: "Fortitude"
     duration: "varies"
-    use: { damage: 1d6, damageType: void, perSlot: 1d6 }
+    use: { damage: 1d6, damageType: void, onSave: half, perSlot: 1d6 }
 - id: "toxic-cloud"
   name: "Toxic Cloud"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6912,7 +6912,7 @@
     area: "20-foot burst"
     defense: "basic Fortitude"
     duration: "1 minute"
-    use: { damage: 6d8, damageType: poison, perSlot: 1d8 }
+    use: { damage: 6d8, damageType: poison, onSave: half, perSlot: 1d8 }
 - id: "translate"
   name: "Translate"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7229,7 +7229,7 @@
     traditions: ["arcane", "divine", "occult"]
     area: "30-foot cone"
     defense: "basic Fortitude"
-    use: { damage: 12d6, damageType: void, perSlot: 2d6 }
+    use: { damage: 12d6, damageType: void, onSave: half, perSlot: 2d6 }
 - id: "vampiric-feast"
   name: "Vampiric Feast"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7245,7 +7245,7 @@
     range: "touch"
     targets: "1 living creature"
     defense: "basic Fortitude"
-    use: { damage: 6d6, damageType: void, perSlot: 2d6 }
+    use: { damage: 6d6, damageType: void, onSave: half, perSlot: 2d6 }
 - id: "vanishing-tracks"
   name: "Vanishing Tracks"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7380,7 +7380,7 @@
     range: "120 feet"
     targets: "1 living creature"
     defense: "Will"
-    use: { damage: 8d6, damageType: mental, perSlot: 2d6 }
+    use: { damage: 8d6, damageType: mental, onSave: half, perSlot: 2d6 }
 - id: "vital-beacon"
   name: "Vital Beacon"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7423,7 +7423,7 @@
     range: "30 feet"
     targets: "1 creature that is undead or otherwise has void healing"
     defense: "basic Fortitude"
-    use: { damage: 2d6, damageType: vitality, perSlot: 1d6 }
+    use: { damage: 2d6, damageType: vitality, onSave: half, perSlot: 1d6 }
 - id: "void-warp"
   name: "Void Warp"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7439,7 +7439,7 @@
     range: "30 feet"
     targets: "1 living creature"
     defense: "basic Fortitude"
-    use: { damage: 2d4, damageType: void, perSlot: 1d4 }
+    use: { damage: 2d4, damageType: void, onSave: half, perSlot: 1d4 }
 - id: "volcanic-eruption"
   name: "Volcanic Eruption"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"

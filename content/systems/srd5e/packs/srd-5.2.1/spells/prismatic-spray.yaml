@@ -62,3 +62,4 @@ properties:
     save: dex
     damage: 12d6
     damageType: Acid
+    onSave: half

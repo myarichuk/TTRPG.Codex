@@ -43,4 +43,5 @@ properties:
   use:
     save: dex
     damage: 8d8
+    onSave: none
     perSlot: 1d8

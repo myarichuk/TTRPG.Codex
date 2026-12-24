@@ -223,8 +223,8 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         await using var _ = table.Runtime;
         var snare = Hazard("lantern-snare");
         var placed = await PlaceAsync(table, Hidden(snare, "cord"));
-        // The check, then 2d6 (one face), then Brin's Dexterity save (3 + 0 against DC 16: whole damage).
-        foreach (var f in new[] { face, 9, 3 }) table.Dice.Faces.Enqueue(f);
+        // The check, then 2d6 (one face), then Brin's Dexterity save (8 + 0 against DC 16, a plain failure: whole damage).
+        foreach (var f in new[] { face, 9, 8 }) table.Dice.Faces.Enqueue(f);
 
         await DisableAsync(table, placed, snare, "cut", table.Brin);
 
@@ -247,11 +247,12 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
         Assert.Equal(30, Hp(table, table.Brin));
 
         // A natural 1 (1 + 9 = 10) is a critical failure: it sets the vent off, on the one who tried, then (a ticked reach) the one beside.
+        // Their saves of 2 are critical failures: twice the 10 rolled (dice.saveDamage).
         foreach (var f in new[] { 1, 10, 2, 2 }) table.Dice.Faces.Enqueue(f);
         var off = await DisableAsync(table, placed, vent, "jam", table.Brin, table.Aria);
 
         Assert.Equal(HazardState.Triggered, (await StoredAsync(placed)).State);
-        Assert.Equal((20, 20), (Hp(table, table.Brin), Hp(table, table.Aria)));
+        Assert.Equal((10, 10), (Hp(table, table.Brin), Hp(table, table.Aria)));
         Assert.Contains(off.Said!.Parts, p => p.Key == "Hazard.SetOffAlso");
     }
 
@@ -266,7 +267,7 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
 
         await DisableAsync(table, placed, vent, "jam", table.Brin);
 
-        Assert.Equal((20, 30), (Hp(table, table.Brin), Hp(table, table.Aria)));
+        Assert.Equal((10, 30), (Hp(table, table.Brin), Hp(table, table.Aria)));
     }
 
     [Fact]
@@ -307,7 +308,7 @@ public class HazardDegreesTests : IClassFixture<RavenDbFixture>, IAsyncLifetime,
             new[] { table.Brin.Id, table.Aria.Id, table.Aria.Id, "nobody" });
         await table.Runtime.EnqueueAsync(command);
 
-        Assert.Equal((20, 20), (Hp(table, table.Brin), Hp(table, table.Aria)));
+        Assert.Equal((10, 10), (Hp(table, table.Brin), Hp(table, table.Aria)));
         Assert.Contains(table.Aria.Id, command.Said!.ActorIds);
     }
 

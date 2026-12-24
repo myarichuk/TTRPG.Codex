@@ -195,7 +195,7 @@ else
 
         <div class="col-lg-4">
             <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
-                            SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" NoteOf="NoteOf" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
+                            SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" NoteOf="NoteOf" DealOf="DealOf" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 
 
             @if (Access.IsDm)
@@ -1208,9 +1208,17 @@ else
                 <DiceResult Compact="true" Label="@(RollLabel(entry) ?? entry.Label)" Expression="@(entry.Name == null ? RollWord(entry.Expression) : "")" Kept="entry.Kept" Dropped="entry.Dropped"
                             Modifier="entry.Modifier" Added="entry.Added" CheckDieIndex="entry.CheckDieIndex" Total="entry.Total" Text="@entry.Result"
                             Outcome="@(entry.Outcome is { } outcome ? RollWord(outcome) : null)" Mark="@entry.Mark" Dc="entry.Dc" CriticalEffect="entry.CriticalEffect" ShowEffect="ShowRollEffect" />
+                @DealOf(entry)
                 @NoteOf(entry)
             </RollBeside>
         }
+    };
+
+    // The GM deals a damage roll from the roll itself: to whom, with their saves.
+    private RenderFragment<RollLogEntry> DealOf => entry => __builder =>
+    {
+        if (!Access.IsDm || Definition is not { } system || entry is not { Harm: not null, Total: > 0, RerolledBy: null }) return;
+        <DealDamage Entry="entry" Definition="system" Targets="ChallengeActors(CardActors(snapshot.Encounter))" CurrentUserId="@CurrentUserId" Send="TrySendAsync" OnMessage="OnMessage" />
     };
 
     private RenderFragment<RollLogEntry> NoteOf => entry => __builder =>

@@ -39,6 +39,7 @@ properties:
     save: dex
     damage: 1d8
     damageType: Radiant
+    onSave: none
     atLevels:
       5: 2d8
       11: 3d8

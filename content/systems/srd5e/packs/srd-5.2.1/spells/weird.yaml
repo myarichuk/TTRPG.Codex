@@ -41,3 +41,4 @@ properties:
     save: wis
     damage: 10d10
     damageType: Psychic
+    onSave: half

@@ -62,6 +62,13 @@ condition modifiers. Nothing here changes a system that does not name the new ke
    critical one (the effect is kept on the roll's replay). Nothing is applied to the sheet or the table. Four Degrees' weapon groups are the first
    user (docs/DEGREES_IMPORT_DESIGN.md, "Built later: critical specialization").
 
+7. **Damage by the degree of a save.** `dice.saveDamage` maps an outcome of `checkRoll` to the part of the damage left (Four Degrees: 0, half,
+   whole, double). It is read for damage whose source says a save halves it (`use.onSave: half`, written by the importers); an outcome it leaves
+   out, and any system without the table, halves on a pass. `onSave: none` means a pass takes nothing, and no `onSave` means the source's text
+   says what each outcome does, so nothing is guessed. `SaveDamage` is the only reader, for hazards and for "Deal this damage" on a damage roll
+   in the dice log (`DealDamage.razor`): the GM picks targets, rolls their saves, may change each one's part, and every target gets an
+   `ApplyDamageCommand` of its own, with its own undo. A hazard's critical hit and a critically failed save do not double twice.
+
 ## Not built
 
 - **Done in P12 (see HAZARDS_DESIGN.md 11):** hazard checks now grade through `checkRoll` (`ActorChecks.Grade(system, ...)`), `triggersOn: [failure]` means failure or worse, and the skipped test is built. The text below is what stood before.

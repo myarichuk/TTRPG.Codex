@@ -362,7 +362,7 @@ public class BfrdPackTests : IAsyncLifetime
     [Fact]
     public void Spells_CarryWhatTheyRoll()
     {
-        Assert.Equal(new Dictionary<string, object> { ["save"] = "dex", ["damage"] = "8d6", ["damageType"] = "Fire", ["perSlot"] = "1d6" }, Entry("spell", "fireball").Properties["use"]);
+        Assert.Equal(new Dictionary<string, object> { ["save"] = "dex", ["damage"] = "8d6", ["damageType"] = "Fire", ["onSave"] = "half", ["perSlot"] = "1d6" }, Entry("spell", "fireball").Properties["use"]);
         var bolt = (IReadOnlyDictionary<string, object>)Entry("spell", "fire-bolt").Properties["use"];
         Assert.Equal("ranged", bolt["attack"]);
         Assert.Equal("4d10", ((IReadOnlyDictionary<string, object>)bolt["atLevels"])["17"]);

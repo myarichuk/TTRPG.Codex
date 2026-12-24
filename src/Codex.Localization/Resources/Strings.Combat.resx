@@ -444,6 +444,16 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Damage type</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Dice or a number.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Type dice such as 1d6 or 2d4+1, or a number above 0.</value></data>
+  <data name="Combat.Deal" xml:space="preserve"><value>Deal this damage</value></data>
+  <data name="Combat.Deal.Again" xml:space="preserve"><value>Deal it again</value></data>
+  <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Roll saves: {0}, DC {1}</value></data>
+  <data name="Combat.Deal.ByText" xml:space="preserve"><value>The spell's text says what each result does. Set it for each target.</value></data>
+  <data name="Combat.Deal.None" xml:space="preserve"><value>No damage</value></data>
+  <data name="Combat.Deal.Half" xml:space="preserve"><value>Half: {0}</value></data>
+  <data name="Combat.Deal.Full" xml:space="preserve"><value>All of it: {0}</value></data>
+  <data name="Combat.Deal.Double" xml:space="preserve"><value>Double: {0}</value></data>
+  <data name="Combat.Deal.Apply" xml:space="preserve"><value>Deal damage</value></data>
+  <data name="Combat.Deal.Done" xml:space="preserve"><value>Dealt: {0}</value></data>
   <data name="Combat.Challenge" xml:space="preserve"><value>Challenge</value></data>
   <data name="Combat.Challenge.Tip" xml:space="preserve"><value>Plan a move the rules don't cover: who rolls what, and what happens</value></data>
   <data name="Combat.Challenge.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. You choose what is rolled, and one undo takes it all back.</value></data>

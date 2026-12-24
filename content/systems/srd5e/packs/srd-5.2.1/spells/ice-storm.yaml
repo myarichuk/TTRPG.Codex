@@ -49,4 +49,5 @@ properties:
     save: dex
     damage: 2d10
     damageType: Bludgeoning
+    onSave: half
     perSlot: 1d10

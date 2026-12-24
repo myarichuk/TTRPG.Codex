@@ -27,6 +27,8 @@ public static class UseData
     private static readonly Regex DamageDice = new($@"({Dice}(?:\s*\+\s*\d+)?) (?:([A-Z][a-z]+) )?damage", RegexOptions.Compiled);
     private static readonly Regex DamageEqual = new($@"(?:([A-Z][a-z]+) )?damage equal to ({Dice})", RegexOptions.Compiled);
     private static readonly Regex Healing = new($@"(?:regains?|restor\w+) (?:a number of )?Hit Points equal to ({Dice})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex HalfOnSave = new(@"\bhalf as much\b|\bhalf (?:the |that )?(?:initial )?damage\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex NoneOnSave = new($@"saving throw or (?:[^.]*? and )?takes? {Dice}|on a failed save, [^.,]*? takes {Dice}", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex PlusAbility = new($@"{Dice} (?:plus|\+) your spellcasting ability modifier", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex PerSlot = new($@"(?:damage|healing)[^.]*? increases by ({Dice}) for (?:each|every) (?:spell )?slot level above", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex AtLevels = new($@"levels? 5 \(({Dice})\), 11 \(({Dice})\),? and 17 \(({Dice})\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -70,6 +72,13 @@ public static class UseData
             use["damage"] = dice;
             if (heals) use["heals"] = true;
             else if (type != null) use["damageType"] = type;
+            // What a passed save leaves of the damage, where the text says it in the usual words; otherwise it stays the text's to say.
+            if (!heals && use.ContainsKey("save"))
+            {
+                if (HalfOnSave.IsMatch(text)) use["onSave"] = "half";
+                else if (NoneOnSave.IsMatch(text)) use["onSave"] = "none";
+            }
+
             if (PlusAbility.IsMatch(text)) use["addAbility"] = true;
             if (PerSlot.Match(text) is { Success: true } perSlot) use["perSlot"] = perSlot.Groups[1].Value;
             if (AtLevels.Match(text) is { Success: true } levels)

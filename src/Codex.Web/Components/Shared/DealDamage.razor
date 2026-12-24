@@ -1,0 +1,196 @@
+@using System.Globalization
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+@inject IJSRuntime JS
+
+@* Under a damage roll, for the GM: pick who it hits, roll their saves when there is one to make, and deal each their part. A save made with real dice is
+   set by hand in the same list. Each creature's damage is its own change, with its own undo. *@
+<div class="deal-damage" aria-live="off" data-testid="deal-damage">
+    @if (!open)
+    {
+        <CodexButton Id="@($"{id}-open")" Variant="CodexButtonVariant.Link" Small="true" Icon="swords" data-testid="deal-open" OnClick="Open">@(dealt == null ? L["Combat.Deal"] : L["Combat.Deal.Again"])</CodexButton>
+    }
+    else
+    {
+        <section class="challenge-panel" aria-label="@L["Combat.Deal"]" @onkeydown="OnKeyDown">
+            <fieldset class="field-group mt-0">
+                <legend id="@(id)-who" tabindex="-1">@L["Combat.Challenge.Targets"]</legend>
+                <div class="chips">
+                    @foreach (var target in Targets)
+                    {
+                        var actorId = target.Id;
+                        <button type="button" class="chip" data-testid="deal-target" aria-pressed="@(parts.ContainsKey(actorId) ? "true" : "false")" @onclick="() => Toggle(actorId)"><bdi>@target.Name</bdi></button>
+                    }
+                </div>
+                @if (Targets.Count == 0)
+                {
+                    <p class="field-hint mb-0">@L["Combat.Challenge.NoTargets"]</p>
+                }
+            </fieldset>
+
+            @if (Harm.Save is { } save && Harm.SaveDc is { } dc)
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" Disabled="@(Chosen.All(t => parts[t.Id].Rolled))" data-once data-testid="deal-saves" OnClick="RollSavesAsync">@L["Combat.Deal.RollSaves", SaveName(save), dc]</CodexButton>
+                    @if (Harm.OnSave == null)
+                    {
+                        <span class="field-hint" data-testid="deal-by-text">@L["Combat.Deal.ByText"]</span>
+                    }
+                </div>
+            }
+
+            @if (parts.Count > 0)
+            {
+                <ul class="list-unstyled deal-list" role="list">
+                    @foreach (var target in Chosen)
+                    {
+                        var part = parts[target.Id];
+                        <li data-testid="deal-row" @key="target.Id">
+                            <label for="@($"{id}-{target.Id}")"><bdi>@target.Name</bdi>@if (part.Outcome is { } outcome) {<span class="small-muted" data-testid="deal-outcome"> · @Said(outcome, part.Total)</span>}</label>
+                            <select id="@($"{id}-{target.Id}")" class="field-select field-sm" data-testid="deal-part" value="@Text(part.Factor)" @onchange="e => part.Factor = Number(e.Value)">
+                                @foreach (var factor in Factors(part.Factor))
+                                {
+                                    <option value="@Text(factor)">@Words(factor)</option>
+                                }
+                            </select>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <CodexButton Variant="CodexButtonVariant.Blood" Small="true" Disabled="@(parts.Count == 0)" data-once data-testid="deal-apply" OnClick="DealAsync">@L["Combat.Deal.Apply"]</CodexButton>
+                <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="deal-close" OnClick="Close">@L["Common.Cancel"]</CodexButton>
+            </div>
+        </section>
+    }
+    <span class="small-muted ms-2" role="status" data-testid="deal-done">@(open ? null : dealt)</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RollLogEntry Entry { get; set; } = null!;
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+
+    /// <summary>Who can be hit: whoever is at the table and alive.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ActorDocument> Targets { get; set; } = Array.Empty<ActorDocument>();
+    [Parameter, EditorRequired] public string CurrentUserId { get; set; } = string.Empty;
+
+    /// <summary>The console's way to the runtime; false when the command was refused (and said so).</summary>
+    [Parameter, EditorRequired] public Func<IRuntimeCommand, Task<bool>> Send { get; set; } = null!;
+    [Parameter] public EventCallback<Flash> OnMessage { get; set; }
+
+    /// <summary>What one target takes: the part of the damage, and the save it comes from when it was rolled here.</summary>
+    private sealed class Part
+    {
+        public double Factor { get; set; } = 1;
+        public bool Rolled { get; set; }
+        public string? Outcome { get; set; }
+        public int Total { get; set; }
+    }
+
+    private static readonly double[] UsualFactors = { 0, 0.5, 1, 2 };
+
+    private readonly string id = "deal-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly Dictionary<string, Part> parts = new(StringComparer.Ordinal);
+    private bool open;
+    private string? dealt;
+    private string? focus;
+
+    private RollHarm Harm => Entry.Harm!;
+    private List<ActorDocument> Chosen => Targets.Where(t => parts.ContainsKey(t.Id)).ToList();
+
+    protected override void OnParametersSet()
+    {
+        // Whoever left the table while the list was open is not hit.
+        foreach (var gone in parts.Keys.Where(k => Targets.All(t => t.Id != k)).ToList()) parts.Remove(gone);
+    }
+
+    private void Open() => (open, focus) = (true, id + "-who");
+
+    private void Close()
+    {
+        parts.Clear();
+        (open, focus) = (false, id + "-open");
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    private void Toggle(string actorId)
+    {
+        if (!parts.Remove(actorId)) parts[actorId] = new Part();
+    }
+
+    private string SaveName(string key) => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.SaveShortLabel ?? key;
+
+    private string Said(string outcome, int total) => (DegreeWords.Of(L, Definition, outcome) ?? (outcome == ActorChecks.Success ? L["Actor.Degree.success"] : L["Actor.Degree.failure"])) + " (" + total + ")";
+
+    private IEnumerable<double> Factors(double held) => UsualFactors.Append(held).Distinct().Order();
+
+    private string Words(double factor)
+    {
+        var amount = SaveDamage.Of(Entry.Total, factor);
+        return factor switch
+        {
+            0 => L["Combat.Deal.None"],
+            0.5 => L["Combat.Deal.Half", amount],
+            1 => L["Combat.Deal.Full", amount],
+            2 => L["Combat.Deal.Double", amount],
+            _ => amount.ToString(CultureInfo.InvariantCulture)
+        };
+    }
+
+    private static string Text(double factor) => factor.ToString(CultureInfo.InvariantCulture);
+    private static double Number(object? value) => double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) ? factor : 1;
+
+    private async Task RollSavesAsync()
+    {
+        foreach (var target in Chosen)
+        {
+            var part = parts[target.Id];
+            if (part.Rolled) continue;
+            // A monster's save is the GM's own roll; a character's is made in the open.
+            var save = new MakeCheckCommand(new CheckRequest
+            {
+                ActorId = target.Id, Check = Harm.Save!, Kind = CheckKind.Save, Dc = Harm.SaveDc, Secret = target.Kind != ActorKind.PlayerCharacter
+            }, CurrentUserId) { Fallback = true };
+            if (!await Send(save)) return;
+            if (save.Result is not { Outcome: { } outcome } result) continue;
+            (part.Rolled, part.Outcome, part.Total) = (true, outcome.Key, result.Total);
+            part.Factor = SaveDamage.Factor(Definition, Harm.OnSave, outcome.Key, outcome.Passed);
+        }
+    }
+
+    private async Task DealAsync()
+    {
+        var said = new List<string>();
+        foreach (var target in Chosen)
+        {
+            var part = parts[target.Id];
+            var amount = SaveDamage.Of(Entry.Total, part.Factor);
+            if (amount > 0)
+            {
+                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome };
+                if (!await Send(hit)) break;
+                if (hit.ConcentrationDc is { } dc) await OnMessage.InvokeAsync(Flash.Info(L["Combat.ConcentrationSave", target.Name, dc]));
+            }
+
+            // Dealt: a refusal further down the list never deals it to this one twice.
+            parts.Remove(target.Id);
+            said.Add($"{ConditionWords.Isolate(target.Name)} {amount}");
+        }
+
+        if (said.Count > 0) dealt = L["Combat.Deal.Done", string.Join(", ", said)];
+        if (parts.Count == 0) Close();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus is not { } target) return;
+        focus = null;
+        await JS.InvokeVoidAsync("codex.focus", target);
+    }
+}

@@ -67,3 +67,4 @@ properties:
     save: con
     damage: 10d10
     damageType: Necrotic
+    onSave: half

@@ -31,3 +31,4 @@ properties:
     save: dex
     damage: 7d8
     damageType: Piercing
+    onSave: half

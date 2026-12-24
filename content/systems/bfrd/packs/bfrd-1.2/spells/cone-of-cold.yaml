@@ -29,4 +29,5 @@ properties:
     save: con
     damage: 8d8
     damageType: Cold
+    onSave: half
     perSlot: 1d8

@@ -1,3 +1,4 @@
+using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Rules.Components;
 using Codex.Runtime;
@@ -26,6 +27,26 @@ public sealed record ActionRoll(string Label, int? CheckBonus, string? Expressio
 
     /// <summary>What the attack's traits do to a critical hit's damage, for a roll with no <see cref="Action"/> (a stat block's Strike).</summary>
     public CriticalDice? CriticalDice { get; init; }
+
+    /// <summary>The type of the damage, for a roll with no <see cref="Action"/> (a stat block's).</summary>
+    public string? DamageType { get; init; }
+
+    /// <summary>What the damage does to whoever it hits, for the roll log (<see cref="RollLogEntry.Harm"/>); null for a roll that is no damage, and for persistent damage, which a condition deals.</summary>
+    public RollHarm? HarmOf(SystemDefinition? system, bool critical)
+    {
+        if (Kind != RollKind.Damage || system == null) return null;
+        var type = Action?.DamageType ?? DamageType;
+        if (type != null && type.StartsWith("persistent", StringComparison.OrdinalIgnoreCase)) return null;
+        return new RollHarm
+        {
+            // A word that is no type of the system's ("damage of the chosen type") leaves the damage without one.
+            DamageType = system.Vitals?.Damage?.Types.FirstOrDefault(t => string.Equals(t, type, StringComparison.OrdinalIgnoreCase)),
+            Save = Action is { SaveDc: not null } ? Action.SaveAttribute : null,
+            SaveDc = Action is { SaveAttribute: not null } ? Action.SaveDc : null,
+            OnSave = Action?.OnSave,
+            Critical = critical
+        };
+    }
 
     /// <summary>The key of a save or a skill check, for a roll of one of those kinds.</summary>
     public string? Key { get; init; }

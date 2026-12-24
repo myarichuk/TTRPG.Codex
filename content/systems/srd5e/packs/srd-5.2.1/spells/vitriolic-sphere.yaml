@@ -45,4 +45,5 @@ properties:
     save: dex
     damage: 10d4
     damageType: Acid
+    onSave: half
     perSlot: 2d4

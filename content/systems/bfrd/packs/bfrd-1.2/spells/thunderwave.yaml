@@ -27,4 +27,5 @@ properties:
     save: con
     damage: 2d8
     damageType: Thunder
+    onSave: half
     perSlot: 1d8

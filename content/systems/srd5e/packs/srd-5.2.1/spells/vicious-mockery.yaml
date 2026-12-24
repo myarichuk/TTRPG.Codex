@@ -38,6 +38,7 @@ properties:
     save: wis
     damage: 1d6
     damageType: Psychic
+    onSave: none
     atLevels:
       5: 2d6
       11: 3d6

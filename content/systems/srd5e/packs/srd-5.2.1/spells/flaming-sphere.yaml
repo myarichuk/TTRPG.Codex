@@ -51,4 +51,5 @@ properties:
     save: dex
     damage: 2d6
     damageType: Fire
+    onSave: half
     perSlot: 1d6
