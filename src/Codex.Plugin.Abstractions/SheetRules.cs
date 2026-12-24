@@ -325,6 +325,10 @@ public class MultipleAttackRules
     public List<int> Penalties { get; set; } = new();
 
     public List<MultipleAttackVariant> Variants { get; set; } = new();
+
+    /// <summary>The name of an attack made outside the creature's own turn (a reaction), which takes no penalty and does not count as one of the turn's attacks:
+    /// the choice of the attack number offers it last. Left out: not offered.</summary>
+    public string? OutOfTurn { get; set; }
 }
 
 /// <summary>
@@ -478,6 +482,9 @@ public class ActionSource
 
     /// <summary>Each of these that fits the sheet adds to the damage on top of the bonus above.</summary>
     public List<DamageAddition> DamageAdditions { get; set; } = new();
+
+    /// <summary>What lets the entry's own damage dice count for no less than a number, while the sheet has the feature. The highest that fits counts; dice a feature adds to the roll are not the entry's.</summary>
+    public List<LeastDiceRule> LeastDice { get; set; } = new();
 
     /// <summary>Extra damage dice the roller ticks on the damage roll of the entries they fit, while the sheet has a named feature (a precision die that needs a condition on the
     /// target). Each is a tick box on that entry's damage roll (target <c>damage.entry.{entry id}</c>), never part of the always-on damage; unticked, nothing is added. The dice take
@@ -757,6 +764,28 @@ public class DamageVariant
 
     /// <summary>A damage variant only: the attribute this damage runs on (<c>str</c>), so the roll also reads <c>damage.str</c> and what weakens that attribute reaches it. Left out: none.</summary>
     public string? Attribute { get; set; }
+}
+
+/// <summary>A feature that lets the entry's own damage dice count for no less than a number: <c>{ feature: Great Weapon Fighting, least: 3, attack: melee, property: properties, has: Two-Handed }</c>.</summary>
+public class LeastDiceRule
+{
+    /// <summary>Required: the name of the feature the sheet must have.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>Required: a die that shows less counts as this.</summary>
+    public int Least { get; set; }
+
+    /// <summary>The kind of attack the entry's <c>use.attack</c> must be. Left out: any.</summary>
+    public string? Attack { get; set; }
+
+    /// <summary>The entry property that lists traits, read with <see cref="Has"/>.</summary>
+    public string? Property { get; set; }
+
+    /// <summary>A trait the entry must list. Left out: no trait is needed.</summary>
+    public string? Has { get; set; }
+
+    /// <summary>The key of the entry's other dice this counts for (<c>two-handed</c>, a weapon held another way). Left out: the entry's own dice.</summary>
+    public string? Alternative { get; set; }
 }
 
 /// <summary>Another way to make an action's attack with an entry it fits (a hatchet that can also be thrown): a row of its own beside the entry's own, the same in all but

@@ -359,8 +359,7 @@ listen to):
   - returns one `Rest.Lifted` line per condition that ended, the line a rest's `clearsConditions` already writes, and a `Status.Gained` line for
     each `stays` condition written.
 
-  `RestCommand` calls it after `DecreaseConditions` when it is a full rest (not `PoolsOnly`: the sheet's own rest button lifts no condition
-  today). `MomentCommand` calls it beside its `DecreaseConditions`.
+  `RestCommand` calls it after `DecreaseConditions` (the sheet's own rest button sends the same command at a live table). `MomentCommand` calls it beside its `DecreaseConditions`.
 - **Whose rest.** Each creature's own rest or moment ends its own conditions, as a rest refills only that creature.
 
 ### 4.3 The GM ends it early, or sets another ending
@@ -411,7 +410,7 @@ dates are real-world dates. So "until a date" cannot be built now.
 The GM can add a condition on the sheet page off a running table. It goes into the sheet's `conditions` list (`SheetModel.ConditionsKey`),
 which stores no ending. So that a campaign condition still ends by itself (decision 4):
 - **A moment default still holds.** One whose definition ends at a moment ends at the creature's next such rest or moment at the table:
-  `EndAtMoment` takes it off the list (4.2). The sheet page's own rest button is `PoolsOnly` and lifts nothing, as today for every condition.
+  `EndAtMoment` takes it off the list (4.2). The sheet page's own rest button is the same rest; off the table `SheetRest` takes a one-rest condition off the list.
 - **A rounds default does not.** Rounds need a turn order. The sheet page says so when the GM adds one ("Lasts until removed here; add it at
   the table to count rounds"), and the chip says "until removed".
 - A book condition set there lasts until removed, as today.
@@ -673,7 +672,6 @@ Notes for later steps, from the CC2 review:
   - Rename and delete refused while held: a status at the table, a stored status, a sheet list, a value.
 - **CC5:**
   - "Until next Long Rest" survives `EndEncounterCommand` and turn advances, and ends at that creature's Long Rest, not another's.
-  - A `PoolsOnly` rest leaves it.
   - A four-degrees `dailyPrep` moment ends it.
   - A campaign condition set on the sheet page with a moment default ends at that moment at the table, and leaves the sheet's list.
   - Undoing the rest brings it back.

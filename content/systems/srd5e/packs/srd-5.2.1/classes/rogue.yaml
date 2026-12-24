@@ -65,6 +65,9 @@ properties:
   - name: Thieves' Cant
     level: 1
     description: You picked up various languages in the communities where you plied your roguish talents. You know Thieves' Cant and one other language of your choice, which you choose from the language tables in "Character Creation."
+    modifiers:
+    - target: languagesKnown
+      amount: 2
   - name: Weapon Mastery
     level: 1
     description: >-

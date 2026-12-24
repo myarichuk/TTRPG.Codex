@@ -322,6 +322,34 @@ public class SrdSheetScenarioTests : IAsyncLifetime
 
     private static List<object> Items(params string[] items) => items.Cast<object>().ToList();
 
+    [Theory]
+    [InlineData("greatsword", "2d6min3", null)]
+    [InlineData("longsword", "1d8", "1d10min3")] // only in two hands
+    [InlineData("shortsword", "1d6", null)]
+    [InlineData("longbow", "1d8", null)] // two hands, but not melee
+    public void GreatWeaponFighting_CountsLowDiceAsThree_ForAMeleeWeaponInTwoHands(string weapon, string own, string? twoHands)
+    {
+        var system = _loader.GetDefinition("srd5e")!;
+        SheetAction Attack(params string[] styles) => Assert.Single(Engine().Evaluate(NewSheet("fighter", 1, ("fightingStyles", Items(styles)), ("inventory", Items(weapon + "|equipped:1")))).Actions, a => a.Entry.Id == weapon);
+        var action = Attack("great-weapon-fighting");
+        Assert.StartsWith(own, action.Damage);
+        Assert.Equal(own.Contains("min"), action.Damage!.Contains("min"));
+        Assert.Equal(twoHands == null, !action.Alternatives.TryGetValue("two-handed", out var other));
+        if (twoHands != null) Assert.StartsWith(twoHands, other);
+        Assert.DoesNotContain("min", Attack("defense").Damage);
+        // A critical hit rolls more dice, each still a 3 or more.
+        if (own.Contains("min")) Assert.StartsWith("4d6min3", CriticalDamage.Of(system, action.Damage!));
+    }
+
+    [Theory]
+    [InlineData("fighter", 1, 3)]
+    [InlineData("rogue", 1, 5)] // Thieves' Cant and one more
+    [InlineData("druid", 1, 4)]
+    [InlineData("ranger", 1, 3)]
+    [InlineData("ranger", 2, 5)]
+    public void ANewCharacter_KnowsThreeLanguages_AndThoseOfItsClass(string characterClass, int level, int known) =>
+        Assert.Equal(known, Convert.ToInt32(Engine().Evaluate(NewSheet(characterClass, level)).Derived["languagesKnown"]));
+
     [Fact]
     public void ALevelOneFighter_CanSaveAFightingStyle()
     {

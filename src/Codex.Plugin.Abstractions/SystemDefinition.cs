@@ -566,9 +566,12 @@ public class DamageTypeRules
     /// <c>vulnerabilities</c>.</summary>
     public string VulnerabilitiesField { get; set; } = "vulnerabilities";
     /// <summary>The three fields hold rows of <c>type</c>, <c>value</c> and <c>exception</c>: a vulnerability adds its value to the damage and a resistance takes its value off (never below
-    /// 0), the highest of each when several rows name the type. A row with an exception is left to the GM, since the table cannot tell whether it applies. Default false: lists of
-    /// types, that halve and double.</summary>
+    /// 0), the highest of each when several rows name the type. A row with an exception, or one that names no type of damage (a material), is the GM's: the table offers it as a tick
+    /// where damage is dealt, and leaves it out of damage it deals by itself. Default false: lists of types, that halve and double.</summary>
     public bool Flat { get; set; }
+
+    /// <summary>With <see cref="Flat"/>: words a row may use for several types at once, each with its types (<c>physical: [bludgeoning, piercing, slashing]</c>).</summary>
+    public Dictionary<string, List<string>> Groups { get; set; } = new();
 }
 
 /// <summary>Exhaustion as a level counter kept in a pool, not a timed condition.</summary>

@@ -19,6 +19,9 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
     /// <summary>The parts of <see cref="Amount"/> that are of other types than <see cref="DamageType"/>; null or empty when it is all of one.</summary>
     public IReadOnlyList<Codex.Rules.DamagePart>? Also { get; init; }
 
+    /// <summary>The creature's weaknesses and resistances the GM says hold for this blow, by <see cref="Codex.Rules.DamageTrait.Key"/>: those that hang on what dealt it.</summary>
+    public IReadOnlyCollection<string>? Counted { get; init; }
+
     // The type of the whole blow, for the log and the system's `damaged` event: none when it is of several.
     private string? OneType => Also is { Count: > 0 } ? null : DamageType;
 
@@ -70,7 +73,7 @@ public sealed record ApplyDamageCommand(string ActorId, string PoolName, int Amo
         {
             var before = AfterDamageEvents.Pool(runtime, ActorId, PoolName);
             var shield = Block ? runtime.BlockingShield(ActorId, DamageType) : null;
-            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal, shield?.Hardness ?? 0, Also);
+            _outcome = TableRules.ApplyDamage(runtime, ActorId, e, PoolName, Amount, DamageType, IsCritical, nonlethal, shield?.Hardness ?? 0, Also, Counted);
             // An immunity left nothing to block.
             if (shield != null && _outcome.Modifier != "immune") _blocked = (runtime.WearShield(ActorId, shield, _outcome.Dealt), _outcome.Dealt);
             if (RaiseAfter)
@@ -1631,9 +1634,7 @@ public sealed record AdjustResourceCommand(string ActorId, string PoolName, int 
 
 /// <summary>A rest: refills the named slot pools, then applies whatever the system's rest rule of that
 /// name says (hit points, temporary hit points, hit dice, exhaustion, conditions).</summary>
-/// <para><paramref name="PoolsOnly"/>: only the named slot pools and the feature counters that name the rest refill, as the sheet's own
-/// rest button does off the table; hit points, hit dice, conditions and the system's rest handler are left to a full rest.</para>
-public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<string> PoolNames, bool PoolsOnly = false) : IUndoableCommand
+public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<string> PoolNames) : IUndoableCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = new[] { ActorId };
 
@@ -1647,31 +1648,21 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
     public void Apply(CampaignRuntime runtime)
     {
         if (runtime.GetEntity(ActorId) is not { } e) return;
-        if (PoolsOnly)
-        {
-            _happened = RefillPools(runtime, e);
-        }
-        else
-        {
-            _happened = TableRules.Rest(runtime, ActorId, e, RestName, PoolNames);
-            // Valued conditions that fall at this rest (value.decrease); the rest's own exhaustionDelta is left out when Exhaustion has one.
-            _happened.AddRange(TableRules.DecreaseConditions(runtime, ActorId, e, RestName, nested: true));
-            // The creature's own conditions that last until this rest (a status's EndsAt, or a campaign condition on its sheet list whose entry ends here). The sheet's own
-            // rest button (PoolsOnly) lifts none, as it lifts no condition today.
-            _happened.AddRange(TableRules.EndAtMoment(runtime, ActorId, e, RestName));
-        }
+        _happened = TableRules.Rest(runtime, ActorId, e, RestName, PoolNames);
+        // Valued conditions that fall at this rest (value.decrease); the rest's own exhaustionDelta is left out when Exhaustion has one.
+        _happened.AddRange(TableRules.DecreaseConditions(runtime, ActorId, e, RestName, nested: true));
+        // The creature's own conditions that last until this rest (a status's EndsAt, or a campaign condition on its sheet list whose entry ends here).
+        _happened.AddRange(TableRules.EndAtMoment(runtime, ActorId, e, RestName));
 
         // The feature counters that name this rest refill by their own rules: all, a part, or a roll.
         _happened.AddRange(TableRules.RefillCounters(runtime, ActorId, e, RestName));
-        if (!PoolsOnly && TableEvents.Handles(runtime, "rest"))
+        if (TableEvents.Handles(runtime, "rest"))
         {
             _said.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("rest",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = RestName })).Messages);
         }
     }
 
-    /// <summary>The named slot pools back to their maximum, and nothing else of a rest.</summary>
-    private List<EventMessage> RefillPools(CampaignRuntime runtime, DefaultEcs.Entity e) => TableRules.RefillSlots(runtime, e, PoolNames);
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Rest",
         _said.Prepend(EventMessage.Of(_happened.Count > 0 ? "Rest.TookWith" : "Rest.Took", runtime.ActorTerm(ActorId), EventTerm.Rest(RestName)).With(_happened)),
         new[] { ActorId });

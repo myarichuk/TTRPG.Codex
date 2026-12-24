@@ -112,6 +112,7 @@
   <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: attack</value></data>
   <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: attack {1}</value></data>
   <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: attack {1} ({2})</value></data>
+  <data name="Event.Roll.Name.AttackVia" xml:space="preserve"><value>{0}: attack ({1})</value></data>
   <data name="Event.Roll.Name.Damage" xml:space="preserve"><value>{0}: {1} damage</value></data>
   <data name="Event.Roll.Name.DamagePlain" xml:space="preserve"><value>{0}: damage</value></data>
   <data name="Event.Roll.Name.Healing" xml:space="preserve"><value>{0}: healing</value></data>

@@ -189,6 +189,8 @@ public sealed record ActionDiceOffer(string Id, string Label, string Amount, str
 
 public sealed partial class SheetRuleEngine
 {
+    private static readonly Regex EachDie = new(@"[0-9]*d(?<sides>[0-9]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
     private static readonly Regex DieWithOptionalCount = new(@"^(?<count>[0-9]*)[dD](?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
     private static readonly Regex LabeledTerm = new(@"(?<count>[0-9]+)d(?<die>[0-9]+\[[^\]]+\])", RegexOptions.Compiled);
     private static readonly Regex LeadingDice =new(@"^(?<count>[0-9]+)d(?<sides>[0-9]+)(?<rest>.*)$", RegexOptions.Compiled);
@@ -319,7 +321,12 @@ public sealed partial class SheetRuleEngine
                 var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
                 var slotStep = Math.Max((int)(ToDouble(use.GetValueOrDefault("slotStep")) ?? 1), 1);
-                string? DiceAt(int above) => dice == null ? null : WithBonus(MoreDice(dice, perSlot, above / slotStep), bonus);
+                string? DiceAt(int above) => dice == null ? null : WithBonus(AtLeast(MoreDice(dice, perSlot, above / slotStep), null), bonus);
+                // Dice that count for no less than a number (Great Weapon Fighting), for the entry's own dice or for those of another way to hold it.
+                string AtLeast(string rolled, string? alternative) =>
+                    source.LeastDice.Where(r => string.Equals(r.Alternative, alternative, StringComparison.OrdinalIgnoreCase) && VariantFits(new DamageVariant { Attack = r.Attack, Property = r.Property, Has = r.Has }, entry, attack)
+                        && result.Features.Any(f => IsNamedFeature(f, r.Feature, null))).Select(r => r.Least).DefaultIfEmpty(0).Max() is > 0 and var least && !heals
+                        ? EachDie.Replace(rolled, m => m.Value + "min" + Math.Min(least, int.Parse(m.Groups["sides"].Value, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture)) : rolled;
                 // What an entry that takes no slot gains by itself as the character grows (a cantrip).
                 var grown = source.AutoLevel is { } auto && Number(auto.Formula, names) is { } usedAt ? Math.Max(usedAt - (int)(ToDouble(Property(entry, auto.Property)) ?? 0), 0) : 0;
                 // Extra dice the roller ticks (a precision die): offered beside the roll, never part of the dice above.
@@ -336,7 +343,7 @@ public sealed partial class SheetRuleEngine
                 {
                     var gains = use.GetValueOrDefault("alternativesPerSlot") as Dictionary<string, object>;
                     string Of(string key, string other) =>
-                        WithBonus(MoreDice(source.Inventory == null ? other : WeaponDice(result, entry, other), gains?.GetValueOrDefault(key)?.ToString(), above / slotStep), bonus);
+                        WithBonus(AtLeast(MoreDice(source.Inventory == null ? other : WeaponDice(result, entry, other), gains?.GetValueOrDefault(key)?.ToString(), above / slotStep), key), bonus);
                     return use.GetValueOrDefault("alternatives") is Dictionary<string, object> others
                         ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => Of(o.Key, o.Value.ToString()!.Replace(" ", "")))
                         : new Dictionary<string, string>();

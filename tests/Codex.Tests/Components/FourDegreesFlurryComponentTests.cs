@@ -100,7 +100,7 @@ public class FourDegreesFlurryComponentTests : ComponentTestBase, IAsyncLifetime
         Assert.Equal(new int?[] { longsword - 3, dagger - 2 }, rolled.Skip(2).Select(r => r.CheckBonus));
         // The roll's label says the variant was used, and the attack-number list shows the numbers in use (the first ticked weapon's in the list, the dagger's agile -2 and -4, not the table's -5 and -10).
         Assert.Equal(new[] { "Longsword: attack 2 (against your hunted prey)", "Dagger: attack 2 (against your hunted prey)" }, rolled.Skip(2).Select(r => r.Label));
-        Assert.Equal(new[] { "Attack 1 (no penalty)", "Attack 2 (⁦−2⁩)", "Attack 3 or later (⁦−4⁩)" }, cut.Find(Id("attack-number")).QuerySelectorAll("option").Select(o => o.TextContent));
+        Assert.Equal(new[] { "Attack 1 (no penalty)", "Attack 2 (⁦−2⁩)", "Attack 3 or later (⁦−4⁩)", "As a reaction (no penalty)" }, cut.Find(Id("attack-number")).QuerySelectorAll("option").Select(o => o.TextContent));
 
         cut.Find(Id("attack-number")).Change("3");
         cut.Find(Id("action-use-weapon-longsword")).Click();
