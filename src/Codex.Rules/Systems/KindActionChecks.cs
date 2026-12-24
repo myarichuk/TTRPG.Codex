@@ -42,10 +42,10 @@ internal static class KindActionChecks
                     else if (found.Type == null) yield return $"{where}: the list '{list}' holds plain records, not entries, so it gives no actions.";
                 }
 
-                if (action.Rank != null || action.Spends.Count > 0 || action.SpendsPool != null || action.HigherSlots != null || action.LevelProperty != null || action.Defense != null
+                if (action.Rank != null || action.Spends.Count > 0 || action.SpendsPool != null || action.HigherSlots != null || action.LevelProperty != null || action.AutoLevel != null || action.Defense != null
                     || action.CriticalEffects != null || action.DamageDice.Count > 0 || action.DamageAdditions.Count > 0)
                 {
-                    yield return $"{where}: rank, spends, spendsPool, higherSlots, levelProperty, defense, criticalEffects, damageDice and damageAdditions read the character build, which a sheet kind does not have; they are not read here.";
+                    yield return $"{where}: rank, spends, spendsPool, higherSlots, levelProperty, autoLevel, defense, criticalEffects, damageDice and damageAdditions read the character build, which a sheet kind does not have; they are not read here.";
                 }
 
                 foreach (var problem in SourceProblems(action, where, formulas)) yield return problem;
@@ -63,6 +63,8 @@ internal static class KindActionChecks
             if (action.Inventory != null) yield return $"{where}: rows read the rows of a picked entry, not of an inventory item; name lists.";
             if (action.Lists.Count == 0) yield return $"{where}: rows needs lists (the entries whose rows are the actions).";
         }
+
+        if (action.AutoLevel is { } auto && (string.IsNullOrWhiteSpace(auto.Property) || string.IsNullOrWhiteSpace(auto.Formula))) yield return $"{where}: autoLevel needs property (the entry's own level) and formula (the level it is used at).";
 
         for (var i = 0; i < action.Where.Count; i++)
         {
@@ -82,7 +84,7 @@ internal static class KindActionChecks
         var named = new[]
         {
             ("attackBonus", action.AttackBonus), ("damageBonus", action.DamageBonus), ("abilityBonus", action.AbilityBonus), ("diceCount", action.DiceCount), ("saveDc", action.SaveDc),
-            ("count", action.Count), ("critical", action.Critical)
+            ("count", action.Count), ("critical", action.Critical), ("autoLevel.formula", action.AutoLevel?.Formula)
         }.Concat(action.AttackVariants.Select((v, i) => ($"attackVariants[{i}].bonus", (string?)v.Bonus))).Concat(action.DamageVariants.Select((v, i) => ($"damageVariants[{i}].bonus", (string?)v.Bonus)));
         foreach (var (name, formula) in named)
         {

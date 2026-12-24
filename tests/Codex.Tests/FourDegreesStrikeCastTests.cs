@@ -260,6 +260,81 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
         Assert.Equal(new[] { 1, 2 }, Cast(BardEvaluation(), "charm").Costs.Select(c => c.Level).Order());
     }
 
+    private SheetAction CastBy(string cls, int level, string list, string spell)
+    {
+        var sheet = Character(cls, null, level, str: 0, dex: 0, cha: 3);
+        sheet[list] = new List<object> { spell };
+        return Cast(Engine().Recompute(sheet), spell);
+    }
+
+    [Fact]
+    public void ASpellsDamage_GrowsWithTheRankOfTheSlot()
+    {
+        // fireball: 6d6 fire, "Heightened (+1) The damage increases by 2d6". A bard of 9th level has slots to the 5th rank.
+        var fireball = CastBy("bard-class", 9, "spells", "fireball");
+
+        Assert.Equal("fire", fireball.DamageType);
+        Assert.Equal(new[] { "6d6", "8d6", "10d6" }, fireball.Costs.OrderBy(c => c.Level).Select(c => c.Damage));
+        Assert.False(fireball.PicksDice);
+    }
+
+    [Fact]
+    public void ASpellWithAChoiceOfActions_HasTheDiceOfEachChoice_AtEachRank()
+    {
+        // force-barrage: one missile of 1d4+1 for each action, "Heightened (+2) You fire one additional missile with each action you spend".
+        var barrage = CastBy("bard-class", 5, "spells", "force-barrage");
+
+        Assert.True(barrage.PicksDice);
+        Assert.Equal(new[] { "1d4+1", "1d4+1", "2d4+2" }, barrage.Costs.OrderBy(c => c.Level).Select(c => c.Damage));
+        Assert.Equal(new[] { "2d4+2", "2d4+2", "4d4+4" }, barrage.Costs.OrderBy(c => c.Level).Select(c => c.Alternatives!["2 actions"]));
+        Assert.Equal("6d4+6", barrage.Costs.Single(c => c.Level == 3).Alternatives!["3 actions"]);
+
+        // heal: 1d8, 1d8+8 with two actions; "Heightened (+1) The amount of healing or damage increases by 1d8, and the extra healing for the 2-action version increases by 8."
+        var heal = CastBy("bard-class", 3, "spells", "heal");
+        Assert.True(heal.Heals);
+        Assert.Equal(new[] { "1d8", "2d8" }, heal.Costs.OrderBy(c => c.Level).Select(c => c.Damage));
+        Assert.Equal(new[] { "1d8+8", "2d8+16" }, heal.Costs.OrderBy(c => c.Level).Select(c => c.Alternatives!["2 actions"]));
+    }
+
+    [Theory]
+    [InlineData(1, "2d4")]
+    [InlineData(2, "2d4")]
+    [InlineData(3, "3d4")]
+    [InlineData(5, "4d4")]
+    [InlineData(20, "11d4")]
+    public void ACantrip_IsHeightenedToHalfTheLevelRoundedUp(int level, string dice)
+    {
+        // electric-arc: 2d4 electricity, "Heightened (+1) The damage increases by 1d4".
+        var arc = CastBy("wizard-class", level, "cantrips", "electric-arc");
+        Assert.Equal(dice, arc.Damage);
+        Assert.False(arc.Spends);
+    }
+
+    [Theory]
+    [InlineData(1, "1d4+1")]
+    [InlineData(4, "1d4+1")]
+    [InlineData(5, "2d4+2")]
+    public void AFocusSpell_IsHeightenedTheSameWay_EveryTwoRanksWhereItSaysSo(int level, string dice)
+    {
+        // force-bolt: 1d4+1 force, "Heightened (+2) The damage increases by 1d4+1".
+        Assert.Equal(dice, Assert.Single(CastBy("wizard-class", level, "focusSpells", "force-bolt").Costs).Damage);
+    }
+
+    [Fact]
+    public void EveryDiceASpellRolls_IsSomethingTheDiceRollerTakes()
+    {
+        var sheet = Character("bard-class", null, 20, str: 0, dex: 0, cha: 3);
+        foreach (var (kind, list) in new[] { ("spell", "spells"), ("cantrip", "cantrips"), ("focus", "focusSpells") })
+        {
+            sheet[list] = _registry.GetEntries(SystemId, "spell", Packs).Where(s => (string)s.Properties["kind"] == kind).Select(s => (object)s.Id).ToList();
+        }
+
+        var dice = Engine().Evaluate(sheet).Actions.SelectMany(a => a.Costs.Select(c => c.Damage).Append(a.Damage).Concat(a.Alternatives.Values).Concat(a.Costs.SelectMany(c => c.Alternatives?.Values ?? Array.Empty<string>())))
+            .Where(SheetAction.HasDice).Distinct().ToList();
+        Assert.True(dice.Count > 60);
+        foreach (var expression in dice) Codex.Plugin.Abstractions.Dice.DiceExpressionParser.Parse(expression!);
+    }
+
     [Fact]
     public void ACastLine_NamesTheSystemsWordForTheLevel()
     {

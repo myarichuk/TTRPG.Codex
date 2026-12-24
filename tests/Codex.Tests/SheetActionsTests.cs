@@ -192,6 +192,9 @@ public class SheetActionsTests : IAsyncLifetime
     [InlineData("1d4+1", "1d4", 1, "2d4+1")]
     [InlineData("2d8", "1d6", 2, "2d8+2d6")]
     [InlineData("2d8", null, 3, "2d8")]
+    [InlineData("1d4+1", "1d4+1", 2, "3d4+3")]
+    [InlineData("1d10", "1d10+8", 1, "2d10+8")]
+    [InlineData("2d6", "1d4+1", 2, "2d6+2d4+2")]
     public void MoreDice_AddsToTheSameDie_OrAsItsOwnTerm(string dice, string? per, int times, string expected) =>
         Assert.Equal(expected, SheetRuleEngine.MoreDice(dice, per, times));
 

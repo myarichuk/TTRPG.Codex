@@ -317,4 +317,35 @@ public class DegreesSpellsTests
             Assert.Contains(blocks.Blocks, b => b.Role == "block-header" && b.Lines[0].EndsWith("FOCUS 1", StringComparison.Ordinal));
         }
     }
+
+    // ---- What a spell rolls ----
+
+    private static SpellRoll Roll(string text, string? defense = "basic Reflex", string kind = "spell", params string[] traits) => SpellRolls.Read(kind, traits, defense, text);
+
+    [Theory]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The damage increases by 1d6.", "{ damage: 3d6, damageType: fire, perSlot: 1d6 }")]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+2).** The damage increases by 2d6.", "{ damage: 3d6, damageType: fire, perSlot: 2d6, slotStep: 2 }")]
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** The area increases by 5 feet.", "{ damage: 3d6, damageType: fire }")]
+    [InlineData("It deals 2d4 cold damage and 1d4 persistent cold damage.\n\n**Heightened (+1).** The persistent damage increases by 1d4.", "{ damage: 2d4, damageType: cold }")]
+    [InlineData("It deals your choice of 2d6 cold damage or 2d6 fire damage.", "{ damage: 2d6 }")]
+    [InlineData("The target regains 2d8 Hit Points.\n\n**Heightened (+1).** The healing increases by 2d8.", "{ damage: 2d8, heals: true, perSlot: 2d8 }")]
+    public void ASpellsDice_AreReadFromTheSentencesThatFit(string text, string use) => Assert.Equal((use, null), (Roll(text).Use, Roll(text).LeftOut));
+
+    [Theory]
+    [InlineData("It deals 2d6 fire damage and 2d8 cold damage.", "basic Reflex")]                                                                  // two amounts
+    [InlineData("A wall stands. A creature that touches it takes 2d6 fire damage.", null)]                                                            // dice for later
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (5th).** The damage is 6d6.", "basic Reflex")]                                       // a fixed rank
+    [InlineData("A flash deals 3d6 fire damage.\n\n**Heightened (+1).** Another flash deals an additional 1d6 to a second target.", "basic Reflex")] // other words
+    public void ASpellWhoseTextDoesNotFit_GetsNoDice_AndSaysWhy(string text, string? defense)
+    {
+        Assert.Null(Roll(text, defense).Use);
+        Assert.NotNull(Roll(text, defense).LeftOut);
+    }
+
+    [Fact]
+    public void ABattleForm_AndARitual_RollNothing()
+    {
+        Assert.Null(Roll("Your jaws deal 2d6 piercing damage.", traits: "polymorph").Use);
+        Assert.Null(Roll("It deals 3d6 fire damage.", kind: "ritual").Use);
+    }
 }

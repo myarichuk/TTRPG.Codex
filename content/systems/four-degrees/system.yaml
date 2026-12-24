@@ -1134,7 +1134,8 @@ sheetRules:
 
     # Casting (rules casting-spells, spell-attacks, spell-attack-rolls, spell-dc, spell-slots, focus-spells). The spell attack roll and the spell DC are the published values spellAttack and spellDc.
     # A spell names what it is cast against in its `defense` text: "AC" is a spell attack roll, a saving throw's name asks for that save against the spell DC (the save's attribute is the one
-    # the sheet saves with: Fortitude Constitution, Reflex Dexterity, Will Wisdom). Spells carry no damage dice in their data, so none is rolled here: the damage stays in the spell's text.
+    # the sheet saves with: Fortitude Constitution, Reflex Dexterity, Will Wisdom). What a spell rolls is the `use` map the importer reads from its text; a spell whose text it cannot read safely has none, and its damage
+    # stays in the text. A cantrip and a focus spell are heightened to half the character's level, rounded up (cantrips, focus-spells).
     # A spell's `rank` plays the level: a ranked spell spends a slot (spell-slots) of its own rank, or a higher one only for a spontaneous caster (heightened-spells: a prepared caster heightens by preparing
     # the spell in a higher slot, so it casts from the slot it prepared the spell in, which the pool's `prepared` rule tracks; the class's `casting` property tells them apart), a cantrip spends nothing and a focus spell spends 1 focus point (focus-spells), so each of the
     # three is its own source and takes the entries of its kind (the pack's `kind`). Rituals take no slot (casting-rituals) and are not cast from the sheet.
@@ -1154,6 +1155,7 @@ sheetRules:
       label: Cast
       lists: [cantrips, grantedSpells]
       where: [{ property: kind, equals: cantrip }]
+      autoLevel: &half-level { property: rank, formula: "floor((level + 1) / 2)" }
       attackBonus: spellAttack
       saveDc: spellDc
       defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
@@ -1161,6 +1163,7 @@ sheetRules:
       label: Cast
       lists: [focusSpells]
       where: [{ property: kind, equals: focus }]
+      autoLevel: *half-level
       spendsPool: { key: focusPoints, label: Focus Points }
       attackBonus: spellAttack
       saveDc: spellDc
@@ -1457,7 +1460,6 @@ sheetRules:
 
   # What feats, heritages and class rows say only in words: the pack is made from the books' text, which no program should guess numbers from, so each number is
   # written here from the entry's own sentence. Only what always holds is here. A bonus against some things (mental effects, a poison) is the player's to add to the roll.
-  # Not here: Fighter Resiliency and Ranger Resiliency (3 Hit Points for each feat of the archetype, which needs a count of feats).
   grants:
     # "Increase your maximum Hit Points by your level."
     - { feature: Toughness, source: toughness, modifiers: [{ target: HP_Max, amount: level }] }
@@ -1466,6 +1468,9 @@ sheetRules:
     - { feature: Unbreakable Goblin, source: unbreakable-goblin, modifiers: [{ target: HP_Max, amount: "4" }] }
     - { feature: Root Leshy, source: root-leshy, modifiers: [{ target: HP_Max, amount: "2" }] }
     - { feature: Hold-Scarred Orc, source: hold-scarred-orc, modifiers: [{ target: HP_Max, amount: "2" }] }
+    # "You gain 3 additional Hit Points for each ... archetype class feat you have": the dedication and the feat itself are two of them.
+    - { feature: Fighter Resiliency, source: fighter-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"fighter-archetype\") + count(feats, f => f.archetype == \"fighter-archetype\"))" }] }
+    - { feature: Ranger Resiliency, source: ranger-resiliency, modifiers: [{ target: HP_Max, amount: "3 * (count(classFeats, f => f.archetype == \"ranger-archetype\") + count(feats, f => f.archetype == \"ranger-archetype\"))" }] }
     # "Your Speed increases by 5 feet." No type, so they add up.
     - { feature: Fleet, source: fleet, modifiers: [{ target: speed, amount: "5" }] }
     - { feature: Nimble Elf, source: nimble-elf, modifiers: [{ target: speed, amount: "5" }] }

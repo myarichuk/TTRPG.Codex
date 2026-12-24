@@ -4796,7 +4796,7 @@
       "additionalProperties": false
     },
     "ActionSource": {
-      "description": "One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own; `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).",
+      "description": "One kind of action and the entries that give it: the entries picked in Lists, or the items carried (Inventory). What an entry rolls is the map under its Property: `attack`: `melee` or `ranged`: the action starts with an attack roll (AttackBonus). `abilities`: the attributes the attack may use; the best one is `abilityMod` in the formulas. `save`: the attribute of the saving throw it asks for, against SaveDc. `damage`: the dice (`8d6`, `1d4+1`), `damageType` their kind, `heals: true` when they heal. `addAbility: true`: the dice add AbilityBonus. `perSlot`: dice added for each slot level above the entry's own (`slotStep: 2`: for every two of them); `atLevels`: `{ 5: 2d10 }`, the dice from that value of ScaleBy on; `alternatives`: `{ two-handed: 1d10 }`, other dice it may roll, and `alternativesPerSlot` what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. The formulas read the sheet's numbers and derived values, and names of their own: `abilityMod`, `trained` (1 when the first class is trained with the item, see ProficiencyRules), and `castAttack`, `castSave` and `castMod` (the best of the sheet's casting classes, see SpellcastingRules).",
       "type": "object",
       "properties": {
         "key": {
@@ -4963,6 +4963,10 @@
           "$ref": "#/$defs/HigherSlotRule",
           "description": "Only a character whose class (the entry the sheet field names) has this property value may spend a slot higher than the entry's own level (a spontaneous caster); any other character spends a slot of the entry's own level only. Null: a higher slot always works."
         },
+        "autoLevel": {
+          "$ref": "#/$defs/AutoLevel",
+          "description": "The level an entry that takes no slot is used at, when that grows with the character (a cantrip): its dice gain `perSlot` for each level above the entry's own. Null: the entry's own."
+        },
         "spendsPool": {
           "$ref": "#/$defs/PoolSpend",
           "description": "One other pool (a track of the sheet, a focus pool) this source spends from, beside the slot pools in Spends, whatever the entry's level: the action then costs Amount of it."
@@ -5078,6 +5082,29 @@
             "boolean"
           ],
           "description": "Required: the value (ignoring case) that allows a higher slot."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AutoLevel": {
+      "description": "The level an entry is used at without a slot (see AutoLevel): `autoLevel: { property: rank, formula: \"floor((level + 1) / 2)\" }`.",
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the entry property with its own level."
+        },
+        "formula": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: a formula for the level it is used at, read like AttackBonus. Never below the entry's own."
         }
       },
       "additionalProperties": false

@@ -34,6 +34,9 @@ public sealed record ActionCost(string? Key, int Amount, string? MaxKey, string?
     /// <summary>Whether this is one prepared slot (see <see cref="PreparedIndex"/>).</summary>
     public bool IsPrepared => PreparedIndex > 0;
 
+    /// <summary>The entry's other dice (<see cref="SheetAction.Alternatives"/>) when paid this way; null: the action's own.</summary>
+    public IReadOnlyDictionary<string, string>? Alternatives { get; init; }
+
     /// <summary>The maximum to assume when the sheet holds none under <see cref="MaxKey"/> (a feature counter's evaluated
     /// maximum); null: 0, so a pool with no maximum on the sheet has nothing left.</summary>
     public int? FallbackMax { get; init; }
@@ -105,6 +108,9 @@ public sealed record SheetAction(
     /// <summary>Using it goes through one of <see cref="Costs"/>: an entry of a level its source pays with slots (even when the
     /// sheet has no slot for it, so there is nothing to pick), or any action that has costs.</summary>
     public bool Spends => (Level > 0 && Source.Spends.Count > 0) || Costs.Count > 0;
+
+    /// <summary>It is paid for and has several ways to roll (a spell cast with one, two or three actions): using it only spends, and the player then picks which dice.</summary>
+    public bool PicksDice => Spends && Attack == null && Alternatives.Count > 0;
 
     /// <summary>How many of this action a turn allows, from the source's <c>count</c>; null when it names none or fails.</summary>
     public int? Count { get; init; }
@@ -277,6 +283,10 @@ public sealed partial class SheetRuleEngine
                 var additions = source.DamageAdditions.Where(a => result.Features.Any(f => f.Name == a.Feature)).Sum(a => Number(a.Bonus, names) ?? 0);
                 var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
+                var slotStep = Math.Max((int)(ToDouble(use.GetValueOrDefault("slotStep")) ?? 1), 1);
+                string? DiceAt(int above) => dice == null ? null : WithBonus(MoreDice(dice, perSlot, above / slotStep), bonus);
+                // What an entry that takes no slot gains by itself as the character grows (a cantrip).
+                var grown = source.AutoLevel is { } auto && Number(auto.Formula, names) is { } usedAt ? Math.Max(usedAt - (int)(ToDouble(Property(entry, auto.Property)) ?? 0), 0) : 0;
                 // Extra dice the roller ticks (a precision die): offered beside the roll, never part of the dice above.
                 var diceOffers = heals || dice == null || source.DamageDice.Count == 0
                     ? Array.Empty<ActionDiceOffer>()
@@ -286,6 +296,16 @@ public sealed partial class SheetRuleEngine
                 var criticalEffect = attack == null || heals || source.CriticalEffects == null ? null
                     : CriticalEffectOf(source, entry, attack, dice, (int)names.GetValueOrDefault("rankIndex"),
                         system.FieldRoles.Level is { } levelName && names.TryGetValue(levelName, out var sheetLevel) ? sheetLevel : null, sheet, result);
+
+                Dictionary<string, string> AlternativesAt(int above)
+                {
+                    var gains = use.GetValueOrDefault("alternativesPerSlot") as Dictionary<string, object>;
+                    string Of(string key, string other) =>
+                        WithBonus(MoreDice(source.Inventory == null ? other : WeaponDice(result, entry, other), gains?.GetValueOrDefault(key)?.ToString(), above / slotStep), bonus);
+                    return use.GetValueOrDefault("alternatives") is Dictionary<string, object> others
+                        ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => Of(o.Key, o.Value.ToString()!.Replace(" ", "")))
+                        : new Dictionary<string, string>();
+                }
 
                 var costs = new List<ActionCost>();
                 var higherSlotsAllowed = source.HigherSlots is not { } rule
@@ -299,7 +319,7 @@ public sealed partial class SheetRuleEngine
                         {
                             foreach (var slot in result.PreparedSlots.Where(s => s.Rule == pool.Rule && s.Level >= level && s.Spell != null && s.Spell.Type == entry.Type && s.Spell.Id == entry.Id))
                             {
-                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, dice == null ? null : WithBonus(MoreDice(dice, perSlot, slot.Level - level), bonus)));
+                                costs.Add(ActionCost.OfPreparedSlot(pool.Rule, slot.Level, slot.Index, DiceAt(slot.Level - level)) with { Alternatives = AlternativesAt(slot.Level - level) });
                             }
 
                             continue;
@@ -308,7 +328,7 @@ public sealed partial class SheetRuleEngine
                         foreach (var (slotLevel, max) in pool.Max.OrderBy(m => m.Key))
                         {
                             if (slotLevel < level || max <= 0 || (slotLevel > level && !higherSlotsAllowed)) continue;
-                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, dice == null ? null : WithBonus(MoreDice(dice, perSlot, slotLevel - level), bonus)));
+                            costs.Add(ActionCost.OfSlot(pool.Rule, slotLevel, DiceAt(slotLevel - level)) with { Alternatives = AlternativesAt(slotLevel - level) });
                         }
                     }
                 }
@@ -316,7 +336,7 @@ public sealed partial class SheetRuleEngine
                 // A source with a pool of its own (focus points) spends from it, whatever the entry's level.
                 if (source.SpendsPool is { Key.Length: > 0 } extra)
                 {
-                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, dice == null ? null : WithBonus(dice, bonus)));
+                    costs.Add(ActionCost.FromPool(extra.Key, extra.Amount, extra.MaxKey ?? extra.Key + SheetModel.MaxSuffix, extra.Label, DiceAt(grown)) with { Alternatives = AlternativesAt(grown) });
                 }
 
                 // A free casting (a feature's adds[].free) is one more way to pay, after the slots: the spell at its own level, no upcasting.
@@ -327,9 +347,7 @@ public sealed partial class SheetRuleEngine
                     if (costs.All(c => c.Id != cost.Id)) costs.Add(cost);
                 }
 
-                var alternatives = use.GetValueOrDefault("alternatives") is Dictionary<string, object> others
-                    ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => WithBonus(source.Inventory == null ? o.Value.ToString()!.Replace(" ", "") : WeaponDice(result, entry, o.Value.ToString()!.Replace(" ", "")), bonus))
-                    : new Dictionary<string, string>();
+                var alternatives = AlternativesAt(grown);
 
                 // A trait may name the die of another way to hold the weapon (two hands), or what a critical hit adds: read from the entry, never from its translation.
                 var weaponTraits = dice == null || heals || system.Dice.TraitDice.Count == 0 ? null : Texts(YamlValues.Normalize(Property(entry, "traits")));
@@ -351,7 +369,7 @@ public sealed partial class SheetRuleEngine
                 result.Actions.Add(new SheetAction(source, entry, level,
                     attack, attack == null ? null : Number(attackFormula, names) is { } toHit ? toHit + attackSite.Number + magic : null,
                     saveAttribute, saveAttribute == null ? null : Number(source.SaveDc, names),
-                    dice == null ? null : WithBonus(dice, bonus),
+                    DiceAt(grown),
                     use.GetValueOrDefault("damageType")?.ToString(),
                     heals,
                     costs, alternatives)
@@ -544,15 +562,17 @@ public sealed partial class SheetRuleEngine
     }
 
     /// <summary><paramref name="dice"/> with <paramref name="per"/> added <paramref name="times"/> times: 8d6 and two more
-    /// 1d6 is 10d6; dice of another size are added as their own term.</summary>
+    /// 1d6 is 10d6, and 1d4+1 with one more 1d4+1 is 2d4+2; dice of another size are added as their own term.</summary>
     public static string MoreDice(string dice, string? per, int times)
     {
-        if (times <= 0 || per == null || LeadingDice.Match(per.Replace(" ", "")) is not { Success: true } step || step.Groups["rest"].Length > 0) return dice;
+        if (times <= 0 || per == null || LeadingDice.Match(per.Replace(" ", "")) is not { Success: true } step) return dice;
+        var flat = 0;
+        if (step.Groups["rest"].Value is { Length: > 0 } rest && !int.TryParse(rest, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out flat)) return dice;
         var added = int.Parse(step.Groups["count"].Value, CultureInfo.InvariantCulture) * times;
         var sides = step.Groups["sides"].Value;
-        return LeadingDice.Match(dice) is { Success: true } first && first.Groups["sides"].Value == sides
-            ? $"{int.Parse(first.Groups["count"].Value, CultureInfo.InvariantCulture) + added}d{sides}{first.Groups["rest"].Value}"
-            : $"{dice}+{added}d{sides}";
+        if (LeadingDice.Match(dice) is not { Success: true } first || first.Groups["sides"].Value != sides) return WithBonus($"{dice}+{added}d{sides}", flat * times);
+        var more = $"{int.Parse(first.Groups["count"].Value, CultureInfo.InvariantCulture) + added}d{sides}";
+        return int.TryParse(first.Groups["rest"].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var own) ? WithBonus(more, own + (flat * times)) : WithBonus(more + first.Groups["rest"].Value, flat * times);
     }
 
     /// <summary>Dice with a flat number added (<c>1d8+3</c>, <c>1d8-1</c>); a plain number stays a plain number.</summary>

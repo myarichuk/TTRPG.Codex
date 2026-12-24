@@ -1239,6 +1239,13 @@ What is built, each rule cited in the comment above the Strike's `damageDice` in
 
 **Not done:** **Outwit** (a +1 circumstance bonus to AC against the prey's attacks and +2 to Deception, Intimidation, Stealth and Recall Knowledge checks about the prey, +4 and +2 at 17th level with master proficiency in the skill or the armor): the system has no way to give a named row of generated content a modifier (a feature's modifiers are written on its row, which is generated), and the +4 needs the rank in the one skill the check is made with; armor class is not a roll the character makes and the "against the prey" part is the player's word, so the AC bonus has no home either. The pick is recorded, and the row's text shows on the sheet. Also not built: the ranger's other "hunted prey" benefits (Hunt Prey's own bonuses to Seek and Track, Masterful Hunter's +4 to them, ignoring the range increment penalty).
 
+## Built later: spell dice
+
+- **What is read.** `SpellRolls` (importer) reads a spell's damage or healing, and what "Heightened (+N)" adds, from the description by a few fixed sentence shapes, and `PackEmitter` writes them as the spell's `use` map: `damage`, `damageType`, `heals`, `perSlot`, `slotStep` (the N of a +N above 1), `alternatives` and `alternativesPerSlot` for the spells that change with the actions spent.
+- **What is not.** A spell whose text does not fit gets no dice, never dice that are wrong at a higher rank: two amounts at once, dice for later (an aura, a wall, a strengthened weapon, a battle form), a heightened line in other words or at a fixed rank. Persistent damage is not in the roll. 65 spells carry dice (pinned in `DegreesRulesPackTests`, with the check that every die stands in the text).
+- **What the sheet does.** A slot adds `perSlot` for each `slotStep` ranks above the spell's own. A cantrip and a focus spell are used at half the character's level, rounded up: `autoLevel: { property: rank, formula }` on the action source. A spell with a choice of actions spends the slot first and then shows a button for each choice.
+- **Not done:** the spells with several amounts, and doubling or halving by the target's degree of success (the table's damage step does that by hand).
+
 ## Built later: critical specialization
 
 On a critical success with a Strike, the weapon's group gives an effect (rules entry `critical-specialization`: one line per group, `Group: effect`; the player may always decide not to apply it). The sheet shows the effect on the Strike when one of the pack's features gives it for that weapon, and the roll's result and log entry say it on a graded critical success. Nothing is applied: the effects need a target, a save or a position the sheet does not hold. The setting is generic, `criticalEffects` on an action source (docs/ROLL_DEGREES_DESIGN.md, "Critical effects"); the text is read from the rule entry at run time, never copied into `system.yaml`. Each rule is cited in the comments above `criticalEffects` in `system.yaml`:
@@ -1281,7 +1288,7 @@ Most of it was built already by the generic pieces; this step checked it end to 
   - **Spontaneous casters' repertoire.** The repertoire is the `spells` list; swapping a spell, signature spells (which a spontaneous caster may heighten freely) and the repertoire's size by rank are not modelled: any spell in the list may be cast from any slot of its rank or higher.
   - **Innate and granted spells.** An innate spell cannot use slots, but a spell in `grantedSpells` takes the same cost as the rest (as before; the sheet has no innate list).
   - **Slots a feature gives** (the wizard's school slot, the spellcasting archetypes' benefits, the second 10th-rank slot) are not on the sheet; the divine font's counter is its own (`uses_divineFont`, refilled at the same moment).
-  - **Heightened effects.** The slot's rank is spent and logged, but a spell's heightened damage or effect is in its text; the pack's spells carry no dice (see "Built later (Strike damage and Cast)").
+  - **Heightened effects.** Heightened damage and healing are rolled for the spells that carry dice (see "Built later: spell dice"); any other heightened effect is in the spell's text.
 
 ### Prepared slots
 

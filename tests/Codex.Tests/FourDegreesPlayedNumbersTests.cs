@@ -88,6 +88,17 @@ public class FourDegreesPlayedNumbersTests : IAsyncLifetime
         Assert.Equal(level, Derived(With(Character("fighter-class", level), "feats", "toughness"), "HP_Max") - Derived(Character("fighter-class", level), "HP_Max"));
     }
 
+    [Theory]
+    [InlineData("fighter", 2, "fighter-dedication", "fighter-resiliency")]
+    [InlineData("fighter", 3, "fighter-dedication", "fighter-resiliency", "basic-maneuver")]
+    [InlineData("ranger", 2, "ranger-dedication", "ranger-resiliency", "toughness")] // a feat that is not the archetype's does not count
+    public void AnArchetypesResiliency_AddsThreeHitPoints_ForEachOfItsFeats(string archetype, int counted, params string[] feats)
+    {
+        // "You gain 3 additional Hit Points for each fighter archetype class feat you have", the feat itself and the dedication among them.
+        var without = feats.Where(f => f != archetype + "-resiliency").ToArray();
+        Assert.Equal(3 * counted, Derived(With(Character("wizard-class", 6), "classFeats", feats), "HP_Max") - Derived(With(Character("wizard-class", 6), "classFeats", without), "HP_Max"));
+    }
+
     [Fact]
     public void Fleet_AddsFiveFeet()
     {
