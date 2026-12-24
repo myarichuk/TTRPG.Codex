@@ -353,4 +353,8 @@
   <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>בוטל: המהלך המאולתר.</value></data>
   <data name="Event.Items.Got" xml:space="preserve"><value>{0}: תוספת לציוד, {1} × {2}.</value></data>
   <data name="Event.Items.Lost" xml:space="preserve"><value>{0}: הורדה מהציוד, {1} × {2}.</value></data>
+  <data name="Event.Damage.Blocked" xml:space="preserve"><value>{0}: נחסם נזק של {1}.</value></data>
+  <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0}: {1} נזק (נותרו {2} מתוך {3}).</value></data>
+  <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0}: {1} נזק, והוא נשבר (נותרו {2} מתוך {3}).</value></data>
+  <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0}: {1} נזק, והוא הושמד.</value></data>
 </root>

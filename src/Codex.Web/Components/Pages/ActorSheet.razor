@@ -969,7 +969,7 @@ else
                             {
                                 <StartingKitsPanel Rules="inventoryRules" Kits="KitsOnOffer(inventoryRules)" Items="evaluation.Inventory" Sheet="editSheet" Changed="OnRulesInputChanged" />
                             }
-                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
+                            <InventoryPanel GmWords="gmWords" Rules="inventoryRules" Armor="system?.SheetRules?.ArmorClass" Items="evaluation.Inventory" Options="inventoryOptions" FindType="type => system?.FindType(type)" Sheet="editSheet" CanEdit="CanEdit"
                                             LibraryPath="@LibraryPath" Changed="OnRulesInputChanged">
                                 <EmptyFor>
                                     <EmptyEntries SystemId="@campaign!.SystemId" EntryType="@context" Campaign="campaign" BasePath="@EmptyBasePath" CanManage="access!.IsDm" />

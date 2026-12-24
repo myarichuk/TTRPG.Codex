@@ -353,4 +353,8 @@
   <data name="Event.Story.UndoneUnnamed" xml:space="preserve"><value>Undone: the improvised move.</value></data>
   <data name="Event.Items.Got" xml:space="preserve"><value>{0} gets {1} × {2}.</value></data>
   <data name="Event.Items.Lost" xml:space="preserve"><value>{0} loses {1} × {2}.</value></data>
+  <data name="Event.Damage.Blocked" xml:space="preserve"><value>{0} blocks {1}.</value></data>
+  <data name="Event.Damage.ShieldTook" xml:space="preserve"><value>{0} takes {1} ({2} of {3} hit points left).</value></data>
+  <data name="Event.Damage.ShieldBroken" xml:space="preserve"><value>{0} takes {1} and breaks ({2} of {3} hit points left).</value></data>
+  <data name="Event.Damage.ShieldDestroyed" xml:space="preserve"><value>{0} takes {1} and is destroyed.</value></data>
 </root>

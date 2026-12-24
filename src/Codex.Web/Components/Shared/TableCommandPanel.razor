@@ -71,6 +71,13 @@
                 <label class="small" for="nonlethal-@ActorId">@L["Combat.Nonlethal"]</label>
             </div>
         }
+        @if (Blockable is { } raised)
+        {
+            <div class="field-check pb-1">
+                <input type="checkbox" class="field-box" id="block-@ActorId" data-testid="shield-block" checked="@block" @onchange="e => block = e.Value is true" />
+                <label class="small" for="block-@ActorId">@ShieldWords.Block(L, Definition!, raised)</label>
+            </div>
+        }
         <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="damage-btn" OnClick="ApplyDamageAsync" aria-label="@(L["Combat.DamageTo", Name])">@L["Combat.Damage"]</CodexButton>
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="heal-btn" OnClick="ApplyHealingAsync" aria-label="@(L["Combat.HealTo", Name])">@L["Combat.Heal"]</CodexButton>
         @if (Vitals?.TemporaryResource != null)
@@ -348,6 +355,9 @@
 
     /// <summary>The campaign's Library, for changing what the creature carries; without it that is not offered.</summary>
     [Parameter] public IEntryResolver? Library { get; set; }
+
+    /// <summary>The raised shield the creature can block a blow with now; null when it has none.</summary>
+    [Parameter] public ShieldState? Shield { get; set; }
     [Parameter] public bool Dead { get; set; }
     [Parameter] public bool Down { get; set; }
     [Parameter] public bool Stable { get; set; }
@@ -630,6 +640,11 @@
         nonlethal = theirs && thisTurn && latest.Nonlethal;
     }
 
+    private bool block;
+
+    // The shield, while the damage as typed is of a kind it can block.
+    private ShieldState? Blockable => Definition?.SheetRules?.ArmorClass?.Block is { } rules && SheetRuleEngine.Blocks(rules, damageType) ? Shield : null;
+
     private async Task ApplyDamageAsync()
     {
         if (await AmountAsync() is not { } amount) return;
@@ -639,7 +654,9 @@
         nonlethal = false;
         var location = Definition?.DamageLocationOf(damageLocation);
         damageLocation = null;
-        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal, Location: location);
+        var blocks = block && Blockable != null;
+        block = false;
+        var hit = new ApplyDamageCommand(ActorId, PrimaryKey, amount, NoSource, string.IsNullOrEmpty(damageType) ? null : damageType, wasCritical, Nonlethal: wasNonlethal, Location: location) { Block = blocks };
         await Send(hit);
         if (hit.ConcentrationDc is { } dc)
         {

@@ -24,10 +24,18 @@
                     </span>
                     @if (CanEdit)
                     {
-                        <span class="d-flex align-items-center gap-2">
+                        <span class="d-flex flex-wrap align-items-center gap-2">
                             <label class="visually-hidden" for="@(id)-q-@item.Index">@L["Actor.Inv.Quantity", Shown(item.Entry).Name]</label>
                             <input id="@(id)-q-@item.Index" type="number" min="1" class="field-input field-sm" style="width:4.5rem" value="@item.Quantity"
                                    @onchange="e => UpdateAsync(item, quantity: ParseQuantity(e.Value?.ToString()))" data-testid="inventory-qty" />
+                            @if (Armor != null && SheetRuleEngine.ShieldOf(item, Armor) is { Max: > 0 } shield)
+                            {
+                                <span class="d-flex align-items-center gap-2 text-nowrap">
+                                    <label class="small-muted" for="@(id)-hp-@item.Index" title="@ShieldWords.State(L, shield, Shown(item.Entry).Name)">@L["Actor.Inv.ShieldHp", shield.Max]</label>
+                                    <input id="@(id)-hp-@item.Index" type="number" min="0" max="@shield.Max" class="field-input field-sm" style="width:4.5rem" value="@shield.HitPoints"
+                                           @onchange="e => SetHitPointsAsync(item, shield, e.Value?.ToString())" data-testid="inventory-shield-hp" />
+                                </span>
+                            }
                             <span class="field-check mb-0">
                                 <input id="@(id)-e-@item.Index" class="field-box" type="checkbox" checked="@item.Equipped" @onchange="e => UpdateAsync(item, equipped: (bool)e.Value!)" data-testid="inventory-equip" />
                                 <label for="@(id)-e-@item.Index" >@L["Actor.Inv.Equipped"]</label>
@@ -72,6 +80,9 @@
     [Parameter] public GmWords? GmWords { get; set; }
 
     [Parameter, EditorRequired] public InventoryRules Rules { get; set; } = null!;
+
+    /// <summary>The system's armor class rules: where shields wear out, each shows its hit points.</summary>
+    [Parameter] public ArmorClassRules? Armor { get; set; }
     [Parameter] public IReadOnlyList<InventoryItem> Items { get; set; } = Array.Empty<InventoryItem>();
 
     /// <summary>Every entry that can be added, by content type.</summary>
@@ -131,9 +142,18 @@
     private async Task AddAsync(string entryId)
     {
         var raw = SheetRuleEngine.RawList(Sheet, Rules.Key);
-        var existing = Items.FirstOrDefault(i => i.Entry.Id.Equals(entryId, StringComparison.OrdinalIgnoreCase) && SheetRuleEngine.RuneIds(SheetRuleEngine.ParsePick(i.Raw).Choices).Count == 0);
+        var existing = Items.FirstOrDefault(i => i.Entry.Id.Equals(entryId, StringComparison.OrdinalIgnoreCase) && SheetRuleEngine.IsPlain(SheetRuleEngine.ParsePick(i.Raw).Choices));
         if (existing != null) raw[existing.Index] = SheetRuleEngine.FormatItem(Rules, entryId, existing.Quantity + 1, existing.Equipped, existing.Raw);
         else raw.Add(SheetRuleEngine.FormatItem(Rules, entryId, 1, false));
+        await StoreAsync(raw);
+    }
+
+    /// <summary>A repaired shield, or one that was hit away from the table.</summary>
+    private async Task SetHitPointsAsync(InventoryItem item, ShieldState shield, string? typed)
+    {
+        var raw = SheetRuleEngine.RawList(Sheet, Rules.Key);
+        if (item.Index < 0 || item.Index >= raw.Count || !int.TryParse(typed, out var left)) return;
+        raw[item.Index] = SheetRuleEngine.WithDamage(raw[item.Index], shield.Max - Math.Clamp(left, 0, shield.Max));
         await StoreAsync(raw);
     }
 

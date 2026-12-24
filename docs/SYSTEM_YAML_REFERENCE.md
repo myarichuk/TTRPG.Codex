@@ -814,6 +814,7 @@ Armor class. With body armor worn: its base plus the Dexterity modifier (limited
 | `shieldRaisedEffect` | text (a number is text too) | The effect (a name in the system's `effects` or `conditions`) that must be held for an equipped shield's bonus to count. A shield raised at the table is that effect on the creature. The effect has no modifiers of its own: the engine adds the shield's own number while the effect is held. When the effect is not held the breakdown still lists what raising the shield would give, as a line that does not count toward the total. Unset (the default): an equipped shield always counts. |
 | `shieldBonusType` | text (a number is text too) | The modifier type of an equipped shield's bonus (`modifierTypes`), so that it stacks with other bonuses of that type by the system's rule for it (a type that keeps the highest never adds to another of its type). Unset (the default): untyped, which adds up. |
 | `raise` | [RaiseShieldRules](#raiseshieldrules) | A table button that puts ShieldRaisedEffect on the creature that wears the shield. Needs ShieldRaisedEffect. Unset (the default): no button. |
+| `block` | [ShieldBlockRules](#shieldblockrules) | What a raised shield takes from a blow, and how it wears out. Needs ShieldRaisedEffect and an inventory. Unset (the default): shields have no hit points and block nothing. |
 | `penalties` | [ArmorPenaltyRules](#armorpenaltyrules) | Penalties the worn armor and shield put on checks and on Speed, and how a high enough attribute removes or eases them. Unset (the default): worn items add no such penalties. |
 
 ## RankLookup
@@ -904,6 +905,28 @@ The table's way of raising a shield (Raise): one button that gives the creature 
 | `label` | text (a number is text too) | Required: the button's words, translated like the system's other words ("Raise a Shield"). |
 | `rounds` | whole number | How many of the creature's own turn boundaries the effect lasts before it ends. Default 1. |
 | `expiry` | text (a number is text too) | Which of the creature's turn boundaries counts down: `startOfTurn` (the effect ends when the creature's next turn starts) or `endOfTurn`. Default `startOfTurn`. |
+
+## ShieldBlockRules
+
+Blocking a blow with a raised shield (Block). The shield takes its hardness off the damage; what is left hurts both the creature and the shield. A shield at or under its broken threshold gives no armor class and blocks nothing until it is repaired; at 0 it is destroyed. The hit points lost are kept on the inventory line of the shield.
+
+| Key | Type | What it is |
+|---|---|---|
+| `label` | text (a number is text too) | Required: the words of the tick box on the damage, translated like the system's other words ("Shield Block"). |
+| `hardnessProperty` | text (a number is text too) | The shield's property with the damage it takes off a blow. Default `hardness`. |
+| `hitPointsProperty` | text (a number is text too) | The shield's property with its hit points; a shield without them never wears out. Default `hp`. |
+| `brokenProperty` | text (a number is text too) | The shield's property with the hit points at or under which it is broken. Default `brokenThreshold`. |
+| `damageTypes` | list of text (a number is text too) | The damage types that can be blocked, from `vitals.damage.types`. Empty (the default): all of them. Damage of no named type is the GM's to judge. |
+| `from` | list of [FeatureReference](#featurereference) | Who can block: any one of these features. Empty (the default): whoever has a shield raised. |
+
+## FeatureReference
+
+A feature the sheet has now (a class row at its level, a picked feat), by its name.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the feature's name. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name. |
 
 ## ArmorPenaltyRules
 

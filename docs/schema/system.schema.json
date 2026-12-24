@@ -3365,6 +3365,10 @@
           "$ref": "#/$defs/RaiseShieldRules",
           "description": "A table button that puts ShieldRaisedEffect on the creature that wears the shield. Needs ShieldRaisedEffect. Unset (the default): no button."
         },
+        "block": {
+          "$ref": "#/$defs/ShieldBlockRules",
+          "description": "What a raised shield takes from a blow, and how it wears out. Needs ShieldRaisedEffect and an inventory. Unset (the default): shields have no hit points and block nothing."
+        },
         "penalties": {
           "$ref": "#/$defs/ArmorPenaltyRules",
           "description": "Penalties the worn armor and shield put on checks and on Speed, and how a high enough attribute removes or eases them. Unset (the default): worn items add no such penalties."
@@ -3681,6 +3685,86 @@
             "boolean"
           ],
           "description": "Which of the creature's turn boundaries counts down: `startOfTurn` (the effect ends when the creature's next turn starts) or `endOfTurn`. Default `startOfTurn`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ShieldBlockRules": {
+      "description": "Blocking a blow with a raised shield (Block). The shield takes its hardness off the damage; what is left hurts both the creature and the shield. A shield at or under its broken threshold gives no armor class and blocks nothing until it is repaired; at 0 it is destroyed. The hit points lost are kept on the inventory line of the shield.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the words of the tick box on the damage, translated like the system's other words (\"Shield Block\")."
+        },
+        "hardnessProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The shield's property with the damage it takes off a blow. Default `hardness`."
+        },
+        "hitPointsProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The shield's property with its hit points; a shield without them never wears out. Default `hp`."
+        },
+        "brokenProperty": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The shield's property with the hit points at or under which it is broken. Default `brokenThreshold`."
+        },
+        "damageTypes": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "The damage types that can be blocked, from `vitals.damage.types`. Empty (the default): all of them. Damage of no named type is the GM's to judge."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeatureReference"
+          },
+          "description": "Who can block: any one of these features. Empty (the default): whoever has a shield raised."
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeatureReference": {
+      "description": "A feature the sheet has now (a class row at its level, a picked feat), by its name.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the feature's name."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature (a class, a subclass, a feat); left out: any entry with a feature of that name."
         }
       },
       "additionalProperties": false

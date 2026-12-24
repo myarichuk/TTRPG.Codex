@@ -74,4 +74,27 @@ public class DealDamagePanelTests : ComponentTestBase
         cut.Find(Id("deal-open")).Click();
         Assert.Single(cut.FindAll(Id("deal-by-text")));
     }
+
+    [Fact]
+    public void ABlowOnARaisedShield_OffersToBlockIt_ButASaveDoesNot()
+    {
+        var shield = new Codex.Rules.ShieldState(new Codex.Rules.InventoryItem(0, "steel-shield", new ContentEntry { Id = "steel-shield", Name = "Steel Shield", Type = "armor" }, 1, true), 5, 20, 20, 10);
+        IRenderedComponent<DealDamage> Open(RollHarm harm)
+        {
+            var cut = Panel(harm);
+            cut.Render(p => p.Add(x => x.ShieldOf, id => id == "ezren" ? shield : null));
+            cut.Find(Id("deal-open")).Click();
+            foreach (var at in new[] { 0, 1 }) cut.FindAll(Id("deal-target"))[at].Click();
+            return cut;
+        }
+
+        Assert.Empty(Open(new RollHarm { DamageType = "slashing", Save = "dex", SaveDc = 20 }).FindAll(Id("deal-block")));
+        Assert.Empty(Open(new RollHarm { DamageType = "fire" }).FindAll(Id("deal-block")));
+
+        var blow = Open(new RollHarm { DamageType = "slashing" });
+        Assert.Contains("Steel Shield", blow.FindAll(Id("deal-row"))[0].TextContent);
+        blow.Find(Id("deal-block")).Change(true);
+        blow.Find(Id("deal-apply")).Click();
+        Assert.Equal(new[] { true, false }, _sent.Cast<ApplyDamageCommand>().Select(c => c.Block));
+    }
 }

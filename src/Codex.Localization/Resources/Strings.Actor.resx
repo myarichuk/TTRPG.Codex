@@ -1020,4 +1020,5 @@
   <data name="Actor.Why.StartsAt" xml:space="preserve"><value>Starts at {0}</value></data>
   <data name="Actor.Why.Rank" xml:space="preserve"><value>Rank</value></data>
   <data name="Actor.Why.Levels" xml:space="preserve"><value>{0}, {1, plural, one{# level} other{# levels}}: {2}</value></data>
+  <data name="Actor.Inv.ShieldHp" xml:space="preserve"><value>HP of {0}</value></data>
 </root>

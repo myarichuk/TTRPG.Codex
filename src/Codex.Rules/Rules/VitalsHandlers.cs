@@ -73,11 +73,11 @@ public static class VitalsHandlers
     /// damage while already at zero is a failed save (two for a critical hit). A concentrating creature that is hurt owes a save
     /// (half the damage, within the rule's bounds), unless it went down or died, which ends its concentration.
     /// </summary>
-    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false)
+    public static VitalsResult<DamageReport> Damage(SystemDefinition? system, VitalsView view, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal = false, int blocked = 0)
     {
         var s = new Scratch(system, view);
         var concentrating = s.IsConcentrating;
-        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal);
+        var report = DamageCore(s, poolName, amount, damageType, isCritical, nonlethal, blocked);
         if (!concentrating || report.Dealt <= 0 || poolName != s.Primary) return s.Done(report);
 
         if (report.Died || report.WentDown || s.IsDown)
@@ -94,13 +94,15 @@ public static class VitalsHandlers
         return s.Done(report with { ConcentrationDc = dc });
     }
 
+    /// <param name="blocked">What a shield takes off the blow, after immunities, weaknesses and resistances and before the temporary pool.</param>
     /// <param name="nonlethal">A nonlethal blow (<c>vitals.nonlethal</c>) knocks out a creature that would die at zero (<see cref="DownRules.NonPlayersDieAtZero"/>): it is
     /// left down, with the down condition, as a player character is. Damage past the maximum still kills when <see cref="DownRules.InstantDeathAtMax"/> says so.</param>
-    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal)
+    private static DamageReport DamageCore(Scratch s, string poolName, int amount, string? damageType, bool isCritical, bool nonlethal, int blocked)
     {
         if (amount <= 0) return DamageReport.Nothing;
 
         var (dealt, modifier) = Modify(s, amount, damageType);
+        dealt -= blocked;
         if (dealt <= 0) return new DamageReport(amount, 0, 0, modifier, false, false, 0);
 
         var remaining = dealt;

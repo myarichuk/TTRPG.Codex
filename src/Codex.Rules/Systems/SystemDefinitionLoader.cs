@@ -902,6 +902,18 @@ public static class SystemDefinitionLoader
                 }
             }
 
+            if (armorClass.Block is { } block)
+            {
+                if (armorClass.ShieldRaisedEffect == null) yield return "sheetRules.armorClass.block needs sheetRules.armorClass.shieldRaisedEffect, the effect a shield blocks under.";
+                if (rules.Inventory == null) yield return "sheetRules.armorClass.block needs sheetRules.inventory, where the shield's hit points are kept.";
+                if (string.IsNullOrWhiteSpace(block.Label)) yield return "sheetRules.armorClass.block.label is required.";
+                if (block.From.Any(f => string.IsNullOrWhiteSpace(f.Feature))) yield return "sheetRules.armorClass.block.from needs a feature in every item.";
+                foreach (var type in block.DamageTypes.Where(t => definition.Vitals?.Damage?.Types.Contains(t, StringComparer.OrdinalIgnoreCase) != true))
+                {
+                    yield return $"sheetRules.armorClass.block.damageTypes '{type}' is not one of vitals.damage.types.";
+                }
+            }
+
             if (armorClass.Penalties is { } penalties)
             {
                 if (AttributeError("sheetRules.armorClass.penalties.strengthAttribute", penalties.StrengthAttribute) is { } penaltyAttributeError) yield return penaltyAttributeError;

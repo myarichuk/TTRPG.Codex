@@ -54,6 +54,13 @@
                                     <option value="@Text(factor)">@Words(factor)</option>
                                 }
                             </select>
+                            @if (Blockable(target.Id) is { } shield)
+                            {
+                                <span class="field-check mb-0">
+                                    <input id="@($"{id}-b-{target.Id}")" class="field-box" type="checkbox" checked="@part.Block" data-testid="deal-block" @onchange="e => part.Block = e.Value is true" />
+                                    <label class="small" for="@($"{id}-b-{target.Id}")">@ShieldWords.Block(L, Definition, shield)</label>
+                                </span>
+                            }
                         </li>
                     }
                 </ul>
@@ -76,6 +83,9 @@
     [Parameter, EditorRequired] public IReadOnlyList<ActorDocument> Targets { get; set; } = Array.Empty<ActorDocument>();
     [Parameter, EditorRequired] public string CurrentUserId { get; set; } = string.Empty;
 
+    /// <summary>The raised shield a creature can block with now, or null.</summary>
+    [Parameter] public Func<string, ShieldState?>? ShieldOf { get; set; }
+
     /// <summary>The console's way to the runtime; false when the command was refused (and said so).</summary>
     [Parameter, EditorRequired] public Func<IRuntimeCommand, Task<bool>> Send { get; set; } = null!;
     [Parameter] public EventCallback<Flash> OnMessage { get; set; }
@@ -85,6 +95,7 @@
     {
         public double Factor { get; set; } = 1;
         public bool Rolled { get; set; }
+        public bool Block { get; set; }
         public string? Outcome { get; set; }
         public int Total { get; set; }
     }
@@ -123,6 +134,10 @@
     {
         if (!parts.Remove(actorId)) parts[actorId] = new Part();
     }
+
+    // A shield stops an attack, not what a save is made against.
+    private ShieldState? Blockable(string actorId) =>
+        Harm.Save == null && Definition.SheetRules?.ArmorClass?.Block is { } rules && SheetRuleEngine.Blocks(rules, Harm.DamageType) ? ShieldOf?.Invoke(actorId) : null;
 
     private string SaveName(string key) => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.SaveShortLabel ?? key;
 
@@ -173,8 +188,10 @@
             var amount = SaveDamage.Of(Entry.Total, part.Factor);
             if (amount > 0)
             {
-                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome };
+                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Block = part.Block && Blockable(target.Id) != null };
                 if (!await Send(hit)) break;
+                // What reached it, after a shield or a resistance; a system that takes damage by its own rules reports nothing back.
+                if (hit.Report.Amount > 0) amount = hit.Dealt;
                 if (hit.ConcentrationDc is { } dc) await OnMessage.InvokeAsync(Flash.Info(L["Combat.ConcentrationSave", target.Name, dc]));
             }
 
