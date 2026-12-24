@@ -107,6 +107,9 @@ public class FieldDefinition
     [NotInYaml]
     public Dictionary<string, string>? OptionLabels { get; set; }
 
+    /// <summary>For a TagList whose values are skill keys (<c>arcana</c>): each is shown by the skill's label in <c>sheetRules.skills</c>, in the reader's language.</summary>
+    public bool SkillKeys { get; set; }
+
     /// <summary>Names for particular stored values of a <c>Number</c> or <c>Dropdown</c> field, keyed by the value as text ("0"): a spell level of 0
     /// is a "Cantrip", and a choice of two of them reads "choose 2 cantrips". A value with no entry is shown as it is. A Number's keys must be numbers and a
     /// Dropdown's must be among its options. The system's translation files can word each value (<c>fields: level: valueLabels: "0": { label, pluralLabel }</c>).</summary>

@@ -156,6 +156,7 @@ entityTypes:
     label: Подкласс
     pluralLabel: Подклассы
     fields:
+      spellcasting: { label: Дополнительные заклинания на день, description: "По строке на уровень: заговоры, ячейки и заклинания, которые этот выбор добавляет к тем, что даёт класс (школа волшебника)." }
       class: { label: Класс }
       keyAttribute: { label: Ключевая характеристика }
       tradition: { label: Традиция }
@@ -345,6 +346,10 @@ entityTypes:
       spellcasting: { label: Заклинания, description: "По строке на способ сотворения. Сами заклинания есть у импортированных существ; для своего существа назовите их в описании.", columns: { tradition: { label: Традиция, options: { arcane: магическая, divine: сакральная, occult: оккультная, primal: природная, ritual: ритуал } }, kind: { label: Вид, options: { prepared: подготовленные, spontaneous: спонтанные, innate: врождённые, focus: фокусные, ritual: ритуал } }, dc: { label: СЛ }, attack: { label: Бонус атаки } } }
 
 values:
+  arcane: арканная
+  divine: сакральная
+  occult: оккультная
+  innate tradition: традиция врождённой магии
   two-handed: двумя руками
   2 actions: 2 действия
   3 actions: 3 действия

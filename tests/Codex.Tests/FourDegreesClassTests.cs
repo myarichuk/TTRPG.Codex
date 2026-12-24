@@ -524,10 +524,11 @@ public class FourDegreesClassTests : IAsyncLifetime
         Assert.Equal(new[] { 1, 0, 0, 0 }, new[] { "unarmored", "light", "medium", "heavy" }.Select(k => Rank(evaluation, "armor", k)));
         Assert.Equal(new[] { 1, 1, 1 }, new[] { Rank(evaluation, "classDc", "classDc"), Rank(evaluation, "spellAttack", "spellAttack"), Rank(evaluation, "spellDc", "spellDc") });
         Assert.Equal(new[] { 1d + 2 + 2, 10d + 1 + 2 + 2 }, new[] { Bonus(evaluation, "spellAttack"), Bonus(evaluation, "spellDc") });
-        // Five cantrips and two 1st-rank spells, and two slots of the 1st rank.
-        Assert.Equal(5, evaluation.ListLimits["cantrips"]);
-        Assert.Equal(2, evaluation.ListLimits["spells"]);
-        Assert.Equal(new Dictionary<int, int> { [1] = 2 }, Slots(evaluation).Where(s => s.Value > 0).ToDictionary(s => s.Key, s => s.Value));
+        // Five cantrips and two 1st-rank spells, and two slots of the 1st rank; a wizard's school adds one of each from its curriculum.
+        var school = cls == "wizard-class" ? 1 : 0;
+        Assert.Equal(5 + school, evaluation.ListLimits["cantrips"]);
+        Assert.Equal(2 + school, evaluation.ListLimits["spells"]);
+        Assert.Equal(new Dictionary<int, int> { [1] = 2 + school }, Slots(evaluation).Where(s => s.Value > 0).ToDictionary(s => s.Key, s => s.Value));
         Assert.All(evaluation.AllowedOptions["subclass"], o => Assert.Equal(cls, (string)o.Properties["class"]));
         // The lists offer the spells of the tradition: the witch's patron's, the wizard's arcane; nothing else.
         Assert.All(evaluation.ListOptions["spells"], s => Assert.True(Says(s, tradition) && Convert.ToInt32(s.Properties["rank"], CultureInfo.InvariantCulture) <= 1));
@@ -592,8 +593,9 @@ public class FourDegreesClassTests : IAsyncLifetime
         var at7 = Engine().Recompute(Character("wizard-class", "school-of-mentalism", 7, string.Empty));
         var at13 = Engine().Recompute(Character("wizard-class", "school-of-mentalism", 13, string.Empty));
 
-        Assert.Equal(new Dictionary<int, int> { [1] = 3, [2] = 3, [3] = 2 }, Slots(at5).Where(s => s.Value > 0).ToDictionary(s => s.Key, s => s.Value));
-        Assert.Equal(new[] { 8, 11 }, new[] { at5.ListLimits["spells"]!.Value, at7.ListLimits["spells"]!.Value });
+        // The class's 3/3/2, and 3/3/3/2 at the 7th level, each rank with the school's one more.
+        Assert.Equal(new Dictionary<int, int> { [1] = 4, [2] = 4, [3] = 3 }, Slots(at5).Where(s => s.Value > 0).ToDictionary(s => s.Key, s => s.Value));
+        Assert.Equal(new[] { 8 + 3, 11 + 4 }, new[] { at5.ListLimits["spells"]!.Value, at7.ListLimits["spells"]!.Value });
         // Reflex Expertise (5th): Reflex expert. Expert Spellcaster (7th): the spell ranks expert. Defensive Robes (13th): unarmored defense expert.
         Assert.Equal(new[] { 1, 2 }, new[] { Save(at4, "dex"), Save(at5, "dex") });
         Assert.Equal(new[] { 1, 2 }, new[] { Rank(at5, "spellAttack", "spellAttack"), Rank(at7, "spellAttack", "spellAttack") });

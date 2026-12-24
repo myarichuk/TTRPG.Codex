@@ -22,7 +22,12 @@ internal static class GrantChecks
             foreach (var add in grant.Adds)
             {
                 var known = add.To is SheetRuleEngine.SkillsTarget or SheetRuleEngine.SavesTarget ? rules.Skills != null : Ranked(rules, add.To) != null;
-                if (!known) yield return $"{where}: adds.to '{add.To}' is not skills, saves or a sheetRules.ranked list.";
+                var list = rules.Lists.Any(l => l.Key.Equals(add.To, StringComparison.OrdinalIgnoreCase));
+                if (add.To.Length == 0 && add is { Choice: not null, From.Count: > 0 }) continue;
+                if (!known && !list) yield return $"{where}: adds.to '{add.To}' is not skills, saves, a sheetRules.ranked list or a sheetRules.lists key.";
+                if (list && !known && add.Choice == null && add.Entries.Count == 0) yield return $"{where}: adds on '{add.To}' needs entries or a choice.";
+                if (list && !known && add.Choice != null && add.Where.Count == 0) yield return $"{where}: the choice '{add.Choice}' needs a where, or it would offer every entry.";
+                if (add.Choice != null && add.Choose < 1) yield return $"{where}: the choice '{add.Choice}' must let the player choose at least 1.";
             }
 
             foreach (var (list, attribute) in grant.Attributes)

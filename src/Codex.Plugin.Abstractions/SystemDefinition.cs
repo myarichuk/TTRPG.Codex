@@ -1112,6 +1112,7 @@ public class SystemDefinition
             Abbreviation = x?.Abbreviation ?? (x?.Label == null ? f.Abbreviation : null),
             Unit = x?.Unit ?? (x?.Label == null ? f.Unit : null),
             OptionLabels = OptionLabelsFor(t, x),
+            SkillKeys = f.SkillKeys,
             ValueLabels = ValueLabelsFor(f, x),
             Columns = f.Columns?.Select(c => Field(c, x == null ? null : Find(x.Columns, c.Key))).ToList()
         };
@@ -1161,6 +1162,7 @@ public class SystemDefinition
         copy.Moments = Moments.Select(m => new MomentDefinition { Key = m.Key, OnSet = m.OnSet, Scope = m.Scope, While = m.While, Note = m.Note, Label = t.Moments.TryGetValue(m.Key, out var shown) ? shown : m.Label }).ToList();
         copy.DamageLocations = DamageLocations.Select(l => new DamageLocationDefinition { Key = l.Key, Label = t.DamageLocations.TryGetValue(l.Key, out var shown) ? shown : l.Label }).ToList();
         copy.SheetRules = SheetRules == null ? null : ApplyRuleLabels(SheetRules, t.SheetRules, t.Categories);
+        copy.LabelSkillKeys();
         if (Encounters?.Difficulty != null)
         {
             copy.Encounters = Copy(Encounters);
@@ -1316,6 +1318,17 @@ public class SystemDefinition
         }
 
         return labels;
+    }
+
+    /// <summary>Words the values of the fields that hold skill keys (<see cref="FieldDefinition.SkillKeys"/>) by the skills' labels.</summary>
+    public void LabelSkillKeys()
+    {
+        if (SheetRules?.Skills?.List is not { Count: > 0 } skills) return;
+        foreach (var field in EntityTypes.SelectMany(e => e.Fields).Where(f => f.SkillKeys))
+        {
+            field.OptionLabels = new Dictionary<string, string>(field.OptionLabels ?? new());
+            foreach (var skill in skills) field.OptionLabels[skill.Key] = skill.Label;
+        }
     }
 
     /// <summary>Shared values first, then this field's own options, so a field can word a value differently.</summary>

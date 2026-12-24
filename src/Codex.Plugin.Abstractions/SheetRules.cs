@@ -778,7 +778,8 @@ public class FeatureGrant
     /// <summary>The numbers it changes, as a feature's own <c>modifiers</c>: <c>{ target, amount, type, when }</c>. The target may also be a value of the sheet's kind (a speed).</summary>
     public List<ModifierDefinition> Modifiers { get; set; } = new();
 
-    /// <summary>The ranks it gives, as a feature's own <c>adds</c> on a ranked list: <c>{ to, entries, rank }</c>.</summary>
+    /// <summary>The ranks it gives, as a feature's own <c>adds</c> on a ranked list: <c>{ to, entries, rank }</c>; or the entries it puts in one of the sheet's <c>lists</c> (a spell a heritage gives):
+    /// <c>{ to: grantedSpells, entries: [detect-magic] }</c>, or a choice of them, <c>{ to: grantedSpells, choice: cantrip, choose: 1, where: [...] }</c>.</summary>
     public List<GrantedRank> Adds { get; set; } = new();
 
     /// <summary>The attribute a <c>ranked</c> list uses because of this feature, by the list's key (<c>spellDc: wis</c>), when nothing but such grants gives the
@@ -786,10 +787,10 @@ public class FeatureGrant
     public Dictionary<string, string> Attributes { get; set; } = new();
 }
 
-/// <summary>A rank a <see cref="FeatureGrant"/> gives.</summary>
+/// <summary>A rank, or entries of a list, a <see cref="FeatureGrant"/> gives.</summary>
 public class GrantedRank
 {
-    /// <summary>Required: <c>skills</c>, <c>saves</c> or the key of a <c>ranked</c> list.</summary>
+    /// <summary>Required, but for a choice with <see cref="From"/>: <c>skills</c>, <c>saves</c>, the key of a <c>ranked</c> list or the key of one of the <c>lists</c>.</summary>
     public string To { get; set; } = string.Empty;
 
     /// <summary>The keys of the list that get the rank. Empty: the list has one key, its own.</summary>
@@ -797,6 +798,18 @@ public class GrantedRank
 
     /// <summary>The rank, by its key. None: the first.</summary>
     public string? Rank { get; set; }
+
+    /// <summary>Leaves the entries to the player: the id the pick is stored by, unique in the feature.</summary>
+    public string? Choice { get; set; }
+
+    /// <summary>With <see cref="Choice"/>: how many to pick. Default 1.</summary>
+    public int Choose { get; set; } = 1;
+
+    /// <summary>With <see cref="Choice"/> and no <see cref="To"/>: the words to pick from (<c>[arcane, divine, occult]</c>), which a later choice's <c>containsChoice</c> reads.</summary>
+    public List<string> From { get; set; } = new();
+
+    /// <summary>With <see cref="Choice"/> and a list: the conditions an entry must meet to be offered. Required for a choice over a list.</summary>
+    public List<RuleCondition> Where { get; set; } = new();
 }
 
 /// <summary>
@@ -1957,6 +1970,10 @@ public class SlotPoolRule
     public string Field { get; set; } = "class";
     /// <summary>The sheet value whose row of the table is read. Default <c>level</c>.</summary>
     public string ByField { get; set; } = "level";
+
+    /// <summary>More sheet fields whose entries may add slots to the class's: an entry with the same table, by the same level, gives its row's slots besides the class's own (a wizard's school, with one more slot
+    /// of each rank). An entry without the table adds none.</summary>
+    public List<string> Also { get; set; } = new();
 
     /// <summary>Required: the class entry property holding the table, one row per level (each row's <c>level</c> is its key).
     /// Default <c>spellcasting</c>.</summary>

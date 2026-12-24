@@ -1229,6 +1229,11 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 var slotLevel = rule.SlotLevelColumn == null ? null : ToDouble(Cell(row, rule.SlotLevelColumn));
                 var slots = ParseSlots(Cell(row, rule.Column), slotLevel.HasValue ? (int)slotLevel.Value : null);
                 if (slots.Count == 0) continue;
+                foreach (var more in rule.Also.Select(field => ReferencedEntry(field, view)).OfType<ContentEntry>().Select(other => LookupRow(other, rule.Table, level.Value, "level")).Where(r => r != null))
+                {
+                    foreach (var (rank, count) in ParseSlots(Cell(more!, rule.Column), slotLevel.HasValue ? (int)slotLevel.Value : null)) slots[rank] = slots.GetValueOrDefault(rank) + count;
+                }
+
                 contributions.Add((casterType, (int)level.Value, slots));
                 if (rule.Prepared is { Property.Length: > 0 } prepared && entry.Properties.GetValueOrDefault(prepared.Property)?.ToString() is { } kind && kind.Equals(prepared.Equals, StringComparison.OrdinalIgnoreCase)) prepares = true;
             }
@@ -1369,8 +1374,10 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         foreach (var key in model.TrackKeys())
         {
             if (model.TrackOf(key) is not { IsSlots: false, Definition.Each: null } track) continue;
+            // A pool that starts full and is full stays full when its maximum grows (a first focus spell on a finished sheet); one the player has spent from keeps what is left.
+            var grew = track.Max is { } now && track.Start == now && ToDouble(sheet.GetValueOrDefault(key + SheetModel.MaxSuffix)) is { } was && was < now && ToDouble(sheet.GetValueOrDefault(key)) is { } held && held >= was;
             if (track.Max is { } max) sheet[key + SheetModel.MaxSuffix] = Whole(max);
-            if (!sheet.ContainsKey(key) && track.Start is { } start) sheet[key] = Whole(start);
+            if ((grew || !sheet.ContainsKey(key)) && track.Start is { } start) sheet[key] = Whole(start);
         }
 
         static object Whole(double value) => value == Math.Floor(value) && Math.Abs(value) < long.MaxValue ? (object)(long)value : value;

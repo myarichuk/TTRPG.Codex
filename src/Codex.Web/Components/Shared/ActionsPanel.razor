@@ -134,8 +134,10 @@
 
                             @if (SheetAction.HasDice(damage) && (action.Attack != null || !action.Spends || action.PicksDice))
                             {
+                                @* An entry that costs nothing and starts with no attack roll (a cantrip against a save) is used by rolling its dice: the button says so, as it does for one that costs a slot. *@
+                                var uses = action.Attack == null && !action.Spends;
                                 <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-damage-{entryKey}")"
-                                             aria-label="@DamageLabel(action, name)" OnClick="() => RollDamageAsync(action, damage!, null)">@(action.Heals ? L["Actor.Actions.Healing"] : L["Actor.Actions.Damage"])</CodexButton>
+                                             aria-label="@(uses ? $"{verb}: {DamageLabel(action, name)}" : DamageLabel(action, name))" OnClick="() => RollDamageAsync(action, damage!, null)">@(uses ? verb : action.Heals ? L["Actor.Actions.Healing"] : L["Actor.Actions.Damage"])</CodexButton>
                             }
 
                             @foreach (var (alternative, dice) in rolls?.Alternatives ?? action.Alternatives)

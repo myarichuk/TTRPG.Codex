@@ -108,7 +108,7 @@ entityTypes:
     summaryFields: [skills]
     fields:
       - { key: boosts,    label: Attribute boosts, type: TagList, description: "A word is a fixed boost, a|b one of two, free any attribute. A background whose limited boost depends on a faith's attribute (the pack holds no faiths) lists it as free; its description says which one is limited." }
-      - { key: skills,    label: Trained skills,   type: TagList, description: "The skill keys the background trains; a|b is a choice between two." }
+      - { key: skills,    label: Trained skills,   type: TagList, skillKeys: true, description: "The skill keys the background trains; a|b is a choice between two." }
       - { key: lore,      label: Lore,             type: Text,    description: "The Lore subject: one word is trained as it stands, two joined by or are a choice between them, and a longer text is a description the player turns into a subject on the sheet." }
       - { key: skillFeat, label: Skill feat,       type: EntityReference, targetEntityType: feat, multiple: true, description: "The skill feat the background grants, put in the sheet's skill feats as a grant. A list of feat ids; two ids when the skill chosen decides it (the first goes with the first skill of the a|b word)." }
       - { key: traits,    label: Traits,           type: TagList, description: "Trait keys; the rarity word is one." }
@@ -140,6 +140,7 @@ entityTypes:
       - { key: keyAttribute, label: Key attribute, type: Text, description: "A key attribute the choice allows besides the class's (rules entry class-key-attribute). The class's boost may go to it, and the class DC uses the attribute the boost went to." }
       # A class whose choice decides the tradition (a witch's patron) leaves the class's own `tradition` empty and writes it here; the sheet's spell lists read the class's, else the subclass's.
       - { key: tradition,    label: Tradition,     type: Dropdown, options: [arcane, divine, occult, primal], description: "The tradition of the spells a character of this choice casts, for a class that leaves its own empty. The sheet's spells and cantrips are those whose traditions hold it." }
+      - { key: spellcasting, label: Extra spells per day, type: Collection, description: "One row per level: the cantrips, slots and spells this choice adds to the class's own (a wizard's school)." }
       - { key: features,     label: Features,      type: Collection, description: "One row per feature: name, level (1 when none), description, and grants (adds) to the sheet's ranked lists." }
   # An animal companion of one type: what the book prints in the type's block, one field to each line. The `companion` sheet kind (below) picks one as its type and reads these fields.
   # The six modifiers and the hit points are the starting numbers of a young companion; the advancement rules (rule entries) say how they grow, and the sheet kind's stage and specialization apply them.
@@ -1416,7 +1417,7 @@ sheetRules:
       where:
         - { property: kind, equals: cantrip, message: "that is not a cantrip." }
         - { property: traditions, containsPropertyOfField: { field: class, property: tradition, or: { field: subclass, property: tradition } }, message: "not on your class's spell list." }
-      maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: cantrips } }
+      maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: cantrips }, also: [{ field: subclass, table: spellcasting, byField: level, column: cantrips }] }
     - key: spells
       label: Spells
       description: The spells you know or prepare. Only your class's tradition, no higher than your highest spell slot, up to the number in your class table.
@@ -1426,7 +1427,7 @@ sheetRules:
         - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
         - { property: traditions, containsPropertyOfField: { field: class, property: tradition, or: { field: subclass, property: tradition } }, message: "not on your class's spell list." }
         - { property: rank, lteLookup: { field: class, table: spellcasting, byField: level, column: maxRank }, message: "above the highest spell rank you can cast." }
-      maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: spells } }
+      maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: spells }, also: [{ field: subclass, table: spellcasting, byField: level, column: spells }] }
     - key: focusSpells
       label: Focus spells
       description: Focus spells a class feature, a feat or an order gives you. They take no slots; the focus pool is on the class.
@@ -1450,6 +1451,7 @@ sheetRules:
       byField: level
       table: spellcasting
       column: slots
+      also: [subclass]   # a wizard's school: one more slot of each rank, for a spell of its curriculum
       # The daily preparations (a moment, not a rest) refill them: the table's moment button and the sheet's moments panel do it.
       recoversOn: [dailyPrep]
       # A class that prepares (its `casting` property) puts a spell into each slot at the daily preparations (spell-slots, heightened-spells): the sheet keeps the spell of each slot and whether it is spent, a cast
@@ -1505,6 +1507,13 @@ sheetRules:
     - { feature: Fighter Dedication, source: fighter-dedication, adds: [{ to: weapons, entries: [martial], rank: trained }] }
     - { feature: Ranger Dedication, source: ranger-dedication, adds: [{ to: skills, entries: [survival], rank: trained }] }
     - { feature: Rogue Dedication, source: rogue-dedication, adds: [{ to: armor, entries: [light], rank: trained }] }
+    # Cantrips cast at will as innate spells. An innate spell runs on Charisma, trained at least (rules entry `innate-spells`); a class that casts keeps its own numbers.
+    - { feature: Seer Elf, source: seer-elf, adds: [{ to: grantedSpells, entries: [detect-magic] }] }
+    - { feature: Arcane Sense, source: arcane-sense, adds: [{ to: grantedSpells, entries: [detect-magic] }] }
+    - { feature: Otherworldly Magic, source: otherworldly-magic, attributes: &innate-attributes { spellAttack: cha, spellDc: cha }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: grantedSpells, choice: innate-cantrip, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: arcane }] }] }
+    - { feature: Fey-touched Gnome, source: fey-touched-gnome, attributes: *innate-attributes, adds: &primal-cantrip [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: grantedSpells, choice: innate-cantrip, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: primal }] }] }
+    - { feature: Fey Realm Magic, source: fey-realm-magic, attributes: *innate-attributes, adds: *primal-cantrip }
+    - { feature: Wellspring Gnome, source: wellspring-gnome, attributes: *innate-attributes, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { choice: innate-tradition, choose: 1, from: [arcane, divine, occult] }, { to: grantedSpells, choice: innate-cantrip, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, containsChoice: innate-tradition }] }] }
 
 # The play-time half: a DC and a speed the kind owns, and trinkets whose modifiers reach them through the kind's own feature source.
 sheetKinds:
@@ -1519,7 +1528,7 @@ sheetKinds:
     # The class's own `focusPool` field is printed, not computed; this counts the spells on the sheet.
     tracks:
       - { key: heroPoints,  label: Hero Points,  max: 3, display: boxes }
-      - { key: focusPoints, label: Focus Points, max: "min(3, count(focusSpells, s => s.kind == \"focus\"))", display: boxes }
+      - { key: focusPoints, label: Focus Points, max: "min(3, count(focusSpells, s => s.kind == \"focus\"))", start: max, display: boxes }
     lists:
       - key: trinkets
         label: Trinkets

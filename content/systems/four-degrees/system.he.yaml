@@ -156,6 +156,7 @@ entityTypes:
     label: תת-מקצוע
     pluralLabel: תתי-מקצועות
     fields:
+      spellcasting: { label: לחשים נוספים ליום, description: "שורה לכל דרגה: קסמים פשוטים, תאים ולחשים שהבחירה הזאת מוסיפה למה שהמקצוע נותן (בית הספר של הקוסם)." }
       class: { label: מקצוע }
       keyAttribute: { label: תכונת מפתח }
       tradition: { label: מסורת }
@@ -345,6 +346,10 @@ entityTypes:
       spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה. הלחשים עצמם מגיעים עם יצור מיובא; ביצור משלך כתבו אותם בתיאור.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס תקיפה } } }
 
 values:
+  arcane: ארקנית
+  divine: אלוהית
+  occult: נסתרת
+  innate tradition: מסורת הקסם המולד
   two-handed: בשתי ידיים
   2 actions: 2 פעולות
   3 actions: 3 פעולות
