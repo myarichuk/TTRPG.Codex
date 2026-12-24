@@ -428,4 +428,16 @@
   <data name="Combat.Scene.AddTo" xml:space="preserve"><value>Добавить {0} для {1}</value></data>
   <data name="Combat.Scene.Added" xml:space="preserve"><value>{0}: добавлено для {1}.</value></data>
   <data name="Combat.Scene.Raised" xml:space="preserve"><value>{0}: значение повышено на 1 для {1}.</value></data>
+  <data name="Combat.Console.NotRunningHint.NoInitiative" xml:space="preserve"><value>Запуск стола открывает живую сессию: карточки персонажей обновляются у всех игроков по мере изменений.</value></data>
+  <data name="Combat.Initiative.NoInitiative" xml:space="preserve"><value>Порядок</value></data>
+  <data name="Combat.InitiativeRound.NoInitiative" xml:space="preserve"><value>Порядок — раунд {0}</value></data>
+  <data name="Combat.NobodyInOrder.NoInitiative" xml:space="preserve"><value>В порядке пока никого нет.</value></data>
+  <data name="Combat.AddToInitiative.NoInitiative" xml:space="preserve"><value>Добавить в порядок</value></data>
+  <data name="Combat.QuickAddHint.NoInitiative" xml:space="preserve"><value>Начните вводить для поиска. Существа сразу появляются на живом столе. Игроки видят, что это за существо, но без подробностей, пока вы не дадите ему имя или не скроете его.</value></data>
+  <data name="Combat.EndTableCombat.NoInitiative" xml:space="preserve"><value>Сессия остаётся открытой, пока идёт столкновение, поэтому порядок вернётся, когда стол запустят снова. Страницы стола у игроков возвращаются к ожиданию.</value></data>
+  <data name="Combat.EndEncounterText.NoInitiative" xml:space="preserve"><value>Порядок очищается, а состояния с ограничением по раундам истекают. Состояния «пока не снято» остаются.</value></data>
+  <data name="Combat.CreatureAdded.NoInitiative" xml:space="preserve"><value>Добавлено существо: {0}. Игроки видят его как незнакомца по имени «{1}». Добавьте в порядок, когда будете готовы.</value></data>
+  <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>Столкновение не идёт. Начните его, чтобы следить, кто в нём действует; карточки ниже работают в любом случае.</value></data>
+  <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>Начать «{0}»? {1, plural, one{Вступает # существо.} few{Вступают # существа.} many{Вступают # существ.} other{Вступают # существа.}}</value></data>
+  <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>Добавить «{0}»? {1, plural, one{Вступает # существо.} few{Вступают # существа.} many{Вступают # существ.} other{Вступают # существа.}} Столкновение остаётся на своём месте.</value></data>
 </root>

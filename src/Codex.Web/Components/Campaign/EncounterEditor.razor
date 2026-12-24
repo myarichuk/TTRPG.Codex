@@ -1020,7 +1020,7 @@ else
             Logger.LogWarning(ex, "Counting the hazards of prepared encounter {Plan} failed", draft.Id);
         }
 
-        if (!await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, draft.Name, PreparedEncounterService.CombatantsOf(draft), joining), L["Combat.Prepared.Start"])) return;
+        if (!await confirm.ShowAsync(L["Combat.Prepared.ConfirmTitle"], PreparedConfirm.Text(L, draft.Name, PreparedEncounterService.CombatantsOf(draft), joining, Codex.Runtime.TableInitiative.Used(Ctx.System)), L["Combat.Prepared.Start"])) return;
 
         startingPlan = true;
         startProblem = null;

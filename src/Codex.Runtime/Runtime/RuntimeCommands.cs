@@ -616,6 +616,7 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
         !dead && inOrder?.ToList() is { Count: > 0 } order && !order.Contains(actorId) && takenOut?.Contains(actorId) != true;
 
     private bool _refused;
+    private bool _joinedLast;
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -623,6 +624,17 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
             && PlayerMay(runtime.ActiveEncounter?.Participants.Select(p => p.ActorId), runtime.ActiveEncounter?.TakenOut, ActorId, runtime.GetEntity(ActorId) is { } e && TableRules.IsDead(runtime, e))))
         {
             _refused = true;
+            return;
+        }
+
+        if (!TableInitiative.Used(runtime.System))
+        {
+            // Nothing to roll: behind whoever is there already, and someone already in keeps their place.
+            _joinedLast = true;
+            var order = runtime.ActiveEncounter?.Participants;
+            if (order?.Any(p => p.ActorId == ActorId) == true) return;
+            _set = new SetInitiativeCommand(ActorId, order is { Count: > 0 } ? order.Min(p => p.InitiativeRoll) - 1 : 0, 0, RollerUserId);
+            _set.Apply(runtime);
             return;
         }
 
@@ -651,6 +663,7 @@ public sealed record RollInitiativeCommand(string ActorId, string Expression, st
 
     public SessionEvent Describe(CampaignRuntime runtime) =>
         _refused ? SessionEvent.From("Initiative", new[] { EventMessage.Of("Initiative.Refused", runtime.ActorTerm(ActorId)) }, new[] { ActorId }) :
+        _joinedLast ? SessionEvent.From("OrderJoined", new[] { EventMessage.Of("Initiative.JoinedOrder", runtime.ActorTerm(ActorId)) }, new[] { ActorId }) :
         _set?.Describe(runtime) ?? SessionEvent.From("Initiative", new[] { EventMessage.Of("Initiative.Rolled", runtime.ActorTerm(ActorId), 0) }, new[] { ActorId });
 }
 
@@ -834,7 +847,9 @@ public sealed record RemoveParticipantCommand(string ActorId) : IRuntimeCommand
         if (_removed && runtime.ActiveEncounter is { } encounter && !encounter.TakenOut.Contains(ActorId)) encounter.TakenOut.Add(ActorId);
     }
 
-    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("InitiativeRemoved",
+    public SessionEvent Describe(CampaignRuntime runtime) => _removed && !TableInitiative.Used(runtime.System)
+        ? SessionEvent.From("OrderLeft", new[] { EventMessage.Of("Initiative.LeftOrder", runtime.ActorTerm(ActorId)) }, new[] { ActorId })
+        : SessionEvent.From("InitiativeRemoved",
         new[] { EventMessage.Of(_removed ? "Initiative.Removed" : "Initiative.NotIn", runtime.ActorTerm(ActorId)) },
         new[] { ActorId });
 }

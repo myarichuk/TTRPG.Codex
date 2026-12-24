@@ -30,7 +30,7 @@
         @if (Access.IsDm)
         {
             <h3>@L["Combat.Console.NotRunning"]</h3>
-            <p>@L["Combat.Console.NotRunningHint"]</p>
+            <p>@(UsesInitiative ? L["Combat.Console.NotRunningHint"] : L["Combat.Console.NotRunningHint.NoInitiative"])</p>
             @if (openSessions.Count > 0)
             {
                 <div class="d-inline-flex flex-wrap gap-2 align-items-end justify-content-center mb-2">
@@ -83,7 +83,7 @@ else
             }
             <section class="panel @(inEncounter ? null : "encounter-bar")" aria-labelledby="initiative-heading" data-testid="@(inEncounter ? "initiative-panel" : "encounter-bar")">
                 <div class="panel-title">
-                    <h3 id="initiative-heading" class="mb-0" data-testid="initiative-header" tabindex="-1" @ref="orderHeading">@(encounter != null ? L["Combat.InitiativeRound", encounter.Round] : L["Combat.Initiative"])</h3>
+                    <h3 id="initiative-heading" class="mb-0" data-testid="initiative-header" tabindex="-1" @ref="orderHeading">@(encounter != null ? OrderRoundText(encounter.Round) : UsesInitiative ? L["Combat.Initiative"] : L["Combat.Initiative.NoInitiative"])</h3>
                     @if (Access.IsDm && !inEncounter)
                     {
                         <CodexButton Variant="@(startingEncounter ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="start-encounter" aria-expanded="@(startingEncounter ? "true" : "false")"
@@ -107,13 +107,13 @@ else
 
                 @if (Access.IsDm && !inEncounter && choosingPrepared)
                 {
-                    <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" OnMessage="OnMessage" OnStarted="PreparedStarted" />
+                    <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" RollsInitiative="UsesInitiative" OnMessage="OnMessage" OnStarted="PreparedStarted" />
                 }
 
                 @* The same list, adding to the fight under way. Never drawn without one, so a fight that ends leaves no add picker on the empty bar. *@
                 @if (Access.IsDm && inEncounter && choosingAdd)
                 {
-                    <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" AddToRunning="true" OnMessage="OnMessage" OnStarted="PreparedStarted" />
+                    <PreparedEncounterPicker Campaign="Campaign" Access="Access" PlaceId="@encounter?.LocationId" AddToRunning="true" RollsInitiative="UsesInitiative" OnMessage="OnMessage" OnStarted="PreparedStarted" />
                 }
 
                 @if (encounter is { Participants.Count: > 0 } && CurrentTurnName(encounter) is { } turnName)
@@ -129,7 +129,7 @@ else
 
                 @if (encounter == null || encounter.Participants.Count == 0)
                 {
-                    <p class="small-muted mb-0">@(Access.IsDm && !startingEncounter ? L["Combat.NoEncounterHint"] : L["Combat.NobodyInOrder"])</p>
+                    <p class="small-muted mb-0">@(Access.IsDm && !startingEncounter ? NoEncounterText : NobodyInOrderText)</p>
                 }
                 else
                 {
@@ -170,7 +170,7 @@ else
 
                 @if (Access.IsDm && orderOpen)
                 {
-                    <InitiativeAddPanel Candidates="Actors.Where(a => encounter == null || encounter.Participants.All(p => p.ActorId != a.Id))" InitiativeDice="@InitiativeDice"
+                    <InitiativeAddPanel Rolls="UsesInitiative" Candidates="Actors.Where(a => encounter == null || encounter.Participants.All(p => p.ActorId != a.Id))" InitiativeDice="@InitiativeDice"
                                         BonusText="InitiativeBonusText" EdgeText="InitiativeEdgeText" OnRoll="RollInitiativeAsync" OnSet="SetInitiativeAsync" OnMessage="OnMessage" />
                 }
             </section>
@@ -193,7 +193,7 @@ else
             {
                 <EncounterNotesPanel Campaign="Campaign" Access="Access" PreparedEncounterId="@snapshot.Encounter?.PreparedEncounterId" />
 
-                <QuickAddPanel SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" OnAdd="QuickAddMonsterAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
+                <QuickAddPanel RollsInitiative="UsesInitiative" SystemId="@Campaign.SystemId" Campaign="Campaign" CreatureType="@(Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster")" OnAdd="QuickAddMonsterAsync" OnAddHazard="QuickAddHazardAsync" HazardType="HazardType" PlaceHazards="placeHazards" PlaceName="@placeHazardsName" />
 
                 <HazardsTable Campaign="Campaign" Access="Access" CurrentUserId="@CurrentUserId" Runtime="runtime" Snapshot="snapshot" Actors="Actors" Definition="Definition" />
 
@@ -285,6 +285,11 @@ else
     private string RestLabel(string rest) => Definition?.DisplayValue(rest) ?? rest;
 
     private string InitiativeDice => TableInitiative.Die(Definition);
+    /// <summary>Off for a system that rolls none (Forged in the Dark): the order is then who joined when, and is called just that.</summary>
+    private bool UsesInitiative => TableInitiative.Used(Definition);
+    private string OrderRoundText(int round) => UsesInitiative ? L["Combat.InitiativeRound", round] : L["Combat.InitiativeRound.NoInitiative", round];
+    private string NoEncounterText => UsesInitiative ? L["Combat.NoEncounterHint"] : L["Combat.NoEncounterHint.NoInitiative"];
+    private string NobodyInOrderText => UsesInitiative ? L["Combat.NobodyInOrder"] : L["Combat.NobodyInOrder.NoInitiative"];
     private static readonly DownRules NoDownRules = new();
     private DownRules Down => Vitals?.Down ?? NoDownRules;
     private string StableCondition => Down.StableCondition;
@@ -430,7 +435,7 @@ else
         if (!Access.IsDm) return;
         var inCombat = snapshot.Encounter is { Participants.Count: > 0 };
         var ok = await confirm.ShowAsync(L["Combat.EndTableTitle"],
-            inCombat ? L["Combat.EndTableCombat"] : L["Combat.EndTableIdle"],
+            !inCombat ? L["Combat.EndTableIdle"] : UsesInitiative ? L["Combat.EndTableCombat"] : L["Combat.EndTableCombat.NoInitiative"],
             L["Combat.EndTable"], isDestructive: true);
         if (!ok) return;
         var completed = await RuntimeManager.EvictAsync(CampaignId);
@@ -710,7 +715,7 @@ else
 
     /// <summary>A player rolls their own character into a fight that has begun; the GM has the add panel for everyone. The command checks it again on the table.</summary>
     private bool MayRollIn(ActorDocument actor) =>
-        !Access.IsDm && IsOwnCard(actor) && RollInitiativeCommand.PlayerMay(snapshot.Encounter?.Participants.Select(p => p.ActorId), snapshot.Encounter?.TakenOut, actor.Id, IsDead(actor.Id));
+        UsesInitiative && !Access.IsDm && IsOwnCard(actor) && RollInitiativeCommand.PlayerMay(snapshot.Encounter?.Participants.Select(p => p.ActorId), snapshot.Encounter?.TakenOut, actor.Id, IsDead(actor.Id));
 
     private async Task<string?> RollOwnInitiativeAsync(string actorId)
     {
@@ -733,7 +738,7 @@ else
 
     private async Task EndEncounterAsync()
     {
-        var ok = await confirm.ShowAsync(L["Combat.EndEncounterTitle"], L["Combat.EndEncounterText"], L["Combat.EndEncounter"], isDestructive: true);
+        var ok = await confirm.ShowAsync(L["Combat.EndEncounterTitle"], UsesInitiative ? L["Combat.EndEncounterText"] : L["Combat.EndEncounterText.NoInitiative"], L["Combat.EndEncounter"], isDestructive: true);
         if (!ok) return;
         selectedParticipantId = null;
         await SendAsync(new EndEncounterCommand());
@@ -938,7 +943,7 @@ else
         }
 
         var creatureType = Definition?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type ?? "monster";
-        await OnMessage.InvokeAsync(Flash.Success(L["Combat.CreatureAdded", QuickAddNames.Shown(ContentRegistry, L, definition, creatureType), actor.PublicName]));
+        await OnMessage.InvokeAsync(Flash.Success(L[UsesInitiative ? "Combat.CreatureAdded" : "Combat.CreatureAdded.NoInitiative", QuickAddNames.Shown(ContentRegistry, L, definition, creatureType), actor.PublicName]));
 
         if (OnActorAdded.HasDelegate)
         {

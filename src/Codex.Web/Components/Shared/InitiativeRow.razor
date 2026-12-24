@@ -31,7 +31,10 @@
         {
             <span class="participant-name">@Name</span>
         }
-        <span class="init-plaque" title="@(L["Combat.InitiativeTitle", Participant.InitiativeRoll])"><span class="visually-hidden">@L["Combat.Initiative"] </span>@Participant.InitiativeRoll</span>
+        @if (TableInitiative.Used(Definition))
+        {
+            <span class="init-plaque" title="@(L["Combat.InitiativeTitle", Participant.InitiativeRoll])"><span class="visually-hidden">@L["Combat.Initiative"] </span>@Participant.InitiativeRoll</span>
+        }
         @if (Participant.State != TurnState.Normal)
         {
             <span class="pill pill-warning">@TurnStateLabel(Participant.State)</span>

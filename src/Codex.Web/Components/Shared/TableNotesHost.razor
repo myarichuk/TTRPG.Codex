@@ -11,7 +11,7 @@
 
 @if (runtime != null)
 {
-    <TableNotesDrawer Notes="snapshot.Notes" Encounter="snapshot.Encounter" Actors="Actors" Access="Access" Definition="runtime.System" CurrentUserId="@CurrentUserId"
+    <TableNotesDrawer @key="CampaignId" Notes="snapshot.Notes" Encounter="snapshot.Encounter" Actors="Actors" Access="Access" Definition="runtime.System" CurrentUserId="@CurrentUserId"
                       CampaignId="@CampaignId" Mentions="mentions" Send="SendAsync" Open="Open" OpenChanged="OpenChanged" />
     @if (problem != null)
     {

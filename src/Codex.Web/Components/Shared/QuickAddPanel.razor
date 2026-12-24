@@ -78,12 +78,13 @@
         }
         else
         {
-            <p class="small-muted mb-0">@L["Combat.QuickAddHint"]</p>
+            <p class="small-muted mb-0">@(RollsInitiative ? L["Combat.QuickAddHint"] : L["Combat.QuickAddHint.NoInitiative"])</p>
         }
     }
 </section>
 
 @code {
+    [Parameter] public bool RollsInitiative { get; set; } = true;
     [Parameter, EditorRequired] public string SystemId { get; set; } = string.Empty;
 
     /// <summary>Puts the creature at the table; false when it could not (the console has said why).</summary>
