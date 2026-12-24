@@ -1,0 +1,138 @@
+@using Codex.Plugin.Abstractions
+@using Codex.Rules
+@using Codex.Runtime
+
+@* The GM's form for a move no rule covers: who tries it, what is rolled, and what comes of it. Every field has a start, so throwing a goblin at his friends is a name, a tap for each
+   friend and some dice. The player is only ever asked for the roll. *@
+<section id="improvise-panel" class="improvise-panel" data-testid="improvise-panel" aria-label="@L["Combat.Improvise"]">
+    <p id="improvise-hint" class="field-hint">@L["Combat.Improvise.Hint"]</p>
+    <div class="console-row mt-0">
+        <div class="improvise-name">
+            <label for="improvise-name" class="field-label">@L["Combat.Improvise.Name"]</label>
+            <input id="improvise-name" @ref="nameField" class="field-input field-sm" autocomplete="off" maxlength="@SheetConditions.MaxReasonLength" placeholder="@L["Combat.Improvise.NameExample"]"
+                   data-testid="improvise-name" aria-describedby="improvise-hint" @bind="draft.Name" @bind:event="oninput" />
+        </div>
+        <div>
+            <label for="improvise-actor" class="field-label">@L["Combat.Improvise.Who"]</label>
+            <select id="improvise-actor" class="field-select field-sm" data-testid="improvise-actor" @bind="draft.ActorId">
+                @foreach (var actor in Actors)
+                {
+                    <option value="@actor.Id">@actor.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="improvise-check" class="field-label">@L["Combat.Improvise.Check"]</label>
+            <CheckSelect Id="improvise-check" TestId="improvise-check" Definition="Definition" @bind-Value="draft.Check" />
+        </div>
+        <div>
+            <label for="improvise-against" class="field-label">@L["Combat.Improvise.Against"]</label>
+            <select id="improvise-against" class="field-select field-sm" data-testid="improvise-against" value="@(draft.Opposed ? "roll" : "number")"
+                    @onchange="@(e => draft.Opposed = e.Value?.ToString() == "roll")">
+                <option value="number">@L["Combat.Improvise.AgainstNumber"]</option>
+                <option value="roll">@L["Combat.Improvise.AgainstRoll"]</option>
+            </select>
+        </div>
+        @if (draft.Opposed)
+        {
+            <div>
+                <label for="improvise-target-check" class="field-label">@L["Combat.Improvise.TargetCheck"]</label>
+                <CheckSelect Id="improvise-target-check" TestId="improvise-target-check" Definition="Definition" Value="@(draft.TargetCheck.Length > 0 ? draft.TargetCheck : draft.Check)" ValueChanged="picked => draft.TargetCheck = picked" />
+            </div>
+        }
+        else
+        {
+            <div>
+                <label for="improvise-dc" class="field-label">@L["Combat.Improvise.Dc"]</label>
+                <input id="improvise-dc" type="number" min="1" inputmode="numeric" class="field-input field-sm w-5" data-testid="improvise-dc" value="@draft.Dc"
+                       @oninput="e => draft.Dc = e.Value?.ToString() ?? string.Empty" aria-invalid="@(draft.DcInvalid ? "true" : null)" aria-describedby="@(draft.DcInvalid ? "improvise-dc-error" : null)" />
+            </div>
+        }
+    </div>
+    @if (draft.DcInvalid)
+    {
+        <div id="improvise-dc-error" class="field-error" role="alert" data-testid="improvise-dc-error">@L["Combat.Improvise.NeedNumber"]</div>
+    }
+
+    <fieldset class="field-group" aria-describedby="@(draft.TargetsInvalid ? "improvise-targets-error" : null)">
+        <legend>@L["Combat.Improvise.Targets"]</legend>
+        <div class="chips">
+            @foreach (var target in Targets)
+            {
+                var id = target.Id;
+                <button type="button" class="chip" data-testid="improvise-target" aria-pressed="@(draft.Targets.Contains(id) ? "true" : "false")" @onclick="() => Toggle(id)"><bdi>@target.Name</bdi></button>
+            }
+        </div>
+        @if (!Targets.Any())
+        {
+            <p class="field-hint mb-0">@L["Combat.Improvise.NoTargets"]</p>
+        }
+        @if (draft.TargetsInvalid)
+        {
+            <div id="improvise-targets-error" class="field-error" role="alert" data-testid="improvise-targets-error">@L["Combat.Improvise.NeedTarget"]</div>
+        }
+    </fieldset>
+
+    <fieldset class="field-group">
+        <legend>@L["Combat.Improvise.Works"]</legend>
+        <HarmFields Id="improvise-works" Harm="draft.Works" Definition="Definition" />
+    </fieldset>
+
+    <details class="improvise-fails">
+        <summary data-testid="improvise-fails">@L["Combat.Improvise.Fails", ConditionWords.Isolate(Actor?.Name ?? string.Empty)]</summary>
+        <HarmFields Id="improvise-fails" Harm="draft.Fails" Definition="Definition" />
+    </details>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (AskedOfPlayer)
+        {
+            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="improvise-ask" OnClick="() => SubmitAsync(ask: true)">@L["Combat.Improvise.Ask", ConditionWords.Isolate(Actor!.Name)]</CodexButton>
+        }
+        <CodexButton Variant="@(AskedOfPlayer ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="improvise-roll" OnClick="() => SubmitAsync(ask: false)">@L["Combat.Improvise.RollNow"]</CodexButton>
+        <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="improvise-close" OnClick="() => OnCancel.InvokeAsync()">@L["Common.Cancel"]</CodexButton>
+    </div>
+</section>
+
+@code {
+    /// <summary>Everyone who can try something or be hit: the characters and whoever is in the order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ActorDocument> Actors { get; set; } = Array.Empty<ActorDocument>();
+    [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
+    /// <summary>Whose turn it is, who most often is the one trying.</summary>
+    [Parameter] public string? ActingId { get; set; }
+    [Parameter] public string CurrentUserId { get; set; } = string.Empty;
+    /// <summary>The move is ready: ask the player to roll, or roll it at once.</summary>
+    [Parameter] public EventCallback<(Improvisation Plan, bool Ask)> OnReady { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly ImproviseDraft draft = new();
+    private ElementReference nameField;
+
+    private ActorDocument? Actor => Actors.FirstOrDefault(a => a.Id == draft.ActorId);
+    private IEnumerable<ActorDocument> Targets => Actors.Where(a => a.Id != draft.ActorId);
+    private bool AskedOfPlayer => Actor is { Kind: ActorKind.PlayerCharacter, OwnerUserId: { Length: > 0 } owner } && owner != CurrentUserId;
+
+    protected override void OnInitialized() => draft.Check = CheckWords.Usual(Definition);
+
+    protected override void OnParametersSet()
+    {
+        // The one chosen may leave the table while the form is open.
+        if (Actor == null) draft.ActorId = (Actors.FirstOrDefault(a => a.Id == ActingId) ?? Actors.FirstOrDefault())?.Id ?? string.Empty;
+        draft.Targets.IntersectWith(Actors.Select(a => a.Id));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await nameField.FocusAsync();
+    }
+
+    private void Toggle(string id)
+    {
+        if (!draft.Targets.Remove(id)) draft.Targets.Add(id);
+    }
+
+    private async Task SubmitAsync(bool ask)
+    {
+        if (draft.Read(Definition, L["Combat.Improvise.NameFallback"]) is { } plan) await OnReady.InvokeAsync((plan, ask));
+    }
+}

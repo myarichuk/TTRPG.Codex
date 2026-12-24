@@ -128,7 +128,8 @@ public class ModelPickerE2ETests : IClassFixture<AppFixture>
 
         // Opening the list is all that first ArrowDown does: the caret stays where it was.
         await Input(page).FillAsync("abc");
-        await Input(page).PressAsync("Home");
+        // Not the Home key: on a Mac it scrolls and leaves the caret where it is.
+        await Input(page).EvaluateAsync("el => el.setSelectionRange(0, 0)");
         await Input(page).PressAsync("Escape");
         await Input(page).PressAsync("ArrowDown");
         await Assertions.Expect(List(page)).ToBeVisibleAsync();

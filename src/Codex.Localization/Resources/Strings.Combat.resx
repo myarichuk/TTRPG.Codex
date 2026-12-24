@@ -444,4 +444,40 @@
   <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Damage type</value></data>
   <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Dice or a number.</value></data>
   <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Type dice such as 1d6 or 2d4+1, or a number above 0.</value></data>
+  <data name="Combat.Improvise" xml:space="preserve"><value>Improvise</value></data>
+  <data name="Combat.Improvise.Tip" xml:space="preserve"><value>For a move the rules don't cover: you say what is rolled and what happens</value></data>
+  <data name="Combat.Improvise.Hint" xml:space="preserve"><value>For moves the rules don't cover, like throwing a goblin at his friends. One roll decides it, and one undo takes it all back.</value></data>
+  <data name="Combat.Improvise.Name" xml:space="preserve"><value>The move</value></data>
+  <data name="Combat.Improvise.NameExample" xml:space="preserve"><value>Goblin fastball</value></data>
+  <data name="Combat.Improvise.NameFallback" xml:space="preserve"><value>Improvised move</value></data>
+  <data name="Combat.Improvise.Who" xml:space="preserve"><value>Who tries it</value></data>
+  <data name="Combat.Improvise.Targets" xml:space="preserve"><value>Who it hits</value></data>
+  <data name="Combat.Improvise.NoTargets" xml:space="preserve"><value>Nobody else is in the order yet.</value></data>
+  <data name="Combat.Improvise.Check" xml:space="preserve"><value>They roll</value></data>
+  <data name="Combat.Improvise.Against" xml:space="preserve"><value>Against</value></data>
+  <data name="Combat.Improvise.AgainstNumber" xml:space="preserve"><value>A set number</value></data>
+  <data name="Combat.Improvise.AgainstRoll" xml:space="preserve"><value>The target's own roll</value></data>
+  <data name="Combat.Improvise.Dc" xml:space="preserve"><value>Number to reach</value></data>
+  <data name="Combat.Improvise.TargetCheck" xml:space="preserve"><value>The target rolls</value></data>
+  <data name="Combat.Improvise.Works" xml:space="preserve"><value>If it works</value></data>
+  <data name="Combat.Improvise.Fails" xml:space="preserve"><value>If it goes wrong ({0})</value></data>
+  <data name="Combat.Improvise.Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="Combat.Improvise.Escape" xml:space="preserve"><value>Roll to break free</value></data>
+  <data name="Combat.Improvise.EscapeNone" xml:space="preserve"><value>None</value></data>
+  <data name="Combat.Improvise.Ask" xml:space="preserve"><value>Ask {0} to roll</value></data>
+  <data name="Combat.Improvise.RollNow" xml:space="preserve"><value>Roll it now</value></data>
+  <data name="Combat.Improvise.NeedTarget" xml:space="preserve"><value>Pick at least one target to roll against.</value></data>
+  <data name="Combat.Improvise.NeedNumber" xml:space="preserve"><value>Type a number, 1 or more.</value></data>
+  <data name="Combat.Improvise.Incomplete" xml:space="preserve"><value>This move needs someone to try it, a check to roll and something to roll against.</value></data>
+  <data name="Combat.Improvise.Gone" xml:space="preserve"><value>That roll is no longer waiting. It was already made, or it was taken back.</value></data>
+  <data name="Combat.Improvise.UndoGone" xml:space="preserve"><value>This can't be undone in one go any more, because something has changed since. Undo it on each creature instead.</value></data>
+  <data name="Combat.Improvise.Waiting" xml:space="preserve"><value>Waiting for {0} to roll {1}</value></data>
+  <data name="Combat.Improvise.RollHere" xml:space="preserve"><value>Roll it here</value></data>
+  <data name="Combat.Improvise.Reach" xml:space="preserve"><value>{0}, {1} or more</value></data>
+  <data name="Combat.Improvise.Contest" xml:space="preserve"><value>{0}, against each target's own roll</value></data>
+  <data name="Combat.Improvise.Roll" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Improvise.Worked" xml:space="preserve"><value>{0}: {1}. It works!</value></data>
+  <data name="Combat.Improvise.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
+  <data name="Combat.Improvise.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>
+  <data name="Combat.Improvise.BreakFree" xml:space="preserve"><value>Break free: {0} {1}</value></data>
 </root>

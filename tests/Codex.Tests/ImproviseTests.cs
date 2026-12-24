@@ -1,0 +1,294 @@
+using Codex.Localization;
+using Codex.Persistence;
+using Codex.Plugin.Abstractions;
+using Codex.Plugin.Abstractions.Dice;
+using Codex.Rules;
+using Codex.Rules.Components;
+using Codex.Rules.Systems;
+using Codex.Runtime;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Codex.Tests;
+
+/// <summary>An improvised move at the table: one roll, what it does to everyone it lands on, one line in the log and one undo. Runs on srd5e.</summary>
+public sealed class ImproviseTests
+{
+    private const string Gm = "dm";
+    private const string Player = "player-1";
+
+    /// <summary>Every expression comes to the total queued for it; a check's bonus is therefore not added again.</summary>
+    private sealed class Totals : IDiceRoller
+    {
+        public Queue<int> Next { get; } = new();
+        public List<string> Expressions { get; } = new();
+
+        public DiceRollResult Roll(string expression)
+        {
+            Expressions.Add(expression);
+            var total = Next.Dequeue();
+            return new DiceRollResult(expression, new[] { total }, Array.Empty<int>(), 0, total) { CheckDieIndex = 0 };
+        }
+    }
+
+    private static readonly SystemDefinition Srd = SystemDefinitionLoader.Load(Path.Combine(TestPaths.ContentRoot, "systems", "srd5e", "system.yaml"));
+
+    private sealed record Table(CampaignRuntime Runtime, Totals Dice, ActorDocument Grog, ActorDocument Snik, ActorDocument Snak, SessionDocument Session) : IAsyncDisposable
+    {
+        public int Hp(ActorDocument actor) => Runtime.Snapshot.Actor(actor.Id)!.Pool("HP")!.Value;
+        public IReadOnlyList<EffectSnapshot> Effects(ActorDocument actor) => Runtime.Snapshot.Actor(actor.Id)!.Effects;
+        public ValueTask DisposeAsync() => Runtime.DisposeAsync();
+
+        public string LogFor(string userId) => string.Join("\n", SessionEventRedactor.ForViewer(Session.Events, new CampaignAccess("c", userId, CampaignRole.Player), new[] { Grog, Snik, Snak }).Select(e => e.Description));
+    }
+
+    private static Table Open()
+    {
+        var components = new ComponentRegistry();
+        components.Register<ResourcePoolComponent>();
+        components.Register<AttributesComponent>();
+        components.Register<ActiveEffectsComponent>();
+        var store = new InMemoryTableStore();
+
+        ActorDocument Seed(string name, ActorKind kind, Dictionary<string, object> sheet)
+        {
+            var doc = new ActorDocument { Id = name, CampaignId = "c", Name = name, Kind = kind, OwnerUserId = kind == ActorKind.PlayerCharacter ? Player : null, Visibility = ActorVisibility.Known, Sheet = sheet };
+            ActorSheetSync.ApplySheetToState(doc, Srd, components);
+            store.Actors[doc.Id] = InMemoryTableStore.Clone(doc);
+            return doc;
+        }
+
+        Dictionary<string, object> Goblin() => new()
+        {
+            ["HP"] = 7L, ["HP_Max"] = 7L, ["str"] = 8L, ["dex"] = 14L, ["skills"] = "Stealth +6", [SheetRuleEngine.MethodKey] = SheetRuleEngine.PrintedMethod,
+            [SheetRuleEngine.BasePrefix + "str"] = 8L, [SheetRuleEngine.BasePrefix + "dex"] = 14L
+        };
+        var grog = Seed("Grog", ActorKind.PlayerCharacter, new() { ["HP"] = 30L, ["HP_Max"] = 30L, ["level"] = 1L, ["str"] = 18L, ["dex"] = 10L });
+        var snik = Seed("Snik", ActorKind.Monster, Goblin());
+        var snak = Seed("Snak", ActorKind.Monster, Goblin());
+        var session = new SessionDocument { Id = "s", CampaignId = "c", Status = SessionStatus.Live, Title = "Live" };
+        store.Sessions[session.Id] = InMemoryTableStore.Clone(session);
+        var dice = new Totals();
+        var runtime = new CampaignRuntime("c", store.ActorRepository(), components, NullLogger.Instance, store.SessionRepository(), session, store.EncounterRepository(), dice, Srd);
+        runtime.Hydrate(new[] { grog, snik, snak });
+        return new Table(runtime, dice, grog, snik, snak, session);
+    }
+
+    private static readonly CheckChoice Athletics = new(CheckKind.Skill, "athletics");
+
+    /// <summary>The half-orc throws one goblin at two others.</summary>
+    private static Improvisation Fastball(Table t, int? dc = 15, ImprovisedHarm? fails = null) => new("Goblin fastball", t.Grog.Id, Athletics, dc, dc == null ? Athletics : null, new[] { t.Snik.Id, t.Snak.Id },
+        new ImprovisedHarm(new EffectDamage("1d6", "bludgeoning"), "Prone", 0, new EffectEscape("Skill", "athletics", 14)), fails);
+
+    [Fact]
+    public async Task OneRoll_HitsEveryTarget_InOneLogLine_AndOneUndoTakesItAllBack()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(18);
+        t.Dice.Next.Enqueue(4);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+
+        Assert.Equal(new[] { "1d20+4", "1d6" }, t.Dice.Expressions); // the damage is thrown once for both
+        Assert.Equal((3, 3, 30), (t.Hp(t.Snik), t.Hp(t.Snak), t.Hp(t.Grog)));
+        Assert.All(new[] { t.Snik, t.Snak }, g => Assert.Equal(("Prone", "Goblin fastball", 14), (t.Effects(g).Single().EffectId, t.Effects(g).Single().Reason, t.Effects(g).Single().Escape!.Dc)));
+        var line = Assert.Single(t.Session.Events);
+        Assert.Equal("Improvise", line.Type);
+        Assert.StartsWith("Grog tries something: Goblin fastball. Grog: Athletics 18 vs DC 15, success. Snik took 4 bludgeoning damage.", line.Description);
+        Assert.DoesNotContain("Goblin fastball.", line.Description["Grog tries something: Goblin fastball.".Length..]);
+        Assert.True(t.Runtime.Snapshot.Improvised is { Worked: true, Total: 18, CanUndo: true });
+
+        await t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id));
+
+        Assert.Equal((7, 7), (t.Hp(t.Snik), t.Hp(t.Snak)));
+        Assert.Empty(t.Effects(t.Snik).Concat(t.Effects(t.Snak)));
+        Assert.Equal(2, t.Session.Events.Count);
+        Assert.Null(t.Runtime.Snapshot.Improvised);
+    }
+
+    [Fact]
+    public async Task PlayersReadWhatHappened_WithoutAMonstersNumbers()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(18);
+        t.Dice.Next.Enqueue(4);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+
+        var read = t.LogFor("another-player");
+        Assert.Contains("Goblin fastball", read);
+        Assert.Contains("Athletics 18", read);
+        Assert.DoesNotContain("4 bludgeoning", read);
+        t.Snak.Visibility = ActorVisibility.Hidden;
+        Assert.DoesNotContain("Snak", string.Join("\n", SessionEventRedactor.ForPlayers(t.Session.Events, new[] { t.Grog, t.Snik, t.Snak }).Select(e => e.Description)));
+    }
+
+    [Fact]
+    public async Task ALogRedactedTwice_StillTellsAPlayerOfSomeoneElsesDamage()
+    {
+        // The session's store redacts what a player loads, and the session page redacts that again.
+        await using var t = Open();
+        await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Snik.Id, "HP", 4, string.Empty));
+        var access = new CampaignAccess("c", "another-player", CampaignRole.Player);
+        var actors = new[] { t.Grog, t.Snik, t.Snak };
+
+        var twice = SessionEventRedactor.ForViewer(SessionEventRedactor.ForViewer(t.Session.Events, access, actors), access, actors);
+
+        var line = Assert.Single(twice);
+        Assert.Contains("Snik", line.Description);
+        Assert.DoesNotContain("4", line.Description);
+    }
+
+    [Fact]
+    public async Task TheSkillRolled_IsNamedInEachReadersLanguage_ASecretOneToo()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(16);
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, new Improvisation("Lasso", t.Snik.Id, Athletics, 12, null, new[] { t.Grog.Id }, new ImprovisedHarm(Condition: "Restrained"))));
+
+        Assert.Contains(t.Session.Events.Single().Parts.SelectMany(p => p.Inner), m => m.Kinds.Contains("skill:athletics"));
+        Assert.DoesNotContain("Athletics", t.LogFor(Player));
+    }
+
+    [Fact]
+    public async Task AMissedRoll_HurtsOnlyTheOneWhoTried_WhenTheGmSaidSo()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(9);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t, fails: new ImprovisedHarm(new EffectDamage("5", "fire")))));
+
+        Assert.Equal((7, 7, 25), (t.Hp(t.Snik), t.Hp(t.Snak), t.Hp(t.Grog)));
+        Assert.Contains("failure", t.Session.Events.Single().Description);
+        await t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id));
+        Assert.Equal(30, t.Hp(t.Grog));
+    }
+
+    [Fact]
+    public async Task AgainstTheTargetsOwnRolls_OnlyThoseBeatenAreHit_AndATieIsNot()
+    {
+        await using var t = Open();
+        foreach (var total in new[] { 12, 12, 11, 3 }) t.Dice.Next.Enqueue(total);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t, dc: null)));
+
+        // The stat block prints no Athletics, so the goblins roll the attribute behind it (Strength 8).
+        Assert.Equal(new[] { "1d20+4", "1d20-1", "1d20-1", "1d6" }, t.Dice.Expressions);
+        Assert.Equal((7, 4), (t.Hp(t.Snik), t.Hp(t.Snak)));
+        Assert.True(t.Session.RollLog[1].IsSecret);
+        Assert.DoesNotContain("Athletics 11", t.LogFor("another-player"));
+    }
+
+    [Fact]
+    public async Task APlayerIsAsked_AndTheirRollIsMadeOnce()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(18);
+        t.Dice.Next.Enqueue(2);
+        var plan = Fastball(t);
+        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+
+        Assert.Equal(plan.Id, t.Runtime.Snapshot.ImproviseAsked!.Id);
+        Assert.Empty(t.Session.Events);
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand("another-player", false, AskedId: plan.Id)));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, plan))); // only the GM makes one up
+        Assert.Empty(t.Dice.Expressions);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Player, false, AskedId: plan.Id));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, AskedId: plan.Id)));
+
+        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+        Assert.Equal((5, 5), (t.Hp(t.Snik), t.Hp(t.Snak)));
+        Assert.All(t.Session.RollLog, r => Assert.Equal((Player, false), (r.RollerUserId, r.IsSecret)));
+    }
+
+    [Fact]
+    public async Task ARequest_CanBeTakenBack_AndGoesWithWhoeverLeaves()
+    {
+        await using var t = Open();
+        var plan = Fastball(t);
+        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+        await t.Runtime.EnqueueAsync(new CancelImproviseCommand(plan.Id));
+        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+
+        await t.Runtime.EnqueueAsync(new AskImproviseCommand(plan));
+        await t.Runtime.EnqueueAsync(new RemoveActorCommand(t.Grog.Id));
+        Assert.Null(t.Runtime.Snapshot.ImproviseAsked);
+    }
+
+    [Fact]
+    public async Task OnceACreatureChangedSince_NothingIsUndone()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(18);
+        t.Dice.Next.Enqueue(2);
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+        await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Snak.Id, "HP", 1, string.Empty));
+
+        Assert.False(t.Runtime.Snapshot.Improvised!.CanUndo);
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new UndoImproviseCommand(t.Runtime.Snapshot.Improvised!.Plan.Id)));
+
+        Assert.Equal((5, 4), (t.Hp(t.Snik), t.Hp(t.Snak)));
+    }
+
+    [Fact]
+    public async Task AMoveThatChangedNothing_DoesNotOfferToUndoAnEarlierChange()
+    {
+        await using var t = Open();
+        await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Grog.Id, "HP", 3, string.Empty));
+        t.Dice.Next.Enqueue(2);
+
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+
+        Assert.False(t.Runtime.Snapshot.Improvised!.CanUndo);
+        Assert.Equal(27, t.Hp(t.Grog));
+    }
+
+    [Fact]
+    public async Task APlanTheTableCannotCarryOut_IsRefused_BeforeAnyDie()
+    {
+        await using var t = Open();
+        var plan = Fastball(t, dc: null);
+        foreach (var bad in new[] { plan with { TargetIds = new[] { t.Grog.Id } }, plan with { ActorId = "nobody" }, plan with { Against = null }, plan with { Name = " " }, plan with { Check = new CheckChoice(CheckKind.Skill, "juggling") } })
+        {
+            await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, bad)));
+        }
+
+        Assert.Empty(t.Dice.Expressions);
+        Assert.Empty(t.Session.Events);
+    }
+
+    [Fact]
+    public async Task ALassoedCharacter_BreaksFree_OnTheCheckItWasGiven()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(16);
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, new Improvisation("Lasso", t.Snik.Id, Athletics, 12, null, new[] { t.Grog.Id },
+            new ImprovisedHarm(Condition: "Restrained", Escape: new EffectEscape("Skill", "athletics", 14)))));
+        Assert.True(t.Session.RollLog.Single().IsSecret); // the GM's roll for a monster
+        Assert.Contains("It works.", t.LogFor("another-player"));
+
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new BreakFreeCommand(t.Grog.Id, "Restrained", "another-player", false)));
+        t.Dice.Next.Enqueue(13);
+        await t.Runtime.EnqueueAsync(new BreakFreeCommand(t.Grog.Id, "Restrained", Player, false));
+        Assert.Single(t.Effects(t.Grog));
+        t.Dice.Next.Enqueue(14);
+        await t.Runtime.EnqueueAsync(new BreakFreeCommand(t.Grog.Id, "Restrained", Player, false));
+        Assert.Empty(t.Effects(t.Grog));
+
+        await t.Runtime.EnqueueAsync(new UndoLastChangeCommand(t.Grog.Id));
+        Assert.Equal(14, t.Effects(t.Grog).Single().Escape!.Dc);
+    }
+
+    [Fact]
+    public async Task TheWayOut_IsStoredWithTheCondition()
+    {
+        await using var t = Open();
+        t.Dice.Next.Enqueue(16);
+        t.Dice.Next.Enqueue(1);
+        await t.Runtime.EnqueueAsync(new ImproviseCommand(Gm, true, Fastball(t)));
+
+        var stored = Newtonsoft.Json.JsonConvert.SerializeObject(t.Runtime.GetActorDocument(t.Snik.Id)!.State);
+
+        Assert.Contains("athletics", stored);
+    }
+}

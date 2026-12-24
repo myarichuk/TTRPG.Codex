@@ -25,9 +25,10 @@ public enum EffectExpiry
 /// <see cref="Reason"/> is the short text the one who set it gave ("Fairy curse"); it lives and ends with the effect, whatever ends it, and undo brings it back with it.
 /// <see cref="EndsAt"/> is a rest or a moment the effect lasts until (and how many times it must come); an effect with one is always indefinite in rounds, so turns never
 /// tick it and the end of an encounter keeps it. Old stored effects have none.
+/// <see cref="Escape"/> is the check that takes the effect off, when the one who set it gave one (a lasso: Athletics 14).
 /// </summary>
 public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null,
-    EffectDamage? Damage = null)
+    EffectDamage? Damage = null, EffectEscape? Escape = null)
 {
     public const int Indefinite = -1;
 
@@ -63,6 +64,10 @@ public sealed record EffectDamage(string Dice, string? Type = null)
     /// <summary>The amount this time: the dice rolled, or the plain number.</summary>
     public int Roll(IDiceRoller roller) => int.TryParse(Dice, NumberStyles.None, CultureInfo.InvariantCulture, out var amount) ? amount : roller.Roll(Dice).Total;
 }
+
+/// <summary>The check that ends a status when it succeeds: what is rolled (<see cref="Kind"/> as the check service names it, "Skill", "Save" or "Attribute"; <see cref="Check"/>, its key)
+/// and the number to reach.</summary>
+public sealed record EffectEscape(string Kind, string Check, int Dc);
 
 /// <summary>When a status ends at a moment: a rest of the system or a moment it declares (<see cref="Moment"/>, any case), and <see cref="Times"/>, how many times it must
 /// still come for that creature before the status goes (1: the next one). Each time the moment comes, <c>TableRules.EndAtMoment</c> counts it down.</summary>

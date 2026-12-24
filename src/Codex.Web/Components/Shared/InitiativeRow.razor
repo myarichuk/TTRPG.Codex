@@ -146,6 +146,7 @@
                     <ConditionCard Definition="Definition" Condition="@effectId" Live="LiveEnding.From(effect)" Creature="@Name" Reason="@effect.Reason" />
                     @if (IsDm)
                     {
+                        <BreakFreeButton Effect="effect" Creature="@Name" Definition="Definition" OnPress="OnBreakFree" />
                         <CodexButton Variant="CodexButtonVariant.Rune" Small="true" Icon="x" Label="@(L["Combat.RemoveCondition", $"{ConditionName(effectId)} {ConditionWords.DamageOf(L, Definition, effect.Damage)}".Trim(), Name])"
                                      OnClick="() => OnRemoveCondition.InvokeAsync((effectId, effect.Damage))" />
                     }
@@ -213,6 +214,8 @@
     [Parameter] public EventCallback OnRollDeathSave { get; set; }
     /// <summary>The × of a condition: its name, and the damage it deals when it deals some, since a creature may hold several.</summary>
     [Parameter] public EventCallback<(string Condition, EffectDamage? Damage)> OnRemoveCondition { get; set; }
+    /// <summary>The check that ends this condition was asked for: the condition's name.</summary>
+    [Parameter] public EventCallback<string> OnBreakFree { get; set; }
     /// <summary>The GM waived a derived condition on this creature: the condition as the system names it, and the reason typed (null for none).</summary>
     [Parameter] public EventCallback<(string Condition, string? Reason)> OnWaiveCondition { get; set; }
     /// <summary>The GM lifted the waive of a derived condition on this creature.</summary>

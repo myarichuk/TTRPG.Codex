@@ -398,7 +398,7 @@ public sealed record SpendHitDiceCommand(string ActorId, int Count, int DieSides
 /// Nothing is taken from the campaign condition's own entry: what the GM saw in the "Lasts" control is exactly what is sent (the rounds and turn boundary, or the moment), so a page whose copy of the
 /// entry differs from the table's cannot make the table apply another ending. Rounds below one still mean until removed.</summary>
 public sealed record AddStatusEffectCommand(string ActorId, string EffectId, string SourceId, int Rounds, EffectExpiry Expiry, string AnchorActorId, string? HeldBy = null,
-    string? Reason = null, EffectEnd? EndsAt = null, EffectDamage? Damage = null) : IUndoableCommand
+    string? Reason = null, EffectEnd? EndsAt = null, EffectDamage? Damage = null, EffectEscape? Escape = null) : IUndoableCommand
 {
     // Of two amounts of one type the higher stays: what was held and stayed, when this one was not added.
     private EffectDamage? _kept;
@@ -443,7 +443,7 @@ public sealed record AddStatusEffectCommand(string ActorId, string EffectId, str
                 if (same != null) held.Remove(same);
             }
 
-            runtime.World.AddStatus(e, EffectId, SourceId, rounds, expiry, AnchorActorId, holder != null ? HeldBy : null, Reason, ends, damage);
+            runtime.World.AddStatus(e, EffectId, SourceId, rounds, expiry, AnchorActorId, holder != null ? HeldBy : null, Reason, ends, damage, Escape);
             if (holder is { } concentrating && !TableRules.IsConcentrating(runtime, concentrating))
             {
                 runtime.World.AddStatus(concentrating, concentration!, "concentrating", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn, HeldBy!);
@@ -1282,7 +1282,13 @@ internal static class CheckMessages
     {
         var actor = runtime.ActorTerm(request.ActorId);
         var label = result?.Spec?.Label ?? request.Check;
-        object shown = request.Secret ? EventTerm.GmOnly(label) : new EventTerm(EventTerm.SystemKind, label, runtime.System?.DisplayValue(label) ?? label);
+        object shown = request.Secret ? EventTerm.GmOnly(label) : result?.Spec switch
+        {
+            { Kind: CheckKind.Skill, Key.Length: > 0 } skill => new EventTerm(EventTerm.SkillKind, skill.Key, label),
+            { Kind: CheckKind.Save } save => new EventTerm(EventTerm.SaveKind, save.Key, label),
+            { Kind: CheckKind.Attribute } attribute => new EventTerm(EventTerm.AttributeKind, attribute.Key, label),
+            _ => new EventTerm(EventTerm.SystemKind, label, runtime.System?.DisplayValue(label) ?? label)
+        };
         EventMessage message;
         if (result == null || result.Failed is CheckFailure.UnknownActor or CheckFailure.BadDice)
         {

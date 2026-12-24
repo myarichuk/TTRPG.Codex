@@ -14,7 +14,7 @@ public static class SessionEventRedactor
     {
         "Damage", "Healing", "StatusEffect", "StatusEffectRemoved", "TurnAdvance", "Initiative", "TurnState",
         "DiceRoll", "ActorJoined", "ResourceSpent", "ResourceRegained", "Rest",
-        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "OrderJoined", "OrderLeft", "ActorLeft", "SheetEdited"
+        "TemporaryHitPoints", "DeathSave", "Stabilized", "Exhaustion", "HitDice", "InitiativeRemoved", "OrderJoined", "OrderLeft", "ActorLeft", "SheetEdited", "Improvise"
     };
 
     /// <summary>Event types whose account carries someone's exact numbers (hit points, dice spent). One without a players'
@@ -22,7 +22,7 @@ public static class SessionEventRedactor
     /// rather than the exact text (fail closed).</summary>
     private static readonly HashSet<string> NumberBearingTypes = new(StringComparer.Ordinal)
     {
-        "Damage", "Healing", "TemporaryHitPoints", "HitDice"
+        "Damage", "Healing", "TemporaryHitPoints", "HitDice", "Improvise"
     };
 
     /// <summary>The log as <paramref name="access"/> may read it. <paramref name="visibleActors"/> is what the
@@ -75,7 +75,10 @@ public static class SessionEventRedactor
                 ActorIds = evt.ActorIds,
                 // Written again from the renamed messages, so no copy of the event holds a name this audience may not know.
                 Description = parts.Count > 0 ? string.Join(" ", parts.Select(p => p.Render(English))) : exact ? evt.Description : evt.PlayerDescription!,
-                Parts = parts
+                Parts = parts,
+                // Still marked as the players' version, so a log that is redacted again (the store does it, then the page) keeps its lines about someone else's damage.
+                PlayerDescription = exact ? null : evt.PlayerDescription,
+                PlayerParts = exact ? null : parts
             });
         }
 
