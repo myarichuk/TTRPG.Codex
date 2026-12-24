@@ -350,6 +350,8 @@ values:
   divine: сакральная
   occult: оккультная
   innate tradition: традиция врождённой магии
+  archetype tradition: традиция архетипа
+  archetype cantrips: заговоры архетипа
   two-handed: двумя руками
   thrown: бросок
   Living target: Живая цель
@@ -442,6 +444,10 @@ values:
   Class DC: СЛ класса
   Spell attack: Атака заклинанием
   Spell DC: СЛ заклинаний
+  Archetype spell slots: Ячейки заклинаний архетипа
+  archetype spell slot: ячейка заклинаний архетипа
+  Archetype repertoire slots: Ячейки репертуара архетипа
+  archetype repertoire slot: ячейка репертуара архетипа
   Spell slots: Ячейки заклинаний
   spell slot: ячейка заклинаний
   Armor: Доспехи
@@ -577,6 +583,7 @@ sheetRules:
     generalFeats: Общие черты
     cantrips: Заговоры
     spells: Заклинания
+    archetypeSpells: Заклинания архетипа
     focusSpells: Заклинания фокуса
     grantedSpells: Дарованные заклинания
   listDescriptions:
@@ -586,6 +593,7 @@ sheetRules:
     generalFeats: Любая общая черта, в том числе черта навыка. Черту, которую другое умение даёт по названию, записывайте в «Черты».
     cantrips: Только традиция вашего класса, не больше числа из таблицы класса. Заговор фокуса вносится в заклинания, которые даёт умение.
     spells: Заклинания, которые вы знаете или готовите. Только традиция вашего класса, не выше вашей самой высокой ячейки, не больше числа из таблицы класса.
+    archetypeSpells: Заклинания, которые вы знаете или готовите благодаря чертам архетипа, той традиции, что даёт архетип. Они тратят только ячейки самого архетипа.
     focusSpells: Заклинания фокуса, которые дают умение класса, черта или орден. Они не тратят ячейки; запас фокуса указан у класса.
     grantedSpells: Заклинания и заговоры, которые умение даёт вам вне списка класса (заклинание музы, заговор сочинения). Они не входят в число ваших заклинаний.
   boostSources:
@@ -608,6 +616,7 @@ sheetRules:
     "that is not a focus spell.": это не заклинание фокуса.
     "not on your class's spell list.": нет в списке заклинаний вашего класса.
     "cantrips go in the cantrips list.": заговоры вносятся в список заговоров.
+    "above your highest archetype spell slot.": выше вашей самой высокой ячейки заклинаний архетипа.
     "above the highest spell rank you can cast.": выше самого высокого ранга заклинаний, который вы можете наложить.
     "a companion has one type.": у спутника один тип.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": специализация нужна проворному или свирепому спутнику; раньше она ничего не даёт.
@@ -641,6 +650,8 @@ sheetRules:
     skillIncreases: Повышения навыков
   slotPools:
     slots: Ячейки заклинаний
+    archetypeSlots: Ячейки заклинаний архетипа
+    repertoireSlots: Ячейки репертуара архетипа
   ranks:
     trained: Обучен
     expert: Эксперт

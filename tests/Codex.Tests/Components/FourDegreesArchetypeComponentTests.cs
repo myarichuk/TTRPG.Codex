@@ -96,8 +96,8 @@ public class FourDegreesArchetypeComponentTests : ComponentTestBase, IAsyncLifet
         var (engine, sheet) = Sheet("wizard-class", 12, culture);
         // A fighter feat with no dedication, the wizard's own dedication, and two dedications with nothing taken after them.
         sheet["classFeats"] = new List<object> { "basic-maneuver", "wizard-dedication", "rogue-dedication", "cleric-dedication" };
-        // The skills the wizard's and the cleric's dedications train a second time have warnings of their own.
-        var warnings = engine.Recompute(sheet).Warnings.Where(w => w.Key != SheetRuleEngine.SkillTrainedTwiceKey).ToList();
+        // The skills the wizard's and the cleric's dedications train a second time, and the cantrips the two ask for, have warnings of their own.
+        var warnings = engine.Recompute(sheet).Warnings.Where(w => w.Key != SheetRuleEngine.SkillTrainedTwiceKey && w.Key != SheetRuleEngine.ChoicePendingKey).ToList();
         var localizer = Localizer.For(culture);
 
         var cut = Render<RuleWarningsPanel>(p => p.Add(x => x.Warnings, warnings).Add(x => x.Describe, w => localizer[w.Key!, w.Args!.Select(a => a is ContentEntry e ? e.Name : a).ToArray()]));

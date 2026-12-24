@@ -1196,6 +1196,15 @@ sheetRules:
       attackBonus: spellAttack
       saveDc: spellDc
       defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castArchetype
+      label: Cast
+      lists: [archetypeSpells]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [archetypeSlots, repertoireSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
     - key: castCantrip
       label: Cast
       lists: [cantrips, grantedSpells]
@@ -1457,6 +1466,14 @@ sheetRules:
         - { property: traditions, containsPropertyOfField: { field: class, property: tradition, or: { field: subclass, property: tradition } }, message: "not on your class's spell list." }
         - { property: rank, lteLookup: { field: class, table: spellcasting, byField: level, column: maxRank }, message: "above the highest spell rank you can cast." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: spells }, also: [{ field: subclass, table: spellcasting, byField: level, column: spells }] }
+    - key: archetypeSpells
+      label: Archetype spells
+      description: The spells you know or prepare through an archetype's spellcasting feats, of that archetype's tradition. They are cast from the archetype's own slots only.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
+        - { property: rank, lteSlotsOf: [archetypeSlots, repertoireSlots], message: "above your highest archetype spell slot." }
     - key: focusSpells
       label: Focus spells
       description: Focus spells a class feature, a feat or an order gives you. They take no slots; the focus pool is on the class.
@@ -1486,6 +1503,34 @@ sheetRules:
       # A class that prepares (its `casting` property) puts a spell into each slot at the daily preparations (spell-slots, heightened-spells): the sheet keeps the spell of each slot and whether it is spent, a cast
       # spends the slot the spell is in (at that slot's rank) and a spell prepared nowhere is not cast from slots. The preparations un-spend every slot and keep the spells in them. A spontaneous class is not asked.
       prepared: { property: casting, equals: prepared }
+    # The slots of the multiclass archetypes' spellcasting feats (rules entry `spellcasting-archetypes`): Basic Spellcasting gives a 1st-rank slot at level 4, a 2nd-rank at 6 and a 3rd-rank at 8, Expert a 4th,
+    # 5th and 6th at 12, 14 and 16, Master a 7th and 8th at 18 and 20, and the archetype's scope feat one more of each rank but its two highest. They cast only the archetype's own spells, so they
+    # are pools of their own beside the class's, and the spells have a list of their own. A bard casts any spell of the repertoire from a slot; the other four prepare a spell in each.
+    - key: archetypeSlots
+      label: Archetype spell slots
+      unit: archetype spell slot
+      levelLabel: Rank
+      recoversOn: [dailyPrep]
+      prepared: { always: true }
+      lists: [feats, classFeats]
+      sources:
+        - oneMore: [arcane-scope]
+          entries: { basic-wizard-spellcasting: &basic-slots { 4: 1, 6: 2, 8: 3 }, expert-wizard-spellcasting: &expert-slots { 12: 4, 14: 5, 16: 6 }, master-wizard-spellcasting: &master-slots { 18: 7, 20: 8 } }
+        - oneMore: [divine-scope]
+          entries: { basic-cleric-spellcasting: *basic-slots, expert-cleric-spellcasting: *expert-slots, master-cleric-spellcasting: *master-slots }
+        - oneMore: [primal-scope]
+          entries: { basic-druid-spellcasting: *basic-slots, expert-druid-spellcasting: *expert-slots, master-druid-spellcasting: *master-slots }
+        - oneMore: [patron-s-scope]
+          entries: { basic-witch-spellcasting: *basic-slots, expert-witch-spellcasting: *expert-slots, master-witch-spellcasting: *master-slots }
+    - key: repertoireSlots
+      label: Archetype repertoire slots
+      unit: archetype repertoire slot
+      levelLabel: Rank
+      recoversOn: [dailyPrep]
+      lists: [feats, classFeats]
+      sources:
+        - oneMore: [occult-scope]
+          entries: { basic-bard-spellcasting: *basic-slots, expert-bard-spellcasting: *expert-slots, master-bard-spellcasting: *master-slots }
 
   # Picks inside a feature row of the generated content: the rows cannot carry a pick, so the system names the feature and the words on offer (a stored word, a warning until made, radio buttons on the sheet).
   # Hunter's Edge (classes, ranger, level 1): "Choose a hunter's edge." The three edges are the row's own words: Flurry, Outwit, Precision. Precision is built (`damageDice` above reads it) and Flurry (`multipleAttack.variants`
@@ -1530,12 +1575,24 @@ sheetRules:
     - { feature: Incredible Initiative, source: incredible-initiative, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
     - { feature: Battlefield Surveyor, source: fighter-class, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
     # The multiclass dedications: "You're trained in the spell attack modifier and spell DC statistics. Your key spellcasting attribute for ... archetype spells is ...", and the skills, armor and weapons
-    # each names. A choice of skill ("Acrobatics or Athletics", the deity's skill) is the player's to tick. The archetype's cantrips go in Granted spells.
-    - { feature: Bard Dedication, source: bard-dedication, attributes: { spellAttack: cha, spellDc: cha }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [occultism, performance], rank: trained }] }
-    - { feature: Cleric Dedication, source: cleric-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [religion], rank: trained }] }
-    - { feature: Druid Dedication, source: druid-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [nature], rank: trained }] }
-    - { feature: Witch Dedication, source: witch-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }] }
-    - { feature: Wizard Dedication, source: wizard-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [arcana], rank: trained }] }
+    # each names. A choice of skill ("Acrobatics or Athletics", the deity's skill) is the player's to tick. The cantrips are a choice that goes in Granted spells: as many as the character
+    # can prepare in a day (a wizard's spellbook holds four, a witch's familiar two), so the choice changes with the day's preparations.
+    - { feature: Bard Dedication, source: bard-dedication, attributes: { spellAttack: cha, spellDc: cha }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [occultism, performance], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: occult }] }] }
+    - { feature: Cleric Dedication, source: cleric-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [religion], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: divine }] }] }
+    - { feature: Druid Dedication, source: druid-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [nature], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: primal }] }] }
+    - { feature: Witch Dedication, source: witch-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { choice: archetype-tradition, choose: 1, from: [arcane, divine, occult, primal] }, { to: grantedSpells, choice: archetype-cantrips, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, containsChoice: archetype-tradition }] }] }
+    - { feature: Wizard Dedication, source: wizard-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [arcana], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: arcane }] }] }
+    # "These feats make you an expert (a master) in spell attack modifier and spell DC" (rules entry `spellcasting-archetypes`); their slots are the slot pools `archetypeSlots` and `repertoireSlots`.
+    - { feature: Expert Bard Spellcasting, source: expert-bard-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
+    - { feature: Master Bard Spellcasting, source: master-bard-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
+    - { feature: Expert Cleric Spellcasting, source: expert-cleric-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
+    - { feature: Master Cleric Spellcasting, source: master-cleric-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
+    - { feature: Expert Druid Spellcasting, source: expert-druid-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
+    - { feature: Master Druid Spellcasting, source: master-druid-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
+    - { feature: Expert Witch Spellcasting, source: expert-witch-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
+    - { feature: Master Witch Spellcasting, source: master-witch-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
+    - { feature: Expert Wizard Spellcasting, source: expert-wizard-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
+    - { feature: Master Wizard Spellcasting, source: master-wizard-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
     - { feature: Fighter Dedication, source: fighter-dedication, adds: [{ to: weapons, entries: [martial], rank: trained }] }
     - { feature: Ranger Dedication, source: ranger-dedication, adds: [{ to: skills, entries: [survival], rank: trained }] }
     - { feature: Rogue Dedication, source: rogue-dedication, adds: [{ to: armor, entries: [light], rank: trained }] }
@@ -1592,7 +1649,7 @@ sheetKinds:
       - section: Feats and spells
         icon: star
         hint: An ancestry feat for everyone, and the feats and spells your class gives at this level.
-        widgets: [{ widget: picks, keys: [ancestryFeats, classFeats, skillFeats, generalFeats, cantrips, spells] }, { widget: choices }]
+        widgets: [{ widget: picks, keys: [ancestryFeats, classFeats, skillFeats, generalFeats, cantrips, spells, archetypeSpells] }, { widget: choices }]
       - section: Gear
         icon: package
         hint: You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.
