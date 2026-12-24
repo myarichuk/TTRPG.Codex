@@ -1269,14 +1269,16 @@ public static partial class EntriesStage
     {
         var parts = SplitTop(value, "; ");
         // A semicolon for the comma before the other speeds (a misprint: "35 feet; burrow 25 feet, climb 25 feet") parts them from the land speed all the same: a part after
-        // the first whose every item is a named speed with a number is read as speeds, not as a note.
+        // the first gives its named speeds with a number to the speeds, and only the rest of it stays a note ("20 feet; burrow 20 feet, earth glide").
         var speedItem = new Regex(@"^(?<type>burrow|climb|fly|swim) \d+ feet(?: \([^)]*\))?$", RegexOptions.CultureInvariant);
         for (var i = parts.Count - 1; i > 0; i--)
         {
-            if (SplitTop(parts[i], ", ").All(p => speedItem.IsMatch(p)))
+            var items = SplitTop(parts[i], ", ").ToLookup(p => speedItem.IsMatch(p));
+            if (items[true].Any())
             {
-                parts[0] += ", " + parts[i];
-                parts.RemoveAt(i);
+                parts[0] += ", " + string.Join(", ", items[true]);
+                if (items[false].Any()) parts[i] = string.Join(", ", items[false]);
+                else parts.RemoveAt(i);
                 Repaired("semicolon for the comma before the other speeds");
             }
         }

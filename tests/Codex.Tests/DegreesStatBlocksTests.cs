@@ -390,6 +390,7 @@ public class DegreesStatBlocksTests
     [Theory]
     [InlineData(8, "HP 40, Immunities fire; Weaknesses cold 5", "HP", "immunities", "{ type: \"fire\" }")]
     [InlineData(10, "Speed 20 feet; fly 40 feet", "Speed", "speeds", "{ type: fly, value: 40 }")]
+    [InlineData(10, "Speed 20 feet; fly 40 feet, glide", "Speed", "speeds", "{ type: fly, value: 40, note: \"glide\" }")]
     [InlineData(11, "Melee [one-action] spark +12 (agile), Damage 1d8+3 fire and burst", "Melee", "strikes", "riders: [\"burst\"]")]
     [InlineData(11, "Melee [one-action] spark +12 (agile, range 30 feet), Damage 1d8+3 fire", "Melee", "strikes", "range: ranged")]
     [InlineData(11, "Melee spark [one-action] +12 (agile), Damage 1d8+3 fire", "Melee", "strikes", "{ name: \"spark\"")]
