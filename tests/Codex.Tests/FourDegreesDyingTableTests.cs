@@ -433,8 +433,9 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
         await table.Runtime.EnqueueAsync(new StartStoryCommand());
         await table.Runtime.EnqueueAsync(new ApplyDamageCommand(b.Id, "HP", 1, "dm"));
         await table.Runtime.EnqueueAsync(new ApplyDamageCommand(a.Id, "HP", 10, "dm"));
-        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(b.Id, "HP", 99, "dm"));
+        await table.Runtime.EnqueueAsync(new ApplyDamageCommand(b.Id, "HP", 9, "dm")); // not twice its maximum: that kills, and the dead are not moved
         Assert.Equal("A,B,C", Order(table, a, b, c)); // A was put behind B, then B behind A
+        Assert.Equal((1, 1), (Dying(table, a), Dying(table, b)));
         await table.Runtime.EnqueueAsync(new AddStatusEffectCommand(a.Id, "Prone", "", 0, EffectExpiry.EndOfTurn, a.Id));
         await table.Runtime.EnqueueAsync(new FinishStoryCommand(table.Runtime.Snapshot.Story!.Id));
 
@@ -442,6 +443,27 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
 
         Assert.Equal(("A,B,C", "C", 10, 0), (Order(table, a, b, c), Acting(table, a, b, c), Hp(table, a), Dying(table, a)));
         Assert.Equal(0, Dying(table, b));
+    }
+
+    [Fact]
+    public async Task AnImprovisedMove_ThatKnocksTheSameTwoOutTwice_PutsTheOrderBackWithItsOneUndo()
+    {
+        var (table, a, b, c) = await TrioOnCsTurnAsync();
+        await using var _ = table.Runtime;
+        await table.Runtime.EnqueueAsync(new StartStoryCommand());
+        foreach (var hit in new[] { a, b, a, b })
+        {
+            await table.Runtime.EnqueueAsync(new ApplyHealingCommand(hit.Id, "HP", 1, "dm"));
+            await table.Runtime.EnqueueAsync(new ApplyDamageCommand(hit.Id, "HP", 10, "dm"));
+        }
+
+        await table.Runtime.EnqueueAsync(new FinishStoryCommand(table.Runtime.Snapshot.Story!.Id));
+        Assert.NotEqual(new[] { 20, 15, 10 }, table.Runtime.Snapshot.Encounter!.Participants.Select(p => p.InitiativeRoll));
+
+        await table.Runtime.EnqueueAsync(new UndoStoryCommand(table.Runtime.Snapshot.StoryTold!.Id));
+
+        Assert.Equal(("A,B,C", "C", 10, 10), (Order(table, a, b, c), Acting(table, a, b, c), Hp(table, a), Hp(table, b)));
+        Assert.Equal(new[] { 20, 15, 10 }, table.Runtime.Snapshot.Encounter!.Participants.Select(p => p.InitiativeRoll));
     }
 
     [Fact]
@@ -730,7 +752,7 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
     }
 
     private async Task<HazardCommand> ShootAsync(Table table, ActorDocument target, ContentEntry entry, Dictionary<string, int>? bonuses = null, IReadOnlyList<int>? rolled = null,
-        IReadOnlyDictionary<string, int>? attacked = null, IReadOnlyCollection<string>? critical = null)
+        IReadOnlyDictionary<string, int>? attacked = null, IReadOnlyCollection<string>? critical = null, ActorDocument? second = null)
     {
         var place = new LocationDocument { Id = "room", Name = "Room", Description = "Dim.", Feature = new PlaceFeature { Hazard = new PlacedHazard { Entry = PlacedHazard.Reference("hazard", entry.Id) } } };
         var region = new RegionDocument { Id = "regions/" + Guid.NewGuid(), CampaignId = table.Runtime.CampaignId, Name = "Hold", Locations = { place } };
@@ -741,7 +763,7 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
         }
 
         var site = new HazardSite(region.Id, place.Id, entry.Name, place.Feature!.Hazard!, entry, System.FindType("hazard")!);
-        var command = new HazardCommand(site, HazardAction.Trigger, new[] { target.Id }, Gm, null, null, null, bonuses, rolled, null, attacked, critical);
+        var command = new HazardCommand(site, HazardAction.Trigger, second == null ? new[] { target.Id } : new[] { target.Id, second.Id }, Gm, null, null, null, bonuses, rolled, null, attacked, critical);
         await table.Runtime.EnqueueAsync(command);
         return command;
     }
@@ -764,6 +786,23 @@ public class FourDegreesDyingTableTests : IClassFixture<RavenDbFixture>, IAsyncL
         Assert.Contains(shot.Said!.Parts, p => p.Key == "Hazard.CriticalHit");
         await table.Runtime.EnqueueAsync(new UndoLastChangeCommand(brin.Id));
         Assert.Equal((10, 0), (Hp(table, brin), Dying(table, brin)));
+    }
+
+    [Fact]
+    public async Task AHazardThatKnocksTwoOut_PutsTheOrderBackWithItsOneUndo()
+    {
+        var (table, a, b, c) = await TrioOnCsTurnAsync();
+        await using var _ = table.Runtime;
+        foreach (var face in new[] { 6, 20, 20 }) table.Dice.Faces.Enqueue(face);
+        var shot = await ShootAsync(table, a, Dart(), new[] { a, b }.SelectMany(t => ArmorClass(t, 20)).ToDictionary(p => p.Key, p => p.Value), second: b);
+        Assert.Equal((2, 2), (Dying(table, a), Dying(table, b)));
+
+        var undo = new UndoHazardCommand(shot.Site);
+        await table.Runtime.EnqueueAsync(undo);
+
+        Assert.True(undo.Done);
+        Assert.Equal(("A,B,C", "C", 10, 10), (Order(table, a, b, c), Acting(table, a, b, c), Hp(table, a), Hp(table, b)));
+        Assert.Equal(new[] { 20, 15, 10 }, table.Runtime.Snapshot.Encounter!.Participants.Select(p => p.InitiativeRoll));
     }
 
     [Fact]

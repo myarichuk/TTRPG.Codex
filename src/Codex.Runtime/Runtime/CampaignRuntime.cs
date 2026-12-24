@@ -573,8 +573,8 @@ public sealed class CampaignRuntime : IAsyncDisposable
     /// <summary>Puts the creature's pools and conditions back as they were before its last change (R5). Returns the kind of
     /// change undone, or null when there is none or something has changed the creature since (a turn ticked its conditions,
     /// another hit landed): undoing then would wipe that out too. Effects the change ended on other creatures (a death ends
-    /// what the dead one concentrated on) do not come back.</summary>
-    internal string? Undo(string actorId, string? userId = null, bool asGm = true)
+    /// what the dead one concentrated on) do not come back. <paramref name="withOrder"/> false leaves the initiative order to the caller.</summary>
+    internal string? Undo(string actorId, string? userId = null, bool asGm = true, bool withOrder = true)
     {
         UndoRefused = false;
         UndoneLenderId = null;
@@ -603,7 +603,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
             }
         }
 
-        OrderNotRestored = point.Order is { } moved && !RestoreOrder(moved);
+        OrderNotRestored = withOrder && point.Order is { } moved && !RestoreOrder(moved);
         if (point.Turn is { } turn && TurnRaised(actorId) == turn.After && _activeEncounter?.Participants.First(p => p.ActorId == actorId) is { } holder)
         {
             (holder.StartRaisedRound, holder.EndRaisedRound) = turn.Before;
@@ -656,9 +656,11 @@ public sealed class CampaignRuntime : IAsyncDisposable
     }
 
     /// <summary>The improvised move is over: everything it changed on a creature becomes that creature's last change, from before the first to after the last. Pools and conditions go back whole;
-    /// of the sheet only the keys the move wrote, so what was edited on it meanwhile stays. Returns each creature it left changed with its undo's token, for the undo of all of it.</summary>
-    internal IReadOnlyList<(string ActorId, object Token)> CloseStory()
+    /// of the sheet only the keys the move wrote, so what was edited on it meanwhile stays. Returns the undo of all of it. The initiative order belongs to no creature: two knocked out in turn each moved it, so that undo
+    /// puts it back once, for the whole move, and not creature by creature.</summary>
+    internal SharedUndo CloseStory()
     {
+        var wholeOrder = Merged(_story.Select(c => c.Point.Order));
         var changed = new List<(string, object)>();
         foreach (var part in _story.GroupBy(c => c.ActorId, c => c.Point).ToList())
         {
@@ -674,9 +676,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
 
             var first = part.First().Before;
             var before = new ActorState(first.Pools, first.Effects, sheet);
-            var orders = part.Select(p => p.Order).OfType<OrderChange>().ToList();
-            var order = orders.Count == 0 ? null
-                : new OrderChange(orders[0].Before, orders[^1].After, orders.SelectMany(o => o.Flags).GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(f => f.Key, f => f.First().Value, StringComparer.Ordinal));
+            var order = Merged(part.Select(p => p.Order));
             var turns = part.Select(p => p.Turn).OfType<TurnChange>().ToList();
             var also = part.SelectMany(p => p.Also ?? Array.Empty<Action>()).ToList();
             if (now.SameAs(before) && now.SheetKeysChangedFrom(before).Count == 0 && order == null && also.Count == 0) continue;
@@ -687,7 +687,23 @@ public sealed class CampaignRuntime : IAsyncDisposable
         }
 
         _story.Clear();
-        return changed;
+        return new SharedUndo(this, changed, wholeOrder == null ? null : () => RestoreOrder(wholeOrder));
+    }
+
+    /// <summary>Several changes to the order as one, followed back from the last as long as each found the order as an earlier one had left it: where someone was moved, or joined, by
+    /// other means in between, it stops, so undoing it does not take that back too. Null when there is none.</summary>
+    private static OrderChange? Merged(IEnumerable<OrderChange?> changes)
+    {
+        OrderChange? whole = null;
+        foreach (var change in changes.OfType<OrderChange>().Reverse())
+        {
+            if (whole != null && !change.After.SequenceEqual(whole.Before)) continue;
+            var flags = new Dictionary<string, (TurnState State, bool HasActed)>(whole?.Flags ?? change.Flags, StringComparer.Ordinal);
+            foreach (var (actorId, was) in change.Flags) flags[actorId] = was;
+            whole = new OrderChange(change.Before, whole?.After ?? change.After, flags);
+        }
+
+        return whole;
     }
 
     /// <summary>Puts the order back as a change found it, when nobody has been moved since (the order is still as the change left it). The turn stays with whoever is acting
