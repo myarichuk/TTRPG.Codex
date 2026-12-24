@@ -35,6 +35,9 @@ public sealed record ChallengePlan(string Name, string ActorId, IReadOnlyList<Ch
     public const int MaxRolls = 4;
 
     public string Id { get; init; } = Guid.NewGuid().ToString();
+
+    /// <summary>The player asked to roll is not told the number to reach: only what to roll. The GM sees it as ever.</summary>
+    public bool HiddenDc { get; init; }
 }
 
 /// <summary>A challenge that waits for its player, and what the rolls made so far came to; all of those were made well.</summary>
@@ -134,7 +137,8 @@ public sealed record CancelChallengeCommand(string Id) : IRuntimeCommand, ISilen
 /// rolls at once; without one it is one roll of the request <see cref="AskedId"/>, the one after <see cref="Made"/> others, so two people pressing Roll make one roll. The log waits
 /// for the last of them.
 /// </summary>
-public sealed record ChallengeCommand(string UserId, bool AsGm, ChallengePlan? Plan = null, string? AskedId = null, int Made = 0) : IRuntimeCommand, ISilentCommand
+/// <param name="Face">What the die showed on the table, for the one roll of a request: the app adds the bonus and judges it, and the log says the die was real.</param>
+public sealed record ChallengeCommand(string UserId, bool AsGm, ChallengePlan? Plan = null, string? AskedId = null, int Made = 0, int? Face = null) : IRuntimeCommand, ISilentCommand
 {
     private ChallengePlan _plan = null!;
     private ChallengeRun _run = null!;
@@ -177,6 +181,8 @@ public sealed record ChallengeCommand(string UserId, bool AsGm, ChallengePlan? P
         var plan = Plan ?? asked!.Plan;
         var actor = runtime.GetActorDocument(plan.ActorId);
         if (!AsGm && (Plan != null || actor?.OwnerUserId != UserId)) throw new LocalizedException("Combat.Challenge.Gone");
+        // A die from the table is for the one roll someone was asked for, and is a face that die has. Refused before anything changes: the request goes on waiting.
+        if (Face is { } face && (Plan != null || !CheckService.DieShows(runtime.System, face))) throw new LocalizedException("Combat.Challenge.NoSuchFace");
         plan = Checked(runtime, plan);
         _plan = plan;
 
@@ -210,8 +216,9 @@ public sealed record ChallengeCommand(string UserId, bool AsGm, ChallengePlan? P
     /// <summary>Makes one roll of the action. Whether the action goes on after it.</summary>
     private bool Roll(CampaignRuntime runtime, ChallengeRoll roll)
     {
-        var request = new CheckRequest { ActorId = _plan.ActorId, Check = roll.Check.Key, Kind = roll.Check.Kind, Dc = roll.Dc, Secret = _run.Secret };
+        var request = new CheckRequest { ActorId = _plan.ActorId, Check = roll.Check.Key, Kind = roll.Check.Kind, Dc = roll.Dc, Secret = _run.Secret, Face = Plan == null ? Face : null };
         var result = runtime.Checks.MakeWithFallback(request, UserId);
+        if (request.Face is { } shown) _run.Said.Add((EventMessage.Of("Improvise.RealDie", shown), _run.Secret));
         _outcome = result.Outcome;
         _run.Totals.Add(result.Total);
         _run.Said.Add((Sentence(runtime, request, result), _run.Secret));

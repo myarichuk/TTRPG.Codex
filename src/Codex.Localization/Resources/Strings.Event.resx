@@ -340,6 +340,7 @@
   <data name="Event.Type.Challenge" xml:space="preserve"><value>Challenge</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0} tries something: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
+  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>Rolled on the table, the die showed {0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>It works.</value></data>
   <data name="Event.Improvise.Failed" xml:space="preserve"><value>It doesn't work.</value></data>
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: damage</value></data>

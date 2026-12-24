@@ -340,6 +340,7 @@
   <data name="Event.Type.Challenge" xml:space="preserve"><value>Испытание</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
+  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>Брошено на столе, на кости выпало {0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>Получилось.</value></data>
   <data name="Event.Improvise.Failed" xml:space="preserve"><value>Не получилось.</value></data>
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: урон</value></data>

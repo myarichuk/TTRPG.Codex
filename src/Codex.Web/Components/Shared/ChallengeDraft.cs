@@ -99,10 +99,13 @@ public sealed class ChallengeDraft
     /// <summary>It was to be kept without a name, and still has none.</summary>
     public bool NameInvalid => _nameNeeded && Name.Trim().Length == 0;
 
+    /// <summary>The player asked to roll is not told the number to reach.</summary>
+    public bool HiddenDc { get; set; }
+
     /// <summary>The form as it opens: with what was prepared, or with one roll of the usual kind. Who tries it and who it hits is never part of what was prepared.</summary>
     public static ChallengeDraft From(SystemDefinition system, ChallengePlan? prepared)
     {
-        var draft = new ChallengeDraft { Name = prepared?.Name ?? string.Empty, Works = HarmDraft.From(system, prepared?.OnSuccess), Fails = HarmDraft.From(system, prepared?.OnFailure) };
+        var draft = new ChallengeDraft { Name = prepared?.Name ?? string.Empty, HiddenDc = prepared?.HiddenDc ?? false, Works = HarmDraft.From(system, prepared?.OnSuccess), Fails = HarmDraft.From(system, prepared?.OnFailure) };
         draft.Rolls.AddRange(prepared?.Rolls.Select(RollDraft.From) ?? new[] { new RollDraft { Check = CheckWords.Usual(system) } });
         foreach (var outcome in ActorChecks.OtherOutcomes(system)) draft.Degrees[outcome.Key] = HarmDraft.From(system, prepared?.Degrees?.GetValueOrDefault(outcome.Key));
         return draft;
@@ -122,7 +125,7 @@ public sealed class ChallengeDraft
         var degrees = Degrees.ToDictionary(d => d.Key, d => d.Value.Read(system), StringComparer.Ordinal);
         if (degrees.ContainsValue(null) || NameInvalid || TargetsInvalid || works == null || fails == null || rolls.Contains(null)) return null;
         return new ChallengePlan(Name.Trim().Length == 0 ? fallbackName : Name, ActorId, rolls.OfType<ChallengeRoll>().ToList(), targets, works, fails.IsNothing ? null : fails,
-            degrees.Values.All(d => d!.IsNothing) ? null : degrees.Where(d => !d.Value!.IsNothing).ToDictionary(d => d.Key, d => d.Value!, StringComparer.Ordinal));
+            degrees.Values.All(d => d!.IsNothing) ? null : degrees.Where(d => !d.Value!.IsNothing).ToDictionary(d => d.Key, d => d.Value!, StringComparer.Ordinal)) { HiddenDc = HiddenDc };
     }
 }
 

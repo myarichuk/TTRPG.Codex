@@ -455,6 +455,8 @@
   <data name="Combat.Deal" xml:space="preserve"><value>גרימת הנזק הזה</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>גרימת הנזק שוב</value></data>
   <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>הטלות הצלה: {0}, ד"ק {1}</value></data>
+  <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>הטלה רק ליצורים</value></data>
+  <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>שחקן שמטיל הצלה בעצמו אומר לכם מה יצא: בחרו את החלק שלו למטה.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>הטקסט של הלחש אומר מה עושה כל תוצאה. קבעו זאת לכל מטרה.</value></data>
   <data name="Combat.Deal.None" xml:space="preserve"><value>ללא נזק</value></data>
   <data name="Combat.Deal.Half" xml:space="preserve"><value>חצי: {0}</value></data>
@@ -496,6 +498,10 @@
   <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} ומעלה</value></data>
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, מול ההטלה של כל מטרה</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>הטלה: {0}</value></data>
+  <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>או הטילו קובייה משלכם והקלידו מה יצא בה:</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>לחשב</value></data>
+  <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>אין מספר כזה בקובייה. הקלידו רק את המספר שבקובייה, בלי הבונוס.</value></data>
+  <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>לא לגלות לשחקן את המספר הדרוש</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. זה הצליח!</value></data>
   <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. זה לא הצליח.</value></data>
   <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>ביטול הכול</value></data>

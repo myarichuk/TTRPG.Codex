@@ -455,6 +455,8 @@
   <data name="Combat.Deal" xml:space="preserve"><value>Нанести этот урон</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>Нанести ещё раз</value></data>
   <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Спасброски: {0}, Сл {1}</value></data>
+  <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>Бросить только за существ</value></data>
+  <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>Игрок, который сам бросает спасбросок, говорит вам результат: выберите его долю ниже.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>Что даёт каждый исход, сказано в тексте заклинания. Укажите это для каждой цели.</value></data>
   <data name="Combat.Deal.None" xml:space="preserve"><value>Без урона</value></data>
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Половина: {0}</value></data>
@@ -496,6 +498,10 @@
   <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} или больше</value></data>
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0} против броска каждой цели</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Бросить: {0}</value></data>
+  <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>Или бросьте свою кость и введите, что на ней выпало:</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>Засчитать</value></data>
+  <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>На кости такого нет. Введите только число на кости, без бонуса.</value></data>
+  <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>Не сообщать игроку нужное число</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. Получилось!</value></data>
   <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. Не получилось.</value></data>
   <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Отменить всё</value></data>

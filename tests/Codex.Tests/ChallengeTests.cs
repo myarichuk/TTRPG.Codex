@@ -414,4 +414,31 @@ public sealed class ChallengeTests
 
         Assert.Contains("athletics", stored);
     }
+
+    /// <summary>A player who rolls on the table types what the die showed: the bonus is added here, the roll is judged like any other, and the log says the die was real.
+    /// A face the die does not have (a total with the bonus in it) is refused, and the request goes on waiting.</summary>
+    [Fact]
+    public async Task APlayersOwnDie_IsTakenAtItsFace_AndSaidInTheLog()
+    {
+        await using var t = Open();
+        var plan = Fastball(t) with { HiddenDc = true };
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(plan));
+        Assert.True(t.Runtime.Snapshot.ChallengeAsked!.Plan.HiddenDc);
+
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id, Face: 24)));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id, Face: 0)));
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, plan, Face: 12)));
+        Assert.NotNull(t.Runtime.Snapshot.ChallengeAsked);
+        Assert.Empty(t.Dice.Expressions);
+
+        t.Dice.Next.Enqueue(2);
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Player, false, AskedId: plan.Id, Face: 12));
+
+        Assert.Equal(new[] { "1d6" }, t.Dice.Expressions); // the check's die was not thrown here
+        Assert.True(t.Runtime.Snapshot.ChallengeMade!.Worked);
+        Assert.Equal([16], t.Runtime.Snapshot.ChallengeMade.Totals); // 12 on the die and Grog's +4
+        var logged = t.Session.RollLog[0];
+        Assert.Equal(("1d20+4", 16, 12), (logged.Expression, logged.Total, logged.Kept[0]));
+        Assert.Contains("the die showed 12", t.Session.Events[^1].Description);
+    }
 }

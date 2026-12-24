@@ -455,6 +455,8 @@
   <data name="Combat.Deal" xml:space="preserve"><value>Deal this damage</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>Deal it again</value></data>
   <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Roll saves: {0}, DC {1}</value></data>
+  <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>Roll for the creatures only</value></data>
+  <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>A player who rolls their own save tells you how it went: pick their part below.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>The spell's text says what each result does. Set it for each target.</value></data>
   <data name="Combat.Deal.None" xml:space="preserve"><value>No damage</value></data>
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Half: {0}</value></data>
@@ -496,6 +498,10 @@
   <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} or more</value></data>
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, against each target's own roll</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>Or roll your own die and type what it showed:</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>Use it</value></data>
+  <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>The die can't show that. Type the number on the die alone, without your bonus.</value></data>
+  <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>Don't tell the player the number to reach</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. It works!</value></data>
   <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
   <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>

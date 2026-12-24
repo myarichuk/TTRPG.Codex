@@ -33,7 +33,16 @@
             @if (Harm.Save is { } save && Harm.SaveDc is { } dc)
             {
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" Disabled="@(Chosen.All(t => parts[t.Id].Rolled))" data-once data-testid="deal-saves" OnClick="RollSavesAsync">@L["Combat.Deal.RollSaves", SaveName(save), dc]</CodexButton>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" Disabled="@(Chosen.All(t => parts[t.Id].Rolled))" data-once data-testid="deal-saves" OnClick="() => RollSavesAsync(false)">@L["Combat.Deal.RollSaves", SaveName(save), dc]</CodexButton>
+                    @* A table where players roll their own saves: the creatures' are rolled here, and each character's part is picked below from what its player says. *@
+                    @if (Chosen.Any(IsCharacter) && Chosen.Any(t => !IsCharacter(t) && !parts[t.Id].Rolled))
+                    {
+                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once data-testid="deal-saves-creatures" OnClick="() => RollSavesAsync(true)">@L["Combat.Deal.RollCreatureSaves"]</CodexButton>
+                    }
+                    @if (Chosen.Any(t => IsCharacter(t) && !parts[t.Id].Rolled))
+                    {
+                        <span class="field-hint" data-testid="deal-players-roll">@L["Combat.Deal.PlayersRoll"]</span>
+                    }
                     @if (Harm.OnSave == null)
                     {
                         <span class="field-hint" data-testid="deal-by-text">@L["Combat.Deal.ByText"]</span>
@@ -187,12 +196,14 @@
     private static string Text(double factor) => factor.ToString(CultureInfo.InvariantCulture);
     private static double Number(object? value) => double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) ? factor : 1;
 
-    private async Task RollSavesAsync()
+    private static bool IsCharacter(ActorDocument actor) => actor.Kind == ActorKind.PlayerCharacter;
+
+    private async Task RollSavesAsync(bool creaturesOnly)
     {
         foreach (var target in Chosen)
         {
             var part = parts[target.Id];
-            if (part.Rolled) continue;
+            if (part.Rolled || (creaturesOnly && IsCharacter(target))) continue;
             // A monster's save is the GM's own roll; a character's is made in the open.
             var save = new MakeCheckCommand(new CheckRequest
             {
