@@ -153,7 +153,7 @@ else
                                            IsCurrent="isCurrent" IsSelected="isSelected" IsDm="Access.IsDm" Dead="dead" Down="down" Stable="IsStable(actorId)"
                                            CanSeeExact="CanSeeExact(actorId)" CanRollDeathSave="Access.IsDm || IsOwnCharacter(actorId)"
                                            OnToggleSelected="() => ToggleSelected(actorId)" OnRollDeathSave="() => SendAsync(new RollDeathSaveCommand(actorId, CurrentUserId))"
-                                           OnRemoveCondition="effectId => SendAsync(new RemoveStatusEffectCommand(actorId, effectId))"
+                                           OnRemoveCondition="gone => SendAsync(new RemoveStatusEffectCommand(actorId, gone.Condition, gone.Damage))"
                                            OnWaiveCondition="w => SendAsync(new WaiveConditionCommand(actorId, w.Condition, w.Reason, CurrentUserId, Access.IsDm))"
                                            OnLiftWaive="condition => SendAsync(new LiftWaiveCommand(actorId, condition, CurrentUserId, Access.IsDm))">
                                 @if (isSelected)

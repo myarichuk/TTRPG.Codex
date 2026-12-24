@@ -96,6 +96,12 @@ internal static class ConditionEffectChecks
         if (exhaustion is { } given && !string.IsNullOrWhiteSpace(exhaustionKey)) keys[exhaustionKey] = given.Name;
         foreach (var (name, effect) in definition.ConditionEffects)
         {
+            if (effect.Damage is { } dealt)
+            {
+                if (dealt.FlatCheck is < 2 or > 20) yield return $"conditionEffects.{name}.damage.flatCheck must be 2 to 20.";
+                if (effect.Value != null) yield return $"conditionEffects.{name}.damage: a condition with a value cannot deal damage at the end of a turn; its amount is given when it is added.";
+            }
+
             if (effect.Value is not { } value) continue;
             var where = $"conditionEffects.{name}.value";
             if (exhaustion is { } own && string.Equals(own.Name, name, StringComparison.OrdinalIgnoreCase))

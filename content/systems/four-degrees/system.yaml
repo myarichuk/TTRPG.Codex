@@ -525,6 +525,12 @@ vitals:
   # rules.js does the rest (no Dying, and the initiative move). Damage of twice the maximum still kills (instant-death names no exception).
   nonlethal:
     trait: nonlethal
+  # Damage types and what a creature's immunities, weaknesses and resistances do (rules immunity, weakness, resistance): a weakness adds its value and a resistance takes its
+  # value off, the highest of each. A row with an exception ("except silver") stays the GM's, and so does one that names no damage type (area damage, a material).
+  damage:
+    types: [acid, bleed, bludgeoning, cold, electricity, fire, force, mental, piercing, poison, slashing, sonic, spirit, vitality, void]
+    flat: true
+    vulnerabilitiesField: weaknesses
 
 # Events the table raises. The recovery check at the start of a turn of a dying creature is a script (dying-rule): it rolls a flat check,
 # moves the dying value by the degree, and kills at the value the creature dies at. Damage and healing raise damaged and healed after the
@@ -535,9 +541,6 @@ vitals:
 # the points left at the end of a session are lost, and setting the track to 1 does the same.
 events:
   turnStart: { script: rules.js#onTurnStart }
-  # Persistent damage (conditions persistent-damage; rules step-1-roll-damage-dice and turns): the end-of-turn flat check that may end it. The damage stays the GM's, dealt before Next turn.
-  # Declaring turnEnd keeps the built-in lowering of valued conditions, which runs after the handler.
-  turnEnd: { script: rules.js#onTurnEnd }
   damaged: { script: rules.js#onDamaged }
   healed: { script: rules.js#onHealed }
   heroicRecovery: { script: rules.js#onHeroicRecovery }
@@ -675,6 +678,9 @@ conditionEffects:
       - { target: armorClass, amount: -2, type: circumstance }
   Paralyzed:
     implies: [Off-guard]
+  # The amount and type are given when it is put on a creature. The damage comes at the end of its turns, and a flat check may then end it.
+  Persistent Damage:
+    damage: { flatCheck: 15 }
   Prone:
     implies: [Off-guard]
     modifiers:

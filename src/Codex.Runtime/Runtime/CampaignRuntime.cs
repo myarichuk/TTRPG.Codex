@@ -1158,12 +1158,14 @@ public sealed class CampaignRuntime : IAsyncDisposable
         return messages;
     }
 
-    /// <summary>What a creature's turn ends with, once a round, besides the ticks: the system's <c>turnEnd</c> event and the conditions that fall then. Called from inside
-    /// the creature's undoable change.</summary>
-    internal List<EventMessage> TurnEndEvents(EncounterParticipant participant, EncounterDocument encounter, IDiceSource? dice)
+    /// <summary>What a creature's turn ends with, once a round, besides the ticks: the damage of the conditions that deal it then
+    /// (<paramref name="dealt"/> takes its line for the log), the system's <c>turnEnd</c> event and the conditions that fall then. Called from inside the creature's undoable change.</summary>
+    internal List<EventMessage> TurnEndEvents(EncounterParticipant participant, EncounterDocument encounter, IDiceSource? dice, List<SessionEvent> dealt)
     {
         if (participant.EndRaisedRound >= encounter.Round) return new List<EventMessage>();
         participant.EndRaisedRound = encounter.Round;
+        if (GetEntity(participant.ActorId) is { } entity
+            && TableRules.DealAtTurnEnd(this, participant.ActorId, entity, dice == null ? DiceRoller : new StandardDiceRoller(dice)) is { } line) dealt.Add(line);
         return TurnEvents(participant.ActorId, "turnEnd", dice);
     }
 
@@ -1742,7 +1744,7 @@ public sealed class CampaignRuntime : IAsyncDisposable
                 ? new Dictionary<string, int>(entity.Get<ResourcePoolComponent>().Pools)
                 : null;
             IReadOnlyList<EffectSnapshot> effects = entity.Has<ActiveEffectsComponent>()
-                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt)).ToArray()
+                ? entity.Get<ActiveEffectsComponent>().Effects.Select(e => new EffectSnapshot(e.EffectId, e.SourceId, e.RoundsRemaining, e.Expiry, e.HeldBy, e.Reason, e.EndsAt, e.Damage)).ToArray()
                 : Array.Empty<EffectSnapshot>();
             IReadOnlyList<string>? sheetConditions = _actorDocs.TryGetValue(actorId, out var doc)
                 ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey).ToArray()

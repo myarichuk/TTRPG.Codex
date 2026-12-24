@@ -1,4 +1,5 @@
 using Codex.Plugin.Abstractions;
+using Codex.Plugin.Abstractions.Dice;
 using Codex.Rules;
 using Codex.Rules.Components;
 using DefaultEcs;
@@ -303,9 +304,80 @@ internal static class TableRules
         return messages;
     }
 
+    /// <summary>The end of a creature's turn for the conditions that deal damage then (<c>conditionEffects.&lt;name&gt;.damage</c>): each one's damage, rolled anew, by the
+    /// table's own rules, and then for each a flat check that ends that one. The damage is one blow for the system's <c>damaged</c> event, so a dying creature's value rises once.
+    /// A condition put on with no amount only has its check. Returns the line for the log, with the players' version of it; null when the creature holds none, or is dead.
+    /// Called from inside the creature's undoable change.</summary>
+    internal static SessionEvent? DealAtTurnEnd(CampaignRuntime runtime, string actorId, Entity entity, IDiceRoller roller)
+    {
+        if (runtime.System is not { } system || CodexWorld.HasStatus(entity, (system.Vitals?.Down ?? new DownRules()).DeadCondition)) return null;
+        var held = new List<(string Name, int FlatCheck, ActiveEffect? Status)>();
+        var listed = runtime.GetActorDocument(actorId) is { } doc ? SheetRuleEngine.RawList(doc.Sheet, SheetModel.ConditionsKey) : new List<string>();
+        foreach (var (name, effect) in system.ConditionEffects)
+        {
+            if (effect.Damage is not { } ends) continue;
+            var statuses = entity.Has<ActiveEffectsComponent>() ? entity.Get<ActiveEffectsComponent>().Effects.Where(e => string.Equals(e.EffectId, name, StringComparison.OrdinalIgnoreCase)).ToList() : new();
+            held.AddRange(statuses.Select(s => (name, ends.FlatCheck, (ActiveEffect?)s)));
+            // Set on the sheet page before the table ran: no status, and no amount.
+            if (statuses.Count == 0 && listed.Contains(name, StringComparer.OrdinalIgnoreCase)) held.Add((name, ends.FlatCheck, null));
+        }
+
+        if (held.Count == 0) return null;
+
+        var parts = new List<EventMessage>();
+        var players = new List<EventMessage>();
+        var touched = new List<string> { actorId };
+        var pool = PrimaryKey(runtime);
+        var before = AfterDamageEvents.Pool(runtime, actorId, pool);
+        var hits = new List<ApplyDamageCommand>();
+        foreach (var (name, _, status) in held)
+        {
+            if (status?.Damage is not { } damage) continue;
+            var amount = damage.Roll(roller);
+            parts.Add(damage.Dice.Contains('d') ? EventMessage.Of("Ongoing.Rolled", EventTerm.Condition(name), damage.Dice, amount) : EventMessage.Of("Ongoing.Fixed", EventTerm.Condition(name)));
+            var hit = new ApplyDamageCommand(actorId, pool, Math.Max(0, amount), string.Empty, damage.Type, RaiseAfter: false);
+            hit.Apply(runtime);
+            var said = hit.Describe(runtime);
+            parts.AddRange(said.Parts);
+            players = said.PlayerParts ?? players;
+            hits.Add(hit);
+        }
+
+        if (hits.Count > 0)
+        {
+            var types = hits.Select(h => h.DamageType).Distinct().ToList();
+            var followed = AfterDamageEvents.Damaged(runtime, actorId, pool, before, hits.Sum(h => h.Amount), hits.Sum(h => h.Report.Dealt), hits.Sum(h => h.Report.Absorbed), false, null,
+                string.Empty, types.Count == 1 ? types[0] : null, hits.Any(h => h.Report.WentDown), hits.Any(h => h.Report.Died), location: system.DamageLocationOf(null));
+            if (followed != null)
+            {
+                parts.AddRange(followed.Messages);
+                touched.AddRange(followed.Touched);
+            }
+        }
+
+        foreach (var (name, flatCheck, status) in held)
+        {
+            // Dead of it: no check to make.
+            if (CodexWorld.HasStatus(entity, (system.Vitals?.Down ?? new DownRules()).DeadCondition)) break;
+            var face = roller.Roll("1d20").Total;
+            var ended = face >= flatCheck;
+            var line = status?.Damage?.Type is { } type
+                ? EventMessage.Of(ended ? "Ongoing.EndsTyped" : "Ongoing.StaysTyped", flatCheck, face, EventTerm.Condition(name), EventTerm.DamageType(type))
+                : EventMessage.Of(ended ? "Ongoing.Ends" : "Ongoing.Stays", flatCheck, face, EventTerm.Condition(name));
+            parts.Add(line);
+            players.Add(line);
+            if (!ended) continue;
+            if (status != null) RemoveEffectLeaving(runtime, entity, actorId, status);
+            // The last of its name goes from the sheet's own list too, with its reason.
+            if (!CodexWorld.HasStatus(entity, name)) new RemoveStatusEffectCommand(actorId, name).Apply(runtime);
+        }
+
+        return SessionEvent.From(hits.Count > 0 ? "Damage" : "StatusEffect", parts, touched.Distinct().ToArray(), players);
+    }
+
     /// <summary>Takes this one status off the creature (another of the same name stays), and writes what it leaves as conditions of their own (<c>stays</c>) as statuses,
     /// unless the creature still holds the condition by another or already has them. Returns the ones it wrote.</summary>
-    private static IReadOnlyList<string> RemoveEffectLeaving(CampaignRuntime runtime, Entity entity, string actorId, ActiveEffect effect)
+    internal static IReadOnlyList<string> RemoveEffectLeaving(CampaignRuntime runtime, Entity entity, string actorId, ActiveEffect effect)
     {
         var stayed = new List<string>();
         entity.Get<ActiveEffectsComponent>().Effects.Remove(effect);

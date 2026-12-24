@@ -461,8 +461,6 @@ values:
   Spends all hero points: מוציא את כל נקודות הגבורה
   Massive damage: נזק מסיבי
   No hero points: אין נקודות גבורה
-  Persistent damage check: בדיקת הפסקת נזק מתמשך
-  DC 15: דרגת קושי 15
   turnEnd: סוף התור
   # בן לוויה חייתי ויצור קשור. נדרשת בדיקה של דובר שפת אם; «אדון» אינו «מנחה»: מנחה הוא מי שמנחה את המשחק.
   Animal companion: בן לוויה חייתי

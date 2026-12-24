@@ -440,4 +440,8 @@
   <data name="Combat.NoEncounterHint.NoInitiative" xml:space="preserve"><value>Столкновение не идёт. Начните его, чтобы следить, кто в нём действует; карточки ниже работают в любом случае.</value></data>
   <data name="Combat.Prepared.Confirm.NoInitiative" xml:space="preserve"><value>Начать «{0}»? {1, plural, one{Вступает # существо.} few{Вступают # существа.} many{Вступают # существ.} other{Вступают # существа.}}</value></data>
   <data name="Combat.Prepared.AddConfirm.NoInitiative" xml:space="preserve"><value>Добавить «{0}»? {1, plural, one{Вступает # существо.} few{Вступают # существа.} many{Вступают # существ.} other{Вступают # существа.}} Столкновение остаётся на своём месте.</value></data>
+  <data name="Combat.Ongoing.Dice" xml:space="preserve"><value>Урон каждый ход</value></data>
+  <data name="Combat.Ongoing.Type" xml:space="preserve"><value>Тип урона</value></data>
+  <data name="Combat.Ongoing.Hint" xml:space="preserve"><value>Кубики или число.</value></data>
+  <data name="Combat.Ongoing.DiceError" xml:space="preserve"><value>Введите кубики, например 1d6 или 2d4+1, либо число больше 0.</value></data>
 </root>

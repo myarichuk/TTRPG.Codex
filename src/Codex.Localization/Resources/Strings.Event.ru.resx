@@ -323,4 +323,14 @@
   <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0} выходит из порядка действий.</value></data>
   <data name="Event.Type.OrderJoined" xml:space="preserve"><value>Вступление в порядок</value></data>
   <data name="Event.Type.OrderLeft" xml:space="preserve"><value>Выход из порядка</value></data>
+  <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: выпало {2}.</value></data>
+  <data name="Event.Ongoing.Fixed" xml:space="preserve"><value>{0}.</value></data>
+  <data name="Event.Ongoing.Ends" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2}: действие прекращается.</value></data>
+  <data name="Event.Ongoing.Stays" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2}: действие продолжается.</value></data>
+  <data name="Event.Ongoing.EndsTyped" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2} ({3}): действие прекращается.</value></data>
+  <data name="Event.Ongoing.StaysTyped" xml:space="preserve"><value>Чистая проверка СЛ {0}: выпало {1}. {2} ({3}): действие продолжается.</value></data>
+  <data name="Event.Status.Deals" xml:space="preserve"><value>Урон в конце каждого хода: {0}.</value></data>
+  <data name="Event.Status.DealsTyped" xml:space="preserve"><value>Урон в конце каждого хода: {0} ({1}).</value></data>
+  <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: уже действует «{1}» {2}, не меньше нового, поэтому остаётся прежнее.</value></data>
+  <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: уже действует «{1}» {2} ({3}), не меньше нового, поэтому остаётся прежнее.</value></data>
 </root>

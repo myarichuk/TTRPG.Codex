@@ -345,6 +345,7 @@ Damage types and the sheet lists that halve, cancel or double them.
 | `resistancesField` | text (a number is text too) | The sheet field listing the types the creature resists: that damage is halved, rounded down. Default `resistances`. |
 | `immunitiesField` | text (a number is text too) | The sheet field listing the types the creature is immune to: that damage does nothing. Default `immunities`. |
 | `vulnerabilitiesField` | text (a number is text too) | The sheet field listing the types the creature is vulnerable to: that damage is doubled. Default `vulnerabilities`. |
+| `flat` | true or false | The three fields hold rows of `type`, `value` and `exception`: a vulnerability adds its value to the damage and a resistance takes its value off (never below 0), the highest of each when several rows name the type. A row with an exception is left to the GM, since the table cannot tell whether it applies. Default false: lists of types, that halve and double. |
 
 ## ExhaustionRules
 
@@ -1850,6 +1851,7 @@ What a condition does while it holds (`conditionEffects.<name>`).
 | `modifiers` | list of [ModifierDefinition](#modifierdefinition) | Modifiers that apply while the condition holds; one without a `source` is credited to the condition. |
 | `value` | [ConditionValueDefinition](#conditionvaluedefinition) | Makes the condition a valued one (Exhaustion 3, frightened 2): it holds while its value is above 0, and its modifiers read the value as `value`. Null: the condition has no value (`value` is 1 in its modifiers). For the condition `vitals.exhaustion` names, the loader fills in `key` and `max` from `vitals.exhaustion`; the file may write only `decrease` there. |
 | `implies` | list of [ConditionImplication](#conditionimplication) | Conditions that hold while this one holds (`implies: [Dazzled, { condition: Shaken, value: 2 }]`); never stored, read on every look at what holds (docs/CONDITION_IMPLIES_DESIGN.md). |
+| `damage` | [ConditionDamageDefinition](#conditiondamagedefinition) | The condition deals damage at the end of each of the creature's turns, then a flat check may end it (`damage: { flatCheck: 15 }`). The amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the higher amount stays. Not for a condition with a `value`. Null: it deals none. |
 
 ## ConditionValueDefinition
 
@@ -1879,6 +1881,14 @@ One item of `implies`: a condition name, or `{ condition, value, stays }`.
 | `condition` | text (a number is text too) |  |
 | `value` | text (a number is text too) | For an implied condition that is valued: a number or a formula, in which `value` is the source's value (1 for a source with no value). Null: 1. |
 | `stays` | true or false | The implied condition is written as a condition of its own when the source ends (Prone after Unconscious). Only for an unvalued one. |
+
+## ConditionDamageDefinition
+
+How a condition's damage at the end of a turn ends (`conditionEffects.<name>.damage`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `flatCheck` | whole number | Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more. |
 
 ## HazardRules
 

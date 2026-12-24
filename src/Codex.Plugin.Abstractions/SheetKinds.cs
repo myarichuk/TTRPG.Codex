@@ -411,6 +411,18 @@ public sealed class ConditionEffectDefinition
     /// <summary>Conditions that hold while this one holds (<c>implies: [Dazzled, { condition: Shaken, value: 2 }]</c>); never stored, read on every look
     /// at what holds (docs/CONDITION_IMPLIES_DESIGN.md).</summary>
     public List<ConditionImplication> Implies { get; set; } = new();
+
+    /// <summary>The condition deals damage at the end of each of the creature's turns, then a flat check may end it (<c>damage: { flatCheck: 15 }</c>). The
+    /// amount and its type are given when the condition is put on a creature, so it can hold several (fire and bleed), each with its own check; of two with the same type the
+    /// higher amount stays. Not for a condition with a <c>value</c>. Null: it deals none.</summary>
+    public ConditionDamageDefinition? Damage { get; set; }
+}
+
+/// <summary>How a condition's damage at the end of a turn ends (<c>conditionEffects.&lt;name&gt;.damage</c>).</summary>
+public sealed class ConditionDamageDefinition
+{
+    /// <summary>Required, 2 to 20: after the damage a d20 with nothing added is rolled, and the condition ends when it shows this or more.</summary>
+    public int FlatCheck { get; set; }
 }
 
 /// <summary>A condition a campaign wrote itself (docs/CAMPAIGN_CONDITIONS_DESIGN.md, 3.2): what a campaign's homebrew condition is besides its

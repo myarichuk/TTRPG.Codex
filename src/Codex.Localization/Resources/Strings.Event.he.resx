@@ -323,4 +323,14 @@
   <data name="Event.Initiative.LeftOrder" xml:space="preserve"><value>{0}: יציאה מהסדר.</value></data>
   <data name="Event.Type.OrderJoined" xml:space="preserve"><value>הצטרפות לסדר</value></data>
   <data name="Event.Type.OrderLeft" xml:space="preserve"><value>יציאה מהסדר</value></data>
+  <data name="Event.Ongoing.Rolled" xml:space="preserve"><value>{0}, {1}: יצאו {2}.</value></data>
+  <data name="Event.Ongoing.Fixed" xml:space="preserve"><value>{0}.</value></data>
+  <data name="Event.Ongoing.Ends" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2}: הסתיים.</value></data>
+  <data name="Event.Ongoing.Stays" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2}: נמשך.</value></data>
+  <data name="Event.Ongoing.EndsTyped" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2} ({3}): הסתיים.</value></data>
+  <data name="Event.Ongoing.StaysTyped" xml:space="preserve"><value>בדיקה שטוחה, דרגת קושי {0}: יצא {1}. {2} ({3}): נמשך.</value></data>
+  <data name="Event.Status.Deals" xml:space="preserve"><value>נזק בסוף כל תור: {0}.</value></data>
+  <data name="Event.Status.DealsTyped" xml:space="preserve"><value>נזק בסוף כל תור: {0} ({1}).</value></data>
+  <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
+  <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
 </root>

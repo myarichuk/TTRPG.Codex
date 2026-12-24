@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Codex.Plugin.Abstractions.Dice;
 using DefaultEcs;
 
 namespace Codex.Rules.Components;
@@ -23,11 +26,42 @@ public enum EffectExpiry
 /// <see cref="EndsAt"/> is a rest or a moment the effect lasts until (and how many times it must come); an effect with one is always indefinite in rounds, so turns never
 /// tick it and the end of an encounter keeps it. Old stored effects have none.
 /// </summary>
-public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null)
+public record ActiveEffect(string EffectId, string SourceId, int RoundsRemaining, EffectExpiry Expiry, string AnchorId, string? HeldBy = null, string? Reason = null, EffectEnd? EndsAt = null,
+    EffectDamage? Damage = null)
 {
     public const int Indefinite = -1;
 
     public bool IsIndefinite => RoundsRemaining < 0;
+}
+
+/// <summary>The damage a status deals at the end of each of its creature's turns (<c>conditionEffects.&lt;name&gt;.damage</c>): dice or a plain number (<c>2d6</c>, <c>5</c>), rolled anew
+/// each time, and its type, when it has one.</summary>
+public sealed record EffectDamage(string Dice, string? Type = null)
+{
+    /// <summary>The damage cleaned for storage; null when the dice cannot be read.</summary>
+    public static EffectDamage? Clean(EffectDamage? damage) =>
+        damage != null && AverageOf(damage.Dice) != null
+            ? new EffectDamage(damage.Dice.Trim().ToLowerInvariant(), string.IsNullOrWhiteSpace(damage.Type) ? null : damage.Type.Trim().ToLowerInvariant())
+            : null;
+
+    /// <summary>What the dice come to on average, which says which of two amounts is the higher; null when they cannot be read, or can never deal anything.</summary>
+    public static double? AverageOf(string? dice)
+    {
+        if (int.TryParse(dice?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var fixedAmount)) return fixedAmount is > 0 and <= 10_000 ? fixedAmount : null;
+        try
+        {
+            var parsed = DiceExpressionParser.Parse(dice ?? string.Empty);
+            var average = parsed.Dice.Sum(t => t.Sign * t.Times * t.EffectiveKeepCount * (t.Sides + 1) / 2.0) + parsed.Modifier;
+            return average > 0 ? average : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The amount this time: the dice rolled, or the plain number.</summary>
+    public int Roll(IDiceRoller roller) => int.TryParse(Dice, NumberStyles.None, CultureInfo.InvariantCulture, out var amount) ? amount : roller.Roll(Dice).Total;
 }
 
 /// <summary>When a status ends at a moment: a rest of the system or a moment it declares (<see cref="Moment"/>, any case), and <see cref="Times"/>, how many times it must

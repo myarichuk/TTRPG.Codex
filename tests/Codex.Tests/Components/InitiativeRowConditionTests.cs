@@ -35,7 +35,7 @@ public class InitiativeRowConditionTests : ComponentTestBase
             .Add(x => x.State, state)
             .Add(x => x.Definition, System.Localize(culture))
             .Add(x => x.IsDm, dm)
-            .Add(x => x.OnRemoveCondition, EventCallback.Factory.Create<string>(this, id => removed?.Add(id))));
+            .Add(x => x.OnRemoveCondition, EventCallback.Factory.Create<(string Condition, EffectDamage? Damage)>(this, gone => removed?.Add(gone.Condition))));
     }
 
     private static ActorStateSnapshot State(string[] onSheet, params string[] statuses) =>
