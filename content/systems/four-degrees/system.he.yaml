@@ -343,7 +343,7 @@ entityTypes:
       weaknesses: { label: חולשות, description: "שורה לכל חולשה: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
       resistances: { label: עמידויות, description: "שורה לכל עמידות: סוג, ערך וחריג.", columns: { type: { label: סוג }, value: { label: ערך }, exception: { label: למעט } } }
       speeds: { label: מהירויות, description: "שורה לכל סוג תנועה.", columns: { type: { label: סוג, options: { land: יבשה, burrow: חפירה, climb: טיפוס, fly: תעופה, swim: שחייה } }, value: { label: רגל }, note: { label: הערה } } }
-      spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה. הלחשים עצמם מגיעים עם יצור מיובא; ביצור משלך כתבו אותם בתיאור.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס תקיפה } } }
+      spellcasting: { label: הטלת לחשים, description: "שורה לכל דרך הטלה, עם הלחשים של כל דרגה.", columns: { tradition: { label: מסורת, options: { arcane: ארקני, divine: אלוהי, occult: נסתר, primal: טבעי, ritual: טקס } }, kind: { label: סוג, options: { prepared: מוכן, spontaneous: ספונטני, innate: מולד, focus: מיקוד, ritual: טקס } }, dc: { label: דרגת קושי }, attack: { label: בונוס תקיפה }, ranks: { label: לחשים לפי דרגה, columns: { rank: { label: דרגה }, cantrips: { label: קסמים פשוטים }, constant: { label: פועל תמיד }, spells: { label: לחשים } } } } }
 
 values:
   arcane: ארקנית

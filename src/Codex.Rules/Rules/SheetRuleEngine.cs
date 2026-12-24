@@ -71,6 +71,9 @@ public sealed record MissingPick(int Index, string Id);
 public sealed record SlotUse(string Key, string Label, string? List, int Earned, int Used)
 {
     public int Left => Math.Max(Earned - Used, 0);
+
+    /// <summary>Where the sheet spends the slot: its list, or the skills for skill increases.</summary>
+    public string Place => List ?? CharacterCreation.SkillsKey;
 }
 
 /// <summary>The skills a character may train of the player's own choice at the first level, and those the player trained that no source gave.</summary>

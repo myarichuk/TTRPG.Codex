@@ -100,7 +100,7 @@ To add an action, press [[ui:Actor.Build.Open]], here or in the homebrew editor.
 
 **Spell slots.** A system can name its own word for the slot's level, such as rank. Where a caster prepares a spell into each slot, the sheet lists every slot with its spell: choose the spell from the list ([[ui:Actor.Slots.PreparedNone]] is the empty choice). A slot reads [[ui:Actor.Slots.PreparedReady]] or [[ui:Actor.Slots.PreparedSpent]], and [[ui:Actor.Slots.Use]] and [[ui:Actor.Slots.Regain]] change it. Casting offers only a prepared slot that is ready, at that slot's rank. A rest that refills slots makes them ready again and keeps the spells.
 
-**Levelling up.** The [[ui:Actor.Sheet.LevelUp]] panel explains what the next level brings from the Library's class entries and which choices it forces. With an AI model set up, it can also suggest picks that fit the character and the story.
+**Levelling up.** The [[ui:Actor.Sheet.LevelUp]] panel explains what the next level brings from the Library's class entries and which choices it forces, new feats and skill increases included. With an AI model set up, it can also suggest picks that fit the character and the story.
 
 **Live hit points.** Hit points on the sheet and on the live table are the same number: change one and the other follows.
 
@@ -197,7 +197,7 @@ To check, switch the map between [[ui:Map.View.Gm]] and [[ui:Map.View.Party]] un
 
 The DM can extend it:
 
-- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players. For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. Your own creatures can be added straight to a running fight by name, like any other.
+- [[ui:Campaign.Library.NewHomebrew]] walks you through writing an equipment item, class, subclass, feat, spell or creature of your own, or, in a system that allows them, a [condition](#conditions). Homebrew starts hidden from players. For a weapon, a spell or a feat, the [[ui:Wizard.Step.Rolls]] step asks for its dice, damage type, magic bonus and saving throw, so the sheet and the table roll it as they roll a published one. Under “[[ui:Actor.Grants.Title]]” a feature can change the character's numbers or train a skill: choose the skills list and press the skills. In Four Degrees a creature's spells are picked rank by rank. Your own creatures can be added straight to a running fight by name, like any other.
 - [[ui:Campaign.Library.HomebrewCopy]] on any entry makes your own editable variant of it.
 - [[ui:Campaign.Library.ImportFromCampaign]] brings homebrew over from another campaign you run.
 - [[ui:Campaign.Library.ExportPack]] saves homebrew as a pack file, all of it or only entries carrying a tag you choose, and [[ui:Campaign.Library.ImportPack]] loads one. That is how you share a set of rules with another DM.

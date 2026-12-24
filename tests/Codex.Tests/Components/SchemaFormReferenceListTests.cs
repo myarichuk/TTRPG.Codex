@@ -49,6 +49,18 @@ public class SchemaFormReferenceListTests : ComponentTestBase
     }
 
     [Fact]
+    public void AnItemThatSaysMoreThanItsId_IsShownWithIt_AndKeepsIt()
+    {
+        var noted = new Dictionary<string, object> { ["feat"] = "cat-fall", ["note"] = "at will" };
+        var values = new Dictionary<string, object> { ["skillFeat"] = new List<object> { noted, "quick-jump" } };
+        var cut = Show(values);
+
+        cut.WaitForAssertion(() => Assert.Equal(new[] { "Cat Fall (at will)", "Quick Jump" }, cut.FindAll(Id("reference-skillFeat")).Select(li => li.QuerySelector("span")!.TextContent)), Wait);
+        cut.Find("select[id$='-add']").Change("assurance");
+        cut.WaitForAssertion(() => Assert.Equal(new object[] { noted, "quick-jump", "assurance" }, (IEnumerable<object>)values["skillFeat"]), Wait);
+    }
+
+    [Fact]
     public void AddingAndRemoving_StoreAListOfIds_AndASavedEntryReadsBackTheSame()
     {
         var values = new Dictionary<string, object>();

@@ -250,7 +250,7 @@ else
             <ul class="list-unstyled mb-1">
                 @foreach (var id in chosen)
                 {
-                    var name = options.FirstOrDefault(o => o.Id == id).Name ?? id;
+                    var name = (options.FirstOrDefault(o => o.Id == id).Name ?? id) + NoteOf(field, id);
                     <li class="d-flex align-items-center gap-2" data-testid="@("reference-" + field.Key)">
                         <span>@name</span>
                         @if (!ReadOnly)
@@ -279,21 +279,37 @@ else
     /// field that was a tag list before it was a pick list) is read as that option; one that matches no option stays as it was typed, and is shown as it was typed, not lost.
     /// </summary>
     private List<string> ChosenIds(FieldDefinition field) =>
-        Codex.Rules.ReferenceValues.Resolve(GetValue(field), OptionsFor(field)).Select(i => i.Id ?? i.Raw).ToList();
+        Codex.Rules.ReferenceValues.Resolve(PlainIds(field), OptionsFor(field)).Select(i => i.Id ?? i.Raw).ToList();
+
+    // An item of the list may say more than its id: `{ spell: charm, note: at will }`, the id under the target type's name, as an imported creature's spells have it.
+    private object? PlainIds(FieldDefinition field) =>
+        GetValue(field) is IEnumerable<object> list ? list.Select(i => (object)(IdOf(field, i) ?? string.Empty)).ToList() : GetValue(field);
+
+    private static string? IdOf(FieldDefinition field, object? item) =>
+        item is IDictionary<string, object> map ? map.TryGetValue(field.TargetEntityType ?? string.Empty, out var id) ? id?.ToString() : null : item?.ToString();
+
+    private IDictionary<string, object>? RowOf(FieldDefinition field, string id) =>
+        (GetValue(field) as IEnumerable<object>)?.OfType<IDictionary<string, object>>().FirstOrDefault(m => IdOf(field, m) == id);
+
+    private string NoteOf(FieldDefinition field, string id) =>
+        RowOf(field, id) is { } row && string.Join(", ", row.Where(p => p.Key != field.TargetEntityType).Select(p => p.Value?.ToString()).Where(v => !string.IsNullOrWhiteSpace(v))) is { Length: > 0 } said ? $" ({said})" : string.Empty;
+
+    /// <summary>The list as it is stored: an item that said more than its id keeps what it said.</summary>
+    private List<object> Stored(FieldDefinition field, IEnumerable<string> ids) => ids.Select(id => RowOf(field, id) ?? (object)id).ToList();
 
     private async Task AddReferenceAsync(FieldDefinition field, string? id)
     {
         if (string.IsNullOrEmpty(id)) return;
         var chosen = ChosenIds(field);
         if (!chosen.Contains(id, StringComparer.Ordinal)) chosen.Add(id);
-        await SetValueAsync(field, chosen.Cast<object>().ToList());
+        await SetValueAsync(field, Stored(field, chosen));
     }
 
     private async Task RemoveReferenceAsync(FieldDefinition field, string id)
     {
         var chosen = ChosenIds(field);
         chosen.Remove(id);
-        await SetValueAsync(field, chosen.Count == 0 ? null : chosen.Cast<object>().ToList());
+        await SetValueAsync(field, chosen.Count == 0 ? null : Stored(field, chosen));
     }
 
     // ---- Collection rows: a list of {name, description, level?} maps ----

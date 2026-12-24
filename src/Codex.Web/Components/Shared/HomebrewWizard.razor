@@ -505,7 +505,8 @@
     {
         get
         {
-            var system = Ctx.System?.Canonical;
+            // In the reader's language: the editor shows labels and stores keys.
+            var system = Ctx.System;
             if (!ReferenceEquals(system, grantSystem))
             {
                 grantSystem = system;
@@ -662,7 +663,9 @@
         damageLine = DamageLineNow;
         await LoadTrainingAsync();
         referenceOptions = new Dictionary<string, IReadOnlyList<(string, string)>>();
-        foreach (var target in (TypeDef?.EditorFields() ?? new List<FieldDefinition>()).Where(f => f.Type == FieldType.EntityReference && f.TargetEntityType != null).Select(f => f.TargetEntityType!).Distinct())
+        // A row's own fields pick entries too (the spells of a creature's spellcasting), however deep the rows go.
+        static IEnumerable<FieldDefinition> WithColumns(IEnumerable<FieldDefinition> fields) => fields.SelectMany(f => WithColumns(f.Columns ?? new()).Prepend(f));
+        foreach (var target in WithColumns(TypeDef?.EditorFields() ?? new List<FieldDefinition>()).Where(f => f.Type == FieldType.EntityReference && f.TargetEntityType != null).Select(f => f.TargetEntityType!).Distinct())
         {
             referenceOptions[target] = (await Library.OptionsAsync(Ctx.Campaign, Ctx.Access, target, L.Culture.Name)).Select(i => (i.Entry.Id, i.Entry.Name)).ToList();
         }

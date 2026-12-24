@@ -9,7 +9,7 @@ public sealed record LevelFeature(string Name, string Description, string Source
 /// <summary>What a rank of the skills' list is worth before and after the level.</summary>
 public sealed record RankChange(string Key, string Label, int Before, int After);
 
-/// <summary>A list that may hold more picks after the level (a feat, cantrips, spells): <see cref="Added"/> more than before.</summary>
+/// <summary>Something the level lets the player pick more of (a feat, cantrips, spells, skill increases): <see cref="Added"/> more than before. <see cref="Key"/> is where the sheet picks it.</summary>
 public sealed record LevelChoice(string Key, string Label, int Added);
 
 /// <summary>
@@ -49,6 +49,13 @@ public sealed record LevelUpPlan(
             if (now is { } n && n > (was ?? 0)) choices.Add(new LevelChoice(list.Key, list.Label, n - (was ?? 0)));
         }
 
+        // The slots the level earns (sheetRules.progression: a feat, a skill increase). A list with a limit of its own has said it above.
+        foreach (var slot in after.Slots)
+        {
+            var added = slot.Earned - (before.Slots.FirstOrDefault(s => s.Key == slot.Key)?.Earned ?? 0);
+            if (added > 0 && choices.All(c => c.Key != slot.Place)) choices.Add(new LevelChoice(slot.Place, slot.Label, added));
+        }
+
         // Attribute boosts a milestone opens are choices of the level too (the key is "boosts:" and the source's key).
         static int Open(BoostSourceSummary? source) => source?.Slots.Count(s => s.Key != null && s.Picked == null) ?? 0;
         foreach (var source in after.Attributes?.Boosts?.Sources ?? Array.Empty<BoostSourceSummary>())
@@ -57,7 +64,7 @@ public sealed record LevelUpPlan(
             if (added > 0) choices.Add(new LevelChoice("boosts:" + source.Key, source.Label, added));
         }
 
-        var needsSubclass =rules.Multiclass is { SubclassField: not null } multiclass && cls != null
+        var needsSubclass = rules.Multiclass is { SubclassField: not null } multiclass && cls != null
             && classLevel >= multiclass.SubclassLevel && subclass == null;
 
         // What the level itself breaks: a rule the sheet met before and does not after. A limit that grew is a choice, not one.

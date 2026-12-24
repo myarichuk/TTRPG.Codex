@@ -379,6 +379,7 @@
   <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>Фиксированные: {0}</value></data>
   <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>одна на ваш выбор</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>Слабость: {0}</value></data>
+  <data name="Actor.Sheet.BoostAssumed" xml:space="preserve"><value>Вы ещё не выбрали, поэтому считается: {0}.</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: повышение {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: повышение {1} ({2})</value></data>
   <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>Обмен: отдать постоянных повышений: {0}, получить свободных: {1}</value></data>

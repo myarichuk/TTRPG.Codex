@@ -379,6 +379,7 @@
   <data name="Actor.Sheet.BoostFixed" xml:space="preserve"><value>קבועים: {0}</value></data>
   <data name="Actor.Sheet.BoostFree" xml:space="preserve"><value>אחת לבחירתכם</value></data>
   <data name="Actor.Sheet.BoostFlaw" xml:space="preserve"><value>חולשה: {0}</value></data>
+  <data name="Actor.Sheet.BoostAssumed" xml:space="preserve"><value>עוד לא בחרתם, ולכן נחשב: {0}.</value></data>
   <data name="Actor.Sheet.BoostChoice" xml:space="preserve"><value>{0}: שיפור {1}</value></data>
   <data name="Actor.Sheet.BoostChoiceOneOf" xml:space="preserve"><value>{0}: שיפור {1} ({2})</value></data>
   <data name="Actor.Sheet.BoostTrade" xml:space="preserve"><value>מוותרים על {0} שיפורים קבועים תמורת {1} חופשיים</value></data>

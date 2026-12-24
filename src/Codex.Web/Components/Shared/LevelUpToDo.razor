@@ -51,6 +51,13 @@
 
         foreach (var choice in Done.Choices)
         {
+            // A slot by level (a feat, a skill increase) is done when none is left; a list with a limit when it is full.
+            if (Evaluation?.Slots.FirstOrDefault(s => s.Place == choice.Key) is { } slot && Evaluation.ListLimits.GetValueOrDefault(choice.Key) == null)
+            {
+                items.Add((L["Actor.Sheet.LevelMore", choice.Added, choice.Label], slot.Left == 0, choice.Key));
+                continue;
+            }
+
             var picked = Evaluation?.ListPicks.GetValueOrDefault(choice.Key)?.Count ?? 0;
             var limit = Evaluation?.ListLimits.GetValueOrDefault(choice.Key);
             items.Add((L["Actor.Sheet.LevelMore", choice.Added, choice.Label], limit is { } l && picked >= l, choice.Key));
