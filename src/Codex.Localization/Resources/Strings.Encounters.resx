@@ -55,6 +55,11 @@
   <data name="Encounters.StartsHidden" xml:space="preserve"><value>Starts hidden</value></data>
   <data name="Encounters.Remove" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Encounters.Removed" xml:space="preserve"><value>Removed {0}</value></data>
+  <data name="Encounters.Challenges" xml:space="preserve"><value>Challenges</value></data>
+  <data name="Encounters.Challenges.Hint" xml:space="preserve"><value>Moves you expect, with their rolls ready: a rope bridge, a runaway cart. At the table, press Challenge and pick one. Players see nothing until you ask for the roll.</value></data>
+  <data name="Encounters.Challenges.Add" xml:space="preserve"><value>Prepare a challenge</value></data>
+  <data name="Encounters.Challenges.EditLabel" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Encounters.Challenges.Count" xml:space="preserve"><value>{0, plural, one{# challenge} other{# challenges}}</value></data>
   <data name="Encounters.Added" xml:space="preserve"><value>Added {0}</value></data>
   <data name="Encounters.AlreadyThere" xml:space="preserve"><value>{0} is already in this encounter</value></data>
   <data name="Encounters.AddedShortlist" xml:space="preserve"><value>{0, plural, one{# creature added from the shortlist} other{# creatures added from the shortlist}}</value></data>

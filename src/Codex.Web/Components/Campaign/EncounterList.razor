@@ -85,6 +85,10 @@ else
                         <div class="row-sub" data-testid="encounter-summary">@if (row.Summary.Length == 0) {<text>@L["Encounters.NoCreatures"]</text>} else {foreach (var part in PreparedEncounterService.SummaryParts(row.Plan).Select((p, i) => (p, i))) {if (part.i > 0) {<text>, </text>}<bdi>@part.p.Name</bdi>if (part.p.Count > 1) {<text> ×@part.p.Count</text>}}}</div>
                     </div>
                     <div class="row-actions">
+                        @if (row.Plan.Challenges.Count > 0)
+                        {
+                            <span class="pill" data-testid="encounter-challenges-count">@L["Encounters.Challenges.Count", row.Plan.Challenges.Count]</span>
+                        }
                         @if (DifficultyText.Word(row.Rating, L) is { } band)
                         {
                             <span class="pill" data-testid="encounter-difficulty"><span class="visually-hidden">@L["Encounters.Difficulty.Title"]: </span>@band</span>

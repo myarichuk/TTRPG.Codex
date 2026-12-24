@@ -3331,6 +3331,9 @@ body.book-splitting.rows { cursor: row-resize; }
 .challenge-more .field-hint { margin: 0; }
 .challenge-name { flex: 1 1 14rem; }
 .challenge-name .field-input { width: 100%; }
+.prepared-challenges { margin-top: var(--space-4); }
+.prepared-challenges details { margin-top: var(--space-3); }
+.prepared-challenges details .chips { margin-top: var(--space-3); }
 .challenge-fails { margin: var(--space-6) 0; }
 .challenge-live { position: sticky; top: calc(var(--header-h) + 0.5rem); z-index: 6; }
 .challenge-prompt { flex-wrap: wrap; align-items: center; background: var(--surface); box-shadow: var(--frame), var(--shadow-3); }

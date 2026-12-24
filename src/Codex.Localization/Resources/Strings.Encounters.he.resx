@@ -55,6 +55,11 @@
   <data name="Encounters.StartsHidden" xml:space="preserve"><value>מתחיל מוסתר</value></data>
   <data name="Encounters.Remove" xml:space="preserve"><value>הסרת {0}</value></data>
   <data name="Encounters.Removed" xml:space="preserve"><value>{0} הוסר</value></data>
+  <data name="Encounters.Challenges" xml:space="preserve"><value>אתגרים</value></data>
+  <data name="Encounters.Challenges.Hint" xml:space="preserve"><value>מהלכים צפויים שההטלות שלהם כבר מוכנות: גשר חבלים, עגלה דוהרת. ליד השולחן לוחצים על ״אתגר״ ובוחרים אחד. השחקנים לא רואים דבר עד שמבקשים מהם להטיל.</value></data>
+  <data name="Encounters.Challenges.Add" xml:space="preserve"><value>הכנת אתגר</value></data>
+  <data name="Encounters.Challenges.EditLabel" xml:space="preserve"><value>עריכת {0}</value></data>
+  <data name="Encounters.Challenges.Count" xml:space="preserve"><value>{0, plural, one{אתגר אחד} two{שני אתגרים} other{# אתגרים}}</value></data>
   <data name="Encounters.Added" xml:space="preserve"><value>{0} נוסף</value></data>
   <data name="Encounters.AlreadyThere" xml:space="preserve"><value>{0} כבר במפגש הקרב הזה</value></data>
   <data name="Encounters.AddedShortlist" xml:space="preserve"><value>{0, plural, one{נוסף יצור אחד מהרשימה הקצרה} two{נוספו שני יצורים מהרשימה הקצרה} other{נוספו # יצורים מהרשימה הקצרה}}</value></data>

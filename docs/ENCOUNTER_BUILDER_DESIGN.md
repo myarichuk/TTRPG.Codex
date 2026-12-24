@@ -937,3 +937,16 @@ The add's confirm counts only who will join: `PreparedEncounterService.AlreadyFi
 - The confirm reads the order when it opens; the command still checks again when it runs, so a cast member who joins the fight in between is named by the flash after the add, not the confirm.
 - Players who were never told about a creature added mid-fight see it as they would any Unknown actor joining; there is no announcement.
 - No browser run; the console's behaviour is checked in component tests against a real table.
+
+## 22. Challenges prepared in a plan, as built (2026-12-24)
+
+A challenge (docs/UI_SPECIFICATION.md, "Challenge") can be prepared before the session: a rope bridge, a runaway cart. It is kept in the encounter plan, `PreparedEncounterDocument.Challenges`, so it is GM only, has a place and notes,
+and is exported, backed up and copied with the plan. A plan may hold challenges and no creatures.
+
+- *Not a hazard.* A hazard is what is noticed, disabled and set off, with one attack or save. It stays the way to prepare a trap. A challenge is what a character tries: up to four checks in a row, each against a number or the target's own roll,
+  with a result for each outcome.
+- *The same form at both ends.* `ChallengePanel` with `Preparing` leaves out who tries it and who it hits (known only at the table) and asks for a name. The stored value is a `ChallengePlan` with no actor and no targets.
+  Save also keeps a challenge still open in the form; with something missing nothing is saved and the form says what.
+- *At the table.* The Challenge button shows them (`PreparedChallenges`): those of the plan being run and those at its place in view, the others folded. Drafts are offered too, since nothing starts by itself. A tap fills the form in and moves
+  focus to who tries it; asking for the roll is the step after, and the first thing a player sees. Each run gets an id of its own, so one can be used again.
+- *Left out.* The world builder neither proposes nor changes them; an edit it makes to a plan leaves them as they are.

@@ -1,0 +1,67 @@
+@using Codex.Persistence
+@using Codex.Runtime
+@inject PreparedEncounterService Encounters
+@inject ILogger<PreparedChallenges> Logger
+
+@* The challenges the GM prepared in encounter plans, above the table's Challenge form: a tap fills the form in. Those of the plan being run, or at its place, are in view; the rest are
+   folded, unless they are all there is. Game master only, and nothing is drawn when none was prepared. *@
+@if (Access.IsDm && prepared.Count > 0)
+{
+    var here = prepared.Where(p => p.Here).ToList();
+    var others = prepared.Where(p => !p.Here).ToList();
+    <fieldset class="field-group prepared-challenges" data-testid="prepared-challenges">
+        <legend>@L["Combat.Challenge.Prepared"]</legend>
+        @if (here.Count == 0)
+        {
+            @Chips(others, true)
+        }
+        else
+        {
+            @Chips(here, false)
+            @if (others.Count > 0)
+            {
+                <details>
+                    <summary data-testid="prepared-challenges-others">@L["Combat.Challenge.PreparedElsewhere", others.Count]</summary>
+                    @Chips(others, true)
+                </details>
+            }
+        }
+    </fieldset>
+}
+
+@code {
+    [Parameter, EditorRequired] public CampaignAccess Access { get; set; } = null!;
+    /// <summary>The plan the table is running, and the place it is at.</summary>
+    [Parameter] public string? RunningPlanId { get; set; }
+    [Parameter] public string? PlaceId { get; set; }
+    [Parameter] public ChallengePlan? Picked { get; set; }
+    [Parameter] public EventCallback<ChallengePlan> OnPick { get; set; }
+
+    private IReadOnlyList<PreparedChallenge> prepared = Array.Empty<PreparedChallenge>();
+
+    // Read once per opening, so the list is fresh each time the GM opens the form.
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            prepared = await Encounters.ChallengesAsync(Access, RunningPlanId, PlaceId);
+        }
+        catch (Exception ex)
+        {
+            // The form works without them.
+            Logger.LogWarning(ex, "Listing the prepared challenges failed");
+        }
+    }
+
+    private RenderFragment Chips(IReadOnlyList<PreparedChallenge> list, bool withPlan) => __builder =>
+    {
+        <div class="chips">
+            @foreach (var item in list)
+            {
+                <button type="button" class="chip" data-testid="prepared-challenge" aria-pressed="@(ReferenceEquals(item.Challenge, Picked) ? "true" : "false")" @onclick="() => OnPick.InvokeAsync(item.Challenge)">
+                    <bdi>@item.Challenge.Name</bdi>@if (withPlan) {<span class="small-muted"> · <bdi>@item.PlanName</bdi></span>}
+                </button>
+            }
+        </div>
+    };
+}

@@ -3,24 +3,32 @@
 @using Codex.Runtime
 
 @* The GM's form for a move no rule covers: who tries it, what is rolled, and what comes of it. Every field has a start, so throwing a goblin at his friends is a name, a tap for each
-   friend and some dice. The player is only ever asked for the roll. *@
+   friend and some dice. The player is only ever asked for the roll. The encounter editor uses the same form to prepare one (Preparing), without the people. *@
 <section id="challenge-panel" class="challenge-panel" data-testid="challenge-panel" aria-label="@L["Combat.Challenge"]">
-    <p id="challenge-hint" class="field-hint">@L["Combat.Challenge.Hint"]</p>
+    <p id="challenge-hint" class="field-hint">@L[Preparing ? "Combat.Challenge.PrepareHint" : "Combat.Challenge.Hint"]</p>
     <div class="console-row mt-0">
         <div class="challenge-name">
             <label for="challenge-name" class="field-label">@L["Combat.Challenge.Name"]</label>
             <input id="challenge-name" @ref="nameField" class="field-input field-sm" autocomplete="off" maxlength="@SheetConditions.MaxReasonLength" placeholder="@L["Combat.Challenge.NameExample"]"
-                   data-testid="challenge-name" aria-describedby="challenge-hint" @bind="draft.Name" @bind:event="oninput" />
+                   data-testid="challenge-name" aria-invalid="@(draft.NameInvalid ? "true" : null)" aria-describedby="@(draft.NameInvalid ? "challenge-name-error challenge-hint" : "challenge-hint")"
+                   @bind="draft.Name" @bind:event="oninput" />
+            @if (draft.NameInvalid)
+            {
+                <div id="challenge-name-error" class="field-error" role="alert" data-testid="challenge-name-error">@L["Combat.Challenge.NeedName"]</div>
+            }
         </div>
-        <div>
-            <label for="challenge-actor" class="field-label">@L["Combat.Challenge.Who"]</label>
-            <select id="challenge-actor" class="field-select field-sm" data-testid="challenge-actor" @bind="draft.ActorId">
-                @foreach (var actor in Actors)
-                {
-                    <option value="@actor.Id">@actor.Name</option>
-                }
-            </select>
-        </div>
+        @if (!Preparing)
+        {
+            <div>
+                <label for="challenge-actor" class="field-label">@L["Combat.Challenge.Who"]</label>
+                <select id="challenge-actor" @ref="actorField" class="field-select field-sm" data-testid="challenge-actor" @bind="draft.ActorId">
+                    @foreach (var actor in Actors)
+                    {
+                        <option value="@actor.Id">@actor.Name</option>
+                    }
+                </select>
+            </div>
+        }
         <RollFields Id="challenge" Roll="draft.Rolls[0]" Definition="Definition" Label="@L["Combat.Challenge.Check"]" />
     </div>
     @for (var i = 1; i < draft.Rolls.Count; i++)
@@ -43,24 +51,27 @@
         }
     </div>
 
-    <fieldset class="field-group" aria-describedby="@(draft.TargetsInvalid ? "challenge-targets-error" : null)">
-        <legend>@L["Combat.Challenge.Targets"]</legend>
-        <div class="chips">
-            @foreach (var target in Targets)
+    @if (!Preparing)
+    {
+        <fieldset class="field-group" aria-describedby="@(draft.TargetsInvalid ? "challenge-targets-error" : null)">
+            <legend>@L["Combat.Challenge.Targets"]</legend>
+            <div class="chips">
+                @foreach (var target in Targets)
+                {
+                    var id = target.Id;
+                    <button type="button" class="chip" data-testid="challenge-target" aria-pressed="@(draft.Targets.Contains(id) ? "true" : "false")" @onclick="() => Toggle(id)"><bdi>@target.Name</bdi></button>
+                }
+            </div>
+            @if (!Targets.Any())
             {
-                var id = target.Id;
-                <button type="button" class="chip" data-testid="challenge-target" aria-pressed="@(draft.Targets.Contains(id) ? "true" : "false")" @onclick="() => Toggle(id)"><bdi>@target.Name</bdi></button>
+                <p class="field-hint mb-0">@L["Combat.Challenge.NoTargets"]</p>
             }
-        </div>
-        @if (!Targets.Any())
-        {
-            <p class="field-hint mb-0">@L["Combat.Challenge.NoTargets"]</p>
-        }
-        @if (draft.TargetsInvalid)
-        {
-            <div id="challenge-targets-error" class="field-error" role="alert" data-testid="challenge-targets-error">@L["Combat.Challenge.NeedTarget"]</div>
-        }
-    </fieldset>
+            @if (draft.TargetsInvalid)
+            {
+                <div id="challenge-targets-error" class="field-error" role="alert" data-testid="challenge-targets-error">@L["Combat.Challenge.NeedTarget"]</div>
+            }
+        </fieldset>
+    }
 
     <fieldset class="field-group">
         <legend>@L["Combat.Challenge.Works"]</legend>
@@ -68,7 +79,7 @@
     </fieldset>
 
     <details class="challenge-fails">
-        <summary data-testid="challenge-fails">@L["Combat.Challenge.Fails", ConditionWords.Isolate(Actor?.Name ?? string.Empty)]</summary>
+        <summary data-testid="challenge-fails">@(Preparing ? L["Combat.Challenge.FailsAnyone"] : L["Combat.Challenge.Fails", ConditionWords.Isolate(Actor?.Name ?? string.Empty)])</summary>
         <HarmFields Id="challenge-fails" Harm="draft.Fails" Definition="Definition" />
     </details>
 
@@ -82,29 +93,42 @@
     }
 
     <div class="d-flex flex-wrap gap-2">
-        @if (AskedOfPlayer)
+        @if (Preparing)
         {
-            <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="challenge-ask" OnClick="() => SubmitAsync(ask: true)">@L["Combat.Challenge.Ask", ConditionWords.Isolate(Actor!.Name)]</CodexButton>
+            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="challenge-keep" OnClick="() => SubmitAsync(ask: false)">@L["Combat.Challenge.Keep"]</CodexButton>
         }
-        <CodexButton Variant="@(AskedOfPlayer ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="challenge-roll" OnClick="() => SubmitAsync(ask: false)">@L["Combat.Challenge.RollNow"]</CodexButton>
+        else
+        {
+            @if (AskedOfPlayer)
+            {
+                <CodexButton Variant="CodexButtonVariant.Plaque" Small="true" data-testid="challenge-ask" OnClick="() => SubmitAsync(ask: true)">@L["Combat.Challenge.Ask", ConditionWords.Isolate(Actor!.Name)]</CodexButton>
+            }
+            <CodexButton Variant="@(AskedOfPlayer ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="challenge-roll" OnClick="() => SubmitAsync(ask: false)">@L["Combat.Challenge.RollNow"]</CodexButton>
+        }
         <CodexButton Variant="CodexButtonVariant.Link" Small="true" data-testid="challenge-close" OnClick="() => OnCancel.InvokeAsync()">@L["Common.Cancel"]</CodexButton>
     </div>
 </section>
 
 @code {
     /// <summary>Everyone who can try something or be hit: the characters and whoever is in the order.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<ActorDocument> Actors { get; set; } = Array.Empty<ActorDocument>();
+    [Parameter] public IReadOnlyList<ActorDocument> Actors { get; set; } = Array.Empty<ActorDocument>();
     [Parameter, EditorRequired] public SystemDefinition Definition { get; set; } = null!;
     /// <summary>Whose turn it is, who most often is the one trying.</summary>
     [Parameter] public string? ActingId { get; set; }
     [Parameter] public string CurrentUserId { get; set; } = string.Empty;
+    /// <summary>What the form opens with: a challenge prepared before. Read once, so give the form a key of its own for each.</summary>
+    [Parameter] public ChallengePlan? Start { get; set; }
+
+    /// <summary>It is prepared for later: the form leaves out who tries it and who it hits, and hands the plan over to be kept.</summary>
+    [Parameter] public bool Preparing { get; set; }
+
     /// <summary>The move is ready: ask the player to roll, or roll it at once.</summary>
     [Parameter] public EventCallback<(ChallengePlan Plan, bool Ask)> OnReady { get; set; }
 
     [Parameter] public EventCallback OnCancel { get; set; }
 
-    private readonly ChallengeDraft draft = new();
-    private ElementReference nameField;
+    private ChallengeDraft draft = new();
+    private ElementReference nameField, actorField;
     private RollFields? lastAdded;
     private bool focusAdded, focusName;
 
@@ -117,9 +141,8 @@
 
     protected override void OnInitialized()
     {
-        draft.Rolls.Add(new RollDraft { Check = CheckWords.Usual(Definition) });
+        draft = ChallengeDraft.From(Definition, Start);
         outcomes = ActorChecks.OtherOutcomes(Definition);
-        foreach (var outcome in outcomes) draft.Degrees[outcome.Key] = new HarmDraft();
     }
 
     /// <summary>What the outcome does while its fields are empty.</summary>
@@ -139,7 +162,8 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await nameField.FocusAsync();
+        // One prepared before needs only the people.
+        if (firstRender) await (Start != null && !Preparing ? actorField : nameField).FocusAsync();
         else if (focusAdded && lastAdded != null) await lastAdded.FocusAsync();
         else if (focusName) await nameField.FocusAsync();
         focusAdded = focusName = false;
@@ -163,8 +187,23 @@
         if (!draft.Targets.Remove(id)) draft.Targets.Add(id);
     }
 
-    private async Task SubmitAsync(bool ask)
+    private async Task<bool> SubmitAsync(bool ask)
     {
-        if (draft.Read(Definition, L["Combat.Challenge.NameFallback"]) is { } plan) await OnReady.InvokeAsync((plan, ask));
+        if (draft.Read(Definition, L["Combat.Challenge.NameFallback"], Preparing) is not { } plan)
+        {
+            focusName |= draft.NameInvalid;
+            return false;
+        }
+
+        await OnReady.InvokeAsync((plan, ask));
+        return true;
+    }
+
+    /// <summary>Hands over what is in the form, as its own button does. False when something is missing, which the form then shows.</summary>
+    public async Task<bool> KeepAsync()
+    {
+        var kept = await SubmitAsync(ask: false);
+        StateHasChanged();
+        return kept;
     }
 }

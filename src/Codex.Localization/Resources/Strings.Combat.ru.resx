@@ -501,6 +501,12 @@
   <data name="Combat.Challenge.DegreeCritical" xml:space="preserve"><value>Если оставить пустым: всё, что указано в «Если получится», а урон ×{0}.</value></data>
   <data name="Combat.Challenge.DegreeWorks" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если получится».</value></data>
   <data name="Combat.Challenge.DegreeFails" xml:space="preserve"><value>Если оставить пустым: то же, что в «Если не получится».</value></data>
+  <data name="Combat.Challenge.PrepareHint" xml:space="preserve"><value>Кто пробует и кого это заденет, вы выберете за столом.</value></data>
+  <data name="Combat.Challenge.NeedName" xml:space="preserve"><value>Дайте название, чтобы найти его за столом.</value></data>
+  <data name="Combat.Challenge.FailsAnyone" xml:space="preserve"><value>Если не получится (тот, кто пробует)</value></data>
+  <data name="Combat.Challenge.Keep" xml:space="preserve"><value>Добавить к столкновению</value></data>
+  <data name="Combat.Challenge.Prepared" xml:space="preserve"><value>Подготовлено до сессии</value></data>
+  <data name="Combat.Challenge.PreparedElsewhere" xml:space="preserve"><value>Из других столкновений ({0})</value></data>
   <data name="Combat.Improvise" xml:space="preserve"><value>Импровизация</value></data>
   <data name="Combat.Improvise.Tip" xml:space="preserve"><value>Начните приём и разыгрывайте его в любом порядке. «Готово» соберёт всё в одну историю в журнале с одной отменой</value></data>
   <data name="Combat.Improvise.Heading" xml:space="preserve"><value>Импровизация</value></data>

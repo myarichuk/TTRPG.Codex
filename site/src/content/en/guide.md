@@ -250,6 +250,14 @@ The [[ui:Encounters.Hazards]] panel of the editor lists the hazards placed at th
 
 To place a complex hazard from here, open the [[ui:Encounters.Add.Hazards]] tab of the add panel, pick one from the Library or your homebrew, and save: it is placed on the encounter's place (a place holds one hazard). Other hazards are placed on the place's page in [[ui:Page.Campaign.Section.Places]].
 
+### Prepare a challenge {#encounters-challenges}
+
+In a system that rolls skill checks, the editor has a [[ui:Encounters.Challenges]] panel for moves you expect: crossing a rope bridge, stopping a runaway cart. Press [[ui:Encounters.Challenges.Add]], name it, and set the rolls and what comes of them, as in [a challenge at the table](#challenge). Then press [[ui:Combat.Challenge.Keep]] and save the encounter. You choose who tries it at the table. An encounter can hold challenges and no creatures at all.
+
+For a trap that can be noticed, disarmed or set off, place a hazard instead.
+
+At the table, press [[ui:Combat.Challenge]] and pick it under [[ui:Combat.Challenge.Prepared]]. The form fills in: choose who tries it and ask for the roll. The encounter does not have to be running, or even ready. Players see nothing of it until you ask.
+
 ### Start it at the table {#encounters-run}
 
 1. Start the table, then press [[ui:Combat.Prepared.Open]] beside [[ui:Combat.StartEncounter]]. The list shows the ready encounters and the ones that already ran, those at the place you used last first, each with its place, creatures and band.
@@ -310,6 +318,8 @@ A move can take up to four rolls: the monk runs, then leaps off the burning hobg
 In a system with more outcomes than success and failure, such as Four Degrees, a critical success multiplies the damage as that system says. Below the form, each such outcome can have a result of its own. A homebrew system that declares its own outcomes gets them here too.
 
 A lasso or a net can hold someone until they get out: choose a check under [[ui:Combat.Challenge.Escape]] and the number to reach. The condition then has a button that rolls it, for you and for the character's player, and a success takes the condition off.
+
+You can also set one up before the session: see [Prepare a challenge](#encounters-challenges).
 
 ### What players see {#players-view}
 

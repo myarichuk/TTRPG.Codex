@@ -36,6 +36,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         document.Tags ??= new List<string>();
         document.Conditions ??= new List<string>();
         document.HazardsLeftOut ??= new List<string>();
+        document.Challenges ??= new List<ChallengePlan>();
 
         if (string.IsNullOrEmpty(document.Id))
         {
@@ -68,6 +69,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
             stored.Tags = document.Tags;
             stored.Conditions = document.Conditions;
             stored.HazardsLeftOut = document.HazardsLeftOut ?? new List<string>();
+            stored.Challenges = document.Challenges;
             stored.FromChatId = document.FromChatId;
             stored.UpdatedAt = DateTime.UtcNow;
             // Only MarkRunAsync sets Ran: a plan with stored runs stays Ran whatever the copy says; one with none cannot be Ran.
@@ -184,6 +186,7 @@ public sealed class RavenPreparedEncounterRepository(RavenDbService dbService) :
         document.Tags ??= new List<string>();
         document.Conditions ??= new List<string>();
         document.HazardsLeftOut ??= new List<string>();
+        document.Challenges ??= new List<ChallengePlan>();
         document.RunEncounterIds ??= new List<string>();
         // An upsert, as every other document of an import is, but only over this campaign's own plan, or at an id nothing is stored at and that a plan
         // can have (the prefix, or a bare GUID as an import as a copy makes). Another campaign's document, another kind's, and the per-campaign ids

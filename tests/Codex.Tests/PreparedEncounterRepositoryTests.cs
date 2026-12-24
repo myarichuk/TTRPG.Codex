@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Codex.Core.Book;
 using Codex.Persistence;
+using Codex.Rules.Components;
 using Codex.Runtime;
 using Codex.Web.Book;
 
@@ -641,6 +642,31 @@ public class PreparedEncounterRepositoryTests : IClassFixture<RavenDbFixture>, I
         Assert.Equal(plan.Id, (await _plans.ListAsync(gm)).Single().Id);
         Assert.Equal(region.Id, (await _plans.ListAsync(gm)).Single().RegionId);
         Assert.Equal(["enc-original"], (await _plans.GetAsync(plan.Id, gm))!.RunEncounterIds);
+    }
+
+    [Fact]
+    public async Task Challenges_AreStoredWithThePlan_ChangeWithAnEdit_AndSurviveTheExport()
+    {
+        var t = NewTable();
+        var plan = Plan(t.CampaignId);
+        Assert.Empty(plan.Challenges);
+        var bridge = new ChallengePlan("Rope bridge", string.Empty,
+            [new ChallengeRoll(new CheckChoice(CheckKind.Skill, "acrobatics"), 12), new ChallengeRoll(new CheckChoice(CheckKind.Attribute, "Strength"), null, new CheckChoice(CheckKind.Save, "Dexterity"))], [],
+            new ChallengeHarm(Condition: "Prone", Rounds: 2, Escape: new EffectEscape("Skill", "athletics", 14)), new ChallengeHarm(new EffectDamage("2d6", "cold")),
+            new Dictionary<string, ChallengeHarm> { ["criticalFailure"] = new(new EffectDamage("4d6")) });
+        plan.Challenges = [bridge];
+        Assert.True(await _plans.SaveAsync(plan, t.Gm));
+        var stored = Assert.Single((await _plans.GetAsync(plan.Id, t.Gm))!.Challenges);
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(bridge), System.Text.Json.JsonSerializer.Serialize(stored));
+
+        // The update path carries them too.
+        var edit = (await _plans.GetAsync(plan.Id, t.Gm))!;
+        edit.Challenges.Add(bridge with { Name = "Runaway cart", Id = "cart" });
+        Assert.True(await _plans.SaveAsync(edit, t.Gm));
+        Assert.Equal(["Rope bridge", "Runaway cart"], (await _plans.GetAsync(plan.Id, t.Gm))!.Challenges.Select(c => c.Name));
+
+        var bundle = CampaignExportService.Deserialize(CampaignExportService.Serialize((await _export.ExportAsync(t.Gm))!))!;
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(bridge), System.Text.Json.JsonSerializer.Serialize(bundle.PreparedEncounters.Single(p => p.Id == plan.Id).Challenges[0]));
     }
 
     [Fact]

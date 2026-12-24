@@ -171,7 +171,8 @@ The open move lives in the table's memory: after a server restart its lines stay
 **Challenge** (GM only, in systems with `sheetRules.skills`) is the same kind of move with its rolls and results set up first (it was called Improvise until 2026-12-24, and the log still stores that as its event type). `ChallengePanel` opens inside the order's panel: who tries it,
 up to four checks in a row, each against a number or against each target's own roll, what it does to every target, and what a failure does to the one who tried. The GM asks the character's player for the roll or
 makes it; `ChallengePrompt`, a strip above the page, shows only the GM and that player what is asked and what came of it. `ChallengeCommand` makes it one line in the log and one undo point per creature,
-which `UndoChallengeCommand` takes back together or not at all. The player makes the rolls of a row one press at a time, the first miss ends the move, and the log waits for the end. The system's `dice.checkRoll` judges each roll:
+which `UndoChallengeCommand` takes back together or not at all. The player makes the rolls of a row one press at a time, the first miss ends the move, and the log waits for the end. A challenge can be prepared in an encounter plan (`PreparedEncounterDocument.Challenges`, docs/ENCOUNTER_BUILDER_DESIGN.md 22): `PreparedChallenges` offers them above the form, and a tap fills it in.
+The system's `dice.checkRoll` judges each roll:
 every outcome a check can reach besides success and failure has a folded section of its own in the form (`ActorChecks.OtherOutcomes`), and left empty it works or fails as usual, with
 `dice.criticalDamage` on one marked critical. The request lives in the table's memory, so a restarted server forgets it. A condition can carry the check that ends it
 (`ActiveEffect.Escape`); its chip then has a Break free button for the GM and the owner. The table has no positions: "dragged away" is the reason on a condition.
