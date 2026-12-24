@@ -93,7 +93,7 @@ public static class ActorChecks
             if (skill != null) return new CheckSpec(CheckKind.Skill, skill.Key, skill.Label);
         }
 
-        if (kind == CheckKind.Save && AttributeNamed(system, check) is { } saved) return new CheckSpec(CheckKind.Save, saved.Key, saved.Label);
+        if (kind == CheckKind.Save && (system.Attributes.FirstOrDefault(a => a.Save != null && Same(a.Save, check)) ?? AttributeNamed(system, check)) is { } saved) return new CheckSpec(CheckKind.Save, saved.Key, saved.SaveLabel);
         if (kind is null or CheckKind.Attribute && AttributeNamed(system, check) is { } attribute) return new CheckSpec(CheckKind.Attribute, attribute.Key, attribute.Label);
 
         if (kind is null or CheckKind.Passive && rules != null)

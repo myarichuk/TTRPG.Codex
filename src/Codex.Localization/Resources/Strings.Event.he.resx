@@ -117,6 +117,7 @@
   <data name="Event.Roll.Name.Save" xml:space="preserve"><value>הצלה: {0}</value></data>
   <data name="Event.Roll.Name.WithSave" xml:space="preserve"><value>{2} (הצלת {0}, ד"ק {1})</value></data>
   <data name="Event.Roll.Name.WithDice" xml:space="preserve"><value>{1} ({0})</value></data>
+  <data name="Event.Roll.Name.Critical" xml:space="preserve"><value>{0}, פגיעה קריטית</value></data>
   <data name="Event.Roll.Why.Part" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Event.Roll.Why.Parts" xml:space="preserve"><value>{0}</value></data>
   <data name="Event.Roll.Why.Source" xml:space="preserve"><value>{0}</value></data>

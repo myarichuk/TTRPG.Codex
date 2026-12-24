@@ -7,10 +7,10 @@ description: >-
 
 attributes:
   str: { label: Сила, abbreviation: СИЛ }
-  dex: { label: Ловкость, abbreviation: ЛОВ }
-  con: { label: Телосложение, abbreviation: ТЕЛ }
+  dex: { label: Ловкость, abbreviation: ЛОВ, save: Реакция }
+  con: { label: Телосложение, abbreviation: ТЕЛ, save: Стойкость }
   int: { label: Интеллект, abbreviation: ИНТ }
-  wis: { label: Мудрость, abbreviation: МУД }
+  wis: { label: Мудрость, abbreviation: МУД, save: Воля }
   cha: { label: Харизма, abbreviation: ХАР }
 
 resources:
@@ -323,9 +323,9 @@ entityTypes:
       family: { label: Семейство }
       armorClass: { label: Класс брони }
       hitPoints: { label: Очки здоровья }
-      saveCon: { label: Спасбросок Телосложения }
-      saveDex: { label: Спасбросок Ловкости }
-      saveWis: { label: Спасбросок Мудрости }
+      saveCon: { label: Спасбросок Стойкости }
+      saveDex: { label: Спасбросок Реакции }
+      saveWis: { label: Спасбросок Воли }
       perceptionBonus: { label: Внимательность }
       classDcValue: { label: Особая СЛ }
       strikes: { label: Удары, description: "По строке на удар: название, бонус, дальность (ближний или дальнобойный), урон, свойства (список ключей свойств; дальность и досягаемость пишутся там же) и дополнения (список того, что попадание добавляет помимо урона)." }
@@ -345,6 +345,22 @@ entityTypes:
       spellcasting: { label: Заклинания, description: "По строке на набор заклинаний: традиция, вид (prepared, spontaneous, innate, focus или ritual), СЛ, атака и ранги. В строке ранга: ранг, cantrips (true для заговоров, сотворяемых на этом ранге), constant (true для постоянных заклинаний) и spells — список ключей заклинаний: просто ключ или строка из spell, uses и note. Название, которое не совпадает ни с одним заклинанием, остаётся как написано и показывается текстом." }
 
 values:
+  two-handed: двумя руками
+  bludgeoning: дробящий
+  piercing: колющий
+  slashing: рубящий
+  acid: кислотный
+  cold: холод
+  fire: огонь
+  electricity: электричество
+  sonic: звук
+  poison: яд
+  mental: ментальный
+  force: сила
+  vitality: жизнь
+  void: пустота
+  spirit: дух
+  bleed: кровотечение
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Ancestry": "Происхождение"
   "Background": "Предыстория"
@@ -504,6 +520,7 @@ sheetRules:
   derived:
     familiarAbilities: Дополнительные способности фамильяра
     languagesToChoose: Языков на выбор
+    initiativeExtra: Бонус инициативы
   derivedDescriptions:
     languagesToChoose: "Сколько языков можно выбрать сверх тех, что даёт происхождение."
   lists:
@@ -583,5 +600,6 @@ sheetRules:
     expert: Эксперт
     master: Мастер
     legendary: Легендарный
+  boostsLabel: Повышения
   skillsLabel: Навыки
   inventoryLabel: Снаряжение

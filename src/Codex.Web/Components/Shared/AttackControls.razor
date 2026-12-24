@@ -1,0 +1,59 @@
+@using Codex.Plugin.Abstractions
+
+@* What the next attack roll is: which attack of the turn (the multiple attack penalty) and the number it is against. The Actions panel and a creature's stat block both have it. *@
+<div class="d-flex flex-wrap align-items-end gap-3 mb-2" data-testid="attack-controls">
+    @if (MapRules != null)
+    {
+        <div>
+            <label class="field-label d-block" for="@(Id)-attack-number">@L["Actor.Actions.AttackNumber"]</label>
+            <select id="@(Id)-attack-number" class="field-select field-sm" data-testid="attack-number" aria-describedby="@(Id)-attack-hint"
+                    value="@Number" @onchange="e => NumberChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var n) ? n : 1)">
+                @for (var n = 1; n <= MapRules.Penalties.Count; n++)
+                {
+                    <option value="@n">@OptionText(n)</option>
+                }
+            </select>
+        </div>
+    }
+    @if (AsksAgainst)
+    {
+        <div>
+            <label class="field-label d-block" for="@(Id)-against">@L["Actor.Actions.Against"]</label>
+            <input id="@(Id)-against" type="number" inputmode="numeric" min="0" max="99" class="field-input field-sm action-against" data-testid="attack-against"
+                   value="@Against" @onchange="e => AgainstChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var n) ? n : null)" />
+        </div>
+    }
+</div>
+@if (MapRules != null)
+{
+    <p class="small-muted" id="@(Id)-attack-hint">@L["Actor.Actions.AttackNumberHint"]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "attack";
+
+    /// <summary>The system's multiple attack penalty; null hides the choice.</summary>
+    [Parameter] public MultipleAttackRules? MapRules { get; set; }
+
+    [Parameter] public int Number { get; set; } = 1;
+    [Parameter] public EventCallback<int> NumberChanged { get; set; }
+
+    /// <summary>Whether the system grades an attack against a number, so it is worth asking for.</summary>
+    [Parameter] public bool AsksAgainst { get; set; }
+    [Parameter] public int? Against { get; set; }
+    [Parameter] public EventCallback<int?> AgainstChanged { get; set; }
+
+    /// <summary>The penalty shown for the nth attack, when it is not the table's own (a variant the player ticked).</summary>
+    [Parameter] public Func<int, int>? PenaltyOf { get; set; }
+
+    /// <summary>One choice of the attack number: "Attack 2 (−5)", and for the last row "Attack 3 or later (−10)".</summary>
+    private string OptionText(int n)
+    {
+        var penalty = PenaltyOf?.Invoke(n) ?? MapRules!.Penalties[n - 1];
+        var text = penalty == 0 ? L["Actor.Actions.AttackNoPenalty"] : SignedMinus(penalty);
+        return n == MapRules!.Penalties.Count && n > 1 ? L["Actor.Actions.AttackOptionLater", n, text] : L["Actor.Actions.AttackOption", n, text];
+    }
+
+    /// <summary>A signed number kept as one left-to-right run (U+2066 to U+2069), so "−5" stays "−5" inside a right-to-left line (an option cannot hold a bdi).</summary>
+    private static string SignedMinus(int value) => value > 0 ? $"\u2066+{value}\u2069" : $"\u2066−{-value}\u2069";
+}

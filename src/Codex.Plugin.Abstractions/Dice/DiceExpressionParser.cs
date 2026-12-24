@@ -11,12 +11,15 @@ public sealed record DiceTerm(int Sign, int Count, int Sides, char? KeepMode, in
     public bool Explodes { get; init; }
     public int? SuccessAt { get; init; }
 
+    /// <summary>How many times the term counts: more than once inside a group a number multiplies (<c>2*(1d8+4)</c>). The dice are rolled once.</summary>
+    public int Times { get; init; } = 1;
+
     /// <summary>How many of <see cref="Count"/> rolled dice are kept: all of them unless
     /// <see cref="KeepMode"/> narrows it (e.g. <c>4d6kh3</c> keeps 3 of 4).</summary>
     public int EffectiveKeepCount => KeepMode is null ? Count : Math.Min(KeepCount, Count);
 
     /// <summary>A single d20 that counts (<c>1d20</c>, <c>adv</c>, <c>dis</c>, <c>2d20kh1</c>): the die a natural 20 or 1 is read from.</summary>
-    public bool IsCheckDie => Sides == 20 && EffectiveKeepCount == 1 && Sign > 0 && !Explodes && SuccessAt == null;
+    public bool IsCheckDie => Sides == 20 && EffectiveKeepCount == 1 && Sign > 0 && Times == 1 && !Explodes && SuccessAt == null;
 }
 
 /// <summary>The parsed, unrolled shape of a dice expression - separated from <see cref="StandardDiceRoller"/>
@@ -41,7 +44,8 @@ public sealed record ParsedDiceExpression(IReadOnlyList<DiceTerm> Dice, int Modi
 /// highest/lowest") or a number. <c>1d8+1d6</c> (sneak attack), <c>2d6+3+2</c> and <c>1d20+5-1d4</c> all parse (R8).
 /// A dice term may explode (<c>3d6!</c>: each die showing its highest face adds another, which may explode in turn) and may
 /// count successes (<c>5d10&gt;=8</c>: the term is the number of dice at 8 or over). A roll that counts successes counts
-/// them in every dice term; mixing counted and added dice says nothing a player can read.
+/// them in every dice term; mixing counted and added dice says nothing a player can read. A group in brackets may be multiplied by a whole
+/// number (<c>2*(1d8+4)+1d10</c>, a critical hit that doubles the damage and adds a die): its dice are rolled once and count that many times.
 /// </summary>
 public static class DiceExpressionParser
 {
@@ -49,6 +53,9 @@ public static class DiceExpressionParser
         @"\G\s*(?<sign>[+-])?\s*(?:(?<prefix>adv|dis)(?![a-z0-9])|(?<count>\d+)?d(?<sides>\d+)(?<explode>!)?(?:k(?<keepMode>h|l)(?<keepCount>\d+))?(?:\s*>=\s*(?<success>\d+))?|(?<number>\d+)(?![d\d]))",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex Group = new(@"\G\s*(?<sign>[+-])?\s*(?<times>\d+)\s*\*\s*\((?<inner>[^()]*)\)", RegexOptions.Compiled);
+
+    private const int MaxTimes = 10;
     private const int MaxDice = 100;
     private const int MaxSides = 1000;
     private const int MaxModifier = 10_000;
@@ -69,6 +76,21 @@ public static class DiceExpressionParser
         var at = 0;
         while (at < expression.Length && expression[at..].Trim().Length > 0)
         {
+            if (Group.Match(expression, at) is { Success: true } group && (terms == 0 || group.Groups["sign"].Success))
+            {
+                var times = Number(group.Groups["times"].Value, expression);
+                if (times is < 1 or > MaxTimes) throw new FormatException($"A group can be multiplied by 1 to {MaxTimes} in '{expression}'.");
+                // The group is an expression of its own (it needs dice, and holds no group), counted that many times.
+                var inner = Parse(group.Groups["inner"].Value);
+                if (inner.Dice.Any(t => t.SuccessAt != null)) throw new FormatException($"Counted successes cannot be multiplied in '{expression}'.");
+                var way = group.Groups["sign"].Value == "-" ? -1 : 1;
+                dice.AddRange(inner.Dice.Select(t => t with { Sign = t.Sign * way, Times = times }));
+                modifier += (long)way * times * inner.Modifier;
+                if (++terms > MaxTerms) throw new FormatException($"Too many terms in '{expression}'.");
+                at += group.Length;
+                continue;
+            }
+
             var match = Term.Match(expression, at);
             if (!match.Success || match.Length == 0 || (terms > 0 && !match.Groups["sign"].Success))
             {

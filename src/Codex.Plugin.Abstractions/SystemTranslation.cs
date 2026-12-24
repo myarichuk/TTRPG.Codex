@@ -56,6 +56,9 @@ public class LabelTranslation
     public string? Description { get; set; }
     public string? Category { get; set; }
 
+    /// <summary>For an attribute only: the name of its saving throw (<see cref="AttributeDefinition.Save"/>).</summary>
+    public string? Save { get; set; }
+
     /// <summary>Dropdown value -> text to show, for this field only (wins over <see cref="SystemTranslation.Values"/>).</summary>
     public Dictionary<string, string> Options { get; set; } = new();
 
@@ -123,6 +126,7 @@ public class SheetRulesTranslation
 
     /// <summary>Headings of whole rule groups.</summary>
     public string? BonusesLabel { get; set; }
+    public string? BoostsLabel { get; set; }
     public string? IncreasesLabel { get; set; }
     public string? SkillsLabel { get; set; }
     public string? InventoryLabel { get; set; }

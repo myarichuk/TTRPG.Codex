@@ -85,11 +85,17 @@ public partial class ActorSheet
     }
 
     /// <summary>An action's roll: an attack is a check like any other (the sheet's roll mode counts); damage is its own dice.</summary>
-    private Task RollActionAsync(ActionRoll roll) =>
-        RollWithBonusesAsync(roll.Expression ?? CheckDie + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, null, roll.Action), false, roll.Dc,
+    private async Task RollActionAsync(ActionRoll roll)
+    {
+        await RollWithBonusesAsync(roll.Expression ?? CheckDie + Plus(roll.CheckBonus ?? 0), roll.Label, RollBonusTray.SiteOf(engine, roll.Kind, roll.Key, roll.Action), false, roll.Dc,
             // A Strike or its damage with a weapon that has the system's nonlethal trait is noted in the roll log, as on the table card.
             roll.Action is { } action && roll.Kind is RollKind.WeaponAttack or RollKind.Damage && system?.Vitals?.Nonlethal?.Marks(action.Entry.Properties) == true,
-            roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null, roll.About);
+            roll.CriticalEffect, roll.Kind, roll.Action?.Critical, roll.Expression == null ? rollMode : null, roll.About, roll);
+        criticalNext.After(system, roll, lastRoll);
+    }
+
+    // Whether the next damage roll is a critical hit's.
+    private readonly CriticalNext criticalNext = new();
 
     private string CheckDie => system?.Dice.Check ?? "1d20";
 
@@ -98,7 +104,7 @@ public partial class ActorSheet
     // The sheet's bonuses for the next roll (the tray's ticks) and the always-on dice join the roll; what a ticked one spends is paid first,
     // and a roll that cannot pay is not made. The ticks it took are cleared; one that did not fit stays.
     private async Task RollWithBonusesAsync(string expression, string label, RollSite? site, bool addNumber, int? dc = null, bool nonlethal = false, RollLogEffect? criticalEffect = null,
-        RollKind? kind = null, int? criticalFrom = null, RollMode? mode = null, EventMessage? about = null)
+        RollKind? kind = null, int? criticalFrom = null, RollMode? mode = null, EventMessage? about = null, ActionRoll? action = null)
     {
         var built = rollBonuses.Build(engine, RulesSheet(), site, expression, label, addNumber, linkedSheets, BonusNames, mode);
         if (!await RollBonusTray.PayAsync(built.Applied, SpendOnSheet, BonusNames))
@@ -111,7 +117,9 @@ public partial class ActorSheet
         // What a ticked bonus spent may have emptied its pool: the boxes say so now, not at the next edit.
         bonusOffers = OptInsOfSheet();
         rollBonuses.Keep(bonusOffers);
-        await RollExpressionAsync(built.Expression, built.Label, dc, nonlethal, criticalEffect, kind, criticalFrom, about, built.Why);
+        var critical = action == null ? null : criticalNext.Take(system, action, built.Expression);
+        await RollExpressionAsync(critical ?? built.Expression, critical == null ? built.Label : L["Actor.Actions.CriticalLabel", built.Label], dc, nonlethal, criticalEffect, kind, criticalFrom,
+            critical == null ? about : CriticalNext.About(about), built.Why);
         await EndBonusConditionsAsync(built.Applied);
     }
 

@@ -505,6 +505,7 @@ dice:
   check: 1d20
   initiativeBonus: initiative      # the derived field added to the roll
   initiativeTieBreak: dex          # ties go to the higher score
+  criticalDice: 2                  # a critical hit rolls the attack's damage dice twice and adds the modifiers once
 
 # What the table does with hit points. Every part is optional data, so a homebrew system can drop
 # death saves or add a rest of its own.

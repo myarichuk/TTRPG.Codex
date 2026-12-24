@@ -144,7 +144,7 @@ public sealed partial class SheetRuleEngine
 
     /// <summary>The advantages and disadvantages on this sheet's initiative roll: the ones written on the derived value <see cref="DiceConventions.InitiativeBonus"/> names.</summary>
     public IReadOnlyList<RollEdgeSource> InitiativeEdges(IReadOnlyDictionary<string, object> sheet, ILinkedSheets? linked = null) =>
-        system.Dice.InitiativeBonus is { } key ? AllEdges(sheet, linked).Where(e => e.Target == key).ToList() : Array.Empty<RollEdgeSource>();
+        system.Dice.InitiativeBonus is { } key ? AllEdges(sheet, linked).Where(e => e.Target == key || e.Target == system.Dice.InitiativeExtra).ToList() : Array.Empty<RollEdgeSource>();
 
     /// <summary>The tick boxes <paramref name="site"/> offers on <paramref name="sheet"/>: each opt-in modifier of the sheet's features whose target the
     /// site reads and whose <c>when</c> holds, with the id <see cref="OptInIds"/> gives it (the index counts every modifier of the source entry, across

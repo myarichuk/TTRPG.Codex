@@ -213,6 +213,7 @@
   <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>יכולות: הגנה</value></data>
   <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>יכולות: התקפה</value></data>
   <data name="Actor.Creature.Strikes" xml:space="preserve"><value>מכות</value></data>
+  <data name="Actor.Creature.Checks" xml:space="preserve"><value>תפיסה והצלות</value></data>
   <data name="Actor.Creature.Melee" xml:space="preserve"><value>תגרה</value></data>
   <data name="Actor.Creature.Ranged" xml:space="preserve"><value>מטווח</value></data>
   <data name="Actor.Creature.Plus" xml:space="preserve"><value>ועוד</value></data>
@@ -770,6 +771,8 @@
   <data name="Actor.Actions.AttackNoPenalty" xml:space="preserve"><value>ללא קנס</value></data>
   <data name="Actor.Actions.AttackNumberHint" xml:space="preserve"><value>הקנס חל על הטלת ההתקפה הבאה. כשמתחיל תור חדש, החזירו ל״התקפה 1״.</value></data>
   <data name="Actor.Actions.Against" xml:space="preserve"><value>נגד (דרגת שריון או רמת קושי, אופציונלי)</value></data>
+  <data name="Actor.Actions.CriticalNext" xml:space="preserve"><value>הטלת הנזק הבאה היא פגיעה קריטית</value></data>
+  <data name="Actor.Actions.CriticalLabel" xml:space="preserve"><value>{0}, פגיעה קריטית</value></data>
   <data name="Actor.Degree.criticalSuccess" xml:space="preserve"><value>הצלחה קריטית</value></data>
   <data name="Actor.Dice.Against" xml:space="preserve"><value>מול {0}</value></data>
   <data name="Actor.Degree.success" xml:space="preserve"><value>הצלחה</value></data>

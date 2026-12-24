@@ -7,10 +7,10 @@ description: >-
 
 attributes:
   str: { label: כוח, abbreviation: כוח }
-  dex: { label: זריזות, abbreviation: זרי }
-  con: { label: חוסן, abbreviation: חוס }
+  dex: { label: זריזות, abbreviation: זרי, save: רפלקס }
+  con: { label: חוסן, abbreviation: חוס, save: עמידות }
   int: { label: תבונה, abbreviation: תבו }
-  wis: { label: חוכמה, abbreviation: חוכ }
+  wis: { label: חוכמה, abbreviation: חוכ, save: רצון }
   cha: { label: כריזמה, abbreviation: כרי }
 
 resources:
@@ -323,9 +323,9 @@ entityTypes:
       family: { label: משפחה }
       armorClass: { label: דרגת שריון }
       hitPoints: { label: נקודות חיים }
-      saveCon: { label: הצלת חוסן }
-      saveDex: { label: הצלת זריזות }
-      saveWis: { label: הצלת חוכמה }
+      saveCon: { label: הצלת עמידות }
+      saveDex: { label: הצלת רפלקס }
+      saveWis: { label: הצלת רצון }
       perceptionBonus: { label: תפיסה }
       classDcValue: { label: דרגת קושי מיוחדת }
       strikes: { label: מכות, description: "שורה לכל מכה: שם, בונוס, טווח (melee או ranged), נזק, מאפיינים (רשימת מפתחות של מאפיינים; טווח והישג נכתבים שם) ותוספות (רשימה של מה שהפגיעה מוסיפה מעבר לנזק)." }
@@ -345,6 +345,22 @@ entityTypes:
       spellcasting: { label: הטלת לחשים, description: "שורה לכל מקור לחשים: מסורת, סוג (prepared, spontaneous, innate, focus או ritual), דרגת קושי, תקיפה ודרגות. בכל שורת דרגה: דרגה, cantrips (true ללחשונים שמוטלים בדרגה הזו), constant (true ללחשים קבועים), ולבסוף spells: רשימת מפתחות של לחשים, כל אחד מפתח פשוט או שורה של spell, uses ו-note. שם שאינו תואם אף לחש נשאר כפי שנכתב ומוצג כטקסט." }
 
 values:
+  two-handed: בשתי ידיים
+  bludgeoning: מוחץ
+  piercing: דוקר
+  slashing: חותך
+  acid: חומצה
+  cold: קור
+  fire: אש
+  electricity: חשמל
+  sonic: קולי
+  poison: רעל
+  mental: נפשי
+  force: כוח
+  vitality: חיות
+  void: ריק
+  spirit: רוח
+  bleed: דימום
   # The steps of the guided creation (system.yaml, creation) and what each says under its title.
   "Ancestry": "מוצא"
   "Background": "רקע"
@@ -504,6 +520,7 @@ sheetRules:
   derived:
     familiarAbilities: יכולות נוספות של יצור קשור
     languagesToChoose: שפות לבחירה
+    initiativeExtra: בונוס יוזמה
   boostSources:
     ancestry: מוצא
     background: רקע
@@ -583,5 +600,6 @@ sheetRules:
     expert: מומחה
     master: אמן
     legendary: אגדי
+  boostsLabel: הגברות
   skillsLabel: מיומנויות
   inventoryLabel: ציוד

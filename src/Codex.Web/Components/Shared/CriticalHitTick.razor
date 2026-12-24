@@ -1,0 +1,10 @@
+@* "The next damage roll is a critical hit": ticked by the attack that was one, or by hand. *@
+<span class="d-inline-flex align-items-center gap-1">
+    <input id="@Id" type="checkbox" class="field-box mt-0" checked="@Next.On" @onchange="e => { Next.On = (bool)e.Value!; }" data-testid="critical-hit" />
+    <label for="@Id" class="mb-0 small">@L["Actor.Actions.CriticalNext"]</label>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "critical";
+    [Parameter, EditorRequired] public CriticalNext Next { get; set; } = null!;
+}

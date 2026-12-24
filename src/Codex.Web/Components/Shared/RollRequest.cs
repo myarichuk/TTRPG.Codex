@@ -19,4 +19,14 @@ public sealed record RollRequest(string Label, int Bonus, RollKind? Kind = null,
 /// add what features give it. <paramref name="CheckBonus"/> already carries the multiple attack penalty of <paramref name="AttackNumber"/>; <paramref name="Dc"/> is
 /// the number the attack is against (armor class), when the roller gave one, so the roll can say its degree. <paramref name="CriticalEffect"/> is what the weapon does on a critical success, in the roller's words, sent with a
 /// graded attack so that a roll that turns out critical says it (the roll's result and log entry); null for any other roll.</summary>
-public sealed record ActionRoll(string Label, int? CheckBonus, string? Expression, RollKind? Kind = null, SheetAction? Action = null, int? AttackNumber = null, int? Dc = null, RollLogEffect? CriticalEffect = null, EventMessage? About = null);
+public sealed record ActionRoll(string Label, int? CheckBonus, string? Expression, RollKind? Kind = null, SheetAction? Action = null, int? AttackNumber = null, int? Dc = null, RollLogEffect? CriticalEffect = null, EventMessage? About = null)
+{
+    /// <summary>The check bonus already holds what the conditions do to it (a stat block's number as the table shows it), so the host adds no number.</summary>
+    public bool BonusIsWhole { get; init; }
+
+    /// <summary>What the attack's traits do to a critical hit's damage, for a roll with no <see cref="Action"/> (a stat block's Strike).</summary>
+    public CriticalDice? CriticalDice { get; init; }
+
+    /// <summary>The key of a save or a skill check, for a roll of one of those kinds.</summary>
+    public string? Key { get; init; }
+}

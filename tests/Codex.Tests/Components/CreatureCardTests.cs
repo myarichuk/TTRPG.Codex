@@ -491,4 +491,50 @@ public class CreatureCardTests : ComponentTestBase
         public SystemDefinition? GetDefinition(string systemId) => systems.GetValueOrDefault(systemId);
         public IEnumerable<UISchema> GetUISchemas(string systemId) => [];
     }
+
+    // ---- Rolling from the stat block ----
+
+    private IRenderedComponent<CreatureCard> Rollable(List<ActionRoll> rolled, string? turn = null) =>
+        Render<CreatureCard>(p => p.Add(x => x.Entry, Creature(FullYaml)).Add(x => x.Definition, Degrees).Add(x => x.TurnKey, turn)
+            .Add(x => x.OnRoll, Microsoft.AspNetCore.Components.EventCallback.Factory.Create<ActionRoll>(this, r => rolled.Add(r))));
+
+    [Fact]
+    public void WithNowhereToRoll_TheCardHasNoRollButtons()
+    {
+        var cut = Card(Creature(FullYaml));
+        Assert.Empty(cut.FindAll(Id("creature-rolls")));
+        Assert.Empty(cut.FindAll(Id("creature-strike-rolls")));
+    }
+
+    [Fact]
+    public void PerceptionAndTheSaves_RollThePrintedNumbers()
+    {
+        var rolled = new List<ActionRoll>();
+        var cut = Rollable(rolled);
+
+        foreach (var key in new[] { "perceptionBonus", "saveCon", "saveDex", "saveWis" }) cut.Find(Id($"creature-roll-{key}")).Click();
+
+        Assert.Equal(new int?[] { 11, 13, 10, 8 }, rolled.Select(r => r.CheckBonus));
+        Assert.Equal(new[] { null, "con", "dex", "wis" }, rolled.Select(r => r.Key));
+        Assert.Contains("Fortitude", cut.Find(Id("creature-roll-saveCon")).TextContent);
+    }
+
+    [Fact]
+    public void AStrike_RollsItsAttackWithTheMultipleAttackPenalty_AndItsDamage()
+    {
+        var rolled = new List<ActionRoll>();
+        var cut = Rollable(rolled);
+        AngleSharp.Dom.IElement Button(int strike, int at) => cut.FindAll(Id("creature-strike-rolls"))[strike].QuerySelectorAll("button")[at];
+
+        Button(0, 0).Click();
+        cut.InvokeAsync(() => cut.FindComponent<AttackControls>().Instance.NumberChanged.InvokeAsync(2));
+        Button(0, 0).Click();
+        Button(1, 0).Click();
+        Button(0, 1).Click();
+
+        // Jaws are agile (-4 on the second attack), the stone is not (-5).
+        Assert.Equal(new int?[] { 14, 10, 6, null }, rolled.Select(r => r.CheckBonus));
+        Assert.Equal("2d8+6", rolled[3].Expression);
+        Assert.Equal(RollKind.Damage, rolled[3].Kind);
+    }
 }

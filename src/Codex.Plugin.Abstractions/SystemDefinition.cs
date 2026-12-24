@@ -47,6 +47,20 @@ public class AttributeDefinition
     /// <summary>The abbreviation as system.yaml wrote it (see <c>canonicalLabel</c>). Normally left out: a localized copy fills
     /// it in from <c>abbreviation</c>.</summary>
     public string? CanonicalAbbreviation { get; set; }
+
+    /// <summary>What the system calls the saving throw this attribute makes, when it has a name of its own ("Fortitude" for Constitution): the sheet,
+    /// the table and the log say it in place of the attribute. As soon as one attribute has it, the attributes without it make no saving throw.
+    /// Rules and packs still name a save by its attribute (<c>save.con</c>). None: a saving throw is called by its attribute, and every attribute has one.</summary>
+    public string? Save { get; set; }
+
+    /// <summary>The saving throw's name to show: <see cref="Save"/>, else the attribute's label.</summary>
+    [NotInYaml]
+    public string SaveLabel => string.IsNullOrWhiteSpace(Save) ? Label : Save;
+
+    /// <summary><see cref="SaveLabel"/> where space is tight: <see cref="Save"/>, else the attribute's abbreviation.</summary>
+    [NotInYaml]
+    public string SaveShortLabel => string.IsNullOrWhiteSpace(Save) ? Abbreviation ?? Label : Save;
+
     /// <summary>The score a sheet has until one is entered. Default 10.</summary>
     public int Default { get; set; } = 10;
     /// <summary>The lowest score that can be typed in on a sheet when the system has no <c>sheetRules.attributes</c>; also
@@ -81,7 +95,7 @@ public class AttributeDefinition
     /// key and names on the <see cref="ValueRule"/> scale, with no range, since the attribute's own is for scores.</summary>
     public AttributeDefinition AsModifier() => IsModifier || Modifier != HalfMinusFiveRule ? this : new AttributeDefinition
     {
-        Key = Key, Label = Label, Abbreviation = Abbreviation, CanonicalLabel = CanonicalLabel, CanonicalAbbreviation = CanonicalAbbreviation, Default = 0, Modifier = ValueRule
+        Key = Key, Label = Label, Abbreviation = Abbreviation, CanonicalLabel = CanonicalLabel, CanonicalAbbreviation = CanonicalAbbreviation, Save = Save, Default = 0, Modifier = ValueRule
     };
 
     /// <summary>floor((score - 10) / 2): the d20 family's modifier.</summary>
@@ -334,6 +348,26 @@ public class HazardRules
     public List<Dictionary<string, string>> Scaling { get; set; } = new();
 }
 
+/// <summary>A weapon trait that names a die (<c>deadly d10</c>): <c>{ trait, alternative | critical, growsWithDice }</c>. The die is read from the trait (<c>deadly-d10</c>) or, when the
+/// weapon's traits hold the bare word, from its text.</summary>
+public class TraitDieRule
+{
+    public const string Add = "add";
+    public const string Replace = "replace";
+
+    /// <summary>Required: the trait's word (<c>deadly</c>, <c>two-hand</c>).</summary>
+    public string Trait { get; set; } = string.Empty;
+
+    /// <summary>The weapon may be rolled with this die instead of its own: the name of that way of using it (<c>two-handed</c>), as the button shows it.</summary>
+    public string? Alternative { get; set; }
+
+    /// <summary>On a critical hit: <c>add</c>, one die of the named size beside the doubled damage; <c>replace</c>, the weapon's own dice become that size as well.</summary>
+    public string? Critical { get; set; }
+
+    /// <summary>With <see cref="Critical"/>: one die fewer than the weapon rolls, and at least one, in place of a single die (a rapier with three dice adds two).</summary>
+    public bool GrowsWithDice { get; set; }
+}
+
 /// <summary>Dice conventions the runtime uses when it needs to roll something for a system.</summary>
 public class DiceConventions
 {
@@ -353,14 +387,26 @@ public class DiceConventions
     /// the system's damaged handler that the hit was critical. Has no effect without <see cref="CheckRoll"/>.</summary>
     public int? CriticalDamage { get; set; }
 
+    /// <summary>For a system whose critical hit rolls more dice instead of multiplying the damage: how many times the dice are rolled (<c>2</c>: every die twice, the numbers
+    /// added once). A whole number of 2 or more; not together with <see cref="CriticalDamage"/>. Used where a player says the damage they roll is a critical hit's.</summary>
+    public int? CriticalDice { get; set; }
+
+    /// <summary>Traits of a weapon that name a die: another one to roll with (two hands), or what a critical hit adds. See <see cref="TraitDieRule"/>.</summary>
+    public List<TraitDieRule> TraitDice { get; set; } = new();
+
     /// <summary>The top face of <see cref="Check"/> (20 for <c>1d20</c>), or null when it is not written as dice (<c>NdS</c>).</summary>
     public int? CheckTopFace() =>
         System.Text.RegularExpressions.Regex.Match(Check ?? string.Empty, @"^\s*\d*[dD](?<faces>\d+)").Groups["faces"] is { Success: true } faces
         && int.TryParse(faces.Value, out var top) && top > 0 ? top : null;
 
     /// <summary>The derived field (see <c>sheetRules.derived</c>) added to an initiative roll, e.g.
-    /// an <c>initiative</c> field with the formula <c>mod(dex)</c>. Null: the bare die.</summary>
+    /// an <c>initiative</c> field with the formula <c>mod(dex)</c>, or the key of a published <c>sheetRules.ranked</c> score (<c>perception</c>).
+    /// A creature whose stat block prints that number (<c>sheetRules.printed</c>) rolls with the printed one. Null: the bare die.</summary>
     public string? InitiativeBonus { get; set; }
+
+    /// <summary>A second derived field added to <see cref="InitiativeBonus"/>: what changes initiative and not the score it is rolled with (a feat's "+2 to initiative
+    /// rolls" beside a Perception). Features aim their modifiers at it. Null: none.</summary>
+    public string? InitiativeExtra { get; set; }
 
     /// <summary>Attribute whose score breaks initiative ties (higher first). Null: ties fall to actor id.</summary>
     public string? InitiativeTieBreak { get; set; }
@@ -1077,7 +1123,8 @@ public class SystemDefinition
             Label = Find(t.Attributes, a.Key)?.Label ?? a.Label,
             Abbreviation = Find(t.Attributes, a.Key)?.Abbreviation ?? a.Abbreviation,
             CanonicalLabel = a.CanonicalLabel ?? a.Label,
-            CanonicalAbbreviation = a.CanonicalAbbreviation ?? a.Abbreviation
+            CanonicalAbbreviation = a.CanonicalAbbreviation ?? a.Abbreviation,
+            Save = a.Save == null ? null : Find(t.Attributes, a.Key)?.Save ?? a.Save
         }).ToList();
         copy.Resources = Resources.Select(r => new ResourceDefinition
         {
@@ -1170,6 +1217,7 @@ public class SystemDefinition
             if (rules.Attributes.Boosts != null)
             {
                 copy.Attributes.Boosts = Copy(rules.Attributes.Boosts);
+                copy.Attributes.Boosts.Label = t.BoostsLabel ?? rules.Attributes.Boosts.Label;
                 copy.Attributes.Boosts.Sources = rules.Attributes.Boosts.Sources.Select(s => { var c = Copy(s); c.Label = Pick(t.BoostSources, s.Key, s.Label); return c; }).ToList();
             }
 

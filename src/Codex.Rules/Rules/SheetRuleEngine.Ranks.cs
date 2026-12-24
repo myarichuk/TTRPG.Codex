@@ -397,8 +397,9 @@ public sealed partial class SheetRuleEngine
         var skills = new RankedList(SkillsTarget, rules.Label, rules.SkillRanks(),
             rules.List.Select(s => new RankedKey(s.Key, s.Label, s.Attribute, new[] { s.Key, s.Label, s.CanonicalLabel ?? s.Label })).ToList()) { OpenSkills = rules.Open };
         var saves = new RankedList(SavesTarget, "Saving throws", rules.SaveRanks(),
-            system.Attributes.Select(a => new RankedKey(a.Key, a.Label, a.Key,
-                new[] { a.Key, a.Abbreviation, a.Label, a.CanonicalAbbreviation, a.CanonicalLabel }.Where(n => !string.IsNullOrEmpty(n)).Cast<string>().ToList())).ToList());
+            // A system that names its saving throws (Fortitude, Reflex, Will) has those and no others; the rest have one per attribute.
+            system.Attributes.Where(a => a.Save != null || system.Attributes.All(other => other.Save == null)).Select(a => new RankedKey(a.Key, a.SaveLabel, a.Key,
+                new[] { a.Key, a.Save, a.Abbreviation, a.Label, a.CanonicalAbbreviation, a.CanonicalLabel }.Where(n => !string.IsNullOrEmpty(n)).Cast<string>().ToList())).ToList());
         return new[] { skills, saves };
     }
 
@@ -781,6 +782,18 @@ public sealed partial class SheetRuleEngine
         return summary?.Slots.FirstOrDefault(s => s.Kind == BoostKinds.OneOf && s.Picked != null && options.All(o => s.Options.Contains(o)))?.Picked;
     }
 
+    /// <summary>The attribute a held <see cref="FeatureGrant"/> names for the list, while no other feature gives the list a rank; null otherwise.</summary>
+    private string? GrantedAttribute(RankedListRule rule, IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
+    {
+        var naming = Rules!.Grants.Where(g => g.Attributes.Keys.Contains(rule.Key, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (naming.Count == 0) return null;
+        bool Grants(FeatureGrant grant, ActiveFeature feature) => IsNamedFeature(feature, grant.Feature, grant.Source);
+        if (result.Features.Any(f => f.Adds.Any(a => a.To.Equals(rule.Key, StringComparison.OrdinalIgnoreCase)) && !naming.Any(g => Grants(g, f)))) return null;
+        return naming.Where(g => result.Features.Any(f => Grants(g, f)))
+            .Select(g => g.Attributes.First(a => a.Key.Equals(rule.Key, StringComparison.OrdinalIgnoreCase)).Value)
+            .OrderByDescending(a => ModifierOf(sheet, result, a)).FirstOrDefault();
+    }
+
     private IReadOnlyList<RankedList> BuildGeneralLists(IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
     {
         var rules = Rules!;
@@ -816,6 +829,7 @@ public sealed partial class SheetRuleEngine
                 }
             }
 
+            fromEntry = GrantedAttribute(rule, sheet, result) ?? fromEntry;
             var keys = rule.Keys().Select(k => new RankedKey(k.Key, string.IsNullOrEmpty(k.Label) ? k.Key : k.Label, k.Attribute ?? rule.Attribute ?? fromEntry,
                 new[] { k.Key, k.Label, k.CanonicalLabel ?? k.Label }.Where(n => !string.IsNullOrEmpty(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList())).ToList();
             lists.Add(new RankedList(rule.Key, string.IsNullOrEmpty(rule.Label) ? rule.Key : rule.Label, rules.RanksFor(rule), keys) { Base = rule.Base });

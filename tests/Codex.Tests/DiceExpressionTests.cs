@@ -200,4 +200,21 @@ public class DiceGrammarExtensionTests
         Assert.Equal(1, source.Used);
         Assert.Throws<InvalidOperationException>(() => source.Roll(6)); // nothing left
     }
+
+    [Fact]
+    public void AMultipliedGroup_IsRolledOnce_AndCountedThatManyTimes()
+    {
+        // The dice of a doubled critical hit are rolled once and doubled; the dice after the group are not.
+        var result = new StandardDiceRoller(new SequenceDiceSource(new[] { 5, 7 })).Roll("2*(1d8+4)+1d10");
+
+        Assert.Equal(2 * (5 + 4) + 7, result.Total);
+        Assert.Equal(new[] { 5, 5, 7 }, result.Kept);
+    }
+
+    [Theory]
+    [InlineData("2*(1d8")]
+    [InlineData("2*()")]
+    [InlineData("*(1d8)")]
+    [InlineData("2*(2*(1d8))")]
+    public void AMultipliedGroup_ThatIsNotWhole_IsRefused(string expression) => Assert.Throws<FormatException>(() => DiceExpressionParser.Parse(expression));
 }

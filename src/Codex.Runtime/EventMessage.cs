@@ -173,6 +173,10 @@ public sealed record EventTerm(string Kind, string Key, string Text)
     public const string AttributeKind = "attribute";
     public const string AttributeShortKind = "attributeShort";
 
+    /// <summary>The saving throw of an attribute, by the attribute's key: its own name ("Fortitude") where the system gives one, else the attribute's, whole or short.</summary>
+    public const string SaveKind = "saveOf";
+    public const string SaveShortKind = "saveOfShort";
+
     /// <summary>What a roll's number or advantage comes from: a feature or a condition, by its name.</summary>
     public const string SourceKind = "source";
 

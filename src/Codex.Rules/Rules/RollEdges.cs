@@ -73,7 +73,7 @@ public static partial class RollEdges
     public static bool Reaches(SystemDefinition system, string target)
     {
         if (!Fits(system)) return false;
-        if (target.Length > 0 && target == system.Dice.InitiativeBonus) return true;
+        if (target.Length > 0 && (target == system.Dice.InitiativeBonus || target == system.Dice.InitiativeExtra)) return true;
         return RollSiteTargets.IsRollTarget(system, target) && target != RollSiteTargets.Damage && !target.StartsWith(RollSiteTargets.Damage + ".", StringComparison.Ordinal);
     }
 

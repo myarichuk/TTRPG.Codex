@@ -213,6 +213,7 @@
   <data name="Actor.Creature.BandDefense" xml:space="preserve"><value>Способности: защита</value></data>
   <data name="Actor.Creature.BandOffense" xml:space="preserve"><value>Способности: нападение</value></data>
   <data name="Actor.Creature.Strikes" xml:space="preserve"><value>Удары</value></data>
+  <data name="Actor.Creature.Checks" xml:space="preserve"><value>Внимательность и спасброски</value></data>
   <data name="Actor.Creature.Melee" xml:space="preserve"><value>Ближний бой</value></data>
   <data name="Actor.Creature.Ranged" xml:space="preserve"><value>Дальний бой</value></data>
   <data name="Actor.Creature.Plus" xml:space="preserve"><value>и</value></data>
@@ -770,6 +771,8 @@
   <data name="Actor.Actions.AttackNoPenalty" xml:space="preserve"><value>без штрафа</value></data>
   <data name="Actor.Actions.AttackNumberHint" xml:space="preserve"><value>Штраф применяется к следующему броску атаки. Когда начинается новый ход, верните значение «Атака 1».</value></data>
   <data name="Actor.Actions.Against" xml:space="preserve"><value>Против (класс доспеха или сложность, по желанию)</value></data>
+  <data name="Actor.Actions.CriticalNext" xml:space="preserve"><value>Следующий бросок урона критический</value></data>
+  <data name="Actor.Actions.CriticalLabel" xml:space="preserve"><value>{0}, критическое попадание</value></data>
   <data name="Actor.Degree.criticalSuccess" xml:space="preserve"><value>Критический успех</value></data>
   <data name="Actor.Dice.Against" xml:space="preserve"><value>против {0}</value></data>
   <data name="Actor.Degree.success" xml:space="preserve"><value>Успех</value></data>

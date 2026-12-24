@@ -254,7 +254,38 @@ public sealed partial class SheetRuleEngine
         if (Rules?.Inventory is { RuneType: not null }) found.AddRange(InventoryFeatures(sheet, ClassViews(sheet, new List<ClassLevel>())[0]));
         // A sheet kind's own sources come after sheetRules': the same selection, over the kind's lists.
         found.AddRange(KindFeatures(system, resolver, sheet, collected, copies, linked));
+        if (Rules is { Grants.Count: > 0 } granting)
+        {
+            for (var i = 0; i < found.Count; i++) found[i] = WithGrants(found[i], granting.Grants);
+        }
+
         return found;
+    }
+
+    /// <summary>The feature with what <see cref="SheetRules.Grants"/> gives it. A modifier on a value of the sheet's kind is left out: <see cref="KindGrants"/> hands it to the kind's model.</summary>
+    private ActiveFeature WithGrants(ActiveFeature feature, IReadOnlyList<FeatureGrant> grants)
+    {
+        foreach (var grant in grants.Where(g => IsNamedFeature(feature, g.Feature, g.Source)))
+        {
+            feature = feature with
+            {
+                Modifiers = feature.Modifiers.Concat(grant.Modifiers.Where(m => KindOf(m.Target) != TargetKind.Unknown)
+                    .Select(m => new FeatureModifier(m.Target, m.Amount, m.Type, m.When, m.OptIn))).ToList(),
+                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, null, a.Rank))).ToList()
+            };
+        }
+
+        return feature;
+    }
+
+    /// <summary>The granted modifiers (<see cref="SheetRules.Grants"/>) that aim at a value of the sheet's kind (a speed), each with the feature it comes from, for <see cref="SheetModel"/>.
+    /// It reads the sheet as stored, never a worked-out value, so the model can call it while it works values out.</summary>
+    internal IReadOnlyList<(ActiveFeature Feature, ModifierDefinition Modifier)> KindGrants(IReadOnlyDictionary<string, object> sheet)
+    {
+        if (Rules is not { Grants.Count: > 0 } rules || !rules.Grants.Any(g => g.Modifiers.Any(m => KindOf(m.Target) == TargetKind.Unknown))) return Array.Empty<(ActiveFeature, ModifierDefinition)>();
+        return CollectFeatures(sheet, null)
+            .SelectMany(f => rules.Grants.Where(g => IsNamedFeature(f, g.Feature, g.Source)).SelectMany(g => g.Modifiers).Where(m => KindOf(m.Target) == TargetKind.Unknown).Select(m => (f, m)))
+            .ToList();
     }
 
     /// <summary>

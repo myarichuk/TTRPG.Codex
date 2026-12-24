@@ -309,6 +309,10 @@ public sealed class SheetEvaluation
     /// <summary>The name of a saving throw's bonus in <see cref="WorkedOut"/>: <c>saves.</c> and the save's key.</summary>
     public const string SavesPrefix = "saves.";
 
+    /// <summary>Whether a published score of <paramref name="list"/> is worth showing: always, unless the list hides what the sheet has no rank in.</summary>
+    public bool Shows(RankedListRule list, string key) =>
+        !list.HideUntrained || (Ranked.TryGetValue(list.Key, out var scores) && scores.Any(s => s.Key == key && (s.Printed || s.Rank > 0)));
+
     /// <summary>
     /// The numbers the rules worked out that a sheet does not store, by the name a <c>link()</c> in a formula reads them by (docs/COMPANIONS_DESIGN.md), and
     /// the names the system checker's expectations use: each derived number (<see cref="Derived"/>: the system's derived values, and the scores of a

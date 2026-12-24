@@ -306,7 +306,7 @@
             {
                 foreach (var key in list.Keys())
                 {
-                    if (!Evaluation.Derived.TryGetValue(key.Key, out var published)) continue;
+                    if (!Evaluation.Shows(list, key.Key) || !Evaluation.Derived.TryGetValue(key.Key, out var published)) continue;
                     <dt>@Definition.DisplayValue(string.IsNullOrEmpty(key.Label) ? key.Key : key.Label)</dt>
                     <dd><bdi dir="ltr" data-testid="derived-@key.Key">@(list.Base == 0 ? FormatSigned(published) : published.ToString())</bdi></dd>
                 }
