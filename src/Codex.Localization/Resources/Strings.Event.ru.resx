@@ -106,6 +106,7 @@
   <data name="Event.Roll.About" xml:space="preserve"><value>{0} бросает {3} ({1}): {2}.</value></data>
   <data name="Event.Roll.AboutDegree" xml:space="preserve"><value>{0} бросает {5} ({1}) против {4}: {2} ({3}).</value></data>
   <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>Инициатива</value></data>
+  <data name="Event.Roll.Name.DeathSave" xml:space="preserve"><value>Спасбросок от смерти</value></data>
   <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: атака</value></data>
   <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: атака {1}</value></data>
   <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: атака {1} ({2})</value></data>

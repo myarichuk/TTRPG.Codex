@@ -16,7 +16,7 @@
                 var key = moment.Key;
                 var line = Describe(key);
                 <li class="d-flex flex-wrap align-items-baseline gap-2 mb-1" data-testid="@($"moment-{key}")">
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="ReadOnly" aria-describedby="@(line.Length > 0 ? $"{id}-{key}-what" : null)" data-testid="@($"moment-fire-{key}")"
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="ReadOnly" aria-describedby="@(line.Length > 0 ? $"{id}-{key}-what" : null)" data-once data-testid="@($"moment-fire-{key}")"
                                  OnClick="() => OnFire.InvokeAsync(key)">@moment.Label</CodexButton>
                     @if (line.Length > 0)
                     {

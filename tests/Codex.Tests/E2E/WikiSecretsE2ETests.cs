@@ -90,4 +90,42 @@ public class WikiSecretsE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(player.GetByTestId("wiki-body")).Not.ToContainTextAsync("cultist");
         await Assertions.Expect(player.GetByTestId("wiki-body")).ToContainTextAsync("The keeper taught Aria.");
     }
+
+    /// <summary>A link to a page that is not there yet opens an empty editor. It used to open on the page the link was on, and saving wrote over that page.</summary>
+    [Fact]
+    public async Task ALinkToAMissingPage_OpensAnEmptyOne_AndLeavesTheFirstAlone()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "wl-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Red links");
+
+        await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/new?title=Saltmere");
+        await dm.GetByTestId("wiki-body").FillAsync("A quiet village by the [[Lighthouse]].");
+        await dm.GetByTestId("wiki-save").ClickAsync();
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/saltmere"));
+
+        await dm.GetByTestId("wiki-body").GetByRole(AriaRole.Link).ClickAsync();
+        await dm.WaitForAddressAsync(url => url.Contains("/wiki/new?title=Lighthouse"));
+        await Assertions.Expect(dm.Locator("textarea[data-testid=wiki-body]")).ToHaveValueAsync("");
+        await dm.GetByTestId("wiki-body").FillAsync("It has been dark for a year.");
+        await dm.GetByTestId("wiki-save").ClickAsync();
+        await dm.WaitForAddressAsync(url => url.EndsWith("/wiki/lighthouse"));
+
+        await E2EHelpers.GotoInteractiveAsync(dm, $"/campaigns/{campaignId}/wiki/saltmere");
+        await Assertions.Expect(dm.GetByTestId("wiki-body")).ToContainTextAsync("A quiet village");
+
+        // A button that spends something counts a quick second press as the same press, and a later one as a new one.
+        await dm.EvaluateAsync("""
+            () => { const b = document.createElement('button'); b.id = 'once'; b.dataset.once = ''; b.textContent = '0'; b.onclick = () => b.textContent = +b.textContent + 1; document.querySelector('main').prepend(b); }
+            """);
+        await dm.Locator("#once").DblClickAsync();
+        await Assertions.Expect(dm.Locator("#once")).ToHaveTextAsync("1");
+        await dm.WaitForTimeoutAsync(700);
+        await dm.Locator("#once").ClickAsync();
+        await Assertions.Expect(dm.Locator("#once")).ToHaveTextAsync("2");
+    }
 }

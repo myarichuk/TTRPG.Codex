@@ -79,6 +79,47 @@ public class KindTrackCountersTests
         Assert.Equal(3L, merged["armor"]); // 2 + (3 - 1) = 4, held at the maximum
     }
 
+    [Fact]
+    public void ATrackNobodyHadMarkedYet_MergesFromZero()
+    {
+        // Round 2 of the simulated players: a player and the GM opened a sheet with no Luck yet; the player saved 4, then the GM saved 1 and the 4 was gone.
+        var baseline = Sheet("scoundrel", ("stress_Max", 9L));
+        var edited = Sheet("scoundrel", ("stress", 1L), ("stress_Max", 9L));
+        var live = Sheet("scoundrel", ("stress", 4L), ("stress_Max", 9L));
+        var merged = new Dictionary<string, object>(edited);
+
+        SheetCounters.MergeByDelta(merged, edited, baseline, live, System);
+
+        Assert.Equal(5L, merged["stress"]);
+    }
+
+    [Fact]
+    public void HarmMarkedOnBothSides_IsAllKept_AndWhatOneCleared_StaysCleared()
+    {
+        static Dictionary<string, object> Harm(params (string Level, string[] Texts)[] levels) =>
+            levels.ToDictionary(l => l.Level, l => (object)l.Texts.Cast<object>().ToList());
+
+        Assert.True(SheetLists.Merges(System, Sheet("scoundrel"), "wounds"));
+        Assert.False(SheetLists.Merges(System, Sheet("scoundrel"), "stress"));
+        var merged = (Dictionary<string, object>)SheetLists.Merge(Harm(("1", ["old cut"])), Harm(("1", ["bruised ribs"])), Harm(("1", ["old cut", "twisted ankle"]), ("2", ["cut hand"])));
+
+        Assert.True(YamlValues.SameValue(Harm(("1", ["twisted ankle", "bruised ribs"]), ("2", ["cut hand"])), merged));
+        Assert.True(YamlValues.SameValue(Harm(("1", ["twisted ankle"])), SheetLists.Merge(null, Harm(("1", ["twisted ankle"])), new Dictionary<string, object>())));
+    }
+
+    [Fact]
+    public void AnInventoryChangedOnBothSides_KeepsBothChanges_AndAQuantityBothChangedIsTheEditors()
+    {
+        static List<object> Items(params string[] items) => items.Cast<object>().ToList();
+
+        // The editor drinks a potion and drops the rope; meanwhile the GM gave a ring and also changed the potions.
+        var merged = SheetLists.Merge(Items("potion|qty:3", "rope", "sword"), Items("potion|qty:2", "sword"), Items("potion|qty:4", "rope", "sword", "ring"));
+
+        Assert.True(YamlValues.SameValue(Items("potion|qty:2", "sword", "ring"), merged));
+        // The same feat twice stays twice.
+        Assert.True(YamlValues.SameValue(Items("asi", "tough", "asi"), SheetLists.Merge(Items("asi"), Items("asi", "asi"), Items("asi", "tough"))));
+    }
+
     [Theory]
     [InlineData("set")]
     [InlineData("adjust")]

@@ -1592,7 +1592,10 @@ public sealed class CampaignRuntime : IAsyncDisposable
             // A condition key the table has since cleared (a waive lifted or undone, a condition removed) stays cleared when the editor only carried it along:
             // falling back to the page's copy would bring the old waive or reason back without a word in the log.
             if (carriedAlong && TableOwnedConditionKeys.Contains(key) && !live.Sheet.ContainsKey(key)) continue;
-            merged[key] =carriedAlong && live.Sheet.TryGetValue(key, out var current) ? current : value;
+            merged[key] = !live.Sheet.TryGetValue(key, out var current) ? value
+                : carriedAlong ? current
+                : baselineSheet != null && !YamlValues.SameValue(baselineSheet.GetValueOrDefault(key), current) && SheetLists.Merges(system, edited.Sheet, key) ? SheetLists.Merge(baselineSheet.GetValueOrDefault(key), value, current)
+                : value;
         }
 
         if (baselineSheet != null)

@@ -71,13 +71,18 @@ internal static class SheetCounters
 
     /// <summary>Sets each counter in <paramref name="merged"/> to its <paramref name="live"/> value moved by what the editor
     /// moved it (<paramref name="edited"/> less <paramref name="baseline"/>), within 0 and its maximum in <paramref name="merged"/>.
-    /// A counter the editor left alone keeps its live value; one missing from any of the three is left as it is.</summary>
+    /// A counter the editor left alone keeps its live value; one missing from any of the three is left as it is, except a track not yet marked when the editor opened the sheet, which stood at 0.</summary>
     public static void MergeByDelta(Dictionary<string, object> merged, IReadOnlyDictionary<string, object> edited,
         IReadOnlyDictionary<string, object> baseline, IReadOnlyDictionary<string, object> live, SystemDefinition? system)
     {
+        var fromZero = system is { SheetKinds.Count: > 0 } && Codex.Rules.SheetLayout.KindOf(system, edited) is { } kind
+            ? kind.Tracks.Where(t => IsCounterTrack(t) && t.Start == null).Select(t => t.Key).ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>();
         foreach (var (key, maxKey) in Of(system, edited.Keys, edited).ToList())
         {
-            if (YamlValues.GetInt(edited, key) is not { } now || YamlValues.GetInt(baseline, key) is not { } was || YamlValues.GetInt(live, key) is not { } atTable)
+            // A track nobody has touched yet is not on the sheet: it stood at 0.
+            var before = YamlValues.GetInt(baseline, key) ?? (fromZero.Contains(key) && !baseline.ContainsKey(key) ? 0 : null);
+            if (YamlValues.GetInt(edited, key) is not { } now || before is not { } was || YamlValues.GetInt(live, key) is not { } atTable)
             {
                 continue;
             }

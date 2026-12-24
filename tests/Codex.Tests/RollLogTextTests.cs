@@ -145,4 +145,16 @@ public class RollLogTextTests : IAsyncLifetime
         Assert.Equal(check, Say(EventMessage.Of("Roll.Name.Check", new EventTerm(EventTerm.SkillKind, "athletics", "אתלטיקה"))));
         if (damage != null) Assert.Equal(damage, Say(EventMessage.Of("Roll.Name.Damage", EventTerm.Entry("equipment", "longsword", "Longsword"), EventTerm.DamageType("Slashing"))));
     }
+
+    [Theory]
+    [InlineData("en", "Action roll: Skirmish, risky, great")]
+    [InlineData("ru", "Бросок действия: Схватка, рискованная, большой")]
+    [InlineData("he", "הטלת פעולה: קטטה, מסוכנת, גדולה")]
+    public void WhatWasChosenForARoll_IsSaidWithIt(string culture, string expected)
+    {
+        var entry = new RollLogEntry { Label = "Action roll: Skirmish, risky, great", Name = "Action roll", Choices = { "Skirmish", "risky", "great" }, Pool = true };
+
+        Assert.Equal(expected, RollLogText.Label(entry, Terms(culture)));
+        Assert.Equal(expected, Terms(culture)(EventTerm.RollKind, EventTerm.Roll(entry.Name, entry.Choices).Key));
+    }
 }

@@ -429,6 +429,29 @@ else
         RuntimeManager.RuntimeChanged += OnRuntimeChanged;
         // The campaign's own conditions (or its switched-off rules) changed: the sections below read the system through the context, which takes the new one.
         RuntimeManager.RulesChanged += OnRulesChanged;
+        // What a player asks for reaches the GM's open page: the badge in the menu, and the Requests section.
+        ActorRepo.RequestsChanged += OnRequestsChanged;
+    }
+
+    private void OnRequestsChanged(string campaignId)
+    {
+        if (campaignId != CampaignId) return;
+        InvokeAsync(async () =>
+        {
+            if (access is not { IsDm: true } reader || actors == null) return;
+            var fresh = (await ActorRepo.GetVisibleForCampaignAsync(reader)).ToDictionary(a => a.Id);
+            if (campaignId != CampaignId || actors == null) return;
+            // Only the requests are taken over, so a form open on this page keeps what it holds. A character made since the page opened needs the whole list.
+            if (fresh.Values.Any(a => (a.Proposals.Count > 0 || a.WorldIdeas.Count > 0) && actors.All(known => known.Id != a.Id))) await ReloadAsync();
+            foreach (var known in actors)
+            {
+                if (!fresh.TryGetValue(known.Id, out var now)) continue;
+                known.Proposals = now.Proposals;
+                known.WorldIdeas = now.WorldIdeas;
+            }
+
+            StateHasChanged();
+        });
     }
 
     private void OnRulesChanged(string campaignId, IReadOnlyCollection<string> rulesOff)
@@ -528,5 +551,6 @@ else
     {
         RuntimeManager.RuntimeChanged -= OnRuntimeChanged;
         RuntimeManager.RulesChanged -= OnRulesChanged;
+        ActorRepo.RequestsChanged -= OnRequestsChanged;
     }
 }

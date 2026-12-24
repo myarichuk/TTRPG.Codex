@@ -52,7 +52,8 @@
         {
             <span class="pill pill-danger" data-testid="down-badge">@(Stable ? DownRules.StableCondition : L["Combat.Down"])</span>
         }
-        @if (Pool is { } pool)
+        @* Those who see no numbers get a word for them, and "Down" was already said. *@
+        @if (Pool is { } pool && (CanSeeExact || !(Dead || Down)))
         {
             <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="hp-badge">@if (CanSeeExact) { <bdi>@pool.Current/@pool.Max</bdi><text> @PrimaryName</text> } else { @HpBand(pool.Current, pool.Max) }</span>
         }

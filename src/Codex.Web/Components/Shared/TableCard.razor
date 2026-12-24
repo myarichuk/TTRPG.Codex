@@ -22,6 +22,10 @@
             }
         </div>
         <div class="table-card-badges">
+            @if (TurnKey != null && Actor.OwnerUserId == CurrentUserId)
+            {
+                <span class="pill pill-warning" data-testid="your-turn">@L["Combat.YourTurn"]</span>
+            }
             @if (Dead)
             {
                 <span class="pill pill-danger">@(Definition?.DisplayCondition(DownRules.DeadCondition) ?? DownRules.DeadCondition)</span>
@@ -30,7 +34,7 @@
             {
                 <span class="pill pill-danger">@L["Combat.Down"]</span>
             }
-            @if (Pool is { } pool)
+            @if (Pool is { } pool && (Full || !(Dead || Down)))
             {
                 <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="table-card-hp">@if (Full) { <bdi>@pool.Current/@pool.Max</bdi><text> @PrimaryName</text> } else { @HpBand(pool.Current, pool.Max) }</span>
             }
@@ -191,7 +195,7 @@
                                 @if (CanAct)
                                 {
                                     <span class="ms-auto d-flex gap-1">
-                                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || usingCounter || (counter.Heals != null && (Down || Dead)))" data-testid="@($"table-counter-use-{counter.Key}")"
+                                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(current <= 0 || usingCounter || (counter.Heals != null && (Down || Dead)))" data-once data-testid="@($"table-counter-use-{counter.Key}")"
                                                      aria-label="@(counter.Heals is { } healed ? L["Actor.Features.UseHealsOther", counterName, healed] : L["Actor.Features.UseOther", counterName])" OnClick="() => UseCounterAsync(counter)">@(counter.Heals is { } heals ? L["Actor.Features.UseHeals", heals] : L["Actor.Slots.Use"])</CodexButton>
                                         @if (counter.CanRegain(IsDm))
                                         {

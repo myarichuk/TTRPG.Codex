@@ -114,4 +114,30 @@ public class FitdDesperateActionTests : IClassFixture<RavenDbFixture>, IDisposab
 
         Assert.Equal(marks, YamlValues.GetInt(sheet, "xp_prowess"));
     }
+
+    [Fact]
+    public async Task TheLogSaysWhichActionWasRolled_AndHow()
+    {
+        var (runtime, actor, session) = await TableAsync();
+        await using var _ = runtime;
+
+        await runtime.EnqueueAsync(new MakeRollCommand(actor.Id, "player", Action("prowl", null), Dice: new SequenceDiceSource([5, 2])));
+
+        var stored = (await new RavenSessionRepository(_dbService).GetAsync(session.Id))!;
+        Assert.Equal(["Prowl", "risky", "standard"], Assert.Single(stored.RollLog).Choices);
+        Assert.Contains(stored.Events, e => e.Description.StartsWith("Nadja rolled Action roll: Prowl, risky, standard: partial", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AMoment_IsOneSentence_AndWhatItsRuleChangedAnother()
+    {
+        var (runtime, actor, session) = await TableAsync();
+        await using var _ = runtime;
+        runtime.GetEntity(actor.Id)!.Value.Get<ResourcePoolComponent>().Set("armor", 1);
+
+        await runtime.EnqueueAsync(new MomentCommand(actor.Id, "loadChosen"));
+
+        // The boxes that were empty already are not said to have changed.
+        Assert.Equal("Load chosen for Nadja. Nadja: Armor 1 \u2192 0.", (await new RavenSessionRepository(_dbService).GetAsync(session.Id))!.Events[^1].Description);
+    }
 }

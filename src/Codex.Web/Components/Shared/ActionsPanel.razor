@@ -137,19 +137,19 @@
                                 {
                                     <span class="visually-hidden" id="@reasonId" data-testid="action-cannot-pay-@entryKey">@L["Actor.Actions.CannotPay"]</span>
                                 }
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(!payable)" data-testid="@($"action-use-{entryKey}")"
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(!payable)" data-once data-testid="@($"action-use-{entryKey}")"
                                              aria-describedby="@(payable ? null : reasonId)"
                                              aria-label="@($"{verb}: {name}")" OnClick="() => UseAsync(action, cost)">@verb</CodexButton>
                             }
                             else if (action.Attack != null)
                             {
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"action-use-{entryKey}")"
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-use-{entryKey}")"
                                              aria-label="@($"{verb}: {name}")" OnClick="() => UseAsync(action, null)">@verb</CodexButton>
                             }
 
                             @if (SheetAction.HasDice(damage) && (action.Attack != null || !action.Spends))
                             {
-                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"action-damage-{entryKey}")"
+                                <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-damage-{entryKey}")"
                                              aria-label="@DamageLabel(action, name)" OnClick="() => RollDamageAsync(action, damage!, null)">@(action.Heals ? L["Actor.Actions.Healing"] : L["Actor.Actions.Damage"])</CodexButton>
                             }
 
@@ -158,7 +158,7 @@
                                 var other = Definition?.DisplayValue(alternative) ?? alternative;
                                 @if (SheetAction.HasDice(dice))
                                 {
-                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="@($"action-damage-{entryKey}-{alternative}")"
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once data-testid="@($"action-damage-{entryKey}-{alternative}")"
                                                  aria-label="@($"{DamageLabel(action, name)} ({other})")" OnClick="() => RollDamageAsync(action, dice, other)">@other</CodexButton>
                                 }
                             }

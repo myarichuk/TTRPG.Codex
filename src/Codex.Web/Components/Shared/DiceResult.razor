@@ -12,7 +12,10 @@
         {
             <strong class="dice-label">@Label</strong>
         }
-        <span class="dice-expr small-muted"><bdi>@Expression</bdi></span>
+        @if (!string.IsNullOrEmpty(Expression))
+        {
+            <span class="dice-expr small-muted"><bdi>@Expression</bdi></span>
+        }
         @if (!string.IsNullOrEmpty(Outcome))
         {
             <span class="pill @OutcomeClass" data-testid="dice-outcome" aria-label="@L["Actor.Dice.Outcome", Outcome]">@Outcome</span>

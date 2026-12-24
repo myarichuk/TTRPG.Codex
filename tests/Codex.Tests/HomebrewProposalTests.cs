@@ -91,4 +91,26 @@ public class HomebrewProposalTests : IClassFixture<RavenDbFixture>
         Assert.Empty(mine.Proposals);
         Assert.StartsWith("storm-compass", Assert.Single(Codex.Rules.SheetRuleEngine.RawList(mine.Sheet, "inventory")));
     }
+
+    [Fact]
+    public async Task OpenPagesHear_ThatAnItemWasAskedFor_AndThatItWasGiven()
+    {
+        var (gm, owner, _, id) = await TableAsync();
+        var heard = 0;
+        void Hear(string campaignId) => heard += campaignId == gm.CampaignId ? 1 : 0;
+        _actors.RequestsChanged += Hear;
+        try
+        {
+            Assert.True(await _actors.TryChangeProposalsAsync((await _actors.GetVisibleAsync(id, owner))!, list => list.Add(Compass()), owner));
+            Assert.Equal(1, heard);
+
+            var given = await _actors.TryMoveItemAsync(new ItemMove(null, id, "storm-compass", 1), new InventoryRules { Key = "inventory" }, gm, to => to.Proposals.Clear());
+            Assert.Equal(ItemMoveResult.Moved, given);
+            Assert.Equal(2, heard);
+        }
+        finally
+        {
+            _actors.RequestsChanged -= Hear;
+        }
+    }
 }

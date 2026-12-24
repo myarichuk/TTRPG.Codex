@@ -105,6 +105,24 @@ public sealed class RollException(string message) : Exception(message);
 /// </summary>
 public static partial class SheetRolls
 {
+    /// <summary>What was chosen for a roll, in words, for the log: the inputs that are a word and not a number (the action, the position, the effect), an entry of a sheet's list
+    /// (<c>skirmish</c>) by its label. A weapon is left out: its input is an id, not a word.</summary>
+    public static List<string> Choices(SystemDefinition? system, SheetRollResult roll)
+    {
+        if (system?.Rolls.FirstOrDefault(r => r.Key == roll.Definition) is not { } definition) return new List<string>();
+        var words = new List<string>();
+        foreach (var input in definition.Inputs.Where(i => i.From != "weapon"))
+        {
+            if (roll.Inputs.GetValueOrDefault(input.Key)?.Value is not string { Length: > 0 } value) continue;
+            var entry = input.Options is { Count: > 0 } ? null : system.SheetKinds.SelectMany(k => k.KeyedLists)
+                .Where(l => definition.Add.Append(definition.Pool ?? string.Empty).Any(a => a.Contains($"{l.Key}[input.{input.Key}]", StringComparison.Ordinal)))
+                .SelectMany(l => l.Keys).FirstOrDefault(k => k.Key == value);
+            words.Add(entry is { Label.Length: > 0 } ? entry.Label : value);
+        }
+
+        return words;
+    }
+
     /// <summary>How deep follow-up rolls may go: a roll that rolls itself must stop.</summary>
     public const int MaxDepth = 8;
 

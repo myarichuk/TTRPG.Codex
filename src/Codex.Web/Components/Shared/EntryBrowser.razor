@@ -51,7 +51,7 @@
             {
                 <li class="list-row py-1" data-option="@option.Id">
                     <span>@option.Name <span class="small-muted">@Summary(option)</span> <EntryWordBadge Word="GmWords?.On(option.Type, option.Id)" /></span>
-                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Disabled="@(GmWords?.Refuses(option.Type, option.Id) == true)" OnClick="() => OnAdd.InvokeAsync(option.Id)" aria-label="@(AddLabel == null ? L["Library.Entries.AddNamed", option.Name] : $"{AddLabel} {option.Name}")">@AddLabelValue</CodexButton>
+                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-once Disabled="@(GmWords?.Refuses(option.Type, option.Id) == true)" OnClick="() => OnAdd.InvokeAsync(option.Id)" aria-label="@(AddLabel == null ? L["Library.Entries.AddNamed", option.Name] : $"{AddLabel} {option.Name}")">@AddLabelValue</CodexButton>
                 </li>
             }
             @if (matches.Count > shown.Count)

@@ -142,6 +142,15 @@ public sealed record EventTerm(string Kind, string Key, string Text)
     /// <summary>A word of the campaign's system: a track's label, an event's or a log line's key (overhaul step 6).</summary>
     public const string SystemKind = "system";
 
+    /// <summary>A roll of the system with what was chosen for it ("Action roll: Skirmish, risky, standard"): the key is the words joined by <see cref="ListSeparator"/>, the roll's name
+    /// first; each is said as the system's word for it.</summary>
+    public const string RollKind = "roll";
+
+    public static EventTerm Roll(string name, IReadOnlyList<string> choices) => new(RollKind, string.Join(ListSeparator, choices.Prepend(name)), RollWords(name, choices));
+
+    /// <summary>A roll's name with its choices after it; the name alone when there were none.</summary>
+    public static string RollWords(string name, IReadOnlyList<string> choices) => choices.Count == 0 ? name : $"{name}: {string.Join(", ", choices)}";
+
     /// <summary>An actor, by id: each reader sees the name they know it by (a stranger's public name), or "someone" for one
     /// they cannot see (F20). The stored text is the real name, the DM's.</summary>
     public const string ActorKind = "actor";

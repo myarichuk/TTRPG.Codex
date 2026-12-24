@@ -25,6 +25,9 @@
   <data name="Combat.NextTurn" xml:space="preserve"><value>Next turn</value></data>
   <data name="Combat.EndEncounter" xml:space="preserve"><value>End encounter</value></data>
   <data name="Combat.NowActing" xml:space="preserve"><value>Now acting:</value></data>
+  <data name="Combat.YourTurn" xml:space="preserve"><value>Your turn</value></data>
+  <data name="Combat.MomentReached" xml:space="preserve"><value>{0}: done for {1}.</value></data>
+  <data name="Combat.MomentNobody" xml:space="preserve"><value>{0}: nobody at the table has anything that changes.</value></data>
   <data name="Combat.TurnOfCount" xml:space="preserve"><value>Turn {0} of {1}</value></data>
   <data name="Combat.NobodyInOrder" xml:space="preserve"><value>Nobody is in the initiative order yet.</value></data>
   <data name="Combat.Select" xml:space="preserve"><value>Select {0}</value></data>

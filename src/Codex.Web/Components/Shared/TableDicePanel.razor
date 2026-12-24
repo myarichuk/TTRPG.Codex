@@ -28,7 +28,7 @@
                 {
                     <strong>@RollerName(entry)</strong>
                 }
-                <DiceResult Compact="true" Label="@(RollLabel?.Invoke(entry) ?? entry.Label)" Expression="@Say(entry.Expression)" Kept="entry.Kept" Dropped="entry.Dropped"
+                <DiceResult Compact="true" Label="@(RollLabel?.Invoke(entry) ?? entry.Label)" Expression="@(entry.Name == null ? Say(entry.Expression) : "")" Kept="entry.Kept" Dropped="entry.Dropped"
                             Modifier="entry.Modifier" Added="entry.Added" CheckDieIndex="entry.CheckDieIndex" Total="entry.Total" Text="@entry.Result" Secret="entry.IsSecret"
                             Outcome="@(entry.Outcome is { } outcome ? Say(outcome) : null)" Mark="@entry.Mark" Dc="entry.Dc" CriticalEffect="entry.CriticalEffect" ShowEffect="ShowEffect" />
                 @if (SpendsOf?.Invoke(entry) is { Count: > 0 } choices)

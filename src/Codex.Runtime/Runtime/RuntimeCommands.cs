@@ -212,7 +212,9 @@ public sealed record RollDeathSaveCommand(string ActorId, string RollerUserId) :
                     RollerUserId = RollerUserId,
                     Expression = runtime.System?.Vitals?.DeathSaves?.Die ?? "1d20",
                     Result = $"Death save: {roll}",
-                    Total = roll
+                    Total = roll,
+                    About = EventMessage.Of("Roll.Name.DeathSave"),
+                    Kept = { roll }
                 };
                 runtime.RecordRoll(entry);
                 if (_outcome.Success is { } saved) RolledEvents.Raise(runtime, entry, CheckGrading.DeathSave, saved, dc: runtime.System?.Vitals?.DeathSaves?.SuccessOn);
@@ -1117,6 +1119,7 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
     internal static RollLogEntry EntryOf(CampaignRuntime runtime, string actorId, string rollerUserId, Codex.Rules.SheetRollResult roll, bool isSecret)
     {
         var pool = runtime.System?.Rolls.FirstOrDefault(r => r.Key == roll.Definition)?.Pool != null;
+        var choices = Codex.Rules.SheetRolls.Choices(runtime.System, roll);
         return new RollLogEntry
         {
             ActorId = actorId,
@@ -1126,9 +1129,10 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
             Total = (int)Math.Round(roll.Total),
             IsSecret = isSecret,
             // The bonuses the roller ticked are said in the label, so the table's log shows what counted.
-            Label = Codex.Rules.RollBonusLabel.Of(roll.Label ?? roll.Definition, roll.Bonuses, pool),
+            Label = Codex.Rules.RollBonusLabel.Of(EventTerm.RollWords(roll.Label ?? roll.Definition, choices), roll.Bonuses, pool),
             // The same words as parts, so each reader's log line can say them in their language; Label stays the English fallback.
             Name = roll.Label ?? roll.Definition,
+            Choices = choices,
             Pool = pool,
             Bonuses = roll.Bonuses.Where(b => b.Ticked).Select(b => new RollLogBonus { Source = b.Source, Label = b.Label, Amount = b.Amount }).ToList(),
             Kept = roll.Kept.ToList(),
@@ -1145,7 +1149,8 @@ public sealed record MakeRollCommand(string ActorId, string RollerUserId, Codex.
         var parts = new List<EventMessage>();
         if (_rolled is { } roll)
         {
-            var label = new EventTerm(EventTerm.SystemKind, roll.Label ?? roll.Definition, runtime.System?.DisplayValue(roll.Label ?? roll.Definition) ?? roll.Definition);
+            object label = new EventTerm(EventTerm.SystemKind, roll.Label ?? roll.Definition, runtime.System?.DisplayValue(roll.Label ?? roll.Definition) ?? roll.Definition);
+            if (Entry is { Choices: { Count: > 0 } choices }) label = EventTerm.Roll(roll.Label ?? roll.Definition, choices);
             parts.Add(IsSecret ? EventMessage.Of("Roll.Secret", roller, roll.Definition)
                 : roll.Outcome is { } outcome
                     ? EventMessage.Of("Roll.Outcome", roller, label, new EventTerm(EventTerm.SystemKind, outcome, runtime.System?.DisplayValue(outcome) ?? outcome), roll.Total)
@@ -1447,6 +1452,9 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
 
     private List<EventMessage> _happened = new();
 
+    // What the system's own handler did: sentences of their own, which come after the line about the rest or moment.
+    private readonly List<EventMessage> _said = new();
+
     public void Apply(CampaignRuntime runtime)
     {
         if (runtime.GetEntity(ActorId) is not { } e) return;
@@ -1468,7 +1476,7 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
         _happened.AddRange(TableRules.RefillCounters(runtime, ActorId, e, RestName));
         if (!PoolsOnly && TableEvents.Handles(runtime, "rest"))
         {
-            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("rest",
+            _said.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent("rest",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = RestName })).Messages);
         }
     }
@@ -1476,7 +1484,7 @@ public sealed record RestCommand(string ActorId, string RestName, IReadOnlyList<
     /// <summary>The named slot pools back to their maximum, and nothing else of a rest.</summary>
     private List<EventMessage> RefillPools(CampaignRuntime runtime, DefaultEcs.Entity e) => TableRules.RefillSlots(runtime, e, PoolNames);
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Rest",
-        new[] { EventMessage.Of(_happened.Count > 0 ? "Rest.TookWith" : "Rest.Took", runtime.ActorTerm(ActorId), EventTerm.Rest(RestName)).With(_happened) },
+        _said.Prepend(EventMessage.Of(_happened.Count > 0 ? "Rest.TookWith" : "Rest.Took", runtime.ActorTerm(ActorId), EventTerm.Rest(RestName)).With(_happened)),
         new[] { ActorId });
 }
 
@@ -1490,6 +1498,9 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
     public string UndoKind => "Rest";
 
     private List<EventMessage> _happened = new();
+
+    // What the system's own handler did: sentences of their own, which come after the line about the rest or moment.
+    private readonly List<EventMessage> _said = new();
 
     /// <summary>Once applied: the moment is a choice a script offers (scope offer), which only <see cref="TakeOfferCommand"/> takes; nothing was done.</summary>
     public bool Refused { get; private set; }
@@ -1521,7 +1532,7 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
         // companion or familiar (partyMember: false) gets none of them, only the recoveries above.
         if (TableEvents.Handles(runtime, Moment) && (runtime.GetActorDocument(ActorId)?.Sheet is not { } sheet || Codex.Rules.SystemMoments.RunsHandler(runtime.System, sheet)))
         {
-            _happened.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal))).Messages);
+            _said.AddRange(TableEvents.Raise(runtime, ActorId, new Codex.Rules.SheetEvent(Moment, new Dictionary<string, object?>(StringComparer.Ordinal))).Messages);
         }
     }
 
@@ -1534,7 +1545,7 @@ public sealed record MomentCommand(string ActorId, string Moment) : IUndoableCom
         var message = string.Equals(Moment, Codex.Rules.FeatureRecovery.Dawn, StringComparison.OrdinalIgnoreCase)
             ? (_happened.Count > 0 ? EventMessage.Of("Rest.DawnWith", actor).With(_happened) : EventMessage.Of("Rest.Dawn", actor))
             : (_happened.Count > 0 ? EventMessage.Of("Rest.MomentWith", actor, moment).With(_happened) : EventMessage.Of("Rest.Moment", actor, moment));
-        return SessionEvent.From("Rest", new[] { message }, new[] { ActorId });
+        return SessionEvent.From("Rest", _said.Prepend(message), new[] { ActorId });
     }
 }
 

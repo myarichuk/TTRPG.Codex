@@ -19,6 +19,7 @@ public partial class ActorSheet
         if (!subscribedToRules)
         {
             RuntimeManager.RulesChanged += OnRulesChanged;
+            ActorRepo.RequestsChanged += OnRequestsChanged;
             subscribedToRules = true;
         }
 
@@ -26,6 +27,19 @@ public partial class ActorSheet
     }
 
     private bool subscribedToRules;
+
+    /// <summary>The GM answered something this character's player asked for (or the player asked from another window): the answer shows here, and nothing else on the page moves.</summary>
+    private void OnRequestsChanged(string campaignId)
+    {
+        if (Vault || campaign?.Id != campaignId) return;
+        InvokeAsync(async () =>
+        {
+            if (actor == null || access == null || await ActorRepo.GetVisibleAsync(actor.Id, access) is not { } now || actor?.Id != now.Id) return;
+            actor.Proposals = now.Proposals;
+            actor.WorldIdeas = now.WorldIdeas;
+            StateHasChanged();
+        });
+    }
 
     /// <summary>The GM switched a house rule while this page was open: the sheet is worked out again under the new set, so a save does not write back what the old one derived.</summary>
     private void OnRulesChanged(string campaignId, IReadOnlyCollection<string> rulesOff)
@@ -339,6 +353,7 @@ public partial class ActorSheet
 
         var choiceChanges = ChoiceChanges();
         ApplyEdits(actor);
+        var (before, mine) = (loadedSheet, new Dictionary<string, object>(editSheet));
 
         if (await TrySaveActorAsync())
         {
@@ -353,5 +368,14 @@ public partial class ActorSheet
         }
 
         await ReloadAsync();
+        // Someone moved the same number while this page was open: both moves count, so what is stored is not what the page showed. Said, or it reads as a mistake.
+        var together = CounterLabels().Where(c => mine.ContainsKey(c.Key) && !YamlValues.SameValue(before.GetValueOrDefault(c.Key), mine[c.Key]) && !YamlValues.SameValue(mine[c.Key], editSheet.GetValueOrDefault(c.Key)))
+            .Select(c => $"{c.Label} {editSheet.GetValueOrDefault(c.Key)}").ToList();
+        if (together.Count > 0) flash = Flash.Info(L["Actor.Sheet.SavedTogether", string.Join(", ", together)]);
     }
+
+    /// <summary>The numbers the table and the sheet both move, by name: hit points, pools and the sheet kind's tracks.</summary>
+    private IEnumerable<(string Key, string Label)> CounterLabels() =>
+        (system?.Resources.Select(r => (r.Key, r.Label)) ?? Enumerable.Empty<(string, string)>())
+            .Concat(sheetView?.Kind?.Tracks.Where(t => t.Each == null && t.Holds == null).Select(t => (t.Key, t.Label ?? t.Key)) ?? Enumerable.Empty<(string, string)>());
 }

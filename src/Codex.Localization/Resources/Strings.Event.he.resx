@@ -102,10 +102,11 @@
   <data name="Event.Sheet.Edited" xml:space="preserve"><value>דף הדמות של {0} נערך.</value></data>
   <data name="Event.Roll.Secret" xml:space="preserve"><value>{0}: הטלה סודית ({1}).</value></data>
   <data name="Event.Roll.Plain" xml:space="preserve"><value>{0}: הטלת {1} — {2}.</value></data>
-  <data name="Event.Roll.Labeled" xml:space="preserve"><value>{0}: הטלת {1} ({2}) — {3}.</value></data>
+  <data name="Event.Roll.Labeled" xml:space="preserve"><value>{0}: {1} ({2}) — {3}.</value></data>
   <data name="Event.Roll.About" xml:space="preserve"><value>{0}: הטלת {3} ({1}) — {2}.</value></data>
   <data name="Event.Roll.AboutDegree" xml:space="preserve"><value>{0}: הטלת {5} ({1}) מול {4} — {2} ({3}).</value></data>
   <data name="Event.Roll.Name.Initiative" xml:space="preserve"><value>יוזמה</value></data>
+  <data name="Event.Roll.Name.DeathSave" xml:space="preserve"><value>זריקת הצלה ממוות</value></data>
   <data name="Event.Roll.Name.Attack" xml:space="preserve"><value>{0}: התקפה</value></data>
   <data name="Event.Roll.Name.AttackNth" xml:space="preserve"><value>{0}: התקפה {1}</value></data>
   <data name="Event.Roll.Name.AttackNthVia" xml:space="preserve"><value>{0}: התקפה {1} ({2})</value></data>
@@ -234,8 +235,8 @@
   <data name="Event.Sheet.ConcentrationEnded" xml:space="preserve"><value>{0} מפסיק להתרכז; {1} השפעות מוחזקות מסתיימות.</value></data>
   <data name="Event.Sheet.CounterChanged" xml:space="preserve"><value>{0}: {1} {2} → {3}.</value></data>
   <data name="Event.Sheet.NotDone" xml:space="preserve"><value>{0}: השולחן עדיין לא מבצע {1}.</value></data>
-  <data name="Event.Roll.Degree" xml:space="preserve"><value>{0}: הטלת {1} ({2}) מול {5} — {3} ({4}).</value></data>
-  <data name="Event.Roll.Outcome" xml:space="preserve"><value>{0}: הטלת {1} — {2} ({3}).</value></data>
+  <data name="Event.Roll.Degree" xml:space="preserve"><value>{0}: {1} ({2}) מול {5} — {3} ({4}).</value></data>
+  <data name="Event.Roll.Outcome" xml:space="preserve"><value>{0}: {1} — {2} ({3}).</value></data>
   <data name="Event.Check.Made" xml:space="preserve"><value>{0}: {1} {2} מול דרגת קושי {3}, {4}</value></data>
   <data name="Event.Check.Passive" xml:space="preserve"><value>{0}: {1} קבועה {2} מול דרגת קושי {3}</value></data>
   <data name="Event.Check.NeedsBonus" xml:space="preserve"><value>{0}: {1} — נדרש בונוס שיוקלד, ולכן לא בוצעה הטלה.</value></data>

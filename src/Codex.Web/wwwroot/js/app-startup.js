@@ -32,6 +32,7 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
                 if (reconnectModal.showModal && !reconnectModal.open) reconnectModal.showModal();
             } else if (event.detail.state === "hide") {
                 if (reconnectModal.close && reconnectModal.open) reconnectModal.close();
+                sayAgain();
             } else if (event.detail.state === "failed") {
                 document.addEventListener("visibilitychange", retryWhenDocumentBecomesVisible);
             } else if (event.detail.state === "rejected") {
@@ -79,6 +80,47 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
             if (document.visibilityState === "visible") await retry();
         }
     }
+
+    // ---- Text the server missed ----
+    // What was typed just before or while the connection was down never reached the server, and the browser says "change" only
+    // once: the box showed the text, and its form was sent as if it were empty. Once the connection is back, each such box says it again.
+    var MISSED_WINDOW = 60 * 1000;
+    var typed = new Map();
+
+    function rememberTyping() {
+        ["input", "change"].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                const el = e.target;
+                if (!e.isTrusted || !(el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && /^(text|search|url|email|tel|number|date|password)$/.test(el.type)))) return;
+                typed.forEach(function (at, box) { if (!box.isConnected) typed.delete(box); });
+                typed.set(el, Date.now());
+            }, true);
+        });
+    }
+
+    function sayAgain() {
+        typed.forEach(function (at, el) {
+            if (!el.isConnected || Date.now() - at > MISSED_WINDOW) return;
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        typed.clear();
+    }
+
+    // ---- One press ----
+    // A button marked data-once spends or adds something (a spell slot, a feature's use, an item). A second press within a moment is an
+    // impatient or shaky finger, not a second one: on a slow line the first has not shown yet.
+    var ONCE = 600;
+    document.addEventListener("click", function (e) {
+        const button = e.target instanceof Element ? e.target.closest("[data-once]") : null;
+        if (!button) return;
+        const now = Date.now();
+        if (button._pressedAt && now - button._pressedAt < ONCE) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+        button._pressedAt = now;
+    }, true);
 
     // ---- Drafts (D9) ----
     // What someone types into a text box is copied to this tab's sessionStorage, per page and box, as they type. When the
@@ -196,6 +238,7 @@ try { localStorage.setItem("codex-lang", document.documentElement.lang || "en");
         registerServiceWorker();
         initReconnectLogic();
         keepDrafts();
+        rememberTyping();
         if (window.Blazor) {
             try {
                 // Links between the pages without a circuit (sign in, sign up...) load a whole page. Blazor would otherwise merge the new
