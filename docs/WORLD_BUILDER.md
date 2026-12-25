@@ -80,6 +80,9 @@ The input a client library reports counts what was read from and written to the 
 (Anthropic's 1-hour rate; turns stored before it keep the 5-minute rate, 1.25). A one-shot call (rewrite, summary, the book's art director and editor) asks for no cache: it
 would pay the write premium for an entry nothing reads.
 
+Picking gear for each new person (`AiFeatures.PickGearAsync`) is a call of its own to the same model. A turn counts those calls too, also one with no usable answer, in
+its number of model calls, its tokens and its cost.
+
 ## 3. Tools
 
 | Tool | Returns |

@@ -19,7 +19,8 @@ public sealed record CharacterDraft(string Name, Dictionary<string, object> Shee
 /// The AI features, each one prompt in, one text out. Nothing here decides what the model may
 /// see: callers build the request from already-filtered material (see <c>SessionDigest</c>).
 /// </summary>
-public sealed class AiAssistant(IChatClient chat)
+/// <param name="answered">Hears every reply to a request for JSON, one that is asked again included, for a caller that counts tokens.</param>
+public sealed class AiAssistant(IChatClient chat, Action<ChatResponse>? answered = null)
 {
     public Task<string> SummarizeSessionAsync(SessionSummaryRequest request, CancellationToken ct = default) =>
         CompleteAsync(AiPrompts.SessionSummary(request), ct);
@@ -71,6 +72,7 @@ public sealed class AiAssistant(IChatClient chat)
         try
         {
             var response = await chat.GetResponseAsync(messages, new ChatOptions { ResponseFormat = ChatResponseFormat.Json, Temperature = temperature }, ct);
+            answered?.Invoke(response);
             return response.Text;
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && (AiFailure.StatusOf(ex) is 400 or 422 || ex is NotSupportedException))
@@ -79,6 +81,7 @@ public sealed class AiAssistant(IChatClient chat)
             // the client library refuses it); ask again without it. Anything else (a wrong key, a rate limit, a server down)
             // would only fail again, at twice the cost (R13).
             var response = await chat.GetResponseAsync(messages, new ChatOptions { Temperature = temperature }, ct);
+            answered?.Invoke(response);
             return response.Text;
         }
     }

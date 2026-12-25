@@ -7,6 +7,7 @@ using Codex.Core.WorldBuilder;
 using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Runtime;
+using Microsoft.Extensions.AI;
 
 namespace Codex.Web.Services;
 
@@ -752,8 +753,9 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
     /// <summary>Gear for several characters at once, a few calls at a time, as the proposal shows it; null when the system has no
     /// inventory or no model is set up. A character whose pick failed gets none.</summary>
     /// <param name="characters">Who each one is: a name and a line or a paragraph about them.</param>
+    /// <param name="answered">Hears each of the model's replies, for counting what they used; from several calls at once.</param>
     public async Task<IReadOnlyList<List<DraftGear>>?> PickGearAsync(IReadOnlyList<string> characters, CampaignDocument campaign, SystemDefinition? system,
-        string userId, Func<string, Task<IReadOnlyList<ContentEntry>>> itemsFor, CancellationToken ct = default)
+        string userId, Func<string, Task<IReadOnlyList<ContentEntry>>> itemsFor, CancellationToken ct = default, Action<ChatResponse>? answered = null)
     {
         system = system?.Canonical;
         var inventory = system?.SheetRules?.Inventory;
@@ -767,7 +769,7 @@ public sealed class AiFeatures(AiProviderService providers, IContentRegistry reg
         AiAssistant assistant;
         try
         {
-            assistant = await providers.AssistantForAsync(userId);
+            assistant = await providers.AssistantForAsync(userId, answered);
         }
         catch (AiNotConfiguredException)
         {

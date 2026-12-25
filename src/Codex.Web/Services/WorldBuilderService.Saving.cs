@@ -5,6 +5,7 @@ using Codex.Persistence;
 using Codex.Plugin.Abstractions;
 using Codex.Rules;
 using Codex.Runtime;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 
 namespace Codex.Web.Services;
@@ -35,14 +36,14 @@ public sealed partial class WorldBuilderService
     /// <summary>Picks what each person of the proposal would carry into the cast, for those not picked for yet (an earlier check
     /// picked for the rest), so the DM sees it while reviewing and applying needs no model. Nothing is picked when the system has
     /// no inventory or no model is set up; a pick that fails leaves that person without gear.</summary>
-    public async Task PickGearAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle, CancellationToken ct = default)
+    public async Task PickGearAsync(CampaignDocument campaign, CampaignAccess access, WorldBundle bundle, CancellationToken ct = default, Action<ChatResponse>? answered = null)
     {
         var wanting = bundle.Drafts.Where(d => d.Kind == DraftKinds.Npc && d.Gear == null && !d.SavedAs.ContainsKey("cast")).ToList();
         if (wanting.Count == 0) return;
         var characters = wanting
             .Select(d => $"{d.Name.Trim()}: {TextFormatting.Summary(WorldBundleParser.ResolveLinks(d.Body ?? d.Pitch, bundle, keepLinks: false), 800)}")
             .ToList();
-        var picks = await ai.PickGearAsync(characters, campaign, await SystemOfAsync(campaign), access.UserId, ItemsFor(campaign, access), ct);
+        var picks = await ai.PickGearAsync(characters, campaign, await SystemOfAsync(campaign), access.UserId, ItemsFor(campaign, access), ct, answered);
         for (var i = 0; i < wanting.Count; i++)
         {
             wanting[i].Gear = picks?[i] ?? new List<DraftGear>();

@@ -466,7 +466,11 @@ public class WorldBuilderTests
     internal static Saving ServiceWithConditions(SystemDefinition system, ContentRegistry? registry, params HomebrewEntryDocument[] existing) =>
         Build(system, null, Array.Empty<RegionDocument>(), registry ?? new ContentRegistry(), existing, withConditions: true);
 
-    private static Saving Build(SystemDefinition system, IEnumerable<WikiPageDocument>? existingPages, IEnumerable<RegionDocument> existingRegions, ContentRegistry? registry, HomebrewEntryDocument[] existing, bool withConditions = false)
+    /// <summary>The same fakes with a text model set up for the DM, which picks the gear.</summary>
+    internal static Saving ServiceWithModel(SystemDefinition system, ContentRegistry registry, AiProviderService ai) =>
+        Build(system, null, Array.Empty<RegionDocument>(), registry, Array.Empty<HomebrewEntryDocument>(), ai: ai);
+
+    private static Saving Build(SystemDefinition system, IEnumerable<WikiPageDocument>? existingPages, IEnumerable<RegionDocument> existingRegions, ContentRegistry? registry, HomebrewEntryDocument[] existing, bool withConditions = false, AiProviderService? ai = null)
     {
         registry ??= new ContentRegistry();
         var pages = new List<WikiPageDocument>();
@@ -530,7 +534,7 @@ public class WorldBuilderTests
                 .Returns(ci => Task.FromResult<IEnumerable<HomebrewEntryDocument>>(existing.Concat(entries).Where(e => string.Equals(e.Type, ci.ArgAt<string>(1), StringComparison.OrdinalIgnoreCase)).ToList()));
         }
 
-        var providers = new AiProviderService(new EphemeralDataProtectionProvider(), Substitute.For<IUserRepository>(), new AIConfiguration(), new AIImageConfiguration(),
+        var providers = ai ?? new AiProviderService(new EphemeralDataProtectionProvider(), Substitute.For<IUserRepository>(), new AIConfiguration(), new AIImageConfiguration(),
             Substitute.For<IHttpClientFactory>(), NullLogger<AiProviderService>.Instance, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), new ServerAiUsage(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), NullLogger<ServerAiUsage>.Instance));
         var components = new ComponentRegistry();
         var runtimes = new Codex.Runtime.CampaignRuntimeManager(actorRepo, Substitute.For<ISessionRepository>(), Substitute.For<ICampaignRepository>(),
@@ -538,7 +542,7 @@ public class WorldBuilderTests
         var cast = new CastService(runtimes, registry, components, catalog, actorRepo, wiki);
         var regions = Substitute.For<IRegionRepository>();
         // No model is set up: picking a cast member's gear fails quietly and they are saved without it.
-        var ai = new AiFeatures(providers, registry, catalog);
+        var features = new AiFeatures(providers, registry, catalog);
         var dismissals = Substitute.For<IConsistencyDismissalRepository>();
         Saving? created = null;
         dismissals.ListAsync(Arg.Any<CampaignAccess>()).Returns(_ =>
@@ -548,7 +552,7 @@ public class WorldBuilderTests
             return Task.FromResult<IReadOnlyList<IssueDismissal>>(Array.Empty<IssueDismissal>());
         });
         var consistency = new ConsistencyService(catalog, library, wiki, actorRepo, regions, factRepo, dismissals, homebrew);
-        var saving = created = new Saving(new WorldBuilderService(catalog, library, homebrew, wiki, factRepo, cast, regions, campaigns, actorRepo, ai, consistency: consistency, conditions: conditionsService), pages, entries, actors, facts);
+        var saving = created = new Saving(new WorldBuilderService(catalog, library, homebrew, wiki, factRepo, cast, regions, campaigns, actorRepo, features, consistency: consistency, conditions: conditionsService), pages, entries, actors, facts);
         saving.Conditions = conditionsService;
         regions.GetVisibleForCampaignAsync(Arg.Any<CampaignAccess>()).Returns(_ => existingRegions.Concat(saving.NewRegions).ToList().AsEnumerable());
         campaigns.UpdateAsDmAsync(Arg.Any<CampaignAccess>(), Arg.Any<Action<CampaignDocument>>()).Returns(ci =>

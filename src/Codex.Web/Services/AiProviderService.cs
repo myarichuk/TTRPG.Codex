@@ -223,10 +223,10 @@ public sealed class AiProviderService(
     public bool DefaultKeyUnreadable(UserDocument? user) =>
         user != null && DefaultProvider(user) is { } provider && NeedsReentry(user.Id, provider.ProtectedApiKey);
 
-    public async Task<AiAssistant> AssistantForAsync(string userId)
+    public async Task<AiAssistant> AssistantForAsync(string userId, Action<ChatResponse>? answered = null)
     {
         var user = await users.GetUserByIdAsync(userId);
-        return new AiAssistant(ClientFor(user) ?? throw NotConfigured(user));
+        return new AiAssistant(ClientFor(user) ?? throw NotConfigured(user), answered);
     }
 
     /// <summary>The user's text model itself, for a conversation that calls tools (the world-building chat).</summary>

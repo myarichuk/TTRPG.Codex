@@ -219,7 +219,7 @@ public sealed partial class WorldChat
 
             // Each round of the tool loop sends the tools, the system prompt and the whole history again: worth a prompt cache.
             var (reply, cutShort, unfinished) = await RunTurnAsync(client, system,
-                PromptCachingChatClient.WithPromptCaching(new ChatOptions { Tools = Tools(OnStep), Temperature = 0.8f, MaxOutputTokens = MaxReplyTokens }),
+                PromptCachingChatClient.WithPromptCaching(new ChatOptions { Tools = Tools(OnStep, usage), Temperature = 0.8f, MaxOutputTokens = MaxReplyTokens }),
                 () => !ReferenceEquals(Proposal, heldProposal), OnDelta, usage, ct);
             var l = Localizer.For(Lang);
             // A proposal made and then not a word about it: the proposal is the news.
@@ -365,6 +365,27 @@ public sealed partial class WorldChat
         for (var attempt = 0; ; attempt++)
         {
             var response = await StreamAsync(client, system, options, stream, ct);
+            Count(usage, response);
+
+            var cutShort = KeepAnswered(response.Messages);
+            var reply = FinalAnswer(response.Messages);
+            if (reply.Length > 0 || cutShort) return (reply, cutShort, response.FinishReason == ChatFinishReason.Length);
+
+            // Not when the round limit cut it off: what it said along the way is only preamble then.
+            var said = response.Messages.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text.Trim()).LastOrDefault(t => t.Length > 0) ?? string.Empty;
+            if (said.Length > 0) earlier = said;
+            // A proposal is an answer of a kind: nudging a model that just made one invites it to make another over the first.
+            if (attempt == 1 || proposed()) return (earlier, false, false);
+            history.Add(new ChatMessage(ChatRole.User, response.FinishReason == ChatFinishReason.Length ? CutOffNudge
+                : said.Length > 0 ? PreambleNudge : EmptyNudge));
+        }
+    }
+
+    // Adds what a reply used to the turn. The gear picks of a proposal answer several at a time.
+    private static void Count(WorldChatUsage usage, ChatResponse response)
+    {
+        lock (usage)
+        {
             usage.Model ??= response.ModelId;
             usage.Rounds += Math.Max(1, response.Messages.Count(m => m.Role == ChatRole.Assistant));
             if (response.Usage is { } used)
@@ -379,18 +400,6 @@ public sealed partial class WorldChat
                     usage.CacheWriteMultiplier = AiPrice.CacheWriteMultiplier;
                 }
             }
-
-            var cutShort = KeepAnswered(response.Messages);
-            var reply = FinalAnswer(response.Messages);
-            if (reply.Length > 0 || cutShort) return (reply, cutShort, response.FinishReason == ChatFinishReason.Length);
-
-            // Not when the round limit cut it off: what it said along the way is only preamble then.
-            var said = response.Messages.Where(m => m.Role == ChatRole.Assistant).Select(m => m.Text.Trim()).LastOrDefault(t => t.Length > 0) ?? string.Empty;
-            if (said.Length > 0) earlier = said;
-            // A proposal is an answer of a kind: nudging a model that just made one invites it to make another over the first.
-            if (attempt == 1 || proposed()) return (earlier, false, false);
-            history.Add(new ChatMessage(ChatRole.User, response.FinishReason == ChatFinishReason.Length ? CutOffNudge
-                : said.Length > 0 ? PreambleNudge : EmptyNudge));
         }
     }
 
