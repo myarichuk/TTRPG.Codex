@@ -328,7 +328,7 @@ ${art('fight', '(max-width: 1120px) 100vw, 1080px')}
 <div class="duel">${art('aria', '(max-width: 860px) 80vw, 400px')}${shot('table', t.play.alt)}${art('wraith', '(max-width: 860px) 70vw, 280px')}</div>
 </div></section>`;
 
-  const desk = art('desk', '(max-width: 860px) 100vw, 560px');
+  const desk = art('desk', '(max-width: 860px) 100vw, 660px');
   const plot = `<section class="scene" id="plot"><div class="wrap pair">
 ${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.alt)}</div>` : `<div class="stack">${text(t.plot)}</div>${shot('wiki-page', t.plot.alt)}`}
 </div></section>`;

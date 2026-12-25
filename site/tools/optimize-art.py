@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-WIDTHS = {"harbour": 2240, "morning": 1920, "desk": 1200, "party": 1200, "fight": 1920, "aria": 860, "wraith": 700, "bell-ringer": 760,
+WIDTHS = {"harbour": 2240, "morning": 1920, "desk": 1400, "party": 1200, "fight": 1920, "aria": 860, "wraith": 700, "bell-ringer": 760,
           "head-install": 1920, "head-systems": 1920, "head-guide": 1640, "head-make-a-system": 1920}
 
 name, source = sys.argv[1], Path(sys.argv[2])
