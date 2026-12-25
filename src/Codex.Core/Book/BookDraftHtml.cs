@@ -270,7 +270,8 @@ public static class BookDraftThemes
             """;
 
     // Black on white over the layer, with the frames its pictures drew as thin lines; and the generator's own blocks, which Homebrewery has not.
-    // Nothing here sets a size, a margin or a face of the layer's: that is what makes it the theme a Homebrewery brew's CSS matches.
+    // Nothing here sets a size, a margin or a face of the layer's in a brew: that is what makes it the theme a Homebrewery brew's CSS matches.
+    // The rules that do are for the generator's own book, told by its chapter blocks (56).
     private const string HomebrewerySheet = """
 
             /* Homebrewery layout. Colours through Homebrewery's own variables, so a brew's CSS that sets them is obeyed. */
