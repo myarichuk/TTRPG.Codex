@@ -20,7 +20,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
 | `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md` | The long pages, in Markdown with a small front matter. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
-| `src/assets/` | CSS, JS, the app's own fonts and icon, and the screenshots. |
+| `src/assets/` | CSS, JS, fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |
 | `tools/` | Screenshot capture, optimiser, preview server, checks. |
 | `build.mjs` | The generator. |
 
@@ -69,11 +69,12 @@ Codex__EnableTestSeedEndpoint=true dotnet run --project src/Codex.Web
 # 2. drive it (needs a fresh data directory every time, because the demo users are fixed)
 node site/tools/capture-screenshots.mjs --base http://127.0.0.1:5199 --langs en,ru,he
 
-# 3. WebP + size manifest + social preview image into src/assets
+# 3. WebP + size manifest into src/assets
 python3 site/tools/optimize-screenshots.py site/.capture
 ```
 
-The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. If a screen changes, rerun and commit the
+The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. The chapter the script writes into the GM's
+edition of the book, for the printed-pages picture, is `tools/demo-book.mjs`. The campaign's pictures are in `tools/demo-art/`. If a screen changes, rerun and commit the
 WebP files.
 
 Options for step 2: `--book-only true` sets the campaign up and takes only the book's screens (the finished pages,
@@ -83,6 +84,27 @@ uses an installed Chrome when Playwright's own browser is not downloaded; `--pyt
 has Pillow. The printed-pages picture (`book-pages`) also needs poppler's `pdftoppm`, and is skipped without it.
 Nothing in the script asks a model or draws a picture, and it never types a key: the AI and picture screens are
 taken before any run.
+
+## Paintings
+
+The home page has eight places for a painting: `harbour`, `fight`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
+The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`
+(wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
+A place with no picture is left out of the page, so they can arrive one at a time.
+
+```sh
+python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json
+```
+
+`fight`, `aria`, `wraith`, `desk` and `party` sit on the page's paper with a multiply blend, so paint them on pure white with loose edges.
+
+Run the tool for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
+decoration, so they have an empty `alt`; whatever a picture tells must also be in the text.
+
+The picture shown when someone shares a link, `src/assets/og.jpg`, is a 1200×630 screenshot of the top of the English
+home page without its menu and buttons. Take it again when `harbour` changes.
+
+The home page has one look, paper with night scenes. The long pages open on paper too, and have a switch to a dark theme.
 
 ## Deployment
 

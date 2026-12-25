@@ -446,7 +446,7 @@ Some things only one player's character was told. Write them for that character 
 - **[[ui:Campaign.Book.Draft.Download]]**, in the editor's toolbar, prints the book on the server with Chrome, Edge or Chromium (one of them must be installed on that machine) and sends you the file. If a page still prints cut off, the Problems tab says which.
 - **[[ui:Campaign.Book.Draft.Markdown]]**, under the three dots, gives the chapters as one text file for Homebrewery or a text editor. The pictures and the stylesheet are not in it. The GM edition holds every secret, so the editor asks before it makes that file.
 
-![A printed party book: the cover with the campaign's picture, the Cast with two portraits, and a page in two columns.](shot:book-pages)
+![Three pages of a printed GM edition: the cover with the campaign's picture, and a chapter the GM added in the editor, with a banner, read-aloud text, a sidebar, a secret, a table and a stat block.](shot:book-pages)
 
 ### Other languages {#book-languages}
 

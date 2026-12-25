@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { languages, party, encounterPlans } from './demo-data.mjs';
+import { bookChapter, chapterText } from './demo-book.mjs';
 import { loadStrings } from './resx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,7 @@ const BASE = args.base ?? 'http://127.0.0.1:5199';
 const OUT = resolve(args.out ?? join(here, '..', '.capture'));
 const LANGS = (args.langs ?? 'en,ru,he').split(',');
 const PASSWORD = 'Correct-Horse-1';
-const PY = args.python ?? 'python3'; // needs Pillow (and poppler's pdftoppm for the printed-pages shot)
+const PY = args.python ?? 'python3'; // for the printed-pages shot: needs Pillow and poppler's pdftoppm
 // --book-only: set the demo campaign up and take only the book's screens (the rest are unchanged, so rerunning them is wasted time).
 const BOOK_ONLY = 'book-only' in args || process.argv.includes('--book-only');
 // --encounters-only: the same, for the prepared-encounter screens (the Encounters list, the editor and the table's picker).
@@ -148,6 +149,19 @@ async function captureLanguage(browser, lang) {
   await dm.getByTestId('setup-checklist').waitFor();
   if (!ENC_ONLY) await shoot(dm, lang, 'setup');
 
+  // ---- pictures: the campaign's cover (the book's title page) and portraits ----
+  const art = join(here, 'demo-art');
+  const upload = async (path, file) => {
+    await dm.goto(path); await interactive(dm);
+    await dm.locator('input[type=file]').first().setInputFiles(file);
+    await settle(dm, 1400);
+  };
+  await upload(`/campaigns/${campaignId}/settings`, join(art, 'cover.jpg'));
+  await upload(`/campaigns/${campaignId}/actors/aria-${run}`, join(art, 'aria.jpg'));
+  await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, join(art, 'odessa.jpg'));
+  await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, join(art, 'bell-ringer.jpg'));
+  await upload(`/campaigns/${campaignId}/actors/mon1-0-${run}`, join(art, 'wraith.jpg'));
+
   const goTop = (page) => page.evaluate(() => window.scrollTo(0, 0));
   const section = async (page, s) => { await page.goto(`/campaigns/${campaignId}/${s}`); await interactive(page); };
 
@@ -212,7 +226,7 @@ async function captureLanguage(browser, lang) {
   await dm.goto(sessionPath);
   await interactive(dm);
   await dm.getByTestId('session-recap').fill(d.session.recap);
-  await dm.getByRole('button', { name: ui['Session.SaveRecap'] }).first().click();
+  await dm.getByTestId('session-save').click();
   await settle(dm, 900);
 
   if (!SKIP_TABLE) {
@@ -248,11 +262,6 @@ async function captureLanguage(browser, lang) {
   await dm.setViewportSize({ width: 1100, height: 900 });
   await goTop(dm);
   await shoot(dm, lang, 'table');
-  // the hero is shown smaller still, so it gets a tighter crop of the same screen
-  await dm.setViewportSize({ width: 1024, height: 720 });
-  await goTop(dm);
-  await shoot(dm, lang, 'hero');
-  await dm.setViewportSize({ width: 1100, height: 900 });
 
   await dm.evaluate(() => localStorage.setItem('codex-theme', 'light'));
   await dm.reload(); await interactive(dm); await goTop(dm);
@@ -319,18 +328,6 @@ async function captureLanguage(browser, lang) {
   // are before a run (the "set up a model" notes and the choices), and the editor's Ask AI bar is only ever in view, never used.
   if (!ENC_ONLY) {
     await dm.evaluate(() => localStorage.removeItem('codex-theme')); // the app is dark unless the reader chose otherwise
-    const art = `${OUT}-art`;
-    execFileSync(PY, [join(here, 'demo-art.py'), art], { stdio: 'inherit' });
-    const upload = async (path, file) => {
-      await dm.goto(path); await interactive(dm);
-      await dm.locator('input[type=file]').first().setInputFiles(join(art, file));
-      await settle(dm, 1400);
-    };
-    await upload(`/campaigns/${campaignId}/settings`, 'cover.png'); // the campaign cover goes on the book's title page
-    await upload(`/campaigns/${campaignId}/actors/aria-${run}`, 'aria.png');
-    await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, 'odessa.png');
-    await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, 'bell-ringer.png');
-
     // The party edition: with no chapter the finished pages, with one the editor.
     const openBook = async (height, chapter = '') => {
       await dm.setViewportSize({ width: 1100, height });
@@ -342,12 +339,37 @@ async function captureLanguage(browser, lang) {
     await openBook(900);
     await shoot(dm, lang, 'book-panel');
 
-    // The printed party book, taken from the real route, and some of its pages laid side by side.
-    const pdfRes = await dmCtx.request.get(`${BASE}/campaigns/${campaignId}/book-file/party/draft/${lang}/pdf`, { timeout: 120_000 });
+    // The GM's edition, with a chapter of the GM's own: pictures put in four places, the chapter added and written in the editor.
+    const gmFile = (kind) => `${BASE}/campaigns/${campaignId}/book-file/dm/draft/${lang}/${kind}`;
+    await dm.setViewportSize({ width: 1100, height: 1500 });
+    await dm.goto(`/campaigns/${campaignId}/book/gm/front`); await interactive(dm);
+    await dm.frameLocator('[data-testid=book-draft-preview]').locator('.page').first().waitFor({ timeout: 60_000 });
+    await dm.getByTestId('book-draft-tab-art').click();
+    await dm.getByTestId('book-art-slots').waitFor();
+    const places = {};
+    for (const [key, place] of [['harbour', d.places[0].name], ['serpent', d.places[1].name], ['tavern', d.pages[0].title], ['wraith-full', d.monsters[1].name]]) {
+      const row = dm.locator('[data-testid="book-art-slots"] li').filter({ hasText: place }).first();
+      places[key] = (await row.getAttribute('data-testid')).replace('book-art-', '');
+      await row.locator('input[type=file]').setInputFiles(join(art, `${key}.jpg`));
+      await settle(dm, 1800);
+    }
+    await dm.getByTestId('book-draft-tab-art').click(); // the open tab closes: the editor remembers it, and the shots below open it themselves
+    await dm.getByTestId('book-add-chapter').click();
+    await dm.getByTestId('book-add-input').fill(bookChapter(lang).title);
+    await dm.getByTestId('book-add-input').press('Enter');
+    await dm.locator('[data-testid=book-draft-chapter][data-section^="own-"]').waitFor();
+    await settle(dm, 1500);
+    await dm.locator('[data-testid=book-draft-code] .cm-content').click();
+    await dm.keyboard.press('ControlOrMeta+End');
+    await dm.keyboard.insertText(chapterText(lang, places));
+    await settle(dm, 4000);
+
+    // The printed book, taken from the real route: its cover and the GM's chapter side by side (right to left in Hebrew).
+    const pdfRes = await dmCtx.request.get(gmFile('pdf'), { timeout: 120_000 });
     if (!pdfRes.ok()) throw new Error(`book pdf: ${pdfRes.status()}`);
-    const pdfFile = join(`${OUT}-art`, `party-${lang}.pdf`);
+    const pdfFile = join(OUT, `gm-${lang}.pdf`);
     await writeFile(pdfFile, await pdfRes.body());
-    try { execFileSync(PY, [join(here, 'book-pages.py'), pdfFile, join(OUT, lang, 'book-pages.png'), '1', '4', '6'], { stdio: 'inherit' }); } catch { console.warn('  book-pages skipped (needs poppler pdftoppm)'); }
+    try { execFileSync(PY, [join(here, 'book-pages.py'), pdfFile, join(OUT, lang, 'book-pages.png'), ...(lang === 'he' ? ['4', '3', '1'] : ['1', '3', '4'])], { stdio: 'inherit' }); } catch { console.warn('  book-pages skipped (needs poppler pdftoppm)'); }
 
     // Pictures tab: the tray with its slots, the art director's choices and the drawing choices, before any run.
     await openBook(1500, 'front');
@@ -356,9 +378,9 @@ async function captureLanguage(browser, lang) {
     await settle(dm, 1500);
     // Several versions of one picture: two pictures put in the first place, so "Versions" has something to show.
     const firstFile = dm.locator('[data-testid="book-art-slots"] input[type=file]').first();
-    await firstFile.setInputFiles(join(art, 'cover.png'));
+    await firstFile.setInputFiles(join(art, 'harbour.jpg'));
     await settle(dm, 1800);
-    await firstFile.setInputFiles(join(art, 'odessa.png'));
+    await firstFile.setInputFiles(join(art, 'cover.jpg'));
     await settle(dm, 1800);
     await dm.locator('[data-testid$="-versions-toggle"]').first().click();
     await dm.getByTestId('book-art-version').first().waitFor();

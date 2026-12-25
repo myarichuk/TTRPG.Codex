@@ -45,11 +45,13 @@ const icons = new Map();
 }
 const icon = (name, cls = '') => {
   if (!icons.has(name)) { fail(`unknown icon "${name}" (the set is the one in LucideIcon.razor)`); return ''; }
-  return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons.get(name)}</svg>`;
+  if (!/^[Mm][\d\s.,a-zA-Z-]*$/.test(icons.get(name))) fail(`icon "${name}" is not path data; LucideIcon.razor may have changed its format`);
+  return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${icons.get(name)}"/></svg>`;
 };
 
 const release = await loadRelease();
 const shotSizes = await readJson('assets', 'shots', 'manifest.json');
+const artSizes = await readJson('assets', 'art', 'manifest.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const content = {};
@@ -187,7 +189,8 @@ const existsShot = (lang, name) => shotFiles.has(`${lang}/${name}.webp`);
 // ---- page shell ---------------------------------------------------------------------------------
 const langNames = { en: 'English', ru: 'Русский', he: 'עברית' };
 const langShort = { en: 'EN', ru: 'РУ', he: 'עב' };
-const themeScript = `try{var t=localStorage.getItem('codex-site-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}`;
+// Paper is the default; the home page is painted for paper and has no dark version.
+const themeScript = `try{var t=localStorage.getItem('codex-site-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}`;
 
 function shell({ lang, slug, title, description, body, jsonLd }) {
   const { t } = content[lang];
@@ -207,7 +210,7 @@ function shell({ lang, slug, title, description, body, jsonLd }) {
     return `<div class="lang-banner" data-for="${l}" hidden lang="${l}" dir="${l === 'he' ? 'rtl' : 'ltr'}"><div class="wrap"><span>${esc(b.text)}</span><a class="btn btn-small" href="${link(dir, dirOf(l, slug))}" hreflang="${l}" data-lang-link>${esc(b.cta)}</a><button type="button">${esc(b.dismiss)}</button></div></div>`;
   }).join('');
   return `<!doctype html>
-<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}" data-theme="dark">
+<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -221,22 +224,22 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).jo
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(lang)}">
-<meta property="og:image" content="${SITE_URL}assets/og.png">
+<meta property="og:image" content="${SITE_URL}assets/og.jpg">
 <meta property="og:locale" content="${t.locale}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c0a08">
+<meta name="theme-color" content="#212829">
 <link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="${root}assets/favicon.png" sizes="32x32" type="image/png">
-<link rel="preload" href="${root}assets/fonts/cinzel/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${root}assets/fonts/im-fell-english/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/fonts.css">
 <link rel="stylesheet" href="${root}assets/site.css">
-<script>${themeScript}</script>
+${slug ? `<script>${themeScript}</script>` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
-<body>
+<body${slug ? '' : ' class="home"'}>
 <a class="skip" href="#main">${esc(t.nav.skip)}</a>
 ${slug === '' ? banners : ''}
-<header class="site-header">
+<header class="site-header${slug ? '' : ' night'}">
 <div class="wrap header-row">
 <a class="brand" href="${link(dir, dirOf(lang, ''))}" aria-label="TTRPG.Codex — ${esc(t.nav.home)}"><img src="${root}assets/icon.svg" alt="" width="36" height="36"><span class="brand-name">TTRPG.Codex</span></a>
 <nav class="nav" id="site-nav" aria-label="${esc(t.nav.label)}">
@@ -247,7 +250,7 @@ ${navItems.map(([s, key, label]) => `<a href="${link(dir, dirOf(lang, s))}"${pag
 <div class="lang-switch" role="group" aria-label="${esc(t.nav.language)}">
 ${LANGS.map((l) => `<a href="${link(dir, dirOf(l, slug))}" lang="${l}" hreflang="${l}" data-lang-link${l === lang ? ' aria-current="true"' : ''} title="${langNames[l]}"><span aria-hidden="true">${langShort[l]}</span><span class="visually-hidden">${langNames[l]}</span></a>`).join('')}
 </div>
-<button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="${esc(t.nav.theme)}"><span class="sun">${icon('sun')}</span><span class="moon">${icon('moon')}</span></button>
+${slug ? `<button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="${esc(t.nav.theme)}"><span class="sun">${icon('sun')}</span><span class="moon">${icon('moon')}</span></button>` : ''}
 <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" aria-label="${esc(t.nav.menu)}">${icon('menu')}</button>
 </div>
 </div>
@@ -265,7 +268,7 @@ ${footer(lang, dir, slug)}
 
 function footer(lang, dir, slug) {
   const { t } = content[lang];
-  return `<footer class="site-footer"><div class="wrap">
+  return `<footer class="site-footer${slug ? '' : ' night'}"><div class="wrap">
 <div class="footer-grid">
 <div><p><strong class="brand-name" style="font-size:1.3rem;color:var(--text)">TTRPG.Codex</strong></p><p>${esc(t.footer.tagline)}</p><p>${esc(t.footer.license)}</p></div>
 <div><h2>${esc(t.footer.project)}</h2><ul>
@@ -283,89 +286,91 @@ function footer(lang, dir, slug) {
 ${LANGS.filter((l) => l !== lang).map((l) => `<li><a href="${link(dir, dirOf(l, slug))}" lang="${l}" hreflang="${l}">${langNames[l]}</a></li>`).join('\n')}
 </ul></div>
 </div>
-<p class="footer-base">${esc(t.footer.base)}</p>
+<p class="footer-base">${esc(t.footer.base)} ${esc(t.footer.art)}</p>
 </div></footer>`;
 }
 
+// Decoration beside text that says the same, so the alt text is empty.
+const picture = (root, name, sizes, { eager = false } = {}) => {
+  if (!artSizes[name]) return '';
+  const [w, h] = artSizes[name];
+  const src = `${root}assets/art/${name}`;
+  return `<img class="art art-${name}" src="${src}.webp" srcset="${src}-small.webp ${Math.floor(w / 2)}w, ${src}.webp ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt=""${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+};
+
 // ---- home ---------------------------------------------------------------------------------------
+// The page follows the sample campaign from the screenshots. Paintings live in assets/art (tools/optimize-art.py adds one);
+// a slot without its picture is left out, and the layout closes up around it.
 function homePage(lang) {
   const { t } = content[lang];
   const dir = dirOf(lang, '');
   const root = rootOf(dir);
-  const shot = (name, alt, opts = {}) => {
+  const shot = (name, alt) => {
     const useLang = existsShot(lang, name) ? lang : 'en';
     const [w, h] = shotSizes[name];
     const phone = name.startsWith('phone-');
-    return `<figure class="shot${phone ? ' shot-phone' : ''}"><button class="zoom" type="button" data-caption="${esc(alt)}" aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${useLang}/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></button></figure>`;
+    return `<figure class="shot${phone ? ' shot-phone' : ''}"><button class="zoom" type="button" data-caption="${esc(alt)}" aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${useLang}/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></button></figure>`;
   };
-  const guideHref = link(dir, dirOf(lang, 'guide'));
+  const art = (name, sizes, options) => picture(root, name, sizes, options);
   const installHref = link(dir, dirOf(lang, 'install'));
-  const arrow = `<span class="icon-flip">${icon('arrow-right')}</span>`;
+  const text = (s, level = 2) => `<h${level}>${esc(s.title)}</h${level}><p>${esc(s.text)}</p>`;
 
-  const hero = `<section class="hero"><div class="wrap hero-grid">
-<div>
-<p class="eyebrow">${esc(t.hero.eyebrow)}</p>
+  const hero = `<section class="hero night">${art('harbour', '100vw', { eager: true })}<div class="wrap"><div class="hero-text">
 <h1>${esc(t.hero.title)}</h1>
 <p class="lead">${esc(t.hero.lead)}</p>
-<div class="cta-row"><a class="btn btn-primary" href="#download">${icon('download')}${esc(t.hero.primary)}</a><a class="btn" href="${guideHref}">${esc(t.hero.secondary)}${arrow}</a></div>
-<p class="hero-note">${t.hero.note.split(' · ').map((part) => `<bdi>${esc(part)}</bdi>`).join(' · ')}</p>
-</div>
-${shot('hero', t.hero.shotAlt, { eager: true })}
-</div></section>
-<div class="wip"><div class="wrap">${icon('alert-triangle')}<span>${esc(t.wip)}</span></div></div>
-<div class="strip"><ul>${t.strip.map((s) => `<li>${icon(s.icon)}${esc(s.text)}</li>`).join('')}</ul></div>`;
-
-  const features = `<section class="section" id="features"><div class="wrap">
-<div class="section-head"><p class="eyebrow">${esc(t.features.eyebrow)}</p><h2>${esc(t.features.title)}</h2><p class="lead">${esc(t.features.lead)}</p></div>
-<div class="cards">${t.features.items.map((f) => `<article class="card"><span class="glyph">${icon(f.icon)}</span><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`).join('')}</div>
-</div></section>`;
-
-  const showcase = `<section class="section section-alt" id="tour"><div class="wrap">
-<div class="section-head"><p class="eyebrow">${esc(t.tour.eyebrow)}</p><h2>${esc(t.tour.title)}</h2><p class="lead">${esc(t.tour.lead)}</p></div>
-<div class="showcase">
-${t.tour.items.map((r, i) => `<div class="row${i % 2 ? ' flip' : ''}"><div class="row-text"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><ul class="ticks">${r.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>${shot(r.shot, r.alt)}</div>`).join('\n')}
-<div class="phones"><div class="row-text"><h3>${esc(t.phone.title)}</h3><p>${esc(t.phone.text)}</p><ul class="ticks">${t.phone.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>${shot('phone-table', t.phone.altTable)}${shot('phone-sheet', t.phone.altSheet)}</div>
-</div>
-</div></section>`;
-
-  const ai = `<section class="section" id="ai"><div class="wrap"><div class="row">
-<div class="row-text"><p class="eyebrow">${esc(t.ai.eyebrow)}</p><h2 style="font-size:clamp(1.7rem,3.4vw,2.5rem);margin-block-end:.8rem">${esc(t.ai.title)}</h2><p>${esc(t.ai.text)}</p><ul class="ticks">${t.ai.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
-${shot('ai-settings', t.ai.alt)}
+<div class="cta-row"><a class="btn btn-primary" href="#download">${icon('download')}${esc(t.hero.primary)}</a><a class="btn" href="#play">${esc(t.hero.secondary)}</a></div>
+<p>${esc(t.hero.note)}</p>
 </div></div></section>`;
 
-  const tongues = `<section class="section section-alt" id="languages"><div class="wrap">
-<div class="section-head center"><p class="eyebrow">${esc(t.languages.eyebrow)}</p><h2>${esc(t.languages.title)}</h2><p class="lead">${esc(t.languages.lead)}</p></div>
-<div class="tongues">${LANGS.map((l) => {
-    const [w, h] = shotSizes.table;
-    return `<figure class="shot"><button class="zoom" type="button" data-caption="${esc(t.languages.alts[l])}" aria-label="${esc(t.ui.zoom)}: ${esc(langNames[l])}"><img src="${root}assets/shots/${l}/table.webp" width="${w}" height="${h}" alt="${esc(t.languages.alts[l])}" loading="lazy" decoding="async"></button><figcaption lang="${l}">${langNames[l]}</figcaption></figure>`;
-  }).join('')}</div>
-<p class="lead" style="margin:2rem auto 0;text-align:center">${esc(t.languages.note)}</p>
+  const play = `<section class="scene" id="play"><div class="wrap">
+<div class="scene-head">${text(t.play)}</div>
+${art('fight', '(max-width: 1120px) 100vw, 1080px')}
+<div class="duel">${art('aria', '(max-width: 860px) 80vw, 320px')}${shot('table', t.play.alt)}${art('wraith', '(max-width: 860px) 100vw, 400px')}</div>
 </div></section>`;
 
-  const steps = `<section class="section" id="how"><div class="wrap">
-<div class="section-head"><p class="eyebrow">${esc(t.how.eyebrow)}</p><h2>${esc(t.how.title)}</h2></div>
-<ol class="steps">${t.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
+  const desk = art('desk', '(max-width: 860px) 100vw, 660px');
+  const plot = `<section class="scene" id="plot"><div class="wrap pair">
+${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.alt)}</div>` : `<div class="stack">${text(t.plot)}</div>${shot('wiki-page', t.plot.alt)}`}
 </div></section>`;
 
-  const systems = `<section class="section section-alt" id="systems"><div class="wrap">
-<div class="section-head"><p class="eyebrow">${esc(t.systems.eyebrow)}</p><h2>${esc(t.systems.title)}</h2><p class="lead">${esc(t.systems.lead)}</p></div>
-<div class="two-col">${t.systems.panels.map((p) => `<div class="panel"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${p.link ? `<p><a href="${p.link.href}" rel="noopener">${esc(p.link.label)}</a></p>` : ''}</div>`).join('')}</div>
+  const side = (s) => `<div class="stack"><h3><span class="knows">${esc(s.label)}</span> ${esc(s.name)}</h3><p>${esc(s.text)}</p></div>`;
+  const secrets = `<section class="secrets night" id="secrets"><div class="wrap">
+<div class="scene-head">${text(t.secrets)}</div>
+<div class="faces">${side(t.secrets.players)}${art('bell-ringer', '(max-width: 860px) 100vw, 460px')}${side(t.secrets.gm)}</div>
+</div></section>`;
+
+  const pocket = `<section class="scene" id="pocket"><div class="wrap pair">
+<div class="stack">${text(t.pocket)}${art('party', '(max-width: 860px) 100vw, 560px')}</div>
+<div class="phones">${shot('phone-table', t.pocket.altTable)}${shot('phone-sheet', t.pocket.altSheet)}</div>
+</div></section>`;
+
+  const entry = (e) => `<p><strong>${esc(e.term)}</strong> ${esc(e.text)}${e.link ? `. <a href="${esc(e.link.href)}"${/^https:/.test(e.link.href) ? ' rel="noopener"' : ''}>${esc(e.link.label)}</a>` : ''}</p>`;
+  const book = `<section class="scene" id="book"><div class="wrap pair pair-top">
+<div class="stat-block"><h2><bdi>TTRPG.Codex</bdi></h2><p class="kind">${esc(t.block.kind)}</p>${t.block.facts.map(entry).join('')}<h3>${esc(t.block.actionsTitle)}</h3>${t.block.actions.map(entry).join('')}</div>
+<div class="stack">${text(t.book)}${shot('book-pages', t.book.alt)}</div>
 </div></section>`;
 
   const releases = `${REPO}/releases/latest`;
-  const download = `<section class="section" id="download" data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest"><div class="wrap">
-<div class="section-head"><p class="eyebrow">${esc(t.download.eyebrow)}</p><h2>${esc(t.download.title)}</h2><p class="lead">${esc(t.download.lead)}</p></div>
-<p class="release-line" hidden><span>${esc(t.download.latest)}</span><span data-release-version></span><span class="muted">${esc(t.download.published)} <span data-release-date></span></span></p>
+  const download = `<section class="download night" id="download" data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest">${art('morning', '100vw')}<div class="wrap">
+<div class="section-head"><h2>${esc(t.download.title)}</h2><p class="lead">${esc(t.download.lead)}</p></div>
+<p class="release-line" hidden><span>${esc(t.download.latest)}</span><span data-release-version></span><span>${esc(t.download.published)} <span data-release-date></span></span></p>
 <div class="platforms">${t.download.platforms.map((p) => `<div class="platform" data-os="${p.os}"><span class="pill" hidden>${esc(t.download.recommended)}</span><h3>${esc(p.name)}</h3><p class="sub">${esc(p.sub)}</p><div class="actions"><a class="btn btn-primary" href="${releases}" data-asset="${p.primary.asset}">${icon('download')}${esc(p.primary.label)}</a><a class="btn" href="${releases}" data-asset="${p.secondary.asset}">${esc(p.secondary.label)}</a></div></div>`).join('')}</div>
-<p class="muted" style="margin-block-start:1.5rem">${esc(t.download.unsigned)} <a href="${installHref}">${esc(t.download.installLink)}</a> · <a href="${REPO}/releases" rel="noopener">${esc(t.download.allReleases)}</a> · <a href="${installHref}#source">${esc(t.download.fromSource)}</a></p>
+<p>${esc(t.wip)}</p>
+<p>${esc(t.download.unsigned)} <a href="${installHref}">${esc(t.download.installLink)}</a> · <a href="${REPO}/releases" rel="noopener">${esc(t.download.allReleases)}</a> · <a href="${installHref}#source">${esc(t.download.fromSource)}</a></p>
 </div></section>`;
 
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'TTRPG.Codex', applicationCategory: 'GameApplication',
     operatingSystem: 'Windows, macOS, Linux', description: t.meta.description, url: `${SITE_URL}${dir}`, inLanguage: lang,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://polyformproject.org/licenses/noncommercial/1.0.0', image: `${SITE_URL}assets/og.png`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://polyformproject.org/licenses/noncommercial/1.0.0', image: `${SITE_URL}assets/og.jpg`,
   };
-  return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, features, showcase, ai, tongues, steps, systems, download].join('\n') });
+  return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, play, plot, secrets, pocket, book, download].join('\n') });
+}
+
+// The top of a long page: the title on a painting, or on plain paper while the page has none.
+function docHead(lang, slug, title, lead) {
+  const image = picture(link(dirOf(lang, slug), ''), `head-${slug}`, '100vw', { eager: true });
+  return `<div class="doc-head${image ? ' painted night' : ''}">${image}<div class="wrap"><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p></div></div>`;
 }
 
 // ---- game systems -------------------------------------------------------------------------------
@@ -397,7 +402,7 @@ function systemsPage(lang) {
   ];
   const steps = (list) => `<ol>${list.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
   const { app, file } = g.install;
-  const body = `<div class="doc-head"><div class="wrap"><p class="eyebrow">${esc(t.nav.systems)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p></div></div>
+  const body = `${docHead(lang, 'systems', g.title, g.lead)}
 <section class="section" id="list" aria-label="${esc(g.listTitle)}" data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest"><div class="wrap">
 <div class="section-head"><h2>${esc(g.listTitle)}</h2></div>
 <div class="systems">${cards.join('\n')}</div>
@@ -425,7 +430,7 @@ function docPage(lang, slug) {
   const order = DOCS;
   const i = order.indexOf(slug);
   const neighbour = (j, label, cls) => (order[j] ? `<a href="${link(dir, dirOf(lang, order[j]))}"${cls}><small>${esc(label)}</small>${esc(docs[order[j]].meta.title)}</a>` : '<span></span>');
-  const bodyHtml = `<div class="doc-head"><div class="wrap"><p class="eyebrow">${esc(t.nav[slug])}</p><h1>${esc(meta.title)}</h1><p class="lead">${esc(meta.lead)}</p></div></div>
+  const bodyHtml = `${docHead(lang, slug, meta.title, meta.lead)}
 <div class="wrap doc-layout">
 <aside class="toc" aria-label="${esc(t.ui.toc)}"><h2>${esc(t.ui.toc)}</h2>${tocHtml()}</aside>
 <article class="prose">
@@ -458,7 +463,7 @@ ${slugs.flatMap((s) => LANGS.map((l) => `<url><loc>${SITE_URL}${dirOf(l, s)}</lo
 `);
 await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
 await write('.nojekyll', '');
-await write('404.html', `<!doctype html><html lang="en" dir="ltr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 — TTRPG.Codex</title><meta name="description" content="This page could not be found. TTRPG.Codex is a self-hosted companion for tabletop role-playing campaigns."><link rel="stylesheet" href="${new URL(SITE_URL).pathname}assets/fonts.css"><link rel="stylesheet" href="${new URL(SITE_URL).pathname}assets/site.css"><script>${themeScript}</script></head><body><main class="wrap" style="padding-block:6rem;text-align:center"><h1>404</h1><p class="lead" style="margin-inline:auto">This page wandered off the map.<br><span lang="ru">Эта страница ушла с карты.</span> · <span lang="he" dir="rtl">הדף הזה יצא מהמפה.</span></p><p><a class="btn btn-primary" href="${new URL(SITE_URL).pathname}">TTRPG.Codex</a></p></main></body></html>`);
+await write('404.html', `<!doctype html><html lang="en" dir="ltr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 — TTRPG.Codex</title><meta name="description" content="This page could not be found. TTRPG.Codex is a self-hosted companion for tabletop role-playing campaigns."><link rel="stylesheet" href="${new URL(SITE_URL).pathname}assets/fonts.css"><link rel="stylesheet" href="${new URL(SITE_URL).pathname}assets/site.css"><script>${themeScript}</script></head><body><main class="wrap" style="padding-block:6rem;text-align:center"><h1>404</h1><p class="lead" style="margin-inline:auto">This page wandered off the map.<br><span lang="ru">Эта страница ушла с карты.</span> · <span lang="he" dir="rtl">הדף הזה יצא מהמפה.</span></p><p><a class="btn btn-primary" href="${new URL(SITE_URL).pathname}">TTRPG.Codex</a></p></main></body></html>`);
 
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n${[...new Set(problems)].map((p) => `  - ${p}`).join('\n')}\n`);

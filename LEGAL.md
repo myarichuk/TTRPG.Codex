@@ -113,6 +113,13 @@ Like the rest of the project's own files it is not licensed for commercial use. 
 AI model may not be protected by copyright in some countries, so others may be free to reuse
 similar ones.)
 
+### Website artwork
+
+The paintings on the project website (`site/src/assets/art/`) and the painted pictures in its screenshots
+(`site/tools/demo-art/`) were also made by the project author with Google's Gemini
+image model, and the same terms apply. The site carries its own copies of some of the typefaces listed above, each with
+its licence beside it under `site/src/assets/fonts/`.
+
 ## Game content
 
 Game content is shipped as data under `content/`, each pack with its own licence in its

@@ -5,8 +5,7 @@
 
 <png-dir>/<lang>/<name>.png  ->  <out-dir>/<lang>/<name>.webp   (default out: site/src/assets/shots)
 Shots keep their captured size (desktop 1100 wide; phone 780 wide, i.e. 390 CSS px at 2x). Also writes
-<out-dir>/manifest.json ({"<name>": [width, height]}, read by build.mjs so images reserve their space)
-and the social-preview image <out-dir>/../og.png from the English table.
+<out-dir>/manifest.json ({"<name>": [width, height]}, read by build.mjs so images reserve their space).
 """
 import json
 import sys
@@ -34,9 +33,3 @@ for png in sorted(src.glob("*/*.png")):
 print(f"total {total_in // 1024} KB -> {total_out // 1024} KB")
 
 manifest_file.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
-
-og_source = src / "en" / "table.png"
-if og_source.exists():
-    og = Image.open(og_source).convert("RGB")
-    og = og.crop((0, 0, og.width, round(og.width * 630 / 1200))).resize((1200, 630), Image.LANCZOS)
-    og.save(out.parent / "og.png", optimize=True)
