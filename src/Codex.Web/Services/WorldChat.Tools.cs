@@ -124,16 +124,16 @@ public sealed partial class WorldChat
                     Step("rate_encounter", new { creatures }, null, creatures?.Count ?? 0, () => builder.RateEncounterAsync(campaign, access, creatures)),
                 "rate_encounter",
                 "Rates a draft lineup for the party, so you can try a lineup before you propose it. Says so when the system declares no difficulty."),
-            AIFunctionFactory.Create(
-                (ProposalInput proposal) =>
-                    // An addition keeps the name of the tool it once was in the log, where chats stored before the two were one have it too.
-                    Step(proposal.Add == true ? "add_entries" : "propose_changes", proposal, null, proposal.Entries?.Count ?? 0,
-                        () => WithGearAsync(proposal.Add == true ? AddEntriesAsync(proposal) : ProposeAsync(proposal)), data: false),
+            new ProposalTool(
                 "propose_changes",
                 "Proposes related entries to add to the campaign or changes to what it has, all in one proposal, for the game master to review and apply. Saves nothing. " +
                 "Returns errors to fix (then call it again with the whole corrected proposal) or confirms the proposal is ready for review. " +
                 "To add to the proposal already waiting without resending it, set \"add\" to true and pass ONLY the new entries: they may use the refs already in the proposal as a place's parent, " +
-                "in \"links\" and as [[ref]], and the game master's ticks are kept. With no proposal waiting, that makes one.")
+                "in \"links\" and as [[ref]], and the game master's ticks are kept. With no proposal waiting, that makes one.",
+                proposal =>
+                    // An addition keeps the name of the tool it once was in the log, where chats stored before the two were one have it too.
+                    Step(proposal.Add == true ? "add_entries" : "propose_changes", proposal, null, proposal.Entries?.Count ?? 0,
+                        () => WithGearAsync(proposal.Add == true ? AddEntriesAsync(proposal) : ProposeAsync(proposal)), data: false))
         };
     }
 

@@ -97,10 +97,14 @@ would pay the write premium for an entry nothing reads.
 | `get_encounter(encounter)` | One plan in full: each line with its key (`type/id`, `existing:homebrew:type/id`, `existing:actor:<id>`), count, note and hidden; the notes; the hazards at its place; the readout |
 | `place_hazards(place)` | The hazards at a place and under it (entry, name, state in words, the place each is on, simple or complex) and the creatures its features name |
 | `rate_encounter(creatures)` | The readout for a draft lineup, or "this system declares no difficulty readout" |
-| `propose_changes(proposal)` | Checks the proposal: errors per entry for the model to fix, or "ready for review". With `"add": true` it puts more entries beside the waiting proposal, keeping the GM's ticks |
+| `propose_changes(add, summary, region, regionKind, entries)` | Checks the proposal: errors per entry for the model to fix, or "ready for review". With `"add": true` it puts more entries beside the waiting proposal, keeping the GM's ticks |
 
 Adding was a tool of its own, `add_entries`, until 2026-12-24. Both tools carried the whole entry schema, about 2,600 tokens, on every call. The log still
 calls an addition `add_entries`, as the chats stored before do.
+
+Its parameters are the proposal's own fields (`ProposalTool`). Until 2026-12-25 they sat inside one object, `proposal`, and in a test with Claude
+Haiku 5.5 on 2026-12-24, 4 of 40 calls broke right where that object opens: the model went on with the markup of a direct parameter, which is not
+JSON. The old shape is still read, as is a list sent as a string. A call to any tool that is not JSON is answered with what is wrong with it.
 
 Read tools return short text, capped; they never write.
 

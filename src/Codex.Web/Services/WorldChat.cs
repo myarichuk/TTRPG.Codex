@@ -175,6 +175,10 @@ public sealed partial class WorldChat
                 f.MaximumIterationsPerRequest = MaxToolRounds;
                 // An error in a tool goes back to the model as text it can act on, not as an exception here.
                 f.IncludeDetailedErrors = true;
+                // A call that is not JSON arrives with no arguments at all, and the function would only say that a parameter is missing.
+                f.FunctionInvoker = (call, stopped) => call.CallContent.Exception is { } broken
+                    ? throw new InvalidOperationException(UnreadableCall(broken), broken)
+                    : call.Function.InvokeAsync(call.Arguments, stopped);
             })
             .Build();
 
@@ -339,6 +343,10 @@ public sealed partial class WorldChat
 
     private const string CutOffNudge = "(A note from the app, not from the game master: your last turn was cut off by the length limit, so nothing came of it. " +
         "Keep your reply short. If you were proposing, call propose_changes now with at most 5 entries, each page short, and say the rest can follow in a later proposal.)";
+
+    private static string UnreadableCall(Exception broken) =>
+        $"The arguments of this call were not valid JSON, so nothing was read ({(broken.InnerException ?? broken).Message}) " +
+        "Make the call again with every parameter as plain JSON: no <parameter> tags inside a value, and lists as lists, not as strings.";
 
     private const string ProposalReadyNote = "The proposal is ready for the game master to review.";
 
