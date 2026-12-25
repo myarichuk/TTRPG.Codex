@@ -687,6 +687,7 @@
     range: "1,000 feet"
     area: "60-foot burst"
     defense: "basic Reflex"
+    use: { damage: "3d10[acid]+3d10[cold]+3d10[electricity]+3d10[fire]+3d10[bludgeoning]+3d10[bludgeoning]", onSave: half }
 - id: "caustic-blast"
   name: "Caustic Blast"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1108,6 +1109,7 @@
     traits: ["uncommon", "concentrate", "druid", "focus", "healing", "manipulate", "plant", "vitality"]
     focusGroup: "Leaf Order"
     duration: "10 minutes"
+    use: { damage: 1d6+4, heals: true }
 - id: "counter-performance"
   name: "Counter Performance"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -1286,6 +1288,7 @@
     targets: "1 creature"
     defense: "Fortitude"
     duration: "sustained up to 1 minute"
+    use: { damageType: void, alternatives: { Stage 1: 4d6, Stage 2: 8d6, Stage 3: 12d6 }, alternativesPerSlot: { Stage 1: 1d6, Stage 2: 1d6, Stage 3: 1d6 } }
 - id: "cursed-metamorphosis"
   name: "Cursed Metamorphosis"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -1939,6 +1942,7 @@
     range: "500 feet"
     area: "60-foot burst"
     duration: "1 round"
+    use: { damageType: bludgeoning, save: dex, onSave: half, alternatives: { Collapse: 11d6 } }
 - id: "earthworks"
   name: "Earthworks"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -2306,6 +2310,7 @@
     range: "500 feet"
     area: "4 40-foot bursts"
     defense: "basic Reflex"
+    use: { damage: 14d6, damageType: energy, onSave: half, perSlot: 2d6, alternatives: { In the center: "6d10[bludgeoning]+14d6[energy]" }, alternativesPerSlot: { In the center: "1d10[bludgeoning]+2d6[energy]" } }
 - id: "false-vision"
   name: "False Vision"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2399,6 +2404,7 @@
     range: "30 feet"
     area: "20-foot burst"
     duration: "sustained up to 1 minute"
+    use: { damage: 1d8, heals: true, alternatives: { Undead target: "1d8[vitality]" }, atSlots: { 8: { damage: 1d10, alternatives: { Undead target: "1d10[vitality]" } }, 9: { damage: 1d12, alternatives: { Undead target: "1d12[vitality]" } } } }
 - id: "fiery-body"
   name: "Fiery Body"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2456,6 +2462,7 @@
     traits: ["concentrate", "fire", "manipulate"]
     traditions: ["arcane", "primal"]
     duration: "1 minute"
+    use: { damageType: fire, slotStep: 2, alternatives: { Shield Block: 2d6 }, alternativesPerSlot: { Shield Block: 1d6 } }
 - id: "fireball"
   name: "Fireball"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2870,6 +2877,7 @@
     area: "60-foot line"
     defense: "Fortitude"
     duration: "until the start of your next turn"
+    use: { damageType: bludgeoning, alternatives: { Critical failure: 2d6 } }
 - id: "hallucination"
   name: "Hallucination"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -2954,7 +2962,7 @@
     castTime: "1 to 3 actions"
     range: "varies"
     targets: "1 willing living creature or 1 undead creature"
-    use: { damage: 1d8, heals: true, perSlot: 1d8, alternatives: { 2 actions: 1d8+8 }, alternativesPerSlot: { 2 actions: 1d8+8 } }
+    use: { damage: 1d8, heals: true, save: con, onSave: half, perSlot: 1d8, alternatives: { 2 actions: 1d8+8, Undead target: "1d8[vitality]" }, alternativesPerSlot: { 2 actions: 1d8+8, Undead target: "1d8[vitality]" } }
 - id: "heal-animal"
   name: "Heal Animal"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -3295,6 +3303,7 @@
     traditions: ["arcane", "occult"]
     range: "500 feet"
     duration: "sustained"
+    use: { damageType: mental, alternatives: { Strike: 3d4 }, alternativesPerSlot: { Strike: 1d4 } }
 - id: "illusory-disguise"
   name: "Illusory Disguise"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3364,6 +3373,7 @@
     focusGroup: "Leaf Order"
     area: "ground within a 100-foot emanation"
     duration: "sustained up to 1 minute"
+    use: { damageType: piercing, alternatives: { Impale: 10d6 } }
 - id: "impaling-spike"
   name: "Impaling Spike"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3428,6 +3438,7 @@
     range: "30 feet"
     targets: "1 to 3 willing creatures"
     duration: "1 minute"
+    use: { damageType: vitality, alternatives: { On a Strike: 1d4 }, atSlots: { 3: { alternatives: { On a Strike: 2d4 } }, 5: { alternatives: { On a Strike: 3d4 } } } }
 - id: "insect-form"
   name: "Insect Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -3955,6 +3966,7 @@
     traditions: ["arcane", "divine", "primal"]
     area: "60-foot line"
     defense: "Fortitude"
+    use: { damageType: void, alternatives: { On a successful save: 9d6 }, atSlots: { 10: { alternatives: { On a successful save: 10d6 } } } }
 - id: "mending"
   name: "Mending"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4256,6 +4268,7 @@
     traits: ["uncommon", "cleric", "focus", "manipulate", "plant", "vitality"]
     focusGroup: "Nature"
     requirements: "You have a free hand."
+    use: { damage: 3d10+12, heals: true, perSlot: 6 }
 - id: "nature-s-pathway"
   name: "Nature's Pathway"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -4591,6 +4604,7 @@
     targets: "1 creature"
     defense: "Fortitude"
     duration: "sustained up to 1 minute"
+    use: { damage: 1d6, damageType: cold, perSlot: 1, lasting: { damage: 1d6, type: cold, perSlot: 1 } }
 - id: "pest-form"
   name: "Pest Form"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5761,6 +5775,7 @@
     traditions: ["occult", "primal"]
     range: "30 feet"
     targets: "1 unattended object"
+    use: { damage: 2d10, damageType: sonic, perSlot: 1d10 }
 - id: "shield"
   name: "Shield"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -5978,6 +5993,7 @@
     focusGroup: "Bard Composition Spells"
     range: "30 feet"
     targets: "you and up to 9 allies"
+    use: { damage: 7d8, heals: true, perSlot: 1d8 }
 - id: "soothing-mist"
   name: "Soothing Mist"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -5992,6 +6008,7 @@
     focusGroup: "Advanced Warden Spells"
     range: "30 feet"
     targets: "1 willing living creature or 1 undead creature"
+    use: { damage: 2d8, heals: true, save: con, onSave: half, perSlot: 1d8, alternatives: { Undead target: "2d8[vitality]" }, alternativesPerSlot: { Undead target: "1d8[vitality]" } }
 - id: "soothing-words"
   name: "Soothing Words"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6178,6 +6195,7 @@
     traditions: ["divine"]
     range: "120 feet"
     duration: "sustained up to 1 minute"
+    use: { slotStep: 2, alternatives: { Strike: 3d8 }, alternativesPerSlot: { Strike: 1d8 } }
 - id: "stabilize"
   name: "Stabilize"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -6239,6 +6257,7 @@
     requirements: "You are outdoors and aboveground."
     area: "100-foot emanation, which includes you"
     duration: "sustained up to 1 minute"
+    use: { damageType: electricity, save: dex, onSave: half, alternatives: { Lightning: 10d6 } }
 - id: "stormwind-flight"
   name: "Stormwind Flight"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -6978,6 +6997,7 @@
     traditions: ["primal"]
     range: "60 feet"
     duration: "1 minute"
+    use: { save: dex, onSave: half, alternatives: { Seedpod: 6d6 }, alternativesPerSlot: { Seedpod: 1d6 } }
 - id: "trickster-s-twin"
   name: "Trickster's Twin"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7370,6 +7390,7 @@
     traits: ["uncommon", "cleric", "focus", "manipulate", "morph", "plant", "wood"]
     focusGroup: "Nature"
     duration: "1 minute"
+    use: { damageType: piercing, alternatives: { After a vitality spell: 1d6 }, alternativesPerSlot: { After a vitality spell: 1d6 } }
 - id: "vision-of-death"
   name: "Vision of Death"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7403,6 +7424,7 @@
     traditions: ["divine", "primal"]
     castTime: "1 minute"
     duration: "until your next daily preparations"
+    use: { heals: true, alternatives: { First creature: 4d10, Second creature: 4d8, Third creature: 4d6, Fourth creature: 4d4 }, alternativesPerSlot: { First creature: 1d10, Second creature: 1d8, Third creature: 1d6, Fourth creature: 1d4 } }
 - id: "vital-luminance"
   name: "Vital Luminance"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7468,6 +7490,7 @@
     range: "120 feet"
     area: "5-foot radius, 80-foot-tall cylinder"
     defense: "Reflex"
+    use: { damage: 14d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { "Intense heat, no save": 3d6 }, alternativesPerSlot: { "Intense heat, no save": 1d6 } }
 - id: "wails-of-the-damned"
   name: "Wails of the Damned"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7520,6 +7543,7 @@
     traditions: ["arcane", "primal"]
     range: "120 feet"
     duration: "1 minute"
+    use: { damageType: fire, alternatives: { In the wall: 4d6 }, alternativesPerSlot: { In the wall: 1d6 } }
 - id: "wall-of-force"
   name: "Wall of Force"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7550,6 +7574,7 @@
     traditions: ["arcane", "primal"]
     range: "120 feet"
     duration: "1 minute"
+    use: { damageType: cold, slotStep: 2, alternatives: { Through the rubble: 2d6 }, alternativesPerSlot: { Through the rubble: 1d6 } }
 - id: "wall-of-stone"
   name: "Wall of Stone"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7578,6 +7603,7 @@
     traditions: ["arcane", "primal"]
     range: "60 feet"
     duration: "1 minute"
+    use: { damageType: piercing, alternatives: { In the wall: 3d4 }, alternativesPerSlot: { In the wall: 1d4 } }
 - id: "wall-of-wind"
   name: "Wall of Wind"
   source: "pc > Chapter 7: Spells > Spell Lists > Spells"
@@ -7700,6 +7726,7 @@
     range: "touch"
     targets: "1 weapon you're wielding"
     duration: "until the start of your next turn"
+    use: { damageType: spirit, alternatives: { On a Strike: 1d6 }, atSlots: { 5: { alternatives: { On a Strike: 2d6 } }, 9: { alternatives: { On a Strike: 3d6 } } } }
 - id: "whispering-quiet"
   name: "Whispering Quiet"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"
@@ -7797,6 +7824,7 @@
     range: "800 feet"
     area: "400-foot burst"
     duration: "sustained up to 1 minute"
+    use: { alternatives: { Blizzard: "4d8[cold]", Hail: "4d10[bludgeoning]", Lightning: "7d6[electricity]" } }
 - id: "zeal-for-battle"
   name: "Zeal for Battle"
   source: "pc > Chapter 7: Spells > Spell Lists > Focus Spells"

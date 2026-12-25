@@ -9,7 +9,7 @@ namespace Codex.Web.Components.Shared;
 /// <summary>
 /// What a roll bonus is called in the reader's language. The engine works on the entries' own (English) text, so a bonus's <c>Source</c> (the feature
 /// that gives it) and <c>Label</c> (what its tick box says) are English; this says them in the viewer's culture and never touches an id.
-/// A source is the translated name of the entry, or of the row of an entry's <c>features</c>, that has that English name (the packs' own translations).
+/// A source is the translated name of the entry, or of the row of an entry's <c>features</c> (or of another property the system reads features from, <c>traits</c>), that has that English name (the packs' own translations).
 /// A label is the system's translation of that text (<c>values</c> in <c>system.&lt;locale&gt;.yaml</c>), or the translated source when the label is just the
 /// feature's name. Anything not translated stays as it is, and English is unchanged.
 /// </summary>
@@ -52,7 +52,7 @@ public sealed class RollBonusNames
         if (definition == null) return English;
         if (registry == null || string.IsNullOrWhiteSpace(culture) || !registry.IsLocalized(culture)) return new RollBonusNames(definition, null) { _words = words };
         var byCulture = Indexes.GetOrCreateValue(definition);
-        var index = byCulture.GetOrAdd(culture, c => Index(registry, definition.Id, c));
+        var index = byCulture.GetOrAdd(culture, c => Index(registry, definition, c));
         return new RollBonusNames(definition, index, culture) { _words = words };
     }
 
@@ -101,8 +101,11 @@ public sealed class RollBonusNames
         return string.Equals(label, source, StringComparison.OrdinalIgnoreCase) ? Source(source) : label;
     }
 
-    private static Dictionary<string, string> Index(IContentRegistry registry, string systemId, string culture)
+    private static Dictionary<string, string> Index(IContentRegistry registry, SystemDefinition definition, string culture)
     {
+        var systemId = definition.Id;
+        // The rows that are features: "features", and whatever else the system's feature sources read (a species' "traits").
+        var properties = (definition.SheetRules?.Features ?? []).Select(f => f.Property).OfType<string>().Prepend("features").Distinct(StringComparer.Ordinal).ToList();
         var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var type in registry.GetEntryTypes(systemId).ToList())
         {
@@ -111,15 +114,18 @@ public sealed class RollBonusNames
                 var shown = registry.Localize(entry, culture);
                 if (ReferenceEquals(shown, entry)) continue; // not translated
                 Add(names, entry.Name, shown.Name);
-                if (Rows(entry) is not { } original || Rows(shown) is not { } translated || original.Count != translated.Count) continue;
-                for (var i = 0; i < original.Count; i++)
+                foreach (var property in properties)
                 {
-                    Add(names, original[i].Name, translated[i].Name);
-                    if (original[i].Options.Count != translated[i].Options.Count) continue;
-                    // An option is named with its row ("Primal Order: Warden"): the same word can be something else elsewhere.
-                    for (var o = 0; o < original[i].Options.Count; o++)
+                    if (Rows(entry, property) is not { } original || Rows(shown, property) is not { } translated || original.Count != translated.Count) continue;
+                    for (var i = 0; i < original.Count; i++)
                     {
-                        Add(names, $"{original[i].Name}: {original[i].Options[o]}", $"{translated[i].Name}: {translated[i].Options[o]}");
+                        Add(names, original[i].Name, translated[i].Name);
+                        if (original[i].Options.Count != translated[i].Options.Count) continue;
+                        // An option is named with its row ("Primal Order: Warden"): the same word can be something else elsewhere.
+                        for (var o = 0; o < original[i].Options.Count; o++)
+                        {
+                            Add(names, $"{original[i].Name}: {original[i].Options[o]}", $"{translated[i].Name}: {translated[i].Options[o]}");
+                        }
                     }
                 }
             }
@@ -134,8 +140,8 @@ public sealed class RollBonusNames
         names.TryAdd(english, translated);
     }
 
-    /// <summary>The names of an entry's <c>features</c> rows, in order, each with the names of its <c>options</c>; null when it has none or they are not rows with names.</summary>
-    private static List<(string? Name, List<string?> Options)>? Rows(ContentEntry entry) => NamesIn(entry.Properties.GetValueOrDefault("features"));
+    /// <summary>The names of an entry's rows under <paramref name="property"/>, in order, each with the names of its <c>options</c>; null when it has none or they are not rows with names.</summary>
+    private static List<(string? Name, List<string?> Options)>? Rows(ContentEntry entry, string property) => NamesIn(entry.Properties.GetValueOrDefault(property));
 
     private static List<(string? Name, List<string?> Options)>? NamesIn(object? value)
     {

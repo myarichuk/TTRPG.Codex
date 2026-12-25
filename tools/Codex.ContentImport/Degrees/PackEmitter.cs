@@ -100,7 +100,7 @@ public static class PackEmitter
                 }
 
                 // What the sheet rolls for a spell, read from the text above (a redacted text keeps its numbers).
-                if (e.Type == "spell" && SpellRolls.Read(e.Kind, e.Traits, e.Extracted.FirstOrDefault(x => x.Label == "defense")?.Text, e.Description).Use is { } use)
+                if (e.Type == "spell" && (SpellRollRows.Of(e.Id, e.Description) ?? SpellRolls.Read(e.Kind, e.Traits, e.Extracted.FirstOrDefault(x => x.Label == "defense")?.Text, e.Description).Use) is { } use)
                 {
                     properties.Append("    use: ").Append(use).Append('\n');
                 }

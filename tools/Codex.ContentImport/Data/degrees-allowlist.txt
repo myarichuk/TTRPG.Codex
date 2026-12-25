@@ -3155,3 +3155,7 @@ wrapping
 wretched
 wriggling
 writhing
+# Labels of the hand-written spell rows (degrees-spell-rolls.yaml): ordinary words.
+collapse
+hail
+impale

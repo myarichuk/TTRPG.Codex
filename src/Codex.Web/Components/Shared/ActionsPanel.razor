@@ -452,7 +452,7 @@
         var label = action.Heals ? L["Actor.Actions.RollHealing", name]
             : action.DamageType is { } type ? L["Actor.Actions.RollDamage", name, Definition?.DisplayValue(type) ?? type]
             : L["Actor.Actions.RollDamagePlain", name];
-        return action.SaveAttribute != null && action.SaveDc is { } dc ? L["Actor.Actions.SaveSuffix", label, SaveName(action.SaveAttribute), dc] : label;
+        return !action.Heals && action.SaveAttribute != null && action.SaveDc is { } dc ? L["Actor.Actions.SaveSuffix", label, SaveName(action.SaveAttribute), dc] : label;
     }
 
     // The labels of a roll as messages, for the table's other readers: they see the log in their own language.
@@ -463,7 +463,7 @@
         var about = action.Heals ? EventMessage.Of("Roll.Name.Healing", Said(action))
             : action.DamageType is { } type ? EventMessage.Of("Roll.Name.Damage", Said(action), EventTerm.DamageType(type))
             : EventMessage.Of("Roll.Name.DamagePlain", Said(action));
-        if (action.SaveAttribute is { } save && action.SaveDc is { } dc) about = EventMessage.Of("Roll.Name.WithSave", new EventTerm(EventTerm.SaveShortKind, save, SaveName(save)), dc).With(new[] { about });
+        if (!action.Heals && action.SaveAttribute is { } save && action.SaveDc is { } dc) about = EventMessage.Of("Roll.Name.WithSave", new EventTerm(EventTerm.SaveShortKind, save, SaveName(save)), dc).With(new[] { about });
         return alternative == null ? about : EventMessage.Of("Roll.Name.WithDice", alternative).With(new[] { about });
     }
 
@@ -506,8 +506,10 @@
     private Task RollDamageAsync(SheetAction action, string dice, string? alternative)
     {
         // Dice that name their types say them, so the roll's name does not name one of them.
-        var named = dice.Contains('[') ? action with { DamageType = null } : action;
+        // In an entry that heals they are damage, for the targets it harms instead.
+        var dealt = dice.Contains('[') && action.Heals ? action with { Heals = false } : action;
+        var named = dice.Contains('[') ? dealt with { DamageType = null } : dealt;
         var label = DamageLabel(named, Name(action));
-        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(action), action, About: DamageAbout(named, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
+        return AskAsync(new ActionRoll(alternative == null ? label : $"{label} ({alternative})", null, dice, RollBonusTray.DamageKind(dealt), dealt, About: DamageAbout(named, alternative)) { Lasting = (PaidCost(action) ?? SelectedCost(action))?.Lasting ?? action.Lasting });
     }
 }

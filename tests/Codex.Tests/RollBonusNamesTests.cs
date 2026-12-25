@@ -44,6 +44,12 @@ public class RollBonusNamesTests : IAsyncLifetime
         Assert.Equal(name, names.Label("Sacred Weapon", "Sacred Weapon"));
     }
 
+    /// <summary>A species' trait is a row of <c>traits</c>, not of <c>features</c>: the system's feature sources say where to look.</summary>
+    [Theory]
+    [InlineData("ru", "Неукротимая выносливость")]
+    [InlineData("he", "סיבולת בלתי נלאית")]
+    public void ASpeciesTrait_TakesItsTranslatedName(string culture, string name) => Assert.Equal(name, Names("srd5e", culture).Source("Relentless Endurance"));
+
     /// <summary>A picked option is named with its row, and both parts are translated.</summary>
     [Theory]
     [InlineData("ru", "Первобытный орден: Страж", "Божественный орден: Чудотворец")]

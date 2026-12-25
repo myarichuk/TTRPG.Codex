@@ -17,6 +17,7 @@
     <EmbeddedResource Include="Data\degrees-books.yaml" LogicalName="degrees-books.yaml" />
     <EmbeddedResource Include="Data\degrees-fonts.yaml" LogicalName="degrees-fonts.yaml" />
     <EmbeddedResource Include="Data\degrees-chapters.yaml" LogicalName="degrees-chapters.yaml" />
+    <EmbeddedResource Include="Data\degrees-spell-rolls.yaml" LogicalName="degrees-spell-rolls.yaml" />
     <EmbeddedResource Include="Data\degrees-redactions.yaml" LogicalName="degrees-redactions.yaml" />
     <!-- Every book's hash files (degrees-<kind>.sha256 for the player book, degrees-<kind>-<book>.sha256 for the others), read as one union by the gates. -->
     <EmbeddedResource Include="Data\degrees-*.sha256" LogicalName="%(Filename)%(Extension)" />

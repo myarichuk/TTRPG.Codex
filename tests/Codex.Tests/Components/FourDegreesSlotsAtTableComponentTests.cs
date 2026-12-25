@@ -156,6 +156,25 @@ public class FourDegreesSlotsAtTableComponentTests : ComponentTestBase, IAsyncLi
     }
 
     [Fact]
+    public void TheDiceOfAHealingSpellForTheUndead_AreDamage_AgainstTheirSave()
+    {
+        var (evaluation, sheet) = Caster("en", "bard-class", "maestro", s => s["spells"] = new List<object> { "heal" });
+        var rolls = new List<ActionRoll>();
+        Services.AddSingleton(Localizer.For("en"));
+        var cut = Render<ActionsPanel>(p => p.Add(x => x.Evaluation, evaluation).Add(x => x.Definition, system).Add(x => x.Value, key => Read(sheet, key))
+            .Add(x => x.Spend, _ => Task.FromResult(true)).Add(x => x.OnRoll, (ActionRoll roll) => rolls.Add(roll)));
+
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == "Healing").Click();
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == "Undead target").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, rolls.Count), TimeSpan.FromSeconds(10));
+        Assert.Null(rolls[0].HarmOf(system, false));
+        Assert.DoesNotContain("save", rolls[0].Label);
+        Assert.Equal("1d8[vitality]", rolls[1].Expression);
+        Assert.Equal(("con", "half"), rolls[1].HarmOf(system, false) is { } harm ? (harm.Save, harm.OnSave) : default);
+    }
+
+    [Fact]
     public void ACastWithNoSlotLeft_IsRefused_AndASlotOfAnotherRankStillPays()
     {
         var (evaluation, sheet) = Caster("en", "bard-class", "maestro");

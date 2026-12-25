@@ -50,6 +50,21 @@
                 </div>
             }
 
+            @if (Definition.Vitals?.Damage?.Types is { Count: > 0 } known)
+            {
+                @* A versatile weapon, or a spell whose caster picks its energy: only the players know which type it was this time. *@
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <label for="@(id)-type" class="mb-0">@L["Combat.Ongoing.Type"]</label>
+                    <select id="@(id)-type" class="field-select field-sm" data-testid="deal-type" value="@(type ?? string.Empty)" @onchange="e => type = e.Value?.ToString() is { Length: > 0 } picked ? picked : null">
+                        <option value="">@L["Combat.Untyped"]</option>
+                        @foreach (var option in known)
+                        {
+                            <option value="@option">@Definition.DisplayValue(option)</option>
+                        }
+                    </select>
+                </div>
+            }
+
             @if (parts.Count > 0)
             {
                 <ul class="list-unstyled deal-list" role="list">
@@ -125,7 +140,7 @@
         public DamageTraitTicks? Traits { get; set; }
     }
 
-    private IReadOnlyList<string?> Types => Harm.Also.Select(a => (string?)a.Type).Prepend(Harm.DamageType).ToList();
+    private IReadOnlyList<string?> Types => Harm.Also.Select(a => (string?)a.Type).Prepend(type).ToList();
 
     private static readonly double[] UsualFactors = { 0, 0.5, 1, 2 };
 
@@ -134,6 +149,9 @@
     private bool open;
     private string? dealt;
     private string? focus;
+
+    // The type of the damage, the roll's own until the GM picks another.
+    private string? type;
 
     private RollHarm Harm => Entry.Harm!;
     private List<ActorDocument> Chosen => Targets.Where(t => parts.ContainsKey(t.Id)).ToList();
@@ -144,7 +162,7 @@
         foreach (var gone in parts.Keys.Where(k => Targets.All(t => t.Id != k)).ToList()) parts.Remove(gone);
     }
 
-    private void Open() => (open, focus) = (true, id + "-who");
+    private void Open() => (open, focus, type) = (true, id + "-who", Harm.DamageType);
 
     private void Close()
     {
@@ -176,7 +194,7 @@
 
     // A shield stops an attack, not what a save is made against.
     private ShieldState? Blockable(string actorId) =>
-        Harm.Save == null && Definition.SheetRules?.ArmorClass?.Block is { } rules && SheetRuleEngine.Blocks(rules, Harm.DamageType) ? ShieldOf?.Invoke(actorId) : null;
+        Harm.Save == null && Definition.SheetRules?.ArmorClass?.Block is { } rules && SheetRuleEngine.Blocks(rules, type) ? ShieldOf?.Invoke(actorId) : null;
 
     private string SaveName(string key) => Definition.Attributes.FirstOrDefault(a => a.Key == key)?.SaveShortLabel ?? key;
 
@@ -231,7 +249,7 @@
             var died = false;
             if (amount > 0)
             {
-                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, Harm.DamageType, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Also = Harm.Also.Select(a => a with { Amount = SaveDamage.Of(a.Amount, part.Factor) }).Where(a => a.Amount > 0).ToList(), Block = part.Block && Blockable(target.Id) != null, Counted = part.Traits?.Counted };
+                var hit = new ApplyDamageCommand(target.Id, SystemDefinition.PrimaryKeyOf(Definition), amount, Entry.ActorId ?? string.Empty, type, Harm.Critical, Nonlethal: Entry.Nonlethal) { SaveOutcome = part.Outcome, Also = Harm.Also.Select(a => a with { Amount = SaveDamage.Of(a.Amount, part.Factor) }).Where(a => a.Amount > 0).ToList(), Block = part.Block && Blockable(target.Id) != null, Counted = part.Traits?.Counted };
                 if (!await Send(hit)) break;
                 // What reached it, after a shield or a resistance; a system that takes damage by its own rules reports nothing back.
                 if (hit.Report.Amount > 0) amount = hit.Dealt;
