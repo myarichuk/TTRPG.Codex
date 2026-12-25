@@ -204,9 +204,9 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 .scene-head p { margin: 0.9rem 0 0; }
 .art-fight { width: min(100%, 1080px); margin: 0 auto 1rem; }
 .duel { display: flex; justify-content: center; align-items: center; gap: 1rem; }
-.duel .shot { flex: 1 1 640px; max-width: 700px; min-width: 0; }
-.duel .art { flex: 0 1 400px; min-width: 0; width: 34%; }
-.duel .art-wraith { flex-basis: 280px; width: 24%; }
+.duel .shot { flex: 1 1 44%; max-width: 700px; min-width: 0; }
+.duel .art { flex: 0 1 25%; min-width: 0; }
+.duel .art-wraith { flex-basis: 31%; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
 @media (min-width: 861px) { .pair:has(.art-desk) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 .pair-top { align-items: start; }
@@ -224,6 +224,9 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 .faces .knows { display: block; font: 500 1.125rem/1.6 var(--font-body); color: var(--text-3); }
 .faces .stack:last-child .knows { color: var(--accent); }
 .faces .art { justify-self: center; }
+.faces:has(.art) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.5rem; max-width: 68rem; }
+/* the picture's own darkness melts into the section's */
+.art-bell-ringer { mix-blend-mode: lighten; mask: linear-gradient(#000 80%, transparent); }
 
 .stat-block { background: var(--surface); border-block: 5px solid var(--accent); box-shadow: var(--shadow-2); padding: 1.4rem 1.6rem; font-size: 1.125rem; line-height: 1.5; }
 .stat-block :is(h2, h3) { color: var(--accent); }
@@ -238,10 +241,11 @@ html[lang="he"] .stat-block .kind { font-style: normal; }
 .download .wrap > p:not(.release-line) { max-width: 46rem; margin-block: 1.2rem 0; color: var(--text-2); }
 @media (max-width: 860px) {
     .pair { grid-template-columns: minmax(0, 1fr); }
+    .faces:has(.art) { grid-template-columns: minmax(0, 1fr); }
     .duel { flex-direction: column; }
     .duel .shot { flex: none; width: 100%; }
     .duel .art { flex: none; width: min(80%, 380px); }
-    .duel .art-wraith { width: min(70%, 280px); }
+    .duel .art-wraith { width: min(100%, 420px); }
 }
 
 /* ---- sections ------------------------------------------------------------------------------ */

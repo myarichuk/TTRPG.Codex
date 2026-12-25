@@ -119,7 +119,7 @@ const SCORES = ['10 (+0)', '16 (+3)', '14 (+2)', '10 (+0)', '12 (+1)', '15 (+2)'
 
 export const bookChapter = (lang) => words[lang];
 
-/** The chapter's text after its title. `art` holds the picture places' keys in this edition: the banner's (the serpent), the harbour's and the tavern's. */
+/** The chapter's text after its title. `art` holds the picture places' keys in this edition: the banner's (the serpent), the harbour's, the tavern's and the wraith's. */
 export function chapterText(lang, art) {
   const w = words[lang];
   const b = w.beast;
@@ -165,6 +165,10 @@ ${w.crossingText}
 ${table(w.head, w.rows.map((r, i) => [i + 1, r]))}
 
 ${w.crossingMore}
+
+{{width:4cm,margin-left:2cm,margin-right:2cm,mix-blend-mode:multiply,--gd-art-grade:grayscale(1)
+![${b.name}](art:${art['wraith-full']})
+}}
 
 \\page
 

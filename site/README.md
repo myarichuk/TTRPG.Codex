@@ -74,7 +74,7 @@ python3 site/tools/optimize-screenshots.py site/.capture
 ```
 
 The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. The chapter the script writes into the GM's
-edition of the book, for the printed-pages picture, is `tools/demo-book.mjs`. The painted pictures are in `tools/demo-art/`; `tools/demo-art.py` draws the other pictures. If a screen changes, rerun and commit the
+edition of the book, for the printed-pages picture, is `tools/demo-book.mjs`. The campaign's pictures are in `tools/demo-art/`. If a screen changes, rerun and commit the
 WebP files.
 
 Options for step 2: `--book-only true` sets the campaign up and takes only the book's screens (the finished pages,

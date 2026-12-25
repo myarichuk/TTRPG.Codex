@@ -325,7 +325,7 @@ function homePage(lang) {
   const play = `<section class="scene" id="play"><div class="wrap">
 <div class="scene-head">${text(t.play)}</div>
 ${art('fight', '(max-width: 1120px) 100vw, 1080px')}
-<div class="duel">${art('aria', '(max-width: 860px) 80vw, 400px')}${shot('table', t.play.alt)}${art('wraith', '(max-width: 860px) 70vw, 280px')}</div>
+<div class="duel">${art('aria', '(max-width: 860px) 80vw, 320px')}${shot('table', t.play.alt)}${art('wraith', '(max-width: 860px) 100vw, 400px')}</div>
 </div></section>`;
 
   const desk = art('desk', '(max-width: 860px) 100vw, 660px');
@@ -336,7 +336,7 @@ ${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.al
   const side = (s) => `<div class="stack"><h3><span class="knows">${esc(s.label)}</span> ${esc(s.name)}</h3><p>${esc(s.text)}</p></div>`;
   const secrets = `<section class="secrets night" id="secrets"><div class="wrap">
 <div class="scene-head">${text(t.secrets)}</div>
-<div class="faces">${side(t.secrets.players)}${art('bell-ringer', '(max-width: 860px) 80vw, 380px')}${side(t.secrets.gm)}</div>
+<div class="faces">${side(t.secrets.players)}${art('bell-ringer', '(max-width: 860px) 100vw, 460px')}${side(t.secrets.gm)}</div>
 </div></section>`;
 
   const pocket = `<section class="scene" id="pocket"><div class="wrap pair">
