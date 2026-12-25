@@ -52,7 +52,7 @@ public static class FitdSrdSource
         var target = DownloadTarget(source);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
 
-        using var http = new HttpClient();
+        using var http = new HttpClient(new RetryHandler(new HttpClientHandler()));
         http.DefaultRequestHeaders.UserAgent.ParseAdd("TTRPG.Codex-ContentImport/1.0");
 
         log.WriteLine($"Downloading {RawUrl} ...");

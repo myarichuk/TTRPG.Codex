@@ -9,6 +9,12 @@ internal static class FeatureChoiceChecks
     public static IEnumerable<string> Problems(SystemDefinition d)
     {
         if (d.SheetRules is not { } rules) yield break;
+        foreach (var pool in rules.SlotPools)
+        {
+            if (pool.Trade is not { WhenChoice: { } gate } trade) continue;
+            foreach (var problem in GateProblems(d, gate, trade.Feature, trade.Source, $"sheetRules.slotPools '{pool.Key}' trade.whenChoice")) yield return problem;
+        }
+
         for (var i = 0; i < rules.FeatureChoices.Count; i++)
         {
             var item = rules.FeatureChoices[i];

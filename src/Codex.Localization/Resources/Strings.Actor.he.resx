@@ -23,6 +23,11 @@
   <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>לא הוכן או שהתאים שלו נוצלו: יש להכין את הלחש בתא בדף הדמות</value></data>
   <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, לחש מוכן: {1}</value></data>
   <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, לא הוכן לחש</value></data>
+  <data name="Actor.Slots.TradeHint" xml:space="preserve"><value>אפשר להחליף תאים בתא נוסף. התאים שמוותרים עליהם נעלמים עד שמבטלים את ההחלפה.</value></data>
+  <data name="Actor.Slots.TradeFor" xml:space="preserve"><value>תא נוסף, {0}</value></data>
+  <data name="Actor.Slots.TradeList" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="Actor.Slots.TradeNone" xml:space="preserve"><value>ללא החלפה</value></data>
+  <data name="Actor.Slots.TradeGive" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>מקסימום נקודות חיים</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>מחושב: ממוצע לכל דרגה</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>מחושב: ההטלות שלי</value></data>
@@ -596,6 +601,7 @@
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: נשאים {1:0.##} מתוך {2} שאפשר לשאת.</value></data>
   <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: המשקל של {1} הוא "{2}", אי אפשר לחבר אותו, ולכן הוא נחשב כאפס.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: נבחרו {1}, אבל בדרגה הזו מותרים רק {2}.</value></data>
+  <data name="Actor.Rule.SlotTrade" xml:space="preserve"><value>{0}: ההחלפה דורשת {1} תאים, ובדרגה {2} לא נשארו מספיק.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: בקניית נקודות הציונים נעים בין {1} ל-{2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>קניית נקודות: נוצלו {0} מתוך {1} נקודות.</value></data>
   <data name="Actor.Rule.StandardArray" xml:space="preserve"><value>מערך סטנדרטי: יש להקצות בדיוק {0}, ציון אחד לכל תכונה.</value></data>

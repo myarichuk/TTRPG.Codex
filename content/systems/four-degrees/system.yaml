@@ -556,6 +556,7 @@ events:
   # The daily preparations replenish all the focus points (focus-spells).
   dailyPrep:
     - { intents: [{ set: { track: focusPoints, to: focusPoints_Max } }] }
+    - { intents: [{ set: { track: staffCharges, to: 0 } }] }
 
 # The book's conditions, by the names of the pack's `conditions/` entries (rules-core), which hold each one's text. The effects below are the part
 # the engine can express; a condition with no effect there has a rule the engine cannot compute, and its entry is the whole of it.
@@ -1198,18 +1199,64 @@ sheetRules:
       attackBonus: spellAttack
       saveDc: spellDc
       defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
-    - key: castArchetype
+    # The spells of each multiclass archetype, cast from that archetype's own slots (slotPools below).
+    - key: castWizardArchetype
       label: Cast
-      lists: [archetypeSpells]
+      lists: [wizardArchetypeSpells]
       levelProperty: rank
       levelLabel: Rank
-      spends: [archetypeSlots, repertoireSlots]
+      spends: [wizardArchetypeSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castClericArchetype
+      label: Cast
+      lists: [clericArchetypeSpells]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [clericArchetypeSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castDruidArchetype
+      label: Cast
+      lists: [druidArchetypeSpells]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [druidArchetypeSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castWitchArchetype
+      label: Cast
+      lists: [witchArchetypeSpells]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [witchArchetypeSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    - key: castBardArchetype
+      label: Cast
+      lists: [bardArchetypeSpells]
+      levelProperty: rank
+      levelLabel: Rank
+      spends: [bardArchetypeSlots]
+      attackBonus: spellAttack
+      saveDc: spellDc
+      defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
+    # The makeshift staff of the Staff Nexus thesis (classes, wizard, level 1): "The 1st-rank spell consumes 1 charge but the cantrip doesn't require charges" (the cantrip is in castCantrip's lists).
+    - key: castStaff
+      label: Cast
+      lists: [staffSpells]
+      where: [{ property: kind, equals: spell }]
+      spendsPool: { key: staffCharges, label: Staff charges }
       attackBonus: spellAttack
       saveDc: spellDc
       defense: { property: defense, attack: [AC], saves: { Fortitude: con, Reflex: dex, Will: wis } }
     - key: castCantrip
       label: Cast
-      lists: [cantrips, grantedSpells]
+      lists: [cantrips, grantedSpells, staffSpells]
       where: [{ property: kind, equals: cantrip }]
       autoLevel: &half-level { property: rank, formula: "floor((level + 1) / 2)" }
       attackBonus: spellAttack
@@ -1468,14 +1515,59 @@ sheetRules:
         - { property: traditions, containsPropertyOfField: { field: class, property: tradition, or: { field: subclass, property: tradition } }, message: "not on your class's spell list." }
         - { property: rank, lteLookup: { field: class, table: spellcasting, byField: level, column: maxRank }, message: "above the highest spell rank you can cast." }
       maxCount: { lookup: { field: class, table: spellcasting, byField: level, column: spells }, also: [{ field: subclass, table: spellcasting, byField: level, column: spells }] }
-    - key: archetypeSpells
-      label: Archetype spells
-      description: The spells you know or prepare through an archetype's spellcasting feats, of that archetype's tradition. They are cast from the archetype's own slots only.
+    # One list for each spellcasting archetype: its spells are of its own tradition (a witch's is the choice her dedication asks for), no higher than its own slots, and closed while it has none.
+    - key: wizardArchetypeSpells
+      label: Wizard archetype spells
+      description: The spells you prepare through your wizard archetype. They are cast from that archetype's own slots only.
       targetEntityType: spell
       category: Spellcasting
       where:
         - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
-        - { property: rank, lteSlotsOf: [archetypeSlots, repertoireSlots], message: "above your highest archetype spell slot." }
+        - { property: traditions, contains: arcane, message: "not an arcane spell." }
+        - { property: rank, lteSlotsOf: [wizardArchetypeSlots], message: "above your highest spell slot of this archetype." }
+    - key: clericArchetypeSpells
+      label: Cleric archetype spells
+      description: The spells you prepare through your cleric archetype. They are cast from that archetype's own slots only.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
+        - { property: traditions, contains: divine, message: "not a divine spell." }
+        - { property: rank, lteSlotsOf: [clericArchetypeSlots], message: "above your highest spell slot of this archetype." }
+    - key: druidArchetypeSpells
+      label: Druid archetype spells
+      description: The spells you prepare through your druid archetype. They are cast from that archetype's own slots only.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
+        - { property: traditions, contains: primal, message: "not a primal spell." }
+        - { property: rank, lteSlotsOf: [druidArchetypeSlots], message: "above your highest spell slot of this archetype." }
+    - key: witchArchetypeSpells
+      label: Witch archetype spells
+      description: The spells you prepare through your witch archetype. They are cast from that archetype's own slots only.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
+        - { property: traditions, containsPickOf: { entry: witch-dedication, choice: archetype-tradition }, message: "not of the tradition your witch dedication chose." }
+        - { property: rank, lteSlotsOf: [witchArchetypeSlots], message: "above your highest spell slot of this archetype." }
+    - key: bardArchetypeSpells
+      label: Bard archetype spells
+      description: The spells you know through your bard archetype. They are cast from that archetype's own slots only.
+      targetEntityType: spell
+      category: Spellcasting
+      where:
+        - { property: kind, equals: spell, message: "cantrips go in the cantrips list." }
+        - { property: traditions, contains: occult, message: "not an occult spell." }
+        - { property: rank, lteSlotsOf: [bardArchetypeSlots], message: "above your highest spell slot of this archetype." }
+    # The cantrip and the 1st-rank spell in the staff of the Staff Nexus thesis: the thesis's own choices fill it (`grants` below).
+    - key: staffSpells
+      label: Staff spells
+      description: The cantrip and the 1st-rank spell in your makeshift staff. The spell takes 1 charge, the cantrip none.
+      targetEntityType: spell
+      category: Spellcasting
+      grantedOnly: true
     - key: focusSpells
       label: Focus spells
       description: Focus spells a class feature, a feat or an order gives you. They take no slots; the focus pool is on the class.
@@ -1505,12 +1597,15 @@ sheetRules:
       # A class that prepares (its `casting` property) puts a spell into each slot at the daily preparations (spell-slots, heightened-spells): the sheet keeps the spell of each slot and whether it is spent, a cast
       # spends the slot the spell is in (at that slot's rank) and a spell prepared nowhere is not cast from slots. The preparations un-spend every slot and keep the spells in them. A spontaneous class is not asked.
       prepared: { property: casting, equals: prepared }
+      # The Spell Blending thesis (classes, wizard, level 1): "you can trade two spell slots of the same spell rank for a bonus spell slot of up to 2 spell ranks higher ... each bonus spell slot must be of a
+      # different spell rank. You can also trade any spell slot for two additional cantrips". The 10th-rank slot gives no more slots (class row Archwizard's Spellcraft).
+      trade: { feature: Arcane Thesis, source: wizard-class, whenChoice: { choice: arcane-thesis, is: Spell Blending }, label: Spell Blending, give: 2, upTo: 2, highest: 9, list: cantrips, listGive: 1, listMore: 2 }
     # The slots of the multiclass archetypes' spellcasting feats (rules entry `spellcasting-archetypes`): Basic Spellcasting gives a 1st-rank slot at level 4, a 2nd-rank at 6 and a 3rd-rank at 8, Expert a 4th,
     # 5th and 6th at 12, 14 and 16, Master a 7th and 8th at 18 and 20, and the archetype's scope feat one more of each rank but its two highest. They cast only the archetype's own spells, so they
-    # are pools of their own beside the class's, and the spells have a list of their own. A bard casts any spell of the repertoire from a slot; the other four prepare a spell in each.
-    - key: archetypeSlots
-      label: Archetype spell slots
-      unit: archetype spell slot
+    # are pools of their own beside the class's, one for each archetype, and each has its own list of spells. A bard casts any spell of the repertoire from a slot; the other four prepare a spell in each.
+    - key: wizardArchetypeSlots
+      label: Wizard archetype slots
+      unit: wizard archetype slot
       levelLabel: Rank
       recoversOn: [dailyPrep]
       prepared: { always: true }
@@ -1518,15 +1613,39 @@ sheetRules:
       sources:
         - oneMore: [arcane-scope]
           entries: { basic-wizard-spellcasting: &basic-slots { 4: 1, 6: 2, 8: 3 }, expert-wizard-spellcasting: &expert-slots { 12: 4, 14: 5, 16: 6 }, master-wizard-spellcasting: &master-slots { 18: 7, 20: 8 } }
+    - key: clericArchetypeSlots
+      label: Cleric archetype slots
+      unit: cleric archetype slot
+      levelLabel: Rank
+      recoversOn: [dailyPrep]
+      prepared: { always: true }
+      lists: [feats, classFeats]
+      sources:
         - oneMore: [divine-scope]
           entries: { basic-cleric-spellcasting: *basic-slots, expert-cleric-spellcasting: *expert-slots, master-cleric-spellcasting: *master-slots }
+    - key: druidArchetypeSlots
+      label: Druid archetype slots
+      unit: druid archetype slot
+      levelLabel: Rank
+      recoversOn: [dailyPrep]
+      prepared: { always: true }
+      lists: [feats, classFeats]
+      sources:
         - oneMore: [primal-scope]
           entries: { basic-druid-spellcasting: *basic-slots, expert-druid-spellcasting: *expert-slots, master-druid-spellcasting: *master-slots }
+    - key: witchArchetypeSlots
+      label: Witch archetype slots
+      unit: witch archetype slot
+      levelLabel: Rank
+      recoversOn: [dailyPrep]
+      prepared: { always: true }
+      lists: [feats, classFeats]
+      sources:
         - oneMore: [patron-s-scope]
           entries: { basic-witch-spellcasting: *basic-slots, expert-witch-spellcasting: *expert-slots, master-witch-spellcasting: *master-slots }
-    - key: repertoireSlots
-      label: Archetype repertoire slots
-      unit: archetype repertoire slot
+    - key: bardArchetypeSlots
+      label: Bard archetype slots
+      unit: bard archetype slot
       levelLabel: Rank
       recoversOn: [dailyPrep]
       lists: [feats, classFeats]
@@ -1539,7 +1658,7 @@ sheetRules:
   # above reads it); Outwit (circumstance bonuses against the prey, and to its attacks' AC) is kept as the pick, so the sheet records which one the character has.
   featureChoices:
     - { feature: "Hunter's Edge", source: ranger-class, choice: hunters-edge, label: hunter's edge, options: [Flurry, Outwit, Precision] }
-    # Arcane Thesis (classes, wizard, level 1): "You gain a special benefit depending on the topic". The five topics are the row's own headings. The sheet records which; its benefit is in the text (a feat it gives goes in Feats, where it takes no slot).
+    # Arcane Thesis (classes, wizard, level 1): "You gain a special benefit depending on the topic". The five topics are the row's own headings. Four give something (`grants` below, `slots.trade` above). Spell Substitution needs nothing: the spell in a slot can be changed at any time on the sheet.
     - { feature: Arcane Thesis, source: wizard-class, choice: arcane-thesis, label: arcane thesis, options: [Experimental Spellshaping, Improved Familiar Attunement, Spell Blending, Spell Substitution, Staff Nexus] }
 
   features:
@@ -1578,6 +1697,27 @@ sheetRules:
     # "+2 circumstance bonus to initiative rolls", "+2 circumstance bonus to Perception checks for initiative": one type, so only one of them counts.
     - { feature: Incredible Initiative, source: incredible-initiative, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
     - { feature: Battlefield Surveyor, source: fighter-class, modifiers: [{ target: initiativeExtra, amount: "2", type: circumstance }] }
+    # The arcane theses (classes, wizard, level 1). Experimental Spellshaping: "You gain one 1st-level spellshape wizard feat of your choice. Starting at 4th level, during your daily preparations, you can gain
+    # a spellshape wizard feat of your choice that has a level requirement of no more than half your level".
+    - feature: Arcane Thesis
+      source: wizard-class
+      whenChoice: { choice: arcane-thesis, is: Experimental Spellshaping }
+      adds:
+        - { to: feats, choice: thesis-feat, choose: 1, where: [{ property: traits, contains: wizard }, { property: traits, contains: spellshape }, { property: level, lte: 1 }] }
+        - { to: feats, choice: thesis-daily-feat, choose: 1, level: 4, where: [{ property: traits, contains: wizard }, { property: traits, contains: spellshape }, { property: level, lteField: level, fieldDividedBy: 2 }] }
+    # Improved Familiar Attunement: "You gain the Familiar wizard feat. Your familiar gains an extra ability, and it gains an additional extra ability when you reach 6th, 12th, and 18th levels."
+    - feature: Arcane Thesis
+      source: wizard-class
+      whenChoice: { choice: arcane-thesis, is: Improved Familiar Attunement }
+      modifiers: [{ target: familiarAbilities, amount: "1 + floor(level / 6)" }]
+      adds: [{ to: feats, entries: [familiar] }]
+    # Staff Nexus: "a makeshift staff of your own invention ... contains one cantrip and one 1st-rank spell, both from your spellbook". Its charges are the track `staffCharges`.
+    - feature: Arcane Thesis
+      source: wizard-class
+      whenChoice: { choice: arcane-thesis, is: Staff Nexus }
+      adds:
+        - { to: staffSpells, choice: staff-cantrip, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: arcane }] }
+        - { to: staffSpells, choice: staff-spell, choose: 1, where: [{ property: kind, equals: spell }, { property: traditions, contains: arcane }, { property: rank, equals: 1 }] }
     # The multiclass dedications: "You're trained in the spell attack modifier and spell DC statistics. Your key spellcasting attribute for ... archetype spells is ...", and the skills, armor and weapons
     # each names. A choice of skill ("Acrobatics or Athletics", the deity's skill) is the player's to tick. The cantrips are a choice that goes in Granted spells: as many as the character
     # can prepare in a day (a wizard's spellbook holds four, a witch's familiar two), so the choice changes with the day's preparations.
@@ -1586,7 +1726,7 @@ sheetRules:
     - { feature: Druid Dedication, source: druid-dedication, attributes: { spellAttack: wis, spellDc: wis }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [nature], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: primal }] }] }
     - { feature: Witch Dedication, source: witch-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { choice: archetype-tradition, choose: 1, from: [arcane, divine, occult, primal] }, { to: grantedSpells, choice: archetype-cantrips, choose: 1, where: [{ property: kind, equals: cantrip }, { property: traditions, containsChoice: archetype-tradition }] }] }
     - { feature: Wizard Dedication, source: wizard-dedication, attributes: { spellAttack: int, spellDc: int }, adds: [{ to: spellAttack, rank: trained }, { to: spellDc, rank: trained }, { to: skills, entries: [arcana], rank: trained }, { to: grantedSpells, choice: archetype-cantrips, choose: 2, where: [{ property: kind, equals: cantrip }, { property: traditions, contains: arcane }] }] }
-    # "These feats make you an expert (a master) in spell attack modifier and spell DC" (rules entry `spellcasting-archetypes`); their slots are the slot pools `archetypeSlots` and `repertoireSlots`.
+    # "These feats make you an expert (a master) in spell attack modifier and spell DC" (rules entry `spellcasting-archetypes`); their slots are the slot pools `wizardArchetypeSlots` and so on.
     - { feature: Expert Bard Spellcasting, source: expert-bard-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
     - { feature: Master Bard Spellcasting, source: master-bard-spellcasting, adds: [{ to: spellAttack, rank: master }, { to: spellDc, rank: master }] }
     - { feature: Expert Cleric Spellcasting, source: expert-cleric-spellcasting, adds: [{ to: spellAttack, rank: expert }, { to: spellDc, rank: expert }] }
@@ -1622,6 +1762,9 @@ sheetKinds:
     tracks:
       - { key: heroPoints,  label: Hero Points,  max: 3, display: boxes }
       - { key: focusPoints, label: Focus Points, max: "min(3, count(focusSpells, s => s.kind == \"focus\"))", start: max, display: boxes }
+      # The staff of the Staff Nexus thesis: at the daily preparations "you can expend one spell to grant the staff a number of charges equal to that spell's rank", two spells from 8th level and three from
+      # 16th. The player spends the slots and sets the charges; the most is what the highest spells would give. The day's preparations take away what is left ("dissipate after 24 hours").
+      - { key: staffCharges, label: Staff charges, max: "count(staffSpells, s => s.kind == \"spell\") * min(9, floor((level + 1) / 2)) * (level >= 16 ? 3 : level >= 8 ? 2 : 1)", start: "0", display: number }
     lists:
       - key: trinkets
         label: Trinkets
@@ -1653,7 +1796,7 @@ sheetKinds:
       - section: Feats and spells
         icon: star
         hint: An ancestry feat for everyone, and the feats and spells your class gives at this level.
-        widgets: [{ widget: picks, keys: [ancestryFeats, classFeats, skillFeats, generalFeats, cantrips, spells, archetypeSpells] }, { widget: choices }]
+        widgets: [{ widget: picks, keys: [ancestryFeats, classFeats, skillFeats, generalFeats, cantrips, spells, wizardArchetypeSpells, clericArchetypeSpells, druidArchetypeSpells, witchArchetypeSpells, bardArchetypeSpells] }, { widget: choices }]
       - section: Gear
         icon: package
         hint: You start with 15 gold pieces to spend. Add what you buy, put on your armor and weapons, and write down the coins you have left.

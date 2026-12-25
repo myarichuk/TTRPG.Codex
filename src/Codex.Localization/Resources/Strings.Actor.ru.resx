@@ -23,6 +23,11 @@
   <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>Не подготовлено или его ячейки потрачены: подготовьте заклинание в ячейке на листе</value></data>
   <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, подготовленное заклинание: {1}</value></data>
   <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, заклинание не подготовлено</value></data>
+  <data name="Actor.Slots.TradeHint" xml:space="preserve"><value>Обменяйте ячейки на дополнительную. Отданные ячейки пропадают, пока вы не отмените обмен.</value></data>
+  <data name="Actor.Slots.TradeFor" xml:space="preserve"><value>Дополнительная ячейка, {0}</value></data>
+  <data name="Actor.Slots.TradeList" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="Actor.Slots.TradeNone" xml:space="preserve"><value>Без обмена</value></data>
+  <data name="Actor.Slots.TradeGive" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>Максимум очков здоровья</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>Расчёт: среднее за уровень</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>Расчёт: мои броски</value></data>
@@ -596,6 +601,7 @@
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: несёте {1:0.##} из {2}, что можете унести.</value></data>
   <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: вес предмета «{1}» записан как «{2}», его нельзя сложить, поэтому он считается за ноль.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: выбрано {1}, но на этом уровне разрешено только {2}.</value></data>
+  <data name="Actor.Rule.SlotTrade" xml:space="preserve"><value>{0}: для обмена нужно ячеек: {1}, а на ранге {2} столько не осталось.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: при покупке очков значения идут от {1} до {2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>Покупка очков: потрачено {0} из {1}.</value></data>
   <data name="Actor.Rule.StandardArray" xml:space="preserve"><value>Стандартный набор: распределите ровно {0}, по одному значению на характеристику.</value></data>

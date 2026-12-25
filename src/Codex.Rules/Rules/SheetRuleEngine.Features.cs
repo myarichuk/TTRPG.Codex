@@ -267,22 +267,27 @@ public sealed partial class SheetRuleEngine
         found.AddRange(KindFeatures(system, resolver, sheet, collected, copies, linked));
         if (Rules is { Grants.Count: > 0 } granting)
         {
-            for (var i = 0; i < found.Count; i++) found[i] = WithGrants(found[i], granting.Grants);
+            for (var i = 0; i < found.Count; i++) found[i] = WithGrants(found[i], granting.Grants, sheet);
         }
 
         return found;
     }
 
+    /// <summary>Whether a grant is this feature's, with the pick it asks for made (read from the sheet as stored: the choices are worked out after the features).</summary>
+    private static bool Gives(FeatureGrant grant, ActiveFeature feature, IReadOnlyDictionary<string, object> sheet) =>
+        IsNamedFeature(feature, grant.Feature, grant.Source)
+        && (grant.WhenChoice is not { } gate || RawList(sheet, ChoiceKey(feature.Source.Id, feature.Copy, gate.Choice)).Contains(gate.Is, StringComparer.OrdinalIgnoreCase));
+
     /// <summary>The feature with what <see cref="SheetRules.Grants"/> gives it. A modifier on a value of the sheet's kind is left out: <see cref="KindGrants"/> hands it to the kind's model.</summary>
-    private ActiveFeature WithGrants(ActiveFeature feature, IReadOnlyList<FeatureGrant> grants)
+    private ActiveFeature WithGrants(ActiveFeature feature, IReadOnlyList<FeatureGrant> grants, IReadOnlyDictionary<string, object> sheet)
     {
-        foreach (var grant in grants.Where(g => IsNamedFeature(feature, g.Feature, g.Source)))
+        foreach (var grant in grants.Where(g => Gives(g, feature, sheet)))
         {
             feature = feature with
             {
                 Modifiers = feature.Modifiers.Concat(grant.Modifiers.Where(m => KindOf(m.Target) != TargetKind.Unknown)
                     .Select(m => new FeatureModifier(m.Target, m.Amount, m.Type, m.When, m.OptIn))).ToList(),
-                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, null, a.Rank, Choice: a.Choice == null ? null
+                Adds = feature.Adds.Concat(grant.Adds.Select(a => new FeatureAdd(a.To, a.Entries, a.Level, a.Rank, Choice: a.Choice == null ? null
                     : new FeatureChoice(a.Choice, true, a.Choose, a.From.Count == 0 ? null : a.From, null, null, null, a.Where.Count == 0 ? null : a.Where)))).ToList()
             };
         }
@@ -296,7 +301,7 @@ public sealed partial class SheetRuleEngine
     {
         if (Rules is not { Grants.Count: > 0 } rules || !rules.Grants.Any(g => g.Modifiers.Any(m => KindOf(m.Target) == TargetKind.Unknown))) return Array.Empty<(ActiveFeature, ModifierDefinition)>();
         return CollectFeatures(sheet, null)
-            .SelectMany(f => rules.Grants.Where(g => IsNamedFeature(f, g.Feature, g.Source)).SelectMany(g => g.Modifiers).Where(m => KindOf(m.Target) == TargetKind.Unknown).Select(m => (f, m)))
+            .SelectMany(f => rules.Grants.Where(g => Gives(g, f, sheet)).SelectMany(g => g.Modifiers).Where(m => KindOf(m.Target) == TargetKind.Unknown).Select(m => (f, m)))
             .ToList();
     }
 
@@ -622,7 +627,7 @@ public sealed partial class SheetRuleEngine
     /// <summary>The choice an <c>adds</c> item leaves to the player (<c>choice</c> and/or <c>choose</c> in it), or null for a fixed item.
     /// A choice without an id gets <see cref="DefaultChoiceId"/>; one without a count chooses 1; a count below 1 is no choice.</summary>
     /// <summary>A condition as an entry's <c>adds[].where</c> writes it, the keys of a list's own <c>where</c>: <c>{ property, equals | in | gte | lte | equalsField |
-    /// containsNameOfField | equalsPropertyOfField | containsPropertyOfField | contains | containsChoice | equalsChoice | lteField | gteField | lteLookup, message }</c>. Null when the item is no map or has no property.</summary>
+    /// containsNameOfField | equalsPropertyOfField | containsPropertyOfField | contains | containsChoice | containsPickOf | equalsChoice | lteField | gteField | lteLookup, message }</c>. Null when the item is no map or has no property.</summary>
     internal static RuleCondition? ParseCondition(IDictionary<string, object> map)
     {
         var property = Text(map, "property");
@@ -645,6 +650,8 @@ public sealed partial class SheetRuleEngine
             EqualsChoice = Text(map, "equalsChoice"),
             LteField = Text(map, "lteField"),
             GteField = Text(map, "gteField"),
+            FieldDividedBy = ToDouble(Cell(map, "fieldDividedBy")) ?? 1,
+            ContainsPickOf = Cell(map, "containsPickOf") is IDictionary<string, object> pick ? new EntryPick { Entry = Text(pick, "entry") ?? string.Empty, Choice = Text(pick, "choice") ?? string.Empty } : null,
             Present = Cell(map, "present") is bool present ? present : Cell(map, "present") is "true" or "True" ? true : Cell(map, "present") is "false" or "False" ? false : null,
             Or = Cell(map, "or") is IDictionary<string, object> alternative ? ParseCondition(alternative) : null,
             LteLookup = lookup == null ? null : new LookupRule

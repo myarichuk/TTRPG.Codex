@@ -23,6 +23,11 @@
   <data name="Actor.Actions.NoPreparedSlot" xml:space="preserve"><value>Not prepared, or its slots are spent: prepare the spell in a slot on the sheet</value></data>
   <data name="Actor.Slots.PreparedLog" xml:space="preserve"><value>{0}, prepared spell: {1}</value></data>
   <data name="Actor.Slots.PreparedLogEmpty" xml:space="preserve"><value>{0}, no spell prepared</value></data>
+  <data name="Actor.Slots.TradeHint" xml:space="preserve"><value>Swap slots for a bonus slot. The slots you give up are gone until you undo the swap.</value></data>
+  <data name="Actor.Slots.TradeFor" xml:space="preserve"><value>Bonus slot, {0}</value></data>
+  <data name="Actor.Slots.TradeList" xml:space="preserve"><value>{0} +{1}</value></data>
+  <data name="Actor.Slots.TradeNone" xml:space="preserve"><value>No swap</value></data>
+  <data name="Actor.Slots.TradeGive" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="Actor.Hp.Max" xml:space="preserve"><value>Maximum hit points</value></data>
   <data name="Actor.Hp.ModeAverage" xml:space="preserve"><value>Worked out: average per level</value></data>
   <data name="Actor.Hp.ModeRolled" xml:space="preserve"><value>Worked out: my rolls</value></data>
@@ -596,6 +601,7 @@
   <data name="Actor.Rule.OverCapacity" xml:space="preserve"><value>{0}: carrying {1:0.##} of the {2} you can carry.</value></data>
   <data name="Actor.Rule.UnreadableWeight" xml:space="preserve"><value>{0}: the weight of {1} is "{2}", which cannot be added up, so it counts as nothing.</value></data>
   <data name="Actor.Rule.Limit" xml:space="preserve"><value>{0}: {1} picked, but only {2} allowed at this level.</value></data>
+  <data name="Actor.Rule.SlotTrade" xml:space="preserve"><value>{0}: there are not {1} free slots of rank {2} left to swap.</value></data>
   <data name="Actor.Rule.PointBuyRange" xml:space="preserve"><value>{0}: point buy scores run from {1} to {2}.</value></data>
   <data name="Actor.Rule.PointBuySpent" xml:space="preserve"><value>Point buy: {0} of {1} points spent.</value></data>
   <data name="Actor.Rule.StandardArray" xml:space="preserve"><value>Standard array: assign exactly {0}, one score per attribute.</value></data>

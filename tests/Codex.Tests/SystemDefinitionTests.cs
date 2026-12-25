@@ -196,4 +196,42 @@ public class SystemDefinitionTests
             Assert.True(unknown.Count == 0, $"{file}: {string.Join(", ", unknown)}");
         }
     }
+
+    [Theory]
+    [InlineData("{ feature: Thesis, label: Blend, list: cantrips, whenChoice: { choice: thesis, is: A } }", "", "")]
+    [InlineData("{ label: Blend }", "", "trade: feature is required")]
+    [InlineData("{ feature: Thesis }", "", "trade: label is required")]
+    [InlineData("{ feature: Thesis, label: Blend, give: 0 }", "", "must be 1 or more")]
+    [InlineData("{ feature: Thesis, label: Blend, list: spells }", "", "list 'spells' is not a sheetRules.lists key with a maxCount")]
+    [InlineData("{ feature: Thesis, label: Blend, whenChoice: { choice: thesis, is: C } }", "", "is 'C' is not one of the options")]
+    [InlineData("{ feature: Thesis, label: Blend }", "{ feature: Thesis, whenChoice: { choice: thesis, is: C }, adds: [] }", "grants[0].whenChoice: is 'C' is not one of the options")]
+    [InlineData("{ feature: Thesis, label: Blend }", "{ feature: Thesis, whenChoice: { feature: Other, choice: thesis, is: A }, adds: [] }", "a grant reads a pick of its own feature")]
+    public void ATradeOfSlots_AndAGrantForOnePick_AreChecked(string trade, string grant, string message)
+    {
+        var yaml = $$"""
+            id: trades
+            name: Trades
+            actorFields: [{ key: class, label: Class, type: EntityReference, targetEntityType: class }, { key: level, label: Level, type: Number }]
+            entityTypes: [{ type: class, label: Class }, { type: spell, label: Spell }]
+            sheetRules:
+              lists:
+                - { key: cantrips, targetEntityType: spell, maxCount: { value: 2 } }
+                - { key: spells, targetEntityType: spell }
+              slotPools: [{ key: slots, trade: {{trade}} }]
+              grants: [{{grant}}]
+              featureChoices: [{ feature: Thesis, choice: thesis, options: [A, B] }]
+            """;
+        var problems = string.Empty;
+        try
+        {
+            SystemDefinitionLoader.Parse(yaml);
+        }
+        catch (Exception ex) when (ex is not Xunit.Sdk.XunitException)
+        {
+            problems = ex.Message;
+        }
+
+        if (message.Length == 0) Assert.Equal(string.Empty, problems);
+        else Assert.Contains(message, problems);
+    }
 }

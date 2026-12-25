@@ -834,6 +834,9 @@ public class FeatureGrant
     /// <summary>The id of the entry that carries the feature. Empty: any entry.</summary>
     public string? Source { get; set; }
 
+    /// <summary>Only while the sheet's pick of a <see cref="FeatureValueChoice"/> of this same feature is this word (<c>{ choice: arcane-thesis, is: Staff Nexus }</c>). Null: whatever was picked.</summary>
+    public ChoiceGate? WhenChoice { get; set; }
+
     /// <summary>The numbers it changes, as a feature's own <c>modifiers</c>: <c>{ target, amount, type, when }</c>. The target may also be a value of the sheet's kind (a speed).</summary>
     public List<ModifierDefinition> Modifiers { get; set; } = new();
 
@@ -857,6 +860,9 @@ public class GrantedRank
 
     /// <summary>The rank, by its key. None: the first.</summary>
     public string? Rank { get; set; }
+
+    /// <summary>The character level from which it is given. None: from the start.</summary>
+    public int? Level { get; set; }
 
     /// <summary>Leaves the entries to the player: the id the pick is stored by, unique in the feature.</summary>
     public string? Choice { get; set; }
@@ -2076,6 +2082,15 @@ public class SlotPoolRule
     /// <summary>With <see cref="Sources"/>, required: the lists whose picks give the slots (<c>[feats, classFeats]</c>).</summary>
     public List<string> Lists { get; set; } = new();
 
+    /// <summary>Opt-in: slots of this pool the player may trade for others at the daily preparations, while a feature allows it. Null: none.</summary>
+    public SlotTradeRule? Trade { get; set; }
+
+    /// <summary>The sheet value naming the level of the slots given up for one more slot of <paramref name="slotLevel"/> (<see cref="Trade"/>); absent: no trade.</summary>
+    public string TradeKeyFor(int slotLevel) => $"{Key}_trade_{slotLevel}";
+
+    /// <summary>The sheet value naming the level of the slots given up for more picks of a list (<see cref="SlotTradeRule.List"/>).</summary>
+    public string TradeListKey => $"{Key}_trade_list";
+
     public string KeyFor(int slotLevel) => $"{Key}_{slotLevel}";
     public string MaxKeyFor(int slotLevel) => $"{Key}_{slotLevel}_Max";
 
@@ -2135,6 +2150,41 @@ public class SlotPoolRule
         var at = rest.IndexOf("_s", System.StringComparison.Ordinal);
         return at > 0 && int.TryParse(rest.Substring(0, at), out level) && int.TryParse(rest.Substring(at + 2), out index) && index > 0;
     }
+}
+
+/// <summary>Slots traded for others (<see cref="SlotPoolRule.Trade"/>): <see cref="Give"/> slots of one level for one more slot up to <see cref="UpTo"/> levels higher, once for each level gained and only of a level the
+/// pool already has; and, with <see cref="List"/>, slots given up for more picks of a list. The slots a trade gives are not traded again. The sheet keeps the level given up (<c>{key}_trade_{level}</c>, <c>{key}_trade_list</c>).</summary>
+public class SlotTradeRule
+{
+    /// <summary>Required: the name of the feature that allows the trade, matched like <see cref="DamageDiceRule.Feature"/>.</summary>
+    public string Feature { get; set; } = string.Empty;
+
+    /// <summary>The id of the entry that carries the feature. Empty: any entry.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>Only while the sheet's pick of a <see cref="FeatureValueChoice"/> is this word. Null: whatever was picked.</summary>
+    public ChoiceGate? WhenChoice { get; set; }
+
+    /// <summary>Required: the heading over the trades on the sheet; translated like any system word.</summary>
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>How many slots of one level a trade takes. Default 2.</summary>
+    public int Give { get; set; } = 2;
+
+    /// <summary>How many levels above the slots given up the new slot may be. Default 2.</summary>
+    public int UpTo { get; set; } = 2;
+
+    /// <summary>The highest slot level that takes part, given or gained. Null: every level.</summary>
+    public int? Highest { get; set; }
+
+    /// <summary>The key of a list with a <c>maxCount</c> that slots may be traded for more picks of (<c>cantrips</c>). Null: only slots for slots.</summary>
+    public string? List { get; set; }
+
+    /// <summary>With <see cref="List"/>: how many slots of one level that trade takes. Default 1.</summary>
+    public int ListGive { get; set; } = 1;
+
+    /// <summary>With <see cref="List"/>: how many more picks the trade gives. Default 2.</summary>
+    public int ListMore { get; set; } = 2;
 }
 
 /// <summary>When a slot pool's classes prepare a spell into each slot (<see cref="SlotPoolRule.Prepared"/>): the class entry's <see cref="Property"/> holds <see cref="Equals"/> (ignoring case).</summary>
@@ -2360,6 +2410,9 @@ public class ListRule
     /// its features once, from the other list, not as a second copy; a repeatable entry (<see cref="RepeatableProperty"/>, <see cref="RepeatableWhen"/>) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was.</summary>
     public string? Within { get; set; }
 
+    /// <summary>Only features fill the list (<see cref="FeatureGrant.Adds"/>, an entry's <c>adds</c>): the player is offered nothing to add, and the sheet shows it only once something is in it. Default false.</summary>
+    public bool GrantedOnly { get; set; }
+
     /// <summary>The keys of other lists of the same entry type where holding an entry of this list a second time adds nothing (a cantrip a feat grants and one picked for the class): an entry
     /// in both is a warning on the sheet, so the player can pick another. A repeatable entry is never warned about. Empty (the default): nothing is said.</summary>
     public List<string> WarnIfAlsoIn { get; set; } = new();
@@ -2439,6 +2492,9 @@ public class RuleCondition
     /// the spell list a Magic Initiate picked). Fails while that choice has no pick, so what depends on it offers nothing yet.</summary>
     public string? ContainsChoice { get; set; }
 
+    /// <summary>Candidate list property contains a value picked in a choice of an entry the sheet holds, for a condition outside that entry (a list of spells of the tradition a feat's choice picked). Fails while there is no pick.</summary>
+    public EntryPick? ContainsPickOf { get; set; }
+
     /// <summary>Candidate value equals a value picked in another choice of the same feature. Fails while that choice has no pick.</summary>
     public string? EqualsChoice { get; set; }
 
@@ -2446,6 +2502,9 @@ public class RuleCondition
     public string? LteField { get; set; }
     /// <summary>Candidate numeric value &gt;= this numeric sheet field. A candidate without the property passes.</summary>
     public string? GteField { get; set; }
+
+    /// <summary>With <see cref="LteField"/> or <see cref="GteField"/>: the sheet field's value is divided by this before it is compared ("no more than half your level": <c>{ lteField: level, fieldDividedBy: 2 }</c>). Default 1.</summary>
+    public double FieldDividedBy { get; set; } = 1;
 
     /// <summary>Candidate numeric value &lt;= a value looked up in a referenced entry's table.</summary>
     public LookupRule? LteLookup { get; set; }
@@ -2463,6 +2522,16 @@ public class RuleCondition
 
     /// <summary>Shown when the condition fails.</summary>
     public string? Message { get; set; }
+}
+
+/// <summary>A choice of one entry, for <see cref="RuleCondition.ContainsPickOf"/>: <c>{ entry: witch-dedication, choice: archetype-tradition }</c>.</summary>
+public class EntryPick
+{
+    /// <summary>Required: the id of the entry that asks for the choice.</summary>
+    public string Entry { get; set; } = string.Empty;
+
+    /// <summary>Required: the choice's name within the entry.</summary>
+    public string Choice { get; set; } = string.Empty;
 }
 
 /// <summary>A property of the entry a sheet field references: <c>{ field: background, property: feat }</c>.</summary>

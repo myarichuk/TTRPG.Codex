@@ -2374,6 +2374,10 @@
           ],
           "description": "Candidate list property contains a value picked in another choice of the same feature (an entry choice's `where`: the spell list a Magic Initiate picked). Fails while that choice has no pick, so what depends on it offers nothing yet."
         },
+        "containsPickOf": {
+          "$ref": "#/$defs/EntryPick",
+          "description": "Candidate list property contains a value picked in a choice of an entry the sheet holds, for a condition outside that entry (a list of spells of the tradition a feat's choice picked). Fails while there is no pick."
+        },
         "equalsChoice": {
           "type": [
             "string",
@@ -2397,6 +2401,10 @@
             "boolean"
           ],
           "description": "Candidate numeric value >= this numeric sheet field. A candidate without the property passes."
+        },
+        "fieldDividedBy": {
+          "type": "number",
+          "description": "With LteField or GteField: the sheet field's value is divided by this before it is compared (\"no more than half your level\": `{ lteField: level, fieldDividedBy: 2 }`). Default 1."
         },
         "lteLookup": {
           "$ref": "#/$defs/LookupRule",
@@ -2428,6 +2436,29 @@
             "boolean"
           ],
           "description": "Shown when the condition fails."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EntryPick": {
+      "description": "A choice of one entry, for ContainsPickOf: `{ entry: witch-dedication, choice: archetype-tradition }`.",
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the id of the entry that asks for the choice."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the choice's name within the entry."
         }
       },
       "additionalProperties": false
@@ -2553,6 +2584,10 @@
             "boolean"
           ],
           "description": "The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy; a repeatable entry (RepeatableProperty, RepeatableWhen) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was."
+        },
+        "grantedOnly": {
+          "type": "boolean",
+          "description": "Only features fill the list (Adds, an entry's `adds`): the player is offered nothing to add, and the sheet shows it only once something is in it. Default false."
         },
         "warnIfAlsoIn": {
           "type": "array",
@@ -3090,6 +3125,10 @@
             ]
           },
           "description": "With Sources, required: the lists whose picks give the slots (`[feats, classFeats]`)."
+        },
+        "trade": {
+          "$ref": "#/$defs/SlotTradeRule",
+          "description": "Opt-in: slots of this pool the player may trade for others at the daily preparations, while a feature allows it. Null: none."
         }
       },
       "additionalProperties": false
@@ -3182,6 +3221,108 @@
         "exceptTop": {
           "type": "integer",
           "description": "How many of the source's highest slot levels OneMore leaves as they are. Default 2."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SlotTradeRule": {
+      "description": "Slots traded for others (Trade): Give slots of one level for one more slot up to UpTo levels higher, once for each level gained and only of a level the pool already has; and, with List, slots given up for more picks of a list. The slots a trade gives are not traded again. The sheet keeps the level given up (`{key}_trade_{level}`, `{key}_trade_list`).",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the name of the feature that allows the trade, matched like Feature."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries the feature. Empty: any entry."
+        },
+        "whenChoice": {
+          "$ref": "#/$defs/ChoiceGate",
+          "description": "Only while the sheet's pick of a FeatureValueChoice is this word. Null: whatever was picked."
+        },
+        "label": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the heading over the trades on the sheet; translated like any system word."
+        },
+        "give": {
+          "type": "integer",
+          "description": "How many slots of one level a trade takes. Default 2."
+        },
+        "upTo": {
+          "type": "integer",
+          "description": "How many levels above the slots given up the new slot may be. Default 2."
+        },
+        "highest": {
+          "type": "integer",
+          "description": "The highest slot level that takes part, given or gained. Null: every level."
+        },
+        "list": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The key of a list with a `maxCount` that slots may be traded for more picks of (`cantrips`). Null: only slots for slots."
+        },
+        "listGive": {
+          "type": "integer",
+          "description": "With List: how many slots of one level that trade takes. Default 1."
+        },
+        "listMore": {
+          "type": "integer",
+          "description": "With List: how many more picks the trade gives. Default 2."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ChoiceGate": {
+      "description": "A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on."
+        },
+        "source": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on."
+        },
+        "choice": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the choice's id in `featureChoices`."
+        },
+        "is": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "Required: the word the pick must be (one of the choice's options, ignoring case)."
         }
       },
       "additionalProperties": false
@@ -4843,6 +4984,10 @@
           ],
           "description": "The id of the entry that carries the feature. Empty: any entry."
         },
+        "whenChoice": {
+          "$ref": "#/$defs/ChoiceGate",
+          "description": "Only while the sheet's pick of a FeatureValueChoice of this same feature is this word (`{ choice: arcane-thesis, is: Staff Nexus }`). Null: whatever was picked."
+        },
         "modifiers": {
           "type": "array",
           "items": {
@@ -4996,6 +5141,10 @@
             "boolean"
           ],
           "description": "The rank, by its key. None: the first."
+        },
+        "level": {
+          "type": "integer",
+          "description": "The character level from which it is given. None: from the start."
         },
         "choice": {
           "type": [
@@ -5687,45 +5836,6 @@
             "type": "integer"
           },
           "description": "The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own."
-        }
-      },
-      "additionalProperties": false
-    },
-    "ChoiceGate": {
-      "description": "A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.",
-      "type": "object",
-      "properties": {
-        "feature": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on."
-        },
-        "source": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on."
-        },
-        "choice": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "Required: the choice's id in `featureChoices`."
-        },
-        "is": {
-          "type": [
-            "string",
-            "number",
-            "boolean"
-          ],
-          "description": "Required: the word the pick must be (one of the choice's options, ignoring case)."
         }
       },
       "additionalProperties": false

@@ -1280,13 +1280,19 @@ Rules entries `archetypes` ("select that archetype's dedication feat, using one 
 
 ### The spellcasting archetypes
 
-Rules entry `spellcasting-archetypes`. The five dedications ask for the cantrips the character can prepare in a day (`adds` with a choice into `grantedSpells`; the witch picks the patron's tradition first). Basic, Expert and Master Spellcasting give slots in pools of their own (`slotPools[].sources`: feat id, character level, slot rank), with one more of each rank but the two highest from the archetype's scope feat, and Expert and Master raise the rank of the spell attack and DC. `archetypeSpells` lists the spells, no higher than those slots (`lteSlotsOf`), and `castArchetype` spends only them, as "you can use [them] only to cast" the archetype's spells. The wizard, cleric, druid and witch prepare (`archetypeSlots`); the bard casts from any slot (`repertoireSlots`).
+Rules entry `spellcasting-archetypes`. The five dedications ask for the cantrips the character can prepare in a day (`adds` with a choice into `grantedSpells`; the witch picks the patron's tradition first). Basic, Expert and Master Spellcasting give slots in pools of their own (`slotPools[].sources`: feat id, character level, slot rank), with one more of each rank but the two highest from the archetype's scope feat, and Expert and Master raise the rank of the spell attack and DC. Each archetype has a pool, a list and a cast action of its own (`wizardArchetypeSlots`, `wizardArchetypeSpells`, `castWizardArchetype`): the list takes only spells of the archetype's tradition, no higher than its own slots (`lteSlotsOf`), and the action spends only them, as "you can use [them] only to cast" the archetype's spells. A witch's tradition is the pick of her dedication (`containsPickOf`). The wizard, cleric, druid and witch prepare; the bard casts from any slot.
 
 **Not done:** the list does not check the tradition; two preparing archetypes share one list and one pool; a class that casts keeps its own attribute for the spell attack and DC (the sheet has one of each); signature spells.
 
 ### The arcane thesis
 
-The wizard's class row "Arcane Thesis" is one more `featureChoices` pick: its five topics, as the row's own headings name them. The sheet keeps the pick; the topic's benefit stays text (a feat it gives goes in the Feats list, which takes no slot).
+The wizard's class row "Arcane Thesis" is one more `featureChoices` pick: its five topics, as the row's own headings name them. What each gives is system data that reads the pick (`grants[].whenChoice`, `slotPools[].trade`):
+
+- **Experimental Spellshaping:** a choice of a 1st-level spellshape wizard feat, and from 4th level a second of up to half the level (`lteField` with `fieldDividedBy: 2`), which the player changes at the daily preparations. Both go in Feats and take no slot.
+- **Improved Familiar Attunement:** the Familiar feat, and one more familiar ability, plus one at 6th, 12th and 18th. Drain Familiar works as Drain Bonded Item does, so it stays text.
+- **Spell Blending:** trades on the slots panel: two slots of one rank for one up to two ranks higher, one bonus slot for each rank, or one slot for two cantrips. The 10th-rank slot takes no part.
+- **Spell Substitution:** nothing to compute: the spell in a slot can be changed at any time on the sheet. The 10 minutes are the table's.
+- **Staff Nexus:** the staff's cantrip and 1st-rank spell are choices in a list only features fill (`grantedOnly`), cast for nothing and for one of the track `staffCharges`. The player uses up the slot and sets the charges by hand; the daily preparations empty them. Merging the staff with another one is not modelled: the pack has no staves.
 
 ## Spell slots at the table
 

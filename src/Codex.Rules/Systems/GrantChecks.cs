@@ -14,6 +14,12 @@ internal static class GrantChecks
             var grant = rules.Grants[i];
             var where = $"sheetRules.grants[{i}]";
             if (string.IsNullOrWhiteSpace(grant.Feature)) yield return $"{where}: feature is required (the name of the feature that gives it).";
+            if (grant.WhenChoice is { } gate)
+            {
+                if (gate.Feature != null || gate.Source != null) yield return $"{where}.whenChoice: a grant reads a pick of its own feature, so leave feature and source out.";
+                else foreach (var problem in FeatureChoiceChecks.GateProblems(d, gate, grant.Feature, grant.Source, $"{where}.whenChoice")) yield return problem;
+            }
+
             foreach (var modifier in grant.Modifiers.Where(m => SheetRuleEngine.KindOf(d, m.Target) == SheetRuleEngine.TargetKind.Unknown && !kindTargets.Contains(m.Target)))
             {
                 yield return $"{where}: the modifier target '{modifier.Target}' is no number of the sheet.";

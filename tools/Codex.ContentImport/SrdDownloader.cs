@@ -23,10 +23,10 @@ public static class SrdDownloader
     public static string RawUrl(string edition, string file) =>
         $"https://raw.githubusercontent.com/5e-bits/5e-srd-api/{Commit}/packages/5e-database/src/{edition}/en/5e-SRD-{file}.json";
 
-    public static async Task DownloadAsync(string targetDirectory, string edition, TextWriter log, HttpMessageHandler? handler = null)
+    public static async Task DownloadAsync(string targetDirectory, string edition, TextWriter log, HttpMessageHandler? handler = null, TimeSpan? firstWait = null)
     {
         Directory.CreateDirectory(targetDirectory);
-        using var http = handler == null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        using var http = new HttpClient(new RetryHandler(handler ?? new HttpClientHandler(), firstWait));
         http.DefaultRequestHeaders.UserAgent.ParseAdd("TTRPG.Codex-ContentImport/1.0");
 
         var files = Files.Concat(edition == "2024" ? Only2024 : Only2014);

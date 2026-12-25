@@ -85,7 +85,7 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
             {
                 properties[condition.Property] = new List<object> { condition.Contains };
             }
-            else if (condition.ContainsChoice != null || condition.EqualsChoice != null)
+            else if (condition.ContainsChoice != null || condition.EqualsChoice != null || condition.ContainsPickOf != null)
             {
                 return null; // what another choice picked: nothing to write ahead
             }
@@ -94,13 +94,13 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
                 if (condition.LteField != null)
                 {
                     if (YamlValues.ToNumber(sheet.GetValueOrDefault(condition.LteField)) is not { } bound) return null;
-                    Lower(upper, condition.Property, bound);
+                    Lower(upper, condition.Property, bound / condition.FieldDividedBy);
                 }
 
                 if (condition.GteField != null)
                 {
                     if (YamlValues.ToNumber(sheet.GetValueOrDefault(condition.GteField)) is not { } bound) return null;
-                    Raise(lower, condition.Property, bound);
+                    Raise(lower, condition.Property, bound / condition.FieldDividedBy);
                 }
             }
             else if (condition.LteLookup is { } lookup)
@@ -133,7 +133,7 @@ public sealed record EntryRequirements(IReadOnlyDictionary<string, object> Prope
         return new EntryRequirements(properties, hints);
     }
 
-    private static bool Compares(RuleCondition c) => c.Equals != null || c.In != null || c.Gte.HasValue || c.Lte.HasValue || c.EqualsField != null || c.ContainsNameOfField != null || c.ContainsPropertyOfField != null || c.Contains != null || c.ContainsChoice != null || c.EqualsChoice != null || c.LteField != null || c.GteField != null || c.LteLookup != null || c.Present.HasValue;
+    private static bool Compares(RuleCondition c) => c.Equals != null || c.In != null || c.Gte.HasValue || c.Lte.HasValue || c.EqualsField != null || c.ContainsNameOfField != null || c.ContainsPropertyOfField != null || c.Contains != null || c.ContainsChoice != null || c.ContainsPickOf != null || c.EqualsChoice != null || c.LteField != null || c.GteField != null || c.LteLookup != null || c.Present.HasValue;
 
     private static void Raise(Dictionary<string, double> bounds, string property, double value) =>
         bounds[property] = bounds.TryGetValue(property, out var current) ? Math.Max(current, value) : value;

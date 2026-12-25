@@ -3,7 +3,7 @@
 // changing it changes nothing. A script keeps no state between calls, and rolls only through ctx.d.
 
 export type AttributeKey = "str" | "dex" | "con" | "int" | "wis" | "cha";
-export type TrackKey = "heroPoints" | "focusPoints" | "HP" | (string & {});
+export type TrackKey = "heroPoints" | "focusPoints" | "staffCharges" | "HP" | (string & {});
 export type ValueKey = "senseDc" | "speed" | "level" | "stage" | "specialization" | "grown" | "nimble" | "savage" | "ambusher" | "bully" | "daredevil" | "racer" | "tracker" | "wrecker" | "specialized" | "specializationSet" | "str" | "dex" | "con" | "int" | "wis" | "cha" | "ac" | "fortitude" | "reflex" | "will" | "perception" | "attack" | "attackFinesse" | "damageDice" | "damageExtra" | "damageBonus" | "acrobatics" | "athletics" | "intimidation" | "stealth" | "survival" | "abilityCount" | "casterModifier" | "skills" | "tough";
 export type ConditionName = "Blinded" | "Broken" | "Clumsy" | "Concealed" | "Confused" | "Controlled" | "Dazzled" | "Deafened" | "Doomed" | "Drained" | "Dying" | "Encumbered" | "Enfeebled" | "Fascinated" | "Fatigued" | "Fleeing" | "Friendly" | "Frightened" | "Grabbed" | "Helpful" | "Hidden" | "Hostile" | "Immobilized" | "Indifferent" | "Invisible" | "Observed" | "Off-guard" | "Paralyzed" | "Persistent Damage" | "Petrified" | "Prone" | "Quickened" | "Restrained" | "Sickened" | "Slowed" | "Stunned" | "Stupefied" | "Unconscious" | "Undetected" | "Unfriendly" | "Unnoticed" | "Wounded";
 export type FunctionName = "degree" | "rankBonus" | "typeRank" | "raised";
@@ -37,6 +37,7 @@ export interface Sheet {
   readonly tracks: {
     readonly heroPoints: number;
     readonly focusPoints: number;
+    readonly staffCharges: number;
     readonly HP: number;
     readonly [key: string]: number | undefined;
   };

@@ -21,7 +21,19 @@ public sealed class SrdDownloaderTests : IDisposable
     }
 
     private Task Download(string file, HttpStatusCode status) =>
-        SrdDownloader.DownloadAsync(folder, "2024", TextWriter.Null, new Upstream(url => url.EndsWith($"5e-SRD-{file}.json", StringComparison.Ordinal) ? status : HttpStatusCode.OK));
+        SrdDownloader.DownloadAsync(folder, "2024", TextWriter.Null, new Upstream(url => url.EndsWith($"5e-SRD-{file}.json", StringComparison.Ordinal) ? status : HttpStatusCode.OK), TimeSpan.Zero);
+
+    [Fact]
+    public async Task A_busy_host_is_asked_again()
+    {
+        var asked = 0;
+        var upstream = new Upstream(url => url.EndsWith("5e-SRD-Alignments.json", StringComparison.Ordinal) && ++asked < 3 ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK);
+
+        await SrdDownloader.DownloadAsync(folder, "2024", TextWriter.Null, upstream, TimeSpan.Zero);
+
+        Assert.Equal(3, asked);
+        Assert.True(File.Exists(Path.Combine(folder, "5e-SRD-Alignments.json")));
+    }
 
     [Theory]
     [InlineData(HttpStatusCode.TooManyRequests)]

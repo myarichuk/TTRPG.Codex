@@ -493,10 +493,17 @@ values:
   Class DC: דרגת קושי של המקצוע
   Spell attack: התקפת לחש
   Spell DC: דרגת קושי של לחשים
-  Archetype spell slots: תאי לחשים של ארכיטיפ
-  archetype spell slot: תא לחשים של ארכיטיפ
-  Archetype repertoire slots: תאי רפרטואר של ארכיטיפ
-  archetype repertoire slot: תא רפרטואר של ארכיטיפ
+  Wizard archetype slots: תאי ארכיטיפ האשף
+  wizard archetype slot: תא ארכיטיפ האשף
+  Cleric archetype slots: תאי ארכיטיפ הכוהן
+  cleric archetype slot: תא ארכיטיפ הכוהן
+  Druid archetype slots: תאי ארכיטיפ הדרואיד
+  druid archetype slot: תא ארכיטיפ הדרואיד
+  Witch archetype slots: תאי ארכיטיפ המכשפה
+  witch archetype slot: תא ארכיטיפ המכשפה
+  Bard archetype slots: תאי ארכיטיפ הפייטן
+  bard archetype slot: תא ארכיטיפ הפייטן
+  Staff charges: מטענים במטה
   Spell slots: תאי לחשים
   spell slot: תא לחשים
   Armor: שריון
@@ -641,7 +648,12 @@ sheetRules:
     generalFeats: כשרונות כלליים
     cantrips: לחשונים
     spells: לחשים
-    archetypeSpells: לחשי ארכיטיפ
+    wizardArchetypeSpells: לחשי ארכיטיפ האשף
+    clericArchetypeSpells: לחשי ארכיטיפ הכוהן
+    druidArchetypeSpells: לחשי ארכיטיפ הדרואיד
+    witchArchetypeSpells: לחשי ארכיטיפ המכשפה
+    bardArchetypeSpells: לחשי ארכיטיפ הפייטן
+    staffSpells: לחשי המטה
     focusSpells: לחשי מיקוד
     grantedSpells: לחשים מוענקים
   listDescriptions:
@@ -651,7 +663,12 @@ sheetRules:
     generalFeats: כל כשרון כללי, כולל כשרונות מיומנות. כשרון שיכולת אחרת נותנת בשמו נרשם ב"כשרונות".
     cantrips: רק המסורת של המקצוע שלך, עד המספר שבטבלת המקצוע. לחשון מיקוד נכנס ללחשים שיכולת מעניקה.
     spells: הלחשים שאתה מכיר או מכין. רק המסורת של המקצוע שלך, לא גבוהים מהתא הגבוה ביותר שלך, עד המספר שבטבלת המקצוע.
-    archetypeSpells: הלחשים שאתה מכיר או מכין בזכות כשרונות הארכיטיפ, מהמסורת שהארכיטיפ נותן. הם צורכים רק את התאים של הארכיטיפ עצמו.
+    wizardArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ האשף. הם צורכים רק את התאים של אותו ארכיטיפ.
+    clericArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ הכוהן. הם צורכים רק את התאים של אותו ארכיטיפ.
+    druidArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ הדרואיד. הם צורכים רק את התאים של אותו ארכיטיפ.
+    witchArchetypeSpells: הלחשים שאתה מכין בזכות ארכיטיפ המכשפה. הם צורכים רק את התאים של אותו ארכיטיפ.
+    bardArchetypeSpells: הלחשים שאתה מכיר בזכות ארכיטיפ הפייטן. הם צורכים רק את התאים של אותו ארכיטיפ.
+    staffSpells: הלחשון והלחש מדרגה 1 שבמטה המאולתר שלך. הלחש צורך מטען אחד, הלחשון אינו צורך דבר.
     focusSpells: לחשי מיקוד שיכולת מקצוע, כשרון או מסדר מעניקים. הם אינם צורכים תאים; מאגר המיקוד נמצא במקצוע.
     grantedSpells: לחשים ולחשונים שיכולת מעניקה לך מחוץ לרשימת המקצוע (לחש של מוזה, לחשון של יצירה). הם אינם נספרים בלחשים שלך.
   messages:
@@ -665,7 +682,12 @@ sheetRules:
     "that is not a focus spell.": זה אינו לחש מיקוד.
     "not on your class's spell list.": אינו ברשימת הלחשים של המקצוע שלך.
     "cantrips go in the cantrips list.": לחשונים נכנסים לרשימת הלחשונים.
-    "above your highest archetype spell slot.": גבוה מתא הלחשים הגבוה ביותר של הארכיטיפ שלך.
+    "not an arcane spell.": אינו לחש מהמסורת הארקנית.
+    "not a divine spell.": אינו לחש מהמסורת האלוהית.
+    "not a primal spell.": אינו לחש מהמסורת הטבעית.
+    "not an occult spell.": אינו לחש מהמסורת הנסתרת.
+    "not of the tradition your witch dedication chose.": אינו מהמסורת שבחרת בכשרון ההקדשה של המכשפה.
+    "above your highest spell slot of this archetype.": גבוה מתא הלחשים הגבוה ביותר של הארכיטיפ הזה.
     "above the highest spell rank you can cast.": גבוה מדרגת הלחש הגבוהה ביותר שאתה יכול להטיל.
     "a companion has one type.": לבן לוויה יש סוג אחד.
     "a specialization needs a nimble or savage companion; it gives nothing before that.": התמחות דורשת בן לוויה זריז או פראי; לפני כן היא אינה נותנת דבר.
@@ -699,8 +721,11 @@ sheetRules:
     skillIncreases: העלאות מיומנות
   slotPools:
     slots: תאי לחשים
-    archetypeSlots: תאי לחשים של ארכיטיפ
-    repertoireSlots: תאי רפרטואר של ארכיטיפ
+    wizardArchetypeSlots: תאי ארכיטיפ האשף
+    clericArchetypeSlots: תאי ארכיטיפ הכוהן
+    druidArchetypeSlots: תאי ארכיטיפ הדרואיד
+    witchArchetypeSlots: תאי ארכיטיפ המכשפה
+    bardArchetypeSlots: תאי ארכיטיפ הפייטן
   ranks:
     trained: מיומן
     expert: מומחה
