@@ -93,7 +93,9 @@ A place with no picture is left out of the page, so they can arrive one at a tim
 python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json
 ```
 
-Run it for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
+`desk` and `party` sit on the page's paper with a multiply blend, so paint them on pure white with loose edges.
+
+Run the tool for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
 decoration, so they have an empty `alt`; whatever a picture tells must also be in the text.
 
 The picture shown when someone shares a link, `src/assets/og.jpg`, is a 1200×630 screenshot of the top of the English

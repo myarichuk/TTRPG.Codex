@@ -209,6 +209,8 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 .pair-top { align-items: start; }
 .stack { display: grid; gap: 1rem; }
 .stack p { margin: 0; }
+/* painted on white: multiply lets the paper through, so the loose edges sit on the page */
+.stack .art { mix-blend-mode: multiply; }
 .phones { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); justify-content: center; gap: 1.4rem; }
 .phones .shot + .shot { margin-block-start: 2.75rem; }
 
