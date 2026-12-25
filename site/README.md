@@ -73,8 +73,8 @@ node site/tools/capture-screenshots.mjs --base http://127.0.0.1:5199 --langs en,
 python3 site/tools/optimize-screenshots.py site/.capture
 ```
 
-The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. Aria's portrait is `tools/demo-art/aria.jpg`; `tools/demo-art.py` draws
-the other pictures. If a screen changes, rerun and commit the
+The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. The campaign's cover and Aria's portrait are in
+`tools/demo-art/`; `tools/demo-art.py` draws the other pictures. If a screen changes, rerun and commit the
 WebP files.
 
 Options for step 2: `--book-only true` sets the campaign up and takes only the book's screens (the finished pages,

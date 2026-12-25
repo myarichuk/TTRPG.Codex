@@ -156,7 +156,7 @@ async function captureLanguage(browser, lang) {
     await dm.locator('input[type=file]').first().setInputFiles(file);
     await settle(dm, 1400);
   };
-  await upload(`/campaigns/${campaignId}/settings`, join(art, 'cover.png'));
+  await upload(`/campaigns/${campaignId}/settings`, join(here, 'demo-art', 'cover.jpg'));
   await upload(`/campaigns/${campaignId}/actors/aria-${run}`, join(here, 'demo-art', 'aria.jpg'));
   await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, join(art, 'odessa.png'));
   await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, join(art, 'bell-ringer.png'));
@@ -352,9 +352,9 @@ async function captureLanguage(browser, lang) {
     await settle(dm, 1500);
     // Several versions of one picture: two pictures put in the first place, so "Versions" has something to show.
     const firstFile = dm.locator('[data-testid="book-art-slots"] input[type=file]').first();
-    await firstFile.setInputFiles(join(art, 'cover.png'));
-    await settle(dm, 1800);
     await firstFile.setInputFiles(join(art, 'odessa.png'));
+    await settle(dm, 1800);
+    await firstFile.setInputFiles(join(here, 'demo-art', 'cover.jpg'));
     await settle(dm, 1800);
     await dm.locator('[data-testid$="-versions-toggle"]').first().click();
     await dm.getByTestId('book-art-version').first().waitFor();

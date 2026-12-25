@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Draws the placeholder pictures the screenshot campaign uses (a cover and two portraits), so the book shots show
+"""Draws the placeholder pictures the screenshot campaign uses (two portraits), so the book shots show
 pictures placed. They are simple ink-and-wash style illustrations made with Pillow, stand-ins for a table's real art.
 
     python3 site/tools/demo-art.py <out-dir>
 
-Writes cover.png (3:4), odessa.png, bell-ringer.png (3:4). Deterministic: the same pictures every run.
-Aria's portrait is a painting, demo-art/aria.jpg.
+Writes odessa.png, bell-ringer.png (3:4). Deterministic: the same pictures every run.
+The cover and Aria's portrait are paintings, demo-art/cover.jpg and demo-art/aria.jpg.
 """
-import math
 import random
 import sys
 from pathlib import Path
@@ -38,25 +37,6 @@ def wash(image, seed):
     return Image.composite(image, dark, vignette).filter(ImageFilter.GaussianBlur(0.6))
 
 
-def cover():
-    image = gradient((226, 196, 150), (92, 98, 112))
-    d = ImageDraw.Draw(image, "RGBA")
-    d.ellipse((W * 0.58, 180, W * 0.58 + 210, 390), fill=(250, 236, 200, 255))      # a low moon
-    for i, y in enumerate(range(560, H, 38)):                                      # the sea, in bands
-        shade = 70 + i * 6
-        pts = [(0, y)] + [(x, y + 10 * math.sin(x / 55 + i)) for x in range(0, W + 20, 20)] + [(W, H), (0, H)]
-        d.polygon(pts, fill=(40 + i * 2, shade, 96 + i * 3, 255))
-    d.polygon([(0, 560), (W, 540), (W, 600), (0, 620)], fill=(52, 56, 68, 255))
-    # a chapel roof showing above the water, and the bell tower
-    d.polygon([(330, 600), (450, 470), (570, 600)], fill=(36, 34, 40, 255))
-    d.rectangle((425, 380, 475, 520), fill=(36, 34, 40, 255))
-    d.polygon([(415, 380), (450, 320), (485, 380)], fill=(36, 34, 40, 255))
-    d.ellipse((438, 410, 462, 440), fill=(214, 176, 90, 255))
-    for k in range(5):                                                              # ripples about the chapel
-        d.ellipse((280 - k * 30, 596 - k * 5, 620 + k * 30, 620 + k * 9), outline=(235, 235, 230, 120 - k * 18), width=2)
-    return wash(image, 1)
-
-
 def figure(name, skin, cloth, top, bottom, hood=False, hair=None):
     image = gradient(top, bottom)
     d = ImageDraw.Draw(image, "RGBA")
@@ -78,7 +58,6 @@ def figure(name, skin, cloth, top, bottom, hood=False, hair=None):
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-cover().save(out / "cover.png")
 figure("odessa", (196, 150, 124), (58, 84, 96), (170, 186, 190), (70, 86, 98), hair=(150, 150, 154)).save(out / "odessa.png")
 figure("bell-ringer", (150, 160, 158), (44, 52, 62), (70, 84, 98), (24, 30, 40), hood=True).save(out / "bell-ringer.png")
 print("wrote", out)
