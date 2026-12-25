@@ -472,9 +472,13 @@ public class DegreesRulesPackTests : IAsyncLifetime
     public void EveryDieASpellRolls_StandsInItsText_AndTheCountsAreThePinnedOnes()
     {
         var spells = Entries("spell", PackId).Where(s => s.Properties.ContainsKey("use")).ToList();
-        Assert.Equal(new[] { ("cantrip", 11), ("focus", 14), ("spell", 49) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
+        Assert.Equal(new[] { ("cantrip", 11), ("focus", 24), ("spell", 67) }, spells.GroupBy(s => (string)s.Properties["kind"]).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key));
 
-        Assert.All(spells, s =>
+        // The rows written by hand, each of a spell the pack has, are held against its text by the importer itself.
+        Assert.Empty(SpellRollRows.Ids.Except(spells.Select(s => s.Id)));
+        Assert.All(spells.Where(s => SpellRollRows.Ids.Contains(s.Id)), s => Assert.NotNull(SpellRollRows.Of(s.Id, s.Description!)));
+
+        Assert.All(spells.Where(s => !SpellRollRows.Ids.Contains(s.Id)), s =>
         {
             var use = Assert.IsAssignableFrom<IDictionary<string, object>>(Codex.Rules.YamlValues.Normalize(s.Properties["use"]));
             // Dice that name their types are printed one by one: "1d12 electricity damage and 1d4 sonic damage".

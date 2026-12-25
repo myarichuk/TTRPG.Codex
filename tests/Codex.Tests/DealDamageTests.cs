@@ -34,6 +34,12 @@ public class DealDamageTests
 
         var typed = new RollDiceCommand("4d6[fire]+2d6[spirit]+3", t.Grog.Id, ChallengeTests.Gm, false, "Light") { Harm = new RollHarm() };
         typed.Harm.TypesOf(new Codex.Plugin.Abstractions.Dice.DiceRollResult("", Array.Empty<int>(), Array.Empty<int>(), 3, 24) { Kinds = new[] { ("Fire", 14), ("spirit", 7), ("sparkly", 0) } }, System("four-degrees"));
+
+        // "energy" is the caster's pick and no type: the rest of the damage has none until the GM says it.
+        var stars = new RollHarm();
+        stars.TypesOf(new Codex.Plugin.Abstractions.Dice.DiceRollResult("", Array.Empty<int>(), Array.Empty<int>(), 0, 80) { Kinds = new[] { ("bludgeoning", 30), ("energy", 50) } }, System("four-degrees"));
+        Assert.Null(stars.DamageType);
+        Assert.Equal(new DamagePart("bludgeoning", 30), Assert.Single(stars.Also));
         Assert.Equal("fire", typed.Harm.DamageType); // the first type named, and what names none
         Assert.Equal(new DamagePart("spirit", 7), Assert.Single(typed.Harm.Also));
 

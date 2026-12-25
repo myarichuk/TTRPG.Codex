@@ -680,12 +680,13 @@ public class RollHarm
     public List<Codex.Rules.DamagePart> Also { get; set; } = new();
 
     /// <summary>Reads how much of the roll is of each type its dice name (<c>1d12[electricity]+1d4[sonic]</c>). What names none, or a word that is no type of the system's, is of
-    /// <see cref="DamageType"/>, or of the first type named when there is none.</summary>
+    /// <see cref="DamageType"/>. When there is none it is of the first type named, or, with such a word among the names, of no type.</summary>
     internal void TypesOf(Codex.Plugin.Abstractions.Dice.DiceRollResult rolled, Codex.Plugin.Abstractions.SystemDefinition? system)
     {
         var typed = rolled.Kinds.Select(k => (Type: system?.Vitals?.Damage?.Types.FirstOrDefault(t => string.Equals(t, k.Label, StringComparison.OrdinalIgnoreCase)), k.Amount)).Where(k => k.Type != null).ToList();
         if (typed.Count == 0) return;
-        DamageType ??= typed[0].Type;
+        // A word that is no type ("energy") says that the type is somebody's pick: the damage stays without one until the GM says it.
+        if (typed.Count(k => k.Amount > 0) == rolled.Kinds.Count(k => k.Amount > 0)) DamageType ??= typed[0].Type;
         Also = typed.Where(k => k.Type != DamageType && k.Amount > 0).Select(k => new Codex.Rules.DamagePart(k.Type!, k.Amount)).ToList();
     }
 

@@ -321,7 +321,11 @@ public sealed partial class SheetRuleEngine
                 var bonus = (Number(damageFormula, names) ?? 0) + additions + (use.GetValueOrDefault("addAbility") is true ? Number(source.AbilityBonus, names) ?? 0 : 0) + damageSite.Number + magic;
                 var perSlot = use.GetValueOrDefault("perSlot")?.ToString();
                 var slotStep = Math.Max((int)(ToDouble(use.GetValueOrDefault("slotStep")) ?? 1), 1);
-                string? DiceAt(int above) => dice == null ? null : WithBonus(AtLeast(MoreDice(dice, perSlot, above / slotStep), null), bonus);
+                // A spell that grows only at named slot levels names what it rolls from each on; the highest one reached stands in for the entry's own.
+                var ownLevel = level > 0 || source.AutoLevel == null ? level : (int)(ToDouble(Property(entry, source.AutoLevel.Property)) ?? 0);
+                object? ReachedSlot(string part, int above) => use.GetValueOrDefault("atSlots") is not Dictionary<string, object> steps ? null
+                    : steps.Where(s => ToDouble(s.Key) <= ownLevel + above).OrderByDescending(s => ToDouble(s.Key)).Select(s => (s.Value as Dictionary<string, object>)?.GetValueOrDefault(part)).FirstOrDefault(v => v != null);
+                string? DiceAt(int above) => dice == null ? null : WithBonus(AtLeast(MoreDice(ReachedSlot("damage", above)?.ToString()?.Replace(" ", "") ?? dice, perSlot, above / slotStep), null), bonus);
                 // Dice that count for no less than a number (Great Weapon Fighting), for the entry's own dice or for those of another way to hold it.
                 string AtLeast(string rolled, string? alternative) =>
                     source.LeastDice.Where(r => string.Equals(r.Alternative, alternative, StringComparison.OrdinalIgnoreCase) && VariantFits(new DamageVariant { Attack = r.Attack, Property = r.Property, Has = r.Has }, entry, attack)
@@ -344,7 +348,7 @@ public sealed partial class SheetRuleEngine
                     var gains = use.GetValueOrDefault("alternativesPerSlot") as Dictionary<string, object>;
                     string Of(string key, string other) =>
                         WithBonus(AtLeast(MoreDice(source.Inventory == null ? other : WeaponDice(result, entry, other), gains?.GetValueOrDefault(key)?.ToString(), above / slotStep), key), bonus);
-                    return use.GetValueOrDefault("alternatives") is Dictionary<string, object> others
+                    return (ReachedSlot("alternatives", above) ?? use.GetValueOrDefault("alternatives")) is Dictionary<string, object> others
                         ? others.Where(o => o.Value != null).ToDictionary(o => o.Key, o => Of(o.Key, o.Value.ToString()!.Replace(" ", "")))
                         : new Dictionary<string, string>();
                 }
@@ -354,7 +358,7 @@ public sealed partial class SheetRuleEngine
                     if (heals || LastingDamage.ConditionOf(system) == null || use.GetValueOrDefault("lasting") is not Dictionary<string, object> left || left.GetValueOrDefault("damage")?.ToString()?.Replace(" ", "") is not { Length: > 0 } own) return null;
                     var step = Math.Max((int)(ToDouble(left.GetValueOrDefault("slotStep")) ?? slotStep), 1);
                     var more = left.GetValueOrDefault("perSlot")?.ToString();
-                    return new LastingDamage(int.TryParse(more, NumberStyles.None, CultureInfo.InvariantCulture, out var flat) ? WithBonus(own, flat * (above / step)) : MoreDice(own, more, above / step),
+                    return new LastingDamage(MoreDice(own, more, above / step),
                         left.GetValueOrDefault("type")?.ToString(),
                         left.GetValueOrDefault("on") is Dictionary<string, object> on ? on.ToDictionary(o => o.Key, o => ToDouble(o.Value) ?? 0) : null);
                 }
@@ -658,6 +662,13 @@ public sealed partial class SheetRuleEngine
             }
 
             return dice;
+        }
+
+        // A plain number for each step (3d10+12 and 6 more) adds to the number the dice already have.
+        if (times > 0 && int.TryParse(per, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        {
+            return LeadingDice.Match(dice) is { Success: true } held && int.TryParse(held.Groups["rest"].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var had)
+                ? WithBonus($"{held.Groups["count"].Value}d{held.Groups["sides"].Value}", had + (number * times)) : WithBonus(dice, number * times);
         }
 
         if (times <= 0 || per == null || LeadingDice.Match(per.Replace(" ", "")) is not { Success: true } step) return dice;

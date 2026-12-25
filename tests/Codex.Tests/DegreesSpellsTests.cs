@@ -320,6 +320,19 @@ public class DegreesSpellsTests
 
     // ---- What a spell rolls ----
 
+    [Theory]
+    [InlineData("{ damage: 3d6 }", "no 3d6")]
+    [InlineData("{ damage: 2d6, damageType: fire }", "no fire")]
+    [InlineData("{ damage: \"2d6[cold]+1d6[acid]\" }", "no acid")]
+    [InlineData("{ damage: 2d6, damageType: cold, perSlot: 1d6 }", null)]
+    [InlineData("{ damage: 2d6, perSlot: 1d8 }", "no 1d8")]
+    public void ARowWrittenByHand_IsRefused_WhenTheTextPrintsNoSuchDiceOrType(string use, string? problem)
+    {
+        const string text = "It deals 2d6 cold damage, and one additional die for each rank.";
+        if (problem == null) Assert.Equal(use, SpellRollRows.Checked("frost", use, text));
+        else Assert.Contains(problem, Assert.Throws<DegreesException>(() => SpellRollRows.Checked("frost", use, text)).Message);
+    }
+
     private static SpellRoll Roll(string text, string? defense = "basic Reflex", string kind = "spell", params string[] traits) => SpellRolls.Read(kind, traits, defense, text);
 
     [Theory]

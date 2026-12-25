@@ -58,12 +58,28 @@ public class ShippedTranslationPackTests : IAsyncLifetime
         var dwarf = _registry.Localize(_registry.GetEntry("srd5e", "species", "dwarf")!, "ru");
         Assert.Equal("Дварф", dwarf.Name);
         Assert.Contains("Тёмное зрение", dwarf.Description);
-        Assert.False(dwarf.Properties.ContainsKey("traits"));                                   // the translated description lists them
 
         var champion = _registry.Localize(_registry.GetEntry("srd5e", "subclass", "champion")!, "ru");
         var rows = ((IEnumerable<object>)champion.Properties["features"]).OfType<IDictionary<string, object>>().ToList();
         Assert.Equal("Чемпион", champion.Name);
         Assert.All(rows, r => Assert.Matches("[А-Яа-я]", r["name"].ToString()!));
+    }
+
+    /// <summary>The sheet names a trait's uses and rolls by its row, so every row of a species is translated, in the order of the English ones.</summary>
+    [Theory]
+    [InlineData("ru", "[А-Яа-я]", "Неукротимая выносливость")]
+    [InlineData("he", "[א-ת]", "סיבולת בלתי נלאית")]
+    public void EverySpeciesTrait_IsTranslated_RowForRow(string locale, string letters, string endurance)
+    {
+        static List<IDictionary<string, object>> Rows(ContentEntry entry) => ((IEnumerable<object>)entry.Properties["traits"]).OfType<IDictionary<string, object>>().ToList();
+        static string Range(object name) => string.Concat(name.ToString()!.Where(char.IsDigit));
+        Assert.All(_registry.GetEntries("srd5e", "species").Where(e => e.Properties.ContainsKey("traits")), species =>
+        {
+            var (english, shown) = (Rows(species), Rows(_registry.Localize(species, locale)));
+            Assert.Equal(english.Select(r => Range(r["name"])), shown.Select(r => Range(r["name"])));
+            Assert.All(shown, r => { Assert.Matches(letters, r["name"].ToString()!); Assert.Matches(letters, r["description"].ToString()!); });
+        });
+        Assert.Equal(endurance, Rows(_registry.Localize(_registry.GetEntry("srd5e", "species", "orc")!, locale))[2]["name"]);
     }
 
     [Theory]

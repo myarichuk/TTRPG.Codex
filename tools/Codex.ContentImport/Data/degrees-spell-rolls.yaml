@@ -1,0 +1,33 @@
+# What the sheet rolls for the spells whose text SpellRolls reads no single amount from: several amounts, dice for later (a wall, an aura, what a sustained spell does each round), or an amount that grows at named ranks.
+# Each row is the spell's `use` map (docs/DEGREES_IMPORT_DESIGN.md, "Built later: spell dice"). The dice under `alternatives` are buttons the player presses when the thing happens, as often as it happens;
+# a row with no `damage` rolls nothing by the casting itself. The importer refuses a row whose dice or damage types its spell's text does not print.
+# Left out on purpose: battle forms, rituals, tables of results, attacks that belong to a creature (its own bonus is added), and spells that deal persistent damage alone.
+cataclysm: { damage: "3d10[acid]+3d10[cold]+3d10[electricity]+3d10[fire]+3d10[bludgeoning]+3d10[bludgeoning]", onSave: half } # the tsunami, and the earthquake or the winds: whoever is on the ground or in the air takes one of the two
+cornucopia: { damage: 1d6+4, heals: true }
+curse-of-death: { damageType: void, alternatives: { Stage 1: 4d6, Stage 2: 8d6, Stage 3: 12d6 }, alternativesPerSlot: { Stage 1: 1d6, Stage 2: 1d6, Stage 3: 1d6 } }
+earthquake: { damageType: bludgeoning, save: dex, onSave: half, alternatives: { Collapse: 11d6 } }
+falling-stars: { damage: 14d6, damageType: energy, onSave: half, perSlot: 2d6, alternatives: { In the center: "6d10[bludgeoning]+14d6[energy]" }, alternativesPerSlot: { In the center: "1d10[bludgeoning]+2d6[energy]" } } # the caster picks the energy: the word is no type, so the GM names it when dealing the damage
+field-of-life: { damage: 1d8, heals: true, alternatives: { Undead target: "1d8[vitality]" }, atSlots: { 8: { damage: 1d10, alternatives: { Undead target: "1d10[vitality]" } }, 9: { damage: 1d12, alternatives: { Undead target: "1d12[vitality]" } } } }
+fire-shield: { damageType: fire, slotStep: 2, alternatives: { Shield Block: 2d6 }, alternativesPerSlot: { Shield Block: 1d6 } }
+gust-of-wind: { damageType: bludgeoning, alternatives: { Critical failure: 2d6 } }
+heal: { damage: 1d8, heals: true, save: con, onSave: half, perSlot: 1d8, alternatives: { 2 actions: 1d8+8, Undead target: "1d8[vitality]" }, alternativesPerSlot: { 2 actions: 1d8+8, Undead target: "1d8[vitality]" } }
+illusory-creature: { damageType: mental, alternatives: { Strike: 3d4 }, alternativesPerSlot: { Strike: 1d4 } }
+impaling-briars: { damageType: piercing, alternatives: { Impale: 10d6 } }
+infuse-vitality: { damageType: vitality, alternatives: { On a Strike: 1d4 }, atSlots: { 3: { alternatives: { On a Strike: 2d4 } }, 5: { alternatives: { On a Strike: 3d4 } } } }
+massacre: { damageType: void, alternatives: { On a successful save: 9d6 }, atSlots: { 10: { alternatives: { On a successful save: 10d6 } } } }
+nature-s-bounty: { damage: 3d10+12, heals: true, perSlot: 6 }
+personal-blizzard: { damage: 1d6, damageType: cold, perSlot: 1, lasting: { damage: 1d6, type: cold, perSlot: 1 } }
+shatter: { damage: 2d10, damageType: sonic, perSlot: 1d10 }
+soothing-ballad: { damage: 7d8, heals: true, perSlot: 1d8 }
+soothing-mist: { damage: 2d8, heals: true, save: con, onSave: half, perSlot: 1d8, alternatives: { Undead target: "2d8[vitality]" }, alternativesPerSlot: { Undead target: "1d8[vitality]" } }
+spiritual-guardian: { slotStep: 2, alternatives: { Strike: 3d8 }, alternativesPerSlot: { Strike: 1d8 } }
+storm-lord: { damageType: electricity, save: dex, onSave: half, alternatives: { Lightning: 10d6 } }
+tree-of-seasons: { save: dex, onSave: half, alternatives: { Seedpod: 6d6 }, alternativesPerSlot: { Seedpod: 1d6 } }
+vibrant-thorns: { damageType: piercing, alternatives: { After a vitality spell: 1d6 }, alternativesPerSlot: { After a vitality spell: 1d6 } }
+vital-beacon: { heals: true, alternatives: { First creature: 4d10, Second creature: 4d8, Third creature: 4d6, Fourth creature: 4d4 }, alternativesPerSlot: { First creature: 1d10, Second creature: 1d8, Third creature: 1d6, Fourth creature: 1d4 } }
+volcanic-eruption: { damage: 14d6, damageType: fire, onSave: half, perSlot: 2d6, alternatives: { "Intense heat, no save": 3d6 }, alternativesPerSlot: { "Intense heat, no save": 1d6 } }
+wall-of-fire: { damageType: fire, alternatives: { In the wall: 4d6 }, alternativesPerSlot: { In the wall: 1d6 } }
+wall-of-ice: { damageType: cold, slotStep: 2, alternatives: { Through the rubble: 2d6 }, alternativesPerSlot: { Through the rubble: 1d6 } }
+wall-of-thorns: { damageType: piercing, alternatives: { In the wall: 3d4 }, alternativesPerSlot: { In the wall: 1d4 } }
+weapon-surge: { damageType: spirit, alternatives: { On a Strike: 1d6 }, atSlots: { 5: { alternatives: { On a Strike: 2d6 } }, 9: { alternatives: { On a Strike: 3d6 } } } }
+wrathful-storm: { alternatives: { Blizzard: "4d8[cold]", Hail: "4d10[bludgeoning]", Lightning: "7d6[electricity]" } } # each has another save or none, so the GM sets each target's part

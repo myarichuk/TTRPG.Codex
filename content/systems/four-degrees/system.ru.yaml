@@ -435,6 +435,27 @@ values:
   Divine spellcaster: Заклинатель сакральной традиции
   2 actions: 2 действия
   3 actions: 3 действия
+  Stage 1: Стадия 1
+  Stage 2: Стадия 2
+  Stage 3: Стадия 3
+  Collapse: Обвал
+  In the center: В центре
+  energy: энергия
+  Impale: Пронзить
+  On a Strike: При ударе
+  On a successful save: При успешном спасброске
+  Lightning: Молния
+  Seedpod: Семенная коробочка
+  After a vitality spell: После заклинания жизни
+  First creature: Первое существо
+  Second creature: Второе существо
+  Third creature: Третье существо
+  Fourth creature: Четвёртое существо
+  "Intense heat, no save": "Сильный жар, без спасброска"
+  In the wall: В стене
+  Through the rubble: Через обломки
+  Blizzard: Метель
+  Hail: Град
   bludgeoning: дробящий
   piercing: колющий
   slashing: рубящий

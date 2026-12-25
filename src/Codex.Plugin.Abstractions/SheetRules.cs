@@ -376,7 +376,9 @@ public class MultipleAttackVariant
 /// <item><c>addAbility: true</c>: the dice add <see cref="AbilityBonus"/>.</item>
 /// <item><c>perSlot</c>: dice added for each slot level above the entry's own (<c>slotStep: 2</c>: for every two of them); <c>atLevels</c>: <c>{ 5: 2d10 }</c>, the dice
 /// from that value of <see cref="ScaleBy"/> on; <c>alternatives</c>: <c>{ two-handed: 1d10 }</c>, other dice it may roll, and
-/// <c>alternativesPerSlot</c> what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which.</item>
+/// <c>alternativesPerSlot</c> what each of those gains. An entry that is paid for and has alternatives rolls nothing by itself: the player picks which. In an entry that heals, an alternative
+/// whose dice name a type is damage (<c>{ Undead target: "1d8[vitality]" }</c>).</item>
+/// <item><c>atSlots</c>: <c>{ 8: { damage: 1d10, alternatives: { ... } } }</c>, what stands in for <c>damage</c> and <c>alternatives</c> from that slot level on, for an entry that grows only at some of them.</item>
 /// <item><c>timesAtLevels</c>: <c>{ 5: 2, 11: 3 }</c>, how many separate attacks one use makes from that value of <see cref="ScaleBy"/> on, each rolled by itself.</item>
 /// </list>
 /// The formulas read the sheet's numbers and derived values, and names of their own: <c>abilityMod</c>, <c>trained</c>

@@ -308,6 +308,41 @@ public class FourDegreesStrikeCastTests : IAsyncLifetime
         Assert.Equal("7d6[fire]+7d6[spirit]", light.Costs.Single(c => c.Level == 4).Alternatives!["Unholy target"]);
     }
 
+    [Fact]
+    public void ASpellWhoseDiceAreForLater_RollsNothingByTheCasting_AndHasAButtonForThem()
+    {
+        // wall-of-fire: 4d6 to whoever crosses it, "Heightened (+1) The fire damage increases by 1d6."
+        var wall = CastBy("bard-class", 9, "spells", "wall-of-fire");
+        Assert.True(wall.PicksDice);
+        Assert.All(wall.Costs, c => Assert.Null(c.Damage));
+        Assert.Equal(new[] { "4d6", "5d6" }, wall.Costs.OrderBy(c => c.Level).Select(c => c.Alternatives!["In the wall"]));
+
+        // tree-of-seasons names its save in its text only.
+        Assert.Equal(("dex", "half"), CastBy("bard-class", 11, "spells", "tree-of-seasons") is var tree ? (tree.SaveAttribute, tree.OnSave) : default);
+    }
+
+    [Fact]
+    public void ASpellThatGrowsAtNamedRanks_RollsWhatTheHighestOneReachedSays()
+    {
+        // field-of-life: 1d8 at the 6th rank, 1d10 from the 8th, 1d12 from the 9th; the undead take as much vitality damage.
+        var field = CastBy("bard-class", 17, "spells", "field-of-life").Costs.OrderBy(c => c.Level).ToList();
+        Assert.Equal(new[] { (6, "1d8"), (7, "1d8"), (8, "1d10"), (9, "1d12") }, field.Select(c => (c.Level, c.Damage!)));
+        Assert.Equal(new[] { "1d8[vitality]", "1d8[vitality]", "1d10[vitality]", "1d12[vitality]" }, field.Select(c => c.Alternatives!["Undead target"]));
+
+        // weapon-surge, a focus spell: 1d6, 2d6 from the 5th rank, 3d6 from the 9th.
+        Assert.Equal(new[] { "1d6", "2d6", "3d6" }, new[] { 8, 9, 17 }.Select(level => CastBy("cleric-class", level, "focusSpells", "weapon-surge").Alternatives["On a Strike"]));
+    }
+
+    [Fact]
+    public void ASpellThatGrowsByANumber_AddsItToTheNumberItHas()
+    {
+        // nature-s-bounty: 3d10+12 at the 4th rank, "Heightened (+1) The Hit Points restored increase by 6."
+        Assert.Equal("3d10+24", CastBy("druid-class", 11, "focusSpells", "nature-s-bounty").Damage);
+        // personal-blizzard: 1d6 cold and 1d6 persistent cold at the 3rd rank, each 1 more for each rank above.
+        var blizzard = CastBy("witch-class", 9, "focusSpells", "personal-blizzard");
+        Assert.Equal(("1d6+2", "1d6+2"), (blizzard.Damage, blizzard.Lasting!.Dice));
+    }
+
     [Theory]
     [InlineData(1, "2d4")]
     [InlineData(2, "2d4")]

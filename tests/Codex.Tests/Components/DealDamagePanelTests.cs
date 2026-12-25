@@ -75,6 +75,23 @@ public class DealDamagePanelTests : ComponentTestBase
     }
 
     [Fact]
+    public void TheGmPicksTheTypeOfAVersatileWeapon_AndItStartsAsTheRollsOwn()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { DamageType = "piercing" });
+        cut.Find(Id("deal-open")).Click();
+        Assert.Equal("piercing", cut.Find(Id("deal-type")).GetAttribute("value"));
+        cut.Find(Id("deal-type")).Change("slashing");
+        cut.FindAll(Id("deal-target"))[1].Click();
+        cut.Find(Id("deal-apply")).Click();
+        Assert.Equal("slashing", Assert.IsType<ApplyDamageCommand>(Assert.Single(_sent)).DamageType);
+
+        // The next blow of the same roll starts from its own type again.
+        cut.Find(Id("deal-open")).Click();
+        Assert.Equal("piercing", cut.Find(Id("deal-type")).GetAttribute("value"));
+    }
+
+    [Fact]
     public void WhatHangsOnTheWeapon_IsATick_ThatStartsAsItUsuallyIs()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
