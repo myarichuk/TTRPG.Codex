@@ -104,6 +104,14 @@ public class BookArtDocument
 
 public class BookArtPicture
 {
+    /// <summary>The same picture, shown in <paramref name="slot"/>.</summary>
+    internal BookArtPicture At(string slot)
+    {
+        var copy = (BookArtPicture)MemberwiseClone();
+        copy.Slot = slot;
+        return copy;
+    }
+
     /// <summary>The slot's key (<see cref="BookSlots.KeyFor"/>).</summary>
     public string Slot { get; set; } = string.Empty;
 

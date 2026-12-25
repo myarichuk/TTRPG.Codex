@@ -15,17 +15,20 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
     public BookDraftEnginesE2ETests(AppFixture app) => _app = app;
 
     // Each chapter page with text in its second column, and how far above the foot of the content box its first column ends, in the page's
-    // own pixels. The columns fill top to bottom, so a page that reached its second column has a full first one.
+    // own pixels. The columns fill top to bottom, so a page that reached its second column has a full first one. The last page of a chapter has
+    // level columns instead (56): there it is how far apart the two end.
     private const string FirstColumnGaps = @"() => {
         const d = document.querySelector('[data-testid=book-draft-preview]').contentDocument, w = d.defaultView;
-        return [...d.querySelectorAll('.page')].filter(p => p.dataset.section && p.dataset.section !== 'front').map(page => {
+        return [...d.querySelectorAll('.page')].filter(p => p.querySelector('.chapter') || (p.dataset.section && p.dataset.section !== 'front')).map(page => {
             const box = page.getBoundingClientRect(), scale = box.width / page.offsetWidth, cs = w.getComputedStyle(page);
             const foot = box.bottom - parseFloat(cs.paddingBottom) * scale, middle = box.left + box.width / 2;
             // Text only, as Fit pages counts it: no page number or footer (placed absolutely), no empty filler, not the chapter's title.
             const text = el => !['absolute', 'fixed'].includes(w.getComputedStyle(el).position) && el.textContent.trim() !== '' && el.tagName !== 'H1';
             const rects = [...page.querySelectorAll('.columnWrapper > *')].filter(text).flatMap(el => [...el.getClientRects()]).filter(r => r.height > 0);
             const left = rects.filter(r => r.right <= middle), right = rects.filter(r => r.left >= middle);
-            return right.length && left.length ? Math.round((foot - Math.max(...left.map(r => r.bottom))) / scale) : null;
+            if (!right.length || !left.length) return null;
+            const end = side => Math.max(...side.map(r => r.bottom));
+            return Math.round((page.dataset.level ? Math.abs(end(left) - end(right)) : foot - end(left)) / scale);
         }).filter(g => g !== null);
     }";
 
@@ -87,8 +90,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
 
         static string Story(int lines) => string.Join("\n\n", Enumerable.Range(0, lines).Select(i => $"Line {i} of the keeper's long story, which goes on past one page and then another."));
 
-        // A chapter that fills its first page and a half: the page under the chapter's title, with text in both columns, has its first column
-        // full, as the PDF's has (the columns fill top to bottom in every engine; a balanced pair would show two half columns).
+        // A chapter that fits in one page: its two columns end level, as the PDF's do, in every engine. The long book below has full pages too.
         step("signing in and creating the campaign");
         await using var context = await browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
         var dm = await SignInAsync(context);
@@ -104,7 +106,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeHiddenAsync();
         step("reading the first pages");
         var gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
-        Assert.True(gaps.Length == 1 && gaps[0] is >= 0 and < 60, "first columns end above the foot by: " + string.Join(", ", gaps));
+        Assert.True(gaps.Length == 1 && gaps[0] is >= 0 and < 60, "columns end short or uneven by: " + string.Join(", ", gaps));
 
         // The campaign grows past its pages, and the book is opened in a fresh browser (nothing of the theme's faces loaded yet). The long
         // story runs past its page: the preview measures that in this engine and says so.
@@ -135,7 +137,7 @@ public class BookDraftEnginesE2ETests : IClassFixture<AppFixture>
         await Assertions.Expect(dm.GetByTestId("book-draft-run-on")).ToBeVisibleAsync();
         step("reading the long book's pages");
         gaps = await dm.EvaluateAsync<int[]>(FirstColumnGaps);
-        Assert.True(gaps.Length >= 2 && gaps.All(g => g is >= 0 and < 60), "first columns end above the foot by: " + string.Join(", ", gaps));
+        Assert.True(gaps.Length >= 2 && gaps.All(g => g is >= 0 and < 60), "columns end short or uneven by: " + string.Join(", ", gaps));
 
         // The first drawing is measured in the theme's own faces: drawn again, nothing moves (Safari's engine measured the first in fallback
         // faces, and broke pages early).

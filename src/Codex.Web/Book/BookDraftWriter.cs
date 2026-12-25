@@ -23,7 +23,7 @@ public sealed record BookDraftLinks(Func<string, string, string?> Entry, Func<st
 /// <c>{{chapter-art</c> under it;</item>
 /// <item><c>{{entry,#e-SLOT}}</c> before an entry's heading (a Cast member, a place, a page, a session), <c>{{portrait</c> or <c>{{place</c> under
 /// it, and <c>{{spot</c> at its end when its spot holds a picture;</item>
-/// <item><c>{{secret</c> for the GM's secrets, in the GM draft only.</item>
+/// <item><c>{{secret</c> for the GM's secrets and Homebrewery's <c>{{descriptive</c> for what the players are told, in the GM draft only.</item>
 /// </list>
 /// <para>An entry's id is its picture slot's key (<see cref="BookSlots.KeyFor"/>), the hash of what the slot is about as the edition sees it, never
 /// a raw id: a stranger in the party draft is <c>mask:</c>, so the actor behind the mask is not in the party's text even as an id.</para>
@@ -35,7 +35,7 @@ public sealed record BookDraftLinks(Func<string, string, string?> Entry, Func<st
 public static class BookDraftWriter
 {
     /// <summary>Changes whenever what the generator writes changes: every chapter then looks moved on, and the ones nobody edited simply follow.</summary>
-    public const string Version = "book-draft/v4";
+    public const string Version = "book-draft/v5";
 
     public const string Front = "front";
 
@@ -68,14 +68,31 @@ public static class BookDraftWriter
             entry.Kind == "homebrew" && homebrew.TryGetValue(entry.Owner, out var h) ? BookStatBlocks.For(h, system, language, entry.SlotKey, mention, dm) : null;
 
         var chapters = new List<BookDraftGenerated>();
-        var links = Links(source, entries);
-        var front = FrontPages(compiled, slots, pictured, source.Campaign.HasCover, entries, own ?? []);
+        // An entry with nothing to say (no text, no numbers, no picture) is a name in a line, not a heading over nothing: it has no marker, so
+        // neither the contents nor a link points at it.
+        var bare = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var section in compiled.Sections)
+        {
+            var lines = section.Markdown.ReplaceLineEndings("\n").Split('\n');
+            var mine = entries.Where(e => e.Section == section.Id).OrderBy(e => e.Line).ToList();
+            for (var i = 0; i < mine.Count; i++)
+            {
+                var entry = mine[i];
+                if (entry.IsGroup || entry.HasArt || pictured.Contains(entry.SlotKey) || pictured.Contains(BookSlots.SpotKey(entry))) continue;
+                var body = string.Join('\n', lines[(entry.Line + 1)..(i + 1 < mine.Count ? mine[i + 1].Line : lines.Length)]);
+                if (string.IsNullOrWhiteSpace(Text(body, mention, dm)) && Numbers(entry) == null) bare.Add(entry.SlotKey);
+            }
+        }
+
+        var written = entries.Where(e => !bare.Contains(e.SlotKey)).ToList();
+        var links = Links(source, written);
+        var front = FrontPages(compiled, slots, pictured, source.Campaign.HasCover, written, own ?? []);
         chapters.Add(Made(Front, compiled.Labels.Contents, front));
         foreach (var section in compiled.Sections)
         {
             var header = slots.First(s => s.Kind == BookSlots.Header && s.Section == section.Id);
             var mine = entries.Where(e => e.Section == section.Id).ToDictionary(e => e.Line);
-            chapters.Add(Made(section.Id, header.Label, Chapter(section, header, mine, pictured, mention, dm, Numbers, links)));
+            chapters.Add(Made(section.Id, header.Label, Chapter(section, header, mine, pictured, bare, compiled.Labels.Mentioned, mention, dm, Numbers, links)));
         }
 
         return chapters;
@@ -105,6 +122,8 @@ public static class BookDraftWriter
                 case BookEntryPosition.Region: keys.TryAdd(("place", e.Owner), e.SlotKey); break;
                 case "wiki": keys.TryAdd(("wiki", e.Owner), e.SlotKey); break;
             }
+
+            foreach (var merged in e.Merged) keys.TryAdd((merged.Kind == "portrait" ? "actor" : merged.Kind, merged.Owner), e.SlotKey);
         }
 
         var pages = source.Wiki;
@@ -125,7 +144,7 @@ public static class BookDraftWriter
         if (hasCover || pictured.Contains(cover.Key)) Art(sb, "cover-art", cover.Label, cover.Key);
         sb.Append("\\page\n\n{{toc,wide\n# ").Append(BookCompiler.Escape(compiled.Labels.Contents)).Append("\n\n");
 
-        // Two levels: each chapter, then what is in it (its entries; in the gazetteer its regions, whose places are not listed). A chapter of
+        // Each chapter, then what is in it (its entries; in the gazetteer its regions, and their places under them). A chapter of
         // the GM's own stands where the draft has it: after the chapter it follows there.
         var order = compiled.Sections.Select(s => (s.Id, Title: slots.First(h => h.Kind == BookSlots.Header && h.Section == s.Id).Label, Own: false)).ToList();
         foreach (var chapter in own)
@@ -141,7 +160,7 @@ public static class BookDraftWriter
             if (mine) continue;
             foreach (var entry in entries.Where(e => e.Section == id && e.InContents))
             {
-                sb.Append("  - [").Append(BookCompiler.Escape(entry.Alt)).Append("](#e-").Append(entry.SlotKey).Append(")\n");
+                sb.Append(entry.Kind == "location" ? "    - [" : "  - [").Append(BookCompiler.Escape(entry.Alt)).Append("](#e-").Append(entry.SlotKey).Append(")\n");
             }
         }
 
@@ -149,12 +168,15 @@ public static class BookDraftWriter
     }
 
     private static string Chapter(BookSection section, BookSlot header, IReadOnlyDictionary<int, BookEntryPosition> entries, IReadOnlySet<string> pictured,
-        Func<string, string, string?> mention, bool dm, Func<BookEntryPosition, string?> numbers, BookDraftLinks links)
+        IReadOnlySet<string> bare, string mentioned, Func<string, string, string?> mention, bool dm, Func<BookEntryPosition, string?> numbers, BookDraftLinks links)
     {
         var lines = section.Markdown.ReplaceLineEndings("\n").Split('\n');
         var sb = new StringBuilder();
         var text = new StringBuilder();
         BookEntryPosition? open = null;
+        BookEntryPosition? group = null;
+        var names = new List<BookEntryPosition>();
+        var others = false;
         void Flush()
         {
             if (text.Length == 0) return;
@@ -176,6 +198,25 @@ public static class BookDraftWriter
             open = null;
         }
 
+        // The names of the entries with nothing to say, in one line at the end of their group (or of a chapter with no groups): an entry of
+        // its own when there are others before it, the group's own text when they are all it has.
+        void Names()
+        {
+            if (names.Count > 0)
+            {
+                if (others)
+                {
+                    sb.Append("{{entry,#e-").Append(BookSlots.KeyFor(BookSlots.GroupSubject(section.Id, "mentioned/" + group?.Subject))).Append("}}\n")
+                        .Append('#', names[0].Level).Append(' ').Append(BookCompiler.Escape(mentioned)).Append("\n\n");
+                }
+
+                sb.AppendJoin(" · ", names.Select(n => BookCompiler.Escape(n.Alt))).Append("\n\n");
+            }
+
+            names.Clear();
+            others = false;
+        }
+
         for (var i = 1; i < lines.Length; i++)
         {
             // An entry's heading is found by the line the compiler recorded when it wrote it, never by its text: a body line that reads like a heading, in an earlier entry or a code fence, cannot take the entry.
@@ -183,6 +224,19 @@ public static class BookDraftWriter
             {
                 Flush();
                 Close();
+                if (bare.Contains(entry.SlotKey))
+                {
+                    names.Add(entry);
+                    continue;
+                }
+
+                if (entry.IsGroup)
+                {
+                    Names();
+                    group = entry;
+                }
+
+                others |= !entry.IsGroup;
                 open = entry;
                 sb.Append("{{entry,#e-").Append(entry.SlotKey).Append("}}\n").Append(lines[i]).Append("\n\n");
                 if (!entry.IsGroup && (entry.HasArt || pictured.Contains(entry.SlotKey)))
@@ -198,6 +252,7 @@ public static class BookDraftWriter
 
         Flush();
         Close();
+        Names();
         return sb.ToString().TrimEnd('\n') + "\n";
     }
 
@@ -229,6 +284,15 @@ public static class BookDraftWriter
                 if (!dm) continue;
                 var inner = Plain(segment.Text, mention, level, links, ref fenced).Trim('\n');
                 if (inner.Length > 0) sb.Append("\n{{secret\n").Append(inner).Append("\n}}\n\n");
+                continue;
+            }
+
+            // What the players are told, beside the truth: to the GM it is the text to read aloud, in the block Homebrewery has for it. The
+            // party's own book just says it.
+            if (dm && segment.Audience == SecretAudience.Players)
+            {
+                var aloud = Plain(segment.Text, mention, level, links, ref fenced).Trim('\n');
+                if (aloud.Length > 0) sb.Append("\n{{descriptive\n").Append(aloud).Append("\n}}\n\n");
                 continue;
             }
 

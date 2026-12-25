@@ -163,6 +163,11 @@ public static class BookDraftThemes
             .page { width: {{Mm(w)}}mm; height: {{Mm(h)}}mm; content-visibility: visible; break-after: page; break-inside: avoid; box-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
             /* The generator's blocks that span both columns, in every theme (Blank makes a block inline, which cannot span). */
             .page .block.chapter, .page .block.chapter-art { display: block; column-span: all; }
+            /* An entry's marker is a place to point at, not a line: it takes no room and stays with the heading under it. */
+            .page .entry { display: block; clear: both; height: 0; margin: 0; break-after: avoid; }
+            /* The last page of a chapter in a theme that says --book-flow: packed (56): its columns end level. */
+            .page[data-level] { column-fill: balance; }
+            .page .keep { display: flow-root; break-inside: avoid; }
             /* The tagline the generator writes under the cover's title is not a chapter's first paragraph: no drop cap, under any theme or layer. */
             .page:has(.frontCover) h1 + p::first-letter, .page:has(.frontCover) h1 + p::first-line { all: unset; }
             {{(layout.Rtl ? Unspaced : string.Empty)}}
@@ -195,6 +200,13 @@ public static class BookDraftThemes
                 --HB_Color_HeaderText: #5a1414; --HB_Color_MonsterStatBackground: #fbf6ec; --HB_Color_CaptionText: #555; --HB_Color_WatercolorStain: #b9a98a;
                 --HB_Color_Footnotes: #555;
             }
+            .page { --book-flow: packed; }
+            .page .block { box-sizing: border-box; }
+            .page .block.chapter { margin-bottom: 3mm; }
+            .page .block.chapter.run-on { margin-top: 7mm; }
+            .page .chapter + .entry + :is(h2, h3), .page .chapter + .keep > .entry + :is(h2, h3), .page h2 + .entry + h3 { margin-top: 0; }
+            .page[data-level] .chapter + p { column-span: all; font-size: 1.1em; }
+            .page .block:is(.note, .secret, .descriptive) { display: flow-root; width: auto; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
             .page { column-gap: 8mm; background: var(--HB_Color_Background); color: #1f1f1f; font: 9.5pt/1.34 "Alegreya Sans", sans-serif; text-align: start; }
             .page p { margin: 0 0 2.2mm; orphans: 2; widows: 2; }
             .page h1, .page h2, .page h3, .page h4, .page h5, .page h6 { font-family: "Cinzel", serif; font-weight: 400; color: var(--HB_Color_HeaderText); break-after: avoid; margin: 0 0 2mm; line-height: 1.15; }
@@ -258,7 +270,8 @@ public static class BookDraftThemes
             """;
 
     // Black on white over the layer, with the frames its pictures drew as thin lines; and the generator's own blocks, which Homebrewery has not.
-    // Nothing here sets a size, a margin or a face of the layer's: that is what makes it the theme a Homebrewery brew's CSS matches.
+    // Nothing here sets a size, a margin or a face of the layer's in a brew: that is what makes it the theme a Homebrewery brew's CSS matches.
+    // The rules that do are for the generator's own book, told by its chapter blocks (56).
     private const string HomebrewerySheet = """
 
             /* Homebrewery layout. Colours through Homebrewery's own variables, so a brew's CSS that sets them is obeyed. */
@@ -280,6 +293,14 @@ public static class BookDraftThemes
             .block.secret { padding: 0.13cm 0.16cm; border: 1px dashed #000; }
             .block.properties { clear: both; margin: 0 0 0.3cm; break-inside: avoid; }
             .block.properties table { width: 100%; }
+            /* The generator's book is laid out as the other themes lay it out (56). A Homebrewery brew has no chapter blocks, and stays as Homebrewery draws it. */
+            :where(:root:has(.block.chapter)) .page { --book-flow: packed; }
+            :root:has(.block.chapter) .page .block { box-sizing: border-box; }
+            :root:has(.block.chapter) .page .block:is(.note, .secret, .descriptive) { display: flow-root; width: auto; margin-inline: 0; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+            :root:has(.block.chapter) .page a { color: inherit; text-decoration: none; }
+            .page .block.chapter.run-on { margin-top: 0.8cm; }
+            .page[data-level] .chapter + p { column-span: all; }
+            .page .chapter + .entry + h2, .page .chapter + .keep > .entry + h2 { margin-top: 0; }
             """;
 }
 

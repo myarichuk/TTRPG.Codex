@@ -2706,7 +2706,7 @@ in Hebrew, and the old PDF address serves no book.
 
 ## 51. Generator v4: the shape of a published adventure (2026-11-10; step 3 of the source-book editor)
 
-`BookDraftWriter.Version` is `book-draft/v4`. **Every chapter of every existing draft looks moved on when it is next opened:** a chapter nobody
+`BookDraftWriter.Version` was `book-draft/v4` (now v5, see 56, which also changes the introduction, the places and the pages). **Every chapter of every existing draft looks moved on when it is next opened:** a chapter nobody
 edited simply follows (it becomes the v4 text), an edited one shows Stale with Merge ("Bring up to date"). The chapters are also put in the new
 order (below). Nothing is lost by this: an edited chapter keeps its text until the GM merges, regenerates or keeps it.
 
@@ -2742,7 +2742,7 @@ or the line's end), never inside a ``` or `~~~` fence (the fence state is carrie
 line is rewritten in place, so no line is added or removed and the compiler's recorded entry lines still hold. A player's note (45) is written at
 level 5, under the note's own title.
 
-**2. Contents: two levels.** Each chapter (`#ch-ID`), then its entries (`#e-KEY`): every entry and every region; not a place (it is under its
+**2. Contents: two levels** (since 56 a region's places are listed under it, a level deeper). Each chapter (`#ch-ID`), then its entries (`#e-KEY`): every entry and every region; not a place (it is under its
 region) and not a group of pages or homebrew (its entries are listed). `BookEntryPosition.InContents`.
 
 **3. Cross-references.** A mention (`[[actor:ID]]`, `[[place:ID]]`) or a wiki link (`[[Title]]`, `[[Title|shown]]`) whose target has an entry in
@@ -3026,3 +3026,41 @@ The dock was fixed at 116 px, which showed one row of the Pictures tab at a time
   70% of the editor.
 
 **Test.** `BookRouteE2ETests` (the Pictures tab is taller than 250 px; Up adds 24 px).
+
+## 56. Generator v5 and packed pages (2026-12-25)
+
+The user, on the generated book: "Maybe we can make the book bit more appealing in layout than just "plain" list of stuff? I mean, it's
+homebrewery!" The book printed a place as a bare heading and its text chapters later under Pages, three copies of a creature as three empty
+headings, and every short chapter on a page of its own with one column filled.
+
+**What the generator writes** (`BookDraftWriter.Version` is `book-draft/v5`; as in 51, unedited chapters follow and edited ones show Stale):
+
+- **A wiki page about a place or a cast member is printed in that entry**, not in the wiki chapter, and a link to the page leads there
+  (`BookCompiler.PagesOfEntries`, `BookEntryPosition.Merged`). A text that repeats one already printed in the entry is left out, and so is a
+  title that repeats the entry's. **Party edition: a page about a character the party has not met stays a page**, because printing it under
+  the mask would say who is behind it.
+- **Numbered copies are one entry.** "Drowned Sailor 1, 2, 3" with the same words are "Drowned Sailor", with a picture if any copy has one, and
+  mentions of each lead there. Two people who only share a name stay two entries.
+- **An entry with no text, numbers or picture is a name**, in one line under "Also mentioned" at the end of its group (directly under the group
+  when it has nothing else). It has no marker, so no contents line and no link. A picture put in its place gives it its heading back.
+- **`{{descriptive`** in the GM's book holds what the players are told (`:::players`, a character's public description). The party's book has the
+  same words as plain text.
+- The tagline is on the cover; the introduction prints it only when there is no description. The wiki chapter is titled Compendium. Places are
+  in the contents, under their region. Several facts with no details are a list.
+- A player's note (45) about an entry the draft does not have starts with that entry's name.
+
+**What the renderer does** (`pack` in `tools/book-editor/src/render.js`, after `fit`, on the drawn pages; the Markdown is not changed). A theme
+turns it on with `--book-flow: packed` on `.page`; Plain, Ashen Vellum and Homebrewery layout do, Blank does not. The GM's stylesheet turns it
+off with `.page { --book-flow: pages; }`.
+
+- A chapter's last page has level columns (`.page[data-level]`). A chapter that fits whole in the rest of the page starts there
+  (`.chapter.run-on`; the page counts them in `data-packed`).
+- Left as they are: a cover, a page with a style, a column break or a positioned block of the GM's, and a chapter with a picture across its top.
+- Homebrewery layout packs only a book with `.chapter` blocks. A Homebrewery brew has none and keeps the pages it was written with.
+- An entry with a portrait is kept in one piece on a levelled page, unless it is over a third of a page tall. `fitTitle` makes a cover title
+  smaller until its longest word fits.
+
+**Looks.** Note, secret and read-aloud boxes keep to their column, frame included, stand beside a portrait, and run on into the next column
+instead of leaving a hole. In Ashen Vellum a chapter without a picture has its title on a ragged iron band (a clip path, so it prints as a shape).
+
+**Tests.** `BookSourceTests.V5`; `BookDraftPdfTests.ShortChapters_ShareAPage_UnlessTheyHaveAPictureOrTheGmSaysNo`.

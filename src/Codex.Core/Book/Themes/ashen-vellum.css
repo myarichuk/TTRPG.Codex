@@ -86,7 +86,9 @@
 
 
 /* PAGE SURFACE ____________________________________________________ */
+.page .block { box-sizing : border-box; }
 .page {
+	--book-flow      : packed; /* a chapter ends in level columns, and a short one starts under it (docs/BOOK_EXPORT.md 56) */
 	column-gap       : .9cm;
 	font-family      : 'IM Fell English', 'Georgia', serif;
 	font-size        : .372cm;
@@ -110,6 +112,7 @@
 	left                : 1.9cm;
 	right               : 1.9cm;
 	bottom              : 1.5cm;
+	width               : auto;
 	height              : 7px;
 	background-image    :
 		linear-gradient(90deg, transparent, var(--gd-rule) 14%, var(--gd-rule) 86%, transparent),
@@ -201,6 +204,8 @@
 	background     : linear-gradient(90deg, var(--gd-rule) 70%, transparent);
 }
 .page h1 + * { margin-top : 0; }
+.page .entry + h2 { margin-top : .45cm; }
+.page .entry + h3 { margin-top : .35cm; }
 .page h2 {
 	font-family    : 'Pirata One', serif;
 	font-size      : .74cm;
@@ -292,10 +297,19 @@
 .page blockquote                         { margin : .2cm 0 .3cm; padding-left : .35cm; border-left : 2px solid var(--gd-rule); font-style : italic; }
 
 
+/* The boxes keep to their column, frame included, and a long one runs on into the next instead of leaving a hole. */
+.page .block:is(.note, .secret, .descriptive) {
+	display      : flow-root; /* beside a portrait, not under it */
+	width        : auto;
+	break-inside : auto;
+	orphans      : 3;
+	widows       : 3;
+}
+
 /* NOTE  ·  GM-facing aside – the only ragged-framed box ___________ */
 .page .note {
 	position            : relative;
-	margin              : .3cm 0;
+	margin              : .42cm .3cm;
 	padding             : .36cm .46cm .32cm;
 	font-family         : 'IM Fell DW Pica', serif;
 	font-size           : .345cm;
@@ -305,6 +319,7 @@
 	border-image        : var(--gd-frame) 24 / 24px / 14px stretch;
 	box-shadow          : .05cm .13cm .3cm rgba(0, 0, 0, .3);
 	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
 }
 .page .note p          { line-height : 1.28em; text-indent : 0; margin-top : 0; }
 .page .note h5         { font-size : .42cm; margin-top : 0; }
@@ -314,7 +329,7 @@
 /* SECRET  ·  the GM's dossier: typewritten, in a red ragged frame ___ */
 .page .secret {
 	position             : relative;
-	margin               : .3cm 0;
+	margin               : .42cm .3cm;
 	padding              : .36cm .46cm .32cm;
 	font-family          : 'Special Elite', monospace;
 	font-size            : .31cm;
@@ -323,6 +338,7 @@
 	border               : 1px solid transparent;
 	border-image         : var(--gd-frame-red) 24 / 24px / 14px stretch;
 	box-decoration-break : clone;
+	-webkit-box-decoration-break : clone;
 }
 .page .secret p        { text-indent : 0; margin-top : 0; line-height : 1.35em; }
 .page .secret strong   { font-family : 'Special Elite', monospace; font-variant : normal; color : var(--gd-hot); }
@@ -336,7 +352,7 @@
 	font-family      : 'IM Fell English', serif;
 	font-size        : .372cm;
 	font-style       : italic;
-	background       : linear-gradient(90deg, color-mix(in srgb, var(--gd-hot) 15%, transparent), transparent 70%);
+	background       : linear-gradient(90deg, color-mix(in srgb, var(--gd-hot) 15%, transparent), transparent 70%) no-repeat;
 	border-left      : 4px double var(--gd-hot);
 }
 .page .descriptive p        { line-height : 1.3em; margin-top : 0; text-indent : 0; }
@@ -556,6 +572,8 @@
 .page:has(.frontCover) h1 + p::first-line,
 .page:has(.frontCover) h1 + p::first-letter { all : unset; }
 .page:has(.frontCover) h1 + p em { font-style : normal; }
+/* a tagline is a sentence, not a subtitle of two words: smaller, in balanced lines, off the page's edges */
+.page:has(.frontCover) h1 + p { margin : 14px 1.6cm 0; font-size : .56cm; line-height : 1.3em; letter-spacing : .05cm; text-wrap : balance; }
 .page:has(.frontCover) h3 { font-size : .64cm; letter-spacing : .1cm; }
 .page:has(.frontCover) hr {
 	width      : 10cm;
@@ -762,8 +780,34 @@
 .page .chapter.short::after { width : 69%; left : 4%; }
 .page .chapter.long::after  { width : 93%; left : -10%; }
 
-/* chapters with no art: a plain heading in the ink of the page */
+/* chapters with no art (.intro too): the title in bone on an iron band that runs in from the page's edge and breaks off ragged.
+   A clip, not a mask, so it prints as a shape and not as a picture on every page. */
 .page .chapter h1 { color : var(--gd-head); text-align : left; }
+.page:not(:has(.chapter-art)) .chapter:not(.intro),
+.page .chapter.run-on {
+	margin     : 0 0 .4cm -2.2cm;
+	padding    : .3cm 1.6cm .34cm 2.2cm;
+	width      : calc(100% + 2.2cm);
+	background : var(--gd-iron);
+	clip-path  : polygon(1% 4%, 12% 0, 31% 5%, 52% 1%, 74% 6%, 90% 2%, 99% 7%, 97.4% 22%, 98.8% 38%, 96.9% 55%, 98.2% 71%, 96.2% 96%, 81% 100%, 63% 94%, 44% 99%, 24% 95%, 9% 100%, 3.8% 96%, 1.8% 71%, 3.1% 55%, 1.2% 38%, 2.6% 22%);
+}
+.page:not(:has(.chapter-art)) .chapter:not(.intro) h1,
+.page .chapter.run-on h1 { margin : 0; padding : 0; font-size : 1cm; text-align : left; color : var(--gd-bone); }
+.page:not(:has(.chapter-art)) .chapter:not(.intro) h1::after,
+.page .chapter.run-on h1::after,
+.page .chapter.run-on::after { display : none; }
+.page .chapter.chapter.chapter.run-on { margin-top : .6cm; }
+
+/* a chapter that opens with words, on a page with room: the first paragraph runs across both columns, a size larger */
+.page[data-level] .chapter + p { column-span : all; font-size : .43cm; margin-bottom : .3cm; }
+.page .chapter + p.brief::first-letter,
+.page .chapter + p.brief::first-line { all : unset; }
+/* the contents have no rule at their foot, unless a chapter starts under them */
+.page:has(.toc):has(.chapter)::after { display : block; }
+/* the first heading under a chapter's band, and an entry's right under its group's, need no room above them */
+.page .chapter + .entry + :is(h2, h3),
+.page .chapter + .keep > .entry + :is(h2, h3),
+.page h2 + .entry + h3 { margin-top : 0; }
 
 /* body copy after a chapter heading: big blackletter initial */
 .page .chapter + p::first-letter,

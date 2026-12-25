@@ -110,6 +110,12 @@ public static class BookSlots
         foreach (var slot in slots)
         {
             var picture = Pick(stored.Pictures, slot.Key, slot.Audience);
+            // A picture put where the page or the creature now printed in this entry had a place of its own.
+            foreach (var merged in slot.Entry?.Merged ?? [])
+            {
+                picture ??= Pick(stored.Pictures, KeyFor((slot.Kind == Spot ? "spot:" : string.Empty) + merged.Subject), slot.Audience)?.At(slot.Key);
+            }
+
             if (picture != null) chosen.Add(new BookSlotPicture(slot, picture));
         }
 

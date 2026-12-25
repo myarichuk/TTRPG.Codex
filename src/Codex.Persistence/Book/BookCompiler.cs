@@ -25,6 +25,8 @@ public static class BookCompiler
     {
         labels ??= new BookLabels();
         var links = PageLinks(source);
+        var about = PagesOfEntries(source);
+        var told = about.Values.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var chapters = new List<BookSection>();
         var positions = new List<BookEntryPosition>();
         var current = string.Empty;
@@ -33,14 +35,15 @@ public static class BookCompiler
         var (counted, lines) = (0, 0);
 
         // The heading of an entry, and its position. The chapter is "# title", a blank line, then this builder's text: two lines in.
-        void Head(StringBuilder sb, string prefix, string name, string? kind = null, string owner = "", string sub = "", bool hasArt = false, string placement = "", string subject = "")
+        void Head(StringBuilder sb, string prefix, string name, string? kind = null, string owner = "", string sub = "", bool hasArt = false, string placement = "", string subject = "",
+            IReadOnlyList<BookMergedEntry>? merged = null)
         {
             lines += sb.ToString(counted, sb.Length - counted).Count(c => c == '\n');
             counted = sb.Length;
             var line = 2 + lines;
             var heading = prefix + Escape(name);
             sb.Append(heading).Append("\n\n");
-            if (kind != null) positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, source.Audience));
+            if (kind != null) positions.Add(new BookEntryPosition(current, heading, line, kind, owner, sub, name, placement, hasArt, subject, source.Audience) { Merged = merged ?? [] });
         }
 
         bool Add(string id, Func<string> title, Action<StringBuilder> body)
@@ -63,8 +66,9 @@ public static class BookCompiler
         // the homebrew as appendices at the back.
         Add("overview", () => labels.Overview, sb =>
         {
-            Paragraph(sb, links, source.Campaign.Tagline.Length > 0 ? "*" + Escape(source.Campaign.Tagline) + "*" : null);
-            Paragraph(sb, links, source.Campaign.Description);
+            // The tagline is on the cover: here it only stands in for a description nobody wrote.
+            Paragraph(sb, links, !string.IsNullOrWhiteSpace(source.Campaign.Description) ? source.Campaign.Description
+                : source.Campaign.Tagline.Length > 0 ? "*" + Escape(source.Campaign.Tagline) + "*" : null);
         });
 
         Add("chronicle", () => labels.Chronicle, sb =>
@@ -88,8 +92,8 @@ public static class BookCompiler
                 Group(sb, region.Name, BookEntryPosition.Region, region.Id, BookSlots.RegionSubject(region.Id));
                 foreach (var place in region.Locations)
                 {
-                    Head(sb, "### ", place.Name, "location", region.Id, place.Id, place.HasArt, BookArtPlacement.Place, BookSlots.LocationSubject(region.Id, place.Id));
-                    Paragraph(sb, links, place.Description);
+                    Head(sb, "### ", place.Name, "location", region.Id, place.Id, place.HasArt, BookArtPlacement.Place, BookSlots.LocationSubject(region.Id, place.Id), Merged(about.GetValueOrDefault(place.Id)));
+                    foreach (var text in Texts(place.Name, place.Description, about.GetValueOrDefault(place.Id)?.Body)) Paragraph(sb, links, text);
                 }
             }
         });
@@ -98,8 +102,15 @@ public static class BookCompiler
         {
             // Each fact is a paragraph and its details follow as they were written: a secret block inside them must keep its own
             // lines, or its marker stops being a marker and prints.
+            // A fact with no details is a sentence, not a heading: one of many is a line of a list, a lone one the chapter's text.
             foreach (var fact in source.Facts)
             {
+                if (string.IsNullOrWhiteSpace(fact.Details))
+                {
+                    Paragraph(sb, links, (source.Facts.Count > 1 ? "- " : string.Empty) + Escape(fact.Summary));
+                    continue;
+                }
+
                 Paragraph(sb, links, "**" + Escape(fact.Summary) + "**");
                 Paragraph(sb, links, fact.Details);
             }
@@ -115,13 +126,13 @@ public static class BookCompiler
             ];
             foreach (var (kind, label) in kinds)
             {
-                var pages = source.Wiki.Where(p => p.Kind == kind).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+                var pages = source.Wiki.Where(p => p.Kind == kind && !told.Contains(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
                 if (pages.Count == 0) continue;
                 Group(sb, label, BookEntryPosition.Group, "pages/" + kind, BookSlots.GroupSubject("pages", kind.ToString()));
                 foreach (var page in pages)
                 {
                     Head(sb, "### ", page.Title, "wiki", page.Id, hasArt: page.HasArt, placement: BookArtPlacement.Place, subject: BookSlots.WikiSubject(page.Id));
-                    Paragraph(sb, links, page.Body);
+                    foreach (var text in Texts(page.Title, page.Body)) Paragraph(sb, links, text);
                 }
             }
         });
@@ -131,15 +142,20 @@ public static class BookCompiler
         string Lettered(string title) =>
             appendix < labels.AppendixLetters.Length ? string.Format(CultureInfo.InvariantCulture, labels.Appendix, labels.AppendixLetters[appendix], title) : title;
 
-        // The people the party meets, not the party: the book is the adventure as a source book, for a table that brings its own characters.
-        // A player's own copy (BookSource.OwnedActorIds) still has that player's characters, which is where what only they were told is.
         if (Add("cast", () => Lettered(labels.Cast), sb =>
             {
-                foreach (var actor in source.Actors.Where(a => a.Kind != ActorKind.PlayerCharacter || source.OwnedActorIds.Contains(a.Id)).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+                foreach (var (actor, name, copies) in Cast(source))
                 {
-                    Head(sb, "## ", actor.Name, "portrait", actor.Id, hasArt: actor.HasPortrait, placement: BookArtPlacement.Portrait, subject: BookSlots.ActorSubject(source.Audience, actor));
-                    Paragraph(sb, links, actor.PublicDescription);
-                    Paragraph(sb, links, actor.Biography);
+                    var page = about.GetValueOrDefault(actor.Id);
+                    Head(sb, "## ", name, "portrait", actor.Id, hasArt: actor.HasPortrait, placement: BookArtPlacement.Portrait, subject: BookSlots.ActorSubject(source.Audience, actor),
+                        merged: [.. copies.Select(c => new BookMergedEntry("portrait", c.Id, BookSlots.ActorSubject(source.Audience, c))), .. Merged(page)]);
+                    // What players see of them, said to the GM as such (the draft boxes it); the party's own book just says it.
+                    var seen = actor.PublicDescription?.Trim();
+                    var texts = Texts(name, seen, actor.Biography, page?.Body);
+                    foreach (var text in texts)
+                    {
+                        Paragraph(sb, links, source.Audience == BookAudience.Dm && text == seen && !text.Contains(":::", StringComparison.Ordinal) ? ":::players\n" + text + "\n:::" : text);
+                    }
                 }
             }))
         {
@@ -232,6 +248,76 @@ public static class BookCompiler
             .Select(n => n.Trim())
             .Distinct(StringComparer.Ordinal)
             .ToList();
+
+    /// <summary>
+    /// The page that is about a place or a character this book has an entry for, by the place's or character's id: its text is printed in that
+    /// entry, once, and it has none of its own among the pages. A page about someone the party knows only as a stranger is left where it is, or
+    /// the book would say whose mask it is; so is one about a player's character, who has no entry.
+    /// </summary>
+    private static Dictionary<string, WikiPageDocument> PagesOfEntries(BookSource source)
+    {
+        var entries = source.Regions.SelectMany(r => r.Locations).Select(l => l.Id)
+            .Concat(source.Actors.Where(a => InCast(source, a) && (source.Audience == BookAudience.Dm || a.Visibility == ActorVisibility.Known)).Select(a => a.Id))
+            .ToHashSet(StringComparer.Ordinal);
+        var about = new Dictionary<string, WikiPageDocument>(StringComparer.Ordinal);
+        foreach (var page in source.Wiki.OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var id = !string.IsNullOrEmpty(page.PlaceId) ? page.PlaceId : page.ActorId;
+            if (!string.IsNullOrEmpty(id) && entries.Contains(id)) about.TryAdd(id, page);
+        }
+
+        return about;
+    }
+
+    private static IReadOnlyList<BookMergedEntry> Merged(WikiPageDocument? page) =>
+        page == null ? [] : [new BookMergedEntry("wiki", page.Id, BookSlots.WikiSubject(page.Id))];
+
+    // The people the party meets, not the party: the book is the adventure as a source book, for a table that brings its own characters.
+    // A player's own copy (BookSource.OwnedActorIds) still has that player's characters, which is where what only they were told is.
+    private static bool InCast(BookSource source, ActorDocument actor) => actor.Kind != ActorKind.PlayerCharacter || source.OwnedActorIds.Contains(actor.Id);
+
+    private static readonly Regex Numbered = new(@"^(?<name>.*\S)\s+#?\d{1,3}$", RegexOptions.CultureInvariant | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
+
+    /// <summary>
+    /// The cast by name. Copies of one creature ("Drowned Sailor 1", "2", "3", with the same words about each) are one entry under the name without
+    /// its number: the first of them that has a portrait, or the first. Two people of one name are two people: only a number makes a copy. A
+    /// stranger is never one with someone the party knows.
+    /// </summary>
+    private static IEnumerable<(ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)> Cast(BookSource source)
+    {
+        static string? Base(string name) => Numbered.Match(name.Trim()) is { Success: true } m ? m.Groups["name"].Value : null;
+        var entries = new List<(ActorDocument Actor, string Name, IReadOnlyList<ActorDocument> Copies)>();
+        foreach (var group in source.Actors.Where(a => InCast(source, a)).GroupBy(a => a.Kind == ActorKind.PlayerCharacter || Base(a.Name) is not { } name ? a.Id
+                     : string.Join('\u0001', name.ToUpperInvariant(), a.Kind, source.Audience == BookAudience.Party ? a.Visibility : null, a.PublicDescription?.Trim(), a.Biography?.Trim())))
+        {
+            var all = group.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            var shown = all.FirstOrDefault(a => a.HasPortrait) ?? all[0];
+            entries.Add((shown, all.Count > 1 ? Base(shown.Name)! : shown.Name, all.Where(a => a != shown).ToList()));
+        }
+
+        return entries.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
+    }
+
+    private static readonly Regex OwnHeading = new(@"^\s*#{1,6}[ \t]+(?<name>[^\n]+?)[ \t#]*(\n|$)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    /// <summary>An entry's texts, each said once: a description its page was started from (or that was copied from the page) is not printed beside
+    /// it, and a text that opens with the entry's own name as a heading starts after it.</summary>
+    private static List<string> Texts(string name, params string?[] texts)
+    {
+        var kept = new List<string>();
+        foreach (var given in texts)
+        {
+            var text = (given ?? string.Empty).ReplaceLineEndings("\n").Trim();
+            if (OwnHeading.Match(text) is { Success: true } h && string.Equals(h.Groups["name"].Value.Trim(), name.Trim(), StringComparison.CurrentCultureIgnoreCase)) text = text[h.Length..].Trim();
+            // By whole lines: "Tall" is not said by "Taller than the door".
+            static bool Says(string longer, string shorter) => ("\n" + longer + "\n").Contains("\n" + shorter + "\n", StringComparison.Ordinal);
+            if (text.Length == 0 || kept.Any(k => Says(k, text))) continue;
+            kept.RemoveAll(k => Says(text, k));
+            kept.Add(text);
+        }
+
+        return kept;
+    }
 
     private static string TypeLabel(BookLabels labels, string type) =>
         labels.HomebrewType?.Invoke(type) is { } label && !string.IsNullOrWhiteSpace(label) ? label.Trim() : type.Length > 0 ? type : labels.Homebrew;
@@ -326,10 +412,17 @@ public sealed record BookEntryPosition(string Section, string Heading, int Line,
     /// <summary>The level of its heading: 2 for <c>##</c>.</summary>
     public int Level => Heading.TakeWhile(c => c == '#').Count();
 
-    /// <summary>Listed under its chapter in the contents: every entry and every region, but not a place (it is under its region) and not a
-    /// group of pages or homebrew (its entries are listed).</summary>
-    public bool InContents => Kind == Region || (!IsGroup && Kind != "location");
+    /// <summary>What this entry stands for besides its owner: the page whose text it prints, the copies of a creature it is one of. A link to
+    /// one of them leads here, and so does a picture the GM put in its place in the book before they were one entry.</summary>
+    public IReadOnlyList<BookMergedEntry> Merged { get; init; } = [];
+
+    /// <summary>Listed in the contents: every entry and every region (a place one level under its region), but not a group of pages or
+    /// homebrew (its entries are listed).</summary>
+    public bool InContents => Kind == Region || !IsGroup;
 }
+
+/// <summary>Something an entry of another subject was made to speak for (<see cref="BookEntryPosition.Merged"/>).</summary>
+public sealed record BookMergedEntry(string Kind, string Owner, string Subject);
 
 /// <summary>One existing picture and the entry whose heading it follows.</summary>
 public sealed record BookArtAnchor(BookEntryPosition Entry, string Asset);

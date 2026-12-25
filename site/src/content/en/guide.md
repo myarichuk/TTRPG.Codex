@@ -349,7 +349,7 @@ With an AI model set up, [[ui:Session.DraftAi]] writes a first draft of the reca
 
 ## Print your campaign as a book {#book}
 
-[[ui:Page.Campaign.Section.Book]], under [[ui:Page.Campaign.Group.Publish]] in the campaign's side rail, opens the book on a page of its own, for the GM only. The campaign's [[ui:Page.Campaign.Section.Overview]] shows it too, with a button that makes the PDF at once: players do not see the book, and its pages and files are refused to them. It turns the campaign into a book you can edit, then print as a PDF: a title page with the campaign cover, a contents page, and chapters in the order of a published adventure: an introduction, the story so far (the sessions), the places, the lore and the wiki pages, then the people the party meets and the homebrew as appendices. The players' own characters are not in it. The book is built on the server's own machine from what the campaign holds. Nothing is sent anywhere unless you choose an AI step, and each of those shows its cost first.
+[[ui:Page.Campaign.Section.Book]], under [[ui:Page.Campaign.Group.Publish]] in the campaign's side rail, opens the book on a page of its own, for the GM only. The campaign's [[ui:Page.Campaign.Section.Overview]] shows it too, with a button that makes the PDF at once: players do not see the book, and its pages and files are refused to them. It turns the campaign into a book you can edit, then print as a PDF: a title page with the campaign cover, a contents page, and chapters in the order of a published adventure: an introduction, the story so far (the sessions), the places, the lore and a compendium of the wiki pages, then the people the party meets and the homebrew as appendices. The players' own characters are not in it. The book is built on the server's own machine from what the campaign holds. Nothing is sent anywhere unless you choose an AI step, and each of those shows its cost first.
 
 The book opens on its finished pages, as they print. **[[ui:Campaign.Book.Page.Edit]]** in the bar on top opens the editor, and **[[ui:Campaign.Book.Page.Read]]** goes back.
 
@@ -367,6 +367,8 @@ Choose the edition in the bar at the top before anything else. Each edition is a
 ### Look, language and paper {#book-look}
 
 Press [[ui:Campaign.Book.Page.Edit]]: the theme list in the bar sets the look. A new book starts in [[ui:Campaign.Book.Draft.Theme.ashen-vellum]], dark and weathered; [[ui:Campaign.Book.Draft.Theme.plain]] is black on white and saves ink. Under the three dots you pick the language and the paper (A4 or Letter). The pages on the right are what the PDF is printed from, and **[[ui:Campaign.Book.Draft.Download]]** prints them as they are. A book you have not touched already follows the campaign, so for a quick copy open the page and download it.
+
+A wiki page about a place or a person is printed with that place or person, numbered copies of a creature share one entry, and names with nothing written about them become one line. Short chapters share a page. If you want each chapter on a page of its own, press [[ui:Campaign.Book.Page.Edit]] and add `.page { --book-flow: pages; }` on the [[ui:Campaign.Book.Source.Style]] tab.
 
 To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle pane.
 

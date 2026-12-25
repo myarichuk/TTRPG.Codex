@@ -31,7 +31,7 @@ public partial class BookSourceTests
         string[] order = ["front", "overview", "chronicle", "gazetteer", "lore", "pages", "cast", "homebrew"];
         Assert.Equal(order, party.Select(c => c.Section));
         Assert.Equal(order, gm.Select(c => c.Section));
-        Assert.Equal(["Contents", "Introduction", "The story so far", "Gazetteer", "Lore", "Pages", "Appendix A: Cast", "Appendix B: Homebrew"], party.Select(c => c.Title));
+        Assert.Equal(["Contents", "Introduction", "The story so far", "Gazetteer", "Lore", "Compendium", "Appendix A: Cast", "Appendix B: Homebrew"], party.Select(c => c.Title));
         Assert.StartsWith("{{chapter,#ch-cast\n# Appendix A\\: Cast\n}}", ChapterOf(party, "cast"));
 
         // The people the party meets, not the party's own characters, in either edition; their names stay where the text names them.
@@ -48,7 +48,8 @@ public partial class BookSourceTests
         Assert.Contains("{{entry,#e-" + Key(BookSlots.GroupSubject("pages", "General")) + "}}\n## Other pages\n", ChapterOf(party, "pages"));
         Assert.Contains("{{entry,#e-" + Key(BookSlots.WikiSubject("w-party")) + "}}\n### PUBLIC\\_Docks\n", ChapterOf(party, "pages"));
         Assert.Contains("{{entry,#e-" + Key(BookSlots.GroupSubject("homebrew", "magic-item")) + "}}\n## magic\\-item\n", ChapterOf(party, "homebrew"));
-        Assert.Contains("\n### PUBLIC\\_Homebrew Beast\n", ChapterOf(party, "homebrew"));
+        // An item with nothing but a name is the group's one line, not a heading over nothing (56).
+        Assert.Contains("\n## magic\\-item\n\nPUBLIC\\_Homebrew Beast\n", ChapterOf(party, "homebrew"));
         // The GM's creatures are a group the party's book does not have, not even as a heading.
         Assert.Contains("\n## monster\n", ChapterOf(gm, "homebrew"));
         Assert.DoesNotContain("monster", ChapterOf(party, "homebrew"));
@@ -81,7 +82,7 @@ public partial class BookSourceTests
     }
 
     [Fact]
-    public async Task TheContents_ListEachChapterThenItsEntries_NeverAPlaceUnderARegion_AndInThePartyBookNothingThePartyLacks()
+    public async Task TheContents_ListEachChapterThenItsEntries_APlaceUnderItsRegion_AndInThePartyBookNothingThePartyLacks()
     {
         var (dm, _) = await SeedAsync();
         var partySource = (await _reader.ReadAsync(dm, BookAudience.Party))!;
@@ -101,16 +102,15 @@ public partial class BookSourceTests
         Assert.Contains("- [GM\\_OWN \\[first\\]](#ch-own-" + new string('a', 32) + ")\n", contents);
 
         // The second level: every entry of the chapter, by its own anchor, which the draft has.
-        var listed = Regex.Matches(contents, @"^  - \[.*\]\(#e-(?<k>[a-z0-9]+)\)$", RegexOptions.Multiline).Select(m => m.Groups["k"].Value).ToList();
+        var listed = Regex.Matches(contents, @"^(?:  ){1,2}- \[.*\]\(#e-(?<k>[a-z0-9]+)\)$", RegexOptions.Multiline).Select(m => m.Groups["k"].Value).ToList();
         Assert.NotEmpty(listed);
         Assert.Equal(listed.Count, listed.Distinct().Count());
         Assert.Subset(Markers(party), listed.ToHashSet());
         Assert.Equal(Regex.Matches(contents, @"\(#e-").Count, listed.Count);
-        Assert.Contains("- [Gazetteer](#ch-gazetteer)\n  - [PUBLIC\\_Grey Coast](#e-" + Key(BookSlots.RegionSubject("r-coast")) + ")\n- [Lore]", contents);
+        Assert.Contains("- [Gazetteer](#ch-gazetteer)\n  - [PUBLIC\\_Grey Coast](#e-" + Key(BookSlots.RegionSubject("r-coast")) + ")\n    - [PUBLIC\\_Saltmere](#e-" + Key(BookSlots.LocationSubject("r-coast", "l-known")) + ")\n- [Lore]", contents);
         Assert.Contains("  - [PUBLIC\\_Docks](#e-" + Key(BookSlots.WikiSubject("w-party")) + ")\n", contents);
         Assert.Contains("  - [PUBLIC\\_hooded stranger](#e-" + Key("mask:a-unknown") + ")\n", contents);
-        // A place is under its region, and a group's entries are listed, not the group.
-        Assert.DoesNotContain(Key(BookSlots.LocationSubject("r-coast", "l-known")), contents);
+        // A group's entries are listed, not the group.
         Assert.DoesNotContain(Key(BookSlots.GroupSubject("pages", "General")), contents);
 
         // Nothing the party source lacks: no name, and no key that only the GM edition has.
@@ -169,7 +169,8 @@ public partial class BookSourceTests
             }
 
             Assert.Equal(1, top);
-            foreach (var entry in entries.Where(e => e.Section == chapter.Section))
+            // (An entry with nothing to say has neither: it is a name in a line.)
+            foreach (var entry in entries.Where(e => e.Section == chapter.Section && Markers(party).Contains(e.SlotKey)))
             {
                 Assert.Contains("{{entry,#e-" + entry.SlotKey + "}}\n" + entry.Heading + "\n", chapter.Markdown);
             }

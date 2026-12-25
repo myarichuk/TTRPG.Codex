@@ -1033,7 +1033,7 @@
   <data name="Campaign.Book.Label.Gazetteer" xml:space="preserve"><value>Атлас</value></data>
   <data name="Campaign.Book.Label.Chronicle" xml:space="preserve"><value>События до сих пор</value></data>
   <data name="Campaign.Book.Label.Lore" xml:space="preserve"><value>Предания</value></data>
-  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>Страницы</value></data>
+  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>Справочник</value></data>
   <data name="Campaign.Book.Label.Homebrew" xml:space="preserve"><value>Собственные материалы</value></data>
   <data name="Campaign.Book.Label.Appendix" xml:space="preserve"><value>Приложение {0}. {1}</value></data>
   <data name="Campaign.Book.Label.AppendixLetters" xml:space="preserve"><value>АБ</value></data>
@@ -1042,6 +1042,7 @@
   <data name="Campaign.Book.Label.People" xml:space="preserve"><value>Люди</value></data>
   <data name="Campaign.Book.Label.Places" xml:space="preserve"><value>Места</value></data>
   <data name="Campaign.Book.Label.OtherPages" xml:space="preserve"><value>Прочие страницы</value></data>
+  <data name="Campaign.Book.Label.Mentioned" xml:space="preserve"><value>Также упоминаются</value></data>
   <data name="Campaign.Book.Ai.NoModel" xml:space="preserve"><value>Модель ИИ не настроена.</value></data>
   <data name="Campaign.Book.Ai.SetUp" xml:space="preserve"><value>Открыть настройки ИИ</value></data>
   <data name="Campaign.Book.Ai.Reason.budget" xml:space="preserve"><value>достигнут лимит</value></data>

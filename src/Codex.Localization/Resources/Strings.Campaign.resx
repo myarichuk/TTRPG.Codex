@@ -1033,7 +1033,7 @@
   <data name="Campaign.Book.Label.Gazetteer" xml:space="preserve"><value>Gazetteer</value></data>
   <data name="Campaign.Book.Label.Chronicle" xml:space="preserve"><value>The story so far</value></data>
   <data name="Campaign.Book.Label.Lore" xml:space="preserve"><value>Lore</value></data>
-  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>Compendium</value></data>
   <data name="Campaign.Book.Label.Homebrew" xml:space="preserve"><value>Homebrew</value></data>
   <data name="Campaign.Book.Label.Appendix" xml:space="preserve"><value>Appendix {0}: {1}</value></data>
   <data name="Campaign.Book.Label.AppendixLetters" xml:space="preserve"><value>AB</value></data>
@@ -1042,6 +1042,7 @@
   <data name="Campaign.Book.Label.People" xml:space="preserve"><value>People</value></data>
   <data name="Campaign.Book.Label.Places" xml:space="preserve"><value>Places</value></data>
   <data name="Campaign.Book.Label.OtherPages" xml:space="preserve"><value>Other pages</value></data>
+  <data name="Campaign.Book.Label.Mentioned" xml:space="preserve"><value>Also mentioned</value></data>
   <data name="Campaign.Book.Ai.NoModel" xml:space="preserve"><value>No AI model is set up.</value></data>
   <data name="Campaign.Book.Ai.SetUp" xml:space="preserve"><value>Open AI settings</value></data>
   <data name="Campaign.Book.Ai.Reason.budget" xml:space="preserve"><value>the cap was reached</value></data>

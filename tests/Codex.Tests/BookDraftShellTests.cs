@@ -92,7 +92,7 @@ public class BookDraftShellTests
     [InlineData("Gazetteer", "Gazetteer")]
     [InlineData("Chronicle", "The story so far")]
     [InlineData("Lore", "Lore")]
-    [InlineData("Pages", "Pages")]
+    [InlineData("Pages", "Compendium")]
     [InlineData("Homebrew", "Homebrew")]
     [InlineData("Appendix", "Appendix {0}: {1}")]
     [InlineData("AppendixLetters", "AB")]
@@ -101,6 +101,7 @@ public class BookDraftShellTests
     [InlineData("People", "People")]
     [InlineData("Places", "Places")]
     [InlineData("OtherPages", "Other pages")]
+    [InlineData("Mentioned", "Also mentioned")]
     public void EveryChapterTitleIsTranslated(string label, string words)
     {
         var key = "Campaign.Book.Label." + label;

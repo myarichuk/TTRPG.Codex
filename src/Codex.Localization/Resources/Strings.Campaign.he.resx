@@ -1033,7 +1033,7 @@
   <data name="Campaign.Book.Label.Gazetteer" xml:space="preserve"><value>אטלס</value></data>
   <data name="Campaign.Book.Label.Chronicle" xml:space="preserve"><value>הסיפור עד כה</value></data>
   <data name="Campaign.Book.Label.Lore" xml:space="preserve"><value>אגדות עולם</value></data>
-  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>דפים</value></data>
+  <data name="Campaign.Book.Label.Pages" xml:space="preserve"><value>לקסיקון</value></data>
   <data name="Campaign.Book.Label.Homebrew" xml:space="preserve"><value>יצירות ביתיות</value></data>
   <data name="Campaign.Book.Label.Appendix" xml:space="preserve"><value>נספח {0}: {1}</value></data>
   <data name="Campaign.Book.Label.AppendixLetters" xml:space="preserve"><value>אב</value></data>
@@ -1042,6 +1042,7 @@
   <data name="Campaign.Book.Label.People" xml:space="preserve"><value>אנשים</value></data>
   <data name="Campaign.Book.Label.Places" xml:space="preserve"><value>מקומות</value></data>
   <data name="Campaign.Book.Label.OtherPages" xml:space="preserve"><value>דפים נוספים</value></data>
+  <data name="Campaign.Book.Label.Mentioned" xml:space="preserve"><value>מוזכרים גם</value></data>
   <data name="Campaign.Book.Ai.NoModel" xml:space="preserve"><value>לא הוגדר מודל בינה מלאכותית.</value></data>
   <data name="Campaign.Book.Ai.SetUp" xml:space="preserve"><value>פתיחת הגדרות הבינה המלאכותית</value></data>
   <data name="Campaign.Book.Ai.Reason.budget" xml:space="preserve"><value>התקרה הושגה</value></data>
