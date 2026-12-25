@@ -270,12 +270,13 @@ public class PhoneLayoutE2ETests : IClassFixture<AppFixture>
         await E2EHelpers.GoToSectionAsync(player, campaignId, "table");
         var row = player.Locator($"[data-testid='participant-row'][data-actor-id='{ariaId}']");
         await Assertions.Expect(row).ToBeVisibleAsync();
-        // One card, above the order and on the first screen; the orc's stays below the order.
+        // One card, above the order and on the first screen. The orc is in the order, whose row says all its card would, so it has no card besides.
         var own = player.GetByTestId("own-cards").GetByTestId("table-card");
         await Assertions.Expect(own).ToHaveCountAsync(1);
         await Assertions.Expect(own).ToHaveAttributeAsync("data-actor-id", ariaId);
         await Assertions.Expect(player.Locator($"[data-testid='table-card'][data-actor-id='{ariaId}']")).ToHaveCountAsync(1);
-        await Assertions.Expect(player.GetByTestId("table-cards").GetByTestId("table-card")).ToHaveAttributeAsync("data-actor-id", orcId);
+        await Assertions.Expect(player.Locator($"[data-testid='participant-row'][data-actor-id='{orcId}']")).ToBeVisibleAsync();
+        await Assertions.Expect(player.Locator($"[data-testid='table-card'][data-actor-id='{orcId}']")).ToHaveCountAsync(0);
         await AssertOnTopInViewAsync(own, "The player's own card");
         await SettleAsync(player.GetByTestId("initiative-panel"));
         var ownBox = await own.BoundingBoxAsync();
