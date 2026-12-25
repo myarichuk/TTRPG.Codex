@@ -177,7 +177,10 @@ html[lang="he"] :is(h1, h2, h3, h4) { font-weight: 700; line-height: 1.2; }
 .hero > .art { object-position: 22% 85%; }
 .hero::before, .download::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(20, 26, 27, 0.88), rgba(20, 26, 27, 0.66) 36%, rgba(20, 26, 27, 0.1) 66%), linear-gradient(rgba(20, 26, 27, 0.6), transparent 120px); }
 [dir="rtl"] .hero::before { background: linear-gradient(-100deg, rgba(20, 26, 27, 0.88), rgba(20, 26, 27, 0.66) 36%, rgba(20, 26, 27, 0.1) 66%), linear-gradient(rgba(20, 26, 27, 0.6), transparent 120px); }
-.download::after { background: rgba(20, 26, 27, 0.76); }
+.download > .art { object-position: 0 40%; }
+.download::after { background: linear-gradient(rgba(20, 26, 27, 0.1), rgba(20, 26, 27, 0.72) 62%), linear-gradient(100deg, rgba(20, 26, 27, 0.76), rgba(20, 26, 27, 0.5) 42%, transparent 66%); }
+[dir="rtl"] .download::after { background: linear-gradient(rgba(20, 26, 27, 0.1), rgba(20, 26, 27, 0.72) 62%), linear-gradient(-100deg, rgba(20, 26, 27, 0.76), rgba(20, 26, 27, 0.5) 42%, transparent 66%); }
+@media (max-width: 900px) { .download::after, [dir="rtl"] .download::after { background: rgba(20, 26, 27, 0.72); } }
 .hero .wrap { padding-block: clamp(7rem, 14vw, 10.5rem) 11rem; }
 .hero-text { max-width: 33rem; }
 .hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1.06; }
