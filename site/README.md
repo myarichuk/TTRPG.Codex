@@ -73,7 +73,8 @@ node site/tools/capture-screenshots.mjs --base http://127.0.0.1:5199 --langs en,
 python3 site/tools/optimize-screenshots.py site/.capture
 ```
 
-The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. If a screen changes, rerun and commit the
+The demo campaign (names, texts, languages) is `tools/demo-data.mjs`. Aria's portrait is `tools/demo-art/aria.jpg`; `tools/demo-art.py` draws
+the other pictures. If a screen changes, rerun and commit the
 WebP files.
 
 Options for step 2: `--book-only true` sets the campaign up and takes only the book's screens (the finished pages,
@@ -86,7 +87,7 @@ taken before any run.
 
 ## Paintings
 
-The home page has seven places for a painting: `harbour`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
+The home page has eight places for a painting: `harbour`, `fight`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
 The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`
 (wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
 A place with no picture is left out of the page, so they can arrive one at a time.
@@ -95,7 +96,7 @@ A place with no picture is left out of the page, so they can arrive one at a tim
 python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json
 ```
 
-`aria`, `wraith`, `desk` and `party` sit on the page's paper with a multiply blend, so paint them on pure white with loose edges.
+`fight`, `aria`, `wraith`, `desk` and `party` sit on the page's paper with a multiply blend, so paint them on pure white with loose edges.
 
 Run the tool for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
 decoration, so they have an empty `alt`; whatever a picture tells must also be in the text.

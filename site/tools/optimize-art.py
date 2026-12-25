@@ -3,7 +3,7 @@
 
     python3 site/tools/optimize-art.py <name> <picture>
 
-<name> is one of the slots in homePage (build.mjs): harbour, aria, wraith, desk, bell-ringer, party, morning, and
+<name> is one of the slots in homePage (build.mjs): harbour, fight, aria, wraith, desk, bell-ringer, party, morning, and
 head-<page> for the band at the top of a long page. A slot with no
 picture is left out of the page. Transparency is kept. Writes <name>.webp and <name>-small.webp (half the width, for phones).
 """
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-WIDTHS = {"harbour": 2240, "morning": 1920, "desk": 1200, "party": 1200, "aria": 860, "wraith": 700, "bell-ringer": 760,
+WIDTHS = {"harbour": 2240, "morning": 1920, "desk": 1200, "party": 1200, "fight": 1920, "aria": 860, "wraith": 700, "bell-ringer": 760,
           "head-install": 1920, "head-systems": 1920, "head-guide": 1640, "head-make-a-system": 1920}
 
 name, source = sys.argv[1], Path(sys.argv[2])

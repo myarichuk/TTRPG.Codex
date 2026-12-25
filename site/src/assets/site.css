@@ -201,6 +201,7 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 :is(.scene, .secrets) h2 { font-size: clamp(2rem, 3.8vw, 3rem); }
 .scene-head { max-width: 42rem; margin: 0 auto 2.2rem; text-align: center; }
 .scene-head p { margin: 0.9rem 0 0; }
+.art-fight { width: min(100%, 1080px); margin: 0 auto 1rem; }
 .duel { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 .duel .shot { flex: 1 1 640px; max-width: 700px; min-width: 0; }
 .duel .art { flex: 0 1 400px; min-width: 0; width: 34%; }
@@ -210,7 +211,7 @@ html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.
 .stack { display: grid; gap: 1rem; }
 .stack p { margin: 0; }
 /* painted on white: multiply lets the paper through, so the loose edges sit on the page */
-.art-aria, .art-wraith, .art-desk, .art-party { mix-blend-mode: multiply; }
+.art-fight, .art-aria, .art-wraith, .art-desk, .art-party { mix-blend-mode: multiply; }
 .phones { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); justify-content: center; gap: 1.4rem; }
 .phones .shot + .shot { margin-block-start: 2.75rem; }
 

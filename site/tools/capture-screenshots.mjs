@@ -148,6 +148,19 @@ async function captureLanguage(browser, lang) {
   await dm.getByTestId('setup-checklist').waitFor();
   if (!ENC_ONLY) await shoot(dm, lang, 'setup');
 
+  // ---- pictures: the campaign's cover (the book's title page) and portraits ----
+  const art = `${OUT}-art`;
+  execFileSync(PY, [join(here, 'demo-art.py'), art], { stdio: 'inherit' });
+  const upload = async (path, file) => {
+    await dm.goto(path); await interactive(dm);
+    await dm.locator('input[type=file]').first().setInputFiles(file);
+    await settle(dm, 1400);
+  };
+  await upload(`/campaigns/${campaignId}/settings`, join(art, 'cover.png'));
+  await upload(`/campaigns/${campaignId}/actors/aria-${run}`, join(here, 'demo-art', 'aria.jpg'));
+  await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, join(art, 'odessa.png'));
+  await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, join(art, 'bell-ringer.png'));
+
   const goTop = (page) => page.evaluate(() => window.scrollTo(0, 0));
   const section = async (page, s) => { await page.goto(`/campaigns/${campaignId}/${s}`); await interactive(page); };
 
@@ -314,18 +327,6 @@ async function captureLanguage(browser, lang) {
   // are before a run (the "set up a model" notes and the choices), and the editor's Ask AI bar is only ever in view, never used.
   if (!ENC_ONLY) {
     await dm.evaluate(() => localStorage.removeItem('codex-theme')); // the app is dark unless the reader chose otherwise
-    const art = `${OUT}-art`;
-    execFileSync(PY, [join(here, 'demo-art.py'), art], { stdio: 'inherit' });
-    const upload = async (path, file) => {
-      await dm.goto(path); await interactive(dm);
-      await dm.locator('input[type=file]').first().setInputFiles(join(art, file));
-      await settle(dm, 1400);
-    };
-    await upload(`/campaigns/${campaignId}/settings`, 'cover.png'); // the campaign cover goes on the book's title page
-    await upload(`/campaigns/${campaignId}/actors/aria-${run}`, 'aria.png');
-    await upload(`/campaigns/${campaignId}/actors/npc0-${run}`, 'odessa.png');
-    await upload(`/campaigns/${campaignId}/actors/npc1-${run}`, 'bell-ringer.png');
-
     // The party edition: with no chapter the finished pages, with one the editor.
     const openBook = async (height, chapter = '') => {
       await dm.setViewportSize({ width: 1100, height });

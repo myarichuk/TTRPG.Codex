@@ -324,6 +324,7 @@ function homePage(lang) {
 
   const play = `<section class="scene" id="play"><div class="wrap">
 <div class="scene-head">${text(t.play)}</div>
+${art('fight', '(max-width: 1120px) 100vw, 1080px')}
 <div class="duel">${art('aria', '(max-width: 860px) 80vw, 400px')}${shot('table', t.play.alt)}${art('wraith', '(max-width: 860px) 70vw, 280px')}</div>
 </div></section>`;
 

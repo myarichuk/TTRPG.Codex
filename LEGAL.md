@@ -115,7 +115,8 @@ similar ones.)
 
 ### Website artwork
 
-The paintings on the project website (`site/src/assets/art/`) were also made by the project author with Google's Gemini
+The paintings on the project website (`site/src/assets/art/`) and Aria's portrait in its screenshots
+(`site/tools/demo-art/`) were also made by the project author with Google's Gemini
 image model, and the same terms apply. The site carries its own copies of some of the typefaces listed above, each with
 its licence beside it under `site/src/assets/fonts/`.
 

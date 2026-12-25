@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Draws the placeholder pictures the screenshot campaign uses (a cover and three portraits), so the book shots show
+"""Draws the placeholder pictures the screenshot campaign uses (a cover and two portraits), so the book shots show
 pictures placed. They are simple ink-and-wash style illustrations made with Pillow, stand-ins for a table's real art.
 
     python3 site/tools/demo-art.py <out-dir>
 
-Writes cover.png (3:4), aria.png, odessa.png, bell-ringer.png (3:4). Deterministic: the same pictures every run.
+Writes cover.png (3:4), odessa.png, bell-ringer.png (3:4). Deterministic: the same pictures every run.
+Aria's portrait is a painting, demo-art/aria.jpg.
 """
 import math
 import random
@@ -78,7 +79,6 @@ def figure(name, skin, cloth, top, bottom, hood=False, hair=None):
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 cover().save(out / "cover.png")
-figure("aria", (214, 168, 138), (120, 124, 132), (190, 170, 140), (96, 92, 98), hair=(96, 60, 38)).save(out / "aria.png")
 figure("odessa", (196, 150, 124), (58, 84, 96), (170, 186, 190), (70, 86, 98), hair=(150, 150, 154)).save(out / "odessa.png")
 figure("bell-ringer", (150, 160, 158), (44, 52, 62), (70, 84, 98), (24, 30, 40), hood=True).save(out / "bell-ringer.png")
 print("wrote", out)
