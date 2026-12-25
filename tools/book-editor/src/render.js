@@ -338,12 +338,13 @@ function spills(win, page) {
     [...el.getClientRects()].some(r => (r.width > 0 || r.height > 0) && ((rtl ? r.right <= left + 1 : r.left >= right - 1) || r.bottom > bottom + 1)));
 }
 
-// A heading never ends a page with its text on the next: a run of headings just above the first block that moves goes with it. Not the page's
+// A heading never ends a page with its text on the next: a run of headings (and the entries' markers over them, which the contents and links
+// point at) just above the first block that moves goes with it. Not the page's
 // first block, which would move the whole page.
 function withHeadings(win, wrap, from) {
   const counted = [...wrap.children].filter(el => counts(win, el));
   let i = counted.indexOf(from);
-  while (i > 1 && /^H[1-6]$/.test(counted[i - 1].tagName)) i--;
+  while (i > 1 && (/^H[1-6]$/.test(counted[i - 1].tagName) || counted[i - 1].classList.contains('entry'))) i--;
   return i > 0 ? counted[i] : from;
 }
 
@@ -377,6 +378,102 @@ export function fit(doc, root, moved) {
   const pages = [...root.querySelectorAll('.page')];
   pages.forEach((p, i) => { p.id = 'p' + (i + 1); });
   return pages.filter(p => spills(win, p).length > 0).map(p => pages.indexOf(p) + 1);
+}
+
+// Homebrewery's filler at the end of a page (an empty line, a column break, an empty line), which keeps a short text in the first column: taken
+// off and returned, or null when the page does not end in one or its text has a column break of its own.
+function unfill(wrap) {
+  const tail = [...wrap.children].slice(-3);
+  const empty = el => el.tagName === 'P' && el.textContent.replace(/\u00a0/g, '').trim() === '' && !el.querySelector('img');
+  if (tail.length < 3 || !empty(tail[0]) || !tail[1].classList.contains('columnSplit') || !empty(tail[2])) return null;
+  if (wrap.querySelectorAll('.columnSplit').length > 1) return null;
+  tail.forEach(el => el.remove());
+  return tail;
+}
+
+// A short entry with a portrait, held together: level columns are short, and the picture could end up in the next one from its name.
+function keepPortraits(doc, page) {
+  const wrap = page.querySelector('.columnWrapper');
+  for (const portrait of [...wrap.children].filter(el => el.matches('.block.portrait'))) {
+    let start = portrait;
+    while (start.previousElementSibling && !start.matches('.entry')) start = start.previousElementSibling;
+    if (!start.matches('.entry')) continue;
+    const entry = [];
+    for (let el = start; el && (el === start || !el.matches('.entry, .chapter')); el = el.nextElementSibling) entry.push(el);
+    const keep = doc.createElement('div');
+    keep.className = 'keep';
+    start.before(keep);
+    keep.append(...entry);
+    if (keep.scrollHeight > page.offsetHeight / 3) keep.replaceWith(...entry);
+  }
+}
+
+/**
+ * The end of a chapter as a printed book has it (docs/BOOK_EXPORT.md 56), for a theme whose pages say `--book-flow: packed`: the last page's
+ * two columns end level, not one full and one empty, and a chapter that fits whole in what is left of the page starts there, not on a page
+ * of its own. It works on the drawn pages, after `fit`, so the text is not changed. Left as they are: a cover, a page with classes or a style
+ * of its own, one with a column break the GM wrote or something they placed by position, and a chapter with a picture across its top, which
+ * needs the top of a page.
+ */
+export function pack(doc, root) {
+  const win = doc.defaultView;
+  const first = root.querySelector('.page');
+  if (!first || win.getComputedStyle(first).getPropertyValue('--book-flow').trim() !== 'packed') return;
+  const wrapOf = page => page.querySelector('.columnWrapper');
+  const starts = page => !page.dataset.fitted && !!wrapOf(page).firstElementChild?.matches('.block.chapter');
+  const plainPage = page => page.className === 'page' && !page.getAttribute('style') && !page.querySelector(COVERS)
+    && ![...wrapOf(page).querySelectorAll('*')].some(el => !el.closest('.chapter-art') && ['absolute', 'fixed'].includes(win.getComputedStyle(el).position));
+  let host = null;
+  for (let page = first, next; page; page = next) {
+    next = page.nextElementSibling;
+    if (host && starts(page) && (!next || starts(next)) && plainPage(page) && !page.querySelector('.chapter-art')) {
+      const into = wrapOf(host);
+      const filler = unfill(wrapOf(page));
+      const moved = [...wrapOf(page).children];
+      if (filler) {
+        moved[0].classList.add('run-on');
+        into.append(...moved);
+        if (!spills(win, host).length) {
+          host.dataset.packed = String(Number(host.dataset.packed || 0) + 1);
+          page.remove();
+          continue;
+        }
+
+        moved[0].classList.remove('run-on');
+        wrapOf(page).append(...moved, ...filler);
+      }
+    }
+
+    host = null;
+    // A page the drawing continued is full; what ends the chapter is the page after it.
+    if (next?.dataset.fitted || !plainPage(page)) continue;
+    const filler = unfill(wrapOf(page));
+    if (!filler) continue;
+    page.dataset.level = '1';
+    if (spills(win, page).length) {
+      delete page.dataset.level;
+      wrapOf(page).append(...filler);
+      continue;
+    }
+
+    host = page;
+  }
+
+  for (const page of root.querySelectorAll('.page[data-level]')) keepPortraits(doc, page);
+  // An opening line too short for a big first letter to stand in, which would leave a hole under it.
+  for (const p of root.querySelectorAll('.page[data-level] .chapter + p')) {
+    // Measured without the letter, which is part of the paragraph's height.
+    p.classList.add('brief');
+    if (p.offsetHeight > 1.5 * parseFloat(win.getComputedStyle(p).lineHeight)) p.classList.remove('brief');
+  }
+
+  [...root.querySelectorAll('.page')].forEach((p, i) => { p.id = 'p' + (i + 1); });
+}
+
+// The numbers of the pages that something is cut off on.
+function over(doc, root) {
+  const pages = [...root.querySelectorAll('.page')];
+  return pages.filter(p => spills(doc.defaultView, p).length > 0).map(p => pages.indexOf(p) + 1);
 }
 
 // The first words of a page's first block that does not fit, for the report.
@@ -468,8 +565,10 @@ export async function fitText(doc, root, chapters, art) {
   }
   draw(doc, root, current, art);
   await settle(doc, root);
-  const overflow = report(doc, root, fit(doc, root));
+  fit(doc, root);
   const runOn = root.querySelectorAll('.page[data-fitted]').length;
+  pack(doc, root);
+  const overflow = report(doc, root, over(doc, root));
   return { chapters: current, unplaced: [...unplaced.values()], overflow, runOn, pages: root.querySelectorAll('.page').length };
 }
 
@@ -523,7 +622,8 @@ export function footPages(root) {
     const titles = [...page.querySelectorAll('h1')].filter(h => !h.closest('.toc')).map(h => h.textContent.trim()).filter(Boolean);
     const shown = titles[0] || current;
     if (titles.length) current = titles[titles.length - 1];
-    if (!shown || page.querySelector('.footnote, .toc')) continue;
+    // The contents get none, unless a chapter starts under them (`pack`).
+    if (!shown || page.querySelector('.footnote') || (!titles.length && page.querySelector('.toc'))) continue;
     const f = page.ownerDocument.createElement('div');
     f.className = 'footnote auto';
     f.textContent = shown;
@@ -556,12 +656,22 @@ export function number(root) {
   }
 }
 
+/** A cover's title whose longest word is wider than the page (a wide face, a long word) gets smaller until it is not cut off. */
+function fitTitle(win, root) {
+  for (const h of root.querySelectorAll('.page:has(.frontCover) h1')) {
+    for (let i = 0; i < 12 && h.scrollWidth > h.clientWidth + 1; i++) h.style.fontSize = `${parseFloat(win.getComputedStyle(h).fontSize) * 0.94}px`;
+  }
+}
+
 /** Draws, settles, fits and numbers: what the preview shows and the PDF prints. `input` is the brew or the chapters (see `draw`). */
 export async function layout(doc, root, input, art) {
   draw(doc, root, input, art);
   await settle(doc, root);
-  const overflow = report(doc, root, fit(doc, root));
+  fitTitle(doc.defaultView, root);
+  fit(doc, root);
   const runOn = root.querySelectorAll('.page[data-fitted]').length;
+  pack(doc, root);
+  const overflow = report(doc, root, over(doc, root));
   numberPages(root);
   footPages(root);
   number(root);

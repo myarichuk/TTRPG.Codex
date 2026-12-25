@@ -629,6 +629,8 @@ public class BookDraftPdfTests
                 if (box.Width > page.Width * 0.8 || box.Width < 20) continue;
                 // A frame's or the paper's texture (Ashen Vellum's stat block frame is one) runs off the page; a picture never does.
                 if (box.Bottom < 0 || box.Left < 0 || box.Top > page.Height || box.Right > page.Width) continue;
+                // Its boxes' grain is a tile of 420 px (315 pt) behind the words, which can also lie whole inside the page.
+                if (Math.Abs(box.Width - 315) < 1 && Math.Abs(box.Height - 315) < 1) continue;
                 if (box.Height / box.Width is > 1.2 and < 1.45) portraits++;
                 if (box.Width / box.Height is > 1.7 and < 2.3) places++;
                 if (box.Width / box.Height is > 0.9 and < 1.1 && box.Width < page.Width * 0.3) spots++;
@@ -693,5 +695,42 @@ public class BookDraftPdfTests
         // From the second paragraph: the first one's initial is a drop cap, set apart from its word.
         for (var i = 1; i < 1400; i += 37) Assert.Contains("PUBLIC_P" + i + " ", text);
         Assert.Contains("PUBLIC_P1399", text);
+    }
+
+    /// <summary>
+    /// Short chapters share a page and level their columns (56), under every theme; one with a picture across its top starts a page; the GM's
+    /// stylesheet turns it off; and a brew with no chapter blocks keeps the pages it was written with.
+    /// </summary>
+    [ChromiumTheory]
+    [InlineData("plain")]
+    [InlineData("ashen-vellum")]
+    [InlineData("homebrewery")]
+    public async Task ShortChapters_ShareAPage_UnlessTheyHaveAPictureOrTheGmSaysNo(string themeId)
+    {
+        const string banner = "s000000000000000000000001";
+        static string Chapter(string id, string art = "") => $"{{{{chapter,#ch-{id}\n# {id}\n}}}}\n\n{art}{{{{entry,#e-{id}}}}}\n## PUBLIC_HEAD_{id}\n\n"
+            + string.Concat(Enumerable.Range(0, 3).Select(i => $"PUBLIC_{id}_{i} keeps the Greywater lamp and a ledger of every ship that passes the reef at night, white by day.\n\n"));
+        var theme = BookDraftThemes.Find(themeId);
+        var art = new Dictionary<string, string> { [banner] = Png(80, 30, 90) };
+        var book = string.Join("\\page\n\n", Chapter("lore"), Chapter("coast"), Chapter("cast", $"{{{{chapter-art\n![The cast](art:{banner})\n}}}}\n\n"));
+
+        var packed = await PrintAsync(book, art, theme: theme, homebrewery: false);
+        Assert.Empty(packed.Overflow);
+        using (var doc = PdfDocument.Open(packed.Pdf))
+        {
+            Assert.Equal(2, doc.NumberOfPages);
+            var page = doc.GetPage(1);
+            var lore = page.GetWords().Where(w => w.Text.StartsWith("PUBLIC_lore_", StringComparison.Ordinal)).ToList();
+            Assert.Equal(3, lore.Count);
+            Assert.Contains(lore, w => w.BoundingBox.Left > page.Width / 2);
+            Assert.Contains("PUBLIC_coast_2", string.Join(' ', page.GetWords().Select(w => w.Text)));
+            Assert.Contains("PUBLIC_cast_2", string.Join(' ', doc.GetPage(2).GetWords().Select(w => w.Text)));
+        }
+
+        var off = await PrintAsync(book, art, css: ".page { --book-flow: pages; }", theme: theme, homebrewery: false);
+        using (var doc = PdfDocument.Open(off.Pdf)) Assert.Equal(3, doc.NumberOfPages);
+
+        var brew = await PrintAsync("# One\n\nPUBLIC_ONE\n\n\\page\n\n# Two\n\nPUBLIC_TWO\n", theme: theme);
+        using (var doc = PdfDocument.Open(brew.Pdf)) Assert.Equal(2, doc.NumberOfPages);
     }
 }

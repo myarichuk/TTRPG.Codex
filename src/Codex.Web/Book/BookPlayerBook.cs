@@ -58,7 +58,14 @@ public static class BookPlayerBook
             }
 
             var markdown = result[at].Markdown;
-            foreach (var note in notes) markdown = Insert(markdown, note.Unit, Note(heading, note.Text));
+            foreach (var note in notes)
+            {
+                // An entry the draft has no heading for (it had nothing to say to the party, or the GM deleted it): the note says who it is about.
+                var name = note.Unit != Before && !note.Text.StartsWith('#') && !markdown.Contains("{{entry,#e-" + note.Unit + "}}", StringComparison.Ordinal)
+                    ? playerEntries.FirstOrDefault(e => e.Section == section.Id && e.SlotKey == note.Unit)?.Alt : null;
+                markdown = Insert(markdown, note.Unit, Note(heading, (name == null ? string.Empty : "**" + BookCompiler.Escape(name) + "**\n\n") + note.Text));
+            }
+
             result[at] = result[at] with { Markdown = markdown };
         }
 

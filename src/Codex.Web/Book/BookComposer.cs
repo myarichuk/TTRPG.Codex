@@ -22,7 +22,8 @@ public static class BookComposer
             Pages: words["Campaign.Book.Label.Pages"], Homebrew: words["Campaign.Book.Label.Homebrew"],
             Appendix: words["Campaign.Book.Label.Appendix"], AppendixLetters: words["Campaign.Book.Label.AppendixLetters"],
             Quests: words["Campaign.Book.Label.Quests"], Factions: words["Campaign.Book.Label.Factions"], People: words["Campaign.Book.Label.People"],
-            Places: words["Campaign.Book.Label.Places"], OtherPages: words["Campaign.Book.Label.OtherPages"])
+            Places: words["Campaign.Book.Label.Places"], OtherPages: words["Campaign.Book.Label.OtherPages"],
+            Mentioned: words["Campaign.Book.Label.Mentioned"])
         {
             HomebrewType = type => types?.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)) is { } found
                 ? string.IsNullOrWhiteSpace(found.PluralLabel) ? found.Label : found.PluralLabel

@@ -524,7 +524,8 @@ function fitWidth(frame, root, zoom) {
 function scrollTo(state, section) {
   const doc = state.frame.contentDocument;
   const target = doc && doc.getElementById('ch-' + section);
-  if (target) target.closest('.page')?.scrollIntoView({ block: 'start' });
+  // A chapter that starts below the top of a page (`pack`) is shown from its own title.
+  if (target) (target.classList.contains('run-on') ? target : target.closest('.page'))?.scrollIntoView({ block: 'start' });
   else if (doc && doc.scrollingElement && section === 'front') doc.scrollingElement.scrollTop = 0;
 }
 
@@ -595,7 +596,8 @@ function refreshBreaks(state) {
     const at = chapters.findIndex(c => c.section === state.current);
     if (at >= 0) {
       const starts = pageStarts(brew(chapters));
-      const source = dom.pages.filter(p => !p.hasAttribute('data-fitted'));
+      // One page for each the text starts: not one the drawing continued, and one more for each chapter it moved up (`pack`).
+      const source = dom.pages.flatMap(p => Array((p.hasAttribute('data-fitted') ? 0 : 1) + Number(p.dataset.packed || 0)).fill(p));
       const text = chapters[at].markdown;
       if (source.length === starts.length) {
         for (const m of text.matchAll(/^\\page(?:break)?(?: *\{[^\n{}]*\})?$/gm)) {

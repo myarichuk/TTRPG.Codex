@@ -22,7 +22,8 @@ public sealed record BookLabels(
     string Factions = "Factions",
     string People = "People",
     string Places = "Places",
-    string OtherPages = "Other pages")
+    string OtherPages = "Other pages",
+    string Mentioned = "Also mentioned")
 {
     /// <summary>What the campaign's game system calls a homebrew type, in the plural (its creatures, its items): the heading of that type's
     /// group in the homebrew appendix. Without it, or for a type the system does not describe, the group is headed by the type as stored.</summary>
