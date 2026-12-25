@@ -248,11 +248,6 @@ async function captureLanguage(browser, lang) {
   await dm.setViewportSize({ width: 1100, height: 900 });
   await goTop(dm);
   await shoot(dm, lang, 'table');
-  // the hero is shown smaller still, so it gets a tighter crop of the same screen
-  await dm.setViewportSize({ width: 1024, height: 720 });
-  await goTop(dm);
-  await shoot(dm, lang, 'hero');
-  await dm.setViewportSize({ width: 1100, height: 900 });
 
   await dm.evaluate(() => localStorage.setItem('codex-theme', 'light'));
   await dm.reload(); await interactive(dm); await goTop(dm);

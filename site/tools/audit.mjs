@@ -51,7 +51,8 @@ for (const lang of langs) {
   await stubRelease(ctx);
   const page = await ctx.newPage();
   const at = (p) => `${base}/${[lang, p].filter(Boolean).join('/')}${lang || p ? '/' : ''}`;
-  await page.goto(at(''), { waitUntil: 'networkidle' });
+  // the home page has one look; the theme switch is on the long pages
+  await page.goto(at('install'), { waitUntil: 'networkidle' });
   const before = await page.evaluate(() => document.documentElement.dataset.theme);
   await page.click('[data-theme-toggle]');
   const after = await page.evaluate(() => document.documentElement.dataset.theme);
@@ -59,6 +60,7 @@ for (const lang of langs) {
   await page.reload({ waitUntil: 'networkidle' });
   if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== after) problems.push(`/${lang}: theme choice not remembered`);
 
+  await page.goto(at(''), { waitUntil: 'networkidle' });
   await page.locator('button.zoom').first().click();
   if (!(await page.locator('dialog.lightbox[open] img').first().isVisible())) problems.push(`/${lang}: lightbox did not open`);
   await page.keyboard.press('Escape');

@@ -20,7 +20,7 @@ node tools/audit.mjs # browser audit of the preview: overflow, images, theme, li
 | `src/content/<lang>/site.json` | Navigation, footer and every section of the home page. All languages share one shape; the build fails if a key is missing. |
 | `src/content/<lang>/install.md`, `guide.md`, `make-a-system.md` | The long pages, in Markdown with a small front matter. |
 | `src/systems-sample.json` | The game systems page's list for a build that cannot read the newest release. |
-| `src/assets/` | CSS, JS, the app's own fonts and icon, and the screenshots. |
+| `src/assets/` | CSS, JS, fonts, the app's icon, the paper texture and brush edge, the screenshots, and the paintings (`art/`). |
 | `tools/` | Screenshot capture, optimiser, preview server, checks. |
 | `build.mjs` | The generator. |
 
@@ -83,6 +83,20 @@ uses an installed Chrome when Playwright's own browser is not downloaded; `--pyt
 has Pillow. The printed-pages picture (`book-pages`) also needs poppler's `pdftoppm`, and is skipped without it.
 Nothing in the script asks a model or draws a picture, and it never types a key: the AI and picture screens are
 taken before any run.
+
+## Paintings
+
+The home page has seven places for a painting: `harbour`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
+A place with no picture is left out of the page, so they can arrive one at a time.
+
+```sh
+python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes two WebP sizes and art/manifest.json
+```
+
+Run it for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
+decoration, so they have an empty `alt`; whatever a picture tells must also be in the text.
+
+The home page has one look, paper with night scenes. The long pages open on paper too, and have a switch to a dark theme.
 
 ## Deployment
 

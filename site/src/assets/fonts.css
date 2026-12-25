@@ -1,9 +1,16 @@
 @font-face {
-    font-family: "Cinzel";
+    font-family: "IM Fell English";
     font-style: normal;
-    font-weight: 400 900;
+    font-weight: 400;
     font-display: swap;
-    src: url("fonts/cinzel/cinzel-latin-wght-normal.woff2") format("woff2");
+    src: url("fonts/im-fell-english/im-fell-english-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "IM Fell English SC";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/im-fell-english-sc/im-fell-english-sc-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
     font-family: "Alegreya Sans";
@@ -34,8 +41,8 @@
     src: url("fonts/alegreya-sans/alegreya-sans-latin-400-italic.woff2") format("woff2");
 }
 
-/* Cyrillic and Hebrew: the same Alegreya Sans for Russian body text, Forum (classical capitals) beside Cinzel, Frank Ruhl Libre (a calligraphic
-   serif) beside Cinzel for Hebrew headings and Assistant (a humanist sans) beside Alegreya Sans for Hebrew body text. Each file is fetched only when the page contains that script. */
+/* Headings use the faces of the app's printed books: IM Fell English, with Old Standard TT for Russian and David Libre for Hebrew. Body text is Alegreya
+   Sans, with Assistant for Hebrew. Each file is fetched only when the page contains that script. */
 @font-face {
     font-family: "Alegreya Sans";
     font-style: normal;
@@ -69,14 +76,6 @@
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-    font-family: "Forum";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("fonts/forum/forum-cyrillic-400-normal.woff2") format("woff2");
-    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
     font-family: "Assistant";
     font-style: normal;
     font-weight: 200 800;
@@ -85,10 +84,26 @@
     unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
 }
 @font-face {
-    font-family: "Frank Ruhl Libre";
+    font-family: "Old Standard TT";
     font-style: normal;
-    font-weight: 300 900;
+    font-weight: 400;
     font-display: swap;
-    src: url("fonts/frank-ruhl-libre/frank-ruhl-libre-hebrew-wght-normal.woff2") format("woff2");
+    src: url("fonts/old-standard-tt/old-standard-tt-cyrillic-400-normal.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: "David Libre";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/david-libre/david-libre-hebrew-400-normal.woff2") format("woff2");
+    unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+    font-family: "David Libre";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/david-libre/david-libre-hebrew-700-normal.woff2") format("woff2");
     unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
 }
