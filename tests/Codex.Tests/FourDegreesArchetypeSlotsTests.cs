@@ -71,24 +71,24 @@ public class FourDegreesArchetypeSlotsTests : IAsyncLifetime
     public void TheFeatsGiveTheirSlots_AtTheirLevels(int level, string expected, params string[] feats)
     {
         var evaluation = Engine().Recompute(Character("fighter-class", level, feats));
-        Assert.Equal(expected, string.Join("/", Slots(evaluation, "archetypeSlots").OrderBy(s => s.Key).Select(s => s.Value)));
-        Assert.Empty(Slots(evaluation, "slots"));
-        Assert.Empty(Slots(evaluation, "repertoireSlots"));
+        var pool = Assert.Single(evaluation.SlotPools); // the archetype's own, and no other
+        Assert.Equal(feats[0].Split('-')[0] + "ArchetypeSlots", pool.Rule.Key);
+        Assert.Equal(expected, string.Join("/", pool.Max.OrderBy(s => s.Key).Select(s => s.Value)));
     }
 
     [Fact]
     public void ASpellIsPreparedInTheArchetypesSlot_AndCastFromIt_AndTheClassesOwnSlotsAreNotTouched()
     {
         var sheet = Character("cleric-class", 6, "wizard-dedication", "basic-wizard-spellcasting");
-        sheet["archetypeSpells"] = new List<object> { "force-barrage" };
+        sheet["wizardArchetypeSpells"] = new List<object> { "force-barrage" };
         var evaluation = Engine().Recompute(sheet);
         Assert.NotEmpty(Slots(evaluation, "slots"));
         Assert.DoesNotContain(evaluation.Actions.Single(a => a.Entry.Id == "force-barrage").Costs, c => c.Slot != null); // prepared in no slot yet
 
-        sheet["archetypeSlots_2_s1_Spell"] = "force-barrage";
+        sheet["wizardArchetypeSlots_2_s1_Spell"] = "force-barrage";
         evaluation = Engine().Recompute(sheet);
         var cost = Assert.Single(evaluation.Actions.Single(a => a.Entry.Id == "force-barrage").Costs);
-        Assert.Equal("archetypeSlots", cost.Slot!.Key);
+        Assert.Equal("wizardArchetypeSlots", cost.Slot!.Key);
         Assert.Equal(2, cost.Level);
         // The class's own slots do not offer the archetype's spell.
         Assert.DoesNotContain(evaluation.PreparedSlots.Where(s => s.Rule.Key == "slots").SelectMany(s => s.Choices), e => e.Id == "force-barrage");
@@ -98,26 +98,25 @@ public class FourDegreesArchetypeSlotsTests : IAsyncLifetime
     public void ABardsArchetype_CastsFromAnySlotOfItsRepertoire()
     {
         var sheet = Character("fighter-class", 6, "bard-dedication", "basic-bard-spellcasting");
-        sheet["archetypeSpells"] = new List<object> { "soothe" };
+        sheet["bardArchetypeSpells"] = new List<object> { "soothe" };
         var evaluation = Engine().Recompute(sheet);
         Assert.Equal(new[] { 1, 2 }, evaluation.Actions.Single(a => a.Entry.Id == "soothe").Costs.Select(c => c.Level));
-        Assert.Empty(Slots(evaluation, "archetypeSlots"));
     }
 
     [Fact]
     public void TheList_IsClosedWithoutSlots_AndHoldsNoSpellAboveThem()
     {
         var engine = Engine();
-        Assert.Equal(0, engine.Recompute(Character("fighter-class", 6, "wizard-dedication")).ListLimits["archetypeSpells"]);
+        Assert.Equal(0, engine.Recompute(Character("fighter-class", 6, "wizard-dedication")).ListLimits["wizardArchetypeSpells"]);
 
         var sheet = Character("fighter-class", 4, "wizard-dedication", "basic-wizard-spellcasting");
         var evaluation = engine.Recompute(sheet);
-        Assert.Null(evaluation.ListLimits["archetypeSpells"]);
-        Assert.NotEmpty(evaluation.ListOptions["archetypeSpells"]);
-        Assert.All(evaluation.ListOptions["archetypeSpells"], s => Assert.Equal("1", s.Properties["rank"].ToString()));
+        Assert.Null(evaluation.ListLimits["wizardArchetypeSpells"]);
+        Assert.NotEmpty(evaluation.ListOptions["wizardArchetypeSpells"]);
+        Assert.All(evaluation.ListOptions["wizardArchetypeSpells"], s => Assert.Equal("1", s.Properties["rank"].ToString()));
 
-        sheet["archetypeSpells"] = new List<object> { "fireball" };
-        Assert.Contains(engine.Recompute(sheet).Violations, v => v.FieldKey == "archetypeSpells" && v.Message.Contains("above your highest archetype spell slot"));
+        sheet["wizardArchetypeSpells"] = new List<object> { "fireball" };
+        Assert.Contains(engine.Recompute(sheet).Violations, v => v.FieldKey == "wizardArchetypeSpells" && v.Message.Contains("above your highest spell slot of this archetype"));
     }
 
     [Fact]
@@ -140,6 +139,151 @@ public class FourDegreesArchetypeSlotsTests : IAsyncLifetime
     public void TheFeatsRaiseTheSpellDc(int level, int rank, params string[] feats) =>
         // 10, the level, two for each rank, and Intelligence +2.
         Assert.Equal(10 + level + 2 * rank + 2, Convert.ToInt32(Engine().Recompute(Character("fighter-class", level, feats)).Derived["spellDc"]));
+
+    [Fact]
+    public void AnArchetypesList_HoldsOnlySpellsOfItsTradition()
+    {
+        var engine = Engine();
+        var sheet = Character("fighter-class", 4, "wizard-dedication", "basic-wizard-spellcasting");
+        Assert.All(engine.Recompute(sheet).ListOptions["wizardArchetypeSpells"], s => Assert.Contains("arcane", Traditions(s)));
+        sheet["wizardArchetypeSpells"] = new List<object> { "heal" }; // divine and primal
+        Assert.Contains(engine.Recompute(sheet).Violations, v => v.FieldKey == "wizardArchetypeSpells" && v.Message.Contains("not an arcane spell"));
+    }
+
+    [Fact]
+    public void AWitchArchetypesSpells_FollowTheTraditionTheDedicationChose()
+    {
+        var engine = Engine();
+        var sheet = Character("fighter-class", 4, "witch-dedication", "basic-witch-spellcasting");
+        Assert.Empty(engine.Recompute(sheet).ListOptions["witchArchetypeSpells"]);
+        SheetRuleEngine.SetChoice(sheet, "choice__witch-dedication__archetype-tradition", new[] { "primal" });
+        var options = engine.Recompute(sheet).ListOptions["witchArchetypeSpells"];
+        Assert.NotEmpty(options);
+        Assert.All(options, s => Assert.Contains("primal", Traditions(s)));
+    }
+
+    [Fact]
+    public void TwoArchetypes_KeepTheirSlotsAndSpellsApart()
+    {
+        var sheet = Character("fighter-class", 8, "wizard-dedication", "basic-wizard-spellcasting", "arcane-scope", "cleric-dedication", "basic-cleric-spellcasting");
+        sheet["wizardArchetypeSpells"] = new List<object> { "force-barrage" };
+        sheet["clericArchetypeSpells"] = new List<object> { "heal" };
+        sheet["wizardArchetypeSlots_1_s1_Spell"] = "force-barrage";
+        sheet["clericArchetypeSlots_1_s1_Spell"] = "force-barrage"; // not the cleric archetype's spell: the slot stays empty
+        var evaluation = Engine().Recompute(sheet);
+        Assert.Equal(2, Slots(evaluation, "wizardArchetypeSlots")[1]);
+        Assert.Equal(1, Slots(evaluation, "clericArchetypeSlots")[1]);
+        Assert.All(evaluation.PreparedSlots.Where(s => s.Rule.Key == "wizardArchetypeSlots").SelectMany(s => s.Choices), c => Assert.Equal("force-barrage", c.Id));
+        Assert.All(evaluation.PreparedSlots.Where(s => s.Rule.Key == "clericArchetypeSlots").SelectMany(s => s.Choices), c => Assert.Equal("heal", c.Id));
+        Assert.Null(evaluation.PreparedSlots.Single(s => s.Rule.Key == "clericArchetypeSlots" && s.Level == 1).Spell);
+        Assert.Equal("wizardArchetypeSlots", Assert.Single(evaluation.Actions.Single(a => a.Entry.Id == "force-barrage").Costs).Slot!.Key);
+    }
+
+    private static IEnumerable<string> Traditions(ContentEntry spell) => ((IEnumerable<object>)spell.Properties["traditions"]).Select(t => t.ToString()!);
+
+    private Dictionary<string, object> Wizard(int level, string thesis)
+    {
+        var sheet = Character("wizard-class", level);
+        SheetRuleEngine.SetChoice(sheet, "choice__wizard-class__arcane-thesis", new[] { thesis });
+        return sheet;
+    }
+
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(5, 1, 2)] // half of 5 is 2.5: a feat of level 2 at most
+    [InlineData(10, 1, 5)]
+    public void ExperimentalSpellshaping_GivesASpellshapeFeat_AndOneADayFrom4th(int level, int first, int daily)
+    {
+        var sheet = Wizard(level, "Experimental Spellshaping");
+        var choices = Engine().Recompute(sheet).PendingChoices.Where(c => c.Target == "feats" && c.Key.Contains("thesis")).ToList();
+        Assert.Equal(daily == 0 ? 1 : 2, choices.Count);
+        var resolver = new PackResolver(_registry);
+        foreach (var (choice, max) in choices.Zip(new[] { first, daily }))
+        {
+            Assert.NotEmpty(choice.Options);
+            Assert.All(choice.Options, o =>
+            {
+                var feat = resolver.Resolve("feat", o.Key)!;
+                Assert.Superset(new HashSet<string> { "wizard", "spellshape" }, ((IEnumerable<object>)feat.Properties["traits"]).Select(t => t.ToString()!).ToHashSet());
+                Assert.True(Convert.ToInt32(feat.Properties["level"]) <= max);
+            });
+        }
+
+        // The feat goes on the sheet, and leaves with the thesis.
+        SheetRuleEngine.SetChoice(sheet, choices[0].Key, new[] { choices[0].Options[0].Key });
+        Assert.Contains(Engine().Recompute(sheet).ListPicks["feats"], p => p.Entry.Id == choices[0].Options[0].Key);
+        SheetRuleEngine.SetChoice(sheet, "choice__wizard-class__arcane-thesis", new[] { "Spell Blending" });
+        Assert.DoesNotContain(Engine().Recompute(sheet).ListPicks["feats"], p => p.Entry.Id == choices[0].Options[0].Key);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(6, 2)]
+    [InlineData(12, 3)]
+    [InlineData(18, 4)]
+    public void ImprovedFamiliarAttunement_GivesTheFamiliarFeat_AndMoreAbilities(int level, int more)
+    {
+        var evaluation = Engine().Recompute(Wizard(level, "Improved Familiar Attunement"));
+        Assert.Contains(evaluation.ListPicks["feats"], p => p.Entry.Id == "familiar");
+        Assert.Equal(more, Convert.ToInt32(evaluation.Derived["familiarAbilities"]));
+        Assert.Equal(0, Convert.ToInt32(Engine().Recompute(Wizard(level, "Staff Nexus")).Derived["familiarAbilities"]));
+    }
+
+    [Fact]
+    public void SpellBlending_TradesTwoSlotsForAHigherOne_AndOneForTwoCantrips()
+    {
+        var engine = Engine();
+        var sheet = Wizard(5, "Spell Blending"); // no school yet: 3 of the 1st and 2nd rank, 2 of the 3rd
+        var before = engine.Recompute(sheet);
+        Assert.Equal(new[] { 3, 3, 2 }, Slots(before, "slots").OrderBy(s => s.Key).Select(s => s.Value));
+        var cantrips = before.ListLimits["cantrips"];
+        var trades = before.SlotPools.Single().Trades;
+        Assert.Equal(new int?[] { 2, 3, null }, trades.Select(t => t.Level));
+        Assert.Equal(new[] { 1, 2 }, trades.Single(t => t.Level == 3).Options);
+
+        sheet["slots_trade_3"] = 1L;
+        sheet["slots_trade_list"] = 2L;
+        var after = engine.Recompute(sheet);
+        Assert.Equal(new[] { 1, 2, 3 }, Slots(after, "slots").OrderBy(s => s.Key).Select(s => s.Value));
+        Assert.Equal(cantrips + 2, after.ListLimits["cantrips"]);
+        Assert.Equal(3, after.PreparedSlots.Count(s => s.Level == 3));
+        Assert.Equal(3L, sheet["slots_3_Max"]);
+        Assert.Empty(after.Violations.Where(v => v.FieldKey.StartsWith("slots", StringComparison.Ordinal)));
+
+        // One slot of the 1st rank is left: not enough for another trade.
+        sheet["slots_trade_2"] = 1L;
+        Assert.Contains(engine.Recompute(sheet).Violations, v => v.FieldKey == "slots_trade_3" || v.FieldKey == "slots_trade_2");
+
+        SheetRuleEngine.SetChoice(sheet, "choice__wizard-class__arcane-thesis", new[] { "Staff Nexus" });
+        Assert.Equal(new[] { 3, 3, 2 }, Slots(engine.Recompute(sheet), "slots").OrderBy(s => s.Key).Select(s => s.Value));
+    }
+
+    [Fact]
+    public void SpellBlending_LeavesTheTenthRankAlone()
+    {
+        var trades = Engine().Recompute(Wizard(20, "Spell Blending")).SlotPools.Single().Trades;
+        Assert.DoesNotContain(trades, t => t.Level == 10 || t.Options.Contains(10));
+        Assert.Equal(new[] { 7, 8 }, trades.Single(t => t.Level == 9).Options);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(5, 3)]
+    [InlineData(8, 8)] // two spells of the 4th rank
+    [InlineData(16, 24)] // three of the 8th
+    public void StaffNexus_HoldsACantripAndASpell_CastFromCharges(int level, int charges)
+    {
+        var sheet = Wizard(level, "Staff Nexus");
+        var choices = Engine().Recompute(sheet).PendingChoices.Where(c => c.Target == "staffSpells").ToDictionary(c => c.Key.Split("__")[^1]);
+        SheetRuleEngine.SetChoice(sheet, choices["staff-cantrip"].Key, new[] { "shield" });
+        SheetRuleEngine.SetChoice(sheet, choices["staff-spell"].Key, new[] { "force-barrage" });
+        var evaluation = Engine().Recompute(sheet);
+        Assert.Empty(evaluation.ListOptions["staffSpells"]); // only the thesis fills it
+        Assert.Equal((long)charges, Convert.ToInt64(sheet["staffCharges_Max"]));
+        Assert.Equal(0L, Convert.ToInt64(sheet["staffCharges"]));
+        Assert.Contains(evaluation.Actions.Single(a => a.Entry.Id == "force-barrage" && a.Source.Key == "castStaff").Costs, c => c.Label == "Staff charges");
+        Assert.Contains(evaluation.Actions, a => a.Entry.Id == "shield" && a.Source.Key == "castCantrip");
+    }
 
     [Fact]
     public void AWizardPicksAnArcaneThesis_AmongTheTopicsOfTheClassRow()

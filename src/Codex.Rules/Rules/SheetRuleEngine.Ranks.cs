@@ -787,7 +787,7 @@ public sealed partial class SheetRuleEngine
     {
         var naming = Rules!.Grants.Where(g => g.Attributes.Keys.Contains(rule.Key, StringComparer.OrdinalIgnoreCase)).ToList();
         if (naming.Count == 0) return null;
-        bool Grants(FeatureGrant grant, ActiveFeature feature) => IsNamedFeature(feature, grant.Feature, grant.Source);
+        bool Grants(FeatureGrant grant, ActiveFeature feature) => Gives(grant, feature, sheet);
         if (result.Features.Any(f => f.Adds.Any(a => a.To.Equals(rule.Key, StringComparison.OrdinalIgnoreCase)) && !naming.Any(g => Grants(g, f)))) return null;
         return naming.Where(g => result.Features.Any(f => Grants(g, f)))
             .Select(g => g.Attributes.First(a => a.Key.Equals(rule.Key, StringComparison.OrdinalIgnoreCase)).Value)

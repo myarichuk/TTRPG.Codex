@@ -127,7 +127,15 @@ public sealed record SpellcastingScore(string ClassName, string Attribute, int S
 
 /// <summary>A slot pool's maximum slots per slot level for this sheet.</summary>
 /// <param name="Prepared">The sheet's class prepares a spell into each slot of this pool (<see cref="SlotPoolRule.Prepared"/>): each slot has its own spent counter and spell.</param>
-public sealed record SlotPool(SlotPoolRule Rule, IReadOnlyDictionary<int, int> Max, bool Prepared = false);
+public sealed record SlotPool(SlotPoolRule Rule, IReadOnlyDictionary<int, int> Max, bool Prepared = false)
+{
+    /// <summary>The trades the sheet may make in this pool now (<see cref="SlotPoolRule.Trade"/>); <see cref="Max"/> has those made already taken into account.</summary>
+    public IReadOnlyList<SlotTrade> Trades { get; init; } = Array.Empty<SlotTrade>();
+}
+
+/// <summary>One trade of slots a sheet may make: <paramref name="Key"/> is the sheet value it is kept under, <paramref name="Level"/> the level of the slot it gives (null: more picks of the rule's list),
+/// <paramref name="Given"/> the level of the slots given up (null: not made) and <paramref name="Options"/> the levels that can be given up.</summary>
+public sealed record SlotTrade(string Key, int? Level, int? Given, IReadOnlyList<int> Options);
 
 /// <summary>
 /// One slot of a preparing caster's pool (<see cref="SlotPoolRule.Prepared"/>): the <see cref="Index"/>th slot of <see cref="Level"/>, the spell prepared in it (<see cref="Spell"/>, null while empty),
@@ -576,6 +584,8 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             }
         }
 
+        // Before the lists: a trade of slots may give one of them more picks.
+        EvaluateSlotPools(views, result);
         foreach (var list in Rules.Lists)
         {
             var picked = RawList(sheet, list.Key);
@@ -615,7 +625,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             {
                 var pickedIds = resolved.Select(p => p.Entry.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 result.ListOptions[list.Key] = resolver.Candidates(list.TargetEntityType)
-                    .Where(c => (!pickedIds.Contains(c.Id) || IsRepeatable(list, c)) && views.Any(v => list.Where.All(w => Holds(w, c, v))))
+                    .Where(c => !list.GrantedOnly && (!pickedIds.Contains(c.Id) || IsRepeatable(list, c)) && views.Any(v => list.Where.All(w => Holds(w, c, v))))
                     .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
                     .ToList();
             }
@@ -627,6 +637,7 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
 
             var limit = ResolveCount(list.MaxCount, views);
             if (list.Where.Any(c => c.LteSlotsOf is { } pools && HighestSlot(pools, views[0]) == 0)) limit = 0;
+            if (limit.HasValue) limit += result.SlotPools.Where(p => p.Rule.Trade?.List == list.Key && p.Trades.Any(t => t is { Level: null, Given: not null })).Sum(p => p.Rule.Trade!.ListMore);
             result.ListLimits[list.Key] = limit;
             if (limit.HasValue && picked.Count > limit.Value)
             {
@@ -641,7 +652,6 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
         WarnOfCopies(result);
         EvaluateRepeatLimits(sheet, result);
         EvaluateArchetypes(sheet, result);
-        EvaluateSlotPools(views, result);
         EvaluateInventory(sheet, result);
         EvaluateHitPoints(sheet, result);
         EvaluateArmorClass(sheet, result);
@@ -1262,8 +1272,49 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 foreach (var (slotLevel, count) in contributions.SelectMany(c => c.Slots)) max[slotLevel] = max.GetValueOrDefault(slotLevel) + count;
             }
 
-            if (max.Count > 0) result.SlotPools.Add(new SlotPool(rule, max, prepares));
+            if (max.Count == 0) continue;
+            var trades = TradeSlots(rule, max, views[0], result);
+            result.SlotPools.Add(new SlotPool(rule, max, prepares) { Trades = trades });
         }
+    }
+
+    /// <summary>Takes the trades the sheet has made (<see cref="SlotPoolRule.Trade"/>) out of <paramref name="max"/> and puts in what they give, and returns every trade that can be made. A stored trade the slots
+    /// no longer allow is a violation and changes nothing.</summary>
+    private static IReadOnlyList<SlotTrade> TradeSlots(SlotPoolRule rule, Dictionary<int, int> max, IReadOnlyDictionary<string, object> sheet, SheetEvaluation result)
+    {
+        if (rule.Trade is not { } trade) return Array.Empty<SlotTrade>();
+        var allowed = trade.WhenChoice is { } gate ? ChoiceHolds(gate, trade.Feature, trade.Source, result) : result.Features.Any(f => IsNamedFeature(f, trade.Feature, trade.Source));
+        if (!allowed) return Array.Empty<SlotTrade>();
+
+        // Only the pool's own slots are given up, never one a trade gave.
+        var left = max.Where(m => trade.Highest is not { } highest || m.Key <= highest).ToDictionary(m => m.Key, m => m.Value);
+        var made = new List<(string Key, int? Level, int Give, int? Given)>();
+        foreach (var level in left.Keys.Order().Select(l => (int?)l).Concat(trade.List == null ? Array.Empty<int?>() : new int?[] { null }))
+        {
+            var key = level is { } gained ? rule.TradeKeyFor(gained) : rule.TradeListKey;
+            var give = level == null ? trade.ListGive : trade.Give;
+            var given = YamlValues.GetInt(sheet, key);
+            if (given is { } wanted)
+            {
+                if (Reaches(level, wanted) && left.GetValueOrDefault(wanted) >= give) left[wanted] -= give;
+                else
+                {
+                    result.Violations.Add(new RuleViolation(key, $"{trade.Label}: there are not {give} slots of level {wanted} left to trade.", "Actor.Rule.SlotTrade", new object?[] { trade.Label, give, wanted }));
+                    given = null;
+                }
+            }
+
+            made.Add((key, level, give, given));
+        }
+
+        bool Reaches(int? level, int from) => level is not { } to || (from < to && to - from <= trade.UpTo);
+        var trades = made
+            .Select(t => new SlotTrade(t.Key, t.Level, t.Given, left.Keys.Order().Where(from => Reaches(t.Level, from) && left[from] + (t.Given == from ? t.Give : 0) >= t.Give).ToList()))
+            .Where(t => t.Options.Count > 0).ToList();
+        foreach (var (level, count) in left) max[level] = count;
+        foreach (var gained in made.Where(t => t is { Level: not null, Given: not null })) max[gained.Level!.Value]++;
+        foreach (var empty in max.Where(m => m.Value == 0).Select(m => m.Key).ToList()) max.Remove(empty);
+        return trades;
     }
 
     /// <summary>The slots the sheet's picks give a pool with <see cref="SlotPoolRule.Sources"/>, by slot level. Read from the picks themselves, so a list's conditions can ask before the lists are evaluated.</summary>
@@ -1526,6 +1577,12 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
                 && NamesIn(value).Any(n => picks.Contains(n, StringComparer.OrdinalIgnoreCase));
         }
 
+        if (condition.ContainsPickOf is { } pick)
+        {
+            var words = RawList(sheet, ChoiceKey(pick.Entry, 1, pick.Choice));
+            return NamesIn(value).Any(n => words.Contains(n, StringComparer.OrdinalIgnoreCase));
+        }
+
         if (condition.EqualsChoice != null)
         {
             return choices != null && choices.TryGetValue(condition.EqualsChoice, out var picks) && picks.Count > 0
@@ -1605,13 +1662,13 @@ public sealed partial class SheetRuleEngine(SystemDefinition system, IEntryResol
             if (number == null) return true; // the candidate doesn't say: don't block
             if (condition.LteField != null)
             {
-                var bound = ToDouble(sheet.GetValueOrDefault(condition.LteField));
+                var bound = ToDouble(sheet.GetValueOrDefault(condition.LteField)) / condition.FieldDividedBy;
                 if (bound == null || number > bound) return false;
             }
 
             if (condition.GteField != null)
             {
-                var bound = ToDouble(sheet.GetValueOrDefault(condition.GteField));
+                var bound = ToDouble(sheet.GetValueOrDefault(condition.GteField)) / condition.FieldDividedBy;
                 if (bound == null || number < bound) return false;
             }
 

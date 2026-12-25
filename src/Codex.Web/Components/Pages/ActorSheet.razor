@@ -515,8 +515,8 @@ else
     [Parameter] public bool Vault { get; set; }
 
     /// <summary>A list that may hold nothing and does (a fighter's cantrips) is not shown: there is nothing to do with it.</summary>
-    private bool HasRoom(ListRule list) => evaluation!.ListLimits.GetValueOrDefault(list.Key) != 0
-        || evaluation.ListPicks.GetValueOrDefault(list.Key) is { Count: > 0 }
+    private bool HasRoom(ListRule list) => (!list.GrantedOnly && evaluation!.ListLimits.GetValueOrDefault(list.Key) != 0)
+        || evaluation!.ListPicks.GetValueOrDefault(list.Key) is { Count: > 0 }
         || evaluation.ListMissing.GetValueOrDefault(list.Key) is { Count: > 0 };
 
     private string LibraryPath => Vault ? $"/library/{Uri.EscapeDataString(campaign?.SystemId ?? "")}" : $"/campaigns/{CampaignId}/library";
@@ -944,7 +944,7 @@ else
                                                      Options="@(Creating ? CharacterCreation.OptionsFor(system!, list, evaluation, CurrentLevel) : evaluation.ListOptions.GetValueOrDefault(list.Key) ?? Array.Empty<ContentEntry>())"
                                                      Limit="evaluation.ListLimits.GetValueOrDefault(list.Key)"
                                                      Slot="evaluation.Slots.FirstOrDefault(s => s.List == list.Key)"
-                                                     ReadOnly="@(!CanEdit)"
+                                                     ReadOnly="@(!CanEdit || list.GrantedOnly)"
                                                      LibraryPath="@LibraryPath"
                                                      Type="system?.FindType(list.TargetEntityType)"
                                                      Added="id => AddPick(list, id)"
@@ -1029,6 +1029,7 @@ else
                             <div class="panel-title"><h2 id="sheet-slots-heading" class="h5"><LucideIcon IconName="flame" Size="18" Class="title-icon" /> @SlotTracker.Heading(system, Rules.SlotPools, editSheet.Keys)</h2></div>
                             <SlotTracker Definition="system" Pools="Rules.SlotPools" Keys="editSheet.Keys.ToList()" Value="key => YamlValues.GetInt(editSheet, key)" ReadOnly="@(!CanEdit)"
                                          Prepared="evaluation?.PreparedSlots ?? new List<PreparedSlot>()" EntryName="Nm" OnPrepare="PrepareSlot"
+                                         Trades="evaluation?.SlotPools ?? new List<SlotPool>()" OnTrade="TradeSlots"
                                          OnAdjust="AdjustSlot" OnRest="RestSlots" />
                             <p class="small-muted mt-2 mb-0">@L["Actor.Sheet.SlotsNote"]</p>
                         </section>

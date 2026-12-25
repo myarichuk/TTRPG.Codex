@@ -91,6 +91,29 @@
                         </li>
                     }
                 </ul>
+                @if (!ReadOnly && OnTrade.HasDelegate && rule.Trade is { } trade && Trades.FirstOrDefault(t => t.Rule.Key == rule.Key)?.Trades is { Count: > 0 } trades)
+                {
+                    <div class="mt-2" role="group" aria-label="@PoolName(Definition, trade.Label)" data-testid="slot-trades-@rule.Key">
+                        <div class="field-label">@PoolName(Definition, trade.Label)</div>
+                        <p class="small-muted mb-2">@L["Actor.Slots.TradeHint"]</p>
+                        @foreach (var offer in trades)
+                        {
+                            var tradeId = $"{id}-{offer.Key}";
+                            var give = offer.Level == null ? trade.ListGive : trade.Give;
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <label for="@tradeId" class="small">@(offer.Level is { } gained ? L["Actor.Slots.TradeFor", LevelText(rule, gained)] : L["Actor.Slots.TradeList", ListName(trade.List!), trade.ListMore])</label>
+                                <select id="@tradeId" class="field-select field-sm w-auto" data-testid="slot-trade-@offer.Key" value="@(offer.Given?.ToString() ?? string.Empty)"
+                                        @onchange="e => OnTrade.InvokeAsync((offer.Key, int.TryParse(e.Value?.ToString(), out var from) ? from : null))">
+                                    <option value="">@L["Actor.Slots.TradeNone"]</option>
+                                    @foreach (var from in offer.Options)
+                                    {
+                                        <option value="@from">@L["Actor.Slots.TradeGive", give, LevelText(rule, from)]</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         }
 
@@ -137,9 +160,21 @@
     /// <summary>(the slot's spell key, the chosen spell's id or null for none) when the player picks the spell of a prepared slot. Without a handler the spell is only shown (the table's card).</summary>
     [Parameter] public EventCallback<(string Key, string? SpellId)> OnPrepare { get; set; }
 
+    /// <summary>The evaluation's pools, for the trades each offers (<see cref="SlotPool.Trades"/>).</summary>
+    [Parameter] public IEnumerable<SlotPool> Trades { get; set; } = Array.Empty<SlotPool>();
+
+    /// <summary>(the trade's sheet key, the level of the slots given up or null for none) when the player picks a trade. Without a handler the trades are not shown (the table's card).</summary>
+    [Parameter] public EventCallback<(string Key, int? Given)> OnTrade { get; set; }
+
     private readonly string id = $"slots-{Guid.NewGuid():N}";
 
     private string SpellName(ContentEntry entry) => EntryName?.Invoke(entry) ?? entry.Name;
+
+    /// <summary>"Rank 3" or "Level 3".</summary>
+    private string LevelText(SlotPoolRule rule, int level) =>
+        rule.LevelLabel is { } word ? $"{Definition?.DisplayValue(word) ?? word} {level}" : L["Actor.Slots.Level", level].ToString();
+
+    private string ListName(string key) => Definition?.SheetRules?.Lists.FirstOrDefault(l => l.Key == key)?.Label ?? key;
 
     /// <summary>(key, delta, readable label) for a Use or Regain.</summary>
     [Parameter] public EventCallback<(string Key, int Delta, string Label)> OnAdjust { get; set; }

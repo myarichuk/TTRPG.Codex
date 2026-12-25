@@ -186,6 +186,13 @@ public partial class ActorSheet
         Reevaluate();
     }
 
+    private void TradeSlots((string Key, int? Given) change)
+    {
+        if (change.Given is { } level) editSheet[change.Key] = (long)level;
+        else editSheet.Remove(change.Key);
+        Reevaluate();
+    }
+
     private void AdjustSlot((string Key, int Delta, string Label) change)
     {
         var maxKey = SystemDefinition.PoolMaxKey(system, change.Key);

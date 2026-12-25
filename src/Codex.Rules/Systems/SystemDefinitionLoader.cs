@@ -836,6 +836,16 @@ public static class SystemDefinitionLoader
                 yield return $"sheetRules.slotPools '{pool.Key}' reads field '{pool.Field}', which is not an EntityReference actor field.";
             }
 
+            if (pool.Trade is { } trade)
+            {
+                var where = $"sheetRules.slotPools '{pool.Key}' trade";
+                if (string.IsNullOrWhiteSpace(trade.Feature)) yield return $"{where}: feature is required (the name of the feature that allows it).";
+                if (string.IsNullOrWhiteSpace(trade.Label)) yield return $"{where}: label is required (the heading over the trades).";
+                if (pool.Sources.Count > 0) yield return $"{where}: only a pool that reads a class's table can trade its slots.";
+                if (trade.Give < 1 || trade.UpTo < 1 || trade.ListGive < 1 || trade.ListMore < 1) yield return $"{where}: give, upTo, listGive and listMore must be 1 or more.";
+                if (trade.List != null && !rules.Lists.Any(l => l.Key == trade.List && l.MaxCount != null)) yield return $"{where}: list '{trade.List}' is not a sheetRules.lists key with a maxCount.";
+            }
+
             if (pool.Combine is { } combine && combine.Rounding.ToLowerInvariant() is not ("up" or "down" or "nearest"))
             {
                 yield return $"sheetRules.slotPools '{pool.Key}' combine.rounding must be up, down or nearest.";
@@ -1078,6 +1088,16 @@ public static class SystemDefinitionLoader
         foreach (var condition in conditions.Where(c => c.LteSlotsOf is { } pools && (pools.Count == 0 || pools.Any(k => !rules.SlotPools.Any(p => p.Key == k && p.Sources.Count > 0)))))
         {
             yield return $"a sheet rule on '{condition.Property}': lteSlotsOf names slot pools that have sources.";
+        }
+
+        foreach (var condition in conditions.Where(c => c.ContainsPickOf is { } pick && (string.IsNullOrWhiteSpace(pick.Entry) || string.IsNullOrWhiteSpace(pick.Choice))))
+        {
+            yield return $"a sheet rule on '{condition.Property}': containsPickOf needs an entry and a choice.";
+        }
+
+        foreach (var condition in conditions.Where(c => !(c.FieldDividedBy > 0)))
+        {
+            yield return $"a sheet rule on '{condition.Property}': fieldDividedBy must be more than 0.";
         }
 
         foreach (var condition in conditions)

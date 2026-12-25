@@ -292,6 +292,16 @@ sheetRules:
       column: slots                           # "4/3/2" = 4 level-1, 3 level-2, 2 level-3 slots
       excludeCasterTypes: [pact, none]        # filter classes by their casterType property
       recoversOn: [Long Rest]                 # a button per rest name at the table and on the sheet
+      trade:                                  # optional: slots a feature lets the player trade for others, on the sheet
+        feature: Arcane Thesis                # the feature that allows it (source: the entry that carries it)
+        whenChoice: { choice: arcane-thesis, is: Spell Blending }   # optional: only with this pick of featureChoices
+        label: Spell Blending                 # the heading over the trades
+        give: 2                               # this many slots of one level...
+        upTo: 2                               # ...for one more, at most this many levels higher
+        highest: 9                            # optional: no slot above this level takes part
+        list: cantrips                        # optional: slots for more picks of a list with a maxCount
+        listGive: 1                           # this many slots...
+        listMore: 2                           # ...for this many more picks
       combine:                                # two or more contributing classes
         weights: { full: 1, half: 0.5 }       # class level x weight of its casterType...
         rounding: up                          # ...added up, rounded once (up, down or nearest)...
@@ -313,6 +323,7 @@ sheetRules:
           oneMore: [wide-casting]             # with this feat, one more slot of each level...
           exceptTop: 2                        # ...but the two highest (the default)
       # a spell list for them: where: [{ property: level, lteSlotsOf: [archetypeSlots] }], closed while there are no such slots
+      # and of the tradition a feat's own choice picked: { property: traditions, containsPickOf: { entry: witch-dedication, choice: archetype-tradition } }
   hitPoints:                                  # maximum hit points from the classes' hit dice
     key: HP_Max                               # sheet key written (the primary resource's max key)
     currentKey: HP                            # follows the maximum: a larger one arrives as health

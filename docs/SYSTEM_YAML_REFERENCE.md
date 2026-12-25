@@ -588,14 +588,25 @@ One condition on a candidate entry. Exactly one comparison is set; Property name
 | `containsPropertyOfField` | [FieldProperty](#fieldproperty) | Candidate list property contains the value of a property of the entry a sheet field references, by name or id, ignoring case (a spell whose `traditions` hold the `tradition` of the chosen class). Fails while nothing is chosen. The property read may hold a list: any of its names will do, and a Also adds the names of a second entry's property (a feat whose `traits` hold one of the chosen ancestry's `traits` or one of the chosen heritage's `grantsTraits`). |
 | `contains` | text (a number is text too) | Candidate list property contains this constant (`classes` contains `Warlock`), by name or id, ignoring case. ContainsNameOfField does the same with the name of the entry a sheet field references. |
 | `containsChoice` | text (a number is text too) | Candidate list property contains a value picked in another choice of the same feature (an entry choice's `where`: the spell list a Magic Initiate picked). Fails while that choice has no pick, so what depends on it offers nothing yet. |
+| `containsPickOf` | [EntryPick](#entrypick) | Candidate list property contains a value picked in a choice of an entry the sheet holds, for a condition outside that entry (a list of spells of the tradition a feat's choice picked). Fails while there is no pick. |
 | `equalsChoice` | text (a number is text too) | Candidate value equals a value picked in another choice of the same feature. Fails while that choice has no pick. |
 | `lteField` | text (a number is text too) | Candidate numeric value <= / >= a numeric sheet field. |
 | `gteField` | text (a number is text too) | Candidate numeric value >= this numeric sheet field. A candidate without the property passes. |
+| `fieldDividedBy` | number | With LteField or GteField: the sheet field's value is divided by this before it is compared ("no more than half your level": `{ lteField: level, fieldDividedBy: 2 }`). Default 1. |
 | `lteLookup` | [LookupRule](#lookuprule) | Candidate numeric value <= a value looked up in a referenced entry's table. |
 | `lteSlotsOf` | list of text (a number is text too) | Candidate numeric value <= the highest slot level the sheet has in any of these slot pools, each one with Sources (a spell of an archetype is no higher than its slots). A list with this condition is closed while the sheet has no such slot. |
 | `present` | true or false | Candidate property has a value (`true`: it is not absent, null or blank text, and not an empty list) or has none (`false`). A feat whose `archetype` is present belongs to an archetype. |
 | `or` | [RuleCondition](#rulecondition) | An alternative: the condition holds when the comparison above holds or this one does (a class's own feats, or an archetype's). One level only; the alternative carries a property of its own and no message (this condition's is shown when neither holds). A condition with no comparison of its own holds whatever the alternative says. |
 | `message` | text (a number is text too) | Shown when the condition fails. |
+
+## EntryPick
+
+A choice of one entry, for ContainsPickOf: `{ entry: witch-dedication, choice: archetype-tradition }`.
+
+| Key | Type | What it is |
+|---|---|---|
+| `entry` | text (a number is text too) | Required: the id of the entry that asks for the choice. |
+| `choice` | text (a number is text too) | Required: the choice's name within the entry. |
 
 ## LookupRule
 
@@ -625,6 +636,7 @@ A list of entries picked on the sheet (`sheetRules.lists`): spells, feats, fight
 | `repeatableProperty` | text (a number is text too) | Candidate property that, when true, lets the same entry be picked more than once. |
 | `repeatableWhen` | [RepeatableWhen](#repeatablewhen) | For a pack that says a feat may be taken again only in its text: an entry is repeatable when this property's text matches the pattern (`{ property: special, matches: "more than once\|multiple times" }`). Read besides RepeatableProperty; either one makes an entry repeatable. Null (the default): no entry is repeatable by its text. |
 | `within` | text (a number is text too) | The key of another list of the same entry type whose picks this list narrows (an ancestry feats list is a narrower picker over the feats list): an entry picked in both gives its features once, from the other list, not as a second copy; a repeatable entry (RepeatableProperty, RepeatableWhen) is not merged: a pick of it in either list is a copy of its own. Null (the default): a feat in two lists is two copies, as it always was. |
+| `grantedOnly` | true or false | Only features fill the list (Adds, an entry's `adds`): the player is offered nothing to add, and the sheet shows it only once something is in it. Default false. |
 | `warnIfAlsoIn` | list of text (a number is text too) | The keys of other lists of the same entry type where holding an entry of this list a second time adds nothing (a cantrip a feat grants and one picked for the class): an entry in both is a warning on the sheet, so the player can pick another. A repeatable entry is never warned about. Empty (the default): nothing is said. |
 
 ## CountRule
@@ -752,6 +764,7 @@ One pool of expendable slots. For each of the sheet's classes, the class entry's
 | `prepared` | [PreparedSlotsRule](#preparedslotsrule) | Opt-in: a class (any one of the pool's own classes) whose `prepared.property` equals `prepared.equals` prepares a spell into each slot at its daily preparations, and casts from the slot it prepared the spell in. The sheet then keeps, for each slot, the spell in it (`{key}_{level}_s{i}_Spell`) and whether it is spent (`{key}_{level}_s{i}`, a counter of 1 that this pool's moments refill), and an action that spends the pool offers only the unspent slots holding its spell. Null (or no class that matches): the pool counts its slots of each level and any slot of the spell's level or higher (`higherSlots` of the action) pays. |
 | `sources` | list of [SlotSourceRule](#slotsourcerule) | Slots that entries the character holds give, in place of a class's table (an archetype's spellcasting feats): each source is one way of casting with the entries that give its slots. Set, the pool reads no class (Field, Table and the caster types are not used). Empty (the default): the class's table. |
 | `lists` | list of text (a number is text too) | With Sources, required: the lists whose picks give the slots (`[feats, classFeats]`). |
+| `trade` | [SlotTradeRule](#slottraderule) | Opt-in: slots of this pool the player may trade for others at the daily preparations, while a feature allows it. Null: none. |
 
 ## SlotCombineRule
 
@@ -782,6 +795,34 @@ One way of casting whose slots come from entries the character holds (Sources), 
 | `entries` | map of map of whole number | Required: each entry's id, and the slots it gives: the level reached (the pool's `byField`) and the level of the one slot it then gives (`{ basic-wizard-spellcasting: { 4: 1, 6: 2, 8: 3 } }`: a slot of the 1st rank at level 4, of the 2nd at 6 and of the 3rd at 8). |
 | `oneMore` | list of text (a number is text too) | The ids of entries that give one more slot of each level this source has, except the highest ExceptTop of them. |
 | `exceptTop` | whole number | How many of the source's highest slot levels OneMore leaves as they are. Default 2. |
+
+## SlotTradeRule
+
+Slots traded for others (Trade): Give slots of one level for one more slot up to UpTo levels higher, once for each level gained and only of a level the pool already has; and, with List, slots given up for more picks of a list. The slots a trade gives are not traded again. The sheet keeps the level given up (`{key}_trade_{level}`, `{key}_trade_list`).
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | Required: the name of the feature that allows the trade, matched like Feature. |
+| `source` | text (a number is text too) | The id of the entry that carries the feature. Empty: any entry. |
+| `whenChoice` | [ChoiceGate](#choicegate) | Only while the sheet's pick of a FeatureValueChoice is this word. Null: whatever was picked. |
+| `label` | text (a number is text too) | Required: the heading over the trades on the sheet; translated like any system word. |
+| `give` | whole number | How many slots of one level a trade takes. Default 2. |
+| `upTo` | whole number | How many levels above the slots given up the new slot may be. Default 2. |
+| `highest` | whole number | The highest slot level that takes part, given or gained. Null: every level. |
+| `list` | text (a number is text too) | The key of a list with a `maxCount` that slots may be traded for more picks of (`cantrips`). Null: only slots for slots. |
+| `listGive` | whole number | With List: how many slots of one level that trade takes. Default 1. |
+| `listMore` | whole number | With List: how many more picks the trade gives. Default 2. |
+
+## ChoiceGate
+
+A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.
+
+| Key | Type | What it is |
+|---|---|---|
+| `feature` | text (a number is text too) | The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on. |
+| `source` | text (a number is text too) | The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on. |
+| `choice` | text (a number is text too) | Required: the choice's id in `featureChoices`. |
+| `is` | text (a number is text too) | Required: the word the pick must be (one of the choice's options, ignoring case). |
 
 ## HitPointRules
 
@@ -1200,6 +1241,7 @@ What `sheetRules.grants` gives one feature: `{ feature, source, modifiers, adds,
 |---|---|---|
 | `feature` | text (a number is text too) | Required: the feature's exact name, as the sheet has it (a feat, a class row at its level). |
 | `source` | text (a number is text too) | The id of the entry that carries the feature. Empty: any entry. |
+| `whenChoice` | [ChoiceGate](#choicegate) | Only while the sheet's pick of a FeatureValueChoice of this same feature is this word (`{ choice: arcane-thesis, is: Staff Nexus }`). Null: whatever was picked. |
 | `modifiers` | list of [ModifierDefinition](#modifierdefinition) | The numbers it changes, as a feature's own `modifiers`: `{ target, amount, type, when }`. The target may also be a value of the sheet's kind (a speed). |
 | `adds` | list of [GrantedRank](#grantedrank) | The ranks it gives, as a feature's own `adds` on a ranked list: `{ to, entries, rank }`; or the entries it puts in one of the sheet's `lists` (a spell a heritage gives): `{ to: grantedSpells, entries: [detect-magic] }`, or a choice of them, `{ to: grantedSpells, choice: cantrip, choose: 1, where: [...] }`. |
 | `attributes` | map of text (a number is text too) | The attribute a `ranked` list uses because of this feature, by the list's key (`spellDc: wis`), when nothing but such grants gives the list a rank: an archetype's casting runs on its own attribute, and a class that casts keeps its own. The highest modifier counts when several do. |
@@ -1245,6 +1287,7 @@ A rank, or entries of a list, a FeatureGrant gives.
 | `to` | text (a number is text too) | Required, but for a choice with From: `skills`, `saves`, the key of a `ranked` list or the key of one of the `lists`. |
 | `entries` | list of text (a number is text too) | The keys of the list that get the rank. Empty: the list has one key, its own. |
 | `rank` | text (a number is text too) | The rank, by its key. None: the first. |
+| `level` | whole number | The character level from which it is given. None: from the start. |
 | `choice` | text (a number is text too) | Leaves the entries to the player: the id the pick is stored by, unique in the feature. |
 | `choose` | whole number | With Choice: how many to pick. Default 1. |
 | `from` | list of text (a number is text too) | With Choice and no To: the words to pick from (`[arcane, divine, occult]`), which a later choice's `containsChoice` reads. |
@@ -1404,17 +1447,6 @@ A feature that lets DamageDiceRule dice reach entries beyond the ones it names (
 | `source` | text (a number is text too) | The id of the entry that carries the feature, as Source. |
 | `property` | text (a number is text too) | Required: the entry property that holds the category (`weaponCategory`), read as text. |
 | `maxDie` | map of whole number | The largest die (its number of faces) an entry of each category may have; the die is the one the Strike really rolls, after the rune dice, so only its size counts. The widening reaches only the categories listed: an entry of another category (or with none) is not widened, though it may still fit on its own (Fits). The limit applies only to entries that fit through the widening, never to ones that fit on their own. |
-
-## ChoiceGate
-
-A condition on the pick of a FeatureValueChoice: it holds when the sheet's pick of that choice is Is.
-
-| Key | Type | What it is |
-|---|---|---|
-| `feature` | text (a number is text too) | The feature that carries the choice, as written in `featureChoices`; left out: the feature of the rule the gate is on. |
-| `source` | text (a number is text too) | The id of the entry that carries it, as written in `featureChoices`; left out: the source of the rule the gate is on. |
-| `choice` | text (a number is text too) | Required: the choice's id in `featureChoices`. |
-| `is` | text (a number is text too) | Required: the word the pick must be (one of the choice's options, ignoring case). |
 
 ## CriticalEffectRules
 
