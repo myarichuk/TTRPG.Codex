@@ -174,17 +174,25 @@ html[lang="he"] :is(h1, h2, h3, h4) { font-weight: 700; line-height: 1.2; }
 .art { display: block; max-width: 100%; height: auto; }
 [dir="rtl"] .art { transform: scaleX(-1); }
 .hero > .art, .download > .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; z-index: -2; }
+.hero > .art { object-position: 22% 85%; }
 .hero::before, .download::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgba(20, 26, 27, 0.88), rgba(20, 26, 27, 0.66) 36%, rgba(20, 26, 27, 0.1) 66%), linear-gradient(rgba(20, 26, 27, 0.6), transparent 120px); }
 [dir="rtl"] .hero::before { background: linear-gradient(-100deg, rgba(20, 26, 27, 0.88), rgba(20, 26, 27, 0.66) 36%, rgba(20, 26, 27, 0.1) 66%), linear-gradient(rgba(20, 26, 27, 0.6), transparent 120px); }
 .download::after { background: rgba(20, 26, 27, 0.76); }
 .hero .wrap { padding-block: clamp(7rem, 14vw, 10.5rem) 11rem; }
-.hero-text { max-width: 36rem; }
+.hero-text { max-width: 33rem; }
 .hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1.06; }
-@media (max-width: 760px) { .hero::before, [dir="rtl"] .hero::before { background: linear-gradient(rgba(20, 26, 27, 0.74) 72%, rgba(20, 26, 27, 0.2)); } }
+/* wide windows: tall enough for the whole party, never taller than the window */
+@media (min-width: 1500px) { .hero { min-height: min(48vw, 92svh); } }
+/* phones and tablets: the text first, the painting under it */
+@media (max-width: 900px) {
+  .hero > .art { inset: auto 0 2.5rem; height: 26rem; object-position: 78% 60%; mask-image: linear-gradient(transparent 5%, #000 40%); }
+  .hero::before, [dir="rtl"] .hero::before { background: none; }
+  .hero .wrap { padding-block: 6.5rem 24.5rem; }
+}
 html[lang="ru"] .hero h1, html[lang="he"] .hero h1 { font-size: clamp(2.3rem, 4.8vw, 3.7rem); line-height: 1.14; }
 .hero .lead { margin-block: 1.4rem; color: var(--text); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-end: 1.4rem; }
-.hero p:last-child { margin: 0; color: var(--text-2); font-size: 1.075rem; }
+.hero p:last-child { max-width: 27rem; margin: 0; color: var(--text-2); font-size: 1.075rem; }
 
 .scene { padding-block: 1.5rem clamp(3.5rem, 7vw, 5.5rem); }
 :is(.scene, .secrets) h2 { font-size: clamp(2rem, 3.8vw, 3rem); }

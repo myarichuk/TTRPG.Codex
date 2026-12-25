@@ -69,7 +69,7 @@ Codex__EnableTestSeedEndpoint=true dotnet run --project src/Codex.Web
 # 2. drive it (needs a fresh data directory every time, because the demo users are fixed)
 node site/tools/capture-screenshots.mjs --base http://127.0.0.1:5199 --langs en,ru,he
 
-# 3. WebP + size manifest + social preview image into src/assets
+# 3. WebP + size manifest into src/assets
 python3 site/tools/optimize-screenshots.py site/.capture
 ```
 
@@ -95,6 +95,9 @@ python3 site/tools/optimize-art.py aria ~/Downloads/aria.png   # resizes, writes
 
 Run it for one picture at a time. Keep lettering out of the pictures, because the Hebrew page mirrors them. They are
 decoration, so they have an empty `alt`; whatever a picture tells must also be in the text.
+
+The picture shown when someone shares a link, `src/assets/og.jpg`, is a 1200×630 screenshot of the top of the English
+home page without its menu and buttons. Take it again when `harbour` changes.
 
 The home page has one look, paper with night scenes. The long pages open on paper too, and have a switch to a dark theme.
 

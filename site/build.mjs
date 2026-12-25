@@ -224,7 +224,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).jo
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(lang)}">
-<meta property="og:image" content="${SITE_URL}assets/og.png">
+<meta property="og:image" content="${SITE_URL}assets/og.jpg">
 <meta property="og:locale" content="${t.locale}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#212829">
@@ -359,7 +359,7 @@ ${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.al
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'TTRPG.Codex', applicationCategory: 'GameApplication',
     operatingSystem: 'Windows, macOS, Linux', description: t.meta.description, url: `${SITE_URL}${dir}`, inLanguage: lang,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://polyformproject.org/licenses/noncommercial/1.0.0', image: `${SITE_URL}assets/og.png`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://polyformproject.org/licenses/noncommercial/1.0.0', image: `${SITE_URL}assets/og.jpg`,
   };
   return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, play, plot, secrets, pocket, book, download].join('\n') });
 }
