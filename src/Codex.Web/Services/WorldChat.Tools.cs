@@ -12,7 +12,7 @@ namespace Codex.Web.Services;
 // The tools the world-building chat's model calls, and what each hands back to it.
 public sealed partial class WorldChat
 {
-    private List<AITool> Tools(Action<WorldChatStep> progress)
+    private List<AITool> Tools(Action<WorldChatStep> progress, WorldChatUsage usage)
     {
         // Every call is recorded as a step: what was asked, what came back, how long it took, and whether it failed.
         // data: the result is the campaign's text (pages, entries, names), which anyone who can write a page could have written. It
@@ -133,16 +133,16 @@ public sealed partial class WorldChat
                 proposal =>
                     // An addition keeps the name of the tool it once was in the log, where chats stored before the two were one have it too.
                     Step(proposal.Add == true ? "add_entries" : "propose_changes", proposal, null, proposal.Entries?.Count ?? 0,
-                        () => WithGearAsync(proposal.Add == true ? AddEntriesAsync(proposal) : ProposeAsync(proposal)), data: false))
+                        () => WithGearAsync(proposal.Add == true ? AddEntriesAsync(proposal) : ProposeAsync(proposal), usage), data: false))
         };
     }
 
     // Once a proposal stands (its entries carried over from the one before it), what its people would carry is picked, so the DM
     // reviews that too and applying asks the model nothing. Only for people with no pick yet; a refused proposal changes nothing.
-    private async Task<string> WithGearAsync(Task<string> proposing)
+    private async Task<string> WithGearAsync(Task<string> proposing, WorldChatUsage usage)
     {
         var result = await proposing;
-        if (Proposal is { } proposal) await builder.PickGearAsync(campaign, access, proposal, running?.Token ?? CancellationToken.None);
+        if (Proposal is { } proposal) await builder.PickGearAsync(campaign, access, proposal, running?.Token ?? CancellationToken.None, response => Count(usage, response));
         return result;
     }
 
