@@ -87,6 +87,8 @@ taken before any run.
 ## Paintings
 
 The home page has seven places for a painting: `harbour`, `aria`, `wraith`, `desk`, `bell-ringer`, `party` and `morning`.
+The long pages have one each, for the band at the top: `head-install`, `head-systems`, `head-guide` and `head-make-a-system`
+(wide, about 2.6:1, with the subject right of the middle, because the title is on the left).
 A place with no picture is left out of the page, so they can arrive one at a time.
 
 ```sh

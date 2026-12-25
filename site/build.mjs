@@ -286,9 +286,17 @@ function footer(lang, dir, slug) {
 ${LANGS.filter((l) => l !== lang).map((l) => `<li><a href="${link(dir, dirOf(l, slug))}" lang="${l}" hreflang="${l}">${langNames[l]}</a></li>`).join('\n')}
 </ul></div>
 </div>
-<p class="footer-base">${esc(t.footer.base)}${slug ? '' : ` ${esc(t.footer.art)}`}</p>
+<p class="footer-base">${esc(t.footer.base)} ${esc(t.footer.art)}</p>
 </div></footer>`;
 }
+
+// Decoration beside text that says the same, so the alt text is empty.
+const picture = (root, name, sizes, { eager = false } = {}) => {
+  if (!artSizes[name]) return '';
+  const [w, h] = artSizes[name];
+  const src = `${root}assets/art/${name}`;
+  return `<img class="art art-${name}" src="${src}.webp" srcset="${src}-small.webp ${Math.floor(w / 2)}w, ${src}.webp ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt=""${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+};
 
 // ---- home ---------------------------------------------------------------------------------------
 // The page follows the sample campaign from the screenshots. Paintings live in assets/art (tools/optimize-art.py adds one);
@@ -303,13 +311,7 @@ function homePage(lang) {
     const phone = name.startsWith('phone-');
     return `<figure class="shot${phone ? ' shot-phone' : ''}"><button class="zoom" type="button" data-caption="${esc(alt)}" aria-label="${esc(t.ui.zoom)}: ${esc(alt)}"><img src="${root}assets/shots/${useLang}/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></button></figure>`;
   };
-  // Decoration beside text that says the same, so the alt text is empty.
-  const art = (name, sizes, { eager = false } = {}) => {
-    if (!artSizes[name]) return '';
-    const [w, h] = artSizes[name];
-    const src = `${root}assets/art/${name}`;
-    return `<img class="art art-${name}" src="${src}.webp" srcset="${src}-small.webp ${Math.floor(w / 2)}w, ${src}.webp ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt=""${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
-  };
+  const art = (name, sizes, options) => picture(root, name, sizes, options);
   const installHref = link(dir, dirOf(lang, 'install'));
   const text = (s, level = 2) => `<h${level}>${esc(s.title)}</h${level}><p>${esc(s.text)}</p>`;
 
@@ -364,6 +366,12 @@ ${desk ? `${desk}<div class="stack">${text(t.plot)}${shot('wiki-page', t.plot.al
   return shell({ lang, slug: '', title: t.meta.title, description: t.meta.description, jsonLd, body: [hero, play, plot, secrets, pocket, book, download].join('\n') });
 }
 
+// The top of a long page: the title on a painting, or on plain paper while the page has none.
+function docHead(lang, slug, title, lead) {
+  const image = picture(link(dirOf(lang, slug), ''), `head-${slug}`, '100vw', { eager: true });
+  return `<div class="doc-head${image ? ' painted night' : ''}">${image}<div class="wrap"><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p></div></div>`;
+}
+
 // ---- game systems -------------------------------------------------------------------------------
 // One card for the system inside the app and one for each the newest release offers as a download.
 function systemsPage(lang) {
@@ -393,7 +401,7 @@ function systemsPage(lang) {
   ];
   const steps = (list) => `<ol>${list.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
   const { app, file } = g.install;
-  const body = `<div class="doc-head"><div class="wrap"><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p></div></div>
+  const body = `${docHead(lang, 'systems', g.title, g.lead)}
 <section class="section" id="list" aria-label="${esc(g.listTitle)}" data-release="https://api.github.com/repos/myarichuk/TTRPG.Codex/releases/latest"><div class="wrap">
 <div class="section-head"><h2>${esc(g.listTitle)}</h2></div>
 <div class="systems">${cards.join('\n')}</div>
@@ -421,7 +429,7 @@ function docPage(lang, slug) {
   const order = DOCS;
   const i = order.indexOf(slug);
   const neighbour = (j, label, cls) => (order[j] ? `<a href="${link(dir, dirOf(lang, order[j]))}"${cls}><small>${esc(label)}</small>${esc(docs[order[j]].meta.title)}</a>` : '<span></span>');
-  const bodyHtml = `<div class="doc-head"><div class="wrap"><h1>${esc(meta.title)}</h1><p class="lead">${esc(meta.lead)}</p></div></div>
+  const bodyHtml = `${docHead(lang, slug, meta.title, meta.lead)}
 <div class="wrap doc-layout">
 <aside class="toc" aria-label="${esc(t.ui.toc)}"><h2>${esc(t.ui.toc)}</h2>${tocHtml()}</aside>
 <article class="prose">
