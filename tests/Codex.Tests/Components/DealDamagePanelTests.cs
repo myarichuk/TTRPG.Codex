@@ -42,6 +42,24 @@ public class DealDamagePanelTests : ComponentTestBase
         Assert.Empty(cut.FindAll(Id("deal-apply")));
     }
 
+    /// <summary>At a table where players roll their own saves, the GM rolls for the creatures alone and picks each character's part from what its player says.</summary>
+    [Fact]
+    public void TheCreaturesSavesAlone_AreRolledHere_WhenPlayersRollTheirOwn()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var cut = Panel(new RollHarm { DamageType = "fire", Save = "dex", SaveDc = 20, OnSave = "half" });
+        cut.Find(Id("deal-open")).Click();
+        Assert.Empty(cut.FindAll(Id("deal-saves-creatures"))); // nobody is picked yet
+        cut.FindAll(Id("deal-target"))[1].Click();
+        Assert.Empty(cut.FindAll(Id("deal-saves-creatures"))); // creatures only: the one button rolls them all
+        cut.FindAll(Id("deal-target"))[0].Click();
+        Assert.NotEmpty(cut.FindAll(Id("deal-players-roll")));
+
+        cut.Find(Id("deal-saves-creatures")).Click();
+
+        Assert.Equal(new[] { "snik" }, _sent.Cast<MakeCheckCommand>().Select(c => c.Request.ActorId));
+    }
+
     [Fact]
     public void DamageOfTwoTypes_IsHalvedWhole_AndSaysHowMuchIsOfTheSecond()
     {

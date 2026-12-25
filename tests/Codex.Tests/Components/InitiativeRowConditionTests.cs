@@ -42,6 +42,28 @@ public class InitiativeRowConditionTests : ComponentTestBase
         new(new Dictionary<string, int>(), statuses.Select(s => new EffectSnapshot(s, "ash", ActiveEffect.Indefinite, EffectExpiry.EndOfTurn)).ToArray(),
             SheetConditions: onSheet);
 
+    /// <summary>A complex hazard in the order has no hit points to lose: its row said "Down" and "0/0 HP" from the first round.</summary>
+    [Theory]
+    [InlineData(true, "Hazard")]
+    [InlineData(false, "Down")]
+    public void AHazardInTheOrder_IsCalledAHazard_NotDown(bool hazard, string says)
+    {
+        Services.AddSingleton(Localizer.For("en"));
+        var cut = Render<InitiativeRow>(p => p
+            .Add(x => x.Campaign, new CampaignDocument { Id = "camp-1", SystemId = "srd5e" })
+            .Add(x => x.Participant, new ParticipantSnapshot("ash", 12, 0, TurnState.Normal, false))
+            .Add(x => x.Name, "Ash")
+            .Add(x => x.Actor, new ActorDocument { Id = "ash", Name = "Ash", Kind = ActorKind.Monster, Hazard = hazard ? new HazardActorLink { RegionId = "r1", LocationId = "passage" } : null })
+            .Add(x => x.Down, true)
+            .Add(x => x.State, new ActorStateSnapshot(new Dictionary<string, int> { ["HP"] = 0 }, Array.Empty<EffectSnapshot>()))
+            .Add(x => x.Definition, System)
+            .Add(x => x.IsDm, true));
+
+        Assert.Equal(hazard, cut.FindAll("[data-testid='hazard-badge']").Count == 1);
+        Assert.Contains(says, cut.Markup);
+        if (hazard) Assert.DoesNotContain("Down", cut.Find("[data-testid='participant-row']").TextContent);
+    }
+
     [Fact]
     public void ASheetSetCondition_ShowsOnTheRow_SayingWhereItCameFrom()
     {

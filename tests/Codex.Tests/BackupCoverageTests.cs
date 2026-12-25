@@ -254,6 +254,9 @@ public class BackupCoverageTests : IClassFixture<RavenDbFixture>, IDisposable
         var skipped = Assert.Single(about.GetProperty("Skipped").EnumerateArray());
         Assert.Equal((orphan, "Nobody's table"), (skipped.GetProperty("CampaignId").GetString(), skipped.GetProperty("CampaignName").GetString()));
         Assert.Contains("owner", skipped.GetProperty("Reason").GetString());
+        // The log is read by nobody: the About page names it, from the status and from the folder after a restart.
+        Assert.Equal(["Nobody's table"], status.LeftOut);
+        Assert.Equal(["Nobody's table"], JsonBackups.LeftOut(_root));
         Assert.Contains(about.GetProperty("Covers").EnumerateArray(), c => c.GetString()!.Contains("maps"));
         Assert.Contains(about.GetProperty("NotCovered").EnumerateArray(), c => c.GetString()!.Contains("AI keys"));
         Assert.NotEmpty(about.GetProperty("Notes").EnumerateArray());

@@ -108,6 +108,11 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>Last backup: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>No backup yet: the first is written a minute after the server starts.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>The last backup failed: {0}. It is tried again every hour.</value></data>
+  <data name="Page.About.BackupsIncomplete" xml:space="preserve"><value>The last backup could not write everything: {0}. The rest was written. It is tried again every 6 hours, or press Back up now.</value></data>
+  <data name="Page.About.BackupsLeftOut" xml:space="preserve"><value>Not in any backup: {0}. A campaign is backed up only when its owner is one of its GMs.</value></data>
+  <data name="Page.About.BackUpNow" xml:space="preserve"><value>Back up now</value></data>
+  <data name="Page.About.BackupNothing" xml:space="preserve"><value>Nothing was written: a backup is running already, or the server has nothing to keep yet.</value></data>
+  <data name="Page.About.BackedUp" xml:space="preserve"><value>Backed up just now.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>The database also makes its own daily backup in the same folder.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>The database's own backups are off: its free licence does not allow them. The daily backup above is the one to rely on.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>The database's own backups could not be set up (see the server log). The daily backup above still runs.</value></data>

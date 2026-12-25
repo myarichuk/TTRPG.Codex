@@ -61,8 +61,8 @@ else
 {
     var encounter = snapshot.Encounter;
 
-    <div class="row g-3">
-        <div class="col-lg-8">
+    <div class="row g-3 @(Access.IsDm ? null : "table-player")">
+        <div class="col-lg-8 table-main">
             @{
                 // A player's own characters come before the order: on a phone it is longer than the screen. The GM's page opens on the order they run.
                 var cards = CardActors(encounter);
@@ -89,12 +89,14 @@ else
                     <h3 id="initiative-heading" class="mb-0" data-testid="initiative-header" tabindex="-1" @ref="orderHeading">@(encounter != null ? OrderRoundText(encounter.Round) : UsesInitiative ? L["Combat.Initiative"] : L["Combat.Initiative.NoInitiative"])</h3>
                     @if (Access.IsDm && !inEncounter)
                     {
-                        <CodexButton Variant="@(startingEncounter ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="start-encounter" aria-expanded="@(startingEncounter ? "true" : "false")"
-                                     OnClick="ToggleStartingEncounter">@(startingEncounter ? L["Common.Cancel"] : L["Combat.StartEncounter"])</CodexButton>
-                        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="start-prepared"
-                                     aria-expanded="@(choosingPrepared ? "true" : "false")" aria-controls="prepared-encounters"
-                                     OnClick="TogglePrepared">@(choosingPrepared ? L["Common.Cancel"] : L["Combat.Prepared.Open"])</CodexButton>
-                        @ImproviseButtons
+                        <div class="d-flex flex-wrap gap-1">
+                            <CodexButton Variant="@(startingEncounter ? CodexButtonVariant.Etched : CodexButtonVariant.Plaque)" Small="true" data-testid="start-encounter" aria-expanded="@(startingEncounter ? "true" : "false")"
+                                         OnClick="ToggleStartingEncounter">@(startingEncounter ? L["Common.Cancel"] : L["Combat.StartEncounter"])</CodexButton>
+                            <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="start-prepared"
+                                         aria-expanded="@(choosingPrepared ? "true" : "false")" aria-controls="prepared-encounters"
+                                         OnClick="TogglePrepared">@(choosingPrepared ? L["Common.Cancel"] : L["Combat.Prepared.Open"])</CodexButton>
+                            @ImproviseButtons
+                        </div>
                     }
                     @if (Access.IsDm && encounter is { Participants.Count: > 0 })
                     {
@@ -104,8 +106,8 @@ else
                                          OnClick="ToggleAdd">@(choosingAdd ? L["Common.Cancel"] : L["Combat.Prepared.OpenAdd"])</CodexButton>
                             @ImproviseButtons
                             <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="prev-turn-btn" OnClick="PreviousTurnAsync"><LucideIcon IconName="chevron-left" Size="14" /> @L["Combat.Previous"]</CodexButton>
-                            @* While a move is played out, its Done is the next step. *@
-                            <CodexButton Variant="@(snapshot.Story == null ? CodexButtonVariant.Plaque : CodexButtonVariant.Etched)" Small="true" data-testid="next-turn-btn" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
+                            @* While a move is played out, its Done is the next step, and while a challenge is set up, its Ask is: one gold button at a time. *@
+                            <CodexButton Variant="@(snapshot.Story == null && !challenging ? CodexButtonVariant.Plaque : CodexButtonVariant.Etched)" Small="true" data-testid="next-turn-btn" accesskey="t" title="@L["Combat.AccessKeyTitle", L["Combat.NextTurn"], "T"]" OnClick="NextTurnAsync">@L["Combat.NextTurn"] <LucideIcon IconName="chevron-right" Size="14" /></CodexButton>
                             <CodexButton Variant="CodexButtonVariant.Blood" Small="true" data-testid="end-encounter-btn" OnClick="EndEncounterAsync">@L["Combat.EndEncounter"]</CodexButton>
                         </div>
                     }
@@ -187,16 +189,21 @@ else
                 }
             </section>
 
-            @if (cards.Count > ownCards.Count)
+            @{
+                // A player reads the same of someone in the order from their row as from their card (a name, a word for their health, conditions), so during a fight the
+                // cards list only who is not in it: on a phone the page was twice as long for nothing. The GM's cards carry the numbers and the buttons, and stay.
+                var otherCards = cards.Except(ownCards).Where(a => Access.IsDm || !inEncounter || encounter!.Participants.All(p => p.ActorId != a.Id)).ToList();
+            }
+            @if (otherCards.Count > 0)
             {
                 <section aria-labelledby="table-cards-heading" data-testid="table-cards">
                     <h3 id="table-cards-heading" class="visually-hidden">@L["Combat.Card.Heading"]</h3>
-                    @CardGrid(cards.Except(ownCards))
+                    @CardGrid(otherCards)
                 </section>
             }
         </div>
 
-        <div class="col-lg-4">
+        <div class="col-lg-4 table-side">
             <TableDicePanel Rolls="VisibleRollLog()" RollerName="ResolveRollerName" RollLabel="RollLabel" Word="RollWord" ShowEffect="ShowRollEffect" IsDm="Access.IsDm" OnRoll="RollDiceAsync"
                             SpendsOf="SpendsOf" OnSpend="SpendOnRollAsync" Counts="RerollCounts" NoteOf="NoteOf" DealOf="DealOf" ActorHref="@(actorId => ActorsById.ContainsKey(actorId) ? ActorHref(actorId) : null)" />
 

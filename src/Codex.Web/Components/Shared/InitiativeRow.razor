@@ -8,7 +8,7 @@
 
 @* One creature in the initiative order: its token, name, roll, turn state, hit points, death saves and conditions. What
    this viewer may see of it is decided by the console (CanSeeExact); the DM's command panel comes in as ChildContent. *@
-<div class="participant @(IsCurrent ? "current" : "") @(IsSelected ? "selected" : "") @(Dead ? "dead" : Down ? "down" : "")" data-testid="participant-row" data-actor-id="@ActorId" aria-current="@(IsCurrent ? "true" : null)">
+<div class="participant @(IsCurrent ? "current" : "") @(IsSelected ? "selected" : "") @(IsHazard ? "" : Dead ? "dead" : Down ? "down" : "")" data-testid="participant-row" data-actor-id="@ActorId" aria-current="@(IsCurrent ? "true" : null)">
     @if (Actor != null)
     {
         @* The token opens the character, and shows their card on the way (U1). *@
@@ -47,7 +47,12 @@
         {
             <span class="pill pill-warning" data-testid="visibility-badge">@(Actor.Visibility == ActorVisibility.Hidden ? L["Combat.Visibility.HiddenBadge"] : L["Combat.Visibility.StrangerBadge"])</span>
         }
-        @if (Dead)
+        @* A complex hazard takes turns but has no hit points: it is neither down nor at 0 of 0. *@
+        @if (IsHazard)
+        {
+            <span class="pill" data-testid="hazard-badge">@L["Combat.HazardBadge"]</span>
+        }
+        else if (Dead)
         {
             <span class="pill pill-danger" data-testid="dead-badge">@(Definition?.DisplayCondition(DownRules.DeadCondition) ?? DownRules.DeadCondition)</span>
         }
@@ -56,7 +61,7 @@
             <span class="pill pill-danger" data-testid="down-badge">@(Stable ? DownRules.StableCondition : L["Combat.Down"])</span>
         }
         @* Those who see no numbers get a word for them, and "Down" was already said. *@
-        @if (Pool is { } pool && (CanSeeExact || !(Dead || Down)))
+        @if (!IsHazard && Pool is { } pool && (CanSeeExact || !(Dead || Down)))
         {
             <span class="@((pool.Max > 0 && pool.Current * 2 < pool.Max ? "pill pill-danger" : "pill") + " hp-text")" data-testid="hp-badge">@if (CanSeeExact) { <bdi>@pool.Current/@pool.Max</bdi><text> @PrimaryName</text> } else { @HpBand(pool.Current, pool.Max) }</span>
         }
@@ -208,6 +213,8 @@
     [Parameter] public bool IsCurrent { get; set; }
     [Parameter] public bool IsSelected { get; set; }
     [Parameter] public bool IsDm { get; set; }
+    private bool IsHazard => Actor?.Hazard != null;
+
     [Parameter] public bool Dead { get; set; }
     [Parameter] public bool Down { get; set; }
     [Parameter] public bool Stable { get; set; }

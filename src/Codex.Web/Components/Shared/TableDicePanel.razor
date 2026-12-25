@@ -2,11 +2,11 @@
 
 @* The table's dice box and roll log. The console hands it the rolls this viewer may see and how each roller is named;
    a roll goes back through OnRoll, onto the runtime's loop. *@
-<section class="panel" aria-labelledby="dice-heading">
+<section class="panel dice-panel" aria-labelledby="dice-heading">
     <div class="panel-title"><h3 id="dice-heading">@L["Combat.Dice"]</h3></div>
     <form class="input-group input-group-sm mb-2" @onsubmit="RollAsync" @onsubmit:preventDefault="true">
         <label for="dice-expression" class="visually-hidden">@L["Combat.DiceExpression"]</label>
-        <input id="dice-expression" class="field-input" placeholder="2d6+3, 4d6kh3, adv+5…" @bind="expression" data-testid="dice-input" />
+        <input id="dice-expression" class="field-input" placeholder="2d6+3, 4d6kh3, adv+5…" @bind="expression" data-testid="dice-input" accesskey="r" title="@L["Combat.AccessKeyTitle", L["Combat.DiceExpression"], "R"]" />
         <CodexButton Type="submit" Variant="CodexButtonVariant.Etched" data-testid="dice-roll">@L["Combat.Roll"]</CodexButton>
     </form>
     @if (IsDm)

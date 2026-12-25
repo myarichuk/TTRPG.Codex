@@ -42,6 +42,11 @@
         </div>
         <CodexButton Variant="CodexButtonVariant.Etched" Small="true" data-testid="set-initiative-btn" OnClick="SetAsync" Disabled="@string.IsNullOrEmpty(actorId)">@L["Combat.Set"]</CodexButton>
     }
+    @if (Rolls && Party.Count > 0)
+    {
+        @* The whole party at once: the usual way a fight begins, and one press instead of two for each character. Each rolls as their sheet says. *@
+        <CodexButton Variant="CodexButtonVariant.Etched" Small="true" Icon="dices" data-once data-testid="roll-party-btn" OnClick="RollPartyAsync">@L["Combat.RollForParty", Party.Count]</CodexButton>
+    }
     @if (Rolls && Note.Length > 0)
     {
         <p class="field-hint w-100 mb-0" id="initiative-edges" data-testid="initiative-edges">@Note</p>
@@ -63,6 +68,14 @@
     /// <summary>Puts someone in at the total typed for them.</summary>
     [Parameter] public EventCallback<(string ActorId, int Total)> OnSet { get; set; }
     [Parameter] public EventCallback<Flash> OnMessage { get; set; }
+
+    /// <summary>The player characters who are not in the order yet.</summary>
+    private List<ActorDocument> Party => Candidates.Where(a => a is { Kind: ActorKind.PlayerCharacter, Retired: false }).ToList();
+
+    private async Task RollPartyAsync()
+    {
+        foreach (var actor in Party) await OnRoll.InvokeAsync((actor.Id, RollMode.Normal));
+    }
 
     private string actorId = "";
     private RollMode mode;

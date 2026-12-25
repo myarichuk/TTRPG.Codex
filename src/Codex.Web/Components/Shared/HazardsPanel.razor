@@ -48,7 +48,7 @@
         <fieldset class="mb-2" data-testid="hazard-who" aria-describedby="hazard-who-hint">
             <legend class="field-label">@L["Combat.Hazard.Who"]</legend>
             <p class="small-muted mb-1" id="hazard-who-hint">@L["Combat.Hazard.WhoHint"]</p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="who-grid">
                 @foreach (var who in Who)
                 {
                     var id = who.Id;
@@ -144,7 +144,7 @@
                                 <fieldset class="mb-2" data-testid="@($"hazard-{at}-reach")" aria-describedby="@reachHint">
                                     <legend class="field-label">@L["Combat.Hazard.Reach"]</legend>
                                     <p class="small-muted mb-1" id="@reachHint">@L["Combat.Hazard.ReachHint"]</p>
-                                    <div class="d-flex flex-wrap gap-2">
+                                    <div class="who-grid">
                                         @foreach (var who in Who)
                                         {
                                             var id = who.Id;

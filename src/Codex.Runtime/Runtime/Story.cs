@@ -54,9 +54,21 @@ internal sealed class StoryDesk(CampaignRuntime runtime)
         _open = new StoryNow(Guid.NewGuid().ToString("N"), SheetConditions.CleanReason(name), false, Array.Empty<SessionEvent>());
     }
 
-    public void Change(string id, string? name, bool pastTurn)
+    public void Rename(string id, string? name)
     {
-        if (_open?.Id == id) _open = _open with { Name = SheetConditions.CleanReason(name), PastTurn = pastTurn };
+        if (_open?.Id == id) _open = _open with { Name = SheetConditions.CleanReason(name) };
+    }
+
+    public void GoesOn(string id, bool pastTurn)
+    {
+        if (_open?.Id == id) _open = _open with { PastTurn = pastTurn };
+    }
+
+    /// <summary>The encounter is over: a move that was closed before it is no longer offered to be taken back.</summary>
+    public void Forget()
+    {
+        _last = null;
+        _undo = SharedUndo.None(runtime);
     }
 
     /// <summary>A line the table logs while the move is open is part of it.</summary>
@@ -106,12 +118,23 @@ public sealed record StartStoryCommand(string? Name = null) : IRuntimeCommand, I
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Story", Array.Empty<EventMessage>());
 }
 
-/// <summary>The GM names the open move, or says whether it goes on past this turn.</summary>
-public sealed record ChangeStoryCommand(string Id, string? Name, bool PastTurn) : IRuntimeCommand, ISilentCommand
+/// <summary>The GM names the open move. Only the name: a page that sent the other field with it sent that field as it last drew it, and wiped what was typed since.</summary>
+public sealed record NameStoryCommand(string Id, string? Name) : IRuntimeCommand, ISilentCommand
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
-    public void Apply(CampaignRuntime runtime) => runtime.Stories.Change(Id, Name, PastTurn);
+    public void Apply(CampaignRuntime runtime) => runtime.Stories.Rename(Id, Name);
+
+    // Never called (see ISilentCommand).
+    public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Story", Array.Empty<EventMessage>());
+}
+
+/// <summary>The GM says whether the open move goes on past this turn.</summary>
+public sealed record KeepStoryGoingCommand(string Id, bool PastTurn) : IRuntimeCommand, ISilentCommand
+{
+    public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
+
+    public void Apply(CampaignRuntime runtime) => runtime.Stories.GoesOn(Id, PastTurn);
 
     // Never called (see ISilentCommand).
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("Story", Array.Empty<EventMessage>());
@@ -155,12 +178,16 @@ public sealed record TellStoryCommand(string UserId, bool AsGm, string? ActorId,
 {
     public const int MaxChars = 200;
 
+    /// <summary>No dice anyone throws at a table come to more.</summary>
+    public const int MaxRolled = 9999;
+
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
     public void Apply(CampaignRuntime runtime)
     {
         var speaks = ActorId == null ? AsGm : runtime.GetActorDocument(ActorId) is { } actor && (AsGm || actor.OwnerUserId == UserId);
         if (!runtime.Stories.IsOpen || !speaks || Text.Trim() is not { Length: > 0 and <= MaxChars }) throw new LocalizedException("Combat.Improvise.Closed");
+        if (Rolled is < -MaxRolled or > MaxRolled) throw new LocalizedException("Combat.Improvise.TotalTooBig", MaxRolled);
     }
 
     public SessionEvent Describe(CampaignRuntime runtime)

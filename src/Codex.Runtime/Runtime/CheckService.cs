@@ -41,6 +41,10 @@ public sealed record CheckRequest
     /// <summary>The dice to roll in place of dice.check, for an edge the data has no word for (the GM picks "2d20kh1"). Null: dice.check.</summary>
     public string? Dice { get; init; }
 
+    /// <summary>What the check's die showed on the table (a real d20): it stands in place of the die the app would roll, the bonus is still added here, and it counts as
+    /// the natural roll. Refused unless the die of dice.check can show it.</summary>
+    public int? Face { get; init; }
+
     /// <summary>The ids of the tick boxes the roller ticked (<see cref="RollOptIn.Id"/>); a box not named is not counted.</summary>
     public IReadOnlyCollection<string> OptIns { get; init; } = Array.Empty<string>();
 
@@ -351,11 +355,19 @@ public sealed class CheckService(CampaignRuntime runtime)
             return new CheckResult(request.ActorId, spec, bonus, null, bonus.Value, request.Dc, outcome, null, CheckFailure.None);
         }
 
+        if (request.Face is { } shown && !DieShows(system, shown)) return Fail(request, spec, CheckFailure.BadDice);
         var expression = (request.Dice ?? RollEdges.Apply(system.Dice.Check, RollEdges.Net(edges.Select(e => e.Edge)))) + bonus.Value.ToString("+#;-#;+0", CultureInfo.InvariantCulture) + string.Concat(extraDice);
         DiceRollResult rolled;
         try
         {
-            rolled = runtime.DiceRoller.Roll(expression);
+            if (request.Face is { } face)
+            {
+                // The die is on the table, so only the dice that ride on the roll (Guidance's 1d4) are thrown here. The roll reads like any other: its die, then the rest.
+                var riding = extraDice.Count > 0 ? runtime.DiceRoller.Roll(string.Concat(extraDice).TrimStart('+')) : null;
+                rolled = new DiceRollResult(expression, (riding?.Kept ?? Array.Empty<int>()).Prepend(face).ToList(), riding?.Dropped ?? Array.Empty<int>(),
+                    bonus.Value + (riding?.Modifier ?? 0), face + bonus.Value + (riding?.Total ?? 0)) { CheckDieIndex = 0 };
+            }
+            else rolled = runtime.DiceRoller.Roll(expression);
         }
         catch (FormatException)
         {
@@ -390,6 +402,10 @@ public sealed class CheckService(CampaignRuntime runtime)
 
     /// <summary>The check as <see cref="Make"/> makes it, with a number found where that asks the GM to type one (a stat block prints only the skills and saves it is good at):
     /// the printed number, else the plain check of the attribute behind it, else nothing added. For a check nobody stops to look up.</summary>
+    /// <summary>Whether the die of the system's check (the d20 of "1d20") can show this face.</summary>
+    public static bool DieShows(SystemDefinition? system, int face) =>
+        system != null && System.Text.RegularExpressions.Regex.Match(system.Dice.Check, @"d(\d{1,4})") is { Success: true } die && face >= 1 && face <= int.Parse(die.Groups[1].Value, CultureInfo.InvariantCulture);
+
     public CheckResult MakeWithFallback(CheckRequest request, string rollerUserId)
     {
         var result = Make(request, rollerUserId);

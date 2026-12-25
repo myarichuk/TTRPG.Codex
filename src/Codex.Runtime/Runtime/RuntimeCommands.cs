@@ -974,11 +974,12 @@ public sealed record RemoveParticipantCommand(string ActorId) : IRuntimeCommand
 
 /// <summary>Ends the encounter: the order is closed (and kept with its end time), and conditions
 /// with a round count expire, since combat is over; indefinite ones stay until removed.</summary>
-public sealed record EndEncounterCommand : IRuntimeCommand
+public sealed record EndEncounterCommand : IRuntimeCommand, IFollowedByEvents
 {
     public IReadOnlyCollection<string> AffectedActorIds { get; } = Array.Empty<string>();
 
     private EncounterDocument? _ended;
+    private SessionEvent? _closing;
 
     public void Apply(CampaignRuntime runtime)
     {
@@ -987,6 +988,12 @@ public sealed record EndEncounterCommand : IRuntimeCommand
         {
             return;
         }
+
+        // What belonged to the fight ends with it: a roll still waited for, the last challenge's result, and an improvised move. A move closed now can be taken back; one
+        // closed earlier no longer.
+        runtime.Challenges.Forget();
+        if (runtime.Stories.IsOpen) _closing = runtime.Stories.Finish();
+        else runtime.Stories.Forget();
 
         foreach (var participant in _ended.Participants)
         {
@@ -1001,6 +1008,8 @@ public sealed record EndEncounterCommand : IRuntimeCommand
 
     public SessionEvent Describe(CampaignRuntime runtime) => SessionEvent.From("EncounterEnded",
         new[] { _ended != null ? EventMessage.Of("Encounter.Ended", _ended.Round) : EventMessage.Of("Encounter.None") });
+
+    IReadOnlyList<SessionEvent> IFollowedByEvents.EventsAfter(CampaignRuntime runtime) => _closing == null ? Array.Empty<SessionEvent>() : new[] { _closing };
 }
 
 /// <summary>The DM marks a creature dead (R3): through the table's rules, so it is no longer down or stable, its death-save

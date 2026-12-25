@@ -107,6 +107,7 @@
   <data name="Combat.AddToEncounter" xml:space="preserve"><value>Add to encounter</value></data>
   <data name="Combat.QuickAddHint" xml:space="preserve"><value>Type to search. Creatures join the live table at once. Players see what each one is, such as Goblin, but no details, until you name or hide it. A hazard joins the initiative order unseen: only you see it.</value></data>
   <data name="Combat.PartyRest" xml:space="preserve"><value>Party rest</value></data>
+  <data name="Combat.RollForParty" xml:space="preserve"><value>Roll for the party ({0})</value></data>
   <data name="Combat.PartyRestHint" xml:space="preserve"><value>Rests every player character at once. Hit dice are spent per character from their row.</value></data>
   <data name="Combat.PartyRestButton" xml:space="preserve"><value>{0} for the party</value></data>
   <data name="Combat.DawnButton" xml:space="preserve"><value>Dawn for the party</value></data>
@@ -249,6 +250,8 @@
   <data name="Combat.TableEnded" xml:space="preserve"><value>The table has ended. The session is marked complete.</value></data>
   <data name="Combat.TableEndedKept" xml:space="preserve"><value>The table has ended. The fight is kept for when it starts again.</value></data>
   <data name="Combat.TableClosed" xml:space="preserve"><value>The table was closed. Start or join it again to carry on.</value></data>
+  <data name="Combat.HazardBadge" xml:space="preserve"><value>Hazard</value></data>
+  <data name="Combat.DiceUnreadable" xml:space="preserve"><value>Those dice can't be read. Write them like 2d6+3 or 1d20.</value></data>
   <data name="Combat.CommandFailed" xml:space="preserve"><value>That didn't go through. Try again; if it keeps failing, reload the page.</value></data>
   <data name="Combat.NotSavedYet" xml:space="preserve"><value>That is done at the table, but it could not be saved yet. It will be saved with the next change; don't enter it again.</value></data>
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>End the encounter?</value></data>
@@ -257,6 +260,7 @@
   <data name="Combat.CreatureAdded" xml:space="preserve"><value>{0} added. Players see them as a stranger named {1}. Add them to initiative when ready.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Notes</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Session notes (access key N)</value></data>
+  <data name="Combat.AccessKeyTitle" xml:space="preserve"><value>{0} (access key {1})</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>{0} so far</value></data>
   <data name="Combat.Notes.Title" xml:space="preserve"><value>Session notes</value></data>
   <data name="Combat.Notes.Close" xml:space="preserve"><value>Close notes</value></data>
@@ -451,6 +455,8 @@
   <data name="Combat.Deal" xml:space="preserve"><value>Deal this damage</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>Deal it again</value></data>
   <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Roll saves: {0}, DC {1}</value></data>
+  <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>Roll for the creatures only</value></data>
+  <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>A player who rolls their own save tells you how it went: pick their part below.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>The spell's text says what each result does. Set it for each target.</value></data>
   <data name="Combat.Deal.None" xml:space="preserve"><value>No damage</value></data>
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Half: {0}</value></data>
@@ -495,6 +501,10 @@
   <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} or more</value></data>
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0}, against each target's own roll</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Roll {0}</value></data>
+  <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>Or roll your own die and type what it showed:</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>Use it</value></data>
+  <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>The die can't show that. Type the number on the die alone, without your bonus.</value></data>
+  <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>Don't tell the player the number to reach</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. It works!</value></data>
   <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. It doesn't work.</value></data>
   <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Undo all of it</value></data>
@@ -537,6 +547,7 @@
   <data name="Combat.Improvise.Done" xml:space="preserve"><value>Done</value></data>
   <data name="Combat.Improvise.Told" xml:space="preserve"><value>{0}: now one story in the log.</value></data>
   <data name="Combat.Improvise.Closed" xml:space="preserve"><value>That move is already over, so nothing was added.</value></data>
+  <data name="Combat.Improvise.TotalTooBig" xml:space="preserve"><value>A total from real dice can be {0} at most.</value></data>
   <data name="Combat.Items" xml:space="preserve"><value>Equipment</value></data>
   <data name="Combat.Items.Of" xml:space="preserve"><value>Equipment of {0}</value></data>
   <data name="Combat.Items.None" xml:space="preserve"><value>Carries nothing.</value></data>

@@ -42,7 +42,7 @@ public sealed class StoryTests
         var loaded = new Dictionary<string, object>(page.Sheet);
         page.Sheet["notes"] = "written on the sheet meanwhile";
         await t.Runtime.EnqueueAsync(new ReplaceActorCommand(page, loaded, new CampaignAccess("c", Gm, CampaignRole.DM), t.Runtime.System));
-        await t.Runtime.EnqueueAsync(new ChangeStoryCommand(story.Id, "Chandelier", false));
+        await t.Runtime.EnqueueAsync(new NameStoryCommand(story.Id, "Chandelier"));
         await FinishAsync(t);
 
         Assert.Equal((2, 5, 26), (t.Hp(t.Snik), t.Hp(t.Snak), t.Hp(t.Grog)));
@@ -119,7 +119,7 @@ public sealed class StoryTests
         await using var t = Open();
         foreach (var (actor, roll) in new[] { (t.Grog, 20), (t.Snik, 10) }) await t.Runtime.EnqueueAsync(new SetInitiativeCommand(actor.Id, roll, 0, Gm));
         var story = await StartAsync(t);
-        await t.Runtime.EnqueueAsync(new ChangeStoryCommand(story.Id, null, keepGoing));
+        await t.Runtime.EnqueueAsync(new KeepStoryGoingCommand(story.Id, keepGoing));
         await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Snik.Id, "HP", 2, ""));
 
         await t.Runtime.EnqueueAsync(new NextTurnCommand());
@@ -174,5 +174,58 @@ public sealed class StoryTests
         await t.Runtime.EnqueueAsync(new UndoLastChangeCommand(t.Snik.Id));
         Assert.Equal("torch|qty:2", Assert.Single(Carried(t, t.Snik)));
         Assert.NotEqual(roster, t.Runtime.Snapshot.RosterVersion); // the pages read the sheet again
+    }
+
+    /// <summary>The name and "keep going" are two changes: sent as one, a tick taken a moment after typing wrote back the name the page had before it.</summary>
+    [Fact]
+    public async Task TheNameStays_WhenKeepGoingIsTicked()
+    {
+        await using var t = Open();
+        var story = await StartAsync(t);
+
+        await t.Runtime.EnqueueAsync(new NameStoryCommand(story.Id, "Chandelier"));
+        await t.Runtime.EnqueueAsync(new KeepStoryGoingCommand(story.Id, true));
+
+        Assert.Equal(("Chandelier", true), (t.Runtime.Snapshot.Story!.Name, t.Runtime.Snapshot.Story.PastTurn));
+    }
+
+    [Fact]
+    public async Task ARealDiceTotal_IsOneADieCouldGive()
+    {
+        await using var t = Open();
+        await StartAsync(t);
+
+        await Assert.ThrowsAsync<LocalizedException>(() => t.Runtime.EnqueueAsync(new TellStoryCommand(Player, false, t.Grog.Id, "Leaps", 999999999)));
+        await t.Runtime.EnqueueAsync(new TellStoryCommand(Player, false, t.Grog.Id, "Leaps", TellStoryCommand.MaxRolled));
+    }
+
+    /// <summary>The fight is over, and so is what was going on in it: the move is closed (still one entry, still one undo), a roll nobody made is not waited for,
+    /// and the result of an older challenge no longer stands over the next scene.</summary>
+    [Fact]
+    public async Task TheEncountersEnd_ClosesTheMove_AndForgetsTheChallenge()
+    {
+        await using var t = Open();
+        await t.Runtime.EnqueueAsync(new SetInitiativeCommand(t.Grog.Id, 18));
+        await t.Runtime.EnqueueAsync(new SetInitiativeCommand(t.Snik.Id, 9));
+        t.Dice.Next.Enqueue(18);
+        t.Dice.Next.Enqueue(2);
+        await t.Runtime.EnqueueAsync(new ChallengeCommand(Gm, true, Fastball(t)));
+        Assert.NotNull(t.Runtime.Snapshot.ChallengeMade);
+        var story = await StartAsync(t, "Chandelier");
+        await t.Runtime.EnqueueAsync(new ApplyDamageCommand(t.Snik.Id, "HP", 1, ""));
+        await t.Runtime.EnqueueAsync(new AskChallengeCommand(Fastball(t)));
+
+        await t.Runtime.EnqueueAsync(new EndEncounterCommand());
+
+        Assert.Null(t.Runtime.Snapshot.Story);
+        Assert.Null(t.Runtime.Snapshot.ChallengeAsked);
+        Assert.Null(t.Runtime.Snapshot.ChallengeMade);
+        Assert.Equal(new StoryTold(story.Id, "Chandelier", true), t.Runtime.Snapshot.StoryTold);
+        Assert.Contains(t.Session.Events, e => e.StoryId == story.Id && e.Description == "Improvised move: Chandelier.");
+
+        // The next fight starts clean: nothing of the last one is offered to undo.
+        await t.Runtime.EnqueueAsync(new SetInitiativeCommand(t.Grog.Id, 12));
+        await t.Runtime.EnqueueAsync(new EndEncounterCommand());
+        Assert.Null(t.Runtime.Snapshot.StoryTold);
     }
 }

@@ -22,12 +22,12 @@
                 <div class="challenge-name">
                     <label for="story-name" class="field-label">@L["Combat.Improvise.Name"]</label>
                     <input id="story-name" class="field-input field-sm" maxlength="@Codex.Rules.SheetConditions.MaxReasonLength" autocomplete="off" placeholder="@L["Combat.Challenge.NameExample"]" data-testid="story-name"
-                           value="@story.Name" @onchange="e => Send(new ChangeStoryCommand(story.Id, e.Value?.ToString(), story.PastTurn))" />
+                           value="@story.Name" @onchange="e => Send(new NameStoryCommand(story.Id, e.Value?.ToString()))" />
                 </div>
                 @if (Snapshot.Encounter is { Participants.Count: > 0 })
                 {
                     <div class="field-check pb-1">
-                        <input type="checkbox" class="field-box" id="story-past-turn" data-testid="story-past-turn" checked="@story.PastTurn" @onchange="e => Send(new ChangeStoryCommand(story.Id, story.Name, e.Value is true))" />
+                        <input type="checkbox" class="field-box" id="story-past-turn" data-testid="story-past-turn" checked="@story.PastTurn" @onchange="e => Send(new KeepStoryGoingCommand(story.Id, e.Value is true))" />
                         <label class="small" for="story-past-turn">@L["Combat.Improvise.KeepGoing"]</label>
                     </div>
                 }

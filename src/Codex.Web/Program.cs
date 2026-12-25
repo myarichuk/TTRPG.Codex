@@ -260,7 +260,9 @@ builder.Services.AddSingleton(new BackupStatus
     Enabled = builder.Configuration.GetValue("Codex:Backups:Enabled", true),
     Keep = Math.Max(1, builder.Configuration.GetValue("Codex:Backups:Keep", 7))
 });
-builder.Services.AddHostedService<BackupService>();
+// One instance: the hosted daily run, and the About page's "Back up now".
+builder.Services.AddSingleton<BackupService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<BackupService>());
 
 // AI: the "AI" configuration section is the server-wide fallback provider; users set up their
 // own OpenAI-compatible providers (OpenRouter by default) under /settings/ai, keys protected by

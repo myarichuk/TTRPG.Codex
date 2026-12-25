@@ -338,8 +338,10 @@
   <data name="Event.Status.HigherStays" xml:space="preserve"><value>{0}: כבר יש {1} {2}, גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
   <data name="Event.Status.HigherStaysTyped" xml:space="preserve"><value>{0}: כבר יש {1} {2} ({3}), גבוה לפחות כמו החדש, ולכן הקודם נשאר.</value></data>
   <data name="Event.Type.Improvise" xml:space="preserve"><value>אתגר</value></data>
+  <data name="Event.Type.Challenge" xml:space="preserve"><value>אתגר</value></data>
   <data name="Event.Improvise.Tried" xml:space="preserve"><value>{0}: {1}.</value></data>
   <data name="Event.Improvise.Rolled" xml:space="preserve"><value>{0}.</value></data>
+  <data name="Event.Improvise.RealDie" xml:space="preserve"><value>הוטל על השולחן, בקובייה יצא {0}.</value></data>
   <data name="Event.Improvise.Worked" xml:space="preserve"><value>זה הצליח.</value></data>
   <data name="Event.Improvise.Failed" xml:space="preserve"><value>זה לא הצליח.</value></data>
   <data name="Event.Improvise.Damage" xml:space="preserve"><value>{0}: נזק</value></data>

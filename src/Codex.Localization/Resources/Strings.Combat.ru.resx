@@ -107,6 +107,7 @@
   <data name="Combat.AddToEncounter" xml:space="preserve"><value>Добавить в столкновение</value></data>
   <data name="Combat.QuickAddHint" xml:space="preserve"><value>Начните вводить для поиска. Существа сразу появляются на живом столе. Игроки видят, что это за существо (например, гоблин), но без подробностей, пока вы не дадите ему имя или не скроете его. Опасность входит в порядок инициативы незаметно: видите её только вы.</value></data>
   <data name="Combat.PartyRest" xml:space="preserve"><value>Отдых отряда</value></data>
+  <data name="Combat.RollForParty" xml:space="preserve"><value>Бросить за отряд ({0})</value></data>
   <data name="Combat.PartyRestHint" xml:space="preserve"><value>Все персонажи игроков отдыхают одновременно. Кости здоровья тратятся отдельно в строке каждого персонажа.</value></data>
   <data name="Combat.PartyRestButton" xml:space="preserve"><value>{0} для отряда</value></data>
   <data name="Combat.DawnButton" xml:space="preserve"><value>Рассвет для отряда</value></data>
@@ -249,6 +250,8 @@
   <data name="Combat.TableEnded" xml:space="preserve"><value>Стол завершён. Сессия отмечена как завершённая.</value></data>
   <data name="Combat.TableEndedKept" xml:space="preserve"><value>Стол завершён. Бой сохранён до следующего запуска стола.</value></data>
   <data name="Combat.TableClosed" xml:space="preserve"><value>Стол закрыт. Запустите его или присоединитесь снова, чтобы продолжить.</value></data>
+  <data name="Combat.HazardBadge" xml:space="preserve"><value>Опасность</value></data>
+  <data name="Combat.DiceUnreadable" xml:space="preserve"><value>Эти кости не удалось прочитать. Запишите их так: 2d6+3 или 1d20.</value></data>
   <data name="Combat.CommandFailed" xml:space="preserve"><value>Не получилось. Попробуйте ещё раз; если не выходит, перезагрузите страницу.</value></data>
   <data name="Combat.NotSavedYet" xml:space="preserve"><value>За столом это сделано, но пока не сохранено. Сохранится со следующим изменением; не вводите это ещё раз.</value></data>
   <data name="Combat.EndEncounterTitle" xml:space="preserve"><value>Завершить столкновение?</value></data>
@@ -257,6 +260,7 @@
   <data name="Combat.CreatureAdded" xml:space="preserve"><value>Добавлено существо: {0}. Игроки видят его как незнакомца по имени «{1}». Добавьте в инициативу, когда будете готовы.</value></data>
   <data name="Combat.Notes.Tab" xml:space="preserve"><value>Заметки</value></data>
   <data name="Combat.Notes.TabTitle" xml:space="preserve"><value>Заметки сессии (клавиша доступа N)</value></data>
+  <data name="Combat.AccessKeyTitle" xml:space="preserve"><value>{0} (клавиша доступа {1})</value></data>
   <data name="Combat.Notes.Count" xml:space="preserve"><value>Пока {0}</value></data>
   <data name="Combat.Notes.Title" xml:space="preserve"><value>Заметки сессии</value></data>
   <data name="Combat.Notes.Close" xml:space="preserve"><value>Закрыть заметки</value></data>
@@ -451,6 +455,8 @@
   <data name="Combat.Deal" xml:space="preserve"><value>Нанести этот урон</value></data>
   <data name="Combat.Deal.Again" xml:space="preserve"><value>Нанести ещё раз</value></data>
   <data name="Combat.Deal.RollSaves" xml:space="preserve"><value>Спасброски: {0}, Сл {1}</value></data>
+  <data name="Combat.Deal.RollCreatureSaves" xml:space="preserve"><value>Бросить только за существ</value></data>
+  <data name="Combat.Deal.PlayersRoll" xml:space="preserve"><value>Игрок, который сам бросает спасбросок, говорит вам результат: выберите его долю ниже.</value></data>
   <data name="Combat.Deal.ByText" xml:space="preserve"><value>Что даёт каждый исход, сказано в тексте заклинания. Укажите это для каждой цели.</value></data>
   <data name="Combat.Deal.None" xml:space="preserve"><value>Без урона</value></data>
   <data name="Combat.Deal.Half" xml:space="preserve"><value>Половина: {0}</value></data>
@@ -495,6 +501,10 @@
   <data name="Combat.Challenge.Reach" xml:space="preserve"><value>{0}, {1} или больше</value></data>
   <data name="Combat.Challenge.Contest" xml:space="preserve"><value>{0} против броска каждой цели</value></data>
   <data name="Combat.Challenge.Roll" xml:space="preserve"><value>Бросить: {0}</value></data>
+  <data name="Combat.Challenge.RealDie" xml:space="preserve"><value>Или бросьте свою кость и введите, что на ней выпало:</value></data>
+  <data name="Combat.Challenge.RealDieUse" xml:space="preserve"><value>Засчитать</value></data>
+  <data name="Combat.Challenge.NoSuchFace" xml:space="preserve"><value>На кости такого нет. Введите только число на кости, без бонуса.</value></data>
+  <data name="Combat.Challenge.HideDc" xml:space="preserve"><value>Не сообщать игроку нужное число</value></data>
   <data name="Combat.Challenge.Worked" xml:space="preserve"><value>{0}: {1}. Получилось!</value></data>
   <data name="Combat.Challenge.Failed" xml:space="preserve"><value>{0}: {1}. Не получилось.</value></data>
   <data name="Combat.Challenge.UndoAll" xml:space="preserve"><value>Отменить всё</value></data>
@@ -537,6 +547,7 @@
   <data name="Combat.Improvise.Done" xml:space="preserve"><value>Готово</value></data>
   <data name="Combat.Improvise.Told" xml:space="preserve"><value>{0}: теперь это одна история в журнале.</value></data>
   <data name="Combat.Improvise.Closed" xml:space="preserve"><value>Этот приём уже закончен, поэтому ничего не добавлено.</value></data>
+  <data name="Combat.Improvise.TotalTooBig" xml:space="preserve"><value>Сумма с настоящих костей не может быть больше {0}.</value></data>
   <data name="Combat.Items" xml:space="preserve"><value>Снаряжение</value></data>
   <data name="Combat.Items.Of" xml:space="preserve"><value>Снаряжение: {0}</value></data>
   <data name="Combat.Items.None" xml:space="preserve"><value>Ничего не несёт.</value></data>

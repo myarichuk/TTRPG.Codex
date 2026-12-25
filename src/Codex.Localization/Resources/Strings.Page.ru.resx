@@ -108,6 +108,11 @@
   <data name="Page.About.BackupsLast" xml:space="preserve"><value>Последняя копия: {0}.</value></data>
   <data name="Page.About.BackupsNone" xml:space="preserve"><value>Копий пока нет: первая создаётся через минуту после запуска сервера.</value></data>
   <data name="Page.About.BackupsFailed" xml:space="preserve"><value>Последняя копия не удалась: {0}. Новая попытка — каждый час.</value></data>
+  <data name="Page.About.BackupsIncomplete" xml:space="preserve"><value>Последняя копия записана не полностью: {0}. Остальное сохранено. Новая попытка — каждые 6 часов, либо нажмите «Создать копию сейчас».</value></data>
+  <data name="Page.About.BackupsLeftOut" xml:space="preserve"><value>Нет ни в одной копии: {0}. Кампания сохраняется, только если её владелец — один из её мастеров.</value></data>
+  <data name="Page.About.BackUpNow" xml:space="preserve"><value>Создать копию сейчас</value></data>
+  <data name="Page.About.BackupNothing" xml:space="preserve"><value>Ничего не записано: копия уже создаётся, либо на сервере пока нечего сохранять.</value></data>
+  <data name="Page.About.BackedUp" xml:space="preserve"><value>Копия только что записана.</value></data>
   <data name="Page.About.DatabaseBackupsOn" xml:space="preserve"><value>База данных также делает собственную ежедневную копию в той же папке.</value></data>
   <data name="Page.About.DatabaseBackupsNotLicensed" xml:space="preserve"><value>Собственные копии базы данных отключены: её бесплатная лицензия их не разрешает. Полагайтесь на ежедневную копию выше.</value></data>
   <data name="Page.About.DatabaseBackupsFailed" xml:space="preserve"><value>Не удалось настроить собственные копии базы данных (см. журнал сервера). Ежедневная копия выше продолжает работать.</value></data>

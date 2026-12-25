@@ -170,4 +170,18 @@ public class LocalizationTests
 
     private static string Placeholders(string text) =>
         string.Join(",", Regex.Matches(text, @"\{(\d+)").Select(m => m.Groups[1].Value).Distinct().Order());
+
+    /// <summary>The table's Undo button says what it undoes with <c>Event.Type.&lt;kind&gt;</c>: a kind without that string showed its key to the GM ("Undo Event.Type.Challenge").</summary>
+    [Fact]
+    public void EveryKindOfUndo_HasAName()
+    {
+        var kinds = Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src", "Codex.Runtime"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "(?:UndoKind => |ApplyUndoably\\([^,()]+, )\"(\\w+)\"").Select(m => m.Groups[1].Value))
+            .Append("Story").Distinct().ToList();
+
+        Assert.True(kinds.Count > 15);
+        var keys = Localizer.Keys("en").ToHashSet();
+        Assert.Empty(kinds.Where(kind => !keys.Contains("Event.Type." + kind)));
+    }
 }

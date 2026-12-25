@@ -130,14 +130,19 @@ public class BackupManyAttachmentsTests : IClassFixture<RavenDbFixture>, IDispos
         Assert.Contains("the notes cannot be read", await File.ReadAllTextAsync(Path.Combine(folder, "backup.json")));
         Assert.True(File.Exists(Path.Combine(folder, "users.json")));
 
-        // An hour later: still broken, so it is tried again, and the newer attempt replaces the older instead of piling up.
+        // An hour later nothing is written: everything else is in the folder already, and copying it all again every hour helps nobody.
         Assert.False(await service.RunIfDueAsync(new DateTime(2026, 11, 1, 4, 0, 0, DateTimeKind.Utc)));
-        Assert.StartsWith("2026-11-01_040000", Path.GetFileName(Assert.Single(Directory.GetDirectories(_root))));
+        Assert.StartsWith("2026-11-01_030000", Path.GetFileName(Assert.Single(Directory.GetDirectories(_root))));
 
-        // Repaired: a whole backup, which is the only one left, and no error.
+        // Six hours later: still broken, so it is tried again, and the newer attempt replaces the older instead of piling up.
+        Assert.False(await service.RunIfDueAsync(new DateTime(2026, 11, 1, 9, 0, 0, DateTimeKind.Utc)));
+        Assert.StartsWith("2026-11-01_090000", Path.GetFileName(Assert.Single(Directory.GetDirectories(_root))));
+
+        // Repaired: "Back up now" does not wait for the next try. A whole backup, which is the only one left, and no error.
         notes.GetAllForCampaignAsync(broken).Returns(Array.Empty<NoteDocument>());
-        Assert.True(await service.RunIfDueAsync(new DateTime(2026, 11, 1, 5, 0, 0, DateTimeKind.Utc)));
+        Assert.True(await service.RunNowAsync(new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc)));
         Assert.Null(status.LastError);
-        Assert.Equal("2026-11-01_050000", Path.GetFileName(Assert.Single(Directory.GetDirectories(_root))));
+        Assert.Empty(status.LeftOut);
+        Assert.Equal("2026-11-01_100000", Path.GetFileName(Assert.Single(Directory.GetDirectories(_root))));
     }
 }

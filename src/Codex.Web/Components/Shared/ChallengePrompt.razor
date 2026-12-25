@@ -3,7 +3,7 @@
 
 @* A challenge on its way: the player is told what to roll and has the button for it, the GM sees who is awaited, and then both see what came of it. Nobody else sees it. The
    region is always there, so a screen reader says what appears in it. *@
-<div aria-live="polite" class="challenge-live" data-testid="challenge-live">
+<div aria-live="polite" class="challenge-live @(Asked != null ? "challenge-waits" : null)" data-testid="challenge-live">
     @if (Asked is { } asked)
     {
         var plan = asked.Plan;
@@ -32,6 +32,12 @@
             else
             {
                 <CodexButton Variant="CodexButtonVariant.Plaque" data-testid="challenge-roll-asked" OnClick="() => RollAsync(asked)">@L["Combat.Challenge.Roll", check]</CodexButton>
+                @* Dice on the table: the player says what the die showed, and the app adds the bonus and judges it as it would its own roll. *@
+                <form class="challenge-real" @onsubmit="() => RollAsync(asked, real: true)" @onsubmit:preventDefault="true">
+                    <label for="challenge-face" class="field-hint">@L["Combat.Challenge.RealDie"]</label>
+                    <input id="challenge-face" class="field-input field-sm" inputmode="numeric" autocomplete="off" data-testid="challenge-face" @bind="face" />
+                    <CodexButton Type="submit" Small="true" data-testid="challenge-face-use">@L["Combat.Challenge.RealDieUse"]</CodexButton>
+                </form>
             }
         </div>
     }
@@ -77,8 +83,9 @@
 
     private string? Degree(ChallengeOutcome made) => made.Degree == null ? null : DegreeWords.Of(L, Definition, made.Degree) ?? Definition?.DisplayValue(made.Degree) ?? made.Degree;
 
+    // The number the GM keeps to themselves is not drawn for the player at all.
     private string WhatToRoll(ChallengeRoll roll, string check) =>
-        roll.Dc is { } dc ? L["Combat.Challenge.Reach", check, dc] : L["Combat.Challenge.Contest", check];
+        roll.Dc is not { } dc ? L["Combat.Challenge.Contest", check] : !IsDm && Asked?.Plan.HiddenDc == true ? check : L["Combat.Challenge.Reach", check, dc];
 
     // A page opened later is not told of a move that is long over, unless the GM can still take it back.
     protected override void OnInitialized()
@@ -106,9 +113,27 @@
         await OnGone.InvokeAsync();
     }
 
-    private async Task RollAsync(ChallengeRequest asked)
+    // A second press while the first is on its way (a double tap) would only be told that the roll is no longer waiting.
+    private bool rolling;
+
+    private string face = string.Empty;
+
+    private async Task RollAsync(ChallengeRequest asked, bool real = false)
     {
-        await Send(new ChallengeCommand(CurrentUserId, IsDm, AskedId: asked.Plan.Id, Made: asked.Totals.Count));
+        if (rolling) return;
+        // Something that is no number is sent as a die nobody has, so the answer is the one a wrong number gets.
+        int? shown = real ? int.TryParse(face.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var typed) ? typed : 0 : null;
+        rolling = true;
+        try
+        {
+            await Send(new ChallengeCommand(CurrentUserId, IsDm, AskedId: asked.Plan.Id, Made: asked.Totals.Count, Face: shown));
+            face = string.Empty;
+        }
+        finally
+        {
+            rolling = false;
+        }
+
         FocusNext();
     }
 }
