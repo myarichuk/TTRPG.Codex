@@ -1501,7 +1501,7 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>World book</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Reference book</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Book layout</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region, with its quests, people and lore beside the places they belong to. The Reference book has a chapter for each kind of entry. Each edition can choose its own in the book.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region (or for each large place, when there is only one region), with its quests, people and lore beside the places they belong to. The Reference book has a chapter for each kind of entry. Each edition can choose its own in the book.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Book layout saved.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>The book is laid out anew.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>The book is laid out anew. {0, plural, one{One chapter holds} other{# chapters hold}} what you wrote that has no place in this layout.</value></data>
@@ -1527,4 +1527,6 @@
   <data name="Campaign.Book.Thin.FineNamed" xml:space="preserve"><value>It's fine: {0}</value></data>
   <data name="Campaign.Book.Thin.Text" xml:space="preserve"><value>this text</value></data>
   <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>It also reads what the book says around it, without the secrets. You review what it writes before it goes in.</value></data>
+  <data name="Campaign.Book.Template.Reshaped" xml:space="preserve"><value>The places in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries.</value></data>
+  <data name="Campaign.Book.Template.ReshapedKept" xml:space="preserve"><value>The places in your campaign changed, so the chapters are laid out anew. Your edits moved with their entries. {0, plural, one{One chapter holds} other{# chapters hold}} what has no place now.</value></data>
 </root>

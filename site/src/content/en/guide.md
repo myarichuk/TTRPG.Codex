@@ -372,6 +372,8 @@ Press [[ui:Campaign.Book.Page.Edit]]: the theme list in the bar sets the look. A
 
 **[[ui:Campaign.Book.Template]]**, beside the theme, sets how the book is divided into chapters. The [[ui:Campaign.Book.Template.world]], which every new book starts in, has a chapter for each region: what is going on there, then each place with its lore, its map, the people met there and the fights you prepared for it (maps you have not shown to the players, and the fights, are in your edition only). A person belongs to the place that mentions them, so mention people and places with `@` where you write about them. The [[ui:Campaign.Book.Template.classic]] has a chapter for each kind of entry. You can choose one for each edition in the book, or one for the whole campaign in [[ui:Page.Campaign.Section.Settings]]. Your edits move with their entries, and whatever has no place in the new layout is kept in a chapter of its own.
 
+When the campaign has only one region, a chapter for the region would be the whole book. Its large places, those with most of a page or more to say, then become chapters of their own, and the region's chapter keeps the quests, the factions and the smaller places. If you add a second region later, the chapters are laid out anew and your edits move along.
+
 A wiki page about a place or a person is printed with that place or person, numbered copies of a creature share one entry, and names with nothing written about them become one line. Short chapters share a page. If you want each chapter on a page of its own, press [[ui:Campaign.Book.Page.Edit]] and add `.page { --book-flow: pages; }` on the [[ui:Campaign.Book.Source.Style]] tab.
 
 To change the words, press [[ui:Campaign.Book.Page.Edit]] and type in the middle pane.

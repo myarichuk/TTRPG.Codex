@@ -20,6 +20,10 @@ public static partial class BookCompiler
     /// what makes a book look unfinished.</summary>
     private const int Slight = 400;
 
+    /// <summary>In a book of one region, a place that comes to this much with everything in it is a chapter: most of a page. Fewer than two such
+    /// places leave the region one chapter.</summary>
+    private const int Large = 1500;
+
     private const int Deepest = 6;
 
     private static void World(Draft book)
@@ -29,8 +33,12 @@ public static partial class BookCompiler
         var regions = source.Regions.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(r => (Region: r, Size: Size(book, sb => Region(book, world, sb, 2, r))))
             .Where(r => r.Size > 0).ToList();
-        var own = (regions.Count == 1 ? regions : regions.Where(r => r.Size >= Slight).OrderByDescending(r => r.Size).Take(MaxRegionChapters))
+        var own = (regions.Count == 1 ? regions : regions.Where(r => r.Size >= Slight || r.Region == world.Only).OrderByDescending(r => r.Size).Take(MaxRegionChapters))
             .Select(r => r.Region.Id).ToHashSet(StringComparer.Ordinal);
+        // A chapter for each region would make a book of one long chapter when there is one region: its large places are the chapters then.
+        var large = (world.Only == null ? [] : world.PlacesUnder(world.Only, null))
+            .Select(p => (Place: p, Size: Size(book, sb => PlaceAndAll(book, world, sb, 2, world.Only!, p)))).Where(p => p.Size >= Large).ToList();
+        var chapters = (large.Count < 2 ? [] : large.OrderByDescending(p => p.Size).Take(MaxRegionChapters)).Select(p => p.Place.Id).ToHashSet(StringComparer.Ordinal);
         var lore = world.FactsOf(WorldPlan.Nowhere);
         var slightLore = Size(book, sb => Lore(book, sb, lore)) is > 0 and < Slight;
         var slightStory = Size(book, sb => Sessions(book, sb)) is > 0 and < Slight;
@@ -54,7 +62,11 @@ public static partial class BookCompiler
 
         foreach (var (region, _) in regions.Where(r => own.Contains(r.Region.Id)))
         {
-            book.Add(BookSlots.RegionSection(region.Id), () => region.Name, sb => Region(book, world, sb, 2, region));
+            book.Add(BookSlots.RegionSection(region.Id), () => region.Name, sb => Region(book, world, sb, 2, region, chapters));
+            foreach (var place in world.PlacesUnder(region, null).Where(p => chapters.Contains(p.Id)))
+            {
+                book.Add(BookSlots.PlaceSection(region.Id, place.Id), () => place.Name, sb => PlaceAndAll(book, world, sb, 1, region, place));
+            }
         }
 
         book.Add("gazetteer", () => own.Count > 0 ? labels.Elsewhere : labels.Gazetteer, sb =>
@@ -97,7 +109,7 @@ public static partial class BookCompiler
         if (contents.Regions.Count + contents.People + contents.Quests.Count > 0) book.Text(sb, write(contents));
     }
 
-    private static void Region(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region)
+    private static void Region(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region, IReadOnlySet<string>? elsewhere = null)
     {
         var labels = book.Labels;
         Lore(book, sb, world.FactsOf(region.Id));
@@ -111,7 +123,7 @@ public static partial class BookCompiler
             foreach (var page in afoot) PageAndLore(book, world, sb, level + 1, page);
         }
 
-        foreach (var place in world.PlacesUnder(region, null)) PlaceAndAll(book, world, sb, level, region, place);
+        foreach (var place in world.PlacesUnder(region, null).Where(p => elsewhere?.Contains(p.Id) != true)) PlaceAndAll(book, world, sb, level, region, place);
 
         // Met in more than one of its places, or somewhere in it that nothing says.
         var people = world.PeopleAt(region.Id);
@@ -136,10 +148,11 @@ public static partial class BookCompiler
         void Titled(string label, string group) => book.Group(sb, level, label, BookEntryPosition.Group, region.Id + "/" + group, BookSlots.GroupSubject(region.Id, group));
     }
 
+    // At level 1 the place is the chapter, and has no heading beside its title.
     private static void PlaceAndAll(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region, LocationDocument place)
     {
         var inner = Math.Min(Deepest, level + 1);
-        Place(book, sb, level, region, place);
+        Place(book, sb, level == 1 ? 0 : level, region, place);
         Lore(book, sb, world.FactsOf(place.Id));
         Map(book, sb, inner, region, place);
         foreach (var one in world.PeopleAt(place.Id)) PersonAndLore(book, world, sb, inner, one);
@@ -211,6 +224,9 @@ public static partial class BookCompiler
         private readonly Dictionary<string, string> _sameAs = new(StringComparer.Ordinal);
         private readonly BookSource _source;
 
+        /// <summary>The region the book is about, when it is about one (docs/BOOK_EXPORT.md 59).</summary>
+        public RegionDocument? Only { get; }
+
         public WorldPlan(Draft book)
         {
             _source = book.Source;
@@ -264,6 +280,9 @@ public static partial class BookCompiler
                 facts.Add((places.Count > 0 ? Home(places) ?? Nowhere : subjects.Count == 1 ? subjects[0] : Nowhere, fact));
             }
 
+            // A second region with a name or two in it is no second one yet: a stub does not lay a whole book out anew.
+            var written = _source.Regions.Where(r => r.Locations.Sum(l => (l.Description?.Length ?? 0) + (book.About.GetValueOrDefault(l.Id)?.Body.Length ?? 0)) >= Slight).ToList();
+            Only = _source.Regions.Count == 1 ? _source.Regions[0] : written.Count == 1 ? written[0] : null;
             string Settled(string key) => namedAt.TryGetValue(key, out var at) ? Home(at) ?? Nowhere : Home(saidOf.GetValueOrDefault(key) ?? []) ?? Nowhere;
             _people = cast.ToLookup(c => Settled(Key(c.Actor)));
             foreach (var page in _source.Wiki.Where(p => !_sameAs.ContainsKey(Key(p))))
@@ -273,7 +292,7 @@ public static partial class BookCompiler
                     : _source.Audience == BookAudience.Party && !string.IsNullOrEmpty(page.ActorId) ? Nowhere
                     : Settled(Key(page)) is { Length: > 0 } home ? home
                     // In a book of one region, what is going on is going on there.
-                    : page.Kind is WikiPageKind.Quest or WikiPageKind.Faction && _source.Regions.Count == 1 ? _source.Regions[0].Id
+                    : page.Kind is WikiPageKind.Quest or WikiPageKind.Faction && Only != null ? Only.Id
                     : Nowhere;
             }
 

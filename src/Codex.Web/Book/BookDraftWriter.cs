@@ -176,7 +176,7 @@ public static class BookDraftWriter
             if (mine) continue;
             // One level under the chapter, or two for what is printed under something listed: a place in its region, a person at the place.
             var top = int.MaxValue;
-            foreach (var entry in entries.Where(e => e.Section == id))
+            foreach (var entry in entries.Where(e => e.Section == id && !e.OpensChapter))
             {
                 if (entry.Level <= top) top = entry.InContents ? entry.Level : int.MaxValue;
                 if (!entry.InContents) continue;
@@ -255,7 +255,7 @@ public static class BookDraftWriter
                 trail.Add(entry);
                 last = entry;
                 open = entry;
-                sb.Append("{{entry,#e-").Append(entry.SlotKey).Append("}}\n").Append(lines[i]).Append("\n\n");
+                sb.Append("{{entry,#e-").Append(entry.SlotKey).Append("}}\n").Append(lines[i]).Append(entry.OpensChapter ? "\n" : "\n\n");
                 if (!entry.IsGroup && (entry.HasArt || pictured.Contains(entry.SlotKey)))
                 {
                     Art(sb, ArtBlockName(entry), entry.Alt, entry.SlotKey);

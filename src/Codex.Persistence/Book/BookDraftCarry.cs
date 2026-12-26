@@ -7,8 +7,13 @@ namespace Codex.Persistence;
 /// <summary>What of an edited chapter has no place in the new template: a chapter of the GM's own, after what followed <paramref name="From"/>.</summary>
 public sealed record BookDraftKept(string From, string Title, string Text);
 
-/// <summary>The chapters of a new template with the GM's edits in them, by section, and what found no place there.</summary>
-public sealed record BookDraftCarried(IReadOnlyDictionary<string, string> Texts, IReadOnlyList<BookDraftKept> Kept);
+/// <summary>The chapters of a new layout with the GM's edits in them, by section, and what found no place there.</summary>
+public sealed record BookDraftCarried(IReadOnlyDictionary<string, string> Texts, IReadOnlyList<BookDraftKept> Kept)
+{
+    /// <summary>What to compare a chapter with, where the campaign has also changed an entry the GM rewrote: the generated text with that entry as it
+    /// was, so the chapter shows its notice and the two can still be merged.</summary>
+    public IReadOnlyDictionary<string, string> Bases { get; init; } = new Dictionary<string, string>();
+}
 
 /// <summary>
 /// Another template for a book the GM has edited (docs/BOOK_EXPORT.md 57): the same entries stand in other chapters, so the edits go after them. An
@@ -29,6 +34,8 @@ public static class BookDraftCarry
         var units = now.ToDictionary(g => g.Section, g => (BookDraftMerge.Split(g.Markdown) ?? [new BookDraftUnit(string.Empty, g.Markdown)]).ToList(), StringComparer.Ordinal);
         var kept = new List<BookDraftKept>();
         var changed = new HashSet<string>(StringComparer.Ordinal);
+        var bases = now.ToDictionary(g => g.Section, g => (BookDraftMerge.Split(g.Markdown) ?? []).ToList(), StringComparer.Ordinal);
+        var behind = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var chapter in edited)
         {
@@ -71,8 +78,14 @@ public static class BookDraftCarry
                 if (Find(units, unit.Id) is { } at)
                 {
                     var list = units[at.Section];
-                    list[at.Index] = new BookDraftUnit(unit.Id, Ended(Leveled(unit.Text, Level(list[at.Index].Text))));
+                    var made = list[at.Index].Text;
+                    list[at.Index] = new BookDraftUnit(unit.Id, Ended(Leveled(unit.Text, made)));
                     changed.Add(at.Section);
+                    if (old != null && Leveled(old, made) is var then && Unlinked(then) != Unlinked(made) && Find(bases, unit.Id) is { } there)
+                    {
+                        bases[there.Section][there.Index] = new BookDraftUnit(unit.Id, Ended(then));
+                        behind.Add(there.Section);
+                    }
                 }
                 else if (unit.Id.StartsWith("e-", StringComparison.Ordinal) && units.TryGetValue(BookSlots.RegionSectionPrefix + unit.Id[2..], out var chapterOf) && chapterOf[0].Id.Length == 0)
                 {
@@ -99,8 +112,35 @@ public static class BookDraftCarry
             if (left.Length > 0) kept.Add(new BookDraftKept(chapter.Section, chapter.Title, left.ToString()));
         }
 
-        return new BookDraftCarried(changed.ToDictionary(s => s, s => BookDraftMerge.Join(units[s].Select(u => u.Text)), StringComparer.Ordinal), kept);
+        return new BookDraftCarried(changed.ToDictionary(s => s, s => BookDraftMerge.Join(units[s].Select(u => u.Text)), StringComparer.Ordinal), kept)
+        {
+            Bases = behind.ToDictionary(s => s, s => BookDraftMerge.Join(bases[s].Select(u => u.Text)), StringComparer.Ordinal)
+        };
     }
+
+    /// <summary>The chapters that hold an entry which stands in another chapter now, and the chapters those are.</summary>
+    public static IReadOnlySet<string> Moved(IEnumerable<BookDraftChapter> stored, IReadOnlyList<BookDraftGenerated> now)
+    {
+        var home = now.SelectMany(g => (BookDraftMerge.Split(g.Markdown) ?? []).Where(u => u.Id.Length > 0).Select(u => (u.Id, g.Section)))
+            .DistinctBy(x => x.Id).ToDictionary(x => x.Id, x => x.Section, StringComparer.Ordinal);
+        var moved = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var chapter in stored)
+        {
+            foreach (var unit in BookDraftMerge.Split(chapter.Base) ?? [])
+            {
+                if (!home.TryGetValue(unit.Id, out var there) || there == chapter.Section) continue;
+                moved.Add(chapter.Section);
+                moved.Add(there);
+            }
+        }
+
+        return moved;
+    }
+
+    // An entry's text as the campaign's change to it is looked for: where its links lead moves with the chapters, and is not one.
+    private static string Unlinked(string text) => Links.Replace(BookDraftMerge.Normal(text), "](#)");
+
+    private static readonly Regex Links = new(@"\]\(#[^)\s]*\)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static (string Section, int Index)? Find(Dictionary<string, List<BookDraftUnit>> units, string id)
     {
@@ -125,18 +165,41 @@ public static class BookDraftCarry
     // A chapter's text without the block its title is in and its picture: what is kept gets a chapter block of its own.
     private static string Opened(string text) => ArtBlock.Replace(ChapterBlock.Replace(text.ReplaceLineEndings("\n"), string.Empty, 1), string.Empty);
 
+    // The heading's level; 1 for the entry its chapter is about, which has the chapter's title for one (docs/BOOK_EXPORT.md 59).
     private static int Level(string unit)
     {
+        if (Headless(unit)) return 1;
         var heading = unit.Split('\n').FirstOrDefault(l => l.StartsWith('#'));
         return heading == null ? 0 : heading.TakeWhile(c => c == '#').Count();
     }
 
-    // The entry's headings moved together, so its own is at the level the entry has now.
-    private static string Leveled(string text, int level)
+    private static bool Headless(string unit) =>
+        unit.StartsWith("{{entry,", StringComparison.Ordinal) && unit.Split('\n').Skip(1).FirstOrDefault(l => l.Trim().Length > 0)?.StartsWith('#') != true;
+
+    // The entry's headings moved together, so its own is at the level the entry has now (<paramref name="made"/>, as generated). Where it is the
+    // chapter itself its own goes, and comes back where it is one entry of several.
+    private static string Leveled(string text, string made)
     {
-        var by = Level(text) is var was && was > 0 && level > 0 ? level - was : 0;
+        var (was, level) = (Level(text), Level(made));
+        var by = was > 0 && level > 0 ? level - was : 0;
         if (by == 0) return text;
         var lines = text.Split('\n');
+        if (Headless(made))
+        {
+            var own = Array.FindIndex(lines, l => l.StartsWith('#'));
+            lines = [.. lines.Where((_, i) => i != own)];
+        }
+        else if (Headless(text))
+        {
+            // Under it the text's own headings go one deeper than the entry's, as they did under the chapter's title.
+            return string.Join('\n', [lines[0], made.Split('\n').First(l => l.StartsWith('#')), .. Deeper(lines[1..], by)]);
+        }
+
+        return string.Join('\n', Deeper(lines, by));
+    }
+
+    private static string[] Deeper(string[] lines, int by)
+    {
         var fenced = false;
         for (var i = 0; i < lines.Length; i++)
         {
@@ -148,6 +211,6 @@ public static class BookDraftCarry
             lines[i] = new string('#', Math.Clamp(marks + by, 1, 6)) + lines[i][marks..];
         }
 
-        return string.Join('\n', lines);
+        return lines;
     }
 }

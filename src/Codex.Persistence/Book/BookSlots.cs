@@ -74,6 +74,11 @@ public static class BookSlots
 
     public const string RegionSectionPrefix = "region-";
 
+    /// <summary>A large place's own chapter in a book of one region (docs/BOOK_EXPORT.md 59): <c>place-</c> and its entry's key.</summary>
+    public static string PlaceSection(string regionId, string placeId) => PlaceSectionPrefix + KeyFor(LocationSubject(regionId, placeId));
+
+    public const string PlaceSectionPrefix = "place-";
+
     public static string ChapterSubject(string sectionId) => "chapter:" + sectionId;
 
     /// <summary>A session of the Chronicle, whose picture is a scene from it.</summary>

@@ -191,6 +191,11 @@ public partial class BookPage : IAsyncDisposable
             return;
         }
 
+        if (view.Followed is { Reshaped: true } followed)
+        {
+            templateNote = followed.Kept > 0 ? L["Campaign.Book.Template.ReshapedKept", followed.Kept] : L["Campaign.Book.Template.Reshaped"];
+        }
+
         // The chapter the address names (a reload or a link restores the place); else the first that moved on, else the first.
         // "style" opens the GM's stylesheet in the Source pane, on the first chapter; the tab is kept apart from the chapter shown.
         sourceTab = ChapterRoute == StyleRoute ? "style" : "text";
@@ -762,7 +767,7 @@ public partial class BookPage : IAsyncDisposable
             }
 
             await OpenAsync(edition, language, pageSize);
-            if (view?.Followed is { Switched: true } moved)
+            if (view?.Followed is { Switched: true, Reshaped: false } moved)
             {
                 templateNote = moved.Kept > 0 ? L["Campaign.Book.Template.SwitchedKept", moved.Kept] : L["Campaign.Book.Template.Switched"];
             }

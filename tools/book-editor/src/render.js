@@ -301,6 +301,13 @@ export function draw(doc, root, input, art, marks) {
       if (chapter?.section) page.dataset.section = chapter.section;
     });
   }
+  // The entry its chapter is about has no heading of its own (docs/BOOK_EXPORT.md 59): its anchor goes into the chapter's title, so the first
+  // paragraph follows the title and every theme gives it the look of a chapter's opening.
+  for (const entry of pages.querySelectorAll('.chapter + .entry, .chapter + .chapter-art + .entry')) {
+    if (/^H[1-6]$/.test(entry.nextElementSibling?.tagName ?? '')) continue;
+    const before = entry.previousElementSibling;
+    (before.matches('.chapter') ? before : before.previousElementSibling).append(entry);
+  }
   root.replaceChildren(pages);
   return pages;
 }
