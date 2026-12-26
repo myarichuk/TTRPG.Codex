@@ -3123,4 +3123,4 @@ the usual notice, and until it is brought up to date the entry is in both. Names
 model-written.
 
 **Tests.** `BookWorldTests` (order, placement, the party, maps, 120 regions, the introduction in three languages, edits there and back),
-`BookTemplateStoreTests` (setting, override, a book from before, the GM's own chapters), `BookDraftPdfTests.APortraitOnAFullPage_CutsNothingOff`.
+`BookTemplateStoreTests` (setting, override, a book from before, the GM's own chapters), `BookDraftE2ETests.AnEditedBook_…` (the picker, there and back), `BookDraftPdfTests.APortraitOnAFullPage_CutsNothingOff`.

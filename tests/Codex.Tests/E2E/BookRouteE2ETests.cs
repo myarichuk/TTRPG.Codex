@@ -1395,6 +1395,36 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
     }
 
     [Fact]
+    public async Task AnEditedBook_IsLaidOutAnotherWay_AndBackAsTheCampaigns_WithItsWords()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "blt-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Saltmere Chronicle");
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm");
+        await dm.Locator(".cm-content").ClickAsync();
+        await dm.Keyboard.PressAsync("ControlOrMeta+End");
+        await dm.Keyboard.TypeAsync("\nPUBLIC_GM_WORDS\n");
+        await Assertions.Expect(dm.GetByTestId("book-draft-save-state")).ToHaveTextAsync("Saved");
+
+        var layout = dm.GetByTestId("book-draft-template");
+        var note = dm.GetByTestId("book-draft-template-note");
+        await Assertions.Expect(layout).ToHaveValueAsync("");
+        foreach (var chosen in new[] { "classic", "" })
+        {
+            await layout.SelectOptionAsync(chosen);
+            await Assertions.Expect(note).ToBeVisibleAsync();
+            await Assertions.Expect(layout).ToHaveValueAsync(chosen);
+            await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page", new() { HasText = "PUBLIC_GM_WORDS" })).ToHaveCountAsync(1);
+            await note.GetByRole(AriaRole.Button).ClickAsync();
+            await Assertions.Expect(note).ToHaveCountAsync(0);
+        }
+    }
+
+    [Fact]
     public async Task ATabThatOnlyLooksAtAChapter_NeverSavesIt_SoAnotherTabsEditIsNotAConflict()
     {
         const string password = "Correct-Horse-1";
