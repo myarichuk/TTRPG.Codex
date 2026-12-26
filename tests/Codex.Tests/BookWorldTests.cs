@@ -324,10 +324,11 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
     private readonly ActorRepository _actors;
     private readonly RavenBookDraftRepository _store;
     private readonly BookDrafts _drafts;
+    private readonly RavenDbService _db;
 
     public BookTemplateStoreTests(RavenDbFixture fixture)
     {
-        var db = fixture.Open(fixture.DbName);
+        var db = _db = fixture.Open(fixture.DbName);
         _actors = new ActorRepository(db);
         var (sessions, notes, regions, facts, encounters, homebrew, wiki) = (new RavenSessionRepository(db), new RavenNoteRepository(db), new RegionRepository(db), new FactRepository(db),
             new RavenEncounterRepository(db), new RavenHomebrewRepository(db), new RavenWikiRepository(db));
@@ -351,7 +352,32 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
 
     private Task ChooseAsync(CampaignAccess dm, string? template) => _campaigns.UpdateAsDmAsync(dm, c => c.BookTemplate = template);
 
-    private async Task<string> TemplateOf(CampaignAccess dm, string edition) => (await _store.GetAsync(dm, edition, "en"))!.Document.Template;
+    private async Task<string?> TemplateOf(CampaignAccess dm, string edition) => (await _store.GetAsync(dm, edition, "en"))!.Document.Template;
+
+    // A draft as it was stored before there were templates.
+    private async Task ForgetTemplateAsync(CampaignAccess dm, string edition, string language)
+    {
+        using var session = _db.Store.OpenAsyncSession();
+        (await session.LoadAsync<BookDraftDocument>((await _store.GetAsync(dm, edition, language))!.Document.Id)).Template = null;
+        await session.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task AnEditedBook_GoesToAnotherLayout_AndBackToTheCampaigns()
+    {
+        var dm = await SeedAsync();
+        var cast = (await _drafts.OpenAsync(dm, "party", "en"))!.Chapters.Single(c => c.Markdown.Contains("ledgers", StringComparison.Ordinal));
+        await _drafts.SaveChapterAsync(dm, "party", "en", cast.Section, cast.Markdown.Replace("ledgers", "GM_WORDS"), cast.Version);
+
+        foreach (var (own, laidOut) in new[] { (BookTemplates.Classic, BookTemplates.Classic), (null, BookTemplates.World) })
+        {
+            Assert.True(await _drafts.SetTemplateAsync(dm, "party", own));
+            var view = (await _drafts.OpenAsync(dm, "party", "en"))!;
+            Assert.True(view.Followed!.Switched);
+            Assert.Equal((own, laidOut), (view.Template!.Own, await TemplateOf(dm, "party")));
+            Assert.Contains(view.Chapters, c => c.Markdown.Contains("GM_WORDS", StringComparison.Ordinal));
+        }
+    }
 
     [Fact]
     public async Task AnEditionFollowsTheCampaign_UntilItChoosesItsOwn()
@@ -385,6 +411,7 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
             var dm = await SeedAsync(BookTemplates.Classic);
             var cast = (await _drafts.OpenAsync(dm, "party", "en"))!.Chapters.Single(c => c.Section == "cast");
             if (edited) Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "party", "en", "cast", cast.Markdown.Replace("ledgers", "GM_WORDS"), cast.Version)).Result);
+            await ForgetTemplateAsync(dm, "party", "en");
             await ChooseAsync(dm, null);
 
             // Opened in another language first: the edition's books share one choice, and the edited one decides.
@@ -395,8 +422,9 @@ public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
             Assert.Equal(!edited, view.Followed!.Switched);
             if (!edited) continue;
 
-            // Until they choose: then the words go along, and the chapter counts as edited, not as behind the campaign.
-            Assert.True(await _drafts.SetTemplateAsync(dm, "party", BookTemplates.World));
+            // Until they choose: then the words go along, and the chapter counts as edited, not as behind the campaign. Same as campaign is a
+            // choice too, also in a language that was not opened since.
+            Assert.True(await _drafts.SetTemplateAsync(dm, "party", null));
             var now = (await _drafts.OpenAsync(dm, "party", "en"))!;
             var chapter = now.Chapters.Single(c => c.Markdown.Contains("GM_WORDS", StringComparison.Ordinal));
             Assert.True(chapter.Edited);

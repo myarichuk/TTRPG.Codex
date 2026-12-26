@@ -44,9 +44,9 @@ public class BookDraftDocument
     /// <summary>The GM's own stylesheet, applied after the theme (cleaned on the way out, as the book's custom CSS always is).</summary>
     public string Css { get; set; } = string.Empty;
 
-    /// <summary>The template the chapters were last laid out by (<see cref="Codex.Core.Book.BookTemplates"/>, docs/BOOK_EXPORT.md 57). A draft stored before
-    /// there were any is a classic one.</summary>
-    public string Template { get; set; } = Codex.Core.Book.BookTemplates.Classic;
+    /// <summary>The template the chapters were last laid out by (<see cref="Codex.Core.Book.BookTemplates"/>, docs/BOOK_EXPORT.md 57). Null in a
+    /// draft stored before there were any, which is a classic one, until it is next opened.</summary>
+    public string? Template { get; set; }
 
     /// <summary>The chapters' section ids, in book order.</summary>
     public List<string> Chapters { get; set; } = new();
@@ -434,7 +434,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             var wanted = generated.ToDictionary(g => g.Section, StringComparer.Ordinal);
             int updated = 0, added = 0, removed = 0;
             var at = DateTime.UtcNow;
-            if (draft.Document.Template != template)
+            if ((draft.Document.Template ?? Codex.Core.Book.BookTemplates.Classic) != template)
             {
                 var moved = await SwitchAsync(session, now, draft, generated, template, at);
                 try
@@ -448,6 +448,8 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
                 }
             }
 
+            var recorded = draft.Document.Template != null;
+            draft.Document.Template = template;
             foreach (var chapter in draft.Chapters)
             {
                 if (wanted.TryGetValue(chapter.Section, out var g))
@@ -501,7 +503,7 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
             var ordered = Ordered(draft.Document.Chapters, generated);
             var reordered = !ordered.SequenceEqual(draft.Document.Chapters, StringComparer.Ordinal);
             if (reordered) draft.Document.Chapters = ordered;
-            if (updated + added + removed == 0 && !reordered) return new BookDraftFollowed(0, 0, 0);
+            if (updated + added + removed == 0 && !reordered && recorded) return new BookDraftFollowed(0, 0, 0);
             if (added + removed > 0 || reordered)
             {
                 draft.Document.Version++;

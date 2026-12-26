@@ -3109,7 +3109,8 @@ no place becomes a chapter of the GM's own. The versions kept for Undo are dropp
 (`book-draft-template-note`) says it happened.
 
 **Books from before.** A draft with no edits follows into the World book. One the GM edited, or added a chapter to, keeps its shape: the first time
-it is opened its edition is set to `classic` (`BookDrafts.KeepShapeAsync`), where the toolbar shows it. The classic output did not change, so
+it is opened its edition is set to `classic` (`BookDrafts.KeepShapeAsync`), where the toolbar shows it. That happens once: such a draft has no
+`Template`, opening it writes one, and after that "Same as campaign" is the GM's own choice, also for an edited book. The classic output did not change, so
 `BookDraftWriter.Version` stays `book-draft/v5` and no edited chapter turns stale.
 
 **Also.** A draft may hold 80 chapters. An entry with nothing said of it keeps its heading when something stands under it, and "Also mentioned" is

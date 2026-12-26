@@ -162,19 +162,20 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     }
 
     // A book the GM worked on before there were templates keeps its shape until they choose another: the edition is set to the one it has, where
-    // the page shows it. Every language of the edition counts, because they share the choice. True when it was set now.
+    // the page shows it. Every language of the edition counts, because they share the choice, and one that was opened since says that it was made:
+    // going back to the campaign's layout after that is the GM's own wish. True when it was set now.
     private async Task<bool> KeepShapeAsync(CampaignAccess dm, string edition, BookSource source)
     {
         if (campaigns == null || source.TemplateOverride != null || source.Template == BookTemplates.Classic) return false;
+        var worked = false;
         foreach (var language in BookDraftDocument.Languages)
         {
-            if (await store.GetAsync(dm, edition, language) is not { } draft || draft.Document.Template != BookTemplates.Classic) continue;
-            if (!draft.Chapters.Any(c => BookDraftDocument.IsOwn(c.Section) || !RavenBookDraftRepository.Untouched(c))) continue;
-            await SetTemplateAsync(dm, edition, BookTemplates.Classic);
-            return true;
+            if (await store.GetAsync(dm, edition, language) is not { } draft) continue;
+            if (draft.Document.Template != null) return false;
+            worked |= draft.Chapters.Any(c => BookDraftDocument.IsOwn(c.Section) || !RavenBookDraftRepository.Untouched(c));
         }
 
-        return false;
+        return worked && await SetTemplateAsync(dm, edition, BookTemplates.Classic);
     }
 
     /// <summary>The edition's own template, or null to follow the campaign's. The draft is laid out anew when it is next opened, the GM's edits
