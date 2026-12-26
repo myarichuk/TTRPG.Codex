@@ -1,0 +1,35 @@
+name: Retry a release that got no machine
+
+# macOS arm64 machines are scarce: GitHub cancels a job it cannot place within 15 minutes, and the release then stops with the other
+# packages built. This re-runs only the jobs that never got a machine. A build, smoke test or publishing failure is left alone.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read # checkout
+  actions: write # to re-run the jobs
+  checks: read # to read why a job was cancelled
+
+# One watcher per release run.
+concurrency:
+  group: release-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    # Up to 7 retries, each about 10 minutes of pause and 15 of queueing.
+    timeout-minutes: 240
+    steps:
+      # The default branch, not the released commit.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Re-run jobs GitHub never gave a machine to
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: packaging/retry-unclaimed-jobs.sh "$RUN_ID"
