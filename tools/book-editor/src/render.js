@@ -391,6 +391,11 @@ function unfill(wrap) {
   return tail;
 }
 
+// The entries held together let go again.
+function release(els) {
+  for (const el of els) if (el.classList.contains('keep')) el.replaceWith(...el.childNodes);
+}
+
 // A short entry with a portrait, held together: level columns are short, and the picture could end up in the next one from its name.
 function keepPortraits(doc, page) {
   const wrap = page.querySelector('.columnWrapper');
@@ -429,6 +434,8 @@ export function pack(doc, root) {
     if (host && starts(page) && (!next || starts(next)) && plainPage(page) && !page.querySelector('.chapter-art')) {
       const into = wrapOf(host);
       const filler = unfill(wrapOf(page));
+      // Held together before it is measured: a piece that does not split takes more room, and the chapter must fit with it.
+      if (filler) keepPortraits(doc, page);
       const moved = [...wrapOf(page).children];
       if (filler) {
         moved[0].classList.add('run-on');
@@ -441,6 +448,7 @@ export function pack(doc, root) {
 
         moved[0].classList.remove('run-on');
         wrapOf(page).append(...moved, ...filler);
+        release(moved);
       }
     }
 
@@ -450,6 +458,8 @@ export function pack(doc, root) {
     const filler = unfill(wrapOf(page));
     if (!filler) continue;
     page.dataset.level = '1';
+    keepPortraits(doc, page);
+    if (spills(win, page).length) release([...wrapOf(page).children]);
     if (spills(win, page).length) {
       delete page.dataset.level;
       wrapOf(page).append(...filler);
@@ -459,7 +469,6 @@ export function pack(doc, root) {
     host = page;
   }
 
-  for (const page of root.querySelectorAll('.page[data-level]')) keepPortraits(doc, page);
   // An opening line too short for a big first letter to stand in, which would leave a hole under it.
   for (const p of root.querySelectorAll('.page[data-level] .chapter + p')) {
     // Measured without the letter, which is part of the paragraph's height.

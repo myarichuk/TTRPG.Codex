@@ -418,7 +418,7 @@ async function captureLanguage(browser, lang) {
     await shoot(dm, lang, 'book-leak');
 
     // A stale chapter: the GM edited the Pages chapter, then the campaign gained a page.
-    const pagesChapter = sections.find((x) => /pages/i.test(x));
+    const pagesChapter = sections.find((x) => /pages/i.test(x)) ?? sections.find((x) => /^region-/.test(x));
     if (pagesChapter) {
       await chapter(pagesChapter).click();
       await settle(dm, 1500);

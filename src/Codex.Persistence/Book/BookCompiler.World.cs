@@ -271,7 +271,10 @@ public static partial class BookCompiler
                 // A page about someone this edition gives another name stays among the pages: beside them it would say who they are.
                 _pageHomes[page.Id] = !string.IsNullOrEmpty(page.PlaceId) && _places.ContainsKey(page.PlaceId) ? page.PlaceId
                     : _source.Audience == BookAudience.Party && !string.IsNullOrEmpty(page.ActorId) ? Nowhere
-                    : Settled(Key(page));
+                    : Settled(Key(page)) is { Length: > 0 } home ? home
+                    // In a book of one region, what is going on is going on there.
+                    : page.Kind is WikiPageKind.Quest or WikiPageKind.Faction && _source.Regions.Count == 1 ? _source.Regions[0].Id
+                    : Nowhere;
             }
 
             _pages = _source.Wiki.Where(p => _pageHomes.ContainsKey(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToLookup(p => _pageHomes[p.Id]);

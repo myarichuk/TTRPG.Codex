@@ -733,4 +733,25 @@ public class BookDraftPdfTests
         var brew = await PrintAsync("# One\n\nPUBLIC_ONE\n\n\\page\n\n# Two\n\nPUBLIC_TWO\n", theme: theme);
         using (var doc = PdfDocument.Open(brew.Pdf)) Assert.Equal(2, doc.NumberOfPages);
     }
+
+    // An entry with a portrait is held together on a levelled page (56), which moves lines: on a page with nothing to spare they went over its edge.
+    [Fact]
+    public async Task APortraitOnAFullPage_CutsNothingOff()
+    {
+        const string face = "s000000000000000000000002";
+        var art = new Dictionary<string, string> { [face] = Png(60, 80, 90) };
+        // A short chapter with a portrait, then one that grows until it no longer fits under it. The middle of the first falls on the
+        // portrait, so held together it takes more room, which the last chapters that fit do not leave.
+        static string Lines(string id, int count) => string.Concat(Enumerable.Range(0, count).Select(i => $"PUBLIC_{id}_{i} by day.\n\n"));
+        static string Entry(string id) => $"{{{{entry,#e-{id}}}}}\n### PUBLIC_{id}\n\n";
+        var chapters = Enumerable.Range(0, 40).SelectMany(n => new[]
+        {
+            $"{{{{chapter,#ch-a{n}\n# A{n}\n}}}}\n\n" + Entry("p" + n) + Lines("p" + n, 4 + n % 5) + Entry("q" + n) + $"{{{{portrait\n![Face](art:{face})\n}}}}\n\nShort.\n\n" + Lines("q" + n, n % 12) + Entry("r" + n) + Lines("r" + n, n % 7),
+            $"{{{{chapter,#ch-b{n}\n# B{n}\n}}}}\n\n" + Lines("b" + n, 8 + n % 30)
+        });
+
+        var printed = await PrintAsync(string.Join("\\page\n\n", chapters), art, theme: BookDraftThemes.Find("ashen-vellum"), homebrewery: false);
+
+        Assert.True(printed.Overflow.Count == 0, string.Join(" ", printed.Overflow));
+    }
 }

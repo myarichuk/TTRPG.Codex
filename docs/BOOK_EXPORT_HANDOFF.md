@@ -117,6 +117,8 @@ worker run from that directory, and one run against a real model (a small Anthro
    chapter of the GM's own is the GM's typing: the leak check generates the party draft without own chapters, so the contents' line for it is
    checked like any typed text.
 
+16. **Where a thing stands tells nothing (section 57).** The World book places people, pages and facts by the edition's own texts only, never by ids
+   collected from the whole text (`RelatedEntityIds`, `Links`), which include what secret blocks mention.
 14. **The book is the GM's alone (section 48).** Every book route answers 404 to anyone but the campaign's GM, Player members included, for
    both editions and a player's own copy; no book UI is rendered for a player. Party edition and per-player PDFs are GM tools. Test:
    `BookRouteE2ETests.APlayerOfTheCampaign_GetsNoBook_OnAnyRoute_WhereTheGmGetsOne`.

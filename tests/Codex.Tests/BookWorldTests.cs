@@ -121,6 +121,20 @@ public class BookWorldTests
         Assert.Contains(small, c => c.Section == Region("r2"));
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void AQuestWithNoPlace_IsGoingOnInTheOnlyRegion_ButNotInOneOfSeveral(int count, bool there)
+    {
+        var regions = Enumerable.Range(1, count).Select(i => new RegionDocument { Id = "r" + i, Name = "Land " + i, Locations = [new LocationDocument { Id = "l" + i, Name = "Town " + i, Description = Long }] }).ToList();
+        var quest = new WikiPageDocument { Id = "w1", Slug = "find-the-heir", Title = "Find the heir", Kind = WikiPageKind.Quest, Body = "Nobody knows where to look." };
+
+        var book = BookDraftWriter.Generate(Source(regions: regions, wiki: [quest]), "en", null);
+
+        Assert.Equal(there, Chapter(book, Region("r1")).Contains("### Find the heir", StringComparison.Ordinal));
+        Assert.Single(book, c => c.Markdown.Contains(Entry(BookSlots.WikiSubject("w1")), StringComparison.Ordinal));
+    }
+
     [Fact]
     public void ACampaignOfManyRegions_StillFitsADraft()
     {
