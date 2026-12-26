@@ -1,7 +1,5 @@
 using System.Diagnostics;
-using System.Net;
 using System.Net.Http.Json;
-using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
 using Microsoft.Playwright;
@@ -50,9 +48,6 @@ public sealed class AppFixture : IAsyncLifetime
         TestTempData.SweepOrphans(TestTempData.Root, "E2E_RavenData_");
 
         var repoRoot = FindRepoRoot();
-        var port = GetFreePort();
-        BaseUrl = $"http://127.0.0.1:{port}";
-        Http.BaseAddress = new Uri(BaseUrl);
 
         var psi = new ProcessStartInfo
         {
@@ -72,7 +67,9 @@ public sealed class AppFixture : IAsyncLifetime
         psi.ArgumentList.Add("--configuration");
         psi.ArgumentList.Add(typeof(AppFixture).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration);
         psi.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
-        psi.Environment["ASPNETCORE_URLS"] = BaseUrl;
+        // Port 0: the app takes a free port and says which. A port picked here can be taken before the app binds it, by the RavenDB of another test or of the app
+        // itself, and that server then answers in the app's place (main's run 51905404833: every test of a class failed on its 400).
+        psi.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";
         // A folder inside the owned one, so its Keys and RavenServer siblings are swept with it.
         psi.Environment["Codex__DataDirectory"] = Path.Combine(_dataDir, "RavenData");
         // The suite's own set of goblins/hidden-NPC/PCs is seeded through these endpoints (see
@@ -85,13 +82,20 @@ public sealed class AppFixture : IAsyncLifetime
         if (BookPdfTests.NoSandbox == true) psi.Environment["Codex__Book__Pdf__NoSandbox"] = "true";
 
         _process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        _process.OutputDataReceived += (_, e) => { if (e.Data != null) lock (_output) _output.AppendLine(e.Data); };
+        var listening = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _process.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data == null) return;
+            lock (_output) _output.AppendLine(e.Data);
+            const string says = "Now listening on: ";
+            if (e.Data.IndexOf(says, StringComparison.Ordinal) is var at and >= 0) listening.TrySetResult(e.Data[(at + says.Length)..].Trim());
+        };
         _process.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (_output) _output.AppendLine(e.Data); };
         _process.Start();
         _process.BeginOutputReadLine();
         _process.BeginErrorReadLine();
 
-        await WaitUntilReadyAsync();
+        await WaitUntilReadyAsync(listening.Task);
         // A server with no accounts opens on the first-time setup; the suites test a server that has been set up (the seed also
         // makes it permissive: anyone signs up and creates campaigns, as before approval and roles).
         (await SeedUserAsync("e2e-admin", "e2e_admin", "E2e-Admin-" + Guid.NewGuid().ToString("N")[..8], "Player", "GameMaster", "ServerAdmin")).EnsureSuccessStatusCode();
@@ -136,40 +140,24 @@ public sealed class AppFixture : IAsyncLifetime
     public Task SeedActorsAsync(IEnumerable<Codex.Web.TestSeedActor> actors) =>
         Http.PostAsJsonAsync("/test/seed/actors", actors.ToList());
 
-    private async Task WaitUntilReadyAsync()
+    /// <summary>Waits for the app to name the address it listens on, which it does once it is started and takes requests.</summary>
+    private async Task WaitUntilReadyAsync(Task<string> listening)
     {
         var deadline = DateTime.UtcNow.AddSeconds(90);
-        Exception? lastError = null;
-
-        while (DateTime.UtcNow < deadline)
+        while (!listening.IsCompleted)
         {
-            if (_process!.HasExited)
-            {
-                throw new InvalidOperationException($"Codex.Web exited early (code {_process.ExitCode}) before becoming ready:\n{_output}");
-            }
-
-            try
-            {
-                using var response = await Http.GetAsync("/login");
-                return; // Any HTTP response at all means Kestrel is up and routing works.
-            }
-            catch (HttpRequestException ex)
-            {
-                lastError = ex;
-                await Task.Delay(500);
-            }
+            if (_process!.HasExited) throw new InvalidOperationException($"Codex.Web exited early (code {_process.ExitCode}) before becoming ready:\n{Output()}");
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"Codex.Web never said it was listening.\nProcess output:\n{Output()}");
+            await Task.WhenAny(listening, Task.Delay(500));
         }
 
-        throw new TimeoutException($"Codex.Web never became ready at {BaseUrl}.\nLast error: {lastError}\nProcess output:\n{_output}");
+        BaseUrl = await listening;
+        Http.BaseAddress = new Uri(BaseUrl);
     }
 
-    private static int GetFreePort()
+    private string Output()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        lock (_output) return _output.ToString();
     }
 
     /// <summary>Walks up from the test assembly's output directory to find the checkout root
