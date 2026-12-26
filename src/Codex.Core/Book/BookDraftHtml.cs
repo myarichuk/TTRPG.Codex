@@ -171,6 +171,9 @@ public static class BookDraftThemes
             /* The tagline the generator writes under the cover's title is not a chapter's first paragraph: no drop cap, under any theme or layer. */
             .page:has(.frontCover) h1 + p::first-letter, .page:has(.frontCover) h1 + p::first-line { all: unset; }
             {{(layout.Rtl ? Unspaced : string.Empty)}}
+            /* Licence notices, in every theme (60): there because they must be, and mostly in English, so each paragraph runs its own way. */
+            .page .block.small-print { display: block; width: auto; font-size: 6.8pt; line-height: 1.3; }
+            .page .block.small-print p { margin: 0 0 1.5mm; text-indent: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }
             /* Picture frames (46), in every theme: a class on a picture's block. Shape only, so a theme's colours and borders stay its own. */
             .page .block:is(.oval, .round) :is(img, .art-missing) { border-radius: 50%; }
             .page .block.round :is(img, .art-missing) { aspect-ratio: 1; object-fit: cover; }

@@ -109,14 +109,14 @@ public static partial class BookCompiler
         if (contents.Regions.Count + contents.People + contents.Quests.Count > 0) book.Text(sb, write(contents));
     }
 
-    private static void Region(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region, IReadOnlySet<string>? elsewhere = null)
+    private static void Region(Draft book, WorldPlan world, StringBuilder sb, int level, RegionDocument region, IReadOnlySet<string>? elsewhere = null, bool goingOn = true)
     {
         var labels = book.Labels;
         Lore(book, sb, world.FactsOf(region.Id));
         Map(book, sb, level, region, null);
 
         // What the party can take up here, then who is behind it, wherever in the region each of them is.
-        var afoot = world.PagesIn(region).Where(p => p.Kind is WikiPageKind.Quest or WikiPageKind.Faction).OrderBy(p => p.Kind == WikiPageKind.Quest ? 0 : 1).ToList();
+        var afoot = world.PagesIn(region).Where(p => goingOn && p.Kind is WikiPageKind.Quest or WikiPageKind.Faction).OrderBy(p => p.Kind == WikiPageKind.Quest ? 0 : 1).ToList();
         if (afoot.Count > 0)
         {
             Titled(labels.GoingOn, "afoot");
@@ -196,13 +196,23 @@ public static partial class BookCompiler
         var lines = plan.Lines.Select(line =>
         {
             var name = line.ActorId is { Length: > 0 } actor && source.Actors.Any(a => a.Id == actor) ? "[[actor:" + actor + "]]"
-                : line.IsHomebrew && source.Homebrew.Any(h => h.Id == line.EntryId) ? "[" + Escape(line.Name) + "](#e-" + BookSlots.KeyFor(BookSlots.HomebrewSubject(line.EntryId)) + ")"
+                : Brewed(source, line) is { } own ? Link(line.Name, BookSlots.HomebrewSubject(own.Id))
+                : Packed(source, line) is { } pack ? Link(pack.In(book.Language).Name, BookSlots.CreatureSubject(pack.Type, pack.Id))
                 : Escape(line.Name);
             return "- " + (line.Count > 1 ? line.Count.ToString(CultureInfo.InvariantCulture) + " × " : string.Empty) + name + (string.IsNullOrWhiteSpace(line.Note) ? string.Empty : " (" + Escape(line.Note) + ")");
         }).Concat(plan.Challenges.Where(c => !string.IsNullOrWhiteSpace(c.Name)).Select(c => "- " + Escape(c.Name)));
         book.Text(sb, string.Join('\n', lines));
         book.Text(sb, plan.Notes);
+        if (source.Template == BookTemplates.OneShot) Numbers(book, sb, Math.Min(Deepest, level + 1), plan);
     }
+
+    private static string Link(string name, string subject) => "[" + Escape(name) + "](#e-" + BookSlots.KeyFor(subject) + ")";
+
+    private static HomebrewEntryDocument? Brewed(BookSource source, PreparedLine line) => !line.IsHomebrew ? null
+        : source.Homebrew.FirstOrDefault(h => h.EntryId == line.EntryId && string.Equals(h.Type, line.EntryType, StringComparison.OrdinalIgnoreCase));
+
+    private static BookCreature? Packed(BookSource source, PreparedLine line) => line.IsHomebrew ? null
+        : source.Creatures.FirstOrDefault(c => c.Id == line.EntryId && string.Equals(c.Type, line.EntryType, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Where everything goes. A person, a page or a fact has one home: the place it belongs to, the region when it belongs to several places of
@@ -226,6 +236,9 @@ public static partial class BookCompiler
 
         /// <summary>The region the book is about, when it is about one (docs/BOOK_EXPORT.md 59).</summary>
         public RegionDocument? Only { get; }
+
+        /// <summary>The one region of a one-shot, which everything with no place of its own stands in (docs/BOOK_EXPORT.md 60).</summary>
+        public RegionDocument? Scene { get; }
 
         public WorldPlan(Draft book)
         {
@@ -283,8 +296,11 @@ public static partial class BookCompiler
             // A second region with a name or two in it is no second one yet: a stub does not lay a whole book out anew.
             var written = _source.Regions.Where(r => r.Locations.Sum(l => (l.Description?.Length ?? 0) + (book.About.GetValueOrDefault(l.Id)?.Body.Length ?? 0)) >= Slight).ToList();
             Only = _source.Regions.Count == 1 ? _source.Regions[0] : written.Count == 1 ? written[0] : null;
+            // A one-shot in one region is all of it there, whoever and whatever no place names included.
+            Scene = _source.Template == BookTemplates.OneShot && _source.Regions.Count == 1 ? Only : null;
+            var rest = Scene?.Id ?? Nowhere;
             string Settled(string key) => namedAt.TryGetValue(key, out var at) ? Home(at) ?? Nowhere : Home(saidOf.GetValueOrDefault(key) ?? []) ?? Nowhere;
-            _people = cast.ToLookup(c => Settled(Key(c.Actor)));
+            _people = cast.ToLookup(c => Settled(Key(c.Actor)) is { Length: > 0 } home ? home : rest);
             foreach (var page in _source.Wiki.Where(p => !_sameAs.ContainsKey(Key(p))))
             {
                 // A page about someone this edition gives another name stays among the pages: beside them it would say who they are.
@@ -293,12 +309,12 @@ public static partial class BookCompiler
                     : Settled(Key(page)) is { Length: > 0 } home ? home
                     // In a book of one region, what is going on is going on there.
                     : page.Kind is WikiPageKind.Quest or WikiPageKind.Faction && Only != null ? Only.Id
-                    : Nowhere;
+                    : rest;
             }
 
             _pages = _source.Wiki.Where(p => _pageHomes.ContainsKey(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase).ToLookup(p => _pageHomes[p.Id]);
             _facts = facts.ToLookup(f => f.Home, f => f.Fact);
-            _encounters = _source.Prepared.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToLookup(PlaceOf);
+            _encounters = _source.Prepared.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToLookup(p => PlaceOf(p) is { Length: > 0 } home ? home : rest);
         }
 
         public static string Key(ActorDocument actor) => "actor:" + actor.Id;

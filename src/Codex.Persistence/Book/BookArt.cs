@@ -201,8 +201,8 @@ public sealed class BookArtReader(IMediaStore media, BookImageScaler? scaler = n
             await TryAddAsync("homebrew", entry.Id, string.Empty, "homebrew:" + entry.Id, key, entry.Id, RavenMediaStore.EntryArt);
         }
 
-        // Last, so a campaign full of maps never costs a face its place. Only the World book prints them.
-        foreach (var map in source.Template == BookTemplates.World ? source.Maps : [])
+        // Last, so a campaign full of maps never costs a face its place. The Reference book prints none.
+        foreach (var map in source.Template == BookTemplates.Classic ? [] : source.Maps)
         {
             await TryAddAsync(BookEntryPosition.Map, map.Id, string.Empty, "map:" + map.Id, BookSlots.KeyFor(BookSlots.MapSubject(map.Id)), map.Id, MapDocument.ImageAttachment);
         }

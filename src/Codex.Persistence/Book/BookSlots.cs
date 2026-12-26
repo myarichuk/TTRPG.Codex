@@ -67,6 +67,8 @@ public static class BookSlots
 
     public static string MapSubject(string mapId) => "map:" + mapId;
 
+    public static string CreatureSubject(string type, string id) => "creature:" + type.ToLowerInvariant() + "/" + id;
+
     public static string EncounterSubject(string planId) => "encounter:" + planId;
 
     /// <summary>A region's own chapter in the World book: <c>region-</c> and the key its heading has where regions share a chapter.</summary>

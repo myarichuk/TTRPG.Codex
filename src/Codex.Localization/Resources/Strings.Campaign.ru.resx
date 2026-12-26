@@ -1501,7 +1501,7 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>Книга мира</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Справочник</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Структура книги</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>В книге мира у каждого региона своя глава (а если регион один, то у каждого крупного места): задания, люди и сведения стоят рядом со своими местами. В справочнике у каждого вида статей своя глава. Для каждого издания структуру можно выбрать отдельно в самой книге.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>В книге мира у каждого региона своя глава (а если регион один, то у каждого крупного места): задания, люди и сведения стоят рядом со своими местами. В справочнике у каждого вида статей своя глава. Ваншот — короткая книга на один вечер: что происходит, таблица сцен, затем каждая сцена с людьми, столкновениями и блоками параметров. Для каждого издания структуру можно выбрать отдельно в самой книге.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Структура книги сохранена.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>Книга перестроена.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>Книга перестроена. То, чему в этой структуре нет места, сохранено: {0, plural, one{# отдельная глава} few{# отдельные главы} many{# отдельных глав} other{# отдельной главы}}.</value></data>
@@ -1529,4 +1529,10 @@
   <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>Модель прочитает и связанные части книги, без секретов. Вы просмотрите написанное, прежде чем оно попадёт в книгу.</value></data>
   <data name="Campaign.Book.Template.Reshaped" xml:space="preserve"><value>Места в кампании изменились, поэтому главы построены заново. Ваши правки перешли вместе со своими записями.</value></data>
   <data name="Campaign.Book.Template.ReshapedKept" xml:space="preserve"><value>Места в кампании изменились, поэтому главы построены заново. Ваши правки перешли вместе со своими записями. То, чему теперь нет места, сохранено: {0, plural, one{# отдельная глава} few{# отдельные главы} many{# отдельных глав} other{# отдельной главы}}.</value></data>
+  <data name="Campaign.Book.Label.Scenes" xml:space="preserve"><value>Сцены</value></data>
+  <data name="Campaign.Book.Label.Glance" xml:space="preserve"><value>Вечер одним взглядом</value></data>
+  <data name="Campaign.Book.Label.Where" xml:space="preserve"><value>Где</value></data>
+  <data name="Campaign.Book.Label.Who" xml:space="preserve"><value>Кто</value></data>
+  <data name="Campaign.Book.Label.Credits" xml:space="preserve"><value>Источники</value></data>
+  <data name="Campaign.Book.Template.one-shot" xml:space="preserve"><value>Ваншот</value></data>
 </root>

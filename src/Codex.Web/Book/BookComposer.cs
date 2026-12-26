@@ -24,7 +24,9 @@ public static class BookComposer
             Quests: words["Campaign.Book.Label.Quests"], Factions: words["Campaign.Book.Label.Factions"], People: words["Campaign.Book.Label.People"],
             Places: words["Campaign.Book.Label.Places"], OtherPages: words["Campaign.Book.Label.OtherPages"],
             Mentioned: words["Campaign.Book.Label.Mentioned"], GoingOn: words["Campaign.Book.Label.GoingOn"], Encounters: words["Campaign.Book.Label.Encounters"],
-            Elsewhere: words["Campaign.Book.Label.Elsewhere"], Map: words["Campaign.Book.Label.Map"])
+            Elsewhere: words["Campaign.Book.Label.Elsewhere"], Map: words["Campaign.Book.Label.Map"],
+            Scenes: words["Campaign.Book.Label.Scenes"], Glance: words["Campaign.Book.Label.Glance"], Where: words["Campaign.Book.Label.Where"], Who: words["Campaign.Book.Label.Who"],
+            Credits: words["Campaign.Book.Label.Credits"])
         {
             Introduction = contents => Introduction(words, contents),
             HomebrewType = type => types?.FirstOrDefault(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)) is { } found

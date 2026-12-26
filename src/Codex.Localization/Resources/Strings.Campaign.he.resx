@@ -1501,7 +1501,7 @@
   <data name="Campaign.Book.Template.world" xml:space="preserve"><value>ספר עולם</value></data>
   <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>ספר עיון</value></data>
   <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>מבנה הספר</value></data>
-  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. בספר עיון יש פרק לכל סוג של ערך. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>בספר עולם יש פרק לכל אזור (או לכל מקום גדול, כשיש אזור אחד בלבד), והמשימות, הדמויות והידע מופיעים ליד המקומות שלהם. בספר עיון יש פרק לכל סוג של ערך. הרפתקה לערב אחד היא ספר קצר: מה קורה, טבלת סצנות, ואחריה כל סצנה עם הדמויות, ההיתקלויות ולוחות הנתונים שלה. אפשר לבחור מבנה נפרד לכל מהדורה בתוך הספר.</value></data>
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>מבנה הספר נשמר.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>הספר סודר מחדש.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>הספר סודר מחדש. מה שכתבת ואין לו מקום במבנה הזה נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>
@@ -1529,4 +1529,10 @@
   <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>המודל יקרא גם את מה שהספר מספר סביבו, בלי הסודות. מה שייכתב ייכנס לספר רק אחרי שתאשרו.</value></data>
   <data name="Campaign.Book.Template.Reshaped" xml:space="preserve"><value>המקומות בקמפיין השתנו, ולכן הפרקים סודרו מחדש. העריכות שלך עברו יחד עם הערכים שלהן.</value></data>
   <data name="Campaign.Book.Template.ReshapedKept" xml:space="preserve"><value>המקומות בקמפיין השתנו, ולכן הפרקים סודרו מחדש. העריכות שלך עברו יחד עם הערכים שלהן. מה שאין לו מקום עכשיו נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>
+  <data name="Campaign.Book.Label.Scenes" xml:space="preserve"><value>סצנות</value></data>
+  <data name="Campaign.Book.Label.Glance" xml:space="preserve"><value>הערב במבט אחד</value></data>
+  <data name="Campaign.Book.Label.Where" xml:space="preserve"><value>איפה</value></data>
+  <data name="Campaign.Book.Label.Who" xml:space="preserve"><value>מי</value></data>
+  <data name="Campaign.Book.Label.Credits" xml:space="preserve"><value>מקורות</value></data>
+  <data name="Campaign.Book.Template.one-shot" xml:space="preserve"><value>הרפתקה לערב אחד</value></data>
 </root>

@@ -31,7 +31,8 @@ public sealed class BookSourceReader(
     IWikiRepository wiki,
     Codex.Plugin.Abstractions.ISystemCatalog? systems = null,
     IPreparedEncounterRepository? prepared = null,
-    IMapRepository? maps = null)
+    IMapRepository? maps = null,
+    Codex.Plugin.Abstractions.IContentRegistry? library = null)
 {
     /// <summary>The campaign's book source for <paramref name="audience"/>, or null when the caller is not the campaign's DM
     /// (a player has nothing to print that they cannot already open) or the campaign is gone.</summary>
@@ -224,6 +225,10 @@ public sealed class BookSourceReader(
 
         var campaignTemplate = BookTemplates.Resolve(campaign.BookTemplate);
         var own = BookTemplates.Known(party ? campaign.BookTemplateParty : campaign.BookTemplateGm);
+        var template = own ?? campaignTemplate;
+        // Only the one-shot prints the Library's numbers, and only for the GM, whose encounters they are.
+        (IReadOnlyList<BookCreature> creatures, Func<string, IReadOnlyList<string>>? credits) = library != null && audience == BookAudience.Dm && template == BookTemplates.OneShot
+            ? Creatures(library, campaign.SystemId, plans, cast) : ([], null);
         return new BookSource(
             audience,
             new BookCampaign(campaign.Id, campaign.Name, campaign.SystemId, clean(campaign.Tagline) ?? string.Empty,
@@ -238,8 +243,28 @@ public sealed class BookSourceReader(
             fights)
         {
             OwnedActorIds = owned.Order(StringComparer.Ordinal).ToList(), Prepared = plans, Maps = charts,
-            Template = own ?? campaignTemplate, TemplateOverride = own, CampaignTemplate = campaignTemplate
+            Creatures = creatures, Credits = credits, Template = template, TemplateOverride = own, CampaignTemplate = campaignTemplate
         };
+    }
+
+    // What the prepared encounters take from the Library, and whom to credit for it. A cast member made from a pack's creature has its numbers too.
+    private (IReadOnlyList<BookCreature> Creatures, Func<string, IReadOnlyList<string>> Credits) Creatures(Codex.Plugin.Abstractions.IContentRegistry registry, string systemId,
+        IEnumerable<PreparedEncounterDocument> plans, IEnumerable<ActorDocument> cast)
+    {
+        var used = plans.SelectMany(p => p.Lines).Where(l => !l.IsHomebrew && string.IsNullOrEmpty(l.ActorId) && l.EntryId.Length > 0)
+            .Select(l => registry.GetEntry(systemId, l.EntryType, l.EntryId)).OfType<Codex.Plugin.Abstractions.ContentEntry>().DistinctBy(e => e.FullId).ToList();
+        var creature = systems?.GetDefinition(systemId)?.EntityTypes.FirstOrDefault(t => t.ActorBlueprint)?.Type;
+        var copied = creature == null ? [] : cast.Where(a => !string.IsNullOrEmpty(a.BlueprintId))
+            .Select(a => registry.GetEntry(systemId, creature, a.BlueprintId![(a.BlueprintId!.LastIndexOf(':') + 1)..])).OfType<Codex.Plugin.Abstractions.ContentEntry>();
+        var credited = used.Concat(copied).ToList();
+        IReadOnlyList<string> Credits(string language) =>
+        [
+            .. credited.SelectMany(e => (registry.Localize(e, language).Properties.GetValueOrDefault(Codex.Plugin.Abstractions.ContentEntry.TranslationSourceKey)?.ToString() ?? string.Empty)
+                    .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Prepend(e.PackId))
+                .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(registry.GetPack).Where(p => p?.License != null)
+                .Select(p => string.Join(' ', new[] { p!.Name + " (" + p.License!.Name + ").", p.License.Attribution }.Concat(p.License.Notices).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!.Trim())))
+        ];
+        return ([.. used.Select(e => new BookCreature(e.Type, e.Id, language => registry.Localize(e, language)))], Credits);
     }
 
     /// <summary>A player of the campaign who is nobody: no account has this id and no character names it as owner.</summary>

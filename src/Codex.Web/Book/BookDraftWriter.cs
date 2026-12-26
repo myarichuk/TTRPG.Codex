@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Codex.Core.Book;
 using Codex.Persistence;
 using Codex.Rules;
+using Codex.Rules.Systems;
 
 namespace Codex.Web.Book;
 
@@ -23,7 +24,8 @@ public sealed record BookDraftLinks(Func<string, string, string?> Entry, Func<st
 /// <c>{{chapter-art</c> under it;</item>
 /// <item><c>{{entry,#e-SLOT}}</c> before an entry's heading (a Cast member, a place, a page, a session), <c>{{portrait</c> or <c>{{place</c> under
 /// it, and <c>{{spot</c> at its end when its spot holds a picture;</item>
-/// <item><c>{{secret</c> for the GM's secrets and Homebrewery's <c>{{descriptive</c> for what the players are told, in the GM draft only.</item>
+/// <item><c>{{secret</c> for the GM's secrets and Homebrewery's <c>{{descriptive</c> for what the players are told, in the GM draft only;</item>
+/// <item><c>{{small-print</c> around the licence notices of a one-shot that prints a pack's stat blocks.</item>
 /// </list>
 /// <para>An entry's id is its picture slot's key (<see cref="BookSlots.KeyFor"/>), the hash of what the slot is about as the edition sees it, never
 /// a raw id: a stranger in the party draft is <c>mask:</c>, so the actor behind the mask is not in the party's text even as an id.</para>
@@ -64,8 +66,18 @@ public static class BookDraftWriter
         var mention = BookCompiler.Mentions(source);
         var dm = source.Audience == BookAudience.Dm;
         var homebrew = source.Homebrew.ToDictionary(h => h.Id, StringComparer.Ordinal);
-        string? Numbers(BookEntryPosition entry) =>
-            entry.Kind == "homebrew" && homebrew.TryGetValue(entry.Owner, out var h) ? BookStatBlocks.For(h, system, language, entry.SlotKey, mention, dm) : null;
+        // A one-shot is run from the book alone: a pack's creature has its numbers there, and so has a cast member whose sheet is a stat block.
+        var beside = dm && source.Template == BookTemplates.OneShot;
+        string? Numbers(BookEntryPosition entry) => entry.Kind switch
+        {
+            "homebrew" when homebrew.TryGetValue(entry.Owner, out var h) && BookStatBlocks.For(h, system, language, entry.SlotKey, mention, dm) is var block =>
+                beside && string.IsNullOrWhiteSpace(h.Description) ? Untitled(block) : block,
+            BookEntryPosition.Creature when beside && source.Creatures.FirstOrDefault(c => c.Type == entry.Sub && c.Id == entry.Owner) is { } c =>
+                Untitled(BookStatBlocks.For(c.In(language), system, language, entry.SlotKey, mention)),
+            "portrait" when beside && system != null && source.Actors.First(a => a.Id == entry.Owner) is var actor && CreatureSheets.TypeOf(system, actor.Sheet) is { } type =>
+                BookStatBlocks.For(CreatureSheets.ToEntry(system, type, entry.Alt, actor.Sheet), system, language, entry.SlotKey, mention),
+            _ => null
+        };
 
         var chapters = new List<BookDraftGenerated>();
         // An entry with nothing to say (no text, no numbers, no picture) is a name in a line, not a heading over nothing: it has no marker, so
@@ -101,11 +113,22 @@ public static class BookDraftWriter
         {
             var header = slots.First(s => s.Kind == BookSlots.Header && s.Section == section.Id);
             var mine = entries.Where(e => e.Section == section.Id).ToDictionary(e => e.Line);
-            chapters.Add(Made(section.Id, header.Label, Chapter(section, header, mine, pictured, bare, compiled.Labels.Mentioned, mention, dm, Numbers, links)));
+            chapters.Add(Made(section.Id, header.Label, Unlinked(Chapter(section, header, mine, pictured, bare, compiled.Labels.Mentioned, mention, dm, Numbers, links), bare)));
         }
 
         return chapters;
     }
+
+    // A stat block straight under its own heading says the name once.
+    private static string? Untitled(string? block) => block == null ? null : BlockTitle.Replace(block, "$1", 1);
+
+    private static readonly Regex BlockTitle = new(@"\A(\{\{[^\n]*\n)## [^\n]*\n", Flags, Timeout);
+
+    // A link the compiler wrote to an entry that turned out to be only a name is the name.
+    private static string Unlinked(string markdown, IReadOnlySet<string> bare) =>
+        bare.Count == 0 ? markdown : EntryLink.Replace(markdown, m => bare.Contains(m.Groups["key"].Value) ? m.Groups["name"].Value : m.Value);
+
+    private static readonly Regex EntryLink = new(@"\[(?<name>(?:\\.|[^\]\\\n])*)\]\(#e-(?<key>s[0-9a-f]{24})\)", Flags, Timeout);
 
     private static BookDraftGenerated Made(string section, string title, string markdown) => new(section, title, markdown, KeyOf(markdown));
 
