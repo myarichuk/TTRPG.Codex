@@ -65,6 +65,15 @@ public static class BookSlots
 
     public static string HomebrewSubject(string entryId) => "homebrew:" + entryId;
 
+    public static string MapSubject(string mapId) => "map:" + mapId;
+
+    public static string EncounterSubject(string planId) => "encounter:" + planId;
+
+    /// <summary>A region's own chapter in the World book: <c>region-</c> and the key its heading has where regions share a chapter.</summary>
+    public static string RegionSection(string regionId) => RegionSectionPrefix + KeyFor(RegionSubject(regionId));
+
+    public const string RegionSectionPrefix = "region-";
+
     public static string ChapterSubject(string sectionId) => "chapter:" + sectionId;
 
     /// <summary>A session of the Chronicle, whose picture is a scene from it.</summary>
@@ -86,8 +95,8 @@ public static class BookSlots
             slots.Add(new BookSlot(KeyFor(ChapterSubject(section.Id)), source.Audience, Header, section.Id, ChapterTitle(section), null));
         }
 
-        // A group's heading (a region, a kind of page) is no picture's place: only what it holds is.
-        entries = [.. entries.Where(e => !e.IsGroup)];
+        // A group's heading (a region, a kind of page) is no picture's place: only what it holds is. Nor is a map, which is its own picture.
+        entries = [.. entries.Where(e => e.TakesPicture)];
         foreach (var entry in entries)
         {
             slots.Add(new BookSlot(entry.SlotKey, source.Audience, Entry, entry.Section, entry.Alt, entry));

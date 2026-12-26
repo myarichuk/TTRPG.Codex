@@ -256,6 +256,7 @@ public static class BookDraftThemes
             .block.portrait img, .block.portrait .art-missing { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: 50% 20%; }
             .block.place { margin: 0 0 2.5mm; }
             .block.place img, .block.place .art-missing { display: block; width: 100%; max-height: 62mm; object-fit: cover; }
+            .block.place.map img { max-height: 120mm; object-fit: contain; }
             .block.spot { clear: both; width: 30mm; margin: 1mm auto 3mm; }
             .block.spot img, .block.spot .art-missing { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; }
             .block.note, .block.descriptive { margin: 0 0 3mm; padding: 2.5mm 3mm; background: #f1ebdd; border-inline-start: 2px solid #5a1414; }
@@ -288,6 +289,7 @@ public static class BookDraftThemes
             .block.portrait { float: right; width: 38%; max-width: 3.2cm; margin: 0 0 0.2cm 0.3cm; }
             .block.portrait img, .block.portrait .art-missing { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: 50% 20%; }
             .block.place img, .block.place .art-missing { display: block; width: 100%; max-height: 6cm; object-fit: cover; }
+            .block.place.map img { max-height: 12cm; object-fit: contain; }
             .block.spot { clear: both; width: 3cm; margin: 0.1cm auto 0.3cm; }
             .block.spot img, .block.spot .art-missing { display: block; width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; }
             .block.secret { padding: 0.13cm 0.16cm; border: 1px dashed #000; }

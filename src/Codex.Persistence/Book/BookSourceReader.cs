@@ -1,3 +1,4 @@
+using Codex.Core.Book;
 using Codex.Rules;
 using Codex.Runtime;
 
@@ -9,7 +10,7 @@ namespace Codex.Persistence;
 /// a field is added. So the party edition is not a filtered DM bundle: every collection is read through the same access-scoped
 /// call a player's page makes, as a player who owns no character. Its user id is made up for each read and equals no stored owner
 /// (not even an empty one), so no "my own comes whole" carve-out in a repository can apply to it.
-/// <para>The only unscoped reads are the DM edition's encounters, and the session ids, which are enumerated here and then each
+/// <para>The GM edition's prepared encounters come from a repository that refuses anyone but the GM. The only unscoped reads are the DM edition's encounters, and the session ids, which are enumerated here and then each
 /// session is read through <see cref="ISessionRepository.GetVisibleAsync"/>; the list itself never leaves
 /// <see cref="SessionIdsAsync"/>. Journals and world chats are private and never read.</para>
 /// <para>The repositories hand some fields to players untouched (a fact's open-ended <c>Metadata</c>, the account ids that author
@@ -28,7 +29,9 @@ public sealed class BookSourceReader(
     IRegionRepository regions,
     IHomebrewRepository homebrew,
     IWikiRepository wiki,
-    Codex.Plugin.Abstractions.ISystemCatalog? systems = null)
+    Codex.Plugin.Abstractions.ISystemCatalog? systems = null,
+    IPreparedEncounterRepository? prepared = null,
+    IMapRepository? maps = null)
 {
     /// <summary>The campaign's book source for <paramref name="audience"/>, or null when the caller is not the campaign's DM
     /// (a player has nothing to print that they cannot already open) or the campaign is gone.</summary>
@@ -211,6 +214,16 @@ public sealed class BookSourceReader(
             ? (await encounters.GetAllForCampaignAsync(dm.CampaignId)).ToList()
             : new List<EncounterDocument>();
 
+        // The GM's preparation: the repository gives it to nobody else, and the party's reader is not asked.
+        var plans = audience == BookAudience.Dm && prepared != null ? await prepared.ListAsync(reader) : [];
+        foreach (var plan in plans) plan.CreatedBy = string.Empty;
+
+        // One map for each place: the first of its versions this reader may see, which is the one its pin opens.
+        var charts = maps == null ? [] : (await maps.ListForCampaignAsync(reader)).Where(m => m.Image != null)
+            .GroupBy(m => (m.RegionId, m.LocationId)).Select(g => g.First()).ToList();
+
+        var campaignTemplate = BookTemplates.Resolve(campaign.BookTemplate);
+        var own = BookTemplates.Known(party ? campaign.BookTemplateParty : campaign.BookTemplateGm);
         return new BookSource(
             audience,
             new BookCampaign(campaign.Id, campaign.Name, campaign.SystemId, clean(campaign.Tagline) ?? string.Empty,
@@ -222,7 +235,11 @@ public sealed class BookSourceReader(
             pages,
             tableNotes,
             entries,
-            fights) { OwnedActorIds = owned.Order(StringComparer.Ordinal).ToList() };
+            fights)
+        {
+            OwnedActorIds = owned.Order(StringComparer.Ordinal).ToList(), Prepared = plans, Maps = charts,
+            Template = own ?? campaignTemplate, TemplateOverride = own, CampaignTemplate = campaignTemplate
+        };
     }
 
     /// <summary>A player of the campaign who is nobody: no account has this id and no character names it as owner.</summary>

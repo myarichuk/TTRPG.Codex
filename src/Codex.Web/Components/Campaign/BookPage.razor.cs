@@ -179,6 +179,7 @@ public partial class BookPage : IAsyncDisposable
         this.language = language;
         this.pageSize = pageSize;
         message = null;
+        templateNote = null;
         confirmStartOver = false;
         leaveAsked = null;
         view = await Drafts.OpenAsync(Access, edition, language, pageSize);
@@ -731,6 +732,40 @@ public partial class BookPage : IAsyncDisposable
             else if (result != BookDraftSave.Saved) message = L["Campaign.Book.Draft.ActionFailed"];
             await RefreshAsync(push: false);
             if (result == BookDraftSave.Saved) openRequested = true;
+        }
+        finally
+        {
+            working = false;
+        }
+    }
+
+    /// <summary>What laying the book out anew did, until it is closed.</summary>
+    internal string? templateNote;
+
+    /// <summary>Another layout for this edition, or the campaign's (docs/BOOK_EXPORT.md 57): what was typed is saved first, and the book is opened
+    /// again in the new one, with the GM's edits where their entries are now.</summary>
+    internal async Task TemplateAsync(ChangeEventArgs e)
+    {
+        if (working || view?.Template == null || e.Value is not string chosen) return;
+        var own = chosen.Length == 0 ? null : chosen;
+        if (own == view.Template.Own) return;
+        working = true;
+        message = null;
+        try
+        {
+            await FlushAsync();
+            if (view == null || state == SaveState.Conflict) return;
+            if (!await Drafts.SetTemplateAsync(Access, edition, own))
+            {
+                message = L["Campaign.Book.Draft.ActionFailed"];
+                return;
+            }
+
+            await OpenAsync(edition, language, pageSize);
+            if (view?.Followed is { Switched: true } moved)
+            {
+                templateNote = moved.Kept > 0 ? L["Campaign.Book.Template.SwitchedKept", moved.Kept] : L["Campaign.Book.Template.Switched"];
+            }
         }
         finally
         {

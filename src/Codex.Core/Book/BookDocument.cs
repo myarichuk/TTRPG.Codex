@@ -23,12 +23,24 @@ public sealed record BookLabels(
     string People = "People",
     string Places = "Places",
     string OtherPages = "Other pages",
-    string Mentioned = "Also mentioned")
+    string Mentioned = "Also mentioned",
+    string GoingOn = "What is going on",
+    string Encounters = "Encounters",
+    string Elsewhere = "Elsewhere",
+    string Map = "Map: {0}")
 {
+    /// <summary>Writes the paragraph that says what the book holds (docs/BOOK_EXPORT.md 57). Without it, the book opens with the campaign's own
+    /// words only.</summary>
+    public Func<BookContents, string>? Introduction { get; init; }
+
     /// <summary>What the campaign's game system calls a homebrew type, in the plural (its creatures, its items): the heading of that type's
     /// group in the homebrew appendix. Without it, or for a type the system does not describe, the group is headed by the type as stored.</summary>
     public Func<string, string?>? HomebrewType { get; init; }
 }
+
+/// <summary>What a book holds, for its opening paragraph: the regions and the quests by name (as Markdown, so each links to its entry), and how many
+/// places and people.</summary>
+public sealed record BookContents(IReadOnlyList<string> Regions, int Places, int People, IReadOnlyList<string> Quests);
 
 /// <summary>A compiled book (<c>BookCompiler</c>): its chapters in order, which the draft's generator writes out as the editable book.</summary>
 public sealed record BookDocument(string Title, string Tagline, string Language, IReadOnlyList<BookSection> Sections, BookLabels Labels);

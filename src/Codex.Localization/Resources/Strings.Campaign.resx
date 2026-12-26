@@ -1482,4 +1482,27 @@
   <data name="Campaign.Party.Empty.Body" xml:space="preserve"><value>Once your players have made their characters, you can read their histories here and build the world around them.</value></data>
   <data name="Campaign.Party.Empty.Go" xml:space="preserve"><value>Go to the cast</value></data>
   <data name="Campaign.Book.Page.DockGrip" xml:space="preserve"><value>Height of the panel</value></data>
+  <data name="Campaign.Book.Label.GoingOn" xml:space="preserve"><value>What is going on</value></data>
+  <data name="Campaign.Book.Label.Encounters" xml:space="preserve"><value>Encounters</value></data>
+  <data name="Campaign.Book.Label.Elsewhere" xml:space="preserve"><value>Elsewhere</value></data>
+  <data name="Campaign.Book.Label.Map" xml:space="preserve"><value>Map: {0}</value></data>
+  <data name="Campaign.Book.Intro.And" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="Campaign.Book.Intro.Covers" xml:space="preserve"><value>This book covers {0}.</value></data>
+  <data name="Campaign.Book.Intro.Holds" xml:space="preserve"><value>It holds {0}.</value></data>
+  <data name="Campaign.Book.Intro.Regions" xml:space="preserve"><value>{0, plural, one{# region} other{# regions}}</value></data>
+  <data name="Campaign.Book.Intro.Places" xml:space="preserve"><value>{0, plural, one{one place} other{# places}}</value></data>
+  <data name="Campaign.Book.Intro.People" xml:space="preserve"><value>{0, plural, one{one person to meet} other{# people to meet}}</value></data>
+  <data name="Campaign.Book.Intro.Quests" xml:space="preserve"><value>{0, plural, one{one quest} other{# quests}}</value></data>
+  <data name="Campaign.Book.Intro.QuestNames" xml:space="preserve"><value>{0, plural, one{The quest to follow is {1}.} other{The quests to follow are {1}.}}</value></data>
+  <data name="Campaign.Book.Template" xml:space="preserve"><value>Layout</value></data>
+  <data name="Campaign.Book.Template.Hint" xml:space="preserve"><value>How the chapters are laid out. Your edits move with their entries.</value></data>
+  <data name="Campaign.Book.Template.Campaign" xml:space="preserve"><value>Same as campaign ({0})</value></data>
+  <data name="Campaign.Book.Template.Automatic" xml:space="preserve"><value>Automatic ({0})</value></data>
+  <data name="Campaign.Book.Template.world" xml:space="preserve"><value>World book</value></data>
+  <data name="Campaign.Book.Template.classic" xml:space="preserve"><value>Reference book</value></data>
+  <data name="Campaign.Book.Template.Setting" xml:space="preserve"><value>Book layout</value></data>
+  <data name="Campaign.Book.Template.SettingHint" xml:space="preserve"><value>The World book has a chapter for each region, with its quests, people and lore beside the places they belong to. The Reference book has a chapter for each kind of entry. Each edition can choose its own in the book.</value></data>
+  <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Book layout saved.</value></data>
+  <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>The book is laid out anew.</value></data>
+  <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>The book is laid out anew. {0, plural, one{One chapter holds} other{# chapters hold}} what you wrote that has no place in this layout.</value></data>
 </root>

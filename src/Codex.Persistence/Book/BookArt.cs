@@ -42,6 +42,8 @@ public sealed class BookArt
 
     public string? Homebrew(string entryId) => _ids.GetValueOrDefault(("homebrew", entryId, string.Empty));
 
+    public string? Map(string mapId) => _ids.GetValueOrDefault(("map", mapId, string.Empty));
+
     /// <summary>The picture the GM put in a slot for the book, as <paramref name="audience"/> may have it: the party only one made for the
     /// party, the GM their own or else the party's. The tag is checked here as well as when the pictures were chosen, so a map read for
     /// the GM still gives a party entry nothing that was made for the GM.</summary>
@@ -105,13 +107,16 @@ public sealed class BookArtReader(IMediaStore media, BookImageScaler? scaler = n
                 return;
             }
 
-            if (file.Bytes.Length > RavenMediaStore.MaxBytes)
+            // A map may be larger than any other picture (MapImages), and is scaled down for its column like the rest.
+            var map = kind == BookEntryPosition.Map;
+            if (file.Bytes.Length > (map ? MapImages.MaxBytes : RavenMediaStore.MaxBytes))
             {
                 art.Skip(subject, "too-large", slot);
                 return;
             }
 
-            var problem = BookImageSanitizer.TrySanitize(file.Bytes, out var image);
+            BookImage? image;
+            var problem = map ? BookImageSanitizer.TrySanitize(file.Bytes, int.MaxValue, MapImages.MaxPixels, out image) : BookImageSanitizer.TrySanitize(file.Bytes, out image);
             if (problem != BookImageProblem.None || image == null)
             {
                 art.Skip(subject, problem.ToString().ToLowerInvariant(), slot);
@@ -194,6 +199,12 @@ public sealed class BookArtReader(IMediaStore media, BookImageScaler? scaler = n
             var key = BookSlots.KeyFor(BookSlots.HomebrewSubject(entry.Id));
             if (covered.Contains(key)) continue;
             await TryAddAsync("homebrew", entry.Id, string.Empty, "homebrew:" + entry.Id, key, entry.Id, RavenMediaStore.EntryArt);
+        }
+
+        // Last, so a campaign full of maps never costs a face its place. Only the World book prints them.
+        foreach (var map in source.Template == BookTemplates.World ? source.Maps : [])
+        {
+            await TryAddAsync(BookEntryPosition.Map, map.Id, string.Empty, "map:" + map.Id, BookSlots.KeyFor(BookSlots.MapSubject(map.Id)), map.Id, MapDocument.ImageAttachment);
         }
 
         return art;

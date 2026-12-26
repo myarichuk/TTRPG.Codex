@@ -1,0 +1,414 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Codex.Core.Book;
+using Codex.Persistence;
+using Codex.Runtime;
+using Codex.Web.Book;
+using Xunit;
+
+namespace Codex.Tests;
+
+/// <summary>The World book (docs/BOOK_EXPORT.md 57): what stands where, what the party's edition gives away by where it puts things, and the GM's
+/// edits when a book changes from one template to another.</summary>
+public class BookWorldTests
+{
+    private static readonly string Long = string.Join(' ', Enumerable.Repeat("The tide comes in over the causeway twice a day.", 12));
+
+    private static BookSource Source(BookAudience audience = BookAudience.Dm, string template = BookTemplates.World, IReadOnlyList<ActorDocument>? actors = null,
+        IReadOnlyList<FactDocument>? facts = null, IReadOnlyList<RegionDocument>? regions = null, IReadOnlyList<WikiPageDocument>? wiki = null,
+        IReadOnlyList<PreparedEncounterDocument>? prepared = null, IReadOnlyList<MapDocument>? maps = null, IReadOnlyList<SessionDocument>? sessions = null, string description = "") =>
+        new(audience, new BookCampaign("c1", "Saltmere", "srd5e", "", description, ["srd5e"]), actors ?? [], sessions ?? [], facts ?? [], regions ?? [], wiki ?? [], [], [], [])
+        {
+            Template = template, Prepared = prepared ?? [], Maps = maps ?? []
+        };
+
+    private static RegionDocument Coast(params LocationDocument[] places) => new() { Id = "r1", Name = "Saltmere Coast", Locations = [.. places] };
+
+    private static ActorDocument Npc(string id, string name, string biography) =>
+        new() { Id = id, Name = name, Kind = ActorKind.NonPlayerCharacter, Visibility = ActorVisibility.Known, Biography = biography };
+
+    private static string Entry(string subject) => "{{entry,#e-" + BookSlots.KeyFor(subject) + "}}";
+
+    private static string Chapter(IReadOnlyList<BookDraftGenerated> book, string section) => book.Single(c => c.Section == section).Markdown;
+
+    private static string Region(string id) => BookSlots.RegionSection(id);
+
+    private static void InOrder(string text, params string[] parts)
+    {
+        var at = 0;
+        foreach (var part in parts)
+        {
+            var next = text.IndexOf(part, at, StringComparison.Ordinal);
+            Assert.True(next >= 0, $"\"{part}\" is missing, or before what should come first, in:\n{text}");
+            at = next + part.Length;
+        }
+    }
+
+    [Fact]
+    public void ARegionIsAChapter_WithItsQuests_AndEachPlaceWithItsLoreItsPeopleAndItsFights()
+    {
+        var source = Source(
+            regions: [Coast(
+                new LocationDocument { Id = "l1", Name = "The Drowned Bell", Description = Long + " [[actor:a1]] pours the ale." },
+                new LocationDocument { Id = "l2", Name = "The Cellar", ParentId = "l1", Description = "Barrels, and a trapdoor." },
+                new LocationDocument { Id = "l3", Name = "The Lighthouse", Description = "Dark for a year. [[actor:a2]] kept it, and drinks at the Bell." })],
+            actors: [Npc("a1", "Mara Venn", "Runs the inn."), Npc("a2", "Old Tobb", "Kept the light."), Npc("a3", "The Queen", "Rules from far away.")],
+            wiki: [new WikiPageDocument { Id = "w1", Slug = "silence-the-bell", Title = "Silence the Bell", Kind = WikiPageKind.Quest, Body = "Something rings under [[place:l2]]." }],
+            facts:
+            [
+                new FactDocument { Id = "f1", Summary = "The bell rings on its own", Details = "Under [[place:l1]], at every new moon." },
+                new FactDocument { Id = "f2", Summary = "Tobb is blind", Details = "[[actor:a2]] hides it well." },
+                new FactDocument { Id = "f3", Summary = "The old gods sleep", Details = Long }
+            ],
+            prepared: [new PreparedEncounterDocument { Id = "preparedencounters/1", Name = "Ambush below", RegionId = "r1", PlaceId = "l2", Notes = "They wait in the dark.",
+                Lines = { new PreparedLine { Name = "Drowned Sailor", Count = 3 } } }]);
+
+        var book = BookDraftWriter.Generate(source, "en", null);
+        var coast = Chapter(book, Region("r1"));
+
+        InOrder(coast, "# Saltmere Coast", "## What is going on", "### Silence the Bell", "## The Drowned Bell", "**The bell rings on its own**", "### Mara Venn", "### The Cellar",
+            "#### Ambush below", "- 3 × Drowned Sailor", "They wait in the dark.", "## The Lighthouse", "### Old Tobb", "**Tobb is blind**");
+        Assert.Contains("The old gods sleep", Chapter(book, "lore"));
+        // Nobody says where the Queen is: she is at the back, and nobody is there twice.
+        var cast = Chapter(book, "cast");
+        Assert.Contains("## The Queen", cast);
+        Assert.DoesNotContain("Mara", cast);
+        // Every entry is in the book once.
+        var ids = book.SelectMany(c => c.Markdown.Split('\n')).Select(BookDraftMerge.EntryId).OfType<string>().ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+        // The contents: the chapter, its places under it, and who is at a place under the place. No fights and no maps.
+        InOrder(book[0].Markdown, "\n- [Saltmere Coast](#ch-" + Region("r1") + ")", "\n  - [Silence the Bell]", "\n  - [The Drowned Bell]", "\n    - [Mara Venn]", "\n    - [The Cellar]");
+        Assert.DoesNotContain("Ambush", book[0].Markdown);
+    }
+
+    [Fact]
+    public void SomeoneMetInSeveralPlacesOfARegion_IsWithTheRegion_AndInSeveralRegions_AtTheBack()
+    {
+        RegionDocument Land(string id, string text) => new() { Id = id, Name = "Land " + id, Locations = [
+            new LocationDocument { Id = id + "a", Name = "Inn " + id, Description = Long + text }, new LocationDocument { Id = id + "b", Name = "Mill " + id, Description = Long + text }] };
+        var source = Source(regions: [Land("r1", " [[actor:near]] [[actor:far]]"), Land("r2", " [[actor:far]]")],
+            // A life story names places its owner is not in: what a place says comes first.
+            actors: [Npc("near", "Neighbour", "Born in [[place:r2a]]."), Npc("far", "Pedlar", "Walks."), Npc("told", "Hermit", "Lives at [[place:r2b]].")]);
+
+        var book = BookDraftWriter.Generate(source, "en", null);
+
+        InOrder(Chapter(book, Region("r1")), "## Mill r1", "## People", "### Neighbour");
+        InOrder(Chapter(book, Region("r2")), "## Mill r2", "### Hermit");
+        Assert.Contains("## Pedlar", Chapter(book, "cast"));
+        // A mention of a region leads to its chapter.
+        Assert.Contains("[Land r1](#ch-" + Region("r1") + ")", Chapter(book, "overview"));
+    }
+
+    [Fact]
+    public void SlightRegionsShareAChapter_AndASentenceOfLoreGetsNoBanner()
+    {
+        var source = Source(
+            regions: [Coast(new LocationDocument { Id = "l1", Name = "The Bell", Description = Long }), new RegionDocument { Id = "r2", Name = "The Fens", Locations = [new LocationDocument { Id = "l2", Name = "A Hut", Description = "Empty." }] },
+                new RegionDocument { Id = "r3", Name = "Nothing yet" }],
+            facts: [new FactDocument { Id = "f1", Summary = "The moon is red" }], description: "A coast.");
+
+        var book = BookDraftWriter.Generate(source, "en", null);
+
+        Assert.Equal(["front", "overview", Region("r1"), "gazetteer"], book.Select(c => c.Section));
+        InOrder(Chapter(book, "gazetteer"), "# Elsewhere", "## The Fens", "### A Hut");
+        InOrder(Chapter(book, "overview"), "A coast.", "## Lore", "The moon is red");
+        Assert.DoesNotContain(book, c => c.Markdown.Contains("Nothing yet", StringComparison.Ordinal));
+
+        // The only region there is has the chapter, however little is written of it.
+        var small = BookDraftWriter.Generate(Source(regions: [source.Regions[1]]), "en", null);
+        Assert.Contains(small, c => c.Section == Region("r2"));
+    }
+
+    [Fact]
+    public void ACampaignOfManyRegions_StillFitsADraft()
+    {
+        var regions = Enumerable.Range(0, 120).Select(i => new RegionDocument { Id = "r" + i, Name = "Land " + i, Locations = [new LocationDocument { Id = "l" + i, Name = "Town " + i, Description = Long }] }).ToList();
+
+        var book = BookDraftWriter.Generate(Source(regions: regions), "en", null);
+
+        Assert.True(book.Count <= BookDraftDocument.MaxChapters / 2);
+        var all = string.Join('\n', book.Skip(1).Select(c => c.Markdown));
+        Assert.All(regions, r => Assert.Contains(Entry(BookSlots.LocationSubject(r.Id, r.Locations[0].Id)), all));
+    }
+
+    [Fact]
+    public void PlacesInsideEachOtherInACircle_AreAllPrinted()
+    {
+        var source = Source(regions: [Coast(
+            new LocationDocument { Id = "a", Name = "One", ParentId = "b", Description = Long }, new LocationDocument { Id = "b", Name = "Two", ParentId = "a", Description = Long },
+            new LocationDocument { Id = "c", Name = "Three", ParentId = "a", Description = Long }, new LocationDocument { Id = "d", Name = "Four", ParentId = "gone", Description = Long })]);
+
+        var coast = Chapter(BookDraftWriter.Generate(source, "en", null), Region("r1"));
+
+        Assert.All(new[] { "One", "Two", "Three", "Four" }, name => Assert.Contains("# " + name + "\n", coast));
+    }
+
+    [Fact]
+    public void APlaceWithNothingSaidOfIt_KeepsItsHeadingOverWhoIsThere_AndNamesWithNothingToSayStayAtTheirPlace()
+    {
+        var source = Source(
+            regions: [Coast(new LocationDocument { Id = "l1", Name = "The Bell" }, new LocationDocument { Id = "l2", Name = "The Mill", Description = Long })],
+            actors: [Npc("a1", "Mara", "Lives in [[place:l1]]."), Npc("a2", "Silent Sam", "")],
+            facts: [new FactDocument { Id = "f1", Summary = "Sam owes money", Details = "[[actor:a2]] at [[place:l1]]." }]);
+        var silent = Source(regions: source.Regions, actors: source.Actors, prepared: [new PreparedEncounterDocument { Id = "p1", Name = "Brawl", PlaceId = "l1", RegionId = "r1", Lines = { new PreparedLine { Kind = PreparedLineKind.CastMember, ActorId = "a2", Name = "Silent Sam" } } }]);
+
+        InOrder(Chapter(BookDraftWriter.Generate(source, "en", null), Region("r1")), "## The Bell", "Sam owes money", "### Mara", "### Also mentioned", "Silent Sam", "## The Mill");
+        InOrder(Chapter(BookDraftWriter.Generate(silent, "en", null), Region("r1")), "## The Bell", "### Mara", "### Brawl", "### Also mentioned", "Silent Sam", "## The Mill");
+    }
+
+    [Fact]
+    public void AMapIsShownWhole_AndIsNoPlaceForAnotherPicture()
+    {
+        var source = Source(regions: [Coast(new LocationDocument { Id = "l1", Name = "The Bell", Description = Long })],
+            maps: [new MapDocument { Id = "maps/1", RegionId = "r1", Name = "The coast in winter", Image = new MapImage() }]);
+        var compiled = BookComposer.Compose(source, "en", out var entries);
+        var key = BookSlots.KeyFor(BookSlots.MapSubject("maps/1"));
+
+        Assert.Contains("{{place,map\n![Map\\: The coast in winter](art:" + key + ")\n}}", Chapter(BookDraftWriter.Generate(source, "en", null), Region("r1")));
+        Assert.DoesNotContain(BookSlots.For(source, compiled, entries), s => s.Key == key);
+    }
+
+    [Theory]
+    [InlineData("en", "This book covers [Saltmere Coast]", "2 places and one person to meet", "The quest to follow is [Silence the Bell]")]
+    [InlineData("ru", "следующие края: [Saltmere Coast]", "2 места и 1 персонаж", "Задание: [Silence the Bell]")]
+    [InlineData("he", "הספר הזה מתאר את [Saltmere Coast]", "שני מקומות ודמות אחת", "המשימה: [Silence the Bell]")]
+    public void TheIntroductionSaysWhatTheBookHolds(string language, params string[] parts)
+    {
+        var source = Source(regions: [Coast(new LocationDocument { Id = "l1", Name = "A", Description = Long }, new LocationDocument { Id = "l2", Name = "B", Description = Long })],
+            actors: [Npc("a1", "Mara", "Runs the inn."), new ActorDocument { Id = "a2", Name = "Eel", Kind = ActorKind.Monster, Biography = "Bites." }],
+            wiki: [new WikiPageDocument { Id = "w1", Slug = "silence-the-bell", Title = "Silence the Bell", Kind = WikiPageKind.Quest, Body = "Ring." }]);
+
+        InOrder(Chapter(BookDraftWriter.Generate(source, language, null), "overview"), parts);
+    }
+
+    [Fact]
+    public void AnEmptyCampaign_IsPromisedNothing() =>
+        Assert.Equal(["front"], BookDraftWriter.Generate(Source(), "en", null).Select(c => c.Section));
+
+    // The ids stored beside a fact come from its whole text, secret blocks included. The party's text has none of them, so where a thing stands may
+    // only be read from that text.
+    [Fact]
+    public void ThePartysBook_NeverPlacesAThingByWhatOnlyASecretSays()
+    {
+        var region = Coast(new LocationDocument { Id = "l1", Name = "The Bell", Description = Long }, new LocationDocument { Id = "l2", Name = "The Mill", Description = Long });
+        var source = Source(BookAudience.Party, regions: [region],
+            actors: [new ActorDocument { Id = "a1", Name = "A hooded figure", Visibility = ActorVisibility.Unknown, PublicDescription = "Tall." }],
+            facts: [new FactDocument { Id = "f1", Summary = "A murder was done", Details = Long, RelatedEntityIds = ["place:l2", "actor:a1"] }],
+            wiki: [new WikiPageDocument { Id = "w1", Slug = "vos", Title = "Captain Vos", Kind = WikiPageKind.Person, ActorId = "a1", Body = "Often seen at [[place:l1]].", Links = ["the-mill"] }]);
+
+        var book = BookDraftWriter.Generate(source, "en", null);
+
+        Assert.DoesNotContain("murder", Chapter(book, Region("r1")));
+        Assert.Contains("murder", Chapter(book, "lore"));
+        Assert.Contains("hooded", Chapter(book, "cast"));
+        // A page that tells who the stranger is does not stand where the stranger might: it is with the pages.
+        Assert.Contains("Captain Vos", Chapter(book, "pages"));
+    }
+
+    // ---- From one template to another ----
+
+    private static BookSource Same(string template) => Source(template: template,
+        regions: [Coast(new LocationDocument { Id = "l1", Name = "The Bell", Description = Long + " [[actor:a1]] is here." })],
+        actors: [Npc("a1", "Mara", "Runs the inn.\n\n# Habits\n\nCounts coins."), Npc("a2", "Tobb", "Kept the light.")], description: "A coast.");
+
+    private static List<BookDraftChapter> Stored(IEnumerable<BookDraftGenerated> book) =>
+        [.. book.Select(g => new BookDraftChapter { Section = g.Section, Title = g.Title, Markdown = g.Markdown, Base = g.Markdown, BaseKey = g.Key })];
+
+    private static void Edit(List<BookDraftChapter> book, string section, string from, string to)
+    {
+        var chapter = book.Single(c => c.Section == section);
+        Assert.Contains(from, chapter.Markdown);
+        chapter.Markdown = chapter.Markdown.Replace(from, to, StringComparison.Ordinal);
+    }
+
+    private static BookDraftCarried Carry(List<BookDraftChapter> stored, IReadOnlyList<BookDraftGenerated> now) =>
+        BookDraftCarry.Into(stored.Where(c => !RavenBookDraftRepository.Untouched(c)), now);
+
+    [Fact]
+    public void EditsGoWithTheirEntries_ToWhereTheyAreNow_AndBack()
+    {
+        var (classic, world) = (BookDraftWriter.Generate(Same(BookTemplates.Classic), "en", null), BookDraftWriter.Generate(Same(BookTemplates.World), "en", null));
+        var book = Stored(classic);
+        Edit(book, "cast", "Runs the inn.", "GM_WORDS about Mara.");
+        // Tobb is deleted, and the opening rewritten.
+        var tobb = book.Single(c => c.Section == "cast");
+        tobb.Markdown = tobb.Markdown[..tobb.Markdown.IndexOf(Entry("actor:a2"), StringComparison.Ordinal)];
+        Edit(book, "overview", "A coast.", "GM_OPENING");
+
+        var carried = Carry(book, world);
+
+        Assert.Empty(carried.Kept);
+        InOrder(carried.Texts[Region("r1")], "## The Bell", Entry("actor:a1"), "### Mara", "GM_WORDS", "#### Habits");
+        Assert.Contains("GM_OPENING", carried.Texts["overview"]);
+        Assert.DoesNotContain("Tobb", carried.Texts["cast"]);
+
+        // And back: the same words, at the level they had.
+        var there = Stored(world);
+        foreach (var (section, text) in carried.Texts) there.Single(c => c.Section == section).Markdown = text;
+        var back = Carry(there, classic);
+        Assert.Empty(back.Kept);
+        InOrder(back.Texts["cast"], "## Mara", "GM_WORDS", "### Habits");
+        Assert.DoesNotContain("Tobb", back.Texts["cast"]);
+    }
+
+    [Fact]
+    public void WhatHasNoPlaceInTheNewTemplate_IsKeptInAChapterOfItsOwn_AndTheContentsAreTheNewBooks()
+    {
+        var (classic, world) = (BookDraftWriter.Generate(Same(BookTemplates.Classic), "en", null), BookDraftWriter.Generate(Same(BookTemplates.World), "en", null));
+        var book = Stored(classic);
+        Edit(book, "gazetteer", "# Gazetteer\n}}\n", "# Gazetteer\n}}\n\nGM_BEFORE_THE_REGIONS\n");
+        Edit(book, "front", "# Saltmere\n", "# Saltmere\n\nGM_ON_THE_COVER\n");
+
+        var carried = Carry(book, world);
+
+        var kept = Assert.Single(carried.Kept);
+        Assert.Equal(("gazetteer", "Gazetteer"), (kept.From, kept.Title));
+        Assert.Equal("GM_BEFORE_THE_REGIONS", kept.Text.Trim());
+        Assert.Contains("GM_ON_THE_COVER", carried.Texts["front"]);
+        Assert.Contains("(#ch-" + Region("r1") + ")", carried.Texts["front"]);
+        Assert.DoesNotContain("#ch-gazetteer", carried.Texts["front"]);
+    }
+
+    [Fact]
+    public void WordsUnderARegion_StayUnderIt_WhetherItIsAnEntryOrAChapter()
+    {
+        var (classic, world) = (BookDraftWriter.Generate(Same(BookTemplates.Classic), "en", null), BookDraftWriter.Generate(Same(BookTemplates.World), "en", null));
+        var book = Stored(classic);
+        Edit(book, "gazetteer", "## Saltmere Coast\n", "## Saltmere Coast\n\nGM_ON_THE_COAST\n");
+
+        var carried = Carry(book, world);
+
+        Assert.Empty(carried.Kept);
+        InOrder(carried.Texts[Region("r1")], "# Saltmere Coast", "GM_ON_THE_COAST", "## The Bell");
+        var there = Stored(world);
+        there.Single(c => c.Section == Region("r1")).Markdown = carried.Texts[Region("r1")];
+        InOrder(Carry(there, classic).Texts["gazetteer"], "# Gazetteer", "## Saltmere Coast", "GM_ON_THE_COAST", "### The Bell");
+    }
+
+    [Fact]
+    public void AnEntryCopiedTwice_KeepsTheWholeChapter()
+    {
+        var (classic, world) = (BookDraftWriter.Generate(Same(BookTemplates.Classic), "en", null), BookDraftWriter.Generate(Same(BookTemplates.World), "en", null));
+        var book = Stored(classic);
+        var cast = book.Single(c => c.Section == "cast");
+        cast.Markdown += "\n" + Entry("actor:a1") + "\n## Mara\n\nGM_COPY\n";
+
+        var carried = Carry(book, world);
+
+        Assert.Contains("GM_COPY", Assert.Single(carried.Kept).Text);
+        Assert.Empty(carried.Texts);
+    }
+}
+
+/// <summary>The template as it is stored: the campaign's, an edition's own, and a book from before there were any.</summary>
+public class BookTemplateStoreTests : IClassFixture<RavenDbFixture>
+{
+    private const string Gm = "gm";
+    private readonly CampaignRepository _campaigns;
+    private readonly ActorRepository _actors;
+    private readonly RavenBookDraftRepository _store;
+    private readonly BookDrafts _drafts;
+
+    public BookTemplateStoreTests(RavenDbFixture fixture)
+    {
+        var db = fixture.Open(fixture.DbName);
+        _actors = new ActorRepository(db);
+        var (sessions, notes, regions, facts, encounters, homebrew, wiki) = (new RavenSessionRepository(db), new RavenNoteRepository(db), new RegionRepository(db), new FactRepository(db),
+            new RavenEncounterRepository(db), new RavenHomebrewRepository(db), new RavenWikiRepository(db));
+        _store = new RavenBookDraftRepository(db);
+        _campaigns = new CampaignRepository(db, new NoOpSystemCatalog(), _actors, sessions, notes, regions, facts, homebrew, encounters, wiki, bookDraftRepository: _store);
+        var reader = new BookSourceReader(_campaigns, _actors, sessions, encounters, facts, notes, regions, homebrew, wiki);
+        _drafts = new BookDrafts(reader, _store, new RavenBookArtRepository(db), new BookArtReader(new RavenMediaStore(db)), new CampaignAccessResolver(_campaigns), campaigns: _campaigns);
+    }
+
+    private async Task<CampaignAccess> SeedAsync(string? template = null)
+    {
+        var id = "world-" + Guid.NewGuid().ToString("N");
+        await _campaigns.SaveAsync(new CampaignDocument
+        {
+            Id = id, Name = "Saltmere", SystemId = "srd5e", OwnerId = Gm, Description = "A coast.", BookTemplate = template, ActivePacks = { "srd5e" },
+            Members = { new CampaignMember { UserId = Gm, Role = CampaignRole.DM }, new CampaignMember { UserId = "player", Role = CampaignRole.Player } }
+        });
+        await _actors.SaveAsync(new ActorDocument { Id = "a-" + id, CampaignId = id, Name = "Vera", Kind = ActorKind.NonPlayerCharacter, Visibility = ActorVisibility.Known, Biography = "Keeps the ledgers." });
+        return new CampaignAccess(id, Gm, CampaignRole.DM);
+    }
+
+    private Task ChooseAsync(CampaignAccess dm, string? template) => _campaigns.UpdateAsDmAsync(dm, c => c.BookTemplate = template);
+
+    private async Task<string> TemplateOf(CampaignAccess dm, string edition) => (await _store.GetAsync(dm, edition, "en"))!.Document.Template;
+
+    [Fact]
+    public async Task AnEditionFollowsTheCampaign_UntilItChoosesItsOwn()
+    {
+        var dm = await SeedAsync();
+        var view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        Assert.Equal(new BookTemplateChoice(null, BookTemplates.World), view.Template);
+        await _drafts.OpenAsync(dm, "party", "en");
+
+        Assert.True(await _drafts.SetTemplateAsync(dm, "party", BookTemplates.World));
+        await ChooseAsync(dm, BookTemplates.Classic);
+        Assert.True((await _drafts.OpenAsync(dm, "dm", "en"))!.Followed!.Switched);
+        await _drafts.OpenAsync(dm, "party", "en");
+        Assert.Equal((BookTemplates.Classic, BookTemplates.World), (await TemplateOf(dm, "dm"), await TemplateOf(dm, "party")));
+
+        Assert.True(await _drafts.SetTemplateAsync(dm, "party", null));
+        await _drafts.OpenAsync(dm, "party", "en");
+        Assert.Equal(BookTemplates.Classic, await TemplateOf(dm, "party"));
+
+        // Not a template, and not the GM.
+        Assert.False(await _drafts.SetTemplateAsync(dm, "party", "nonsense"));
+        Assert.False(await _drafts.SetTemplateAsync(new CampaignAccess(dm.CampaignId, "player", CampaignRole.Player), "party", BookTemplates.Classic));
+    }
+
+    [Fact]
+    public async Task ABookEditedBeforeThereWereTemplates_KeepsItsShape_AndAnUntouchedOneDoesNot()
+    {
+        foreach (var edited in new[] { true, false })
+        {
+            // As it was before: classic, with nothing said about templates anywhere.
+            var dm = await SeedAsync(BookTemplates.Classic);
+            var cast = (await _drafts.OpenAsync(dm, "party", "en"))!.Chapters.Single(c => c.Section == "cast");
+            if (edited) Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "party", "en", "cast", cast.Markdown.Replace("ledgers", "GM_WORDS"), cast.Version)).Result);
+            await ChooseAsync(dm, null);
+
+            // Opened in another language first: the edition's books share one choice, and the edited one decides.
+            var hebrew = (await _drafts.OpenAsync(dm, "party", "he"))!;
+            Assert.Equal(edited ? BookTemplates.Classic : null, hebrew.Template!.Own);
+            var view = (await _drafts.OpenAsync(dm, "party", "en"))!;
+            Assert.Equal(edited ? BookTemplates.Classic : BookTemplates.World, await TemplateOf(dm, "party"));
+            Assert.Equal(!edited, view.Followed!.Switched);
+            if (!edited) continue;
+
+            // Until they choose: then the words go along, and the chapter counts as edited, not as behind the campaign.
+            Assert.True(await _drafts.SetTemplateAsync(dm, "party", BookTemplates.World));
+            var now = (await _drafts.OpenAsync(dm, "party", "en"))!;
+            var chapter = now.Chapters.Single(c => c.Markdown.Contains("GM_WORDS", StringComparison.Ordinal));
+            Assert.True(chapter.Edited);
+            Assert.False(chapter.Stale);
+            Assert.False((await _drafts.OpenAsync(dm, "party", "en"))!.Followed!.Switched);
+        }
+    }
+
+    [Fact]
+    public async Task TheGmsOwnChapters_ComeAlong_AndTheContentsListWhatWasKept()
+    {
+        var dm = await SeedAsync(BookTemplates.Classic);
+        var book = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        await _drafts.AddChapterAsync(dm, "dm", "en", "House rules", "overview");
+        var cast = book.Chapters.Single(c => c.Section == "cast");
+        var twice = cast.Markdown + "\n" + cast.Markdown[cast.Markdown.IndexOf("{{entry,", StringComparison.Ordinal)..];
+        Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "dm", "en", "cast", twice, cast.Version)).Result);
+
+        await _drafts.SetTemplateAsync(dm, "dm", BookTemplates.World);
+        var now = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+
+        Assert.Equal(1, now.Followed!.Kept);
+        var own = now.Chapters.Where(c => c.Own).Select(c => c.Title).ToList();
+        Assert.Contains("House rules", own);
+        Assert.Equal(2, own.Count);
+        Assert.All(now.Chapters.Where(c => c.Own), c => Assert.Contains("(#ch-" + c.Section + ")", now.Chapters[0].Markdown));
+        Assert.Equal("overview", now.Chapters[now.Chapters.ToList().FindIndex(c => c.Title == "House rules") - 1].Section);
+    }
+}

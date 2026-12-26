@@ -14,7 +14,11 @@ public sealed record BookDraftChapterView(string Section, string Title, string M
     IReadOnlyList<string> Changed, bool Own = false);
 
 public sealed record BookDraftView(string Edition, string Language, string Theme, bool Homebrewery, string PageSize, string Css, int Version, IReadOnlyList<BookDraftChapterView> Chapters,
-    BookDraftFollowed? Followed = null, bool Edge = false);
+    BookDraftFollowed? Followed = null, bool Edge = false, BookTemplateChoice? Template = null);
+
+/// <summary>How the edition's chapters are laid out (docs/BOOK_EXPORT.md 57): <paramref name="Own"/> is what this edition chose, null when it follows
+/// the campaign, whose template is <paramref name="Campaign"/>.</summary>
+public sealed record BookTemplateChoice(string? Own, string Campaign);
 
 /// <summary>What a draft is printed or previewed from: the page shell, the brew, its chapters (with the version each was read at), and the
 /// edition's pictures by slot.</summary>
@@ -43,7 +47,7 @@ public sealed record BookDraftFitReport(BookDraftSave Result, int Breaks, int Ch
 /// asking GM may read it now; a key, a section or a language posted from the page is checked by the store before it reaches an id.
 /// </summary>
 public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository store, IBookArtRepository art, BookArtReader artReader, ICampaignAccessResolver resolver,
-    Codex.Plugin.Abstractions.ISystemCatalog? systems = null)
+    Codex.Plugin.Abstractions.ISystemCatalog? systems = null, ICampaignRepository? campaigns = null)
 {
     public static BookAudience? Audience(string edition) => edition switch { "dm" => BookAudience.Dm, "party" => BookAudience.Party, _ => null };
 
@@ -67,7 +71,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     {
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
         if (await store.GetAsync(made.Dm, edition, language) is not { } draft) return null;
-        return View(draft, made.Now, null).Chapters.FirstOrDefault(c => c.Section == section) is { } chapter
+        return View(draft, made.Now, null, made.Source).Chapters.FirstOrDefault(c => c.Section == section) is { } chapter
             ? (made.Dm, made.Source.Campaign.SystemId, chapter, BookCompiler.Names(made.Source))
             : null;
     }
@@ -79,7 +83,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     {
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
         if (await store.GetAsync(made.Dm, edition, language) is not { } draft) return null;
-        return (made.Dm, made.Source.Campaign.SystemId, View(draft, made.Now, null).Chapters, BookCompiler.Names(made.Source));
+        return (made.Dm, made.Source.Campaign.SystemId, View(draft, made.Now, null, made.Source).Chapters, BookCompiler.Names(made.Source));
     }
 
     /// <summary>A chapter's three versions for "Bring up to date", read as the asking GM may read the campaign now; null when not the caller's.</summary>
@@ -138,19 +142,62 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     public async Task<BookDraftView?> OpenAsync(CampaignAccess asked, string edition, string language, string pageSize = "Letter")
     {
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
-        var followed = await store.FollowAsync(made.Dm, edition, language, made.Now);
-        var draft = await store.GetAsync(made.Dm, edition, language) ?? await store.CreateAsync(made.Dm, edition, language, made.Now, pageSize);
-        return draft == null ? null : View(draft, made.Now, followed);
+        if (await KeepShapeAsync(made.Dm, edition, made.Source))
+        {
+            if (await GenerateAsync(asked, edition, language) is not { } again) return null;
+            made = again;
+        }
+
+        var followed = await store.FollowAsync(made.Dm, edition, language, made.Now, made.Source.Template);
+        // A chapter of the GM's own made for what the new template has no place for is in no contents yet: once more, with it.
+        if (followed is { Switched: true } && await GenerateAsync(asked, edition, language) is { } listed)
+        {
+            made = listed;
+            await store.FollowAsync(made.Dm, edition, language, made.Now, made.Source.Template);
+        }
+
+        var draft = await store.GetAsync(made.Dm, edition, language)
+            ?? await store.CreateAsync(made.Dm, edition, language, made.Now, pageSize, made.Source.Template);
+        return draft == null ? null : View(draft, made.Now, followed, made.Source);
+    }
+
+    // A book the GM worked on before there were templates keeps its shape until they choose another: the edition is set to the one it has, where
+    // the page shows it. Every language of the edition counts, because they share the choice. True when it was set now.
+    private async Task<bool> KeepShapeAsync(CampaignAccess dm, string edition, BookSource source)
+    {
+        if (campaigns == null || source.TemplateOverride != null || source.Template == BookTemplates.Classic) return false;
+        foreach (var language in BookDraftDocument.Languages)
+        {
+            if (await store.GetAsync(dm, edition, language) is not { } draft || draft.Document.Template != BookTemplates.Classic) continue;
+            if (!draft.Chapters.Any(c => BookDraftDocument.IsOwn(c.Section) || !RavenBookDraftRepository.Untouched(c))) continue;
+            await SetTemplateAsync(dm, edition, BookTemplates.Classic);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>The edition's own template, or null to follow the campaign's. The draft is laid out anew when it is next opened, the GM's edits
+    /// going with their entries. False when there is no such template or the caller is not the campaign's GM now.</summary>
+    public async Task<bool> SetTemplateAsync(CampaignAccess asked, string edition, string? template)
+    {
+        if (campaigns == null || Audience(edition) is not { } audience || template != null && BookTemplates.Known(template) == null) return false;
+        if (await resolver.ResolveAsync(asked.CampaignId, asked.UserId) is not { IsDm: true } dm) return false;
+        return await campaigns.UpdateAsDmAsync(dm, campaign =>
+        {
+            if (audience == BookAudience.Dm) campaign.BookTemplateGm = template;
+            else campaign.BookTemplateParty = template;
+        }) != null;
     }
 
     /// <summary>The draft as it is stored, compared with the campaign now; null when there is none.</summary>
     public async Task<BookDraftView?> GetAsync(CampaignAccess asked, string edition, string language)
     {
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
-        return await store.GetAsync(made.Dm, edition, language) is { } draft ? View(draft, made.Now, null) : null;
+        return await store.GetAsync(made.Dm, edition, language) is { } draft ? View(draft, made.Now, null, made.Source) : null;
     }
 
-    private static BookDraftView View(BookDraft draft, IReadOnlyList<BookDraftGenerated> now, BookDraftFollowed? followed)
+    private static BookDraftView View(BookDraft draft, IReadOnlyList<BookDraftGenerated> now, BookDraftFollowed? followed, BookSource source)
     {
         var generated = now.ToDictionary(g => g.Section, StringComparer.Ordinal);
         var chapters = draft.Chapters.Select(c =>
@@ -166,7 +213,8 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
                 c.PreviousMarkdown != null, edited && moved ? ChangedEntries(c.Base, g!.Markdown) : [], own);
         }).ToList();
         var d = draft.Document;
-        return new BookDraftView(d.Edition, d.Language, d.Theme, d.Homebrewery, d.PageSize, d.Css, d.Version, chapters, followed, d.Edge);
+        return new BookDraftView(d.Edition, d.Language, d.Theme, d.Homebrewery, d.PageSize, d.Css, d.Version, chapters, followed, d.Edge,
+            new BookTemplateChoice(source.TemplateOverride, source.CampaignTemplate));
     }
 
     /// <summary>The entries (by the id the generator gives each) whose generated text differs between the base and now, named by their heading now.</summary>
@@ -423,8 +471,10 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
 
         // Named only through this edition's own slots: a picture whose slot the edition does not have is not named at all.
         var bySlot = slots.ToDictionary(s => s.Key, StringComparer.Ordinal);
+        var maps = entries.Where(e => e.Kind == BookEntryPosition.Map).ToDictionary(e => e.SlotKey, StringComparer.Ordinal);
         var left = pictures.Skipped
-            .Select(s => s.Slot != null && bySlot.TryGetValue(s.Slot, out var slot) ? new BookDraftLeftOut(slot.Kind == BookSlots.Cover ? BookDraftWriter.Front : slot.Section, slot.Label, s.Reason) : null)
+            .Select(s => s.Slot != null && maps.TryGetValue(s.Slot, out var map) ? new BookDraftLeftOut(map.Section, map.Alt, s.Reason)
+                : s.Slot != null && bySlot.TryGetValue(s.Slot, out var slot) ? new BookDraftLeftOut(slot.Kind == BookSlots.Cover ? BookDraftWriter.Front : slot.Section, slot.Label, s.Reason) : null)
             .OfType<BookDraftLeftOut>()
             .ToList();
         return new BookDraftArt(map, left);

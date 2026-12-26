@@ -95,6 +95,15 @@ public class CampaignDocument
     /// from the system's; empty (the default): all are the system's. Cleared when the campaign changes to another system.</summary>
     public Dictionary<string, int> DifficultyNumbers { get; set; } = new();
 
+    /// <summary>How the campaign's book is laid out (<c>Codex.Core.Book.BookTemplates</c>, docs/BOOK_EXPORT.md 57); null leaves it to the app.</summary>
+    public string? BookTemplate { get; set; }
+
+    /// <summary>The GM edition's own template, when it is not to follow <see cref="BookTemplate"/>.</summary>
+    public string? BookTemplateGm { get; set; }
+
+    /// <summary>The party edition's own template, when it is not to follow <see cref="BookTemplate"/>.</summary>
+    public string? BookTemplateParty { get; set; }
+
     /// <summary>Every user with access to this campaign, and what they can do here (1.4).</summary>
     public List<CampaignMember> Members { get; set; } = new();
 

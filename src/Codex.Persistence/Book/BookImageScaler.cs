@@ -59,6 +59,8 @@ public sealed class BookImageScaler(IBookImageDecoder? decoder = null)
         "header" => new(172, 62, true),
         // A spot is a small square at an entry's end (.spot).
         "spot" => new(34, 34, true),
+        // A map is shown whole: a cropped one has lost a coast (.place.map).
+        "map" => new(columns == 2 ? 88 : 172, 120, false),
         // A place picture is as wide as its column: 88 mm in two columns, the text width (172 mm) in one.
         _ => new(columns == 2 ? 88 : 172, 48, true)
     };

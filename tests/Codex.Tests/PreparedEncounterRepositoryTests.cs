@@ -542,7 +542,7 @@ public class PreparedEncounterRepositoryTests : IClassFixture<RavenDbFixture>, I
     }
 
     [Fact]
-    public async Task TheBookReader_NeverSeesAPlan_InEitherEdition()
+    public async Task TheBookReader_SeesAPlan_InTheGmEditionOnly()
     {
         var id = "book-" + Guid.NewGuid().ToString("N");
         await _campaigns.SaveAsync(new CampaignDocument
@@ -555,17 +555,20 @@ public class PreparedEncounterRepositoryTests : IClassFixture<RavenDbFixture>, I
         plan.Notes = Canary + "_notes";
         plan.Lines[1].Name = Canary + "_line";
         Assert.True(await _plans.SaveAsync(plan, gm));
-        var reader = new BookSourceReader(_campaigns, _actors, _sessions, _encounters, _facts, _notes, _regions, _homebrew, _wiki, new BookTestCatalog());
+        var reader = new BookSourceReader(_campaigns, _actors, _sessions, _encounters, _facts, _notes, _regions, _homebrew, _wiki, new BookTestCatalog(), _plans);
 
-        foreach (var audience in new[] { BookAudience.Party, BookAudience.Dm })
-        {
-            var source = await reader.ReadAsync(gm, audience);
-            Assert.NotNull(source);
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(source);
-            Assert.Contains("Ashfall", json); // not an empty source
-            Assert.DoesNotContain("CANARY_", json);
-            Assert.DoesNotContain(plan.Id, json);
-        }
+        // docs/BOOK_EXPORT.md 57: the World book prints them for the GM.
+        Assert.Equal([plan.Id], (await reader.ReadAsync(gm, BookAudience.Dm))!.Prepared.Select(p => p.Id));
+
+        var source = await reader.ReadAsync(gm, BookAudience.Party);
+        Assert.NotNull(source);
+        var json = Newtonsoft.Json.JsonConvert.SerializeObject(source);
+        Assert.Contains("Ashfall", json); // not an empty source
+        Assert.DoesNotContain("CANARY_", json);
+        Assert.DoesNotContain(plan.Id, json);
+
+        // A player who asks is given no book at all, so no plan either.
+        Assert.Null(await reader.ReadAsync(new CampaignAccess(id, "player", CampaignRole.Player), BookAudience.Dm));
     }
 
     [Fact]

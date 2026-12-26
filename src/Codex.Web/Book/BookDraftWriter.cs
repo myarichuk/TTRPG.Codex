@@ -75,17 +75,26 @@ public static class BookDraftWriter
         {
             var lines = section.Markdown.ReplaceLineEndings("\n").Split('\n');
             var mine = entries.Where(e => e.Section == section.Id).OrderBy(e => e.Line).ToList();
-            for (var i = 0; i < mine.Count; i++)
+            // From the last to the first, so what is printed under an entry is known before it: a place with nothing said of it keeps its heading
+            // over the people met there.
+            var above = int.MaxValue;
+            for (var i = mine.Count - 1; i >= 0; i--)
             {
                 var entry = mine[i];
-                if (entry.IsGroup || entry.HasArt || pictured.Contains(entry.SlotKey) || pictured.Contains(BookSlots.SpotKey(entry))) continue;
+                var holds = above > entry.Level && above != int.MaxValue;
+                var next = above;
+                above = entry.Level;
+                if (holds || entry.IsGroup || entry.HasArt || pictured.Contains(entry.SlotKey) || pictured.Contains(BookSlots.SpotKey(entry))) continue;
                 var body = string.Join('\n', lines[(entry.Line + 1)..(i + 1 < mine.Count ? mine[i + 1].Line : lines.Length)]);
-                if (string.IsNullOrWhiteSpace(Text(body, mention, dm)) && Numbers(entry) == null) bare.Add(entry.SlotKey);
+                if (!string.IsNullOrWhiteSpace(Text(body, mention, dm)) || Numbers(entry) != null) continue;
+                bare.Add(entry.SlotKey);
+                // It has no heading, so what is above it has nothing under it on its account.
+                above = next;
             }
         }
 
         var written = entries.Where(e => !bare.Contains(e.SlotKey)).ToList();
-        var links = Links(source, written);
+        var links = Links(source, written, compiled);
         var front = FrontPages(compiled, slots, pictured, source.Campaign.HasCover, written, own ?? []);
         chapters.Add(Made(Front, compiled.Labels.Contents, front));
         foreach (var section in compiled.Sections)
@@ -110,7 +119,8 @@ public static class BookDraftWriter
     /// the entries the compiler wrote for this source and from its own pages, so the party edition can name no entry, and no page, its source
     /// lacks: a hidden character has no entry here, and a stranger's is the mask's.
     /// </summary>
-    public static BookDraftLinks Links(BookSource source, IReadOnlyList<BookEntryPosition> entries)
+    /// <para><paramref name="compiled"/>: the book's chapters, for a region that is a chapter of its own.</para>
+    public static BookDraftLinks Links(BookSource source, IReadOnlyList<BookEntryPosition> entries, BookDocument compiled)
     {
         var keys = new Dictionary<(string Kind, string Id), string>();
         foreach (var e in entries)
@@ -126,11 +136,17 @@ public static class BookDraftWriter
             foreach (var merged in e.Merged) keys.TryAdd((merged.Kind == "portrait" ? "actor" : merged.Kind, merged.Owner), e.SlotKey);
         }
 
+        var sections = compiled.Sections.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var region in source.Regions.Where(r => sections.Contains(BookSlots.RegionSection(r.Id)))) keys.TryAdd(("place", region.Id), ChapterKey + BookSlots.RegionSection(region.Id));
+
         var pages = source.Wiki;
         return new BookDraftLinks(
             (kind, id) => keys.GetValueOrDefault((kind, id)),
             title => WikiLinks.TargetOfTitle(title, pages) is { } page ? keys.GetValueOrDefault(("wiki", page.Id)) : null);
     }
+
+    // What a link to a chapter is told from a link to an entry by: no slot key starts so.
+    private const string ChapterKey = "ch-";
 
     private static string FrontPages(BookDocument compiled, IReadOnlyList<BookSlot> slots, IReadOnlySet<string> pictured, bool hasCover,
         IReadOnlyList<BookEntryPosition> entries, IReadOnlyList<BookDraftOwn> own)
@@ -158,9 +174,13 @@ public static class BookDraftWriter
         {
             sb.Append("- [").Append(BookCompiler.Escape(title)).Append("](#ch-").Append(id).Append(")\n");
             if (mine) continue;
-            foreach (var entry in entries.Where(e => e.Section == id && e.InContents))
+            // One level under the chapter, or two for what is printed under something listed: a place in its region, a person at the place.
+            var top = int.MaxValue;
+            foreach (var entry in entries.Where(e => e.Section == id))
             {
-                sb.Append(entry.Kind == "location" ? "    - [" : "  - [").Append(BookCompiler.Escape(entry.Alt)).Append("](#e-").Append(entry.SlotKey).Append(")\n");
+                if (entry.Level <= top) top = entry.InContents ? entry.Level : int.MaxValue;
+                if (!entry.InContents) continue;
+                sb.Append(entry.Level > top ? "    - [" : "  - [").Append(BookCompiler.Escape(entry.Alt)).Append("](#e-").Append(entry.SlotKey).Append(")\n");
             }
         }
 
@@ -174,9 +194,11 @@ public static class BookDraftWriter
         var sb = new StringBuilder();
         var text = new StringBuilder();
         BookEntryPosition? open = null;
-        BookEntryPosition? group = null;
+        // The entries the text is under now, the outermost first, and the last one written.
+        var trail = new List<BookEntryPosition>();
+        BookEntryPosition? last = null;
         var names = new List<BookEntryPosition>();
-        var others = false;
+        BookEntryPosition? over = null;
         void Flush()
         {
             if (text.Length == 0) return;
@@ -194,27 +216,23 @@ public static class BookDraftWriter
         void Close()
         {
             if (open != null && numbers(open) is { } block) sb.Append(block).Append("\n\n");
-            if (open is { IsGroup: false } && pictured.Contains(BookSlots.SpotKey(open))) Art(sb, "spot", open.Alt, BookSlots.SpotKey(open));
+            if (open is { TakesPicture: true } && pictured.Contains(BookSlots.SpotKey(open))) Art(sb, "spot", open.Alt, BookSlots.SpotKey(open));
             open = null;
         }
 
-        // The names of the entries with nothing to say, in one line at the end of their group (or of a chapter with no groups): an entry of
-        // its own when there are others before it, the group's own text when they are all it has.
+        // The names of the entries with nothing to say, in one line at the end of what they are under (a group, a place, or the chapter): an
+        // entry of its own when there are others before it, the group's own text when they are all it has.
         void Names()
         {
-            if (names.Count > 0)
+            if (names.Count == 0) return;
+            if (last != over || over is { IsGroup: false })
             {
-                if (others)
-                {
-                    sb.Append("{{entry,#e-").Append(BookSlots.KeyFor(BookSlots.GroupSubject(section.Id, "mentioned/" + group?.Subject))).Append("}}\n")
-                        .Append('#', names[0].Level).Append(' ').Append(BookCompiler.Escape(mentioned)).Append("\n\n");
-                }
-
-                sb.AppendJoin(" · ", names.Select(n => BookCompiler.Escape(n.Alt))).Append("\n\n");
+                sb.Append("{{entry,#e-").Append(BookSlots.KeyFor(BookSlots.GroupSubject(section.Id, "mentioned/" + over?.Subject))).Append("}}\n")
+                    .Append('#', names.Min(n => n.Level)).Append(' ').Append(BookCompiler.Escape(mentioned)).Append("\n\n");
             }
 
+            sb.AppendJoin(" · ", names.Select(n => BookCompiler.Escape(n.Alt))).Append("\n\n");
             names.Clear();
-            others = false;
         }
 
         for (var i = 1; i < lines.Length; i++)
@@ -224,19 +242,18 @@ public static class BookDraftWriter
             {
                 Flush();
                 Close();
+                // Leaving what the names so far are under: they are written there.
+                if (names.Count > 0 && entry.Level < names.Min(n => n.Level)) Names();
+                trail.RemoveAll(t => t.Level >= entry.Level);
                 if (bare.Contains(entry.SlotKey))
                 {
+                    if (names.Count == 0) over = trail.LastOrDefault();
                     names.Add(entry);
                     continue;
                 }
 
-                if (entry.IsGroup)
-                {
-                    Names();
-                    group = entry;
-                }
-
-                others |= !entry.IsGroup;
+                trail.Add(entry);
+                last = entry;
                 open = entry;
                 sb.Append("{{entry,#e-").Append(entry.SlotKey).Append("}}\n").Append(lines[i]).Append("\n\n");
                 if (!entry.IsGroup && (entry.HasArt || pictured.Contains(entry.SlotKey)))
@@ -262,8 +279,10 @@ public static class BookDraftWriter
     /// heading when a picture is drawn or uploaded from a chip (docs/BOOK_EXPORT.md 53), so the chapter then reads as the generator's own.</summary>
     public static string ArtBlock(string block, string alt, string key) => "{{" + block + "\n![" + BookCompiler.Escape(alt) + "](art:" + key + ")\n}}";
 
-    /// <summary>The block an entry's own picture goes in: a portrait beside a character or a homebrew entry, a wide picture for a place.</summary>
-    public static string ArtBlockName(BookEntryPosition entry) => entry.Placement == BookArtPlacement.Portrait ? "portrait" : "place";
+    /// <summary>The block an entry's own picture goes in: a portrait beside a character or a homebrew entry, a wide picture for a place, and a
+    /// map whole.</summary>
+    public static string ArtBlockName(BookEntryPosition entry) =>
+        entry.Kind == BookEntryPosition.Map ? "place,map" : entry.Placement == BookArtPlacement.Portrait ? "portrait" : "place";
 
     /// <summary>The campaign's own Markdown as draft Markdown (see the class). Public for its tests.</summary>
     /// <para><paramref name="level"/>: the level of the heading the text is written under (docs/BOOK_EXPORT.md 51). A heading in the text of
@@ -307,7 +326,7 @@ public static class BookDraftWriter
     {
         // A name that has an entry in this edition's book points at it; any other is plain words, as before.
         string Linked(string words, string? key) =>
-            key == null || key == links?.Self ? BookCompiler.Escape(words) : "[" + BookCompiler.Escape(words) + "](#e-" + key + ")";
+            key == null || key == links?.Self ? BookCompiler.Escape(words) : "[" + BookCompiler.Escape(words) + (key.StartsWith(ChapterKey, StringComparison.Ordinal) ? "](#" : "](#e-") + key + ")";
         try
         {
             text = Mention.Replace(text, m =>

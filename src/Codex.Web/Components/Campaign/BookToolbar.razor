@@ -23,6 +23,20 @@
         </CodexButton>
         @if (!reading)
         {
+            @if (view!.Template is { } template)
+            {
+                @* How the chapters are laid out (docs/BOOK_EXPORT.md 57): the campaign's layout, or this edition's own. *@
+                <label class="book-draft-theme" title="@L["Campaign.Book.Template.Hint"]">
+                    <span>@L["Campaign.Book.Template"]</span>
+                    <select class="field-select field-sm" value="@(template.Own ?? "")" @onchange="P.TemplateAsync" disabled="@(working || AiBusy || state == BookPage.SaveState.Conflict)" data-testid="book-draft-template">
+                        <option value="">@L["Campaign.Book.Template.Campaign", L["Campaign.Book.Template." + template.Campaign]]</option>
+                        @foreach (var id in BookTemplates.All)
+                        {
+                            <option value="@id">@L["Campaign.Book.Template." + id]</option>
+                        }
+                    </select>
+                </label>
+            }
             <label class="book-draft-theme">
                 <span>@L["Campaign.Book.Draft.Theme"]</span>
                 <select class="field-select field-sm" value="@view!.Theme" @onchange="ThemeAsync" disabled="@(working || state == BookPage.SaveState.Conflict)" data-testid="book-draft-theme">

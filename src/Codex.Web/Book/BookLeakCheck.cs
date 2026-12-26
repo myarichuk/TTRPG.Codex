@@ -181,6 +181,9 @@ public static class BookLeakCheck
             Prose(fact.Details);
         }
 
+        // The GM's words about a fight they prepared; its name alone ("Ambush") says too little to look for.
+        foreach (var plan in gm.Prepared) Prose(plan.Notes);
+
         foreach (var draft in gmDrafts)
         {
             needles.AddRange(Secrets(draft).Select(s => new BookLeakNeedle(BookLeakKind.Secret, s.Text, s.From, SecretMinTokens)));
