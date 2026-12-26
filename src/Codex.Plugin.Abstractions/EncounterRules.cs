@@ -67,6 +67,13 @@ public class DifficultyRules
     /// <summary><c>sum</c> only: the budgets, one row per character level in increasing level order, each <c>{ level: 3, low: 20, moderate: 40, high: 60 }</c>: a whole number per
     /// band key, per character, never smaller than the band before it. (Under <c>byLevel</c> each band carries its own budget.)</summary>
     public List<Dictionary<string, string>> Budget { get; set; } = new();
+
+    /// <summary>Where the numbers come from, when the GM should know: a sentence or two shown beside the readout, such as that they are an estimate until the book's own are imported.
+    /// Translated. None: nothing is said. A campaign can hold its own numbers for any system with this block, note or not.</summary>
+    public string? Note { get; set; }
+
+    /// <summary>A shallow copy, for a campaign's own numbers.</summary>
+    public DifficultyRules Copy() => (DifficultyRules)MemberwiseClone();
 }
 
 /// <summary>One band of the readout: a key the rules use and a label the page shows.</summary>
@@ -84,6 +91,9 @@ public class DifficultyBand
     /// <summary><c>byLevel</c> only (required there): what is added to <see cref="Value"/> for each character above <c>partySize</c>, and taken for each below it; a whole number of
     /// zero or more. A budget is never below zero, and bands may not cross for any party of 1 to 20.</summary>
     public int? PerCharacter { get; set; }
+
+    /// <summary>A copy, for a campaign's own numbers.</summary>
+    public DifficultyBand Copy() => (DifficultyBand)MemberwiseClone();
 }
 
 /// <summary>What a creature is worth at one distance from the party's level.</summary>
@@ -108,6 +118,9 @@ public class DifficultyTranslation
 {
     /// <summary>The word after the total. None: the system's own.</summary>
     public string? Unit { get; set; }
+
+    /// <summary>The note about where the numbers come from. None: the system's own.</summary>
+    public string? Note { get; set; }
 
     /// <summary>Band key -> the label to show.</summary>
     public Dictionary<string, string> Bands { get; set; } = new();

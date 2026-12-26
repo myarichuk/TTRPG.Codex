@@ -819,6 +819,33 @@ functions:
   typeRank: { formula: "(own, grown) => own ? (grown > 0 ? 2 : 1) : (grown > 0 ? 1 : 0)" }
   raised: { formula: "(rank, up) => up ? (rank >= 2 ? 3 : 2) : rank" }
 
+# The encounter difficulty readout. These numbers are the app's own estimate, not the book's: the book that prints them is not imported yet, and a campaign can change them.
+# How they were worked out (docs/ENCOUNTER_BUILDER_DESIGN.md 23): each level's median creature of the rules-creatures pack (hit points, armor class and best Strike) against
+# the median creature of the party's level. A creature of the party's level is worth 100. A party of four against four such creatures is an even fight, so that is where the last band ends;
+# each band allows one creature more, and each character more or fewer moves it by a quarter.
+encounters:
+  difficulty:
+    shape: byLevel
+    creatureLevel: level
+    pick: atMost
+    note: "These numbers are the app's own estimate. The GM book's numbers will be imported later. Until then, change them if your table finds fights easier or harder."
+    partySize: 4
+    values:
+      - { delta: -4, value: 35 }
+      - { delta: -3, value: 45 }
+      - { delta: -2, value: 55 }
+      - { delta: -1, value: 75 }
+      - { delta: 0,  value: 100 }
+      - { delta: 1,  value: 135 }
+      - { delta: 2,  value: 170 }
+      - { delta: 3,  value: 215 }
+      - { delta: 4,  value: 275 }
+    bands:
+      - { key: easy,     label: Easy,     value: 100, perCharacter: 25 }
+      - { key: moderate, label: Moderate, value: 200, perCharacter: 50 }
+      - { key: hard,     label: Hard,     value: 300, perCharacter: 75 }
+      - { key: deadly,   label: Deadly,   value: 400, perCharacter: 100 }
+
 sheetRules:
   enforcement: warn
   # The character build runs on character sheets only. The companion and familiar kinds (sheetKinds below, docs/COMPANIONS_DESIGN.md) run their own model:

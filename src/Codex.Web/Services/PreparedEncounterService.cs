@@ -100,8 +100,8 @@ public sealed record PartyOverride(int Size, int Level);
 public enum PartySource { Campaign, Override, Default }
 
 /// <summary>A plan rated (ENCOUNTER_BUILDER_DESIGN.md 16): the rating, whose party it is for, the characters whose level is not known, the levels the "different party" form may take, and
-/// what the form is filled with when it opens (a stand-in party when the campaign has no characters).</summary>
-public sealed record EncounterRating(DifficultyRating Rating, PartySource Source, IReadOnlyList<string> UnknownLevels, int LevelFrom, int LevelTo, int DefaultSize, int DefaultLevel);
+/// what the form is filled with when it opens (a stand-in party when the campaign has no characters). <see cref="Note"/> is what the system says about where its numbers come from.</summary>
+public sealed record EncounterRating(DifficultyRating Rating, PartySource Source, IReadOnlyList<string> UnknownLevels, int LevelFrom, int LevelTo, int DefaultSize, int DefaultLevel, string? Note = null);
 
 /// <summary>
 /// The one place prepared encounters are read, checked, saved, deleted and started (ENCOUNTER_BUILDER_DESIGN.md 4.1, 4.2). GM only: every method answers nothing to anyone else, and the repository
@@ -773,7 +773,7 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
     {
         if (!access.IsDm || library.Definition(campaign) is not { Encounters.Difficulty: not null } system) return null;
         var shown = system.Localize(culture);
-        var rules = shown.Encounters!.Difficulty!;
+        var rules = DifficultyNumbers.With(shown.Encounters!.Difficulty!, campaign.DifficultyNumbers);
         var all = (await actors.GetVisibleForCampaignAsync(access)).GroupBy(a => a.Id).Select(g => g.First()).ToList();
         // A companion or familiar is a player-character actor too, but not one of the party; a retired character is out of play.
         var party = all.Where(a => a.Kind == ActorKind.PlayerCharacter && !a.Retired && Codex.Rules.SheetLayout.IsPartyMember(system, a.Sheet)).ToList();
@@ -814,12 +814,12 @@ public sealed class PreparedEncounterService(IPreparedEncounterRepository plans,
             source = PartySource.Campaign;
             if (unknown.Count > 0)
             {
-                return new EncounterRating(DifficultyRating.None(new DifficultyIssue("Encounters.Difficulty.LevelUnknown", string.Join(", ", unknown), unknown.Count)), source, unknown, from, to, defaultSize, from);
+                return new EncounterRating(DifficultyRating.None(new DifficultyIssue("Encounters.Difficulty.LevelUnknown", string.Join(", ", unknown), unknown.Count)), source, unknown, from, to, defaultSize, from, rules.Note);
             }
         }
 
         var lines = plan.Lines.Select(l => RatedLineOf(kit, l)).Concat((hazards ?? Array.Empty<string>()).Select(h => new RatedLine(h, 1, null, null, Hazard: true))).ToList();
-        return new EncounterRating(EncounterDifficulty.Rate(rules, levels, lines), source, unknown, from, to, defaultSize, from);
+        return new EncounterRating(EncounterDifficulty.Rate(rules, levels, lines), source, unknown, from, to, defaultSize, from, rules.Note);
     }
 
     /// <summary>The levels the "different party" form offers: a <c>sum</c> block's first and last budget row; for <c>byLevel</c>, which has no rows, the level field's own bounds (1 to 20 when it has none).</summary>

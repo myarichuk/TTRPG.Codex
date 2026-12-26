@@ -2076,6 +2076,7 @@ The difficulty readout of a prepared encounter. Two shapes. `sum`: each creature
 | `values` | list of [DifficultyValue](#difficultyvalue) | `byLevel` only: what a creature is worth by its level minus the party's level: `{ delta: 0, value: 10 }`. The deltas go up by exactly one, with no gap. A creature whose delta is not listed is named as one the table cannot value. |
 | `partySize` | whole number | `byLevel` only: the number of characters the Budget values are written for (1 or more). |
 | `budget` | list of map of text (a number is text too) | `sum` only: the budgets, one row per character level in increasing level order, each `{ level: 3, low: 20, moderate: 40, high: 60 }`: a whole number per band key, per character, never smaller than the band before it. (Under `byLevel` each band carries its own budget.) |
+| `note` | text (a number is text too) | Where the numbers come from, when the GM should know: a sentence or two shown beside the readout, such as that they are an estimate until the book's own are imported. Translated. None: nothing is said. A campaign can hold its own numbers for any system with this block, note or not. |
 
 ## DifficultyBand
 

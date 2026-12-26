@@ -162,4 +162,26 @@
   <data name="Encounters.Difficulty.HazardsJoin" xml:space="preserve"><value>מצטרפות לסדר: {0}</value></data>
   <data name="Encounters.Field.Conditions" xml:space="preserve"><value>מצבים (למנהל המשחק בלבד)</value></data>
   <data name="Encounters.ConditionsHint" xml:space="preserve"><value>מוצעים ככפתורי הוספה מהירה ליד השולחן בזמן שמפגש הקרב הזה מתנהל. לא מוצגים לשחקנים.</value></data>
+  <data name="Encounters.Numbers.Edit" xml:space="preserve"><value>שינוי המספרים</value></data>
+  <data name="Encounters.Numbers.Estimate" xml:space="preserve"><value>מספרים משוערים</value></data>
+  <data name="Encounters.Numbers.Own" xml:space="preserve"><value>לפי המספרים של הקמפיין הזה.</value></data>
+  <data name="Encounters.Numbers.Hint" xml:space="preserve"><value>המספרים האלה הם לכל הקמפיין. מספר שלא שיניתם נלקח מהמערכת, גם אחרי עדכון.</value></data>
+  <data name="Encounters.Numbers.Budget" xml:space="preserve"><value>תקציב לכל דמות</value></data>
+  <data name="Encounters.Numbers.BudgetUnit" xml:space="preserve"><value>תקציב לכל דמות ({0})</value></data>
+  <data name="Encounters.Numbers.Worth" xml:space="preserve"><value>כמה שווה יצור</value></data>
+  <data name="Encounters.Numbers.CreatureLevel" xml:space="preserve"><value>דרגת היצור</value></data>
+  <data name="Encounters.Numbers.Value" xml:space="preserve"><value>שווי</value></data>
+  <data name="Encounters.Numbers.Same" xml:space="preserve"><value>כמו הקבוצה</value></data>
+  <data name="Encounters.Numbers.Above" xml:space="preserve"><value>{0} מעל הקבוצה</value></data>
+  <data name="Encounters.Numbers.Below" xml:space="preserve"><value>{0} מתחת לקבוצה</value></data>
+  <data name="Encounters.Numbers.Bands" xml:space="preserve"><value>כמה מותר בכל רמת קושי</value></data>
+  <data name="Encounters.Numbers.ForParty" xml:space="preserve"><value>{0, plural, one{לדמות אחת} two{לשתי דמויות} other{ל־# דמויות}}</value></data>
+  <data name="Encounters.Numbers.Each" xml:space="preserve"><value>כל דמות נוספת או חסרה</value></data>
+  <data name="Encounters.Numbers.Save" xml:space="preserve"><value>שמירת המספרים</value></data>
+  <data name="Encounters.Numbers.Fill" xml:space="preserve"><value>מילוי המספרים של המערכת</value></data>
+  <data name="Encounters.Numbers.Filled" xml:space="preserve"><value>המספרים של המערכת מולאו. שמרו כדי להשאיר אותם.</value></data>
+  <data name="Encounters.Numbers.Saved" xml:space="preserve"><value>מספרי הקושי נשמרו.</value></data>
+  <data name="Encounters.Numbers.NotWhole" xml:space="preserve"><value>{0}: יש להזין מספר שלם מ־0 עד {1}.</value></data>
+  <data name="Encounters.Numbers.CrossLevel" xml:space="preserve"><value>דרגה {2}: התקציב של {0} נמוך מהתקציב של {1}.</value></data>
+  <data name="Encounters.Numbers.Cross" xml:space="preserve"><value>התקציב של {0} נמוך מהתקציב של {1}.</value></data>
 </root>

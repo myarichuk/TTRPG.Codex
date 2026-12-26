@@ -950,3 +950,29 @@ and is exported, backed up and copied with the plan. A plan may hold challenges 
 - *At the table.* The Challenge button shows them (`PreparedChallenges`): those of the plan being run and those at its place in view, the others folded. Drafts are offered too, since nothing starts by itself. A tap fills the form in and moves
   focus to who tries it; asking for the roll is the step after, and the first thing a player sees. Each run gets an id of its own, so one can be used again.
 - *Left out.* The world builder neither proposes nor changes them; an edit it makes to a plan leaves them as they are.
+
+## 23. The degrees system's estimate, and a campaign's own numbers, as built (2026-12-26)
+
+**The estimate.** The book that prints the degrees system's encounter numbers is not at hand, so `four-degrees` carries numbers of the app's own, and says so: `encounters.difficulty.note`
+(any system may have one; translated) is a tooltip on "Estimated numbers" under the readout. They were worked out from the 410 creatures of `rules-creatures`, not from memory of any table:
+
+- For each level with five creatures or more: the median hit points, armor class, and bonus and average damage of the best Strike.
+- One creature against another: the share of the other's hit points an average Strike takes, with the four degrees of success. The strength of A against B is the square root of
+  (what A takes from B) / (what B takes from A), so two equals are worth the same and a group's strength adds up.
+- The median over party levels 1 to 20, for a creature of the party's level worth 100:
+
+| Creature's level less the party's | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Worked out | 34 | 43 | 56 | 75 | 100 | 134 | 172 | 215 | 276 |
+| Shipped | 35 | 45 | 55 | 75 | 100 | 135 | 170 | 215 | 275 |
+
+- A party of four against four creatures of its own level is taken as an even fight, so the last band ends there (400); each band before it allows one creature less.
+- What it leaves out: spells, special abilities, and that a strong foe's critical hits can drop a character in one turn. A single foe far above the party is harder than its number says.
+
+When the book is imported, its numbers replace the block's and the note goes.
+
+**A campaign's own numbers.** Every number of the block, in either shape, can be the campaign's own: `CampaignDocument.DifficultyNumbers`, a map from a number's key to the number
+(`budget/3/low`, `worth/-2`, `band/low`, `band/low/each`; `Codex.Rules.DifficultyNumbers`). Only the ones that differ from the system's are stored, so the others follow the system when it is
+updated or imported. `PreparedEncounterService` puts them over the system's rules in the one place it reads them, so the editor, the list, the table's picker and the world builder agree.
+Changing the campaign to another system clears them. The form (`DifficultyNumbersForm`) is under the readout: it refuses a number that is not whole and bands that cross for the party size they are written for (for other sizes the rating keeps them in order), and it
+does not reload the page, because the plan beside it may be unsaved.
