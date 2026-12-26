@@ -446,6 +446,8 @@ public class BookAiPanelE2ETests : IClassFixture<AppFixture>
                         // An AI edit of the editable book: the passage back, one word changed.
                         var from = last.IndexOf("<passage>", StringComparison.Ordinal) + "<passage>".Length;
                         reply = last[from..last.IndexOf("</passage>", StringComparison.Ordinal)].Trim().Replace("lighthouse", "beacon tower");
+                        // Asked for a missing part: it goes after the passage.
+                        if (last.Contains("headed exactly \"## Adventure background\"", StringComparison.Ordinal)) reply += "\n\n## Adventure background\n\nThe sea took the old town.";
                         // Rewritten throughout, as a real model does "as the book": every prose line's words in reverse order.
                         if (reply.Contains("REWRITE_WHOLE", StringComparison.Ordinal))
                         {
@@ -1124,6 +1126,65 @@ public class BookDraftE2ETests : IClassFixture<AppFixture>
     /// sent; then chapter by chapter, entry by entry (one request each), each reviewed before the next is sent; a chapter the model left as it
     /// was is not shown for review; the party edition's requests are written for the players and carry no secret.
     /// </summary>
+    [Fact]
+    public async Task WhatSeemsTooShort_IsWrittenByTheAiAfterAReview_ByTheGm_OrLeftAsFine()
+    {
+        const string password = "Correct-Horse-1";
+        var dmId = "bth-dm-" + Guid.NewGuid();
+        await _app.SeedUserAsync(dmId, "dm_" + dmId, password, "Player");
+        await using var model = new BookAiPanelE2ETests.FakeModelServer();
+        await using var context = await _app.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _app.BaseUrl });
+        var dm = await context.NewPageAsync();
+        var errors = new List<string>();
+        dm.PageError += (_, e) => errors.Add(e);
+        await E2EHelpers.LoginAsync(dm, "dm_" + dmId, password);
+        var campaignId = await E2EHelpers.CreateCampaignAsync(dm, "Lamplight");
+        await _app.SeedActorsAsync([new Codex.Web.TestSeedActor { Id = "bth-vera-" + Guid.NewGuid(), CampaignId = campaignId, Name = "Vera", Kind = Codex.Runtime.ActorKind.NonPlayerCharacter, Biography = "Keeps the lighthouse." }]);
+        await BookPicturesE2ETests.AddModelAsync(dm, model.Url, pictures: false);
+
+        // Opened on another chapter: the marks are the whole book's, counted quietly on the tab.
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "dm", "cast");
+        await Assertions.Expect(dm.GetByTestId("book-thin-count")).ToContainTextAsync("2", new() { Timeout = 30_000 });
+        await Assertions.Expect(dm.GetByTestId("book-draft-problems-count")).ToHaveCountAsync(0);
+        await dm.GetByTestId("book-draft-tab-problems").ClickAsync();
+        var background = dm.Locator("[data-testid=book-thin-item][data-kind=background]");
+        var hooks = dm.Locator("[data-testid=book-thin-item][data-kind=hooks]");
+
+        // Priced first, reviewed next, in the book last.
+        await background.GetByTestId("book-thin-ai").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-draft-ai-confirm")).ToContainTextAsync("Send this text to Fake model");
+        await Assertions.Expect(dm.GetByTestId("book-thin-reads")).ToBeVisibleAsync();
+        lock (model.Requests) Assert.Empty(model.Requests);
+        await dm.GetByTestId("book-draft-ai-send").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-draft-review")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        lock (model.Requests) Assert.Contains("Keeps the lighthouse", Assert.Single(model.Requests));
+        await dm.GetByTestId("book-draft-review-code").GetByRole(AriaRole.Button, new() { Name = "Accept" }).ClickAsync();
+        await dm.GetByTestId("book-draft-review-keep").ClickAsync();
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page", new() { HasText = "The sea took the old town" }).First).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await dm.GetByTestId("book-draft-tab-problems").ClickAsync();
+        await Assertions.Expect(background).ToHaveCountAsync(0);
+
+        // Written by hand: the heading is put in, the cursor is under it, and the mark goes once there are words.
+        await hooks.GetByTestId("book-thin-edit").ClickAsync();
+        await Assertions.Expect(dm.Locator(".cm-content")).ToBeFocusedAsync();
+        await dm.Keyboard.TypeAsync("A letter smells of the sea.");
+        await Assertions.Expect(dm.Locator(".cm-line", new() { HasText = "## Adventure hooks" })).ToHaveCountAsync(1);
+        await Assertions.Expect(hooks).ToHaveCountAsync(0, new() { Timeout = 30_000 });
+
+        // The players' own edition: fine as it is, and still so the next time the book is opened.
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        // The panel is as the GM left it: open on Problems.
+        await Assertions.Expect(dm.GetByTestId("book-thin-item")).ToHaveCountAsync(1, new() { Timeout = 30_000 });
+        await background.GetByTestId("book-thin-fine").ClickAsync();
+        await Assertions.Expect(dm.GetByTestId("book-thin")).ToHaveCountAsync(0);
+        await Assertions.Expect(dm.GetByTestId("book-draft-tab-problems")).ToBeFocusedAsync();
+        await E2EHelpers.OpenBookAsync(dm, campaignId, "party");
+        await Assertions.Expect(dm.FrameLocator("[data-testid=book-draft-preview]").Locator(".page").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(dm.GetByTestId("book-thin-count")).ToHaveCountAsync(0);
+        Assert.Empty(errors);
+    }
+
     [Fact]
     public async Task TheGmRewritesTheWholeBookAsTheBook_PricedFirst_ReviewedChapterByChapter()
     {

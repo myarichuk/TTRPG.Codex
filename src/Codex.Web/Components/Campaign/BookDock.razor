@@ -4,7 +4,7 @@
 @using Codex.Web.Book
 @using static Codex.Web.Components.Campaign.BookPage
 
-    <section id="book-dock" class="book-draft-panel @(panelOpen ? null : "closed") @(panelTab == "art" ? "tall" : null)" style="@(P.dockHeight > 0 ? $"--book-dock:{P.dockHeight}px" : null)" data-testid="book-draft-dock">
+    <section id="book-dock" class="book-draft-panel @(panelOpen ? null : "closed") @(panelTab == "art" || panelTab == "problems" && Thin.Count > 0 ? "tall" : null)" style="@(P.dockHeight > 0 ? $"--book-dock:{P.dockHeight}px" : null)" data-testid="book-draft-dock">
         @if (panelOpen)
         {
             @* The panel's top edge: drag it, or Up and Down (24 px); a double click puts it back. *@
@@ -23,6 +23,10 @@
                         @if (tab == "problems" && ProblemCount > 0)
                         {
                             <span class="cx-tab-badge" data-testid="book-draft-problems-count">@ProblemCount</span>
+                        }
+                        @if (tab == "problems" && Thin.Count > 0)
+                        {
+                            <span class="cx-tab-badge quiet" title="@L["Campaign.Book.Thin.Count", Thin.Count]" data-testid="book-thin-count"><span aria-hidden="true">@Thin.Count</span><span class="visually-hidden">@L["Campaign.Book.Thin.Count", Thin.Count]</span></span>
                         }
                     </button>
                 }
@@ -80,7 +84,7 @@
 
         <div id="book-draft-tabpanel-problems" role="tabpanel" aria-labelledby="book-draft-tab-problems" class="book-draft-panel-body book-draft-report" hidden="@(!panelOpen || panelTab != "problems")"
              data-testid="book-draft-fit-report">
-            @if (ProblemCount == 0 && fitReport == null)
+            @if (ProblemCount == 0 && fitReport == null && Thin.Count == 0)
             {
                 <div class="small-muted">@L["Campaign.Book.Draft.NoProblems"]</div>
             }
@@ -208,6 +212,36 @@
                     </ul>
                 </div>
             }
+            @if (Thin.Count > 0)
+            {
+                @* What seems too thin beside a published adventure (docs/BOOK_EXPORT.md 58). Advice, not a fault: it never prints and stops nothing. *@
+                <section class="book-thin" aria-labelledby="book-thin-heading" data-testid="book-thin">
+                    <strong id="book-thin-heading">@L["Campaign.Book.Thin.Title"]</strong>
+                    <span class="small-muted">@L["Campaign.Book.Thin.Hint"]</span>
+                    <ul class="book-thin-list">
+                        @foreach (var mark in Thin.Take(ThinShown))
+                        {
+                            <li @key="mark.Key" data-testid="book-thin-item" data-kind="@mark.Kind">
+                                <div class="book-thin-text">
+                                    <bdi class="fw-bold">@mark.Label</bdi>
+                                    <span class="small-muted">@(mark.IsPart ? L["Campaign.Book.Thin.Missing"] : L["Campaign.Book.Thin.Words", mark.Words]) @L["Campaign.Book.Thin.Tip." + mark.Kind]</span>
+                                </div>
+                                <div class="book-thin-actions">
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => P.ThinWriteAsync(mark)" Disabled="@(!P.EditorUp || working || AiBusy || state == SaveState.Conflict)" aria-label="@L["Campaign.Book.Thin.WriteNamed", mark.Label]" data-testid="book-thin-ai">
+                                        <LucideIcon IconName="sparkles" Size="14" /> @L["Campaign.Book.Thin.Write"]
+                                    </CodexButton>
+                                    <CodexButton Variant="CodexButtonVariant.Etched" Small="true" OnClick="() => P.ThinEditAsync(mark)" Disabled="@(!P.EditorUp || working || AiBusy || state == SaveState.Conflict)" aria-label="@L["Campaign.Book.Thin.EditNamed", mark.Label]" data-testid="book-thin-edit">@L["Campaign.Book.Thin.Edit"]</CodexButton>
+                                    <CodexButton Small="true" OnClick="() => P.ThinFineAsync(mark)" Disabled="@(!P.EditorUp || working || AiBusy)" aria-label="@L["Campaign.Book.Thin.FineNamed", mark.Label]" data-testid="book-thin-fine">@L["Campaign.Book.Thin.Fine"]</CodexButton>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    @if (Thin.Count > ThinShown)
+                    {
+                        <div class="small-muted">@L["Campaign.Book.Draft.Letters.More", Thin.Count - ThinShown]</div>
+                    }
+                </section>
+            }
         </div>
 
         <div id="book-draft-tabpanel-art" role="tabpanel" aria-labelledby="book-draft-tab-art" class="book-draft-panel-body" hidden="@(!panelOpen || panelTab != "art")" data-testid="book-draft-art">
@@ -216,3 +250,9 @@
                          Reload="P.artStamp" RunChanged="P.ChipsAsync" />
         </div>
     </section>
+
+@code {
+    private const int ThinShown = 12;
+
+    private IReadOnlyList<BookThinMark> Thin => view?.Thin ?? [];
+}

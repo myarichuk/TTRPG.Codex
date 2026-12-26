@@ -1505,4 +1505,26 @@
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Структура книги сохранена.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>Книга перестроена.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>Книга перестроена. То, чему в этой структуре нет места, сохранено: {0, plural, one{# отдельная глава} few{# отдельные главы} many{# отдельных глав} other{# отдельной главы}}.</value></data>
+  <data name="Campaign.Book.Part.background" xml:space="preserve"><value>Предыстория</value></data>
+  <data name="Campaign.Book.Part.hooks" xml:space="preserve"><value>Завязки приключения</value></data>
+  <data name="Campaign.Book.Thin.Title" xml:space="preserve"><value>Кажется слишком коротким</value></data>
+  <data name="Campaign.Book.Thin.Hint" xml:space="preserve"><value>То, на что книга опирается, но о чём почти не рассказывает, и части, которые есть в изданных приключениях. Не печатается.</value></data>
+  <data name="Campaign.Book.Thin.Count" xml:space="preserve"><value>{0, plural, one{# запись кажется слишком короткой} few{# записи кажутся слишком короткими} many{# записей кажутся слишком короткими} other{# записи кажутся слишком короткими}}</value></data>
+  <data name="Campaign.Book.Thin.Words" xml:space="preserve"><value>{0, plural, one{# слово.} few{# слова.} many{# слов.} other{# слова.}}</value></data>
+  <data name="Campaign.Book.Thin.Missing" xml:space="preserve"><value>Ещё не написано.</value></data>
+  <data name="Campaign.Book.Thin.Tip.place" xml:space="preserve"><value>Расскажите, что видит группа, что здесь можно сделать или найти и кто здесь есть.</value></data>
+  <data name="Campaign.Book.Thin.Tip.person" xml:space="preserve"><value>Расскажите, как этот персонаж выглядит или говорит и чего хочет.</value></data>
+  <data name="Campaign.Book.Thin.Tip.quest" xml:space="preserve"><value>Расскажите, как группа о нём узнаёт, что мешает и какова награда.</value></data>
+  <data name="Campaign.Book.Thin.Tip.faction" xml:space="preserve"><value>Расскажите, чего она хочет и кто говорит от её имени.</value></data>
+  <data name="Campaign.Book.Thin.Tip.background" xml:space="preserve"><value>Что случилось до начала приключения и почему это важно сейчас.</value></data>
+  <data name="Campaign.Book.Thin.Tip.hooks" xml:space="preserve"><value>Способы втянуть персонажей: по одному на задание или человека.</value></data>
+  <data name="Campaign.Book.Thin.Tip.opening" xml:space="preserve"><value>Глава начинается без единого слова о регионе. Достаточно абзаца, который задаст настроение.</value></data>
+  <data name="Campaign.Book.Thin.Write" xml:space="preserve"><value>Написать с ИИ</value></data>
+  <data name="Campaign.Book.Thin.WriteNamed" xml:space="preserve"><value>Написать с ИИ: {0}</value></data>
+  <data name="Campaign.Book.Thin.Edit" xml:space="preserve"><value>Написать самостоятельно</value></data>
+  <data name="Campaign.Book.Thin.EditNamed" xml:space="preserve"><value>Написать самостоятельно: {0}</value></data>
+  <data name="Campaign.Book.Thin.Fine" xml:space="preserve"><value>Так и надо</value></data>
+  <data name="Campaign.Book.Thin.FineNamed" xml:space="preserve"><value>Так и надо: {0}</value></data>
+  <data name="Campaign.Book.Thin.Text" xml:space="preserve"><value>этот текст</value></data>
+  <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>Модель прочитает и связанные части книги, без секретов. Вы просмотрите написанное, прежде чем оно попадёт в книгу.</value></data>
 </root>

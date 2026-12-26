@@ -48,6 +48,11 @@ public class BookDraftDocument
     /// draft stored before there were any, which is a classic one, until it is next opened.</summary>
     public string? Template { get; set; }
 
+    /// <summary>What the GM said is fine though it seems thin (docs/BOOK_EXPORT.md 58), the newest last.</summary>
+    public List<string> Fine { get; set; } = [];
+
+    public const int MaxFine = 400;
+
     /// <summary>The chapters' section ids, in book order.</summary>
     public List<string> Chapters { get; set; } = new();
 
@@ -198,6 +203,9 @@ public partial interface IBookDraftRepository
     /// <paramref name="now"/> becomes its base, so the notice goes and the next merge starts from here. The chapter as it was becomes the
     /// previous version, all three parts, so Undo brings the notice back.</summary>
     Task<(BookDraftSave Result, int Version)> MergeAsync(CampaignAccess dm, string edition, string language, BookDraftGenerated now, string markdown, int version);
+
+    /// <summary>Remembers that something which seems thin is fine. It changes no text and no version: an editor open elsewhere is not in conflict.</summary>
+    Task<bool> FineAsync(CampaignAccess dm, string edition, string language, string key);
 
     /// <summary>"Keep mine": the notice stays away until the campaign changes from <paramref name="key"/>.</summary>
     Task<(BookDraftSave Result, int Version)> KeepAsync(CampaignAccess dm, string edition, string language, string section, string key, int version);
@@ -762,6 +770,27 @@ public partial class RavenBookDraftRepository(RavenDbService dbService, StorageQ
         catch (ConcurrencyException)
         {
             return (BookDraftSave.Conflict, version);
+        }
+    }
+
+    public async Task<bool> FineAsync(CampaignAccess dm, string edition, string language, string key)
+    {
+        if (key is not { Length: > 0 and <= 160 } || await GmAsync(dm, edition, language) is not { } now) return false;
+        for (var attempt = 1; ; attempt++)
+        {
+            using var session = dbService.Store.OpenAsyncSession();
+            session.Advanced.UseOptimisticConcurrency = true;
+            if (await LoadAsync(session, now.CampaignId, edition, language) is not { } draft) return false;
+            if (draft.Document.Fine.Contains(key)) return true;
+            draft.Document.Fine = [.. draft.Document.Fine.TakeLast(BookDraftDocument.MaxFine - 1), key];
+            try
+            {
+                await session.SaveChangesAsync();
+                return true;
+            }
+            catch (ConcurrencyException) when (attempt < MaxAttempts)
+            {
+            }
         }
     }
 

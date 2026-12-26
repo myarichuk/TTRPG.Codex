@@ -662,6 +662,45 @@ public class BookDraftTests : IClassFixture<RavenDbFixture>
     }
 
     [Fact]
+    public async Task WhatSeemsThin_IsWrittenByTheAi_FromTheBookWithoutItsSecrets_AndFineStaysFine()
+    {
+        var (dm, _) = await SeedAsync();
+        var view = (await _drafts.OpenAsync(dm, "dm", "en"))!;
+        var part = view.Thin.Single(m => m.Kind == "background");
+        var chapter = view.Chapters.Single(c => c.Section == part.Section);
+        var text = chapter.Markdown[part.From..part.To];
+        var chat = new ScriptedChat((messages, _) => PassageOf(messages) + "\n\n## Adventure background\n\nLong ago the sea took Something Unheard Of.");
+        var ai = new BookDraftAi(_drafts, new EditModels(chat), new BookGate(), new SrdCatalog());
+
+        var proposal = await ai.AskAsync(dm, "dm", "en", part.Section, chapter.Version, part.From, part.To, text, BookDraftAi.WriteAsk(part.Kind));
+
+        Assert.Equal(BookEditOutcome.Ready, proposal.Outcome);
+        Assert.StartsWith(text.TrimEnd(), proposal.Replacement);
+        Assert.Contains("## Adventure background", proposal.Replacement);
+        var sent = Assert.Single(chat.Requests);
+        // What the book says elsewhere is there to write from; no secret is, in the GM's own edition either.
+        Assert.Contains("PUBLIC_BIO_VERA", Between(sent, "<material>", "</material>"));
+        Assert.DoesNotContain("CANARY_BIO_DM", sent);
+        Assert.Contains("headed exactly \"## Adventure background\"", sent);
+
+        // The players' edition has no hooks, and what it sends is its own text.
+        var party = (await _drafts.OpenAsync(dm, "party", "en"))!;
+        Assert.DoesNotContain(party.Thin, m => m.Kind == "hooks");
+        var theirs = party.Thin.Single(m => m.Kind == "background");
+        var overview = party.Chapters.Single(c => c.Section == theirs.Section);
+        await ai.AskAsync(dm, "party", "en", theirs.Section, overview.Version, theirs.From, theirs.To, overview.Markdown[theirs.From..theirs.To], BookDraftAi.WriteAsk(theirs.Kind));
+        Assert.Equal(2, chat.Requests.Count);
+        Assert.DoesNotContain("CANARY", chat.Requests[1]);
+
+        // Written, it is no longer missing; fine, it is not asked about again; and only the campaign's GM says so.
+        Assert.Equal(BookDraftSave.Saved, (await _drafts.SaveChapterAsync(dm, "dm", "en", part.Section, chapter.Markdown.Replace(text, proposal.Replacement), chapter.Version)).Result);
+        var hooks = view.Thin.Single(m => m.Kind == "hooks");
+        Assert.False(await _drafts.FineAsync(new CampaignAccess(dm.CampaignId, PlayerUser, CampaignRole.Player), "dm", "en", hooks.Key));
+        Assert.True(await _drafts.FineAsync(dm, "dm", "en", hooks.Key));
+        Assert.DoesNotContain((await _drafts.GetAsync(dm, "dm", "en"))!.Thin, m => m.Kind is "background" or "hooks");
+    }
+
+    [Fact]
     public async Task AnAiEdit_IsRefusedBeforeSending_WhenTheTextMovedOn_AnotherRunIsUnderWay_OrThereIsNoModel()
     {
         var (dm, _) = await SeedAsync();

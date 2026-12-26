@@ -78,6 +78,17 @@ public sealed class BookDraftAi(BookDrafts drafts, IBookModels models, BookGate 
     public static string? AskText(string? ask) =>
         ask == null ? null : BookEditPrompts.Presets.TryGetValue(ask, out var preset) ? preset : ask.Trim();
 
+    /// <summary>The ask of a mark of this kind (<see cref="BookThinMark"/>), as the page sends it: no words the GM types can be one.</summary>
+    public static string WriteAsk(string kind) => WritePrefix + kind;
+
+    /// <summary>Whether the ask writes something new, for which the model reads more of the book than the passage.</summary>
+    public static bool Writes(string ask) => WriteKind(ask) != null;
+
+    private const string WritePrefix = "\u0001write:";
+
+    private static string? WriteKind(string? ask) =>
+        ask?.StartsWith(WritePrefix, StringComparison.Ordinal) == true && BookEditPrompts.Writes.ContainsKey(ask[WritePrefix.Length..]) ? ask[WritePrefix.Length..] : null;
+
     /// <summary>The game's own words a book capitalises without their being names: its abilities, resources, conditions and sheet fields, as the
     /// language shows them and as the system wrote them.</summary>
     public static IReadOnlyList<string> Vocabulary(SystemDefinition? system) => system == null ? [] :
@@ -87,6 +98,18 @@ public sealed class BookDraftAi(BookDrafts drafts, IBookModels models, BookGate 
     private async Task<(BookEditOutcome Outcome, Prepared? Prepared)> PrepareAsync(CampaignAccess asked, string edition, string language, string section, int version,
         int from, int to, string selected, string? ask)
     {
+        if (WriteKind(ask) is { } kind)
+        {
+            if (await drafts.ChaptersAsync(asked, edition, language) is not { } book || book.Chapters.FirstOrDefault(c => c.Section == section) is not { } chapter)
+            {
+                return (BookEditOutcome.NotAllowed, null);
+            }
+
+            var heading = kind is "background" or "hooks" ? Localizer.For(language)["Campaign.Book.Part." + kind].ToString() : string.Empty;
+            return Prepare(book.Dm, book.SystemId, chapter, book.Names, edition, language, version, from, to, selected, ask, BookEditPrompts.Writes[kind].Replace("{heading}", heading, StringComparison.Ordinal),
+                () => BookThin.Context(book.Chapters, section, from, to, kind));
+        }
+
         var words = AskText(ask);
         if (string.IsNullOrWhiteSpace(words)) return (BookEditOutcome.Empty, null);
         if (words.Length > BookDraftEdits.MaxAskChars) return (BookEditOutcome.TooLong, null);
@@ -95,7 +118,8 @@ public sealed class BookDraftAi(BookDrafts drafts, IBookModels models, BookGate 
     }
 
     private (BookEditOutcome Outcome, Prepared? Prepared) Prepare(CampaignAccess dm, string systemId, BookDraftChapterView chapter, IReadOnlyList<string> names,
-        string edition, string language, int version, int from, int to, string selected, string? ask, string words)
+        string edition, string language, int version, int from, int to, string selected, string? ask, string words,
+        Func<string>? material = null)
     {
         var found = (Dm: dm, SystemId: systemId, Chapter: chapter, Names: names);
         var text = found.Chapter.Markdown;
@@ -115,7 +139,7 @@ public sealed class BookDraftAi(BookDrafts drafts, IBookModels models, BookGate 
         // Only a preset keeps the facts: the GM's own words may ask to change one ("make Vera a dwarf").
         var facts = preset ? new BookFactNames(found.Names, [.. Vocabulary(localized), .. Vocabulary(system)]) : null;
         BookEditRequest Request(BookEditPassage passage) =>
-            new(found.Chapter.Title, language, name, shape, words, passage) { Party = party, Facts = facts };
+            new(found.Chapter.Title, language, name, shape, words, passage) { Party = party, Facts = facts, Material = material?.Invoke() ?? string.Empty };
 
         // Nothing selected: the whole chapter; with a preset, entry by entry.
         var whole = from == to;
@@ -124,7 +148,8 @@ public sealed class BookDraftAi(BookDrafts drafts, IBookModels models, BookGate 
         if (parts == null)
         {
             if (BookDraftEdits.Cut(text, from, to) is not { } passage) return (BookEditOutcome.Stale, null);
-            if (Blank(passage)) return (BookEditOutcome.Empty, null);
+            // Something new may be written where there is nothing yet; otherwise there is nothing to change.
+            if (material == null && Blank(passage)) return (BookEditOutcome.Empty, null);
             if (BookTokens.Estimate(passage.Text) > BookDraftEdits.MaxPassageTokens) return (BookEditOutcome.TooLong, null);
             return (BookEditOutcome.Ready, new Prepared(found.Dm, passage.Original, passage.From, passage.To,
                 [new Unit(passage.From, passage.To, found.Chapter.Title, Request(passage))]));

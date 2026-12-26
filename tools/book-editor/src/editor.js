@@ -882,6 +882,16 @@ export function treeKeys(rtl) {
   }
 }
 
+/** The cursor at a place of the chapter shown, after `text` put in there (a heading to write under), ready to type. */
+export function writeAt(id, section, at, text) {
+  const state = editors.get(id);
+  if (!state || state.mode !== 'md' || state.current !== section || state.review) return;
+  const pos = Math.min(at, state.view.state.doc.length);
+  const back = text ? 0 : /\s*$/.exec(state.view.state.sliceDoc(0, pos))[0].length;
+  state.view.dispatch({ changes: { from: pos, insert: text }, selection: { anchor: pos - back + text.length }, scrollIntoView: true, userEvent: 'input.snippet' });
+  state.view.focus();
+}
+
 /** The editor's selection in the chapter shown: where it starts and ends, and its text (the server checks it is what it stores there). Null
  * for the stylesheet. Nothing selected: from equals to, and the server takes the whole chapter. */
 export function selection(id) {

@@ -14,7 +14,7 @@ public class BookPicturesE2ETests : IClassFixture<AppFixture>
 
     public BookPicturesE2ETests(AppFixture app) => _app = app;
 
-    private static async Task AddModelAsync(IPage dm, string url, bool pictures)
+    internal static async Task AddModelAsync(IPage dm, string url, bool pictures)
     {
         await E2EHelpers.GotoInteractiveAsync(dm, "/settings/ai");
         await dm.GetByTestId(pictures ? "ai-add-image-provider" : "ai-add-provider").ClickAsync();

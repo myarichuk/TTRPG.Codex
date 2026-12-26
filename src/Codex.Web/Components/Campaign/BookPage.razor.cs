@@ -1329,6 +1329,72 @@ public partial class BookPage : IAsyncDisposable
 
     internal Task AiKeyAsync(KeyboardEventArgs e) => e.Key == "Enter" ? AiPrepareAsync(null) : Task.CompletedTask;
 
+    // What sending this text would cost, shown before it is sent; the editor is locked so the text stays what the server checked.
+    private async Task AiPreviewAsync(EditorSelection selection, string ask)
+    {
+        if (view?.Chapters.FirstOrDefault(c => c.Section == selection.Section) is not { } chapter) return;
+        var preview = await Ai.PreviewAsync(Access, edition, language, selection.Section, chapter.Version, selection.From, selection.To, selection.Text, ask);
+        Reveal("ai");
+        if (preview.Outcome != BookEditOutcome.Ready)
+        {
+            Note(Outcome(preview.Outcome));
+            return;
+        }
+
+        await AiLockAsync(true);
+        aiPending = new AiPending(selection, chapter.Version, ask);
+        aiPreview = preview;
+    }
+
+    /// <summary>A mark's place in its chapter, opened in the editor with everything typed saved; null when the text has changed since the mark was made.</summary>
+    private async Task<BookThinMark?> ThinOpenAsync(BookThinMark mark)
+    {
+        await ShowAsync(mark.Section);
+        if (state == SaveState.Conflict) return null;
+        return view?.Thin.FirstOrDefault(m => m.Key == mark.Key);
+    }
+
+    /// <summary>"Write with AI" beside something thin (docs/BOOK_EXPORT.md 58): the cost first, then the reply reviewed like any other AI edit.</summary>
+    internal Task ThinWriteAsync(BookThinMark mark) => ThinAsync(async () =>
+    {
+        aiNote = null;
+        if (await ThinOpenAsync(mark) is not { } now) return;
+        var text = view!.Chapters.First(c => c.Section == now.Section).Markdown[now.From..now.To];
+        await AiPreviewAsync(new EditorSelection(now.Section, now.From, now.To, text), BookDraftAi.WriteAsk(now.Kind));
+    });
+
+    /// <summary>"Write it myself": the cursor at the end of the text, under the part's heading when it is a part the book lacks.</summary>
+    internal Task ThinEditAsync(BookThinMark mark) => ThinAsync(async () =>
+    {
+        if (await ThinOpenAsync(mark) is { } now && module != null) await module.InvokeVoidAsync("writeAt", editorId, now.Section, now.To, now.Insert);
+    });
+
+    internal Task ThinFineAsync(BookThinMark mark) => ThinAsync(async () =>
+    {
+        if (view != null && await Drafts.FineAsync(Access, edition, language, mark.Key)) view = view with { Thin = [.. view.Thin.Where(m => m.Key != mark.Key)] };
+        await JS.InvokeVoidAsync("codex.focusById", "book-draft-tab-problems");
+    });
+
+    private async Task ThinAsync(Func<Task> act)
+    {
+        if (working || AiBusy || view == null || module == null || editorId == null) return;
+        working = true;
+        message = null;
+        try
+        {
+            await act();
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Opening what seems thin failed");
+            message = L["Campaign.Book.Draft.ActionFailed"];
+        }
+        finally
+        {
+            working = false;
+        }
+    }
+
     /// <summary>The pre-flight: what was typed is saved, the selection read, and the server says what it would send (the selection widened to whole
     /// pieces) and cost. Nothing is sent; the editor is locked so the text stays what the server checked.</summary>
     internal async Task AiPrepareAsync(string? preset)
@@ -1348,19 +1414,7 @@ public partial class BookPage : IAsyncDisposable
         {
             await FlushAsync();
             if (state == SaveState.Conflict) return;
-            var selection = await module.InvokeAsync<EditorSelection?>("selection", editorId);
-            if (selection == null || view?.Chapters.FirstOrDefault(c => c.Section == selection.Section) is not { } chapter) return;
-            var preview = await Ai.PreviewAsync(Access, edition, language, selection.Section, chapter.Version, selection.From, selection.To, selection.Text, ask);
-            if (preview.Outcome != BookEditOutcome.Ready)
-            {
-                Note(Outcome(preview.Outcome));
-                return;
-            }
-
-            await AiLockAsync(true);
-            Reveal("ai");
-            aiPending = new AiPending(selection, chapter.Version, ask);
-            aiPreview = preview;
+            if (await module.InvokeAsync<EditorSelection?>("selection", editorId) is { } selection) await AiPreviewAsync(selection, ask);
         }
         catch (JSException ex)
         {
