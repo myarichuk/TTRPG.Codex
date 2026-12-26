@@ -1505,4 +1505,26 @@
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>Book layout saved.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>The book is laid out anew.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>The book is laid out anew. {0, plural, one{One chapter holds} other{# chapters hold}} what you wrote that has no place in this layout.</value></data>
+  <data name="Campaign.Book.Part.background" xml:space="preserve"><value>Adventure background</value></data>
+  <data name="Campaign.Book.Part.hooks" xml:space="preserve"><value>Adventure hooks</value></data>
+  <data name="Campaign.Book.Thin.Title" xml:space="preserve"><value>Seems too short</value></data>
+  <data name="Campaign.Book.Thin.Hint" xml:space="preserve"><value>What the book leans on but says little about, and parts that published adventures have. Never printed.</value></data>
+  <data name="Campaign.Book.Thin.Count" xml:space="preserve"><value>{0, plural, one{# thing seems} other{# things seem}} too short</value></data>
+  <data name="Campaign.Book.Thin.Words" xml:space="preserve"><value>{0, plural, one{# word.} other{# words.}}</value></data>
+  <data name="Campaign.Book.Thin.Missing" xml:space="preserve"><value>Not written yet.</value></data>
+  <data name="Campaign.Book.Thin.Tip.place" xml:space="preserve"><value>Say what the party sees, what they can do or find, and who is there.</value></data>
+  <data name="Campaign.Book.Thin.Tip.person" xml:space="preserve"><value>Say how they look or speak, and what they want.</value></data>
+  <data name="Campaign.Book.Thin.Tip.quest" xml:space="preserve"><value>Say how the party hears of it, what stands in the way, and the reward.</value></data>
+  <data name="Campaign.Book.Thin.Tip.faction" xml:space="preserve"><value>Say what it wants and who speaks for it.</value></data>
+  <data name="Campaign.Book.Thin.Tip.background" xml:space="preserve"><value>What happened before the adventure starts, and why it matters now.</value></data>
+  <data name="Campaign.Book.Thin.Tip.hooks" xml:space="preserve"><value>Ways to draw the characters in, one for each quest or person.</value></data>
+  <data name="Campaign.Book.Thin.Tip.opening" xml:space="preserve"><value>This chapter starts without a word about the region. A paragraph of mood is enough.</value></data>
+  <data name="Campaign.Book.Thin.Write" xml:space="preserve"><value>Write with AI</value></data>
+  <data name="Campaign.Book.Thin.WriteNamed" xml:space="preserve"><value>Write with AI: {0}</value></data>
+  <data name="Campaign.Book.Thin.Edit" xml:space="preserve"><value>Write it myself</value></data>
+  <data name="Campaign.Book.Thin.EditNamed" xml:space="preserve"><value>Write it myself: {0}</value></data>
+  <data name="Campaign.Book.Thin.Fine" xml:space="preserve"><value>It's fine</value></data>
+  <data name="Campaign.Book.Thin.FineNamed" xml:space="preserve"><value>It's fine: {0}</value></data>
+  <data name="Campaign.Book.Thin.Text" xml:space="preserve"><value>this text</value></data>
+  <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>It also reads what the book says around it, without the secrets. You review what it writes before it goes in.</value></data>
 </root>

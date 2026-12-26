@@ -14,7 +14,11 @@ public sealed record BookDraftChapterView(string Section, string Title, string M
     IReadOnlyList<string> Changed, bool Own = false);
 
 public sealed record BookDraftView(string Edition, string Language, string Theme, bool Homebrewery, string PageSize, string Css, int Version, IReadOnlyList<BookDraftChapterView> Chapters,
-    BookDraftFollowed? Followed = null, bool Edge = false, BookTemplateChoice? Template = null);
+    BookDraftFollowed? Followed = null, bool Edge = false, BookTemplateChoice? Template = null)
+{
+    /// <summary>What seems too thin beside a published adventure (docs/BOOK_EXPORT.md 58).</summary>
+    public IReadOnlyList<BookThinMark> Thin { get; init; } = [];
+}
 
 /// <summary>How the edition's chapters are laid out (docs/BOOK_EXPORT.md 57): <paramref name="Own"/> is what this edition chose, null when it follows
 /// the campaign, whose template is <paramref name="Campaign"/>.</summary>
@@ -158,7 +162,7 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
 
         var draft = await store.GetAsync(made.Dm, edition, language)
             ?? await store.CreateAsync(made.Dm, edition, language, made.Now, pageSize, made.Source.Template);
-        return draft == null ? null : View(draft, made.Now, followed, made.Source);
+        return draft == null ? null : Marked(View(draft, made.Now, followed, made.Source), draft, made.Source, language);
     }
 
     // A book the GM worked on before there were templates keeps its shape until they choose another: the edition is set to the one it has, where
@@ -195,8 +199,17 @@ public sealed class BookDrafts(BookSourceReader reader, IBookDraftRepository sto
     public async Task<BookDraftView?> GetAsync(CampaignAccess asked, string edition, string language)
     {
         if (await GenerateAsync(asked, edition, language) is not { } made) return null;
-        return await store.GetAsync(made.Dm, edition, language) is { } draft ? View(draft, made.Now, null, made.Source) : null;
+        return await store.GetAsync(made.Dm, edition, language) is { } draft ? Marked(View(draft, made.Now, null, made.Source), draft, made.Source, language) : null;
     }
+
+    private static BookDraftView Marked(BookDraftView view, BookDraft draft, BookSource source, string language)
+    {
+        BookComposer.Compose(source, language, out var entries);
+        return view with { Thin = BookThin.Find(view.Chapters, entries, source, language, draft.Document.Fine) };
+    }
+
+    /// <summary>"It's fine": the mark stays away until what it is about changes.</summary>
+    public Task<bool> FineAsync(CampaignAccess asked, string edition, string language, string key) => store.FineAsync(asked, edition, language, key);
 
     private static BookDraftView View(BookDraft draft, IReadOnlyList<BookDraftGenerated> now, BookDraftFollowed? followed, BookSource source)
     {

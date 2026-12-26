@@ -121,6 +121,55 @@ public class BookWorldTests
         Assert.Contains(small, c => c.Section == Region("r2"));
     }
 
+    private static IReadOnlyList<BookThinMark> Thin(BookSource source, string language = "en", Func<string, string>? edit = null, params string[] fine)
+    {
+        BookComposer.Compose(source, language, out var entries);
+        var chapters = BookDraftWriter.Generate(source, language, null)
+            .Select(c => new BookDraftChapterView(c.Section, c.Title, edit?.Invoke(c.Markdown) ?? c.Markdown, 1, false, false, false, false, [])).ToList();
+        var marks = BookThin.Find(chapters, entries, source, language, fine);
+        // Where a mark points is the text it is about.
+        Assert.All(marks.Where(m => !m.IsPart), m => Assert.Contains(m.Label, chapters.Single(c => c.Section == m.Section).Markdown[m.From..m.To]));
+        return marks;
+    }
+
+    [Fact]
+    public void WhatTheBookLeansOn_AndSaysLittleAbout_SeemsThin_AndASignpostDoesNot()
+    {
+        var source = Source(
+            regions: [Coast(
+                new LocationDocument { Id = "l1", Name = "The Bell", Description = Long + " [[actor:a1]] serves, and [[place:l2]] is below." },
+                new LocationDocument { Id = "l2", Name = "The Cellar", Description = "Barrels, and a trapdoor." },
+                new LocationDocument { Id = "l3", Name = "A Signpost", Description = "Points north." })],
+            actors: [Npc("a1", "Mara", "Runs the inn."), Npc("a2", "A Passer-by", "Walks past.")],
+            wiki: [new WikiPageDocument { Id = "w1", Slug = "q", Title = "Silence it", Kind = WikiPageKind.Quest, Body = "Find the ringer." }]);
+
+        var marks = Thin(source);
+
+        Assert.Equal(["Adventure background", "Adventure hooks", "Saltmere Coast"], marks.Where(m => m.IsPart).Select(m => m.Label).Order(StringComparer.Ordinal));
+        Assert.Equal(["Mara", "Silence it", "The Cellar"], marks.Where(m => !m.IsPart).Select(m => m.Label).Order(StringComparer.Ordinal));
+        Assert.Equal((4, "place"), marks.Where(m => m.Label == "The Cellar").Select(m => (m.Words, m.Kind)).Single());
+
+        // Fine is remembered for the text as it is now, and forgotten when it changes.
+        var cellar = marks.Single(m => m.Label == "The Cellar").Key;
+        Assert.DoesNotContain(Thin(source, fine: cellar), m => m.Label == "The Cellar");
+        Assert.Contains(Thin(source, "en", text => text.Replace("a trapdoor", "one trapdoor"), cellar), m => m.Label == "The Cellar");
+        // Written in the book, it is enough.
+        Assert.DoesNotContain(Thin(source, edit: text => text.Replace("Barrels, and a trapdoor.", Long)), m => m.Label == "The Cellar");
+        // A heading with nothing under it is still missing its text, and is not put in twice.
+        string Hooks(string text, string under) => text.StartsWith("{{chapter,#ch-overview", StringComparison.Ordinal) ? text + "\n## Adventure hooks\n\n" + under : text;
+        var empty = Thin(source, edit: text => Hooks(text, string.Empty)).Single(m => m.Kind == "hooks");
+        Assert.Equal((string.Empty, "## Adventure hooks\n".Length), (empty.Insert, empty.To - empty.From));
+        Assert.DoesNotContain(Thin(source, edit: text => Hooks(text, "### A letter\n\nIt smells of the sea.\n")), m => m.Kind == "hooks");
+    }
+
+    [Theory]
+    [InlineData("One two.\n", 2)]
+    [InlineData("{{secret\nThree words here\n}}\n", 3)]
+    [InlineData("## Not this\n![nor this](art:x)\n[only this](#e-abc)\n", 2)]
+    [InlineData("{{entry,#e-abc}}\nבית־קפה ישן ומוזר\n", 4)]
+    [InlineData("Кто-то звонит в колокол.\n", 4)]
+    public void WordsAreCounted_WithoutHeadingsPicturesOrMarkers(string text, int words) => Assert.Equal(words, BookThin.Count(text));
+
     [Theory]
     [InlineData(1, true)]
     [InlineData(2, false)]

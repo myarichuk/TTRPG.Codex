@@ -3069,7 +3069,7 @@ instead of leaving a hole. In Ashen Vellum a chapter without a picture has its t
 
 The user: books for a railroad, a sandbox, a one-shot and an investigation want different layouts; today's default is "iffy", so a different one;
 lore should feed the book; a template per campaign that the book can override. The first of them is the **World book**, which is now the default.
-(Planned next: "seems thin" marks and AI writing; chapters and an Adventure path; the others.)
+(Too-short marks and AI writing: 58. Planned: chapters and an Adventure path; the others.)
 
 **Templates** (`BookTemplates`): `world`, and `classic`, the shape of 51 and 56, shown as "Reference book". A template says which chapters there are
 and what stands beside what; the theme (41.10) says how it looks. `BookSource.Template` carries it, set by `BookSourceReader`, so everything that
@@ -3124,3 +3124,36 @@ model-written.
 
 **Tests.** `BookWorldTests` (order, placement, the party, maps, 120 regions, the introduction in three languages, edits there and back),
 `BookTemplateStoreTests` (setting, override, a book from before, the GM's own chapters), `BookDraftE2ETests.AnEditedBook_…` (the picker, there and back), `BookDraftPdfTests.APortraitOnAFullPage_CutsNothingOff`.
+
+## 58. What seems too short, and writing it with AI (2026-12-26)
+
+The user: how does the default look good beside an official adventure? Slots for the introduction and other connecting text, AI (if set up) filling or
+expanding them, and a mark on lore that says too little. All three are one list, **Seems too short**, in the Problems tab (`book-thin`). It is advice:
+it has a quiet count of its own, it never prints and it stops nothing.
+
+**What is marked** (`BookThin`, no AI in it). It reads the draft's own text, so what was written into the book counts.
+
+- An **entry** the book leans on with few words: a place under 40, a person under 25, a quest under 30, a faction under 25. Leaned on means that
+  another entry links to it, that something stands inside it, or that it is a quest. A person or place nothing else names is left alone, however short.
+  Headings, markers, pictures and link addresses are not words; secrets are.
+- A **part** published adventures have: "Adventure background" and, in the GM edition only, "Adventure hooks" in the introduction (looked for by
+  their headings in the book's language), and a few words at the start of a region's chapter.
+
+Parts come first, then the entries most leaned on; 12 are shown.
+
+**It's fine** puts a mark away. What is kept (`BookDraftDocument.Fine`) is the entry and a hash of its text, so the mark is back only when the text
+changes. It changes no text and no version, so it never conflicts with an editor open elsewhere.
+
+**Write it myself** opens the chapter with the cursor at the end of the entry, or under the part's heading, which it puts in.
+
+**Write with AI** is an AI edit like any other (41.4): the price first, then the review, and nothing in the book before it is accepted. It differs in
+three ways (`BookEditPrompts.Writes`): an empty passage is allowed; the reply is not held to the passage's facts, because new text is the point; and
+the model also reads `<material>`: for an entry, the entries that link to it or that it links to and the introduction; for a missing part, the book
+from its start; for a region's opening, that chapter; at most 12,000 characters. The material comes from the same edition's draft with every secret,
+picture and marker left out, so the party edition can only be written from what the party reads. The prompt forbids numbers, checks and new names.
+
+**Known limits.** What is written goes into the book, not into the wiki. The words are counted, not judged: 40 dull words pass. A heading the GM
+named otherwise ("What came before") is not recognised as the background; "It's fine" is for that. No run against a real model has been made.
+
+**Tests.** `BookWorldTests` (what is marked and what is not, fine, the words), `BookDraftTests.WhatSeemsThin_…` (no secret is sent in either edition,
+who may say it is fine), `BookDraftE2ETests.WhatSeemsTooShort_…` (the three buttons).

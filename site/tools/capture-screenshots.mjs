@@ -387,6 +387,17 @@ async function captureLanguage(browser, lang) {
     await settle(dm, 1000);
     await shoot(dm, lang, 'book-art');
 
+    // What seems too short, in the GM's edition; the panel goes back to the tab the shots after it were taken with.
+    await dm.setViewportSize({ width: 1100, height: 900 });
+    await dm.goto(`/campaigns/${campaignId}/book/gm/overview`); await interactive(dm);
+    await dm.frameLocator('[data-testid=book-draft-preview]').locator('.page').first().waitFor({ timeout: 60_000 });
+    await settle(dm, 3000);
+    await dm.getByTestId('book-draft-tab-problems').click();
+    await dm.getByTestId('book-thin').waitFor();
+    await settle(dm, 800);
+    await shoot(dm, lang, 'book-thin');
+    await dm.getByTestId('book-draft-tab-art').click();
+
     // The editor, party edition.
     await openBook(900, 'cast');
     const sections = await dm.getByTestId('book-draft-chapter').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')));

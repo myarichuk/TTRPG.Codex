@@ -399,6 +399,18 @@ A chapter you have not edited quietly follows the campaign. A chapter you have e
 
 ![A chapter you edited, after the campaign changed: the notice with its three choices.](shot:book-stale)
 
+### What seems too short {#book-thin}
+
+Published adventures have an introduction that sets things up, and say enough about each place to run it. The **[[ui:Campaign.Book.Draft.Problems]]** tab lists what your book lacks beside them, under **[[ui:Campaign.Book.Thin.Title]]**: places, people, quests and factions that the rest of the book leans on but that say very little, and missing parts such as the adventure's background and hooks. It is advice. It never prints and it stops nothing.
+
+- **[[ui:Campaign.Book.Thin.Write]]** drafts the missing text from what your book already says. You see the cost first, then review the text, and only what you accept goes in. The secrets in your book are not sent.
+- **[[ui:Campaign.Book.Thin.Edit]]** puts the cursor in the right place, under a heading if the part needs one.
+- **[[ui:Campaign.Book.Thin.Fine]]** puts the mark away until that text changes.
+
+What you write here goes into the book, not into the wiki.
+
+![The Problems tab: parts the book lacks and entries that seem too short, each with its three buttons.](shot:book-thin)
+
 ### Fit pages {#book-fit}
 
 Text does not always break into pages where you would like. **[[ui:Campaign.Book.Draft.Fit]]** lays the book out as it prints and writes a page break wherever a page runs over. Run it again after you edit. Anything too tall for a page even on its own is listed on the [[ui:Campaign.Book.Draft.Problems]] tab, so you can shorten or split it before it prints cut off.

@@ -1505,4 +1505,26 @@
   <data name="Campaign.Book.Template.Saved" xml:space="preserve"><value>מבנה הספר נשמר.</value></data>
   <data name="Campaign.Book.Template.Switched" xml:space="preserve"><value>הספר סודר מחדש.</value></data>
   <data name="Campaign.Book.Template.SwitchedKept" xml:space="preserve"><value>הספר סודר מחדש. מה שכתבת ואין לו מקום במבנה הזה נשמר {0, plural, one{בפרק נפרד} two{בשני פרקים נפרדים} other{ב-# פרקים נפרדים}}.</value></data>
+  <data name="Campaign.Book.Part.background" xml:space="preserve"><value>רקע ההרפתקה</value></data>
+  <data name="Campaign.Book.Part.hooks" xml:space="preserve"><value>פתיחים להרפתקה</value></data>
+  <data name="Campaign.Book.Thin.Title" xml:space="preserve"><value>נראה קצר מדי</value></data>
+  <data name="Campaign.Book.Thin.Hint" xml:space="preserve"><value>מה שהספר נשען עליו אבל כמעט לא מספר עליו, וחלקים שיש בהרפתקאות שיצאו לאור. לא מודפס.</value></data>
+  <data name="Campaign.Book.Thin.Count" xml:space="preserve"><value>{0, plural, one{דבר אחד נראה קצר מדי} two{שני דברים נראים קצרים מדי} other{# דברים נראים קצרים מדי}}</value></data>
+  <data name="Campaign.Book.Thin.Words" xml:space="preserve"><value>{0, plural, one{מילה אחת.} two{שתי מילים.} other{# מילים.}}</value></data>
+  <data name="Campaign.Book.Thin.Missing" xml:space="preserve"><value>עוד לא נכתב.</value></data>
+  <data name="Campaign.Book.Thin.Tip.place" xml:space="preserve"><value>כדאי לספר מה הקבוצה רואה, מה אפשר לעשות או למצוא, ומי נמצא שם.</value></data>
+  <data name="Campaign.Book.Thin.Tip.person" xml:space="preserve"><value>כדאי לספר איך הדמות נראית או מדברת, ומה היא רוצה.</value></data>
+  <data name="Campaign.Book.Thin.Tip.quest" xml:space="preserve"><value>כדאי לספר איך הקבוצה שומעת על המשימה, מה עומד בדרך ומה הפרס.</value></data>
+  <data name="Campaign.Book.Thin.Tip.faction" xml:space="preserve"><value>כדאי לספר מה הסיעה רוצה ומי מדבר בשמה.</value></data>
+  <data name="Campaign.Book.Thin.Tip.background" xml:space="preserve"><value>מה קרה לפני תחילת ההרפתקה, ולמה זה חשוב עכשיו.</value></data>
+  <data name="Campaign.Book.Thin.Tip.hooks" xml:space="preserve"><value>דרכים למשוך את הדמויות פנימה, אחת לכל משימה או אדם.</value></data>
+  <data name="Campaign.Book.Thin.Tip.opening" xml:space="preserve"><value>הפרק מתחיל בלי מילה על האזור. פסקה אחת של אווירה מספיקה.</value></data>
+  <data name="Campaign.Book.Thin.Write" xml:space="preserve"><value>לכתוב עם AI</value></data>
+  <data name="Campaign.Book.Thin.WriteNamed" xml:space="preserve"><value>לכתוב עם AI: {0}</value></data>
+  <data name="Campaign.Book.Thin.Edit" xml:space="preserve"><value>לכתוב לבד</value></data>
+  <data name="Campaign.Book.Thin.EditNamed" xml:space="preserve"><value>לכתוב לבד: {0}</value></data>
+  <data name="Campaign.Book.Thin.Fine" xml:space="preserve"><value>זה בסדר</value></data>
+  <data name="Campaign.Book.Thin.FineNamed" xml:space="preserve"><value>זה בסדר: {0}</value></data>
+  <data name="Campaign.Book.Thin.Text" xml:space="preserve"><value>את הטקסט הזה</value></data>
+  <data name="Campaign.Book.Thin.Reads" xml:space="preserve"><value>המודל יקרא גם את מה שהספר מספר סביבו, בלי הסודות. מה שייכתב ייכנס לספר רק אחרי שתאשרו.</value></data>
 </root>
